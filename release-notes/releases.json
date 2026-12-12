@@ -197,6 +197,23 @@
             "refs": [
               211
             ]
+          },
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Keep credential checks in sync with active sessions",
+              "zh": "凭据检查跟随当前会话"
+            },
+            "body": {
+              "en": "A credential check from a closed session can no longer block new requests. If an active credential store becomes unreadable, requests remain blocked until a fresh check succeeds.",
+              "zh": "已关闭会话的凭据检查结果不会再误拦新请求。当前凭据存储无法读取时，系统会拦截新请求，直到重新检查成功。"
+            },
+            "refs": [
+              211
+            ]
           }
         ]
       },
