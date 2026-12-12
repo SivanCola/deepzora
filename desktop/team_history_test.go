@@ -23,9 +23,10 @@ func TestTeamGroupHistoryIsBidirectionalBoundedAndRejectsReplacement(t *testing.
 	}
 	for i := range 100 {
 		line := teamroster.GroupLine{Kind: teamroster.LinePost, From: teamroster.ByUser, Text: "message"}
-		if i == 8 {
+		switch i {
+		case 8:
 			line.Source, line.RequestID = "scheduler", "occurrence"
-		} else if i == 9 {
+		case 9:
 			line.RequestID = "human-input"
 		}
 		if _, err := store.AppendLine(t.Context(), group, line); err != nil {
