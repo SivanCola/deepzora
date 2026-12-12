@@ -4,7 +4,8 @@ import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { createCoreLedger, createPointerLedger, mergeLedgers, npmPackageNames } from "./release-publication-ledger.mjs";
+import { desktopFixture } from "./fixtures/desktop-release.mjs";
+import { createPublicationLedger } from "./release-publication-ledger.mjs";
 
 const sha = "a".repeat(40);
 function fixture(t, parentEnv = process.env) {
@@ -13,13 +14,14 @@ function fixture(t, parentEnv = process.env) {
   const scripts = path.join(root, "scripts"), bin = path.join(root, "bin");
   mkdirSync(scripts); mkdirSync(bin);
   for (const file of ["reconcile-release-publication.sh", "fetch-stable-release-manifest.sh", "check-release-public-access.sh", "release-publication-ledger.mjs"]) copyFileSync(`scripts/${file}`, path.join(scripts, file));
-  const release = { isDraft: false, isPrerelease: false, assets: [] };
-  const core = createCoreLedger({ version: "1.2.3", sourceSHA: sha, operation: "recover", cliRelease: release, desktopRelease: release, npmPackages: npmPackageNames.map(name => ({ name, version: "1.2.3", latest: "1.2.3", deepzoraCandidateSha: sha, gitHead: sha, integrity: "sha512-example" })) });
-  writeFileSync(path.join(root, "core.json"), JSON.stringify(core));
-  writeFileSync(path.join(root, "full.json"), JSON.stringify(mergeLedgers(core, createPointerLedger({ version: "1.2.3", sourceSHA: sha, operation: "recover", manifest: { version: "v1.2.3" }, homebrewVersion: "1.2.3" }))));
+  const { desktop, manifest } = desktopFixture();
+  const manifestBytes = Buffer.from(JSON.stringify(manifest));
+  const ledger = publicBytes => createPublicationLedger({ version: "1.2.3", sourceSHA: sha, operation: "recover", release: desktop, manifestBytes, publicBytes });
+  writeFileSync(path.join(root, "core.json"), JSON.stringify(ledger(Buffer.from(JSON.stringify(desktopFixture("1.3.0").manifest)))));
+  writeFileSync(path.join(root, "full.json"), JSON.stringify(ledger(manifestBytes)));
   writeFileSync(path.join(scripts, "verify-stable-release-artifacts.sh"), `#!/usr/bin/env bash
 set -euo pipefail
-test "$VERIFY_PUBLIC_POINTERS" = true
+test "$DESKTOP_TAG" = desktop-v1.2.3
 test "\${VERIFY_FAIL:-}" != true
 if [ "\${NEWER_POINTER:-}" = true ]; then cp "$FIXTURE/core.json" "$RELEASE_LEDGER_OUTPUT"; else cp "$FIXTURE/full.json" "$RELEASE_LEDGER_OUTPUT"; fi
 `);
@@ -59,7 +61,7 @@ test("publication completes once every product surface is verified", t => {
   assert.equal(result.status, 0, result.stderr);
   const ledger = f.ledger();
   assert.equal(ledger.completionState, "complete");
-  assert.deepEqual(Object.keys(ledger.surfaces).sort(), ["cli", "desktop", "homebrew", "npm", "stableManifest", "tags"]);
+  assert.deepEqual(Object.keys(ledger.surfaces).sort(), ["desktop", "stableManifest", "tags"]);
   assert.equal(ledger.verificationContext.stage, "complete");
   assert.doesNotMatch(f.calls(), /"(?:upload|publish|push)"/);
 });
@@ -87,7 +89,9 @@ test("a missing event is created with the immutable asset filename", t => {
   const f = fixture(t), result = f.run({ MISSING_EVENT: "true" });
   assert.equal(result.status, 0, result.stderr);
   assert.match(f.calls(), /release-event\.json/);
-  assert.match(f.calls(), /upload/);
+  assert.match(f.calls(), /"upload","desktop-v1.2.3"/);
+  assert.match(f.calls(), /"download","desktop-v1.2.3"/);
+  assert.doesNotMatch(f.calls(), /tags\/v1\.2\.3/);
 });
 
 test("public access preflight accepts the previous stable version but rejects challenges and invalid JSON", t => {
@@ -100,8 +104,8 @@ test("public access preflight accepts the previous stable version but rejects ch
 
 test("real public verifier rejects tag drift before inspecting any packages", t => {
   const f = fixture(t);
-  writeFileSync(path.join(f.root, "bin/git"), `#!/usr/bin/env node\nconsole.log('${"b".repeat(40)}\\trefs/tags/v1.2.3');`, { mode: 0o755 });
-  const result = spawnSync("bash", ["scripts/verify-stable-release-artifacts.sh"], { env: { ...f.env, CLI_TAG: "v1.2.3", DESKTOP_TAG: "desktop-v1.2.3" }, encoding: "utf8" });
+  writeFileSync(path.join(f.root, "bin/git"), `#!/usr/bin/env node\nconsole.log('${"b".repeat(40)}\\trefs/tags/desktop-v1.2.3');`, { mode: 0o755 });
+  const result = spawnSync("bash", ["scripts/verify-stable-release-artifacts.sh"], { env: { ...f.env, DESKTOP_TAG: "desktop-v1.2.3" }, encoding: "utf8" });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /differs from the verified source SHA/);
   assert.equal(f.calls(), "");

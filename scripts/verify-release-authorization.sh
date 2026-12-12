@@ -11,7 +11,7 @@ caller_ref="${CALLER_REF:?CALLER_REF is required}"
 caller_ref_protected="${CALLER_REF_PROTECTED:?CALLER_REF_PROTECTED is required}"
 caller_workflow_sha="${CALLER_WORKFLOW_SHA:?CALLER_WORKFLOW_SHA is required}"
 caller_sha="${CALLER_SHA:?CALLER_SHA is required}"
-approved_cli_tag="${APPROVED_CLI_TAG:?APPROVED_CLI_TAG is required}"
+approved_desktop_tag="${APPROVED_DESKTOP_TAG:?APPROVED_DESKTOP_TAG is required}"
 approved_sha="${APPROVED_SHA:?APPROVED_SHA is required}"
 approved_channel="${APPROVED_CHANNEL:-stable}"
 
@@ -24,16 +24,16 @@ if [ "$caller_ref_protected" != "true" ]; then
 	exit 1
 fi
 [ "$approved_channel" = stable ] || { echo "::error::unsupported release channel" >&2; exit 1; }
-approved_tag_pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
-approved_tag_description='vMAJOR.MINOR.PATCH'
-if [[ ! "$approved_cli_tag" =~ $approved_tag_pattern ]]; then
-	echo "::error::approved CLI tag must be $approved_tag_description, got: $approved_cli_tag" >&2
+approved_tag_pattern='^desktop-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+approved_tag_description='desktop-vMAJOR.MINOR.PATCH'
+if [[ ! "$approved_desktop_tag" =~ $approved_tag_pattern ]]; then
+	echo "::error::approved Desktop tag must be $approved_tag_description, got: $approved_desktop_tag" >&2
 	exit 1
 fi
 
 case "$caller_event" in
 push)
-	expected_ref="refs/tags/$approved_cli_tag"
+	expected_ref="refs/tags/$approved_desktop_tag"
 	case "$actual_caller" in
 	*/.github/workflows/release-candidate.yml@refs/heads/main)
 		expected_ref="refs/heads/main"

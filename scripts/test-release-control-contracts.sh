@@ -6,7 +6,8 @@ cd "$root"
 node --test scripts/release-candidate.test.mjs scripts/resolve-release-candidate.test.mjs \
 	scripts/verify-release-artifact-archive.test.mjs scripts/release-publication-ledger.test.mjs \
 	scripts/reconcile-release-publication.test.mjs
-node --test scripts/publish-github-update-pointer.test.mjs scripts/github-release-bootstrap.test.mjs
+node --test scripts/release-baseline.test.mjs scripts/release-manifest.test.mjs \
+	scripts/publish-github-update-pointer.test.mjs scripts/github-release-bootstrap.test.mjs
 bash scripts/release-candidate-tags.test.sh
 bash scripts/release-stable.test.sh
 bash scripts/release-approve.test.sh

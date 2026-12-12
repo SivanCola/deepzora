@@ -1,160 +1,44 @@
 #!/usr/bin/env bash
-# Verify that a stable orchestration produced every public release channel.
+# Verify the two immutable refs, every Desktop asset and the public updater.
 set -euo pipefail
-
 repository="${RELEASE_REPOSITORY:?RELEASE_REPOSITORY is required}"
 version="${RELEASE_VERSION:?RELEASE_VERSION is required}"
-cli_tag="${CLI_TAG:?CLI_TAG is required}"
 desktop_tag="${DESKTOP_TAG:?DESKTOP_TAG is required}"
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-attempts="${VERIFY_ATTEMPTS:-6}"
-delay="${VERIFY_DELAY_SECONDS:-10}"
-verify_pointers="${VERIFY_PUBLIC_POINTERS:-false}"
 operation="${RELEASE_OPERATION:-publish}"
-ledger_output="${RELEASE_LEDGER_OUTPUT:-}"
+if [ "$repository" != SivanCola/deepzora ] || [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] ||
+	[ "$desktop_tag" != "desktop-v$version" ] || [[ ! "$operation" =~ ^(publish|recover)$ ]]; then
+	echo "::error::invalid Desktop publication identity" >&2
+	exit 1
+fi
 
-if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-	echo "::error::RELEASE_VERSION must be stable semver, got: $version" >&2
-	exit 1
-fi
-if [ "$cli_tag" != "v$version" ] || [ "$desktop_tag" != "desktop-v$version" ]; then
-	echo "::error::release tags do not match version $version: cli=$cli_tag desktop=$desktop_tag" >&2
-	exit 1
-fi
-case "$operation" in publish | recover) ;; *) echo "::error::RELEASE_OPERATION must be publish or recover" >&2; exit 1 ;; esac
-
-release_git_url="https://github.com/${repository}.git"
-cli_sha="$(git ls-remote --tags --refs "$release_git_url" "refs/tags/$cli_tag" | awk 'NR == 1 {print $1}')"
-npm_sha="$(git ls-remote --tags --refs "$release_git_url" "refs/tags/npm-v$version" | awk 'NR == 1 {print $1}')"
-desktop_sha="$(git ls-remote --tags --refs "$release_git_url" "refs/tags/$desktop_tag" | awk 'NR == 1 {print $1}')"
-if [ -z "$cli_sha" ] || [ "$cli_sha" != "$npm_sha" ] || [ "$cli_sha" != "$desktop_sha" ]; then
-	echo "::error::release tags are missing or do not identify one immutable commit" >&2
-	exit 1
-fi
-if [ -n "${RELEASE_EXPECTED_SHA:-}" ] && [ "$cli_sha" != "$RELEASE_EXPECTED_SHA" ]; then
+refs="$(git ls-remote --tags "https://github.com/$repository.git" "refs/tags/$desktop_tag" "refs/tags/v$version" "refs/tags/v$version^{}")"
+desktop_sha="$(awk -v ref="refs/tags/$desktop_tag" '$2 == ref { print $1 }' <<<"$refs")"
+if [ -n "${RELEASE_EXPECTED_SHA:-}" ] && [ "$desktop_sha" != "$RELEASE_EXPECTED_SHA" ]; then
 	echo "::error::public release identity differs from the verified source SHA" >&2
+	exit 1
+fi
+# Compatibility tags may be annotated. Compare their target commit.
+notes_sha="$(awk -v ref="refs/tags/v$version" '$2 == ref { direct=$1 } $2 == ref "^{}" { peeled=$1 }
+	END { if (direct) print (peeled ? peeled : direct) }' <<<"$refs")"
+if [[ ! "$desktop_sha" =~ ^[0-9a-f]{40}$ ]] || [ "$notes_sha" != "$desktop_sha" ]; then
+	echo "::error::Desktop and release notes refs must identify the same source commit" >&2
 	exit 1
 fi
 
 tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/deepzora-release-postflight.XXXXXX")"
-cleanup() {
-	case "$tmp_dir" in
-	*/deepzora-release-postflight.*) rm -rf -- "$tmp_dir" ;;
-	*) echo "refusing to clean unexpected postflight directory: $tmp_dir" >&2 ;;
-	esac
+trap 'rm -rf -- "$tmp_dir"' EXIT
+gh api "repos/$repository/releases/tags/$desktop_tag" >"$tmp_dir/release.json"
+gh release download "$desktop_tag" --repo "$repository" --pattern latest.json --output "$tmp_dir/latest.json"
+validate_manifest() {
+	local file="$1" release_version="$2"
+	bash "$script_dir/validate-desktop-release-manifest.sh" stable "$release_version" \
+		"https://github.com/$repository/releases/download/desktop-$release_version/" "$file" "$release_version"
 }
-trap cleanup EXIT
-
-# The Desktop updater pointer and the Homebrew cask are product channels. The
-# contents API reads the tap's branch head; raw.githubusercontent.com is cached.
-verify_pointers() {
-	local manifest="$1"
-	local cask="$tmp_dir/deepzora.rb"
-	local homebrew_version
-	jq -e --arg version "v$version" '
-		.version == $version and
-		([.platforms[], (.native_packages // {})[], (.downloads // {})[]] |
-		 all(.url | type == "string" and startswith("https://github.com/SivanCola/deepzora/releases/download/desktop-" + $version + "/")))
-	' "$manifest" >/dev/null
-		gh api -H 'Accept: application/vnd.github.raw' \
-			repos/SivanCola/homebrew-deepzora/contents/Casks/deepzora.rb >"$cask"
-		homebrew_version="$(sed -nE "s/^[[:space:]]*version ['\"]([^'\"]+)['\"].*/\1/p" "$cask" | head -n 1)"
-	node "$script_dir/release-publication-ledger.mjs" pointers "$version" "$cli_sha" "$operation" \
-		"$manifest" "$homebrew_version" "$tmp_dir/pointer-ledger.json"
-	gh release download "$cli_tag" --repo "$repository" --pattern SHA256SUMS --output "$tmp_dir/CLI-SHA256SUMS"
-	node "$script_dir/publish-homebrew-cask.mjs" verify "$cask" "$version" "$tmp_dir/CLI-SHA256SUMS"
-}
-
-gh release view "$cli_tag" --repo "$repository" --json isDraft,isPrerelease,assets >"$tmp_dir/cli.json"
-jq -e '
-  .isDraft == false and .isPrerelease == false and
-  ([.assets[].name] as $names |
-    ["SHA256SUMS", "deepzora-darwin-amd64.tar.gz", "deepzora-darwin-arm64.tar.gz",
-     "deepzora-linux-amd64.tar.gz", "deepzora-linux-arm64.tar.gz",
-     "deepzora-windows-amd64.zip", "deepzora-windows-arm64.zip"] |
-    all(. as $required | $names | index($required)))
-' "$tmp_dir/cli.json" >/dev/null
-
-gh release view "$desktop_tag" --repo "$repository" --json isDraft,isPrerelease,assets >"$tmp_dir/desktop.json"
-jq -e --argjson named "$(node "$script_dir/desktop-downloads.mjs" names "$version")" \
- --argjson build_names "$(jq '[.[].buildName]' "$script_dir/../internal/releaseassets/desktop.json")" '
-  .isDraft == false and .isPrerelease == false and
-  ([.assets[].name] as $names |
-    ($names | index("latest.json")) and
-    (all($build_names[]; . as $name | ($names | index($name) == null and index($name + ".minisig") == null))) and
-    ($named |
-     all(. as $required | ($names | index($required)) and ($names | index($required + ".minisig")))))
-' "$tmp_dir/desktop.json" >/dev/null
-
-
-npm_names=(
-	"@sivancola/deepzora"
-	"@sivancola/deepzora-cli-darwin-arm64"
-	"@sivancola/deepzora-cli-darwin-x64"
-	"@sivancola/deepzora-cli-linux-arm64"
-	"@sivancola/deepzora-cli-linux-x64"
-	"@sivancola/deepzora-cli-win32-arm64"
-	"@sivancola/deepzora-cli-win32-x64"
-)
-for attempt in $(seq 1 "$attempts"); do
-	rm -rf "$tmp_dir/npm"
-	mkdir -p "$tmp_dir/npm"
-	visible=true
-	for index in "${!npm_names[@]}"; do
-		package="${npm_names[$index]}"
-		raw="$tmp_dir/npm/$index.raw.json"
-		if ! npm view "$package@$version" name version deepzoraCandidateSha gitHead dist.integrity "dist-tags.latest" --json >"$raw" 2>/dev/null; then
-			visible=false
-			continue
-		fi
-		jq --arg name "$package" --arg tag "latest" '
-			(."dist-tags.\($tag)" // ."dist-tags"[$tag]) as $tagged |
-			{
-				name: (.name // $name),
-				version,
-				deepzoraCandidateSha,
-				gitHead,
-				integrity: (."dist.integrity" // .dist.integrity)
-			} + {latest: $tagged}
-		' "$raw" >"$tmp_dir/npm/$index.json"
-		jq -e --arg name "$package" --arg version "$version" --arg sha "$cli_sha" '
-			.name == $name and .version == $version and
-			((.deepzoraCandidateSha == null or .deepzoraCandidateSha == $sha) and
-			 (.gitHead == null or .gitHead == $sha) and
-			 (.deepzoraCandidateSha == $sha)) and
-			(.integrity | type == "string" and length > 0) and
-			((.latest) | type == "string" and length > 0)
-		' "$tmp_dir/npm/$index.json" >/dev/null || {
-			echo "::error::npm package identity differs from the release candidate: $package@$version" >&2
-			exit 1
-		}
-	done
-	if [ "$visible" = "true" ]; then
-		jq -s '.' "$tmp_dir"/npm/[0-9].json >"$tmp_dir/npm.json"
-		if node "$script_dir/release-publication-ledger.mjs" core "$version" "$cli_sha" "$operation" \
-			"$tmp_dir/cli.json" "$tmp_dir/desktop.json" "$tmp_dir/npm.json" "$tmp_dir/core-ledger.json"; then
-			if [ "$verify_pointers" = "true" ]; then
-				manifest="$tmp_dir/desktop-pointer.json"
-				bash "$script_dir/fetch-stable-release-manifest.sh" "$version" "$manifest"
-				owns_pointer="$(node "$script_dir/release-publication-ledger.mjs" pointer-owner "$version" "$operation" "$manifest")"
-				if [ "$owns_pointer" = true ]; then
-					verify_pointers "$manifest"
-					node "$script_dir/release-publication-ledger.mjs" merge "$tmp_dir/core-ledger.json" \
-						"$tmp_dir/pointer-ledger.json" "${ledger_output:-$tmp_dir/publication-ledger.json}"
-				else
-					echo "A verified newer Stable release owns the public pointers; recovered immutable v$version files only."
-					[ -z "$ledger_output" ] || cp "$tmp_dir/core-ledger.json" "$ledger_output"
-				fi
-			elif [ -n "$ledger_output" ]; then
-				cp "$tmp_dir/core-ledger.json" "$ledger_output"
-			fi
-			echo "stable release postflight OK: cli=$cli_tag desktop=$desktop_tag npm-packages=${#npm_names[@]}"
-			exit 0
-		fi
-	fi
-	echo "npm publication has not converged (attempt $attempt/$attempts)"
-	if [ "$attempt" -lt "$attempts" ]; then sleep "$delay"; fi
-done
-
-echo "::error::npm package set or public pointers did not converge for $version" >&2
-exit 1
+validate_manifest "$tmp_dir/latest.json" "v$version"
+bash "$script_dir/fetch-stable-release-manifest.sh" "$version" "$tmp_dir/public.json"
+public_version="$(jq -er '.version' "$tmp_dir/public.json")"
+validate_manifest "$tmp_dir/public.json" "$public_version"
+node "$script_dir/release-publication-ledger.mjs" "$version" "$desktop_sha" "$operation" \
+	"$tmp_dir/release.json" "$tmp_dir/latest.json" "$tmp_dir/public.json" "${RELEASE_LEDGER_OUTPUT:-$tmp_dir/ledger.json}"
+echo "Desktop postflight OK: release=$desktop_tag public=$public_version"

@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { desktopAssets, desktopName } from "./desktop-downloads.mjs";
+import { pack } from "./desktop-release-artifacts.mjs";
 import { windowsSigningMode } from "./release-windows-policy.mjs";
 import { windowsInstallerOnly, windowsCompatibilityArchive } from "./windows-distribution.mjs";
 const compatibility = (version, platform) => windowsCompatibilityArchive(version, platform.slice("windows-".length));
@@ -13,7 +15,6 @@ import {
   artifactNamespace,
   candidateId,
   desktopPlatforms,
-  npmPackages,
   sealCandidate,
   sealedNotesPath,
   verifyCandidate,
@@ -22,38 +23,25 @@ import {
 function fixture(t, version = "1.2.3") {
   const root = mkdtempSync(path.join(tmpdir(), "deepzora-candidate-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "desktop"));
   for (const platform of desktopPlatforms) {
-    const dir = path.join(root, "desktop", platform, "files");
-    mkdirSync(dir, { recursive: true });
-    const windows = platform.startsWith("windows-");
-    const files = windows
-      ? [
-        { name: `${platform}-Setup.exe`, content: `${platform}:installer` },
-        { name: `${platform}-Portable.zip`, content: windowsInstallerOnly(version) ? compatibility(version, platform) : `${platform}:portable` },
-      ] : [{ name: `${platform}.zip`, content: platform }];
-    for (const file of files) writeFileSync(path.join(dir, file.name), file.content);
-    writeFileSync(path.join(root, "desktop", platform, "identity.json"), JSON.stringify({
-      schema: 1,
-      platform,
-      sourceSHA: "a".repeat(40),
-      controlSHA: "b".repeat(40),
-      tag: `desktop-v${version}`,
-      version: `v${version}`,
-      ...(platform.startsWith('windows-') ? { windowsAuthenticode: windowsSigningMode(version, 'stable') } : {}),
-      channel: "stable",
-      signingFingerprint: "v1:fingerprint",
-      prefix: "desktop-123-1-preflight",
-      files: files.map(file => ({ name: file.name, size: Buffer.byteLength(file.content), sha256: createHash("sha256").update(file.content).digest("hex") })),
-    }));
+    const source = path.join(root, "staging");
+    mkdirSync(source);
+    for (const spec of desktopAssets.filter(item => item.platform === platform)) {
+      const name = desktopName(version, spec);
+      const content = name.endsWith("-Setup.exe") ? `${platform}:installer`
+        : name.endsWith("-Portable.zip") ? (windowsInstallerOnly(version) ? compatibility(version, platform) : `${platform}:portable`)
+        : platform;
+      writeFileSync(path.join(source, name), content);
+      writeFileSync(path.join(source, `${name}.minisig`), `signature: ${name}`);
+    }
+    pack(source, path.join(root, "desktop", platform), platform, {
+      sourceSHA: "a".repeat(40), controlSHA: "b".repeat(40),
+      tag: `desktop-v${version}`, version: `v${version}`, channel: "stable",
+      signingFingerprint: "v1:fingerprint", prefix: "desktop-123-1-preflight",
+    });
+    rmSync(source, { recursive: true });
   }
-  const cli = path.join(root, "cli");
-  mkdirSync(cli);
-  for (const name of ["deepzora-darwin-amd64.tar.gz", "deepzora-darwin-arm64.tar.gz", "deepzora-linux-amd64.tar.gz", "deepzora-linux-arm64.tar.gz", "deepzora-windows-amd64.zip", "deepzora-windows-arm64.zip", "SHA256SUMS", "deepzora.rb"]) {
-    writeFileSync(path.join(cli, name), name);
-  }
-  const npm = path.join(root, "npm");
-  mkdirSync(npm);
-  for (const name of npmPackages) writeFileSync(path.join(npm, `${name}-${version}.tgz`), name);
   const evidence = path.join(root, "evidence");
   mkdirSync(evidence);
   for (const kind of ["windows-amd64", "windows-arm64", "macos-universal-intel"]) {
@@ -98,6 +86,36 @@ test("seals and verifies a complete immutable candidate", t => {
   assert.doesNotThrow(() => verifyCandidate(root, record, new Date("2026-01-02T00:00:00Z")));
 });
 
+test("sealing rejects packages outside Desktop and its evidence", t => {
+  for (const group of ["npm", "cli", "desktop/unknown"]) {
+    const root = fixture(t);
+    mkdirSync(path.join(root, group));
+    writeFileSync(path.join(root, group, "extra"), "unapproved");
+    assert.throws(() => sealCandidate(root, metadata), /unexpected candidate payload/);
+  }
+});
+
+test("sealing requires exactly the three native acceptance receipts", t => {
+  const root = fixture(t);
+  const [x64, arm] = metadata.acceptance;
+  for (const acceptance of [[], [x64, arm, arm], [...metadata.acceptance, x64]]) {
+    assert.throws(() => sealCandidate(root, { ...metadata, acceptance }), /acceptance/);
+  }
+});
+
+test("only the signed Desktop matrix can reach approval", t => {
+  for (const change of ["missing signature", "extra archive", "unapproved evidence", "corrupt installer"]) {
+    const root = fixture(t);
+    const files = path.join(root, "desktop/windows-amd64/files");
+    const installer = path.join(files, "Deepzora-1.2.3-Windows-x64-Setup.exe");
+    if (change === "missing signature") rmSync(`${installer}.minisig`);
+    if (change === "extra archive") writeFileSync(path.join(files, "deepzora-windows-amd64.zip"), "standalone");
+    if (change === "unapproved evidence") writeFileSync(path.join(root, "evidence/package.tgz"), "extra");
+    if (change === "corrupt installer") writeFileSync(installer, "bad");
+    assert.throws(() => sealCandidate(root, metadata), /artifact digest mismatch|unexpected candidate payload/);
+  }
+});
+
 test('the unsigned exception is exact-version and channel scoped', () => {
   for (const version of ['v0.0.1', '0.0.2', '0.0.3', '0.0.4', '0.0.5', '0.0.6']) assert.equal(windowsSigningMode(version, 'stable'), 'unsigned');
   for (const version of ['0.0.7', '1.0.0', '0.0.1-preview.1', '0.0.2-preview.1', '0.0.3-preview.1', '0.0.4-preview.1', '0.0.5-preview.1', '0.0.6-preview.1']) assert.equal(windowsSigningMode(version, 'stable'), 'certum');
@@ -117,7 +135,7 @@ test('unsigned v0.0.1 candidates must declare the actual Windows mode', t => {
   const identity = JSON.parse(readFileSync(file, 'utf8'));
   delete identity.windowsAuthenticode;
   writeFileSync(file, JSON.stringify(identity));
-  assert.throws(() => sealCandidate(root, first), /Authenticode policy mismatch/);
+  assert.throws(() => sealCandidate(root, first), /Authenticode mode does not match/);
 });
 
 test("the rendered notes are sealed into the payload and bound to their hash", t => {
@@ -163,7 +181,7 @@ for (const mutation of ["payload", "expired", "revoked", "wrong-source", "missin
   test(`rejects ${mutation} candidate reuse`, t => {
     const root = fixture(t);
     const record = sealCandidate(root, metadata);
-    if (mutation === "payload") writeFileSync(path.join(root, "cli", "SHA256SUMS"), "changed");
+    if (mutation === "payload") writeFileSync(path.join(root, "desktop", "darwin-arm64", "files", "Deepzora-1.2.3-macOS-arm64.zip"), "changed");
     if (mutation === "expired") record.validity.expiresAt = "2025-01-01T00:00:00.000Z";
     if (mutation === "revoked") record.validity.revoked = true;
     if (mutation === "wrong-source") record.source.repository = "fork/Deepzora";

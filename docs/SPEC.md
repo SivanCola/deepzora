@@ -1095,9 +1095,9 @@ args    = []
 # headers = { Authorization = "Bearer ${STRIPE_KEY}" }   # ${VAR} / ${VAR:-default} expanded
 ```
 
-The native CLI updater always installs the latest strict `vX.Y.Z` official
-release. Legacy channel configuration and arguments remain parseable during
-1.x, resolve to the official release, and are omitted on subsequent writes.
+Deepzora Desktop updates its bundled tools with the application. Standalone
+CLI upgrades ended after v0.0.10. Old CLI channel settings have no effect on
+Desktop's startup update preference.
 
 The executor tracks an adaptive progress lease while a todo is active. A new
 completion, unique successful read, command, or mutation renews the lease;
@@ -1194,10 +1194,10 @@ behavior. The escape-prompt and broader OS support are Phase 1's remainder (§9)
 
 ## 8. Distribution
 
-- Build: `CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=$(VERSION)" -o deepzora ./cmd/deepzora`
-- Cross matrix: `darwin|linux|windows` × `amd64|arm64`.
-- Version injected via ldflags (`git describe --tags --always`).
-- Install: prebuilt binary / `go install` / future `brew tap`.
+- `scripts/desktop-build.sh` packages the Electron app, the Go service and its bundled command-line tools.
+- The release matrix covers macOS (Apple Silicon, Intel and universal), Windows (x64 and ARM64) and Linux (x64).
+- Starting with v0.0.11, publish one `desktop-vX.Y.Z` release per version. Keep the `vX.Y.Z` tag for older clients.
+- Publish the verified downloads and update manifest through [R2](R2_DOWNLOAD_MIRROR.md) with GitHub as fallback. See the [release handbook](RELEASE_HANDBOOK.md).
 
 ## 9. Roadmap (not in current scope)
 

@@ -166,20 +166,14 @@ html[lang=zh-CN] .hero h1{font-size:75px;line-height:1.3;letter-spacing:-.045em;
 .text-link{display:inline-flex;align-items:center;gap:9px;color:var(--accent);font-size:12px;font-weight:550;margin-top:20px}
 .text-link .icon{width:15px;height:15px;transition:transform .2s}
 .text-link:hover .icon{transform:translateX(3px)}
-.terminal-feature{background:#fff}
-.terminal-window{background:#fff;color:#34363a;margin:23px 0 0;border:1px solid var(--line);border-radius:7px;overflow:hidden;min-height:226px}
-.terminal-bar{padding:11px 14px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);font-size:9px;color:#73767c}
-.terminal-bar>span{display:flex;align-items:center;gap:6px}
-.terminal-bar .icon{width:12px;height:12px}
-.terminal-bar button{background:transparent;color:#62666d;font-size:8px;display:flex;align-items:center;gap:5px;padding:0}
-.terminal-content{padding:18px 17px 23px;font-family:var(--mono);font-size:10px;line-height:2}
-.terminal-content .terminal-comment{color:#878a90;font-size:8px}
-.terminal-content pre{font:inherit;margin:10px 0}
-.terminal-content p:not(.terminal-comment){color:#34363a;font-size:9px;line-height:2;overflow-wrap:anywhere}
-.terminal-prompt{color:var(--accent);margin-right:9px;user-select:none}
-.terminal-string{color:#6e7279}
-.terminal-rule{height:1px;background:var(--line);margin-block:15px}
-.terminal-cursor{display:block;width:6px;height:12px;background:var(--accent);margin-top:7px;animation:none}
+.example-task{margin-top:20px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.example-task-bar,.example-task-bar>span,.example-task-bar button{display:flex;align-items:center;gap:7px;font-size:12px}
+.example-task-bar{padding:6px 10px 6px 18px;justify-content:space-between;border-bottom:1px solid var(--line);color:#60636a}
+.example-task-bar .icon{width:15px;height:15px}
+.example-task-bar button{min-height:36px;padding:0 9px;background:transparent;color:#34363a;border-radius:6px}
+.example-task-bar button:hover{background:#f5f5f5}
+.example-task p{padding:19px;font-size:14px;line-height:1.85;color:#34363a;user-select:text}
+.copy-status:not(.sr-only):not(:empty){display:block;padding:0 19px 14px;color:#983c06;font-size:12px}
 .extensions{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px;border-bottom:0;padding:45px 0 0;grid-column:1 / -1}
 .extensions h3{font-size:25px;margin-top:13px;letter-spacing:-.045em}
 .extensions p:not(.eyebrow){font-size:12px;line-height:1.9;margin-top:13px;max-width:410px}
@@ -355,11 +349,6 @@ html[lang=zh-CN] .hero h1{font-size:62px}
 .workflow-grid>article{padding:0;border:0;border-radius:0}
 .workflow-grid h3{font-size:23px}
 .workflow-grid>article>p:not(.eyebrow){font-size:11px;min-height:66px}
-.terminal-window{margin-inline:-5px;background:#fff;color:#34363a;border:1px solid var(--line);border-radius:7px;margin:23px 0 0}
-.terminal-content{padding-inline:13px;font-size:8px}
-.terminal-content .terminal-comment{font-size:7px;color:#878a90}
-.terminal-content p:not(.terminal-comment){font-size:7px;color:#34363a}
-.terminal-bar button{font-size:7px;color:#62666d}
 .extensions{grid-template-columns:1fr;gap:35px;padding-block:50px 40px;grid-column:1 / -1;border-bottom:0;padding:45px 0 0}
 .extensions h3{font-size:25px}
 .extension-tokens{max-width:430px;width:100%;justify-self:center}
@@ -472,12 +461,6 @@ html[lang=zh-CN] .hero h1{font-size:48px;line-height:1.32;letter-spacing:-.045em
 .workflow-grid h3{font-size:24px}
 .workflow-grid>article>p:not(.eyebrow){font-size:12px;min-height:0}
 .text-link{font-size:11px;margin-top:17px;color:var(--accent)}
-.terminal-window{margin-top:27px;min-height:226px;background:#fff;color:#34363a;border:1px solid var(--line);border-radius:7px;margin:23px 0 0}
-.terminal-content{font-size:10px;padding:17px 15px}
-.terminal-content .terminal-comment{font-size:8px;color:#878a90}
-.terminal-content p:not(.terminal-comment){font-size:8px;color:#34363a}
-.terminal-bar{font-size:9px;color:#73767c;border-bottom:1px solid var(--line)}
-.terminal-bar button{font-size:8px;color:#62666d}
 .extensions{gap:30px;padding-block:40px 35px;grid-column:1 / -1;border-bottom:0;padding:45px 0 0}
 .extensions h3{font-size:23px}
 .extensions p:not(.eyebrow){font-size:11px}

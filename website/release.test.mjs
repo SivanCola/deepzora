@@ -7,6 +7,7 @@ import { loadRelease, loadVerifiedRelease, sha256, validateRelease, versionAtLea
 const snapshot = JSON.parse(await readFile(new URL('./src/release.json', import.meta.url), 'utf8'));
 function fixture(version = '0.0.10') {
   const release = JSON.parse(JSON.stringify(snapshot).replaceAll('0.0.2', version));
+  if (versionAtLeast(version, '0.0.11')) release.files = release.files.filter(file => file.tag.startsWith('desktop-'));
   const bytes = JSON.stringify(release);
   const pointer = { schema: 1, version, sourceSHA: release.sourceSHA, inventory: { url: `https://downloads.deepzora.app/desktop/desktop-v${version}/mirror.json`, size: Buffer.byteLength(bytes), sha256: sha256(bytes) } };
   const calls = [];
@@ -18,13 +19,16 @@ function fixture(version = '0.0.10') {
 }
 
 test('a verified newer release builds both languages and every download from the same inventory', async () => {
-  const f = fixture();
+  const f = fixture('0.0.11');
   const release = await build({ env: { CF_PAGES: '1', CF_PAGES_BRANCH: 'main', CF_PAGES_COMMIT_SHA: 'a'.repeat(40) }, fetcher: f.fetcher });
-  assert.equal(release.version, '0.0.10');
+  assert.equal(release.version, '0.0.11');
+  assert.equal(release.files.length, 23);
+  assert(release.files.every(file => file.tag === 'desktop-v0.0.11'));
   assert.equal(f.calls.length, 2);
   for (const page of ['index.html', 'en/index.html']) {
     const html = await readFile(`${dist}/${page}`, 'utf8');
-    assert.match(html, /v0\.0\.10/);
+    assert.match(html, /v0\.0\.11/);
+    assert.doesNotMatch(html, /npm (?:i|install) -g|brew install|\/cli\/v|@sivancola\/deepzora|Portable\.zip/);
     assert.doesNotMatch(html, /desktop-v0\.0\.2/);
     for (const file of release.files.filter(file => /\.(dmg|exe|deb)$/.test(file.name))) assert(html.includes(file.url));
   }
@@ -32,6 +36,17 @@ test('a verified newer release builds both languages and every download from the
   assert.equal(metadata.version, release.version);
   assert.equal(metadata.commitSHA, 'a'.repeat(40));
   assert.deepEqual(metadata.files, release.files);
+});
+
+test('older inventories remain readable and a Desktop-only inventory must be complete', async () => {
+  const old = fixture('0.0.10');
+  assert.equal((await loadVerifiedRelease(old)).files.length, 30);
+  const { release } = fixture('0.0.11');
+  const archive = JSON.parse(JSON.stringify(old.release.files.at(-1)).replaceAll('0.0.10', release.version));
+  assert.throws(() => validateRelease({ ...release, files: [...release.files, archive] }), /Invalid R2 URL/);
+  for (const name of ['latest.json', 'Deepzora-0.0.11-macOS-x64.zip', 'Deepzora-0.0.11-Windows-arm64-Setup.exe.minisig']) {
+    assert.throws(() => validateRelease({ ...release, files: release.files.filter(file => file.name !== name) }), /Missing download/);
+  }
 });
 
 test('local and PR previews stay offline; production fails closed instead of falling back', async () => {

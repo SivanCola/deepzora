@@ -11,7 +11,7 @@ const DESKTOP_DOC = /^(?:desktop\/(?:AGENTS|README)\.md|desktop\/electron\/READM
 // The website and report-ingest surfaces have their own path-filtered workflows.
 const OWN_WORKFLOW_SURFACE = String.raw`website\/|supabase\/|scripts\/configure-report-ingest-token\.mjs$|\.github\/workflows\/(?:website|supabase-reports)\.yml$`;
 const ROOT_UNRELATED = new RegExp(String.raw`^(?:docs\/|release-notes\/|desktop\/|workers\/|${OWN_WORKFLOW_SURFACE})`);
-const KNOWN_INDEPENDENT = new RegExp(String.raw`^(?:docs\/|release-notes\/|workers\/|npm\/|tools\/|${OWN_WORKFLOW_SURFACE})`);
+const KNOWN_INDEPENDENT = new RegExp(String.raw`^(?:docs\/|release-notes\/|workers\/|tools\/|${OWN_WORKFLOW_SURFACE})`);
 const ROOT_TOOLING = /^(?:Makefile|\.golangci[^/]*)$/;
 const SHARED_SERVICE_GO = /^desktop\/(?:[^/]+\.go|go\.(?:mod|sum)$|internal\/)/;
 const WEB_SURFACE = /^(?:scripts\/(?:build-web-ui\.mjs|test-web-workspace\.py)|desktop\/(?:web[^/]*\.go|service(?:_test)?\.go)|internal\/(?:weboptions\/|cli\/web\.go))/;
@@ -19,7 +19,7 @@ const FRONTEND = /^desktop\/frontend\//;
 const DESKTOP_MANIFEST = /^(?:desktop\/(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc)|desktop\/frontend\/(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.node-version|vite\.config\.[cm]?[jt]s|tsconfig[^/]*\.json))$/;
 const ELECTRON = /^(?:desktop\/electron\/|desktop\/(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$)/;
 const PACKAGING = /^(?:desktop\/(?:packaging\/|build\/|internal\/upgradefixture\/|cmd\/windows-upgrade-fixture\/)|scripts\/(?:desktop-build|package-windows-desktop|install-nsis|check-windows-uninstaller|finalize-windows-signed-candidate|test-windows-(?:installer-startup|startup-recovery|upgrade-startup|legacy-update)|windows-(?:upgrade-ui-evidence|acceptance-environment))\b)/;
-const RELEASE_CONTROL = /^(?:\.github\/workflows\/release[^/]*\.yml|scripts\/(?:release|resolve-release-candidate|validate-release-candidate|build-release-cli-candidate|publish-homebrew-cask|desktop-release-artifacts|finalize-windows-signed-candidate|verify-release-artifact-archive|verify-release-tag-identity|verify-stable-release-artifacts)[^/]*|npm\/publish(?:-candidate)?(?:\.test)?\.mjs)$/;
+const RELEASE_CONTROL = /^(?:\.github\/workflows\/release[^/]*\.yml|scripts\/(?:fixtures\/desktop-release|release|resolve-release-candidate|validate-release-candidate|publish-github-update-pointer|publish-desktop-github-release|desktop-release-artifacts|desktop-release-files|finalize-windows-signed-candidate|verify-release-artifact-archive|verify-release-tag-identity|verify-stable-release-artifacts)[^/]*)$/;
 const DESKTOP_GO = /^(?:desktop\/(?:[^/]+\.go|go\.(?:mod|sum)|cmd\/|internal\/)|internal\/|cmd\/|go\.(?:mod|sum)$)/;
 const SDK = /^internal\/extension\//;
 const WINDOWS_BUILTIN = /^(?:internal\/(?:tool\/builtin\/|tool\/tool\.go$|sandbox\/|permission\/|permissionpreset\/)|scripts\/windows-pr-contract-tests(?:\.test)?\.mjs$)/;

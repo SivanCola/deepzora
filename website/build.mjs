@@ -17,7 +17,9 @@ export async function build({ env = process.env, fetcher = fetch } = {}) {
   await cp(resolve(root, 'public'), dist, { recursive: true });
   const stylesheet = await readFile(resolve(dist, 'styles.css'));
   const stylesheetURL = `/styles.css?v=${createHash('sha256').update(stylesheet).digest('hex').slice(0, 12)}`;
-  for (const t of Object.values(content)) await writeFile(resolve(dist, t.path === '/' ? 'index.html' : 'en/index.html'), renderPage(t, release, stylesheetURL));
+  const script = await readFile(resolve(dist, 'app.js'));
+  const scriptURL = `/app.js?v=${createHash('sha256').update(script).digest('hex').slice(0, 12)}`;
+  for (const t of Object.values(content)) await writeFile(resolve(dist, t.path === '/' ? 'index.html' : 'en/index.html'), renderPage(t, release, stylesheetURL, scriptURL));
   await writeFile(resolve(dist, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://deepzora.app/sitemap.xml\n');
   await writeFile(resolve(dist, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://deepzora.app/</loc></url><url><loc>https://deepzora.app/en/</loc></url></urlset>\n');
   await writeFile(resolve(dist, 'release.json'), `${JSON.stringify({ ...release, builtAt: new Date().toISOString(), commitSHA: env.CF_PAGES_COMMIT_SHA || null }, null, 2)}\n`);

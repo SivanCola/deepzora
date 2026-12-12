@@ -2,7 +2,7 @@
 // run cannot prove server-side ruleset authorization, so read the live policy.
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 
 const repository = "SivanCola/deepzora";
 
@@ -22,7 +22,7 @@ export function verifyIdentity({ actor, repo, rulesets, expectedActor, expectedI
   if (expectedID && String(actor.id) !== String(expectedID)) throw new Error("Release tag identity changed after preflight");
   if (repo.full_name !== repository || repo.permissions?.push !== true) throw new Error("Release tag identity cannot push to the official repository");
   if (!Array.isArray(rulesets)) throw new Error("Missing repository rulesets");
-  const refs = [`v${version}`, `npm-v${version}`, `desktop-v${version}`].map(tag => `refs/tags/${tag}`);
+  const refs = [`v${version}`, `desktop-v${version}`].map(tag => `refs/tags/${tag}`);
   const checked = [];
   for (const rule of rulesets) {
     if (!["active", "evaluate", "disabled"].includes(rule.enforcement)) throw new Error("Unknown ruleset enforcement");
@@ -43,7 +43,7 @@ export function verifyIdentity({ actor, repo, rulesets, expectedActor, expectedI
   return { actor: actor.login, actorID: String(actor.id), rulesets: checked };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isReleaseEntrypoint(import.meta)) {
   if (!process.env.GH_TOKEN) throw new Error("RELEASE_TAG_TOKEN is required; the default Actions token is not a release identity");
   if (process.env.GITHUB_ACTIONS === "true" && (process.env.GITHUB_REPOSITORY !== repository || process.env.GITHUB_REF !== "refs/heads/main" || process.env.GITHUB_REF_PROTECTED !== "true")) throw new Error("Release identity checks require protected official main");
   const api = endpoint => JSON.parse(execFileSync("gh", ["api", endpoint], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }));

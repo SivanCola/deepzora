@@ -11,7 +11,7 @@ test("releases are reviewed baselines chained to the first release, resolved acr
   catalog.releases.slice(0, -1).forEach((release, index) =>
     assert.equal(release.previousRelease, catalog.releases[index + 1].version));
   for (const release of catalog.releases) {
-    for (const prefix of ["v", "desktop-v", "npm-v"]) {
+    for (const prefix of release.builds.npm ? ["v", "desktop-v", "npm-v"] : ["v", "desktop-v"]) {
       assert.equal(releaseForVersion(catalog, `${prefix}${release.version}`).status, "reviewed");
     }
     for (const lang of ["en", "zh"]) {
@@ -45,18 +45,49 @@ test("validation enforces bilingual notes, targets and current build identities"
     [r => { r.title.zh = ""; }, /title.zh/],
     [r => { delete r.targetingVersion; }, /targetingVersion/],
     [r => { r.highlights[0].targets = ["cli", "desktop"]; }, /canonical order/],
-    [r => { r.builds.npm = "1.0.1"; }, /builds.npm/],
+    [r => { r.builds.desktop = "v0.0.0"; }, /builds.desktop/],
     [r => { r.channel = "prerelease"; }, /channel/],
   ]) {
     const next = structuredClone(catalog); change(next.releases[0]);
     assert.throws(() => validateCatalog(next), expected);
   }
-  const first = catalog.releases.at(-1);
-  const next = structuredClone(first);
-  Object.assign(next, { version: "1.0.1", releaseId: "1.0.1", baseVersion: "1.0.1", builds: {cli:"v1.0.1", desktop:"v1.0.1", npm:"1.0.1"} });
-  assert.throws(() => validateCatalog({schemaVersion:1,releases:[next, first]}), /previousRelease/);
-  next.previousRelease = "0.0.1";
-  assert.doesNotThrow(() => validateCatalog({schemaVersion:1,releases:[next, first]}));
+});
+
+test("Desktop releases require only the Desktop build and publish bilingual notes and an event under the Desktop tag", async () => {
+  const catalog = await loadCatalog();
+  const next = structuredClone(releaseForVersion(catalog, "0.0.7"));
+  const version = "0.0.11";
+  Object.assign(next, { version, releaseId: version, baseVersion: version, builds: { desktop: `v${version}` } });
+  next.links.github = `https://github.com/SivanCola/deepzora/releases/tag/desktop-v${version}`;
+  delete next.previousRelease;
+  const history = catalog.releases.filter(r => r.version.match(/^0\.0\.(?:[1-9]|10)$/));
+  const validate = release => validateCatalog({ schemaVersion: 1, releases: [release, ...history] });
+  assert.throws(() => validate(next), /previousRelease/);
+  next.previousRelease = "0.0.10";
+  const checked = validate(next);
+  assert.equal(releaseForVersion(checked, "desktop-v0.0.11"), next);
+  assert.throws(() => releaseForVersion(checked, "npm-v0.0.11"), /no npm/);
+  for (const lang of ["en", "zh"]) {
+    const text = renderGitHubRelease(next, lang);
+    assert.match(text, /desktop-v0\.0\.11\/LICENSE/);
+    assert.doesNotMatch(text, /CLI updates|CLI 端更新|CLI 用户| · CLI \d/);
+  }
+  for (const change of [
+    entry => { entry.builds.npm = version; }, entry => { entry.builds.cli = `v${version}`; },
+    entry => { entry.builds.desktop = "v0.0.10"; }, entry => { entry.highlights[0].targets = ["desktop", "cli"]; },
+    entry => { entry.links.github = entry.links.github.replace("desktop-v", "v"); },
+  ]) {
+    const copy = structuredClone(next);
+    change(copy);
+    assert.throws(() => validate(copy));
+  }
+  const event = {
+    schemaVersion: 1, releaseId: version, channel: "stable", candidateSha: "a".repeat(40),
+    publishedAt: "2026-12-12T00:00:00Z", releaseNotesUrl: next.links.github + "/", builds: next.builds,
+  };
+  assert.doesNotThrow(() => validateReleaseEvent(event, next));
+  assert.throws(() => validateReleaseEvent({ ...event, builds: { ...next.builds, npm: version } }, next), /build set/);
+  assert.throws(() => validateReleaseEvent({ ...event, releaseNotesUrl: event.releaseNotesUrl.replace("desktop-v", "v") }, next), /URL/);
 });
 
 test("publication evidence binds the reviewed version and candidate", async () => {

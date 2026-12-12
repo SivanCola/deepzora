@@ -7,6 +7,9 @@ on:
       - "scripts/release-notes*.mjs"
       - "scripts/release-credits*.mjs"
       - "scripts/release-event.mjs"
+      - "scripts/desktop-release-files.mjs"
+      - "scripts/release-entrypoint.mjs"
+      - "scripts/desktop-downloads.mjs"
 
 permissions:
   contents: read

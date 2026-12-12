@@ -23,9 +23,6 @@ Deepzora 在自己的仓库独立维护，采用 [MIT 许可证](../LICENSE)。�
 | Windows home / 数据目录 | `%APPDATA%/deepzora` |
 | Explicit home / 自定义目录 | `DEEPZORA_HOME`, `DEEPZORA_STATE_HOME`, `DEEPZORA_CACHE_HOME` |
 | Project settings / 项目设置 | `.deepzora/`, `deepzora.toml`, `DEEPZORA.md` |
-| npm root / npm 主包 | `@sivancola/deepzora` |
-| npm platform packages / 平台包 | `@sivancola/deepzora-cli-{darwin,linux,win32}-{arm64,x64}` |
-| Homebrew release tap / 发布 tap | `SivanCola/homebrew-deepzora` |
 
 ## Current version baseline / 当前版本基线
 
@@ -101,10 +98,12 @@ CI 对 `main` 的推送和 PR 生效，不需要发布凭据。正式发布前�
 Configure the following in this repository's Actions settings, using your own
 accounts and keys. Never copy credentials from the upstream project.
 
-For the standard release pipeline, create the separate `SivanCola/homebrew-deepzora`
-repository and obtain publishing rights for the npm `@sivancola` user or organization.
-普通 CI 和本次代码推送不需要这些发布凭据；首次正式发布前需要准备自有 tap 仓库、npm scope、
-签名证书，以及下表中的 Secrets 和 Variables。
+Starting with v0.0.11 only Desktop ships. The existing npm packages and
+Homebrew tap are archives. No registry or tap publishing credentials are used.
+Node and pnpm remain part of the Desktop and website build toolchain.
+
+从 v0.0.11 起只发布桌面版。历史 npm 包和 Homebrew tap 保留原样，流程不再读取其发布凭据。
+构建桌面前端和官网仍使用 Node 及相关工具。
 
 | Secret / 凭据 | Required for / 用途 |
 | --- | --- |
@@ -115,8 +114,6 @@ repository and obtain publishing rights for the npm `@sivancola` user or organiz
 | `APPLE_API_KEY_P8` | Base64 App Store Connect API private key / 公证 API 私钥 |
 | `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` | Notarization identity / 公证 API 身份 |
 | `CERTUM_USERNAME`, `CERTUM_OTP_URI`, `CERTUM_KEY_ID` | Your Certum SimplySign account, OTP URI and certificate SHA-1 thumbprint / Windows 签名 |
-| `NPM_TOKEN` | Publishing rights for the seven `@sivancola/deepzora*` packages / npm 发布权限 |
-| `HOMEBREW_TAP_TOKEN` | Write access to your separate `homebrew-deepzora` tap / 自有 tap 写入权限 |
 | `RELEASE_TAG_TOKEN` | Dedicated token allowed by your tag rules and allowed to read attestations / 发布标签身份 |
 
 ### Release identity and protection rules / 发布身份和保护规则
@@ -148,7 +145,8 @@ requires zero external PR approvals; CI and conversation resolution still apply.
 汇总项，覆盖它依赖的 Go、前端、浏览器、原生和打包任务。单人维护模式不强制他人
 批准 PR，但仍要求 CI 和讨论解决。
 
-Two active tag rulesets cover `v*`, `npm-v*`, and `desktop-v*`. The creation
+The two tag rulesets must cover `desktop-v*` and `v*`. Keep existing protections
+for archived tags. The creation
 ruleset authorizes only the `SivanCola` user to create matching tags. A separate
 immutable ruleset blocks all updates and deletions with no bypass actors,
 including the publisher. This permits atomic first publication without granting
@@ -167,67 +165,6 @@ Credential and policy setup does not publish tags, packages, or releases.
 `release` 仅允许 `main` 分支部署，由 `SivanCola` 人工审批。单人维护时允许批准
 自己发起的流程，但仍需明确手动批准；管理员不能跳过环境审批。增加第二位维护者后，
 可开启禁止自审和独立 PR 审批。配置凭据与规则本身不会创建发布标签或发布软件。
-
-### npm account and token / npm 账号与 Token
-
-The npm user `sivancola` owns the personal scope `@sivancola`; a separate npm
-organization is not needed for the configured seven public CLI packages. Save a
-dedicated granular access token as the repository Actions secret `NPM_TOKEN` in
-`SivanCola/deepzora`. Limit package access to the `@sivancola` scope for initial
-publication, leave organization access disabled, and set an expiration. Scope
-access covers its current and future packages; after the first real release, a
-replacement token can instead select only the seven Deepzora packages.
-
-npm 账号 `sivancola` 的个人 scope 是 `@sivancola`，当前七个公开 CLI 包无需另建组织。
-创建专用 granular access token，并保存在 Deepzora 仓库的 `NPM_TOKEN` Secret。
-首次发布前可只授权 `@sivancola` scope，组织权限保持 No access，并设置有效期。
-scope 授权涵盖其中现有及未来的包；首次真实发布后，可换成仅授权七个 Deepzora 包的 Token。
-
-The current publisher runs `npm publish` and manages dist-tags. It requires
-**Read and write (publish and stage)**; a **stage only** token cannot publish new
-versions through this workflow. Unattended token-based publication requires
-explicit authorization for the token's **Bypass two-factor authentication**
-permission. This permission applies to that token's package automation, not a
-request to disable account 2FA. Never commit or paste the token into chat.
-
-现有工作流直接执行 `npm publish` 并管理 dist-tags，需选择
-`Read and write (publish and stage)`。`stage only` 无法完成这条流程的新版本发布。
-无人值守的 Token 发布还需明确授权该 Token 的 `Bypass two-factor authentication`；
-这不是关闭账号 2FA。不要把 Token 提交进代码或贴到聊天中。
-
-npm has announced removal of direct publication with granular access tokens in
-January 2027. Before that transition, migrate the release workflow to trusted
-publishing or staged publishing; renewing this token alone will not preserve the
-current direct-publish behavior. Configuring credentials does not publish or
-reserve a package. See [npm token documentation](https://docs.npmjs.com/about-access-tokens/)
-and [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
-
-npm 已公告将在 2027 年 1 月停止 granular token 的新版本直发能力；届时需要将
-发布流程迁移到 trusted publishing 或 staged publishing，仅续期 Token 无法解决。
-配置凭据不会发布或占用 npm 包名。
-
-### Homebrew token / Homebrew 专用 Token
-
-Use a fine-grained GitHub personal access token owned by `SivanCola`, restricted
-to **only** `SivanCola/homebrew-deepzora`, with **Contents: Read and write** and the
-automatically required **Metadata: Read-only** permission. No account, Actions,
-administration, or workflow permission is needed. Set an expiration (for example,
-90 days) and replace the secret before it expires. Save the token as the repository
-Actions secret `HOMEBREW_TAP_TOKEN` in **SivanCola/deepzora**, where the release
-workflows run. Do not save it in the tap repository or commit it to either repository.
-
-创建 fine-grained PAT：资源所有者选 `SivanCola`，只选 `homebrew-deepzora` 仓库；
-权限仅需 `Contents: Read and write` 和自动附带的 `Metadata: Read-only`。
-设置有效期，在过期前更换 Deepzora 仓库中的 Secret。凭据保存在
-`SivanCola/deepzora` 的 Settings → Secrets and variables → Actions，名称为
-`HOMEBREW_TAP_TOKEN`，不要贴到聊天或提交进代码。
-
-The tap's `main` branch must exist. The first stable release creates
-`Casks/deepzora.rb`; later releases update that file. A tap with only a README and
-license is ready for setup but does not offer an installable cask yet.
-
-tap 需要已有 `main` 分支。首次正式稳定发布会创建 `Casks/deepzora.rb`，之后更新
-该文件；仅完成 tap 和 Token 配置时，还不能通过 Homebrew 安装尚未发布的版本。
 
 Repository Variables / 仓库变量:
 
@@ -280,22 +217,16 @@ macOS 公证与 Windows 代码签名仍需各自的凭据。
 
 ## GitHub updates / GitHub 更新
 
-All releases and update artifacts use `SivanCola/deepzora`. The CLI reads
-`cli-latest.json` from GitHub latest, falling back to the repository's Releases
-API. Desktop clients containing the R2 transport read the unchanged official
-manifest from `https://downloads.deepzora.app/desktop/latest.json`, with GitHub
-latest as fallback. Their package/signature downloads also prefer exact
-immutable R2 paths, falling back to GitHub while retaining Minisign and SHA-256
-verification. Older clients continue to use GitHub. Stable
-promotion validates the Desktop manifest, attaches both pointers to the matching
-CLI release, and attaches the CLI pointer to the Desktop release before marking
-Desktop latest. The repository sidebar therefore opens the Desktop downloads.
-Recovery cannot move latest backward or overwrite a conflicting immutable manifest.
+Publish signed assets and the Stable `latest.json` manifest on the
+`desktop-vX.Y.Z` release in `SivanCola/deepzora`. The annotated `vX.Y.Z` tag
+links older clients to that release. Updates prefer
+`https://downloads.deepzora.app/desktop/latest.json` and immutable R2 files,
+with GitHub latest and GitHub downloads as fallback. Both sources require
+Minisign and SHA-256 checks. Recovery preserves newer pointers.
 
-发布与更新不依赖上游域名。新版桌面客户端优先使用已验证的 R2 镜像，失败时回退
-GitHub；CLI 和旧版桌面客户端保留 GitHub 更新渠道。完成正式发布后，GitHub latest 同时
-提供 CLI 与桌面更新指针，仓库首页默认展示 Desktop Release；恢复旧版本不会回退
-最新版本或覆盖冲突文件。
+桌面应用及内置工具统一更新。GitHub latest 指向桌面 Release，应用优先从已验证的
+R2 镜像获取更新，失败时回退到 GitHub。两个渠道均要求 Minisign 和 SHA-256 校验。
+旧客户端仍可通过兼容标签找到新版本说明。恢复不会覆盖更新的指针。
 
 `GITHUB_TOKEN` is provided by GitHub automatically. Optional maintenance secrets
 are `DEEPSEEK_API_KEY` (live E2E and AI issue labels), `ACKNOWLEDGMENTS_TOKEN`
@@ -318,7 +249,7 @@ Crash/metrics uploads are disabled until explicitly configured via
 upstream collector or guessed Deepzora domain is contacted by default.
 
 崩溃报告仍可本地保存；未配置自有服务时不上传。此代码修改不等于发布已签名软件：
-证书、npm/tap 权限、受保护分支及跨平台正式产物验收须在首次发布前完成。
+证书、受保护分支及跨平台正式产物验收须在首次发布前完成。
 
 ## Deepzora rename and CI / 改名与 CI
 
@@ -327,10 +258,10 @@ Pages; see [website configuration](../website/README.md). GitHub remains the
 canonical release source, with verified downloads and the App update mirror on
 `downloads.deepzora.app`; see [the mirror runbook](R2_DOWNLOAD_MIRROR.md).
 
-Root and desktop Go modules, commands, npm package names, installers, app ID,
-project files, user directories, protocol handlers, release links, and tap links
+Root and desktop Go modules, commands, installers, app ID,
+project files, user directories, protocol handlers, and release links
 use Deepzora. The existing independent MINISIGN public key is retained byte for
-byte. Secret names and the owner scope `@sivancola` remain unchanged.
+byte.
 
 明确导入的旧 Deeper 会话及 `deeper-plugin.json` / `deeper.io/plugin/v2`
 仍可读取；新数据使用 Deepzora 标识，不自动搬迁旧用户目录。中断的 Deeper

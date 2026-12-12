@@ -80,15 +80,23 @@
   switchOS(document.querySelector(`[data-os="${os}"]`));
 
   const copy = document.querySelector('[data-copy]');
+  const copyStatus = document.querySelector('#copy-status');
+  let copyTimer;
   copy.addEventListener('click', async () => {
-    const status = document.querySelector('#copy-status');
+    window.clearTimeout(copyTimer);
+    copyStatus.textContent = '';
+    const label = copy.querySelector('span');
+    label.textContent = t.copy;
     try {
-      await navigator.clipboard.writeText(document.querySelector('#copy-command-source').content.textContent);
-      copy.querySelector('span').textContent = t.copied;
-      copy.setAttribute('aria-label', t.copied);
-      status.textContent = t.copied;
-      window.setTimeout(() => { copy.querySelector('span').textContent = t.copy; copy.setAttribute('aria-label', t.copy); }, 2200);
-    } catch { status.textContent = t.copyFailed; copy.querySelector('span').textContent = t.copyFailed; }
+      await navigator.clipboard.writeText(document.querySelector('#example-task-text').textContent);
+      label.textContent = t.copied;
+      copyStatus.textContent = t.copied;
+      copyStatus.classList.add('sr-only');
+      copyTimer = window.setTimeout(() => { label.textContent = t.copy; }, 2200);
+    } catch {
+      copyStatus.classList.remove('sr-only');
+      copyStatus.textContent = t.copyFailed;
+    }
   });
 
   const menu = document.querySelector('.menu-toggle'), mobileNav = document.querySelector('#mobile-nav');
