@@ -2,7 +2,7 @@
 
 Local-first Chinese / English product website. Static HTML, CSS and JavaScript; no runtime dependencies or credentials. Uses the current Deepzora brand assets and a clearly labeled interactive workflow illustration.
 
-Presentation uses a pure white background, neutral gray typography and borders, and orange for primary actions and selection. The page keeps one workflow illustration and focuses on features, a copyable desktop task, downloads, FAQ, and documentation.
+The home page introduces the desktop app with a single download action and a three-part example. Visitors can explore a code change, an AI teammate handoff and its test results. The example uses fixed sample data. Short sections cover model choice, Team, change review, desktop downloads, a copyable first task and common questions.
 
 ## Preview
 
@@ -51,9 +51,9 @@ To roll back website code, select an earlier successful production deployment in
 
 ## Downloads
 
-`src/release.json` is an offline preview and PR-validation snapshot for desktop v0.0.2, obtained from:
+`src/release.json` is the offline preview and PR-validation snapshot for desktop v0.0.10. The verified inventory comes from
 
-https://downloads.deepzora.app/desktop/desktop-v0.0.2/mirror.json
+https://downloads.deepzora.app/desktop/desktop-v0.0.10/mirror.json
 
 Download buttons point directly to versioned R2 objects on `downloads.deepzora.app`. macOS architectures, Windows x64/ARM64 installers, and Linux x64 packages are explicit choices. Windows portable links are hidden, including when rendering older release inventories. From v0.0.8 the legacy ZIP names remain only as small text notices for strict older updater manifests; they contain no application. Full inventory and GitHub release links provide verification files. The build validates URLs, sizes, checksums, and required package names; it does not rehash large remote binaries.
 
@@ -72,10 +72,12 @@ Use the default offline build for local development and PR previews. A deliberat
 
 ## Content and assets
 
-- `src/content.mjs`: Chinese / English copy.
-- `src/page.mjs`: semantic HTML and release download rendering.
-- `public/styles.css`, `public/app.js`: responsive presentation and interactions.
+- `src/content.mjs` contains Chinese and English copy.
+- `src/page.mjs` renders the page and the seven desktop download links.
+- `src/demo.mjs` and `src/icons.mjs` render the sample workspace and icons.
+- `src/ribbon.mjs` generates a decorative SVG at build time.
+- `public/styles.css` and `public/app.js` provide responsive presentation and keyboard-accessible interactions.
 - Brand files copied from the repository's current desktop branding.
 - Manrope is bundled locally under the SIL Open Font License; see `public/assets/Manrope-OFL.txt`. No Google Fonts requests at runtime.
 
-No analytics, cookies, provider calls, or API-key collection. The browser detects the operating system locally to select a download tab. Users choose their architecture. The example task is copied only on request.
+No analytics, cookies, provider calls, or API-key collection. The browser detects the operating system locally to select a download tab. Visitors can also pick a platform below the main action and choose their architecture. With JavaScript disabled, all seven downloads are visible. The example task is copied only on request.

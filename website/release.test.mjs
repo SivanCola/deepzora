@@ -6,7 +6,7 @@ import { loadRelease, loadVerifiedRelease, sha256, validateRelease, versionAtLea
 
 const snapshot = JSON.parse(await readFile(new URL('./src/release.json', import.meta.url), 'utf8'));
 function fixture(version = '0.0.10') {
-  const release = JSON.parse(JSON.stringify(snapshot).replaceAll('0.0.2', version));
+  const release = JSON.parse(JSON.stringify(snapshot).replaceAll(snapshot.version, version));
   if (versionAtLeast(version, '0.0.11')) release.files = release.files.filter(file => file.tag.startsWith('desktop-'));
   const bytes = JSON.stringify(release);
   const pointer = { schema: 1, version, sourceSHA: release.sourceSHA, inventory: { url: `https://downloads.deepzora.app/desktop/desktop-v${version}/mirror.json`, size: Buffer.byteLength(bytes), sha256: sha256(bytes) } };

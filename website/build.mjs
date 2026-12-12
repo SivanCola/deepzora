@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { content } from './src/content.mjs';
 import { renderPage } from './src/page.mjs';
+import { ribbon } from './src/ribbon.mjs';
 import { loadRelease } from './release.mjs';
 export { validateRelease } from './release.mjs';
 
@@ -15,6 +16,7 @@ export async function build({ env = process.env, fetcher = fetch } = {}) {
   await rm(dist, { recursive: true, force: true });
   await mkdir(resolve(dist, 'en'), { recursive: true });
   await cp(resolve(root, 'public'), dist, { recursive: true });
+  await writeFile(resolve(dist, 'assets/ribbon.svg'), ribbon());
   const stylesheet = await readFile(resolve(dist, 'styles.css'));
   const stylesheetURL = `/styles.css?v=${createHash('sha256').update(stylesheet).digest('hex').slice(0, 12)}`;
   const script = await readFile(resolve(dist, 'app.js'));
