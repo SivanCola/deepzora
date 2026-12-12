@@ -23,9 +23,10 @@ type Labeled struct{ Label, Value string }
 var registered struct {
 	sync.Mutex
 	held     map[Labeled]struct{}
-	sources  map[string]func() []Labeled
+	sources  map[string]*valueSource
 	snapshot *Mask
 	epoch    uint64
+	scan     uint64
 }
 
 // WatchValues adds a source read on every Masker call, so masking follows the
@@ -34,12 +35,7 @@ var registered struct {
 // forgets a value a source once answered: a value handed out may sit in any
 // transcript, and forgetting it would unmask every copy at once.
 func WatchValues(key string, src func() []Labeled) {
-	registered.Lock()
-	defer registered.Unlock()
-	if registered.sources == nil {
-		registered.sources = map[string]func() []Labeled{}
-	}
-	registered.sources[key] = src
+	registerSource(key, &valueSource{read: func() ([]Labeled, error) { return src(), nil }})
 }
 
 func hold(l Labeled) {
@@ -92,21 +88,37 @@ func Masker() *Mask {
 }
 
 func readMask() (*Mask, bool) {
+	type result struct {
+		source *valueSource
+		failed bool
+	}
 	registered.Lock()
+	registered.scan++
+	scan := registered.scan
 	epoch := registered.epoch
-	srcs := make([]func() []Labeled, 0, len(registered.sources))
+	reads := make([]result, 0, len(registered.sources))
 	for _, src := range registered.sources {
-		srcs = append(srcs, src)
+		reads = append(reads, result{source: src})
 	}
 	registered.Unlock()
 	var fresh []Labeled
-	for _, src := range srcs {
-		fresh = append(fresh, src()...)
+	for i, r := range reads {
+		values, err := r.source.read()
+		reads[i].failed = err != nil
+		fresh = append(fresh, values...)
 	}
 	registered.Lock()
 	defer registered.Unlock()
 	if epoch != registered.epoch {
 		return nil, true
+	}
+	for _, r := range reads {
+		if r.failed {
+			r.source.failed = true
+			r.source.failedThrough = registered.scan
+		} else if scan > r.source.failedThrough {
+			r.source.failed = false
+		}
 	}
 	for _, l := range fresh {
 		hold(l)

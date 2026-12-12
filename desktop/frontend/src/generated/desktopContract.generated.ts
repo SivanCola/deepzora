@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:741361958d4562006951b91e64b8b87117359cedd028a3155d073f0076a672b7";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:ca0056b9176e2a2389bab3091770070ce5fe0bd0d8e0c9662ee3f1f9ccafa25e";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -216,6 +216,7 @@ export const DESKTOP_COMMANDS = [
   "LocateSessionHistoryMessage",
   "LocateSessionMessageForTab",
   "LocateSessionMessageForTarget",
+  "LocateTeamDeliveryForTab",
   "LookupInboxFollowupForTarget",
   "MCPAppCallToolForTab",
   "MCPAppResourceDigest",
@@ -302,6 +303,7 @@ export const DESKTOP_COMMANDS = [
   "ReadSessionHistoryWindow",
   "ReadSubagentHistoryForTab",
   "ReadSubagentMessageForTab",
+  "ReadTeamGroupDelivery",
   "ReadTeamGroupDraft",
   "ReadTeamGroupHistory",
   "RebindDraftImageForTarget",
@@ -1167,6 +1169,7 @@ export interface Approval {
   fresh?: boolean;
   kind?: string;
   write_access?: WriteAccessApproval | null;
+  teamReview?: TeamReviewField[];
   turnId?: string;
   generation?: number;
   permissionRevision?: number;
@@ -1482,6 +1485,11 @@ export interface StreamAttempt {
   attempt?: number;
   max?: number;
   reason?: string;
+}
+
+export interface TeamReviewField {
+  key: string;
+  value: string;
 }
 
 export interface Tool {
@@ -3837,6 +3845,18 @@ export interface TeamAgentView {
   archived?: boolean;
 }
 
+export interface TeamExchangeView {
+  id: string;
+  from: string;
+  to: string;
+  group?: string;
+  parent?: string;
+  state: string;
+  replyTo: string;
+  returned: boolean;
+  at: string;
+}
+
 export interface TeamGroupDraft {
   requestId: string;
   text: string;
@@ -3897,6 +3917,10 @@ export interface TeamGroupStatus {
   lastSequence: number;
   readSequence: number;
   unread: number;
+  speaking?: string;
+  queued?: string[];
+  working?: string[];
+  parked?: string[];
 }
 
 export interface TeamMemoryResult {
@@ -4032,6 +4056,8 @@ export interface TeamView {
   seats: TeamSeatView[];
   groupStatus: TeamGroupStatus[];
   agentActivity: TeamAgentActivity[];
+  exchanges?: TeamExchangeView[];
+  exchangesUnavailable?: boolean;
 }
 
 export interface TerminalSessionView {
@@ -4926,6 +4952,7 @@ export interface GroupLine {
   text?: string;
   length?: number;
   mentions?: string[];
+  everyone?: boolean;
   event?: string;
   count?: number;
   code?: string;
@@ -5445,6 +5472,7 @@ export interface GeneratedDesktopCommands {
   LocateSessionHistoryMessage(arg0: string, arg1: string, arg2: number): Promise<MessageLocation>;
   LocateSessionMessageForTab(arg0: string, arg1: string, arg2: number): Promise<MessageLocation>;
   LocateSessionMessageForTarget(arg0: SessionSelector, arg1: string, arg2: number): Promise<MessageLocation>;
+  LocateTeamDeliveryForTab(arg0: string, arg1: string, arg2: string, arg3: string): Promise<MessageLocation>;
   LookupInboxFollowupForTarget(arg0: InboxTargetView, arg1: string): Promise<InboxReceiptView>;
   MCPAppCallToolForTab(arg0: string, arg1: string, arg2: string, arg3: unknown): Promise<string>;
   MCPAppResourceDigest(arg0: string): Promise<string>;
@@ -5531,6 +5559,7 @@ export interface GeneratedDesktopCommands {
   ReadSessionHistoryWindow(arg0: string, arg1: HistoryWindowRequest): Promise<HistoryWindowPage>;
   ReadSubagentHistoryForTab(arg0: string, arg1: string, arg2: HistoryWindowRequest): Promise<HistoryWindowPage>;
   ReadSubagentMessageForTab(arg0: string, arg1: string, arg2: string, arg3: number, arg4: number): Promise<SubagentMessageText>;
+  ReadTeamGroupDelivery(arg0: string, arg1: string): Promise<TeamGroupHistoryPage>;
   ReadTeamGroupDraft(arg0: string): Promise<TeamGroupDraftView>;
   ReadTeamGroupHistory(arg0: string, arg1: string): Promise<TeamGroupHistoryPage>;
   RebindDraftImageForTarget(arg0: string, arg1: string): Promise<DraftImageView>;

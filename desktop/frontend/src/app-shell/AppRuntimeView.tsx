@@ -1,6 +1,9 @@
 import { lazy, Suspense, useMemo, useState, useLayoutEffect, type CSSProperties } from "react";
+import { ArrowLeft, ListChecks, Settings } from "lucide-react";
 import { DockNavigation } from "./dockNavigation";
-import { useTeamSpeaker } from "../lib/useTeamSpeaker";
+import { useTeamSeat } from "../lib/useTeamSpeaker";
+import { isPendingExchange } from "../lib/teamActivity";
+import { TeamDeliveryProvider } from "../components/TeamDelivery";
 import { useFileNavigationRuntime } from "../app-runtime/useFileNavigationRuntime";
 import { fileNavigationKey } from "../lib/fileNavigationOwner";
 import { useActivityBarStore } from "../store/activityBar";
@@ -115,10 +118,22 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
   } = session;
   const { chromeCommands, navigationCommands } = navigation;
   const activeTeamGroup=shell.page.kind==="workspace"?shell.page.teamGroupID:undefined;
-  const memberSpeaker = useTeamSpeaker(activeTab?.teamAgentId);
+  const teamDelivery = shell.page.kind === "workspace" ? shell.page.teamDelivery : undefined;
+  const deliveryChat = activeTeamGroup || (!activeTab?.teamGroupId ? activeTab?.teamAgentId : undefined);
+  const teamSeat = useTeamSeat(activeTab?.teamAgentId,activeTeamGroup);
+  const {speaker:memberSpeaker,view:memberTeam}=teamSeat;
+  const group = activeTeamGroup && memberTeam
+    ? [...memberTeam.roster.groups,...memberTeam.roster.retiredGroups].find(g=>g.id===activeTeamGroup) : undefined;
+  const seatGroup=activeTab?.teamGroupId;
+  const groupBackLabel=t(activeTabId?"team.backFromGroup":"settings.backToWorkspace");
+  const seatLabel=seatGroup?t("team.groupSeat",{name:memberTeam?.roster.groups.find(g=>g.id===seatGroup)?.name||t("team.groupChat")}):undefined;
+  const managedGroup=group&&memberTeam?.roster.groups.includes(group);
   const teamMember = activeTab?.teamAgentId ? {
+    groupLabel:seatLabel,
     ...(memberSpeaker ?? { id: activeTab.teamAgentId, name: t("team.member") }),
-    onManage: () => chromeCommands.openSidebarSettings("team"),
+    onManage: () => chromeCommands.openTeamSettings({kind:"agent",id:activeTab.teamAgentId!}),
+    onActivity: () => chromeCommands.openTeamSettings({kind:"section",section:"activity"}),
+    pending: memberTeam?.exchanges?.filter(x=>(x.from===activeTab.teamAgentId||x.to===activeTab.teamAgentId)&&isPendingExchange(x)).length,
   } : undefined;
   const runtimeTransitioning = core.surface.transitioning;
   const showFirstLaunchWelcome = session.transcript.emptyHero && (shell.providerSetupNeeded || !activeTabId);
@@ -225,9 +240,9 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
         className={shellClassNames.layout}
         style={layoutStyle}
       >
-        <a className="skip-to-composer" href="#composer-input">
+        {(!activeTeamGroup || (managedGroup && !group?.archived && memberTeam?.writable)) && <a className="skip-to-composer" href="#composer-input">
           {t("shortcuts.skipToComposer")}
-        </a>
+        </a>}
 
         <SidebarRegion {...buildSidebarRegionProps({
           className: sidebarClassName,
@@ -251,22 +266,39 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
             onOpenSettings: chromeCommands.openSidebarSettings,
             onOpenTopic: navigationCommands.handleOpenTopic,
             onOpenTeamAgent:id=>void navigationCommands.handleOpenTeamAgent(id),
+            onCreateTeamAgent:()=>chromeCommands.openTeamSettings({kind:"agent",id:""}),
             onOpenTeamGroup:navigationCommands.handleOpenTeamGroup,
           },
         })} />
 
-        {!activeTeamGroup&&<TopicbarRegion view={buildTopicbarView({
-            t, locale, activeTab: activeTab, cwd: state.meta?.cwd, teamMemberName: teamMember?.name,
-            chromeHidden: workbenchChromeHidden, windowsBrand: windowsFramelessChrome,
+        <TopicbarRegion view={buildTopicbarView({
+            t, locale, activeTab: activeTeamGroup?undefined:activeTab, cwd: state.meta?.cwd,
+            teamMemberName: activeTeamGroup?undefined:teamMember?.name, teamSeatLabel:seatLabel,
+            draft:activeTeamGroup?{title:group?.name||t("team.groups"),workspaceLabel:t("team.groupChat")}:undefined,
+            chromeHidden: workbenchChromeHidden||!!activeTeamGroup, windowsBrand: windowsFramelessChrome,
             automationReturn: shell.automationReturn,
             sidebar: { title: navigation.sidebarToggleTitle, blocked: navigation.sidebarExpandBlocked, pressed: shell.sidebarTogglePressed, collapsed: shell.sidebarCollapsed },
-            rename: { editing: navigation.projectTopicCommands.topicbarEditing, draft: navigation.projectTopicCommands.topicTitleDraft },
+            rename: { editing: !activeTeamGroup&&navigation.projectTopicCommands.topicbarEditing, draft: navigation.projectTopicCommands.topicTitleDraft },
           })} commands={{
             openAutomation: () => shell.openPage({ kind: "automation" }), toggleSidebar: shellGeometry.toggleSidebar,
             setTitleDraft: navigation.projectTopicCommands.setTopicTitleDraft, commitRename: navigation.projectTopicCommands.commitActiveTopicRename, cancelRename: navigation.projectTopicCommands.cancelActiveTopicRename,
             startRename: navigation.projectTopicCommands.startActiveTopicRename, openWorktree: navigation.worktreeMergeCommands.openWorktreeMerge,
           }}>
-            <TopicbarActionsStack
+            {activeTeamGroup?<div className="team-chat__actions team-topic-actions">
+              {seatGroup!==activeTeamGroup&&<button className="btn btn--small" type="button"
+                title={groupBackLabel} aria-label={groupBackLabel} onClick={()=>shell.enterConversation()}>
+                <ArrowLeft size={15} aria-hidden="true"/><span>{groupBackLabel}</span>
+              </button>}
+              <button className="btn btn--small" type="button" title={t("team.tabActivity")} aria-label={t("team.tabActivity")} onClick={()=>chromeCommands.openTeamSettings({kind:"section",section:"activity"})}>
+                <ListChecks size={15} aria-hidden="true"/><span>{t("team.tabActivity")}</span>
+              </button>
+              <button className="btn btn--small" type="button" title={t(managedGroup?"team.groupSettings":"team.manage")} aria-label={t(managedGroup?"team.groupSettings":"team.manage")}
+                onClick={()=>chromeCommands.openTeamSettings(managedGroup?{kind:"group",id:activeTeamGroup}:{kind:"section",section:"roster"})}>
+                <Settings size={15} aria-hidden="true"/><span>{t(managedGroup?"team.groupSettings":"team.manage")}</span>
+              </button>
+            </div>:seatGroup?<button type="button" className="btn btn--small" onClick={()=>navigationCommands.handleOpenTeamGroup(seatGroup)}>
+              <ArrowLeft size={15} aria-hidden="true"/>{t("team.returnGroup")}
+            </button>:<TopicbarActionsStack
               t={t}
               activeTab={activeTab}
               activeTabId={activeTabId}
@@ -279,12 +311,18 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
               onCloseTasks={() => local.setTasksOpen(false)}
               onOpenTaskSession={navigationCommands.openTaskMonitorSession}
               dockToggle={<DockToggleButton renderable={surfaceWorkspacePanelRenderable} t={t} onToggle={session.workspacePanelCommands.toggleWorkspacePanel} />}
-            />
-          </TopicbarRegion>}
+            />}
+          </TopicbarRegion>
 
         <section className={`chat-pane${session.transcript.emptyHero&&!activeTeamGroup ? " chat-pane--creation-empty" : ""}`}>
-          {!activeTeamGroup&&activeTabId&&activeTab?.sessionId?.startsWith("desktop-team-")&&<Suspense fallback={null}><TeamSecretRequestCards key={activeTabId} tabID={activeTabId} onManage={()=>chromeCommands.openSidebarSettings("team")}/></Suspense>}
-          {activeTeamGroup?<Suspense fallback={<p role="status">{t("settings.loading")}</p>}><TeamGroupChat key={activeTeamGroup} groupID={activeTeamGroup} onManage={()=>chromeCommands.openSidebarSettings("team")} onRevealSeat={id=>void session.tabBarCommands.revealBackgroundRuntime(id)}/></Suspense>:<>
+          <TeamDeliveryProvider value={{
+            team:memberTeam,
+            intent:teamDelivery?.chatId === deliveryChat ? teamDelivery : undefined,
+            openChat:target=>target.kind==="group"?navigationCommands.handleOpenTeamGroup(target.id, target.delivery):void navigationCommands.handleOpenTeamAgent(target.id, target.delivery),
+            openSection:(section,recordId)=>chromeCommands.openTeamSettings({kind:"section",section,recordId}),
+          }}>
+          {!activeTeamGroup&&activeTabId&&activeTab?.sessionId?.startsWith("desktop-team-")&&<Suspense fallback={null}><TeamSecretRequestCards key={activeTabId} tabID={activeTabId} onManage={recordId=>chromeCommands.openTeamSettings({kind:"section",section:"secrets",recordId})}/></Suspense>}
+          {activeTeamGroup?<Suspense fallback={<p role="status">{t("settings.loading")}</p>}><TeamGroupChat key={activeTeamGroup} groupID={activeTeamGroup} team={teamSeat} onRevealSeat={id=>void session.tabBarCommands.revealBackgroundRuntime(id)}/></Suspense>:<>
           <SessionStatusBanners {...buildSessionStatusBannerProps({
             t,
             activeTab,
@@ -431,6 +469,7 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
             })}
           />
           </>}
+          </TeamDeliveryProvider>
         </section>
 
         <WorkspaceDockRegion navigation={dockNavigation} fileNavigation={fileNavigation} workspaceRoot={activeTab?.workspaceRoot ?? state.meta?.cwd ?? ""} {...buildWorkspaceDockProps({

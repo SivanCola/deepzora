@@ -2,6 +2,7 @@ import type { GeneratedDesktopCommands } from "../generated/desktopContract.gene
 
 export type TeamHostBindings = Pick<GeneratedDesktopCommands,
   "BrowserTeamAgentForTab" | "GetTeam" | "OpenTeamAgent" | "SaveTeamAgent" | "SaveTeamGroup"
+  | "LocateTeamDeliveryForTab" | "ReadTeamGroupDelivery"
   | "ReadTeamGroupHistory" | "SendTeamGroupMessage" | "ContinueTeamGroup" | "StopTeamSeat" | "StopTeamGroup" | "PrepareTeamAgentSession" | "DeleteTeamTarget" | "ReorderTeam"
   | "ReadTeamGroupDraft" | "SaveTeamGroupDraft" | "MarkTeamGroupRead"
   | "GetTeamMemory" | "SaveTeamMemory" | "GetTeamMemoryReviewStatus" | "SaveTeamMemoryPreferences" | "GetTeamSchedules" | "SaveTeamSchedule" | "RunTeamSchedule" | "ArchiveTeamAgent" | "RestoreTeamAgent" | "GetTeamSecrets" | "SaveTeamSecret" | "TeamSecretSeatForTab" | "GetTeamUsage">;
@@ -28,6 +29,8 @@ export function makeUnavailableTeamHostMock(): TeamHostBindings {
     SaveTeamAgent: unavailable,
     SaveTeamGroup: unavailable,
     ReadTeamGroupHistory: unavailable,
+    ReadTeamGroupDelivery: unavailable,
+    LocateTeamDeliveryForTab: unavailable,
     SendTeamGroupMessage: unavailable,
     ContinueTeamGroup: unavailable,
     StopTeamSeat: unavailable,

@@ -2959,6 +2959,23 @@
       ]
     }
   },
+  "LocateTeamDeliveryForTab": {
+    "domain": "desktop/team_history.go",
+    "owner": "App.LocateTeamDeliveryForTab",
+    "sources": [
+      "desktop/team_history.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.LocateTeamDeliveryForTab",
+      "inputs": [
+        "tabID",
+        "kind",
+        "id",
+        "occurrence"
+      ]
+    }
+  },
   "LookupInboxFollowupForTarget": {
     "domain": "desktop/inbox_target.go",
     "owner": "App.LookupInboxFollowupForTarget",
@@ -4195,6 +4212,21 @@
         "messageID",
         "version",
         "offset"
+      ]
+    }
+  },
+  "ReadTeamGroupDelivery": {
+    "domain": "desktop/team_history.go",
+    "owner": "App.ReadTeamGroupDelivery",
+    "sources": [
+      "desktop/team_history.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.ReadTeamGroupDelivery",
+      "inputs": [
+        "groupID",
+        "occurrence"
       ]
     }
   },

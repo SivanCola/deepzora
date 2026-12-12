@@ -68,6 +68,7 @@ type GroupLine struct {
 	Text          string    `json:"text,omitempty"`
 	Length        int       `json:"length,omitempty"`
 	Mentions      []string  `json:"mentions,omitempty"`
+	Everyone      bool      `json:"everyone,omitempty"`
 	Event         EventKind `json:"event,omitempty"`
 	Count         int       `json:"count,omitempty"`
 	Code          string    `json:"code,omitempty"`

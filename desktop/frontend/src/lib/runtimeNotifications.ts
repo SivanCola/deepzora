@@ -2,13 +2,20 @@ import { runtimeStateStore, type RuntimeSession } from "./runtimeStateStore";
 import { attentionChimeEventKey, clearAttentionChimeKeys, playAttentionChime, playSuccessChime, shouldPlayAttentionChimeForEvent, type AttentionChimeEvent } from "./sound";
 import type { Translator } from "./i18n";
 import type { ToastContextValue } from "./toast";
+import type { TeamView } from "../generated/desktopContract.generated";
 
 export type NotificationOperation = { event: AttentionChimeEvent & { err?: string; outcome?: string } } | { resetTabId?: string };
 
 // Outcomes where the turn stopped to wait on the user; the host records them as
 // paused or awaiting_delivery (desktop/topic_status.go), never as a finish.
 const PAUSED_TURN_OUTCOMES = new Set(["incomplete_read"]);
-type NotificationPorts = { activeTabId: string | undefined; t: Translator; showToast: ToastContextValue["showToast"] };
+type NotificationPorts = {
+  activeTabId: string | undefined;
+  t: Translator;
+  showToast: ToastContextValue["showToast"];
+  getTeam?: () => Promise<TeamView>;
+  visibleGroup?: string;
+};
 
 /** One owner deduplicates view events and authoritative background snapshots. */
 export function createRuntimeNotifications(readPorts: () => NotificationPorts | undefined) {
@@ -16,6 +23,7 @@ export function createRuntimeNotifications(readPorts: () => NotificationPorts | 
   // Live requests cannot be evicted with historical replay keys. Replace this
   // set on each trusted snapshot so resolved requests do not accumulate.
   let pendingSeen = new Set<string>();
+  const teamAlerts = new Map<string, AbortController>();
   const handleAttention = (event: AttentionChimeEvent, source?: RuntimeSession) => {
     const ports = readPorts();
     const snapshot = runtimeStateStore.getSnapshot();
@@ -29,8 +37,31 @@ export function createRuntimeNotifications(readPorts: () => NotificationPorts | 
     if (!ports || !key || pendingSeen.has(key) || !shouldPlayAttentionChimeForEvent(event, seen)) return;
     playAttentionChime();
     const { activeTabId, t, showToast } = ports;
-    const background = session ? !session.open || session.tabId !== activeTabId : Boolean(event.tabId && event.tabId !== activeTabId);
+    const teamSession = session?.sessionId?.startsWith("desktop-team-");
+    const background = session
+      ? !session.open || session.tabId !== activeTabId || Boolean(teamSession && ports.visibleGroup)
+      : Boolean(event.tabId && event.tabId !== activeTabId);
     if (!background) return;
+    const message = event.kind === "ask_request" ? "runtime.backgroundQuestion" : "runtime.backgroundApproval";
+    if (session && teamSession && ports.getTeam) {
+      // A detached seat is part of the visible group. It already has a
+      // dedicated action there. Resolve its name from the host binding only.
+      const controller = new AbortController();
+      teamAlerts.set(key, controller);
+      void ports.getTeam().catch(() => undefined).then(team => {
+        const current = readPorts();
+        if (!current || controller.signal.aborted) return;
+        const seat = team?.seats.find(s => s.sessionId === session.sessionId &&
+          s.tabId === session.tabId && s.generation === session.sessionGeneration);
+        if (seat && (!seat.work.pendingPrompt || (seat.groupId && seat.groupId === current.visibleGroup))) return;
+        if (session.open && session.tabId === current.activeTabId && !current.visibleGroup) return;
+        const member = team?.roster.agents.find(a => a.id === seat?.agentId);
+        const group = team?.roster.groups.find(g => g.id === seat?.groupId);
+        const title = [group?.name, member?.name].filter(Boolean).join(" · ") || current.t("settings.tab.team");
+        current.showToast(current.t(message, { title }), "info", { durationMs: 8000, signal: controller.signal });
+      });
+      return;
+    }
     const topic = session ? snapshot?.topics.find(item => item.scope === session.scope
       && (session.scope !== "project" || (item.workspaceRoot ?? "") === session.workspaceRoot)
       && (session.sessionId ? item.node.session?.sessionId === session.sessionId
@@ -39,7 +70,7 @@ export function createRuntimeNotifications(readPorts: () => NotificationPorts | 
           && (item.node.session?.hostId || "local") === "local")) : undefined;
     const child = session?.sessionPath ? topic?.node.children?.find(node => node.sessionPath === session.sessionPath) : undefined;
     const title = child?.label || topic?.node.label || t("runtime.otherConversation");
-    showToast(t(event.kind === "ask_request" ? "runtime.backgroundQuestion" : "runtime.backgroundApproval", { title }), "info", { durationMs: 8000 });
+    showToast(t(message, { title }), "info", { durationMs: 8000 });
   };
   const handleSnapshot = () => {
     if (runtimeStateStore.getFailed()) return;
@@ -67,6 +98,11 @@ export function createRuntimeNotifications(readPorts: () => NotificationPorts | 
         }
       }
     }
+    for (const [key, controller] of teamAlerts) {
+      if (nextPending.has(key)) continue;
+      controller.abort();
+      teamAlerts.delete(key);
+    }
     pendingSeen = nextPending;
   };
   let stop: (() => void) | undefined;
@@ -82,6 +118,10 @@ export function createRuntimeNotifications(readPorts: () => NotificationPorts | 
       } else handleAttention(operation.event);
     },
     start() { stop = runtimeStateStore.subscribe(handleSnapshot); handleSnapshot(); },
-    dispose() { stop?.(); },
+    dispose() {
+      stop?.();
+      for (const controller of teamAlerts.values()) controller.abort();
+      teamAlerts.clear();
+    },
   };
 }

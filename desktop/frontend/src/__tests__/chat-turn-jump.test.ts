@@ -16,6 +16,25 @@ function setup(navigate: NavigateToTurn, clock?: TurnJumpDeps["clock"]) {
 }
 const target = (id: string) => ({ turn: id, resolve: async () => ({ messageId: id, generation: "g", snapshotSequence: 1 }) });
 {
+  const arrived: string[] = [];
+  const h = setup(async () => "loaded");
+  const run = h.jump.jump({ ...target("delivery"), onArrive: key => arrived.push(key) });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(arrived.length, 0);
+  h.mounted.add("delivery");
+  h.mounts.publish(["delivery"]);
+  await run;
+  assert.deepEqual(arrived, ["delivery"], "focus follows the mounted delivery");
+  const other = h.jump.jump({ ...target("cancelled"), onArrive: key => arrived.push(key) });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  h.read();
+  h.mounted.add("cancelled");
+  h.mounts.publish(["cancelled"]);
+  await other;
+  assert.deepEqual(arrived, ["delivery"], "a late mount cannot steal focus after reader takeover");
+  h.jump.dispose();
+}
+{
   let reads = 0;
   const h = setup(async t => { reads++; h.mounted.add(t.messageId); return "loaded"; });
   await h.jump.jump(target("oldest"));

@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import { sessionIdentityKey } from "../app-runtime/sessionTarget";
-import { hasSessionGeneration, sameSessionIdentity, sessionIdentityStableKey } from "../lib/sessionIdentity";
+import { hasSessionGeneration, sameSessionIdentity, sessionIdentityStableKey, transcriptSessionPath } from "../lib/sessionIdentity";
 
 const a = { session: { hostId: "local", sessionId: "canonical-a" }, sessionPath: "", sessionGeneration: 1 };
 const b = { session: { hostId: "local", sessionId: "canonical-b" }, sessionPath: "", sessionGeneration: 1 };
+
+assert.equal(transcriptSessionPath(a), "session-id:canonical-a");
+assert.equal(transcriptSessionPath(a, ""), transcriptSessionPath({ ...a, sessionPath: "session-id:canonical-a" }));
+assert.notEqual(transcriptSessionPath(a), transcriptSessionPath(b));
+assert.equal(transcriptSessionPath(a, "/legacy/path"), "/legacy/path");
+assert.equal(transcriptSessionPath(undefined), "");
 
 assert.equal(hasSessionGeneration(0), true, "a newly bound host session starts at zero");
 assert.equal(hasSessionGeneration(1), true);

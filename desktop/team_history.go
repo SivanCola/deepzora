@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -10,8 +11,46 @@ import (
 	"os"
 	"time"
 
+	"deepzora/internal/session"
 	"deepzora/internal/teamroster"
 )
+
+// LocateTeamDeliveryForTab never searches message text or another member's
+// session. For a reused schedule ID, only the occurrence shown to the user
+// may resolve. A pending inbox item has no history message yet.
+func (a *App) LocateTeamDeliveryForTab(tabID, kind, id, occurrence string) (session.MessageLocation, error) {
+	missing := session.MessageLocation{Status: "not_found"}
+	seat := a.TeamSecretSeatForTab(tabID)
+	if seat.AgentID == "" || seat.GroupID != "" || id == "" {
+		return missing, nil
+	}
+	var since int64
+	switch kind {
+	case "request", "reply":
+	case "schedule":
+		book, err := desktopTeamStore().ScheduleBook()
+		if err != nil {
+			return missing, err
+		}
+		for _, sc := range book.Schedules {
+			if sc.ID == id && sc.Agent == seat.AgentID && sc.LastOutcome == "delivered" &&
+				occurrence != "" && sc.LastOccurrence == occurrence && !sc.LastAt.IsZero() {
+				since = sc.LastAt.UnixMilli()
+				break
+			}
+		}
+		if since == 0 {
+			return missing, nil
+		}
+	default:
+		return missing, nil
+	}
+	query, ref, err := a.canonicalSessionQuery(tabID)
+	if err != nil {
+		return missing, err
+	}
+	return query.LocateTeamInput(context.Background(), ref, kind+":"+id, since)
+}
 
 const teamHistoryPageSize = 32
 
@@ -31,9 +70,10 @@ type teamGroupSnapshot struct {
 	at     time.Time
 }
 type teamGroupCursor struct {
-	Snapshot string `json:"snapshot"`
-	Position int64  `json:"position"`
-	Newer    bool   `json:"newer"`
+	Snapshot   string `json:"snapshot"`
+	Position   int64  `json:"position"`
+	Newer      bool   `json:"newer"`
+	occurrence string // initial read only, never taken from a cursor
 }
 
 func groupLineHash(h hash.Hash, line teamroster.GroupLine) {
@@ -64,6 +104,17 @@ func encodeGroupCursor(id string, position int64, newer bool) string {
 // cursors; a replacement, unreadable cursor or expired snapshot returns the same
 // typed stale_cursor result. The frontend retains at most three adjacent pages.
 func (a *App) ReadTeamGroupHistory(groupID, cursor string) (TeamGroupHistoryPage, error) {
+	return a.readTeamGroupHistory(groupID, cursor, "")
+}
+
+func (a *App) ReadTeamGroupDelivery(groupID, occurrence string) (TeamGroupHistoryPage, error) {
+	if occurrence == "" {
+		return TeamGroupHistoryPage{Status: "not_found", Lines: []teamroster.GroupLine{}}, nil
+	}
+	return a.readTeamGroupHistory(groupID, "", occurrence)
+}
+
+func (a *App) readTeamGroupHistory(groupID, cursor, occurrence string) (TeamGroupHistoryPage, error) {
 	stale := TeamGroupHistoryPage{Status: "stale_cursor", Lines: []teamroster.GroupLine{}}
 	store := desktopTeamStore()
 	r, err := store.Load()
@@ -77,7 +128,7 @@ func (a *App) ReadTeamGroupHistory(groupID, cursor string) (TeamGroupHistoryPage
 	if !exists {
 		return stale, teamroster.ErrUnknownGroup
 	}
-	var token teamGroupCursor
+	token := teamGroupCursor{occurrence: occurrence}
 	var snapshot teamGroupSnapshot
 	initial := cursor == ""
 	if !initial {
@@ -117,6 +168,10 @@ func (a *App) ReadTeamGroupHistory(groupID, cursor string) (TeamGroupHistoryPage
 	if !initial && (digest != snapshot.digest || maxSeq != snapshot.max) {
 		return stale, nil
 	}
+	if occurrence != "" && len(page.Lines) == 0 {
+		page.Status = "not_found"
+		return page, nil
+	}
 	if initial {
 		token.Snapshot = newTabID()
 		snapshot = teamGroupSnapshot{group: groupID, max: maxSeq, digest: digest, file: file, at: time.Now()}
@@ -145,6 +200,15 @@ func readTeamGroupPage(store teamroster.Store, group string, snapshot teamGroupS
 		}
 		groupLineHash(h, line)
 		maxSeq = line.Seq
+		if cursor.occurrence != "" {
+			if len(page.Lines) == 0 && (line.Kind != teamroster.LinePost || line.Source != "scheduler" || line.RequestID != cursor.occurrence) {
+				return
+			}
+			if len(page.Lines) < teamHistoryPageSize {
+				page.Lines = append(page.Lines, line)
+			}
+			return
+		}
 		if initial || !cursor.Newer && line.Seq < cursor.Position {
 			page.Lines = append(page.Lines, line)
 			if len(page.Lines) > teamHistoryPageSize {

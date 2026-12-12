@@ -51,13 +51,15 @@ try {
   await page.locator('[role="menuitemradio"][data-value="workspace-write"]').click();
   await permissions.filter({hasText:"Workspace access"}).waitFor();
   await page.getByRole("button",{name:"Member settings",exact:true}).click();
-  const member=settings.locator(".agent-preset-row").filter({has:page.getByRole("heading",{name:"Ada With Spaces",exact:true})});
-  await member.getByRole("button",{name:"Edit",exact:true}).click();
+  const nameField=settings.getByRole("textbox",{name:"Name",exact:true});
+  await nameField.waitFor();
+  assert.equal(await nameField.inputValue(),"Ada With Spaces","private chat opens this member’s editor directly");
   await settings.getByRole("button",{name:"Workspace access",exact:true}).waitFor();
   await settings.getByRole("textbox",{name:"Name",exact:true}).fill("Ada Renamed");
   await settings.locator("button[type=submit]").click();
   await settings.getByRole("heading",{name:"Ada Renamed",exact:true}).waitFor();
-  await page.getByRole("button",{name:"Back to workspace",exact:true}).click();
+  const saved=settings.locator(".agent-preset-row").filter({has:page.getByRole("heading",{name:"Ada Renamed",exact:true})});
+  await saved.getByRole("button",{name:"Open chat",exact:true}).click();
   await assertPrivate("Ada Renamed");
   assert.deepEqual(errors,[]);
   console.log("PASS Team private full-app navigation, switching, empty/sent states, rename, titles, preset/workspace exclusion and permission/model affordances");

@@ -3847,7 +3847,7 @@ export function Composer({
           ? t("composer.goalInputPlaceholder")
           : planModeOn
             ? t("composer.planInputPlaceholder")
-            : teamMember ? t("team.messageMember", { name: teamMember.name }) : t("composer.placeholder");
+            : teamMember ? t(teamMember.groupLabel?"team.seatMessage":"team.messageMember", { name: teamMember.name }) : t("composer.placeholder");
   const composerMetaClass = [
     "composer-meta composer-meta--unified",
     hasEffort ? "composer-meta--has-effort" : "composer-meta--no-effort",
@@ -4469,7 +4469,7 @@ export function Composer({
                     id="composer-input"
                     ref={taRef}
                     className="composer__input"
-                    aria-label={teamMember ? t("team.messageMember", { name: teamMember.name }) : t("composer.placeholder")} spellCheck={false} autoCorrect="off" autoCapitalize="off"
+                    aria-label={teamMember ? t(teamMember.groupLabel?"team.seatMessage":"team.messageMember", { name: teamMember.name }) : t("composer.placeholder")} spellCheck={false} autoCorrect="off" autoCapitalize="off"
                     value={composingRef.current ? undefined : text}
                     onInputCapture={(e) => {
                       pendingNativeInputTypeRef.current = (e.nativeEvent as InputEvent).inputType;

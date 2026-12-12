@@ -47,9 +47,12 @@ assert.equal(dialog(), null);
 
 await mount();
 await act(async () => setDraft("first"));
+document.getElementById("leave")!.focus();
 await click("Navigate");
 assert.ok(dialog()); assert.equal(page(), "editor");
+assert.equal(document.activeElement?.textContent, "Keep editing");
 await click("Keep editing");
+assert.equal(document.activeElement?.id, "leave", "staying returns focus to the invoking control");
 assert.equal(document.getElementById("draft")?.textContent, "first");
 assert.equal(dialog(), null);
 await click("Navigate");
