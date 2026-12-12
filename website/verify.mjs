@@ -7,6 +7,11 @@ import { build, root, dist } from './build.mjs';
 const release = await build();
 const stylesheet = await readFile(resolve(dist, 'styles.css'));
 const stylesheetURL = `/styles.css?v=${createHash('sha256').update(stylesheet).digest('hex').slice(0, 12)}`;
+for (const [, asset] of stylesheet.toString().matchAll(/url\(['"]?\/(assets\/[\w.-]+)['"]?\)/g)) {
+  assert((await stat(resolve(dist, asset))).isFile(), `Missing stylesheet asset ${asset}`);
+}
+const installers = release.files.filter(file => /\.(dmg|exe|deb)$|-Linux-x64\.tar\.gz$/.test(file.name)).map(file => file.url);
+assert.equal(installers.length, 7);
 for (const [page, lang] of [['index.html', 'zh-CN'], ['en/index.html', 'en']]) {
   const html = await readFile(resolve(dist, page), 'utf8');
   assert(html.includes(`<html lang="${lang}">`));
@@ -15,6 +20,16 @@ for (const [page, lang] of [['index.html', 'zh-CN'], ['en/index.html', 'en']]) {
   assert(!/undefined|TODO|Lorem ipsum/.test(html));
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(ids.length, new Set(ids).size, 'Duplicate IDs');
+  for (const [, id] of html.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g)) {
+    assert(ids.includes(id), `Missing control or label target ${id}`);
+  }
+  for (const os of ['macos', 'windows', 'linux']) {
+    assert(html.includes(`data-platform="${os}"`) && ids.includes(`os-${os}`) && ids.includes(`packages-${os}`), `Missing platform choice ${os}`);
+  }
+  for (const name of ['code', 'team', 'terminal']) {
+    assert(ids.includes(`tab-${name}`) && ids.includes(`view-${name}`), `Missing interactive view ${name}`);
+  }
+  assert(html.includes(`/docs/TEAM${lang === 'zh-CN' ? '.zh-CN' : ''}.md`), 'Missing localized Team guide');
   for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const value = match[1];
     if (value.startsWith('#') && value.length > 1) assert(ids.includes(value.slice(1)), `Missing anchor ${value}`);
@@ -27,7 +42,8 @@ for (const [page, lang] of [['index.html', 'zh-CN'], ['en/index.html', 'en']]) {
     const repoFile = value.match(/^https:\/\/github.com\/SivanCola\/deepzora\/blob\/main\/(.+)$/);
     if (repoFile) assert((await stat(resolve(root, '..', repoFile[1]))).isFile(), `Broken documentation link ${value}`);
   }
-  assert.equal([...html.matchAll(/class="button package-button"/g)].length, 7);
+  const downloads = [...html.matchAll(/class="button package-button" href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(downloads.sort(), [...installers].sort(), 'Offer every desktop package exactly once');
   assert(!/href="[^"]*Windows-[^"]*-Portable\.zip/.test(html), 'Windows downloads must offer installers only');
   assert(html.includes('aria-live="polite"'));
   assert(!/npm (?:i|install) -g|@sivancola\/deepzora|brew install|deepzora setup|\/docs\/CLI\b/i.test(html), 'Retired install path');
