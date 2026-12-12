@@ -89,6 +89,6 @@ Chromium heap growth after forced collection and twenty session switches was 223
 
 Frontend type checks, lint, build, bundle budgets, the single-scroll-writer guard, transcript, stream, composer, workspace, remote, app-lifecycle, MCP, and projection-performance suites passed. Full Chromium, WebKit, and Electron chat replays and 42 Electron geometry scenarios passed. Root and Desktop Go tests plus relevant race suites passed.
 
-Raw data and screenshots are under [evidence/chat-content-host-2026-09-13](evidence/chat-content-host-2026-09-13).
+The original run stored raw data and screenshots in `evidence/chat-content-host-2026-09-13`. The current checkout omits that archive.
 
 Not verified in this run: native Windows and Linux openers, encoders, and IMEs; WebKit long-task metrics; a signed release build; and an hours-long macOS native-IME soak in an isolated graphics environment. Browser results are not substituted for those platform checks.

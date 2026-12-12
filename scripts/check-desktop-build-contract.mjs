@@ -11,7 +11,8 @@ const read = (relativePath) =>
 
 const frontendPackage = JSON.parse(read("desktop/frontend/package.json"));
 const desktopPackage = JSON.parse(read("desktop/package.json"));
-const ciWorkflow = read(".github/workflows/ci.yml");
+const ciWorkflow = read(".github/workflows/ci-checks.yml");
+const ciEntry = read(".github/workflows/ci.yml");
 const releaseWorkflow = read(".github/workflows/release-desktop.yml");
 const readme = read("README.md");
 const chineseReadme = read("README.zh-CN.md");
@@ -63,9 +64,11 @@ assert.ok(
 
 assert.deepEqual(nodeVersions(jobBody(ciWorkflow, "desktop-frontend")), [pinnedNodeVersion]);
 assert.deepEqual(nodeVersions(jobBody(ciWorkflow, "desktop-go")), [], "native whole-suite checks do not need Node");
-for (const name of ["desktop-tests", "desktop-browser", "desktop"]) {
+for (const name of ["desktop-tests", "desktop-browser"]) {
   assert.deepEqual(nodeVersions(jobBody(ciWorkflow, name)), [pinnedNodeVersion]);
 }
+
+assert.deepEqual(nodeVersions(jobBody(ciEntry, "gate")), [pinnedNodeVersion]);
 
 const releaseNodeVersions = nodeVersions(releaseWorkflow);
 assert.ok(releaseNodeVersions.length > 0, "release workflow must set up Node");

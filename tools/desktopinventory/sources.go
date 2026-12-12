@@ -10,19 +10,19 @@ var ciJobs = map[string]struct {
 	class class
 	owner string
 }{
-	"ci.yml/desktop":                                 {classKeepBusiness, "aggregate gate, unchanged"},
-	"ci.yml/desktop-frontend":                        {classKeepBusiness, "React gates unchanged"},
-	"ci.yml/desktop-tests":                           {classKeepBusiness, "Frontend, Electron and packaging unit tests"},
-	"ci.yml/desktop-browser":                         {classKeepBusiness, "Playwright browser gates unchanged"},
-	"ci.yml/desktop-browser-group":                   {classKeepBusiness, "Playwright browser gates split into bounded groups"},
-	"ci.yml/desktop-prepare":                         {classKeepBusiness, "go run . -emit-contract drift gate; pnpm workspace root"},
-	"ci.yml/desktop-go":                              {classKeepBusiness, "hostrpc + module tests; no WebKitGTK toolchain"},
-	"ci.yml/desktop-go-race":                         {classKeepBusiness, "desktop module race sweep, split from desktop-go"},
-	"ci.yml/desktop-macos":                           {classKeepBusiness, "Electron packaging smoke"},
-	"ci.yml/desktop-windows":                         {classKeepBusiness, "Electron packaging smoke"},
-	"ci.yml/desktop-windows-package":                 {classKeepBusiness, "Electron installer build, split from the test leg"},
-	"ci.yml/desktop-windows-go":                      {classKeepBusiness, "fail-closed aggregate for Windows desktop Go partitions"},
-	"ci.yml/desktop-windows-go-group":                {classKeepBusiness, "isolated parallel Windows desktop Go test partitions"},
+	"ci.yml/gate":                                    {classKeepBusiness, "verifies planned root and desktop results"},
+	"ci-checks.yml/desktop-frontend":                 {classKeepBusiness, "React gates unchanged"},
+	"ci-checks.yml/desktop-tests":                    {classKeepBusiness, "Frontend, Electron and packaging unit tests"},
+	"ci-checks.yml/desktop-browser":                  {classKeepBusiness, "Playwright browser gates unchanged"},
+	"ci-checks.yml/desktop-browser-group":            {classKeepBusiness, "Playwright browser gates split into bounded groups"},
+	"ci-checks.yml/desktop-prepare":                  {classKeepBusiness, "go run . -emit-contract drift gate; pnpm workspace root"},
+	"ci-checks.yml/desktop-go":                       {classKeepBusiness, "hostrpc + module tests; no WebKitGTK toolchain"},
+	"ci-checks.yml/desktop-go-race":                  {classKeepBusiness, "desktop module race sweep, split from desktop-go"},
+	"ci-checks.yml/desktop-macos":                    {classKeepBusiness, "Electron packaging smoke"},
+	"ci-checks.yml/desktop-windows":                  {classKeepBusiness, "Electron packaging smoke"},
+	"ci-checks.yml/desktop-windows-package":          {classKeepBusiness, "Electron installer build, split from the test leg"},
+	"ci-checks.yml/desktop-windows-go":               {classKeepBusiness, "fail-closed aggregate for Windows desktop Go partitions"},
+	"ci-checks.yml/desktop-windows-go-group":         {classKeepBusiness, "isolated parallel Windows desktop Go test partitions"},
 	"app-memory.yml/app-memory":                      {classKeepBusiness, "browser memory screening unchanged"},
 	"app-memory.yml/prepare":                         {classKeepBusiness, "browser memory screening unchanged"},
 	"app-memory.yml/shard":                           {classKeepBusiness, "browser memory screening unchanged"},
@@ -68,14 +68,14 @@ func scanSources(root string, inv *inventory) error {
 		inv.add(entry{Kind: kindArtifact, Name: "Deepzora-VERSION-" + asset.Suffix, Detail: asset.Platform + "; " + channel,
 			Location: "internal/releaseassets/desktop.json", Class: classKeepBusiness, Owner: "versioned Desktop release catalog"})
 	}
-	for _, workflow := range []string{"ci.yml", "app-memory.yml", "release-desktop.yml"} {
+	for _, workflow := range []string{"ci.yml", "ci-checks.yml", "app-memory.yml", "release-desktop.yml"} {
 		text, err := readFile(root, ".github/workflows/"+workflow)
 		if err != nil {
 			return err
 		}
 		for _, m := range ciJobRe.FindAllStringSubmatch(text, -1) {
 			job := m[1]
-			if ciTriggerKeys[job] || (workflow == "ci.yml" && !strings.HasPrefix(job, "desktop")) {
+			if ciTriggerKeys[job] || (workflow == "ci.yml" && job != "gate") || (workflow == "ci-checks.yml" && !strings.HasPrefix(job, "desktop")) {
 				continue
 			}
 			key := workflow + "/" + job

@@ -1,25 +1,17 @@
 name: Website
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'website/**'
-      - '.github/workflows/website.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'website/**'
-      - '.github/workflows/website.yml'
+  workflow_call:
+    inputs:
+      contracts_in_ci:
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: website-${{ github.ref }}
-  cancel-in-progress: true
-
+# The CI caller cancels superseded PR revisions. Manual runs are independent.
 jobs:
   build:
     name: build bilingual website
@@ -34,6 +26,9 @@ jobs:
         run: |
           node --test website/*.test.mjs
           npm --prefix website run check
+      - name: Check deployment and R2 contracts outside the full contract suite
+        if: ${{ !inputs.contracts_in_ci }}
+        run: node --test scripts/release-website-deploy.test.mjs scripts/release-r2-mirror.test.mjs
       - name: Save static website
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

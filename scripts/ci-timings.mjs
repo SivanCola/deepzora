@@ -65,8 +65,9 @@ export function timingReport(run, jobsPayload, { now = new Date(), dependencies 
     // Their actual start time, not that field, identifies old execution.
     const reused = Date.parse(job.started_at) < attemptStart;
     if (reused) reusedJobs++;
-    const dependencyNames = dependencies[job.name] ?? dependencies[job.name.split(" (")[0]];
-    const upstream = dependencyNames?.flatMap(name => allJobs.filter(candidate => candidate.name === name || candidate.name.startsWith(`${name} (`)));
+    const dependencyNames = dependencies[job.name] ?? dependencies[job.name.split(" (")[0]] ?? dependencies[job.name.split(" / ")[0]];
+    const upstream = dependencyNames?.flatMap(name => allJobs.filter(candidate =>
+      candidate.name === name || candidate.name.startsWith(`${name} (`) || candidate.name.startsWith(`${name} / `)));
     const ready = upstream?.length && upstream.every(candidate => candidate.completed_at)
       ? Math.max(attemptStart, ...upstream.map(candidate => Date.parse(candidate.completed_at)))
       : dependencyNames?.length === 0 ? attemptStart : null;
@@ -108,9 +109,10 @@ export function timingReport(run, jobsPayload, { now = new Date(), dependencies 
   };
 }
 
-const requiredContexts = ["lint", "root", "desktop", "race", "test (ubuntu-latest)", "test (macos-latest)", "test (windows-latest)"];
+const legacyContexts = ["lint", "root", "desktop", "race", "test (ubuntu-latest)", "test (macos-latest)", "test (windows-latest)"];
 function requiredElapsed(run, jobs) {
-  const gates = requiredContexts.map(name => jobs.find(job => job.name === name));
+  const contexts = jobs.some(job => job.name === "CI Gate") ? ["CI Gate"] : legacyContexts;
+  const gates = contexts.map(name => jobs.find(job => job.name === name));
   if (gates.some(job => !job?.completed_at)) return null;
   return milliseconds(run.created_at ?? run.run_started_at,
     new Date(Math.max(...gates.map(job => Date.parse(job.completed_at)))).toISOString());

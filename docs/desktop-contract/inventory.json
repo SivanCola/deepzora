@@ -5054,38 +5054,38 @@
     },
     {
       "kind": "ci-job",
-      "name": "ci.yml/desktop",
-      "location": ".github/workflows/ci.yml",
-      "class": "keep-business",
-      "owner": "aggregate gate, unchanged"
-    },
-    {
-      "kind": "ci-job",
-      "name": "ci.yml/desktop-browser",
-      "location": ".github/workflows/ci.yml",
+      "name": "ci-checks.yml/desktop-browser",
+      "location": ".github/workflows/ci-checks.yml",
       "class": "keep-business",
       "owner": "Playwright browser gates unchanged"
     },
     {
       "kind": "ci-job",
-      "name": "ci.yml/desktop-frontend",
-      "location": ".github/workflows/ci.yml",
+      "name": "ci-checks.yml/desktop-frontend",
+      "location": ".github/workflows/ci-checks.yml",
       "class": "keep-business",
       "owner": "React gates unchanged"
     },
     {
       "kind": "ci-job",
-      "name": "ci.yml/desktop-go",
-      "location": ".github/workflows/ci.yml",
+      "name": "ci-checks.yml/desktop-go",
+      "location": ".github/workflows/ci-checks.yml",
       "class": "keep-business",
       "owner": "hostrpc + module tests; no WebKitGTK toolchain"
     },
     {
       "kind": "ci-job",
-      "name": "ci.yml/desktop-tests",
-      "location": ".github/workflows/ci.yml",
+      "name": "ci-checks.yml/desktop-tests",
+      "location": ".github/workflows/ci-checks.yml",
       "class": "keep-business",
       "owner": "Frontend, Electron and packaging unit tests"
+    },
+    {
+      "kind": "ci-job",
+      "name": "ci.yml/gate",
+      "location": ".github/workflows/ci.yml",
+      "class": "keep-business",
+      "owner": "verifies planned root and desktop results"
     },
     {
       "kind": "ci-job",

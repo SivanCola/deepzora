@@ -3,28 +3,58 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { desktopPlan } from "./ci-plan.mjs";
+import { desktopPlan, validationPlan } from "./ci-plan.mjs";
 
 const ZERO_SHA = /^0{40}$/;
-const ROOT_DOC = /^[^/]+\.md$/;
-const DESKTOP_DOC = /^(?:desktop\/(?:AGENTS|README)\.md|desktop\/electron\/README\.md)$/;
-// The website and report-ingest surfaces have their own path-filtered workflows.
+const ROOT_DOC = /^(?:\.github\/(?:ISSUE_TEMPLATE\/)?)?[^/]+\.md$/;
+// Other Markdown under these trees can be bundled assets, skills or policy.
+const MODULE_DOCS = new Set([
+  "desktop/AGENTS.md", "desktop/README.md", "desktop/electron/README.md",
+  "desktop/frontend/src/components/harness-chat/README.md",
+  "internal/shellrun/README.md", "tools/pathidentityprobe/README.md", "website/README.md",
+]);
+// These surfaces do not own Go or Desktop jobs.
 const OWN_WORKFLOW_SURFACE = String.raw`website\/|supabase\/|scripts\/configure-report-ingest-token\.mjs$|\.github\/workflows\/(?:website|supabase-reports)\.yml$`;
-const ROOT_UNRELATED = new RegExp(String.raw`^(?:docs\/|release-notes\/|desktop\/|workers\/|${OWN_WORKFLOW_SURFACE})`);
-const KNOWN_INDEPENDENT = new RegExp(String.raw`^(?:docs\/|release-notes\/|workers\/|tools\/|${OWN_WORKFLOW_SURFACE})`);
+const ROOT_UNRELATED = new RegExp(String.raw`^(?:desktop\/|workers\/|${OWN_WORKFLOW_SURFACE})`);
+const KNOWN_INDEPENDENT = new RegExp(String.raw`^(?:workers\/|tools\/|${OWN_WORKFLOW_SURFACE})`);
+const DOC_ASSET = /^docs\/(?:.*\.(?:md|png|svg|jpe?g|webp|ico|html)|desktop-(?:migration|contract)\/inventory\.json|\.nojekyll)$/;
+const NOTES = /^release-notes\/(?:releases\.json|.*\.md)$/;
+const CODEQL = /^\.github\/(?:codeql\/|workflows\/codeql\.yml$)/;
+const ROUTER = /^(?:\.github\/workflows\/ci(?:-checks)?\.yml|scripts\/ci-(?:paths|plan)\.mjs)$/;
+let embeddedDocs;
+
+function isEmbeddedDoc(path) {
+  if (!path.startsWith("docs/")) return false;
+  embeddedDocs ??= readFileSync(new URL("../docs/embed.go", import.meta.url), "utf8")
+    .split("\n").filter(line => line.startsWith("//go:embed "))
+    .flatMap(line => line.trim().split(/\s+/).slice(1));
+  // The current manifest uses plain file names. Broader embed patterns must
+  // never silently exclude a shipped file from product checks.
+  return !embeddedDocs.length || embeddedDocs.some(name => /[^\w.-]/.test(name) || path === `docs/${name}`);
+}
+
 const ROOT_TOOLING = /^(?:Makefile|\.golangci[^/]*)$/;
+const GO_INPUT = /(?:\.go|(?:^|\/)go\.(?:mod|sum|work|work\.sum))$/;
 const SHARED_SERVICE_GO = /^desktop\/(?:[^/]+\.go|go\.(?:mod|sum)$|internal\/)/;
 const WEB_SURFACE = /^(?:scripts\/(?:build-web-ui\.mjs|test-web-workspace\.py)|desktop\/(?:web[^/]*\.go|service(?:_test)?\.go)|internal\/(?:weboptions\/|cli\/web\.go))/;
 const FRONTEND = /^desktop\/frontend\//;
 const DESKTOP_MANIFEST = /^(?:desktop\/(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc)|desktop\/frontend\/(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.node-version|vite\.config\.[cm]?[jt]s|tsconfig[^/]*\.json))$/;
 const ELECTRON = /^(?:desktop\/electron\/|desktop\/(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$)/;
 const PACKAGING = /^(?:desktop\/(?:packaging\/|build\/|internal\/upgradefixture\/|cmd\/windows-upgrade-fixture\/)|scripts\/(?:desktop-build|package-windows-desktop|install-nsis|check-windows-uninstaller|finalize-windows-signed-candidate|test-windows-(?:installer-startup|startup-recovery|upgrade-startup|legacy-update)|windows-(?:upgrade-ui-evidence|acceptance-environment))\b)/;
-const RELEASE_CONTROL = /^(?:\.github\/workflows\/release[^/]*\.yml|scripts\/(?:fixtures\/desktop-release|release|resolve-release-candidate|validate-release-candidate|publish-github-update-pointer|publish-desktop-github-release|desktop-release-artifacts|desktop-release-files|finalize-windows-signed-candidate|verify-release-artifact-archive|verify-release-tag-identity|verify-stable-release-artifacts)[^/]*)$/;
+const RELEASE_CONTROL = [
+  /^\.github\/(?:release-signing|workflows\/(?:release[^/]*|certum-signing-smoke|macos-signing-check|apple-notary-log))\.yml$/,
+  /^scripts\/(?:fixtures\/desktop-release|release-|resolve-release-candidate|validate-release-|verify-release-|reconcile-release-publication|fetch-stable-release-manifest|check-release-public-access|test-release-control-contracts)/,
+  /^scripts\/(?:publish-github-update-pointer|publish-desktop-github-release|desktop-release-(?:artifacts|files)|desktop-downloads|finalize-windows-signed-candidate|verify-stable-release-artifacts)/,
+  /^scripts\/(?:certum[-/]|sign-certum|validate-certum-configuration|verify-candidate-signing-repair|verify-windows-authenticode)/,
+  /^scripts\/(?:compare-desktop-release-(?:manifests|versions)|decide-desktop-pointer-update|check-candidate-desktop-prefix|resolve-desktop-(?:candidate|release))\.sh$/,
+  /^scripts\/(?:github-release-bootstrap|check-single-release-public-contract|validate-desktop-release-manifest|validate-stable-(?:candidate|release-record)|verify-desktop-release-(?:directory|manifest-assets))\./,
+  /^website\/release\.mjs$/,
+];
 const DESKTOP_GO = /^(?:desktop\/(?:[^/]+\.go|go\.(?:mod|sum)|cmd\/|internal\/)|internal\/|cmd\/|go\.(?:mod|sum)$)/;
 const SDK = /^internal\/extension\//;
 const WINDOWS_BUILTIN = /^(?:internal\/(?:tool\/builtin\/|tool\/tool\.go$|sandbox\/|permission\/|permissionpreset\/)|scripts\/windows-pr-contract-tests(?:\.test)?\.mjs$)/;
-const CI_CONTROL = /^(?:\.github\/workflows\/ci(?:-[^/]*)?\.yml|\.github\/actions\/|scripts\/(?:ci-[^/]+|desktop-test-[^/]+)\.(?:mjs|py)|\.node-version$|\.go-version$)/;
-const HOST_BRIDGE = /^desktop\/frontend\/src\/(?:generated\/|(?:.*\/)?(?:bridge[^/]*|hostEvents|hostRecoverySteer)\.ts$|.*\.bridge\.ts$)/;
+const CI_CONTROL = /^(?:\.github\/workflows\/ci(?:-[^/]*)?\.yml|\.github\/actions\/|scripts\/(?:ci-[^/]+|desktop-test-[^/]+|check-desktop-build-contract)\.(?:mjs|py)|\.node-version$|\.go-version$)/;
+const HOST_BRIDGE = /^desktop\/frontend\/src\/(?:generated\/|lib\/(?:\w+Bridge|browserHost|desktopHost|webTransport)\.ts$|app-runtime\/desktopBridgeAdapter\.ts$|(?:.*\/)?(?:bridge[^/]*|hostEvents|hostRecoverySteer)\.ts$|.*\.bridge\.ts$)/;
 const FRONTEND_EXECUTION = /^desktop\/frontend\/scripts\//;
 const MEMORY_CONTROL = /^(?:\.github\/workflows\/app-memory\.yml|scripts\/ci-paths(?:\.test)?\.mjs|\.node-version)$/;
 const MEMORY_FULL = /^(?:desktop\/frontend\/(?:bench\/app-(?:memory|browser|page-actions)[^/]*|src\/(?:App(?:Runtime)?\.tsx|app-runtime\/.*|app-shell\/.*|components\/Transcript(?:Cards)?\.tsx|lib\/(?:useController[^/]*|subscriptionScope|useNavigationSurface|navigationSurfaceTransition|keyedResource|fileResource|useWorkspaceChangesResource|mcpServerLifecycle|fileNavigationLifetime|bridge(?:BenchFixtures|HistoryFixtures)?)\.[^/]+))|\.github\/workflows\/app-memory\.yml|scripts\/ci-paths(?:\.test)?\.mjs)$/;
@@ -44,12 +74,7 @@ export function classifyPaths(input, { full = false } = {}) {
   const files = [...new Set(input.map(normalized).filter(Boolean))].sort();
   const flags = Object.fromEntries(FLAG_NAMES.map(name => [name, false]));
   const reasons = {};
-  const notesOnly = files.length > 0 && files.every(path => path.startsWith("release-notes/"));
-  if (full && notesOnly) {
-    flags.notes_only = true;
-    setReason(reasons, "notes_only", "event", "release-notes-only push exception");
-    return { files, flags, reasons, unknown: [], plan: desktopPlan(flags) };
-  }
+  const notesOnly = files.length > 0 && files.every(path => NOTES.test(path));
   if (full) {
     for (const name of FLAG_NAMES) flags[name] = name !== "notes_only";
     for (const name of FLAG_NAMES.filter(name => name !== "notes_only")) setReason(reasons, name, "event", "full validation");
@@ -70,8 +95,15 @@ export function classifyPaths(input, { full = false } = {}) {
         setReason(reasons, flag, path, "shared Web service and CLI packaging");
       }
     }
-    const explicitDoc = ROOT_DOC.test(path) || DESKTOP_DOC.test(path);
-    const releaseControl = RELEASE_CONTROL.test(path) || /^scripts\/(?:reconcile-release-publication|fetch-stable-release-manifest|check-release-public-access|test-release-control-contracts|validate-release-control-plane)[^/]*$/.test(path);
+    if (isEmbeddedDoc(path) || path === "docs/embed.go" || path === "release-notes/embed.go") {
+      for (const name of ["code", "desktop_go"]) {
+        flags[name] = true;
+        setReason(reasons, name, path, "embedded application input");
+      }
+      continue;
+    }
+    if (ROOT_DOC.test(path) || MODULE_DOCS.has(path) || DOC_ASSET.test(path) || NOTES.test(path) || CODEQL.test(path)) continue;
+    const releaseControl = RELEASE_CONTROL.some(pattern => pattern.test(path));
     if (releaseControl) {
       flags.release_control = true;
       setReason(reasons, "release_control", path, "release control plane");
@@ -84,9 +116,7 @@ export function classifyPaths(input, { full = false } = {}) {
       flags.windows_builtin = true;
       setReason(reasons, "windows_builtin", path, "Windows shell, workspace or sandbox contract");
     }
-    // A routing change must exercise every affected surface, including the
-    // protocol contracts, whose required context otherwise accepts an
-    // intentional no-op.
+    // Route changes exercise product and protocol contracts together.
     if (CI_CONTROL.test(path)) {
       for (const flag of FLAG_NAMES.filter(name => !["notes_only", "memory", "memory_full"].includes(name))) {
         flags[flag] = true;
@@ -99,19 +129,20 @@ export function classifyPaths(input, { full = false } = {}) {
         setReason(reasons, flag, path, "memory workflow or shared routing contract");
       }
     }
-    if (!releaseControl && !ROOT_UNRELATED.test(path) && !ROOT_DOC.test(path)) {
+    // Release tooling can itself be a Go package in the root module.
+    if ((!releaseControl && !ROOT_UNRELATED.test(path)) || (GO_INPUT.test(path) && !path.startsWith("desktop/"))) {
       flags.code = true;
       setReason(reasons, "code", path, "root module input");
     }
     // A focused Windows check is additional coverage for shared Go inputs,
     // not an exemption from their desktop/native ownership.
     const ownedInfrastructure = releaseControl || CI_CONTROL.test(path) || MEMORY_CONTROL.test(path) || WEB_SURFACE.test(path) || (path.startsWith("scripts/") && WINDOWS_BUILTIN.test(path));
-    if (explicitDoc || ROOT_TOOLING.test(path) || ((KNOWN_INDEPENDENT.test(path) || ownedInfrastructure) && !PACKAGING.test(path))) continue;
+    if (ROOT_TOOLING.test(path) || ((KNOWN_INDEPENDENT.test(path) || ownedInfrastructure) && !PACKAGING.test(path))) continue;
 
     const frontend = FRONTEND.test(path) || DESKTOP_MANIFEST.test(path);
     const electron = ELECTRON.test(path);
     const packaging = PACKAGING.test(path);
-    const desktopGo = DESKTOP_GO.test(path);
+    const desktopGo = DESKTOP_GO.test(path) || (path.startsWith("desktop/") && GO_INPUT.test(path));
     if (HOST_BRIDGE.test(path) || DESKTOP_MANIFEST.test(path) || FRONTEND_EXECUTION.test(path)) {
       flags.native = true;
       setReason(reasons, "native", path, "host bridge or desktop toolchain input");
@@ -153,6 +184,28 @@ export function classifyPaths(input, { full = false } = {}) {
   return { files, flags, reasons, unknown, plan: desktopPlan(flags) };
 }
 
+// A reviewed catalog push also starts release-candidate.yml on this exact SHA.
+// Manual qualification and missing/empty diffs use the same complete plan.
+export function classifyEvent(files, { full = false, mode = "pull_request" } = {}) {
+  const complete = full || !files.length || (mode === "push" && files.some(path => normalized(path) === "release-notes/releases.json"));
+  const result = classifyPaths(files, { full: complete });
+  const affects = pattern => result.files.some(path => pattern.test(path));
+  const all = complete || result.unknown.length > 0 || affects(ROUTER);
+  const scanAll = all || affects(CODEQL);
+  const languages = [];
+  if (scanAll || affects(GO_INPUT)) languages.push("go");
+  if (scanAll || affects(/\.(?:[cm]?[jt]sx?|html?|vue)$/i) ||
+    affects(/(?:^|\/)(?:package(?:-lock)?\.json|pnpm-(?:lock|workspace)\.yaml|tsconfig[^/]*\.json)$/)) {
+    languages.push("javascript-typescript");
+  }
+  if (scanAll || affects(/^\.github\/(?:actions|workflows)\//)) languages.push("actions");
+  const website = all || result.files.some(path => path.startsWith("website/") && !MODULE_DOCS.has(path)) ||
+    affects(/^\.github\/workflows\/website\.yml$/) ||
+    affects(/^internal\/releaseassets\/desktop\.json$|^scripts\/release-(?:website-deploy|r2-mirror)/);
+  const notes = all || affects(/^release-notes\/|^scripts\/(?:release-(?:notes|credits|event|entrypoint)|desktop-(?:release-files|downloads))/);
+  return { ...result, validation: validationPlan(result.flags, { website, notes, languages }) };
+}
+
 export function changedFiles({ base, head = "HEAD", mode = "pull_request", cwd = process.cwd() }) {
   if (!base || ZERO_SHA.test(base) || !head || ZERO_SHA.test(head)) throw new Error("a non-zero base and head SHA are required");
   for (const sha of [base, head]) execFileSync("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd, stdio: "ignore" });
@@ -164,6 +217,7 @@ function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--full") args.full = true;
+    else if (argv[i] === "--ci") args.ci = true;
     else if (argv[i].startsWith("--")) args[argv[i].slice(2).replaceAll("-", "_")] = argv[++i];
     else throw new Error(`unexpected argument ${argv[i]}`);
   }
@@ -171,6 +225,24 @@ function parseArgs(argv) {
 }
 
 function summary(result) {
+  if (result.validation) {
+    const { code, contracts, lint, desktop, website, notes, languages } = result.validation;
+    const selected = [
+      "Documentation and local links",
+      notes && "Release notes and credits",
+      website && "Website and download inventory",
+      contracts && "Workflow, signing and release contracts",
+      code && "Root tests on Linux, macOS and Windows, plus race checks",
+      lint && "Go lint and repository checks",
+      desktop.build && "Frontend build, type checks, unit tests and Chromium regressions",
+      desktop.native && "Electron, packaging and three-platform Desktop tests",
+      languages.length > 0 && `CodeQL (${languages.join(", ")})`,
+    ].filter(Boolean);
+    const reason = result.unknown.length ? "Unknown inputs require full validation."
+      : !result.files.length ? "Full validation requested or no usable diff."
+      : `${result.files.length} changed files.`;
+    return ["## CI plan", "", reason, "", ...selected.map(name => `- ${name}`), ""].join("\n");
+  }
   const lines = ["## CI path decision", "", "| Surface | Run | Trigger |", "| --- | --- | --- |"];
   for (const name of FLAG_NAMES) lines.push(`| ${name} | ${result.flags[name]} | ${(result.reasons[name] ?? ["none"]).join("<br>")} |`);
   lines.push("", `Changed files: ${result.files.length}`, "", ...result.files.map(path => `- \`${path}\``));
@@ -194,9 +266,18 @@ if (isMainModule()) {
     let files;
     if (args.files) files = readFileSync(args.files, "utf8").split("\0").filter(Boolean);
     else if (args.full && !args.base) files = [];
-    else files = changedFiles({ base: args.base, head: args.head, mode: args.mode });
-    const result = classifyPaths(files, { full: args.full });
-    const output = Object.entries(result.flags).map(([key, value]) => `${key}=${value}\n`).join("") + `desktop_plan=${JSON.stringify(result.plan)}\n`;
+    else {
+      try {
+        files = changedFiles({ base: args.base, head: args.head, mode: args.mode });
+      } catch (error) {
+        if (!args.ci) throw error;
+        console.warn(`Cannot identify changed paths. Running full validation. ${error.message}`);
+        files = [];
+      }
+    }
+    const result = args.ci ? classifyEvent(files, args) : classifyPaths(files, { full: args.full });
+    let output = Object.entries(result.flags).map(([key, value]) => `${key}=${value}\n`).join("") + `desktop_plan=${JSON.stringify(result.plan)}\n`;
+    if (args.ci) output += `plan=${JSON.stringify(result.validation)}\n`;
     if (args.github_output) appendFileSync(args.github_output, output);
     else process.stdout.write(output);
     if (args.summary) appendFileSync(args.summary, summary(result));
