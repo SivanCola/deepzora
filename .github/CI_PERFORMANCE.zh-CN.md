@@ -2,30 +2,39 @@
 
 [English](CI_PERFORMANCE.md)
 
-## Desktop PR 检查
+## PR 与 main 推送
 
-`scripts/ci-paths.mjs` 是普通 CI 与内存 CI 共用的路径判定器，分别识别前端、
-Go、生成协议、Electron、原生平台和打包输入。`desktop/AGENTS.md` 等明确的说明
-文档不会启动构建和长测；前端目录中会进入产品的 Markdown 仍属于构建输入。
-未知路径或无法获得可靠 diff 时保守失败。`website/`、`supabase/` 及其工作流文件分别由
-`website.yml` 和 `supabase-reports.yml` 负责，只改这些路径时不选中主 CI 的任何验证面。PR 使用 merge-base 差异，push 使用
-`before..sha`；保留纯 release-notes 例外后，普通 `main` push 仍运行完整验证矩阵。
+`ci.yml` 统一使用 **CI Gate** 作为必需检查。即使上游失败，门禁也会核验结果。
+`scripts/ci-paths.mjs` 对 PR 使用共同祖先差异，对推送使用 `before..sha`。
+重命名同时检查新旧路径，混合改动合并各项检查。遇到未知路径、无法读取差异或
+手动触发时执行全量验证。检测失败、计划无效、结果缺失、取消或意外跳过都会阻止合并。
 
-全量 PR 与 main 均展开为15个验证任务；另有一个非门禁耗时采集任务，保留全部7个必需检查。完整范围见
-[CI 基线](../docs/CI_BASELINE.md)。根模块路由不变。桌面 Go、宿主桥接、生成协议、Electron、
-打包和工具链输入触发三平台 Go 验证；普通前端组件、样式、资源和测试跳过原生 Go。
-未知路径运行全量，重命名同时检查新旧路径。`race` 检查根模块并发所有者，`desktop-go` 在 macOS 上执行
-重点桌面生命周期并发回归，两者均在合并前运行。
+| 改动 | 验证范围 |
+| --- | --- |
+| 普通文档 | Markdown 内容和仓库内链接，包括指向已删除文件的引用 |
+| 官网 | 中英文构建、R2 下载清单、部署及镜像契约 |
+| 纯界面组件或 CSS | 前端代码规范、类型检查、构建、单测和 Chromium 回归 |
+| Electron、宿主桥接、打包或工作区工具链 | 前端、Electron、打包测试、桌面三平台 Go 测试和静态检查 |
+| 共享 Go 代码 | 根模块三平台测试、并发检查、契约、静态检查和相关桌面测试 |
+| 发布流程 | 工作流、发布和签名契约，同时验证涉及的产品代码 |
+| 发布清单推送到 main | 对候选提交执行全量验证 |
+
+`docs/embed.go` 列出的文档随应用发布，按产品输入处理。`website/release.mjs`
+同时触发发布契约。Supabase 保留独立工作流。CodeQL 按改动选择 Go、
+JavaScript/TypeScript 和 Actions，每周仍完整扫描三种语言。
+
+仅有应用或契约测试时才展开 `ci-checks.yml` 并采集耗时。CI Gate 汇总内部任务、
+官网及 CodeQL 的实际结果。耗时采集失败不影响门禁。完整范围见
+[CI 基线](../docs/CI_BASELINE.md)，发布资格见[发布手册](../docs/RELEASE_HANDBOOK.zh-CN.md)。
 
 Windows 桌面全量测试采用 35 分钟的测试进程期限和 65 分钟的任务预算，为冷编译、
 lint 与缓存收尾留出时间。此前整个测试进程的 25 分钟期限耗尽时，正在运行
 的普通用例仅执行了 3 秒；扩大预算让全量测试有机会完成，不跳过用例。Linux 和
 macOS 仍采用 15 分钟的测试进程期限与 35 分钟的任务预算。
 
-需要原生验证的 PR、main 与手动 CI 均在每个平台运行一次完整桌面模块测试，包含
+需要原生验证的 PR 与 main 推送，以及手动 CI 均在每个平台运行一次完整桌面模块测试，包含
 其他桌面包和 lint。`go test` 会编译所有包（包括没有测试的包），golangci-lint 在各平台
-原生执行 govet，因此不再单独重复 vet 和 build。desktop 门禁要求所有计划内任务成功；纯前端 PR
-仍跳过原生 Go 验证。
+原生执行 govet，因此不再单独重复 vet 和 build。CI Gate 要求所有计划内任务成功。纯界面改动在 PR 和 main 上均跳过原生 Go 验证。
 
 改用 runner 临时目录后的[三组暖缓存对照](https://github.com/SivanCola/deepzora/actions/runs/38777142608)
 覆盖全部通过，但分片仅将测试中位数从6分14秒降至4分06秒（34.2%），完整桌面
@@ -48,8 +57,8 @@ Windows 根模块的 PR、main 与手动验证均在一个 runner 上执行 `go 
 完整 `internal/cli` 包先独立执行，随后独立运行完整 `internal/control` 包，最后运行其余包，
 避免有严格期限的 Shell 与持久化回合检查和 agent/session 写入重叠。
 全部批次仍共用原期限，不按批次重新获得预算。
-`scripts/ci-windows-root.mjs` 要求发现的每个包都报告 pass 或 skip，否则直接失败；因此
-保留名称的 `test (windows-latest)` 只核验路径检测成功及 `windows-root` 的计划内结果，
+`scripts/ci-windows-root.mjs` 要求发现的每个包都报告 pass 或 skip，否则直接失败。
+CI Gate 核验路径检测及 `windows-root` 的计划内结果，
 检测失败和异常跳过不能通过。任务上限仍为35分钟，执行器的 build/test 共用30分钟
 预算；每个包仍为15分钟。PR 只读原缓存，main 只有一路写入。
 Linux/macOS 根模块与 Windows 独立启动。根模块原始 JSON、包耗时及报告保留14天。
@@ -61,13 +70,14 @@ WSL 启动器；Bash 启动探测仍限3秒。检查点 grader 在 CI 中遇到�
 重新启用桌面 PR 分片需要新的执行工具，且必须满足测试耗时降低至少35%、编译/测试/清理
 总成本增幅不超过25%；完整 runner 成本和排队另用 Actions 数据判断。
 
-`desktop-frontend` 重新生成桌面宿主契约（有漂移即失败），并在 Linux 上生成一次
-`electron/stable` 前端。`desktop-tests` 独立运行前端单测、Electron 和打包单测；
+`desktop-frontend` 在 Linux 上构建一次 `electron/stable` 前端。涉及原生代码时还会
+重新生成桌面宿主契约并检查漂移。`desktop-tests` 独立运行前端单测，涉及原生代码时
+追加 Electron 和打包单测。
 `desktop-browser` 下载构建，校验 SHA、run、生产 attempt、输入、工具链和字节摘要后
 执行 Chromium 回归。产物保存 7 天，过期需要重新运行生产任务。Go 服务不嵌入该
 产物，因此独立启动，无需下载。发布流程中的产物身份校验保持不变。
 
-required `lint` 检查格式、仓库规范和根模块 Go 平台构建标签。required `desktop`
+`lint` 检查格式、仓库规范和根模块 Go 平台构建标签。CI Gate
 按照版本化执行计划核验各任务，路径判断失败、计划无效或意外跳过不能获准合并。
 动画单测只执行一次；浏览器任务保留审批和 Transcript Chromium 回归及其阈值。
 Transcript harness 继续独立构建专用入口。安装包构建、签名后启动及原生验收由发布流程负责。

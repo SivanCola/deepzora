@@ -112,3 +112,17 @@ test("rerun gate wall time retains workflow creation and separately records the 
   assert.equal(report.totalRunnerSum, null, "missing historical jobs cannot imply a zero cumulative cost");
   assert.equal(report.reusedJobs, 6);
 });
+
+test("the single gate and reusable workflow job names preserve eligibility and elapsed time", () => {
+  const job = (name, start, end) => ({ name, started_at: stamp(start), completed_at: stamp(end), conclusion: "success" });
+  const jobs = [job("changes", 1, 5), job("checks / desktop-frontend", 6, 10), job("checks / desktop-browser", 11, 14),
+    job("codeql / Analyze (go)", 6, 18), job("CI Gate", 20, 25), job("timings", 26, 29)];
+  const report = timingReport({ created_at: stamp(0) }, { jobs }, { dependencies: {
+    changes: [], checks: ["changes"], codeql: ["changes"], "checks / desktop-browser": ["checks / desktop-frontend"],
+    "CI Gate": ["changes", "checks", "codeql"],
+  } });
+  assert.equal(report.requiredElapsed, 25_000);
+  assert.equal(report.rows.find(row => row.name === "CI Gate").queue, 2_000);
+  assert.equal(report.rows.find(row => row.name === "checks / desktop-browser").queue, 1_000);
+  assert.equal(report.unknownQueues, 0);
+});

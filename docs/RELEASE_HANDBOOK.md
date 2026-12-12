@@ -71,8 +71,13 @@ release_source_sha="$(git rev-parse origin/main)"
 RELEASE_CI_WAIT_SECONDS=0 bash scripts/verify-release-push-ci.sh "$release_source_sha"
 ```
 
-If CI is still running or failed, wait or fix it before proceeding. Candidate
-preparation independently enforces this gate again.
+A push changing `release-notes/releases.json` automatically requests full CI.
+A successful scoped push alone cannot qualify a release. If preparing a candidate
+from a later lightweight change, run `gh workflow run ci.yml --ref main` on that
+same SHA and repeat the verification after it finishes. The verifier requires a
+green main push plus complete root and Desktop evidence on all three platforms
+from that push or a manual CI run on the same SHA. Failed pushes and ancestor
+results cannot qualify. Candidate preparation independently checks this again.
 
 ### 2. Signing, publication credentials, and cloud settings
 

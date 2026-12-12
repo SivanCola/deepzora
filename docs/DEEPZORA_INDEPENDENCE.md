@@ -132,18 +132,29 @@ Attestations 和 Metadata 只读。保存在 `RELEASE_TAG_TOKEN`，发布身份�
 `SivanCola`。不授予账号、管理设置、Secrets 或工作流写入权限；当前 Token
 于 **2027-01-08** 到期。Contents 权限也涵盖仓库内容，因此必须保留分支和标签规则。
 
-The `main` ruleset requires pull requests, resolved review conversations, and
-up-to-date CI checks from GitHub Actions: `lint`, `root`, `desktop`, `race`, and
-`test (ubuntu-latest)`, `test (macos-latest)`, `test (windows-latest)`. It blocks
-deletion and force pushes, with no bypass actors. The existing `desktop`
-aggregate gates its Go, frontend, browser, native, and packaging jobs; it must
-not be replaced by a fabricated or narrower check name. Single-maintainer mode
-requires zero external PR approvals; CI and conversation resolution still apply.
+The target `main` ruleset requires a PR, resolved review conversations and
+one GitHub Actions result, **CI Gate**. It blocks deletion and force pushes
+and has no bypass actors. Single-maintainer mode requires zero external
+approvals. CI Gate verifies the selected application, website and CodeQL results.
+The [CI baseline](CI_BASELINE.md) maps the work behind this check.
 
-`main` 必须通过 PR 合入，解决所有评审讨论，并通过绑定 GitHub Actions 的七项检查；
-合入前需与主分支同步。禁止删除、强推，没有绕过名单。桌面检查使用现有 `desktop`
-汇总项，覆盖它依赖的 Go、前端、浏览器、原生和打包任务。单人维护模式不强制他人
-批准 PR，但仍要求 CI 和讨论解决。
+For the one-time migration, run `node scripts/ci-required-checks.mjs` to preview
+the change. Once the migration PR has completed full validation, an authorized
+administrator can run `node scripts/ci-required-checks.mjs --apply PR_NUMBER`
+before merging it. The script verifies the latest PR revision and GitHub Actions
+identity, replaces the seven existing contexts in a single ruleset update and
+checks the effective protection. Refresh older open PRs against the new main
+before merging them so they also report CI Gate.
+
+`main` 的目标规则要求通过 PR 合入、解决所有评审讨论，并通过 GitHub Actions 提供的
+**CI Gate**。禁止删除和强推，不设置绕过名单。单人维护模式不强制他人批准。
+[CI 基线](CI_BASELINE.md) 列出了这项检查核验的工作。
+
+迁移时先用 `node scripts/ci-required-checks.mjs` 只读预演。迁移 PR 的最新提交通过
+全量验证后，由获授权的管理员在合并前执行
+`node scripts/ci-required-checks.mjs --apply PR_NUMBER`。脚本核对提交和检查来源，
+一次性将原有七项检查替换为一项，并复核实际生效的规则。旧 PR 在合并前需同步新
+main，生成 CI Gate 结果。
 
 The two tag rulesets must cover `desktop-v*` and `v*`. Keep existing protections
 for archived tags. The creation
@@ -267,10 +278,10 @@ byte.
 仍可读取；新数据使用 Deepzora 标识，不自动搬迁旧用户目录。中断的 Deeper
 会话清理仅接受精确匹配会话 ID 的旧凭据，未知格式仍拒绝。
 
-Ordinary CI retains the seven protected check names, functional regressions,
+CI Gate covers the planned functional regressions,
 platform checks, startup budgets, CodeQL, and update/signing/publication guards.
 The duplicate full-Go coverage report (without a threshold or report consumer)
-and standalone timing job were removed. PR-body cache/docs formatting guards
+was removed. Timing evidence is collected only for application and contract jobs. PR-body cache/docs formatting guards
 and upstream v1/v2/v3 labeling were removed. App memory soak and diagnostic
 performance monitoring remain available by manual dispatch; they no longer run
 on every PR, main push, or daily schedule. Functional ownership regressions stay

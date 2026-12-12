@@ -59,7 +59,10 @@ release_source_sha="$(git rev-parse origin/main)"
 RELEASE_CI_WAIT_SECONDS=0 bash scripts/verify-release-push-ci.sh "$release_source_sha"
 ```
 
-若 CI 尚在运行或失败，先等待或修复再继续；候选准备时还会独立执行此门禁。
+推送 `release-notes/releases.json` 的变更会自动触发完整 CI。若从后续轻量改动
+准备候选，需要在同一提交上执行 `gh workflow run ci.yml --ref main`，完成后重新核验。
+校验要求 main 推送成功，并从此次推送或同一 SHA 的手动 CI 中核实根模块与桌面模块
+三平台验证记录。推送失败或只有祖先提交的结果均不能通过。候选准备时会再次独立核验。
 
 ### 2. 签名、发布凭据和云端设置
 
