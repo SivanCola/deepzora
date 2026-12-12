@@ -48,7 +48,6 @@ type Config struct {
 	DefaultModel  string              `toml:"default_model"`
 	Language      string              `toml:"language"` // ui/model language tag (e.g. "zh"); empty = auto-detect from $LANG / $DEEPZORA_LANG
 	UI            UIConfig            `toml:"ui"`
-	CLI           CLIConfig           `toml:"cli"`
 	Desktop       DesktopConfig       `toml:"desktop"`
 	Billing       BillingConfig       `toml:"billing"`
 	Telemetry     TelemetryConfig     `toml:"telemetry"`
@@ -245,11 +244,6 @@ type UIConfig struct {
 	ShowTurnUsage bool   `toml:"show_turn_usage"` // show per-request token/cost receipts in the CLI/TUI transcript
 	CursorShape   string `toml:"cursor_shape"`    // block|underline|bar; empty defaults to bar
 }
-
-// CLIConfig controls user-global native CLI behavior. It is separate from
-// project runtime settings so a repository cannot change the installed
-// binary's update channel.
-type CLIConfig struct{}
 
 // NotificationsConfig controls optional system notifications for CLI chat/run.
 type NotificationsConfig struct {
@@ -488,14 +482,6 @@ func (c *Config) DesktopCheckUpdates() bool {
 		return true
 	}
 	return *c.Desktop.CheckUpdates
-}
-
-// CLIUpdateChannel returns the user-global native CLI update channel.
-func (c *Config) CLIUpdateChannel() string {
-	if c == nil {
-		return "stable"
-	}
-	return "stable"
 }
 
 // NormalizeDesktopUpdateChannel admits only the current public update channel.

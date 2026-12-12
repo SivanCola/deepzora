@@ -25,7 +25,7 @@ export function useSessionBannerCommands(options: { reloadConfigWarnings: Config
 
   const showReleaseNotes = useCommittedCommand((latest: string) => {
     const version = latest.replace(/^(?:desktop-)?v/, "");
-    void openExternal(`https://github.com/SivanCola/deepzora/releases/tag/v${version}/`);
+    void openExternal(`https://github.com/SivanCola/deepzora/releases/tag/desktop-v${version}/`);
   });
 
   return { openConfigFile, reloadConfigFile, showReleaseNotes };
