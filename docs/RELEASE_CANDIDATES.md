@@ -16,10 +16,10 @@ acceptance remain required. macOS signing and notarization are unchanged.
 
 The protected `main` control workflow prepares an immutable candidate after
 reviewed Stable Notes are embedded. `Prepare release candidate` with `version`
-builds the shared CLI/npm files, signs Desktop files, runs final-package native
+builds Desktop with its bundled tools, signs the files, runs final-package native
 acceptance, and seals a record. `Publish release candidate` accepts only that
 record, checks its provenance and bytes, and requires one `release` approval
-before creating the three tags and publishing. `recover` reuses the same sealed
+before creating both tags and publishing. `recover` reuses the same sealed
 files; it must not rebuild or sign them.
 
 Starting with v0.0.8, Windows ships installers only. Each final x64 and ARM64
@@ -79,17 +79,18 @@ a new release, but rejects HTTP errors, browser challenges, and malformed JSON.
 另从 runner 以无凭据请求检查公开 Stable 清单；发新版前允许清单仍为旧版，但 HTTP 错误、浏览器挑战及
 无效 JSON 必须失败。离线契约测试与在线可访问性检查相互独立。
 
-After every publisher succeeds, postflight verifies the tags, the CLI and
-Desktop GitHub Releases, npm, the Desktop Stable manifest on GitHub latest
-and the Homebrew cask, then attaches `release-event.json`. Publication is
-complete when those product surfaces are verified. A 90-day ledger records the
-source/control SHA, observed surfaces, and the exact failed stage. On recovery
-a proven newer Stable pointer is preserved, never a failed HTTP observation.
+From v0.0.11 the workflow creates the Desktop tag and a compatibility tag for
+older release-note links, both pointing to the approved commit. Postflight
+verifies those tags, the Desktop release, its signed downloads and GitHub latest,
+then attaches and reads back `release-event.json` on the Desktop release. The
+90-day ledger records source and control commits, observations and any failed
+stage. Recovery preserves a verified newer Stable pointer. A failed HTTP request
+cannot establish a newer version.
 
-发布任务全部成功后，postflight 核验三个标签、CLI 与桌面端 GitHub Release、npm、GitHub latest
-上的桌面端 Stable 清单和 Homebrew cask，再附上 `release-event.json`；这些产品渠道全部核验通过即发布完成。
-90 天台账保留产品/控制 SHA、已验证渠道及失败阶段。恢复时只有确证存在更新的 Stable 指针才予以保留，
-HTTP 失败不会被当作“新版已发布”。
+从 v0.0.11 起，桌面标签和兼容旧版发布说明链接的标签均指向审批通过的源码提交。
+postflight 核验两个标签、桌面 Release、签名下载和 GitHub latest，再将
+`release-event.json` 附到桌面 Release 并回读。90 天台账记录源码与控制提交、
+核验结果及失败阶段。恢复时保留已核验的更新版本，HTTP 请求失败不能证明存在新版。
 
 After product postflight succeeds, the R2 mirror verifies all public objects,
 advances the verified website release pointer, and triggers the `main` branch
@@ -109,7 +110,7 @@ version may be used for this isolated run. It uses separate
 cannot pass the normal publish resolver or payload verifier. The Desktop child
 accepts the existing version tag only in this non-publishing mode. The run must
 still complete source CI, signing, and native acceptance. It creates no tags,
-GitHub Releases, npm packages, Homebrew updates, or R2 pointers.
+GitHub Releases, R2 pointers or website deployments.
 
 After sealing, run `Verify release candidate rehearsal` on `main` with its
 candidate ID. This independent workflow downloads the exact record and payload
@@ -121,8 +122,8 @@ not a publication or a substitute for a later formal release's public checks.
 
 The candidate payload lasts 30 days and its record/evidence 90 days. If the
 payload expires before publication, prepare a new candidate. The release
-workflow's public postflight remains the authority for tags, npm, Desktop
-updates, and Homebrew after an authorized publication. The subsequent mirror job
+workflow's public postflight verifies release tags and Desktop updates after
+an authorized publication. The subsequent mirror job
 verifies R2 downloads and production website deployment separately.
 
 ## Tag publisher identity / 标签发布身份
@@ -142,13 +143,13 @@ identity-check and activation steps, not candidate builds.
 
 Before approval, the workflow reads the authenticated actor, repository push
 access, and inherited rulesets. Activation repeats those checks, binds the actor
-ID to preflight, and uses the same credential for one atomic three-tag push.
+ID to preflight, and uses the same credential for one atomic push of both tags.
 Unknown matching rules fail closed. This is an early policy check, not proof of
 every token scope or a reservation: GitHub remains authoritative at push time.
 No rule is disabled, no tag is moved, and an existing complete recovery identity
 is verified without pushing. Rotate the dedicated token when required.
 
 审批前检查真实凭据身份、仓库推送权限及继承的规则集；激活前再次检查，并与预检的用户 ID 绑定。
-三个标签仍以同一身份原子推送。无法判断的匹配规则按失败处理。预检不能证明全部 token scope，
+两个标签以同一身份原子推送。无法判断的匹配规则按失败处理。预检不能证明全部 token scope，
 也不锁定远端状态，推送时仍以 GitHub 的实时判断为准。已有完整标签的恢复只校验，不重新推送。
 保护规则不变，已发布标签不移动；按需轮换专用 token。

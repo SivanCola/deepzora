@@ -11,8 +11,15 @@ required=(
 	.github/workflows/release-desktop.yml
 	.github/workflows/verify-windows-auto-update.yml
 	.github/release-signing.yml
-	npm/publish-candidate.mjs
-	scripts/build-release-cli-candidate.mjs
+	scripts/publish-github-update-pointer.mjs
+	scripts/publish-desktop-github-release.sh
+	scripts/verify-stable-release-artifacts.sh
+	scripts/release-event.mjs
+	scripts/desktop-release-files.mjs
+	scripts/release-entrypoint.mjs
+	scripts/fixtures/desktop-release.mjs
+	scripts/release-baseline.test.mjs
+	scripts/release-manifest.test.mjs
 	scripts/desktop-release-artifacts.mjs
 	scripts/desktop-downloads.mjs
 	scripts/windows-distribution.mjs
@@ -68,10 +75,13 @@ node --check "$root/scripts/release-r2-mirror.mjs"
 node --check "$root/scripts/release-website-deploy.mjs"
 node --check "$root/website/release.mjs"
 node --check "$root/scripts/desktop-downloads.mjs"
+node --check "$root/scripts/desktop-release-files.mjs"
 node --check "$root/scripts/verify-release-artifact-archive.mjs"
 node --check "$root/scripts/resolve-release-candidate.mjs"
-node --check "$root/scripts/build-release-cli-candidate.mjs"
-node --check "$root/npm/publish-candidate.mjs"
+node --check "$root/scripts/publish-github-update-pointer.mjs"
+node --check "$root/scripts/release-event.mjs"
+bash -n "$root/scripts/publish-desktop-github-release.sh"
+bash -n "$root/scripts/verify-stable-release-artifacts.sh"
 bash -n "$root/scripts/finalize-windows-signed-candidate.sh"
 bash -n "$root/scripts/release-candidate-tags.sh"
 bash -n "$root/scripts/package-windows-desktop.sh"

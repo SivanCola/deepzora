@@ -34,25 +34,24 @@ finish() {
 	exit "$status"
 }
 trap finish EXIT
-export CLI_TAG="v$version" DESKTOP_TAG="desktop-v$version"
-RELEASE_LEDGER_OUTPUT="$work/verified.json" VERIFY_PUBLIC_POINTERS=true \
+export DESKTOP_TAG="desktop-v$version"
+RELEASE_LEDGER_OUTPUT="$work/verified.json" \
 	bash "$script_dir/verify-stable-release-artifacts.sh"
 cp "$work/verified.json" "$work/ledger.json"
 state=release-event-pending
 stage=release-event
 node "$script_dir/release-event.mjs" generate --version "$version" --sha "$expected_sha" \
-	--published-at "$(gh api "repos/$repository/releases/tags/v$version" --jq .published_at)" \
+	--published-at "$(gh api "repos/$repository/releases/tags/$DESKTOP_TAG" --jq .published_at)" \
 	--output "$work/release-event.json"
-has_event="$(gh release view "v$version" --repo "$repository" --json assets --jq '[.assets[] | select(.name == "release-event.json")] | length')"
-if [ "$has_event" = 1 ]; then
-	gh release download "v$version" --repo "$repository" --pattern release-event.json --output "$work/existing-event.json"
-	cmp -s "$work/release-event.json" "$work/existing-event.json" || { echo 'Published release event conflicts with the verified identity' >&2; exit 1; }
-elif [ "$has_event" = 0 ]; then
-	gh release upload "v$version" --repo "$repository" "$work/release-event.json"
-else
-	echo 'Release carries more than one release-event.json' >&2
+has_event="$(gh release view "$DESKTOP_TAG" --repo "$repository" --json assets --jq '[.assets[] | select(.name == "release-event.json")] | length')"
+if [ "$has_event" = 0 ]; then
+	gh release upload "$DESKTOP_TAG" --repo "$repository" "$work/release-event.json"
+elif [ "$has_event" != 1 ]; then
+	echo 'Expected at most one release-event.json' >&2
 	exit 1
 fi
+gh release download "$DESKTOP_TAG" --repo "$repository" --pattern release-event.json --output "$work/existing-event.json"
+cmp -s "$work/release-event.json" "$work/existing-event.json" || { echo 'Published release event conflicts with the verified identity' >&2; exit 1; }
 if jq -e '.surfaces.stableManifest' "$work/ledger.json" >/dev/null; then
 	state=complete
 else

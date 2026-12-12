@@ -1,6 +1,6 @@
 import { renameSync, unlinkSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 import { windowsInstallerOnly } from "./windows-distribution.mjs";
 
 export const desktopAssets = JSON.parse(readFileSync(new URL("../internal/releaseassets/desktop.json", import.meta.url), "utf8"));
@@ -60,7 +60,7 @@ export function renderDesktopDownloads(version, lang = "zh", repository = "Sivan
   ].join("\n");
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isReleaseEntrypoint(import.meta)) {
   const [command, version, target] = process.argv.slice(2);
   if (command === "prepare") prepareDownloads(target, version);
   else if (command === "name") {

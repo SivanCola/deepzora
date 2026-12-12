@@ -7,7 +7,7 @@ export EXPECTED_CALLER_WORKFLOW_REF="$ACTUAL_CALLER_WORKFLOW_REF"
 export CALLER_REF=refs/heads/main CALLER_REF_PROTECTED=true
 export CALLER_WORKFLOW_SHA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 export CALLER_SHA="$CALLER_WORKFLOW_SHA" APPROVED_SHA="$CALLER_WORKFLOW_SHA"
-export APPROVED_CLI_TAG=v1.2.3 APPROVED_CHANNEL=stable
+export APPROVED_DESKTOP_TAG=desktop-v1.2.3 APPROVED_CHANNEL=stable
 
 for event in push workflow_dispatch; do
 	CALLER_EVENT_NAME="$event" bash "$repo_root/scripts/verify-release-authorization.sh"
@@ -19,6 +19,7 @@ refuse() {
 	fi
 }
 for event in pull_request_target pull_request workflow_call; do refuse CALLER_EVENT_NAME="$event"; done
+refuse CALLER_EVENT_NAME=workflow_dispatch APPROVED_DESKTOP_TAG=v1.2.3
 refuse CALLER_EVENT_NAME=push CALLER_REF_PROTECTED=false
 refuse CALLER_EVENT_NAME=push CALLER_REF=refs/heads/topic
 refuse CALLER_EVENT_NAME=push CALLER_SHA=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

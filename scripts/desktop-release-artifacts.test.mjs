@@ -29,7 +29,7 @@ test("Windows signing finalization works in a fresh checkout for both architectu
   };
   for (const name of ["scripts/finalize-windows-signed-candidate.sh", "scripts/package-windows-desktop.sh",
     "scripts/verify-windows-portable.sh", "scripts/desktop-release-artifacts.mjs", "scripts/release-windows-policy.mjs",
-    "scripts/desktop-downloads.mjs", "scripts/windows-distribution.mjs", "internal/releaseassets/desktop.json",
+    "scripts/desktop-downloads.mjs", "scripts/windows-distribution.mjs", "scripts/release-entrypoint.mjs", "internal/releaseassets/desktop.json",
     "desktop/packaging/lib.mjs", "desktop/packaging/signing-files.mjs",
     "desktop/build/windows/installer/project.nsi", "desktop/build/windows/icon.ico"]) {
     put(name, readFileSync(new URL(`../${name}`, import.meta.url)), 0o755);

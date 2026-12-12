@@ -2,7 +2,7 @@
 
 Local-first Chinese / English product website. Static HTML, CSS and JavaScript; no runtime dependencies or credentials. Uses the current Deepzora brand assets and a clearly labeled interactive workflow illustration.
 
-Presentation uses a pure white background, neutral gray typography and borders, and orange for primary actions and selection. The page keeps one workflow illustration and focuses on features, CLI installation, downloads, FAQ, and documentation.
+Presentation uses a pure white background, neutral gray typography and borders, and orange for primary actions and selection. The page keeps one workflow illustration and focuses on features, a copyable desktop task, downloads, FAQ, and documentation.
 
 ## Preview
 
@@ -78,4 +78,4 @@ Use the default offline build for local development and PR previews. A deliberat
 - Brand files copied from the repository's current desktop branding.
 - Manrope is bundled locally under the SIL Open Font License; see `public/assets/Manrope-OFL.txt`. No Google Fonts requests at runtime.
 
-No analytics, cookies, provider calls, or API-key collection. The browser detects the operating system locally to select a download tab; architecture remains a user choice. CLI commands are copied only on request.
+No analytics, cookies, provider calls, or API-key collection. The browser detects the operating system locally to select a download tab. Users choose their architecture. The example task is copied only on request.

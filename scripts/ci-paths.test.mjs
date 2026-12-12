@@ -283,13 +283,15 @@ test("release control changes run focused contracts without selecting product su
     ".github/workflows/release-candidate-verify.yml",
     ".github/workflows/release-promote.yml",
     "scripts/release-candidate.mjs",
+    "scripts/fixtures/desktop-release.mjs",
     "scripts/reconcile-release-publication.sh",
     "scripts/reconcile-release-publication.test.mjs",
     "scripts/check-release-public-access.sh",
     "scripts/validate-release-control-plane.sh",
     "scripts/verify-release-artifact-archive.mjs",
     "scripts/desktop-release-artifacts.test.mjs",
-    "npm/publish-candidate.mjs",
+    "scripts/publish-github-update-pointer.mjs",
+    "scripts/publish-desktop-github-release.sh",
   ]) {
     const flags = classifyPaths([path]).flags;
     assert.equal(flags.release_control, true, path);

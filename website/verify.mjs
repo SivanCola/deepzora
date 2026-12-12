@@ -30,5 +30,8 @@ for (const [page, lang] of [['index.html', 'zh-CN'], ['en/index.html', 'en']]) {
   assert.equal([...html.matchAll(/class="button package-button"/g)].length, 7);
   assert(!/href="[^"]*Windows-[^"]*-Portable\.zip/.test(html), 'Windows downloads must offer installers only');
   assert(html.includes('aria-live="polite"'));
+  assert(!/npm (?:i|install) -g|@sivancola\/deepzora|brew install|deepzora setup|\/docs\/CLI\b/i.test(html), 'Retired install path');
+  assert(html.includes('id="example-task-text"') && html.includes('data-copy'), 'Desktop example task must be copyable');
+  assert(/src="\/app\.js\?v=[a-f0-9]{12}" defer/.test(html), 'Version the interactive script with the page');
   console.log(`Verified ${page}: localized content, navigation, assets, docs, seven R2 downloads, Windows installers only`);
 }

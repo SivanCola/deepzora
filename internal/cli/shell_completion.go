@@ -228,9 +228,6 @@ func cliCompletionRootSpec() cliCompletionSpec {
 		completionSpec("review", []cliCompletionFlag{
 			completionFlag("--base --commit --instructions", cliCompletionStaticValue), model, help,
 		}),
-		completionSpecWithAliases("upgrade", []string{"update"}, []cliCompletionFlag{
-			completionFlag("--check --force", cliCompletionNoValue), completionFlag("--channel", cliCompletionStaticValue), help,
-		}),
 		completionSpec("completion", []cliCompletionFlag{help},
 			completionSpec("bash", nil),
 			completionSpec("zsh", nil),

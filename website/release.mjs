@@ -16,19 +16,30 @@ export function versionAtLeast(candidate, floor) {
 export function validateRelease(release) {
   if (release?.schema !== 1 || release.repository !== 'SivanCola/deepzora' || release.publicBase !== publicBase || !versionPattern.test(release.version) || !/^[a-f0-9]{40}$/.test(release.sourceSHA)) throw new Error('Invalid release identity');
   if (!Array.isArray(release.files) || !release.files.length) throw new Error('Missing release assets');
+  const legacy = !versionAtLeast(release.version, '0.0.11');
   const names = new Set();
   for (const file of release.files) {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file.name)) throw new Error('Invalid asset name');
-    const kind = file.tag === `desktop-v${release.version}` ? 'desktop' : file.tag === `v${release.version}` ? 'cli' : null;
+    const kind = file.tag === `desktop-v${release.version}` ? 'desktop' : legacy && file.tag === `v${release.version}` ? 'cli' : null;
     const key = `${kind}/${file.tag}/${file.name}`;
     if (!kind || file.key !== key || file.url !== `${publicBase}/${key}` || file.source !== `https://github.com/SivanCola/deepzora/releases/download/${file.tag}/${file.name}`) throw new Error(`Invalid R2 URL: ${file.name}`);
     if (!Number.isSafeInteger(file.size) || file.size <= 0 || !/^[a-f0-9]{64}$/.test(file.sha256) || names.has(file.name)) throw new Error(`Invalid asset metadata: ${file.name}`);
     names.add(file.name);
   }
-  for (const suffix of ['macOS-arm64.dmg', 'macOS-x64.dmg', 'macOS-universal.dmg', 'Windows-x64-Setup.exe', 'Windows-arm64-Setup.exe', 'Windows-x64-Portable.zip', 'Windows-arm64-Portable.zip', 'Linux-x64.deb', 'Linux-x64.tar.gz']) {
+  const suffixes = [
+    'macOS-arm64.dmg', 'macOS-x64.dmg', 'macOS-universal.dmg', 'macOS-arm64.zip', 'macOS-x64.zip',
+    'Windows-x64-Setup.exe', 'Windows-arm64-Setup.exe', 'Windows-x64-Portable.zip', 'Windows-arm64-Portable.zip',
+    'Linux-x64.deb', 'Linux-x64.tar.gz',
+  ];
+  const expected = new Set(['latest.json']);
+  for (const suffix of suffixes) {
     const name = `Deepzora-${release.version}-${suffix}`;
-    if (!release.files.some(file => file.name === name && file.tag === `desktop-v${release.version}`)) throw new Error(`Missing download: ${suffix}`);
+    expected.add(name);
+    expected.add(`${name}.minisig`);
   }
+  const desktop = new Set(release.files.filter(file => file.tag === `desktop-v${release.version}`).map(file => file.name));
+  for (const name of expected) if (!desktop.has(name)) throw new Error(`Missing download: ${name}`);
+  if (desktop.size !== expected.size) throw new Error('Unexpected Desktop download');
   return release;
 }
 

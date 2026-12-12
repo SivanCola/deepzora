@@ -12,7 +12,9 @@ operation="$2"
 version="$3"
 source_sha="$4"
 remote="${RELEASE_REMOTE:-origin}"
-tags=("v$version" "npm-v$version" "desktop-v$version")
+# Old updaters require /releases/tag/vX.Y.Z/ even though every binary is
+# hosted by desktop-vX.Y.Z. Give the source tag a link to the actual release.
+tags=("v$version" "desktop-v$version")
 refs=()
 for tag in "${tags[@]}"; do refs+=("refs/tags/$tag" "refs/tags/$tag^{}"); done
 
@@ -24,6 +26,10 @@ observe() {
 		oid="$(awk -v ref="refs/tags/$tag" '$2 == ref { print $1 }' <<<"$listing")"
 		peeled="$(awk -v ref="refs/tags/$tag^{}" '$2 == ref { print $1 }' <<<"$listing")"
 		if [ -n "$oid" ]; then
+			if [ "$tag" = "desktop-v$version" ] && [ -n "$peeled" ]; then
+				echo "desktop release tag must point directly to a commit" >&2
+				return 1
+			fi
 			present=$((present + 1))
 			test "${peeled:-$oid}" = "$source_sha" || {
 				echo "release tag content conflict: $tag" >&2
@@ -31,7 +37,7 @@ observe() {
 			}
 		fi
 	done
-	if [ "$present" -ne 0 ] && [ "$present" -ne 3 ]; then
+	if [ "$present" -ne 0 ] && [ "$present" -ne "${#tags[@]}" ]; then
 		echo "partial release tag identity; refusing to create or move tags" >&2
 		return 1
 	fi
@@ -44,11 +50,23 @@ if [ "$operation" = publish ] && [ "$present" -ne 0 ]; then
 fi
 if [ "$stage" = activate ] && [ "$present" -eq 0 ]; then
 	git cat-file -e "$source_sha^{commit}"
+	source_time="$(git show -s --format=%ct "$source_sha")"
+	notes_tag="$(git mktag <<EOF
+object $source_sha
+type commit
+tag v$version
+tagger Deepzora release workflow <github-actions[bot]@users.noreply.github.com> $source_time +0000
+
+Deepzora Desktop v$version
+
+Release notes and downloads / 发布说明与下载
+https://github.com/SivanCola/deepzora/releases/tag/desktop-v$version
+EOF
+)"
 	git push --atomic "$remote" \
-		"$source_sha:refs/tags/${tags[0]}" \
-		"$source_sha:refs/tags/${tags[1]}" \
-		"$source_sha:refs/tags/${tags[2]}"
+		"$notes_tag:refs/tags/v$version" \
+		"$source_sha:refs/tags/desktop-v$version"
 	observe
-	test "$present" -eq 3
+	test "$present" -eq "${#tags[@]}"
 fi
 echo "release tag identity verified: stage=$stage operation=$operation present=$present sha=$source_sha"

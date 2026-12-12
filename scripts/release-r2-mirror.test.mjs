@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { addAsset, desktopFixture, hash } from "./fixtures/desktop-release.mjs";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -8,44 +8,42 @@ import test from "node:test";
 import { desktopAssets, desktopName } from "./desktop-downloads.mjs";
 import { buildMirrorPlan, checkExistingObject, indexShouldAdvance, stableVersion, renderIndex } from "./release-r2-mirror.mjs";
 
-const hash = value => createHash("sha256").update(value).digest("hex");
-const repo = "https://github.com/SivanCola/deepzora/releases/download/";
-function fixture(version = "0.0.2") {
-  const tag = `desktop-v${version}`;
-  const payloads = {};
-  const desktop = { tag_name: tag, draft: false, prerelease: false, assets: [] };
+function historicalFixture(version) {
+  const f = desktopFixture(version);
   const cli = { tag_name: `v${version}`, draft: false, prerelease: false, assets: [] };
-  const manifest = { version: `v${version}`, artifact_naming: "versioned-v1", platforms: {}, native_packages: {}, downloads: {} };
-  function asset(release, name, content) {
-    payloads[`${release.tag_name}/${name}`] = content;
-    const item = { name, size: Buffer.byteLength(content), digest: `sha256:${hash(content)}`, browser_download_url: `${repo}${release.tag_name}/${name}` };
-    release.assets.push(item);
-    return item;
-  }
-  for (const spec of desktopAssets) {
-    const name = desktopName(version, spec), content = `signed installer bytes: ${name}`;
-    const item = asset(desktop, name, content);
-    asset(desktop, `${name}.minisig`, `signature: ${name}`);
-    const value = { url: item.browser_download_url, sig: `${item.browser_download_url}.minisig`, size: item.size, sha256: hash(content) };
-    manifest.downloads[name] = value;
-    if (spec.channel) manifest[spec.channel][spec.platform] = value;
-  }
-  asset(desktop, "latest.json", JSON.stringify(manifest));
   const cliNames = ["darwin-amd64.tar.gz", "darwin-arm64.tar.gz", "linux-amd64.tar.gz", "linux-arm64.tar.gz", "windows-amd64.zip", "windows-arm64.zip"].map(name => `deepzora-${name}`);
-  const checksums = cliNames.map(name => { const content = `cli bytes: ${name}`; asset(cli, name, content); return `${hash(content)}  ${name}\n`; }).join("");
-  asset(cli, "SHA256SUMS", checksums);
-  return { version, desktop, cli, manifest, checksums, payloads };
+  const checksums = cliNames.map(name => { const content = `cli bytes: ${name}`; addAsset(cli, f.payloads, name, content); return `${hash(content)}  ${name}\n`; }).join("");
+  addAsset(cli, f.payloads, "SHA256SUMS", checksums);
+  return { ...f, legacy: { release: cli, checksums } };
 }
 
+function planFor(f) {
+  return buildMirrorPlan(f.version, f.desktop, Buffer.from(JSON.stringify(f.manifest)), f.legacy);
+}
+
+test("valid file hashes cannot hide an incompatible updater manifest", () => {
+  for (const mutate of [
+    manifest => { manifest.release_notes_url = manifest.release_notes_url.replace("/tag/v", "/tag/desktop-v"); },
+    manifest => { manifest.download_page = "https://example.com/download"; },
+    manifest => { manifest.platforms.extra = manifest.platforms["darwin-amd64"]; },
+  ]) {
+    const f = desktopFixture("0.0.11");
+    mutate(f.manifest);
+    const raw = JSON.stringify(f.manifest);
+    Object.assign(f.desktop.assets.find(item => item.name === "latest.json"), { digest: `sha256:${hash(raw)}`, size: Buffer.byteLength(raw) });
+    assert.throws(() => planFor(f), /release links mismatch|Unexpected platforms/);
+  }
+});
+
 test("only complete public stable releases with matching official URLs and checksums can be mirrored", () => {
-  const f = fixture();
-  const plan = buildMirrorPlan(f.version, f.desktop, f.cli, f.manifest, f.checksums);
-  assert.equal(plan.files.length, desktopAssets.length * 2 + 8);
-  assert.match(plan.files[0].key, /^desktop\/desktop-v0\.0\.2\//);
+  const f = desktopFixture("0.0.11");
+  const plan = planFor(f);
+  assert.equal(plan.files.length, desktopAssets.length * 2 + 1);
+  assert.match(plan.files[0].key, /^desktop\/desktop-v0\.0\.11\//);
   assert.ok(plan.files.every(file => file.url.startsWith("https://downloads.deepzora.app/")));
   for (const mutate of [
     value => { value.desktop.draft = true; },
-    value => { value.cli.prerelease = true; },
+    value => { value.desktop.prerelease = true; },
     value => { value.desktop.assets.pop(); },
     value => { value.desktop.assets[0].digest = ""; },
     value => { value.desktop.assets[0].browser_download_url = "https://example.com/evil"; },
@@ -53,12 +51,26 @@ test("only complete public stable releases with matching official URLs and check
     value => { value.desktop.assets[0].name = "../outside"; },
     value => { value.manifest.version = "v0.0.3"; },
     value => { value.manifest.downloads[value.desktop.assets[0].name].sha256 = "a".repeat(64); },
-    value => { value.checksums = value.checksums.replace(/^[a-f0-9]{64}/, "a".repeat(64)); },
+    value => { value.legacy = historicalFixture("0.0.10").legacy; },
   ]) {
     const copy = structuredClone(f); mutate(copy);
-    assert.throws(() => buildMirrorPlan(copy.version, copy.desktop, copy.cli, copy.manifest, copy.checksums));
+    assert.throws(() => planFor(copy));
   }
   for (const bad of [undefined, "0.0.2-rc.1", "../../bad", "01.0.0"]) assert.throws(() => stableVersion(bad));
+});
+
+test("new mirrors have only Desktop assets and archived inventories retain their checksum checks", () => {
+  const current = planFor(desktopFixture("0.0.11"));
+  assert.ok(current.files.every(file => file.tag === "desktop-v0.0.11"));
+  assert.doesNotMatch(renderIndex(current), /CLI:|\/cli\/|Portable\.zip/);
+  const old = historicalFixture("0.0.10");
+  assert.equal(planFor(old).files.length, 30);
+  assert.match(renderIndex(planFor(old)), /CLI:/);
+  old.legacy.checksums = old.legacy.checksums.replace(/^[a-f0-9]{64}/, "a".repeat(64));
+  assert.throws(() => planFor(old), /checksum mismatch/);
+  const invalid = historicalFixture("0.0.10");
+  invalid.legacy.release.prerelease = true;
+  assert.throws(() => planFor(invalid), /Not a public stable release/);
 });
 
 test("historical immutable indexes keep their exact bytes; new indexes offer Windows installers only", () => {
@@ -67,11 +79,11 @@ test("historical immutable indexes keep their exact bytes; new indexes offer Win
     ["0.0.2", "9c2b4667f09f5a46963475383757e65504b36f916248b8dcda8b29838e9393fc"],
     ["0.0.7", "282012ed93489db19a5460b1b734e00d71784bfc5835ed625d3dcace51a39ab9"],
   ]) {
-    const f = fixture(version);
-    assert.equal(hash(renderIndex(buildMirrorPlan(f.version, f.desktop, f.cli, f.manifest, f.checksums))), digest);
+    const f = historicalFixture(version);
+    assert.equal(hash(renderIndex(planFor(f))), digest);
   }
-  const f = fixture("0.0.8");
-  const html = renderIndex(buildMirrorPlan(f.version, f.desktop, f.cli, f.manifest, f.checksums));
+  const f = historicalFixture("0.0.8");
+  const html = renderIndex(planFor(f));
   assert.doesNotMatch(html, /-Portable\.zip|免安装压缩包/);
   assert.equal([...html.matchAll(/-Setup\.exe/g)].length, 4, "both architectures retain R2 and GitHub installer links");
 });
@@ -114,8 +126,9 @@ const option = name => args[args.indexOf(name) + 1];
 function fail(message) { console.error(message); process.exit(1); }
 if (tool === 'gh') {
   const route = args.at(-1);
+  if (!route.endsWith('/' + f.desktop.tag_name)) fail('unexpected non-Desktop request: ' + route);
   if (route.includes('/git/ref/')) console.log(JSON.stringify({object:{type:'commit',sha:'a'.repeat(40)}}));
-  else console.log(JSON.stringify(route.endsWith('/desktop-v0.0.2') ? f.desktop : f.cli));
+  else console.log(JSON.stringify(f.desktop));
 } else if (tool === 'curl') {
   const url = new URL(args.at(-1));
   let content;
@@ -157,7 +170,7 @@ test("sync verifies every object, retries without immutable overwrites, and pres
   try {
     const bin = path.join(work, "bin"); mkdirSync(bin);
     for (const name of ["aws", "gh", "curl"]) { const file = path.join(bin, name); writeFileSync(file, fakeClient); chmodSync(file, 0o755); }
-    const f = fixture(); writeFileSync(path.join(work, "fixture.json"), JSON.stringify(f));
+    const f = desktopFixture("0.0.11"); writeFileSync(path.join(work, "fixture.json"), JSON.stringify(f));
     const stateFile = path.join(work, "state.json");
     const reportFile = path.join(work, 'report.json');
     const reset = () => { writeFileSync(stateFile, JSON.stringify({ objects: {}, writes: [] })); rmSync(reportFile, { force: true }); }; reset();
@@ -166,27 +179,30 @@ test("sync verifies every object, retries without immutable overwrites, and pres
     });
     let result = run(); assert.equal(result.status, 0, result.stderr);
     let state = JSON.parse(readFileSync(stateFile));
-    const count = desktopAssets.length * 2 + 8 + 3;
+    const count = desktopAssets.length * 2 + 1 + 3;
+    assert.equal(count, 26);
     assert.equal(Object.keys(state.objects).length, count + 3);
-    assert.match(state.objects["index.html"].body, /Deepzora 0.0.2/);
+    assert.equal(JSON.parse(readFileSync(reportFile)).files.length, 26);
+    assert.ok(state.writes.every(key => !key.startsWith("cli/")));
+    assert.match(state.objects["index.html"].body, /Deepzora 0.0.11/);
     assert.equal(JSON.parse(readFileSync(reportFile)).website.deploy, true);
     const pointer = JSON.parse(state.objects['website/latest.json'].body);
-    assert.equal(pointer.inventory.sha256, hash(state.objects['desktop/desktop-v0.0.2/mirror.json'].body));
+    assert.equal(pointer.inventory.sha256, hash(state.objects['desktop/desktop-v0.0.11/mirror.json'].body));
     assert.equal(state.writes.at(-1), 'website/latest.json', 'website promotion happens after all other objects');
     assert.equal(state.writes.at(-2), 'desktop/latest.json', 'App update pointer is promoted after full mirror readback');
-    assert.equal(state.objects['desktop/latest.json'].body, f.payloads['desktop-v0.0.2/latest.json'], 'App pointer preserves the official GitHub manifest byte for byte');
+    assert.equal(state.objects['desktop/latest.json'].body, f.payloads['desktop-v0.0.11/latest.json'], 'App pointer preserves the official GitHub manifest byte for byte');
     result = run(); assert.equal(result.status, 0, result.stderr);
     state = JSON.parse(readFileSync(stateFile));
     assert.equal(state.writes.length, count + 6, "only the mutable index, App pointer and website pointer are written again");
-    state.objects["index.html"].metadata.version = "0.0.10";
-    state.objects['website/latest.json'].metadata.version = '0.0.10';
-    state.objects['desktop/latest.json'].metadata.version = '0.0.10';
+    state.objects["index.html"].metadata.version = "0.0.12";
+    state.objects['website/latest.json'].metadata.version = '0.0.12';
+    state.objects['desktop/latest.json'].metadata.version = '0.0.12';
     writeFileSync(stateFile, JSON.stringify(state));
     result = run(); assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /Preserved newer/);
-    assert.equal(JSON.parse(readFileSync(stateFile)).objects["index.html"].metadata.version, "0.0.10");
+    assert.equal(JSON.parse(readFileSync(stateFile)).objects["index.html"].metadata.version, "0.0.12");
     assert.equal(JSON.parse(readFileSync(reportFile)).website.deploy, false);
-    assert.equal(JSON.parse(readFileSync(stateFile)).objects['desktop/latest.json'].metadata.version, '0.0.10');
+    assert.equal(JSON.parse(readFileSync(stateFile)).objects['desktop/latest.json'].metadata.version, '0.0.12');
     const firstKey = `desktop/desktop-v${f.version}/${desktopName(f.version, desktopAssets[0])}`;
     state.objects[firstKey].metadata.sha256 = "f".repeat(64);
     writeFileSync(stateFile, JSON.stringify(state));

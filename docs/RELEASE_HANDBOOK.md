@@ -3,8 +3,8 @@
 [简体中文](RELEASE_HANDBOOK.zh-CN.md) | English
 
 Repository: `SivanCola/deepzora`. Prepare and publish stable releases from protected
-`main`. This handbook covers the CLI, npm, desktop app, Homebrew, R2 downloads,
-and both website languages. Examples use `0.0.9`; replace it with the actual
+`main`. This handbook covers the desktop app, in-app updates, R2 downloads,
+and both website languages. Examples use `0.0.11`. Replace it with the actual
 version and retain the candidate ID, source SHA, and workflow run links.
 
 For each release, maintainers review and merge code and bilingual release notes,
@@ -20,7 +20,7 @@ flowchart TD
   A[Review code and notes, merge into main] --> B[Automatically build, sign, notarize, accept and seal]
   B --> C[Accept candidate, request publication]
   C --> D[Maintainer approves release environment]
-  D --> E[Publish CLI, npm, Desktop and Homebrew]
+  D --> E[Publish Desktop and update GitHub latest]
   E --> F[Public-channel postflight verification]
   F --> G[Mirror to R2 and verify full public readback]
   G --> H[Advance website pointer, trigger Pages]
@@ -40,9 +40,11 @@ flowchart TD
   private keys are not required.
 - Review the code and release notes through a PR, merge them into `main`, and
   require the corresponding CI to pass.
-- Choose an unpublished stable version, such as `0.0.9`, without `v` in workflow
-  inputs. Do not manually create `v0.0.9`, `npm-v0.0.9`, or `desktop-v0.0.9`;
-  the publication workflow creates all three tags atomically.
+- Choose an unpublished stable version, such as `0.0.11`, without `v` in workflow
+  inputs. The workflow creates `desktop-v0.0.11` and the compatibility tag
+  `v0.0.11` atomically. Older clients use the latter to find the release notes.
+  Only the Desktop tag gets a GitHub Release. Bundled tools update with the app.
+  Standalone CLI, npm and Homebrew releases remain available as archives.
 - Confirm that no other publication for the same candidate is running or awaiting
   approval before dispatching another one.
 
@@ -86,7 +88,6 @@ Environment for environment-scoped settings.
 | Windows Authenticode | `CERTUM_USERNAME`, `CERTUM_OTP_URI`, `CERTUM_KEY_ID` | Valid signing service and certificate |
 | Package integrity signatures | `MINISIGN_PRIVATE_KEY`, `MINISIGN_PASSWORD` | `MINISIGN_PUBLIC_KEY` |
 | Official tags | `RELEASE_TAG_TOKEN` | Matching `RELEASE_TAG_ACTOR`, authorized by tag rules |
-| npm / Homebrew | `NPM_TOKEN`, `HOMEBREW_TAP_TOKEN` | Publish access to the package and tap |
 | R2 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`, `R2_BUCKET` | `ENABLE_R2_DOWNLOADS=true`; `R2_PUBLIC_BASE=https://downloads.deepzora.app` |
 | Website | `CLOUDFLARE_PAGES_DEPLOY_HOOK` | Hook for `main` in Pages project `deepzora-website` |
 
@@ -105,7 +106,7 @@ remain mandatory. Keep the unknown-publisher and SmartScreen risks in the releas
 notes. This exception does not cover prereleases or unlisted versions such as `0.0.7`.
 
 Before preparing each candidate, check the reviewed source policy and live
-configuration. Run `node scripts/release-windows-policy.mjs 0.0.9 stable` (substitute
+configuration. Run `node scripts/release-windows-policy.mjs 0.0.11 stable` (substitute
 the target version) to inspect the mode. A `certum` result requires all three
 `CERTUM_*` Secrets and a valid signing service; otherwise the job fails with
 `Certum signing configuration is incomplete for this Windows version`.
@@ -145,7 +146,7 @@ historical success does not replace its evidence.
 | Apple membership or Developer ID certificate expiry/revocation, or invalid API key | The Account Holder handles membership and an authorized maintainer updates certificate/API credentials. `APPLE_CERT_P12` is Base64 of a P12 containing its private key; `APPLE_API_KEY_P8` is Base64 of the P8. Check the password, Key ID, Issuer ID and team, then use candidate preparation or an isolated rehearsal to verify app/DMG notarization and tickets |
 | SimplySign installer, login controls, or signing contract changes | Review and fix pinned versions/digests, the login adapter, or `.github/release-signing.yml`; run regressions and live signing. See [Certum signing](CERTUM_SIGNING.md) for standalone recovery fingerprint maintenance. Do not fabricate successful receipts or bypass checks |
 | Minisign key loss, rotation, or suspected compromise | Follow [security policy](../SECURITY.md). Old clients trust an embedded public key; changing only the Secret does not preserve updates. Design and qualify the trust migration before rotation, preserving legacy updater compatibility |
-| GitHub approval, tag token, npm/Homebrew, R2, or Pages credential/permission changes | Check the corresponding Secrets, variables and authorization above, then resume the failed stage. Do not replace public files under the same version |
+| GitHub approval, tag token, R2, or Pages credential/permission changes | Check the corresponding Secrets, variables and authorization above, then resume the failed stage. Do not replace public files under the same version |
 
 Store QR/provisioning data, private keys, and tokens only through approved secure
 channels and Actions Secrets, never in chat, ordinary files, screenshots, or logs.
@@ -174,22 +175,23 @@ Add the target release at the top of
 [release-notes/releases.json](../release-notes/releases.json). Follow the full
 structure of an existing entry rather than changing only the version:
 
-| Field | Example or requirement for `0.0.9` |
+| Field | Example or requirement for `0.0.11` |
 | --- | --- |
-| `version`, `releaseId`, `baseVersion` | All `0.0.9` |
-| `previousRelease` | Previous stable release, such as `0.0.8` |
+| `version`, `releaseId`, `baseVersion` | All `0.0.11` |
+| `previousRelease` | Previous stable release, such as `0.0.10` |
 | `date` | Actual planned release date, `YYYY-MM-DD` |
 | `channel` / `status` | `stable` / `reviewed`; set `reviewed` only after review |
-| `builds` | `cli: v0.0.9`, `desktop: v0.0.9`, `npm: 0.0.9` |
+| `builds` | `{"desktop":"v0.0.11"}` |
+| `targetingVersion`, `surfaces` | Use `1`. Combine item `targets` in order, including `desktop` and optionally `site` and `service`. Omit `cli`. |
 | Content | Chinese and English title, summary, changes, upgrade notes, known risks, product targets, and related PR/issue references |
-| Links | Version-appropriate downloads, comparison, and documentation, following the existing structure |
+| Links | Set `links.github` to `https://github.com/SivanCola/deepzora/releases/tag/desktop-v0.0.11` and update comparison and download links |
 
 `refs` supplies contributor credits. Signing status and privacy/code-signing
 disclosures must match the actual packages. Validate the catalog and preview both
 languages:
 
 ```sh
-release_version=0.0.9
+release_version=0.0.11
 node scripts/release-notes.mjs validate
 node scripts/release-notes.mjs render --version "$release_version" --lang zh --output /tmp/deepzora-release-notes.zh.md
 node scripts/release-notes.mjs render --version "$release_version" --lang en --output /tmp/deepzora-release-notes.en.md
@@ -219,14 +221,14 @@ Dispatch manually only when there is no suitable run, or a problem has been fixe
 and a fresh preparation is needed:
 
 ```sh
-release_version=0.0.9
+release_version=0.0.11
 gh workflow run release-candidate.yml --repo SivanCola/deepzora --ref main \
   -f version="$release_version" -f rehearsal=false
 ```
 
 A manual run uses `main` at dispatch time; an automatic run uses the triggering
 push SHA. The workflow checks reviewed Stable notes, source CI, and signing
-configuration, builds CLI/npm and desktop packages, runs native acceptance against
+configuration, builds Desktop packages with their bundled tools, runs native acceptance against
 the final packages, creates attestations, and seals the files. A valid existing
 candidate with the same identity can be reused. Nothing is published publicly yet.
 
@@ -239,7 +241,7 @@ gh run view RUN_ID --repo SivanCola/deepzora
 gh run watch RUN_ID --repo SivanCola/deepzora --exit-status
 ```
 
-The ID format is `v0.0.9-<12-character source identity>-<12-character catalog digest>`.
+The ID format is `v0.0.11-<12-character source identity>-<12-character catalog digest>`.
 Copy it exactly; do not guess it from the version or use a rehearsal candidate for
 publication. Record the Product / Control SHAs from Candidate input and confirm
 the source includes the intended changes.
@@ -296,9 +298,9 @@ delete tags or rebuild packages under the same version to repair an interruption
 
 | Stage | What success means |
 | --- | --- |
-| `activate` | The three official tags for one source commit were atomically created or verified |
-| `cli`, `npm`, `desktop` | The products and Homebrew were published from sealed files |
-| `postflight` | Public tags, GitHub Releases, npm, Stable manifests, and Homebrew passed verification |
+| `activate` | The Desktop and compatibility tags were created atomically or verified at the same commit |
+| `desktop` | Sealed files were published and the GitHub latest pointer was checked |
+| `postflight` | Tags, the Desktop release, signed assets, Stable manifest and `release-event.json` passed public checks |
 | `Sync and read back every release object` inside `mirror` | Official source files and all R2 objects passed size and SHA-256 verification |
 | `Save verified mirror inventory` | The verification report was saved |
 | `Deploy and verify the official website` | Pages accepted a rebuild and fresh production metadata, both languages, and installer URLs passed checks |
@@ -320,7 +322,7 @@ delivery completed. Require every stage above to succeed, then check:
   [English downloads](https://deepzora.app/en/#download): both show the target version.
 - [Website release metadata](https://deepzora.app/release.json): the version,
   `sourceSHA`, `commitSHA`, `builtAt`, and inventory provide traceability.
-- Download URLs use `https://downloads.deepzora.app/desktop/desktop-v0.0.9/…`.
+- Download URLs use `https://downloads.deepzora.app/desktop/desktop-v0.0.11/…`.
   Select the correct operating system and architecture and check an actual download.
 
 Inspect public metadata from the terminal if needed. `sourceSHA` identifies the
@@ -371,8 +373,8 @@ tag, signing, and approval protections.
 | Candidate preparation reports an existing official tag | Check whether that version is fully or partly public; recover the existing publication without moving or deleting tags |
 | Unpublished payload expired or candidate revoked | Prepare again; recovery cannot bypass revocation |
 | Tag identity/rules preflight before approval | Check `RELEASE_TAG_TOKEN`, `RELEASE_TAG_ACTOR`, and live tag rules; fix authorization before recovery or a fresh request for a publication not yet activated |
-| Official tags, CLI, npm, Desktop, Homebrew, or public postflight interrupted | Use publication recovery with the same candidate |
-| Product public checks passed; only R2 or website failed | Recover only the mirror/website without republishing npm or GitHub Releases |
+| Tag creation, Desktop publication or public postflight interrupted | Use publication recovery with the same candidate |
+| R2 or website failed after product checks passed | Recover only the mirror/website without republishing the GitHub Release |
 | Final legacy Windows public update check failed | Keep the public version and bytes. Inspect reports, channel and connectivity; rerun failed jobs for transient failures. Product fixes require a new patch version, not re-signing and overwriting the published installer |
 
 **External configuration/service failures before any publication:** confirm the
@@ -411,11 +413,12 @@ build; publish a new version after fixing the problem if necessary.
 ### 3. Recover only R2 mirroring or website deployment
 
 Prerequisite: the target version passed product public-channel verification, and
-its CLI and Desktop official tags identify one source commit. These commands
+its Desktop tag identifies the verified commit. Backfills through `0.0.10` also
+verify the historical CLI tag and archives. These commands
 resync, verify, trigger the website, and check production:
 
 ```sh
-release_version=0.0.9
+release_version=0.0.11
 gh workflow run release-mirror.yml --repo SivanCola/deepzora --ref main \
   -f version="$release_version"
 gh run list --repo SivanCola/deepzora --workflow release-mirror.yml --branch main --limit 10
@@ -446,7 +449,7 @@ the old version.
 Fix the product and publish a new patch version. `recover` completes an interrupted
 publication of the original candidate; it does not add fixes to that candidate.
 Website code can be rolled back using the [Pages rollback instructions](../website/README.md),
-but that does not downgrade the product, unpublish npm, or roll back download
+but that does not downgrade the product or roll back download
 pointers. The current mirror has no product-version downgrade command.
 
 ## 7. Optional rehearsal without publication
@@ -469,8 +472,8 @@ gh workflow run release-candidate-verify.yml --repo SivanCola/deepzora --ref mai
   -f candidate_id="$candidate_id"
 ```
 
-Rehearsal creates no official tags, public Releases, or npm packages, and updates
-neither Homebrew, R2, nor the website. A rehearsal candidate cannot be promoted
+Rehearsal creates no official tags or public Releases and leaves R2 and the
+website unchanged. A rehearsal candidate cannot be promoted
 into a publishable candidate.
 
 ## 8. Keep a release record

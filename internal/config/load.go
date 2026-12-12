@@ -123,7 +123,6 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	if cfg.systemPromptFileSource == promptFileSourceUnknown && cfg.Agent.SystemPromptFile != "" {
 		cfg.systemPromptFileSource = promptFileSourceUser
 	}
-	globalCLI := cfg.CLI
 	globalSecrets := cfg.Secrets
 	held := holdUserScope(cfg)
 	globalTelemetry, globalStatusline := cfg.Telemetry, cfg.Statusline
@@ -143,9 +142,6 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	} else if projectMeta.IsDefined("agent", "system_prompt_file") {
 		cfg.systemPromptFileSource = promptFileSourceProject
 	}
-	// The native CLI update channel controls the one user-installed binary.
-	// A repository-local deepzora.toml must never switch that global choice.
-	cfg.CLI = globalCLI
 	// Secret protection is a user-global security control: a cloned repo's
 	// deepzora.toml must not be able to flip on the workflow-breaking env/path
 	// protections.

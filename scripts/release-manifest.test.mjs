@@ -4,50 +4,28 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { desktopAssets, desktopName } from "./desktop-downloads.mjs";
+import { desktopFixture } from "./fixtures/desktop-release.mjs";
 
-const repository = "SivanCola/deepzora";
-const notes = `https://github.com/${repository}/releases/tag/v1.0.0/`;
-
-test("official manifests validate complete assets and reject historical channels or corrupt identity", () => {
+test("the complete Desktop manifest preserves the old updater contract and rejects corrupt routes", t => {
   const directory = mkdtempSync(path.join(tmpdir(), "deepzora-manifest-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
   const file = path.join(directory, "manifest.json");
-  function validate(surface, manifest, channel = "stable", notesVersion = "v1.0.0") {
+  const base = "https://github.com/SivanCola/deepzora/releases/download/desktop-v1.0.0/";
+  function validate(manifest, channel = "stable", notesVersion = "v1.0.0") {
     writeFileSync(file, JSON.stringify(manifest));
-    const args = surface === "cli"
-      ? [channel, "v1.0.0", repository, file, notesVersion]
-      : [channel, "v1.0.0", `https://github.com/${repository}/releases/download/desktop-v1.0.0/`, file, notesVersion];
-    const result = spawnSync("bash", [`scripts/validate-${surface}-release-manifest.sh`, ...args], { encoding: "utf8" });
+    const result = spawnSync("bash", ["scripts/validate-desktop-release-manifest.sh", channel, "v1.0.0", base, file, notesVersion], { encoding: "utf8" });
     assert.ifError(result.error);
     return result;
   }
-  try {
-    const assetNames = ["deepzora-darwin-amd64.tar.gz", "deepzora-darwin-arm64.tar.gz", "deepzora-linux-amd64.tar.gz",
-      "deepzora-linux-arm64.tar.gz", "deepzora-windows-amd64.zip", "deepzora-windows-arm64.zip", "SHA256SUMS"];
-    const cli = { tag_name: "v1.0.0", prerelease: false, html_url: `https://github.com/${repository}/releases/tag/v1.0.0`,
-      release_notes_url: notes, assets: assetNames.map(name => ({ name, size: 1,
-        browser_download_url: `https://github.com/${repository}/releases/download/v1.0.0/${name}` })) };
-    const base = `https://github.com/${repository}/releases/download/desktop-v1.0.0/`;
-    const asset = name => ({ url: base + name, sig: base + name + ".minisig", size: 1, sha256: "a".repeat(64) });
-    const desktop = {version:"v1.0.0",artifact_naming:"versioned-v1",download_page:`https://github.com/${repository}/releases`,release_notes_url:notes,platforms:{},native_packages:{},downloads:{}};
-    for(const spec of desktopAssets) {
-      const name=desktopName(desktop.version,spec);
-      desktop.downloads[name]=asset(name);
-      if(spec.channel) desktop[spec.channel][spec.platform]=asset(name);
-    }
-    for (const [surface, manifest] of [["cli", cli], ["desktop", desktop]]) {
-      const accepted = validate(surface, manifest);
-      assert.equal(accepted.status, 0, accepted.stderr);
-      for (const channel of ["preview", "canary", "any"]) assert.notEqual(validate(surface, manifest, channel).status, 0);
-      assert.notEqual(validate(surface, manifest, "stable", "v1.0.0-preview.1").status, 0);
-      assert.notEqual(validate(surface, { ...manifest, release_notes_url: "https://example.invalid/notes" }).status, 0);
-    }
-    assert.notEqual(validate("cli", { ...cli, prerelease: true }).status, 0);
-    assert.notEqual(validate("cli", { ...cli, assets: cli.assets.slice(1) }).status, 0);
-    const corrupt = structuredClone(desktop);
-    corrupt.platforms["windows-arm64"].sha256 = "unverified";
-    assert.notEqual(validate("desktop", corrupt).status, 0);
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
+  const { manifest } = desktopFixture("1.0.0");
+  const accepted = validate(manifest);
+  assert.equal(accepted.status, 0, accepted.stderr);
+  for (const channel of ["preview", "canary", "any"]) assert.notEqual(validate(manifest, channel).status, 0);
+  assert.notEqual(validate(manifest, "stable", "v1.0.0-preview.1").status, 0);
+  for (const url of ["https://example.invalid/notes", manifest.release_notes_url.replace("/tag/v", "/tag/desktop-v")]) {
+    assert.notEqual(validate({ ...manifest, release_notes_url: url }).status, 0);
   }
+  const corrupt = structuredClone(manifest);
+  corrupt.platforms["windows-arm64"].sha256 = "unverified";
+  assert.notEqual(validate(corrupt).status, 0);
 });

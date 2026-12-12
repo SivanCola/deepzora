@@ -10,7 +10,7 @@ func runtimeConfigCoreClassification() []configTypeClassification {
 		classifyConfigType[config.Config](configFieldClasses{
 			runtime: "DefaultModel Language Desktop Billing Agent Providers Tools Checkpoints " +
 				"Permissions Sandbox Network Environment Plugins Skills LSP Browser Secrets",
-			excluded: "ConfigVersion UI CLI Telemetry Notifications Statusline",
+			excluded: "ConfigVersion UI Telemetry Notifications Statusline",
 		}),
 		classifyConfigType[config.AgentConfig](configFieldClasses{
 			runtime: "SystemPrompt SystemPromptFile Temperature PlannerModel WebSearchModel VisionModel " +
