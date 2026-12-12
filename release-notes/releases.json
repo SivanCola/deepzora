@@ -2,6 +2,256 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.0.10",
+      "releaseId": "0.0.10",
+      "baseVersion": "0.0.10",
+      "previousRelease": "0.0.9",
+      "date": "2026-12-12",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "cli": "v0.0.10",
+        "desktop": "v0.0.10",
+        "npm": "0.0.10"
+      },
+      "title": {
+        "en": "Follow a Team task from handoff to reply",
+        "zh": "追踪团队交办，直达对应回复"
+      },
+      "summary": {
+        "en": "In Desktop, open the exact task or reply from Team activity, see who will speak next in a group and review changes to shared memory before they take effect.",
+        "zh": "桌面端的协作记录可以直达交办消息和对应回复。群聊会显示接下来的发言顺序，共享记忆变更需要先选择再确认。"
+      },
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
+      "guides": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Desktop Team guide",
+            "zh": "桌面端团队使用指南"
+          },
+          "body": {
+            "en": "Create members, set up group conversations and review scheduled deliveries. A Chinese edition is linked at the top.",
+            "zh": "了解如何创建成员、组织群聊和查看定时投递。页面顶部可切换到中文。"
+          },
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.10/docs/TEAM.md"
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Find the right conversation",
+            "zh": "找回每次交办的上下文"
+          },
+          "body": {
+            "en": "Each handoff has a short reference. Open the matching request or reply, even in a long conversation. Private messages stay in their original chats.",
+            "zh": "每次交办都有简短编号。即使会话很长，也能从协作记录定位到对应的任务或回复。私聊正文只在原会话中显示。"
+          },
+          "refs": [
+            211
+          ]
+        },
+        {
+          "kind": "fixed",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose before confirming",
+            "zh": "先选择，再确认"
+          },
+          "body": {
+            "en": "Team approvals open with no option selected. Pressing Enter on Deny rejects the proposed change, and the confirmation button names the action.",
+            "zh": "团队审批打开时没有默认选项。焦点在拒绝上时按回车会拒绝本次变更，确认按钮也会显示将执行的操作。"
+          },
+          "refs": [
+            211
+          ]
+        }
+      ],
+      "changes": {
+        "new": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Review the effects of archiving",
+              "zh": "归档前逐群核对影响"
+            },
+            "body": {
+              "en": "See which groups will lose a member, change their reply order or become read-only. After restoring a member, review each active group before adding them back.",
+              "zh": "归档前可查看哪些群会移除成员、改变回复顺序或转为只读。恢复成员后，可逐群核对名单并确认重新加入。"
+            },
+            "refs": [
+              211
+            ]
+          }
+        ],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Create a member from the sidebar",
+              "zh": "从侧栏直接创建成员"
+            },
+            "body": {
+              "en": "Enter a name to get started. Duplicate names are flagged next to the field, and correcting a name keeps the rest of the draft.",
+              "zh": "填写名称即可创建首位成员。重名时，名称旁会显示修改提示，已填写的角色和指令会保留。"
+            },
+            "refs": [
+              211
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "See who will reply",
+              "zh": "发送前核对发言顺序"
+            },
+            "body": {
+              "en": "Use the group default, select members in order or invite everyone. Large groups can collapse the selection list. Group and private chats share your send shortcut.",
+              "zh": "可以按群组设置发言、依次点名或选择全体成员。大群收起点名列表后仍能看到已选顺序。群聊和私聊共用发送快捷键。"
+            },
+            "refs": [
+              211
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Check scheduled deliveries",
+              "zh": "核对定时任务的投递记录"
+            },
+            "body": {
+              "en": "Preview the recipient, time zone and schedule before saving. Open the latest recorded delivery in a private or group chat, then check replies for the outcome.",
+              "zh": "保存前可预览投递对象、时区和执行安排。投递后可跳至私聊或群聊中的对应消息，查看回复确认实际执行结果。"
+            },
+            "refs": [
+              211
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Review access and usage",
+              "zh": "核对密钥授权和成员用量"
+            },
+            "body": {
+              "en": "Review who can use a secret before saving it. Filter usage by date and member, then check the conversation and source for each entry.",
+              "zh": "保存密钥前可核对授权成员。用量支持按日期和成员筛选，并可查看对应会话与调用来源。"
+            },
+            "refs": [
+              211
+            ]
+          },
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Project license update",
+              "zh": "项目许可更新"
+            },
+            "body": {
+              "en": "Deepzora now uses the MIT License. Component licenses still apply. See the license included with each earlier version for its terms.",
+              "zh": "Deepzora 采用 MIT 许可证，各组件保留各自的许可条款。历史版本的授权以该版本附带的许可证为准。"
+            },
+            "refs": [
+              210
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Preserve automatic relay limits",
+              "zh": "保留群组自动接力上限"
+            },
+            "body": {
+              "en": "Pinning a group or changing its sidebar visibility now preserves an automatic relay limit. A two-member group in automatic mode retains its six-turn limit.",
+              "zh": "置顶群组或调整侧栏显示状态后，自动接力上限会保留。两人群使用自动模式时仍为 6 次。"
+            },
+            "refs": [
+              211
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Updating Desktop",
+            "zh": "更新桌面端"
+          },
+          "body": {
+            "en": "Use the in-app updater. Windows x64 and ARM64 installers continue to use Certum Authenticode signatures. The first search for an older delivery may take longer while Deepzora rebuilds its local index. Saved conversations are preserved.",
+            "zh": "可通过应用内更新升级。Windows x64 和 ARM64 安装包继续使用 Certum Authenticode 签名。首次查找旧消息时，本地索引可能需要重建，耗时会稍长。已保存的会话会保留。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Check replies for completion",
+            "zh": "请通过回复确认执行结果"
+          },
+          "body": {
+            "en": "Delivered means the input reached the conversation. A member may still be working or waiting for approval. If the message is unavailable, check the delivery time and retry.",
+            "zh": "已投递表示输入已送达会话，成员可能仍在处理或等待审批。暂时找不到消息时，可核对投递时间并重试。"
+          }
+        },
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Secret storage",
+            "zh": "密钥存储"
+          },
+          "body": {
+            "en": "Team secrets are stored unencrypted on this device. Grant access only to members that need it, and revoke access when it is no longer needed.",
+            "zh": "团队密钥在本机以未加密方式保存。请只向需要使用的成员授权，用完后可撤回授权。"
+          }
+        }
+      ],
+      "contributors": [],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/v0.0.10",
+        "compare": "https://github.com/SivanCola/deepzora/compare/v0.0.9...v0.0.10",
+        "download": "https://deepzora.app/#download"
+      }
+    },
+    {
       "version": "0.0.9",
       "releaseId": "0.0.9",
       "baseVersion": "0.0.9",
