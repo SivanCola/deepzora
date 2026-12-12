@@ -15,7 +15,7 @@ export function useTeamOperation() {
     try {
       const result=await call(receipt.current.id);
       if(!alive.current)return false;
-      if(result.outcome!=="applied"&&result.outcome!=="accepted"){setError(result.reason==="conflict"?"conflict":result.message||result.reason||"Save failed");return false;}
+      if(result.outcome!=="applied"&&result.outcome!=="accepted"){setError(result.reason==="conflict"||result.reason==="busy"?result.reason:result.message||result.reason||"Save failed");return false;}
       await done?.(result);return true;
     }catch(cause){if(alive.current)setError(String(cause));return false;}
     finally{lock.current=false;if(alive.current)setBusy(false);}

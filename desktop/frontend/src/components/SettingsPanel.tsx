@@ -98,7 +98,9 @@ import { ShortcutComboDisplay } from "./ShortcutComboDisplay";
 import { SettingsNavigation, SETTINGS_NAV_TABS } from "./SettingsNavigation";
 import { StatusBarItemsEditor } from "./StatusBarItemsEditor";
 import { DesktopCloseBehaviorHint } from "./DesktopCloseBehaviorHint";
+import type { OpenTeamChat, TeamFocus } from "../lib/teamNavigation";
 export type SettingsInitialFocus =
+  | TeamFocus
   | { target: "agent-preset-create"; requestId: number }
   | { target: "model-access"; requestId?: number; onboarding?: boolean; providerName?: string; sourceTabId?: string }
   | { target: "model-stats"; requestId: number };
@@ -132,6 +134,7 @@ function SettingsPanelContent({
   agentRunning = false,
   desktopPlatform,
   onUseSubagent,
+  onOpenTeamChat,
   activeWorkspaceKey = "",
   activeTabId = "",
 }: {
@@ -145,6 +148,7 @@ function SettingsPanelContent({
   agentRunning?: boolean;
   desktopPlatform: DesktopPlatform;
   onUseSubagent: (command: string) => void;
+  onOpenTeamChat?: OpenTeamChat;
   activeWorkspaceKey?: string;
   activeTabId?: string;
 }) {
@@ -247,7 +251,7 @@ function SettingsPanelContent({
     const key = `${initialFocus?.target ?? ""}:${initialFocus?.requestId ?? ""}:${initialFocus?.target === "model-access" ? initialFocus.providerName ?? "" : ""}`;
     if (externalFocus.current === key) return;
     externalFocus.current = key;
-    const target = initialFocus?.target === "model-access" ? "providers" : initialFocus?.target === "model-stats" ? "model-stats" : initialFocus?.target === "agent-preset-create" ? "agent-presets" : null;
+    const target = initialFocus?.target === "team" ? "team" : initialFocus?.target === "model-access" ? "providers" : initialFocus?.target === "model-stats" ? "model-stats" : initialFocus?.target === "agent-preset-create" ? "agent-presets" : null;
     if (target) requestLeave(() => { setAcceptedFocus(initialFocus); setTab(target); onNavigate?.(target); }, undefined, () => onNavigate?.(tab));
   }, [initialFocus, requestLeave, tab, onNavigate]);
   useEffect(() => {
@@ -405,7 +409,7 @@ function SettingsPanelContent({
     }
   }, [t]);
 
-  const selectTab = (next: SettingsTab) => { if (next !== tab) requestLeave(() => { setTab(next); onNavigate?.(next); }); };
+  const selectTab = (next: SettingsTab) => { if (next !== tab) requestLeave(() => { if (acceptedFocus?.target === "team") setAcceptedFocus(undefined); setTab(next); onNavigate?.(next); }); };
 
   // These pages need SettingsView; capability pages load their own data.
   const needsSettings = tab === "general" || tab === "models" || tab === "providers" || tab === "model-stats" || tab === "subagents" || tab === "network" || tab === "permissions" || tab === "sandbox" || tab === "appearance" || tab === "updates";
@@ -452,7 +456,7 @@ function SettingsPanelContent({
                 {tab === "bot-channels" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><BotChannelsSettingsPage /></Suspense></SettingsPageShell>}
                 {tab === "skills" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><SkillsSettingsPage activeWorkspaceKey={activeWorkspaceKey} /></Suspense></SettingsPageShell>}
                 {tab === "agent-presets" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><AgentPresetsSettingsPage key={activeWorkspaceKey} tabId={activeTabId} workspaceKey={activeWorkspaceKey} createRequestId={acceptedFocus?.target === "agent-preset-create" ? acceptedFocus.requestId : null} /></Suspense></SettingsPageShell>}
-                {tab === "team" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><TeamSettingsPage tabId={activeTabId} workspaceKey={activeWorkspaceKey}/></Suspense></SettingsPageShell>}
+                {tab === "team" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><TeamSettingsPage tabId={activeTabId} workspaceKey={activeWorkspaceKey} focus={acceptedFocus?.target === "team" ? acceptedFocus : undefined} onOpenChat={onOpenTeamChat}/></Suspense></SettingsPageShell>}
                 {tab === "subagents" && s && <SettingsPageShell key={tab} s={s} tab={tab} busy={busy} apply={apply}><Suspense fallback={lazySettingsPageFallback}><SubagentsSettingsPage s={s} onUseInChat={(command) => {
                   pendingSubagentCommandRef.current = command;
                   requestClose();

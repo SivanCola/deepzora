@@ -14,7 +14,19 @@ export function TeamUsageSettings({team}:{team:TeamView}){
   const [agent,setAgent]=useState("all"),[version,setVersion]=useState(0);
   const [rows,setRows]=useState<TeamUsage[]>([]),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   const generation=useRef(0);
-  useEffect(()=>{const own=++generation.current;setBusy(true);void app.GetTeamUsage({from,to,agentId:""}).then(list=>{if(own===generation.current){setRows(list);setError("");}},cause=>{if(own===generation.current)setError(String(cause));}).finally(()=>{if(own===generation.current)setBusy(false);});return()=>{generation.current++;};},[from,to,version]);
+  const range=Date.parse(to)-Date.parse(from);
+  const valid=range>=0&&range<=366*86400000;
+  useEffect(()=>{
+    const own=++generation.current;
+    setRows([]);setError("");setBusy(valid);
+    if(!valid)return;
+    void app.GetTeamUsage({from,to,agentId:""}).then(list=>{
+      if(own===generation.current)setRows(list??[]);
+    },cause=>{
+      if(own===generation.current)setError(String(cause));
+    }).finally(()=>{if(own===generation.current)setBusy(false);});
+    return()=>{generation.current++;};
+  },[from,to,version,valid]);
   const members=[...team.roster.agents,...team.roster.retiredAgents];
   const visible=rows.filter(row=>agent==="all"||(agent==="unattributed"?!row.agentId:row.agentId===agent));
   const options=[{value:"all",label:t("team.usageAll")},{value:"unattributed",label:t("team.usageUnattributed")},...members.map(member=>({value:member.id,label:member.name}))];
@@ -22,10 +34,11 @@ export function TeamUsageSettings({team}:{team:TeamView}){
     <SettingsField label={t("team.usageFrom")}><input className="mem-input" type="date" value={from} onChange={e=>setFrom(e.target.value)}/></SettingsField>
     <SettingsField label={t("team.usageTo")}><input className="mem-input" type="date" value={to} onChange={e=>setTo(e.target.value)}/></SettingsField>
     <SettingsField label={t("team.members")}><SettingsSelect value={agent} options={options} onValueChange={setAgent}/></SettingsField>
-    <button className="btn btn--small" type="button" disabled={busy} onClick={()=>setVersion(v=>v+1)}>{t("summary.refresh")}</button>
+    <button className="btn btn--small" type="button" disabled={busy||!valid} onClick={()=>setVersion(v=>v+1)}>{t("summary.refresh")}</button>
+    {!valid&&<SettingsFeedback kind="error">{t("team.usageInvalid")}</SettingsFeedback>}
     {error&&<SettingsFeedback kind="error">{error}</SettingsFeedback>}
     {busy&&<SettingsFeedback kind="loading"/>}
-    <p role="status">{t("team.usageTotals",{tokens:visible.reduce((sum,row)=>sum+row.tokens,0).toLocaleString(),requests:visible.reduce((sum,row)=>sum+row.requests,0).toLocaleString()})}</p>
+    {valid&&!busy&&!error&&(visible.length?<p role="status">{t("team.usageTotals",{tokens:visible.reduce((sum,row)=>sum+row.tokens,0).toLocaleString(),requests:visible.reduce((sum,row)=>sum+row.requests,0).toLocaleString()})}</p>:<SettingsFeedback kind="empty">{t("team.usageEmpty")}</SettingsFeedback>)}
     {visible.map((row,index)=>{
       const money=row.cost.originalTotals?.length?row.cost.originalTotals:[row.cost.original];
       const cost=money.filter(item=>Boolean(item.currency)).map(item=>formatMoneyAmount(item.amount,item.currency)).join(" + ");

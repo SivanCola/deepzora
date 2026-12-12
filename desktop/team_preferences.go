@@ -96,14 +96,32 @@ func (a *App) SaveTeamGroupDraft(req SaveTeamGroupDraftRequest) (TeamGroupDraftR
 }
 
 type TeamGroupStatus struct {
-	GroupID      string `json:"groupId"`
-	LastSequence int64  `json:"lastSequence"`
-	ReadSequence int64  `json:"readSequence"`
-	Unread       int    `json:"unread"`
+	GroupID      string   `json:"groupId"`
+	LastSequence int64    `json:"lastSequence"`
+	ReadSequence int64    `json:"readSequence"`
+	Unread       int      `json:"unread"`
+	Speaking     string   `json:"speaking,omitempty"`
+	Queued       []string `json:"queued,omitempty"`
+	Working      []string `json:"working,omitempty"`
+	Parked       []string `json:"parked,omitempty"`
 }
 
 func teamGroupStatus(store teamroster.Store, id string) (TeamGroupStatus, error) {
 	status := TeamGroupStatus{GroupID: id}
+	round, err := store.Round(id)
+	if err != nil {
+		return status, err
+	}
+	if round.Speaking != nil {
+		status.Speaking = round.Speaking.Member
+	}
+	status.Working = round.Working
+	for _, slot := range round.Queue {
+		status.Queued = append(status.Queued, slot.Member)
+	}
+	for _, slot := range round.Parked {
+		status.Parked = append(status.Parked, slot.Member)
+	}
 	prefs, err := store.GroupPreferences(id)
 	if err != nil {
 		return status, err

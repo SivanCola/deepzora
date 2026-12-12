@@ -1468,6 +1468,9 @@ func (s *tabEventSink) telemetryTab() (*WorkspaceTab, string) {
 
 func toWireTab(e event.Event, tabID string, runtimeEpoch ...string) wireEventTab {
 	w := eventwire.ToWire(e)
+	if w.Approval != nil {
+		w.Approval.TeamReview = teamReviewFields(e.Approval)
+	}
 	epoch := ""
 	if len(runtimeEpoch) > 0 {
 		epoch = runtimeEpoch[0]

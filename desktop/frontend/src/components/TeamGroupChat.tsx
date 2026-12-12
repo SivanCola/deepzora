@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { Users } from "lucide-react";
 import { app } from "../lib/bridge";
 import { useT } from "../lib/i18n";
-import { useTeam, notifyTeamChanged } from "../lib/useTeam";
+import { type useTeam, notifyTeamChanged } from "../lib/useTeam";
 import { useTeamGroupHistory } from "../lib/useTeamGroupHistory";
 import { TeamGroupProjection } from "../lib/teamGroupProjection";
 import { clearSubmittedTeamDraft, flushTeamDraft, trackTeamSubmission, useTeamDraft } from "../store/teamComposer";
@@ -11,62 +12,299 @@ import { ErrorMessage } from "./ErrorMessage";
 import { InlineConfirmButton } from "./InlineConfirmButton";
 import "./Team.css";
 
-export function TeamGroupChat({groupID,onManage,onRevealSeat}:{groupID:string;onManage:()=>void;onRevealSeat:(tabID:string)=>void}) {
-  const t=useT();
-  const team=useTeam();
-  const history=useTeamGroupHistory(groupID);
-  const group=[...(team.view?.roster.groups??[]),...(team.view?.roster.retiredGroups??[])].find(group=>group.id===groupID);
-  const composer=useTeamDraft(groupID);
-  const {draft,set:setDraft}=composer;
-  const [projection]=useState(()=>new TeamGroupProjection());
-  const [sending,setSending]=useState(false);
-  const [error,setError]=useState("");
-  const sendingRef=useRef(false);
-  const invalidMention=draft.mentions.some(id=>!group?.members.includes(id));
-  const items=projection.update(groupID,history.lines,[...(team.view?.roster.agents??[]),...(team.view?.roster.retiredAgents??[])],t);
-  const busy=team.view?.seats.some(seat=>seat.groupId===groupID&&(seat.work.running||seat.work.pendingPrompt||seat.work.jobs.length>0))??false;
-  const send=useCallback(async()=>{
-    if(sendingRef.current||!composer.ready||composer.error||!draft.text.trim()||!group||group.archived||invalidMention)return;
-    sendingRef.current=true;setSending(true);setError("");
+type Props = { groupID: string; team: ReturnType<typeof useTeam>; onRevealSeat: (tabID: string) => void };
+
+export function TeamGroupChat({ groupID, team, onRevealSeat }: Props) {
+  const t = useT();
+  const history = useTeamGroupHistory(groupID);
+  const roster = team.view?.roster;
+  const active = roster?.groups.find((g) => g.id === groupID);
+  const group = active ?? roster?.retiredGroups.find((g) => g.id === groupID);
+  const members = [...(roster?.agents ?? []), ...(roster?.retiredAgents ?? [])];
+  const name = (id: string) => members.find((member) => member.id === id)?.name ?? t("team.activityOther");
+  const names = (ids: string[]) => ids.map(name).join(" · ");
+  const composer = useTeamDraft(groupID);
+  const { draft, set: setDraft } = composer;
+  const [projection] = useState(() => new TeamGroupProjection());
+  const [sending, setSending] = useState(false);
+  const [acting, setActing] = useState(false);
+  const [error, setError] = useState("");
+  const sendingRef = useRef(false);
+  const invalidMention = !!group && draft.mentions.some((id) => !group.members.includes(id));
+  const ambiguous = draft.everyone && !!draft.mentions.length;
+  const tooLong = Array.from(draft.text).length > 8000;
+  const items = projection.update(groupID, history.lines, members, t);
+  const seats = team.view?.seats.filter((seat) => seat.groupId === groupID) ?? [];
+  const round = team.view?.groupStatus.find((status) => status.groupId === groupID);
+  const parked = round?.parked ?? [];
+  const busy =
+    round?.speaking ||
+    round?.working?.length ||
+    round?.queued?.length ||
+    parked.length ||
+    seats.some((seat) => seat.work.running || seat.work.pendingPrompt || seat.work.jobs.length);
+  const writable = !!team.view?.writable && !!active && !active.archived;
+  const editable = writable && composer.ready && !composer.error && !sending;
+  const canSend = editable && draft.text.trim() && !invalidMention && !ambiguous && !tooLong;
+  // Matches team.openingSpeakers. A named list speaks in selection order.
+  const first = name(group?.admin || group?.members[0] || "");
+  const defaultMode =
+    group?.mode === "admin" && group.admin
+      ? t("team.groupModeAdmin", { name: first })
+      : t("team.groupModeEveryone", { name: first });
+  const audience = draft.everyone
+    ? t("team.groupEveryone", { name: first })
+    : draft.mentions.length
+      ? t("team.groupAudience", { names: names(draft.mentions) })
+      : defaultMode;
+  const conflict = composer.error?.includes("conflict");
+
+  async function send() {
+    if (sendingRef.current || !canSend) return;
+    sendingRef.current = true;
+    setSending(true);
+    setError("");
     try {
-      await trackTeamSubmission(groupID,async()=>{
-      await flushTeamDraft(groupID);
-      const result=await app.SendTeamGroupMessage({groupId:groupID,requestId:draft.requestId,text:draft.text,mentions:draft.mentions,everyone:draft.everyone});
-      if(result.outcome!=="accepted"){setError(result.message??result.reason??t("chat.loadFailed"));return;}
-      // Clear only the submitted draft; a later edit belongs to the user.
-      clearSubmittedTeamDraft(groupID,draft);
-      if(result.message)setError(result.message);
-      notifyTeamChanged();await history.refresh();
-      await flushTeamDraft(groupID);
+      await trackTeamSubmission(groupID, async () => {
+        await flushTeamDraft(groupID);
+        const result = await app.SendTeamGroupMessage({
+          groupId: groupID,
+          requestId: draft.requestId,
+          text: draft.text,
+          mentions: draft.mentions,
+          everyone: draft.everyone,
+        });
+        if (result.outcome !== "accepted") {
+          setError(result.message ?? result.reason ?? t("chat.loadFailed"));
+          return;
+        }
+        // Only clear this exact submission. Edits in a reopened chat own a new draft.
+        clearSubmittedTeamDraft(groupID, draft);
+        if (result.message) setError(result.message);
+        notifyTeamChanged();
+        await Promise.all([history.refresh(), flushTeamDraft(groupID)]);
       });
-    }catch(cause){setError(cause instanceof Error?cause.message:String(cause));}
-    finally{sendingRef.current=false;setSending(false);}
-  },[draft,group,groupID,invalidMention,history,composer.ready,composer.error,t]);
-  const action=async(operation:()=>Promise<unknown>)=>{try{setError("");await operation();notifyTeamChanged();}catch(cause){setError(String(cause));}};
-  return <section className="team-chat" aria-label={group?.name||t("team.groups")}>
-    <header className="team-chat__header"><div><h1>{group?.name||t("team.groups")}</h1>{group?.notice&&<p>{group.notice}</p>}</div><div className="team-chat__actions">
-      <button className="btn btn--small" type="button" onClick={()=>void action(()=>app.ContinueTeamGroup(groupID))} disabled={!team.view?.writable||group?.archived}>{t("team.continue")}</button>
-      <button className="btn btn--small" type="button" onClick={()=>void action(()=>app.StopTeamGroup(groupID))} disabled={!busy}>{t("team.stop")}</button>
-      <button className="btn btn--small" type="button" onClick={onManage}>{t("team.manage")}</button>
-    </div></header>
-    {team.error&&<SettingsFeedback kind="error" onRetry={()=>void team.reload()}>{team.error}</SettingsFeedback>}
-    {team.view&&!group&&<SettingsFeedback kind="error">{t("team.groupUnavailable")}</SettingsFeedback>}
-    {!!error&&<div role="alert"><ErrorMessage error={error}/></div>}
-    {history.error&&<SettingsFeedback kind="error" onRetry={()=>void history.refresh()}>{history.error==="stale_cursor"?t("team.historyChanged"):history.error}</SettingsFeedback>}
-    {composer.error&&<SettingsFeedback kind="error" onRetry={()=>void composer.retry().catch(()=>{})}>{composer.error.includes("conflict")?t("team.conflict"):composer.error}</SettingsFeedback>}
-    {composer.error?.includes("conflict")&&<InlineConfirmButton label={t("team.reloadSaved")} confirmLabel={t("team.confirmDiscardDraft")} cancelLabel={t("common.cancel")} onConfirm={()=>composer.reload().catch(()=>{})}/>}
-    <Transcript geometrySessionKey={`team-group:${groupID}`} items={items} onPrompt={()=>{}} running={false} hydrating={history.loading&&!items.length} onFollowChange={history.onFollowChange}
-      hasOlderHistory={history.hasOlder} hasNewerHistory={history.hasNewer} loadingOlderHistory={history.loading} loadingNewerHistory={history.loading} onLoadOlderHistory={history.loadOlder} onLoadNewerHistory={history.loadNewer}/>
-    <form className="team-chat__composer" onSubmit={event=>{event.preventDefault();void send();}}>
-      <fieldset className="team-chat__mentions" disabled={sending||group?.archived||!composer.ready||!!composer.error}><legend>{t("team.mention")}</legend>
-        <label><input type="checkbox" checked={draft.everyone} onChange={event=>setDraft({...draft,everyone:event.target.checked})}/>{t("team.everyone")}</label>
-        {group?.members.map(id=>{const member=team.view?.roster.agents.find(member=>member.id===id);return <label key={id}><input type="checkbox" checked={draft.mentions.includes(id)} onChange={event=>setDraft({...draft,mentions:event.target.checked?[...draft.mentions,id]:draft.mentions.filter(value=>value!==id)})}/>{member?.name??id}</label>;})}
-      </fieldset>
-      {invalidMention&&<SettingsFeedback kind="error">{t("team.invalidMention")}<button className="btn btn--small" type="button" onClick={()=>setDraft({...draft,mentions:draft.mentions.filter(id=>group?.members.includes(id))})}>{t("common.edit")}</button></SettingsFeedback>}
-      <textarea className="mem-textarea" aria-label={t("team.message")} placeholder={t("team.message")} value={draft.text} disabled={sending||group?.archived||!composer.ready||!!composer.error} onChange={event=>setDraft({...draft,text:event.target.value})} onKeyDown={event=>{if((event.metaKey||event.ctrlKey)&&event.key==="Enter"&&!event.nativeEvent.isComposing){event.preventDefault();void send();}}}/>
-      <div className="team-chat__actions"><button className="btn btn--primary" type="submit" disabled={!composer.ready||!!composer.error||!draft.text.trim()||sending||invalidMention||!group||group.archived||!team.view?.writable}>{t("team.send")}</button>
-        {team.view?.seats.filter(seat=>seat.groupId===groupID&&seat.work.pendingPrompt).map(seat=><button className="btn btn--small" type="button" key={seat.agentId} onClick={()=>onRevealSeat(seat.tabId)}>{team.view?.roster.agents.find(member=>member.id===seat.agentId)?.name} · {t("team.approval")}</button>)}
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+    }
+  }
+  async function action(operation: () => Promise<void>) {
+    if (acting) return;
+    try {
+      setActing(true);
+      setError("");
+      await operation();
+    } catch (cause) {
+      setError(String(cause));
+    } finally {
+      setActing(false);
+      notifyTeamChanged();
+    }
+  }
+  const empty =
+    group && !history.error ? (
+      <div className="team-chat__empty">
+        <Users size={26} aria-hidden="true" />
+        <h2>{t("team.groupWelcome", { name: group.name || t("team.groups") })}</h2>
+        <p>{names(group.members)}</p>
+        {writable && <p>{t("team.groupIntro")}</p>}
       </div>
-    </form>
-  </section>;
+    ) : (
+      <></>
+    );
+  return (
+    <section className="team-chat" aria-label={group?.name || t("team.groups")}>
+      {group?.notice && (
+        <details className="team-chat__notice">
+          <summary>{t("team.notice")}</summary>
+          <p>{group.notice}</p>
+        </details>
+      )}
+      {team.error && (
+        <SettingsFeedback kind="error" onRetry={() => void team.reload()}>
+          {team.error}
+        </SettingsFeedback>
+      )}
+      {team.view && !group && <SettingsFeedback kind="error">{t("team.groupUnavailable")}</SettingsFeedback>}
+      {!!error && (
+        <div role="alert">
+          <ErrorMessage error={error} />
+        </div>
+      )}
+      {history.error && (
+        <SettingsFeedback kind="error" onRetry={() => void history.refresh()}>
+          {history.error === "stale_cursor" ? t("team.historyChanged") : history.error}
+        </SettingsFeedback>
+      )}
+      {composer.error && (
+        <SettingsFeedback kind="error" onRetry={conflict ? undefined : () => void composer.retry().catch(() => {})}>
+          {conflict ? t("team.conflict") : composer.error}
+          {conflict && (
+            <InlineConfirmButton
+              label={t("team.reloadSaved")}
+              confirmLabel={t("team.confirmDiscardDraft")}
+              cancelLabel={t("common.cancel")}
+              onConfirm={() => composer.reload().catch(() => {})}
+            />
+          )}
+        </SettingsFeedback>
+      )}
+      <Transcript
+        geometrySessionKey={`team-group:${groupID}`}
+        items={items}
+        emptyState={empty}
+        historyRangeLabel={t("team.groupHistoryRange", {
+          start: history.lines[0]?.seq ?? 0,
+          end: history.lines[history.lines.length - 1]?.seq ?? 0,
+        })}
+        onPrompt={(text) => {
+          if (editable) setDraft({ ...draft, text });
+        }}
+        running={false}
+        hydrating={history.loading && !items.length}
+        onFollowChange={history.onFollowChange}
+        hasOlderHistory={history.hasOlder}
+        hasNewerHistory={history.hasNewer}
+        loadingOlderHistory={history.loading}
+        loadingNewerHistory={history.loading}
+        onLoadOlderHistory={history.loadOlder}
+        onLoadNewerHistory={history.loadNewer}
+      />
+      {busy && (
+        <div className="team-chat__round">
+          <div className="team-chat__state" role="status">
+            {round?.speaking && <strong>{t("team.groupSpeaking", { name: name(round.speaking) })}</strong>}
+            {!!round?.queued?.length && <span>{t("team.groupQueued", { names: names(round.queued) })}</span>}
+            {!!round?.working?.length && <span>{t("team.groupWorking", { names: names(round.working) })}</span>}
+            {!!parked.length && <span>{t("team.groupPaused", { names: names(parked) })}</span>}
+          </div>
+          <div className="team-chat__actions">
+            {seats
+              .filter((seat) => seat.work.pendingPrompt)
+              .map((seat) => (
+                <button
+                  className="btn btn--small btn--primary"
+                  type="button"
+                  key={seat.agentId}
+                  onClick={() => onRevealSeat(seat.tabId)}
+                >
+                  {name(seat.agentId)} · {t("team.approval")}
+                </button>
+              ))}
+            {!!parked.length && (
+              <button
+                className="btn btn--small"
+                type="button"
+                onClick={() => void action(() => app.ContinueTeamGroup(groupID))}
+                disabled={!writable || acting}
+              >
+                {t("team.continue")}
+              </button>
+            )}
+            <button
+              className="btn btn--small"
+              type="button"
+              onClick={() => void action(() => app.StopTeamGroup(groupID))}
+              disabled={!team.view?.writable || acting}
+            >
+              {t("team.stop")}
+            </button>
+          </div>
+        </div>
+      )}
+      {group && !writable && (
+        <SettingsFeedback kind="info">
+          {t(!active || group.archived ? "team.groupReadOnly" : "team.readOnly")}
+        </SettingsFeedback>
+      )}
+      {group && (writable || draft.text) && (
+        <form
+          className="team-chat__composer"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send();
+          }}
+        >
+          <div role="group" className="team-chat__mentions" aria-label={t("team.mention")}>
+            <span>{t("team.mention")}</span>
+            <label>
+              <input
+                type="checkbox"
+                disabled={!editable}
+                checked={draft.everyone}
+                onChange={(event) => setDraft({ ...draft, everyone: event.target.checked, mentions: [] })}
+              />
+              <span>{t("team.everyone")}</span>
+            </label>
+            {group.members.map((id) => (
+              <label key={id}>
+                <input
+                  type="checkbox"
+                  disabled={!editable}
+                  checked={draft.mentions.includes(id)}
+                  onChange={(event) =>
+                    setDraft({
+                      ...draft,
+                      everyone: false,
+                      mentions: event.target.checked
+                        ? [...draft.mentions, id]
+                        : draft.mentions.filter((value) => value !== id),
+                    })
+                  }
+                />
+                <span>{name(id)}</span>
+              </label>
+            ))}
+          </div>
+          {ambiguous && <SettingsFeedback kind="error">{t("team.ambiguousAudience")}</SettingsFeedback>}
+          {invalidMention && (
+            <SettingsFeedback kind="error">
+              {t("team.invalidMention")}{" "}
+              <button
+                className="btn btn--small"
+                type="button"
+                disabled={!editable}
+                onClick={() =>
+                  setDraft({ ...draft, mentions: draft.mentions.filter((id) => group.members.includes(id)) })
+                }
+              >
+                {t("team.groupDiscardMentions")}
+              </button>
+            </SettingsFeedback>
+          )}
+          {tooLong && <SettingsFeedback kind="error">{t("team.messageLimit")}</SettingsFeedback>}
+          <div className="team-chat__input">
+            <textarea
+              rows={2}
+              maxLength={32000}
+              aria-label={t("team.message")}
+              aria-describedby="team-composer-hint"
+              placeholder={t("team.message")}
+              value={draft.text}
+              readOnly={!editable}
+              onChange={(event) => setDraft({ ...draft, text: event.target.value })}
+              onKeyDown={(event) => {
+                if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  void send();
+                }
+              }}
+            />
+            <div className="team-chat__bottom">
+              <div id="team-composer-hint">
+                <span role="status">{!ambiguous && !invalidMention && audience}</span>
+                <span>{t("team.groupShortcut")}</span>
+              </div>
+              <button className="btn btn--primary" type="submit" disabled={!canSend}>
+                {t(sending ? "team.groupSendBusy" : "team.send")}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+    </section>
+  );
 }

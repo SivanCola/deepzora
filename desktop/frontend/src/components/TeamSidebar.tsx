@@ -29,7 +29,7 @@ export function TeamSidebar({activeSessionPath,activeGroup,onOpenAgent,onOpenGro
       {loading&&!view&&<span role="status">{t("settings.loading")}</span>}
       {view&&!members.length&&!groups.length&&<button className="team-sidebar__empty" type="button" onClick={onManage}>{t("team.empty")}</button>}
       {members.map(member=>{
-        const seats=view?.seats.filter(seat=>seat.agentId===member.id)??[];
+        const seats=view?.seats.filter(seat=>seat.agentId===member.id&&!seat.groupId)??[];
         const status=seats.some(seat=>seat.work.pendingPrompt)?"team.approval":seats.some(seat=>seat.work.running||seat.work.jobs.length>0)?"team.running":"team.idle";
         const node=activityNodes.find(node=>node.key===member.id);
         const readKey=node?projectTreeReadActivityKey(node):null;
@@ -38,7 +38,13 @@ export function TeamSidebar({activeSessionPath,activeGroup,onOpenAgent,onOpenGro
           <AgentPresetIcon icon={member.avatar.glyph} image={member.avatar.image} color={member.avatar.color}/><span>{member.name}</span><small>{unread?`${t("team.unread")} · `:""}{t(status)}</small>
         </button>;
       })}
-      {groups.map(group=>{const unread=view?.groupStatus.find(status=>status.groupId===group.id)?.unread??0;return <button type="button" className="team-sidebar__row" key={group.id} aria-current={activeGroup===group.id?"page":undefined} onClick={()=>onOpenGroup(group.id)}><Users size={16}/><span>{group.name}</span><small>{unread>0?`${unread} · ${t("team.unread")}`:group.members.length}</small></button>;})}
+      {groups.map(group=>{
+        const round=view?.groupStatus.find(status=>status.groupId===group.id);
+        const seats=view?.seats.filter(seat=>seat.groupId===group.id)??[];
+        const unread=round?.unread??0;
+        const state=seats.some(s=>s.work.pendingPrompt)?t("team.approval"):round?.parked?.length?t("team.activityPendingGroup"):
+          round?.speaking||round?.working?.length||round?.queued?.length||seats.some(s=>s.work.running||s.work.jobs.length)?t("team.running"):"";
+        return <button type="button" className="team-sidebar__row" key={group.id} aria-current={activeGroup===group.id?"page":undefined} onClick={()=>onOpenGroup(group.id)}><Users size={16}/><span>{group.name}</span><small>{[unread>0?`${unread} · ${t("team.unread")}`:"",state].filter(Boolean).join(" · ")||group.members.length}</small></button>;})}
       {!!view&&[...view.roster.groups.filter(group=>group.archived),...view.roster.retiredGroups].length>0&&<details><summary>{t("team.history")}</summary>{[...view.roster.groups.filter(group=>group.archived),...view.roster.retiredGroups].map(group=><button type="button" className="team-sidebar__row" key={group.id} onClick={()=>onOpenGroup(group.id)}><Users size={16}/><span>{group.name}</span><small>{t("team.archived")}</small></button>)}</details>}
     </div>}
   </section>;

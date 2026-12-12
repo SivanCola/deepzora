@@ -1,5 +1,6 @@
 import { createContext, lazy, Suspense, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { FileText, Globe, GitBranch, PackageOpen, Search, Terminal, Users, Wrench, X } from "lucide-react";
+import { TeamDelivery } from "./TeamDelivery";
 import { ErrorMessage } from "./ErrorMessage";
 import { AgentPresetIcon } from "./AgentPresetIcon";
 import type { Item } from "../lib/useController";
@@ -11,6 +12,7 @@ import type { ChatScrollController } from "../lib/chatScrollController";
 import { reconcileMountedOrder, revealEarlierMountedOrder, type ChatMountedOrder } from "../lib/chatMountedOrder";
 import { forkBlockReason, forkReasonKey, type ForkBlockReason, type ForkTargetView } from "../lib/forkTargets";
 import { useT } from "../lib/i18n";
+import { teamToolLabel } from "../lib/teamActivity";
 import { AssistantMessage, UserMessage } from "./Message";
 import { CopyButton } from "./CopyButton";
 import { ExtensionCard } from "./ExtensionCard";
@@ -138,17 +140,18 @@ const ChatNodeSeat = memo(function ChatNodeSeat({ source, nodeKey, loader, scrol
     case "tail": body = <ChatTurnTail node={node} source={source} actions={actions} loader={loader} tabId={tabId} />; break;
   }
   return <div className="chat-node" data-chat-anchor-key={node.key} data-chat-turn={node.turnKey} data-chat-kind={node.kind}
-    data-turn-process-answer={visibility === "answer" || undefined}>{(node.kind==="user"||node.kind==="assistant")&&<ChatSpeaker speaker={node.item.speaker??(node.kind==="assistant"?assistantSpeaker:undefined)}/>}{body}</div>;
+    data-turn-process-answer={visibility === "answer" || undefined}>{body&&(node.kind==="user"||node.kind==="assistant")&&<ChatSpeaker speaker={node.item.speaker??(node.kind==="assistant"?assistantSpeaker:undefined)}/>}{body}</div>;
 });
 
 function ChatSpeaker({speaker}:{speaker:Item["speaker"]}) {
-  return speaker?<div className="team-chat__speaker" data-team-speaker={speaker.id}><AgentPresetIcon icon={speaker.glyph} image={speaker.image} color={speaker.color}/><span>{speaker.name}</span></div>:null;
+  return speaker?<div className="team-chat__speaker" data-team-speaker={speaker.id}>{speaker.id!=="user"&&<AgentPresetIcon icon={speaker.glyph} image={speaker.image} color={speaker.color}/>}<span>{speaker.name}</span></div>:null;
 }
 
 function ChatNotice({ node, actions, scroll }: { node: Extract<ChatNode, { kind: "notice" }>; actions: ChatActions; scroll: ChatScrollController }) {
   const t = useT();
   const item = node.item;
   const summary = item.completionSummary;
+  if (item.teamInput) return <TeamDelivery input={item.teamInput} text={item.text} createdAt={item.createdAt}/>;
   if (item.code === "capability_proxy_audit") return <ChatDisclosure label={t("chat.details")}><pre>{item.text}{"\n"}{item.detail}</pre></ChatDisclosure>;
   // Empty delivery accounting is not a chat result. Keep meaningful records in details.
   if (summary && !summary.mutations && !summary.changed_files && !summary.checks_passed && !summary.checks_failed) return null;
@@ -188,12 +191,14 @@ function ChatTool({ node, loader, actions, scroll }: { node: Extract<ChatNode, {
   const presentSummary = item.name === "present"
     ? t(item.status === "running" ? "present.presenting" : item.status === "done" ? "present.presented" : "present.failed", { count: presentCount })
     : "";
-  const summary = presentSummary || description || subjectOf(item.name, item.args) || item.subject || item.summary || "";
+  const teamTool = teamToolLabel(item.name, t);
+  const recipient = item.name === "message_agent" && typeof args.to === "string" ? args.to : "";
+  const summary = presentSummary || recipient || description || subjectOf(item.name, item.args) || item.subject || item.summary || "";
   const toolKind = classifyTool(item);
   const presentation = toolPresentation(item);
   const Icon = toolKind === "present" ? PackageOpen : { search: Search, web: Globe, shell: Terminal, agent: Users, file: FileText, tool: Wrench }[toolKind];
-  const title = item.name === "web_search" ? t("chat.tool.search") : item.name === "web_fetch" ? t("chat.tool.web")
-    : item.name === "present" ? t("present.toolTitle") : toolKind === "shell" ? shellDisplayName(item) : item.resolvedName || item.name;
+  const title = teamTool || (item.name === "web_search" ? t("chat.tool.search") : item.name === "web_fetch" ? t("chat.tool.web")
+    : item.name === "present" ? t("present.toolTitle") : toolKind === "shell" ? shellDisplayName(item) : item.resolvedName || item.name);
   return <ToolRow icon={<Icon size={14} />} title={title} summary={[summary, summarizeFileDiff(item.fileDiff)].filter(Boolean).join(" · ")}
     state={presentation.state} dot={presentation.dot} statusLabel={t(presentation.label)}
     errorSummary={item.error?.trim().split("\n")[0]} beforeToggle={scroll.beforeChange}

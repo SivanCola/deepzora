@@ -4,6 +4,8 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { SaveTeamScheduleRequest, SaveTeamSecretRequest, Schedule, TeamScheduleResult, TeamSecretResult } from "../generated/desktopContract.generated";
 import { TeamScheduleSettings } from "../components/TeamScheduleSettings";
+import { TeamActivitySettings } from "../components/TeamActivitySettings";
+import { notifyTeamChanged } from "../lib/useTeam";
 import { TeamSecretSettings } from "../components/TeamSecretSettings";
 import { SettingsExperienceProvider } from "../components/SettingsExperience";
 import { LocaleProvider } from "../lib/i18n";
@@ -111,5 +113,46 @@ try {
   await act(async()=>finishSave!({outcome:"applied",view}));await settle();
   assert.equal(document.querySelector("form"),null);
   assert.ok(!document.body.textContent!.includes("disposable-secret-draft-8412"));
+ });
+ await test("Team links focus the matching record once, including asynchronously loaded entries",async()=>{
+  await render(<div/>);
+  const exchanges=["one","two"].map(id=>({id,from:agent.id,to:agent.id,state:"replied",replyTo:"me",returned:true,at:new Date().toISOString()}));
+  const reload=async()=>{};
+  await render(<TeamActivitySettings team={{...team,exchanges}} recordId="two" reload={reload}/>);
+  assert.equal(document.activeElement?.getAttribute("data-team-id"),"two");
+  const refresh=button("Refresh");
+  refresh.focus();
+  await render(<TeamActivitySettings team={{...team,exchanges:[...exchanges]}} recordId="two" reload={reload}/>);
+  assert.equal(document.activeElement,refresh,"refreshing the list must not steal focus");
+  await render(<TeamActivitySettings team={{...team,exchanges}} recordId="gone" reload={reload}/>);
+  assert.match(document.body.textContent!,/no longer in the list/);
+  const schedules:Schedule[]=["one","two"].map(id=>({id,name:id,agent:agent.id,prompt:"task",repeat:"daily",timezone:"UTC",clock:"09:00",days:[],anchor:"2026-11-05T09:00:00Z",enabled:true,next:"2026-11-05T09:00:00Z",lastAt:"0001-01-01T00:00:00Z"}));
+  installBridgeApp({...bindings,GetTeamSchedules:async()=>({revision:1,schedules})});
+  await render(<TeamScheduleSettings team={team} recordId="two"/>);await settle();
+  assert.equal(document.activeElement?.querySelector("h3")?.textContent,"two");
+ });
+
+ await test("A secret request link selects the requested card, and a temporary outage retains the editor",async()=>{
+  await render(<div/>);
+  const requests=["first","second"].map(id=>({id,name:id.toUpperCase(),purpose:"fixture",agent:agent.id,at:new Date().toISOString()}));
+  const view={available:true,revision:1,rosterRevision:team.roster.revision,secrets:[],requests,retiredCount:0,pendingCleanup:0};
+  installBridgeApp({...bindings,GetTeamSecrets:async()=>structuredClone(view)});
+  await render(<TeamSecretSettings team={team} recordId="second"/>);await settle();
+  const card=document.activeElement!;
+  assert.equal(card.getAttribute("data-team-id"),"second");
+  await act(async()=>card.querySelector("button")!.click());
+  const input=document.querySelector<HTMLInputElement>('input[type="password"]')!;
+  await change(input,"disposable-draft");
+  view.available=false;
+  await act(async()=>notifyTeamChanged());await settle();
+  assert.equal(document.querySelector('input[type="password"]'),input);
+  assert.equal(input.value,"disposable-draft");
+  assert.equal(button("Save").disabled,true);
+  assert.equal(button("Decline request").disabled,true);
+  view.available=true;
+  await click("Retry");await settle();
+  assert.equal(input.disabled,false);
+  assert.equal(input.value,"disposable-draft");
+  assert.equal(button("Save").disabled,false);
  });
 }finally{await act(async()=>root.unmount());dom.window.close();}

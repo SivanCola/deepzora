@@ -166,6 +166,11 @@ export class ChatSource implements ChatViewSource {
         const key = this.userDisplayKey(item, local, input.visibleSubmissionHandoffs);
         group = { key, user: item, turn: item.checkpointTurn ?? item.historyTurn, items: [] };
         groups.push(group);
+      } else if (item.kind === "notice" && item.teamInput || item.kind === "assistant" && item.speaker) {
+        // A host delivery starts a new exchange but is never a replayable user
+        // turn. Group speakers each own a separate, always visible answer.
+        group = { key: `team-line:${item.id}`, items: [item] };
+        groups.push(group);
       } else group.items.push(item);
     }
     const groupKeys = new Set(groups.map(current => current.key));
@@ -202,7 +207,7 @@ export class ChatSource implements ChatViewSource {
       }).map(item => item.id));
       const members = current.items.flatMap(item => mergedAudits.has(item.id) || item.kind === "compaction" ? [] : item.kind === "assistant"
         ? [...(item !== answer ? [item.id] : []), `${item.id}:reasoning`]
-        : item.kind === "notice" && (item.level === "warn" || item.action === "recover_context")
+        : item.kind === "notice" && (item.teamInput || item.level === "warn" || item.action === "recover_context")
           || item.kind === "extension" && item.card.actions?.length ? [] : [item.id]);
       const processKey = `${turnKey}:process`;
       const old = this.nodes.get(processKey);

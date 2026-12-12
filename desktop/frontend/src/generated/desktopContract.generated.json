@@ -18126,6 +18126,17 @@
           }
         },
         {
+          "name": "teamReview",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "eventwire.TeamReviewField"
+            },
+            "kind": "array"
+          }
+        },
+        {
           "name": "turnId",
           "optional": true,
           "type": {
@@ -19952,6 +19963,22 @@
         {
           "name": "reason",
           "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
+    "eventwire.TeamReviewField": {
+      "fields": [
+        {
+          "name": "key",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "value",
           "type": {
             "kind": "string"
           }
@@ -32509,6 +32536,66 @@
         }
       ]
     },
+    "main.TeamExchangeView": {
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "from",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "to",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "group",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "parent",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "state",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "replyTo",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "returned",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "name": "at",
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
     "main.TeamGroupDraft": {
       "fields": [
         {
@@ -32788,6 +32875,43 @@
           "name": "unread",
           "type": {
             "kind": "integer"
+          }
+        },
+        {
+          "name": "speaking",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "queued",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "string"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "working",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "string"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "parked",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "string"
+            },
+            "kind": "array"
           }
         }
       ]
@@ -33432,6 +33556,24 @@
               "ref": "main.TeamAgentActivity"
             },
             "kind": "array"
+          }
+        },
+        {
+          "name": "exchanges",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "main.TeamExchangeView"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "exchangesUnavailable",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
           }
         }
       ]
@@ -37988,6 +38130,13 @@
               "kind": "string"
             },
             "kind": "array"
+          }
+        },
+        {
+          "name": "everyone",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
           }
         },
         {

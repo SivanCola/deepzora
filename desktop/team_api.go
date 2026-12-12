@@ -17,11 +17,43 @@ import (
 )
 
 type TeamView struct {
-	Roster        TeamRosterView      `json:"roster"`
-	Writable      bool                `json:"writable"`
-	Seats         []TeamSeatView      `json:"seats"`
-	GroupStatus   []TeamGroupStatus   `json:"groupStatus"`
-	AgentActivity []TeamAgentActivity `json:"agentActivity"`
+	Roster               TeamRosterView      `json:"roster"`
+	Writable             bool                `json:"writable"`
+	Seats                []TeamSeatView      `json:"seats"`
+	GroupStatus          []TeamGroupStatus   `json:"groupStatus"`
+	AgentActivity        []TeamAgentActivity `json:"agentActivity"`
+	Exchanges            []TeamExchangeView  `json:"exchanges,omitempty"`
+	ExchangesUnavailable bool                `json:"exchangesUnavailable,omitempty"`
+}
+
+// The book holds routing and delivery state. Message bodies stay in the
+// destination session and request digests never cross the desktop bridge.
+type TeamExchangeView struct {
+	ID       string    `json:"id"`
+	From     string    `json:"from"`
+	To       string    `json:"to"`
+	Group    string    `json:"group,omitempty"`
+	Parent   string    `json:"parent,omitempty"`
+	State    string    `json:"state"`
+	ReplyTo  string    `json:"replyTo"`
+	Returned bool      `json:"returned"`
+	At       time.Time `json:"at"`
+}
+
+func teamExchangeViews(book []teamroster.Exchange) []TeamExchangeView {
+	slices.SortStableFunc(book, func(a, b teamroster.Exchange) int { return b.At.Compare(a.At) })
+	var views []TeamExchangeView
+	closed := 0
+	for _, x := range book {
+		if !teamExchangePending(x) {
+			closed++
+			if closed > 50 {
+				continue
+			}
+		}
+		views = append(views, TeamExchangeView{ID: x.ID, From: x.From, To: x.To, Group: x.Group, Parent: x.Parent, State: string(x.State), ReplyTo: string(x.ReplyTo), Returned: x.Returned, At: x.At})
+	}
+	return views
 }
 
 type TeamAgentActivity struct {
@@ -101,6 +133,11 @@ func (a *App) GetTeam() (TeamView, error) {
 		return TeamView{}, err
 	}
 	view := TeamView{Roster: teamRosterView(r), Writable: h.Ready(), Seats: []TeamSeatView{}, GroupStatus: []TeamGroupStatus{}, AgentActivity: []TeamAgentActivity{}}
+	if book, err := desktopTeamStore().Exchanges(); err == nil {
+		view.Exchanges = teamExchangeViews(book)
+	} else {
+		view.ExchangesUnavailable = true
+	}
 	for _, member := range r.Agents {
 		id, ok := parseSessionRoute(member.SessionPath)
 		if !ok {

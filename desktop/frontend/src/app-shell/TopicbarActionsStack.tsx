@@ -24,10 +24,11 @@ export function buildTopicbarView(input: {
   rename: { editing: boolean; draft: string };
   draft?: { title: string; workspaceLabel: string };
   teamMemberName?: string;
+  teamSeatLabel?: string;
 }): TopicbarView {
   const { t, locale, activeTab } = input;
   const topicbarTitle = input.teamMemberName ?? input.draft?.title ?? topicDisplayTitle(activeTab);
-  const topicbarWorkspaceLabel = input.teamMemberName ? t("team.privateChat") : input.draft?.workspaceLabel ?? (activeTab ? tabWorkspaceTitle(activeTab) : "");
+  const topicbarWorkspaceLabel = input.teamMemberName ? input.teamSeatLabel ?? t("team.privateChat") : input.draft?.workspaceLabel ?? (activeTab ? tabWorkspaceTitle(activeTab) : "");
   const topicbarWorkspacePath = activeTab?.scope === "project" ? activeTab.workspaceRoot || input.cwd : "";
   const topicbarSubtitleVisible = Boolean(activeTab?.isolatedWorktree);
   const topicbarSubtitleTitle = topicbarWorkspacePath || topicbarWorkspaceLabel;
@@ -38,7 +39,7 @@ export function buildTopicbarView(input: {
     chromeHidden: input.chromeHidden,
     brand: input.windowsBrand,
     sidebar: input.sidebar,
-    title: { text: topicbarTitle, hover: input.teamMemberName ?? topicTitle(activeTab),
+    title: { text: topicbarTitle, hover: input.teamMemberName ?? input.draft?.title ?? topicTitle(activeTab),
       renameLabel: t("topicBar.renameSession"), editing: !input.teamMemberName && input.rename.editing, draft: input.rename.draft,
       canRename: topicbarCanRename, workspaceLabel: topicbarWorkspaceLabel },
     subtitle: { visible: topicbarSubtitleVisible, title: topicbarSubtitleTitle, worktreeTabId: activeTab?.isolatedWorktree ? activeTab.id : undefined,

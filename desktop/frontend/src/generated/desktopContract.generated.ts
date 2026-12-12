@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:741361958d4562006951b91e64b8b87117359cedd028a3155d073f0076a672b7";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:c6d85b13d125ab7bf5eb828b0e9d732e562f4de7475980d302a84156c5c67d29";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -1167,6 +1167,7 @@ export interface Approval {
   fresh?: boolean;
   kind?: string;
   write_access?: WriteAccessApproval | null;
+  teamReview?: TeamReviewField[];
   turnId?: string;
   generation?: number;
   permissionRevision?: number;
@@ -1482,6 +1483,11 @@ export interface StreamAttempt {
   attempt?: number;
   max?: number;
   reason?: string;
+}
+
+export interface TeamReviewField {
+  key: string;
+  value: string;
 }
 
 export interface Tool {
@@ -3837,6 +3843,18 @@ export interface TeamAgentView {
   archived?: boolean;
 }
 
+export interface TeamExchangeView {
+  id: string;
+  from: string;
+  to: string;
+  group?: string;
+  parent?: string;
+  state: string;
+  replyTo: string;
+  returned: boolean;
+  at: string;
+}
+
 export interface TeamGroupDraft {
   requestId: string;
   text: string;
@@ -3897,6 +3915,10 @@ export interface TeamGroupStatus {
   lastSequence: number;
   readSequence: number;
   unread: number;
+  speaking?: string;
+  queued?: string[];
+  working?: string[];
+  parked?: string[];
 }
 
 export interface TeamMemoryResult {
@@ -4032,6 +4054,8 @@ export interface TeamView {
   seats: TeamSeatView[];
   groupStatus: TeamGroupStatus[];
   agentActivity: TeamAgentActivity[];
+  exchanges?: TeamExchangeView[];
+  exchangesUnavailable?: boolean;
 }
 
 export interface TerminalSessionView {
@@ -4926,6 +4950,7 @@ export interface GroupLine {
   text?: string;
   length?: number;
   mentions?: string[];
+  everyone?: boolean;
   event?: string;
   count?: number;
   code?: string;

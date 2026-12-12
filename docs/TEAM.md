@@ -111,19 +111,34 @@ retain the same partition and reject callbacks from the replaced page instance.
 
 ## Desktop Team navigation
 
-Open **Team → Manage team** to create members and groups. Members copy the
-entire selected preset, including prompt mode, runtime context and tool limits.
-Edit that independent copy in the member editor. The initial model seeds new
-conversations; existing sessions retain their chosen model. Names and avatars
-update immediately. Static prompt/tool changes wait for an idle rebuild and
-show pending status until applied.
+Open **Team → Manage team → Members & groups**. The first member can manage
+members, and at least one member must retain that permission. Create two members
+to start a group. After saving, focus returns to the saved card, where you can
+open its chat.
+
+If you leave a member, group, memory, schedule or secret editor with unsaved
+changes, choose **Keep editing** or **Discard and leave**. Valid drafts also
+offer **Save and continue**. A failed save keeps the editor open with your input.
+
+**Activity** lists active chats, outstanding assignments and the 50 most recent
+settled assignments. Open **Source chat** or **Recipient chat** to read the
+conversation. For assignments from a group, **Source chat** opens that group.
+The recipient sees the sender, request and reply destination.
+Choose **Activity** on the message to check the assignment's status.
+
+Members copy the entire selected preset, including prompt mode, runtime context
+and tool limits. Edit that independent copy in the member editor. The initial
+model seeds new conversations. Existing sessions retain their chosen model.
+Names and avatars update immediately. Static prompt and tool changes show as
+pending until the member is idle and the desktop can apply them.
 
 Private chat shows the member's name and avatar above the composer and in the
-conversation title. **Member settings** edits the independent member copy;
-the permission selector also edits that member's saved permission for every
-private and group seat. Full access requires confirmation, and concurrent edits
-are rejected for review rather than retried. Model selection can still change
-the current conversation. Internal member workspaces do not appear as projects.
+conversation title. **Member settings** opens that member's editor directly.
+Closing settings returns to the private chat. The permission selector also
+edits that member's saved permission across private and group chats. Full access
+requires confirmation. If someone changes the configuration during an edit,
+review it before retrying. You can still switch the current conversation's
+model. Internal member workspaces do not appear as projects.
 
 Member permissions own every private and group seat. Restoration and chat
 controls cannot override that choice with a session-only preset. Full access uses the standard
@@ -143,6 +158,15 @@ history** and cannot receive messages.
 private session and copied preset. **Archived members → Restore member** restores
 that same member. Review and add group memberships again explicitly; restoration
 does not join groups automatically. Deleted members cannot use this restore path.
+
+The group composer shows who will reply first. Use the default order, select
+individual members or choose **Everyone**. Choosing everyone clears individual
+selections and vice versa. Sent messages show the mentions. Enter adds a line
+break and ⌘/Ctrl + Enter sends the message. **Continue round** appears when a
+relay pauses. Select **Waiting for approval** to review a request in the
+member's group session, then use **Back to group**. While you read another
+conversation, approval alerts identify the group and member. The header lets
+you open the sidebar or go back in compact windows.
 
 Group chat uses the standard transcript, ChatSource and sole viewport writer.
 Mentions store IDs, including names with spaces, and explicitly flag departed
@@ -173,10 +197,10 @@ environment assignments. POSIX commands require a direct
 references receive no injected value. Authorized commands use isolated
 processes; host terminals and persistent shells cannot carry secret values.
 
-In **Settings → Team**, choose the team, a group or a member under **Team
-memory**. Member-private facts follow that member across seats. Shared memory
-tools request a new human decision for each exact change. A conflicting edit
-keeps your draft; reload the saved version explicitly before trying again.
+In **Settings → Team → Memory**, choose the team, a group or a member.
+Member-private facts follow that member across seats. Shared memory tools
+request a new human decision for each exact change. A conflicting edit keeps
+your draft. Reload the saved version explicitly before trying again.
 
 **Automatic memory review** starts off. It uses new human messages and existing
 facts, preserves fixed guidance, and excludes agent replies and scheduled input.
@@ -185,16 +209,22 @@ unavailable model records a failure instead of choosing another connection.
 Reviews use model quota. Turning review off waits for active cleanup to finish.
 
 **Team schedules** target a member or group. Choose once, daily, weekly or an
-interval of 10 minutes to 7 days, and save an IANA time zone. Start dates use an
-ISO 8601 timestamp with an explicit UTC offset, for example
-`2026-11-04T09:00:00+08:00`. Daily and weekly clocks use the saved zone even when
-the device travels. A nonexistent daylight-saving clock is skipped.
+interval of 10 minutes to 7 days. In **Schedules**, select a time zone and enter
+the local date and time. Changing the zone keeps the displayed local time.
+Enabled one-time schedules need a future start. If the clock skips that time or
+repeats it, pick a different time. Daily and weekly schedules keep the saved
+zone even when the device travels. Subsequent runs skip nonexistent local times.
 
 Schedules run only while Desktop is open. Missed work over two minutes late is
 skipped, and a busy target waits only within that window. **Run now** submits
 scheduler input under existing approval rules; it does not approve sensitive
-tools, grant permissions, or resume a stopped Goal. After an interrupted
-dispatch, inspect the target conversation before creating another occurrence.
+tools, grant permissions, or resume a stopped Goal. A manual run leaves the next
+automatic run unchanged. The schedule card shows its enabled state, last
+dispatch and next run. **Delivered to chat** confirms that the chat received
+the input. Open **View run in chat** to check the task name, instructions,
+approvals and replies. Use **View schedules** on the message to return to the
+schedule card. If dispatch was interrupted, check the chat before retrying.
+
 If a schedule save conflicts with background work or another edit, **Review
 latest saved version** shows current settings without replacing the draft.
 **Keep my draft for the next save** explicitly prepares those draft settings

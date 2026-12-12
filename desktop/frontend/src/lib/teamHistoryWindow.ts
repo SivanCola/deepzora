@@ -27,5 +27,5 @@ export class TeamHistoryWindow {
 
 function sameLine(a:GroupLine,b:GroupLine):boolean {
   return a.seq===b.seq&&a.at===b.at&&a.from===b.from&&a.kind===b.kind&&a.text===b.text&&a.event===b.event&&a.code===b.code&&a.late===b.late&&a.length===b.length&&a.count===b.count&&
-    (a.mentions?.length??0)===(b.mentions?.length??0)&&(a.mentions??[]).every((id,index)=>id===b.mentions?.[index]);
+    a.source===b.source&&a.everyone===b.everyone&&(a.mentions?.length??0)===(b.mentions?.length??0)&&(a.mentions??[]).every((id,index)=>id===b.mentions?.[index]);
 }

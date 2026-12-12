@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDown } from "lucide-react";
 import { getTranscriptStore } from "../lib/transcriptStore";
 import type { ControllerLiveStore, HistoryLoadOutcome, HistoryLoadTrigger, Item, LiveStream } from "../lib/useController";
@@ -30,6 +30,8 @@ export { NoticeCard } from "./TranscriptCards";
 
 export type TranscriptProps = {
   assistantSpeaker?:Item["speaker"];
+  emptyState?: ReactNode;
+  historyRangeLabel?:string;
   onFollowChange?: (following:boolean)=>void;
   onNavigateToTurn?: NavigateToTurn;
   items: Item[];
@@ -302,12 +304,12 @@ function ChatSession(props: TranscriptProps & { sessionKey: string }) {
             <div ref={column} className="chat-column">
               <TranscriptConnection tabId={tabId} />
               {(hasOlderHistory || hasNewerHistory) && <div className="chat-history-window" role="status">
-                <span>{t("chat.historyRange", { start: Math.max(1, (props.historyStartTurn ?? 0) + 1), end: Math.max(1, props.historyEndTurn ?? props.totalTurns ?? 0), total: props.totalTurns ?? 0 })}</span>
+                <span>{props.historyRangeLabel ?? t("chat.historyRange", { start: Math.max(1, (props.historyStartTurn ?? 0) + 1), end: Math.max(1, props.historyEndTurn ?? props.totalTurns ?? 0), total: props.totalTurns ?? 0 })}</span>
               </div>}
               {hasOlderHistory && <button className="btn chat-older" disabled={loadingOlderHistory} onClick={() => void loadOlder()}>{t(loadingOlderHistory ? "chat.loading" : "chat.loadOlder")}</button>}
               {(olderHistoryError || pagingError) && <button className="btn" onClick={() => void loadOlder()}>{t("chat.loadFailed")}</button>}
               {selectionBlocked && <p className="chat-history-selection" role="status">{t("chat.historySelectionBlocked")}</p>}
-              {!hydrating && items.length === 0 && !running && <Welcome onPrompt={onPrompt} />}
+              {!hydrating && items.length === 0 && !running && (props.emptyState ?? <Welcome onPrompt={onPrompt} />)}
               <ChatNodeList key={source.sessionKey} source={source} mounts={mounts} loader={loader} scroll={scroll} actions={actions} tabId={tabId} />
               <ChatRunning source={source} />
               {hasNewerHistory && <div className="chat-history-newer">

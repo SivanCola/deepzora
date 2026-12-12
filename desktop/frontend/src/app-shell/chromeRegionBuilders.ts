@@ -61,7 +61,7 @@ export function buildSidebarRegionProps(input: {
     onOpenSettings: commands.onOpenSettings,
     onOpenTeamAgent:commands.onOpenTeamAgent,
     onOpenTeamGroup:commands.onOpenTeamGroup,
-    activeTeamGroup:shell.page.kind==="workspace"?shell.page.teamGroupID:undefined,
+    activeTeamGroup:shell.page.kind==="workspace"?shell.page.teamGroupID??input.projectTree.activeTab?.teamGroupId:undefined,
     resize: {
       min: geometry.sidebarResizeMinWidth, max: SIDEBAR_MAX_WIDTH, value: geometry.sidebarRenderWidth,
       onPointerDown: geometry.startSidebarResize, onKeyDown: geometry.resizeSidebarWithKeyboard,

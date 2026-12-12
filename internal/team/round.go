@@ -197,6 +197,11 @@ func (s *Service) postWithSource(ctx context.Context, group, text string, mentio
 			return *found, nil
 		}
 	}
+	// A replay of an already accepted post must still return its original
+	// receipt. New posts cannot silently override one audience with another.
+	if everyone && len(mentions) != 0 {
+		return teamroster.GroupLine{}, teamroster.ErrInvalid
+	}
 	r, g, err := s.group(group)
 	if err != nil {
 		return teamroster.GroupLine{}, err
@@ -217,7 +222,7 @@ func (s *Service) postWithSource(ctx context.Context, group, text string, mentio
 	if err != nil {
 		return teamroster.GroupLine{}, err
 	}
-	line, err := s.store.AppendLine(ctx, group, teamroster.GroupLine{From: teamroster.ByUser, Kind: teamroster.LinePost, Text: text, Mentions: ids, At: s.now(), RequestID: requestID, RequestDigest: digest, Source: source})
+	line, err := s.store.AppendLine(ctx, group, teamroster.GroupLine{From: teamroster.ByUser, Kind: teamroster.LinePost, Text: text, Mentions: ids, Everyone: everyone, At: s.now(), RequestID: requestID, RequestDigest: digest, Source: source})
 	if err != nil {
 		return line, err
 	}

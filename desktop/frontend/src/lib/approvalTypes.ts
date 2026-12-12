@@ -13,6 +13,7 @@ export interface WireApproval {
   subject: string;
   reason?: string;
   fresh?: boolean;
+  teamReview?: import("../generated/desktopContract.generated").TeamReviewField[];
   kind?: "tool" | "plan" | "write_access" | string;
   write_access?: WireWriteAccessApproval;
   turnId?: string;

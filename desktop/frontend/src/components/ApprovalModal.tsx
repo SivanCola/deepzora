@@ -1,3 +1,4 @@
+import { TeamApprovalDetails } from "./TeamApprovalDetails";
 import { isShellToolName } from "../lib/shellToolIdentity";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -25,7 +26,7 @@ import { usePromptStop } from "../lib/usePromptStop";
 export { approvalToolLabel } from "./approvalToolLabel";
 
 function requiresFreshHumanApproval(tool: string): boolean {
-  return tool === "remember" || tool === "forget" || tool === "exit_plan_mode" || tool === "sandbox_escape" || tool === "config_write";
+  return tool === "team_shared_memory" || tool === "team_change" || tool === "remember" || tool === "forget" || tool === "exit_plan_mode" || tool === "sandbox_escape" || tool === "config_write";
 }
 
 const APPROVAL_MODE_RANK = { "read-only": 0, "workspace-write": 1, "danger-full-access": 2 } as const;
@@ -147,7 +148,13 @@ function InteractiveApprovalModal({
     initialToolApprovalModeRef.current !== undefined &&
     APPROVAL_MODE_RANK[normalizeToolApprovalMode(toolApprovalMode)] > APPROVAL_MODE_RANK[normalizeToolApprovalMode(initialToolApprovalModeRef.current)];
   const subject = localizeApprovalSubject(approval.tool, approval.subject, t);
-  const reason = localizePlanModeApprovalReason(approval.tool, localizeApprovalReason(approval.tool, approval.reason, t), t);
+  const teamDecision = approval.tool === "team_shared_memory" || approval.tool === "team_change";
+  const review = teamDecision ? approval.teamReview : undefined;
+  const reason = teamDecision
+    ? t(!review?.length ? "team.reviewUnavailable"
+      : approval.tool === "team_shared_memory" ? "team.approvalMemory"
+      : review.some(field => field.key === "folder") ? "team.approvalFolder" : "team.approvalAgent")
+    : localizePlanModeApprovalReason(approval.tool, localizeApprovalReason(approval.tool, approval.reason, t), t);
   // Plan approvals already show the plan above; keep a short hint. Tool
   // approvals render their command/subject in the details block, so header
   // metadata is only a fallback when there is no subject to show there.
@@ -590,7 +597,7 @@ function InteractiveApprovalModal({
             )}
             {!isPlanApproval && !isWriteAccessApproval && subject && (
               <div className="approval-details">
-                <pre className="approval-subject">{subject}</pre>
+                {review?.length ? <TeamApprovalDetails fields={review} /> : <pre className="approval-subject">{subject}</pre>}
                 {reasonOpen && reason && <div className="approval-reason">{reason}</div>}
               </div>
             )}

@@ -80,6 +80,12 @@ func (a *App) TranscriptFollowForTab(tabID string, req transcript.FollowRequest)
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	result, err := follow.TranscriptFollow(ctx, req)
+	if err == nil {
+		attachTeamReviews(&result, func() control.Approvals {
+			_, ctrl := a.tabAndCtrlByID(tabID)
+			return ctrl
+		})
+	}
 	if !current() {
 		if result.Subscription != "" {
 			_, _ = follow.TranscriptFollow(context.Background(), transcript.FollowRequest{Subscription: result.Subscription, Close: true})

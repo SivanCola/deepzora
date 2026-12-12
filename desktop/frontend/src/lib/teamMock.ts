@@ -124,7 +124,8 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
       const old=receipts.get(request.requestId);
       const lines=logs.get(group.id)??[];
       if(old)return old.request===JSON.stringify(request)?{outcome:"accepted",line:lines.find(line=>line.requestId===request.requestId)}:{outcome:"rejected",reason:"request_reused"};
-      const line:GroupLine={seq:lines.length+1,at:new Date().toISOString(),from:"user",kind:"post",text:request.text,mentions:request.mentions,requestId:request.requestId};
+      if(request.everyone&&request.mentions.length)return {outcome:"rejected",reason:"invalid"};
+      const line:GroupLine={seq:lines.length+1,at:new Date().toISOString(),from:"user",kind:"post",text:request.text,mentions:request.mentions,everyone:request.everyone,requestId:request.requestId};
       logs.set(group.id,[...lines,line]);receipts.set(request.requestId,{request:JSON.stringify(request),target:group.id});
       return {outcome:"accepted",line};
     },
