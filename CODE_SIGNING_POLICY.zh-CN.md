@@ -2,11 +2,11 @@
 
 [English](CODE_SIGNING_POLICY.md) · [隐私政策](PRIVACY.zh-CN.md) · [SignPath 审核材料](docs/SIGNPATH_REVIEW.zh-CN.md)
 
-最后更新：2026-11-16。
+政策审核日期：2026-11-16。许可证信息更新日期：2026-12-12。
 
 ## 项目及授权范围
 
-Deepzora 是采用 AGPL-3.0-only 许可证、独立维护的 AI 编程助手，项目地址为
+Deepzora 是采用 [MIT 许可证](LICENSE)、独立维护的 AI 编程助手，项目地址为
 <https://github.com/SivanCola/deepzora>。CLI、桌面应用和发布渠道属于本项目。
 项目源自 DeepSeek-Reasonix，上游版权及来源见 [NOTICE](NOTICE)，原 MIT 许可
 保留在 [LICENSE-MIT](LICENSE-MIT)。另见[许可说明](LICENSING.md)和

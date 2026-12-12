@@ -28,6 +28,17 @@ test("releases are reviewed baselines chained to the first release, resolved acr
   }
 });
 
+test("release notes link to the tagged license without relabeling pre-MIT versions", async () => {
+  const release = (await loadCatalog()).releases[0];
+  for (const [lang, label] of [["en", "License"], ["zh", "许可证"]]) {
+    for (const version of ["0.0.1", "0.0.9", "0.0.10"]) {
+      const text = renderGitHubRelease({ ...release, version }, lang);
+      const prefix = version === "0.0.10" ? "MIT " : "";
+      assert.ok(text.includes(`[${prefix}${label}](https://github.com/SivanCola/deepzora/blob/v${version}/LICENSE)`));
+    }
+  }
+});
+
 test("validation enforces bilingual notes, targets and current build identities", async () => {
   const catalog = await loadCatalog();
   for (const [change, expected] of [

@@ -2,11 +2,11 @@
 
 [中文](CODE_SIGNING_POLICY.zh-CN.md) · [Privacy policy](PRIVACY.md) · [SignPath review materials](docs/SIGNPATH_REVIEW.md)
 
-Last updated: 2026-11-16.
+Policy review: 2026-11-16. License reference updated: 2026-12-12.
 
 ## Project and authorization
 
-Deepzora is an independently maintained AI coding assistant under AGPL-3.0-only at
+Deepzora is an independently maintained AI coding assistant under the [MIT License](LICENSE) at
 <https://github.com/SivanCola/deepzora>. Its CLI, desktop application and release
 channels belong to this project. It is derived from DeepSeek-Reasonix; upstream
 copyrights and provenance are retained in [NOTICE](NOTICE), with the original

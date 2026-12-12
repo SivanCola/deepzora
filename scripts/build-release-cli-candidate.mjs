@@ -40,7 +40,7 @@ export function platformPackage(target, version, candidateSha) {
     os: [target.goos === "windows" ? "win32" : target.goos],
     cpu: [target.goarch === "amd64" ? "x64" : "arm64"],
     files: ["bin/", ...LEGAL_FILES],
-    license: "AGPL-3.0-only",
+    license: "MIT",
     repository: { type: "git", url: "git+https://github.com/SivanCola/deepzora.git" },
     deepzoraCandidateSha: candidateSha,
     gitHead: candidateSha,
