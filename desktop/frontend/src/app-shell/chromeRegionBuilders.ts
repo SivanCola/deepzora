@@ -43,6 +43,7 @@ export function buildSidebarRegionProps(input: {
     onOpenSettings: SidebarRegionProps["onOpenSettings"];
     onOpenTopic: SidebarRegionProps["projectTree"]["onOpenTopic"];
     onOpenTeamAgent?:SidebarRegionProps["onOpenTeamAgent"];
+    onCreateTeamAgent?:SidebarRegionProps["onCreateTeamAgent"];
     onOpenTeamGroup?:SidebarRegionProps["onOpenTeamGroup"];
   };
   paletteShortcut: string;
@@ -60,6 +61,7 @@ export function buildSidebarRegionProps(input: {
     onOpenAutomation: commands.onOpenAutomation,
     onOpenSettings: commands.onOpenSettings,
     onOpenTeamAgent:commands.onOpenTeamAgent,
+    onCreateTeamAgent:commands.onCreateTeamAgent,
     onOpenTeamGroup:commands.onOpenTeamGroup,
     activeTeamGroup:shell.page.kind==="workspace"?shell.page.teamGroupID??input.projectTree.activeTab?.teamGroupId:undefined,
     resize: {

@@ -1,16 +1,28 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import type { TeamView } from "../generated/desktopContract.generated";
 import { useT } from "../lib/i18n";
-import { canOpenTeamChat, exchangeSource, exchangeStatus, teamName } from "../lib/teamActivity";
+import { canOpenTeamChat, exchangeRecipient, exchangeReference, exchangeSource, exchangeStatus, teamName } from "../lib/teamActivity";
 import type { TeamInput } from "../lib/teamInput";
-import type { OpenTeamChat, TeamChatTarget, TeamSection } from "../lib/teamNavigation";
+import type { OpenTeamChat, TeamChatTarget, TeamDeliveryIntent, TeamSection } from "../lib/teamNavigation";
 import "./Team.css";
 
-export const TeamDeliveryContext = createContext<{
+type Navigation = {
   team: TeamView | null;
+  intent?: TeamDeliveryIntent;
   openChat: OpenTeamChat;
   openSection: (section: TeamSection, recordId: string) => void;
-} | null>(null);
+};
+export const TeamDeliveryContext = createContext<(Navigation & { statusHost: HTMLDivElement | null }) | null>(null);
+
+// Empty conversations hide the transcript and make it inert. Keep retry and
+// dismissal in the visible chat pane even before the first delivery arrives.
+export function TeamDeliveryProvider({ value, children }: { value: Navigation; children: ReactNode }) {
+  const [statusHost, setStatusHost] = useState<HTMLDivElement | null>(null);
+  return <TeamDeliveryContext.Provider value={{...value, statusHost}}>
+    {value.intent && <div ref={setStatusHost} className="team-delivery-host" />}
+    {children}
+  </TeamDeliveryContext.Provider>;
+}
 
 export function TeamDelivery({ input, text, createdAt }: { input: TeamInput; text: string; createdAt?: number }) {
   const t = useT();
@@ -23,7 +35,8 @@ export function TeamDelivery({ input, text, createdAt }: { input: TeamInput; tex
   const sender: TeamChatTarget | undefined = schedule ? undefined : { kind: "agent", id: input.agent };
   const name =
     team && sender && canOpenTeamChat(team, sender) ? teamName(team, sender, t) : input.name || t("team.member");
-  const target = request && exchange ? exchangeSource(exchange) : sender;
+  const target = input.kind === "reply" ? exchangeRecipient(input.agent, input.exchange)
+    : request && exchange ? exchangeSource(exchange) : sender;
   const title = t(schedule ? "team.activityScheduled" : request ? "team.activityRequest" : "team.activityAnswer", {
     name,
   });
@@ -35,9 +48,10 @@ export function TeamDelivery({ input, text, createdAt }: { input: TeamInput; tex
         : t("team.activityToMember", { name })
       : exchangeStatus(input.status, t);
   return (
-    <article className="team-delivery" data-team-input={input.kind}>
+    <article className="team-delivery" data-team-input={input.kind} tabIndex={-1} aria-label={title}>
       <header>
         <strong>{title}</strong>
+        {!schedule && <span className="team-exchange-ref">{exchangeReference(input.exchange)}</span>}
         {request && exchange?.group && team && target && (
           <span>{t("team.activityFromGroup", { name: teamName(team, target, t) })}</span>
         )}

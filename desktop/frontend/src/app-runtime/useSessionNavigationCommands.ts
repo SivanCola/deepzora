@@ -11,6 +11,7 @@ import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { SessionRef } from "../lib/sessionRef";
 import type { ManualCreationObservation } from "../lib/manualCreationRequests";
 import { useAppNavigationStore } from "../store/appNavigation";
+import type { TeamDeliveryTarget } from "../lib/teamNavigation";
 
 const loadNavigationOwner = () => import("./navigationOwner");
 
@@ -112,17 +113,27 @@ export function useSessionNavigationCommands(input: SessionNavigationCommandsInp
     return navigation.enqueueNavigationWithIntent({ kind: "topic", scope, workspaceRoot, topicId, sessionPath }, navigationIntentSeq);
   });
 
-  const handleOpenTeamAgent=useCommittedCommand(async(agentID:string)=>{
-    const seq=input.noteNavigationIntent();
-    if(!input.isNavigationIntentCurrent(seq))return;
-    input.closeTransientOverlays();input.enterConversation();
-    await navigation.enqueueNavigationWithIntent({kind:"team-agent",agentID},seq);
-  });
-  const handleOpenTeamGroup=useCommittedCommand((groupID:string)=>{
-    const seq=input.noteNavigationIntent();
+  const handleOpenTeamAgent = useCommittedCommand(async (agentID: string, delivery?: TeamDeliveryTarget) => {
+    const seq = input.noteNavigationIntent();
+    if (!input.isNavigationIntentCurrent(seq)) return;
     input.closeTransientOverlays();
-    input.beginNavigationSurface(seq);input.cancelNavigationSurface(seq);
-    useAppNavigationStore.getState().openPage({kind:"workspace",teamGroupID:groupID});
+    input.enterConversation();
+    await navigation.enqueueNavigationWithIntent({ kind: "team-agent", agentID }, seq);
+    if (!delivery || !input.isNavigationIntentCurrent(seq)) return;
+    const { page } = useAppNavigationStore.getState();
+    if (page.kind === "workspace" && !page.teamGroupID) {
+      useAppNavigationStore.setState({ page: { ...page, teamDelivery: { chatId: agentID, requestId: seq, delivery } } });
+    }
+  });
+  const handleOpenTeamGroup = useCommittedCommand((groupID: string, delivery?: TeamDeliveryTarget) => {
+    const seq = input.noteNavigationIntent();
+    input.closeTransientOverlays();
+    input.beginNavigationSurface(seq);
+    input.cancelNavigationSurface(seq);
+    useAppNavigationStore.getState().openPage({
+      kind: "workspace", teamGroupID: groupID,
+      teamDelivery: delivery && { chatId: groupID, requestId: seq, delivery },
+    });
   });
 
   const onResumeSession = useCommittedCommand(async (session: SessionMeta): Promise<void> => {

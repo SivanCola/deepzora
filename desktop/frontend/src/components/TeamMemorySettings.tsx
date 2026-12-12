@@ -28,7 +28,6 @@ export function TeamMemorySettings({team,reload}:{team:TeamView;reload:()=>Promi
     setEditing(null);setVersion(v=>v+1);notifyTeamChanged();
   };
   return <>
-    <TeamReviewPreferences team={team} reload={reload}/>
     <SettingsSection title={t("team.memory")} description={t("team.memoryHint")}>
       <SettingsField label={t("team.memoryScope")}><SettingsSelect value={scope} options={targets} onValueChange={value=>requestLeave(()=>{setEditing(null);setView(null);setSaved("");focus.focus(undefined);setScope(value);})}/></SettingsField>
       {error&&<SettingsFeedback kind="error" onRetry={()=>setVersion(v=>v+1)}>{error}</SettingsFeedback>}
@@ -36,11 +35,12 @@ export function TeamMemorySettings({team,reload}:{team:TeamView;reload:()=>Promi
       {!target&&<SettingsFeedback kind="error">{t(editing?"team.archivedDraft":"team.memoryTargetGone")}</SettingsFeedback>}
       {editing?<TeamMemoryEditor key={`${scope}:${editing.fact.id??"new"}`} target={editing.target} view={editing.view} initial={editing.fact} writable={team.writable&&!!target} onSaved={changed} onCancel={()=>setEditing(null)} onReload={()=>requestLeave(()=>{setEditing(null);setVersion(v=>v+1);})}/>:view&&target&&<>
         <button type="button" className="btn btn--small" disabled={!team.writable} onClick={()=>begin(blank)}>{t("team.memoryAdd")}</button>
-        {view.facts.length===0&&<SettingsFeedback kind="empty">{t("common.none")}</SettingsFeedback>}
+        {view.facts.length===0&&<SettingsFeedback kind="empty">{t("team.memoryEmpty")}</SettingsFeedback>}
         {view.facts.map(fact=><article className="cap-skill-card" key={fact.id} {...focus.props(fact.id??"")}><h3>{fact.description||fact.name}</h3>
           {saved===fact.id&&<SettingsFeedback kind="success">{t("settings.changesSaved")}</SettingsFeedback>}<p className="cap-skill-card__desc">{fact.body}</p><button type="button" className="btn btn--small" disabled={!team.writable} onClick={()=>begin(fact)}>{t("common.edit")}</button></article>)}
       </>}
     </SettingsSection>
+    <TeamReviewPreferences team={team} reload={reload}/>
   </>;
 }
 
@@ -54,7 +54,7 @@ function TeamMemoryEditor({target,view,initial,writable,onSaved,onCancel,onReloa
   return <form onSubmit={event=>{event.preventDefault();if(canSave&&!operation.busy)void commit(false);}} aria-busy={operation.busy}>
     {operation.error&&<SettingsFeedback kind="error">{operation.error==="conflict"?t("team.conflict"):operation.error}</SettingsFeedback>}
     {operation.error==="conflict"&&<button className="btn" type="button" onClick={onReload}>{t("team.reloadSaved")}</button>}
-    <SettingsField label={t("team.memoryDescription")}><input className="mem-input set-grow" value={draft.description} disabled={operation.busy} maxLength={400} onChange={e=>setDraft({...draft,description:e.target.value,name:draft.id?draft.name:e.target.value})}/></SettingsField>
+    <SettingsField label={t("team.memoryDescription")}><input autoFocus className="mem-input set-grow" value={draft.description} disabled={operation.busy} maxLength={400} onChange={e=>setDraft({...draft,description:e.target.value,name:draft.id?draft.name:e.target.value})}/></SettingsField>
     <SettingsField label={t("team.memoryBody")} stacked><textarea className="mem-textarea" rows={5} value={draft.body} disabled={operation.busy} maxLength={16000} onChange={e=>setDraft({...draft,body:e.target.value})}/></SettingsField>
     <div className="agent-preset-row__actions"><button className="btn btn--primary" disabled={!canSave||operation.busy}>{t("common.save")}</button><button className="btn" type="button" disabled={operation.busy} onClick={()=>guard.leave(onCancel)}>{t("common.cancel")}</button>
       {draft.id&&<InlineConfirmButton label={t("team.memoryArchive")} confirmLabel={t("team.memoryArchiveConfirm")} cancelLabel={t("common.cancel")} disabled={!writable||operation.busy||operation.error==="conflict"} onConfirm={async()=>{await commit(true);}}/>}

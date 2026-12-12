@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
 import { Users } from "lucide-react";
+import { composerEnterAction, isImeKeyEvent } from "../lib/composerKeyboard";
+import { detectShortcutPlatform, useShortcutComboLabel } from "../lib/keyboardShortcuts";
+import type { TeamGroupDraft } from "../generated/desktopContract.generated";
 import { app } from "../lib/bridge";
 import { useT } from "../lib/i18n";
 import { type useTeam, notifyTeamChanged } from "../lib/useTeam";
@@ -16,7 +19,12 @@ type Props = { groupID: string; team: ReturnType<typeof useTeam>; onRevealSeat: 
 
 export function TeamGroupChat({ groupID, team, onRevealSeat }: Props) {
   const t = useT();
-  const history = useTeamGroupHistory(groupID);
+  const round = team.view?.groupStatus.find((status) => status.groupId === groupID);
+  const history = useTeamGroupHistory(groupID, round?.lastSequence);
+  const composing = useRef(false);
+  const compositionEnd = useRef(0);
+  const sendKey = useShortcutComboLabel("composer.send");
+  const newlineKey = useShortcutComboLabel("composer.newline");
   const roster = team.view?.roster;
   const active = roster?.groups.find((g) => g.id === groupID);
   const group = active ?? roster?.retiredGroups.find((g) => g.id === groupID);
@@ -35,8 +43,9 @@ export function TeamGroupChat({ groupID, team, onRevealSeat }: Props) {
   const tooLong = Array.from(draft.text).length > 8000;
   const items = projection.update(groupID, history.lines, members, t);
   const seats = team.view?.seats.filter((seat) => seat.groupId === groupID) ?? [];
-  const round = team.view?.groupStatus.find((status) => status.groupId === groupID);
   const parked = round?.parked ?? [];
+  const pending = seats.filter(seat => seat.work.pendingPrompt).map(seat => seat.agentId);
+  const working = round?.working?.filter(id => !pending.includes(id)) ?? [];
   const busy =
     round?.speaking ||
     round?.working?.length ||
@@ -172,13 +181,15 @@ export function TeamGroupChat({ groupID, team, onRevealSeat }: Props) {
         loadingNewerHistory={history.loading}
         onLoadOlderHistory={history.loadOlder}
         onLoadNewerHistory={history.loadNewer}
+        onNavigateToTurn={history.navigate}
       />
       {busy && (
         <div className="team-chat__round">
           <div className="team-chat__state" role="status">
-            {round?.speaking && <strong>{t("team.groupSpeaking", { name: name(round.speaking) })}</strong>}
+            {!!pending.length && <strong>{t("team.groupAwaiting", { names:names(pending) })}</strong>}
+            {round?.speaking && !pending.includes(round.speaking) && <strong>{t("team.groupSpeaking", { name: name(round.speaking) })}</strong>}
             {!!round?.queued?.length && <span>{t("team.groupQueued", { names: names(round.queued) })}</span>}
-            {!!round?.working?.length && <span>{t("team.groupWorking", { names: names(round.working) })}</span>}
+            {!!working.length && <span>{t("team.groupWorking", { names: names(working) })}</span>}
             {!!parked.length && <span>{t("team.groupPaused", { names: names(parked) })}</span>}
           </div>
           <div className="team-chat__actions">
@@ -228,37 +239,7 @@ export function TeamGroupChat({ groupID, team, onRevealSeat }: Props) {
             void send();
           }}
         >
-          <div role="group" className="team-chat__mentions" aria-label={t("team.mention")}>
-            <span>{t("team.mention")}</span>
-            <label>
-              <input
-                type="checkbox"
-                disabled={!editable}
-                checked={draft.everyone}
-                onChange={(event) => setDraft({ ...draft, everyone: event.target.checked, mentions: [] })}
-              />
-              <span>{t("team.everyone")}</span>
-            </label>
-            {group.members.map((id) => (
-              <label key={id}>
-                <input
-                  type="checkbox"
-                  disabled={!editable}
-                  checked={draft.mentions.includes(id)}
-                  onChange={(event) =>
-                    setDraft({
-                      ...draft,
-                      everyone: false,
-                      mentions: event.target.checked
-                        ? [...draft.mentions, id]
-                        : draft.mentions.filter((value) => value !== id),
-                    })
-                  }
-                />
-                <span>{name(id)}</span>
-              </label>
-            ))}
-          </div>
+          <TeamMentions draft={draft} setDraft={setDraft} members={group.members} name={name} editable={editable} />
           {ambiguous && <SettingsFeedback kind="error">{t("team.ambiguousAudience")}</SettingsFeedback>}
           {invalidMention && (
             <SettingsFeedback kind="error">
@@ -278,6 +259,7 @@ export function TeamGroupChat({ groupID, team, onRevealSeat }: Props) {
           {tooLong && <SettingsFeedback kind="error">{t("team.messageLimit")}</SettingsFeedback>}
           <div className="team-chat__input">
             <textarea
+              id="composer-input"
               rows={2}
               maxLength={32000}
               aria-label={t("team.message")}
@@ -286,17 +268,25 @@ export function TeamGroupChat({ groupID, team, onRevealSeat }: Props) {
               value={draft.text}
               readOnly={!editable}
               onChange={(event) => setDraft({ ...draft, text: event.target.value })}
+              onCompositionStart={() => { composing.current = true; }}
+              onCompositionEnd={() => { composing.current = false; compositionEnd.current = Date.now(); }}
               onKeyDown={(event) => {
-                if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  void send();
+                if (!editable || event.key !== "Enter" || isImeKeyEvent(event.nativeEvent, composing.current, compositionEnd.current)) return;
+                const action = composerEnterAction(event.nativeEvent, detectShortcutPlatform());
+                if (action === "newline-native") return;
+                event.preventDefault();
+                if (action === "send" && !event.repeat) void send();
+                if (action === "newline-insert") {
+                  const input = event.currentTarget;
+                  input.setRangeText("\n", input.selectionStart, input.selectionEnd, "end");
+                  setDraft({ ...draft, text: input.value });
                 }
               }}
             />
             <div className="team-chat__bottom">
               <div id="team-composer-hint">
                 <span role="status">{!ambiguous && !invalidMention && audience}</span>
-                <span>{t("team.groupShortcut")}</span>
+                <span>{t("team.groupShortcut", {send:sendKey, newline:newlineKey})}</span>
               </div>
               <button className="btn btn--primary" type="submit" disabled={!canSend}>
                 {t(sending ? "team.groupSendBusy" : "team.send")}
@@ -307,4 +297,53 @@ export function TeamGroupChat({ groupID, team, onRevealSeat }: Props) {
       )}
     </section>
   );
+}
+
+function TeamMentions({ draft, setDraft, members, name, editable }: {
+  draft: TeamGroupDraft; setDraft: (value:TeamGroupDraft) => void;
+  members: string[]; name: (id:string) => string; editable: boolean;
+}) {
+  const t = useT();
+  const options = (
+    <div role="group" className="team-chat__mentions" aria-label={t("team.mention")}>
+      <button className="chip" type="button" disabled={!editable} aria-pressed={!draft.everyone && !draft.mentions.length}
+        title={t("team.groupDefault")} onClick={() => setDraft({ ...draft, everyone: false, mentions: [] })}>
+        {t("team.groupReset")}
+      </button>
+      <label>
+        <input
+          type="checkbox"
+          disabled={!editable}
+          checked={draft.everyone}
+          onChange={(event) => setDraft({ ...draft, everyone: event.target.checked, mentions: [] })}
+        />
+        <span>{t("team.everyone")}</span>
+      </label>
+      {members.map((id) => (
+        <label key={id}>
+          <input
+            type="checkbox"
+            disabled={!editable}
+            checked={draft.mentions.includes(id)}
+            onChange={(event) =>
+              setDraft({
+                ...draft,
+                everyone: false,
+                mentions: event.target.checked
+                  ? [...draft.mentions, id]
+                  : draft.mentions.filter((value) => value !== id),
+              })
+            }
+          />
+          <span>{name(id)}</span>
+        </label>
+      ))}
+    </div>
+  );
+  if (members.length <= 5) return options;
+  return <details className="team-chat__recipients">
+    <summary>{draft.everyone ? t("team.everyone") : draft.mentions.length
+      ? t("team.groupCount", { count: draft.mentions.length }) : t("team.groupPick")}</summary>
+    {options}
+  </details>;
 }

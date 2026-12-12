@@ -12,6 +12,8 @@ import { ChatScrollController } from "../lib/chatScrollController";
 import { ChatContentLoader } from "../lib/chatContentLoader";
 import { ChatMountedOrder } from "../lib/chatMountedOrder";
 import { ChatTurnJump } from "../lib/chatTurnJump";
+import { TeamDeliveryJump } from "./TeamDeliveryJump";
+import { mountedDeliveryKey } from "../lib/teamNavigation";
 import type { NavigateToTurn } from "../lib/historyTurnNavigation";
 import { desktopHost } from "../lib/desktopHost";
 import { findLoadedTurn, indexLoadedTurns } from "../lib/chatTurnRail";
@@ -219,6 +221,7 @@ function ChatSession(props: TranscriptProps & { sessionKey: string }) {
     },
     resolveKey: (entry) => {
       const order = mounts.getSnapshot();
+      if (entry.delivery) return mountedDeliveryKey(order, source, entry);
       const index = indexLoadedTurns(order, (key) => {
             const node = source.getNodeSnapshot(key);
             return node?.kind === "user" ? { id: node.item.id, messageId: node.item.messageId } : undefined;
@@ -277,6 +280,7 @@ function ChatSession(props: TranscriptProps & { sessionKey: string }) {
       <section className="chat-transcript">
         <SessionLoadingIndicator active={hydrating && props.showLoadingFeedback !== false} identity={sessionKey} />
         <div className="chat-surface" inert={Boolean(activeDetails)}>
+          <TeamDeliveryJump jump={jump} state={jumpState} tabId={tabId} hydrating={hydrating} scroller={scroller} />
           <Suspense fallback={null}><ChatTurnNavigator source={source} scroll={scroll} mounts={mounts}
             tabId={tabId} knownTurns={props.totalTurns ?? 0}
             busyTurn={jumpState.status === "loading" ? jumpState.turn : null}
@@ -303,7 +307,7 @@ function ChatSession(props: TranscriptProps & { sessionKey: string }) {
             data-transcript-hydrating={hydrating} data-scroll-mode={position.following ? "tail" : "reader"}>
             <div ref={column} className="chat-column">
               <TranscriptConnection tabId={tabId} />
-              {(hasOlderHistory || hasNewerHistory) && <div className="chat-history-window" role="status">
+              {(hasOlderHistory || hasNewerHistory) && (props.historyRangeLabel || !!props.totalTurns) && <div className="chat-history-window" role="status">
                 <span>{props.historyRangeLabel ?? t("chat.historyRange", { start: Math.max(1, (props.historyStartTurn ?? 0) + 1), end: Math.max(1, props.historyEndTurn ?? props.totalTurns ?? 0), total: props.totalTurns ?? 0 })}</span>
               </div>}
               {hasOlderHistory && <button className="btn chat-older" disabled={loadingOlderHistory} onClick={() => void loadOlder()}>{t(loadingOlderHistory ? "chat.loading" : "chat.loadOlder")}</button>}

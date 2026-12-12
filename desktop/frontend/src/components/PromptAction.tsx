@@ -104,6 +104,7 @@ export function PromptAction({
   descriptionAlwaysVisible = false,
   onDescriptionOverflowChange,
   onClick,
+  onOptionFocus,
   ariaLabel,
   title,
   onHoverChange,
@@ -130,6 +131,7 @@ export function PromptAction({
   descriptionAlwaysVisible?: boolean;
   onDescriptionOverflowChange?: (overflowing: boolean) => void;
   onClick: () => void;
+  onOptionFocus?: () => void;
   ariaLabel?: string;
   // Native tooltip is a desktop convenience; the disclosure remains the
   // keyboard/touch accessible path to the complete description.
@@ -254,7 +256,7 @@ export function PromptAction({
       title={resolvedTitle}
       onMouseEnter={onHoverChange ? () => onHoverChange(true) : undefined}
       onMouseLeave={onHoverChange ? () => onHoverChange(false) : undefined}
-      onFocus={onHoverChange ? () => onHoverChange(true) : undefined}
+      onFocus={() => { onHoverChange?.(true); onOptionFocus?.(); }}
       onBlur={onHoverChange ? () => onHoverChange(false) : undefined}
     >
       {keyLabel && <span className="prompt-action__key">{keyLabel}</span>}

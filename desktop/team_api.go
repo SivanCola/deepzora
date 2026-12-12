@@ -191,6 +191,8 @@ func teamMutationReason(err error) string {
 		return "busy"
 	case errors.Is(err, teamroster.ErrRequestReused):
 		return "request_reused"
+	case errors.Is(err, teamroster.ErrNameTaken):
+		return "name_taken"
 	default:
 		var field *teamroster.FieldError
 		if errors.As(err, &field) || errors.Is(err, teamroster.ErrLastMain) || errors.Is(err, teamroster.ErrAgentCapacity) || errors.Is(err, teamroster.ErrGroupCapacity) || errors.Is(err, teamroster.ErrGroupSize) || errors.Is(err, teamroster.ErrInvalid) || errors.Is(err, agentpreset.ErrNotFound) {

@@ -21,9 +21,28 @@ func TestTeamGroupHistoryIsBidirectionalBoundedAndRejectsReplacement(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	for range 100 {
-		if _, err := store.AppendLine(t.Context(), group, teamroster.GroupLine{Kind: teamroster.LinePost, From: teamroster.ByUser, Text: "message"}); err != nil {
+	for i := range 100 {
+		line := teamroster.GroupLine{Kind: teamroster.LinePost, From: teamroster.ByUser, Text: "message"}
+		if i == 8 {
+			line.Source, line.RequestID = "scheduler", "occurrence"
+		} else if i == 9 {
+			line.RequestID = "human-input"
+		}
+		if _, err := store.AppendLine(t.Context(), group, line); err != nil {
 			t.Fatal(err)
+		}
+	}
+	delivery, err := a.ReadTeamGroupDelivery(group, "occurrence")
+	if err != nil || delivery.Status != "ready" || len(delivery.Lines) != 32 || delivery.Lines[0].Seq != 9 || delivery.OlderCursor == "" || delivery.NewerCursor == "" {
+		t.Fatalf("delivery: %+v %v", delivery, err)
+	}
+	after, err := a.ReadTeamGroupHistory(group, delivery.NewerCursor)
+	if err != nil || len(after.Lines) != 32 || after.Lines[0].Seq != 41 {
+		t.Fatalf("following delivery: %+v %v", after, err)
+	}
+	for _, key := range []string{"", "human-input", "missing"} {
+		if page, err := a.ReadTeamGroupDelivery(group, key); err != nil || page.Status != "not_found" || len(page.Lines) != 0 {
+			t.Fatalf("unrelated delivery: %+v %v", page, err)
 		}
 	}
 	latest, err := a.ReadTeamGroupHistory(group, "")

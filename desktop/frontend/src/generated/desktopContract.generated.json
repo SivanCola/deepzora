@@ -5560,6 +5560,44 @@
     },
     {
       "cancellation": "before-dispatch",
+      "domain": "desktop/team_history.go",
+      "name": "LocateTeamDeliveryForTab",
+      "owner": "App.LocateTeamDeliveryForTab",
+      "params": [
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        }
+      ],
+      "result": {
+        "kind": "object",
+        "ref": "session.MessageLocation"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "tabID",
+          "kind",
+          "id",
+          "occurrence"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.LocateTeamDeliveryForTab"
+      },
+      "sources": [
+        "desktop/team_history.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
       "domain": "desktop/inbox_target.go",
       "name": "LookupInboxFollowupForTarget",
       "owner": "App.LookupInboxFollowupForTarget",
@@ -7893,6 +7931,36 @@
       },
       "sources": [
         "desktop/conversation_status.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
+      "domain": "desktop/team_history.go",
+      "name": "ReadTeamGroupDelivery",
+      "owner": "App.ReadTeamGroupDelivery",
+      "params": [
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        }
+      ],
+      "result": {
+        "kind": "object",
+        "ref": "main.TeamGroupHistoryPage"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "groupID",
+          "occurrence"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.ReadTeamGroupDelivery"
+      },
+      "sources": [
+        "desktop/team_history.go"
       ]
     },
     {

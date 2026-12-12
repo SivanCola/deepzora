@@ -21,7 +21,11 @@ import {
 } from "../lib/teamScheduleTime";
 
 function targetOf(sc: Schedule): TeamChatTarget {
-  return sc.group ? { kind: "group", id: sc.group } : { kind: "agent", id: sc.agent ?? "" };
+  const target: TeamChatTarget = sc.group ? { kind: "group", id: sc.group } : { kind: "agent", id: sc.agent ?? "" };
+  if (sc.lastOutcome === "delivered" && sc.lastOccurrence) {
+    target.delivery = { kind: "schedule", id: sc.id, occurrence: sc.lastOccurrence };
+  }
+  return target;
 }
 
 const outcomeLabels = {
@@ -32,7 +36,7 @@ const outcomeLabels = {
   interrupted: "team.scheduleInterrupted",
 } as const;
 
-function ScheduleSummary({ sc, team }: { sc: Schedule; team: TeamView }) {
+function ScheduleSummary({ sc, team, preview }: { sc: Schedule; team: TeamView; preview?: boolean }) {
   const t = useT();
   const target = targetOf(sc);
   const cadence =
@@ -62,12 +66,12 @@ function ScheduleSummary({ sc, team }: { sc: Schedule; team: TeamView }) {
         {t(sc.enabled ? "team.scheduleStatusEnabled" : "team.scheduleDisabled")}
       </p>
       <p>{[cadence, days, when, sc.timezone].filter(Boolean).join(" · ")}</p>
-      {sc.enabled && (
+      {!preview && sc.enabled && (
         <p className="team-settings__hint">
           {next ? t("team.scheduleNext", { time: next }) : t("team.scheduleNoNext")}
         </p>
       )}
-      {last && outcome && (
+      {!preview && last && outcome && (
         <p role="status">
           {t(sc.lastOccurrence?.startsWith("manual-") ? "team.scheduleManual" : "team.scheduleLast", { time: last })}{" "}
           · {t(outcome)}
@@ -200,14 +204,18 @@ export function TeamScheduleSettings({
           )}
           {view?.schedules.map((sc) => {
             const target = targetOf(sc);
-            const available =
-              canOpenTeamChat(team, target) && !team.roster.groups.find((g) => g.id === sc.group)?.archived;
+            const readable = canOpenTeamChat(team, target);
+            const available = target.kind === "group"
+              ? team.roster.groups.some(g => g.id === target.id && !g.archived)
+              : readable;
             return (
               <article className="cap-skill-card" key={sc.id} {...focus.props(sc.id)}>
                 <h3>{sc.name}</h3>
                 <p className="cap-skill-card__desc">{sc.prompt}</p>
                 <ScheduleSummary sc={sc} team={team} />
-                {!available && <SettingsFeedback kind="error">{t("team.scheduleTargetGone")}</SettingsFeedback>}
+                {!available && <SettingsFeedback kind={readable ? "info" : "error"}>
+                  {t(readable ? "team.scheduleReadOnly" : "team.scheduleTargetGone")}
+                </SettingsFeedback>}
                 {saved === sc.id && (
                   <SettingsFeedback kind="success">{t("team.scheduleNameSaved", { name: sc.name })}</SettingsFeedback>
                 )}
@@ -219,10 +227,10 @@ export function TeamScheduleSettings({
                     <button
                       className="btn btn--small"
                       type="button"
-                      disabled={!canOpenTeamChat(team, target)}
+                      disabled={!readable}
                       onClick={() => onOpenChat(target)}
                     >
-                      {t(sc.lastOutcome === "delivered" ? "team.scheduleExecution" : "team.scheduleViewChat")}
+                      {t(target.delivery ? "team.scheduleExecution" : "team.scheduleViewChat")}
                     </button>
                   )}
                   <button
@@ -585,6 +593,11 @@ function TeamScheduleEditor({
           onChange={(e) => patch({ enabled: e.target.checked })}
         />
       </SettingsField>
+      {valid && anchor && !review && (
+        <div className="team-settings__preview" role="status">
+          <ScheduleSummary sc={{ ...draft, anchor }} team={currentTeam} preview />
+        </div>
+      )}
       <div className="settings-save-bar">
         <button
           className="btn"

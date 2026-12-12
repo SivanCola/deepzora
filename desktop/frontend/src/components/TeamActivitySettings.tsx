@@ -1,6 +1,6 @@
 import type { TeamView, TeamExchangeView } from "../generated/desktopContract.generated";
 import { useT } from "../lib/i18n";
-import { canOpenTeamChat, exchangeSource, exchangeStatus, isPendingExchange, teamName } from "../lib/teamActivity";
+import { canOpenTeamChat, exchangeRecipient, exchangeReference, exchangeSource, exchangeStatus, isPendingExchange, teamName } from "../lib/teamActivity";
 import type { OpenTeamChat, TeamChatTarget } from "../lib/teamNavigation";
 import { SettingsFeedback } from "./SettingsExperience";
 import { useTeamCardFocus } from "./useTeamCardFocus";
@@ -20,17 +20,19 @@ export function TeamActivitySettings({ team, onOpenChat, reload, recordId }: Pro
   const open = (target: TeamChatTarget, label: string) =>
     onOpenChat &&
     canOpenTeamChat(team, target) && (
-      <button type="button" className="btn btn--small" onClick={() => onOpenChat(target)}>
+      <button type="button" className="btn btn--small" onClick={() => onOpenChat(target)}
+        aria-label={target.delivery ? `${label} · ${name(target)} ${exchangeReference(target.delivery.id)}` : undefined}>
         {label}
       </button>
     );
   const row = (x: TeamExchangeView) => {
-    const recipient: TeamChatTarget = { kind: "agent", id: x.to };
+    const recipient = exchangeRecipient(x.to, x.id);
     const source = exchangeSource(x);
     return (
       <article className="cap-skill-card team-activity" key={x.id} {...focus.props(x.id)}>
         <h3>
           {name({ kind: "agent", id: x.from })} → {name(recipient)}
+          {" "}<span className="team-exchange-ref">{exchangeReference(x.id)}</span>
         </h3>
         <p>
           {[

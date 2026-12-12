@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:c6d85b13d125ab7bf5eb828b0e9d732e562f4de7475980d302a84156c5c67d29";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:ca0056b9176e2a2389bab3091770070ce5fe0bd0d8e0c9662ee3f1f9ccafa25e";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -216,6 +216,7 @@ export const DESKTOP_COMMANDS = [
   "LocateSessionHistoryMessage",
   "LocateSessionMessageForTab",
   "LocateSessionMessageForTarget",
+  "LocateTeamDeliveryForTab",
   "LookupInboxFollowupForTarget",
   "MCPAppCallToolForTab",
   "MCPAppResourceDigest",
@@ -302,6 +303,7 @@ export const DESKTOP_COMMANDS = [
   "ReadSessionHistoryWindow",
   "ReadSubagentHistoryForTab",
   "ReadSubagentMessageForTab",
+  "ReadTeamGroupDelivery",
   "ReadTeamGroupDraft",
   "ReadTeamGroupHistory",
   "RebindDraftImageForTarget",
@@ -5470,6 +5472,7 @@ export interface GeneratedDesktopCommands {
   LocateSessionHistoryMessage(arg0: string, arg1: string, arg2: number): Promise<MessageLocation>;
   LocateSessionMessageForTab(arg0: string, arg1: string, arg2: number): Promise<MessageLocation>;
   LocateSessionMessageForTarget(arg0: SessionSelector, arg1: string, arg2: number): Promise<MessageLocation>;
+  LocateTeamDeliveryForTab(arg0: string, arg1: string, arg2: string, arg3: string): Promise<MessageLocation>;
   LookupInboxFollowupForTarget(arg0: InboxTargetView, arg1: string): Promise<InboxReceiptView>;
   MCPAppCallToolForTab(arg0: string, arg1: string, arg2: string, arg3: unknown): Promise<string>;
   MCPAppResourceDigest(arg0: string): Promise<string>;
@@ -5556,6 +5559,7 @@ export interface GeneratedDesktopCommands {
   ReadSessionHistoryWindow(arg0: string, arg1: HistoryWindowRequest): Promise<HistoryWindowPage>;
   ReadSubagentHistoryForTab(arg0: string, arg1: string, arg2: HistoryWindowRequest): Promise<HistoryWindowPage>;
   ReadSubagentMessageForTab(arg0: string, arg1: string, arg2: string, arg3: number, arg4: number): Promise<SubagentMessageText>;
+  ReadTeamGroupDelivery(arg0: string, arg1: string): Promise<TeamGroupHistoryPage>;
   ReadTeamGroupDraft(arg0: string): Promise<TeamGroupDraftView>;
   ReadTeamGroupHistory(arg0: string, arg1: string): Promise<TeamGroupHistoryPage>;
   RebindDraftImageForTarget(arg0: string, arg1: string): Promise<DraftImageView>;

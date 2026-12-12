@@ -70,8 +70,8 @@ export function buildOverlayHostProps(input: {
       commands: { onUseSubagent: input.prefillSubagentCommand, onClose: chrome.closeSettings, onNavigate: input.setSettingsTarget, onChanged: chrome.handleSettingsChanged,
         onOpenTeamChat: target => {
           chrome.closeSettings();
-          if (target.kind === "agent") void navigation.handleOpenTeamAgent(target.id);
-          else navigation.handleOpenTeamGroup(target.id);
+          if (target.kind === "agent") void navigation.handleOpenTeamAgent(target.id, target.delivery);
+          else navigation.handleOpenTeamGroup(target.id, target.delivery);
         },
         onOnboardingStart: navigation.startInitialConversation },
     } : undefined,

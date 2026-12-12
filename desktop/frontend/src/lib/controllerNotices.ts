@@ -163,5 +163,6 @@ export function historyNoticeItems(m: HistoryMessage, id: string): Item[] {
   if (quietTranscriptNoticeKey(text, m.code)) return [];
   const detail = m.detail?.trim();
   return [{ kind: "notice", id, level: m.level === "warn" ? "warn" : "info", text,
+    ...(m.code === "team.memory_updated" ? { code: m.code } : {}),
     ...(m.diagnostic ? { diagnostic: m.diagnostic } : {}), ...(detail ? { detail } : {}), ...(m.decisionReceipt ? { decisionReceipt: m.decisionReceipt } : {}) }];
 }

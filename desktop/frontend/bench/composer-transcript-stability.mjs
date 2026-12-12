@@ -200,11 +200,21 @@ try {
   const singleLineHeight = await input.evaluate((element) => element.getBoundingClientRect().height);
   let lastSingleLineLength = 8;
   let firstWrappedLength = 256;
+  // The minimum height can hold several lines. Establish a real upper
+  // bound for this font and viewport before bisecting the growth point.
+  const heightAt = async (length) => {
+    await input.fill("x".repeat(length));
+    await settleFrames(page, 2);
+    return input.evaluate((element) => element.getBoundingClientRect().height);
+  };
+  while (await heightAt(firstWrappedLength) <= singleLineHeight + 1) {
+    if (firstWrappedLength >= 4096) throw new Error("composer did not grow with a multiline draft");
+    lastSingleLineLength = firstWrappedLength;
+    firstWrappedLength *= 2;
+  }
   while (lastSingleLineLength + 1 < firstWrappedLength) {
     const candidate = Math.floor((lastSingleLineLength + firstWrappedLength) / 2);
-    await input.fill("x".repeat(candidate));
-    await settleFrames(page, 2);
-    const height = await input.evaluate((element) => element.getBoundingClientRect().height);
+    const height = await heightAt(candidate);
     if (height <= singleLineHeight + 1) lastSingleLineLength = candidate;
     else firstWrappedLength = candidate;
   }

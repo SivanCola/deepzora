@@ -3,7 +3,7 @@ import { ArrowLeft, ListChecks, Settings } from "lucide-react";
 import { DockNavigation } from "./dockNavigation";
 import { useTeamSeat } from "../lib/useTeamSpeaker";
 import { isPendingExchange } from "../lib/teamActivity";
-import { TeamDeliveryContext } from "../components/TeamDelivery";
+import { TeamDeliveryProvider } from "../components/TeamDelivery";
 import { useFileNavigationRuntime } from "../app-runtime/useFileNavigationRuntime";
 import { fileNavigationKey } from "../lib/fileNavigationOwner";
 import { useActivityBarStore } from "../store/activityBar";
@@ -118,6 +118,8 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
   } = session;
   const { chromeCommands, navigationCommands } = navigation;
   const activeTeamGroup=shell.page.kind==="workspace"?shell.page.teamGroupID:undefined;
+  const teamDelivery = shell.page.kind === "workspace" ? shell.page.teamDelivery : undefined;
+  const deliveryChat = activeTeamGroup || (!activeTab?.teamGroupId ? activeTab?.teamAgentId : undefined);
   const teamSeat = useTeamSeat(activeTab?.teamAgentId,activeTeamGroup);
   const {speaker:memberSpeaker,view:memberTeam}=teamSeat;
   const group = activeTeamGroup && memberTeam
@@ -238,9 +240,9 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
         className={shellClassNames.layout}
         style={layoutStyle}
       >
-        <a className="skip-to-composer" href="#composer-input">
+        {(!activeTeamGroup || (managedGroup && !group?.archived && memberTeam?.writable)) && <a className="skip-to-composer" href="#composer-input">
           {t("shortcuts.skipToComposer")}
-        </a>
+        </a>}
 
         <SidebarRegion {...buildSidebarRegionProps({
           className: sidebarClassName,
@@ -264,6 +266,7 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
             onOpenSettings: chromeCommands.openSidebarSettings,
             onOpenTopic: navigationCommands.handleOpenTopic,
             onOpenTeamAgent:id=>void navigationCommands.handleOpenTeamAgent(id),
+            onCreateTeamAgent:()=>chromeCommands.openTeamSettings({kind:"agent",id:""}),
             onOpenTeamGroup:navigationCommands.handleOpenTeamGroup,
           },
         })} />
@@ -312,9 +315,10 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
           </TopicbarRegion>
 
         <section className={`chat-pane${session.transcript.emptyHero&&!activeTeamGroup ? " chat-pane--creation-empty" : ""}`}>
-          <TeamDeliveryContext.Provider value={{
+          <TeamDeliveryProvider value={{
             team:memberTeam,
-            openChat:target=>target.kind==="group"?navigationCommands.handleOpenTeamGroup(target.id):void navigationCommands.handleOpenTeamAgent(target.id),
+            intent:teamDelivery?.chatId === deliveryChat ? teamDelivery : undefined,
+            openChat:target=>target.kind==="group"?navigationCommands.handleOpenTeamGroup(target.id, target.delivery):void navigationCommands.handleOpenTeamAgent(target.id, target.delivery),
             openSection:(section,recordId)=>chromeCommands.openTeamSettings({kind:"section",section,recordId}),
           }}>
           {!activeTeamGroup&&activeTabId&&activeTab?.sessionId?.startsWith("desktop-team-")&&<Suspense fallback={null}><TeamSecretRequestCards key={activeTabId} tabID={activeTabId} onManage={recordId=>chromeCommands.openTeamSettings({kind:"section",section:"secrets",recordId})}/></Suspense>}
@@ -465,7 +469,7 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
             })}
           />
           </>}
-          </TeamDeliveryContext.Provider>
+          </TeamDeliveryProvider>
         </section>
 
         <WorkspaceDockRegion navigation={dockNavigation} fileNavigation={fileNavigation} workspaceRoot={activeTab?.workspaceRoot ?? state.meta?.cwd ?? ""} {...buildWorkspaceDockProps({

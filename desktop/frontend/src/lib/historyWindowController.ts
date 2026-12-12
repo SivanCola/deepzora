@@ -1,7 +1,7 @@
 import { addBreadcrumb } from "./breadcrumbs";
 import { historyPageRequestBudget } from "./historyPaging";
 import { getTranscriptStore, type TranscriptProjection } from "./transcriptStore";
-import { hydrateIdentityCurrent, type SessionIdentity } from "./sessionIdentity";
+import { hydrateIdentityCurrent, transcriptSessionPath, type SessionIdentity } from "./sessionIdentity";
 
 export type HistoryWindowLoadOutcome = "loaded" | "empty" | "stale";
 export type HistoryWindowDirection = "older" | "newer" | "latest";
@@ -79,7 +79,7 @@ export async function loadHistoryWindow(input: LoadInput): Promise<HistoryWindow
   if (state.running && state.transcriptProtocol !== 2) return "empty";
   if (direction === "older" && (!state.historyHasOlder || state.historyOlderLoading)) return "empty";
   if (direction === "newer" && (!state.historyHasNewer || state.historyNewerLoading)) return "empty";
-  const sessionPath = state.meta?.sessionPath ?? "";
+  const sessionPath = transcriptSessionPath(state.meta);
   const sessionIdentity = state.meta ?? {};
   const expectedRevision = state.transcriptProtocol === 2 ? undefined : state.meta?.sessionRevision ?? state.historyRevision;
   const expectedDigest = state.transcriptProtocol === 2 ? state.historyDigest : state.meta?.sessionDigest ?? state.historyDigest;

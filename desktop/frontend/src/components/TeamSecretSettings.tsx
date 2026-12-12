@@ -23,7 +23,11 @@ export function TeamSecretSettings({team,recordId}:{team:TeamView;recordId?:stri
     if(name){setSaved(name);focus.focus(name);}
   };
   const remove=(secret:TeamSecretMetadata)=>view&&operation.run({name:secret.name,revision:view.revision},requestId=>app.SaveTeamSecret({expectedRevision:view.revision,expectedRosterRevision:view.rosterRevision,requestId,operation:"delete",name:secret.name,purpose:"",value:"",agents:[],secretRequestId:"",confirmForget:false}),done);
-  return <SettingsSection title={t("team.secrets")} description={t("team.secretStorageHint")}>
+  return <SettingsSection title={t("team.secrets")}>
+    <SettingsFeedback kind="info">
+      <strong>{t("team.secretStorageTitle")}</strong>
+      <div>{t("team.secretStorageHint")}</div>
+    </SettingsFeedback>
     {!secrets.view&&!secrets.error&&<SettingsFeedback kind="loading"/>}
     {((secrets.view&&!secrets.view.available)||secrets.error)&&<SettingsFeedback kind="error" onRetry={()=>void secrets.reload()}>{t("team.secretsUnavailable")}</SettingsFeedback>}
     {focus.missing&&<SettingsFeedback kind="info">{t("team.secretRequestUnavailable")}</SettingsFeedback>}
@@ -52,6 +56,7 @@ function TeamSecretEditor({initial,request,revision,rosterRevision,team,onSaved,
   const t=useT(),operation=useTeamOperation();
   const [draft,setDraft]=useState(initial),[value,setValue]=useState("");
   const existing=initial.name!==""&&!request;
+  const authorized=draft.agents.map(id=>team.roster.agents.find(member=>member.id===id)?.name??t("team.activityOther"));
   const valid=/^[A-Z][A-Z0-9_]{0,39}$/.test(draft.name)&&(value.length>=4||(!value&&existing));
   const canSave=team.writable&&valid&&operation.error!=="conflict";
   const dirty=value!==""||JSON.stringify(draft)!==JSON.stringify(initial);
@@ -62,10 +67,13 @@ function TeamSecretEditor({initial,request,revision,rosterRevision,team,onSaved,
   const guard=useSettingsDraft({label:t("team.secrets"),order:5,dirty,busy:operation.busy,canSave,save:()=>submit(),discard:()=>{setDraft(initial);setValue("");}});
   return <form aria-busy={operation.busy} onSubmit={e=>{e.preventDefault();if(canSave&&!operation.busy)void submit();}} autoComplete="off">
     {operation.error&&<SettingsFeedback kind="error">{operation.error==="conflict"?t("team.conflict"):t("team.secretFailed")}</SettingsFeedback>}
-    <SettingsField label={t("team.secretName")}><input className="mem-input" value={draft.name} disabled={operation.busy||!team.writable} readOnly={Boolean(initial.name)} maxLength={40} onChange={e=>setDraft({...draft,name:e.target.value.toUpperCase()})}/></SettingsField>
+    <SettingsField label={t("team.secretName")} hint={!initial.name?t("team.secretNameHint"):undefined}><input className="mem-input" autoFocus={!initial.name} value={draft.name} disabled={operation.busy||!team.writable} readOnly={Boolean(initial.name)} maxLength={40} aria-invalid={!!draft.name&&!/^[A-Z][A-Z0-9_]{0,39}$/.test(draft.name)} onChange={e=>setDraft({...draft,name:e.target.value.toUpperCase()})}/></SettingsField>
     <SettingsField label={t("team.secretPurpose")}><input className="mem-input set-grow" value={draft.purpose} disabled={operation.busy||!team.writable} maxLength={200} onChange={e=>setDraft({...draft,purpose:e.target.value})}/></SettingsField>
-    <SettingsField label={t("team.secretValue")} hint={t("team.secretValueHint")}><input className="mem-input set-grow" type="password" autoComplete="new-password" value={value} disabled={operation.busy||!team.writable} maxLength={16384} onChange={e=>setValue(e.target.value)}/></SettingsField>
+    <SettingsField label={t("team.secretValue")} hint={t(existing?"team.secretValueHint":"team.secretValueNew")}><input className="mem-input set-grow" type="password" autoComplete="new-password" value={value} disabled={operation.busy||!team.writable} minLength={4} maxLength={16384} onChange={e=>setValue(e.target.value)}/></SettingsField>
     <SettingsField label={t("team.secretMembers")} hint={t("team.secretMembersHint")}><div>{team.roster.agents.map(member=><label className="agent-preset-modes__option" key={member.id}><input type="checkbox" checked={draft.agents.includes(member.id)} disabled={operation.busy||!team.writable} onChange={e=>setDraft({...draft,agents:e.target.checked?[...draft.agents,member.id]:draft.agents.filter(id=>id!==member.id)})}/>{member.name}</label>)}</div></SettingsField>
+    <p role="status" className="team-settings__preview">
+      {authorized.length?t("team.secretGrantPreview",{names:authorized.join(" · ")}):t("team.secretNobody")}
+    </p>
     <div className="settings-save-bar"><button className="btn" type="button" disabled={operation.busy} onClick={()=>guard.leave(onCancel)}>{t("common.cancel")}</button>{request&&<button className="btn" type="button" disabled={!team.writable||operation.busy||operation.error==="conflict"} onClick={()=>void submit(true)}>{t("team.secretDecline")}</button>}<button className="btn btn--primary" disabled={!canSave||operation.busy}>{t("common.save")}</button></div>
   </form>;
 }

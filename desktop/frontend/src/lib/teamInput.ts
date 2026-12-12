@@ -1,5 +1,5 @@
 export type TeamInput =
-  | { kind: "schedule"; id: string; name: string }
+  | { kind: "schedule"; id: string; name: string; occurrence?: string }
   | { kind: "request"; agent: string; name: string; exchange: string; replyTo: string }
   | { kind: "reply"; agent: string; name: string; exchange: string; status: string };
 

@@ -111,6 +111,11 @@ retain the same partition and reject callbacks from the replaced page instance.
 
 ## Desktop Team navigation
 
+In an empty team, use the sidebar shortcut to create your first AI member.
+Only a name is required. Role and instructions describe the work. You can add
+an avatar, preset and working directory later. A duplicate name shows an
+inline message and preserves the other fields.
+
 Open **Team → Manage team → Members & groups**. The first member can manage
 members, and at least one member must retain that permission. Create two members
 to start a group. After saving, focus returns to the saved card, where you can
@@ -121,10 +126,11 @@ changes, choose **Keep editing** or **Discard and leave**. Valid drafts also
 offer **Save and continue**. A failed save keeps the editor open with your input.
 
 **Activity** lists active chats, outstanding assignments and the 50 most recent
-settled assignments. Open **Source chat** or **Recipient chat** to read the
-conversation. For assignments from a group, **Source chat** opens that group.
-The recipient sees the sender, request and reply destination.
-Choose **Activity** on the message to check the assignment's status.
+settled assignments. **Recipient chat** jumps to the request. **Source chat**
+locates a reply returned to the sender's private chat or opens the originating
+group. Activity and both message cards share a short reference number.
+Private message text stays in the chat. Choose **Activity** on the message
+to return to the record. Read ordinary group messages in the group.
 
 Members copy the entire selected preset, including prompt mode, runtime context
 and tool limits. Edit that independent copy in the member editor. The initial
@@ -155,18 +161,34 @@ identities and logs remain readable. Retired groups appear under **Archived
 history** and cannot receive messages.
 
 **Archive member** removes execution access while retaining the stable identity,
-private session and copied preset. **Archived members → Restore member** restores
-that same member. Review and add group memberships again explicitly; restoration
-does not join groups automatically. Deleted members cannot use this restore path.
+private session and copied preset. Check the affected groups before confirming.
+Groups left with fewer than two members become read-only. Other groups that
+lose their admin switch to everyone replying in order. The result lists the
+changes and links to those conversations.
+Use **Archived members → Restore member**, then **Review available groups**.
+Choose a group, review the membership and save to rejoin. Restoring the member
+leaves read-only history intact. Deleted members cannot use this restore path.
+
+Group settings preview the opening order. A new group starts with a relay
+limit of 20. Enter 0 to set it to three times the member count automatically.
+Pinning or hiding the group preserves the rule.
 
 The group composer shows who will reply first. Use the default order, select
-individual members or choose **Everyone**. Choosing everyone clears individual
-selections and vice versa. Sent messages show the mentions. Enter adds a line
-break and ⌘/Ctrl + Enter sends the message. **Continue round** appears when a
+individual members in order or choose **Everyone**. **Group default** clears
+either override. In groups of more than five members, collapse the picker to
+retain the chosen order and make room for messages. Group and private chats
+follow the same keyboard preferences. By default, Enter sends and Shift +
+Enter adds a line break. The keyboard skip link focuses the active composer.
+**Continue round** appears when a
 relay pauses. Select **Waiting for approval** to review a request in the
 member's group session, then use **Back to group**. While you read another
 conversation, approval alerts identify the group and member. The header lets
 you open the sidebar or go back in compact windows.
+
+Shared memory and member changes require an explicit choice. Tab, arrow keys
+and number keys keep the focused option and pending choice in sync.
+Declining leaves the proposed change unapplied. Allowing a request grants
+permission once. On return, only the operator sees the decision reminder.
 
 Group chat uses the standard transcript, ChatSource and sole viewport writer.
 Mentions store IDs, including names with spaces, and explicitly flag departed
@@ -221,8 +243,9 @@ scheduler input under existing approval rules; it does not approve sensitive
 tools, grant permissions, or resume a stopped Goal. A manual run leaves the next
 automatic run unchanged. The schedule card shows its enabled state, last
 dispatch and next run. **Delivered to chat** confirms that the chat received
-the input. Open **View run in chat** to check the task name, instructions,
-approvals and replies. Use **View schedules** on the message to return to the
+the input. The task may still need approval or a reply. Open **View run in chat**
+to locate the latest delivery. If the message is unavailable, check the
+timestamp or retry. Use **View schedules** on the message to return to the
 schedule card. If dispatch was interrupted, check the chat before retrying.
 
 If a schedule save conflicts with background work or another edit, **Review
@@ -232,7 +255,9 @@ against the reviewed revisions. A separate Save still checks for further changes
 
 ## Secrets, masking and usage
 
-**Team secrets** accepts values only in its password input and
+**Team secrets** stores values unencrypted on this device. Programs running
+under your account can read them. Review the grant list before saving.
+The editor accepts values only in its password input and
 returns metadata only. While a secret save is pending, all value, description
 and member-grant controls are disabled. Failure keeps the draft and re-enables
 editing. Grants name exact member IDs; an empty list authorizes nobody and a
@@ -270,7 +295,9 @@ closed while masking is active. Stored originals and unencrypted credential
 slots remain accessible to same-account programs; exact masking cannot prevent
 encoded/transformed leakage or provide OS-level shell isolation.
 
-**Member usage** groups actual calls by member, group, canonical seat, model and
+**Member usage** opens on the last 30 days with totals above the filters.
+Choose today, the last 7 days or a custom range. Details group actual calls
+by member, group, canonical seat, model and
 call source. Main calls, task children and automatic review share one recording
 path; each billable event is counted once. Older records remain unattributed.
 Currency buckets, estimates and missing-price reasons survive aggregation, and

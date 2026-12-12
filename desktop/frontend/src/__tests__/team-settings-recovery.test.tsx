@@ -114,6 +114,22 @@ try {
   assert.equal(document.querySelector("form"),null);
   assert.ok(!document.body.textContent!.includes("disposable-secret-draft-8412"));
  });
+ await test("a retired group can open the delivered schedule but cannot run it again", async () => {
+  await render(<div/>);
+  const group = { id:"g-archived", name:"Old team", members:[agent.id,"other"], archived:true,
+    mode:"everyone", createdAt:"2026-11-05T09:00:00Z", createdBy:"user" };
+  const schedule: Schedule = { id:"s-one", name:"Review", group:group.id, prompt:"task", repeat:"daily",
+    timezone:"UTC", clock:"09:00", days:[], anchor:group.createdAt, enabled:false, next:group.createdAt,
+    lastAt:group.createdAt, lastOutcome:"delivered", lastOccurrence:"manual-run-1" };
+  installBridgeApp({...bindings,GetTeamSchedules:async()=>({revision:1,schedules:[schedule]})});
+  const opened: unknown[] = [];
+  await render(<TeamScheduleSettings team={{...team,roster:{...team.roster,retiredGroups:[group]}}}
+    onOpenChat={target=>opened.push(target)}/>);
+  await settle();
+  assert.ok(button("Run now").disabled);
+  await click("View run in chat");
+  assert.deepEqual(opened,[{kind:"group",id:group.id,delivery:{kind:"schedule",id:schedule.id,occurrence:"manual-run-1"}}]);
+ });
  await test("Team links focus the matching record once, including asynchronously loaded entries",async()=>{
   await render(<div/>);
   const exchanges=["one","two"].map(id=>({id,from:agent.id,to:agent.id,state:"replied",replyTo:"me",returned:true,at:new Date().toISOString()}));

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Shuffle, Upload } from "lucide-react";
 import { useT } from "../lib/i18n";
 import { decodePresetIcon, drawPresetIcon, isPresetIconImage, PRESET_ICON_SIZE } from "../lib/agentPresetImage";
@@ -7,6 +7,23 @@ import { ErrorMessage } from "./ErrorMessage";
 
 const COLORS = { default: "", red: "#fb7185", orange: "#fb923c", yellow: "#fbbf24", green: "#4ade80",
   teal: "#2dd4bf", blue: "#60a5fa", purple: "#c084fc", pink: "#f472b6", gray: "#94a3b8" };
+
+function navigateOptions(event: KeyboardEvent<HTMLDivElement>) {
+  const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="radio"]:enabled')];
+  const current = buttons.indexOf(event.target as HTMLButtonElement);
+  if (current < 0 || event.altKey || event.metaKey || event.ctrlKey) return;
+  let next: number;
+  switch (event.key) {
+    case "ArrowUp": case "ArrowLeft": next = (current + buttons.length - 1) % buttons.length; break;
+    case "ArrowDown": case "ArrowRight": next = (current + 1) % buttons.length; break;
+    case "Home": next = 0; break;
+    case "End": next = buttons.length - 1; break;
+    default: return;
+  }
+  event.preventDefault();
+  buttons[next].focus();
+  buttons[next].click();
+}
 
 export function AgentPresetIconPicker({ icon, image, color, disabled, onChange, onEditingChange }: {
   icon?: string; image?: string; color?: string; disabled: boolean;
@@ -59,17 +76,21 @@ export function AgentPresetIconPicker({ icon, image, color, disabled, onChange, 
       onChange("", value, ""); cancel();
     } catch { setError(t("agentPresets.iconDecodeError")); }
   };
+  const tabIcon = icon && Object.prototype.hasOwnProperty.call(AGENT_PRESET_ICONS, icon) ? icon : DEFAULT_AGENT_PRESET_ICON;
+  const tabColor = Object.values(COLORS).includes(color ?? "") ? color || "" : "";
   return <div className="agent-preset-icon-picker" aria-busy={loading}>
-    <div className="agent-preset-editor__icons" role="radiogroup" aria-label={t("agentPresets.icon")}>
+    <div className="agent-preset-editor__icons" role="radiogroup" onKeyDown={navigateOptions} aria-label={t("agentPresets.icon")}>
       {Object.keys(AGENT_PRESET_ICONS).map(key => <button type="button" key={key} role="radio"
+        tabIndex={!image && tabIcon === key ? 0 : -1}
         aria-checked={!image && (icon || DEFAULT_AGENT_PRESET_ICON) === key} aria-label={key} title={key} disabled={disabled}
         className={`agent-preset-editor__icon${!image && (icon || DEFAULT_AGENT_PRESET_ICON) === key ? " agent-preset-editor__icon--on" : ""}`}
         onClick={() => { cancel(); onChange(key === DEFAULT_AGENT_PRESET_ICON ? "" : key, "", color || ""); }}><AgentPresetIcon icon={key} color={color} size={26} /></button>)}
       {image && <button type="button" role="radio" aria-checked="true" aria-label={t("agentPresets.customIcon")} disabled={disabled}
         className="agent-preset-editor__icon agent-preset-editor__icon--on"><AgentPresetIcon image={image} size={24} /></button>}
     </div>
-    {!image && <div className="agent-preset-icon-picker__colors" role="radiogroup" aria-label={t("agentPresets.iconColor")}>
+    {!image && <div className="agent-preset-icon-picker__colors" role="radiogroup" onKeyDown={navigateOptions} aria-label={t("agentPresets.iconColor")}>
       {Object.entries(COLORS).map(([key, value]) => <button type="button" key={key} role="radio" disabled={disabled}
+        tabIndex={tabColor === value ? 0 : -1}
         aria-label={t(`agentPresets.color.${key as keyof typeof COLORS}`)} aria-checked={(color || "") === value}
         title={t(`agentPresets.color.${key as keyof typeof COLORS}`)} className="agent-preset-icon-picker__color"
         style={{ "--preset-color": value || "var(--accent)" } as CSSProperties}

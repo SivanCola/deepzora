@@ -1,6 +1,7 @@
 import type { GroupLine, TeamAgentView } from "../generated/desktopContract.generated";
 import type { Item } from "./useController";
 import { teamInputFrame } from "./teamInput";
+import { teamMemoryNote } from "./teamActivity";
 import type { Translator } from "./i18n";
 
 type Entry = { line: GroupLine; label: string; icon: string; eventText: string; item: Item };
@@ -40,9 +41,9 @@ export class TeamGroupProjection {
         line.event && Object.prototype.hasOwnProperty.call(eventKeys, line.event)
           ? eventKeys[line.event as keyof typeof eventKeys]
           : undefined;
-      const eventText =
-        (eventKey ? t(eventKey) : (line.event ?? "")) +
-        (line.event === "memory" && line.text ? ` · ${line.text}` : "");
+      const eventText = line.event === "memory" && line.text
+        ? teamMemoryNote(line.text, t)
+        : eventKey ? t(eventKey) : (line.event ?? "");
       const prior = this.entries.get(line.seq);
       if (prior?.line === line && prior.label === label && prior.icon === icon && prior.eventText === eventText) {
         next.set(line.seq, prior);
@@ -64,7 +65,7 @@ export class TeamGroupProjection {
                 kind: "notice",
                 id,
                 turnId: id,
-                teamInput: frame.input,
+                teamInput: line.requestId ? { ...frame.input, occurrence: line.requestId } : frame.input,
                 createdAt: Date.parse(line.at),
                 level: "info",
                 code: "team.input",

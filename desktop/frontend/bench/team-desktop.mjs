@@ -22,11 +22,35 @@ page.on("pageerror",error=>errors.push(error.message));
 try {
   await page.goto(`${external??`http://127.0.0.1:${port}`}/?mock=deepseek_upgrade&bench=1&benchTeamSecrets=1&benchTeamScheduleConflict=1&platform=windows`,{waitUntil:"domcontentloaded"});
   await page.locator(".team-sidebar").waitFor();
-  await page.locator(".team-sidebar").getByRole("button",{name:"Manage team",exact:true}).click();
+  await page.locator(".team-sidebar .team-sidebar__empty").click();
   const settings=page.locator(".settings-page--team");await settings.waitFor();
   const section=name=>settings.locator(".team-settings__sections").getByRole("button",{name,exact:true}).click();
   for(const name of ["Chief","Ada With Spaces"]) {
-    await settings.getByRole("button",{name:"New member",exact:true}).click();
+    if(name!=="Chief")await settings.getByRole("button",{name:"New member",exact:true}).click();
+    const field=settings.getByRole("textbox",{name:"Name",exact:true});
+    await field.waitFor();
+    if(name==="Chief"){
+      await field.focus();
+      await page.keyboard.press("Tab");await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(()=>document.activeElement?.tagName),"TEXTAREA","name to instructions skips appearance");
+      const avatar=settings.locator(".team-settings__options").first();
+      await avatar.locator("summary").click();
+      assert.equal(await avatar.getByRole("radiogroup").count(),2);
+      for(const radios of await avatar.getByRole("radiogroup").all()) {
+        const tabStop=radios.locator('button[role="radio"][tabindex="0"]');
+        assert.equal(await tabStop.count(),1);
+        await tabStop.press("ArrowRight");
+        assert.ok(await tabStop.evaluate(node=>node===document.activeElement&&node.getAttribute("aria-checked")==="true"));
+      }
+      await avatar.locator("summary").click();
+    }else{
+      await field.fill("CHIEF");
+      await settings.getByRole("alert").filter({hasText:/already uses this name/}).waitFor();
+      assert.equal(await field.getAttribute("aria-invalid"),"true");
+      assert.ok(await settings.locator("button[type=submit]").isDisabled());
+      await settings.getByRole("button",{name:"Edit name"}).click();
+      assert.ok(await field.evaluate(node=>node===document.activeElement));
+    }
     await settings.getByRole("textbox",{name:"Name",exact:true}).fill(name);
     const main=settings.getByRole("checkbox",{name:"Can manage members",exact:true});
     assert.equal(await main.isChecked(),name==="Chief");
@@ -58,15 +82,38 @@ try {
   await settings.locator('.settings-subpage-header').first().getByRole('button').first().click();
   await settings.getByRole('button',{name:'Cancel',exact:true}).click();
   await ada.getByRole('button',{name:'Archive member',exact:true}).click();
+  await ada.getByRole('button',{name:'Cancel',exact:true}).click();
+  await ada.getByRole('button',{name:'Archive member',exact:true}).click();
+  await ada.getByRole('button',{name:'Confirm archive',exact:true}).click();
   const archived=settings.locator('.settings-section').filter({has:page.getByRole('heading',{name:'Archived members',exact:true})});
   await archived.getByRole('button',{name:'Restore member',exact:true}).click();
   await ada.getByRole('button',{name:'Edit',exact:true}).waitFor();
   await settings.getByRole("button",{name:"New group",exact:true}).click();
   await settings.getByRole("textbox",{name:"Name",exact:true}).fill("Project group");
   for(const name of ["Chief","Ada With Spaces"])await settings.getByRole("checkbox",{name,exact:true}).check();
+  await settings.locator(".team-settings__preview").filter({hasText:"Chief → Ada With Spaces"}).waitFor();
   await settings.locator("button[type=submit]").click();
   await settings.getByRole("heading",{name:"Project group",exact:true}).waitFor();
   await page.waitForFunction(()=>document.activeElement?.querySelector("h3")?.textContent==="Project group");
+  const groupCard=settings.locator("[data-team-id]").filter({has:page.getByRole("heading",{name:"Project group",exact:true})});
+  await groupCard.getByRole("button",{name:"Edit",exact:true}).click();
+  const limit=settings.getByRole("spinbutton");
+  assert.equal(await limit.inputValue(),"20");
+  await limit.fill("0");
+  await settings.getByText(/Automatic · 6/).waitFor();
+  await settings.locator("button[type=submit]").click();
+  await groupCard.getByRole("button",{name:"Edit",exact:true}).click();
+  assert.equal(await limit.inputValue(),"0","omitted zero retains automatic relay mode");
+  await settings.getByRole("checkbox",{name:"Pin to top"}).check();
+  await settings.locator("button[type=submit]").click();
+  await groupCard.getByRole("button",{name:"Edit",exact:true}).click();
+  assert.equal(await limit.inputValue(),"0","pinning leaves relay mode intact");
+  await settings.getByRole("button",{name:"Cancel",exact:true}).click();
+  await ada.getByRole('button',{name:'Archive member',exact:true}).click();
+  await ada.getByText(/Project group will have fewer/).waitFor();
+  await ada.getByRole('button',{name:'Cancel',exact:true}).press("Escape");
+  await groupCard.waitFor();
+  await groupCard.getByText(/Automatic · 6/).waitFor();
   await section("Activity");
   await settings.getByText(/No assignments yet/).waitFor();
   await section("Memory");
@@ -97,6 +144,7 @@ try {
   assert.ok(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(await local.inputValue()));
   await schedules.getByRole('textbox',{name:'Name',exact:true}).fill('Release review');
   await schedules.getByRole('textbox',{name:'Task',exact:true}).fill('Review the release checklist');
+  await schedules.locator('.team-settings__preview').filter({hasText:/Private chat · Chief/}).waitFor();
   await section("Members & groups");
   await leave.getByRole("button",{name:"Keep editing",exact:true}).click();
   assert.equal(await schedules.getByRole("textbox",{name:"Task",exact:true}).inputValue(),"Review the release checklist");
@@ -126,15 +174,26 @@ try {
   await schedules.getByText(/Private chat · Chief/).waitFor();
   await schedules.getByRole("button",{name:"View run in chat",exact:true}).click();
   await page.locator(".team-private-header strong").filter({hasText:"Chief"}).waitFor();
+  // Preview accepts a schedule but never fabricates the native delivery.
+  // An empty conversation still has to explain the missing destination.
+  const missing=page.locator(".team-delivery-status");
+  await missing.getByText(/Check the time or try again later/).waitFor({timeout:6000});
+  await missing.getByRole("button",{name:"Retry",exact:true}).click();
+  await missing.getByRole("button",{name:"Close",exact:true}).click();
+  await missing.waitFor({state:"hidden"});
+  assert.equal(await page.locator(".team-delivery").count(),0);
   await page.locator(".team-sidebar").getByRole("button",{name:"Manage team",exact:true}).click();
   await section("Secrets");
   const secrets=settings.locator('.settings-section').filter({has:page.getByRole('heading',{name:'Team secrets',exact:true})});
   await secrets.getByRole('button',{name:'Add secret',exact:true}).click();
+  await secrets.getByText('Secrets are stored unencrypted on this device',{exact:true}).waitFor();
+  assert.equal(await secrets.getByText(/Leave blank to keep the current value/).count(),0);
   await secrets.getByRole('textbox',{name:'Variable name',exact:true}).fill('FIXTURE');
   const password=secrets.locator('input[type=password]');
   await password.fill('browser-only-disposable-value');
   assert.equal(await secrets.getByRole('checkbox',{name:'Chief',exact:true}).isChecked(),false,'grants default to nobody');
   await secrets.getByRole('checkbox',{name:'Chief',exact:true}).check();
+  await secrets.getByText('Access after saving · Chief',{exact:true}).waitFor();
   await section("Memory");
   await leave.getByRole("button",{name:"Keep editing",exact:true}).click();
   assert.equal(await password.inputValue(),"browser-only-disposable-value");
@@ -163,6 +222,13 @@ try {
   assert.equal(await leave.getByRole("button",{name:"Save and continue",exact:true}).isDisabled(),true);
   await leave.getByRole("button",{name:"Discard and leave",exact:true}).click();
   await settings.getByRole('heading',{name:'Member usage',exact:true}).waitFor();
+  assert.equal(await settings.locator('input[type="date"]').count(),0);
+  const period=settings.getByRole('button',{name:'Date range',exact:true});
+  assert.equal(await period.innerText(),'Last 30 days');
+  await period.click();
+  await page.getByRole("option",{name:"Last 7 days",exact:true}).click();
+  await period.click();
+  await page.getByRole("option",{name:"Custom",exact:true}).click();
   await settings.locator('input[type="date"]').first().fill("");
   await settings.getByText("Choose a valid range of at most 366 days.",{exact:true}).waitFor();
   await section("Secrets");
@@ -201,15 +267,36 @@ try {
   assert.equal(await chat.getByRole("checkbox",{name:"Ada With Spaces",exact:true}).isChecked(),true);
   await input.focus();
   await input.press("End");
-  await input.press("Enter");
+  await page.locator(".skip-to-composer").focus();
+  await page.keyboard.press("Enter");
+  assert.ok(await input.evaluate(el=>el===document.activeElement),"skip link focuses group composer");
+  await input.press("End");
+  await input.press("Shift+Enter");
   assert.equal(await input.inputValue(),"Retain this group draft\n");
   await input.fill("Retain this group draft");
-  await input.press("Control+Enter");
+  await input.dispatchEvent("keydown",{key:"Enter",isComposing:true});
+  assert.equal(await input.inputValue(),"Retain this group draft");
+  await input.press("Enter");
   await chat.getByText("Retain this group draft",{exact:true}).waitFor();
   await page.waitForFunction(()=>document.querySelector('.team-chat textarea')?.value==='');
   assert.equal(await chat.locator('[data-chat-kind="user"]').count(),1,"one accepted submission is rendered once");
   assert.equal(await chat.locator('[data-chat-kind="assistant"]').count(),0,"preview does not fabricate model replies");
   await chat.locator("[data-team-speaker]").filter({hasText:"@Ada With Spaces"}).waitFor();
+  // Simulate the same preference change the shortcuts editor publishes.
+  await page.evaluate(()=>{
+    localStorage.setItem("deepzora.customShortcuts",JSON.stringify({"composer.send":{key:"Enter",ctrl:true}}));
+    window.dispatchEvent(new Event("deepzora:shortcuts-changed"));
+  });
+  await chat.getByText(/(?:Ctrl\+|⌃)Enter to send/).waitFor({timeout:5000});
+  await input.fill("Custom shortcut");
+  await input.press("End");
+  await input.press("Enter");
+  assert.equal(await input.inputValue(),"Custom shortcut\n","moving send to Ctrl+Enter prevents plain Enter submission");
+  assert.equal(await chat.locator('[data-chat-kind="user"]').count(),1);
+  await input.press("Control+Enter");
+  await chat.getByText("Custom shortcut",{exact:true}).waitFor();
+  await page.waitForFunction(()=>document.querySelector('.team-chat textarea')?.value==='');
+  assert.equal(await chat.locator('[data-chat-kind="user"]').count(),2);
   await page.setViewportSize({width:920,height:640});
   await page.locator(".topicbar").getByRole("button",{name:"Expand navigation",exact:true}).click();
   await sidebar.getByRole("button",{name:/^Chief/}).waitFor();
@@ -220,6 +307,20 @@ try {
     assert.ok(overflow<=1,`group chat fits ${width}px`);
     await page.screenshot({path:path.join(output,`team-group-${width}.png`)});
   }
+  await page.setViewportSize({width:1240,height:820});
+  await sidebar.getByRole("button",{name:"Manage team",exact:true}).click();
+  await section("Members & groups");
+  await ada.getByRole("button",{name:"Archive member",exact:true}).click();
+  await ada.getByRole("button",{name:"Confirm archive",exact:true}).click();
+  await archived.getByText(/Project group.*is now read-only/).waitFor();
+  await archived.getByRole("button",{name:"Restore member",exact:true}).click();
+  await ada.getByText(/Group memberships have not been restored/).waitFor();
+  await ada.getByText("Review available groups",{exact:true}).click();
+  await ada.getByRole("button",{name:"View Project group history",exact:true}).click();
+  await chat.getByText(/Archived group\. You can still read its history/).waitFor();
+  await chat.getByText("Retain this group draft",{exact:true}).waitFor();
+  assert.equal(await chat.locator("textarea").count(),0);
+  assert.equal(await page.locator(".skip-to-composer").count(),0);
   assert.deepEqual(errors,[],"no browser runtime errors");
   console.log("PASS Team creation, archive/restore, memory, review opt-in, schedules with explicit conflict review and retained drafts, secret password/explicit grants/revocation/confirmed retirement, usage, mentions, navigation, drafts and responsive group chat (preview fixture)");
 } finally {

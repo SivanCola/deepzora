@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Users, Settings } from "lucide-react";
+import { ChevronDown, ChevronRight, Plus, Users, Settings } from "lucide-react";
 import { useT } from "../lib/i18n";
 import { useTeam } from "../lib/useTeam";
-import { AgentPresetIcon } from "./AgentPresetIcon";
+import { TeamAvatar } from "./TeamAvatar";
 import { ErrorMessage } from "./ErrorMessage";
 import { useProjectTreeReadActivity } from "./useProjectTreeReadActivity";
 import { projectTreeReadActivityKey } from "../lib/projectTreeTopic";
 import type { ProjectNode } from "../lib/types";
 import "./Team.css";
 
-export function TeamSidebar({activeSessionPath,activeGroup,onOpenAgent,onOpenGroup,onManage}:{activeSessionPath?:string;activeGroup?:string;onOpenAgent:(id:string)=>void;onOpenGroup:(id:string)=>void;onManage:()=>void}) {
+export function TeamSidebar({activeSessionPath,activeGroup,onOpenAgent,onOpenGroup,onManage,onCreate}:{activeSessionPath?:string;activeGroup?:string;onOpenAgent:(id:string)=>void;onOpenGroup:(id:string)=>void;onManage:()=>void;onCreate?:()=>void}) {
   const t=useT();
   const {view,loading,error,reload}=useTeam();
   const [expanded,setExpanded]=useState(true);
@@ -27,7 +27,11 @@ export function TeamSidebar({activeSessionPath,activeGroup,onOpenAgent,onOpenGro
     {expanded&&<div className="team-sidebar__list">
       {error&&<div role="alert"><ErrorMessage error={error}/><button type="button" onClick={()=>void reload()}>{t("common.retry")}</button></div>}
       {loading&&!view&&<span role="status">{t("settings.loading")}</span>}
-      {view&&!members.length&&!groups.length&&<button className="team-sidebar__empty" type="button" onClick={onManage}>{t("team.empty")}</button>}
+      {view&&!members.length&&!groups.length&&<button className="team-sidebar__empty" type="button"
+        onClick={view.writable&&!view.roster.agents.length&&onCreate?onCreate:onManage}>
+        {view.writable&&!view.roster.agents.length&&<Plus size={15} aria-hidden="true" />}
+        <span>{t(view.roster.agents.length?"team.hiddenRoster":view.writable?"team.empty":"team.manage")}</span>
+      </button>}
       {members.map(member=>{
         const seats=view?.seats.filter(seat=>seat.agentId===member.id&&!seat.groupId)??[];
         const status=seats.some(seat=>seat.work.pendingPrompt)?"team.approval":seats.some(seat=>seat.work.running||seat.work.jobs.length>0)?"team.running":"team.idle";
@@ -35,7 +39,7 @@ export function TeamSidebar({activeSessionPath,activeGroup,onOpenAgent,onOpenGro
         const readKey=node?projectTreeReadActivityKey(node):null;
         const unread=!!node&&!!readKey&&node.turnsState==="ready"&&(node.resultSequence??0)>(readActivity[readKey]??0)&&(!!activeGroup||node.sessionPath!==activeSessionPath);
         return <button type="button" className="team-sidebar__row" key={member.id} aria-current={!activeGroup&&member.sessionPath===activeSessionPath?"page":undefined} onClick={()=>onOpenAgent(member.id)}>
-          <AgentPresetIcon icon={member.avatar.glyph} image={member.avatar.image} color={member.avatar.color}/><span>{member.name}</span><small>{unread?`${t("team.unread")} · `:""}{t(status)}</small>
+          <TeamAvatar name={member.name} icon={member.avatar.glyph} image={member.avatar.image} color={member.avatar.color}/><span>{member.name}</span><small>{unread?`${t("team.unread")} · `:""}{t(status)}</small>
         </button>;
       })}
       {groups.map(group=>{

@@ -3,11 +3,13 @@ import { test } from "node:test";
 import { canonicalMessage } from "../lib/canonicalTranscriptBackend";
 import { historyMessagesToItems } from "../lib/historyItems";
 import { teamInputFrame } from "../lib/teamInput";
+import { mountedDeliveryKey } from "../lib/teamNavigation";
 import { ChatSource } from "../lib/chatViewSource";
 import { TeamGroupProjection } from "../lib/teamGroupProjection";
 import { resolveScheduleTime, scheduleLocalValue } from "../lib/teamScheduleTime";
 import { t } from "../lib/i18n";
-import { teamToolLabel } from "../lib/teamActivity";
+import { declinedTeamTool, exchangeRecipient, exchangeSource, teamToolLabel } from "../lib/teamActivity";
+import type { Item } from "../lib/useController";
 import { approvalToolLabel } from "../components/approvalToolLabel";
 import type { GroupLine, PersistentMessage } from "../generated/desktopContract.generated";
 
@@ -117,6 +119,58 @@ test("all speakers and scheduled posts remain visible in group history", () => {
   assert.notEqual(speakers[0]?.turnKey, speakers[1]?.turnKey);
   assert.ok(nodes.some((node) => node?.kind === "notice" && node.item.teamInput?.kind === "schedule"));
   for (const node of nodes) if (node?.kind === "process") assert.ok(!node.members.includes(posted.id));
+});
+
+test("the same schedule can repeat without moving a jump to the wrong private or group card", () => {
+  const source = new ChatSource("team");
+  const delivery = { kind:"schedule", id:"s-0000000000000003", occurrence:"second" } as const;
+  const row = canonicalMessage(record, { role:"user", origin:"host", raw_content:task });
+  const privateItems = ["first","second"].map(id => ({
+    ...historyMessagesToItems([row], "test:").items[0], id:"he:m:"+id,
+  }));
+  const options = { running:false, hydrating:false, hasOlder:false, loadingOlder:false };
+  source.update({...options, items:privateItems});
+  const locate = (messageId:string) => mountedDeliveryKey(source.getOrderSnapshot(), source, {messageId, delivery});
+  assert.equal(locate("second"),"he:m:second");
+  assert.equal(locate("missing"),undefined);
+  const group = new TeamGroupProjection();
+  const lines:GroupLine[] = ["first","second"].map((requestId,i)=>({
+    seq:i+1, kind:"post", from:"user", source:"scheduler", requestId, text:task, at:"2026-12-12T00:00:00Z",
+  }));
+  const items = group.update("group",lines,[],t);
+  source.update({...options, items});
+  assert.equal(locate("second"),items[1].id);
+  const replaced = group.update("group",[lines[0],{...lines[1],requestId:"third"}],[],t);
+  source.update({...options, items:replaced});
+  assert.equal(locate("second"),undefined,"replaced occurrence must not reuse the old card");
+});
+
+test("team receipts are deduplicated per call, even with prompt ID reuse after restart", () => {
+  const receipt = { id: "1", tool: "team_shared_memory", kind: "tool", outcome: "deny", subject: "team:" };
+  const notice = (id: string): Item => ({ kind: "notice", id, level: "info", text: "", decisionReceipt: receipt });
+  const refusal = { kind: "tool", id: "call-a", name: "remember_shared", args: "{}", readOnly: false,
+    status: "error", output: "error: team.declined: The user declined this shared memory change." } as const;
+  assert.equal(declinedTeamTool(refusal), true);
+  assert.equal(declinedTeamTool({ ...refusal, name: "shell" }), false);
+  assert.equal(declinedTeamTool({ ...refusal, status: "done" }), false);
+  assert.equal(declinedTeamTool({ ...refusal, output: "error: team.memory_conflict: changed" }), false);
+  const items: Item[] = [refusal, notice("n0"), notice("he:m:1:notice:1"),
+    { ...refusal, id: "call-b" }, notice("n1"), notice("he:m:2:notice:1"),
+    { ...refusal, id: "call-c", output: "error: team.memory_conflict: changed" }];
+  const source = new ChatSource("team");
+  source.update({ items, running: false, hydrating: false, hasOlder: false, loadingOlder: false });
+  const nodes = source.getOrderSnapshot().map(key => source.getNodeSnapshot(key));
+  assert.equal(nodes.filter(n => n?.kind === "notice").length, 2);
+  assert.equal(nodes.find(n => n?.kind === "process")?.failureCount, 1, "only real failures count");
+});
+
+test("handoff navigation follows the correct side and never invents an undelivered reply", () => {
+  const exchange = { id: "x-1234567890abcdef", to: "a-to", from: "a-from", at: "", state: "replied", returned: true, replyTo: "me" };
+  assert.deepEqual(exchangeRecipient(exchange.to, exchange.id).delivery, { kind: "request", id: exchange.id });
+  assert.deepEqual(exchangeSource(exchange).delivery, { kind: "reply", id: exchange.id });
+  assert.equal(exchangeSource({ ...exchange, returned: false }).delivery, undefined);
+  assert.equal(exchangeSource({ ...exchange, replyTo: "user" }).delivery, undefined);
+  assert.deepEqual(exchangeSource({ ...exchange, group: "g-group" }), { kind: "group", id: "g-group" });
 });
 
 test("scheduled wall time round trips in its selected zone and rejects ambiguous minutes", () => {

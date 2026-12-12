@@ -20,6 +20,25 @@ var teamHeaders = map[string]*regexp.Regexp{
 	"scheduled-task": regexp.MustCompile(`^<scheduled-task id="s-[0-9a-f]{16}" name=` + teamQuoted + `>$`),
 }
 
+// TeamInputKey is a routing key for the disposable history index. Use the
+// exact same authorship and framing checks as the transcript projection.
+func TeamInputKey(m provider.Message) string {
+	frame, ok := TeamInput(m)
+	if !ok {
+		return ""
+	}
+	kind, attr := "request", ` exchange="`
+	switch {
+	case strings.HasPrefix(frame.Detail, "<agent-reply "):
+		kind = "reply"
+	case strings.HasPrefix(frame.Detail, "<scheduled-task "):
+		kind, attr = "schedule", ` id="`
+	}
+	_, value, _ := strings.Cut(frame.Detail, attr)
+	id, _, _ := strings.Cut(value, `"`)
+	return kind + ":" + id
+}
+
 // TeamInput exposes only the first framed payload of a host-authored delivery.
 // Never promote a user's pasted tag, model instructions, or a group seat's
 // internal context into a replayable prompt. Detail carries the routing
