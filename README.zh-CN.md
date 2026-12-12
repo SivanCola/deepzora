@@ -21,7 +21,7 @@
   <a href="https://github.com/SivanCola/deepzora/releases"><img src="https://img.shields.io/github/v/release/SivanCola/deepzora?style=flat-square&amp;color=f97316&amp;label=release" alt="最新发布版本" /></a>
   <a href="https://www.npmjs.com/package/@sivancola/deepzora"><img src="https://img.shields.io/npm/v/%40sivancola%2Fdeepzora?style=flat-square&amp;color=ea580c&amp;logo=npm&amp;logoColor=white" alt="npm 版本" /></a>
   <a href="https://github.com/SivanCola/deepzora/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/SivanCola/deepzora/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="main 分支 CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-64748b?style=flat-square" alt="许可证：AGPL-3.0-only" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-64748b?style=flat-square" alt="许可证：MIT" /></a>
 </p>
 
 <p align="center">
@@ -141,7 +141,7 @@ pnpm dev:desktop
 
 Deepzora 基于 [DeepSeek-Reasonix 的 **1.x 系列**](https://github.com/esengine/DeepSeek-Reasonix/tree/main-v2)演进，感谢 Reasonix 作者与贡献者提供的基础。上游署名和来源完整保留在 [NOTICE](NOTICE)，原 MIT 许可原文保留在 [LICENSE-MIT](LICENSE-MIT)。Deepzora 使用独立的发布和更新渠道。
 
-整体作品采用 [AGPL-3.0-only](LICENSE)，允许遵守协议的商用和独立 fork；分发及修改后的网络服务须履行适用的对应源码提供义务。继承的 MIT 权限与组件明确声明的许可继续有效，详见[许可说明](LICENSING.md)。独立的[品牌政策](TRADEMARK_POLICY.zh-CN.md)不限制软件许可证授予的权利。
+Deepzora 采用 [MIT 许可证](LICENSE)，允许商用、修改和再分发。软件的所有副本或实质性部分均须保留版权声明和许可声明。各组件的许可详见[许可说明](LICENSING.md)。独立的[品牌政策](TRADEMARK_POLICY.zh-CN.md)不限制软件许可证授予的权利。
 
 [隐私政策](PRIVACY.zh-CN.md) · [代码签名政策](CODE_SIGNING_POLICY.zh-CN.md) · [SignPath 审核材料](docs/SIGNPATH_REVIEW.zh-CN.md) · [安全政策（English）](SECURITY.md)
 

@@ -76,7 +76,7 @@ for (const t of TARGETS) {
         os: [t.goos === "windows" ? "win32" : t.goos],
         cpu: [t.goarch === "amd64" ? "x64" : "arm64"],
         files: ["bin/", ...LEGAL_FILES],
-        license: "AGPL-3.0-only",
+        license: "MIT",
         repository: {
           type: "git",
           url: "git+https://github.com/SivanCola/deepzora.git",
