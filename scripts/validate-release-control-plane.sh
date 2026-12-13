@@ -6,6 +6,9 @@ required=(
 	.github/workflows/release.yml
 	.github/workflows/release-npm.yml
 	npm/publish-candidate.mjs
+	npm/release.sh
+	npm/trusted-publishing.mjs
+	npm/trusted-publishing.test.mjs
 	npm/publish.mjs
 	npm/build.mjs
 	npm/publish.test.mjs
@@ -88,6 +91,8 @@ done
 node --check "$root/scripts/release-candidate.mjs"
 node --check "$root/scripts/build-release-cli-candidate.mjs"
 node --check "$root/npm/publish-candidate.mjs"
+node --check "$root/npm/trusted-publishing.mjs"
+bash -n "$root/npm/release.sh"
 node --check "$root/scripts/finalize-npm-official-release.mjs"
 node --check "$root/scripts/publish-homebrew-cask.mjs"
 node --check "$root/scripts/release-r2-mirror.mjs"

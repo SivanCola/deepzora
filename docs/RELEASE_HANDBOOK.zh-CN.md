@@ -16,7 +16,8 @@ flowchart TD
   A[审核代码和发布说明，合入 main] --> B[自动构建、签名、公证、原生验收并封存]
   B --> C[人工确认候选，发起正式发布]
   C --> D[维护者批准 release 环境]
-  D --> E[发布 CLI、npm、Desktop 和 Homebrew]
+  D --> N[检查 npm 授权、创建或核对标签并发布 npm 包]
+  N --> E[发布 CLI、桌面端和 Homebrew]
   E --> F[公开渠道 postflight 验收]
   F --> G[R2 同步并完整回读校验]
   G --> H[推进官网版本指针，触发 Pages]
@@ -29,10 +30,26 @@ flowchart TD
 0.0.11 和 0.0.12 只发布了桌面版。请保留这两个版本的兼容标签及原始发布记录。
 后续版本恢复 CLI、npm、Homebrew 和桌面端联合发布。
 
-审批后、创建标签前，工作流检查 Homebrew 令牌是否已配置，并用
-[`npm whoami`](https://docs.npmjs.com/cli/v11/commands/npm-whoami/) 验证 npm 身份。
-身份验证通过仍可能缺少发布权限。若 npm 发布请求返回 E404，请核对账号、令牌有效期和
-七个包的发布权限。修复后按失败阶段使用同一候选恢复。
+### npm 可信发布
+
+在 `@sivancola/deepzora` 和 [optionalDependencies](../npm/deepzora/package.json)
+列出的六个平台包中，逐个打开 **Settings → Trusted Publisher**，选择
+[GitHub Actions](https://docs.npmjs.com/trusted-publishers/)。所有者填 `SivanCola`，
+仓库填 `deepzora`，工作流填 `release-promote.yml`，环境填 `release`。
+同时勾选 **Allow npm publish** 和 **Allow npm dist-tag**。每个新连接都要在两天内
+首次成功发布。若已过期，在获准发版前重新配置。
+
+维护者审批后，受保护的作业在创建 Git 标签前检查 Homebrew 凭据、七个包的身份
+以及每个包的 OIDC 令牌交换。发布和标签管理统一使用 npm 11.21.3，无需长期 npm 令牌。
+令牌交换成功仍需验证实际写入权限。遇到 E404 或 E403 时，检查报错包的连接、有效期
+和两项授权。修复后复用同一候选恢复，核对七个包的来源提交和 `latest`，并确认
+`latest-staging` 已清除。
+
+如需**仅恢复已有 `npm-vX.Y.Z` 标签的 npm 包**，从 **Release npm** 启动。
+它会在受保护的 `main` 上发起 **Publish release candidate** 的 `recover-npm` 任务。
+在后者核对标签和源码后审批 `release`。构建作业只有读取权限，获批的发布作业
+使用 OIDC，复查标签后补齐缺失的包。这条路径不会改动 Git 标签、桌面端、Homebrew
+或 CLI 的公开版本。
 
 ### 1. 账号、工具和源码
 
@@ -83,7 +100,8 @@ variables → Actions；环境级配置同时核对相应 Environment。
 | Windows Authenticode | `CERTUM_USERNAME`、`CERTUM_OTP_URI`、`CERTUM_KEY_ID` | 签名服务和证书有效 |
 | 安装包完整性签名 | `MINISIGN_PRIVATE_KEY`、`MINISIGN_PASSWORD` | `MINISIGN_PUBLIC_KEY` |
 | 正式标签 | `RELEASE_TAG_TOKEN` | `RELEASE_TAG_ACTOR` 与凭据身份一致，且获标签规则授权 |
-| npm / Homebrew | `NPM_TOKEN`、`HOMEBREW_TAP_TOKEN` | 对目标包、tap 有发布权限 |
+| npm | 无 | 七个包均配置可信发布并允许管理 dist-tag |
+| Homebrew | `HOMEBREW_TAP_TOKEN` | 目标 tap 写入权限 |
 | R2 | `R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_ACCOUNT_ID`、`R2_BUCKET` | `ENABLE_R2_DOWNLOADS=true`；`R2_PUBLIC_BASE=https://downloads.deepzora.app` |
 | 官网 | `CLOUDFLARE_PAGES_DEPLOY_HOOK` | Pages 项目 `deepzora-website` 的钩子指向 `main` |
 
@@ -257,8 +275,8 @@ candidate_id='粘贴完整候选ID'
 
 | 阶段 | 成功含义 |
 | --- | --- |
-| `activate` | 同一源码的三个正式标签已原子创建或验证 |
-| `cli`、`npm`、`desktop` | 使用封存文件发布相应产品及 Homebrew |
+| `activate` | 审批和 npm 授权预检通过，三个 Git 标签已原子创建或验证，已发布封存的 npm 包 |
+| `cli`、`desktop` | 使用封存文件发布 CLI、Homebrew 和桌面端 |
 | `postflight` | 标签、GitHub Releases、npm、Stable 清单和 Homebrew 的公开状态通过核验 |
 | `mirror` 中的 `Sync and read back every release object` | 官方源文件及全部 R2 对象的大小与 SHA-256 校验通过 |
 | `Save verified mirror inventory` | 保存本次校验报告 |

@@ -66,7 +66,7 @@ console.log(JSON.stringify(responses[args.at(-1)]));
 
 test("workflow binds preflight and activation to the same credential without checkout fallback", () => {
   const workflow = readFileSync(".github/workflows/release-promote.yml", "utf8");
-  const preflight = workflow.split("\n  authorize:")[0];
+  const preflight = workflow.split("\n  activate:")[0];
   const activate = workflow.split("\n  activate:")[1].split("\n  cli:")[0];
   assert.match(preflight, /id: identity/);
   assert.match(preflight, /secrets.RELEASE_TAG_TOKEN/);
