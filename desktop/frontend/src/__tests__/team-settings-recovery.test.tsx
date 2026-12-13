@@ -148,6 +148,50 @@ try {
   assert.equal(document.activeElement?.querySelector("h3")?.textContent,"two");
  });
 
+ await test("Reviewing changed secret grants retains the password and never restores a revoked member",async()=>{
+  await render(<div/>);
+  const secret={name:"SERVICE",purpose:"old",agents:[agent.id],updatedAt:"2026-11-04T00:00:00Z",storage:"system"};
+  const view={available:true,revision:2,rosterRevision:team.roster.revision,secrets:[secret],requests:[],retiredCount:0,pendingCleanup:0};
+  const submitted:SaveTeamSecretRequest[]=[];
+  let unavailable=false;
+  installBridgeApp({...bindings,CheckTeamSecretStorage:async()=>({status:"ready",backend:"keychain"}),
+    GetTeamSecrets:async()=>{
+      if(unavailable)throw new Error("offline");
+      return structuredClone(view);
+    },
+    SaveTeamSecret:async(input:SaveTeamSecretRequest)=>{
+      submitted.push(input);
+      if(submitted.length===1){
+        view.revision++;
+        secret.agents=[];
+        return {outcome:"rejected",reason:"conflict",view:structuredClone(view)};
+      }
+      return {outcome:"applied",view:structuredClone(view)};
+    }});
+  await render(<TeamSecretSettings team={team}/>);await settle();await click("Edit");
+  const inputs=document.querySelectorAll<HTMLInputElement>("form input");
+  await change(inputs[1],"edited description");
+  await change(inputs[2],"private-retry-credential");
+  await submit();await settle();
+  assert.equal(button("Save").disabled,true);
+  unavailable=true;
+  await click("Review current grants");
+  assert.equal(button("Save").disabled,true,"failed review leaves the conflict in place");
+  assert.equal(inputs[2].value,"private-retry-credential");
+  unavailable=false;
+  await click("Review current grants");await settle();
+  assert.equal(submitted.length,1,"review does not resubmit");
+  assert.equal(inputs[1].value,"edited description");
+  assert.equal(inputs[2].value,"private-retry-credential");
+  assert.equal(inputs[3].checked,false,"a revoked member must not stay preselected");
+  await submit();await settle();
+  assert.equal(submitted[1].expectedRevision,3);
+  assert.notEqual(submitted[1].requestId,submitted[0].requestId);
+  assert.deepEqual(submitted[1].agents,[]);
+  assert.equal(submitted[1].value,"private-retry-credential");
+  assert.ok(!document.body.textContent!.includes("private-retry-credential"));
+ });
+
  await test("A secret request link selects the requested card, and a temporary outage retains the editor",async()=>{
   await render(<div/>);
   const requests=["first","second"].map(id=>({id,name:id.toUpperCase(),purpose:"fixture",agent:agent.id,at:new Date().toISOString()}));

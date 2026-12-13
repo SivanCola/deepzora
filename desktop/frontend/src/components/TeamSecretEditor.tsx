@@ -7,6 +7,7 @@ import type {
 } from "../generated/desktopContract.generated";
 import { app } from "../lib/bridge";
 import { useTeamT } from "../lib/teamSettings.i18n";
+import { notifyTeamChanged } from "../lib/useTeam";
 import { useTeamOperation } from "../lib/useTeamOperation";
 import { SettingsFeedback, useSettingsDraft } from "./SettingsExperience";
 import { SettingsField } from "./SettingsForm";
@@ -40,8 +41,10 @@ export function TeamSecretEditor({
   const [draft, setDraft] = useState(initial),
     [value, setValue] = useState("");
   const [storage, setStorage] = useState<"system" | "session">("system");
+  const [basis, setBasis] = useState({ revision, rosterRevision, secret: initial });
+  const [review, setReview] = useState<"idle" | "loading" | "failed" | "ready">("idle");
   const edit = useRef(0);
-  const existing = !!initial.name && (!request || names.includes(initial.name)) && !initial.expired;
+  const existing = !!initial.name && (!request || names.includes(initial.name)) && !basis.secret.expired;
   const duplicate = !initial.name && names.includes(draft.name);
   const authorized = draft.agents.map(
     (id) => team.roster.agents.find((member) => member.id === id)?.name ?? t("team.activityOther"),
@@ -49,14 +52,51 @@ export function TeamSecretEditor({
   const validName = /^[A-Z][A-Z0-9_]{0,39}$/.test(draft.name);
   const ready = storage === "session" || protectedReady;
   const valid = validName && !duplicate && (value ? value.length >= 4 && ready : existing);
-  const dirty = !!value || JSON.stringify(draft) !== JSON.stringify(initial);
-  const busy = operation.busy || !team.writable;
-  const canSave = team.writable && valid && (dirty || !!request) && operation.error !== "conflict";
+  const dirty = !!value || JSON.stringify(draft) !== JSON.stringify(basis.secret);
+  const saving = operation.busy || review === "loading";
+  const busy = saving || !team.writable;
+  const missingGrantee = request && !draft.agents.includes(request.agent);
+  const canSave = !busy && valid && !missingGrantee && (dirty || !!request) && operation.error !== "conflict";
+  async function reviewGrants() {
+    if (busy) return;
+    setReview("loading");
+    try {
+      const current = await app.GetTeamSecrets();
+      const latest = current.secrets.find((secret) => secret.name === draft.name);
+      // A disappeared request or deleted secret must never become an implicit
+      // create. Let the user revisit an updated roster before granting access.
+      if (
+        !current.available ||
+        current.rosterRevision !== team.roster.revision ||
+        (existing && !latest) ||
+        (!initial.name && latest) ||
+        (request && !current.requests.some((q) => q.id === request.id && q.agent === request.agent && q.name === draft.name))
+      ) {
+        setReview("failed");
+        notifyTeamChanged();
+        return;
+      }
+      const secret = latest ?? { ...initial, agents: [] };
+      const purpose = draft.purpose === basis.secret.purpose ? secret.purpose : draft.purpose;
+      setDraft({
+        ...secret,
+        name: draft.name,
+        purpose,
+        agents: secret.agents.filter((id) => team.roster.agents.some((m) => m.id === id)),
+      });
+      setBasis({ revision: current.revision, rosterRevision: current.rosterRevision, secret });
+      setReview("ready");
+      operation.clearError();
+      notifyTeamChanged();
+    } catch {
+      setReview("failed");
+    }
+  }
   const submit = (decline = false) => {
     // Keep plaintext out of the retry receipt held by useTeamOperation.
     const input = {
-      expectedRevision: revision,
-      expectedRosterRevision: rosterRevision,
+      expectedRevision: basis.revision,
+      expectedRosterRevision: basis.rosterRevision,
       operation: decline ? "decline" : value ? "save" : "authorize",
       storage: value && !decline ? storage : undefined,
       name: draft.name,
@@ -78,41 +118,53 @@ export function TeamSecretEditor({
     label: t("team.secrets"),
     order: 5,
     dirty,
-    busy: operation.busy,
+    busy: saving,
     canSave,
     save: () => submit(),
     discard: () => {
-      setDraft(initial);
+      setDraft(basis.secret);
       setValue("");
     },
   });
   return (
     <form
-      aria-busy={operation.busy}
+      aria-busy={saving}
       onSubmit={(e) => {
         e.preventDefault();
         if (canSave && !operation.busy) void submit();
       }}
       autoComplete="off"
     >
-      {operation.error && (
-        <SettingsFeedback
-          kind="error"
-          onRetry={
-            operation.error === "locked"
-              ? () => {
-                  operation.clearError();
-                  retry();
-                }
-              : undefined
-          }
-        >
-          {operation.error === "conflict"
-            ? t("team.conflict")
-            : operation.error === "locked"
-              ? t("team.secretStorageDenied")
-              : t("team.secretFailed")}
+      {operation.error === "conflict" ? (
+        <SettingsFeedback kind="error">
+          <p>{t(review === "failed" ? "team.secretReviewFailed" : "team.secretReviewConflict")}</p>
+          <button className="btn btn--small" type="button" disabled={busy} onClick={() => void reviewGrants()}>
+            {t("team.secretReview")}
+          </button>
         </SettingsFeedback>
+      ) : (
+        operation.error && (
+          <SettingsFeedback
+            kind="error"
+            onRetry={
+              operation.error === "locked" || operation.error === "damaged"
+                ? () => {
+                    operation.clearError();
+                    retry();
+                  }
+                : undefined
+            }
+          >
+            {operation.error === "damaged"
+              ? t("team.secretStorageDamaged")
+              : operation.error === "locked"
+                ? t("team.secretStorageDenied")
+                : t("team.secretFailed")}
+          </SettingsFeedback>
+        )
+      )}
+      {review === "ready" && !operation.error && (
+        <SettingsFeedback kind="info">{t("team.secretReviewInfo")}</SettingsFeedback>
       )}
       <SettingsField label={t("team.secretName")} hint={!initial.name ? t("team.secretNameHint") : undefined}>
         <input
@@ -197,7 +249,8 @@ export function TeamSecretEditor({
         {authorized.length ? t("team.secretGrantPreview", { names: authorized.join(" · ") }) : t("team.secretNobody")}
       </p>
       <div className="settings-save-bar">
-        <button className="btn" type="button" disabled={operation.busy} onClick={() => guard.leave(onCancel)}>
+        {missingGrantee && <span>{t("team.secretRequestGrant")}</span>}
+        <button className="btn" type="button" disabled={saving} onClick={() => guard.leave(onCancel)}>
           {t("common.cancel")}
         </button>
         {request && (

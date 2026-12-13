@@ -3,6 +3,11 @@ import { useI18n, type DictKey, type Locale } from "./i18n";
 
 // Loaded with Team settings, not the application shell.
 export const teamSettingsEn = {
+  "team.secretReview": "Review current grants",
+  "team.secretReviewInfo": "Current grants loaded. Your new value and purpose edits are still here. Check the members before saving.",
+  "team.secretReviewConflict": "Grants or members changed. Review reloads the current grants and retains your value and purpose edits. Nothing will be saved automatically.",
+  "team.secretReviewFailed": "Could not verify current grants. Retry or cancel editing to check whether the secret and request are still available.",
+  "team.secretRequestGrant": "Select the requesting member to approve, or decline the request.",
   "team.guide": "Team guide",
   "team.guideFull": "Full documentation",
   "team.guideStart": "Create a member",
@@ -124,6 +129,11 @@ export const teamSettingsEn = {
 
 export type TeamSettingsKey = keyof typeof teamSettingsEn;
 export const teamSettingsZh = {
+  "team.secretReview": "审阅当前授权",
+  "team.secretReviewInfo": "已载入当前授权。输入的密钥和用途更改已保留。请核对成员后再保存。",
+  "team.secretReviewConflict": "授权或成员已变化。审阅会重新载入当前授权，保留新输入的密钥和用途，不会自动保存。",
+  "team.secretReviewFailed": "暂时无法核对授权。请重试，或取消编辑后检查该密钥和请求是否仍然存在。",
+  "team.secretRequestGrant": "勾选申请成员才能批准，也可以拒绝这次申请。",
   "team.guide": "团队使用指南",
   "team.guideFull": "查看完整文档",
   "team.guideStart": "新建一位成员",

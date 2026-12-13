@@ -123,9 +123,11 @@ export function TeamSecretSettings({ team, recordId }: { team: TeamView; recordI
         >
           {operation.error === "conflict"
             ? t("team.conflict")
-            : operation.error === "locked"
-              ? t("team.secretStorageLocked")
-              : t("team.secretFailed")}
+            : operation.error === "damaged"
+              ? t("team.secretStorageDamaged")
+              : operation.error === "locked"
+                ? t("team.secretStorageLocked")
+                : t("team.secretFailed")}
         </SettingsFeedback>
       )}
       {editing ? (

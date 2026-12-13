@@ -310,7 +310,10 @@ inherits access, and editing access alone does not read the value into the form.
   require an explicit temporary choice. Unreadable masking sources block
   outbound requests until they can be verified again.
 
-A failed save retains the draft. Replacing or deleting a secret revokes its
+A failed save retains the draft. When grants change during editing, choose
+**Review current grants**. This keeps your new value and purpose edits and
+reloads member checkboxes from the saved grants. Check them before saving.
+Replacing or deleting a secret revokes its
 value for new commands. Previously saved values stay available for masking
 across restarts while temporary values expire with the service.
 **Forget retired masking values** requires separate confirmation. Old
