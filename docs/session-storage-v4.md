@@ -85,9 +85,10 @@ sessions can supply evidence through verified events, serialized messages
 and queued images. The collector checks the other live and archived sessions,
 forks, subagent images, queue manifests and active drafts. It reads history
 outside the publication lock and rechecks the source versions under the lock.
-An unstable survivor leaves the evidence available for retry. An original
-and its integrity index are removed together after the last reference goes
-away. Unattributed files are left alone.
+An unstable survivor leaves the evidence available for retry. After the
+last reference goes away, cleanup removes the original, its integrity index
+and idle publication locks named after the digest. A busy or unexpected
+lock file defers removal of that pair. Unattributed files are left alone.
 
 Direct deletion records its own intent in `.trash/`. A retry can finish
 cleanup after the source has disappeared. It must find the exact receipt

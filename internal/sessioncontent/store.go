@@ -61,6 +61,7 @@ type Store struct {
 	root    string
 	owner   *objectOwner
 	staging *draftLeases
+	inFork  bool
 }
 
 // ObjectWitness is a process-local observation of an immutable object. It is
@@ -153,7 +154,7 @@ func (s *Store) Put(ctx context.Context, r io.Reader, meta Metadata) (Ref, error
 	}
 	indexSum := sha256.Sum256(indexBytes)
 	ref.IndexDigest = hex.EncodeToString(indexSum[:])
-	if s.owner != nil || s.staging != nil {
+	if !s.inFork {
 		release, err := s.beginPublication(ctx, ref.Digest)
 		if err != nil {
 			return Ref{}, err

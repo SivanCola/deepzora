@@ -214,7 +214,10 @@ func (s *Store) removePair(root *os.Root, digest string) error {
 	if err := validateRef(Ref{Digest: digest}); err != nil {
 		return err
 	}
-	for _, file := range []string{s.objectRelativePath(digest), s.indexRelativePath(digest)} {
+	// These empty locks also disclose the digest. Check them first so a
+	// legacy publisher or an unexpected file preserves the entire object.
+	object, index := s.objectRelativePath(digest), s.indexRelativePath(digest)
+	for _, file := range []string{object + ".publish.lock", index + ".publish.lock", object, index} {
 		if err := removeContentFile(root, file); err != nil && !os.IsNotExist(err) {
 			return err
 		}
@@ -239,6 +242,25 @@ func removeContentFile(root *os.Root, file string) error {
 	}
 	if !info.Mode().IsRegular() {
 		return fmt.Errorf("session content: refusing non-file %q", name)
+	}
+	if strings.HasSuffix(name, ".publish.lock") {
+		if info.Size() != 0 {
+			return errors.New("session content: unexpected publication lock data")
+		}
+		// All current writers wait on the store-wide lock. Probe the old
+		// per-file lock as well, and close it before unlinking on Windows.
+		release, err := identitylock.TryAcquire(filepath.Join(parent.Name(), name))
+		if err != nil {
+			return err
+		}
+		release()
+		now, err := parent.Lstat(name)
+		if err != nil {
+			return err
+		}
+		if !os.SameFile(info, now) || now.Size() != 0 {
+			return errors.New("session content: publication lock changed")
+		}
 	}
 	return parent.Remove(name)
 }

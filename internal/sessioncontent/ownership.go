@@ -48,20 +48,28 @@ func (s *Store) access(ctx context.Context, mode identitylock.Mode) (func(), err
 	return identitylock.AcquireMode(ctx, path, mode)
 }
 
-// BeginFork excludes reclamation between validating inherited objects and
-// publishing the new manifest. The caller writes through an unbound store
-// until the destination has a physical session identity.
-func (s *Store) BeginFork(ctx context.Context) (func(), error) {
-	if err := os.MkdirAll(s.root, 0700); err != nil {
-		return nil, err
+// BeginFork holds one publication lock until the new manifest is visible.
+// Use the returned store only until release. A nested read lock in Put
+// could deadlock if a retiring owner is waiting for an exclusive lock.
+func BeginFork(ctx context.Context, root string) (*Store, func(), error) {
+	if err := os.MkdirAll(root, 0700); err != nil {
+		return nil, nil, err
 	}
-	return s.access(ctx, identitylock.ModeShared)
+	s := &Store{root: root, inFork: true}
+	release, err := s.access(ctx, identitylock.ModeShared)
+	if err != nil {
+		return nil, nil, err
+	}
+	return s, release, nil
 }
 
 func (s *Store) beginPublication(ctx context.Context, digest string) (func(), error) {
 	release, err := s.access(ctx, identitylock.ModeShared)
 	if err != nil {
 		return nil, err
+	}
+	if s.owner == nil && s.staging == nil {
+		return release, nil
 	}
 	if err = s.retain(ctx, digest); err != nil {
 		release()

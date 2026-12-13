@@ -173,8 +173,7 @@ func writeForkChild(ctx context.Context, parentDir, parentID string, prefix []Co
 		commit.OperationHash = hash
 		inherited[i] = commit
 	}
-	content := sessioncontent.New(filepath.Join(filepath.Dir(childDir), ".content-v1"))
-	release, err := content.BeginFork(ctx)
+	content, release, err := sessioncontent.BeginFork(ctx, filepath.Join(filepath.Dir(childDir), ".content-v1"))
 	if err != nil {
 		return Manifest{}, err
 	}
