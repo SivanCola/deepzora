@@ -30,7 +30,14 @@ const previewSettings = readFileSync(resolve(here, "../lib/mockBrowserSettings.t
 const previewDefaults = readFileSync(resolve(here, "../lib/mockBrowserWorkspace.ts"), "utf8");
 const previewCatalog = readFileSync(resolve(here, "../lib/mockPresetCatalog.ts"), "utf8");
 const configWarningsSource = readFileSync(resolve(here, "../lib/useConfigLoadWarnings.ts"), "utf8");
-const settingsSource = readFileSync(resolve(here, "../components/SettingsPanel.tsx"), "utf8");
+const settingsModule = (name: string) => readFileSync(resolve(here, "../components/" + name), "utf8");
+const settingsSource = settingsModule("SettingsPanel.tsx");
+const generalSettings = settingsModule("GeneralSettings.tsx");
+const addConnection = settingsModule("AddProviderPanel.tsx");
+const connectionFlow = settingsModule("useProviderConnection.ts");
+const providers = settingsModule("ProvidersSection.tsx");
+const providerCards = ["ProviderAccessCard.tsx", "ProviderServiceCapabilities.tsx", "ProviderEditor.tsx", "providerSettingsValues.ts"]
+  .map(settingsModule).join("\n");
 const settingsNavigationSource = readFileSync(resolve(here, "../components/SettingsNavigation.tsx"), "utf8");
 const stylesSource = readFileSync(resolve(here, "../styles.css"), "utf8") +
   readFileSync(resolve(here, "../components/ProviderAccessSettings.css"), "utf8") +
@@ -67,7 +74,7 @@ ok(
   "usage statistics commands derive a monotonic request id from the shared focus state",
 );
 ok(
-  settingsSource.includes("ProviderCatalogPicker") && !settingsSource.includes("function providerPresetDescription"),
+  addConnection.includes("ProviderCatalogPicker") && !addConnection.includes("function providerPresetDescription"),
   "provider setup uses the brand catalog instead of the former flat preset cards",
 );
 ok(
@@ -119,21 +126,21 @@ ok(
   "Agent Skills navigation uses the dedicated reusable-workflow description in every supported locale",
 );
 ok(
-  [settingsSource, enLocaleSource, zhLocaleSource, stylesSource].every((source) =>
+  [settingsSource, generalSettings, providers, providerCards, addConnection, enLocaleSource, zhLocaleSource, stylesSource].every((source) =>
     !source.includes("settings.workProcess") &&
     !source.includes("settings-work-process"),
   ),
   "the superseded work-process-only visual group does not return",
 );
 ok(
-  [settingsSource, enLocaleSource, zhLocaleSource].every((source) =>
+  [settingsSource, generalSettings, providers, providerCards, addConnection, enLocaleSource, zhLocaleSource].every((source) =>
     !source.includes("settings.reasoningSummary"),
   ),
   "the retired standalone reasoning-summary setting does not return",
 );
 ok(
-  settingsSource.includes('t("settings.notificationVolume")') &&
-    settingsSource.includes("<NotificationVolumeSlider") &&
+  generalSettings.includes('t("settings.notificationVolume")') &&
+    generalSettings.includes("<NotificationVolumeSlider") &&
     [enLocaleSource, zhLocaleSource].every((source) =>
       source.includes('"settings.notificationVolume"'),
     ),
@@ -148,39 +155,39 @@ ok(
   "browser onboarding installs the same current DeepSeek official template as production",
 );
 ok(
-  settingsSource.includes('id: "deepseek-chat"') &&
-    settingsSource.includes('canAdd: true, status: "available"') &&
-    !settingsSource.includes("keySet: Boolean(provider?.keySet)") &&
-    settingsSource.includes("addedConnections.includes(p.name)"),
+  addConnection.includes('id: "deepseek-chat"') &&
+    addConnection.includes('canAdd: true, status: "available"') &&
+    !addConnection.includes("keySet: Boolean(provider?.keySet)") &&
+    connectionFlow.includes("addedConnections.includes(p.name)"),
   "new connections use the curated model list and their own credential state",
 );
 ok(
-  settingsSource.includes("const providerNames = group.providers.map((provider) => provider.name)") &&
-    settingsSource.includes('kind: "web_search_capability", names: providerNames, enabled') &&
-    !settingsSource.includes("app.SaveProvider({ ...provider, webSearch: enabled })"),
+  providers.includes("const providerNames = group.providers.map((provider) => provider.name)") &&
+    providers.includes('kind: "web_search_capability", names: providerNames, enabled') &&
+    !providers.includes("app.SaveProvider({ ...provider, webSearch: enabled })"),
   "grouped DeepSeek profiles update server-side web search through one atomic backend call",
 );
 ok(
-  settingsSource.includes('className="provider-technical-details"') &&
-    settingsSource.includes('t("settings.providerCapabilities")') &&
-    settingsSource.includes('showModelSummary && (') &&
-    settingsSource.includes('hiddenModelCount={hiddenModelCount ?? 0}') &&
-    !settingsSource.includes('className="provider-capability-badges"') &&
-    !settingsSource.includes('t("settings.anthropicCompatible")') &&
+  providerCards.includes('className="provider-technical-details"') &&
+    providerCards.includes('t("settings.providerCapabilities")') &&
+    providerCards.includes('showModelSummary && (') &&
+    providerCards.includes('hiddenModelCount={hiddenModelCount ?? 0}') &&
+    !providerCards.includes('className="provider-capability-badges"') &&
+    !providerCards.includes('t("settings.anthropicCompatible")') &&
     stylesSource.includes('.provider-card-block--inline') &&
     stylesSource.includes('.provider-technical-details'),
   "provider cards keep descriptions out of the action row and collapse repeated diagnostics into compact details",
 );
 ok(
-  !settingsSource.includes("return p.baseUrl;") &&
-    settingsSource.includes("group.providers.every(providerSupportsServerWebSearchForView)") &&
-    settingsSource.includes("group.providers.every((provider) => Boolean(provider.webSearch))") &&
-    settingsSource.includes("supported={supportsServerWebSearch}"),
+  !providerCards.includes("return p.baseUrl;") &&
+    providerCards.includes("group.providers.every(providerSupportsServerWebSearchForView)") &&
+    providerCards.includes("group.providers.every((provider) => Boolean(provider.webSearch))") &&
+    providerCards.includes("supported={supportsServerWebSearch}"),
   "all provider cards keep endpoint details collapsed and use backend web-search capability authority",
 );
 ok(
-  settingsSource.includes('className="btn btn--small provider-profile-row__refresh"') &&
-    settingsSource.includes('className="btn btn--small provider-profile-row__configure"') &&
+  providerCards.includes('className="btn btn--small provider-profile-row__refresh"') &&
+    providerCards.includes('className="btn btn--small provider-profile-row__configure"') &&
     stylesSource.includes('"profile-refresh profile-configure"') &&
     stylesSource.includes(".provider-profile-row__refresh") &&
     stylesSource.includes(".provider-profile-row__configure"),

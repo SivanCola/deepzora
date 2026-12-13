@@ -35,9 +35,7 @@ ok(types.includes('| "storage" | "updates";'), "SettingsTab exposes the storage 
 ok(settings.includes('tab === "storage"') && settings.includes("<StorageSettingsPage />"), "Storage renders the same page on every platform");
 ok(settings.includes('import("./StorageSettingsPage")'), "Storage data and UI are loaded only when its page bundle renders");
 
-const generalStart = settings.indexOf("function GeneralSection(");
-const generalEnd = settings.indexOf("function ModelsSection(", generalStart);
-const generalSection = settings.slice(generalStart, generalEnd);
+const generalSection = readFileSync(resolve(testDir, "../components/GeneralSettings.tsx"), "utf8");
 ok(!generalSection.includes("StorageSettingsPage"), "General no longer embeds storage settings");
 ok(storagePage.includes('className="mem-input"') && !storagePage.includes('className="text-input"'), "Storage paths reuse the shared settings input recipe");
 ok(storagePage.includes("readOnly"), "Every storage path input is explicitly read-only");
