@@ -1,6 +1,34 @@
-# Team implementation
+# Desktop teams
 
 [中文](TEAM.zh-CN.md)
+
+## Quick start
+
+1. In **Settings → Team → Members & groups**, select **New member**, name
+   the member “Coordinator” and save. The first member automatically has
+   **Can manage members**. You control each member's permissions.
+2. Select **Open chat** on Coordinator and ask it to set up a review group.
+
+   > Create a member named Rae to review changes. Start a Release group with
+   > both of you. You should open each round. Tell me who joined.
+
+   In this private chat, `/deepzora-guide` can help the agent check the roster
+   (`list_agents`), create Rae (`create_agent`) and invite her when opening the
+   group (`create_group`). Review any request to use a custom working directory.
+3. For manual setup, create Rae with **New member**. Select **New group**,
+   invite both members and set Coordinator as **Group administrator**.
+   Choose **Admin opens the round** for a single first reply or **All members**
+   for replies in turn. Save, open the group and ask “What should we test?”
+   You can also pick Rae to answer directly. For a private assignment,
+   ask Coordinator to message Rae (`message_agent`).
+4. Under **Settings → Team → Memory**, keep individual preferences private,
+   share a release checklist with the group, or share conventions with the
+   whole team. Each agent-proposed shared edit needs your approval.
+
+To verify names, IDs and membership from a terminal, run
+[`deepzora team list --json`](CLI.md#list-team-members-and-groups).
+
+## Implementation
 
 The Team port supports local macOS, Linux and Windows Desktop. Its implementation
 is tracked in [the delivery ledger](TEAM_PORT_STATUS.md), with platform and model
@@ -11,7 +39,8 @@ shared memory, opt-in review, schedules, credential infrastructure and member
 usage. The seven-layer stack enables credentials after boundary/native acceptance;
 the standalone credential-infrastructure layer keeps them gated.
 Each data directory has one roster with up to 32 members and 16 groups. There
-are no CLI, Serve, ACP or SSH Team entry points. Saved members can expose
+are no Serve, ACP or SSH Team entry points. The CLI can only list the roster.
+Saved members can expose
 Weixin/Feishu messaging channels through their Messaging channels detail page.
 Channels inherit the member's model, memory and permissions and route results
 only to the task's originating channel. See [Bot Channels](BOT_CHANNELS.md) for

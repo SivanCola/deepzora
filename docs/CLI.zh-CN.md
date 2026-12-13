@@ -33,6 +33,20 @@ Web 复用桌面界面和通用 Go 服务，支持真实对话、流式输出、
 `make build`（构建需要 Node 24+ 和 pnpm 10）。仅运行 `go build` 的干净检出不含
 前端构建产物，启动 Web 会给出重建说明。
 
+## 查看团队成员和群组
+
+运行 `deepzora team list` 查看名册，脚本可使用 `deepzora team list --json`。
+两条命令都只读查询当前用户状态目录下的[桌面端团队](TEAM.zh-CN.md#快速开始)。
+设置了 `DEEPZORA_STATE_HOME` 时会使用该目录。查询时无需关闭桌面端，命令不会
+启动会话或获取写入租约。
+
+JSON 对象包含两个按名册顺序排列的数组。`members` 每项包含 `id`、`name` 和
+`main`（是否允许管理成员）。`groups` 每项包含 `id`、`name`、`members`（成员 ID
+列表）、`admin`（管理员 ID，无管理员时为 `""`）和 `mode`（`admin` 或 `everyone`）。
+结果包含从侧栏隐藏的条目，排除已归档和已删除的条目。名册不存在时返回
+`{"members":[],"groups":[]}`。名册无法读取或版本不受支持时，错误写入标准错误，
+退出码为 1。参数错误的退出码为 2。
+
 ## 启动会话
 
 ```sh
