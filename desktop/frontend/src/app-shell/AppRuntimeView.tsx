@@ -345,6 +345,8 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
             workspaceRoot={activeTab?.workspaceRoot || state.meta?.cwd || ""}
             readOnly={Boolean(activeTab?.readOnly)}
             running={state.running}
+            dockOpen={shell.workspacePanelOpen}
+            approvalPending={Boolean(state.approval)}
             goal={state.meta?.goal || ""}
             goalView={state.meta?.goalView}
             goalRuntime={state.meta?.goalRuntime}
@@ -358,7 +360,7 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
             onOpenAutomation={() => shell.openPage({ kind: "automation" })}
             onOpenTopic={(...args) => { void navigationCommands.handleOpenTopic(...args); }}
             onCancelJob={session.controlCommands.cancelRuntimeJob}
-            onOpenChanges={() => session.workspacePanelCommands.openRightDockMode("changed")}
+            onOpenChanges={() => session.turnVerificationCommands.openTurnChanges()}
           /></Suspense>}
           <ChatPaneRegion
             t={t}

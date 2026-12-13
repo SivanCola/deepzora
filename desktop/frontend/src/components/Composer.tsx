@@ -6,7 +6,7 @@ import { useRuntimeSession } from "../lib/useRuntimeState";
 import { isCompactCommand } from "../lib/sessionMaintenanceOperation";
 import { pendingFollowups, confirmFollowup, followupNotSubmitted, followupSessionKey, queuedFollowupOutcome, type PendingFollowup } from "../lib/pendingFollowup";
 import { useAppNavigationStore } from "../store/appNavigation";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, ClipboardEvent, DragEvent, KeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ArrowUp, Brain, Check, CornerDownRight, Eye, FileText, Folder, Lightbulb, List, MessageSquare, Plus, Search, Square, Target, Trash2, X } from "lucide-react";
 import { asArray } from "../lib/array";
@@ -33,6 +33,8 @@ import { guidanceTextMatches } from "../lib/composerGuidance";
 import { createGuidanceReceiptTracker, type GuidanceReceiptTracker } from "../lib/composerGuidanceReceipt";
 import { canUsePromptHistory, composerEnterAction, composerEscapeAction, composerMenuKeyAction, insertComposerNewline, isFnKeyEvent, isImeKeyEvent, promptHistoryDirectionFromEvent } from "../lib/composerKeyboard";
 import { cacheGeneration, loadOlder } from "../lib/composerHistory";
+import { SessionReferencePicker } from "./SessionReferencePicker";
+import { REFERENCE_PAGE_SIZE, useSessionReferences } from "../lib/useSessionReferences";
 import { sessionTurnsLabel } from "../lib/sessionTurnsPresentation";
 import { useI18n, type Translator } from "../lib/i18n";
 import { detectShortcutPlatform, formatShortcutCombo, matchesShortcut, useShortcutComboLabel } from "../lib/keyboardShortcuts";
@@ -315,34 +317,6 @@ function clampComposerHeight(height: number): number {
 
 function loadComposerHeight(): number | null {
   return loadOptionalLayoutSize("composerHeight", clampComposerHeight) ?? clampComposerHeight(COMPOSER_DEFAULT_HEIGHT);
-}
-
-// --- past:chats hover preview helpers (PR-C2) ---
-// Pure formatting helpers used by the past:chats list tooltip. They never read
-// from disk, never call PreviewSession — they only shape the data that already
-// lives in the SessionMeta snapshot we fetched on entry.
-const PAST_CHAT_PREVIEW_MAX = 200;
-
-function truncatePreview(value?: string, max = PAST_CHAT_PREVIEW_MAX): string {
-  const text = (value || "").trim();
-  if (text.length <= max) return text;
-  return `${text.slice(0, max)}...`;
-}
-
-function fmtSessionTime(value?: number): string {
-  if (!value) return "";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "";
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mi = String(d.getMinutes()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
-}
-
-function pastChatTitle(session: SessionMeta): string {
-  return session.title || session.topicTitle || session.preview || "Untitled";
 }
 
 function useTick(on: boolean): number {
@@ -727,9 +701,11 @@ export function Composer({
   const [intentMenuOpen, setIntentMenuOpen] = useState(false);
   const [intentMenuClosing, setIntentMenuClosing] = useState(false);
   const [contentMenuOpen, setContentMenuOpen] = useState(false);
-  const [showPastChats, setShowPastChats] = useState(false);
-  const [directPastChats, setDirectPastChats] = useState(false);
-  const [pastChats, setPastChats] = useState<SessionMeta[]>([]);
+  const referenceScope = useMemo(() => ({}), [draftKey, bridgeTarget, workspaceScopeKey, cwd]);
+  const [referencePicker, setReferencePicker] = useState<{ scope: object; direct: boolean } | null>(null);
+  const showPastChats = referencePicker?.scope === referenceScope;
+  const directPastChats = showPastChats && referencePicker.direct;
+  const referenceListId = useId();
   const [pastChatQuery, setPastChatQuery] = useState("");
   const [sessionRefs, setSessionRefs] = useComposerField("sessionRefs", [], persistentOwner, restoringContent);
   const [selectedTextRefs, setSelectedTextRefs] = useComposerField("selectedTextRefs", [], persistentOwner, restoringContent);
@@ -737,7 +713,6 @@ export function Composer({
   const [guidanceRetryNonce, setGuidanceRetryNonce] = useState(0);
   const [guidanceDraftKey, setGuidanceDraftKey] = useState(draftKey);
   const pendingGuidanceRef = useRef<PendingGuidance[]>([]);
-  const [loadingPastChats, setLoadingPastChats] = useState(false);
   const [submission, setSubmission] = useState<false | "message" | "compact">(false);
   const cancelSettlingDraftsRef = useRef(new Set<string>());
   const [, setCancelSettlingRevision] = useState(0);
@@ -769,8 +744,6 @@ export function Composer({
   const intentHoverTimerRef = useRef<number | null>(null);
   const creationChrome = showContextWindowRing;
   const wasRunningByDraftRef = useRef<Record<string, boolean>>({ [draftKey]: running });
-  const pastChatSearchComposingRef = useRef(false);
-  const pastChatSearchLastCompositionEndAt = useRef(0);
   const lastSelectionRef = useRef({ start: 0, end: 0 });
   const consumedInsertIdByDraftRef = useRef<Record<string, number>>({});
   const consumedSelectedTextIdByDraftRef = useRef<Record<string, number>>({});
@@ -786,10 +759,6 @@ export function Composer({
   const submittingRef = useRef<false | "message" | "compact">(false);
   const nativeClipboardPasteTimerRef = useRef<number | null>(null);
   const nativeClipboardPasteCompletionRef = useRef<(() => void) | null>(null);
-  // Snapshot of the current cwd so async callbacks (openPastChats) can detect
-  // workspace switches and discard stale responses (issue #3601).
-  const cwdRef = useRef(cwd);
-  cwdRef.current = cwd;
   const attachmentDedupRef = useRef(new DedupIndex());
   const attachmentDedupKeysRef = useRef<Record<string, AttachmentDedupKey>>({});
   const draftsBySessionRef = useRef<Record<string, ComposerDraft>>(
@@ -893,11 +862,9 @@ export function Composer({
         : null,
     );
     setComposerPrompt(null);
-    setShowPastChats(false);
-    setDirectPastChats(false);
+    setReferencePicker(null);
     setContentMenuOpen(false);
     setPastChatQuery("");
-    setLoadingPastChats(false);
     setActive(0);
     setInputMenuPoint(null);
     setDragOver(false);
@@ -1354,10 +1321,8 @@ export function Composer({
     searchCache.current = {};
     setEntries([]);
     setSearchEntries([]);
-    setShowPastChats(false);
-    setPastChats([]);
+    setReferencePicker(null);
     setPastChatQuery("");
-    setLoadingPastChats(false);
     setActive(0);
     setDismissed(false);
   }, []);
@@ -1482,9 +1447,7 @@ export function Composer({
         ? argRes!.items.length
         : menuMode === "at"
           ? atMenuItems.length
-          : menuMode === "pastChats"
-            ? pastChats.length
-            : 0;
+          : 0;
 
   // Reset highlight + un-dismiss whenever the active query changes.
   useEffect(() => {
@@ -1496,6 +1459,7 @@ export function Composer({
     if (transientDismissSignal === undefined || transientDismissSignal === lastTransientDismissSignal.current) return;
     lastTransientDismissSignal.current = transientDismissSignal;
     setDismissed(true);
+    setReferencePicker(null);
   }, [transientDismissSignal]);
 
   useEffect(() => {
@@ -1528,7 +1492,7 @@ export function Composer({
   // the @ token and leave the session list visible with no way to dismiss it.
   useEffect(() => {
     if (menuMode !== "at" && menuMode !== "pastChats" && showPastChats) {
-      setShowPastChats(false);
+      setReferencePicker(null);
       setPastChatQuery("");
       setActive(0);
     }
@@ -1544,8 +1508,7 @@ export function Composer({
   useEffect(() => {
     if (!running) return;
     setContentMenuOpen(false);
-    setDirectPastChats(false);
-    setShowPastChats(false);
+    setReferencePicker(null);
     setPastChatQuery("");
     if (pastChatToken) setDismissed(true);
   }, [pastChatToken, running]);
@@ -3128,39 +3091,16 @@ export function Composer({
   };
 
   // --- past:chats session reference ---
-  const openPastChats = useCallback(async (initialQuery = "") => {
-    const snapshotCwd = cwdRef.current;
-    const sourceDraftKey = activeDraftKeyRef.current;
-    setShowPastChats(true);
+  const openPastChats = useCallback((direct = false) => {
+    setReferencePicker({ scope: referenceScope, direct });
     setActive(0);
-    setPastChatQuery(initialQuery);
-    setLoadingPastChats(true);
-    try {
-      const sessions = await app.ListSessions();
-      // Discard stale response if workspace changed while the request was in-flight.
-      if (cwdRef.current !== snapshotCwd || activeDraftKeyRef.current !== sourceDraftKey) return;
-      const sorted = asArray(sessions)
-        .filter((s) => !s.current)
-        .sort((a, b) => {
-          const at = a.lastActivityAt || a.createdAt || 0;
-          const bt = b.lastActivityAt || b.createdAt || 0;
-          return bt - at;
-        })
-        .slice(0, 50);
-      setPastChats(sorted);
-    } catch {
-      if (cwdRef.current !== snapshotCwd || activeDraftKeyRef.current !== sourceDraftKey) return;
-      setPastChats([]);
-    } finally {
-      if (cwdRef.current === snapshotCwd && activeDraftKeyRef.current === sourceDraftKey) setLoadingPastChats(false);
-    }
-  }, []);
+    setPastChatQuery("");
+  }, [referenceScope]);
 
   useEffect(() => {
-    if (!pastChatToken || directPastChats || dismissed || running || disabled || readOnly) return;
-    setDirectPastChats(true);
-    void openPastChats(pastChatToken.query);
-  }, [directPastChats, disabled, dismissed, openPastChats, pastChatToken, readOnly, running]);
+    if (!pastChatToken || textRef.current !== text || directPastChats || dismissed || running || disabled || readOnly) return;
+    openPastChats(true);
+  }, [directPastChats, disabled, dismissed, openPastChats, pastChatToken, readOnly, running, text]);
 
   const clearDirectPastChatToken = () => {
     const current = textRef.current;
@@ -3181,8 +3121,7 @@ export function Composer({
     // contract as the slash and @ menus. Selecting a session (pickSession)
     // is the only path that consumes the token.
     setDismissed(true);
-    setDirectPastChats(false);
-    setShowPastChats(false);
+    setReferencePicker(null);
     setPastChatQuery("");
     setActive(0);
     requestActiveDraftFrame(focusComposerInput);
@@ -3194,13 +3133,11 @@ export function Composer({
   useEffect(() => {
     if (!directPastChats) return;
     if (pastChatTokenQuery === null) {
-      setDirectPastChats(false);
-      setShowPastChats(false);
+      setReferencePicker(null);
       setPastChatQuery("");
       setActive(0);
       return;
     }
-    setPastChatQuery(pastChatTokenQuery);
   }, [directPastChats, pastChatTokenQuery]);
 
   const insertContentTrigger = (trigger: "@" | "#" | "/") => {
@@ -3215,8 +3152,7 @@ export function Composer({
     const needsSpace = selection.from > 0 && !/\s/.test(current.charAt(selection.from - 1));
     const value = `${needsSpace ? " " : ""}${trigger}`;
     setContentMenuOpen(false);
-    setDirectPastChats(false);
-    setShowPastChats(false);
+    setReferencePicker(null);
     setDismissed(false);
     replaceInputRange(
       value,
@@ -3232,15 +3168,13 @@ export function Composer({
       composerEditSnapshot(targetDraftKey, { start: caret, end: caret }),
     );
     if (trigger === "#") {
-      setDirectPastChats(true);
-      void openPastChats();
+      openPastChats(true);
     }
   };
 
   const openContentMenu = () => {
     if (intentMenuOpen || intentMenuClosing) closeIntentMenu();
-    setDirectPastChats(false);
-    setShowPastChats(false);
+    setReferencePicker(null);
     setDismissed(true);
     setContentMenuOpen(true);
   };
@@ -3250,31 +3184,26 @@ export function Composer({
     fileInputRef.current?.click();
   };
 
-  // PR-C1: client-side filter for the past:chats list. Matches against the
-  // human-visible fields (title, topic, preview, path, workspace) so users
-  // can narrow long session lists without a backend round-trip. Lowercased
-  // substring match keeps the behaviour predictable across locales.
-  const filteredPastChats = useMemo(() => {
-    const q = pastChatQuery.trim().toLowerCase();
-    if (!q) return pastChats;
-    return pastChats.filter((session) =>
-      [
-        session.title,
-        session.topicTitle,
-        session.preview,
-        session.path,
-        session.workspaceRoot,
-      ]
-        .map((value) => String(value ?? "").toLowerCase())
-        .some((value) => value.includes(q)),
-    );
-  }, [pastChats, pastChatQuery]);
-
-  // Final menu item count: when the past:chats list is open, count the
-  // filtered sessions instead of file entries + the "past:chats" row.
-  const count = (menuMode === "at" && showPastChats) || menuMode === "pastChats"
-    ? filteredPastChats.length
-    : countBase;
+  const referenceOpen = showPastChats && (menuMode === "at" || menuMode === "pastChats");
+  const referenceQuery = directPastChats ? pastChatTokenQuery ?? "" : pastChatQuery;
+  const references = useSessionReferences(referenceOpen, bridgeTarget, referenceQuery);
+  const count = referenceOpen ? references.matches.length : countBase;
+  const suggestions = referenceOpen && directPastChats ? {
+    "aria-controls": referenceListId,
+    "aria-autocomplete": "list" as const,
+    "aria-activedescendant": references.matches[active] ? `${referenceListId}-${active}` : undefined,
+  } : undefined;
+  const closeReferences = () => {
+    if (directPastChats) return dismissDirectPastChats();
+    setPastChatQuery("");
+    setReferencePicker(null);
+    setActive(0);
+    requestActiveDraftFrame(focusComposerInput);
+  };
+  const retryReferences = () => {
+    setActive(0);
+    references.retry();
+  };
 
   // Clamp active index when the menu item count changes (e.g. switching
   // between file list and past:chats list, or filtering sessions).
@@ -3313,9 +3242,8 @@ export function Composer({
     });
     const caret = directPastChats ? clearDirectPastChatToken() : null;
     if (!directPastChats) setText((prev) => removeAtToken(prev));
-    setDirectPastChats(false);
     setPastChatQuery("");
-    setShowPastChats(false);
+    setReferencePicker(null);
     setActive(0);
     setComposerSelection(caret ?? textRef.current.length);
   };
@@ -3345,7 +3273,7 @@ export function Composer({
     }
     if (menuMode === "at" || menuMode === "pastChats") {
       if (showPastChats) {
-        const session = filteredPastChats[active];
+        const session = references.matches[active];
         if (session) pickSession(session);
         return;
       }
@@ -3353,11 +3281,30 @@ export function Composer({
       const item = atMenuItems[active];
       if (!item) return;
       if (item.kind === "pastChats") {
-        void openPastChats();
+        openPastChats();
         return;
       }
       pickEntry(item.entry);
     }
+  };
+
+  const handleReferenceNavigation = (e: KeyboardEvent) => {
+    const paging = e.key === "PageDown" || e.key === "PageUp";
+    if (!paging && composerMenuKeyAction(e.nativeEvent, false) !== "handle") return false;
+    if (e.key === "Tab" && (e.shiftKey || !count)) return false;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Escape") closeReferences();
+    else if (e.key === "Enter" || e.key === "Tab") {
+      if (references.failed) retryReferences();
+      else pickActive();
+    } else if (count && paging) {
+      const page = Math.floor(active / REFERENCE_PAGE_SIZE) + (e.key === "PageDown" ? 1 : -1);
+      if (page >= 0 && page * REFERENCE_PAGE_SIZE < count) setActive(page * REFERENCE_PAGE_SIZE);
+    } else if (count) {
+      setActive(i => (i + (e.key === "ArrowDown" ? 1 : -1) + count) % count);
+    }
+    return true;
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement | HTMLDivElement>) => {
@@ -3481,7 +3428,8 @@ export function Composer({
       return;
     }
 
-    if (menuMode && !composing) {
+    if (referenceOpen && !composing && handleReferenceNavigation(e)) return;
+    if (menuMode && !referenceOpen && !composing) {
       if (e.key === "ArrowDown" && count > 0) {
         e.preventDefault();
         if (menuMode === "slash") {
@@ -3520,15 +3468,7 @@ export function Composer({
       }
       if (e.key === "Escape") {
         e.preventDefault();
-        if (menuMode === "pastChats") {
-          dismissDirectPastChats();
-        } else if (showPastChats) {
-          setPastChatQuery("");
-          setShowPastChats(false);
-          setActive(0);
-        } else {
-          setDismissed(true);
-        }
+        setDismissed(true);
         return;
       }
     }
@@ -3611,37 +3551,6 @@ export function Composer({
       }
       e.preventDefault();
       redoComposerEdit(targetDraftKey);
-    }
-  };
-
-  // Keydown handler for the past:chats search <input>. The search input is a
-  // sibling of the <textarea>, so keyboard events never reach the textarea's
-  // onKeyDown. We intercept navigation keys here and delegate to the same
-  // menu logic. Regular typing keys (letters, Backspace, etc.) pass through
-  // so the user can type a search query.
-  const onPastChatSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    const composing = isImeKeyEvent(
-      e.nativeEvent,
-      pastChatSearchComposingRef.current,
-      pastChatSearchLastCompositionEndAt.current,
-    );
-    if (composerMenuKeyAction(e.nativeEvent, composing) === "handle") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.key === "ArrowDown" && count > 0) {
-        setActive((i) => (i + 1) % count);
-      } else if (e.key === "ArrowUp" && count > 0) {
-        setActive((i) => (i - 1 + count) % count);
-      } else if (e.key === "Enter" || e.key === "Tab") {
-        pickActive();
-      } else if (e.key === "Escape") {
-        if (menuMode === "pastChats") dismissDirectPastChats();
-        else {
-          setPastChatQuery("");
-          setShowPastChats(false);
-          setActive(0);
-        }
-      }
     }
   };
 
@@ -3767,8 +3676,7 @@ export function Composer({
     if (!suspendedByDecision) return;
     setDismissed(true);
     setContentMenuOpen(false);
-    setDirectPastChats(false);
-    setShowPastChats(false);
+    setReferencePicker(null);
     closeIntentMenu();
   }, [suspendedByDecision, closeIntentMenu]);
   const { liveOutput, liveModelActiveAt, liveRateOutputQuarters } = useLiveTurnMetrics(liveStore, tabId);
@@ -4056,112 +3964,10 @@ export function Composer({
       )}
       {(menuMode === "at" || menuMode === "pastChats") && (
         showPastChats ? (
-          <div className="slashmenu" role="listbox">
-            {loadingPastChats ? (
-              <div className="slashmenu__item slashmenu__item--empty">
-                <span className="slashmenu__name">{t("composer.pastChatsLoading")}</span>
-              </div>
-            ) : pastChats.length === 0 ? (
-              <div className="slashmenu__item slashmenu__item--empty">
-                <span className="slashmenu__name">{t("composer.pastChatsEmpty")}</span>
-              </div>
-            ) : (
-              <>
-                <div className="slashmenu__item slashmenu__item--search" onMouseDown={(ev) => ev.preventDefault()}>
-                  <Search size={13} className="filemenu__icon" />
-                  <input
-                    className="slashmenu__search"
-                    type="text"
-                    placeholder={t("composer.pastChatsSearch")}
-                    value={pastChatQuery}
-                    // In the token-driven flows (typed "#" or the content-menu
-                    // action) focus must stay in the composer: typing there
-                    // extends the token and filters the list, and stealing
-                    // focus mid-word hijacks ordinary "#123" text. Only the
-                    // @-flow subpanel, which has no composer token to type
-                    // into, moves focus here.
-                    autoFocus={!directPastChats}
-                    onChange={(ev) => {
-                      setPastChatQuery(ev.target.value);
-                      setActive(0);
-                    }}
-                    onCompositionStart={() => {
-                      pastChatSearchComposingRef.current = true;
-                    }}
-                    onCompositionEnd={() => {
-                      pastChatSearchComposingRef.current = false;
-                      pastChatSearchLastCompositionEndAt.current = Date.now();
-                    }}
-                    onBlur={() => {
-                      pastChatSearchComposingRef.current = false;
-                    }}
-                    onKeyDown={onPastChatSearchKeyDown}
-                  />
-                </div>
-                {filteredPastChats.length === 0 ? (
-                  <div className="slashmenu__item slashmenu__item--empty">
-                    <span className="slashmenu__name">{t("composer.pastChatsNoMatches")}</span>
-                  </div>
-                ) : (
-                  filteredPastChats.map((session, i) => {
-                    // Hover preview stays on SessionMeta and never reads the transcript.
-                    const turnsLabel = sessionTurnsLabel(session, t);
-                    const ts = session.lastActivityAt || session.createdAt;
-                    const preview = truncatePreview(session.preview);
-                    const pathText = session.workspaceRoot || session.path;
-                    const tooltipLabel =
-                      turnsLabel || ts || preview || pathText ? (
-                        <div className="past-chat-hover">
-                          <div className="past-chat-hover__title">{pastChatTitle(session)}</div>
-                          {preview && <div className="past-chat-hover__preview">{preview}</div>}
-                          {(turnsLabel || ts) && (
-                            <div className="past-chat-hover__meta">
-                              {turnsLabel && <span>{turnsLabel}</span>}
-                              {ts && <span>· {fmtSessionTime(ts)}</span>}
-                            </div>
-                          )}
-                          {pathText && <div className="past-chat-hover__path">{pathText}</div>}
-                        </div>
-                      ) : null;
-                    return (
-                      <Tooltip key={session.path} block label={tooltipLabel}>
-                        <button
-                          className={`slashmenu__item ${i === active ? "slashmenu__item--active" : ""}`}
-                          onMouseDown={(ev) => {
-                            ev.preventDefault();
-                            pickSession(session);
-                          }}
-                          onMouseMove={() => setActive(i)}
-                        >
-                          <MessageSquare size={13} className="filemenu__icon" />
-                          <span className="slashmenu__name slashmenu__name--file">
-                            {pastChatTitle(session)}
-                            {turnsLabel ? ` (${turnsLabel})` : ""}
-                          </span>
-                        </button>
-                      </Tooltip>
-                    );
-                  })
-                )}
-              </>
-            )}
-            <button
-              className="slashmenu__item slashmenu__item--back"
-              onMouseDown={(ev) => {
-                ev.preventDefault();
-                if (menuMode === "pastChats") dismissDirectPastChats();
-                else {
-                  setPastChatQuery("");
-                  setShowPastChats(false);
-                  setActive(0);
-                }
-              }}
-            >
-              <span className="slashmenu__name">
-                {menuMode === "pastChats" ? t("composer.contentCloseSessions") : t("composer.backToFiles")}
-              </span>
-            </button>
-          </div>
+          <SessionReferencePicker search={references} direct={directPastChats} query={referenceQuery}
+            listId={referenceListId} active={active} onHighlight={setActive} onPick={pickSession}
+            onQuery={value => { setPastChatQuery(value); setActive(0); }}
+            onNavigate={handleReferenceNavigation} onClose={closeReferences} onRetry={retryReferences}/>
         ) : menuMode === "at" ? (
           <VirtualMenu
             items={atMenuItems}
@@ -4170,11 +3976,10 @@ export function Composer({
             renderItem={(it, i) =>
               it.kind === "pastChats" ? (
                 <button
+                  type="button" role="option" aria-selected={i === active}
                   className={`slashmenu__item${i === active ? " slashmenu__item--active" : ""}`}
-                  onMouseDown={(ev) => {
-                    ev.preventDefault();
-                    void openPastChats();
-                  }}
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => openPastChats()}
                   onMouseMove={() => setActive(i)}
                 >
                   <MessageSquare size={13} className="filemenu__icon" />
@@ -4407,6 +4212,7 @@ export function Composer({
               {invocations.length > 0 ? (
                 <RichComposerInput
                   ref={richInputRef}
+                  {...suggestions}
                   text={text}
                   invocations={invocations}
                   placeholder={composerPlaceholder}
@@ -4467,6 +4273,7 @@ export function Composer({
                 <>
                   <textarea
                     id="composer-input"
+                    {...suggestions}
                     ref={taRef}
                     className="composer__input"
                     aria-label={teamMember ? t(teamMember.groupLabel?"team.seatMessage":"team.messageMember", { name: teamMember.name }) : t("composer.placeholder")} spellCheck={false} autoCorrect="off" autoCapitalize="off"

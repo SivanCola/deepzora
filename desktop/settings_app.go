@@ -2423,7 +2423,8 @@ func (a *App) addProviderConnection(presetID, sourceName, key, baseURL, kind str
 	var added []config.ProviderEntry
 	warning, err := a.applyModelConfigChangeWithWarning("provider access", func(c *config.Config) error {
 		before := len(c.Providers)
-		if err := addProviderConnectionConfig(c, presetID, sourceName, key, baseURL, kind, catalog); err != nil {
+		change := ModelSettingsChange{PresetID: presetID, Name: sourceName, Key: &key, BaseURL: baseURL, Protocol: kind}
+		if err := addProviderConnectionConfig(c, change, catalog); err != nil {
 			return err
 		}
 		added = append(added, c.Providers[before:]...)
@@ -2435,7 +2436,8 @@ func (a *App) addProviderConnection(presetID, sourceName, key, baseURL, kind str
 	return warning, err
 }
 
-func addProviderConnectionConfig(c *config.Config, presetID, sourceName, key, baseURL, kind string, catalogs ...[]provider.ModelInfo) error {
+func addProviderConnectionConfig(c *config.Config, change ModelSettingsChange, catalogs ...[]provider.ModelInfo) error {
+	presetID, sourceName, baseURL, kind := change.PresetID, change.Name, change.BaseURL, change.Protocol
 	if kind != "" && kind != "openai" && kind != "responses" && kind != "anthropic" {
 		return fmt.Errorf("invalid provider protocol")
 	}
@@ -2455,6 +2457,7 @@ func addProviderConnectionConfig(c *config.Config, presetID, sourceName, key, ba
 	}
 	endpoints := config.ProtocolEndpointsForCatalog(catalog)
 	var prepared []config.ProviderEntry
+	initial := change.InitialModel
 	for _, entry := range entries {
 		applyConnectionOverrides(&entry, kind, baseURL, endpoints)
 		if len(catalogs) > 0 && len(catalogs[0]) > 0 {
@@ -2465,6 +2468,10 @@ func addProviderConnectionConfig(c *config.Config, presetID, sourceName, key, ba
 			if !slices.Contains(entry.Models, entry.Default) {
 				entry.Default = entry.Models[0]
 			}
+		}
+		if initial != "" && slices.Contains(entry.ChatModelList(), initial) {
+			entry.Default = initial
+			initial = ""
 		}
 		originalName := entry.Name
 		entry.Name = fmt.Sprintf("%s-%x", originalName, connectionID)
@@ -2493,9 +2500,12 @@ func addProviderConnectionConfig(c *config.Config, presetID, sourceName, key, ba
 		addProviderAccess(c, entry.Name)
 		prepared = append(prepared, entry)
 	}
+	if initial != "" {
+		return fmt.Errorf("selected model is not available on this connection")
+	}
 	// Validate every entry before the first credential write.
 	for _, entry := range prepared {
-		env, err := c.StageModelCredentialLocked(key)
+		env, err := c.StageModelCredentialLocked(modelSettingsKey(change))
 		if err != nil {
 			return err
 		}

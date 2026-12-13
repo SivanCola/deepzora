@@ -145,10 +145,11 @@ ok(
   "browser onboarding installs the same current DeepSeek official template as production",
 );
 ok(
-  settingsSource.includes("officialProviders={s.officialProviders}") &&
+  settingsSource.includes('id: "deepseek-chat"') &&
     settingsSource.includes('canAdd: true, status: "available"') &&
-    settingsSource.includes("keySet: Boolean(provider?.keySet)"),
-  "official templates allow separate connections while preserving credential status",
+    !settingsSource.includes("keySet: Boolean(provider?.keySet)") &&
+    settingsSource.includes("addedConnections.includes(p.name)"),
+  "new connections use the curated model list and their own credential state",
 );
 ok(
   settingsSource.includes("const providerNames = group.providers.map((provider) => provider.name)") &&

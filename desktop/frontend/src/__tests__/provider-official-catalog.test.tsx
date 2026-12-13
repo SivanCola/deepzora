@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AddProviderPanel } from "../components/SettingsPanel";
+import { baseSettings } from "../test-support/settingsTestFixtures";
+import { ProvidersSection } from "../components/SettingsPanel";
 import { LocaleProvider } from "../lib/i18n";
 import type { ProviderView } from "../lib/types";
 import { mockProviderTemplate } from "../lib/mockProviderTemplates";
@@ -12,15 +13,12 @@ const legacy: ProviderView = {
     baseUrl: "https://api.deepseek.com", apiKeyEnv: "DEEPSEEK_API_KEY",
     models: ["deepseek-v4-flash", "custom-ID"], default: "custom-ID",
   }),
-  builtIn: true,
+  builtIn: true, added: false,
 };
 for (const existing of [[], [legacy]]) {
-  const html = renderToStaticMarkup(<LocaleProvider><AddProviderPanel
-    mode="official" kinds={["openai", "anthropic", "responses"]}
-    officialProviders={existing} providerPresets={[]} busy={false}
-    onMode={() => {}} onCancel={() => {}} onAddOfficial={async () => {}}
-    onAddPreset={async () => {}} onViewPresetConflict={() => {}}
-    onResetPreset={async () => {}} onAddCustom={() => {}}
+  const html = renderToStaticMarkup(<LocaleProvider><ProvidersSection
+    s={{...baseSettings(), providers: existing, officialProviders: existing, providerPresets: []}}
+    busy={false} onboarding apply={async () => true}
   /></LocaleProvider>);
   assert.match(html, /deepseek-flash, deepseek-v4-pro/);
   assert.doesNotMatch(html, /deepseek-v4-flash|custom-ID/);

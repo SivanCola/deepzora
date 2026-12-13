@@ -1,5 +1,6 @@
 import { ErrorMessage } from "./ErrorMessage";
 import { FeedbackReportForm } from "./FeedbackReportForm";
+import type { ModelSettingsResult } from "../lib/modelSettingsTypes";
 import { saveModelSettings, isModelSettingsResult } from "../lib/modelSettings";
 import { ModelSettingHelp } from "./ModelSettingHelp";
 import { desktopHost } from "../lib/desktopHost";
@@ -15,7 +16,8 @@ import { ConnectionTitle } from "./ConnectionTitle";
 import { connectionBrand, ProviderConnections } from "./ProviderConnections";
 import { providerBrandIcons } from "../lib/providerBrandIcons";
 import { catalogForPreset } from "../lib/providerCatalog";
-import { ProviderCatalogPicker, type CatalogChoice } from "./ProviderCatalogPicker";
+import { SavedProviderVerification, useProviderSetupText } from "./ProviderVerification";
+import { ProviderCatalogPicker, type CatalogChoice, type CatalogSave, type CatalogSubmission } from "./ProviderCatalogPicker";
 import { Eye, EyeOff, Files } from "lucide-react";
 import { lazy, memo, Suspense, startTransition, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Check, CheckCircle2, ChevronDown, ChevronUp, CircleDollarSign, ExternalLink, Languages, ListChecks, Loader2, Monitor, MoreHorizontal, PanelBottom, Play, Power, RefreshCw, SlidersHorizontal, Trash2, Volume2 } from "lucide-react";
@@ -69,7 +71,7 @@ import {
 import { SessionExperienceSettings } from "./SessionExperienceSettings";
 import { SettingsField, SettingsSection } from "./SettingsForm";
 import { SettingsExperienceProvider, SettingsFeedback, SettingsSubpageHeader, useSettingsDraft, useSettingsExperience } from "./SettingsExperience";
-import { normalizeStatusBarItems, type StatusBarItemId } from "../lib/statusBarItems";
+import { normalizeStatusBarItems, statusBarItemLabel, type StatusBarItemId } from "../lib/statusBarItems";
 import { normalizeToolApprovalMode } from "../lib/types";
 import {
   comboFromKeyboardEvent,
@@ -160,7 +162,7 @@ function SettingsPanelContent({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
-  const [modelApplication, setModelApplication] = useState<import("../lib/types").ModelSettingsResult | null>(null);
+  const [modelApplication, setModelApplication] = useState<ModelSettingsResult | null>(null);
   const modelApplicationSeq = useRef(0);
   const settingsLoadSeq = useRef(0);
   const settingsApplySeq = useRef(0);
@@ -295,7 +297,7 @@ function SettingsPanelContent({
 
   // apply runs a mutation, re-reads settings, and refreshes the topbar/model.
   const pendingSettingsApplies = useRef(0);
-  const apply = useCallback(async (fn: () => Promise<unknown>) => {
+  const apply = useCallback(async (fn: () => Promise<unknown>, refreshed?: (view: SettingsView | null) => void) => {
     const seq = ++settingsApplySeq.current;
     pendingSettingsApplies.current += 1;
     setBusy(true);
@@ -318,7 +320,10 @@ function SettingsPanelContent({
       if (typeof result === "string" && result.trim()) {
         setWarning(result.trim());
       }
-      announce("success", isModelSettingsResult(result) && result.application !== "applied" ? t("settings.models.savedPending") : undefined);
+      refreshed?.(next);
+      const state = isModelSettingsResult(result) ? result.application : undefined;
+      if (!refreshed) announce("success", state === "pending" ? t("settings.models.savedPending")
+        : state === "failed" ? t("settings.models.savedApplyFailed") : undefined);
       return true;
     } catch (e) {
       if (seq !== settingsApplySeq.current) return false;
@@ -609,7 +614,7 @@ function settingsTabPageTitle(id: SettingsTab, t: ReturnType<typeof useT>): stri
 type SectionProps = {
   s: SettingsView;
   busy: boolean;
-  apply: (fn: () => Promise<unknown>) => Promise<boolean>;
+  apply: (fn: () => Promise<unknown>, refreshed?: (view: SettingsView | null) => void) => Promise<boolean>;
 };
 
 type ModelsSectionProps = SectionProps & {
@@ -1269,39 +1274,6 @@ function normalizeCloseBehavior(mode: string | undefined): CloseBehavior {
 type StatusBarStyle = "icon" | "text";
 function normalizeStatusBarStyle(style: string | undefined): StatusBarStyle {
   return style === "text" ? "text" : "icon";
-}
-
-function statusBarItemLabel(id: StatusBarItemId, t: ReturnType<typeof useT>): string {
-  switch (id) {
-    case "workspace":
-      return t("settings.statusBarItem.workspace");
-    case "cache":
-      return t("status.cacheLabel");
-    case "cache_avg":
-      return t("status.cacheAvgLabel");
-    case "session_tokens":
-      return t("status.sessionTokensLabel");
-    case "turn_tokens":
-      return t("status.turnTokensLabel");
-    case "turn_tps":
-      return t("status.tpsLabel");
-    case "turn_output_tokens":
-      return t("status.outputTokensLabel");
-    case "turn_cache_tokens":
-      return t("status.cacheTokensLabel");
-    case "turn_cost":
-      return t("status.turnCostLabel");
-    case "session_turns":
-      return t("status.sessionTurnsLabel");
-    case "context":
-      return t("status.ctxLabel");
-    case "compact":
-      return t("status.compactLabel");
-    case "cost":
-      return t("status.costLabel");
-    case "balance":
-      return t("status.balanceLabel");
-  }
 }
 
 function closeBehaviorLabel(mode: CloseBehavior, t: ReturnType<typeof useT>): string {
@@ -2373,7 +2345,8 @@ function proxyModeLabel(mode: ProxyMode, t: ReturnType<typeof useT>): string {
 
 export function ProvidersSection({ s, busy, apply, onboarding, focusProvider, focusRequestId, onOnboardingComplete, onOnboardingStart }: SectionProps & { onboarding?: boolean; focusProvider?: string; focusRequestId?: number; onOnboardingComplete?: () => void; onOnboardingStart?: () => Promise<void> }) {
   const t = useT();
-  const { requestLeave } = useSettingsExperience();
+  const { requestLeave, announce } = useSettingsExperience();
+  const setupText = useProviderSetupText();
   const handledFocus = useRef("");
   const existingConnection = s.providers.find(p => p.added);
   const [editing, setEditing] = useState<string | null>(() => onboarding ? existingConnection?.name ?? null : null);
@@ -2389,20 +2362,56 @@ export function ProvidersSection({ s, busy, apply, onboarding, focusProvider, fo
   }, [focusProvider, focusRequestId, s.providers, requestLeave]);
   const [startingConversation, setStartingConversation] = useState(false);
   const startingConversationRef = useRef(false);
-  const startUsing = async (provider: ProviderView) => {
+  const startUsing = async (provider: ProviderView, selectedModel?: string) => {
     if (startingConversationRef.current || !provider.added || !providerIsConfigured(provider) || !provider.models.length) return;
     startingConversationRef.current = true;
     setStartingConversation(true);
     try {
-      const model = providerDefaultModel(provider.default, provider.models);
-      if (await apply(() => saveModelSettings(s, {kind: "preference", field: "default", ref: `${provider.name}/${model}`}))) {
+      const model = selectedModel || providerDefaultModel(provider.default, provider.models);
+      if (!provider.models.includes(model)) return;
+      let ready = false;
+      const saved = await apply(async () => {
+        const result = await saveModelSettings(s, {kind: "preference", field: "default", ref: `${provider.name}/${model}`});
+        ready = result.application !== "failed" && result.application !== "pending";
+        return result;
+      });
+      if (saved && ready) {
         if (onOnboardingStart) await onOnboardingStart();
         else onOnboardingComplete?.();
       }
+    } catch {
+      announce("error", setupText.startFailed);
     } finally {
       startingConversationRef.current = false;
       setStartingConversation(false);
     }
+  };
+  const revealConnection = (name: string) => {
+    setRevealedProvider(name || null);
+    setEditing(name || null);
+    setAdding(null);
+  };
+  const connectPreset = async ({ presetId, key, baseURL, protocol, model, verify }: CatalogSubmission): Promise<CatalogSave | void> => {
+    const saved: { receipt?: ModelSettingsResult; view?: SettingsView | null } = {};
+    const ok = await apply(async () => {
+      const receipt = await saveModelSettings(s, {kind: "connection_add", presetId, key, baseURL, protocol, initialModel: model || undefined});
+      saved.receipt = receipt;
+      return receipt;
+    }, view => { saved.view = view; });
+    if (!saved.receipt?.persisted) return;
+    const { addedConnections = [], revision } = saved.receipt;
+    if (!ok || !saved.view) return { model, revision };
+    // A concurrent settings edit or a recovered receipt without connection
+    // IDs must not redirect the probe to an existing provider.
+    const candidates = saved.view?.modelSettingsFingerprint === revision
+      ? saved.view?.providers.filter(p => p.added && addedConnections.includes(p.name)) ?? [] : [];
+    const selected = candidates.find(p => p.models.length && (!model || p.models.includes(model)));
+    if (!verify) {
+      revealConnection(selected?.name ?? candidates[0]?.name ?? "");
+      return;
+    }
+    const provider = selected && providerIsConfigured(selected) ? selected : undefined;
+    return { provider, model: model || (provider ? providerDefaultModel(provider.default, provider.models) : ""), revision };
   };
   const [fetchingProviders, setFetchingProviders] = useState<Set<string>>(() => new Set());
   const fetchGate = useMemo(createLatestRequestGate, []);
@@ -2631,18 +2640,14 @@ export function ProvidersSection({ s, busy, apply, onboarding, focusProvider, fo
           <AddProviderPanel
             mode={adding}
             kinds={s.providerKinds}
-            officialProviders={s.officialProviders}
             providerPresets={s.providerPresets}
-            busy={busy}
+            busy={busy || startingConversation}
             onMode={setAdding}
-            onCancel={() => onboarding ? onOnboardingComplete?.() : setAdding(null)}
-            onAddOfficial={(kind, key, baseURL, format) => apply(() => saveModelSettings(s, {kind: "connection_add", name: s.providers.find(p => officialProviderKind(p) === kind)?.name ?? "deepseek-flash", key, baseURL, protocol: format})).then(saved => { if (saved) setAdding(null); })}
-            onAddPreset={(id, key, baseURL, format) => apply(() => saveModelSettings(s, {kind: "connection_add", presetId: id, key, baseURL, protocol: format})).then(saved => { if (saved) setAdding(null); })}
-            onViewPresetConflict={(providerName) => {
-              setRevealedProvider(providerName);
-              setEditing(providerName);
-              setAdding(null);
-            }}
+            onCancel={() => setAdding(null)}
+            revision={s.modelSettingsFingerprint}
+            onStart={onboarding ? startUsing : undefined}
+            onAddPreset={connectPreset}
+            onViewPresetConflict={revealConnection}
             onResetPreset={(id) => apply(() => saveModelSettings(s, {kind: "preset_reset", presetId: id})).then(saved => { if (saved) setAdding(null); })}
             onAddCustom={(pv, key) => apply(() => saveProvider(pv, key ?? "", true)).then(saved => { if (!saved) throw new Error(t("settings.saveFailedKeepDraft")); setAdding(null); })}
           />
@@ -2754,92 +2759,65 @@ type ProviderModelDraft = {
 };
 
 type AddProviderMode = null | "official" | "custom";
-type OfficialProviderKind = "deepseek";
-
-const OFFICIAL_PROVIDER_CHOICES: Array<{ kind: OfficialProviderKind; labelKey: DictKey; descKey: DictKey; keyEnv: string }> = [
-  { kind: "deepseek", labelKey: "settings.addProvider.official.deepseek", descKey: "settings.addProvider.official.deepseekDesc", keyEnv: "DEEPSEEK_API_KEY" },
-];
-
-type ProviderTemplateChoice =
-  | { id: string; source: "official"; kind: OfficialProviderKind; label: string; description: string; keyEnv: string; added: boolean; keySet: boolean }
-  | {
-    id: string; source: "preset"; presetID: string; label: string; description: string; keyEnv: string;
-    added: boolean; status: ProviderPresetStatus; statusProviderNames: string[]; missingProviderNames: string[]; keySet: boolean;
-    recommended: boolean; billingMode: string; displayGroup: string; displaySection: string;
-    displayTier: string; routeKind: string; optional: boolean; displayOrder: number;
-  };
 
 export function AddProviderPanel({
   mode,
   kinds,
-  officialProviders,
   providerPresets,
   busy,
   onMode,
   onCancel,
-  onAddOfficial,
   onAddPreset,
+  revision,
+  onStart,
   onViewPresetConflict,
   onResetPreset,
   onAddCustom,
 }: {
-  mode: AddProviderMode; kinds: string[]; officialProviders: ProviderView[];
+  mode: AddProviderMode; kinds: string[];
   providerPresets: ProviderPresetView[];
   busy: boolean;
   onMode: (mode: AddProviderMode) => void;
   onCancel: () => void;
-  onAddOfficial: (kind: OfficialProviderKind, key: string, baseURL?: string, format?: string) => Promise<void>;
-  onAddPreset: (id: string, key: string, baseURL?: string, format?: string) => Promise<void>;
+  revision?: string;
+  onStart?: (provider: ProviderView, model: string) => Promise<void>;
+  onAddPreset: (submission: CatalogSubmission) => Promise<CatalogSave | void>;
   onViewPresetConflict: (providerName: string) => void;
   onResetPreset: (id: string) => Promise<void>;
   onAddCustom: (p: ProviderView, key?: string) => void | Promise<void>;
 }) {
   const t = useT();
+  // Always use the curated two-model preset. Cloning a pre-existing
+  // deepseek-flash connection would silently discard the Pro selection.
+  const official = providerPresets.find(preset => preset.id === "deepseek-chat");
   const choices: CatalogChoice[] = [
-    ...OFFICIAL_PROVIDER_CHOICES.map(choice => {
-      const provider = officialProviders.find(p => officialProviderKind(p) === choice.kind);
-
-      return {
-        id: `official:${choice.kind}`,
-        catalog: { brandId: "deepseek", brandLabel: "DeepSeek", region: "global", product: "api", format: "anthropic", baseUrl: "https://api.deepseek.com/anthropic" },
-        keyEnv: provider?.apiKeyEnv || choice.keyEnv, keySet: Boolean(provider?.keySet),
-        models: providerPresets.find(p => p.id === "deepseek-chat")?.models ?? ["deepseek-flash", "deepseek-v4-pro"],
-        canAdd: true, status: "available",
-        statusLabel: "",
-        actionLabel: t("settings.addProvider.confirm"),
-      };
-    }),
-    ...providerPresets.map(preset => {
-      const choice: ProviderTemplateChoice = {
-        id: `preset:${preset.id}`, source: "preset", presetID: preset.id,
-        label: preset.label, description: preset.description, keyEnv: preset.keyEnv,
-        added: preset.added, status: normalizeProviderPresetStatus(preset.status, preset.added),
-        statusProviderNames: asArray(preset.statusProviderNames), missingProviderNames: asArray(preset.missingProviderNames),
-        keySet: preset.keySet, recommended: Boolean(preset.recommended), billingMode: preset.billingMode ?? "",
-        displayGroup: preset.displayGroup ?? "", displaySection: preset.displaySection ?? "",
-        displayTier: preset.displayTier ?? "", routeKind: preset.routeKind ?? "", optional: Boolean(preset.optional), displayOrder: preset.displayOrder ?? 0,
-      };
-      return {
-        id: choice.id, label: preset.label,
-        // Older hosts can omit the additive catalog field; their presets remain usable.
-        catalog: catalogForPreset(preset),
-        keyEnv: preset.keyEnv, keySet: preset.keySet, models: preset.models,
-        canAdd: true, status: "available",
-        statusLabel: "", actionLabel: t("settings.addProvider.confirm"),
-        conflictName: undefined,
-      };
-    }),
+    {
+      id: "deepseek-chat",
+      catalog: official ? catalogForPreset(official) : {
+        brandId: "deepseek", brandLabel: "DeepSeek", region: "global",
+        product: "api", format: "openai", baseUrl: "https://api.deepseek.com/v1",
+      },
+      keyEnv: "DEEPSEEK_API_KEY", requiresKey: true,
+      models: official?.models ?? ["deepseek-flash", "deepseek-v4-pro"],
+      canAdd: true, status: "available", statusLabel: "",
+    },
+    ...providerPresets.filter(preset => preset.id !== "deepseek-chat").map(preset => ({
+      id: preset.id, label: preset.label, catalog: catalogForPreset(preset),
+      keyEnv: preset.keyEnv, requiresKey: preset.requiresKey, models: preset.models,
+      canAdd: true, status: "available", statusLabel: "",
+    })),
   ];
   const { requestLeave } = useSettingsExperience();
   return <div className="provider-add-panel">
-    <SettingsSubpageHeader className="provider-add-panel__head" title={t("settings.addProvider.chooseTitle")} description={t("settings.catalog.hint")} onBack={onCancel} backLabel={t("settings.connections.back")} mode="action" />
-    <SettingsOptions className="provider-add-segmented" role="tablist" aria-label={t("settings.addProvider.chooseTitle")}>
-      <button type="button" role="tab" aria-selected={mode === "official"} className="provider-add-segmented__item" disabled={busy} onClick={() => requestLeave(() => onMode("official"))}>{t("settings.addProvider.officialChoice")}</button>
-      <button type="button" role="tab" aria-selected={mode === "custom"} className="provider-add-segmented__item" disabled={busy} onClick={() => requestLeave(() => onMode("custom"))}>{t("settings.addProvider.customChoice")}</button>
-    </SettingsOptions>
-    {mode === "official" && <ProviderCatalogPicker choices={choices} busy={busy}
-      onConnect={(id, key, baseURL, format) => { if (id.startsWith("official:")) void onAddOfficial("deepseek", key, baseURL, format); else void onAddPreset(id.slice(7), key, baseURL, format); }}
-      onView={onViewPresetConflict} onReset={id => { if (id.startsWith("preset:")) void onResetPreset(id.slice(7)); }} />}
+    <SettingsSubpageHeader className="provider-add-panel__head" title={t("settings.addProvider.chooseTitle")}
+      onBack={onCancel} backLabel={t("settings.connections.back")} mode="action" actions={
+        <SettingsOptions className="provider-add-segmented" role="tablist" aria-label={t("settings.addProvider.chooseTitle")}>
+          <button type="button" role="tab" aria-selected={mode === "official"} className="provider-add-segmented__item" disabled={busy} onClick={() => requestLeave(() => onMode("official"))}>{t("settings.addProvider.officialChoice")}</button>
+          <button type="button" role="tab" aria-selected={mode === "custom"} className="provider-add-segmented__item" disabled={busy} onClick={() => requestLeave(() => onMode("custom"))}>{t("settings.addProvider.customChoice")}</button>
+        </SettingsOptions>
+      } />
+    {mode === "official" && <ProviderCatalogPicker choices={choices} busy={busy} revision={revision} onStart={onStart}
+      onConnect={onAddPreset} onView={onViewPresetConflict} onReset={id => void onResetPreset(id)} />}
     {mode === "custom" && <ProviderEditor kinds={kinds} busy={busy} onCancel={onCancel} onSave={onAddCustom} />}
   </div>;
 }
@@ -3674,7 +3652,8 @@ export function ProviderEditor({
   const saveGeneration = useRef(0);
   latestDraftSnapshot.current = draftSnapshot;
   const dirty = draftSnapshot !== savedSnapshot;
-  const onboardingReady = Boolean(onOnboardingStart && initial?.added && providerIsConfigured(initial) && initial.models.length && !dirty);
+  const savedProvider = initial?.added && providerIsConfigured(initial) && initial.models.length && !dirty ? initial : null;
+  const onboardingReady = Boolean(onOnboardingStart && savedProvider);
   const conversationModel = onboardingReady ? providerDefaultModel(initial!.default, initial!.models) : undefined;
   const startConversation = async () => {
     if (!onboardingReady || busy) return;
@@ -3682,6 +3661,10 @@ export function ProviderEditor({
     try { await onOnboardingStart?.(); }
     catch (error) { setFetchFallback(String((error as Error)?.message ?? error)); }
   };
+  const verification = savedProvider && <SavedProviderVerification
+    key={JSON.stringify([savedProvider.name, savedProvider.apiKeyEnv, savedProvider.baseUrl, savedProvider.kind, savedProvider.default, savedProvider.modelCatalogFingerprint])}
+    provider={savedProvider} model={providerDefaultModel(savedProvider.default, savedProvider.models)}
+    busy={busy || fetchingModels} onStart={onOnboardingStart ? startConversation : undefined} onLater={onOnboardingLater} />;
   const isNewCustomProvider = !initial;
   const editorCatalog = useMemo(() => {
     if (initial?.catalog) return initial.catalog;
@@ -4108,17 +4091,8 @@ export function ProviderEditor({
       {!onOnboardingStart ? serviceCapabilities : null}
       {advancedFields}
       </div>
-      {onboardingReady ? <div data-provider-onboarding className="provider-editor-footer provider-onboarding-footer">
-        <div className="provider-onboarding-footer__status" role="status">
-          <CheckCircle2 size={22} aria-hidden="true" />
-          <div><strong>{t("onboarding.saved")}</strong><span>{t("onboarding.startWithModel", { model: conversationModel! })}</span></div>
-        </div>
-        <div className="provider-onboarding-footer__actions">
-          {onOnboardingLater && <button type="button" className="provider-onboarding-footer__later" disabled={busy} onClick={onOnboardingLater}>{t("onboarding.later")}</button>}
-          <button type="button" className="btn btn--primary" disabled={busy || fetchingModels} onClick={() => void startConversation()}>{t("onboarding.finishAndStart")}</button>
-        </div>
-      </div> : <div className="prov-card__actions provider-editor-footer">
-        <span role="status">{t(dirty ? "settings.models.unsaved" : "settings.models.saved")}</span>
+      {onboardingReady ? verification : <div className="prov-card__actions provider-editor-footer">
+        {verification || <span role="status">{t(dirty ? "settings.models.unsaved" : "settings.models.saved")}</span>}
         <button className="btn btn--small" onClick={() => draftGuard.leave(onCancel)} disabled={busy}>
           {t("common.cancel")}
         </button>

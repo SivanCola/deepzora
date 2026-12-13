@@ -1,21 +1,25 @@
 # Desktop model settings
 
-Open **Settings → Models → Access**, or choose **Manage models** from the chat model menu.
+[中文](MODEL_SETTINGS.zh-CN.md)
 
-Settings fills the application window. Use **Back to workspace** to return to the same workspace; reopening settings remembers the last category during this app session. Escape closes a child dialog or menu, but does not exit the settings page.
-
-Select a saved provider in the left column to edit its connection and models. Switching providers keeps open forms' drafts. **Save** applies the form; **Cancel** discards it. Closing settings discards unsaved forms.
+Open **Settings → Providers** or choose **Manage models** in the chat model menu.
+Use **Back to workspace** to leave settings. If edits are pending, the app offers to keep editing or discard them. Forms with a separate save action can also offer to save before leaving. Leaving never triggers a connection test.
 
 ## Add a provider
 
-- **Recommended presets:** open the compact selector and search by name. Select a preset, enter its API key, then add it. Installed/conflicting presets retain their status. Products with several protocol routes remain grouped; individual routes are available under advanced route settings.
-- **Custom provider:** enter a name, protocol, Base URL, and key. The form previews the request URL. Special gateway paths can use **Override request URL** under compatibility settings; it takes precedence over Base URL. Existing exact URLs and legacy Chat URLs retain their request behavior.
+Use **Back to connections** to see other providers. **Back to workspace** closes settings.
 
-An empty key field on an existing provider keeps the saved credential. Use the separate clear-key action to remove it.
+1. Choose a recommended preset and the model to use. **Advanced settings** contains the protocol and service URL. Review the destination before sending a test.
+2. Enter this connection’s own API key. An existing provider's saved key stays with that provider. Services that support unauthenticated local use can be verified without a key.
+3. **Save only** remembers the selected model for this connection. It keeps your global default and sends no test prompt. When a required key is missing, **Save and configure later** leaves the connection unavailable until configured.
+4. **Save and verify** stores the new connection and sends a short, tool-free request using the selected model. A provider may charge for the request. A failed check keeps the form available. **Retry verification** tests the same connection. **Edit connection** opens its saved settings.
+5. During first-time setup, select **Start conversation** after verification to make this model the default and open the conversation. Verification alone never starts a conversation.
+
+For a custom provider, enter a name, protocol, Base URL and models. **Override request URL** takes precedence over Base URL. After saving, use **Verify connection** on the saved provider. Editing a connection clears its verification state. Leaving its key field blank preserves the existing key. Use the clear-key action to remove it.
 
 ## Save and apply
 
-Model settings can be saved before startup finishes, after startup fails, or with no active session. Saving does not create a session or send a model request.
+Model settings can be saved before startup finishes, after startup fails, or with no active session. Saving alone does not create a session or send a test prompt. Some presets discover available models during setup. Verification and application to running sessions have separate status messages.
 
 | Setting | When it takes effect |
 | --- | --- |

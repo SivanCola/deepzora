@@ -2,6 +2,212 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.0.11",
+      "releaseId": "0.0.11",
+      "baseVersion": "0.0.11",
+      "previousRelease": "0.0.10",
+      "date": "2026-12-13",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "desktop": "v0.0.11"
+      },
+      "title": {
+        "en": "Find past conversations and review changes in one click",
+        "zh": "找回历史会话，一键审阅改动"
+      },
+      "summary": {
+        "en": "Search past conversations by title or summary, verify a model before starting a chat and open changed files directly from the conversation.",
+        "zh": "输入 # 即可按标题或摘要查找历史会话。新连接可以先验证模型再开始对话，点击会话右上角的改动统计就能查看文件清单。"
+      },
+      "surfaces": [
+        "desktop",
+        "site"
+      ],
+      "guides": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Connect a model",
+            "zh": "接入模型服务"
+          },
+          "body": {
+            "en": "Choose a model, check the service address and verify the connection. A Chinese edition is linked at the top.",
+            "zh": "了解如何选择模型、核对服务地址和验证连接。页面顶部可切换至中文。"
+          },
+          "href": "https://github.com/SivanCola/deepzora/blob/desktop-v0.0.11/docs/MODEL_SETTINGS.md"
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "fixed",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Search beyond the 50 most recent conversations",
+            "zh": "搜到第 50 条以后的会话"
+          },
+          "body": {
+            "en": "Type # in the composer to search eligible conversations in this workspace. Results highlight matching text and show up to 50 conversations per page. Use Page Up or Page Down to change pages and Enter to insert a reference.",
+            "zh": "在输入框键入 #，即可检索当前工作区中所有可引用会话。结果会高亮匹配文字，每页最多 50 条。用 Page Up、Page Down 翻页，按回车插入引用。"
+          },
+          "refs": [
+            215
+          ]
+        },
+        {
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Verify the model you selected",
+            "zh": "先验证模型，再开始对话"
+          },
+          "body": {
+            "en": "Each new connection has its own API key. Save it for later or choose Save and verify. If the check fails, retry the same connection without creating a duplicate.",
+            "zh": "新连接的密钥独立保存。可选择稍后配置，也可以点击「保存并验证」。验证失败后可直接重试，不会重复创建连接。"
+          },
+          "refs": [
+            215
+          ]
+        }
+      ],
+      "changes": {
+        "new": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Open Session stats",
+              "zh": "查看会话统计"
+            },
+            "body": {
+              "en": "The status bar shows the workspace and available context usage by default. Open Session stats for costs, token usage and other available metrics. Existing custom layouts are preserved.",
+              "zh": "底栏默认显示工作区和可用的上下文用量。打开「会话统计」可查看费用、令牌用量等详细数据。已有的自定义显示项和顺序会保留。"
+            },
+            "refs": [
+              215
+            ]
+          }
+        ],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Open changed files directly",
+              "zh": "从改动统计直达文件清单"
+            },
+            "body": {
+              "en": "Click the file or line counts to review session and workspace changes. Close the panel to resume editing your draft. Session status has its own button and prioritizes approvals and blocked tasks.",
+              "zh": "点击文件数或增删行数，即可审阅本会话和工作区的改动。关闭面板后可继续编辑草稿。独立的「会话状态」入口会优先提示待审批和阻塞事项。"
+            },
+            "refs": [
+              215
+            ]
+          },
+          {
+            "targets": [
+              "site"
+            ],
+            "title": {
+              "en": "Choose an installer on the website",
+              "zh": "在官网选择安装包"
+            },
+            "body": {
+              "en": "The redesigned bilingual website introduces Desktop and AI Team and groups downloads by operating system and processor.",
+              "zh": "新版中英文官网介绍了桌面端和 AI 团队功能，下载区按操作系统和处理器架构提供安装包。"
+            },
+            "refs": [
+              213
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Retry an interrupted search",
+              "zh": "历史读取失败时保留检索词"
+            },
+            "body": {
+              "en": "A failed read is now distinct from an empty search. Retry with your query intact. Switching workspaces cancels the previous lookup.",
+              "zh": "读取失败时会显示重试操作，检索词会保留。切换工作区时会取消上一次查询，避免显示旧结果。"
+            },
+            "refs": [
+              215
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Update Desktop and its bundled tools together",
+            "zh": "桌面端与内置工具一同更新"
+          },
+          "body": {
+            "en": "Use the in-app updater or download the installer for your platform. Starting with v0.0.11, bundled tools ship with Desktop. The standalone CLI, npm and Homebrew remain at their previous releases.",
+            "zh": "请使用应用内更新或在官网下载对应安装包。从 v0.0.11 起，内置工具随桌面端一起升级。独立 CLI、npm 和 Homebrew 保留历史版本。"
+          },
+          "refs": [
+            212
+          ]
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose the Windows installer",
+            "zh": "选择 Windows 安装包"
+          },
+          "body": {
+            "en": "Choose the x64 or ARM64 Setup.exe installer with a Certum Authenticode signature. The Windows ZIP files contain migration instructions for older clients.",
+            "zh": "请选择带有 Certum Authenticode 签名的 x64 或 ARM64 版 Setup.exe 安装包。Windows ZIP 文件仅包含旧版客户端的迁移说明。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Check the destination before verifying",
+            "zh": "验证前核对服务地址"
+          },
+          "body": {
+            "en": "Save and verify sends a short request to the selected model. Your provider may charge for it. Choose Save only to store the connection without sending a test prompt.",
+            "zh": "「保存并验证」会向所选模型发送一条简短请求，服务商可能计费。选择「仅保存」可保存配置，不发送测试提示词。"
+          },
+          "refs": [
+            215
+          ]
+        }
+      ],
+      "contributors": [],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/desktop-v0.0.11",
+        "compare": "https://github.com/SivanCola/deepzora/compare/desktop-v0.0.10...desktop-v0.0.11",
+        "download": "https://deepzora.app/#download"
+      }
+    },
+    {
       "version": "0.0.10",
       "releaseId": "0.0.10",
       "baseVersion": "0.0.10",

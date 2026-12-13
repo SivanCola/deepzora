@@ -157,7 +157,7 @@
       "kind": "command",
       "name": "ApplyModelSettings",
       "detail": "(change ModelSettingsChange) ModelSettingsResult",
-      "location": "desktop/model_settings_api.go:86",
+      "location": "desktop/model_settings_api.go:88",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -414,6 +414,14 @@
       "name": "CancelSessionForTab",
       "detail": "(tabID string) (control.CancelReceipt, error)",
       "location": "desktop/turn_runtime_api.go:46",
+      "class": "keep-business",
+      "owner": "hostrpc desktop/invoke"
+    },
+    {
+      "kind": "command",
+      "name": "CancelSessionReferenceRead",
+      "detail": "(requestID string)",
+      "location": "desktop/session_references.go:103",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1101,7 +1109,7 @@
       "kind": "command",
       "name": "GetModelSettingsApplication",
       "detail": "() ModelSettingsResult",
-      "location": "desktop/model_settings_api.go:503",
+      "location": "desktop/model_settings_api.go:510",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1109,7 +1117,7 @@
       "kind": "command",
       "name": "GetModelSettingsRequest",
       "detail": "(requestID string) ModelSettingsResult",
-      "location": "desktop/model_settings_api.go:242",
+      "location": "desktop/model_settings_api.go:249",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1574,6 +1582,14 @@
       "name": "ListProjectTopics",
       "detail": "(req ProjectTopicPageRequest) (ProjectTopicPage, error)",
       "location": "desktop/session_topic_list.go:4",
+      "class": "keep-business",
+      "owner": "hostrpc desktop/invoke"
+    },
+    {
+      "kind": "command",
+      "name": "ListSessionReferencesForTarget",
+      "detail": "(target ComposerTarget, requestID string) (SessionReferenceList, error)",
+      "location": "desktop/session_references.go:41",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2933,7 +2949,7 @@
       "kind": "command",
       "name": "RetryModelSettingsApplication",
       "detail": "(tabID string) ModelSettingsResult",
-      "location": "desktop/model_settings_api.go:570",
+      "location": "desktop/model_settings_api.go:577",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },

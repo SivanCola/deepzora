@@ -1,7 +1,8 @@
 // Exercise the production shell with a fresh, isolated home, including layout
-// restoration across normal quits. No real credentials or model requests.
+// restoration across normal quits. All verification requests stay on loopback.
 // node desktop/packaging/first-launch-smoke.mjs <Deepzora.app> <evidence-dir>
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
@@ -20,6 +21,31 @@ mkdirSync(output, { recursive: true });
 mkdirSync(home, { recursive: false });
 writeFileSync(join(home, "config.toml"), `[desktop]\nlanguage = "zh"\ntheme = "${theme}"\ntheme_style = "graphite"\ncheck_updates = false\ntelemetry = false\nmetrics = false\n`);
 const env = packagedSmokeEnv(process.env, home);
+for (const name of Object.keys(env)) if (/_API_KEY$|^DEEPZORA_CONNECTION_/i.test(name)) delete env[name];
+const probes = [];
+const service = createServer(async (req, res) => {
+  if (req.method !== "POST" || req.url !== "/v1/chat/completions") {
+    res.writeHead(404).end();
+    return;
+  }
+  let data = "";
+  for await (const chunk of req) data += chunk;
+  const body = JSON.parse(data);
+  const expected = probes.length < 2 ? "local-test-only" : "local-test-edited-key";
+  probes.push({ model: body.model, ownKey: req.headers.authorization === `Bearer ${expected}`, tools: !!body.tools });
+  if (probes.length === 1) {
+    res.writeHead(401, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: { message: "Check the API key" } }));
+    return;
+  }
+  res.writeHead(200, { "Content-Type": "text/event-stream" });
+  res.end('data: {"choices":[{"delta":{"content":"OK"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n');
+});
+await new Promise((resolve, reject) => {
+  service.once("error", reject);
+  service.listen(0, "127.0.0.1", resolve);
+});
+const endpoint = `http://127.0.0.1:${service.address().port}/v1`;
 const executable = join(bundle, "Contents/MacOS/Deepzora");
 let application;
 let page;
@@ -77,7 +103,12 @@ try {
   await page.locator(".first-launch-welcome__connect").click();
   await page.locator(".provider-catalog").waitFor();
   await shot("02-connect-model");
-  pass("connection action opens the existing model-access setup");
+  const backToList = page.locator(".provider-add-panel__head .settings-back-button");
+  assert.match(await backToList.innerText(), /返回连接列表/);
+  await backToList.click();
+  await page.locator(".provider-empty__actions button").first().click();
+  await page.locator(".provider-catalog").waitFor();
+  pass("setup returns to the connection list independently of leaving settings");
   await page.locator("#management-back").click();
   await page.locator(".first-launch-welcome").waitFor();
   // Observe the real renderer -> service -> native folder-picker dispatch.
@@ -141,10 +172,34 @@ try {
   await page.locator(".provider-catalog").waitFor();
   await page.locator(".provider-catalog__brand").filter({ hasText: "DeepSeek" }).click();
   const catalog = page.locator(".provider-catalog__detail");
-  if (!options.includes("--official-visual")) await catalog.locator(".provider-catalog__url-control input").fill("http://127.0.0.1:9/v1");
-  await catalog.locator('input[type="password"]').fill("local-test-only");
+  if (options.includes("--official-visual")) await shot("06-official-preset");
+  const advanced = catalog.locator(".provider-catalog__advanced");
+  assert.equal(await advanced.getAttribute("open"), null);
+  await catalog.locator('button[id$="-model"]').click();
+  await page.locator('.settings-select-menu [data-value="deepseek-v4-pro"]').click();
+  await advanced.locator("summary").click();
+  await catalog.locator(".provider-catalog__url-control input").fill(endpoint);
+  await advanced.locator("summary").click();
+  const credential = catalog.locator('input[type="password"]');
+  await credential.fill("local-test-only");
   await shot("06-key-entered");
-  await catalog.locator(".btn--primary").click();
+  const saveVerify = catalog.locator(".btn--primary");
+  assert.equal(probes.length, 0);
+  await saveVerify.click();
+  await catalog.locator(".settings-feedback--error").waitFor();
+  assert.equal(probes.length, 1);
+  assert.equal(await credential.inputValue(), "local-test-only");
+  assert.equal(await page.locator(".provider-connections__item").count(), 1);
+  await saveVerify.click();
+  await catalog.locator(".settings-feedback--success").waitFor();
+  assert.deepEqual(probes, Array(2).fill({ model: "deepseek-v4-pro", ownKey: true, tools: false }));
+  assert.equal(await page.locator(".provider-connections__item").count(), 1);
+  assert.equal(await credential.inputValue(), "");
+  const savedConnection = (await invoke("Settings")).providers.find(provider => provider.added && provider.keySet);
+  assert.equal(savedConnection?.default, "deepseek-v4-pro", "the new connection remembers the verified model");
+  await shot("06-verification-success");
+  pass("failed verification retains the draft and retry verifies the same new connection with the selected model");
+  await catalog.locator(".provider-catalog__result .btn:not(.btn--primary)").click();
   const activeDetail = page.locator('.provider-connections__detail > div:not([hidden])');
   const completion = activeDetail.locator(".provider-onboarding-footer");
   await completion.waitFor();
@@ -160,6 +215,10 @@ try {
   await activeDetail.locator(".provider-editor-footer .btn--primary").click();
   await completion.waitFor();
   await activeDetail.locator(".provider-key-saved").waitFor();
+  assert.equal(probes.length, 2, "saving changes alone cannot trigger another verification");
+  await completion.locator(".btn--primary").click();
+  await completion.locator(".settings-feedback--success").waitFor();
+  assert.deepEqual(probes[2], { model: "deepseek-flash", ownKey: true, tools: false });
   const contrasts = await page.evaluate(() => {
     const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1;
     const ctx = canvas.getContext("2d");
@@ -253,5 +312,7 @@ try {
   if (page && !page.isClosed()) await shot("failure").catch(() => {});
   throw error;
 } finally {
+  service.close();
+  service.closeAllConnections();
   if (application) await quit();
 }

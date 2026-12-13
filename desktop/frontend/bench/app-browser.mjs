@@ -2,6 +2,7 @@
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyDesktopExperience } from "./desktop-experience.mjs";
 import { startPreviewServer } from "./vite-preview-server.mjs";
 import { newSessionButton, selectSession } from "./app-page-actions.mjs";
 
@@ -73,7 +74,21 @@ try {
   assert(await page.getByRole('tab', { name: 'Overview', exact: true }).count() === 1,
     'workspace panel opens one Overview tab');
   await page.locator('.workspace-changes-badge').click();
+  await page.getByRole('tab', { name: 'Changes', exact: true, selected: true }).waitFor();
   const statusPanel = page.getByRole('dialog', { name: 'Session status', exact: true });
+  assert(!await statusPanel.isVisible(), 'one click on the line counts opens the Changes dock directly');
+  const scopes = page.locator(".workspace-change-scope");
+  await scopes.nth(1).waitFor();
+  assert(await scopes.count() === 2, "review shows the session and working tree together");
+  await scopes.first().locator(".workspace-change").first().click();
+  await page.locator(".workspace-preview__body").getByText("old line", { exact: true }).first().waitFor();
+  await page.locator(".workspace-changes-badge").click();
+  await scopes.nth(1).waitFor();
+  assert(await scopes.count() === 2, "review returns from a selected diff to the full change list");
+  await dockToggle.click();
+  await page.waitForFunction(() => document.activeElement?.id === 'composer-input');
+  assert(await composer.inputValue() === 'layout-owned draft', 'closing review returns to the original draft');
+  await page.locator('.conversation-status-trigger').click();
   await statusPanel.waitFor();
   assert((await statusPanel.innerText()).includes('Environment / Git')
     && (await statusPanel.innerText()).includes('Background terminals')
@@ -187,6 +202,7 @@ try {
     'ordinary source-bound send and native Stop preserve Composer identity and restore writable readiness');
   assert(pageErrors.length === 0, `layout replay emits no page errors (${pageErrors.length})`);
 
+  await verifyDesktopExperience(browser, `http://127.0.0.1:${port}`);
   process.stdout.write("app browser lifecycle gate passed\n");
 } finally {
   await browser.close();

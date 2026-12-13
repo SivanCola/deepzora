@@ -32,7 +32,7 @@ export function ConversationBackgroundJobs({ tabId, jobs, readOnly, onCancelJob 
     } catch (failure) { if (current.current) setError(String(failure instanceof Error ? failure.message : failure)); }
     finally { if (current.current) setBusy(""); }
   };
-  return <details open className="conversation-status-section">
+  return <details open={jobs.length > 0 || !!output || !!error} className="conversation-status-section">
     <summary>{t("conversationStatus.terminals")} <span>{jobs.length}</span></summary>
     <div className="conversation-status-section__body">
       {jobs.length === 0 && <p className="conversation-status-note">{t("conversationStatus.noJobs")}</p>}

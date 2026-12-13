@@ -31,6 +31,7 @@ import type {
   SessionHistoryContentChunk,
   SessionMutationResult,
   SessionRef,
+  SessionReferenceList,
   SessionSelector,
   ComposerTarget,
   WorkspaceSessionPage,
@@ -50,7 +51,7 @@ import { makeMockBlankProjectBindings, type BlankProjectBindings } from "./blank
 import { t } from "./i18n";
 import { makeMockForkBindings, withMockHistoryIds } from "./mockForkWorktree";
 import { makeMockWorktreeMergeBindings } from "./worktreeMergeMock";
-import { providerIsConfigured, providerRequiresKey, removeProviderAccessesForMock } from "./providerModels";
+import { providerEndpointAllowsMissingKey, providerIsConfigured, providerRequiresKey, removeProviderAccessesForMock } from "./providerModels";
 import { DEFAULT_STATUS_BAR_ITEMS } from "./statusBarItems";
 import { registerTrustedThemeBackgroundURLs } from "./themePack";
 import { modeForPlan, normalizeCollaborationMode, normalizeMode, normalizeToolApprovalMode } from "./types";
@@ -338,6 +339,8 @@ export interface AppBindings extends AttachmentBindings, SessionExportBindings, 
   ForkWorktreeForTab(tabID: string, turn: number): Promise<import("./forkWorktree").ForkWorktreeResultView>;
     SummarizeFromForTab(tabID: string, turn: number): Promise<void>;
     SummarizeUpToForTab(tabID: string, turn: number): Promise<void>;
+  ListSessionReferencesForTarget(target: ComposerTarget, requestID: string): Promise<SessionReferenceList>;
+  CancelSessionReferenceRead(requestID: string): Promise<void>;
   ListSessions(): Promise<SessionMeta[]>;
   ListSessionsForTab(tabID: string): Promise<SessionMeta[]>;
   PreviewSession(path: string): Promise<HistoryMessage[]>;
@@ -1092,8 +1095,8 @@ function mockProviderPresetViews(): ProviderPresetView[] {
     status: "available",
     statusProviderNames: [],
     keySet: false,
-    requiresKey: true,
-    configured: false,
+    requiresKey: mockCatalogs[template.id]?.region !== "local",
+    configured: mockCatalogs[template.id]?.region === "local",
   }));
 }
 
@@ -1901,7 +1904,14 @@ function makeMockApp(): MockAppBindings {
     return byModel?.ref ?? trimmed;
   };
   const mockModelLabel = (ref: string): string => mockModelCatalog.find((model) => model.ref === mockModelRef(ref))?.model ?? ref.split("/").pop() ?? ref;
-  const mockTabModelRef = (tab?: TabMeta): string => mockModelRef(tab?.label ?? "");
+  const mockModelsForTab = (tab?: TabMeta): ModelInfo[] => {
+    const current = mockModelRef(tab?.label ?? "");
+    const connections = settings.providers.filter(p => p.added && providerIsConfigured(p) && p.apiKeyEnv?.startsWith("DEEPZORA_CONNECTION_"));
+    const models = connections.flatMap(p => p.models.map(model => ({
+      ref: `${p.name}/${model}`, model, provider: p.name, displayName: p.displayName,
+    })));
+    return [...mockModelCatalog, ...models].map(model => ({ ...model, current: model.ref === current }));
+  };
   let mockTerminalSessions: TerminalSessionView[] = [];
   const mockTerminalOutput = new Map<string, string>();
   const mockTerminalTabIDs = new Map<string, string>();
@@ -2494,6 +2504,10 @@ function makeMockApp(): MockAppBindings {
       const { rebindMockSessionTab } = await import("./bridgeMockSessionNavigation");
       const localTab = mockTabs.find((candidate) => candidate.active) ?? mockTabs[0];
       const rebound = rebindMockSessionTab(ref, localTab, mockProjectTreeForDisplay(), globalWorkspaceRoot, mockTopicRunsInScenario);
+      // Manual creation records the new default on its reserved tab. Opening
+      // that session reuses a surface, not the previous surface's model.
+      const destination = mockTabs.find(tab => tab.sessionId === ref.sessionId && tab.id !== rebound.id);
+      if (destination) rebound.label = destination.label;
       rebound.teamAgentId=mockTeamSessionAgents.get(ref.sessionId);
       rebound.teamGroupId=undefined;
       mockTabs = mockTabs.map((tab) => tab.id === rebound.id ? rebound : { ...tab, active: false });
@@ -2872,6 +2886,14 @@ function makeMockApp(): MockAppBindings {
           return out;
         },
         }),
+    async ListSessionReferencesForTarget(target) {
+      return {
+        sessions: sessions.filter(s => !s.current && !s.deletedAt && s.path !== `session-id:${target.session?.sessionId}`)
+          .map(s => ({ ...s, turnsState: s.turnsState ?? "valid" })),
+        incomplete: false,
+      };
+    },
+    async CancelSessionReferenceRead() {},
     async ListSessions() {
       return sessions.map((s) => ({ ...s }));
     },
@@ -3781,13 +3803,11 @@ function makeMockApp(): MockAppBindings {
     },
         async Models() {
           const active = mockTabs.find((tab) => tab.active) ?? mockTabs[0];
-          const current = mockTabModelRef(active);
-          return mockModelCatalog.map((model) => ({ ...model, current: model.ref === current }));
+          return mockModelsForTab(active);
         },
         async ModelsForTab(tabID) {
           const tab = mockTabs.find((item) => item.id === tabID) ?? mockTabs.find((item) => item.active) ?? mockTabs[0];
-          const current = mockTabModelRef(tab);
-          return mockModelCatalog.map((model) => ({ ...model, current: model.ref === current }));
+          return mockModelsForTab(tab);
         },
         async SetModel(name) {
           setMockTabModel(undefined, name);
@@ -4059,10 +4079,21 @@ function makeMockApp(): MockAppBindings {
       p.keySet = Boolean(value.trim());
       return "";
     },
-    async AddProviderConnectionWithOptions(_presetID: string, sourceName: string, key: string, baseURL: string, kind: string) {
-      const source = settings.providers.find(p => p.name === sourceName);
-      if (!source) throw new Error("Connection template unavailable in preview");
-      settings.providers.push({...source, kind:kind || source.kind, baseUrl:baseURL || source.baseUrl, requestUrl:"", modelsUrl:"", name:`${source.name}-${crypto.randomUUID()}`, builtIn:false, added:true, apiKeyEnv:`DEEPZORA_CONNECTION_${crypto.randomUUID().replaceAll("-", "")}_KEY`, keySet:Boolean(key.trim())});
+    async AddProviderConnectionWithOptions(presetID: string, sourceName: string, key: string, baseURL: string, kind: string) {
+      const preset = mockProviderPresetTemplates.find(p => p.id === presetID);
+      const sources = preset ? preset.providers ?? [preset.provider] : settings.providers.filter(p => p.name === sourceName);
+      if (!sources.length) throw new Error("Connection template unavailable in preview");
+      for (const source of sources) {
+        const url = baseURL || source.baseUrl;
+        const requiresKey = !providerEndpointAllowsMissingKey(new URL(url).hostname);
+        settings.providers.push({
+          ...source, kind: kind || source.kind, baseUrl: url, requestUrl: "", modelsUrl: "",
+          name: `${source.name}-${crypto.randomUUID()}`, displayName: preset?.label ?? source.displayName ?? source.name,
+          builtIn: false, added: true, headers: undefined,
+          apiKeyEnv: `DEEPZORA_CONNECTION_${crypto.randomUUID().replaceAll("-", "")}_KEY`,
+          requiresKey, keySet: !!key.trim(), configured: !requiresKey || !!key.trim(),
+        });
+      }
       return "";
     },
     async AddProviderConnectionWithURL(_presetID: string, sourceName: string, key: string, baseURL: string) {
