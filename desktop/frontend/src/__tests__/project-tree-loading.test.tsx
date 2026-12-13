@@ -116,7 +116,8 @@ async function search(value: string) {
   });
   await flush();
 }
-async function mount(withGroups = false, withSessions = false, onTopicsChanged?: () => Promise<void>) {
+async function mount(withGroups = false, withSessions = false, onTopicsChanged?: () => Promise<void>,
+  navigation: Partial<Pick<React.ComponentProps<typeof ProjectTree>, "onOpenTopic" | "searchExpanded">> = {}) {
   mountID++;
   revision = 1; calls = []; intercept = undefined; snapshotFailure = null; visibleProjects = projects; releasedSnapshots.length = 0; removedWorkspaces.length = 0;
   rows = Object.fromEntries(roots.map((path, i) => [path, Array.from({ length: 12 }, (_, n) => topic(`${i ? "B" : "A"}-${n}`, path))]));
@@ -124,7 +125,9 @@ async function mount(withGroups = false, withSessions = false, onTopicsChanged?:
   groups = withGroups ? [{ id: "feature", title: "Feature", sessionKeys: [] }] : [];
   resetProjectTreeRuntimeWindowLimits(); localStorage.clear();
   root = createRoot(container);
-  await act(async () => root.render(<LocaleProvider><ToastProvider><ProjectTree activeScope="project" activeWorkspaceRoot={roots[0]} onOpenTopic={() => {}} onAddProject={async () => {}} onTopicsChanged={onTopicsChanged} /></ToastProvider></LocaleProvider>));
+  await act(async () => root.render(<LocaleProvider><ToastProvider><ProjectTree activeScope="project"
+    activeWorkspaceRoot={roots[0]} onOpenTopic={() => {}} onAddProject={async () => {}}
+    onTopicsChanged={onTopicsChanged} {...navigation} /></ToastProvider></LocaleProvider>));
   await flush(); await advance();
 }
 async function unmount() { await act(async () => root.unmount()); }
@@ -137,6 +140,31 @@ function deferred<T>() {
 
 mock.timers.enable({ apis: ["setTimeout", "Date"] });
 try {
+  const opened: string[] = [];
+  await mount(false, false, undefined, {
+    searchExpanded: false, onOpenTopic: (_scope, _root, id) => { opened.push(id); },
+  });
+  const pointerClick = async (detail: number) => { await act(async () => {
+    container.querySelector(".project-tree__topic-main")!.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, detail }));
+  }); };
+  await pointerClick(1);
+  await pointerClick(2);
+  await advance();
+  assert.deepEqual(opened, [], "double-click rename cannot open the session");
+  await pointerClick(1);
+  await click(".project-shortcuts__buttons button");
+  await advance();
+  const shortcut = container.querySelectorAll<HTMLButtonElement>(".project-shortcuts__item")[1];
+  await act(async () => shortcut.click());
+  assert.deepEqual(opened, ["A-1"], "a recent session supersedes a pending tree click");
+  await click(".project-tree__topic-main");
+  assert.deepEqual(opened, ["A-1", "A-0"], "keyboard activation does not wait for a pointer double click");
+  await pointerClick(1);
+  await unmount();
+  await advance();
+  assert.deepEqual(opened, ["A-1", "A-0"], "unmounted tree retires pending navigation");
+  console.log("  PASS  keyboard navigation, recent shortcuts and rename share one session opening path");
+
   await mount(false, true);
   await act(async () => container.querySelector(".project-tree__topic-main")!.dispatchEvent(new dom.window.MouseEvent("contextmenu", { bubbles: true, clientX: 30, clientY: 30 })));
   await flush();

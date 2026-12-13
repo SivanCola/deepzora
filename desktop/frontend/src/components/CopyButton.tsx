@@ -60,12 +60,15 @@ export function CopyButton({
   className,
   label,
   showInlineLabel = true,
+  menuAction,
 }: {
   text?: string;
   getText?: () => string | Promise<string>;
   className?: string;
   label?: string;
   showInlineLabel?: boolean;
+  /** Keep focus while resolving an asynchronous menu copy. */
+  menuAction?: { onCopied: () => void };
 }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
@@ -91,6 +94,10 @@ export function CopyButton({
       if (epoch !== epochRef.current) return;
       await writeClipboardText(value);
       if (epoch !== epochRef.current) return;
+      if (menuAction) {
+        menuAction.onCopied();
+        return;
+      }
       setCopied(true);
       if (timerRef.current != null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
@@ -110,15 +117,18 @@ export function CopyButton({
         copied ? "copybtn--copied" : "",
         className ?? "",
       ].filter(Boolean).join(" ")}
-      onClick={copy}
-      disabled={pending}
+      onClick={pending ? undefined : copy}
+      role={menuAction ? "menuitem" : undefined}
+      tabIndex={menuAction ? -1 : undefined}
+      aria-disabled={menuAction && pending ? true : undefined}
+      disabled={pending && !menuAction}
       aria-busy={pending}
       aria-label={stateLabel}
       title={stateLabel}
       type="button"
     >
       {copied ? <Check size={13} /> : <Copy size={13} />}
-      {showInlineLabel && (
+      {menuAction ? <span role="status">{stateLabel}</span> : showInlineLabel && (
         <span className="copybtn__label-inline">{stateLabel}</span>
       )}
     </button>

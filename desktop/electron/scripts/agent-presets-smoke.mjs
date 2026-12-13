@@ -148,12 +148,17 @@ try {
   check("project scope writes to the workspace and delete removes the selected definition");
   await page.screenshot({ path: join(home, "preset-settings.png") });
   await composer();
+  const options = page.getByRole("button", { name: "Session options", exact: true });
+  await options.click();
   await page.getByRole("button", { name: "Agent preset: Default", exact: true }).click();
   await page.getByRole("menuitemradio", { name: /Native reviewer/ }).click();
   await page.getByRole("button", { name: "Agent preset: Native reviewer", exact: true }).waitFor();
   list = await invoke(page, "ListAgentPresets", [tab.id]);
   assert.equal(list.current, "native-reviewer");
   assert.equal(list.locked, false);
+  await options.click();
+  assert.equal(await options.getAttribute("aria-expanded"), "false");
+  assert.match(await options.getAttribute("aria-description"), /Native reviewer/u);
   check("composer selection publishes the preset through the real Go controller");
   await page.locator("#composer-input").fill("Native preset first turn");
   await page.locator(".composer__btn--send").click();
@@ -161,6 +166,7 @@ try {
   await page.getByText("PRESET_NATIVE_REPLY", { exact: true }).first().waitFor();
   await until(async () => !(await invoke(page, "ListTabs")).find(item => item.id === tab.id)?.running);
   const locked = page.getByRole("button", { name: /^(Agent preset|智能体预设): Native reviewer · (Locked|已锁定)$/ });
+  await options.click();
   await locked.waitFor();
   assert.equal(await locked.isDisabled(), true);
   const first = requests[0];

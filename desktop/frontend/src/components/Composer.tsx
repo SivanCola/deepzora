@@ -6,7 +6,7 @@ import { ArgMenu } from "./ArgMenu";
 import { SessionReferencePicker } from "./SessionReferencePicker";
 import { VirtualMenu } from "./VirtualMenu";
 import {
-  MessageSquare, Folder, FileText, Plus, X, Brain, Square, Search, CornerDownRight, ArrowUp,
+  MessageSquare, Folder, FileText, Plus, X, Square, Search, CornerDownRight, ArrowUp,
 } from "lucide-react";
 import { PAST_CHATS_MENU_ITEM, useComposerReferences } from "./useComposerReferences";
 import { dirEntryMenuLabel } from "./FileReferenceMenu";
@@ -15,12 +15,11 @@ import { TeamPrivateHeader } from "./TeamPrivateIdentity";
 import { COMPOSER_MIN_HEIGHT, composerMaxHeight, useComposerLayout } from "./useComposerLayout";
 import { RichComposerInput, type RichComposerChangeOrigin } from "./RichComposerInput";
 import { ContextMenu } from "./ContextMenu";
-import { AgentPresetChoice } from "./AgentPresetChoice";
+import { useComposerOptions } from "./useComposerOptions";
 import { Tooltip } from "./Tooltip";
 import { PermissionPresetChoice } from "./PermissionPresetChoice";
 import { ContextWindowRing } from "./ContextWindowRing";
 import { useAppNavigationStore } from "../store/appNavigation";
-import { ComposerChoice } from "./ComposerChoice";
 import type { ComposerProps } from "./composerTypes";
 import { useComposerSession } from "./useComposerSession";
 import { useComposerSurfaces } from "./useComposerSurfaces";
@@ -76,12 +75,13 @@ export function Composer(props: ComposerProps) {
   const turnStatus = useComposerStatus({ session, surfaces, draft });
   const layout = useComposerLayout({ session, surfaces, draft, turnStatus });
   const controls = createComposerControls({ session, surfaces, draft, inbox });
+  const options = useComposerOptions(session, controls);
 
   const {
     decisionPending, heroMode, tabId, savedInput, draftKey, running, t, inboxSessionPath, disabled,
     readOnly, turnId, finishing, runtimeState, pinnedFiles, retry, now, pendingFollowup, workspaceContext,
-    teamMember, maintenanceActive, sessionKey, agentPreset, agentPresetLocked, transientDismissSignal,
-    setAgentPresetPending, goalModeOn, activeGoal, permissionPreset, workspaceScopeKey,
+    teamMember, maintenanceActive, sessionKey, transientDismissSignal,
+    goalModeOn, activeGoal, permissionPreset, workspaceScopeKey,
     fullAccessConfirmationKey, collaborationMode, suspendedByDecision, context, turnCost, turnRateBand,
     currency, cacheHitTokens, cacheMissTokens, balance, modelLabel, ready, onSwitchModel, locale,
     authentication,
@@ -126,8 +126,8 @@ export function Composer(props: ComposerProps) {
   } = layout;
   const {
     composerPlaceholder, composerMetaClass, chooseApprovalMode, taskModeTooltipLabel, stopGoalMode,
-    chooseTaskMode, taskModeTriggerLabel, TaskModeIcon, taskModeLabel, hasEffort, effortLabel,
-    currentEffort, chooseEffortLevel, effortLevels, submitUnavailableHint, submitTooltip, submitBlocked,
+    chooseTaskMode, taskModeTriggerLabel, TaskModeIcon, taskModeLabel,
+    submitUnavailableHint, submitTooltip, submitBlocked,
   } = controls;
 
   return (
@@ -237,6 +237,7 @@ export function Composer(props: ComposerProps) {
         <span className="composer-pending-receipt__text" title={pendingFollowup.display}>{pendingFollowup.display}</span>
         <span>{t("runtime.unconfirmed")}</span>
       </div>}
+      {options.panel}
       <div className={`composer-workspace-frame${workspaceContext ? " composer-workspace-frame--context" : " composer-workspace-frame--plain"}`}>
       {workspaceContext && running && !waitingPrompt && !retry?.recovery?.waiting && !finishing && !runtimeState.unknown ? (
         <span className="composer-glowring" aria-hidden="true"><i /></span>
@@ -423,11 +424,7 @@ export function Composer(props: ComposerProps) {
         />
         <div className={composerMetaClass}>
           <div className="composer-meta__params">
-            {tabId && !teamMember && <div className="composer-meta__control composer-meta__control--agent-preset">
-              <AgentPresetChoice key={`agent-preset-${tabId}:${sessionKey ?? ""}`} tabId={tabId} sessionKey={sessionKey}
-                current={agentPreset} locked={agentPresetLocked} running={running} disabled={disabled || readOnly || decisionPending}
-                dismissSignal={transientDismissSignal} onPendingChange={setAgentPresetPending} />
-            </div>}
+            {options.heroPreset}
             {!heroMode && (
               <div className="composer-meta__control composer-meta__control--content">
                 <Tooltip label={t("composer.contentMenuTitle")} disabled={contentMenuOpen}>
@@ -494,15 +491,8 @@ export function Composer(props: ComposerProps) {
                 useAppNavigationStore.getState().setSettingsFocus({ target: "model-access" });
                 useAppNavigationStore.getState().setSettingsTarget("models");
               }} /></Suspense>
-              {hasEffort && !heroMode && <div className="composer-effort-control">
-                <ComposerChoice key={`effort-${tabId}`} label={effortLabel(currentEffort)}
-                  ariaLabel={`${t("status.effortTitle")}: ${effortLabel(currentEffort)}`}
-                  icon={<Brain size={16} />} showChevron
-                  value={currentEffort} disabled={disabled || readOnly || running} dismissSignal={transientDismissSignal}
-                  onPick={chooseEffortLevel}
-                  options={effortLevels.map(level => ({ value: level, label: effortLabel(level) }))} />
-              </div>}
             </div>
+            {options.trigger}
             <div className={`composer-toolbar-send${submitUnavailableHint ? " composer-toolbar-send--unavailable" : ""}`}>
               {running && !finishing && !runtimeState.unknown && (
                 <Tooltip label={t("composer.stop")}>

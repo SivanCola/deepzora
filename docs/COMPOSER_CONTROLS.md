@@ -22,10 +22,16 @@ Queue-item editing retains its separate conflict handling.
 
 ## Controls
 
-Use the **+** menu to attach content or enable Plan or Goal mode. Deepzora uses
-one standard execution behavior; there is no delivery-quality selector or
-mode chip. Permission remains a separate Read only/Workspace write/Full access menu. Model and
-reasoning effort have independent selectors; unsupported models hide effort.
+Use the **+** menu to attach content or enable Plan or Goal mode. The permission
+menu offers Read only, Workspace write and Full access. Pick a model near Send.
+
+Select **Session options** (the sliders icon) beside the model. The panel above
+the input shows your [agent preset](AGENT_PRESETS.md) and **Reasoning effort**
+when the model supports it.
+A dot marks a custom preset or a manual effort choice. Hover over the icon or
+focus it with the keyboard to check the current values. Press `Esc` to close
+the active menu, then again to close the options panel. Your draft stays in place.
+
 The status bar no longer repeats the model name. Its turn cost uses two decimal
 places; detailed cost values retain their existing precision.
 

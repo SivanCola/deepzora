@@ -2,6 +2,8 @@ import { invalidateSharedQuery } from "../lib/queryCoalesce";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { captureListReadAnchor, restoreListReadAnchor, type ListReadAnchor } from "../lib/listReadAnchor";
 import { ProjectTreeSessionBadges } from "./ProjectTreeSessionBadges";
+import { useProjectSessionOpening } from "./useProjectSessionOpening";
+import { ProjectShortcuts } from "./ProjectShortcuts";
 import { sessionLifecycleFences } from "../lib/sessionLifecycleFences";
 import { projectSessionIdentity, projectSessionRowKey } from "../lib/projectSessionIdentity";
 import type { CSSProperties, DragEvent as ReactDragEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from "react";
@@ -15,7 +17,7 @@ import { releaseReadSnapshot } from "../lib/readSnapshot";
 import { sessionCatalogNotice } from "../lib/sessionCatalogPresentation";
 import { sessionTitleErrorKey, sessionTitleTarget } from "../lib/sessionTitleOperation";
 import { useSessionTitleOperation } from "../lib/useSessionTitleOperation";
-import { isRuntimeSessionNode, isTopicNode, loadWorkbenchSortMode, mergeIncompleteProjectTopicPage, mergeProjectTopicPage, projectTreeDedupedExactTime, projectTreeEventAffectsFolder, projectTreeFolderDisclosure, projectTreeRevisionIsFresh, projectTreeShellChildren, projectTreeShellSignature, projectTreeShouldApplyShellSnapshot, projectTreeShouldRenderTopicActions, projectTreeShouldSuppressOpenForRename, projectTreeTopicArchiveBlocked, projectTreeTopicHasUnreadActivity, projectTreeTopicMenuOffersPin, projectTreeTopicMetaLine, projectTreeTopicOpenRequest, projectTreeTopicPageIsFresh, projectTreeWithoutSession, projectTreeWithoutTopic, projectTreeWithSessionTitle, projectTreeWithTopicTitle, topicActivityDateLabel, topicActivityLabel, topicIsActive, topicStatus, topicStatusLabel, topicUnknownTimeLabel, WORKBENCH_SORT_KEY, type ProjectTreePendingTopicOpen, type WorkbenchSortMode } from "../lib/projectTreeTopic";
+import { isRuntimeSessionNode, isTopicNode, loadWorkbenchSortMode, mergeIncompleteProjectTopicPage, mergeProjectTopicPage, projectTreeDedupedExactTime, projectTreeEventAffectsFolder, projectTreeFolderDisclosure, projectTreeRevisionIsFresh, projectTreeShellChildren, projectTreeShellSignature, projectTreeShouldApplyShellSnapshot, projectTreeShouldRenderTopicActions, projectTreeTopicArchiveBlocked, projectTreeTopicHasUnreadActivity, projectTreeTopicMenuOffersPin, projectTreeTopicMetaLine, projectTreeTopicOpenRequest, projectTreeTopicPageIsFresh, projectTreeWithoutSession, projectTreeWithoutTopic, projectTreeWithSessionTitle, projectTreeWithTopicTitle, topicActivityDateLabel, topicActivityLabel, topicIsActive, topicStatus, topicStatusLabel, topicUnknownTimeLabel, WORKBENCH_SORT_KEY, type WorkbenchSortMode } from "../lib/projectTreeTopic";
 export * from "../lib/projectTreeTopic";
 import { arrangeWorkbenchTree, splitPinnedProjectTree, type PinnedTreeSections } from "../lib/projectTreePresentation";
 export * from "../lib/projectTreePresentation";
@@ -193,30 +195,6 @@ export function ProjectTree({
     sessionErrorMessage: (error) => t(sessionTitleErrorKey(error)),
   });
   const applyRuntimeProjection = useProjectTreeRuntimeProjection(setTree, currentArchiveTombstones);
-  const clickTimerRef = useRef<ProjectTreePendingTopicOpen | null>(null);
-  useEffect(() => {
-    const invalidatePendingOpen = (event: Event) => {
-      const pending = clickTimerRef.current;
-      if (!pending) return;
-      const target = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-topic-open-key]") : null;
-      if (event.type === "click" && target?.dataset.topicOpenKey === pending.rowKey) return;
-      const keyEvent = event as globalThis.KeyboardEvent;
-      if (event.type === "keydown" && !keyEvent.metaKey && !keyEvent.ctrlKey && keyEvent.key !== "Escape") return;
-      clearTimeout(pending.timer);
-      clickTimerRef.current = null;
-    };
-    document.addEventListener("click", invalidatePendingOpen, true);
-    document.addEventListener("keydown", invalidatePendingOpen, true);
-    return () => {
-      document.removeEventListener("click", invalidatePendingOpen, true);
-      document.removeEventListener("keydown", invalidatePendingOpen, true);
-    };
-  }, []);
-  useEffect(() => {
-    return () => {
-      if (clickTimerRef.current !== null) clearTimeout(clickTimerRef.current.timer);
-    };
-  }, []);
   const manuallyCollapsedRef = useRef(manuallyCollapsed);
   const updateManuallyCollapsed = useCallback((updater: (prev: Set<string>) => Set<string>) => {
     setManuallyCollapsed((prev) => {
@@ -1167,6 +1145,8 @@ export function ProjectTree({
 
   useProjectTreeFrontendDiagnostics(projectTreeDiagnosticSnapshot);
 
+  const sessionOpening = useProjectSessionOpening(onOpenTopic, markNodeRead, currentArchiveTombstones);
+
   const renderNode = (node: ProjectNode | null | undefined, depth: number, section: "pinned" | "projects" = "projects", isVisible = true) => {
     if (!node) return null;
     const key = projectNodeKey(node, depth);
@@ -1293,14 +1273,7 @@ export function ProjectTree({
       const shortcutIndex = showShortcutBadges && isVisible && topicIndexRef.current < 9 ? topicIndexRef.current + 1 : 0;
       if (shortcutIndex > 0) topicIndexRef.current++;
       // Collect visible topics in render order for shortcut navigation
-      if (openRequest && isVisible) {
-        visibleTopicsCollectorRef.current.push({
-          scope: openRequest.scope,
-          workspaceRoot: openRequest.workspaceRoot,
-          topicId: openRequest.topicId,
-          sessionPath: openRequest.sessionPath,
-        });
-      }
+      if (openRequest && isVisible) visibleTopicsCollectorRef.current.push(openRequest);
       const topicDrag = organization.topicRow(node, section === "pinned" || isSessionNode || Boolean(query || menuNodeKey || editingTopic || dragProjectRoot || creatingProject));
       const row = (
         <div
@@ -1312,27 +1285,14 @@ export function ProjectTree({
           <button
             type="button"
             className="project-tree__topic-main"
+            aria-current={active ? "page" : undefined}
             data-topic-open-key={key}
             title={title}
             style={{ paddingLeft: 14 + depth * 16 }}
-            onClick={() => {
+            onClick={event => {
               if (!openRequest) return;
-              const nextClick = { rowKey: key, canRename: !isSessionNode };
-              const pending = clickTimerRef.current;
-              if (pending !== null) {
-                clearTimeout(pending.timer);
-                clickTimerRef.current = null;
-                if (projectTreeShouldSuppressOpenForRename(pending, nextClick)) return;
-              }
-              const timer = setTimeout(() => {
-                if (clickTimerRef.current?.timer !== timer) return;
-                clickTimerRef.current = null;
-                void Promise.resolve()
-                  .then(() => onOpenTopic(openRequest.scope, openRequest.workspaceRoot, openRequest.topicId, openRequest.sessionPath))
-                  .then(() => markNodeRead(node))
-                  .catch((error) => showToast(String(error), "error"));
-              }, 200);
-              clickTimerRef.current = { ...nextClick, timer };
+              if (event.detail === 0) void sessionOpening.open(node);
+              else sessionOpening.schedule(node, { rowKey: key, canRename: !isSessionNode });
             }}
             onKeyDown={(event) => {
               if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
@@ -1342,10 +1302,7 @@ export function ProjectTree({
             onDoubleClick={(event) => {
               if (isSessionNode) return;
               event.stopPropagation();
-              if (clickTimerRef.current !== null && clickTimerRef.current.rowKey === key) {
-                clearTimeout(clickTimerRef.current.timer);
-                clickTimerRef.current = null;
-              }
+              sessionOpening.cancel();
               startRenameTopic(node, label);
             }}
           >
@@ -1771,6 +1728,7 @@ export function ProjectTree({
           <button
             type="button"
             className="project-tree__folder-main"
+            aria-current={projectActive ? "location" : undefined}
             title={scope === "global" ? t("workspace.defaultHint") : undefined}
             style={{ paddingLeft: 8 + depth * 16 }}
             onClick={() => {
@@ -2078,6 +2036,12 @@ export function ProjectTree({
       )}
       {compactTopics ? (
         <>
+          {!searchVisible && <ProjectShortcuts
+            key={JSON.stringify([activeNavigationKey, activeSessionPath, activeScope, activeWorkspaceRoot])}
+            activeSessionPath={activeSessionPath} activeTopicId={activeTopicId}
+            refreshKey={`${catalogStatus.revision}:${refreshSignal}`}
+            tree={tree} activeScope={activeScope} activeWorkspaceRoot={activeWorkspaceRoot}
+            excluded={currentArchiveTombstones} onChoose={sessionOpening.open} />}
           {renderProjectHeader("workbench")}
           {searchBox}
           <div className="project-tree__list project-tree__list--workbench">

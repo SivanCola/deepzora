@@ -1,5 +1,5 @@
 import { createContext, lazy, Suspense, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { FileText, Globe, GitBranch, PackageOpen, Search, Terminal, Users, Wrench, X } from "lucide-react";
+import { ChevronUp, FileText, Globe, GitBranch, PackageOpen, Search, Terminal, Users, Wrench, X } from "lucide-react";
 import { TeamDelivery } from "./TeamDelivery";
 import { ErrorMessage } from "./ErrorMessage";
 import { TeamAvatar } from "./TeamAvatar";
@@ -17,7 +17,7 @@ import { AssistantMessage, UserMessage } from "./Message";
 import { CopyButton } from "./CopyButton";
 import { ExtensionCard } from "./ExtensionCard";
 import { Tooltip } from "./Tooltip";
-import { formatMessageClock, TurnTimePanel, TurnUsagePanel } from "./TurnStats";
+import { formatMessageClock, TurnStatsPanel } from "./TurnStats";
 import { ReasoningRow } from "./harness-chat/ReasoningRow";
 import { TurnProcessNodeView } from "./harness-chat/TurnProcessNodeView";
 import { ContextInjectionRow } from "./harness-chat/ContextInjectionRow";
@@ -45,7 +45,8 @@ function useProcessVisibility(source: ChatSource, node: ChatNode | undefined) {
   const subscribe = useCallback((listener: () => void) => source.subscribeNode(processKey, listener), [source, processKey]);
   const snapshot = useCallback(() => {
     const process = source.getNodeSnapshot(processKey);
-    if (process?.kind !== "process" || !process.collapsed || !key) return "visible";
+    if (process?.kind !== "process" || !process.foldable || !key) return "visible";
+    if (!process.collapsed) return key === process.collapseAt ? "processEnd" : "visible";
     if (process.members.includes(key)) return "hidden";
     return kind === "assistant" ? "answer" : "visible";
   }, [source, processKey, key, kind]);
@@ -140,7 +141,18 @@ const ChatNodeSeat = memo(function ChatNodeSeat({ source, nodeKey, loader, scrol
     case "tail": body = <ChatTurnTail node={node} source={source} actions={actions} loader={loader} tabId={tabId} />; break;
   }
   return <div className="chat-node" data-chat-anchor-key={node.key} data-chat-turn={node.turnKey} data-chat-kind={node.kind}
-    data-turn-process-answer={visibility === "answer" || undefined}>{body&&(node.kind==="user"||node.kind==="assistant")&&<ChatSpeaker speaker={node.item.speaker??(node.kind==="assistant"?assistantSpeaker:undefined)}/>}{body}</div>;
+    data-turn-process-answer={visibility === "answer" || undefined}>
+    {visibility === "processEnd" && <button type="button" className="chat-process-close" onClick={event => {
+      const headings = event.currentTarget.closest(".chat-column")?.querySelectorAll<HTMLButtonElement>("[data-turn-process]");
+      const heading = Array.from(headings ?? []).find(el => el.dataset.turnProcess === node.turnKey);
+      scroll.beforeChange();
+      heading?.focus({ preventScroll: true });
+      source.toggleProcess(node.turnKey);
+    }}><ChevronUp size={15} aria-hidden="true" />{t("chat.hideProcess")}</button>}
+    {body && (node.kind === "user" || node.kind === "assistant") &&
+      <ChatSpeaker speaker={node.item.speaker ?? (node.kind === "assistant" ? assistantSpeaker : undefined)} />}
+    {body}
+  </div>;
 });
 
 function ChatSpeaker({speaker}:{speaker:Item["speaker"]}) {
@@ -326,11 +338,10 @@ function ChatTurnTail({ node, source, actions, loader, tabId }: { node: Extract<
         onClick={reason || !target || !create ? undefined : () => create(target)}
       ><GitBranch aria-hidden="true" /></button>
     </Tooltip>}
-    {answer!.item.turnUsage && answer!.item.turnUsage.totalTokens > 0 && <TurnUsagePanel usage={answer!.item.turnUsage} />}
-    {(answer!.item.turnDurationMs ?? answer!.item.workDurationMs) != null && <TurnTimePanel
-      durationMs={(answer!.item.turnDurationMs ?? answer!.item.workDurationMs)!}
+    <TurnStatsPanel usage={answer!.item.turnUsage}
+      durationMs={answer!.item.turnDurationMs ?? answer!.item.workDurationMs}
       tokensPerSecond={answer!.item.tokensPerSecond}
-    />}
+    />
     {answer!.item.createdAt != null && <time className="chat-actions__time" dateTime={new Date(answer!.item.createdAt).toISOString()}>{formatMessageClock(answer!.item.createdAt)}</time>}
   </div>}
   </div>;

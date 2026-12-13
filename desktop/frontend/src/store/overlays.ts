@@ -14,7 +14,6 @@ export type OverlayState = {
   // contract as paletteSessions).
   paletteExtensionActions: ExtensionActionView[];
   shortcutsOpen: boolean;
-  topicExportOpen: boolean;
   sidebarSearchOpen: boolean;
   sidebarSearchFocusSignal: number;
   transientOverlayDismissSignal: number;
@@ -25,7 +24,6 @@ export type OverlayState = {
   setPaletteSessions: Dispatch<SetStateAction<SessionMeta[]>>;
   setPaletteExtensionActions: Dispatch<SetStateAction<ExtensionActionView[]>>;
   setShortcutsOpen: Dispatch<SetStateAction<boolean>>;
-  setTopicExportOpen: Dispatch<SetStateAction<boolean>>;
   setSidebarSearchOpen: Dispatch<SetStateAction<boolean>>;
   setSidebarSearchFocusSignal: Dispatch<SetStateAction<number>>;
   setTransientOverlayDismissSignal: Dispatch<SetStateAction<number>>;
@@ -39,7 +37,6 @@ export const useOverlayStore = create<OverlayState>((set) => ({
   paletteSessions: [],
   paletteExtensionActions: [],
   shortcutsOpen: false,
-  topicExportOpen: false,
   sidebarSearchOpen: false,
   sidebarSearchFocusSignal: 0,
   transientOverlayDismissSignal: 0,
@@ -50,7 +47,6 @@ export const useOverlayStore = create<OverlayState>((set) => ({
   setPaletteSessions: (update) => set((s) => ({ paletteSessions: applySetState(s.paletteSessions, update) })),
   setPaletteExtensionActions: (update) => set((s) => ({ paletteExtensionActions: applySetState(s.paletteExtensionActions, update) })),
   setShortcutsOpen: (update) => set((s) => ({ shortcutsOpen: applySetState(s.shortcutsOpen, update) })),
-  setTopicExportOpen: (update) => set((s) => ({ topicExportOpen: applySetState(s.topicExportOpen, update) })),
   setSidebarSearchOpen: (update) => set((s) => ({ sidebarSearchOpen: applySetState(s.sidebarSearchOpen, update) })),
   setSidebarSearchFocusSignal: (update) => set((s) => ({ sidebarSearchFocusSignal: applySetState(s.sidebarSearchFocusSignal, update) })),
   setTransientOverlayDismissSignal: (update) => set((s) => ({ transientOverlayDismissSignal: applySetState(s.transientOverlayDismissSignal, update) })),

@@ -55,7 +55,7 @@ function press(target: Element, key: string) {
   target.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 }
 
-console.log("\ntopicbar direct session actions and export navigation");
+console.log("\ntopicbar session menu, copy, export and keyboard navigation");
 const rootElement = document.getElementById("root")!;
 const root = createRoot(rootElement);
 const calls: string[] = [];
@@ -63,11 +63,11 @@ Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
   writeText: async (value: string) => { calls.push(`copy:${value}`); },
 } });
 
-async function render(sessionHasContent = true, tabID = "one") {
+async function render(sessionHasContent = true, tabID = "one", getText = async () => "# Session", dismissSignal = 0) {
   await act(async () => {
     root.render(<LocaleProvider><TopicbarSessionActions
-      key={tabID} sessionHasContent={sessionHasContent}
-      getSessionMarkdown={async () => "# Session"}
+      key={tabID} dismissSignal={dismissSignal} sessionHasContent={sessionHasContent}
+      getSessionMarkdown={getText}
       exportSession={(format) => { calls.push(`export:${format}`); }}
       toggleTerminal={() => { calls.push("terminal"); }} terminalOpen={false}
       prefetchTerminal={() => { calls.push("prefetch"); }}
@@ -77,54 +77,69 @@ async function render(sessionHasContent = true, tabID = "one") {
 }
 await render();
 const buttons = Array.from(rootElement.querySelectorAll<HTMLButtonElement>("button"));
-ok(buttons.length === 4 && !rootElement.querySelector('[role="menu"]'), "all four session actions are directly available without opening a menu");
-const [copy, trigger, terminal, summary] = buttons as [HTMLButtonElement, HTMLButtonElement, HTMLButtonElement, HTMLButtonElement];
-await act(async () => { copy.click(); terminal.click(); summary.click(); });
-ok(calls.includes("copy:# Session") && calls.includes("terminal") && calls.includes("summary"), "one click invokes each direct action, including asynchronous copy");
-await act(async () => { terminal.focus(); });
-ok(calls.includes("prefetch"), "focusing the terminal action prefetches its panel");
+ok(buttons.length === 2 && !rootElement.querySelector('[role="menu"]'), "terminal and one session menu keep the initial action group compact");
+const [terminal, trigger] = buttons as [HTMLButtonElement, HTMLButtonElement];
+await act(async () => { terminal.focus(); terminal.click(); });
+ok(calls.includes("terminal") && calls.includes("prefetch"), "terminal remains direct and prefetches on focus");
 
-async function openExport(key?: string) {
-  await act(async () => { if (key) press(trigger, key); else trigger.click(); });
-  await waitFor("export formats", () => rootElement.querySelector('[role="menu"]') !== null);
+async function openMenu(key?: string) {
+  const current = rootElement.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!;
+  await act(async () => { if (key) press(current, key); else current.click(); });
+  await waitFor("session menu", () => rootElement.querySelector('[role="menu"]') !== null);
   return Array.from(rootElement.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
 }
-let items = await openExport();
-ok(items.length === 5 && document.activeElement === items[0], "one export click opens all five formats and focuses the first");
+let items = await openMenu();
+ok(items.length === 7 && document.activeElement === items[0], "all actions and formats are one menu away");
+await act(async () => { items[0]!.click(); });
+ok(calls.includes("summary") && document.activeElement === trigger, "session summary closes the menu and keeps a return target");
+items = await openMenu();
+await act(async () => { items[1]!.click(); });
+ok(calls.includes("copy:# Session") && document.activeElement === trigger && !rootElement.querySelector('[role="menu"]'),
+  "asynchronous copy resolves content and closes only after success");
+items = await openMenu();
 await act(async () => { press(items[0]!, "ArrowUp"); });
-ok(document.activeElement === items[4], "ArrowUp wraps to the last format");
-await act(async () => { press(items[4]!, "Home"); });
-ok(document.activeElement === items[0], "Home focuses the first format");
+ok(document.activeElement === items[6], "ArrowUp wraps to the last format");
+await act(async () => { press(items[6]!, "Home"); });
+ok(document.activeElement === items[0], "Home focuses the first action");
 await act(async () => { press(items[0]!, "ArrowDown"); });
-ok(document.activeElement === items[1], "ArrowDown advances to the next format");
+ok(document.activeElement === items[1], "ArrowDown advances to copy");
 await act(async () => { press(items[1]!, "End"); });
-ok(document.activeElement === items[4], "End focuses the last format");
-await act(async () => { press(items[4]!, "Escape"); });
-ok(!rootElement.querySelector('[role="menu"]') && document.activeElement === trigger, "Escape closes export and restores trigger focus");
-items = await openExport("ArrowUp");
-ok(document.activeElement === items[4], "ArrowUp on the export trigger opens at the final format");
-await act(async () => { items[4]!.click(); });
-ok(calls.includes("export:diagnostic") && !rootElement.querySelector('[role="menu"]') && document.activeElement === trigger, "format selection dispatches diagnostic export, closes the menu, and restores focus");
-for (const [index, format] of ["markdown", "json", "pdf"].entries()) {
-  items = await openExport("ArrowDown");
-  await act(async () => { items[index]!.click(); });
+ok(document.activeElement === items[6], "End focuses the final format");
+await act(async () => { press(items[6]!, "Escape"); });
+ok(!rootElement.querySelector('[role="menu"]') && document.activeElement === trigger, "Escape restores trigger focus");
+items = await openMenu("ArrowUp");
+ok(document.activeElement === items[6], "ArrowUp on the trigger opens at the final format");
+await act(async () => { items[6]!.click(); });
+ok(calls.includes("export:diagnostic") && !rootElement.querySelector('[role="menu"]') && document.activeElement === trigger,
+  "diagnostic export dispatches, closes the menu and restores focus");
+for (const [index, format] of ["markdown", "json", "pdf", "image"].entries()) {
+  items = await openMenu("ArrowDown");
+  await act(async () => { items[index + 2]!.click(); });
   ok(calls.includes(`export:${format}`), `${format} export retains its callback`);
 }
-await openExport();
-await act(async () => { summary.focus(); });
-ok(!rootElement.querySelector('[role="menu"]') && document.activeElement === summary, "moving focus outside export dismisses it without stealing focus");
-await openExport();
+await openMenu();
+await act(async () => { terminal.focus(); });
+ok(!rootElement.querySelector('[role="menu"]') && document.activeElement === terminal, "outside focus dismisses without stealing focus");
+await openMenu();
 await act(async () => { document.body.dispatchEvent(new dom.window.MouseEvent("pointerdown", { bubbles: true })); });
-ok(!rootElement.querySelector('[role="menu"]'), "pointer interaction outside dismisses export");
-await openExport();
+ok(!rootElement.querySelector('[role="menu"]'), "outside click dismisses menu");
+await openMenu();
+await render(true, "one", undefined, 1);
+ok(!rootElement.querySelector('[role="menu"]'), "navigation can dismiss a session menu even when the tab stays mounted");
+let finish!: (value: string) => void;
+await render(true, "one", () => new Promise<string>(resolve => { finish = resolve; }));
+items = await openMenu();
+await act(async () => { items[1]!.click(); });
+ok(items[1]!.getAttribute("aria-busy") === "true", "pending copy is announced");
 await render(true, "two");
-ok(!rootElement.querySelector('[role="menu"]'), "switching sessions clears the previous export menu");
+await act(async () => { finish("stale"); });
+ok(!rootElement.querySelector('[role="menu"]') && !calls.includes("copy:stale"), "switching sessions retires menu and pending copy");
 await render(false, "two");
-const disabledButtons = Array.from(rootElement.querySelectorAll<HTMLButtonElement>("button"));
-ok(disabledButtons[1]!.disabled, "empty sessions disable export");
 const callCount = calls.length;
-await act(async () => { disabledButtons[1]!.click(); });
-ok(calls.length === callCount && !rootElement.querySelector('[role="menu"]'), "disabled export does not run");
+items = await openMenu();
+ok(items.length === 1 && items[0]?.getAttribute("aria-haspopup") === "dialog" && !rootElement.querySelector(".copybtn"),
+  "empty sessions keep summary available and offer no invalid copy/export actions");
+ok(calls.length === callCount, "opening a menu never runs an action");
 await act(async () => { root.unmount(); });
 dom.window.close();
 console.log(`\n${passed} passed, ${failed} failed`);
