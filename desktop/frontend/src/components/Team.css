@@ -162,3 +162,18 @@
 .team-review > div { display: grid; grid-template-columns: minmax(65px, 20%) minmax(0, 1fr); gap: 10px; }
 .team-review dt { color: var(--fg-dim); }
 .team-review dd { margin: 0; unicode-bidi: isolate; }
+
+.team-help {
+  padding: 18px 20px;
+  overflow-wrap: anywhere;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.team-help__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.team-help .md { line-height: 1.7; font-size: var(--font-control); }
+.team-help .md h3 { margin-top: 20px; margin-bottom: 8px; }
+@container (max-width: 570px) {
+  .team-help { padding: 14px; }
+  .team-settings .settings-subpage-header__row { flex-wrap: wrap; }
+}

@@ -1,6 +1,33 @@
-# Team implementation
+# Desktop teams
 
 [中文](TEAM.zh-CN.md)
+
+## Quick start
+
+A member is an AI assistant with its own conversation, instructions and working folder. A group brings members together for a task. Open **Settings → Team → Members & groups** to get started.
+
+### Try a code review
+
+1. Select **Use a template → Code review**. Review each member’s name, role, instructions, initial model and permissions. Both start read-only. Choose a shared group folder if both need to see the same project.
+2. Choose who opens the conversation. In a new team, confirm which member may manage the roster. Creating the group saves the setup without sending a message, calling a model or granting secrets.
+3. Select **Open group chat**. Copy the sample task or write your own. For example, “Check the current changes for regressions and tell me which tests are missing.” Send it when ready.
+
+**Admin opens the round** calls the group administrator first. **All members** calls a model for each member, starting with the administrator. Use **@** to choose specific responders. Further hand-offs can add calls and cost.
+
+### Start with one member
+
+Select **New member**, enter a name and save. The first member can manage the roster. Choose **Start private chat** to work one-on-one. Choose **Add second member**, then **New group** to invite both. Group administrators manage their own group. You decide who can manage the whole team and who can write files.
+
+In a manager’s private chat, try “Check who is on my team. Add a reviewer if needed and create a group for us.” The member can check the roster with `list_agents`, add a member with `create_agent`, create a group with `create_group` or delegate work with `message_agent`. In a regular conversation, use the settings page to get started. Team tools require a member’s chat.
+
+### Share only what is needed
+
+Use **Memory** for member preferences, group checklists or team conventions. Review each proposed shared change separately. In **Secrets**, enter values only in the password field. Grant access by member. Choose system protection or temporary use, and migrate older unencrypted values when ready.
+
+For agent instructions, open `/deepzora-guide` and ask for its Team reference, `references/team.md`. It loads on demand.
+
+
+## Implementation
 
 The Team port supports local macOS, Linux and Windows Desktop. Its implementation
 is tracked in [the delivery ledger](TEAM_PORT_STATUS.md), with platform and model
@@ -210,10 +237,7 @@ and installed-package acceptance.
 
 ## Memory and schedules
 
-Team secret infrastructure is not yet enabled. The next layer must complete
-outbound, persistence, history and streaming masking before these controls are
-available. Values use separate immutable local unencrypted slots, never global
-environment assignments. POSIX commands require a direct
+Team secrets are scoped to authorized commands. POSIX commands require a direct
 `$DEEPZORA_SECRET_NAME` expansion; Windows PowerShell requires a direct
 `$env:DEEPZORA_SECRET_NAME` AST reference. Unsupported/invalid or indirect
 references receive no injected value. Authorized commands use isolated
@@ -255,19 +279,39 @@ against the reviewed revisions. A separate Save still checks for further changes
 
 ## Secrets, masking and usage
 
-**Team secrets** stores values unencrypted on this device. Programs running
-under your account can read them. Review the grant list before saving.
-The editor accepts values only in its password input and
-returns metadata only. While a secret save is pending, all value, description
-and member-grant controls are disabled. Failure keeps the draft and re-enables
-editing. Grants name exact member IDs; an empty list authorizes nobody and a
-new member inherits nothing. Replacement/deletion immediately
-revokes new commands. Old values remain in the retired masking set across
-restart. **Forget retired masking values** requires its own confirmation and
-can make old history values visible again. This action is independent of delete.
-It also removes retired credential files using a persisted cleanup intent.
-Interrupted or blocked removals retry while Desktop is open; settings show the
-remaining cleanup count. Active credential files are never cleanup targets.
+**Team secrets** accepts a value in a password field and returns only metadata.
+Select members individually. Empty grants authorize nobody. A new member never
+inherits access, and editing access alone does not read the value into the form.
+
+- **System protected** uses a random data key per profile. The Go service
+  encrypts each value using AES-256-GCM and binds it to its own slot ID. Only
+  the wrapped key goes to disk. The private desktop host uses
+  [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage)
+  with macOS Keychain, Windows DPAPI or a supported Linux Secret Service or
+  KWallet backend. Linux fallback and unknown providers are rejected.
+- **This session only** stores the value in service memory. Exiting or restarting
+  the service expires the value. The next writer removes expired entries and
+  grants. Names, grant metadata and request receipts can be present on disk.
+  Never put a value into a name, instructions, description, chat or memory.
+- **Protect existing secrets** migrates legacy active and retired values after
+  confirmation. It verifies every copy before publishing one metadata change,
+  then rechecks before removing originals. Interrupted cleanup retries while the
+  writer is running. Until cleanup finishes, old plaintext may still be on disk.
+  Keep an encrypted backup of the profile and the original system credentials.
+- If storage is locked, unlock it and choose **Retry**. Protected values need
+  their original system credentials. Copying the profile alone to another
+  account or machine may leave it unreadable. Missing or invalid keys are not
+  silently replaced. In environments without a supported host, new values
+  require an explicit temporary choice. Unreadable masking sources block
+  outbound requests until they can be verified again.
+
+A failed save retains the draft. Replacing or deleting a secret revokes its
+value for new commands. Previously saved values stay available for masking
+across restarts while temporary values expire with the service.
+**Forget retired masking values** requires separate confirmation. Old
+history may show those values again. It also queues removal of retired
+credential files. This cleanup never removes a currently referenced file.
+
 
 Values never enter the global environment or the ordinary credentials `.env`
 backend. File tools refuse the dedicated host namespace even when the optional
@@ -291,9 +335,10 @@ Tool, file-write and MCP entry points refuse literal `[secret:…]` placeholders
 Old immutable history is projected when first read, without rewriting the source
 objects. A newly sensitive body receives a new content identity; old range grants
 return `stale_secret_projection`. Historical bodies larger than 64 MiB fail
-closed while masking is active. Stored originals and unencrypted credential
-slots remain accessible to same-account programs; exact masking cannot prevent
-encoded/transformed leakage or provide OS-level shell isolation.
+closed while masking is active. Applications under the same account may still read
+originals and unmigrated credentials. On Windows, DPAPI does not isolate users
+from other programs running as that user. Encoding or transforming a value can
+defeat exact-value masking. Masking does not provide shell isolation.
 
 **Member usage** opens on the last 30 days with totals above the filters.
 Choose today, the last 7 days or a custom range. Details group actual calls

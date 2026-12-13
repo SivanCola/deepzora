@@ -32,6 +32,11 @@ export async function verifyTeamTemplates(browser, baseURL, output) {
       await page.locator(".team-sidebar__empty").click();
       await section.locator(".team-settings__member-editor").waitFor();
       await page.evaluate(theme => { document.documentElement.dataset.theme = theme; },zh ? "light" : "dark");
+      await button(zh ? "团队使用指南" : "Team guide").click();
+      await section.locator(".team-help").filter({hasText: "references/team.md"}).waitFor();
+      await section.locator(".team-help").getByRole("heading", { level:3 }).nth(2).waitFor();
+      assert.equal(await section.locator(".team-help").getByRole("heading", { level:3 }).count(),3);
+      await checkLayout("guide", [1280,400]);
       await button(zh ? "从模板创建" : "Use a template").click();
       await section.locator(".team-template__gallery").waitFor();
       assert.equal(await section.locator("[data-template]").count(), 4);

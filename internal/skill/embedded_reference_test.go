@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"deepzora/internal/skill"
+	"deepzora/internal/tool/builtin"
 )
 
 func TestEmbeddedGuideReferencesAreReadableOnDemand(t *testing.T) {
@@ -18,14 +19,21 @@ func TestEmbeddedGuideReferencesAreReadableOnDemand(t *testing.T) {
 		t.Fatal(err)
 	}
 	links := regexp.MustCompile(`\]\((references/[^)]+\.md)\)`).FindAllStringSubmatch(root, -1)
-	if len(links) != 6 {
-		t.Fatalf("reference routes = %d, want 6", len(links))
+	if len(links) != 7 || !strings.Contains(root, "](references/team.md)") {
+		t.Fatalf("expected seven reference routes including Team, got %v", links)
 	}
 	for _, link := range links {
 		args, _ := json.Marshal(map[string]string{"name": "deepzora-guide", "reference": link[1]})
 		page, err := loader.Execute(context.Background(), args)
 		if err != nil || len(page) == 0 {
 			t.Fatalf("%s: %v", link[1], err)
+		}
+		if link[1] == "references/team.md" {
+			for _, name := range builtin.TeamToolNames() {
+				if !strings.Contains(page, "`"+name+"`") {
+					t.Errorf("team reference missing tool %q", name)
+				}
+			}
 		}
 		if page == root || strings.Contains(root, strings.SplitN(page, "\n\n", 2)[1]) {
 			t.Fatalf("%s was not loaded separately", link[1])

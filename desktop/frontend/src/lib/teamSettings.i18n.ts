@@ -3,6 +3,9 @@ import { useI18n, type DictKey, type Locale } from "./i18n";
 
 // Loaded with Team settings, not the application shell.
 export const teamSettingsEn = {
+  "team.guide": "Team guide",
+  "team.guideFull": "Full documentation",
+  "team.guideStart": "Create a member",
   "team.templateOptions": "Shared folder and group instructions",
   "team.templateSeeTask": "Example first message",
   "team.templateSaved": "Group {name} created.",
@@ -121,6 +124,9 @@ export const teamSettingsEn = {
 
 export type TeamSettingsKey = keyof typeof teamSettingsEn;
 export const teamSettingsZh = {
+  "team.guide": "团队使用指南",
+  "team.guideFull": "查看完整文档",
+  "team.guideStart": "新建一位成员",
   "team.templateOptions": "共享目录和群组指令",
   "team.templateSeeTask": "第一条消息示例",
   "team.templateSaved": "已创建群组“{name}”。",

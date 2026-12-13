@@ -170,9 +170,14 @@ flow with three requests and 22,728 tokens.
 
 ## Boundaries / 边界
 
-Local credential slots are unencrypted and readable by same-account programs.
+The historical builds qualified above stored unencrypted local credential
+slots readable by same-account programs. For current storage choices, recovery
+and migration, see [Team secrets](TEAM.md). These older results do not cover
+the newer platform storage backends.
 Exact masking does not stop encoded/transformed leakage. Windows Shell runs as
 the current user; file-tool checks and host approval do not imply an OS sandbox.
 Old raw immutable history remains local; projected history bodies above 64 MiB
-fail closed while masking is active. / 凭据未加密、同账户可读；精确值遮罩不阻止编码
+fail closed while masking is active. / 上述历史构建的凭据未加密、同账户可读。
+当前存储方式、恢复和迁移见[团队指南](TEAM.zh-CN.md)，历史验收不覆盖新增的系统存储后端。
+精确值遮罩不阻止编码
 变换泄漏；Windows Shell 沿用当前账户权限；旧原始对象保留，超大正文拒绝投影。
