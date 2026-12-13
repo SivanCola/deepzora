@@ -171,7 +171,7 @@ func (a *App) SaveTeamSecret(req SaveTeamSecretRequest) (TeamSecretResult, error
 	if err == nil {
 		// The durable deletion intent survives interruption and filesystem
 		// failures; cleanup never widens grants or changes a masking decision.
-		_ = a.cleanupTeamSecretSlots(a.bootContext())
+		_, _ = a.cleanupTeamSecretSlots(a.bootContext())
 	}
 	result.View, _ = a.GetTeamSecrets()
 	if err != nil {

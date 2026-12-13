@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import { packagedSmokeEnv } from "./smoke-env.mjs";
 import { closeAndVerify } from "./smoke-lifecycle.mjs";
 import { parseServiceReady, waitForSmokeCondition } from "./smoke-poll.mjs";
+import { verifyTeamDrafts } from "./team-drafts-native.mjs";
+import { seedLegacyTeamSlots } from "./team-protection-native.mjs";
 
 const desktop=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const require=createRequire(join(desktop,"electron/package.json"));
@@ -43,7 +45,7 @@ const fixture=createServer(async(req,res)=>{
   res.end(`data: ${JSON.stringify({choices:[{index:0,delta,finish_reason:delta.tool_calls?"tool_calls":"stop"}],usage:{prompt_tokens:11,completion_tokens:2,total_tokens:13}})}\n\ndata: [DONE]\n\n`);
 });
 await new Promise(resolve=>fixture.listen(0,"127.0.0.1",resolve));
-writeFileSync(join(home,"config.toml"),`default_model = "fixture/model"\n[desktop]\nprovider_access = ["fixture"]\n[[providers]]\nname = "fixture"\nkind = "openai"\nbase_url = "http://127.0.0.1:${fixture.address().port}/v1"\nmodels = ["model"]\ndefault = "model"\napi_key_env = "TEAM_NATIVE_FIXTURE_KEY"\nno_proxy = true\n`);
+writeFileSync(join(home,"config.toml"),`default_model = "fixture/model"\n[desktop]\ncheck_updates = false\ntelemetry = false\nmetrics = false\nprovider_access = ["fixture"]\n[[providers]]\nname = "fixture"\nkind = "openai"\nbase_url = "http://127.0.0.1:${fixture.address().port}/v1"\nmodels = ["model"]\ndefault = "model"\napi_key_env = "TEAM_NATIVE_FIXTURE_KEY"\nno_proxy = true\n`);
 const invoke=(method,args=[])=>page.evaluate(({method,args})=>window.deepzoraDesktop.invoke(method,args),{method,args});
 const id=()=>crypto.randomUUID();
 async function launch(){
@@ -79,7 +81,9 @@ async function create(name,main){
   assert.equal(result.outcome,"applied",JSON.stringify(result));return result.targetId;
 }
 try{
+  const protection=process.env.TEAM_TEST_SYSTEM_STORAGE==="1" ? seedLegacyTeamSlots(home) : undefined;
   await launch();
+  await protection?.verifyMigration(invoke,record);
   const chief=await create("Native Chief",true),ada=await create("Native Ada",false);
   let tab=await invoke("OpenTeamAgent",[chief,""]);
   const initialSession=tab.session?.sessionId||tab.sessionId;
@@ -120,12 +124,28 @@ try{
     await send(tab,"NATIVE_SECRET");assert.ok(secretObserved);record("native authorized shell environment and masked provider/tool/history output");
   }else{assert.notEqual(process.env.TEAM_REQUIRE_SECRETS,"1","secret qualification requires the masking gate enabled");record("secret feature remains gated; this run does not qualify secret availability");}
   await close();
-  function scan(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const path=join(dir,entry.name);if(entry.isDirectory())scan(path);else if(entry.isFile())assert.equal(readFileSync(path).includes(Buffer.from(value)),false,`credential leaked into ${entry.name}`);}}
+  function scan(dir){
+    for(const entry of readdirSync(dir,{withFileTypes:true})){
+      const path=join(dir,entry.name);
+      if(entry.isDirectory())scan(path);
+      else if(entry.isFile()){
+        const data=readFileSync(path);
+        for(const sample of [value,...(protection?.values??[])])assert.equal(data.includes(Buffer.from(sample)),false,`credential leaked into ${entry.name}`);
+      }
+    }
+  }
   scan(home);record("no credential in persisted sessions, metadata, credentials, statistics or logs");
   await launch();tab=await invoke("OpenTeamAgent",[chief,""]);
+  await waitForSmokeCondition(async()=>!(await invoke("GetTeamSecrets")).secrets.some(s=>s.name==="NATIVE"));
+  record("session-only secret and its grant expire on restart");
+  await protection?.verifyRestart(invoke,record);
   assert.equal(tab.session?.sessionId||tab.sessionId,initialSession,"restart replaced the stable private identity");
   await waitForSmokeCondition(()=>historyHas(tab.id,"NATIVE_PRIVATE_OK"));
   assert.equal((await invoke("GetTeam")).roster.groups[0].id,group.targetId);record("packaged restart restores stable private/group identities and history");
+  const beforeDrafts=requests;
+  await verifyTeamDrafts({home,page,invoke,record,restart:async()=>{await close();await launch();return page;},
+    capture:(target,name)=>target.screenshot({path:join(evidence,`${name}.png`)})});
+  assert.equal(requests,beforeDrafts,"no model requests while editing drafts");
   assert.deepEqual(errors,[]);await close();
   writeFileSync(join(evidence,"team-result.json"),JSON.stringify({completed:true,platform:process.platform,checks,provider:"controlled loopback fixture",requests,secretObserved},null,2));
 }finally{

@@ -51,7 +51,23 @@ test("locked storage and user denials return no exception data or key bytes", as
   const { store, data } = fixture();
   const host = teamKeyHost(store, "darwin");
   store.encryptStringAsync = async () => { throw new Error("denied " + data); };
+  assert.deepEqual(await host({ action: "probe" }), { backend: "unavailable" });
   assert.deepEqual(await host({ action: "seal", data }), { backend: "unavailable" });
   store.isAsyncEncryptionAvailable = async () => false;
   assert.deepEqual(await host({ action: "probe" }), { backend: "unavailable" });
+});
+
+test("a positive availability flag must pass a fresh round trip on every retry", async () => {
+  for (const platform of ["darwin", "win32", "linux"] as const) {
+    const { store } = fixture();
+    const host = teamKeyHost(store,platform);
+    const original={ ...store };
+    store.decryptString = () => "unrelated";
+    store.decryptStringAsync = async () => ({result:"unrelated",shouldReEncrypt:false});
+    assert.deepEqual(await host({action:"probe"}), {backend:"unavailable"});
+    Object.assign(store,original);
+    const result = await host({action:"probe"}) as {backend:string};
+    assert.notEqual(result.backend,"unavailable");
+    assert.deepEqual(Object.keys(result),["backend"],"a probe returns only the backend");
+  }
 });

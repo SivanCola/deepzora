@@ -153,7 +153,7 @@ func TestTeamSecretInterruptedMigrationRequiresDurableReadableReplacement(t *tes
 		t.Fatal(err)
 	}
 	fail := func(string) error { return errors.New("disk temporarily unavailable") }
-	if cleanupRetiredTeamSecretSlots(t.Context(), store, slots, fail) == nil {
+	if _, err := cleanupRetiredTeamSecretSlots(t.Context(), store, slots, fail); err == nil {
 		t.Fatal("metadata not synced")
 	}
 	path := filepath.Join(slots.Dir, book.Secrets[0].Slot)
@@ -164,7 +164,7 @@ func TestTeamSecretInterruptedMigrationRequiresDurableReadableReplacement(t *tes
 	if err = os.WriteFile(path, []byte("damaged"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if cleanupRetiredTeamSecretSlots(t.Context(), store, slots, fileutil.SyncParentDir) == nil {
+	if _, err := cleanupRetiredTeamSecretSlots(t.Context(), store, slots, fileutil.SyncParentDir); err == nil {
 		t.Fatal("removed old value when replacement invalid")
 	}
 	if got, err := slots.Read(old); err != nil || got != "old-protected-value" {
@@ -173,7 +173,7 @@ func TestTeamSecretInterruptedMigrationRequiresDurableReadableReplacement(t *tes
 	if err = os.WriteFile(path, data, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err = cleanupRetiredTeamSecretSlots(t.Context(), store, slots, fileutil.SyncParentDir); err != nil {
+	if _, err = cleanupRetiredTeamSecretSlots(t.Context(), store, slots, fileutil.SyncParentDir); err != nil {
 		t.Fatal(err)
 	}
 	if _, err = slots.Read(old); err == nil {
@@ -228,8 +228,11 @@ func TestTemporarySecretsRequireExplicitModeExpireAndNeverPersistValues(t *testi
 	if _, err := s.Read(b.Secrets[0].Slot); !errors.Is(err, config.ErrTeamSessionExpired) {
 		t.Fatal("restored temporary value")
 	}
-	if err := a.cleanupTeamSecretSlots(t.Context()); err != nil {
-		t.Fatal(err)
+	if changed, err := a.cleanupTeamSecretSlots(t.Context()); err != nil || !changed {
+		t.Fatal("cleanup must refresh visible metadata on success", err)
+	}
+	if changed, err := a.cleanupTeamSecretSlots(t.Context()); err != nil || changed {
+		t.Fatal("idle cleanup must not trigger a refresh", err)
 	}
 	if view, _ := a.GetTeamSecrets(); len(view.Secrets) != 0 {
 		t.Fatal("restored stale grants")

@@ -5,6 +5,24 @@ tests and real-provider requests. No release or PR merge is performed by these
 checks. / 本记录区分源码测试、原生打包测试、安装后测试及真实模型调用；验收不合并
 PR，也不发布正式版本。
 
+## Current regression checks / 当前回归验证
+
+Run `node desktop/packaging/team-native-smoke.mjs <executable> <evidence-dir>` on
+the target platform with a packaged application. This uses an isolated profile,
+a loopback provider and disposable credentials. It checks session-only expiry,
+template replay, unsent project text, image and file references, and separate
+group text and recipient selection across normal quit and restart.
+
+Set `TEAM_TEST_SYSTEM_STORAGE=1` to require a working, unlocked system store.
+This exercises a new protected value, migration of both active and retired
+legacy values, restart, tamper detection and recovery. It fails if that store
+is unavailable. The default smoke does not qualify platform credential storage.
+
+在目标平台用打包的可执行文件运行上述命令。脚本会隔离应用数据，以本地测试服务验证
+临时密钥到期、模板重复请求和两类草稿的重启恢复。在系统凭据服务可用且已解锁的设备上
+加设 `TEAM_TEST_SYSTEM_STORAGE=1`，会额外验证加密保存、在用及退役密钥迁移、重启、
+篡改检测和恢复。未启用这一项时，不能据此认定系统存储已通过原生验收。
+
 ## Source identity / 源码身份
 
 - Port base: `c6591b22d714ff43f17750974cb1c8078eb4ff99`.

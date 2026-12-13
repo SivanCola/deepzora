@@ -184,8 +184,10 @@ func (a *App) startTeamHost() {
 				slog.Warn("desktop: team tick", "err", secrets.RedactError(err))
 			}
 			if h.Ready() {
-				if err := a.cleanupTeamSecretSlots(ctx); err != nil && ctx.Err() == nil {
+				if changed, err := a.cleanupTeamSecretSlots(ctx); err != nil && ctx.Err() == nil {
 					slog.Warn("desktop: retired Team secret cleanup", "err", secrets.RedactError(err))
+				} else if changed {
+					a.emitTeamChanged()
 				}
 				if err := a.recoverTeamSecretCreations(ctx); err != nil && ctx.Err() == nil {
 					slog.Warn("desktop: Team secret creation recovery", "err", secrets.RedactError(err))
