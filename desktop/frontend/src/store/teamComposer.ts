@@ -34,9 +34,14 @@ export async function loadTeamDraft(group:string,discard=false):Promise<void>{
   const entry=entryFor(group);
   if(entry.loading)return entry.loading;
   if(entry.revision!==undefined&&!discard)return;
+  const version=entry.version;
   entry.loading=(async()=>{
-    try{install(group,await app.ReadTeamGroupDraft(group));}
-    catch(cause){entry.error=String(cause);throw cause;}
+    try{
+      const view=await app.ReadTeamGroupDraft(group);
+      // A late read must not replace edits, a confirmed send or a newer save.
+      if(entry.version===version && view.revision>=(entry.revision??0))install(group,view);
+    }
+    catch(cause){if(entry.version===version){entry.error=String(cause);throw cause;}}
     finally{entry.loading=undefined;publish();}
   })();publish();return entry.loading;
 }

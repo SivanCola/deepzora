@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
+import { selectSession } from "./app-page-actions.mjs";
 
 export async function verifyTeamTemplates(browser, baseURL, output) {
   for (const zh of [false, true]) {
@@ -29,6 +30,8 @@ export async function verifyTeamTemplates(browser, baseURL, output) {
     }
     try {
       await page.goto(baseURL + "/?mock=deepseek_upgrade&bench=1&platform=windows",{ waitUntil:"domcontentloaded" });
+      const session = page.locator("textarea.composer__input:not([aria-hidden=true])");
+      await session.fill("Draft in the initial session");
       await page.locator(".team-sidebar__empty").click();
       await section.locator(".team-settings__member-editor").waitFor();
       await page.evaluate(theme => { document.documentElement.dataset.theme = theme; },zh ? "light" : "dark");
@@ -84,6 +87,33 @@ export async function verifyTeamTemplates(browser, baseURL, output) {
       await composer.waitFor();
       assert.equal(await composer.inputValue(),"","example is not inserted into the user's draft");
       assert.equal(await page.locator(".team-chat [data-sequence]").count(),0);
+      const builder = page.locator(".team-chat").getByRole("checkbox", { name: "Builder", exact: true });
+      await composer.fill("Private to this group");
+      await builder.check();
+      const back = page.locator(".topicbar").getByRole("button", { name: zh ? "返回原会话" : "Back to previous chat", exact:true });
+      await back.click();
+      await session.waitFor();
+      assert.equal(await session.inputValue(),"Draft in the initial session","keep the original session draft after opening the template group");
+      await session.fill("Changed while the group is in the background");
+      await page.locator(".team-sidebar").getByRole("button", { name: zh ? /代码审阅/ : /Code review/ }).click();
+      await composer.waitFor();
+      assert.equal(await composer.inputValue(),"Private to this group");
+      assert.equal(await builder.isChecked(),true);
+      await back.click();
+      await session.waitFor();
+      assert.equal(await session.inputValue(),"Changed while the group is in the background");
+      const waitForSession = async text => page.waitForFunction(expected => {
+        const field = document.querySelector("textarea.composer__input:not([aria-hidden=true])");
+        return field && !field.disabled && !field.readOnly && field.value === expected;
+      },text);
+      await page.getByText("joyquant-sys", { exact:true }).click();
+      await selectSession(page, "20260523 p3b P&D");
+      await waitForSession("");
+      await session.fill("Second project");
+      await selectSession(page, zh ? "00 制定项目开发规范" : "00 Establish project dev standards");
+      await waitForSession("Changed while the group is in the background");
+      await selectSession(page,"20260523 p3b P&D");
+      await waitForSession("Second project");
       assert.deepEqual(failures,[]);
       console.log("PASS template creation, safe defaults, consent, draft and layout", zh ? "zh" : "en");
     } catch (error) {
