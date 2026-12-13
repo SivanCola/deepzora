@@ -101,8 +101,10 @@ Ordinary boots keep their existing provider request and tool registry. Team
 boots add the same Team tools and append current identity at the turn tail.
 Incoming Team work has host provenance and a scoped execution ceiling; it cannot
 rewrite the member's persistent permission. Fresh configuration approvals compare
-the reviewed roster revision before committing. Existing session, preset,
-credential formats are unchanged. Additive Desktop commands/events change the
+the reviewed roster revision before committing. Existing session, preset
+and provider credential formats are unchanged. New Team secrets use protected
+or temporary slots. Legacy slots remain readable until the user migrates them
+or explicitly forgets retired values. Additive Desktop commands/events change the
 contract digest and require matching Go, frontend and Electron artifacts.
 The copied MIT license is retained
 in `internal/team/UPSTREAM_LICENSE` and also covers the extracted roster and

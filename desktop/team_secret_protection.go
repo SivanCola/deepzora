@@ -58,6 +58,15 @@ func (a *App) teamSecretSlots() config.TeamSecretSlots {
 func (a *App) unlockTeamSecrets(ctx context.Context, create bool) error {
 	host, _ := a.nativeHost().(teamKeyHost)
 	slots := a.teamSecretSlots()
+	if create {
+		// The roster and protected slots can live on separate volumes. An
+		// empty slot directory alone does not establish first use.
+		book, err := desktopTeamStore().TeamSecrets()
+		if err != nil {
+			return err
+		}
+		create = !usesTeamProtection(book)
+	}
 	return slots.Vault.Unlock(ctx, slots.Dir, host, create)
 }
 

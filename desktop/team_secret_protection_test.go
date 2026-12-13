@@ -261,3 +261,47 @@ func TestTeamSecretMigrationBatchDoesNotSwitchOnSecondFailure(t *testing.T) {
 		t.Fatal("lost readable legacy value")
 	}
 }
+
+func TestTeamSecretMissingDirectoryCannotReplaceExistingKey(t *testing.T) {
+	a, id := newMemoryTeamApp(t)
+	host := &testKeyHost{}
+	a.setNativeHost(host)
+	view, err := a.GetTeamSecrets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := SaveTeamSecretRequest{
+		ExpectedRevision: view.Revision, ExpectedRosterRevision: view.RosterRevision,
+		RequestID: "save-initial-key", Operation: "save", Name: "ORIGINAL", Storage: "system",
+		Agents: []string{id}, Value: "initial-recoverable-secret",
+	}
+	first, err := a.SaveTeamSecret(req)
+	if err != nil || first.Outcome != "applied" {
+		t.Fatal("setup", first.Reason, err)
+	}
+	initialKey := bytes.Clone(host.key)
+	dir := a.teamSecretSlots().Dir
+	backup := dir + "-offline"
+	if err = os.Rename(dir, backup); err != nil {
+		t.Fatal(err)
+	}
+	if status := a.CheckTeamSecretStorage().Status; status != "damaged" {
+		t.Fatalf("missing data reported as %s", status)
+	}
+	req.ExpectedRevision = first.View.Revision
+	req.RequestID, req.Name, req.Value = "save-during-outage", "NEW_KEY", "second-disposable-secret"
+	blocked, err := a.SaveTeamSecret(req)
+	if err != nil || blocked.Reason != "damaged" || blocked.View.Revision != first.View.Revision || !bytes.Equal(initialKey, host.key) {
+		t.Fatalf("new save replaced the original storage during an outage: %s %s %v", blocked.Outcome, blocked.Reason, err)
+	}
+	if err = os.Rename(backup, dir); err != nil {
+		t.Fatal(err)
+	}
+	if status := a.CheckTeamSecretStorage().Status; status != "ready" {
+		t.Fatalf("storage did not recover: %s", status)
+	}
+	retry, err := a.SaveTeamSecret(req)
+	if err != nil || retry.Outcome != "applied" || len(retry.View.Secrets) != 2 {
+		t.Fatalf("recovery: %s %v", retry.Reason, err)
+	}
+}
