@@ -2,6 +2,208 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.0.12",
+      "releaseId": "0.0.12",
+      "baseVersion": "0.0.12",
+      "previousRelease": "0.0.11",
+      "date": "2026-12-13",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "desktop": "v0.0.12"
+      },
+      "title": {
+        "en": "Search from the sidebar and open history faster",
+        "zh": "从侧栏搜索会话，更快打开历史记录"
+      },
+      "summary": {
+        "en": "Find conversations by title, preview or session ID. Large projects load history faster, and switching projects stops searches you no longer need.",
+        "zh": "在侧栏按标题、摘要或会话 ID 查找对话。大项目的历史记录加载更快，切换项目时会自动停止上一次搜索。"
+      },
+      "surfaces": [
+        "desktop"
+      ],
+      "guides": [],
+      "highlights": [
+        {
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Search beyond the visible rows",
+            "zh": "查找列表之外的会话"
+          },
+          "body": {
+            "en": "Select the magnifying glass next to Projects and start typing. Press Esc to clear the search and return to your previous list.",
+            "zh": "点击「项目」旁的放大镜，输入关键词即可查找尚未展开的会话。按 Esc 清空搜索并回到原来的列表。"
+          },
+          "refs": [
+            216
+          ]
+        },
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Spend less time waiting for history",
+            "zh": "更快查看历史记录"
+          },
+          "body": {
+            "en": "Desktop reuses unchanged summaries and reads details for the requested page. Conversations in other projects have less impact on the time it takes to open your list.",
+            "zh": "桌面端会复用未变化的会话摘要，按页读取详情。即使其他项目中保存了大量会话，也能更快打开当前项目的列表。"
+          },
+          "refs": [
+            216
+          ]
+        }
+      ],
+      "changes": {
+        "new": [],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Lighter startup",
+              "zh": "减少启动时的加载量"
+            },
+            "body": {
+              "en": "Desktop reads your layout, language and theme first. It resolves model credentials when needed and keeps browser demo data out of startup.",
+              "zh": "启动时优先读取布局、语言和主题，模型凭据按需读取。桌面端首屏不再加载浏览器演示数据。"
+            },
+            "refs": [
+              216
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Open the right conversation from a task",
+              "zh": "从任务直接定位会话"
+            },
+            "body": {
+              "en": "Opening a task checks its workspace and goes directly to the linked conversation, even when other conversations have similar names.",
+              "zh": "从任务打开会话时，桌面端会核对所属工作区，直接定位关联的会话，避免同名会话造成混淆。"
+            },
+            "refs": [
+              216
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep the latest search results",
+              "zh": "避免旧搜索覆盖新结果"
+            },
+            "body": {
+              "en": "Older results no longer replace the current list when you type quickly or switch projects. If a search fails, retry without retyping the query.",
+              "zh": "连续输入或切换项目时，旧结果不会覆盖当前列表。搜索失败后可直接重试，无需重新输入关键词。"
+            },
+            "refs": [
+              216
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep focus in the composer",
+              "zh": "避免模型菜单抢走输入焦点"
+            },
+            "body": {
+              "en": "After you return to the message box, the model menu no longer intercepts Enter.",
+              "zh": "从模型菜单回到输入框后，按 Enter 不会再被菜单搜索框截获。"
+            },
+            "refs": [
+              216
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Wait for file changes before opening a review",
+              "zh": "文件改动就绪后再打开审阅"
+            },
+            "body": {
+              "en": "Review buttons become available when the change details are ready, so you can open the diff reliably.",
+              "zh": "改动详情准备好后，文件审阅按钮才会启用，避免点击后暂时看不到差异。"
+            },
+            "refs": [
+              216
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Update Deepzora Desktop",
+            "zh": "更新 Deepzora 桌面端"
+          },
+          "body": {
+            "en": "Use the in-app updater or download the installer for your system. The bundled tools are included in the update.",
+            "zh": "可使用应用内更新，或在官网下载对应系统的安装包。内置工具随桌面端一起更新。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose the Windows installer",
+            "zh": "选择 Windows 安装包"
+          },
+          "body": {
+            "en": "Choose the x64 or ARM64 Setup.exe installer with a Certum Authenticode signature. The Windows ZIP files contain migration instructions for older clients.",
+            "zh": "请选择带有 Certum Authenticode 签名的 x64 或 ARM64 版 Setup.exe 安装包。Windows ZIP 文件仅包含旧版客户端的迁移说明。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "First access to a large project",
+            "zh": "首次打开大型项目"
+          },
+          "body": {
+            "en": "The first time you open a large project, Desktop may take a moment to read its session summaries. Later reads can reuse them.",
+            "zh": "首次打开会话较多的项目时，桌面端需要读取会话摘要，可能要稍等片刻。后续读取可以复用这些摘要。"
+          },
+          "refs": [
+            216
+          ]
+        }
+      ],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/desktop-v0.0.12",
+        "compare": "https://github.com/SivanCola/deepzora/compare/desktop-v0.0.11...desktop-v0.0.12",
+        "download": "https://deepzora.app/#download"
+      },
+      "contributors": []
+    },
+    {
       "version": "0.0.11",
       "releaseId": "0.0.11",
       "baseVersion": "0.0.11",
