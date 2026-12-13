@@ -70,7 +70,7 @@ func TestInterjectLeavesQueueOnTurnDoneForControllerDispatch(t *testing.T) {
 	}
 }
 
-func newInboxTestChatTUI(t *testing.T) chatTUI {
+func newInboxTestChatTUI(t testing.TB) chatTUI {
 	t.Helper()
 	dir := t.TempDir()
 	ctrl := newCurrentTestController(t, control.Options{SessionDir: dir, Label: "test", Sink: event.Discard})

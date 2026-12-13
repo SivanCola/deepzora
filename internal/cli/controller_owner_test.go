@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func newCurrentTestController(t *testing.T, options control.Options) *control.Controller {
+func newCurrentTestController(t testing.TB, options control.Options) *control.Controller {
 	t.Helper()
 	if options.SessionDir == "" {
 		options.SessionDir = t.TempDir()

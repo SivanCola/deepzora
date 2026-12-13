@@ -123,7 +123,7 @@ func TestWatchdogDoesNotReclassifyCompletedBubbleTeaShutdownAsKilled(t *testing.
 	}
 	killRequestDone := make(chan struct{})
 	go func() {
-		d.doKill()
+		d.doKill(newTUIShutdownCompletion())
 		close(killRequestDone)
 	}()
 

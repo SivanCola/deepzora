@@ -3801,9 +3801,8 @@ func (c *Controller) finalizeControllerClose() {
 		c.inbox.scanMu.Lock()
 		c.inbox.mu.Lock()
 		c.inbox.closed = true
-		if c.inbox.store != nil {
-			c.inbox.store.Close()
-			c.inbox.store = nil
+		if st := c.inbox.store.Swap(nil); st != nil {
+			st.Close()
 		}
 		c.inbox.mu.Unlock()
 		c.inbox.scanMu.Unlock()
