@@ -70,3 +70,19 @@ const modes = renderChanges({ id: "mode", turn: 1, coverage: "complete", added: 
 ] });
 assert.match(modes, /Permissions only/);
 console.log("presented files UI: reverted, partial, unknown and permissions-only receipts passed");
+
+const reviewing = renderToStaticMarkup(
+  <LocaleProvider><ModifiedFiles files={mutationFiles} onOpenReview={() => {}} /></LocaleProvider>,
+);
+assert.equal((reviewing.match(/\bdisabled=""/g) ?? []).length, 2,
+  "file and summary buttons wait for a review receipt while the tool output is already visible");
+const readyForReview = renderToStaticMarkup(
+  <LocaleProvider><ModifiedFiles files={mutationFiles} onOpenReview={() => {}} summary={{
+    verdict: "complete", mutations: 1, changed_files: 1, checks_passed: 0, checks_failed: 0,
+    checks_suppressed: 0, review: "passed", constraint_degraded: false,
+    receipt: { verdict: "complete", diff: { id: "turn-1", turn: 1, coverage: "complete", added: 1, removed: 0, reasons: [],
+      files: [{ path: "src/app.ts", kind: "modify", added: 1, removed: 0 }] } },
+  }} /></LocaleProvider>,
+);
+assert.doesNotMatch(readyForReview, /\bdisabled=/);
+assert.match(readyForReview, /src\/app\.ts/);
