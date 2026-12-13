@@ -15,6 +15,7 @@ var hostEventNames = []string{
 	"project-tree:runtime-changed",
 	"runtime-state:changed",
 	"runtime:rebuilt",
+	"session_deleted",
 	"tab:meta",
 	"team:changed",
 	"terminal:exit",

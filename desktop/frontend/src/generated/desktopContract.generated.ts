@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:2d391eee2577b4fdb1aa3383c5b3538e9b6cf4609caaea8ace9afca76fd51dba";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:8c616b161a4e487feb9736e7e52fa9b2f963e7b62cca029fccd4fb460a29e6e1";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -583,6 +583,7 @@ export const DESKTOP_EVENTS = [
   "project-tree:runtime-changed",
   "runtime-state:changed",
   "runtime:rebuilt",
+  "session_deleted",
   "tab:meta",
   "team:changed",
   "terminal:exit",
