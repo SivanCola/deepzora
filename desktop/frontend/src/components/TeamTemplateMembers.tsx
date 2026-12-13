@@ -1,8 +1,7 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { TeamTemplateMember } from "../generated/desktopContract.generated";
-import { app } from "../lib/bridge";
-import type { ModelInfo } from "../lib/types";
+import { useTeamModels } from "../lib/useTeamModels";
 import { useTeamT } from "../lib/teamSettings.i18n";
 import type { templateProblems } from "../lib/teamTemplates";
 import { TeamAvatar } from "./TeamAvatar";
@@ -23,34 +22,13 @@ export function TeamTemplateMembers({
   patch: (index: number, next: Partial<TeamTemplateMember>) => void;
 }) {
   const t = useTeamT();
-  const [models, setModels] = useState<ModelInfo[]>([]);
-  const [failure, setFailure] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const { options, failed, retry } = useTeamModels();
   const [active, setActive] = useState<number | null>(null);
   const id = useId();
-  useEffect(() => {
-    let current = true;
-    setFailure(false);
-    void app.Models().then(
-      (result) => {
-        if (current) setModels(result);
-      },
-      () => {
-        if (current) setFailure(true);
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [attempt]);
-  const options = [
-    { value: "", label: t("agentPresets.default") },
-    ...models.map((m) => ({ value: m.ref, label: m.displayName || m.ref })),
-  ];
   return (
     <SettingsSection title={t("team.templateReviewMembers")}>
-      {failure && (
-        <SettingsFeedback kind="error" onRetry={() => setAttempt((n) => n + 1)}>
+      {failed && (
+        <SettingsFeedback kind="error" onRetry={retry}>
           {t("team.templateModelFailed")}
         </SettingsFeedback>
       )}

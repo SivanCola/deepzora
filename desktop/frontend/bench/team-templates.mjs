@@ -68,6 +68,12 @@ export async function verifyTeamTemplates(browser, baseURL, output) {
       assert.equal(await name.getAttribute("aria-invalid"),"true");
       await name.fill("Builder");
       await role.fill("Implementation");
+      const model = first.getByRole("button", { name: zh ? "初始模型" : "Initial model", exact:true });
+      await model.click();
+      await page.locator('.settings-select-menu [data-value="deepseek/deepseek-v4-pro"]').click();
+      assert.match(await model.innerText(), /DeepSeek-V4-Pro/);
+      const folder = first.getByRole("textbox", {name:zh?"工作目录":"Working directory",exact:true});
+      await folder.fill("C:\\Projects\\review");
       await first.getByRole("button",{name:zh?"权限":"Permissions",exact:true}).click();
       await page.locator('.settings-select-menu [data-value="workspace-write"]').click();
       await form.locator(".team-template__preview").filter({hasText:"Builder"}).waitFor();
@@ -76,6 +82,8 @@ export async function verifyTeamTemplates(browser, baseURL, output) {
       await page.getByRole("button",{name:zh?"继续编辑":"Keep editing",exact:true}).click();
       assert.equal(await name.inputValue(),"Builder");
       assert.equal(await role.inputValue(),"Implementation");
+      assert.match(await model.innerText(), /DeepSeek-V4-Pro/);
+      assert.equal(await folder.inputValue(),"C:\\Projects\\review");
       await form.locator("input[type=checkbox]").check();
       assert.equal(await submit.isEnabled(),true);
       await submit.click();

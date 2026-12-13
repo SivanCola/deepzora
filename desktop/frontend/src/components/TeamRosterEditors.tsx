@@ -9,8 +9,9 @@ import type {
 import { type NamedTarget, useRosterName, TeamEditorActions } from "./TeamRosterFields";
 import { useTeamT } from "../lib/teamSettings.i18n";
 import { useBotText } from "../lib/botChannels";
-import { useState, useEffect } from "react";
-import { type ModelInfo, normalizeToolApprovalMode } from "../lib/types";
+import { useState } from "react";
+import { useTeamModels } from "../lib/useTeamModels";
+import { normalizeToolApprovalMode } from "../lib/types";
 import { useAgentPresets } from "../lib/useAgentPresets";
 import { useTeamSave } from "../lib/useTeamSave";
 import { app } from "../lib/bridge";
@@ -96,8 +97,7 @@ export function TeamAgentEditor({
   const [editingPreset, setEditingPreset] = useState(false);
   const [editingIcon, setEditingIcon] = useState(false);
   const [channelsOpen, setChannelsOpen] = useState(false);
-  const [models, setModels] = useState<ModelInfo[]>([]);
-  const [modelError, setModelError] = useState<string | null>(null);
+  const { options: modelOptions, failed: modelError, retry: retryModels } = useTeamModels();
   const presets = useAgentPresets(tabId, workspaceKey);
   const operation = useTeamSave(onSaved);
   const patch = (next: Partial<TeamAgentSettings>) => setDraft((previous) => ({ ...previous, ...next }));
@@ -131,20 +131,6 @@ export function TeamAgentEditor({
       setPresetID(undefined);
     },
   });
-  useEffect(() => {
-    let current = true;
-    void app.Models().then(
-      (list) => {
-        if (current) setModels(list);
-      },
-      (cause) => {
-        if (current) setModelError(String(cause));
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, []);
   if (channelsOpen)
     return (
       <>
@@ -220,7 +206,8 @@ export function TeamAgentEditor({
             )
           }
         />
-        {(presets.error || modelError) && <SettingsFeedback kind="error">{presets.error || modelError}</SettingsFeedback>}
+        {presets.error && <SettingsFeedback kind="error">{presets.error}</SettingsFeedback>}
+        {modelError && <SettingsFeedback kind="error" onRetry={retryModels}>{t("team.templateModelFailed")}</SettingsFeedback>}
         <SettingsSection>
           <div className="team-settings__member-fields">
             {name.field}
@@ -291,10 +278,7 @@ export function TeamAgentEditor({
                   value={draft.initialModel}
                   disabled={operation.busy}
                   onValueChange={(initialModel) => patch({ initialModel })}
-                  options={[
-                    { value: "", label: t("agentPresets.default") },
-                    ...models.map((m) => ({ value: m.ref, label: m.displayName || m.ref })),
-                  ]}
+                  options={modelOptions}
                 />
               </SettingsField>
               <TeamDirectoryField

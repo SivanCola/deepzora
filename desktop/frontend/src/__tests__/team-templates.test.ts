@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { makeMockTeamBindings } from "../lib/teamMock";
 import { teamSettingsEn, teamSettingsZh, type useTeamT } from "../lib/teamSettings.i18n";
 import { makeTemplateDraft, teamTemplateIDs, templateProblems } from "../lib/teamTemplates";
+import { teamModelOptions } from "../lib/useTeamModels";
 
 function emptyTeam() {
   return makeMockTeamBindings({
@@ -40,6 +41,20 @@ test("localized Team template drafts are independent, least privileged and start
       assert.equal(templateProblems(more, result.view.roster).members[1], "team.duplicateAgent");
     }
   }
+});
+
+test("Team model labels distinguish both models and duplicate connection names", () => {
+  const base = {provider:"gateway-a",displayName:"Office",model:"v1",current:false};
+  const options=teamModelOptions([
+    {...base,ref:"gateway-a/v1",modelDisplayName:"Reasoner"},
+    {...base,ref:"gateway-a/v2",model:"v2"},
+    {...base,ref:"gateway-b/v1",provider:"gateway-b",modelDisplayName:"Reasoner"},
+  ]);
+  assert.equal(new Set(options.map(item=>item.label)).size,3);
+  assert.match(options[0].label,/Reasoner.*Office.*gateway-a/);
+  assert.equal(options[1].label,"v2 · Office");
+  assert.equal(options[2].value,"gateway-b/v1");
+  assert.equal(options[2].searchText,options[2].value);
 });
 
 test("Team settings locale keys and placeholders match", () => {
