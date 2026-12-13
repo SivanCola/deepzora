@@ -60,7 +60,11 @@ test("the tag gate checks every scoped OIDC exchange without publishing or movin
     }
     assert.equal(options.method, "POST");
     assert.equal(options.headers.authorization, `Bearer assertion-${issued}`);
-    assert.equal(url, `https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${packageNames[checked.length].replace("/", "%2f")}`);
+    const base = "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/";
+    assert.ok(url.startsWith(base));
+    const segment = url.slice(base.length);
+    assert.match(segment, /^@sivancola%2fdeepzora[-a-z0-9]*$/);
+    assert.equal(decodeURIComponent(segment), packageNames[checked.length]);
     checked.push(url);
     return Response.json({ token: "short-lived-fixture" });
   });

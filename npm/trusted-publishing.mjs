@@ -60,7 +60,7 @@ export async function verifyTrustedPublishers(env = process.env, request = fetch
   for (const name of packageNames) {
     const identity = await exchange(url, "GET", env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, "GitHub identity request");
     if (!identity.data?.value) throw new Error(`GitHub OIDC identity unavailable (${identity.status ?? "empty response"})`);
-    const endpoint = `https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${name.replace("/", "%2f")}`;
+    const endpoint = `https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${name.replaceAll("/", "%2f")}`;
     const result = await exchange(endpoint, "POST", identity.data.value, `npm OIDC for ${name}`);
     if (!result.data?.token) {
       throw new Error(`npm OIDC refused ${name} (${result.status ?? "empty response"}). Check release-promote.yml, environment release and publisher expiry in npm settings.`);
