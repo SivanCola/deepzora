@@ -56,6 +56,14 @@ func (s *Service) Query() *Query {
 	return s.query
 }
 
+// HostID is the namespace for references built from registered workspace IDs.
+func (q *Query) HostID() string {
+	if q == nil {
+		return ""
+	}
+	return q.hostID
+}
+
 // StorageRoot identifies this query's durable catalog for disposable host
 // indexes. Callers must still resolve sessions through Query rather than read
 // files underneath this directory themselves.
@@ -223,14 +231,36 @@ func (q *Query) History(ctx context.Context, ref SessionRef) ([]provider.Message
 // Stat returns one header-backed metadata observation without opening event
 // bodies. Live projection state overlays the disposable cache, matching List.
 func (q *Query) Stat(ctx context.Context, ref SessionRef) (SessionInfo, error) {
+	return q.readInfo(ctx, ref, false)
+}
+
+// Summary is a display-only lookup for a catalog member. File-backed stores
+// can reuse an unchanged summary. Execution and ownership checks still use
+// Stat, which verifies metadata bytes on every call.
+func (q *Query) Summary(ctx context.Context, ref SessionRef) (SessionInfo, error) {
+	return q.readInfo(ctx, ref, true)
+}
+
+func (q *Query) readInfo(ctx context.Context, ref SessionRef, summary bool) (SessionInfo, error) {
 	if q == nil || q.persistence == nil {
 		return SessionInfo{}, fmt.Errorf("session: nil session query")
 	}
 	if err := ref.validate(q.hostID); err != nil {
 		return SessionInfo{}, err
 	}
+	if err := ctx.Err(); err != nil {
+		return SessionInfo{}, err
+	}
+	read := q.persistence.Stat
+	if summary {
+		if index, ok := q.persistence.(interface {
+			summary(context.Context, string) (SessionInfo, error)
+		}); ok {
+			read = index.summary
+		}
+	}
 	publication := q.catalogReadPublication()
-	info, err := q.persistence.Stat(ctx, ref.SessionID)
+	info, err := read(ctx, ref.SessionID)
 	if err != nil {
 		return SessionInfo{}, err
 	}
