@@ -3,6 +3,7 @@ package control
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -24,11 +25,15 @@ func TestCurrentAttachmentStagingKeepsStoreWhenFirstSessionIsPublished(t *testin
 	executor := agent.New(nil, nil, agent.NewSession("system"), agent.Options{}, event.Discard)
 	ctrl := newOwnedTestController(t, Options{Executor: executor, SessionDir: oldDir, SessionService: service, ExclusiveSession: true, Sink: event.Discard})
 	staged := ctrl.sessionContentStore()
+	if staged != ctrl.attachmentService().Store() {
+		t.Fatal("a content lookup created an unowned draft lease store")
+	}
 	ref, err := staged.Put(t.Context(), bytes.NewBufferString("staged before first prompt"), sessioncontent.Metadata{MediaType: "text/plain"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ctrl.EnsureSession(t.Context(), session.CreateOptions{}); err != nil {
+	owner, err := ctrl.EnsureSession(t.Context(), session.CreateOptions{})
+	if err != nil {
 		t.Fatal(err)
 	}
 	bound := ctrl.sessionContentStore()
@@ -41,5 +46,13 @@ func TestCurrentAttachmentStagingKeepsStoreWhenFirstSessionIsPublished(t *testin
 	}
 	if _, err := os.Stat(filepath.Join(oldDir, ".content-v1")); !os.IsNotExist(err) {
 		t.Fatalf("legacy content root was used: %v", err)
+	}
+	ctrl.Close()
+	<-ctrl.Closed()
+	if err = service.Delete(t.Context(), owner); err != nil {
+		t.Fatal(err)
+	}
+	if err := bound.Verify(t.Context(), ref); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("first published session did not own staged input", err)
 	}
 }

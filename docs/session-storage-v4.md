@@ -11,8 +11,13 @@ Status: production write format for `main`. The implementation lives in
     manifest.json
     events.frames
   .content-v1/              # immutable SHA-256 addressed objects
-  .query-cache/<session-id>/history-v1.sqlite
-  .trash/
+    .owners-v1/<owner-hash>/<digest>
+    .staged-v1/<digest>     # leases before the first session is published
+  .recovery-cache/<session-id>/
+  .query-cache/<session-id>/history-locator.sqlite
+  .query-cache/<session-id>/search-v1.sqlite
+  .purging/                 # Desktop removal in progress
+  .trash/                  # direct and subagent removal in progress
 ```
 
 The accepted manifest tuple is:
@@ -66,6 +71,33 @@ Search uses the same fixed-snapshot cursor rules and returns previews, never
 full bodies. Service-owned runtimes retain only the accepted UI tail and the
 current provider model projection; durable UI message bodies are read through
 the history service.
+
+## Deletion and shared originals
+
+Archiving keeps the conversation and its drafts. Permanent deletion retires
+the session directory and both private cache directories under the session
+ownership lock. Each shared publication creates an empty marker for the
+physical owner before the bytes become visible. The marker contains no text
+and grants no read access. The existing manifest and frame formats stay valid.
+
+Only content associated with the target is eligible for removal. Earlier
+sessions can supply evidence through verified events, serialized messages
+and queued images. The collector checks the other live and archived sessions,
+forks, subagent images, queue manifests and active drafts. It reads history
+outside the publication lock and rechecks the source versions under the lock.
+An unstable survivor leaves the evidence available for retry. An original
+and its integrity index are removed together after the last reference goes
+away. Unattributed files are left alone.
+
+Direct deletion records its own intent in `.trash/`. A retry can finish
+cleanup after the source has disappeared. It must find the exact receipt
+for the requested ID. Desktop checks its own lifecycle receipt instead.
+Neither path grants permission to clear an arbitrary directory.
+
+Self-contained imports keep a private content root. Exports, independent
+backups and files in the user's workspace remain under their own owners.
+These guarantees concern application storage and do not promise erasure
+from physical media or filesystem snapshots.
 
 ## Supported baseline and recovery
 

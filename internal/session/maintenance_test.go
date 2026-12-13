@@ -90,3 +90,27 @@ func TestPurgeRejectsSymlinkAndStagingCollision(t *testing.T) {
 		})
 	}
 }
+
+func TestPurgeRefusesMismatchedManifestBeforeAdmission(t *testing.T) {
+	root := t.TempDir()
+	p := NewFilesystemPersistence(root)
+	s, err := p.Create(CreateOptions{SessionID: "different"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.Close(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(root, "target")
+	if err = os.Rename(filepath.Join(root, "different"), target); err != nil {
+		t.Fatal(err)
+	}
+	called := false
+	err = p.PurgeWithTombstone(t.Context(), "target", func() error { called = true; return nil })
+	if !errors.Is(err, ErrStaleGeneration) || called {
+		t.Errorf("admitted mismatched identity: %v called=%t", err, called)
+	}
+	if _, err = os.Stat(filepath.Join(target, "manifest.json")); err != nil {
+		t.Fatal(err)
+	}
+}

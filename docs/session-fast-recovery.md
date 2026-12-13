@@ -13,13 +13,19 @@ Each session publishes the following independent local artifacts:
 | `storage.identity.json` | Binds cursors and projections to one physical log generation | Invalidates all derived data |
 | `.recovery-cache/<session>/recovery-v1.bolt` | Current/previous recovery checkpoint and durable operation idempotency directory | Execution waits for a streaming rebuild |
 | `.recovery-cache/<session>/recent-v1.json` | At most 100 recent messages, bounded to 512 KiB inline | Recent baseline reports `preparing` |
-| `.query-cache/<session>/history-locator-v1.sqlite` | Message versions, positions, turns, transaction provenance, and ContentStore references | Historical paging reports `preparing` or `failed` |
+| `.query-cache/<session>/history-locator.sqlite` | Message versions, positions, turns, transaction provenance, and ContentStore references | Historical paging reports `preparing` or `failed` |
 | `.query-cache/<session>/search-v1.sqlite` | Search documents and FTS5 trigram index | Search alone reports `preparing` or `failed` |
 
 The locator stores no message body or search document text. Small page bodies
 are read from ContentStore under the 2 MiB response budget; larger bodies use
 a session and storage-generation-bound range grant. Reads are limited to 1
 MiB and grants expire after 15 minutes.
+
+Permanent deletion removes the whole private recovery directory, including
+superseded and damaged checkpoints. It also waits for outstanding history and
+search writers before removing the query cache. See [shared content
+retirement](session-storage-v4.md#deletion-and-shared-originals) for the
+independent checks that protect other conversations.
 
 ## Open and execution ownership
 
@@ -82,12 +88,15 @@ Deepzora v4 事件帧与 ContentStore 仍是唯一权威的会话数据。普通
 | `storage.identity.json` | 将游标和投影绑定到物理日志代际 | 使全部派生数据失效 |
 | `.recovery-cache/<session>/recovery-v1.bolt` | 当前及上一份恢复检查点和持久操作幂等目录 | 执行等待流式重建完成 |
 | `.recovery-cache/<session>/recent-v1.json` | 最多 100 条最近消息，内联数据不超过 512 KiB | 最近消息基线报告 `preparing` |
-| `.query-cache/<session>/history-locator-v1.sqlite` | 消息版本、位置、回合、事务来源和 ContentStore 引用 | 历史分页报告 `preparing` 或 `failed` |
+| `.query-cache/<session>/history-locator.sqlite` | 消息版本、位置、回合、事务来源和 ContentStore 引用 | 历史分页报告 `preparing` 或 `failed` |
 | `.query-cache/<session>/search-v1.sqlite` | 搜索文档和 FTS5 trigram 索引 | 仅搜索报告 `preparing` 或 `failed` |
 
 Locator 不保存消息正文或搜索文档文本。小型页面正文在 2 MiB 响应预算内从
 ContentStore 读取；大型正文使用绑定会话与存储代际的范围凭据。单次读取上限为
 1 MiB，凭据在 15 分钟后过期。
+
+永久删除会移除整个私有恢复目录，包括上一版和损坏的检查点。清理查询缓存前会等待
+已启动的历史和搜索索引写入结束。其他会话仍在使用的内容由[共享原件保护规则](session-storage-v4.zh-CN.md#删除与共享原件)单独处理。
 
 ## 打开与执行所有权
 

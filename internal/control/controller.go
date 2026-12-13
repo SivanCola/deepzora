@@ -3769,6 +3769,7 @@ func (c *Controller) close(fireSessionEnd bool, jobsMode closeJobsMode) {
 		if c.goalDriverControl.cancel != nil {
 			c.goalDriverControl.cancel()
 		}
+		c.attachmentService().Store().CloseStaging()
 		if !turnActive {
 			c.finalizeControllerClose()
 		}

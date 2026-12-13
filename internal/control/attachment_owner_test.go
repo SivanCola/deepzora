@@ -1,13 +1,17 @@
 package control
 
 import (
+	"bytes"
 	"context"
+	"errors"
+	"os"
 	"path/filepath"
 	"testing"
 
 	"deepzora/internal/agent"
 	"deepzora/internal/event"
 	"deepzora/internal/session"
+	"deepzora/internal/sessioncontent"
 	"deepzora/internal/tool"
 )
 
@@ -35,6 +39,9 @@ func TestAttachmentStoreFollowsLatePublishedSessionOwner(t *testing.T) {
 	if got, want := c.attachmentService().Store().Root(), runtime.Session().ContentStore().Root(); got != want {
 		t.Fatalf("attachment store=%s, session store=%s", got, want)
 	}
+	if c.attachmentService().Store() != runtime.Session().ContentStore() {
+		t.Fatal("staged original would not be retained by the published session")
+	}
 	draft, err := c.StageImage(t.Context(), "rebuild.png", "image/png", "data:image/png;base64,"+tinyPNG)
 	if err != nil {
 		t.Fatal(err)
@@ -55,5 +62,57 @@ func TestAttachmentStoreFollowsLatePublishedSessionOwner(t *testing.T) {
 	}
 	if _, _, err := next.ReadDraftImage(t.Context(), rebound.ID); err != nil {
 		t.Fatal(err)
+	}
+	replacement, err := next.BindFreshSession(t.Context(), "replacement-owner")
+	if err != nil {
+		t.Fatal(err)
+	}
+	replaced, ok := service.Runtime(replacement)
+	if !ok || next.attachmentService().Store() != replaced.Session().ContentStore() {
+		t.Fatal("switching between sessions sharing a content root retained the previous owner")
+	}
+}
+
+func TestPurgeKeepsStagedOriginalBeforeFirstSession(t *testing.T) {
+	root := t.TempDir()
+	p := session.NewFilesystemPersistence(filepath.Join(root, "by-id"))
+	service, err := session.NewService("desktop", p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	exec := agent.New(nil, tool.NewRegistry(), agent.NewSession("sys"), agent.Options{}, event.Discard)
+	c := newOwnedTestController(t, Options{WorkspaceRoot: root, SessionService: service, ExclusiveSession: true, Executor: exec, Runner: exec})
+	staged, err := c.StageImage(t.Context(), "unbound.png", "image/png", "data:image/png;base64,"+tinyPNG)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, data, err := c.ReadDraftImage(t.Context(), staged.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old, err := p.Create(session.CreateOptions{SessionID: "old"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored, err := old.ContentStore().Put(t.Context(), bytes.NewReader(data), sessioncontent.Metadata{})
+	if err != nil || stored.Digest != staged.Ref.Digest() {
+		t.Fatalf("invalid fixture: %v", err)
+	}
+	if err = old.Close(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if err = p.PurgeWithTombstone(t.Context(), "old", func() error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = c.ReadDraftImage(t.Context(), staged.ID); err != nil {
+		t.Fatal("deleted another controller's unsent image", err)
+	}
+	c.Close()
+	<-c.Closed()
+	if err = p.RetirePurgedCaches(t.Context(), []string{"old"}, nil, func(string) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if err = old.ContentStore().Verify(t.Context(), stored); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("completed receipt did not retire the original after the staging owner closed", err)
 	}
 }

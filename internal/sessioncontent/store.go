@@ -58,7 +58,9 @@ type integrityIndex struct {
 // Store is a process-independent content-addressed object store. Publishing is
 // no-overwrite: concurrent writers of the same digest converge on one object.
 type Store struct {
-	root string
+	root    string
+	owner   *objectOwner
+	staging *draftLeases
 }
 
 // ObjectWitness is a process-local observation of an immutable object. It is
@@ -100,6 +102,9 @@ func (s *Store) Put(ctx context.Context, r io.Reader, meta Metadata) (Ref, error
 	}
 	if err := ctx.Err(); err != nil {
 		return Ref{}, err
+	}
+	if s.owner != nil && s.owner.info == nil {
+		return Ref{}, errors.New("session content: unavailable owner")
 	}
 	tmpDir := filepath.Join(s.root, ".tmp")
 	if err := os.MkdirAll(tmpDir, 0o700); err != nil {
@@ -148,6 +153,13 @@ func (s *Store) Put(ctx context.Context, r io.Reader, meta Metadata) (Ref, error
 	}
 	indexSum := sha256.Sum256(indexBytes)
 	ref.IndexDigest = hex.EncodeToString(indexSum[:])
+	if s.owner != nil || s.staging != nil {
+		release, err := s.beginPublication(ctx, ref.Digest)
+		if err != nil {
+			return Ref{}, err
+		}
+		defer release()
+	}
 	dest := s.objectPath(ref.Digest)
 	if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
 		return Ref{}, fmt.Errorf("create session content object directory: %w", err)

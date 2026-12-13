@@ -108,6 +108,7 @@ type SessionPersistence interface {
 type FilesystemPersistence struct {
 	Root          string
 	metadataReads sessionMetadataReads
+	objectRefs    sessionObjectCache
 }
 
 func NewFilesystemPersistence(root string) *FilesystemPersistence {
