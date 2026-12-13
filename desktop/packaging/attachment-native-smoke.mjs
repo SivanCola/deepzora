@@ -75,8 +75,14 @@ function imageURLs(value, out = []) {
 async function newProject(mode) {
   const tab = await invoke("EnsureBlankSurface", ["project", project]);
   await invoke("SetActiveTab", [tab.id]);
-  await invoke("SetToolApprovalModeForTab", [tab.id, mode]);
+  await setPermission(tab, mode);
   return tab;
+}
+async function setPermission(tab, mode) {
+  const current = await invoke("PermissionSnapshotForTab", [tab.id]);
+  assert.equal(current.sessionId, tab.session.sessionId);
+  const next = await invoke("SetPermissionPresetForTab", [tab.id, current.sessionId, mode, current.revision]);
+  assert.equal(next.preset, mode);
 }
 async function submitImage(tab, label) {
   const target = await invoke("CaptureAttachmentTarget", [composerTarget(tab)]);
@@ -112,7 +118,11 @@ try {
     return false;
   }, { timeout: 60_000 });
   assert.equal(await app.evaluate(({ app }) => app.isPackaged), true);
-  await page.locator("textarea").first().waitFor({ state: "visible", timeout: 60_000 });
+  // A configured fresh profile starts on the welcome screen. Use the real
+  // action so attachment admission always begins with a formal session.
+  await page.getByRole("button", { name: /^(Start conversation|开始对话)$/ }).click({ timeout: 60_000 });
+  await page.locator("#composer-input").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForSmokeCondition(async () => Boolean((await active())?.session?.sessionId));
   record("packaged renderer and service share the stamped version");
   for (const mode of ["workspace-write", "danger-full-access"]) {
     const tab = await newProject(mode);
@@ -132,12 +142,17 @@ try {
   const cancelDraft = await invoke("StageImageForTarget", [cancelTarget.token, "cancel-image", "cancel.png", "image/png", dataURL]);
   await invoke("StartTurnForAttachmentTarget", [cancelTarget.token, "cancel-turn", { input: "CANCEL_IMAGE_REQUEST", attachments: [{ clientAttachmentId: "cancel", draftId: cancelDraft.draftId }] }]);
   await waitForSmokeCondition(() => held.has("cancel"));
-  await invoke("SetToolApprovalModeForTab", [cancelTab.id, "danger-full-access"]);
+  // Widening access preserves the active turn. Only narrowing it revokes
+  // permission and should close the provider stream.
+  await setPermission(cancelTab, "danger-full-access");
+  assert.equal((await invoke("ListTabs")).find(tab => tab.id === cancelTab.id)?.running, true);
+  assert.equal(held.get("cancel").closed, false);
+  await setPermission(cancelTab, "workspace-write");
   await waitForSmokeCondition(() => held.get("cancel").closed);
   await settle();
   await invoke("ReleaseAttachmentTarget", [cancelTarget.token]);
   await submitImage(cancelTab, "RETRY_AFTER_PERMISSION_CANCEL");
-  record("permission change cancels the in-flight image request; a new send succeeds");
+  record("widening preserves the image request, narrowing cancels it and a new send succeeds");
   const beforeRebuild = requests.length;
   const rebuildTarget = await invoke("CaptureAttachmentTarget", [composerTarget(cancelTab)]);
   const rebuildDraft = await invoke("StageImageForTarget", [rebuildTarget.token, "rebuild", "rebuild.png", "image/png", dataURL]);
@@ -183,9 +198,9 @@ try {
   // RPC navigation above deliberately bypasses the renderer navigation owner.
   // Reload to hydrate that owner before exercising the real Composer UI.
   await page.reload();
-  await page.locator("textarea").first().waitFor({ state: "visible" });
-  await waitForSmokeCondition(async () => !(await page.locator("textarea").first().isDisabled()));
-  const textarea = page.locator("textarea").first();
+  const textarea = page.locator("#composer-input");
+  await textarea.waitFor({ state: "visible" });
+  await waitForSmokeCondition(() => textarea.isEditable());
   await textarea.fill("RETAIN_FAILED_DRAFT");
   await textarea.evaluate((node, png) => {
     const bytes = Uint8Array.from(atob(png), char => char.charCodeAt(0));
@@ -204,7 +219,9 @@ try {
   for (const path of admittedFiles) unlinkSync(join(home, path));
   const before = requests.length;
   await page.locator(".composer__btn--send").click();
-  await page.waitForFunction(() => /图片读取失败|could not be read/i.test(document.body.textContent || ""));
+  // The corrective action must survive the temporary toast.
+  await page.locator(".chat-transcript .user-error__summary")
+    .filter({ hasText: /图片读取失败，请重新添加或重试|The image could not be read\. Re-add it or try again/ }).first().waitFor();
   await waitForSmokeCondition(async () => !(await page.locator(".composer__btn--send").isDisabled()));
   assert.equal((await page.locator("body").innerText()).includes(home), false);
   assert.equal(await textarea.inputValue(), "RETAIN_FAILED_DRAFT");
@@ -213,6 +230,14 @@ try {
   await page.screenshot({ path: join(evidence, "failed-draft-retained.png") });
   record("deleted content blocks provider calls and retains the actual Composer text and image");
   for (const path of admittedFiles) writeFileSync(join(home, path), Buffer.from(png, "base64"));
+  await page.locator(".composer__btn--send").click();
+  await waitForSmokeCondition(() => requests.length > before);
+  await settle();
+  await waitForSmokeCondition(async () => (await textarea.inputValue()) === "" && !(await page.locator(".composer-context__item").count()));
+  const retried = requests.slice(before).filter(request => imageURLs(request).includes(dataURL));
+  assert.equal(retried.length, 1);
+  assert.ok(JSON.stringify(retried[0].messages).includes("RETAIN_FAILED_DRAFT"));
+  record("an explicit retry sends the retained text and image once and clears the accepted draft");
   if (process.argv[4]) {
     assert.ok(compatibilityRef?.sessionId);
     await app.close();

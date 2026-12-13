@@ -316,7 +316,7 @@ func (a *App) EnqueueForAttachmentTarget(token, submissionID, input, display str
 	}
 	receipt, err := c.TryEnqueueFollowupContext(a.attachmentOperationContext(target), control.InboxRequest{Intent: sessioninbox.IntentFollowup, Display: display, Raw: input, Submit: input, Source: "desktop", Idempotency: submissionID, Invocations: invocations, Attachments: attachments})
 	if err != nil {
-		return InboxReceiptView{}, err
+		return InboxReceiptView{}, inboxBridgeError(err)
 	}
 	a.emitInboxChanged(target.tabID)
 	return InboxReceiptView{ItemID: receipt.ItemID, Disposition: string(receipt.Disposition), Paused: receipt.Paused}, nil

@@ -1,6 +1,6 @@
 // Run: tsx src/__tests__/inbox-error-localization.test.ts
 
-import { formatInboxCancelError, formatInboxError, isInboxItemMissing } from "../lib/inboxError";
+import { formatInboxCancelError, formatInboxError, formatTurnSubmissionError, isInboxItemMissing } from "../lib/inboxError";
 
 let passed = 0;
 let failed = 0;
@@ -51,6 +51,10 @@ eq(
 );
 
 const diagnostic = "filesystem detail: /private/example";
+const imageRejected = Object.assign(new Error("deepzora_error:image_attachment_unreadable"), { data: { submissionOutcome: "not_accepted" } });
+eq(formatTurnSubmissionError(imageRejected, "zh", "消息发送失败。"), "图片读取失败，请重新添加或重试", "show the recovery action in the transcript");
+eq(formatTurnSubmissionError(imageRejected, "en", "Send failed."), "The image could not be read. Re-add it or try again", "show an actionable English rejection");
+eq(formatTurnSubmissionError(new Error(diagnostic), "en", "Send failed."), `Send failed.\n${diagnostic}`, "keep non-coded diagnostics");
 eq(formatInboxError(new Error(diagnostic), "zh"), diagnostic, "unknown diagnostic details stay intact");
 eq(formatInboxCancelError(new Error(diagnostic), "zh"), `取消失败：${diagnostic}`, "localized cancel context preserves unknown diagnostics");
 

@@ -25,7 +25,7 @@ import { beginTurnModelActivity, endTurnModelActivity, sampleTurnArguments } fro
 import { normalizeToolApprovalMode } from "./types";
 export { metaFromTab } from "./controllerTabMeta";
 import { invalidateCache } from "./composerHistory";
-import { formatInboxCancelError, isPermissionSessionChanged } from "./inboxError";
+import { formatInboxCancelError, formatTurnSubmissionError, isPermissionSessionChanged } from "./inboxError";
 import type { MessageActionScope, MessageActionState } from "./messageActions";
 import { mergeRateBand, type AggregatedRateBand } from "./costRateBand";
 import { requestSessionCancel, type CancelOutcome } from "./inboxCancel";
@@ -3493,7 +3493,7 @@ export function useController() {
       void reconcileRuntimeAfterRejectedMutation(tabId);
       return;
     }
-    dispatchTo(tabId, { type: "turn_submit_rejected", submissionId, error: `${t("error.send")}\n${errorMessage(error)}` });
+    dispatchTo(tabId, { type: "turn_submit_rejected", submissionId, error: formatTurnSubmissionError(error, getLocale(), t("error.send")) });
     void reconcileRuntimeAfterRejectedMutation(tabId);
   }, [dispatchTo, reconcileRuntimeAfterRejectedMutation]);
 
