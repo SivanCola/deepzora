@@ -144,3 +144,28 @@ func TestWorkspaceChangesExpiredDeadlineIsIncomplete(t *testing.T) {
 		t.Fatal("read after deadline")
 	}
 }
+
+func TestWorkspaceChangesDistinguishesPlainFoldersFromReadErrors(t *testing.T) {
+	plain := t.TempDir()
+	repo := gitScopeRepo(t)
+	app := &App{tabs: map[string]*WorkspaceTab{
+		"plain":   {WorkspaceRoot: plain},
+		"missing": {WorkspaceRoot: filepath.Join(plain, "gone")},
+		"repo":    {WorkspaceRoot: repo},
+	}}
+	if view := app.WorkspaceChanges("plain"); view.GitAvailable || view.GitErr != "" || !view.Incomplete {
+		t.Errorf("ordinary folder should have unavailable Git without a refresh failure: %+v", view)
+	}
+	if view := app.WorkspaceChanges("missing"); view.GitAvailable || view.GitErr == "" {
+		t.Errorf("a missing workspace should still report its read error: %+v", view)
+	}
+	if view := app.WorkspaceChanges("repo"); !view.GitAvailable || view.GitErr != "" {
+		t.Fatalf("expected a healthy initial status: %+v", view)
+	}
+	if err := os.WriteFile(filepath.Join(repo, ".git", "index"), []byte("invalid test index"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if view := app.WorkspaceChanges("repo"); view.GitAvailable || view.GitErr == "" || !view.Incomplete {
+		t.Errorf("a failed status on a resolved repository must remain visible: %+v", view)
+	}
+}
