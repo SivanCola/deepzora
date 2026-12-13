@@ -25,6 +25,15 @@ PR 和 main 推送共用一份按路径生成的计划。**CI Gate** 核验实�
 | `CI Gate` | Require successful detection and exact agreement with the plan / 唯一必需检查，要求检测成功且所有任务结果符合计划 |
 | `lint` | Formatting, repository standards, pinned Go linter, and root platform build tags / 格式、仓库规范、固定版本 Go lint 和根模块平台构建标签 |
 
+Changes to session queries, workspace state, startup settings or their benchmarks
+also run one iteration of the affected benchmark suite in the existing Linux
+`desktop-go` job. Full plans exercise it as well. The step checks that each
+benchmark runs successfully and reports allocations. It sets no timing threshold.
+
+会话查询、工作区状态、启动配置及相关基准发生变更时，现有 Linux `desktop-go`
+任务会额外执行一轮基准。全量计划也包含此步骤。检查会确认各项基准实际执行成功，
+并记录分配开销，不设置耗时阈值。
+
 Windows desktop PRs execute the full module once after runner-volume temporary
 storage made desktop sharding no longer cost-effective. Root PRs and main each
 use one runner: the complete CLI package runs first, then the complete control

@@ -26,12 +26,12 @@ export function verifyDesktopResults(plan, needs) {
   }
 }
 
-export function validationPlan(flags, { website, notes, languages }) {
+export function validationPlan(flags, { website, notes, languages, benchmarks }) {
   const contracts = flags.code || flags.sdk || flags.release_control;
   const lint = flags.code || flags.sdk || flags.native;
   return {
     schemaVersion: 1, code: flags.code, contracts, lint, desktop: desktopPlan(flags),
-    checks: contracts || lint || flags.desktop, website, notes, languages,
+    checks: contracts || lint || flags.desktop, website, notes, languages, benchmarks,
   };
 }
 
@@ -39,10 +39,11 @@ export function verifyResults(plan, needs) {
   assert.equal(needs.changes?.result, "success", "path detection and document checks must succeed");
   assert.equal(plan.schemaVersion, 1, "unsupported validation plan");
   validateDesktopPlan(plan.desktop);
-  for (const field of ["code", "contracts", "lint", "checks", "website", "notes"]) {
+  for (const field of ["code", "contracts", "lint", "checks", "website", "notes", "benchmarks"]) {
     assert.equal(typeof plan[field], "boolean", `invalid ${field}`);
   }
   assert.ok(!plan.code || (plan.contracts && plan.lint), "root tests require lint and contracts");
+  assert.ok(!plan.benchmarks || plan.desktop.native, "benchmark smoke requires desktop Go checks");
   assert.ok(!plan.desktop.native || plan.lint, "native checks require lint");
   assert.equal(plan.checks, plan.contracts || plan.lint || plan.desktop.build, "inconsistent check selection");
   assert.ok(Array.isArray(plan.languages) && plan.languages.every(language =>
