@@ -39,6 +39,7 @@ type readSnapshotStore struct {
 }
 
 type readSnapshotBuild struct {
+	purged    []string // IDs withdrawn while building, guarded by store.mu
 	ctx       context.Context
 	cancel    context.CancelFunc
 	waiters   int // guarded by store.mu
@@ -49,6 +50,8 @@ type readSnapshotBuild struct {
 }
 
 type readSnapshot struct {
+	sessions           map[string]bool // immutable after publication
+	revoked            bool            // guarded by store.mu
 	data               *readSnapshot
 	leases             int
 	removed            bool
@@ -239,6 +242,14 @@ func (s *readSnapshotStore) executeBuild(ctx context.Context, binding string, fi
 func (s *readSnapshotStore) publishBuild(binding string, job *readSnapshotBuild, snap *readSnapshot) {
 	s.mu.Lock()
 	var victims []*readSnapshot
+	if job.err == nil {
+		for _, id := range job.purged {
+			if snap.sessions[id] {
+				job.err = snapshotStale("session_deleted")
+				break
+			}
+		}
+	}
 	if s.building[binding] == job {
 		delete(s.building, binding)
 	} else {
@@ -271,7 +282,7 @@ func (s *readSnapshotStore) acquireBuildHandle(binding string, root *readSnapsho
 		return nil, err
 	}
 	s.mu.Lock()
-	if s.closed || root.leases <= 0 {
+	if s.closed || root.revoked || root.leases <= 0 {
 		s.mu.Unlock()
 		return nil, snapshotStale("evicted")
 	}
@@ -337,6 +348,7 @@ func (s *readSnapshotStore) append(ctx context.Context, snap *readSnapshot, valu
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	snap.rememberSources(value)
 	b, err := json.Marshal(value)
 	if err != nil {
 		return err

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 
 	"deepzora/internal/projectiondb"
+	"deepzora/internal/sqlitepurge"
 )
 
 const migrationV1 = `
@@ -78,7 +79,9 @@ ON history_documents(source_path,message_index,part_index,id);
 
 func migrations() []projectiondb.Migration {
 	return []projectiondb.Migration{{Version: 1, Apply: func(ctx context.Context, tx *sql.Tx) error {
-		_, err := tx.ExecContext(ctx, migrationV1)
-		return err
+		if _, err := tx.ExecContext(ctx, migrationV1); err != nil {
+			return err
+		}
+		return sqlitepurge.MarkClean(ctx, tx)
 	}}}
 }
