@@ -6,7 +6,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 
 | Kind | keep-business | host-managed | delete-shell | total |
 | --- | ---: | ---: | ---: | ---: |
-| command | 545 | 12 | 0 | 557 |
+| command | 547 | 12 | 0 | 559 |
 | native-call | 0 | 0 | 0 | 0 |
 | event | 10 | 0 | 0 | 10 |
 | frontend-native | 0 | 0 | 0 | 0 |
@@ -16,7 +16,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | shell-file | 1 | 24 | 0 | 25 |
 | artifact | 11 | 0 | 0 | 11 |
 | ci-job | 21 | 0 | 0 | 21 |
-| **all** | | | | **661** |
+| **all** | | | | **663** |
 
 ## Desktop commands (Go `App` methods bound to the UI)
 
@@ -41,7 +41,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `AddProviderPresetAccess` | `(id string, key string) (string, error)` | desktop/settings_app.go:1919 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `AddSkillPath` | `(path string) error` | desktop/app.go:4905 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `AppendSessionExportPage` | `(id string, page SessionExportPage) error` | desktop/session_export.go:207 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ApplyModelSettings` | `(change ModelSettingsChange) ModelSettingsResult` | desktop/model_settings_api.go:86 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ApplyModelSettings` | `(change ModelSettingsChange) ModelSettingsResult` | desktop/model_settings_api.go:88 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ApplySessionLifecycle` | `(req SessionLifecycleRequest) (SessionLifecycleResult, error)` | desktop/session_lifecycle_api.go:45 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ApplyUpdateRequest` | `(selectedChannel string, expectedVersion string, requestID string) error` | desktop/updater_app.go:397 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ArchiveCanonicalSession` | `(ref session.SessionRef) error` | desktop/session_workspace_api.go:324 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -74,6 +74,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `CancelModelApplicationBlockers` | `(tabID string, choice control.ModelApplicationChoice, ids []string) error` | desktop/model_application_actions.go:9 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelSessionExport` | `(id string) error` | desktop/session_export.go:343 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelSessionForTab` | `(tabID string) (control.CancelReceipt, error)` | desktop/turn_runtime_api.go:46 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `CancelSessionReferenceRead` | `(requestID string)` | desktop/session_references.go:103 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelSubagentForTab` | `(tabID string, childRef string) (bool, error)` | desktop/conversation_status.go:149 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelTab` | `(tabID string)` | desktop/app.go:994 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelTabWithInboxItemsResult` | `(tabID string, itemIDs []string) (InboxCancelResultView, error)` | desktop/inbox_app.go:227 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -159,8 +160,8 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `GetHistoryIndexStatus` | `() HistoryIndexStatus` | desktop/history_catalog.go:115 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetHistorySearchContext` | `(req HistorySearchContextRequest) []HistorySearchContextLine` | desktop/history_catalog.go:161 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetManualSessionCreation` | `(operationID string) (ManualSessionCreationView, error)` | desktop/manual_session_creation.go:144 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GetModelSettingsApplication` | `() ModelSettingsResult` | desktop/model_settings_api.go:503 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GetModelSettingsRequest` | `(requestID string) ModelSettingsResult` | desktop/model_settings_api.go:242 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `GetModelSettingsApplication` | `() ModelSettingsResult` | desktop/model_settings_api.go:510 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `GetModelSettingsRequest` | `(requestID string) ModelSettingsResult` | desktop/model_settings_api.go:249 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetPinnedFilesForTab` | `(tabID string) ([]PinnedFileInfo, error)` | desktop/pinned_files.go:399 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetProjectTreeRuntimeSnapshot` | `() ProjectTreeRuntimeSnapshot` | desktop/project_tree_runtime.go:94 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetProjectTreeSnapshot` | `() (ProjectTreeSnapshot, error)` | desktop/session_catalog.go:275 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -219,6 +220,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `ListHistorySessions` | `(req HistorySessionPageRequest) HistorySessionPage` | desktop/history_read_snapshots.go:22 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListManualSessionCreations` | `() ([]ManualSessionCreationView, error)` | desktop/manual_session_recovery.go:79 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListProjectTopics` | `(req ProjectTopicPageRequest) (ProjectTopicPage, error)` | desktop/session_topic_list.go:4 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ListSessionReferencesForTarget` | `(target ComposerTarget, requestID string) (SessionReferenceList, error)` | desktop/session_references.go:41 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListSessions` | `() []SessionMeta` | desktop/session_history_listing.go:6 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListSessionsForTab` | `(tabID string) []SessionMeta` | desktop/session_history_listing.go:18 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListSubagentRunsForTab` | `(tabID string) ([]SubagentRunView, error)` | desktop/conversation_status.go:78 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -388,7 +390,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `RetryAuthenticationForTab` | `(tabID string) (control.AuthenticationState, error)` | desktop/authentication_app.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RetryInboxItem` | `(tabID string, id string) error` | desktop/inbox_app.go:369 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RetryManualSessionCreation` | `(operationID string) (ManualSessionCreationView, error)` | desktop/manual_session_creation.go:159 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RetryModelSettingsApplication` | `(tabID string) ModelSettingsResult` | desktop/model_settings_api.go:570 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RetryModelSettingsApplication` | `(tabID string) ModelSettingsResult` | desktop/model_settings_api.go:577 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RevealBackgroundRuntime` | `(tabID string) (TabMeta, error)` | desktop/background_runtime.go:171 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RevealPath` | `(path string) error` | desktop/app.go:7102 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RevealPresentedPathForTab` | `(tabID string, toolCallID string, path string) error` | desktop/app.go:7057 | keep-business (保留业务实现) | hostrpc desktop/invoke |

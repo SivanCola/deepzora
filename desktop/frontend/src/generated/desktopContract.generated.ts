@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:ca0056b9176e2a2389bab3091770070ce5fe0bd0d8e0c9662ee3f1f9ccafa25e";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:05eba8036fcbdec15484d78fd3a7239a88de221e2be1a3ed2380e9a36fdfc923";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -58,6 +58,7 @@ export const DESKTOP_COMMANDS = [
   "CancelModelApplicationBlockers",
   "CancelSessionExport",
   "CancelSessionForTab",
+  "CancelSessionReferenceRead",
   "CancelSubagentForTab",
   "CancelTab",
   "CancelTabWithInboxItemsResult",
@@ -203,6 +204,7 @@ export const DESKTOP_COMMANDS = [
   "ListHistorySessions",
   "ListManualSessionCreations",
   "ListProjectTopics",
+  "ListSessionReferencesForTarget",
   "ListSessions",
   "ListSessionsForTab",
   "ListSubagentRunsForTab",
@@ -2703,6 +2705,7 @@ export interface ModelSettingsChange {
   presetId?: string;
   baseURL?: string;
   protocol?: string;
+  initialModel?: string;
   names?: string[];
   provider?: ProviderView | null;
   key?: string | null;
@@ -2724,6 +2727,7 @@ export interface ModelSettingsResult {
   targets: ModelSettingsTarget[];
   issues: ModelSettingsIssue[];
   appliedCatalogs: string[];
+  addedConnections?: string[];
 }
 
 export interface ModelSettingsTarget {
@@ -3521,6 +3525,11 @@ export interface SessionOrganizationSnapshot {
 export interface SessionOrganizationWorkspace {
   scope: string;
   workspaceRoot?: string;
+}
+
+export interface SessionReferenceList {
+  sessions: SessionMeta[];
+  incomplete: boolean;
 }
 
 export interface SessionRuntimeIssue {
@@ -5314,6 +5323,7 @@ export interface GeneratedDesktopCommands {
   CancelModelApplicationBlockers(arg0: string, arg1: ModelApplicationChoice, arg2: string[]): Promise<void>;
   CancelSessionExport(arg0: string): Promise<void>;
   CancelSessionForTab(arg0: string): Promise<CancelReceipt>;
+  CancelSessionReferenceRead(arg0: string): Promise<void>;
   CancelSubagentForTab(arg0: string, arg1: string): Promise<boolean>;
   CancelTab(arg0: string): Promise<void>;
   CancelTabWithInboxItemsResult(arg0: string, arg1: string[]): Promise<InboxCancelResultView>;
@@ -5459,6 +5469,7 @@ export interface GeneratedDesktopCommands {
   ListHistorySessions(arg0: HistorySessionPageRequest): Promise<HistorySessionPage>;
   ListManualSessionCreations(): Promise<ManualSessionCreationView[]>;
   ListProjectTopics(arg0: ProjectTopicPageRequest): Promise<ProjectTopicPage>;
+  ListSessionReferencesForTarget(arg0: ComposerTarget, arg1: string): Promise<SessionReferenceList>;
   ListSessions(): Promise<SessionMeta[]>;
   ListSessionsForTab(arg0: string): Promise<SessionMeta[]>;
   ListSubagentRunsForTab(arg0: string): Promise<SubagentRunView[]>;

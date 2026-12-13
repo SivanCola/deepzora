@@ -750,6 +750,20 @@
       ]
     }
   },
+  "CancelSessionReferenceRead": {
+    "domain": "desktop/session_references.go",
+    "owner": "App.CancelSessionReferenceRead",
+    "sources": [
+      "desktop/session_references.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.CancelSessionReferenceRead",
+      "inputs": [
+        "requestID"
+      ]
+    }
+  },
   "CancelSubagentForTab": {
     "domain": "desktop/conversation_status.go",
     "owner": "App.CancelSubagentForTab",
@@ -2770,6 +2784,21 @@
       "resolver": "App.ListProjectTopics",
       "inputs": [
         "req"
+      ]
+    }
+  },
+  "ListSessionReferencesForTarget": {
+    "domain": "desktop/session_references.go",
+    "owner": "App.ListSessionReferencesForTarget",
+    "sources": [
+      "desktop/session_references.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.ListSessionReferencesForTarget",
+      "inputs": [
+        "target",
+        "requestID"
       ]
     }
   },

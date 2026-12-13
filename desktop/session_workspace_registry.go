@@ -26,6 +26,7 @@ type freshSessionCreator interface {
 // desktopSessionState groups the Desktop-only persistence and navigation
 // authority so App does not grow a second set of independent scalar owners.
 type desktopSessionState struct {
+	referenceReads          sync.Map // request ID -> context.CancelFunc, only while a picker is loading
 	readSnapshots           readSnapshotStore
 	layoutWrites            tabLayoutWriter
 	root                    string

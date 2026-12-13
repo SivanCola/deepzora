@@ -31,6 +31,7 @@ import type {
   SessionHistoryContentChunk,
   SessionMutationResult,
   SessionRef,
+  SessionReferenceList,
   SessionSelector,
   ComposerTarget,
   WorkspaceSessionPage,
@@ -338,6 +339,8 @@ export interface AppBindings extends AttachmentBindings, SessionExportBindings, 
   ForkWorktreeForTab(tabID: string, turn: number): Promise<import("./forkWorktree").ForkWorktreeResultView>;
     SummarizeFromForTab(tabID: string, turn: number): Promise<void>;
     SummarizeUpToForTab(tabID: string, turn: number): Promise<void>;
+  ListSessionReferencesForTarget(target: ComposerTarget, requestID: string): Promise<SessionReferenceList>;
+  CancelSessionReferenceRead(requestID: string): Promise<void>;
   ListSessions(): Promise<SessionMeta[]>;
   ListSessionsForTab(tabID: string): Promise<SessionMeta[]>;
   PreviewSession(path: string): Promise<HistoryMessage[]>;
@@ -2872,6 +2875,14 @@ function makeMockApp(): MockAppBindings {
           return out;
         },
         }),
+    async ListSessionReferencesForTarget(target) {
+      return {
+        sessions: sessions.filter(s => !s.current && !s.deletedAt && s.path !== `session-id:${target.session?.sessionId}`)
+          .map(s => ({ ...s, turnsState: s.turnsState ?? "valid" })),
+        incomplete: false,
+      };
+    },
+    async CancelSessionReferenceRead() {},
     async ListSessions() {
       return sessions.map((s) => ({ ...s }));
     },
