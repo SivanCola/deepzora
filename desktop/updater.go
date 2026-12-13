@@ -1010,8 +1010,8 @@ func capturePendingUpdateHealthIdentity(app *App) {
 	if err != nil || tx == nil || !repair.UpdateVersionsEqual(tx.ToVersion, version) {
 		return
 	}
-	app.healthyUpdateCreatedAt = tx.CreatedAt
-	app.healthyUpdateTransactionID = repair.UpdateTransactionID(tx)
+	app.startupHealth.healthyUpdateCreatedAt = tx.CreatedAt
+	app.startupHealth.healthyUpdateTransactionID = repair.UpdateTransactionID(tx)
 }
 
 // refreshPendingUpdateHealthIdentity re-reads the current probationary

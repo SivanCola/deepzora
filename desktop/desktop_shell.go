@@ -163,7 +163,7 @@ func (c *desktopShellCoordinator) Present(source string) {
 		return
 	}
 	c.mu.Lock()
-	wasMaximised := c.app.backgroundMaximised.Swap(false)
+	wasMaximised := c.app.desktopShell.backgroundMaximised.Swap(false)
 	applyDesktopPresentPlan(c.app.ctx, c.app.nativeHost(), desktopPresentPlanFor(goruntime.GOOS, wasMaximised))
 	c.backgroundHidden = false
 	c.presented = true
@@ -255,7 +255,7 @@ func (a *App) showMainWindowFrom(source string) {
 	if a.desktopShell.coordinator != nil {
 		a.desktopShell.coordinator.Present(source)
 	} else {
-		applyDesktopPresentPlan(a.ctx, a.nativeHost(), desktopPresentPlanFor("", a.backgroundMaximised.Swap(false)))
+		applyDesktopPresentPlan(a.ctx, a.nativeHost(), desktopPresentPlanFor("", a.desktopShell.backgroundMaximised.Swap(false)))
 	}
 	a.kickDeferredRebuildRetry()
 }

@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:ca2d0c3edd8831069c763fb4aac1666bd39f6db45d32736808ccd177bea35f78";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:2d391eee2577b4fdb1aa3383c5b3538e9b6cf4609caaea8ace9afca76fd51dba";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",

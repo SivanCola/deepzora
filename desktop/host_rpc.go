@@ -263,7 +263,7 @@ func hostRPCHooks(ctx context.Context, service *Service, bridge *hostShellBridge
 			return hostrpc.HelloResult{
 				Resources: resources, Window: initialDesktopWindowGeometry(),
 				RunID: runID, IncidentID: app.lifecycle.tracker.incidentID(),
-				DiagnosticsEnabled: app.diagnosticsTelemetry,
+				DiagnosticsEnabled: app.startupHealth.diagnosticsTelemetry,
 			}, nil
 		},
 		Start:    func(context.Context) error { return service.Start(ctx) },

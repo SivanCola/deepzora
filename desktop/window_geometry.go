@@ -13,7 +13,7 @@ func (a *App) restoreWindowGeometry() {
 		if goruntime.GOOS == "windows" {
 			// Preserve the established Windows maximise -> show ordering through
 			// the unified presentation plan without appending SW_RESTORE.
-			a.backgroundMaximised.Store(true)
+			a.desktopShell.backgroundMaximised.Store(true)
 		} else {
 			host.MaximiseWindow(a.ctx)
 		}
