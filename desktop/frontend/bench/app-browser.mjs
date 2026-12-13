@@ -32,10 +32,16 @@ async function settle(page, frames = 5) {
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const pageErrors = [];
+  const previewScripts = [];
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (/\/assets\/browserMock-[^/]+\.js$/.test(path)) previewScripts.push(path);
+  });
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto(`http://127.0.0.1:${port}/?mock=bench&bench=1&app-lifecycle-probe=1`, { waitUntil: "domcontentloaded" });
   await page.locator("textarea.composer__input:not([aria-hidden=true])").waitFor();
   await page.locator(".project-tree").first().waitFor();
+  assert(previewScripts.length === 1, "hostless preview loads one lazy sample workspace");
   await page.evaluate(() => {
     window.__appBrowserIdentity = {
       composer: document.querySelector("textarea.composer__input:not([aria-hidden=true])"),

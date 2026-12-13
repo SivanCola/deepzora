@@ -25354,8 +25354,32 @@ body > .mermaid-diagram--fullscreen {
   gap: 4px;
 }
 
-.sidebar--workbench .project-tree__search {
-  display: none;
+:root[data-theme-style] .sidebar--workbench .project-tree__search {
+  flex-basis: 32px;
+  height: 32px;
+  min-height: 32px;
+  gap: 6px;
+  border-radius: 8px;
+}
+
+.project-tree__search-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-faint);
+  cursor: pointer;
+}
+
+.project-tree__search-toggle:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--sidebar-hover);
+  color: var(--fg);
 }
 
 .sidebar--workbench .project-tree__header {

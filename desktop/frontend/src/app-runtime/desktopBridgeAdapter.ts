@@ -9,7 +9,6 @@ export const desktopBridge = {
   acceptDeliveryToTab: (tabId: string) => app.AcceptDeliveryToTab(tabId),
   listTabs: app.ListTabs,
   openTaskSessionForTab: app.OpenTaskSessionForTab,
-  listSessionsForTab: app.ListSessionsForTab,
   closeMergedWorktreeTab: app.CloseMergedWorktreeTab,
   finalizeWorktreeMerge: app.FinalizeWorktreeMerge,
 };

@@ -150,76 +150,88 @@ func (a *App) GetSessionArchitectureDiagnostics() (SessionArchitectureDiagnostic
 }
 
 func (a *App) ListWorkspaceSessions(workspaceID, queryText, cursor string, limit int, includeArchived bool) (WorkspaceSessionPage, error) {
-	state, err := a.workspaceRegistry().Load(context.Background())
+	ctx := a.bootContext()
+	snapshot, err := a.workspaceRegistry().VerifySnapshot(ctx)
 	if err != nil {
 		return WorkspaceSessionPage{}, err
 	}
-	workspace, ok := state.Workspaces[strings.TrimSpace(workspaceID)]
+	workspace, ok := snapshot.WorkspaceMetadata(strings.TrimSpace(workspaceID))
 	if !ok {
 		return WorkspaceSessionPage{}, workspacestate.ErrWorkspaceNotFound
 	}
-	start, err := decodeWorkspaceSessionCursor(cursor, state.Generation)
+	start, err := decodeWorkspaceSessionCursor(cursor, snapshot.Generation())
 	if err != nil {
 		return WorkspaceSessionPage{}, err
 	}
 	if limit <= 0 {
 		limit = 50
 	}
-	if limit > 200 {
-		limit = 200
-	}
-
-	service := a.desktopSessionService("")
-	archived := make(map[string]bool, len(state.ArchivedSessionIDs))
-	for _, id := range state.ArchivedSessionIDs {
-		archived[id] = true
-	}
-	ids := make([]string, 0, len(workspace.SessionIDs))
-	for _, id := range workspace.SessionIDs {
-		if state.SessionStates[id].Lifecycle == workspacestate.Deleted {
-			continue
-		}
-		if includeArchived || !archived[id] {
-			ids = append(ids, id)
-		}
-	}
-	infos, listErr := listWorkspaceSessionInfo(context.Background(), service.Query(), ids)
-	needle := strings.ToLower(strings.TrimSpace(queryText))
-	rows := make([]WorkspaceSessionSummary, 0, len(workspace.SessionIDs))
-	for _, sessionID := range workspace.SessionIDs {
-		if state.SessionStates[sessionID].Lifecycle == workspacestate.Deleted {
-			continue
-		}
-		isArchived := archived[sessionID]
-		if isArchived && !includeArchived {
-			continue
-		}
-		info, found := infos[sessionID]
-		row := workspaceSessionRow(workspace.ID, sessionID, info, found, isArchived, service)
-		if needle != "" && !strings.Contains(strings.ToLower(row.Title+"\n"+row.Preview+"\n"+sessionID), needle) {
-			continue
-		}
-		rows = append(rows, row)
-	}
-	if start > len(rows) {
-		start = len(rows)
-	}
-	end := min(start+limit, len(rows))
+	limit = min(limit, 200)
 	page := WorkspaceSessionPage{
-		Sessions:           append([]WorkspaceSessionSummary{}, rows[start:end]...),
-		RegistryGeneration: state.Generation,
+		Sessions:           make([]WorkspaceSessionSummary, 0, limit),
+		RegistryGeneration: snapshot.Generation(),
 	}
-	if end < len(rows) {
-		page.NextCursor = fmt.Sprintf("%d:%d", state.Generation, end)
+	service := a.desktopSessionService("")
+	query := service.Query()
+	needle := strings.ToLower(strings.TrimSpace(queryText))
+	var readErr error
+	matched := 0
+	for id, lifecycle := range snapshot.Members(workspace.ID) {
+		if err := ctx.Err(); err != nil {
+			return WorkspaceSessionPage{}, err
+		}
+		archived := lifecycle == workspacestate.Archived
+		if lifecycle == workspacestate.Deleted || archived && !includeArchived || strings.HasPrefix(id, "desktop-team-") {
+			continue
+		}
+		// An ID is also ordinary search text. A matching ID must not hide
+		// another session with the same title or a matching preview.
+		if needle != "" && !strings.Contains(strings.ToLower(id), needle) {
+			info, err := query.Summary(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: id})
+			if err != nil && !errors.Is(err, session.ErrSessionNotFound) {
+				readErr = errors.Join(readErr, err)
+			}
+			if !strings.Contains(strings.ToLower(info.Title+"\n"+info.Preview+"\n"+id), needle) {
+				continue
+			}
+		}
+		if matched < start {
+			matched++
+			continue
+		}
+		if len(page.Sessions) == limit {
+			page.NextCursor = fmt.Sprintf("%d:%d", snapshot.Generation(), matched)
+			break
+		}
+		matched++
+		info, found, err := readWorkspaceSessionInfo(ctx, query.Stat, id)
+		if err != nil {
+			readErr = errors.Join(readErr, err)
+		}
+		page.Sessions = append(page.Sessions, workspaceSessionRow(workspace.ID, id, info, found, archived, service))
 	}
-	if listErr != nil && len(page.Sessions) == 0 {
-		return page, listErr
+	if err := ctx.Err(); err != nil {
+		return WorkspaceSessionPage{}, err
+	}
+	if len(page.Sessions) == 0 {
+		return page, readErr
 	}
 	return page, nil
 }
 
 type workspaceSessionInfoReader interface {
-	Stat(context.Context, session.SessionRef) (session.SessionInfo, error)
+	Summary(context.Context, session.SessionRef) (session.SessionInfo, error)
+}
+
+func readWorkspaceSessionInfo(ctx context.Context, read func(context.Context, session.SessionRef) (session.SessionInfo, error), id string) (session.SessionInfo, bool, error) {
+	info, err := read(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: id})
+	if errors.Is(err, session.ErrSessionNotFound) {
+		return session.SessionInfo{}, false, nil
+	}
+	if err != nil {
+		info = session.SessionInfo{SessionID: id, Error: err.Error(), MetadataStatus: session.MetadataFailed}
+	}
+	return info, true, err
 }
 
 // The registry already owns membership. Reading each workspace's own headers
@@ -229,19 +241,23 @@ func listWorkspaceSessionInfo(ctx context.Context, reader workspaceSessionInfoRe
 	seen := make(map[string]bool, len(ids))
 	var readErr error
 	for _, id := range ids {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		if seen[id] {
 			continue
 		}
 		seen[id] = true
-		info, err := reader.Stat(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: id})
-		if errors.Is(err, session.ErrSessionNotFound) {
-			continue
-		}
+		info, found, err := readWorkspaceSessionInfo(ctx, reader.Summary, id)
 		if err != nil {
 			readErr = errors.Join(readErr, err)
-			info = session.SessionInfo{SessionID: id, Error: err.Error(), MetadataStatus: session.MetadataFailed}
 		}
-		infos[id] = info
+		if found {
+			infos[id] = info
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 	return infos, readErr
 }

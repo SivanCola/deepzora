@@ -36,7 +36,7 @@ import { GLOBAL_PROJECT_ORDER_KEY, ProjectTreeFolderActivity, ProjectTreeGroupRo
 import { ProjectTreeSessionArchiveMenu } from "./ProjectTreeSessionArchiveMenu";
 import { ProjectTreeHeaderAddControl, projectTreeHeaderAddItems } from "./ProjectTreeAddControls";
 import type { ProjectTreeProps } from "./ProjectTreeProps";
-import { PROJECT_TREE_SEARCH_PAGE, PROJECT_TREE_WINDOW_INITIAL, PROJECT_TREE_WINDOW_STEP, forgetProjectTreeWindowLimits, loadProjectTreePageWindow, projectTreeListKey, projectTreeListNeedsInitialization, projectTreeListShowsLoading, projectTreeProjectsNeedingInitialLoad, projectTreeWindowRows, reloadProjectTreeTopicLists, rememberProjectTreeWindowLimit, type ProjectTreeListPageState } from "../lib/projectTreeWindow";
+import { PROJECT_TREE_SEARCH_PAGE, PROJECT_TREE_WINDOW_INITIAL, PROJECT_TREE_WINDOW_STEP, forgetProjectTreeWindowLimits, loadProjectTreePageWindow, projectTreeListKey, projectTreeListNeedsInitialization, projectTreeListShowsLoading, projectTreeProjectsNeedingInitialLoad, projectTreeWindowRows, reloadProjectTreeTopicLists, rememberProjectTreeWindowLimit, retireProjectTreeSearch, type ProjectTreeListPageState } from "../lib/projectTreeWindow";
 import { useProjectTreeReadActivity } from "./useProjectTreeReadActivity";
 import { useProjectTreeListRuntime } from "../lib/useProjectTreeListRuntime";
 import { activeSessionAncestorKeys, collapsibleProjectTreeFolderKeys, defaultExpandedProjectTreeKeys, projectTreeNodeKey as projectNodeKey } from "../lib/projectTreeExpansion";
@@ -116,6 +116,7 @@ export function ProjectTree({
   onTopicsChanged,
   refreshSignal,
   searchExpanded = true,
+  onSearchExpandedChange,
   searchFocusSignal = 0,
   showShortcutBadges = false,
   shortcutPlatform,
@@ -138,7 +139,7 @@ export function ProjectTree({
     topicRevisionRef, topicCompletePageRef, topicPageState, setTopicPageState, topicPageStateRef,
     updateTopicPageState, topicWindowLimits, setTopicWindowLimits, topicWindowLimitsRef,
     resetTopicWindowLimits, topicLoadSeqRef, topicLoadPendingRef, topicRequestLimiterRef,
-    topicLoadErrorRef, invalidateProjectTopicLists,
+    topicLoadErrorRef, invalidateProjectTopicLists, invalidateAllTopicLists, readTopicPage, cancelTopicRead, retirePendingProject,
   } = useProjectTreeListRuntime();
   const [catalogStatus, setCatalogStatus] = useState<SessionCatalogStatus>({
     state: "opening", revision: 0, indexed: 0, total: 0, repairPending: 0,
@@ -169,6 +170,7 @@ export function ProjectTree({
   const [workbenchSortMode, setWorkbenchSortMode] = useState<WorkbenchSortMode>(loadWorkbenchSortMode);
   const workbenchSortModeRef = useRef(workbenchSortMode);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchToggleRef = useRef<HTMLButtonElement>(null);
   const topicIndexRef = useRef(0);
   const visibleTopicsCollectorRef = useRef<TopicShortcutEntry[]>([]);
   const creatingRef = useRef(false);
@@ -232,8 +234,11 @@ export function ProjectTree({
     for (const timer of topicRefreshTimersRef.current.values()) clearTimeout(timer);
     topicRefreshPendingRef.current.clear();
     for (const state of Object.values(topicPageStateRef.current)) releaseReadSnapshot(state.snapshotId);
-    for (const key of Object.keys(topicLoadSeqRef.current)) topicLoadSeqRef.current[key]++;
-  }, [topicLoadSeqRef, topicPageStateRef]);
+    for (const key of Object.keys(topicLoadSeqRef.current)) {
+      topicLoadSeqRef.current[key]++;
+      cancelTopicRead(key);
+    }
+  }, [cancelTopicRead, topicLoadSeqRef, topicPageStateRef]);
 
   const loadProjectTopics = useCallback(async (project: ProjectNode, append = false, groupID = "", background = false) => {
     if (project.kind !== "project" && project.kind !== "global_folder") return;
@@ -287,7 +292,7 @@ export function ProjectTree({
         emitRequest("started");
         const context = topicRequestContextRef.current;
         if (topicLoadSeqRef.current[listKey] !== seq || context.query !== normalizedQuery || context.sortMode !== sortMode) return (emitRequest("discarded", { status: "stale" }), Promise.resolve(null));
-        return loadProjectTreePageWindow(cursor, limit, (pageCursor, pageLimit) => app.ListProjectTopics({
+        return loadProjectTreePageWindow(cursor, limit, (pageCursor, pageLimit) => readTopicPage(listKey, seq, {
           scope: project.kind === "global_folder" ? "global" : "project",
           workspaceRoot: project.kind === "global_folder" ? "" : project.root ?? "",
           cursor: pageCursor,
@@ -365,7 +370,7 @@ export function ProjectTree({
         pending?.();
       }
     }
-  }, [applyRuntimeProjection, creationTopics, currentArchiveTombstones, query, showToast, updateTopicPageState]);
+  }, [applyRuntimeProjection, creationTopics, currentArchiveTombstones, query, readTopicPage, showToast, updateTopicPageState]);
   loadProjectTopicsRef.current = loadProjectTopics;
   useLayoutEffect(() => { restoreListReadAnchor(projectTreeRef.current, readAnchorRef.current); readAnchorRef.current = undefined; }, [tree]);
 
@@ -405,6 +410,7 @@ export function ProjectTree({
   const forgetTopicList = useCallback((project: ProjectNode, groupID: string) => {
     const listKey = projectTreeListKey(project.key, groupID);
     topicLoadSeqRef.current[listKey] = (topicLoadSeqRef.current[listKey] ?? 0) + 1;
+    cancelTopicRead(listKey);
     delete topicLoadPendingRef.current[listKey];
     delete topicRevisionRef.current[listKey];
     delete topicCompletePageRef.current[listKey];
@@ -419,22 +425,31 @@ export function ProjectTree({
     topicWindowLimitsRef.current = nextLimits;
     setTopicWindowLimits(nextLimits);
     rememberProjectTreeWindowLimit(listKey, PROJECT_TREE_WINDOW_INITIAL);
-  }, []);
+  }, [cancelTopicRead]);
   const reloadProjectTopicLists = useCallback((project: ProjectNode) => {
     return reloadProjectTreeTopicLists(project,
       topicRequestContextRef.current.query, topicPageStateRef.current,
       (target, groupID) => loadProjectTopicsRef.current(target, false, groupID, true));
   }, []);
 
+  const invalidateTopicView = useCallback((dropSearch: boolean) => {
+    for (const timer of topicRefreshTimersRef.current.values()) clearTimeout(timer);
+    topicRefreshTimersRef.current.clear();
+    topicRefreshPendingRef.current.clear();
+    topicLastStartRef.current = {};
+    const pages = topicPageStateRef.current;
+    invalidateAllTopicLists(dropSearch);
+    if (dropSearch) setTree(current => retireProjectTreeSearch(current, pages));
+  }, [invalidateAllTopicLists, topicPageStateRef]);
+
   const changeQuery = useCallback((value: string) => {
     if (value.trim() !== topicRequestContextRef.current.query) {
-      // Retain painted rows, but retire requests/cursors from the old search
-      // before any completion can run between this event and the next render.
+      // Invalidate once across projects, before older completions can run.
       topicRequestContextRef.current = { ...topicRequestContextRef.current, query: value.trim() };
-      for (const project of treeRef.current) invalidateProjectTopicLists(project.key);
+      invalidateTopicView(true);
     }
     setQuery(value);
-  }, [invalidateProjectTopicLists]);
+  }, [invalidateTopicView]);
 
   const selectWorkbenchSortMode = useCallback((sortMode: WorkbenchSortMode) => {
     if (workbenchSortModeRef.current === sortMode) {
@@ -446,7 +461,7 @@ export function ProjectTree({
     // cursor belongs to the old order and must not be reused by the new query.
     workbenchSortModeRef.current = sortMode;
     topicRequestContextRef.current = { query: query.trim(), sortMode };
-    for (const project of treeRef.current) invalidateProjectTopicLists(project.key);
+    invalidateTopicView(false);
     setWorkbenchSortMode(sortMode);
     closeMenu();
 
@@ -455,7 +470,7 @@ export function ProjectTree({
       const key = projectNodeKey(project, 0);
       if (filtering || expanded.has(key)) void ensureTopicList(project);
     }
-  }, [closeMenu, ensureTopicList, expanded, invalidateProjectTopicLists, query]);
+  }, [closeMenu, ensureTopicList, expanded, invalidateTopicView, query]);
   // Snapshot carries project shells plus lightweight pinned topic shells.
   // Preserve already loaded pages by project key while reconciling pins, so a
   // metadata refresh does not collapse or blank the sidebar.
@@ -598,13 +613,16 @@ export function ProjectTree({
     }
     // Keep monotonically increasing request identities if a project is removed
     // and re-added while an older RPC is still completing (A -> B -> A).
-    for (const key of Object.keys(topicLoadSeqRef.current)) if (!keep(key)) topicLoadSeqRef.current[key]++;
+    for (const key of Object.keys(topicLoadSeqRef.current)) if (!keep(key)) {
+      topicLoadSeqRef.current[key]++;
+      cancelTopicRead(key);
+    }
     for (const [key, timer] of topicRefreshTimersRef.current) if (!keep(key)) { clearTimeout(timer); topicRefreshTimersRef.current.delete(key); }
     for (const key of topicRefreshPendingRef.current.keys()) if (!keep(key)) topicRefreshPendingRef.current.delete(key);
     for (const records of [topicLoadPendingRef.current, topicRevisionRef.current, topicCompletePageRef.current, topicLoadErrorRef.current]) {
       for (const key of Object.keys(records)) if (!keep(key)) delete records[key];
     }
-  }, [projectShellSignature, tree]);
+  }, [cancelTopicRead, projectShellSignature, tree]);
   // Only search is debounced. All first-page consumers share ensureTopicList;
   // a delayed search must not reload a page already fetched by an event.
   useEffect(() => {
@@ -672,7 +690,10 @@ export function ProjectTree({
 
   const toggleExpand = (key: string, project?: ProjectNode) => {
     const willCollapse = expanded.has(key);
-    if (willCollapse && project) resetTopicWindowLimits(project.key);
+    if (willCollapse && project) {
+      resetTopicWindowLimits(project.key);
+      if (!query.trim()) retirePendingProject(project.key);
+    }
     setExpanded((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -718,6 +739,7 @@ export function ProjectTree({
     }
     if (!hasExpandedFolders) return;
     resetTopicWindowLimits();
+    for (const project of treeRef.current) retirePendingProject(project.key);
     setCollapseSnapshot({
       expanded: new Set(expanded),
       manuallyCollapsed: new Set(manuallyCollapsed),
@@ -741,7 +763,7 @@ export function ProjectTree({
       }
       return changed ? next : prev;
     });
-  }, [collapseSnapshot, expanded, folderKeys, hasExpandedFolders, manuallyCollapsed, resetTopicWindowLimits, searchActive, updateManuallyCollapsed]);
+  }, [collapseSnapshot, expanded, folderKeys, hasExpandedFolders, manuallyCollapsed, resetTopicWindowLimits, retirePendingProject, searchActive, updateManuallyCollapsed]);
 
   const openWorkbenchHeaderMenu = (
     event: ReactMouseEvent<HTMLElement> | ReactKeyboardEvent<HTMLElement>,
@@ -945,24 +967,26 @@ export function ProjectTree({
   const visibleTree = useMemo(() => {
     const q = query.trim().toLowerCase();
     const matchesQuery = (node: ProjectNode) =>
-      [node.label, node.root, node.topicId].some((value) => (value ?? "").toLowerCase().includes(q));
+      [node.label, node.root, node.topicId, node.preview, node.session?.sessionId].some((value) => (value ?? "").toLowerCase().includes(q));
     const filterNode = (node: ProjectNode, acceptedKeys?: ReadonlySet<string>): ProjectNode | null => {
       const isFolder = node.kind === "project" || node.kind === "global_folder";
-      const folderAcceptedKeys = isFolder && q
-        ? new Set(topicPageState[projectTreeListKey(node.key, "", query)]?.itemKeys ?? [])
-        : undefined;
+      const page = isFolder && q ? topicPageState[projectTreeListKey(node.key, "", query)] : undefined;
+      const folderAcceptedKeys = isFolder && q ? new Set(page?.itemKeys ?? []) : undefined;
       const children = asArray(node.children)
         .map((child) => filterNode(child, folderAcceptedKeys ?? acceptedKeys))
         .filter((child): child is ProjectNode => child !== null);
       if (isFolder) {
-        if (children.length > 0 || matchesQuery(node)) return { ...node, children };
+        if (children.length > 0 || page?.error || matchesQuery(node)) return { ...node, children };
         if (q) return null;
         return node;
       }
       if (!q) return node;
-      if (acceptedKeys && (isTopicNode(node) || isRuntimeSessionNode(node)) && !node.pinned && !acceptedKeys.has(node.key)) return null;
-      if (q && !matchesQuery(node)) return null;
-      return node;
+      // The server can match a preview or identity absent from the rendered row.
+      if (acceptedKeys && (isTopicNode(node) || isRuntimeSessionNode(node))) {
+        if (acceptedKeys.has(node.key)) return node;
+        if (!node.pinned) return null;
+      }
+      return matchesQuery(node) ? node : null;
     };
     const filtered = tree
       .map((node) => filterNode(node))
@@ -1678,7 +1702,16 @@ export function ProjectTree({
               onRetryList={(groupID) => retryTopicList(node, groupID)}
               onForgetList={(groupID) => forgetTopicList(node, groupID)}
             />
-            {query.trim() && backendPage?.nextCursor && (
+            {query.trim() && backendPage?.error ? (
+              <button
+                type="button"
+                className="project-tree__topic-window-toggle"
+                aria-label={t("projectTree.retryGroup", { name: projectLabel })}
+                onClick={() => retryTopicList(node)}
+              >
+                {t("projectTree.loadFailedRetry")}
+              </button>
+            ) : query.trim() && backendPage?.nextCursor && (
               <button
                 type="button"
                 className="project-tree__topic-window-toggle"
@@ -1846,11 +1879,50 @@ export function ProjectTree({
     blankLabel: t("projectTree.createBlankProject"), localLabel: t("projectTree.useExistingFolder"), disabled: addingProject, ...addItemCallbacks,
   });
 
+  const closeSearch = () => {
+    changeQuery("");
+    onSearchExpandedChange?.(false);
+    searchToggleRef.current?.focus();
+  };
+  const searchActionLabel = searchVisible ? t("workspace.searchClose") : t("projectTree.searchPlaceholder");
+  const searchBox = searchVisible && (
+    <label className="project-tree__search">
+      <Search size={14} />
+      <input
+        type="search"
+        ref={searchInputRef}
+        aria-label={t("projectTree.searchPlaceholder")}
+        value={query}
+        onChange={(event) => changeQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeSearch();
+        }}
+        placeholder={t("projectTree.searchPlaceholder")}
+      />
+    </label>
+  );
+
   const renderProjectHeader = (mode: "classic" | "workbench") => (
     <div className="project-tree__header">
       <span className="project-tree__header-title">
         <BriefcaseBusiness className="project-tree__header-icon" size={13} />
         {t("projectTree.workspaceTitle")}
+        {mode === "workbench" && onSearchExpandedChange && (
+          <button
+            ref={searchToggleRef}
+            type="button"
+            className="project-tree__search-toggle"
+            aria-expanded={searchVisible}
+            aria-label={searchActionLabel}
+            title={searchActionLabel}
+            onClick={() => searchVisible ? closeSearch() : onSearchExpandedChange(true)}
+          >
+            {searchVisible ? <XCircle size={14} /> : <Search size={14} />}
+          </button>
+        )}
       </span>
       <span className="project-tree__header-actions">
         {mode === "workbench" ? (
@@ -1947,7 +2019,13 @@ export function ProjectTree({
         <span className="project-tree__skeleton-bar" /><span className="project-tree__skeleton-bar project-tree__skeleton-bar--short" />
       </div>}
     </div>;
-    if (query.trim()) return <div className="project-tree__empty">{t("projectTree.emptyNoMatch")}</div>;
+    if (query.trim()) {
+      const pending = tree.some((project) => {
+        const page = topicListState(project);
+        return projectTreeListNeedsInitialization(page) || projectTreeListShowsLoading(page);
+      });
+      return <div className="project-tree__empty" role="status">{t(pending ? "common.loading" : "projectTree.emptyNoMatch")}</div>;
+    }
     return (
       <div className="project-tree__empty-state">
         <div className="project-tree__empty project-tree__empty--subtle">{t("projectTree.emptyNoProjects")}</div>
@@ -1987,17 +2065,7 @@ export function ProjectTree({
 
   return (
     <div ref={projectTreeRef} className="project-tree">
-      {searchVisible && (
-        <label className="project-tree__search">
-          <Search size={14} />
-          <input
-            ref={searchInputRef}
-            value={query}
-            onChange={(event) => changeQuery(event.target.value)}
-            placeholder={t("projectTree.searchPlaceholder")}
-          />
-        </label>
-      )}
+      {!compactTopics && searchBox}
       {catalogNotice && (
         <div className="project-tree__catalog-progress" role="status">
           <span>{catalogNoticeText}</span>
@@ -2011,6 +2079,7 @@ export function ProjectTree({
       {compactTopics ? (
         <>
           {renderProjectHeader("workbench")}
+          {searchBox}
           <div className="project-tree__list project-tree__list--workbench">
             {!hasTreeRows ? (
               renderEmptyState()

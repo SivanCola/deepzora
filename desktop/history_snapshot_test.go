@@ -260,3 +260,76 @@ func seedCurrentHistorySource(t *testing.T, app *App, id, scope, root string, me
 	}
 	return runtime.Ref()
 }
+
+func TestHistorySessionAndContentReadsCancelWithoutPublishing(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	app.ctx = t.Context()
+	t.Cleanup(app.closeSessionServices)
+	store := &app.desktopSessions.readSnapshots
+	// Hold both build slots so the two independent RPCs cannot finish before
+	// the simulated workspace switch, regardless of machine speed.
+	store.mu.Lock()
+	store.initLocked()
+	store.gate <- struct{}{}
+	store.gate <- struct{}{}
+	store.mu.Unlock()
+	defer func() { <-store.gate; <-store.gate }()
+	finished := make(chan *ReadError, 2)
+	go func() {
+		finished <- app.ListHistorySessions(HistorySessionPageRequest{RequestID: "history-list"}).ReadError
+	}()
+	go func() {
+		finished <- app.SearchHistoryContent(HistorySearchRequest{Query: "marker", RequestID: "history-text"}).ReadError
+	}()
+	for deadline := time.Now().Add(3 * time.Second); ; {
+		store.mu.Lock()
+		ready := len(store.building) == 2
+		store.mu.Unlock()
+		if ready {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("history builders did not register")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	for _, requestID := range []string{"history-list", "history-text"} {
+		app.CancelSessionListRead(requestID)
+	}
+	for range 2 {
+		select {
+		case result := <-finished:
+			if result == nil || !strings.Contains(result.Message, context.Canceled.Error()) {
+				t.Fatalf("cancelled history read: %+v", result)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatal("changing projects did not cancel both queued history reads")
+		}
+	}
+	store.buildWG.Wait()
+	if got := store.diagnostics(); got.Handles != 0 || got.ResidentBytes != 0 {
+		t.Fatalf("cancelled history builds retained data: %+v", got)
+	}
+}
+
+func TestHistorySessionQueryMatchesIDAndRequestIDsDoNotBindCursors(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	app.ctx = t.Context()
+	t.Cleanup(app.closeSessionServices)
+	for _, id := range []string{"lookup-1", "lookup-2"} {
+		seedCurrentHistorySource(t, app, id, "global", globalWorkspaceRoot(), nil)
+	}
+	req := HistorySessionPageRequest{RequestID: "page1", Query: "LOOKUP-", Scope: "global", Limit: 1}
+	first := app.ListHistorySessions(req)
+	if first.ReadError != nil || len(first.Items) != 1 || first.NextCursor == "" {
+		t.Fatalf("ID search: %+v", first)
+	}
+	defer app.ReleaseReadSnapshot(first.SnapshotID)
+	req.RequestID, req.Cursor = "page2", first.NextCursor
+	second := app.ListHistorySessions(req)
+	if second.ReadError != nil || len(second.Items) != 1 || first.Items[0].SessionID == second.Items[0].SessionID || first.SnapshotID != second.SnapshotID {
+		t.Fatalf("history continuation with a new request ID: %+v", second)
+	}
+}

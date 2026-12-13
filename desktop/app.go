@@ -7946,6 +7946,7 @@ func (a *App) projectDir() string {
 }
 
 type taskMonitorTabTarget struct {
+	workspaceID string
 	projectDir  string
 	sessionDir  string
 	sessionPath string
@@ -7968,6 +7969,7 @@ func (a *App) taskMonitorTargetForTab(tabID string) (taskMonitorTabTarget, error
 		return taskMonitorTabTarget{}, fmt.Errorf("task monitor tab %q is unavailable", tabID)
 	}
 	workspaceRoot := strings.TrimSpace(tab.WorkspaceRoot)
+	workspaceID := tab.SessionWorkspace.ID
 	sessionID := strings.TrimSpace(tab.SessionID)
 	ctrl := tab.Ctrl
 	a.mu.RUnlock()
@@ -7984,7 +7986,7 @@ func (a *App) taskMonitorTargetForTab(tabID string) (taskMonitorTabTarget, error
 			sessionID = id
 		}
 	}
-	target := taskMonitorTabTarget{projectDir: projectDir, sessionDir: sessionDir, sessionID: sessionID}
+	target := taskMonitorTabTarget{workspaceID: workspaceID, projectDir: projectDir, sessionDir: sessionDir, sessionID: sessionID}
 	if sessionID != "" {
 		target.sessionPath = sessionRoute(sessionID)
 	}
@@ -7996,7 +7998,18 @@ func (a *App) OpenTaskSessionForTab(tabID, taskID string) (taskmonitor.ControlRe
 	if err != nil {
 		return taskmonitor.ControlResult{}, err
 	}
-	return a.taskControl().OpenTaskSession(a.ctx, target.projectDir, taskID)
+	ctx := a.bootContext()
+	result, err := a.taskControl().OpenTaskSession(ctx, target.projectDir, taskID)
+	if err != nil || result.Error != nil || !result.Accepted {
+		return result, err
+	}
+	if err := a.checkTaskSession(ctx, target, result.SessionID); err != nil {
+		return taskmonitor.ControlResult{}, err
+	}
+	if current, err := a.taskMonitorTargetForTab(tabID); err != nil || current != target {
+		return taskmonitor.ControlResult{}, errSessionWorkspaceConflict
+	}
+	return result, nil
 }
 
 type desktopTaskJobKiller struct {

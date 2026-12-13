@@ -1,7 +1,5 @@
 import { useCommittedCommand } from "../lib/useCommittedCommand";
-import { asArray } from "../lib/array";
 import { resolveTaskMonitorSession } from "../lib/taskMonitorNavigation";
-import { taskSessionIDFromPath } from "./sessionPathId";
 import { sessionCreationTargetForTab } from "./sessionCreationTarget";
 import type { useDesktopNavigation } from "./useDesktopNavigation";
 import type { WorkspaceNavigationPorts } from "./navigationOwner";
@@ -34,7 +32,6 @@ export type SessionNavigationCommandsInput = {
   switchWorkspace: WorkspaceNavigationPorts["switchWorkspace"];
   ports: {
     openTaskSessionForTab(tabId: string, taskId: string): Promise<ControlResult>;
-    listSessionsForTab(tabId: string): Promise<SessionMeta[]>;
   };
 };
 
@@ -155,26 +152,24 @@ export function useSessionNavigationCommands(input: SessionNavigationCommandsInp
     // switches tabs while the task/session lookup is pending, its completion is
     // stale and must not enqueue a newer navigation request.
     input.beginNavigationSurface(navigationIntentSeq);
-    let session: SessionMeta | null;
+    let ref: SessionRef | null;
     try {
-      session = await resolveTaskMonitorSession({
+      ref = await resolveTaskMonitorSession({
         tabID,
         taskID,
         intentSeq: navigationIntentSeq,
         isIntentCurrent: input.isNavigationIntentCurrent,
         openTaskSessionForTab: (sourceTabID, sourceTaskID) => ports.openTaskSessionForTab(sourceTabID, sourceTaskID),
-        listSessionsForTab: async (sourceTabID) => asArray(await ports.listSessionsForTab(sourceTabID)),
-        sessionIDFromPath: taskSessionIDFromPath,
       });
     } catch (error) {
       input.settleNavigationSurface(navigationIntentSeq);
       throw error;
     }
-    if (!session) {
+    if (!ref) {
       input.settleNavigationSurface(navigationIntentSeq);
       return false;
     }
-    await navigation.enqueueNavigationWithIntent({ kind: "resume-session", session }, navigationIntentSeq);
+    await navigation.enqueueNavigationWithIntent({ kind: "canonical-session", ref }, navigationIntentSeq);
     return input.isNavigationIntentCurrent(navigationIntentSeq);
   });
 

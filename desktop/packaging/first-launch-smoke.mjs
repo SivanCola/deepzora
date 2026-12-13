@@ -77,6 +77,21 @@ async function launch() {
   const expected = JSON.parse(readFileSync(join(bundle, "Contents/Resources/build.json"), "utf8")).version;
   assert.equal(await invoke("Version"), expected);
   await page.locator(".startup-splash").waitFor({ state: "hidden", timeout: 15000 });
+  // The packaged renderer does not expose its custom scheme's scripts in
+  // Resource Timing. Chromium reports already-parsed modules on enable.
+  const client = await page.context().newCDPSession(page);
+  const scripts = new Set();
+  try {
+    client.on("Debugger.scriptParsed", ({ url }) => {
+      if (/\/assets\/[^/]+\.js$/.test(url)) scripts.add(url);
+    });
+    await client.send("Debugger.enable");
+  } finally {
+    await client.detach();
+  }
+  assert(scripts.size > 0, "expected renderer modules in the packaged application");
+  assert(![...scripts].some(url => /\/assets\/browserMock-[^/]+\.js$/.test(url)), "native startup loaded preview data");
+  pass(`native renderer loaded ${scripts.size} application scripts without preview fixtures`);
 }
 async function quit() {
   await application.close();

@@ -116,7 +116,6 @@ export function useAppNavigationComposition(input: AppNavigationCompositionInput
     switchWorkspace,
     ports: {
       openTaskSessionForTab: (tabId, taskId) => desktopBridge.openTaskSessionForTab(tabId, taskId),
-      listSessionsForTab: (tabId) => desktopBridge.listSessionsForTab(tabId),
     },
   });
   const { openBlankSession, handleNewTab, onResumeSession, switchFolder, handleNavigateTopic } = navigationCommands;

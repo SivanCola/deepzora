@@ -4,7 +4,7 @@
     "commented-code": 0,
     "complexity": 1875,
     "essay": 1913,
-    "file-size": 100421,
+    "file-size": 95202,
     "function-size": 8005,
     "layering": 1,
     "marker": 0,
@@ -118,9 +118,6 @@
     },
     "desktop/frontend/src/custom/features/heartbeat/HeartbeatPanel.tsx": {
       "file-size": 177
-    },
-    "desktop/frontend/src/lib/bridge.ts": {
-      "file-size": 5219
     },
     "desktop/frontend/src/lib/crash.ts": {
       "file-size": 98

@@ -54,6 +54,8 @@ for (const [path, source] of [
   ["desktop/main.go", desktopMainSource],
   ["desktop/frontend/src/App.tsx", appSource],
   ["desktop/frontend/src/lib/bridge.ts", bridgeSource],
+  ["desktop/frontend/src/lib/bridgeEvents.ts", readFileSync(resolve(repoRoot, "desktop/frontend/src/lib/bridgeEvents.ts"), "utf8")],
+  ["desktop/frontend/src/lib/browserMock.ts", readFileSync(resolve(repoRoot, "desktop/frontend/src/lib/browserMock.ts"), "utf8")],
 ]) {
   for (const forbidden of [
     "DEEPZORA_WEBVIEW2_APPROVAL_SMOKE",

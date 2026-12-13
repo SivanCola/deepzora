@@ -8,6 +8,7 @@ import type { TabMeta } from "../lib/types";
 const dir = dirname(fileURLToPath(import.meta.url));
 const source = (path: string) => readFileSync(resolve(dir, path), "utf8");
 const bridge = source("../lib/bridge.ts");
+const previewSource = source("../lib/browserMock.ts");
 const tree = source("../components/ProjectTree.tsx");
 const badge = source("../components/WorktreeBadge.tsx");
 const forkAction = source("../lib/forkWorktree.ts");
@@ -40,7 +41,7 @@ ok(/onCreateIsolatedWorktree\?\.\(workspaceRoot\)/.test(tree), "project menu del
 // merge actions for isolated/ordinary topics.
 ok(/node\.isolatedWorktree && <WorktreeBadge/.test(tree), "project tree identifies isolated worktrees");
 ok(/GitBranch/.test(badge) && /#6119/.test(badge), "shared badge preserves the credited #6119 design contribution");
-ok(/bindings\.ForkWorktreeForTab\(sourceTabId, turn\)/.test(forkAction) && /makeMockForkBindings/.test(bridge) && !/async ForkWorktreeForTab\(tabID, turn\)/.test(bridge), "isolated conversation fork and browser mock use the extracted two-argument binding");
+ok(/bindings\.ForkWorktreeForTab\(sourceTabId, turn\)/.test(forkAction) && /makeMockForkBindings/.test(previewSource) && !/async ForkWorktreeForTab\(tabID, turn\)/.test(previewSource), "isolated conversation fork and browser mock use the extracted two-argument binding");
 ok(!/ForkForTab\(sourceTabId, turn, isolate/.test(forkAction), "shared fork never sends an extra bridge argument");
 ok(/result\.sourceDirty[\s\S]*forkWorktreeDirtySource/.test(forkAction), "dirty sources are refused with actionable guidance");
 ok(/result\.fallbackToShared[\s\S]*forkWorktreeFallbackNotice/.test(forkAction), "backend fallback state reaches the user");

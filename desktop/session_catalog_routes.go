@@ -36,77 +36,85 @@ func (a *App) sessionToolScope(dir string) sessiontool.Scope {
 }
 
 func (a *App) sessionIDsForDirectory(ctx context.Context, dir string) (map[string]bool, error) {
-	state, err := a.workspaceRegistry().Load(ctx)
+	snapshot, err := a.workspaceRegistry().VerifySnapshot(ctx)
 	if err != nil {
 		return nil, err
 	}
 	allowed := map[string]bool{}
-	for _, workspace := range state.Workspaces {
-		matches := sameDesktopPath(dir, desktopSessionDir(workspace.Root))
-		if workspace.ID == workspacestate.GlobalWorkspaceID {
-			matches = matches || sameDesktopPath(dir, config.SessionDir())
+	for workspace := range snapshot.Workspaces() {
+		if err := ctx.Err(); err != nil {
+			return nil, err
 		}
-		if matches {
-			for _, id := range workspace.SessionIDs {
-				if !strings.HasPrefix(id, "desktop-team-") && state.SessionStates[id].Lifecycle == workspacestate.Active {
-					allowed[id] = true
-				}
+		if !workspaceOwnsSessionDir(workspace, dir) {
+			continue
+		}
+		for id, lifecycle := range snapshot.Members(workspace.ID) {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			if !strings.HasPrefix(id, "desktop-team-") && lifecycle == workspacestate.Active {
+				allowed[id] = true
 			}
 		}
 	}
 	return allowed, nil
 }
 
+func workspaceOwnsSessionDir(workspace workspacestate.Workspace, dir string) bool {
+	return sameDesktopPath(dir, desktopSessionDir(workspace.Root)) ||
+		workspace.ID == workspacestate.GlobalWorkspaceID && sameDesktopPath(dir, config.SessionDir())
+}
+
 func (a *App) listCanonicalSessionsFromDir(dir, active string) []SessionMeta {
+	ctx := a.bootContext()
+	allowed, err := a.sessionIDsForDirectory(ctx, dir)
+	if err != nil {
+		return []SessionMeta{{Error: "workspace_registry_unavailable", TurnsState: "corrupt"}}
+	}
 	service := a.desktopSessionService(dir)
 	if service == nil {
 		return []SessionMeta{}
 	}
 	activeID, _ := parseSessionRoute(active)
-	allowed, err := a.sessionIDsForDirectory(a.bootContext(), dir)
-	if err != nil {
-		return []SessionMeta{{Error: "workspace_registry_unavailable", TurnsState: "corrupt"}}
-	}
-	query := service.Query()
-	result := make([]SessionMeta, 0)
-	cursor := ""
-	for {
-		page, err := query.List(context.Background(), cursor, 100)
-		if err != nil {
-			return result
-		}
-		for _, info := range page.Sessions {
-			if !allowed[info.SessionID] {
-				continue
-			}
-			delete(allowed, info.SessionID)
-			meta := SessionMeta{
-				Path: sessionRoute(info.SessionID), SessionID: info.SessionID,
-				HostID: service.HostID(), Codec: info.Codec, Error: info.Error,
-				Title: info.Title, Turns: info.Turns, TurnsState: "valid",
-				CreatedAt: info.CreatedAt.UnixMilli(), LastActivityAt: info.UpdatedAt.UnixMilli(),
-				Current: info.SessionID == activeID,
-			}
-			if info.Error != "" {
-				meta.TurnsState = "corrupt"
-			} else {
-				meta.Preview = info.Preview
-			}
-			a.mu.RLock()
-			_, meta.Open = a.runtimeBySessionKey[sessionRuntimeKey(meta.Path)]
-			a.mu.RUnlock()
-			result = append(result, meta)
-		}
-		if page.NextCursor == "" {
-			break
-		}
-		cursor = page.NextCursor
-	}
+	result := make([]SessionMeta, 0, len(allowed))
 	for id := range allowed {
-		result = append(result, SessionMeta{Path: sessionRoute(id), SessionID: id, HostID: localDesktopHostID, Error: "session_content_unavailable", TurnsState: "corrupt"})
+		if ctx.Err() != nil {
+			return []SessionMeta{}
+		}
+		ref := session.SessionRef{HostID: service.HostID(), SessionID: id}
+		info, err := service.Query().Summary(ctx, ref)
+		if err != nil {
+			result = append(result, SessionMeta{Path: sessionRoute(id), SessionID: id, HostID: ref.HostID, Error: "session_content_unavailable", TurnsState: "corrupt"})
+			continue
+		}
+		result = append(result, a.historySessionMeta(info, activeID))
 	}
-	sort.SliceStable(result, func(i, j int) bool { return result[i].LastActivityAt > result[j].LastActivityAt })
+	sort.Slice(result, func(i, j int) bool {
+		if result[i].LastActivityAt == result[j].LastActivityAt {
+			return result[i].SessionID < result[j].SessionID
+		}
+		return result[i].LastActivityAt > result[j].LastActivityAt
+	})
 	return result
+}
+
+func (a *App) historySessionMeta(info session.SessionInfo, activeID string) SessionMeta {
+	meta := SessionMeta{
+		Path: sessionRoute(info.SessionID), SessionID: info.SessionID,
+		HostID: info.Ref.HostID, Codec: info.Codec, Error: info.Error,
+		Title: info.Title, Turns: info.Turns, TurnsState: "valid",
+		CreatedAt: unixMillis(info.CreatedAt), LastActivityAt: unixMillis(info.UpdatedAt),
+		Current: info.SessionID == activeID,
+	}
+	if info.Error != "" {
+		meta.TurnsState = "corrupt"
+	} else {
+		meta.Preview = info.Preview
+	}
+	a.mu.RLock()
+	_, meta.Open = a.runtimeBySessionKey[sessionRuntimeKey(meta.Path)]
+	a.mu.RUnlock()
+	return meta
 }
 
 func sessionRefForRoute(service *session.Service, route string) (session.SessionRef, bool) {

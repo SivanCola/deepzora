@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:05eba8036fcbdec15484d78fd3a7239a88de221e2be1a3ed2380e9a36fdfc923";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:38cc44bcdd21e4d2955a43b5c953b907ef2d438255caf032ba6ecd77859c1903";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -58,6 +58,7 @@ export const DESKTOP_COMMANDS = [
   "CancelModelApplicationBlockers",
   "CancelSessionExport",
   "CancelSessionForTab",
+  "CancelSessionListRead",
   "CancelSessionReferenceRead",
   "CancelSubagentForTab",
   "CancelTab",
@@ -2248,6 +2249,7 @@ export interface HistorySearchPage {
 }
 
 export interface HistorySearchRequest {
+  requestId?: string;
   query: string;
   scope: string;
   workspaceRoot?: string;
@@ -2271,6 +2273,7 @@ export interface HistorySessionPage {
 }
 
 export interface HistorySessionPageRequest {
+  requestId?: string;
   scope: string;
   workspaceRoot?: string;
   status: string;
@@ -2918,6 +2921,7 @@ export interface ProjectTopicPage {
 }
 
 export interface ProjectTopicPageRequest {
+  requestId?: string;
   scope: string;
   workspaceRoot?: string;
   cursor?: string;
@@ -5323,6 +5327,7 @@ export interface GeneratedDesktopCommands {
   CancelModelApplicationBlockers(arg0: string, arg1: ModelApplicationChoice, arg2: string[]): Promise<void>;
   CancelSessionExport(arg0: string): Promise<void>;
   CancelSessionForTab(arg0: string): Promise<CancelReceipt>;
+  CancelSessionListRead(arg0: string): Promise<void>;
   CancelSessionReferenceRead(arg0: string): Promise<void>;
   CancelSubagentForTab(arg0: string, arg1: string): Promise<boolean>;
   CancelTab(arg0: string): Promise<void>;

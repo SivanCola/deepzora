@@ -23,9 +23,9 @@ try {
   await input.waitFor();
   await page.evaluate(async () => {
     const { app } = await import("/src/lib/bridge.ts");
-    const { DESKTOP_COMMANDS } = await import("/src/generated/desktopContract.generated.ts");
+    const { browserPreviewCommands } = await import("/src/__tests__/browserPreviewStub.ts");
     const { installDesktopHostStub } = await import("/src/__tests__/desktopHostStub.ts");
-    const fallback = Object.fromEntries(DESKTOP_COMMANDS.map(key => [key, app[key]]));
+    const fallback = browserPreviewCommands();
     const operations = new Map();
     const observedReady = new Set();
     const reads = new Map();

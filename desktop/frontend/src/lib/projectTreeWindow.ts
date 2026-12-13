@@ -148,9 +148,29 @@ export function createProjectTreeRequestLimiter(maxConcurrent = 4): ProjectTreeR
 }
 
 export function projectTreeListKey(projectKey: string, groupID = "", query = ""): string {
-  const normalizedQuery = query.trim().toLowerCase();
-  if (normalizedQuery) return `${projectKey}\u001fsearch\u001f${normalizedQuery}`;
+  // Query changes invalidate this slot synchronously. A new term gets a new
+  // sequence, not a new cache entry containing the user's search text.
+  if (query.trim()) return `${projectKey}\u001fsearch`;
   return `${projectKey}\u001f${groupID ? `group:${groupID}` : "ungrouped"}`;
+}
+
+/** Drop rows owned only by the retired search, keeping resident window and live rows. */
+export function retireProjectTreeSearch(
+  tree: ProjectNode[], pages: Readonly<Record<string, ProjectTreeListPageState>>,
+): ProjectNode[] {
+  const retired = new Set<string>();
+  for (const [key, page] of Object.entries(pages)) {
+    if (key.endsWith("\u001fsearch")) for (const id of page.itemKeys ?? []) retired.add(id);
+  }
+  if (!retired.size) return tree;
+  for (const [key, page] of Object.entries(pages)) {
+    if (!key.endsWith("\u001fsearch")) for (const id of page.itemKeys ?? []) retired.delete(id);
+  }
+  return tree.map(project => {
+    if (!project.children?.length) return project;
+    const children = project.children.filter(row => row.pinned || row.open || row.runtimeOnly || !retired.has(row.key));
+    return children.length === project.children.length ? project : { ...project, children };
+  });
 }
 
 export function projectTreeKnownGroupIDs(
