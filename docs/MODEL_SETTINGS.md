@@ -1,5 +1,7 @@
 # Desktop model settings
 
+[中文](MODEL_SETTINGS.zh-CN.md)
+
 Open **Settings → Providers** or choose **Manage models** in the chat model menu.
 Use **Back to workspace** to leave settings. If edits are pending, the app offers to keep editing or discard them. Forms with a separate save action can also offer to save before leaving. Leaving never triggers a connection test.
 
