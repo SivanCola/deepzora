@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:bc40ebb2bfa3a69f4d0e3a3ee55d8e3e017a9af656e8cf78c56f1317a781957d";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:7ebf3addaf62c09462d79810adb647b3dad4d87a3afd35e6be4c5552fbd1c4d1";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -27,6 +27,7 @@ export const DESKTOP_COMMANDS = [
   "AppendSessionExportPage",
   "ApplyModelSettings",
   "ApplySessionLifecycle",
+  "ApplyTeamTemplate",
   "ApplyUpdateRequest",
   "ArchiveCanonicalSession",
   "ArchiveSessionTarget",
@@ -274,6 +275,7 @@ export const DESKTOP_COMMANDS = [
   "PickExportFile",
   "PickPluginFolder",
   "PickSkillFolder",
+  "PickTeamDirectory",
   "PickThemeBackground",
   "PickWorkspace",
   "PinFileForTab",
@@ -1663,6 +1665,19 @@ export interface AgentView {
   compactRatio?: number;
   effectiveCompactRatio?: number;
   compactRatioOverridden?: boolean;
+}
+
+export interface ApplyTeamTemplateRequest {
+  expectedRevision: number;
+  requestId: string;
+  template: string;
+  name: string;
+  notice: string;
+  members: TeamTemplateMember[];
+  folder: string;
+  mode: string;
+  adminIndex: number;
+  confirmManager: boolean;
 }
 
 export interface AttachmentTargetView {
@@ -4070,6 +4085,15 @@ export interface TeamTargetMutationRequest {
   requestId: string;
 }
 
+export interface TeamTemplateMember {
+  name: string;
+  role: string;
+  instructions: string;
+  initialModel: string;
+  permission: string;
+  folder: string;
+}
+
 export interface TeamUsageRequest {
   from: string;
   to: string;
@@ -5309,6 +5333,7 @@ export interface GeneratedDesktopCommands {
   AppendSessionExportPage(arg0: string, arg1: SessionExportPage): Promise<void>;
   ApplyModelSettings(arg0: ModelSettingsChange): Promise<ModelSettingsResult>;
   ApplySessionLifecycle(arg0: SessionLifecycleRequest): Promise<SessionLifecycleResult>;
+  ApplyTeamTemplate(arg0: ApplyTeamTemplateRequest): Promise<TeamMutationResult>;
   ApplyUpdateRequest(arg0: string, arg1: string, arg2: string): Promise<void>;
   ArchiveCanonicalSession(arg0: SessionRef): Promise<void>;
   ArchiveSessionTarget(arg0: SessionSelector): Promise<SessionMutationResult>;
@@ -5556,6 +5581,7 @@ export interface GeneratedDesktopCommands {
   PickExportFile(arg0: string, arg1: string): Promise<string>;
   PickPluginFolder(): Promise<string>;
   PickSkillFolder(): Promise<string>;
+  PickTeamDirectory(arg0: string): Promise<string>;
   PickThemeBackground(): Promise<string>;
   PickWorkspace(): Promise<string>;
   PinFileForTab(arg0: string, arg1: string): Promise<PinnedFileInfo>;

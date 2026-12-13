@@ -571,6 +571,33 @@
     },
     {
       "cancellation": "before-dispatch",
+      "domain": "desktop/team_template.go",
+      "name": "ApplyTeamTemplate",
+      "owner": "App.ApplyTeamTemplate",
+      "params": [
+        {
+          "kind": "object",
+          "ref": "main.ApplyTeamTemplateRequest"
+        }
+      ],
+      "result": {
+        "kind": "object",
+        "ref": "main.TeamMutationResult"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "req"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.ApplyTeamTemplate"
+      },
+      "sources": [
+        "desktop/team_template.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
       "domain": "desktop/updater_app.go",
       "name": "ApplyUpdateRequest",
       "owner": "App.ApplyUpdateRequest",
@@ -7061,6 +7088,31 @@
       },
       "sources": [
         "desktop/app.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
+      "domain": "desktop/team_template.go",
+      "name": "PickTeamDirectory",
+      "owner": "App.PickTeamDirectory",
+      "params": [
+        {
+          "kind": "string"
+        }
+      ],
+      "result": {
+        "kind": "string"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "current"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.PickTeamDirectory"
+      },
+      "sources": [
+        "desktop/team_template.go"
       ]
     },
     {
@@ -21075,6 +21127,74 @@
         }
       ]
     },
+    "main.ApplyTeamTemplateRequest": {
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "name": "requestId",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "template",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "notice",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "members",
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "main.TeamTemplateMember"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "folder",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "mode",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "adminIndex",
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "name": "confirmManager",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ]
+    },
     "main.AttachmentTargetView": {
       "fields": [
         {
@@ -33768,6 +33888,46 @@
         },
         {
           "name": "requestId",
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
+    "main.TeamTemplateMember": {
+      "fields": [
+        {
+          "name": "name",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "role",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "instructions",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "initialModel",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "permission",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "folder",
           "type": {
             "kind": "string"
           }

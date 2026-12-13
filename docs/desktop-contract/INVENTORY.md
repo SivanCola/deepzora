@@ -6,7 +6,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 
 | Kind | keep-business | host-managed | delete-shell | total |
 | --- | ---: | ---: | ---: | ---: |
-| command | 548 | 13 | 0 | 561 |
+| command | 549 | 14 | 0 | 563 |
 | native-call | 0 | 0 | 0 | 0 |
 | event | 10 | 0 | 0 | 10 |
 | frontend-native | 0 | 0 | 0 | 0 |
@@ -16,7 +16,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | shell-file | 1 | 24 | 0 | 25 |
 | artifact | 11 | 0 | 0 | 11 |
 | ci-job | 21 | 0 | 0 | 21 |
-| **all** | | | | **665** |
+| **all** | | | | **667** |
 
 ## Desktop commands (Go `App` methods bound to the UI)
 
@@ -43,6 +43,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `AppendSessionExportPage` | `(id string, page SessionExportPage) error` | desktop/session_export.go:207 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ApplyModelSettings` | `(change ModelSettingsChange) ModelSettingsResult` | desktop/model_settings_api.go:88 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ApplySessionLifecycle` | `(req SessionLifecycleRequest) (SessionLifecycleResult, error)` | desktop/session_lifecycle_api.go:45 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ApplyTeamTemplate` | `(req ApplyTeamTemplateRequest) (TeamMutationResult, error)` | desktop/team_template.go:40 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ApplyUpdateRequest` | `(selectedChannel string, expectedVersion string, requestID string) error` | desktop/updater_app.go:397 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ArchiveCanonicalSession` | `(ref session.SessionRef) error` | desktop/session_workspace_api.go:340 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ArchiveSessionTarget` | `(selector SessionSelector) (SessionMutationResult, error)` | desktop/session_operations.go:185 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -279,7 +280,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `OpenSession` | `(ref session.SessionRef) (HistoryPage, error)` | desktop/session_workspace_api.go:630 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenTaskSessionByKey` | `(req TaskOpenRequest) (taskmonitor.ControlResult, error)` | desktop/task_catalog.go:283 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenTaskSessionForTab` | `(tabID string, taskID string) (taskmonitor.ControlResult, error)` | desktop/app.go:7997 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `OpenTeamAgent` | `(agentID string, groupID string) (TabMeta, error)` | desktop/team_api.go:347 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `OpenTeamAgent` | `(agentID string, groupID string) (TabMeta, error)` | desktop/team_api.go:350 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenUserConfigPath` | `() error` | desktop/settings_app.go:849 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenWorkspaceInExternalOpenerForTab` | `(tabID string, id string) error` | desktop/external_opener.go:213 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenWorkspacePathForTab` | `(tabID string, rel string) error` | desktop/app.go:7075 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -290,6 +291,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `PickExportFile` | `(defaultFilename string, mimeType string) (string, error)` | desktop/app.go:7226 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PickPluginFolder` | `() (string, error)` | desktop/app.go:4886 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PickSkillFolder` | `() (string, error)` | desktop/app.go:4868 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
+| `PickTeamDirectory` | `(current string) (string, error)` | desktop/team_template.go:118 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PickThemeBackground` | `() (string, error)` | desktop/theme_app.go:735 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PickWorkspace` | `() (string, error)` | desktop/app.go:2410 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PinFileForTab` | `(tabID string, relPath string) (PinnedFileInfo, error)` | desktop/pinned_files.go:377 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -299,7 +301,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `Plugins` | `() []PluginView` | desktop/plugin_packages_app.go:107 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PollFeishuBotLogin` | `(id string) (BotLoginView, error)` | desktop/bot_channels_feishu_login.go:44 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PollWeixinBotLogin` | `(id string) (BotLoginView, error)` | desktop/bot_channels_login.go:60 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `PrepareTeamAgentSession` | `(agentID string) (session.SessionRef, error)` | desktop/team_api.go:376 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `PrepareTeamAgentSession` | `(agentID string) (session.SessionRef, error)` | desktop/team_api.go:379 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PrepareWorktreeMerge` | `(tabID string) (worktree.MergeInspection, error)` | desktop/delivery_worktree.go:155 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PreviewRewindForTab` | `(tabID string, turn int, scope string) RewindPlanView` | desktop/app.go:1804 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PreviewSession` | `(path string) ([]HistoryMessage, error)` | desktop/app.go:2145 | keep-business (保留业务实现) | hostrpc desktop/invoke |

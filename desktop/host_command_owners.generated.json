@@ -307,6 +307,20 @@
       ]
     }
   },
+  "ApplyTeamTemplate": {
+    "domain": "desktop/team_template.go",
+    "owner": "App.ApplyTeamTemplate",
+    "sources": [
+      "desktop/team_template.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.ApplyTeamTemplate",
+      "inputs": [
+        "req"
+      ]
+    }
+  },
   "ApplyUpdateRequest": {
     "domain": "desktop/updater_app.go",
     "owner": "App.ApplyUpdateRequest",
@@ -3780,6 +3794,20 @@
       "kind": "owner-state",
       "resolver": "App.PickSkillFolder",
       "inputs": []
+    }
+  },
+  "PickTeamDirectory": {
+    "domain": "desktop/team_template.go",
+    "owner": "App.PickTeamDirectory",
+    "sources": [
+      "desktop/team_template.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.PickTeamDirectory",
+      "inputs": [
+        "current"
+      ]
     }
   },
   "PickThemeBackground": {

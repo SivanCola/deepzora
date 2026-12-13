@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { startPreviewServer } from "./vite-preview-server.mjs";
+import { verifyTeamTemplates } from "./team-templates.mjs";
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 process.env.PLAYWRIGHT_BROWSERS_PATH = !process.env.PLAYWRIGHT_BROWSERS_PATH || process.env.PLAYWRIGHT_BROWSERS_PATH === ".pw-browsers"
@@ -26,7 +27,7 @@ try {
   const settings=page.locator(".settings-page--team");await settings.waitFor();
   const section=name=>settings.locator(".team-settings__sections").getByRole("button",{name,exact:true}).click();
   for(const name of ["Chief","Ada With Spaces"]) {
-    if(name!=="Chief")await settings.getByRole("button",{name:"New member",exact:true}).click();
+    if(name!=="Chief")await settings.getByRole("button",{name:"Add second member",exact:true}).click();
     const field=settings.getByRole("textbox",{name:"Name",exact:true});
     await field.waitFor();
     if(name==="Chief"){
@@ -60,6 +61,8 @@ try {
     await page.waitForFunction(expected=>document.activeElement?.matches("[data-team-id]")&&document.activeElement.querySelector("h3")?.textContent===expected,name);
     assert.equal(await page.evaluate(()=>{const rect=document.activeElement.getBoundingClientRect();return rect.top>=0&&rect.bottom<=innerHeight;}),true,'the saved member is visible and focused');
     if(name==="Chief"){
+      await settings.getByRole("button",{name:"Start private chat",exact:true}).waitFor();
+      assert.equal(await settings.locator(".agent-preset-row button:disabled").count(),0);
       assert.equal(await settings.getByRole("button",{name:"New group",exact:true}).isDisabled(),true);
       await settings.getByText("Create at least two members before starting a group.",{exact:true}).waitFor();
     }
@@ -325,6 +328,7 @@ try {
   assert.equal(await chat.locator("textarea").count(),0);
   assert.equal(await page.locator(".skip-to-composer").count(),0);
   assert.deepEqual(errors,[],"no browser runtime errors");
+  await verifyTeamTemplates(browser, external ?? `http://127.0.0.1:${port}`, output);
   console.log("PASS Team creation, archive/restore, memory, review opt-in, schedules with explicit conflict review and retained drafts, secret password/explicit grants/revocation/confirmed retirement, usage, mentions, navigation, drafts and responsive group chat (preview fixture)");
 } finally {
   await page.close();await browser.close();if(preview)await preview.httpServer.close();

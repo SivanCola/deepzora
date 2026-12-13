@@ -30,7 +30,7 @@ try {
   await page.goto(`${external??`http://127.0.0.1:${port}`}/?mock=deepseek_upgrade&bench=1&platform=windows`,{waitUntil:"domcontentloaded"});
   await sidebar.getByRole("button",{name:"Manage team",exact:true}).click();
   for(const name of ["Chief","Ada With Spaces"]) {
-    await settings.getByRole("button",{name:"New member",exact:true}).click();
+    await settings.getByRole("button",{name:name==="Chief"?"New member":"Add second member",exact:true}).click();
     await settings.getByRole("textbox",{name:"Name",exact:true}).fill(name);
     await settings.locator("button[type=submit]").click();
     await settings.getByRole("heading",{name,exact:true}).waitFor();

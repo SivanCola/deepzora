@@ -1,3 +1,8 @@
+import { TeamTemplates } from "./TeamTemplates";
+import { CopyButton } from "./CopyButton";
+import { TeamDirectoryField } from "./TeamDirectoryField";
+import { useTeamT } from "../lib/teamSettings.i18n";
+import { useTeamSave } from "../lib/useTeamSave";
 import { useEffect, useRef, useState } from "react";
 import "./AgentPresets.css";
 import "./Team.css";
@@ -31,7 +36,7 @@ import { BotChannelsSettingsPage } from "./BotChannelsSettingsPage";
 import { useBotText } from "../lib/botChannels";
 import { SettingsFeedback, SettingsSubpageHeader, useSettingsDraft, useSettingsExperience } from "./SettingsExperience";
 
-type Editor = { kind:"agent"; member?:Agent; revision:number; requiredMain:boolean } | { kind:"group"; group?:Group; revision:number; joining?:string };
+type Editor = { kind: "template" } | { kind:"agent"; member?:Agent; revision:number; requiredMain:boolean } | { kind:"group"; group?:Group; revision:number; joining?:string };
 const groupSettings=(g?:Group):TeamGroupSettings=>({name:g?.name??"",notice:g?.notice??"",members:g?.members??[],admin:g?.admin??"",mode:g?.mode??"everyone",relayLimit:g ? g.relayLimit ?? 0 : 20,folder:g?.folder??"",pinned:g?.pinned??false,hidden:g?.hidden??false,archived:g?.archived??false});
 const presetCopy=(p:Omit<AgentPresetDraft,"scope">):TeamPresetDefinition=>({id:p.id,name:p.name,description:p.description,body:p.body,icon:p.icon??"",iconImage:p.iconImage??"",iconColor:p.iconColor??"",keepCoding:p.keepCoding,complete:p.complete,includeRuntimeContext:p.includeRuntimeContext,restrictTools:p.tools!==null,tools:p.tools??[]});
 
@@ -43,7 +48,7 @@ const sections = {
 export function TeamSettingsPage({tabId,workspaceKey,focus,onOpenChat}:{
   tabId:string; workspaceKey:string; focus?:TeamFocus; onOpenChat?:OpenTeamChat;
 }) {
-  const t=useT();
+  const t=useTeamT();
   const team=useTeam();
   const {requestLeave}=useSettingsExperience();
   const [editor,setEditor]=useState<Editor|null>(null);
@@ -83,6 +88,12 @@ export function TeamSettingsPage({tabId,workspaceKey,focus,onOpenChat}:{
   },[focus,roster,team.view?.writable]);
   const [notice,setNotice]=useState("");
   const [savedId,setSavedId]=useState("");
+  const [starter,setStarter]=useState<{id:string;example:string}>();
+  const single = roster?.agents.length===1;
+  const templates=()=>requestLeave(()=>{
+    setNotice("");setActionError("");operation.clearError();cards.focus(undefined);
+    setSection("roster");setEditor({kind:"template"});
+  });
   const [restoredId,setRestoredId]=useState("");
   const [changes,setChanges]=useState<ReturnType<typeof removedFromGroups>>([]);
   const confirmation=(id:string)=>notice&&savedId===id?<SettingsFeedback kind="success">{notice}</SettingsFeedback>:null;
@@ -107,7 +118,7 @@ export function TeamSettingsPage({tabId,workspaceKey,focus,onOpenChat}:{
   };
   const close=()=>{
     setEditor(null);
-    const id=editor?.kind==="agent"?editor.member?.id:editor?.group?.id;
+    const id=editor?.kind==="agent"?editor.member?.id:editor?.kind==="group"?editor.group?.id:undefined;
     if(id)cards.focus(id);
   };
   const operation=useTeamSave(finish);
@@ -155,7 +166,17 @@ export function TeamSettingsPage({tabId,workspaceKey,focus,onOpenChat}:{
     {operation.error&&<SettingsFeedback kind="error">{operation.error==="name_taken"?<span>{t("team.restoreDuplicate")}</span>:operation.error==="busy"?t("team.busy"):operation.error==="conflict"?t("team.conflict"):operation.error}</SettingsFeedback>}
     {operation.error==="busy"&&(failedTarget.agentId||failedTarget.groupId)&&<InlineConfirmButton label={t("team.stopTarget")} confirmLabel={t("team.confirmStop")} cancelLabel={t("common.cancel")} danger disabled={stopping||!team.view?.writable} onConfirm={stopTarget}/>}
     {team.view&&!team.view.writable&&<SettingsFeedback kind="info">{t("team.readOnly")}</SettingsFeedback>}
-    {editor?.kind==="agent"?<TeamAgentEditor records={roster?.agents??[]} writable={!!team.view?.writable} key={`${editor.member?.id??"new"}:${editor.revision}`} initial={{...memberSettings(editor.member),...(editor.requiredMain?{main:true}:{})}} requiredMain={editor.requiredMain} memberID={editor.member?.id??""} revision={editor.revision}
+    {editor?.kind==="template"&&roster?<TeamTemplates roster={roster} writable={!!team.view?.writable} onCancel={close}
+      onSaved={async (result,example)=>{
+        const applied=await finish(result);
+        if(applied&&result.targetId){
+          setStarter({id:result.targetId,example});
+          const name=result.view.roster.groups.find(group=>group.id===result.targetId)?.name;
+          setNotice(t("team.templateCreated",{name:name??""}));
+        }
+        return applied;
+      }}/>
+    :editor?.kind==="agent"?<TeamAgentEditor onTemplates={templates} records={roster?.agents??[]} writable={!!team.view?.writable} key={`${editor.member?.id??"new"}:${editor.revision}`} initial={{...memberSettings(editor.member),...(editor.requiredMain?{main:true}:{})}} requiredMain={editor.requiredMain} memberID={editor.member?.id??""} revision={editor.revision}
       tabId={tabId} workspaceKey={workspaceKey} onSaved={finish} onCancel={close} onReload={()=>edit("agent",editor.member?.id)}/>
     :editor?.kind==="group"?<TeamGroupEditor joining={editor.joining} records={roster?.groups??[]} writable={!!team.view?.writable} key={`${editor.group?.id??"new"}:${editor.revision}`} initial={groupSettings(editor.group)} groupID={editor.group?.id??""} revision={editor.revision}
       members={team.view?.roster.agents??[]} onSaved={finish} onCancel={close} onReload={()=>edit("group",editor.group?.id)}/>
@@ -163,7 +184,8 @@ export function TeamSettingsPage({tabId,workspaceKey,focus,onOpenChat}:{
       {section==="roster"&&<>
       <SettingsSection title={t("team.members")} description={t("team.navHint")} actions={<>
         <button className="btn btn--small" type="button" aria-label={t("summary.refresh")} disabled={team.loading} onClick={()=>void team.reload()}><RefreshCw size={14}/></button>
-        <button className="btn btn--small" type="button" disabled={!team.view.writable} onClick={()=>edit("agent")}><Plus size={14}/>{t("team.newAgent")}</button>
+        <button className="btn btn--small" type="button" disabled={!team.view.writable || operation.busy} onClick={templates}>{t("team.fromTemplate")}</button>
+        {!single&&<button className="btn btn--small" type="button" disabled={!team.view.writable} onClick={()=>edit("agent")}><Plus size={14}/>{t("team.newAgent")}</button>}
       </>}>
         {!team.view.roster.agents.length&&<SettingsFeedback kind="empty">{t("team.empty")}</SettingsFeedback>}
         <div className="cap-skills">{team.view.roster.agents.map((member,index)=><article className="cap-skill-card agent-preset-row" key={member.id} {...cards.props(member.id)}>
@@ -178,13 +200,14 @@ export function TeamSettingsPage({tabId,workspaceKey,focus,onOpenChat}:{
 
           {team.view?.seats.some(seat=>seat.agentId===member.id&&seat.settingsPending)&&<p role="status">{t("team.pendingConfig")}</p>}
           <div className="agent-preset-row__actions">
-            {openChat&&<button type="button" className="btn btn--small" onClick={()=>openChat({kind:"agent",id:member.id})}>{t("team.openChat")}</button>}
+            {openChat&&<button type="button" className={single?"btn btn--small btn--primary":"btn btn--small"} onClick={()=>openChat({kind:"agent",id:member.id})}>{t(single?"team.templateStarter":"team.openChat")}</button>}
+            {single&&<button className="btn btn--small" type="button" disabled={!team.view?.writable||operation.busy} onClick={()=>edit("agent")}><Plus size={14}/>{t("team.templateSecond")}</button>}
             <button className="btn btn--small" type="button" disabled={!team.view?.writable||operation.busy} onClick={()=>edit("agent",member.id)}>{t("common.edit")}</button>
-            <button className="btn btn--small" type="button" aria-label={t("team.moveUp",{name:member.name})} disabled={!team.view?.writable||operation.busy||index===0} onClick={()=>reorder("agents",member.id,-1)}><ArrowUp size={14}/></button>
+            {!single&&<><button className="btn btn--small" type="button" aria-label={t("team.moveUp",{name:member.name})} disabled={!team.view?.writable||operation.busy||index===0} onClick={()=>reorder("agents",member.id,-1)}><ArrowUp size={14}/></button>
             <button className="btn btn--small" type="button" aria-label={t("team.moveDown",{name:member.name})} disabled={!team.view?.writable||operation.busy||index===(team.view?.roster.agents.length??0)-1} onClick={()=>reorder("agents",member.id,1)}><ArrowDown size={14}/></button>
             <TeamMemberRemoval key={revision} member={member} groups={roster?.groups??[]}
               disabled={!team.view?.writable||operation.busy} onlyManager={!!member.main&&managers===1}
-              onConfirm={action=>action==="archive"?archive(member.id):void remove(member.id,"")}/>
+              onConfirm={action=>action==="archive"?archive(member.id):void remove(member.id,"")}/></>}
           </div>
         </article>)}</div>
       </SettingsSection>
@@ -200,13 +223,17 @@ export function TeamSettingsPage({tabId,workspaceKey,focus,onOpenChat}:{
         actions={<button className="btn btn--small" type="button" aria-describedby={team.view.roster.agents.length<2?"team-min-members":undefined} disabled={!team.view.writable||team.view.roster.agents.length<2} onClick={()=>edit("group")}><Plus size={14}/>{t("team.newGroup")}</button>}>
         <div className="cap-skills">{team.view.roster.groups.map((group,index)=><article className="cap-skill-card" key={group.id} {...cards.props(group.id)}><h3>{group.name}</h3>
           {confirmation(group.id)}
+          {starter?.id===group.id&&savedId===group.id&&<div className="team-settings__preview team-template__example">
+            <p><strong>{t("team.templateTask")}</strong><br/>{starter.example}</p>
+            <CopyButton text={starter.example} className="btn btn--small" label={t("common.copy")}/>
+          </div>}
           <p>{t("team.rosterStatus",{count:group.members.length,mode:t(group.mode==="admin"?"team.modeAdmin":"team.modeEveryone")})}
             {group.relayLimit!==20&&" · "+t(group.relayLimit?"team.relayFixed":"team.relayAutomatic",{count:group.relayLimit||3*group.members.length})}
           </p>
           {group.notice&&<p>{group.notice}</p>}
           <p>{group.members.map(id=>team.view?.roster.agents.find(a=>a.id===id)?.name??id).join(" · ")}</p>
           {group.archived&&<span>{t("team.archived")}</span>}<div className="agent-preset-row__actions">
-          {openChat&&<button className="btn btn--small" type="button" onClick={()=>openChat({kind:"group",id:group.id})}>{t("team.openChat")}</button>}
+          {openChat&&<button className={starter?.id===group.id?"btn btn--small btn--primary":"btn btn--small"} type="button" onClick={()=>openChat({kind:"group",id:group.id})}>{t(starter?.id===group.id?"team.templateGroupOpen":"team.openChat")}</button>}
           <button className="btn btn--small" type="button" disabled={!team.view?.writable||operation.busy} onClick={()=>edit("group",group.id)}>{t("common.edit")}</button>
           <button className="btn btn--small" type="button" aria-label={t("team.moveUp",{name:group.name??group.id})} disabled={!team.view?.writable||operation.busy||index===0} onClick={()=>reorder("groups",group.id,-1)}><ArrowUp size={14}/></button>
           <button className="btn btn--small" type="button" aria-label={t("team.moveDown",{name:group.name??group.id})} disabled={!team.view?.writable||operation.busy||index===(team.view?.roster.groups.length??0)-1} onClick={()=>reorder("groups",group.id,1)}><ArrowDown size={14}/></button>
@@ -224,35 +251,12 @@ export function TeamSettingsPage({tabId,workspaceKey,focus,onOpenChat}:{
   </section>;
 }
 
-function useTeamSave(onSaved:(result:TeamMutationResult)=>Promise<boolean>) {
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState<string|null>(null);
-  const busyRef=useRef(false);
-  const alive=useRef(true);
-  const request=useRef({digest:"",id:""});
-  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
-  const save=async(value:unknown,operation:(id:string)=>Promise<TeamMutationResult>)=>{
-    if(busyRef.current)return false;
-    const digest=JSON.stringify(value);
-    if(request.current.digest!==digest)request.current={digest,id:crypto.randomUUID()};
-    busyRef.current=true;setBusy(true);setError(null);
-    try {
-      const result=await operation(request.current.id);
-      if(!alive.current)return false;
-      if(result.outcome!=="applied")setError(result.reason==="conflict"||result.reason==="busy"||result.reason==="name_taken"?result.reason:result.message??result.reason??"Save failed");
-      return await onSaved(result);
-    }catch(cause){if(alive.current)setError(cause instanceof Error?cause.message:String(cause));return false;}
-    finally{busyRef.current=false;if(alive.current)setBusy(false);}
-  };
-  return {save,busy,error,clearError:()=>setError(null)};
-}
-
 function TeamCheck({label,checked,disabled,onChange}:{label:string;checked:boolean;disabled:boolean;onChange:(value:boolean)=>void}) {
   return <label className="agent-preset-modes__option"><input type="checkbox" checked={checked} disabled={disabled} onChange={e=>onChange(e.target.checked)}/><span>{label}</span></label>;
 }
 
-function TeamAgentEditor({records,writable,initial,memberID,requiredMain,revision,tabId,workspaceKey,onSaved,onCancel,onReload}:{records:NamedTarget[];writable:boolean;initial:TeamAgentSettings;memberID:string;requiredMain:boolean;revision:number;tabId:string;workspaceKey:string;onSaved:(result:TeamMutationResult)=>Promise<boolean>;onCancel:()=>void;onReload:()=>void}) {
-  const t=useT();
+function TeamAgentEditor({onTemplates,records,writable,initial,memberID,requiredMain,revision,tabId,workspaceKey,onSaved,onCancel,onReload}:{onTemplates:()=>void;records:NamedTarget[];writable:boolean;initial:TeamAgentSettings;memberID:string;requiredMain:boolean;revision:number;tabId:string;workspaceKey:string;onSaved:(result:TeamMutationResult)=>Promise<boolean>;onCancel:()=>void;onReload:()=>void}) {
+  const t=useTeamT();
   const bt=useBotText();
   const [draft,setDraft]=useState(initial);
   const [presetID,setPresetID]=useState<string|undefined>();
@@ -277,7 +281,8 @@ function TeamAgentEditor({records,writable,initial,memberID,requiredMain,revisio
     return <AgentPresetEditor initial={snapshot} editing presets={presets.view?.presets??[]} busy={operation.busy} onCancel={()=>setEditingPreset(false)} onSave={async value=>{patch({preset:presetCopy(value)});setPresetID(undefined);setEditingPreset(false);return true;}}/>;
   }
   return <><form className="team-settings__member-editor" onSubmit={event=>{event.preventDefault();if(name.error)name.focus();else if(dirty&&!invalid&&!operation.busy)void submit();}}>
-    <SettingsSubpageHeader title={memberID?draft.name:t("team.newAgent")} description={t("team.createHint")} onBack={onCancel}/>
+    <SettingsSubpageHeader title={memberID?draft.name:t("team.newAgent")} description={t("team.createHint")} onBack={onCancel}
+      actions={!memberID&&<button type="button" className="btn btn--small" disabled={operation.busy||!writable} onClick={onTemplates}>{t("team.fromTemplate")}</button>}/>
     {(presets.error||modelError)&&<SettingsFeedback kind="error">{presets.error||modelError}</SettingsFeedback>}
     <SettingsSection>
       <div className="team-settings__member-fields">
@@ -295,7 +300,7 @@ function TeamAgentEditor({records,writable,initial,memberID,requiredMain,revisio
       <SettingsField label={t("team.preset")} hint={t("team.presetHint")}><SettingsSelect value={presetID??""} disabled={operation.busy} onValueChange={id=>{setPresetID(id||undefined);const p=presets.view?.presets.find(p=>p.id===id);if(p)patch({preset:presetCopy(p),avatar:{glyph:p.icon,color:p.iconColor,image:p.iconImage}});}} options={[{value:"",label:t("common.none")},...(presets.view?.presets??[]).map(p=>({value:p.id,label:p.name}))]}/></SettingsField>
       <button className="btn btn--small" type="button" disabled={operation.busy} onClick={()=>setEditingPreset(true)}>{t("agentPresets.edit")}</button>
       <SettingsField label={t("team.model")}><SettingsSelect value={draft.initialModel} disabled={operation.busy} onValueChange={initialModel=>patch({initialModel})} options={[{value:"",label:t("agentPresets.default")},...models.map(m=>({value:m.ref,label:m.displayName||m.ref}))]}/></SettingsField>
-      <SettingsField label={t("team.folder")}><input className="mem-input set-grow" value={draft.folder} disabled={operation.busy} onChange={e=>patch({folder:e.target.value})}/></SettingsField>
+      <TeamDirectoryField value={draft.folder} disabled={operation.busy||!writable} onChange={folder=>patch({folder})}/>
       </details>
       </div>
       <div className="team-settings__member-access">
@@ -378,7 +383,7 @@ function TeamGroupEditor({joining,records,writable,initial,groupID,revision,memb
             :t("team.relayFixed",{count:draft.relayLimit})}
         </span>
       </SettingsField>
-      <SettingsField label={t("team.folder")}><input className="mem-input set-grow" value={draft.folder} disabled={operation.busy} onChange={e=>patch({folder:e.target.value})}/></SettingsField>
+      <TeamDirectoryField group value={draft.folder} disabled={operation.busy||!writable} onChange={folder=>patch({folder})}/>
       <div className="team-settings__choices"><TeamCheck label={t("team.pinned")} checked={draft.pinned} disabled={operation.busy} onChange={pinned=>patch({pinned})}/>
       <TeamCheck label={t("team.hidden")} checked={draft.hidden} disabled={operation.busy} onChange={hidden=>patch({hidden})}/></div>
       {groupID&&<TeamCheck label={t("team.archived")} checked={draft.archived} disabled={operation.busy} onChange={archived=>patch({archived})}/>}

@@ -171,6 +171,14 @@
     },
     {
       "kind": "command",
+      "name": "ApplyTeamTemplate",
+      "detail": "(req ApplyTeamTemplateRequest) (TeamMutationResult, error)",
+      "location": "desktop/team_template.go:40",
+      "class": "keep-business",
+      "owner": "hostrpc desktop/invoke"
+    },
+    {
+      "kind": "command",
       "name": "ApplyUpdateRequest",
       "detail": "(selectedChannel string, expectedVersion string, requestID string) error",
       "location": "desktop/updater_app.go:397",
@@ -2061,7 +2069,7 @@
       "kind": "command",
       "name": "OpenTeamAgent",
       "detail": "(agentID string, groupID string) (TabMeta, error)",
-      "location": "desktop/team_api.go:347",
+      "location": "desktop/team_api.go:350",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2147,6 +2155,14 @@
     },
     {
       "kind": "command",
+      "name": "PickTeamDirectory",
+      "detail": "(current string) (string, error)",
+      "location": "desktop/team_template.go:118",
+      "class": "host-managed",
+      "owner": "business in Go; native step through nativeHost host/*"
+    },
+    {
+      "kind": "command",
       "name": "PickThemeBackground",
       "detail": "() (string, error)",
       "location": "desktop/theme_app.go:735",
@@ -2221,7 +2237,7 @@
       "kind": "command",
       "name": "PrepareTeamAgentSession",
       "detail": "(agentID string) (session.SessionRef, error)",
-      "location": "desktop/team_api.go:376",
+      "location": "desktop/team_api.go:379",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
