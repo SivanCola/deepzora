@@ -1,7 +1,6 @@
 package service
 
 import (
-	"deepzora/internal/config"
 	"deepzora/internal/secrets"
 	"deepzora/internal/team"
 	"deepzora/internal/teamroster"
@@ -14,7 +13,7 @@ func (a *App) ensureTeamSecretMasking() {
 	if a.teamState.releaseMasking != nil || a.teamState.closing {
 		return
 	}
-	slots := config.DefaultTeamSecretSlots()
+	slots := a.teamSecretSlots()
 	store := desktopTeamStore()
 	secrets.RegisterHostSecretPath(slots.Dir)
 	secrets.RegisterHostSecretPath(filepath.Join(store.Dir, teamroster.SecretFile))

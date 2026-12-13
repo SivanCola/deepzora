@@ -46,6 +46,7 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
     LocateTeamDeliveryForTab:async()=>({status:"not_found",snapshotSequence:0,coverageSequence:0}),
     ReadTeamGroupDelivery:async()=>({...stale(),status:"not_found"}),
     GetTeamSecrets:makeUnavailableTeamHostMock().GetTeamSecrets,
+    CheckTeamSecretStorage:makeUnavailableTeamHostMock().CheckTeamSecretStorage,
     GetTeamUsage:async()=>[],
     SaveTeamSecret:makeUnavailableTeamHostMock().SaveTeamSecret,
     ...(typeof window!=="undefined"&&new URLSearchParams(window.location.search).get("benchTeamSecrets")==="1"?makeTeamSecretMock(view):{}),

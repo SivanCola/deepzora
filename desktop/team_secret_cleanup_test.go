@@ -13,7 +13,7 @@ import (
 
 func TestRetiredSlotCleanupPersistsIntentAcrossFailureAndProtectsActiveSlots(t *testing.T) {
 	a, _ := newMemoryTeamApp(t)
-	slots := config.DefaultTeamSecretSlots()
+	slots := protectedSlots(t, config.DefaultTeamSecretSlots().Dir)
 	retired, err := slots.Save(t.Context(), "retired-cleanup-value")
 	if err != nil {
 		t.Fatal(err)
@@ -72,7 +72,7 @@ func TestRetiredSlotCleanupPersistsIntentAcrossFailureAndProtectsActiveSlots(t *
 
 func TestRetiredSlotCleanupRequiresDurableMetadataBeforeAnyRemoval(t *testing.T) {
 	store := teamroster.Store{Dir: t.TempDir()}
-	slots := config.TeamSecretSlots{Dir: t.TempDir()}
+	slots := protectedSlots(t, t.TempDir())
 	var pending []string
 	for _, value := range []string{"first-retired-value", "second-retired-value"} {
 		slot, err := slots.Save(t.Context(), value)

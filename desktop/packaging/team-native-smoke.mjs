@@ -115,13 +115,13 @@ try{
   await waitForSmokeCondition(()=>historyHas(tab.id,"NATIVE_SCHEDULE_OK"));await settle();record("scheduler occurrence enters the Team inbox with independent provenance");
   const secret=await invoke("GetTeamSecrets");
   if(secret.available){
-    const savedSecret=await invoke("SaveTeamSecret",[{expectedRevision:secret.revision,expectedRosterRevision:secret.rosterRevision,requestId:id(),operation:"save",name:"NATIVE",purpose:"isolated native fixture",value,agents:[chief]}]);
+    const savedSecret=await invoke("SaveTeamSecret",[{expectedRevision:secret.revision,expectedRosterRevision:secret.rosterRevision,requestId:id(),operation:"save",storage:"session",name:"NATIVE",purpose:"isolated native fixture",value,agents:[chief]}]);
     assert.equal(savedSecret.outcome,"applied",JSON.stringify(savedSecret));assert.equal(JSON.stringify(savedSecret).includes(value),false);
     await send(tab,"NATIVE_SECRET");assert.ok(secretObserved);record("native authorized shell environment and masked provider/tool/history output");
   }else{assert.notEqual(process.env.TEAM_REQUIRE_SECRETS,"1","secret qualification requires the masking gate enabled");record("secret feature remains gated; this run does not qualify secret availability");}
   await close();
-  function scan(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){if(entry.name==="team-secret-slots")continue;const path=join(dir,entry.name);if(entry.isDirectory())scan(path);else if(entry.isFile())assert.equal(readFileSync(path).includes(Buffer.from(value)),false,`credential leaked into ${entry.name}`);}}
-  scan(home);record("no credential in persisted sessions, metadata, statistics or logs outside its private slots");
+  function scan(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const path=join(dir,entry.name);if(entry.isDirectory())scan(path);else if(entry.isFile())assert.equal(readFileSync(path).includes(Buffer.from(value)),false,`credential leaked into ${entry.name}`);}}
+  scan(home);record("no credential in persisted sessions, metadata, credentials, statistics or logs");
   await launch();tab=await invoke("OpenTeamAgent",[chief,""]);
   assert.equal(tab.session?.sessionId||tab.sessionId,initialSession,"restart replaced the stable private identity");
   await waitForSmokeCondition(()=>historyHas(tab.id,"NATIVE_PRIVATE_OK"));

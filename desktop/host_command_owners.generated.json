@@ -903,6 +903,18 @@
       ]
     }
   },
+  "CheckTeamSecretStorage": {
+    "domain": "desktop/team_secret_protection.go",
+    "owner": "App.CheckTeamSecretStorage",
+    "sources": [
+      "desktop/team_secret_protection.go"
+    ],
+    "scope": {
+      "kind": "owner-state",
+      "resolver": "App.CheckTeamSecretStorage",
+      "inputs": []
+    }
+  },
   "CheckUpdate": {
     "domain": "desktop/updater_app.go",
     "owner": "App.CheckUpdate",

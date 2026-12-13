@@ -5,7 +5,7 @@ export type TeamHostBindings = Pick<GeneratedDesktopCommands,
   | "LocateTeamDeliveryForTab" | "ReadTeamGroupDelivery"
   | "ReadTeamGroupHistory" | "SendTeamGroupMessage" | "ContinueTeamGroup" | "StopTeamSeat" | "StopTeamGroup" | "PrepareTeamAgentSession" | "DeleteTeamTarget" | "ReorderTeam"
   | "ReadTeamGroupDraft" | "SaveTeamGroupDraft" | "MarkTeamGroupRead"
-  | "GetTeamMemory" | "SaveTeamMemory" | "GetTeamMemoryReviewStatus" | "SaveTeamMemoryPreferences" | "GetTeamSchedules" | "SaveTeamSchedule" | "RunTeamSchedule" | "ArchiveTeamAgent" | "RestoreTeamAgent" | "GetTeamSecrets" | "SaveTeamSecret" | "TeamSecretSeatForTab" | "GetTeamUsage">;
+  | "GetTeamMemory" | "SaveTeamMemory" | "GetTeamMemoryReviewStatus" | "SaveTeamMemoryPreferences" | "GetTeamSchedules" | "SaveTeamSchedule" | "RunTeamSchedule" | "ArchiveTeamAgent" | "RestoreTeamAgent" | "GetTeamSecrets" | "CheckTeamSecretStorage" | "SaveTeamSecret" | "TeamSecretSeatForTab" | "GetTeamUsage">;
 
 // This increment has no browser-only Team engine. The production proxy forwards
 // the generated contract to Go; the browser preview reports the absent host.
@@ -17,6 +17,7 @@ export function makeUnavailableTeamHostMock(): TeamHostBindings {
     GetTeamMemory: unavailable,
     GetTeamSecrets:async()=>({available:false,revision:0,rosterRevision:0,secrets:[],requests:[],retiredCount:0,pendingCleanup:0}),
     GetTeamUsage:async()=>[],
+    CheckTeamSecretStorage:async()=>({backend:"",status:"unavailable"}),
     SaveTeamSecret:unavailable,
     TeamSecretSeatForTab:async()=>({agentId:"",groupId:""}),
     SaveTeamMemory: unavailable,

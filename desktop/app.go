@@ -433,6 +433,7 @@ func (a *App) Platform() string {
 // initialization in a background goroutine so the page loads immediately.
 func (a *App) startup(ctx context.Context) {
 	a.ensureTeamSecretMasking()
+	a.restoreTeamSecrets(ctx)
 	a.ctx = ctx
 	a.shuttingDown.Store(false)
 	a.initializeDesktopSessionRoot()

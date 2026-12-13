@@ -1675,6 +1675,25 @@
     },
     {
       "cancellation": "before-dispatch",
+      "domain": "desktop/team_secret_protection.go",
+      "name": "CheckTeamSecretStorage",
+      "owner": "App.CheckTeamSecretStorage",
+      "params": [],
+      "result": {
+        "kind": "object",
+        "ref": "main.TeamSecretStorageView"
+      },
+      "scope": {
+        "inputs": [],
+        "kind": "owner-state",
+        "resolver": "App.CheckTeamSecretStorage"
+      },
+      "sources": [
+        "desktop/team_secret_protection.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
       "domain": "desktop/updater_app.go",
       "name": "CheckUpdate",
       "owner": "App.CheckUpdate",
@@ -29569,6 +29588,20 @@
           }
         },
         {
+          "name": "storage",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "confirmMigration",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
           "name": "name",
           "type": {
             "kind": "string"
@@ -33558,6 +33591,20 @@
           "type": {
             "kind": "string"
           }
+        },
+        {
+          "name": "storage",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "expired",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
         }
       ]
     },
@@ -33602,6 +33649,22 @@
         },
         {
           "name": "groupId",
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
+    "main.TeamSecretStorageView": {
+      "fields": [
+        {
+          "name": "backend",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "status",
           "type": {
             "kind": "string"
           }
@@ -33658,6 +33721,27 @@
           "name": "pendingCleanup",
           "type": {
             "kind": "integer"
+          }
+        },
+        {
+          "name": "legacyCount",
+          "optional": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "name": "pendingMigration",
+          "optional": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "name": "hasProtected",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
           }
         }
       ]

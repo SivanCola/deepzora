@@ -87,7 +87,7 @@ try {
   const view={available:true,revision:1,rosterRevision:team.roster.revision,secrets:[secret],requests:[],retiredCount:0,pendingCleanup:0};
   let finishSave:((result:TeamSecretResult)=>void)|undefined;
   const secretRequests:SaveTeamSecretRequest[]=[];
-  installBridgeApp({...bindings,GetTeamSecrets:async()=>structuredClone(view),SaveTeamSecret:(request:SaveTeamSecretRequest)=>{
+  installBridgeApp({...bindings,CheckTeamSecretStorage:async()=>({status:"ready",backend:"keychain"}),GetTeamSecrets:async()=>structuredClone(view),SaveTeamSecret:(request:SaveTeamSecretRequest)=>{
     secretRequests.push(request);
     return new Promise<TeamSecretResult>(resolve=>{finishSave=resolve;});
   }});
@@ -159,6 +159,9 @@ try {
   await act(async()=>card.querySelector("button")!.click());
   const input=document.querySelector<HTMLInputElement>('input[type="password"]')!;
   await change(input,"disposable-draft");
+  assert.equal(button("Save").disabled,true,"unavailable protection never selects temporary storage automatically");
+  await click("This session only");
+  assert.equal(button("Save").disabled,false);
   view.available=false;
   await act(async()=>notifyTeamChanged());await settle();
   assert.equal(document.querySelector('input[type="password"]'),input);
@@ -170,5 +173,31 @@ try {
   assert.equal(input.disabled,false);
   assert.equal(input.value,"disposable-draft");
   assert.equal(button("Save").disabled,false);
+  assert.equal(button("This session only").getAttribute("aria-pressed"),"true");
+ });
+ await test("system recovery retains a denied migration until consent and never submits secret values",async()=>{
+  await render(<div/>);
+  let locked=true;
+  const saved:SaveTeamSecretRequest[]=[];
+  const view={available:true,revision:5,rosterRevision:team.roster.revision,secrets:[],requests:[],retiredCount:1,pendingCleanup:0,legacyCount:1};
+  installBridgeApp({...bindings,GetTeamSecrets:async()=>structuredClone(view),
+    CheckTeamSecretStorage:async()=>({backend:"keychain",status:locked?"unavailable":"ready"}),
+    SaveTeamSecret:async req=>{
+      saved.push(req);view.revision++;view.legacyCount=0;
+      return {outcome:"applied",view};
+    }});
+  await render(<TeamSecretSettings team={team}/>);await settle();
+  assert.equal(button("Protect existing secrets").disabled,true);
+  locked=false;
+  await click("Retry");await settle();
+  await click("Protect existing secrets");
+  assert.equal(saved.length,0,"first click only arms the action");
+  await click("Confirm migration");await settle();
+  assert.equal(saved.length,1);
+  assert.equal(saved[0].expectedRevision,5);
+  assert.equal(saved[0].operation,"migrate");
+  assert.equal(saved[0].confirmMigration,true);
+  assert.equal(saved[0].value,"");
+  assert.match(document.body.textContent!,/Secrets migrated and verified/);
  });
 }finally{await act(async()=>root.unmount());dom.window.close();}

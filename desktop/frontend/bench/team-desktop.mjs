@@ -186,11 +186,14 @@ try {
   await section("Secrets");
   const secrets=settings.locator('.settings-section').filter({has:page.getByRole('heading',{name:'Team secrets',exact:true})});
   await secrets.getByRole('button',{name:'Add secret',exact:true}).click();
-  await secrets.getByText('Secrets are stored unencrypted on this device',{exact:true}).waitFor();
+  await secrets.getByText(/System protection is unavailable/).waitFor();
+  assert.equal(await secrets.getByRole("button",{name:"System protected",exact:true}).isDisabled(),true);
   assert.equal(await secrets.getByText(/Leave blank to keep the current value/).count(),0);
   await secrets.getByRole('textbox',{name:'Variable name',exact:true}).fill('FIXTURE');
   const password=secrets.locator('input[type=password]');
   await password.fill('browser-only-disposable-value');
+  assert.equal(await secrets.getByRole("button",{name:"Save",exact:true}).isDisabled(),true,"no implicit downgrade");
+  await secrets.getByRole("button",{name:"This session only",exact:true}).click();
   assert.equal(await secrets.getByRole('checkbox',{name:'Chief',exact:true}).isChecked(),false,'grants default to nobody');
   await secrets.getByRole('checkbox',{name:'Chief',exact:true}).check();
   await secrets.getByText('Access after saving · Chief',{exact:true}).waitFor();

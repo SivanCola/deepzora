@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:38cc44bcdd21e4d2955a43b5c953b907ef2d438255caf032ba6ecd77859c1903";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:bc40ebb2bfa3a69f4d0e3a3ee55d8e3e017a9af656e8cf78c56f1317a781957d";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -69,6 +69,7 @@ export const DESKTOP_COMMANDS = [
   "CapabilityDiagnostics",
   "CaptureAttachmentTarget",
   "CaptureInboxTarget",
+  "CheckTeamSecretStorage",
   "CheckUpdate",
   "CheckpointsForTab",
   "ClearGoalForTab",
@@ -3262,6 +3263,8 @@ export interface SaveTeamSecretRequest {
   expectedRosterRevision: number;
   requestId: string;
   operation: string;
+  storage?: string;
+  confirmMigration?: boolean;
   name: string;
   purpose: string;
   value: string;
@@ -4026,6 +4029,8 @@ export interface TeamSecretMetadata {
   purpose: string;
   agents: string[];
   updatedAt: string;
+  storage?: string;
+  expired?: boolean;
 }
 
 export interface TeamSecretResult {
@@ -4040,6 +4045,11 @@ export interface TeamSecretSeatView {
   groupId: string;
 }
 
+export interface TeamSecretStorageView {
+  backend: string;
+  status: string;
+}
+
 export interface TeamSecretsView {
   available: boolean;
   revision: number;
@@ -4048,6 +4058,9 @@ export interface TeamSecretsView {
   requests: TeamSecretRequest[];
   retiredCount: number;
   pendingCleanup: number;
+  legacyCount?: number;
+  pendingMigration?: number;
+  hasProtected?: boolean;
 }
 
 export interface TeamTargetMutationRequest {
@@ -5338,6 +5351,7 @@ export interface GeneratedDesktopCommands {
   CapabilityDiagnostics(arg0: boolean): Promise<Report>;
   CaptureAttachmentTarget(arg0: ComposerTarget): Promise<AttachmentTargetView>;
   CaptureInboxTarget(arg0: string, arg1: string): Promise<InboxTargetView>;
+  CheckTeamSecretStorage(): Promise<TeamSecretStorageView>;
   CheckUpdate(arg0: string): Promise<UpdateInfo | null>;
   CheckpointsForTab(arg0: string): Promise<CheckpointMeta[]>;
   ClearGoalForTab(arg0: string): Promise<void>;

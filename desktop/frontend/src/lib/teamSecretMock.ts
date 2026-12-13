@@ -20,8 +20,8 @@ export function makeTeamSecretMock(team:TeamView):Pick<TeamHostBindings,"GetTeam
       } else if(req.operation==="decline") {
         view.requests=view.requests.filter(request=>request.id!==req.secretRequestId);
       } else {
-        if(req.operation==="save"&&req.value.length<4)return {outcome:"rejected",reason:"invalid",view:snapshot()};
-        const secret={name:req.name,purpose:req.purpose,agents:[...req.agents],updatedAt:new Date().toISOString()};
+        if(req.operation==="save"&&(req.storage!=="session"||req.value.length<4))return {outcome:"rejected",reason:"invalid",view:snapshot()};
+        const secret={storage:"session",name:req.name,purpose:req.purpose,agents:[...req.agents],updatedAt:new Date().toISOString()};
         if(index<0)view.secrets.push(secret);else {view.secrets[index]=secret;if(req.operation==="save")view.retiredCount++;}
       }
       view.revision++;return {outcome:"applied",view:snapshot()};

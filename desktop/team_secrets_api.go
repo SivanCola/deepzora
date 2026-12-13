@@ -17,15 +17,20 @@ type TeamSecretMetadata struct {
 	Purpose   string    `json:"purpose"`
 	Agents    []string  `json:"agents"`
 	UpdatedAt time.Time `json:"updatedAt"`
+	Storage   string    `json:"storage,omitempty"`
+	Expired   bool      `json:"expired,omitempty"`
 }
 type TeamSecretsView struct {
-	Available      bool                           `json:"available"`
-	Revision       uint64                         `json:"revision"`
-	RosterRevision uint64                         `json:"rosterRevision"`
-	Secrets        []TeamSecretMetadata           `json:"secrets"`
-	Requests       []teamroster.TeamSecretRequest `json:"requests"`
-	RetiredCount   int                            `json:"retiredCount"`
-	PendingCleanup int                            `json:"pendingCleanup"`
+	Available        bool                           `json:"available"`
+	Revision         uint64                         `json:"revision"`
+	RosterRevision   uint64                         `json:"rosterRevision"`
+	Secrets          []TeamSecretMetadata           `json:"secrets"`
+	Requests         []teamroster.TeamSecretRequest `json:"requests"`
+	RetiredCount     int                            `json:"retiredCount"`
+	PendingCleanup   int                            `json:"pendingCleanup"`
+	LegacyCount      int                            `json:"legacyCount,omitempty"`
+	PendingMigration int                            `json:"pendingMigration,omitempty"`
+	HasProtected     bool                           `json:"hasProtected,omitempty"`
 }
 
 func (a *App) GetTeamSecrets() (TeamSecretsView, error) {
@@ -46,8 +51,20 @@ func (a *App) GetTeamSecrets() (TeamSecretsView, error) {
 	view.Requests = book.Requests
 	view.RetiredCount = len(book.Retired)
 	view.PendingCleanup = len(book.PendingDeletion)
+	view.PendingMigration = len(book.PendingMigration)
+	view.HasProtected = usesTeamProtection(book)
+	slots := a.teamSecretSlots()
+	for _, old := range book.Retired {
+		if config.TeamSecretStorage(old.Slot) == config.TeamSecretLegacy {
+			view.LegacyCount++
+		}
+	}
 	for _, sc := range book.Secrets {
-		view.Secrets = append(view.Secrets, TeamSecretMetadata{Name: sc.Name, Purpose: sc.Purpose, Agents: slices.Clone(sc.Agents), UpdatedAt: sc.UpdatedAt})
+		kind := config.TeamSecretStorage(sc.Slot)
+		if kind == config.TeamSecretLegacy {
+			view.LegacyCount++
+		}
+		view.Secrets = append(view.Secrets, TeamSecretMetadata{Name: sc.Name, Purpose: sc.Purpose, Agents: slices.Clone(sc.Agents), UpdatedAt: sc.UpdatedAt, Storage: kind, Expired: expiredTemporary(slots, sc.Slot)})
 	}
 	return view, nil
 }
@@ -56,7 +73,9 @@ type SaveTeamSecretRequest struct {
 	ExpectedRevision       uint64   `json:"expectedRevision"`
 	ExpectedRosterRevision uint64   `json:"expectedRosterRevision"`
 	RequestID              string   `json:"requestId"`
-	Operation              string   `json:"operation"` // save, authorize, delete, decline, forget_retired
+	Operation              string   `json:"operation"` // save, authorize, delete, decline, forget_retired, migrate
+	Storage                string   `json:"storage,omitempty"`
+	ConfirmMigration       bool     `json:"confirmMigration,omitempty"`
 	Name                   string   `json:"name"`
 	Purpose                string   `json:"purpose"`
 	Value                  string   `json:"value"`
@@ -102,8 +121,23 @@ func (a *App) SaveTeamSecret(req SaveTeamSecretRequest) (TeamSecretResult, error
 				if err != nil {
 					return err
 				}
-				slots := config.DefaultTeamSecretSlots()
-				digest, err := slots.Fingerprint(ctx, encoded)
+				defer clear(encoded)
+				if err := validateTeamSecretOperation(req); err != nil {
+					return err
+				}
+				slots := a.teamSecretSlots()
+				temporary := req.Storage == config.TeamSecretTemporary
+				if (req.Operation == "save" && !temporary) || req.Operation == "migrate" {
+					if err := a.unlockTeamSecrets(ctx, true); err != nil {
+						return err
+					}
+				}
+				var digest string
+				if req.Operation == "save" {
+					digest, err = slots.Vault.ValueFingerprint(encoded, temporary)
+				} else {
+					digest, err = slots.Fingerprint(ctx, encoded)
+				}
 				if err != nil {
 					return err
 				}
@@ -112,6 +146,9 @@ func (a *App) SaveTeamSecret(req SaveTeamSecretRequest) (TeamSecretResult, error
 				_, err = store.MutateTeamSecrets(ctx, req.ExpectedRevision, req.RequestID, digest, func(book *teamroster.TeamSecretBook) error {
 					if req.Operation == "forget_retired" && req.ConfirmForget {
 						for _, old := range book.Retired {
+							if expiredTemporary(slots, old.Slot) {
+								continue
+							}
 							value, err := slots.Read(old.Slot)
 							if err != nil {
 								return err
@@ -140,101 +177,17 @@ func (a *App) SaveTeamSecret(req SaveTeamSecretRequest) (TeamSecretResult, error
 	if err != nil {
 		result.Reason = teamMutationReason(err)
 		result.Message = "The Team secret change was not applied. Reload metadata and review its current authorization before retrying."
+		if errors.Is(err, config.ErrTeamKeyLocked) {
+			result.Reason = "locked"
+			result.Message = "System storage is locked or unavailable. Unlock it and retry."
+		}
+		if errors.Is(err, config.ErrTeamKeyInvalid) {
+			result.Reason = "damaged"
+			result.Message = "Credential verification failed. Check storage before retrying."
+		}
 		return result, nil
 	}
 	result.Outcome = "applied"
 	a.emitTeamChanged()
 	return result, nil
-}
-
-func applyUserTeamSecret(ctx context.Context, book *teamroster.TeamSecretBook, roster teamroster.Roster, slots config.TeamSecretSlots, req SaveTeamSecretRequest, intentDir string) error {
-	if len(req.RequestID) < 8 || len(req.RequestID) > 128 {
-		return teamroster.ErrInvalid
-	}
-	if req.Operation == "forget_retired" {
-		if !req.ConfirmForget {
-			return errors.New("forgetting retired secret values needs independent confirmation")
-		}
-		for _, old := range book.Retired {
-			if !slices.ContainsFunc(book.Secrets, func(sc teamroster.TeamSecret) bool { return sc.Slot == old.Slot }) && !slices.Contains(book.PendingDeletion, old.Slot) {
-				book.PendingDeletion = append(book.PendingDeletion, old.Slot)
-			}
-		}
-		book.Retired = []teamroster.RetiredTeamSecret{}
-		return nil
-	}
-	if req.Name == "" || teamroster.NormalizeSecretName(req.Name) != req.Name {
-		return teamroster.ErrInvalid
-	}
-	i := slices.IndexFunc(book.Secrets, func(sc teamroster.TeamSecret) bool { return sc.Name == req.Name })
-	now := time.Now().UTC()
-	switch req.Operation {
-	case "decline":
-		index := slices.IndexFunc(book.Requests, func(q teamroster.TeamSecretRequest) bool { return q.ID == req.SecretRequestID && q.Name == req.Name })
-		if index < 0 {
-			return teamroster.ErrInvalid
-		}
-		book.Requests = slices.Delete(book.Requests, index, index+1)
-		return nil
-	case "delete":
-		if i < 0 {
-			return teamroster.ErrUnknownSecret
-		}
-		book.Retire(book.Secrets[i], now)
-		book.Secrets = slices.Delete(book.Secrets, i, i+1)
-		return nil
-	case "save", "authorize":
-		proposed := *book
-		proposed.Secrets = slices.Clone(book.Secrets)
-		proposed.Retired = slices.Clone(book.Retired)
-		proposed.Requests = slices.Clone(book.Requests)
-		agents := slices.Clone(req.Agents)
-		if agents == nil {
-			agents = []string{}
-		}
-		for _, id := range agents {
-			if _, ok := roster.Agent(id); !ok {
-				return teamroster.ErrUnknownAgent
-			}
-		}
-		if req.SecretRequestID != "" {
-			requestIndex := slices.IndexFunc(book.Requests, func(q teamroster.TeamSecretRequest) bool { return q.ID == req.SecretRequestID && q.Name == req.Name })
-			if requestIndex < 0 {
-				return teamroster.ErrInvalid
-			}
-		}
-		sc := teamroster.TeamSecret{Name: req.Name, Purpose: req.Purpose, Agents: agents, UpdatedAt: now}
-		if req.Operation == "authorize" {
-			if i < 0 || req.Value != "" {
-				return teamroster.ErrInvalid
-			}
-			sc.Slot = book.Secrets[i].Slot
-		} else {
-			sc.Slot = "pending"
-			if i >= 0 {
-				proposed.Retire(book.Secrets[i], now)
-			}
-		}
-		if i < 0 {
-			i = len(proposed.Secrets)
-			proposed.Secrets = append(proposed.Secrets, sc)
-		} else {
-			proposed.Secrets[i] = sc
-		}
-		proposed.Requests = slices.DeleteFunc(proposed.Requests, func(q teamroster.TeamSecretRequest) bool { return q.ID == req.SecretRequestID })
-		if err := proposed.Validate(); err != nil {
-			return err
-		}
-		if req.Operation == "save" {
-			slot, err := slots.SaveWithIntent(ctx, req.Value, intentDir)
-			if err != nil {
-				return err
-			}
-			proposed.Secrets[i].Slot = slot
-		}
-		*book = proposed
-		return nil
-	default:
-		return teamroster.ErrInvalid
-	}
 }
