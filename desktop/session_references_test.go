@@ -61,7 +61,7 @@ func TestSessionReferencesStayOnComposerTarget(t *testing.T) {
 
 type referenceReader func(context.Context, session.SessionRef) (session.SessionInfo, error)
 
-func (r referenceReader) Stat(ctx context.Context, ref session.SessionRef) (session.SessionInfo, error) {
+func (r referenceReader) Summary(ctx context.Context, ref session.SessionRef) (session.SessionInfo, error) {
 	return r(ctx, ref)
 }
 

@@ -18,6 +18,12 @@ func (a *App) unifiedProjectTopics(req ProjectTopicPageRequest) (ProjectTopicPag
 }
 
 func (a *App) readProjectTopicPage(req ProjectTopicPageRequest, reader workspaceSessionInfoReader) (ProjectTopicPage, error) {
+	ctx, finish, err := a.beginSessionListRead(req.RequestID)
+	if err != nil {
+		return ProjectTopicPage{}, err
+	}
+	defer finish()
+	req.RequestID = ""
 	scope, root, err := normalizeOrganizationTarget(req.Scope, req.WorkspaceRoot)
 	if err != nil {
 		return ProjectTopicPage{Items: []ProjectNode{}}, err
@@ -29,8 +35,8 @@ func (a *App) readProjectTopicPage(req ProjectTopicPageRequest, reader workspace
 	store := &a.desktopSessions.readSnapshots
 	var first *readSnapshot
 	if req.Cursor == "" {
-		first, err = store.build(a.bootContext(), binding, func(ctx context.Context, snap *readSnapshot) error {
-			page, validate, err := a.buildProjectTopics(req, reader, snap)
+		first, err = store.buildObserved(ctx, binding, func(ctx context.Context, snap *readSnapshot) error {
+			page, validate, err := a.buildProjectTopics(ctx, req, reader)
 			if err != nil {
 				return err
 			}
@@ -52,7 +58,10 @@ func (a *App) readProjectTopicPage(req ProjectTopicPageRequest, reader workspace
 		}
 	}
 	items := []ProjectNode{}
-	next, id, expires, meta, err := store.page(a.bootContext(), binding, req.Cursor, first, req.Limit, func(b []byte) error {
+	next, id, expires, meta, err := store.page(ctx, binding, req.Cursor, first, req.Limit, func(b []byte) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		var row ProjectNode
 		if err := json.Unmarshal(b, &row); err != nil {
 			return err
@@ -60,7 +69,13 @@ func (a *App) readProjectTopicPage(req ProjectTopicPageRequest, reader workspace
 		items = append(items, row)
 		return nil
 	})
+	if err == nil {
+		err = ctx.Err()
+	}
 	if err != nil {
+		if first != nil {
+			a.ReleaseReadSnapshot(first.id)
+		}
 		return ProjectTopicPage{Items: []ProjectNode{}}, err
 	}
 	var out ProjectTopicPage
@@ -71,15 +86,19 @@ func (a *App) readProjectTopicPage(req ProjectTopicPageRequest, reader workspace
 	return out, nil
 }
 
-func (a *App) buildProjectTopics(req ProjectTopicPageRequest, reader workspaceSessionInfoReader, snap *readSnapshot) (ProjectTopicPage, func() error, error) {
+func (a *App) buildProjectTopics(ctx context.Context, req ProjectTopicPageRequest, reader workspaceSessionInfoReader) (ProjectTopicPage, func(context.Context) error, error) {
 	scope, root := req.Scope, req.WorkspaceRoot
-	workspaceID, _, err := a.ensureSessionOrganization(scope, root)
+	workspaceID, _, err := a.ensureSessionOrganizationContext(ctx, scope, root)
 	if err != nil {
 		return ProjectTopicPage{Items: []ProjectNode{}}, nil, err
 	}
-	state, versions, err := a.workspaceRegistry().LoadProjectionWithVersions(a.bootContext())
+	snapshot, err := a.workspaceRegistry().VerifySnapshot(ctx)
 	if err != nil {
 		return ProjectTopicPage{Items: []ProjectNode{}}, nil, err
+	}
+	state, ok := snapshot.WorkspaceProjection(workspaceID)
+	if !ok {
+		return ProjectTopicPage{Items: []ProjectNode{}}, nil, workspacestate.ErrWorkspaceNotFound
 	}
 	workspace := state.Workspaces[workspaceID]
 	org := workspacestate.Organization{}
@@ -87,13 +106,13 @@ func (a *App) buildProjectTopics(req ProjectTopicPageRequest, reader workspaceSe
 		org = *workspace.Organization
 	}
 
-	return a.materializeProjectTopics(req, reader, snap, state, workspacestate.NewWorkspaceIndex(state), workspaceID, org, versions)
+	return a.materializeProjectTopics(ctx, req, reader, state, workspaceID, org, snapshot.ReadVersions())
 }
 
 // projectTopicsFromProjection materializes one workspace from a caller-owned
 // registry snapshot. Building sidebar shells neither changes organization
 // nor reloads the registry.
-func (a *App) projectTopicsFromProjection(req ProjectTopicPageRequest, state workspacestate.State, workspaceIndex *workspacestate.WorkspaceIndex, workspaceID string, org workspacestate.Organization, snapshotVersions ...*workspacestate.ReadVersions) (ProjectTopicPage, error) {
+func (a *App) projectTopicsFromProjection(req ProjectTopicPageRequest, state workspacestate.State, workspaceID string, org workspacestate.Organization, snapshotVersions ...*workspacestate.ReadVersions) (ProjectTopicPage, error) {
 	scope, root, err := normalizeOrganizationTarget(req.Scope, req.WorkspaceRoot)
 	if err != nil {
 		return ProjectTopicPage{Items: []ProjectNode{}}, err
@@ -107,7 +126,7 @@ func (a *App) projectTopicsFromProjection(req ProjectTopicPageRequest, state wor
 	if req.Cursor == "" {
 		first, err = store.build(a.bootContext(), binding, func(ctx context.Context, snap *readSnapshot) error {
 			versions := projectionReadVersions(state, snapshotVersions)
-			page, validate, err := a.materializeProjectTopics(req, a.desktopSessionService("").Query(), snap, state, workspaceIndex, workspaceID, org, versions)
+			page, validate, err := a.materializeProjectTopics(ctx, req, a.desktopSessionService("").Query(), state, workspaceID, org, versions)
 			if err != nil {
 				return err
 			}
@@ -148,28 +167,21 @@ func (a *App) projectTopicsFromProjection(req ProjectTopicPageRequest, state wor
 	return out, nil
 }
 
-func (a *App) materializeProjectTopics(req ProjectTopicPageRequest, reader workspaceSessionInfoReader, snap *readSnapshot, state workspacestate.State, workspaceIndex *workspacestate.WorkspaceIndex, workspaceID string, org workspacestate.Organization, versions *workspacestate.ReadVersions) (ProjectTopicPage, func() error, error) {
+func (a *App) materializeProjectTopics(ctx context.Context, req ProjectTopicPageRequest, reader workspaceSessionInfoReader, state workspacestate.State, workspaceID string, org workspacestate.Organization, versions *workspacestate.ReadVersions) (ProjectTopicPage, func(context.Context) error, error) {
 	workspace := state.Workspaces[workspaceID]
 	if err := applyOrganizationGroupFilter(&req, org); err != nil {
 		return ProjectTopicPage{Items: []ProjectNode{}}, nil, err
 	}
-	workspace.SessionIDs = admittedWorkspaceTopicMembers(req, state, workspace)
-	infos, _ := listWorkspaceSessionInfo(a.bootContext(), reader, workspace.SessionIDs)
-	page := ProjectTopicPage{Items: []ProjectNode{}, Complete: true}
-	filtered := a.indexedWorkspaceTopics(req, state, workspace, org, infos)
-	page.Items = cloneTopicPage(filtered)
-	for i := range page.Items {
-		if ref := page.Items[i].Session; ref != nil {
-			_, page.Items[i].Open = a.desktopSessionService("").Runtime(*ref)
-		}
+	filtered, complete, err := a.indexedWorkspaceTopics(ctx, req, reader, state, workspace, org)
+	if err != nil {
+		return ProjectTopicPage{}, nil, err
 	}
-	page.Revision += state.Generation
-	page.NextCursor = ""
+	page := ProjectTopicPage{Items: filtered, Complete: complete, Revision: state.Generation}
 	// Ordinary activity and organization edits do not revoke frozen reads.
 	// Membership removal, lifecycle transitions and source adoption do.
 	validate := a.workspaceReadFence(versions, workspace, filtered)
-	return page, func() error {
-		current, err := a.workspaceRegistry().VerifySnapshot(a.bootContext())
+	return page, func(readCtx context.Context) error {
+		current, err := a.workspaceRegistry().VerifySnapshot(readCtx)
 		if err != nil {
 			return err
 		}
@@ -311,7 +323,7 @@ func (a *App) mergeCanonicalWorkspaceShellsFromProjection(projects []ProjectNode
 		pins := []ProjectNode{}
 		snapshotID := ""
 		for {
-			page, err := a.projectTopicsFromProjection(req, state, workspaceIndex, workspaceID, workspacestate.Organization{}, versions)
+			page, err := a.projectTopicsFromProjection(req, state, workspaceID, workspacestate.Organization{}, versions)
 			if err != nil {
 				project.Health = "metadata_failed"
 				break
@@ -363,36 +375,11 @@ func globalWorkspaceHasSessions(state workspacestate.State) bool {
 	return false
 }
 
-func (a *App) canonicalTopicNodes(req ProjectTopicPageRequest, state workspacestate.State, workspace workspacestate.Workspace, infos map[string]session.SessionInfo) []ProjectNode {
-	nodes := []ProjectNode{}
-	query := strings.ToLower(strings.TrimSpace(req.Query))
-	cutoff := projectTopicTimeCutoff(req)
-	for index, id := range workspace.SessionIDs {
-		if strings.HasPrefix(id, "desktop-team-") || state.SessionStates[id].Lifecycle != workspacestate.Active {
-			continue
-		}
-		info, found := infos[id]
-		if !found || info.MetadataStatus == session.MetadataFailed {
-			continue
-		}
-		node := a.canonicalProjectSessionNode(state, workspace, info, id, index)
-		if cutoff > 0 && max(node.CreatedAt, node.LastActivityAt) < cutoff {
-			continue
-		}
-		if query != "" && !strings.Contains(strings.ToLower(node.Label+"\n"+node.Preview+"\n"+id), query) {
-			continue
-		}
-		if projectNodeRequestAllows(req, node) {
-			nodes = append(nodes, node)
-		}
-	}
-	return nodes
-}
-
-func (a *App) canonicalProjectSessionNode(state workspacestate.State, workspace workspacestate.Workspace, info session.SessionInfo, id string, index int) ProjectNode {
-	row := workspaceSessionRow(workspace.ID, id, info, true, false, a.desktopSessionService(""))
+func canonicalProjectSessionNode(service *session.Service, metadata workspacestate.SessionMetadata, info session.SessionInfo, title string) ProjectNode {
+	workspace, presentation := metadata.Workspace, metadata.Presentation
+	id := info.SessionID
+	row := workspaceSessionRow(workspace.ID, id, info, true, false, service)
 	ref := session.SessionRef{HostID: localDesktopHostID, SessionID: id}
-	presentation := state.Presentation[id]
 	topicID := presentation.TopicID
 	if topicID == "" {
 		topicID = "canonical-" + id
@@ -402,55 +389,18 @@ func (a *App) canonicalProjectSessionNode(state workspacestate.State, workspace 
 		kind = "global_topic"
 	}
 	node := ProjectNode{
-		Key: "canonical_" + id, Kind: kind, Label: a.localizedTopicTitle(sessionDisplayTitle(info, presentation)), Root: workspace.Root,
+		Key: "canonical_" + id, Kind: kind, Label: title, Root: workspace.Root,
 		TopicID: topicID, Session: &ref, SessionPath: sessionRoute(id), CanArchive: row.Health != "missing",
 		Preview: row.Preview, Turns: row.Turns, TurnsState: row.MetadataStatus, Health: row.Health,
 		CreatedAt: row.CreatedAt, LastActivityAt: row.UpdatedAt, ResultSequence: row.ResultSequence, Open: row.Running,
-		Pinned: presentation.Pinned, SortOrder: index, Children: []ProjectNode{}, SessionOrigin: row.Origin,
-		LifecycleGeneration: state.SessionStates[id].Generation,
+		Pinned: presentation.Pinned, SortOrder: metadata.ManualRank, Children: []ProjectNode{}, SessionOrigin: row.Origin,
+		LifecycleGeneration: metadata.State.Generation,
+	}
+	if metadata.UniqueWorkspaceTopic {
+		node.IdentityAliases = []string{"topic\x00" + presentation.TopicID}
 	}
 	if row.ParentSessionID != "" {
 		node.ParentSession = &session.SessionRef{HostID: localDesktopHostID, SessionID: row.ParentSessionID}
 	}
 	return node
-}
-
-func filterWorkspaceSessionNodes(req ProjectTopicPageRequest, org workspacestate.Organization, state workspacestate.State, workspaceID string, nodes []ProjectNode) []ProjectNode {
-	ranks := map[string]int{}
-	for i, key := range org.Order {
-		ranks[key] = i
-	}
-	filtered := []ProjectNode{}
-	seen := map[string]bool{}
-	cutoff := projectTopicTimeCutoff(req)
-	query := strings.ToLower(strings.TrimSpace(req.Query))
-	aliases := workspaceSourceAliases(state, workspaceID)
-	for _, n := range nodes {
-		if req.pinnedOnly && !n.Pinned {
-			continue
-		}
-		key := projectNodeSessionKey(n)
-		if seen[key] {
-			continue
-		}
-		seen[key] = true
-		n.SortOrder = -1
-		if org.ManualOrderEnabled {
-			if rank, ok := ranks[key]; ok {
-				n.SortOrder = rank
-			}
-		}
-		if n.Session != nil {
-			n.IdentityAliases = aliases[n.Session.SessionID]
-			n.LifecycleGeneration = state.SessionStates[n.Session.SessionID].Generation
-		}
-		if !projectNodeRequestAllows(req, n) || cutoff > 0 && max(n.CreatedAt, n.LastActivityAt) < cutoff {
-			continue
-		}
-		if query != "" && !strings.Contains(strings.ToLower(n.Label+"\n"+n.Preview+"\n"+key), query) {
-			continue
-		}
-		filtered = append(filtered, n)
-	}
-	return filtered
 }

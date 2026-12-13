@@ -20,6 +20,7 @@ const KNOWN_INDEPENDENT = new RegExp(String.raw`^(?:workers\/|tools\/|${OWN_WORK
 const DOC_ASSET = /^docs\/(?:.*\.(?:md|png|svg|jpe?g|webp|ico|html)|desktop-(?:migration|contract)\/inventory\.json|\.nojekyll)$/;
 const NOTES = /^release-notes\/(?:releases\.json|.*\.md)$/;
 const CODEQL = /^\.github\/(?:codeql\/|workflows\/codeql\.yml$)/;
+const DESKTOP_BENCHMARKS = /^(?:internal\/(?:(?:session|config|tool\/sessiontool)\/|fileops\/native_windows\.go$)|desktop\/(?:internal\/workspacestate\/|(?:app|settings_app|app_settings|app_session|sessions?|session_[^/]+|history_(?:catalog|current_sources|read_snapshots|session_snapshot|snapshot)|read_snapshot_store|meta_config_readonly)(?:_test)?\.go$))/;
 const ROUTER = /^(?:\.github\/workflows\/ci(?:-checks)?\.yml|scripts\/ci-(?:paths|plan)\.mjs)$/;
 let embeddedDocs;
 
@@ -203,7 +204,8 @@ export function classifyEvent(files, { full = false, mode = "pull_request" } = {
     affects(/^\.github\/workflows\/website\.yml$/) ||
     affects(/^internal\/releaseassets\/desktop\.json$|^scripts\/release-(?:website-deploy|r2-mirror)/);
   const notes = all || affects(/^release-notes\/|^scripts\/(?:release-(?:notes|credits|event|entrypoint)|desktop-(?:release-files|downloads))/);
-  return { ...result, validation: validationPlan(result.flags, { website, notes, languages }) };
+  const benchmarks = all || affects(DESKTOP_BENCHMARKS);
+  return { ...result, validation: validationPlan(result.flags, { website, notes, languages, benchmarks }) };
 }
 
 export function changedFiles({ base, head = "HEAD", mode = "pull_request", cwd = process.cwd() }) {

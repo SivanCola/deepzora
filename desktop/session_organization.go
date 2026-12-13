@@ -1,8 +1,8 @@
 package service
 
 import (
+	"context"
 	"fmt"
-	"reflect"
 	"slices"
 	"strings"
 
@@ -42,74 +42,72 @@ func organizationSnapshot(o workspacestate.Organization, applied bool) SessionOr
 
 // Keep organization membership aligned with the current workspace registry.
 func (a *App) ensureSessionOrganization(scope, root string) (string, workspacestate.Organization, error) {
+	return a.ensureSessionOrganizationContext(a.bootContext(), scope, root)
+}
+
+func (a *App) ensureSessionOrganizationContext(ctx context.Context, scope, root string) (string, workspacestate.Organization, error) {
 	scope, root, err := normalizeOrganizationTarget(scope, root)
 	if err != nil {
 		return "", workspacestate.Organization{}, err
 	}
-	id, err := a.resolveDesktopWorkspaceID(a.bootContext(), scope, root)
+	id, err := a.resolveDesktopWorkspaceID(ctx, scope, root)
 	if err != nil {
 		return "", workspacestate.Organization{}, err
 	}
-	state, err := a.workspaceRegistry().LoadProjection(a.bootContext())
+	snapshot, err := a.workspaceRegistry().VerifySnapshot(ctx)
 	if err != nil {
 		return "", workspacestate.Organization{}, err
 	}
-	w, exists := state.Workspaces[id]
+	w, exists := snapshot.Workspace(id)
 	if !exists {
-		id, err = a.ensureDesktopWorkspace(a.bootContext(), scope, root)
+		id, err = a.ensureDesktopWorkspace(ctx, scope, root)
 		if err != nil {
 			return "", workspacestate.Organization{}, err
 		}
-		state, err = a.workspaceRegistry().LoadProjection(a.bootContext())
+		snapshot, err = a.workspaceRegistry().VerifySnapshot(ctx)
 		if err != nil {
 			return "", workspacestate.Organization{}, err
 		}
-		w = state.Workspaces[id]
+		w, _ = snapshot.Workspace(id)
 	}
 	update := func(o *workspacestate.Organization) error {
+		known := make(map[string]bool, len(o.Order))
+		for _, key := range o.Order {
+			known[key] = true
+		}
 		for _, sid := range w.SessionIDs {
-			ref := session.SessionRef{HostID: localDesktopHostID, SessionID: sid}
-			key := projectNodeSessionKey(ProjectNode{Session: &ref})
-			if !slices.Contains(o.Order, key) {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			key := workspacestate.SessionKey(sid)
+			if !known[key] {
 				o.Order = append(o.Order, key)
+				known[key] = true
 			}
 		}
 		return nil
 	}
 	if w.Organization != nil {
-		next := w.Organization.Clone()
-		_ = update(&next)
-		if reflect.DeepEqual(next, *w.Organization) {
-			return id, next, nil
+		// Workspace returned an isolated copy. The only possible change here
+		// is appending previously unseen members.
+		before := len(w.Organization.Order)
+		if err := update(w.Organization); err != nil {
+			return "", workspacestate.Organization{}, err
+		}
+		if len(w.Organization.Order) == before {
+			return id, *w.Organization, nil
 		}
 	}
-	o, _, err := a.workspaceRegistry().UpdateOrganization(a.bootContext(), id, nil, update)
+	o, _, err := a.workspaceRegistry().UpdateOrganization(ctx, id, nil, update)
 	return id, o, err
 }
 
 func workspaceSourceAliases(state workspacestate.State, workspaceID string) map[string][]string {
 	result := map[string][]string{}
-	// A topic aliases its initial placeholder only while it has one owner.
-	// Build this once per workspace, not once per row of a large history page.
-	owners := map[string]string{}
-	for _, id := range state.Workspaces[workspaceID].SessionIDs {
-		if topic := state.Presentation[id].TopicID; topic != "" {
-			if _, seen := owners[topic]; seen {
-				owners[topic] = ""
-			} else {
-				owners[topic] = id
-			}
-		}
-	}
-	for topic, id := range owners {
+	for topic, id := range state.Workspaces[workspaceID].TopicOwners(state.Presentation) {
 		if id != "" {
-			result[id] = append(result[id], "topic\x00"+topic)
+			result[id] = []string{"topic\x00" + topic}
 		}
-	}
-
-	for id, aliases := range result {
-		slices.Sort(aliases)
-		result[id] = slices.Compact(aliases)
 	}
 	return result
 }

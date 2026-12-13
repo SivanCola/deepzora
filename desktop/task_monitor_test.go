@@ -271,3 +271,38 @@ func TestStopTaskByKeyKeepsSourceWorkspaceAfterActiveTabSwitch(t *testing.T) {
 		t.Fatalf("project B task mutated by project A control: task=%+v err=%v", projectBTask, err)
 	}
 }
+
+func TestOpenTaskSessionUsesOneActiveMemberOfSourceTab(t *testing.T) {
+	app, root, workspace, probe := catalogScopeFixture(t, "owner", "target.with.dot", "archived", "desktop-team-private")
+	tab := &WorkspaceTab{ID: "source", Scope: "project", WorkspaceRoot: root, SessionID: "owner"}
+	tab.SessionWorkspace.ID = workspace
+	app.tabs[tab.ID] = tab
+	app.tabs["other"] = &WorkspaceTab{ID: "other", Scope: "project", WorkspaceRoot: t.TempDir()}
+	app.activeTabID = "other"
+	if err := app.workspaceRegistry().ArchiveSession(t.Context(), "archived"); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"target.with.dot", "archived", "current-elsewhere", "desktop-team-private", "not-registered"} {
+		now := time.Now()
+		taskID := id + "--task-1"
+		if err := app.taskStore().SaveTask(t.Context(), root, taskmonitor.TaskSnapshot{
+			SchemaVersion: 1, TaskID: taskID, JobID: "task-1", SessionID: id,
+			State: taskmonitor.TaskStateRunning, RuntimeState: taskmonitor.RuntimeStateAlive,
+			Version: 1, CreatedAt: now, UpdatedAt: now,
+		}); err != nil {
+			t.Fatal(err)
+		}
+		result, err := app.OpenTaskSessionForTab(tab.ID, taskID)
+		if id == "target.with.dot" {
+			if err != nil || !result.Accepted || result.SessionID != id {
+				t.Fatalf("lost exact identity %q: %+v, %v", id, result, err)
+			}
+			probe.checkAndReset(t, id)
+		} else {
+			if err == nil || result.Accepted || result.SessionID != "" {
+				t.Errorf("admitted task session %q: %+v, %v", id, result, err)
+			}
+			probe.checkAndReset(t)
+		}
+	}
+}

@@ -183,7 +183,7 @@ func (p *FilesystemPersistence) OpenContext(ctx context.Context, sessionID strin
 }
 
 func (p *FilesystemPersistence) Stat(ctx context.Context, sessionID string) (SessionInfo, error) {
-	return p.cachedSessionInfo(ctx, sessionID)
+	return p.cachedSessionInfo(ctx, sessionID, false)
 }
 
 func (p *FilesystemPersistence) sessionDir(id string, mustExist bool) (string, error) {
@@ -261,13 +261,16 @@ func (p *FilesystemPersistence) List(ctx context.Context, cursor string, limit i
 	sort.Strings(ids)
 	page := SessionPage{Sessions: []SessionInfo{}}
 	for _, id := range ids {
-		info, statErr := p.Stat(ctx, id)
-		if statErr != nil {
-			info = SessionInfo{SessionID: id, Path: filepath.Join(p.Root, id), Error: statErr.Error()}
-		}
 		if len(page.Sessions) == limit {
 			page.NextCursor = page.Sessions[len(page.Sessions)-1].SessionID
 			break
+		}
+		info, statErr := p.Stat(ctx, id)
+		if err := ctx.Err(); err != nil {
+			return SessionPage{}, err
+		}
+		if statErr != nil {
+			info = SessionInfo{SessionID: id, Path: filepath.Join(p.Root, id), Error: statErr.Error()}
 		}
 		page.Sessions = append(page.Sessions, info)
 	}

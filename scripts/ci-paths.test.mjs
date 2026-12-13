@@ -396,3 +396,23 @@ test("every tracked Go, JS/TS and workflow source has an owner and a matching se
     if (actions) assert.ok(plan.languages.includes("actions"), file);
   }
 });
+
+test("desktop benchmark smoke covers session, registry and startup changes without adding a job", () => {
+  for (const path of [
+    "desktop/session_workspace_api.go", "desktop/app_session_test.go", "desktop/session_catalog_benchmark_test.go",
+    "desktop/history_session_snapshot.go", "desktop/history_snapshot_test.go", "desktop/read_snapshot_store.go",
+    "desktop/internal/workspacestate/read_benchmark_test.go", "internal/session/query.go", "internal/config/load.go", "internal/tool/sessiontool/sessiontool.go", "internal/fileops/native_windows.go",
+    "desktop/settings_app.go", "desktop/app_settings_test.go", "desktop/app.go", "scripts/ci-plan.mjs",
+    ".github/workflows/ci-checks.yml",
+  ]) {
+    const { validation } = classifyEvent([path]);
+    assert.equal(validation.benchmarks, true, path);
+    assert.equal(validation.desktop.native, true, path);
+  }
+  for (const path of ["desktop/frontend/src/App.tsx", "website/public/app.js", "internal/agent/main.go",
+    "desktop/terminal.go", "desktop/electron/src/main.ts", "README.md", "release-notes/releases.json"]) {
+    assert.equal(classifyEvent([path]).validation.benchmarks, false, path);
+  }
+  assert.equal(classifyEvent([], { full: true }).validation.benchmarks, true);
+  assert.equal(classifyEvent(["release-notes/releases.json"], { mode: "push" }).validation.benchmarks, true);
+});

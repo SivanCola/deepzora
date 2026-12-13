@@ -29,6 +29,7 @@ export function buildSidebarRegionProps(input: {
     activeWorkspaceRoot?: string;
     refreshSignal: number;
     searchExpanded: boolean;
+    onSearchExpandedChange?: (open: boolean) => void;
     searchFocusSignal: number;
     showShortcutBadges: boolean;
     shortcutPlatform: SidebarRegionProps["projectTree"]["shortcutPlatform"];
@@ -79,6 +80,7 @@ export function buildSidebarRegionProps(input: {
       onTopicsChanged: topics.refreshProjectsAndTabs, onRenameTopic: topics.renameTopic, refreshSignal: input.projectTree.refreshSignal,
       onAddProject: topics.onAddProject,
       searchExpanded: input.projectTree.searchExpanded, searchFocusSignal: input.projectTree.searchFocusSignal,
+      onSearchExpandedChange: input.projectTree.onSearchExpandedChange,
       showShortcutBadges: input.projectTree.showShortcutBadges, shortcutPlatform: input.projectTree.shortcutPlatform,
       onVisibleTopicsChange: input.projectTree.onVisibleTopicsChange,
     },

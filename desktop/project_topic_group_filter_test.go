@@ -2,7 +2,6 @@ package service
 
 import (
 	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
 	"fmt"
 	"os"
 	"strings"
@@ -119,10 +118,16 @@ func TestOrganizationGroupFilterSupportsMaximumSizedGroup(t *testing.T) {
 	if len(req.groupSelected.SessionKeys) != maxSessionGroupTopics {
 		t.Fatal("group members were truncated")
 	}
-	for _, id := range []string{"session-00000", "session-09999"} {
-		if !projectNodeRequestAllows(req, ProjectNode{Session: &session.SessionRef{HostID: "local", SessionID: id}}) {
-			t.Fatalf("member %s is missing", id)
-		}
+	workspace := workspacestate.Workspace{}
+	state := workspacestate.State{SessionStates: map[string]workspacestate.SessionState{}}
+	for index := range members {
+		id := fmt.Sprintf("session-%05d", index)
+		workspace.SessionIDs = append(workspace.SessionIDs, id)
+		state.SessionStates[id] = workspacestate.SessionState{Lifecycle: workspacestate.Active}
+	}
+	got := admittedWorkspaceTopicMembers(req, state, workspace)
+	if len(got) != maxSessionGroupTopics || got[0] != "session-00000" || got[len(got)-1] != "session-09999" {
+		t.Fatalf("maximum group filtering lost members or order: %d", len(got))
 	}
 }
 

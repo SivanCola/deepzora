@@ -83,7 +83,10 @@ func (a *App) canonicalSessionWorkspace(ctx context.Context, ref session.Session
 	if err != nil {
 		return workspacestate.Workspace{}, err
 	}
-	metadata := snapshot.Session(ref.SessionID)
+	return verifiedSessionWorkspace(snapshot.Session(ref.SessionID), info)
+}
+
+func verifiedSessionWorkspace(metadata workspacestate.SessionMetadata, info session.SessionInfo) (workspacestate.Workspace, error) {
 	if metadata.State.Lifecycle == workspacestate.Deleted {
 		return workspacestate.Workspace{}, session.ErrSessionNotFound
 	}

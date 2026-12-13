@@ -463,6 +463,16 @@ jobs:
           args=(-timeout="$DESKTOP_TEST_TIMEOUT" -json)
           if [ "$RUNNER_OS" = Windows ]; then args+=(-count=1); fi
           go test "${args[@]}" ./...
+      - name: Smoke test desktop benchmarks
+        if: runner.os == 'Linux' && fromJSON(inputs.plan).benchmarks
+        run: |
+          log="$RUNNER_TEMP/desktop-benchmarks.log"
+          go test -run '^$' -bench '^(BenchmarkDesktopListSessionsScoped|BenchmarkDesktopSettingsPayloads|BenchmarkRegistryRead)$' \
+            -benchtime=1x -count=1 -benchmem -timeout=4m . ./internal/workspacestate | tee "$log"
+          # An unmatched -bench pattern also exits successfully.
+          for name in BenchmarkDesktopListSessionsScoped BenchmarkDesktopSettingsPayloads/DesktopStartupSettings BenchmarkRegistryRead; do
+            grep -Eq "^$name([/-]|[[:space:]])" "$log" || { echo "Missing benchmark $name"; exit 1; }
+          done
       - name: Check desktop lifecycle races on macOS
         if: runner.os == 'macOS'
         run: go test -race -timeout=10m -run 'Test.*(Title|BotConnection|Deferred|Terminal|DarwinWorkspaceWatcher|DesktopTeam)' .

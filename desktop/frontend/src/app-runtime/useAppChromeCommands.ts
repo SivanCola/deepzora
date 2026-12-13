@@ -75,9 +75,9 @@ export function useAppChromeCommands(input: AppChromeCommandsInput) {
     input.setSettingsFocus({target:"team", requestId:Date.now(), destination});
     input.setSettingsTarget("team");
   });
-  const toggleSidebarSearch = useCommittedCommand(() => {
-    input.setSidebarSearchOpen((open) => !open);
-    input.setSidebarSearchFocusSignal((signal) => signal + 1);
+  const setSidebarSearchVisible = useCommittedCommand((open: boolean) => {
+    input.setSidebarSearchOpen(open);
+    if (open) input.setSidebarSearchFocusSignal((signal) => signal + 1);
   });
 
   return {
@@ -89,6 +89,6 @@ export function useAppChromeCommands(input: AppChromeCommandsInput) {
     handleSettingsChanged,
     openSidebarSettings,
     openTeamSettings,
-    toggleSidebarSearch,
+    setSidebarSearchVisible,
   };
 }

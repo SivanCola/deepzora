@@ -1,7 +1,6 @@
 package service
 
 import (
-	"slices"
 	"strings"
 
 	"deepzora/desktop/internal/workspacestate"
@@ -18,26 +17,21 @@ func (a *App) GetSessionSummary(ref session.SessionRef) (ProjectNode, error) {
 	if strings.HasPrefix(ref.SessionID, "desktop-team-") {
 		return empty, session.ErrSessionNotFound
 	}
-	state, err := a.workspaceRegistry().LoadProjection(a.bootContext())
+	ctx := a.bootContext()
+	snapshot, err := a.workspaceRegistry().VerifySnapshot(ctx)
 	if err != nil {
 		return empty, err
 	}
-	if state.SessionStates[ref.SessionID].Lifecycle != workspacestate.Active {
+	metadata := snapshot.Session(ref.SessionID)
+	if metadata.OwnershipConflict {
+		return empty, errSessionWorkspaceConflict
+	}
+	workspace := metadata.Workspace
+	if !metadata.Registered || metadata.State.Lifecycle != workspacestate.Active || workspace.ID == "" {
 		return empty, session.ErrSessionNotFound
 	}
-	var workspace workspacestate.Workspace
-	for _, candidate := range state.Workspaces {
-		if slices.Contains(candidate.SessionIDs, ref.SessionID) {
-			if workspace.ID != "" {
-				return empty, errSessionWorkspaceConflict
-			}
-			workspace = candidate
-		}
-	}
-	if workspace.ID == "" {
-		return empty, session.ErrSessionNotFound
-	}
-	info, err := a.desktopSessionService("").Query().Stat(a.bootContext(), ref)
+	service := a.desktopSessionService("")
+	info, err := service.Query().Stat(ctx, ref)
 	if err != nil {
 		return empty, err
 	}
@@ -47,17 +41,6 @@ func (a *App) GetSessionSummary(ref session.SessionRef) (ProjectNode, error) {
 	if !sameDesktopPath(info.CWD, workspace.Root) && !(workspace.ID == workspacestate.GlobalWorkspaceID && isGlobalWorkspacePath(workspace, info.CWD)) {
 		return empty, errSessionWorkspaceConflict
 	}
-	node := a.canonicalProjectSessionNode(state, workspace, info, ref.SessionID,
-		slices.Index(workspace.SessionIDs, ref.SessionID))
-	org := workspacestate.Organization{}
-	if workspace.Organization != nil {
-		org = *workspace.Organization
-	}
-	nodes := filterWorkspaceSessionNodes(ProjectTopicPageRequest{Scope: canonicalWorkspaceScope(workspace), WorkspaceRoot: workspace.Root},
-		org, state, workspace.ID, []ProjectNode{node})
-	if len(nodes) == 0 {
-		return empty, session.ErrSessionNotFound
-	}
-	_, nodes[0].Open = a.desktopSessionService("").Runtime(ref)
-	return nodes[0], nil
+	title := a.localizedTopicTitle(sessionDisplayTitle(info, metadata.Presentation))
+	return canonicalProjectSessionNode(service, metadata, info, title), nil
 }

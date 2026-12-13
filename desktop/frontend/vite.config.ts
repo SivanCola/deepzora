@@ -110,6 +110,35 @@ function shellDragRegions(): Plugin {
   };
 }
 
+// Follow the emitted static graph, including vendor/shared chunks. A dynamic
+// edge to the browser preview is expected. Any eager route to its sample data
+// would also load it in Electron and authenticated Web sessions.
+function guardPreviewBoundary(): Plugin {
+  return {
+    name: "guard-preview-boundary",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      const pending = Object.values(bundle)
+        .filter(chunk => chunk.type === "chunk" && chunk.isEntry)
+        .map(chunk => chunk.fileName);
+      const visited = new Set<string>();
+      for (const file of pending) {
+        if (visited.has(file)) continue;
+        visited.add(file);
+        const chunk = bundle[file];
+        if (chunk?.type !== "chunk") continue;
+        for (const id of chunk.moduleIds) {
+          const module = id.replaceAll("\\", "/").split("?")[0];
+          if (/(?:^|\/)src\/(?:[^/]+\/)*[^/]*(?:mock|fixtures?)[^/]*\.[cm]?[jt]sx?$/i.test(module)) {
+            this.error(`Preview fixture ${id} is in the initial JavaScript graph (${file})`);
+          }
+        }
+        pending.push(...chunk.imports);
+      }
+    },
+  };
+}
+
 // Vite must empty dist before production builds so stale hashed assets disappear.
 // Recreate the tracked placeholder afterwards so git status stays clean and
 // Go's //go:embed all:frontend/dist still works on a fresh checkout.
@@ -144,7 +173,7 @@ export default defineConfig({
   css: {
     lightningcss: { errorRecovery: true },
   },
-  plugins: [react(), stripCrossorigin(), shellDragRegions(), archiveHiddenSourcemaps(commit), keepDistPlaceholder()],
+  plugins: [react(), stripCrossorigin(), shellDragRegions(), guardPreviewBoundary(), archiveHiddenSourcemaps(commit), keepDistPlaceholder()],
   base: "./",
   define: { __BUILD_COMMIT__: JSON.stringify(commit), __BUILD_CHANNEL__: JSON.stringify(channel) },
   resolve: {
@@ -189,6 +218,13 @@ export default defineConfig({
         // changes) from the markdown stack (changes more often).
         codeSplitting: {
           groups: [
+            // The main window and settings share the appearance primitives.
+            // Keep them cacheable when only session or bridge logic changes.
+            {
+              name: "appearance",
+              test: /[\\/]src[\\/]lib[\\/](?:theme|themePack|codeReadability|fontFamily|textSize|typographyPreferences|conversationWidth)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
             { name: "vendor-react", test: vendorReact },
             { name: "vendor-markdown", test: vendorMarkdown },
             { name: "vendor-highlight", test: vendorHighlight },

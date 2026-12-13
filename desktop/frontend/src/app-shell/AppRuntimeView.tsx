@@ -252,7 +252,8 @@ export function AppRuntimeView(props: AppRuntimeViewProps) {
           projectTree: {
             activeTab: activeTab,
             refreshSignal: local.projectRevision,
-            searchExpanded: true, searchFocusSignal: shell.sidebarSearchFocusSignal,
+            searchExpanded: shell.sidebarSearchOpen, searchFocusSignal: shell.sidebarSearchFocusSignal,
+            onSearchExpandedChange: chromeCommands.setSidebarSearchVisible,
             showShortcutBadges: navigation.topicShortcuts.showTopicBadges, shortcutPlatform: shell.desktopPlatform,
             onVisibleTopicsChange: navigation.topicShortcuts.handleVisibleTopicsChange,
           },

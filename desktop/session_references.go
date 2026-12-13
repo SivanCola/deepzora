@@ -53,11 +53,12 @@ func (a *App) ListSessionReferencesForTarget(target ComposerTarget, requestID st
 	if err != nil {
 		return SessionReferenceList{}, err
 	}
-	state, err := a.workspaceRegistry().LoadProjection(ctx)
+	snapshot, err := a.workspaceRegistry().VerifySnapshot(ctx)
 	if err != nil {
 		return SessionReferenceList{}, err
 	}
-	workspace, ok := state.Workspaces[workspaceID]
+	state, ok := snapshot.WorkspaceProjection(workspaceID)
+	workspace := state.Workspaces[workspaceID]
 	if !ok || (current != "" && !slices.Contains(workspace.SessionIDs, current)) {
 		return SessionReferenceList{}, errSessionWorkspaceConflict
 	}
@@ -84,7 +85,7 @@ func (a *App) collectSessionReferences(ctx context.Context, reader workspaceSess
 		if id == current || strings.HasPrefix(id, "desktop-team-") || state.SessionStates[id].Lifecycle != workspacestate.Active {
 			continue
 		}
-		info, err := reader.Stat(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: id})
+		info, err := reader.Summary(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: id})
 		if err != nil || info.Error != "" || info.MetadataStatus == session.MetadataFailed ||
 			(!sameDesktopPath(info.CWD, workspace.Root) && !(workspace.ID == workspacestate.GlobalWorkspaceID && isGlobalWorkspacePath(workspace, info.CWD))) {
 			result.Incomplete = true

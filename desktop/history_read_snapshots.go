@@ -21,6 +21,13 @@ func snapshotReadError(err error) (*ReadError, bool) {
 
 func (a *App) ListHistorySessions(req HistorySessionPageRequest) HistorySessionPage {
 	out := HistorySessionPage{Items: []SessionMeta{}}
+	ctx, finish, err := a.beginSessionListRead(req.RequestID)
+	if err != nil {
+		out.ReadError, out.StaleCursor = snapshotReadError(err)
+		return out
+	}
+	defer finish()
+	req.RequestID = ""
 	key := req
 	key.Cursor, key.Limit = "", 0
 	active := ""
@@ -30,15 +37,14 @@ func (a *App) ListHistorySessions(req HistorySessionPageRequest) HistorySessionP
 	binding := snapshotBinding("history-sessions", []any{key, active})
 	store := &a.desktopSessions.readSnapshots
 	var first *readSnapshot
-	var err error
 	if req.Cursor == "" {
-		first, err = store.build(a.bootContext(), binding, func(ctx context.Context, snap *readSnapshot) error {
+		first, err = store.buildObserved(ctx, binding, func(ctx context.Context, snap *readSnapshot) error {
 			return a.buildHistorySessionSnapshot(ctx, store, snap, req, active)
 		})
 	}
 	if err == nil {
 		var meta json.RawMessage
-		out.NextCursor, out.SnapshotID, out.SnapshotExpiresAt, meta, err = store.page(a.bootContext(), binding, req.Cursor, first, req.Limit, func(b []byte) error {
+		out.NextCursor, out.SnapshotID, out.SnapshotExpiresAt, meta, err = store.page(ctx, binding, req.Cursor, first, req.Limit, func(b []byte) error {
 			var row SessionMeta
 			if err := json.Unmarshal(b, &row); err != nil {
 				return err
@@ -52,7 +58,13 @@ func (a *App) ListHistorySessions(req HistorySessionPageRequest) HistorySessionP
 			out.Revision, out.Partial = frozen.Revision, frozen.Partial
 		}
 	}
+	if err == nil {
+		err = ctx.Err()
+	}
 	if err != nil {
+		if first != nil {
+			a.ReleaseReadSnapshot(first.id)
+		}
 		out = HistorySessionPage{Items: []SessionMeta{}}
 		out.ReadError, out.StaleCursor = snapshotReadError(err)
 	}
@@ -61,6 +73,13 @@ func (a *App) ListHistorySessions(req HistorySessionPageRequest) HistorySessionP
 
 func (a *App) SearchHistoryContent(req HistorySearchRequest) HistorySearchPage {
 	out := HistorySearchPage{Items: []HistorySearchHit{}}
+	ctx, finish, err := a.beginSessionListRead(req.RequestID)
+	if err != nil {
+		out.ReadError, out.StaleCursor = snapshotReadError(err)
+		return out
+	}
+	defer finish()
+	req.RequestID = ""
 	req.Query = strings.TrimSpace(req.Query)
 	req.Kinds = append([]string(nil), req.Kinds...)
 	if len(req.Kinds) == 0 {
@@ -78,15 +97,14 @@ func (a *App) SearchHistoryContent(req HistorySearchRequest) HistorySearchPage {
 	binding := snapshotBinding("history-search", []any{key, active})
 	store := &a.desktopSessions.readSnapshots
 	var first *readSnapshot
-	var err error
 	if req.Cursor == "" {
-		first, err = store.build(a.bootContext(), binding, func(ctx context.Context, snap *readSnapshot) error {
+		first, err = store.buildObserved(ctx, binding, func(ctx context.Context, snap *readSnapshot) error {
 			return a.buildHistorySearchSnapshot(ctx, store, snap, req, active)
 		})
 	}
 	if err == nil {
 		var meta json.RawMessage
-		out.NextCursor, out.SnapshotID, out.SnapshotExpiresAt, meta, err = store.page(a.bootContext(), binding, req.Cursor, first, req.Limit, func(b []byte) error {
+		out.NextCursor, out.SnapshotID, out.SnapshotExpiresAt, meta, err = store.page(ctx, binding, req.Cursor, first, req.Limit, func(b []byte) error {
 			var row HistorySearchHit
 			if err := json.Unmarshal(b, &row); err != nil {
 				return err
@@ -100,7 +118,13 @@ func (a *App) SearchHistoryContent(req HistorySearchRequest) HistorySearchPage {
 			out.Revision, out.Partial, out.Status = frozen.Revision, frozen.Partial, frozen.Status
 		}
 	}
+	if err == nil {
+		err = ctx.Err()
+	}
 	if err != nil {
+		if first != nil {
+			a.ReleaseReadSnapshot(first.id)
+		}
 		out = HistorySearchPage{Items: []HistorySearchHit{}}
 		out.ReadError, out.StaleCursor = snapshotReadError(err)
 		out.Status.LastError = err.Error()

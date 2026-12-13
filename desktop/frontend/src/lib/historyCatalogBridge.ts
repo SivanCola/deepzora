@@ -23,7 +23,7 @@ export function makeMockHistoryCatalogBindings(sessions: SessionMeta[]): History
       const items = sessions.filter((session) =>
         (req.scope === "all" || (session.scope || "global") === req.scope) &&
         (req.status !== "current" || session.current) && (req.status !== "open" || session.open) &&
-        (!query || [session.title, session.preview, session.topicTitle, session.workspaceRoot].some((value) => (value || "").toLowerCase().includes(query))));
+        (!query || [session.title, session.preview, session.topicTitle, session.workspaceRoot, session.sessionId].some((value) => (value || "").toLowerCase().includes(query))));
       return { ...mockReadSnapshotPage("history-sessions", [req.scope, req.workspaceRoot, req.status, req.timeFilter, query], req.cursor, req.limit, items), revision: 1, partial: false, staleCursor: false };
     },
     async SearchHistoryContent() { return { items: [], nextCursor: "", revision: 1, partial: false, staleCursor: false, status: await status() }; },

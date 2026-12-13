@@ -2,6 +2,7 @@ import type { SessionMeta } from "./types";
 import type { ReadSnapshotPage } from "./readSnapshot";
 
 export interface HistorySessionPageRequest {
+  requestId?: string;
   scope: "all" | "project" | "global" | string;
   workspaceRoot: string;
   status: "all" | "current" | "open" | string;
@@ -16,6 +17,7 @@ export interface HistoryIndexStatus {
   indexed: number; total: number; pending: number; failed: number; lastError?: string; quarantinedPath?: string;
 }
 export interface HistorySearchRequest {
+  requestId?: string;
   query: string; scope: "all" | "project" | "global" | string; workspaceRoot: string;
   status: "all" | "current" | "open" | string; timeFilter: string; kinds: string[]; toolName: string; cursor: string; limit: number;
 }

@@ -4,7 +4,8 @@ import { Transcript } from "../src/components/Transcript";
 import { WorkspaceTurnResult } from "../src/components/WorkspaceTurnResult";
 import { initialState, reducer, type Item } from "../src/lib/useController";
 import { historicalResultNotice } from "../src/lib/completionResultState";
-import { app, type AppBindings } from "../src/lib/bridge";
+import { browserPreviewCommands } from "../src/__tests__/browserPreviewStub";
+import type { AppBindings } from "../src/lib/bridge";
 import { installDesktopHostStub } from "../src/__tests__/desktopHostStub";
 import { LocaleProvider, useI18n } from "../src/lib/i18n";
 import type { TurnChanges, WireCompletionSummary, WireEvent } from "../src/lib/types";
@@ -17,7 +18,7 @@ const diff: TurnChanges = { id: "0:42", turn: 0, coverage: "complete", added: 18
 ] };
 let unavailable = false;
 const calls: string[] = [];
-const fallback = Object.fromEntries(["ReportFrontendDiagnostic", "ToolResultForTab", "ListDirForTab", "WorkspaceChanges"].map(k => [k, app[k as keyof AppBindings]]));
+const fallback = browserPreviewCommands(["ToolResultForTab", "ListDirForTab", "WorkspaceChanges"]);
 installDesktopHostStub(new Proxy({
   ...fallback,
   WorkspaceTurnChanges: async (_tab: string, _session: string, _turn: number, id: string) => { calls.push("summary:" + id); return unavailable ? { ...diff, id: undefined, coverage: "unknown", files: [] } : { ...diff, id }; },

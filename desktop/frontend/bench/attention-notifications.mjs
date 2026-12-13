@@ -40,12 +40,11 @@ try {
   await input.focus();
   const selected = await readActiveSessionLabel(page);
   await page.evaluate(async () => {
-    const { app } = await import("/src/lib/bridge.ts");
     const { installDesktopHostStub } = await import("/src/__tests__/desktopHostStub.ts");
-    const { DESKTOP_COMMANDS } = await import("/src/generated/desktopContract.generated.ts");
+    const { browserPreviewCommands } = await import("/src/__tests__/browserPreviewStub.ts");
     const { runtimeStateStore } = await import("/src/lib/runtimeStateStore.ts");
     const { setAttentionPreference } = await import("/src/lib/sound.ts");
-    const fallback = Object.fromEntries(DESKTOP_COMMANDS.map(key => [key, app[key]]));
+    const fallback = browserPreviewCommands();
     const readRuntime = async () => { window.__attentionReads++; return runtimeStateStore.getSnapshot(); };
     window.__attentionReads = 0;
     // Focus and periodic reads must use the same producer as the injected

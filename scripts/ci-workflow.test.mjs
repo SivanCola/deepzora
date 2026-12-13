@@ -369,3 +369,25 @@ test("website and security checks are called once, with weekly full language cov
   assert.match(site, /release-website-deploy\.test\.mjs scripts\/release-r2-mirror\.test\.mjs/);
   assert.match(job(entry, "changes"), /node scripts\/release-notes\.mjs validate/);
 });
+
+test("benchmark smoke runs once on Linux and detects missing or failing benchmarks", () => {
+  const body = job(ci, "desktop-go");
+  assert.match(body, /- name: Smoke test desktop benchmarks\n        if: runner.os == 'Linux' && fromJSON\(inputs.plan\).benchmarks/);
+  const script = shellStep(body, "Smoke test desktop benchmarks");
+  const dir = mkdtempSync(path.join(os.tmpdir(), "benchmark-smoke-"));
+  try {
+    for (const [output, status, ok] of [
+      ["BenchmarkDesktopListSessionsScoped-2 1\nBenchmarkRegistryRead/cold-2 1\nBenchmarkDesktopSettingsPayloads/DesktopStartupSettings-2 1", 0, true],
+      ["BenchmarkDesktopListSessionsScoped-2 1\nBenchmarkRegistryRead/cold-2 1", 0, false],
+      ["PASS", 0, false],
+      ["BenchmarkDesktopListSessionsScoped-2 1\nBenchmarkRegistryRead/cold-2 1\nBenchmarkDesktopSettingsPayloads/DesktopStartupSettings-2 1", 1, false],
+    ]) {
+      const result = spawnSync("bash", ["-eo", "pipefail", "-c",
+        `go() { printf '%s\\n' "$OUTPUT"; return "$STATUS"; }\n${script}`],
+      { env: { ...process.env, RUNNER_TEMP: dir, OUTPUT: output, STATUS: String(status) }, encoding: "utf8" });
+      assert.equal(result.status === 0, ok, result.stderr);
+    }
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
+});

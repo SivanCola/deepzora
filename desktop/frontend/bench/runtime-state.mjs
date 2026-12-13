@@ -28,8 +28,8 @@ try {
     const { acceptRuntimeState } = await import("/src/lib/runtimeStateReducer.ts");
     const { sessionIdentityRoute } = await import("/src/lib/sessionIdentity.ts");
     const { installDesktopHostStub } = await import("/src/__tests__/desktopHostStub.ts");
-    const { DESKTOP_COMMANDS } = await import("/src/generated/desktopContract.generated.ts");
-    const fallback = Object.fromEntries(DESKTOP_COMMANDS.map(key => [key, app[key]]));
+    const { browserPreviewCommands } = await import("/src/__tests__/browserPreviewStub.ts");
+    const fallback = browserPreviewCommands();
     const tabs = (await app.ListTabs()).map(tab => ({ ...tab, sessionGeneration: tab.sessionGeneration ?? 1 }));
     const tree = { topics: [] };
     const selected = tabs.find(tab => tab.sessionPath?.includes("small")) ?? tabs[0];

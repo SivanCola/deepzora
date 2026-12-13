@@ -823,8 +823,9 @@ func officialProviderAddedSet(cfg *config.Config) map[string]bool {
 func (a *App) DesktopStartupSettings() (view DesktopStartupSettingsView) {
 	revision := a.nextConfigLoadWarningsRevision()
 	defer func() { view.ConfigWarningsRevision = revision }()
-	// Prefer the resilient workspace load so config warnings surface on first paint.
-	if cfg, err := config.LoadForRootReadOnly(a.activeWorkspaceRoot()); err == nil {
+	// First paint needs workspace defaults and warnings. Let runtime setup
+	// resolve provider credentials when it actually needs them.
+	if cfg, err := config.LoadForRootWithoutCredentialsReadOnly(a.activeWorkspaceRoot()); err == nil {
 		view = desktopStartupSettingsFromConfig(cfg)
 		view.ConfigWarnings = cfg.LoadWarnings()
 		view.ConfigPath = config.UserConfigPath()
