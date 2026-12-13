@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 
 const VERSION_RE = /version "(\d+)\.(\d+)\.(\d+)"/;
 
@@ -78,7 +77,7 @@ async function publish(file) {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isReleaseEntrypoint(import.meta)) {
   if (process.argv[2] === "verify") {
     const [, , , file, version, sums] = process.argv;
     verifyCaskReferences(readFileSync(file, "utf8"), version, readFileSync(sums, "utf8"));

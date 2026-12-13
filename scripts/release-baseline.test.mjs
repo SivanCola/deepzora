@@ -16,6 +16,15 @@ test("a symlinked checkout executes release commands and keeps module imports in
   const names = spawnSync(process.execPath, [path.join(scripts, "desktop-downloads.mjs"), "names", "v0.0.11"], { encoding: "utf8" });
   assert.equal(names.status, 0, names.stderr);
   assert.equal(JSON.parse(names.stdout).length, 11);
+  const cask = path.join(root, "deepzora.rb");
+  const checksums = path.join(root, "SHA256SUMS");
+  writeFileSync(cask, 'version "0.0.10"\n');
+  writeFileSync(checksums, "");
+  const verify = spawnSync(process.execPath, [
+    path.join(scripts, "publish-homebrew-cask.mjs"), "verify", cask, "0.0.12", checksums,
+  ], { encoding: "utf8" });
+  assert.notEqual(verify.status, 0, "a symlink must not skip Homebrew verification");
+  assert.match(verify.stderr, /Homebrew version mismatch/);
   const imported = spawnSync(process.execPath, ["--input-type=module", "-"], {
     input: 'import "./scripts/release-event.mjs"; import "./scripts/publish-github-update-pointer.mjs";',
     encoding: "utf8",
