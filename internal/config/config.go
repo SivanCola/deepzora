@@ -416,7 +416,10 @@ func (c *Config) DesktopStatusBarStyle() string {
 	}
 }
 
-var defaultDesktopStatusBarItems = []string{
+var defaultDesktopStatusBarItems = []string{"workspace", "context"}
+
+// Accept legacy identifiers and custom metrics independently of the defaults.
+var knownDesktopStatusBarItems = desktopStatusBarItemSet([]string{
 	"model",
 	"workspace",
 	"git_branch",
@@ -433,9 +436,7 @@ var defaultDesktopStatusBarItems = []string{
 	"compact",
 	"cost",
 	"balance",
-}
-
-var knownDesktopStatusBarItems = desktopStatusBarItemSet(defaultDesktopStatusBarItems)
+})
 
 func desktopStatusBarItemSet(items []string) map[string]bool {
 	out := make(map[string]bool, len(items))
@@ -452,7 +453,7 @@ func DefaultDesktopStatusBarItems() []string {
 }
 
 // DesktopStatusBarItems normalizes the ordered visible desktop status bar items.
-// An unset or empty list uses the default full set; explicit non-empty lists
+// An unset or empty list uses compact defaults; explicit non-empty lists
 // preserve user order and omit hidden items.
 func (c *Config) DesktopStatusBarItems() []string {
 	return normalizeDesktopStatusBarItems(c.Desktop.StatusBarItems)

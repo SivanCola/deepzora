@@ -1521,6 +1521,8 @@ export const zh: Record<DictKey, string> = {
   "composer.removeReference": "移除引用",
 
   // 状态栏
+  "status.details": "会话统计",
+  "status.detailsEmpty": "发出首条请求后，这里会显示用量。",
   "status.connecting": "连接中…",
   "status.ctxLabel": "上下文",
   "status.ctxTitle": "当前会话已占用的上下文窗口比例",

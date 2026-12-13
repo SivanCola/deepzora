@@ -71,7 +71,7 @@ import {
 import { SessionExperienceSettings } from "./SessionExperienceSettings";
 import { SettingsField, SettingsSection } from "./SettingsForm";
 import { SettingsExperienceProvider, SettingsFeedback, SettingsSubpageHeader, useSettingsDraft, useSettingsExperience } from "./SettingsExperience";
-import { normalizeStatusBarItems, type StatusBarItemId } from "../lib/statusBarItems";
+import { normalizeStatusBarItems, statusBarItemLabel, type StatusBarItemId } from "../lib/statusBarItems";
 import { normalizeToolApprovalMode } from "../lib/types";
 import {
   comboFromKeyboardEvent,
@@ -1274,39 +1274,6 @@ function normalizeCloseBehavior(mode: string | undefined): CloseBehavior {
 type StatusBarStyle = "icon" | "text";
 function normalizeStatusBarStyle(style: string | undefined): StatusBarStyle {
   return style === "text" ? "text" : "icon";
-}
-
-function statusBarItemLabel(id: StatusBarItemId, t: ReturnType<typeof useT>): string {
-  switch (id) {
-    case "workspace":
-      return t("settings.statusBarItem.workspace");
-    case "cache":
-      return t("status.cacheLabel");
-    case "cache_avg":
-      return t("status.cacheAvgLabel");
-    case "session_tokens":
-      return t("status.sessionTokensLabel");
-    case "turn_tokens":
-      return t("status.turnTokensLabel");
-    case "turn_tps":
-      return t("status.tpsLabel");
-    case "turn_output_tokens":
-      return t("status.outputTokensLabel");
-    case "turn_cache_tokens":
-      return t("status.cacheTokensLabel");
-    case "turn_cost":
-      return t("status.turnCostLabel");
-    case "session_turns":
-      return t("status.sessionTurnsLabel");
-    case "context":
-      return t("status.ctxLabel");
-    case "compact":
-      return t("status.compactLabel");
-    case "cost":
-      return t("status.costLabel");
-    case "balance":
-      return t("status.balanceLabel");
-  }
 }
 
 function closeBehaviorLabel(mode: CloseBehavior, t: ReturnType<typeof useT>): string {

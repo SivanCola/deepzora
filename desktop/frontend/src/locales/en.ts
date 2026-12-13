@@ -1520,6 +1520,8 @@ export const en = {
   "composer.removeReference": "Remove reference",
 
   // status bar
+  "status.details": "Session stats",
+  "status.detailsEmpty": "Usage will appear after the first request.",
   "status.connecting": "connecting…",
   "status.ctxLabel": "ctx",
   "status.ctxTitle": "Share of the context window currently used by this session",
