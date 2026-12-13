@@ -81,7 +81,7 @@ export function ConversationGitSection({ tabId, scopeKey, workspaceRoot, readOnl
         </details>
       </>}
       {(workspaceChangesErr || changes?.gitErr) && <p role="alert" className="conversation-status-note"><ErrorMessage error={workspaceChangesErr || changes?.gitErr} /></p>}
-      <button type="button" className="conversation-status-row" onClick={() => { void loadWorkspaceChanges(); }}><RefreshCw size={13} />{t("conversationStatus.refresh")}</button>
+      <button type="button" className="conversation-status-row" onClick={() => { void loadWorkspaceChanges(); }}><RefreshCw size={13} />{t("conversationStatus.refreshGit")}</button>
     </div>
   </details>;
 }

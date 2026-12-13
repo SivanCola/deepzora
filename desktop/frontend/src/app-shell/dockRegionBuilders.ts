@@ -5,7 +5,7 @@ import type { projectConversation } from "../app-runtime/conversationProjection"
 import type { useShellGeometry } from "../app-runtime/useShellGeometry";
 import type { useWorkspacePanelCommands } from "../app-runtime/useWorkspacePanelCommands";
 import type { useComposerInsertCommands } from "../app-runtime/useComposerInsertCommands";
-import type { WorkspaceVerificationRevealRequest } from "../components/WorkspacePanel";
+import type { WorkspaceChangeListRequest, WorkspaceVerificationRevealRequest } from "../lib/dockDelivery";
 import type { WorkspaceDockRegionProps } from "./WorkspaceDockRegion";
 import type { AppBottomRegionsProps } from "./AppBottomRegions";
 import type { RightDockMode } from "../store/activityBar";
@@ -38,7 +38,11 @@ export function buildWorkspaceDockProps(input: {
   geometry: ShellGeometry;
   panels: WorkspacePanelApi;
   inserts: InsertCommands;
-  verification: { verificationRevealRequest: WorkspaceVerificationRevealRequest | null; closeTurnResult?: () => void };
+  verification: {
+    verificationRevealRequest: WorkspaceVerificationRevealRequest | null;
+    changeListRequest?: WorkspaceChangeListRequest | null;
+    closeTurnResult?: () => void;
+  };
   onFileTreeRefresh: () => void;
   onSessionRevertCommitted: WorkspaceDockRegionProps["workspace"]["onSessionRevertCommitted"];
   onOpenInTerminal: WorkspaceDockRegionProps["workspace"]["onOpenInTerminal"];
@@ -73,6 +77,7 @@ export function buildWorkspaceDockProps(input: {
       completionSummary: input.completionSummary, turnStartAt: input.turnStartAt,
       sessionPath: input.meta?.sessionPath, onDismissTurnResult: input.verification.closeTurnResult,
       verificationRevealRequest: input.verification.verificationRevealRequest,
+      changeListRequest: input.verification.changeListRequest,
       showViewTabs: false,
     },
     resizer: surface.gridOpen ? {

@@ -3206,7 +3206,9 @@ a[href] {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
-.workspace-changes-bar {
+.conversation-status {
+  gap: 8px;
+  container-type: inline-size;
   flex: 0 0 auto;
   display: flex;
   justify-content: flex-end;
@@ -3214,7 +3216,8 @@ a[href] {
   min-width: 0;
 }
 
-.workspace-changes-badge {
+.workspace-changes-badge,
+.conversation-status-trigger {
   --deepzora-draggable: no-drag;
   display: inline-flex;
   align-items: center;
@@ -3234,11 +3237,14 @@ a[href] {
   box-shadow: 0 1px 3px color-mix(in srgb, var(--fg) 8%, transparent);
 }
 
-.workspace-changes-badge:hover {
+.workspace-changes-badge:hover,
+.conversation-status-trigger:hover,
+.conversation-status-trigger[aria-expanded="true"] {
   background: color-mix(in srgb, var(--fg) 6%, var(--bg-elev));
 }
 
-.workspace-changes-badge:focus-visible {
+.workspace-changes-badge:focus-visible,
+.conversation-status-trigger:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -3247,7 +3253,15 @@ a[href] {
 .workspace-changes-badge__removed { color: var(--danger); }
 .workspace-changes-badge__estimate { color: var(--fg-dim); }
 
-.conversation-status { flex: 0 0 auto; min-width: 0; }
+.workspace-changes-badge { flex: none; }
+.conversation-status-trigger { min-width: 0; }
+.conversation-status-trigger > svg { flex: none; }
+.conversation-status-warning { color: var(--warn); }
+@container (max-width: 348px) {
+  .workspace-changes-badge + .conversation-status-trigger > span,
+  .workspace-changes-badge + .conversation-status-trigger > svg:last-child { display: none; }
+  .workspace-changes-badge + .conversation-status-trigger { padding-inline: 7px; }
+}
 .conversation-status-trigger > span { overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 .conversation-status-popover {
   width: min(320px, calc(100vw - 24px));

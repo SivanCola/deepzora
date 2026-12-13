@@ -58,6 +58,7 @@ export function AnchoredPopover({
   placement = "auto",
   style,
   closing = false,
+  initialFocusRef,
 }: {
   open: boolean;
   anchorRef: RefObject<HTMLElement | null>;
@@ -69,6 +70,7 @@ export function AnchoredPopover({
   placement?: "auto" | "bottom";
   style?: CSSProperties;
   closing?: boolean;
+  initialFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const [phase, setPhase] = useState<PopoverPhase>(open ? "open" : "closed");
   const [position, setPosition] = useState<PopoverPosition | null>(null);
@@ -155,6 +157,13 @@ export function AnchoredPopover({
       if (frame !== null) window.cancelAnimationFrame(frame);
     };
   }, [rendered, open, anchorRef, align, offset, placement]);
+
+  // The portal is hidden until measured. Focus only on first placement,
+  // never on later position changes while the user interacts with it.
+  const ready = open && !closing && position !== null;
+  useLayoutEffect(() => {
+    if (ready) initialFocusRef?.current?.focus({ preventScroll: true });
+  }, [ready, initialFocusRef]);
 
   useEffect(() => {
     if (!open || closing) return;

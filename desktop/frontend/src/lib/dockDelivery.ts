@@ -5,4 +5,5 @@ export type WorkspaceChangeRevealRequest = DockDelivery & { id: number; path: st
 export type WorkspaceVerificationRevealRequest = DockDelivery & { id: number; summary: WireCompletionSummary; tabId: string; turnStartAt: number; currentSummary?: WireCompletionSummary; sessionPath?: string; view?: "changes" | "checks"; initialPath?: string };
 export type WorkspaceFileListRequest = DockDelivery & { id: number; paths: string[] };
 export type WorkspaceChangeListEntry = { key: string; path: string; meta: string; time: string; detail: string };
+/** An empty changes list opens the current session and working tree overview. */
 export type WorkspaceChangeListRequest = DockDelivery & { id: number; changes: WorkspaceChangeListEntry[] };

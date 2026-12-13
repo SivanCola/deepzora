@@ -82,6 +82,13 @@ await act(async () => {
   await flushPromises();
 });
 await waitFor("change selected before scope switch", () => changeDetailPaths.includes("src/changed.ts"));
+await rerender({ changeListRequest: { id: 2, changes: [] } });
+await waitFor("repeat review returns to the full Changes list", () => document.querySelector(".workspace-panel--changed-overview") !== null);
+await act(async () => {
+  document.querySelector<HTMLButtonElement>(".workspace-change")?.click();
+  await flushPromises();
+});
+await waitFor("selecting a diff still works after explicit review", () => !document.querySelector(".workspace-panel--changed-overview"));
 const callsBeforeScopeSwitch = changeDetailPaths.length;
 await rerender({ workspaceScopeKey: "other-session" });
 await waitFor("new scope Changes overview", () => document.querySelector(".workspace-panel--changed-overview") !== null);
