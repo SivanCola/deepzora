@@ -570,7 +570,26 @@ var Chinese = Messages{
 	ProviderPickLabel:    "选择 %s 的一个模型",
 	ProviderNoModelsFmt:  "供应商 %s 没有已配置的模型",
 
-	UpgradeRetired: "独立 CLI 已停止更新。请升级 Deepzora 桌面端以更新内置工具。源码用户请从仓库重新构建。",
+	// 自更新
+	UpgradeDesktop:             "请升级 Deepzora 桌面端以更新内置命令行工具。",
+	UpgradeChecking:            "正在检查更新…",
+	UpgradeDevBuild:            "开发版本无法自更新",
+	UpgradeFetchFailed:         "检查更新失败：%v",
+	UpgradeInvalidVersion:      "远程版本不是有效的 semver",
+	UpgradeAlreadyLatest:       "已是最新版本。",
+	UpgradeForcing:             "强制重新安装当前版本…",
+	UpgradeAvailableFmt:        "当前：%s → 最新：%s",
+	UpgradeNoAssetFmt:          "未找到 %s 的安装包",
+	UpgradeDownloadingFmt:      "正在下载 %s（%s）…",
+	UpgradeDownloadFailed:      "下载失败：%v",
+	UpgradeVerifying:           "正在校验 SHA256…",
+	UpgradeChecksumFailed:      "无法获取校验文件：%v",
+	UpgradeChecksumMismatchFmt: "SHA256 不匹配：得到 %s，期望 %s",
+	UpgradeChecksumNotFoundFmt: "SHA256SUMS 中未找到 %s",
+	UpgradeExtractFailed:       "解压二进制文件失败：%v",
+	UpgradeApplying:            "正在替换二进制文件…",
+	UpgradeApplyFailed:         "应用更新失败：%v",
+	UpgradeSuccessFmt:          "已更新 %s → %s",
 
 	ReportNoPending:           "没有待处理的 CLI 崩溃报告。",
 	ReportHeaderFmt:           "CLI 崩溃报告 %s",
@@ -624,6 +643,7 @@ var Chinese = Messages{
   deepzora trust [--dir PATH] [--yes|--revoke]          审阅并批准本项目要运行的程序
   deepzora task list|show|status|events|stop|cancel|monitor|tmux --json [--dir PATH]
                                                          查看或控制脱敏 Task
+  deepzora upgrade [--check] [--force]                   更新到最新正式版（别名：deepzora update）
   deepzora completion bash|zsh|fish                     打印 shell 补全脚本到 stdout
   deepzora version [--verbose|--json]                   打印版本（单行）或构建元信息
   deepzora --version | -v                               单行版本（脚本安全）

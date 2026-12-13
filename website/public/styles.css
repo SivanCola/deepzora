@@ -249,6 +249,10 @@ h1 { margin-top: 23px; font-size: clamp(50px, 5.55vw, 88px); font-weight: 800; l
 .package-button .icon { width: 16px; height: 16px }
 .download-foot { padding-top: 18px; border-top: 1px solid #dedfe2; justify-content: flex-start; flex-wrap: wrap; column-gap: 22px }
 .download-foot .text-link { font-size: 13px }
+.cli-downloads { margin-top: 20px; border-top: 1px solid #dedfe2 }
+.cli-downloads summary { padding: 16px 0; cursor: pointer; font-weight: 650 }
+.cli-downloads pre { margin: 0 0 8px; padding: 12px; background: #f3f4f6; border-radius: 8px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere }
+.cli-downloads .download-foot { border: 0; padding-top: 6px }
 .workflow ol { counter-reset: step }
 .workflow li { position: relative; padding-left: 42px; margin-bottom: 21px; counter-increment: step }
 .workflow li::before {

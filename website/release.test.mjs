@@ -7,7 +7,7 @@ import { loadRelease, loadVerifiedRelease, sha256, validateRelease, versionAtLea
 const snapshot = JSON.parse(await readFile(new URL('./src/release.json', import.meta.url), 'utf8'));
 function fixture(version = '0.0.10') {
   const release = JSON.parse(JSON.stringify(snapshot).replaceAll(snapshot.version, version));
-  if (versionAtLeast(version, '0.0.11')) release.files = release.files.filter(file => file.tag.startsWith('desktop-'));
+  if (version === '0.0.11') release.files = release.files.filter(file => file.tag.startsWith('desktop-'));
   const bytes = JSON.stringify(release);
   const pointer = { schema: 1, version, sourceSHA: release.sourceSHA, inventory: { url: `https://downloads.deepzora.app/desktop/desktop-v${version}/mirror.json`, size: Buffer.byteLength(bytes), sha256: sha256(bytes) } };
   const calls = [];
@@ -36,6 +36,22 @@ test('a verified newer release builds both languages and every download from the
   assert.equal(metadata.version, release.version);
   assert.equal(metadata.commitSHA, 'a'.repeat(40));
   assert.deepEqual(metadata.files, release.files);
+});
+
+test('combined releases include verified CLI downloads, checksums and both package managers', async () => {
+  const f = fixture('0.0.12');
+  const release = await build({ env: { WEBSITE_RELEASE_SOURCE: 'r2' }, fetcher: f.fetcher });
+  const cli = release.files.filter(file => file.tag === 'v0.0.12');
+  assert.equal(cli.length, 7);
+  for (const page of ['index.html', 'en/index.html']) {
+    const html = await readFile(`${dist}/${page}`, 'utf8');
+    assert(html.includes('npm install -g @sivancola/deepzora'));
+    assert(html.includes('brew install --cask SivanCola/deepzora/deepzora'));
+    for (const file of cli) assert(html.includes(file.url));
+  }
+  for (const file of cli) {
+    assert.throws(() => validateRelease({ ...release, files: release.files.filter(item => item !== file) }), /Missing CLI download/);
+  }
 });
 
 test('older inventories remain readable and a Desktop-only inventory must be complete', async () => {

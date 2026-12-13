@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 import { desktopName, publicDesktopAssets } from "./desktop-downloads.mjs";
-import { repository, publicAssets, releaseFile, verifiedDesktopFiles, hasLegacyDistributions } from "./desktop-release-files.mjs";
+import { repository, publicAssets, releaseFile, verifiedDesktopFiles, hasCLIDistribution } from "./desktop-release-files.mjs";
 import { validateRelease, validatePointer } from "../website/release.mjs";
 
 const publicBase = "https://downloads.deepzora.app";
@@ -23,11 +23,12 @@ export function stableVersion(value) {
 
 // Historical mirror.json and index.html are immutable too. Backfills up to
 // 0.0.10 must reproduce those exact bytes, including the old archive list.
-function historicalArchives(version, legacy) {
+function cliArchives(version, cli) {
+  if (!cli) throw new Error("Missing CLI release and checksums");
   const tag = `v${version}`;
-  const assets = publicAssets(legacy.release, tag);
+  const assets = publicAssets(cli.release, tag);
   const sums = new Map();
-  for (const line of legacy.checksums.trim().split(/\r?\n/)) {
+  for (const line of cli.checksums.trim().split(/\r?\n/)) {
     const match = /^([a-f0-9]{64}) {2}(deepzora-[A-Za-z0-9.-]+)$/.exec(line);
     if (!match || sums.has(match[2])) throw new Error("Invalid or duplicate CLI checksum");
     sums.set(match[2], match[1]);
@@ -41,11 +42,11 @@ function historicalArchives(version, legacy) {
   return [...files, releaseFile(assets, tag, "SHA256SUMS")];
 }
 
-export function buildMirrorPlan(value, desktopRelease, manifestBytes, legacy) {
+export function buildMirrorPlan(value, desktopRelease, manifestBytes, cli) {
   const version = stableVersion(value);
   const verified = verifiedDesktopFiles(version, desktopRelease, manifestBytes);
-  if (hasLegacyDistributions(version)) verified.push(...historicalArchives(version, legacy));
-  else if (legacy) throw new Error("Unexpected historical archives on a Desktop-only release");
+  if (hasCLIDistribution(version)) verified.push(...cliArchives(version, cli));
+  else if (cli) throw new Error("Unexpected CLI archives on a Desktop-only release");
   const files = verified.map(({ name, tag, source, size, sha256 }) => {
     const key = `${tag.startsWith("desktop-") ? "desktop" : "cli"}/${tag}/${name}`;
     return { name, tag, key, source, url: `${publicBase}/${key}`, size, sha256 };
@@ -71,7 +72,7 @@ export function renderIndex(plan) {
     const file = plan.files.find(item => item.name === name);
     return `<tr><td>${spec.labelZh}<br><small>${spec.labelEn}</small></td><td>${spec.purposeZh}</td><td><a href="${file.url}">加速下载 / Download</a> · <a href="${file.source}">GitHub</a><br><small>${(file.size / 1024 ** 2).toFixed(1)} MiB</small></td></tr>`;
   }).join("\n");
-  const archiveLinks = hasLegacyDistributions(plan.version) ? `<p>CLI: ${cliNames.map(name => `<a href="${publicBase}/cli/v${plan.version}/${name}">${name}</a>`).join(" · ")}</p>` : "";
+  const archiveLinks = hasCLIDistribution(plan.version) ? `<p>CLI: ${cliNames.map(name => `<a href="${publicBase}/cli/v${plan.version}/${name}">${name}</a>`).join(" · ")}</p>` : "";
   return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deepzora ${plan.version} Downloads</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:1040px;margin:48px auto;padding:0 24px;color:#242424;background:#faf9f6}h1{line-height:1.2}a{color:#a44612}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:16px 12px;border-bottom:1px solid #ddd}small{color:#666}footer{margin-top:32px}@media(max-width:600px){body{margin:24px auto;padding:0 12px}td,th{padding:12px 6px;font-size:14px}}</style>
 <h1>Deepzora ${plan.version}</h1><p>桌面版下载 · Desktop downloads</p><p>Mac M 系列选择 Apple Silicon；常见 Intel / AMD Windows 电脑选择 x64。<br>Choose Apple Silicon for M-series Macs; x64 for most Intel / AMD Windows PCs.</p>
@@ -150,13 +151,13 @@ export async function mirrorRelease(value, env = process.env) {
   }
   try {
     const desktop = await readRelease(`desktop-v${version}`, "latest.json");
-    let legacy;
-    if (hasLegacyDistributions(version)) {
+    let cli;
+    if (hasCLIDistribution(version)) {
       const archive = await readRelease(`v${version}`, "SHA256SUMS");
-      if (desktop.sha !== archive.sha) throw new Error("Historical archives differ from the Desktop source commit");
-      legacy = { release: archive.release, checksums: archive.bytes.toString("utf8") };
+      if (desktop.sha !== archive.sha) throw new Error("CLI archives differ from the Desktop source commit");
+      cli = { release: archive.release, checksums: archive.bytes.toString("utf8") };
     }
-    const plan = buildMirrorPlan(version, desktop.release, desktop.bytes, legacy);
+    const plan = buildMirrorPlan(version, desktop.release, desktop.bytes, cli);
     plan.sourceSHA = desktop.sha;
     validateRelease(plan);
     console.log(`Verified release ${version}: ${plan.files.length} files, source ${plan.sourceSHA}`);

@@ -293,7 +293,7 @@ func TestSubcommandHelpReturnsSuccess(t *testing.T) {
 	}{
 		{name: "run", args: []string{"run", "--help"}, want: "Usage of run:"},
 		{name: "chat", args: []string{"chat", "--help"}, want: "Usage of deepzora:"},
-		{name: "upgrade", args: []string{"upgrade", "--help"}, want: "Deepzora"},
+		{name: "upgrade", args: []string{"upgrade", "--help"}, want: "Usage of upgrade:"},
 		{name: "subagent create", args: []string{"subagent", "create", "--help"}, want: subagentUsageText},
 		{name: "subagent edit", args: []string{"subagent", "edit", "--help"}, want: subagentUsageText},
 		{name: "subagent delete", args: []string{"subagent", "delete", "--help"}, want: subagentUsageText},

@@ -569,7 +569,26 @@ var English = Messages{
 	ProviderPickLabel:    "Select a model from %s",
 	ProviderNoModelsFmt:  "provider %s has no configured models",
 
-	UpgradeRetired: "Standalone CLI updates have ended. Update Deepzora Desktop to update its bundled tools. For a source build, rebuild from the repository.",
+	// self-update
+	UpgradeDesktop:             "Update Deepzora Desktop to update its bundled CLI.",
+	UpgradeChecking:            "Checking for updates…",
+	UpgradeDevBuild:            "dev builds cannot self-update",
+	UpgradeFetchFailed:         "failed to check for updates: %v",
+	UpgradeInvalidVersion:      "remote version is not valid semver",
+	UpgradeAlreadyLatest:       "Already on the latest version.",
+	UpgradeForcing:             "Reinstalling the same version…",
+	UpgradeAvailableFmt:        "Current: %s → Latest: %s",
+	UpgradeNoAssetFmt:          "no binary found for %s",
+	UpgradeDownloadingFmt:      "Downloading %s (%s)…",
+	UpgradeDownloadFailed:      "download failed: %v",
+	UpgradeVerifying:           "Verifying checksum…",
+	UpgradeChecksumFailed:      "could not fetch checksum file: %v",
+	UpgradeChecksumMismatchFmt: "SHA256 mismatch: got %s, want %s",
+	UpgradeChecksumNotFoundFmt: "%s not found in SHA256SUMS",
+	UpgradeExtractFailed:       "failed to extract binary: %v",
+	UpgradeApplying:            "Replacing binary…",
+	UpgradeApplyFailed:         "failed to apply update: %v",
+	UpgradeSuccessFmt:          "Updated %s → %s",
 
 	ReportNoPending:           "No pending CLI crash reports.",
 	ReportHeaderFmt:           "CLI crash report %s",
@@ -623,6 +642,7 @@ Usage:
   deepzora trust [--dir PATH] [--yes|--revoke]          review and approve programs this project runs
   deepzora task list|show|status|events|stop|cancel|monitor|tmux --json [--dir PATH]
                                                          inspect or control redacted tasks
+  deepzora upgrade [--check] [--force]                   update to the latest official release (also: deepzora update)
   deepzora completion bash|zsh|fish                     print a shell completion script to stdout
   deepzora version [--verbose|--json]                   print version (single line) or build metadata
   deepzora --version | -v                               single-line version (script-safe)

@@ -443,8 +443,8 @@ allow = ["Bash(go test:*)", "Bash(git status:*)"]
 # forbid_read = ["${HOME}/.ssh"]
 ```
 
-v0.0.10 之后停止独立 CLI 升级，桌面应用统一更新内置工具。
-旧 CLI 渠道设置不影响桌面端的启动更新检查偏好。
+独立 CLI 使用 `deepzora upgrade` 检查 `vX.Y.Z` 正式版并校验归档文件。
+桌面端内置的 CLI 仍随应用更新。
 
 权限预设直接选择强制沙盒边界。交互会话可以用「扩展写入范围」授权（仅本次 / 本会话 / 拒绝）按需扩大可写根；文件工具会申请目标父目录，Bash 必须声明 `additional_write_dirs` 和 `justification`。无头 `deepzora run` 缺少目录时失败关闭。file writer 默认限制在 workspace root、会话私有临时目录和显式授权根；`forbid_read` 可阻止读取敏感路径。macOS 使用 Seatbelt，Linux 使用 bubblewrap；受限 backend 不可用时拒绝执行，不无约束回退。Windows 没有 OS 级 Shell 沙箱：受限预设仍约束文件工具，Shell 命令以当前系统账户运行。
 
@@ -472,7 +472,7 @@ MCP 启动与单次工具调用使用不同生命周期。调用方只短暂等�
 
 - `scripts/desktop-build.sh` 将 Electron 桌面应用、Go 服务与内置命令行工具一起打包。
 - 发布平台包括 macOS（Apple Silicon、Intel 和通用版）、Windows（x64 和 ARM64）及 Linux（x64）。
-- 从 v0.0.11 起每个版本只发布一个 `desktop-vX.Y.Z` Release，保留 `vX.Y.Z` 标签供旧客户端使用。
+- 桌面端（`desktop-vX.Y.Z`）、独立 CLI（`vX.Y.Z`）和 npm（`npm-vX.Y.Z`）使用同一提交发布。CLI 支持 macOS、Linux 和 Windows 的 x64 及 ARM64 架构。Homebrew 复用 macOS 和 Linux 归档。0.0.11 仅发布了桌面端。
 - 通过 [R2](R2_DOWNLOAD_MIRROR.md) 分发已验证的安装包和更新清单，失败时回退到 GitHub。操作步骤见[发布手册](RELEASE_HANDBOOK.zh-CN.md)。
 
 ## 9. 路线图（当前范围之外）

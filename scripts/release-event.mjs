@@ -3,7 +3,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
-import { hasLegacyDistributions, repository } from "./desktop-release-files.mjs";
+import { hasCLIDistribution, repository } from "./desktop-release-files.mjs";
 import { loadCatalog, releaseForVersion } from "./release-notes.mjs";
 
 function invariant(condition, message) {
@@ -22,7 +22,7 @@ function parseArgs(argv) {
 }
 
 function releaseURL(version) {
-  const tag = hasLegacyDistributions(version) ? `v${version}` : `desktop-v${version}`;
+  const tag = hasCLIDistribution(version) ? `v${version}` : `desktop-v${version}`;
   return `https://github.com/${repository}/releases/tag/${tag}/`;
 }
 
@@ -41,7 +41,7 @@ export function validateReleaseEvent(event, release) {
   invariant(/^\d{4}-\d{2}-\d{2}T/.test(event.publishedAt), "release event publishedAt must be an ISO timestamp");
   invariant(event.releaseNotesUrl === releaseURL(release.version), "release event URL is invalid");
   invariant(event.builds && typeof event.builds === "object", "release event builds are required");
-  const surfaces = hasLegacyDistributions(release.version) ? ["cli", "desktop", "npm"] : ["desktop"];
+  const surfaces = hasCLIDistribution(release.version) ? ["cli", "desktop", "npm"] : ["desktop"];
   invariant(Object.keys(event.builds).length === surfaces.length, "release event build set does not match reviewed notes");
   for (const surface of surfaces) {
     invariant(typeof event.builds[surface] === "string" && event.builds[surface] && event.builds[surface] === release.builds?.[surface],

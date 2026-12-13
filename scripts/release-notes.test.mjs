@@ -53,7 +53,7 @@ test("validation enforces bilingual notes, targets and current build identities"
   }
 });
 
-test("Desktop releases require only the Desktop build and publish bilingual notes and an event under the Desktop tag", async () => {
+test("0.0.11 requires only the Desktop build and publishes bilingual notes and an event under the Desktop tag", async () => {
   const catalog = await loadCatalog();
   const next = structuredClone(releaseForVersion(catalog, "0.0.7"));
   const version = "0.0.11";
@@ -95,4 +95,19 @@ test("publication evidence binds the reviewed version and candidate", async () =
   const event = {schemaVersion:1,releaseId:"0.0.1",channel:"stable",candidateSha:release.candidateSha,publishedAt:"2026-10-14T00:00:00Z",releaseNotesUrl:"https://github.com/SivanCola/deepzora/releases/tag/v0.0.1/",builds:release.builds};
   assert.doesNotThrow(() => validateReleaseEvent(event, release));
   assert.throws(() => validateReleaseEvent({...event,candidateSha:"b".repeat(40)},release), /candidateSha/);
+});
+
+test("after the Desktop-only release, CLI and npm must ship with Desktop again", async () => {
+  const catalog = await loadCatalog();
+  const next = structuredClone(releaseForVersion(catalog, "0.0.10"));
+  const version = "0.0.12";
+  Object.assign(next, { version, releaseId: version, baseVersion: version, previousRelease: "0.0.11",
+    builds: { desktop: `v${version}`, cli: `v${version}`, npm: version } });
+  next.links.github = `https://github.com/SivanCola/deepzora/releases/tag/v${version}`;
+  const releases = [next, ...catalog.releases.filter(r => /^0\.0\.(?:[1-9]|1[01])$/.test(r.version))];
+  const validate = () => validateCatalog({ schemaVersion: 1, releases });
+  assert.equal(releaseForVersion(validate(), "npm-v0.0.12"), next);
+  assert.match(renderGitHubRelease(next, "en"), /CLI updates/);
+  delete next.builds.npm;
+  assert.throws(validate, /builds/);
 });

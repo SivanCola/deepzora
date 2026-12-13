@@ -291,6 +291,15 @@ test("CI routing changes exercise their owning workflow surfaces", () => {
 
 test("release control changes run focused contracts without selecting product suites", () => {
   for (const path of [
+    ".github/workflows/release.yml",
+    ".github/workflows/release-npm.yml",
+    ".goreleaser.yaml",
+    "npm/deepzora/bin/deepzora.js",
+    "npm/publish-candidate.mjs",
+    "scripts/build-release-cli-candidate.mjs",
+    "scripts/publish-homebrew-cask.mjs",
+    "scripts/finalize-npm-official-release.mjs",
+    "scripts/resolve-cli-release.sh",
     ".github/workflows/release-candidate.yml",
     ".github/workflows/release-candidate-verify.yml",
     ".github/workflows/release-promote.yml",

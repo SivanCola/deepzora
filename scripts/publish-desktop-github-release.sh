@@ -84,17 +84,16 @@ jq -e \
 	((.assets | map(.name) | length) == (.assets | map(.name) | unique | length))
 ' "$release_json" >/dev/null
 
-# Before v0.0.11 the Desktop release also carried a CLI pointer. Only the
-# existing copy on the historical release may be ignored for package comparison.
-archived_pointer=false
-if [[ "$tag" =~ ^desktop-v0\.0\.([1-9]|10)$ ]]; then
-	archived_pointer=true
+# v0.0.11 was the only Desktop-only version.
+has_cli=true
+if [ "$tag" = desktop-v0.0.11 ]; then
+	has_cli=false
 fi
 existing_dir="$work_dir/existing"
 mkdir -p "$existing_dir"
 while IFS= read -r name; do
 	# Reconciliation attaches and byte-compares this event after publication.
-	if [ "$name" = "release-event.json" ] || { [ "$archived_pointer" = true ] && [ "$name" = "cli-latest.json" ]; }; then
+	if [ "$name" = "release-event.json" ] || { [ "$has_cli" = true ] && [ "$name" = "cli-latest.json" ]; }; then
 		continue
 	fi
 	if [ -z "$name" ] || [ ! -f "$asset_dir/$name" ]; then
@@ -117,7 +116,7 @@ published_dir="$work_dir/published"
 mkdir -p "$published_dir"
 gh release download "$tag" -R "$repository" --dir "$published_dir"
 rm -f -- "$published_dir/release-event.json"
-if [ "$archived_pointer" = true ]; then
+if [ "$has_cli" = true ]; then
 	rm -f -- "$published_dir/cli-latest.json"
 fi
 bash "$directory_verifier" "$asset_dir" "$published_dir"

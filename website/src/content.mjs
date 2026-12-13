@@ -43,6 +43,7 @@ export const content = {
       { title: "逐步审查改动", text: "先看计划，再决定是否执行。逐行核对代码差异，用检查点回退受支持的文件编辑。", link: "权限与审批" },
     ],
     downloadTitle: "下载 Deepzora", platforms: "选择操作系统", downloadAction: "下载",
+    cli: "安装独立 CLI", cliGuide: "命令行指南", checksums: "校验文件",
     packages: {
       macos: { note: "M 系列芯片选 Apple Silicon，Intel 处理器选 Intel。不确定时可选通用版。", names: ["Apple Silicon", "Intel", "通用版"] },
       windows: { note: "Intel 或 AMD 处理器选 x64，搭载 ARM 处理器的设备选 ARM64。", names: ["Windows x64", "Windows ARM64"] },
@@ -111,6 +112,7 @@ export const content = {
       { title: "Review every change", text: "Check the plan before work starts. Review the diff line by line and restore supported file edits from checkpoints.", link: "Tool permissions" },
     ],
     downloadTitle: "Download Deepzora", platforms: "Choose an operating system", downloadAction: "Download",
+    cli: "Install the standalone CLI", cliGuide: "CLI guide", checksums: "Checksums",
     packages: {
       macos: { note: "Choose Apple Silicon for M-series chips or Intel for Intel Macs. If unsure, use Universal.", names: ["Apple Silicon", "Intel", "Universal"] },
       windows: { note: "Use x64 for Intel and AMD processors or ARM64 for Windows on Arm.", names: ["Windows x64", "Windows ARM64"] },

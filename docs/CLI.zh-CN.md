@@ -28,8 +28,9 @@ Web 复用桌面界面和通用 Go 服务，支持真实对话、流式输出、
 选择项目时可输入本机目录的绝对路径。
 
 第一阶段仅支持本机访问。原生窗口、托盘和 Electron 内置浏览器不可用，机器人和
-心跳定时任务不随 Web 自动启动。
-从源码构建包含 Web 页面的程序请运行
+心跳定时任务不随 Web 自动启动。请更新启动 Web 工作台的 CLI。
+原生 CLI 压缩包内置页面，运行时无需 Node、pnpm 或 Electron。npm 启动器需要 Node.js。
+从源码获取完整 CLI 请运行
 `make build`（构建需要 Node 24+ 和 pnpm 10）。仅运行 `go build` 的干净检出不含
 前端构建产物，启动 Web 会给出重建说明。
 
@@ -130,9 +131,19 @@ deepzora run --preset reviewer "审查当前 diff"
 定义，直到显式恢复或 `/reload`。定义被删除时会保留会话记录的 ID，并暂用默认行为，
 直到该定义恢复。文件格式见[角色与工具预设](./AGENT_PRESETS.md)。
 
-## 更新内置工具
+## 更新原生 CLI
 
-桌面端内置的命令行工具与应用一起更新。请在桌面端检查更新，或从[官网](https://deepzora.app/#download)下载桌面版。独立 CLI、npm 和 Homebrew 已停止发版。自行构建的程序可在更新源码后运行 `make build` 重新生成。
+```sh
+deepzora upgrade                  # 安装最新正式版
+deepzora upgrade --check          # 只报告目标版本
+deepzora upgrade --force          # 重新安装当前正式版
+```
+
+以上命令用于独立二进制版本。更新器只选择 `vX.Y.Z` 格式的 GitHub 正式版，
+下载后会根据 `SHA256SUMS` 校验压缩包。npm 用户可运行
+`npm install -g @sivancola/deepzora@latest`，Homebrew 用户可运行
+`brew upgrade --cask SivanCola/deepzora/deepzora`。内置 CLI 随桌面端更新。
+0.0.11 仅发布了桌面版。
 
 ## 配置供应商
 

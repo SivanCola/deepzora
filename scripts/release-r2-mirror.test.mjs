@@ -8,17 +8,17 @@ import test from "node:test";
 import { desktopAssets, desktopName } from "./desktop-downloads.mjs";
 import { buildMirrorPlan, checkExistingObject, indexShouldAdvance, stableVersion, renderIndex } from "./release-r2-mirror.mjs";
 
-function historicalFixture(version) {
+function combinedFixture(version) {
   const f = desktopFixture(version);
   const cli = { tag_name: `v${version}`, draft: false, prerelease: false, assets: [] };
   const cliNames = ["darwin-amd64.tar.gz", "darwin-arm64.tar.gz", "linux-amd64.tar.gz", "linux-arm64.tar.gz", "windows-amd64.zip", "windows-arm64.zip"].map(name => `deepzora-${name}`);
   const checksums = cliNames.map(name => { const content = `cli bytes: ${name}`; addAsset(cli, f.payloads, name, content); return `${hash(content)}  ${name}\n`; }).join("");
   addAsset(cli, f.payloads, "SHA256SUMS", checksums);
-  return { ...f, legacy: { release: cli, checksums } };
+  return { ...f, archives: { release: cli, checksums } };
 }
 
 function planFor(f) {
-  return buildMirrorPlan(f.version, f.desktop, Buffer.from(JSON.stringify(f.manifest)), f.legacy);
+  return buildMirrorPlan(f.version, f.desktop, Buffer.from(JSON.stringify(f.manifest)), f.archives);
 }
 
 test("valid file hashes cannot hide an incompatible updater manifest", () => {
@@ -51,7 +51,7 @@ test("only complete public stable releases with matching official URLs and check
     value => { value.desktop.assets[0].name = "../outside"; },
     value => { value.manifest.version = "v0.0.3"; },
     value => { value.manifest.downloads[value.desktop.assets[0].name].sha256 = "a".repeat(64); },
-    value => { value.legacy = historicalFixture("0.0.10").legacy; },
+    value => { value.archives = combinedFixture("0.0.10").archives; },
   ]) {
     const copy = structuredClone(f); mutate(copy);
     assert.throws(() => planFor(copy));
@@ -59,17 +59,21 @@ test("only complete public stable releases with matching official URLs and check
   for (const bad of [undefined, "0.0.2-rc.1", "../../bad", "01.0.0"]) assert.throws(() => stableVersion(bad));
 });
 
-test("new mirrors have only Desktop assets and archived inventories retain their checksum checks", () => {
+test("only 0.0.11 omits CLI archives and all other versions require verified checksums", () => {
+  const restored = planFor(combinedFixture("0.0.12"));
+  assert.equal(restored.files.filter(file => file.tag === "v0.0.12").length, 7);
+  assert.match(renderIndex(restored), /cli\/v0\.0\.12\/deepzora-windows-arm64.zip/);
+  assert.throws(() => planFor(desktopFixture("0.0.12")), /Missing CLI/);
   const current = planFor(desktopFixture("0.0.11"));
   assert.ok(current.files.every(file => file.tag === "desktop-v0.0.11"));
   assert.doesNotMatch(renderIndex(current), /CLI:|\/cli\/|Portable\.zip/);
-  const old = historicalFixture("0.0.10");
+  const old = combinedFixture("0.0.10");
   assert.equal(planFor(old).files.length, 30);
   assert.match(renderIndex(planFor(old)), /CLI:/);
-  old.legacy.checksums = old.legacy.checksums.replace(/^[a-f0-9]{64}/, "a".repeat(64));
+  old.archives.checksums = old.archives.checksums.replace(/^[a-f0-9]{64}/, "a".repeat(64));
   assert.throws(() => planFor(old), /checksum mismatch/);
-  const invalid = historicalFixture("0.0.10");
-  invalid.legacy.release.prerelease = true;
+  const invalid = combinedFixture("0.0.10");
+  invalid.archives.release.prerelease = true;
   assert.throws(() => planFor(invalid), /Not a public stable release/);
 });
 
@@ -79,10 +83,10 @@ test("historical immutable indexes keep their exact bytes; new indexes offer Win
     ["0.0.2", "9c2b4667f09f5a46963475383757e65504b36f916248b8dcda8b29838e9393fc"],
     ["0.0.7", "282012ed93489db19a5460b1b734e00d71784bfc5835ed625d3dcace51a39ab9"],
   ]) {
-    const f = historicalFixture(version);
+    const f = combinedFixture(version);
     assert.equal(hash(renderIndex(planFor(f))), digest);
   }
-  const f = historicalFixture("0.0.8");
+  const f = combinedFixture("0.0.8");
   const html = renderIndex(planFor(f));
   assert.doesNotMatch(html, /-Portable\.zip|免安装压缩包/);
   assert.equal([...html.matchAll(/-Setup\.exe/g)].length, 4, "both architectures retain R2 and GitHub installer links");
@@ -126,9 +130,11 @@ const option = name => args[args.indexOf(name) + 1];
 function fail(message) { console.error(message); process.exit(1); }
 if (tool === 'gh') {
   const route = args.at(-1);
-  if (!route.endsWith('/' + f.desktop.tag_name)) fail('unexpected non-Desktop request: ' + route);
-  if (route.includes('/git/ref/')) console.log(JSON.stringify({object:{type:'commit',sha:'a'.repeat(40)}}));
-  else console.log(JSON.stringify(f.desktop));
+  const release = [f.desktop, f.archives?.release].find(r => r && route.endsWith('/' + r.tag_name));
+  if (!release) fail('unexpected release request: ' + route);
+  const mismatched = process.env.MIRROR_CORRUPT === 'cli-ref' && release !== f.desktop;
+  if (route.includes('/git/ref/')) console.log(JSON.stringify({object:{type:'commit',sha:(mismatched ? 'b' : 'a').repeat(40)}}));
+  else console.log(JSON.stringify(release));
 } else if (tool === 'curl') {
   const url = new URL(args.at(-1));
   let content;
@@ -170,7 +176,8 @@ test("sync verifies every object, retries without immutable overwrites, and pres
   try {
     const bin = path.join(work, "bin"); mkdirSync(bin);
     for (const name of ["aws", "gh", "curl"]) { const file = path.join(bin, name); writeFileSync(file, fakeClient); chmodSync(file, 0o755); }
-    const f = desktopFixture("0.0.11"); writeFileSync(path.join(work, "fixture.json"), JSON.stringify(f));
+    let f = desktopFixture("0.0.11");
+    writeFileSync(path.join(work, "fixture.json"), JSON.stringify(f));
     const stateFile = path.join(work, "state.json");
     const reportFile = path.join(work, 'report.json');
     const reset = () => { writeFileSync(stateFile, JSON.stringify({ objects: {}, writes: [] })); rmSync(reportFile, { force: true }); }; reset();
@@ -237,5 +244,18 @@ test("sync verifies every object, retries without immutable overwrites, and pres
     reset(); rmSync(path.join(work, "downloads"), { recursive: true });
     result = run({ MIRROR_CORRUPT: "source" }); assert.notEqual(result.status, 0); assert.match(result.stderr, /GitHub artifact integrity mismatch/);
     assert.deepEqual(JSON.parse(readFileSync(stateFile)).writes, [], "invalid sources cause no R2 writes");
+    reset();
+    f = combinedFixture("0.0.12");
+    writeFileSync(path.join(work, "fixture.json"), JSON.stringify(f));
+    result = run({ MIRROR_CORRUPT: "cli-ref" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /differ from the Desktop source commit/);
+    assert.deepEqual(JSON.parse(readFileSync(stateFile)).writes, []);
+    result = run();
+    assert.equal(result.status, 0, result.stderr);
+    state = JSON.parse(readFileSync(stateFile));
+    assert.equal(state.writes.filter(key => key.startsWith("cli/v0.0.12/")).length, 7);
+    assert.equal(state.objects["cli/v0.0.12/SHA256SUMS"].body, f.archives.checksums);
+    assert.equal(state.writes.at(-1), "website/latest.json");
   } finally { rmSync(work, { recursive: true, force: true }); }
 });

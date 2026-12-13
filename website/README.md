@@ -51,6 +51,10 @@ To roll back website code, select an earlier successful production deployment in
 
 ## Downloads
 
+The expandable CLI section lists the six verified native archives, SHA256SUMS,
+npm and Homebrew installation commands. Version 0.0.11 shipped only Desktop
+and has no CLI download section.
+
 `src/release.json` is the offline preview and PR-validation snapshot for desktop v0.0.10. The verified inventory comes from
 
 https://downloads.deepzora.app/desktop/desktop-v0.0.10/mirror.json

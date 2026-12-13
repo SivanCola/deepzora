@@ -34,7 +34,8 @@ absolute local directory path.
 
 This first stage supports local access only. Native windows, the tray and the
 Electron browser are unavailable; bot integrations and scheduled heartbeats do
-not start automatically.
+not start automatically. Update the CLI that starts the Web workspace.
+Native CLI archives embed the UI and run without Node, pnpm or Electron. The npm launcher requires Node.js.
 From source, use `make build` (Node 24+ and pnpm 10 required at build time).
 A plain Go build from a clean checkout has no built UI and reports how to rebuild.
 
@@ -153,9 +154,19 @@ an already assembled controller unchanged until an explicit resume or `/reload`.
 A removed definition retains its recorded ID and uses default behavior until
 restored. See [Agent presets](./AGENT_PRESETS.md) for the file format.
 
-## Update bundled tools
+## Update the native CLI
 
-The bundled command-line tools update with Deepzora Desktop. Check for updates in the app or [download the desktop app](https://deepzora.app/en/#download). Standalone CLI, npm and Homebrew releases have ended. For a source build, update your checkout and run `make build` again.
+```sh
+deepzora upgrade                  # install the latest official release
+deepzora upgrade --check          # report the target without installing
+deepzora upgrade --force          # reinstall the current official release
+```
+
+Use these commands for standalone binaries. The updater selects stable
+`vX.Y.Z` GitHub releases and verifies the archive against `SHA256SUMS`.
+For npm, run `npm install -g @sivancola/deepzora@latest`. For Homebrew,
+run `brew upgrade --cask SivanCola/deepzora/deepzora`. The bundled CLI
+updates with Deepzora Desktop. Version 0.0.11 shipped only for Desktop.
 
 ## Configure providers
 

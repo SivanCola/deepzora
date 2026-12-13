@@ -9,6 +9,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
+import { targets } from "./build-release-cli-candidate.mjs";
+import { hasCLIDistribution } from "./desktop-release-files.mjs";
 import { platforms as desktopPlatforms, verifyBundleContents } from "./desktop-release-artifacts.mjs";
 import { windowsSigningMode } from "./release-windows-policy.mjs";
 import { windowsInstallerOnly, verifyWindowsCompatibilityArchive } from "./windows-distribution.mjs";
@@ -78,15 +80,28 @@ export function candidateId(version, sourceSHA, catalogSha256) {
   return `v${version}-${sourceSHA.slice(0, 12)}-${catalogSha256.slice(0, 12)}`;
 }
 
-function requirePayloadLayout(files) {
+export function distributionFiles(version) {
+  if (!hasCLIDistribution(version)) return [];
+  return [
+    "cli/SHA256SUMS", "cli/deepzora.rb", `npm/sivancola-deepzora-${version}.tgz`,
+    ...targets.flatMap(target => [
+      `cli/deepzora-${target.key}.${target.goos === "windows" ? "zip" : "tar.gz"}`,
+      `npm/sivancola-deepzora-cli-${target.npm}-${version}.tgz`,
+    ]),
+  ];
+}
+
+function requirePayloadLayout(files, version) {
+  const distributions = new Set(distributionFiles(version));
   const evidence = new Set([sealedNotesPath, ...acceptanceKinds.map(kind => `evidence/${kind}.json`)]);
   const identities = new Set(desktopPlatforms.map(platform => `desktop/${platform}/identity.json`));
   for (const { path: name } of files) {
-    if (evidence.has(name) || identities.delete(name)) continue;
+    if (evidence.has(name) || identities.delete(name) || distributions.delete(name)) continue;
     const bundle = /^desktop\/([^/]+)\/files\/[^/]+$/.exec(name);
     if (!bundle || !desktopPlatforms.includes(bundle[1])) throw new Error(`unexpected candidate payload: ${name}`);
   }
   if (identities.size) throw new Error(`candidate is missing Desktop bundle: ${[...identities].join(", ")}`);
+  if (distributions.size) throw new Error(`candidate is missing distribution files: ${[...distributions].join(", ")}`);
 }
 
 function desktopIdentity(payloadRoot, platform) {
@@ -186,7 +201,7 @@ function requireSealedNotes(files, renderedSha256) {
 export function sealCandidate(payloadRoot, metadata) {
   requireIdentity(metadata);
   const files = walk(payloadRoot);
-  requirePayloadLayout(files);
+  requirePayloadLayout(files, metadata.version);
   requireDesktopIdentities(payloadRoot, files, metadata);
   const id = candidateId(metadata.version, metadata.sourceSHA, metadata.catalogSha256);
   const created = new Date(metadata.createdAt);
@@ -261,7 +276,7 @@ export function verifyCandidate(payloadRoot, record, now = new Date(), purpose =
   if (record.validity?.revoked !== false) throw new Error("candidate is revoked");
   if (new Date(record.validity?.expiresAt).valueOf() <= now.valueOf()) throw new Error("candidate has expired");
   const actual = walk(payloadRoot);
-  requirePayloadLayout(actual);
+  requirePayloadLayout(actual, record.version);
   if (JSON.stringify(actual) !== JSON.stringify(record.files)) throw new Error("candidate payload digest mismatch");
   if (record.notes.renderedPath !== undefined) {
     if (record.notes.renderedPath !== sealedNotesPath) throw new Error("invalid sealed release notes path");

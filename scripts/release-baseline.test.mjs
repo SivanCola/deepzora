@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { existsSync, mkdtempSync, writeFileSync, readFileSync, rmSync, realpathSync, symlinkSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { desktopAssets } from "./desktop-downloads.mjs";
 import { desktopFixture } from "./fixtures/desktop-release.mjs";
+import { renderHomebrewCask } from "./build-release-cli-candidate.mjs";
 
 test("a symlinked checkout executes release commands and keeps module imports inert", t => {
   const root = mkdtempSync(path.join(tmpdir(), "deepzora-release-entry-"));
@@ -22,27 +24,103 @@ test("a symlinked checkout executes release commands and keeps module imports in
   assert.equal(imported.stdout, "");
 });
 
-test("the release graph only builds and publishes Desktop", () => {
-  for (const file of ["release.yml", "release-npm.yml"]) assert.equal(existsSync(`.github/workflows/${file}`), false);
-  for (const job of ["candidate", "promote", "desktop", "verify"]) {
-    const workflow = readFileSync(`.github/workflows/release-${job}.yml`, "utf8");
-    assert.doesNotMatch(workflow, /npm-v|cli-npm|candidate-cli|approved_cli_tag|NPM_TOKEN|HOMEBREW_TAP_TOKEN|needs\.(?:cli|npm)\b/);
-    if (["candidate", "promote"].includes(job)) assert.match(workflow, /uses: \.\/\.github\/workflows\/release-desktop.yml/);
-    if (job === "candidate") assert.match(workflow, /needs: \[resolve, notes, desktop\]/);
-    if (job === "promote") {
-      assert.match(workflow, /needs: \[preflight, desktop\]/);
-      assert.match(workflow, /needs: \[preflight, postflight\]/);
-      assert.match(workflow, /environment: release/);
-    }
+const workflow = name => readFileSync(`.github/workflows/${name}`, "utf8");
+test("one sealed build publishes the desktop, CLI, Homebrew and npm before promotion", () => {
+  const candidate = workflow("release-candidate.yml");
+  assert.match(candidate, /needs: \[resolve, notes, cli-npm, desktop\]/);
+  assert.match(candidate, /node scripts\/build-release-cli-candidate.mjs/);
+  const promote = workflow("release-promote.yml");
+  assert.match(promote, /environment: release/);
+  assert.match(promote, /needs: \[preflight, cli, npm, desktop\]/);
+  assert.match(promote, /needs: \[preflight, postflight\]/);
+  const activate = promote.split("\n  activate:")[1].split("\n  cli:")[0];
+  assert.match(activate, /NODE_AUTH_TOKEN: \$\{\{ secrets\.NPM_TOKEN \}\}/);
+  assert.match(activate, /npm whoami[\s\S]+release-candidate-tags\.sh activate/);
+  for (const name of ["release.yml", "release-npm.yml", "release-desktop.yml"]) {
+    assert(promote.includes(`uses: ./.github/workflows/${name}`));
   }
+  assert.match(workflow("release-npm.yml"), /Finalize official npm publication/);
+  assert.match(workflow("release.yml"), /Publish prepared Homebrew cask/);
+  assert.doesNotMatch(workflow("release.yml"), /ENABLE_R2_MIRROR|npm view deepzora |--clobber/);
 });
 
+const REQUIRED_CLI = ["SHA256SUMS", "deepzora-darwin-amd64.tar.gz", "deepzora-darwin-arm64.tar.gz", "deepzora-linux-amd64.tar.gz", "deepzora-linux-arm64.tar.gz", "deepzora-windows-amd64.zip", "deepzora-windows-arm64.zip"];
 const sha = "a".repeat(40);
 
-function verifier(t, { current = "1.2.3", mutate, notes = sha } = {}) {
+function verifier(t, { latest = "1.2.3", missingNamed = false, badCask = false, withAlias = false } = {}) {
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "cli-freeze-")));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const bin = path.join(root, "bin");
+  mkdirSync(bin);
+  const asset = name => ({ name, size: 1 });
+  const cli = { isDraft: false, isPrerelease: false, assets: REQUIRED_CLI.map(asset) };
+  const { desktop, manifest } = desktopFixture();
+  if (missingNamed) desktop.assets.shift();
+  if (withAlias) desktop.assets.push(asset(desktopAssets[0].buildName));
+  writeFileSync(path.join(root, "manifest.json"), JSON.stringify(manifest));
+  const sums = Object.fromEntries(REQUIRED_CLI.filter(name => name.endsWith(".tar.gz")).map(name => [name, "b".repeat(64)]));
+  const checksums = Object.entries(sums).map(([name, hash]) => `${hash}  ${name}`).join("\n");
+  let cask = renderHomebrewCask("1.2.3", sums);
+  if (badCask) cask = cask.replace("download/v#{version}", "download/desktop-v#{version}");
+  writeFileSync(path.join(root, "state.json"), JSON.stringify({ cli, desktop, latest, cask, checksums }));
+  writeFileSync(path.join(bin, "git"), `#!/usr/bin/env node\nfor(const tag of ['v1.2.3','desktop-v1.2.3','npm-v1.2.3']) console.log('${sha} refs/tags/'+tag);`, { mode: 0o755 });
+  writeFileSync(path.join(bin, "gh"), `#!/usr/bin/env node
+const fs=require('node:fs'), path=require('node:path');
+const args=process.argv.slice(2), root=process.env.FIXTURE, state=JSON.parse(fs.readFileSync(path.join(root,'state.json'),'utf8'));
+fs.appendFileSync(path.join(root,'calls'),JSON.stringify(['gh',...args])+'\\n');
+if(args[0]==='release'&&args[1]==='view') console.log(JSON.stringify(args[2].startsWith('desktop-')?state.desktop:state.cli));
+else if(args[0]==='api'&&args[1].endsWith('/desktop-v1.2.3')) console.log(JSON.stringify(state.desktop));
+else if(args[0]==='release'&&args[1]==='download'&&args.includes('latest.json')) fs.copyFileSync(path.join(root,'manifest.json'),args.at(-1));
+else if(args[0]==='api'&&args.join(' ').includes('homebrew-deepzora')) console.log(state.cask);
+else if(args[0]==='release'&&args[1]==='download'&&args.includes('SHA256SUMS')) fs.writeFileSync(args[args.indexOf('--output')+1],state.checksums);
+else process.exit(4);
+`, { mode: 0o755 });
+  writeFileSync(path.join(bin, "npm"), `#!/usr/bin/env node
+const fs=require('node:fs'), path=require('node:path');
+const args=process.argv.slice(2), root=process.env.FIXTURE, state=JSON.parse(fs.readFileSync(path.join(root,'state.json'),'utf8'));
+fs.appendFileSync(path.join(root,'calls'),JSON.stringify(['npm',...args])+'\\n');
+const [spec]=args.slice(1); const name=spec.slice(0,spec.lastIndexOf('@'));
+const out={name,version:'1.2.3',deepzoraCandidateSha:'${sha}',gitHead:'${sha}','dist.integrity':'sha512-x'};
+for (const field of args) if (field.startsWith('dist-tags.')) { const tag=field.slice(10); const value=tag==='latest'?state.latest:undefined; if(value) out[field]=value; }
+console.log(JSON.stringify(out));
+`, { mode: 0o755 });
+  writeFileSync(path.join(bin, "go"), `#!/usr/bin/env node
+const args=process.argv.slice(2);
+require('node:fs').copyFileSync(process.env.FIXTURE+'/manifest.json',args[3]);
+`, { mode: 0o755 });
+  const env = { ...process.env, FIXTURE: root, PATH: `${bin}:${process.env.PATH}`, RELEASE_REPOSITORY: "SivanCola/deepzora", RELEASE_VERSION: "1.2.3", CLI_TAG: "v1.2.3", DESKTOP_TAG: "desktop-v1.2.3", RELEASE_EXPECTED_SHA: sha, RELEASE_OPERATION: "publish", VERIFY_PUBLIC_POINTERS: "true", VERIFY_ATTEMPTS: "1", VERIFY_DELAY_SECONDS: "0", RELEASE_LEDGER_OUTPUT: path.join(root, "ledger.json") };
+  return {
+    run: extra => spawnSync("bash", ["scripts/verify-stable-release-artifacts.sh"], { env: { ...env, ...extra }, encoding: "utf8" }),
+    calls: () => { try { return readFileSync(path.join(root, "calls"), "utf8"); } catch { return ""; } },
+    ledger: () => JSON.parse(readFileSync(env.RELEASE_LEDGER_OUTPUT, "utf8")),
+  };
+}
+
+test("postflight with the variable unset still requires npm latest and the Homebrew cask", t => {
+  const f = verifier(t), result = f.run({});
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(f.calls(), /dist-tags\.latest/);
+  assert.doesNotMatch(f.calls(), /legacy-v1/);
+  assert.match(f.calls(), /homebrew-deepzora/);
+  const ledger = f.ledger();
+  assert.ok(ledger.surfaces.homebrew);
+  assert.ok(ledger.surfaces.npm.packages.every(item => item.latest === "1.2.3" && item.distTag === undefined));
+  const stale = verifier(t, { latest: "1.2.2" }).run({});
+  assert.notEqual(stale.status, 0);
+});
+
+test("postflight rejects missing versioned downloads and incorrect Homebrew release references", t => {
+  assert.notEqual(verifier(t, { missingNamed: true }).run({}).status, 0);
+  assert.notEqual(verifier(t, { withAlias: true }).run({}).status, 0);
+  const bad = verifier(t, { badCask: true }).run({});
+  assert.notEqual(bad.status, 0);
+  assert.match(bad.stderr, /invalid Homebrew CLI reference/);
+});
+
+function desktopOnlyVerifier(t, { current = "0.0.11", mutate, notes = sha } = {}) {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), "desktop-postflight-")));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const { desktop, manifest } = desktopFixture();
+  const { desktop, manifest } = desktopFixture("0.0.11");
   const publicManifest = desktopFixture(current).manifest;
   mutate?.(desktop, publicManifest);
   const write = (name, value) => writeFileSync(path.join(root, name), JSON.stringify(value));
@@ -50,17 +128,17 @@ function verifier(t, { current = "1.2.3", mutate, notes = sha } = {}) {
   write("manifest.json", manifest);
   write("public.json", publicManifest);
   const tool = (file, body) => writeFileSync(path.join(root, file), "#!/bin/sh\nset -eu\n" + body, { mode: 0o755 });
-  tool("git", `printf '%s\\n' '${sha} refs/tags/desktop-v1.2.3' '${"f".repeat(40)} refs/tags/v1.2.3' '${notes} refs/tags/v1.2.3^{}'`);
+  tool("git", `printf '%s\\n' '${sha} refs/tags/desktop-v0.0.11' '${"f".repeat(40)} refs/tags/v0.0.11' '${notes} refs/tags/v0.0.11^{}'`);
   tool("gh", `case "$*" in
-    "api repos/SivanCola/deepzora/releases/tags/desktop-v1.2.3") cat "$FIXTURE/release.json" ;;
-    "release download desktop-v1.2.3 --repo SivanCola/deepzora --pattern latest.json --output "*) cp "$FIXTURE/manifest.json" "$9" ;;
+    "api repos/SivanCola/deepzora/releases/tags/desktop-v0.0.11") cat "$FIXTURE/release.json" ;;
+    "release download desktop-v0.0.11 --repo SivanCola/deepzora --pattern latest.json --output "*) cp "$FIXTURE/manifest.json" "$9" ;;
     *) exit 97 ;;
   esac`);
   tool("npm", "exit 98");
   tool("go", 'test "$1" = run && cp "$FIXTURE/public.json" "$4"');
   const env = {
     ...process.env, FIXTURE: root, PATH: `${root}:${process.env.PATH}`, RELEASE_REPOSITORY: "SivanCola/deepzora",
-    RELEASE_VERSION: "1.2.3", DESKTOP_TAG: "desktop-v1.2.3", RELEASE_EXPECTED_SHA: sha,
+    RELEASE_VERSION: "0.0.11", DESKTOP_TAG: "desktop-v0.0.11", RELEASE_EXPECTED_SHA: sha,
     RELEASE_LEDGER_OUTPUT: path.join(root, "ledger.json"),
   };
   return {
@@ -71,12 +149,12 @@ function verifier(t, { current = "1.2.3", mutate, notes = sha } = {}) {
   };
 }
 
-test("postflight needs no registry, tap or CLI release and preserves newer Desktop pointers", t => {
-  const f = verifier(t);
+test("0.0.11 postflight needs no registry, tap or CLI release and preserves newer Desktop pointers", t => {
+  const f = desktopOnlyVerifier(t);
   const result = f.run();
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(Object.keys(f.ledger().surfaces).sort(), ["desktop", "stableManifest", "tags"]);
-  const newer = verifier(t, { current: "1.2.4" });
+  const newer = desktopOnlyVerifier(t, { current: "0.0.12" });
   assert.notEqual(newer.run().status, 0);
   assert.equal(newer.run("recover").status, 0);
   assert.equal(newer.ledger().surfaces.stableManifest, undefined);
@@ -84,11 +162,11 @@ test("postflight needs no registry, tap or CLI release and preserves newer Deskt
 
 test("postflight rejects partial files, wrong tags, aliases and stale or malformed update data", t => {
   for (const options of [
-    { notes: "b".repeat(40) }, { current: "1.2.2" },
+    { notes: "b".repeat(40) }, { current: "0.0.10" },
     { mutate: r => { r.assets.shift(); } },
     { mutate: r => { r.assets.push({ name: "Deepzora-darwin-arm64.dmg" }); } },
     { mutate: (_, m) => { delete m.platforms["windows-arm64"]; } },
     { mutate: (_, m) => { m.version = "v9.9.9"; } },
     { mutate: (_, m) => { m.extra = "same version, different bytes"; } },
-  ]) assert.notEqual(verifier(t, options).run("recover").status, 0);
+  ]) assert.notEqual(desktopOnlyVerifier(t, options).run("recover").status, 0);
 });

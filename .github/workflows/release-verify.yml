@@ -33,5 +33,7 @@ jobs:
           RELEASE_REPOSITORY: ${{ github.repository }}
           RELEASE_VERSION: ${{ inputs.version }}
           RELEASE_OPERATION: recover
+          CLI_TAG: v${{ inputs.version }}
           DESKTOP_TAG: desktop-v${{ inputs.version }}
+          VERIFY_PUBLIC_POINTERS: "true"
         run: bash scripts/verify-stable-release-artifacts.sh

@@ -8,8 +8,7 @@ const files = execFileSync("git", ["ls-files", "README.md", "README.zh-CN.md", "
 }).trim().split("\n").filter(file => file && existsSync(file));
 const rules = [
   [/release-channel-switch/, "public release channel selector"],
-  [/deepzora (?:upgrade|update)\b/i, "retired self-update command"],
-  [/(?:npm (?:i|install) -g (?:@sivancola\/)?deepzora\b|brew install .*deepzora\b)/i, "retired standalone installation"],
+  [/deepzora upgrade (?:preview|stable)\b/i, "deprecated channel install command"],
   [/[?&]channel=(?:preview|canary)\b/i, "public channel deep link"],
   [/npm (?:i|install).*(?:@canary|@next)\b/i, "public prerelease npm install"],
   [/\bStable 1\.x\b|· stable\b|current 1\.x stable\b/i, "public Stable channel label"],

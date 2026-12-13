@@ -6,13 +6,13 @@ For the complete operator procedure, see the
 Public downloads use <https://downloads.deepzora.app/>. GitHub remains the
 canonical release source and the fallback shown beside every installer. Desktop
 updates in clients containing the R2 transport prefer the verified mirror and
-fall back to GitHub. Older clients retain their existing GitHub URLs.
+fall back to GitHub. Older clients and Homebrew retain their existing GitHub URLs.
 
 ## Configuration
 
 The `deepzora-releases` R2 bucket uses Standard storage, a custom domain with
 minimum TLS 1.2, and Smart Tiered Cache. Versioned paths under
-`/desktop/desktop-vVERSION/` and historical `/cli/vVERSION/` have a one-month edge TTL.
+`/desktop/desktop-vVERSION/` and `/cli/vVERSION/` have a one-month edge TTL.
 Responses with status 400 or higher are not stored. `latest.json` bypasses cache.
 The download index uses a 60-second browser/cache TTL and never moves backwards
 when an older release is recovered.
@@ -44,38 +44,35 @@ Secrets, never in source or workflow artifacts.
 
 `Publish release candidate` calls `Sync release downloads to R2` after the public
 release postflight succeeds. Mirror failure is visible as a failed job and can be
-retried independently without republishing Desktop on GitHub:
+retried independently without republishing CLI, npm, Desktop, or release pointers:
 
 ```sh
-gh workflow run release-mirror.yml --repo SivanCola/deepzora --ref main -f version=0.0.11
+gh workflow run release-mirror.yml --repo SivanCola/deepzora --ref main -f version=0.0.10
 ```
 
 The manual workflow accepts an already-published stable version and runs only
-from protected `main`. The Desktop tag identifies the source commit. Before any
-writes the script verifies the full Desktop matrix against `latest.json` and
-each file against its GitHub size and SHA-256. It copies signatures unchanged.
-Only backfills through `0.0.10` also verify the matching historical CLI tag and
-its archives against `SHA256SUMS`. This preserves immutable inventories and
-download pages without creating or publishing CLI assets for newer versions.
+from protected `main`. Both CLI and Desktop tags must identify the same commit.
+Version 0.0.11 only has a Desktop release. Backfills for that version skip CLI files.
+The script validates the complete Desktop matrix against `latest.json`, CLI
+archives against `SHA256SUMS`, and every source file against its GitHub release
+SHA-256 digest before writing any objects. Signatures are copied byte for byte.
 
 Every object is downloaded through the public CDN and hashed again. Existing
 versioned objects must match size and SHA-256 metadata; conditional S3 writes
 prevent concurrent runs from overwriting them. Failed uploads leave the download
 index unchanged. Retry fills missing objects and verifies existing ones.
 
-From `0.0.11` each version has 26 immutable objects. Eleven signed files,
-their eleven detached signatures and `latest.json` come from GitHub. The mirror
-adds checksums, an inventory and a download page. The two Windows migration ZIPs
-remain available to older clients. The site lists the installers only.
-`release-event.json` stays on GitHub. Three shared paths advance separately
-after verification.
+Combined releases have 33 immutable objects. Version 0.0.11 has 26.
+The two Windows migration ZIPs remain available to older Desktop clients.
+The site lists the Windows installers. The release event stays on GitHub.
+Three shared paths advance separately after verification.
 
 The mirror contains the following paths.
 
 - `desktop/desktop-vVERSION/`: installers, updater archives, their `.minisig`
   signatures, the unchanged `latest.json`, generated `SHA256SUMS`, `mirror.json`,
   and a versioned `index.html`.
-- Releases through `0.0.10` also retain six native CLI archives and the official `SHA256SUMS` under `cli/vVERSION/`.
+- `cli/vVERSION/`: six native CLI archives and the official `SHA256SUMS`.
 - `index.html`: a download page advanced only after all versioned files pass
   public readback. Its links identify immutable versions.
 - `desktop/latest.json`: the official GitHub Desktop manifest copied unchanged,
@@ -147,7 +144,7 @@ Authenticate GitHub CLI and provide R2 S3 credentials using the process environm
 ```sh
 R2_MIRROR_WORKDIR=/tmp/deepzora-release-mirror \
 R2_MIRROR_REPORT=/tmp/deepzora-mirror-report.json \
-  node scripts/release-r2-mirror.mjs 0.0.11
+  node scripts/release-r2-mirror.mjs 0.0.10
 ```
 
 An explicit work directory retains source files for resumable backfill. Remove it
