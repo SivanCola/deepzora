@@ -110,6 +110,26 @@ function packages(t, release, os, system) {
   </div>`;
 }
 
+function cliDownloads(t, release) {
+  const files = release.files.filter(file => file.tag === `v${release.version}`);
+  if (!files.length) return "";
+  const links = files.map(file => {
+    const label = file.name === "SHA256SUMS" ? t.checksums : file.name
+      .replace(/^deepzora-/, "").replace(/\.(tar\.gz|zip)$/, "")
+      .replace("darwin-", "macOS ").replace("windows-", "Windows ").replace("linux-", "Linux ")
+      .replace("amd64", "x64").replace("arm64", "ARM64");
+    return `<a class="text-link" href="${file.url}">${label}</a>`;
+  });
+  return `<details class="cli-downloads">
+    <summary>${t.cli}</summary>
+    <pre><code>npm install -g @sivancola/deepzora</code></pre>
+    <pre><code>brew install --cask SivanCola/deepzora/deepzora</code></pre>
+    <div class="download-foot">${links.join("")}
+      <a class="text-link" href="${github}/blob/main/docs/CLI${t.lang === "zh-CN" ? ".zh-CN" : ""}.md" ${newTab}>${t.cliGuide}${icon("northeast")}</a>
+    </div>
+  </details>`;
+}
+
 function download(t, release, releaseLink) {
   return `<section class="download" id="download" aria-labelledby="download-title">
     <h2 id="download-title">${t.downloadTitle} <a href="${releaseLink}" ${newTab}>v${release.version}</a></h2>
@@ -121,6 +141,7 @@ function download(t, release, releaseLink) {
       <a class="text-link" href="${r2}/" ${newTab}>${t.allDownloads}${icon("northeast")}</a>
       <a class="text-link" href="${releaseLink}" ${newTab}>${t.githubFallback}${icon("northeast")}</a>
     </div>
+    ${cliDownloads(t, release)}
   </section>`;
 }
 

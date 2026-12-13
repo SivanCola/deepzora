@@ -14,10 +14,9 @@
 macOS 签名及公证要求不变。
 
 受保护的 `main` 控制工作流在 Stable 发布说明审核并嵌入后准备不可变候选。
-`Prepare release candidate` 使用 `version` 构建桌面端及其内置工具，签名
-桌面文件、执行最终安装包的原生验收并封存记录。`Publish release candidate`
-只接受该记录，验证来源与文件字节，经过一次 `release` 批准后原子创建 `desktop-vX.Y.Z` 与兼容标签 `vX.Y.Z`。
-从 v0.0.11 起只在桌面标签下发布安装包和 `release-event.json`。
+`Prepare release candidate` 使用 `version` 构建共用的 CLI/npm 文件、签名
+Desktop 文件、执行最终安装包的原生验收并封存记录。`Publish release candidate`
+只接受该记录，验证来源与文件字节，经过一次 `release` 批准后创建三个标签并发布。
 `recover` 复用相同的封存文件，不重新构建或签名。
 
 从 v0.0.8 起，Windows 只提供安装包。最终 x64、ARM64 安装包在原生 runner 上验收
@@ -57,7 +56,8 @@ schema 2 的安装包和便携版原生验收，历史未签名例外继续使�
 它使用独立的 `release-candidate-rehearsal-*` 产物，记录
 `purpose=rehearsal`，无法通过正式发布的解析和文件验证入口。Desktop 子流程
 仅在这个不发布的模式下接受已存在的版本标签。该运行仍须完成源码 CI、签名和
-原生验收。演练不会创建标签、GitHub Release 或更新 R2 指针及官网。
+原生验收；它不会创建标签、GitHub Release、npm 包，或更新 Homebrew、R2
+指针及官网。
 
 封存后以候选 ID 在 `main` 上运行 `Verify release candidate rehearsal`。
 这个独立工作流按精确的记录和文件 artifact ID 下载，验证 GitHub 归档摘要、
@@ -66,6 +66,6 @@ schema 2 的安装包和便携版原生验收，历史未签名例外继续使�
 文件可以跨 run 复用，不等于公开发布，也不能代替下一次正式发布的公开验收。
 
 候选文件保留 30 天，记录和验收证据保留 90 天。尚未发布时若文件过期，需
-重新准备候选。正式发布后的标签、桌面安装包和更新清单以产品公开
+重新准备候选。正式发布后的标签、npm、Desktop 更新和 Homebrew 以产品公开
 postflight 为准；通过后自动同步并完整校验 R2，再触发官网 `main` 构建及中英文
 生产页面验收。完整交付需确认这两个阶段都成功，见[发布手册](RELEASE_HANDBOOK.zh-CN.md)。

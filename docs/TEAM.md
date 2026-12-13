@@ -26,8 +26,11 @@ Use **Memory** for member preferences, group checklists or team conventions. Rev
 
 For agent instructions, open `/deepzora-guide` and ask for its Team reference, `references/team.md`. It loads on demand.
 
+You can also inspect the local roster in a terminal. `deepzora team list --json` shows active members and groups without changing membership, sending messages or authorizing actions.
 
 ## Implementation
+
+See [List Team members and groups](CLI.md#list-team-members-and-groups) for the command output and its limits.
 
 The Team port supports local macOS, Linux and Windows Desktop. Its implementation
 is tracked in [the delivery ledger](TEAM_PORT_STATUS.md), with platform and model

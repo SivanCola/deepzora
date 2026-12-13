@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Desktop bundles this entrypoint. Check its embedded docs and build identity
-# without creating a standalone distribution.
+# Build the real CLI entrypoint, then prove its embedded docs corpus and build
+# identity match the exact release checkout before any publisher starts.
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
@@ -11,6 +11,7 @@ fi
 version="$1"
 revision="$2"
 case "$version" in
+	npm-v*) version="v${version#npm-v}" ;;
 	desktop-v*) version="v${version#desktop-v}" ;;
 	v*) ;;
 	*) version="v$version" ;;

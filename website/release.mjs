@@ -16,11 +16,11 @@ export function versionAtLeast(candidate, floor) {
 export function validateRelease(release) {
   if (release?.schema !== 1 || release.repository !== 'SivanCola/deepzora' || release.publicBase !== publicBase || !versionPattern.test(release.version) || !/^[a-f0-9]{40}$/.test(release.sourceSHA)) throw new Error('Invalid release identity');
   if (!Array.isArray(release.files) || !release.files.length) throw new Error('Missing release assets');
-  const legacy = !versionAtLeast(release.version, '0.0.11');
+  const withCLI = release.version !== '0.0.11' && release.version !== '0.0.12';
   const names = new Set();
   for (const file of release.files) {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file.name)) throw new Error('Invalid asset name');
-    const kind = file.tag === `desktop-v${release.version}` ? 'desktop' : legacy && file.tag === `v${release.version}` ? 'cli' : null;
+    const kind = file.tag === `desktop-v${release.version}` ? 'desktop' : withCLI && file.tag === `v${release.version}` ? 'cli' : null;
     const key = `${kind}/${file.tag}/${file.name}`;
     if (!kind || file.key !== key || file.url !== `${publicBase}/${key}` || file.source !== `https://github.com/SivanCola/deepzora/releases/download/${file.tag}/${file.name}`) throw new Error(`Invalid R2 URL: ${file.name}`);
     if (!Number.isSafeInteger(file.size) || file.size <= 0 || !/^[a-f0-9]{64}$/.test(file.sha256) || names.has(file.name)) throw new Error(`Invalid asset metadata: ${file.name}`);
@@ -40,6 +40,13 @@ export function validateRelease(release) {
   const desktop = new Set(release.files.filter(file => file.tag === `desktop-v${release.version}`).map(file => file.name));
   for (const name of expected) if (!desktop.has(name)) throw new Error(`Missing download: ${name}`);
   if (desktop.size !== expected.size) throw new Error('Unexpected Desktop download');
+  if (withCLI) {
+    const cli = new Set(release.files.filter(file => file.tag === `v${release.version}`).map(file => file.name));
+    const archives = ['SHA256SUMS', ...['darwin', 'linux', 'windows'].flatMap(os =>
+      ['amd64', 'arm64'].map(arch => `deepzora-${os}-${arch}.${os === 'windows' ? 'zip' : 'tar.gz'}`))];
+    for (const archive of archives) if (!cli.has(archive)) throw new Error(`Missing CLI download: ${archive}`);
+    if (cli.size !== archives.length) throw new Error('Unexpected CLI download');
+  }
   return release;
 }
 

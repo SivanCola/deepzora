@@ -81,6 +81,17 @@ test('hook errors are fatal, retryable, and never expose the secret URL', async 
   await assert.rejects(deployWebsite(f.report, 'https://example.com/hook', f.options), /Invalid Cloudflare/);
 });
 
+test('a localized page missing the CLI checksums fails acceptance', async () => {
+  const f = fixture();
+  const checksums = f.report.files.find(file => file.name === 'SHA256SUMS');
+  f.options.fetcher = async (url, options) => {
+    const response = await f.fetcher(url, options);
+    if (!url.startsWith('https://deepzora.app/en/?')) return response;
+    return new Response((await response.text()).replaceAll(checksums.url, ''));
+  };
+  await assert.rejects(deployWebsite(f.report, hook, f.options), /timed out/);
+});
+
 test('a deployed page retaining a Windows portable link fails acceptance', async () => {
   const f = fixture();
   f.options.fetcher = async (url, options) => {

@@ -34,9 +34,25 @@ absolute local directory path.
 
 This first stage supports local access only. Native windows, the tray and the
 Electron browser are unavailable; bot integrations and scheduled heartbeats do
-not start automatically.
+not start automatically. Update the CLI that starts the Web workspace.
+Native CLI archives embed the UI and run without Node, pnpm or Electron. The npm launcher requires Node.js.
 From source, use `make build` (Node 24+ and pnpm 10 required at build time).
 A plain Go build from a clean checkout has no built UI and reports how to rebuild.
+
+## List team members and groups
+
+Run `deepzora team list` for a readable roster or `deepzora team list --json`
+for scripts. Both read the local [Desktop team](TEAM.md#quick-start) in the
+current user state directory (`DEEPZORA_STATE_HOME` if set). Desktop can stay
+open. The command starts no conversations and takes no writer lease.
+
+The JSON object contains two arrays in roster order. `members` entries have
+`id`, `name` and `main` (can manage members). Each `groups` entry has `id`,
+`name`, `members` (member IDs), `admin` (member ID or `""`) and `mode`
+(`admin` or `everyone`). Hidden entries are included, archived and deleted
+entries are excluded. A missing roster returns `{"members":[],"groups":[]}`.
+An unreadable or unsupported roster produces a diagnostic on stderr and exits
+with status 1. Invalid arguments exit with status 2.
 
 ## Start a session
 
@@ -138,9 +154,19 @@ an already assembled controller unchanged until an explicit resume or `/reload`.
 A removed definition retains its recorded ID and uses default behavior until
 restored. See [Agent presets](./AGENT_PRESETS.md) for the file format.
 
-## Update bundled tools
+## Update the native CLI
 
-The bundled command-line tools update with Deepzora Desktop. Check for updates in the app or [download the desktop app](https://deepzora.app/en/#download). Standalone CLI, npm and Homebrew releases have ended. For a source build, update your checkout and run `make build` again.
+```sh
+deepzora upgrade                  # install the latest official release
+deepzora upgrade --check          # report the target without installing
+deepzora upgrade --force          # reinstall the current official release
+```
+
+Use these commands for standalone binaries. The updater selects stable
+`vX.Y.Z` GitHub releases and verifies the archive against `SHA256SUMS`.
+For npm, run `npm install -g @sivancola/deepzora@latest`. For Homebrew,
+run `brew upgrade --cask SivanCola/deepzora/deepzora`. The bundled CLI
+updates with Deepzora Desktop. Versions 0.0.11 and 0.0.12 shipped only for Desktop.
 
 ## Configure providers
 

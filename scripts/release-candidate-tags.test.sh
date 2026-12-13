@@ -28,10 +28,7 @@ run activate recover 1.2.3
 run check recover 1.2.3
 run activate recover 1.2.3
 refuse check publish 1.2.3
-test "$(git --git-dir="$test_root/remote.git" tag --list | wc -l | tr -d ' ')" = 2
-test "$(git --git-dir="$test_root/remote.git" rev-parse 'v1.2.3^{commit}')" = "$source_sha"
-test "$(git --git-dir="$test_root/remote.git" rev-parse desktop-v1.2.3)" = "$source_sha"
-git --git-dir="$test_root/remote.git" cat-file -p v1.2.3 | grep -Fxq 'https://github.com/SivanCola/deepzora/releases/tag/desktop-v1.2.3'
+test "$(git --git-dir="$test_root/remote.git" for-each-ref --format='%(objectname)' refs/tags | sort -u)" = "$source_sha"
 
 # Partial identity never gets filled in by guessing.
 git -C "$test_root/product" push -q origin "$source_sha:refs/tags/v1.2.4"
@@ -39,9 +36,14 @@ refuse check recover 1.2.4
 refuse activate recover 1.2.4
 test "$(git ls-remote --tags "$test_root/remote.git" 'refs/tags/*v1.2.4' | wc -l | tr -d ' ')" = 1
 
-# Original releases used two lightweight refs plus an unrelated package tag.
-git -C "$test_root/product" push -q origin "$source_sha:refs/tags/v1.2.5" "$source_sha:refs/tags/desktop-v1.2.5" "$other_sha:refs/tags/npm-v1.2.5"
-run check recover 1.2.5
+for tag in v1.2.5 npm-v1.2.5 desktop-v1.2.5; do
+	git -C "$test_root/product" tag -a "$tag" -m identity "$source_sha"
+done
+git -C "$test_root/product" push -q origin refs/tags/v1.2.5 refs/tags/npm-v1.2.5 refs/tags/desktop-v1.2.5
+refuse check recover 1.2.5
+grep -Fq "must point directly to a commit" "$test_root/refused.log"
+refuse activate recover 0.0.11
+refuse activate recover 0.0.12
 
 git -C "$test_root/product" push -q origin "$other_sha:refs/tags/v1.2.6"
 refuse activate recover 1.2.6
@@ -51,10 +53,10 @@ run check publish 1.2.7
 run activate publish 1.2.7
 run check recover 1.2.7
 
-# A server rejecting one member must leave both absent.
+# A server rejecting one member must leave all three absent.
 cat >"$test_root/remote.git/hooks/update" <<'HOOK'
 #!/usr/bin/env bash
-test "$1" != refs/tags/desktop-v1.2.8
+test "$1" != refs/tags/npm-v1.2.8
 HOOK
 chmod +x "$test_root/remote.git/hooks/update"
 refuse activate recover 1.2.8

@@ -22,7 +22,7 @@ export function verifyIdentity({ actor, repo, rulesets, expectedActor, expectedI
   if (expectedID && String(actor.id) !== String(expectedID)) throw new Error("Release tag identity changed after preflight");
   if (repo.full_name !== repository || repo.permissions?.push !== true) throw new Error("Release tag identity cannot push to the official repository");
   if (!Array.isArray(rulesets)) throw new Error("Missing repository rulesets");
-  const refs = [`v${version}`, `desktop-v${version}`].map(tag => `refs/tags/${tag}`);
+  const refs = [`v${version}`, `npm-v${version}`, `desktop-v${version}`].map(tag => `refs/tags/${tag}`);
   const checked = [];
   for (const rule of rulesets) {
     if (!["active", "evaluate", "disabled"].includes(rule.enforcement)) throw new Error("Unknown ruleset enforcement");

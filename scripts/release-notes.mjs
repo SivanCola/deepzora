@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
-import { hasLegacyDistributions, repository as officialRepository } from "./desktop-release-files.mjs";
+import { hasCLIDistribution, repository as officialRepository } from "./desktop-release-files.mjs";
 import { renderDesktopDownloads } from "./desktop-downloads.mjs";
 import {
   contributorLogins,
@@ -140,10 +140,10 @@ export function validateCatalog(catalog) {
       semverParts(release.previousRelease);
       invariant(release.previousRelease !== release.version, `${path}.previousRelease must differ from version`);
     }
-    const legacy = hasLegacyDistributions(release.version);
+    const withCLI = hasCLIDistribution(release.version);
     if (release.builds !== undefined) {
       invariant(isObject(release.builds), `${path}.builds must be an object`);
-      const expected = legacy ? ["cli", "desktop", "npm"] : ["desktop"];
+      const expected = withCLI ? ["cli", "desktop", "npm"] : ["desktop"];
       invariant(Object.keys(release.builds).length === expected.length, `${path}.builds must contain only ${expected.join(", ")}`);
       for (const surface of expected) {
         invariant(
@@ -159,7 +159,7 @@ export function validateCatalog(catalog) {
       if (release.channel === "stable") {
         invariant(release.version === release.baseVersion, `${path}.stable version must equal baseVersion`);
         invariant(release.builds.desktop === `v${release.version}`, `${path}.builds.desktop does not match Stable version`);
-        if (legacy) {
+        if (withCLI) {
           invariant(release.builds.cli === `v${release.version}`, `${path}.builds.cli does not match Stable version`);
           invariant(release.builds.npm === release.version, `${path}.builds.npm does not match Stable version`);
         }
@@ -197,7 +197,7 @@ export function validateCatalog(catalog) {
     );
     if (targetsRequired) {
       const derivedTargets = itemTargetsUnion(release);
-      if (!legacy) {
+      if (!withCLI) {
         invariant(derivedTargets.includes("desktop") && !derivedTargets.includes("cli"), `${path} must target Desktop without an independent CLI release`);
       }
       invariant(
@@ -212,9 +212,8 @@ export function validateCatalog(catalog) {
     }
     invariant(Array.isArray(release.contributors), `${path}.contributors must be an array`);
     invariant(isObject(release.links), `${path}.links must be an object`);
-    if (!legacy) {
-      invariant(release.links.github === `https://github.com/${officialRepository}/releases/tag/desktop-v${release.version}`, `${path}.links.github must identify the Desktop release`);
-    }
+    const releaseTag = withCLI ? `v${release.version}` : `desktop-v${release.version}`;
+    invariant(release.links.github === `https://github.com/${officialRepository}/releases/tag/${releaseTag}`, `${path}.links.github must identify the official release`);
     for (const link of ["github", "compare", "download"]) {
       invariant(typeof release.links[link] === "string" && /^https:\/\//.test(release.links[link]), `${path}.links.${link} must be HTTPS`);
     }
@@ -237,7 +236,7 @@ export function releaseForVersion(catalog, version) {
   const normalized = String(version).replace(/^(?:desktop-|npm-)?v/, "");
   const release = catalog.releases.find((entry) => entry.version === normalized);
   invariant(release, `release notes for v${normalized} are missing`);
-  invariant(!String(version).startsWith("npm-v") || hasLegacyDistributions(normalized), "no npm release for this Desktop version");
+  invariant(!String(version).startsWith("npm-v") || hasCLIDistribution(normalized), "no npm release for this Desktop version");
   return release;
 }
 
@@ -357,7 +356,7 @@ export function renderGitHubRelease(release, lang = "zh", credits = new Map()) {
   ];
 
   if (repository === "SivanCola/deepzora") {
-    const tag = hasLegacyDistributions(release.version) ? `v${release.version}` : `desktop-v${release.version}`;
+    const tag = hasCLIDistribution(release.version) ? `v${release.version}` : `desktop-v${release.version}`;
     const sourceURL = `https://github.com/${repository}/archive/refs/tags/${tag}.tar.gz`;
     const licenseURL = `https://github.com/${repository}/blob/${tag}/LICENSE`;
     // The first nine releases predate the switch to MIT. Link to their tagged terms.
@@ -394,7 +393,7 @@ export function renderGitHubRelease(release, lang = "zh", credits = new Map()) {
   );
 
   if (release.targetingVersion === 1) {
-    const includeCLI = hasLegacyDistributions(release.version);
+    const includeCLI = hasCLIDistribution(release.version);
     if (includeCLI) lines.push(`**Desktop ${targetItemCount(release, "desktop")} · CLI ${targetItemCount(release, "cli")}**`, "");
     appendTargetSection(lines, release, "desktop", lang, credits, repository);
     if (includeCLI) appendTargetSection(lines, release, "cli", lang, credits, repository);

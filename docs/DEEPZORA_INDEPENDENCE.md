@@ -23,6 +23,9 @@ Deepzora 在自己的仓库独立维护，采用 [MIT 许可证](../LICENSE)。�
 | Windows home / 数据目录 | `%APPDATA%/deepzora` |
 | Explicit home / 自定义目录 | `DEEPZORA_HOME`, `DEEPZORA_STATE_HOME`, `DEEPZORA_CACHE_HOME` |
 | Project settings / 项目设置 | `.deepzora/`, `deepzora.toml`, `DEEPZORA.md` |
+| npm root / npm 主包 | `@sivancola/deepzora` |
+| npm platform packages / 平台包 | `@sivancola/deepzora-cli-{darwin,linux,win32}-{arm64,x64}` |
+| Homebrew release tap / 发布 tap | `SivanCola/homebrew-deepzora` |
 
 ## Current version baseline / 当前版本基线
 
@@ -98,12 +101,10 @@ CI 对 `main` 的推送和 PR 生效，不需要发布凭据。正式发布前�
 Configure the following in this repository's Actions settings, using your own
 accounts and keys. Never copy credentials from the upstream project.
 
-Starting with v0.0.11 only Desktop ships. The existing npm packages and
-Homebrew tap are archives. No registry or tap publishing credentials are used.
-Node and pnpm remain part of the Desktop and website build toolchain.
-
-从 v0.0.11 起只发布桌面版。历史 npm 包和 Homebrew tap 保留原样，流程不再读取其发布凭据。
-构建桌面前端和官网仍使用 Node 及相关工具。
+For the standard release pipeline, create the separate `SivanCola/homebrew-deepzora`
+repository and obtain publishing rights for the npm `@sivancola` user or organization.
+普通 CI 和本次代码推送不需要这些发布凭据；首次正式发布前需要准备自有 tap 仓库、npm scope、
+签名证书，以及下表中的 Secrets 和 Variables。
 
 | Secret / 凭据 | Required for / 用途 |
 | --- | --- |
@@ -114,6 +115,8 @@ Node and pnpm remain part of the Desktop and website build toolchain.
 | `APPLE_API_KEY_P8` | Base64 App Store Connect API private key / 公证 API 私钥 |
 | `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` | Notarization identity / 公证 API 身份 |
 | `CERTUM_USERNAME`, `CERTUM_OTP_URI`, `CERTUM_KEY_ID` | Your Certum SimplySign account, OTP URI and certificate SHA-1 thumbprint / Windows 签名 |
+| `NPM_TOKEN` | Publishing rights for the seven `@sivancola/deepzora*` packages / npm 发布权限 |
+| `HOMEBREW_TAP_TOKEN` | Write access to your separate `homebrew-deepzora` tap / 自有 tap 写入权限 |
 | `RELEASE_TAG_TOKEN` | Dedicated token allowed by your tag rules and allowed to read attestations / 发布标签身份 |
 
 ### Release identity and protection rules / 发布身份和保护规则
@@ -156,8 +159,7 @@ before merging them so they also report CI Gate.
 一次性将原有七项检查替换为一项，并复核实际生效的规则。旧 PR 在合并前需同步新
 main，生成 CI Gate 结果。
 
-The two tag rulesets must cover `desktop-v*` and `v*`. Keep existing protections
-for archived tags. The creation
+Two active tag rulesets cover `v*`, `npm-v*`, and `desktop-v*`. The creation
 ruleset authorizes only the `SivanCola` user to create matching tags. A separate
 immutable ruleset blocks all updates and deletions with no bypass actors,
 including the publisher. This permits atomic first publication without granting

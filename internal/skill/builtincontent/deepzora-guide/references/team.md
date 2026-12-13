@@ -5,7 +5,8 @@ use the session's ordinary delegation tools. Team tools run in a Team member's
 private or group chat. If they are unavailable, guide the user to **Settings →
 Team → Members & groups**. For an empty roster, offer **Use a template** (software
 development, code review, product design or technical research) or create a
-first member and open its private chat. A template is a draft until the user
+first member and open its private chat. The first member created individually
+has **Can manage members**. A template is a draft until the user
 confirms. Review individual models, permissions, folders and who may manage
 members. Never submit a sample message automatically. In a regular session,
 explain these steps without claiming that member tools are available.
@@ -27,7 +28,9 @@ through the bundled product documentation.
    automatically as default admin. Supply 1–11 **other** members by exact
    name or ID. Prefer returned IDs for later calls. Keep the group ID.
 4. Call `list_agents` again and report the confirmed members and group. If a
-   call failed, check what succeeded before retrying. Do not edit roster files.
+   call failed, check what succeeded before retrying. For a local roster check,
+   `deepzora team list --json` lists active members and groups across Desktop.
+   It cannot change membership or authorize actions. Do not edit roster files.
 
 ## Manage members and groups
 

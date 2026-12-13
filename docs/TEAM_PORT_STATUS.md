@@ -6,7 +6,9 @@ The stack incorporates the current `spawn_agents` execution contract. PR merge
 state is tracked on GitHub; qualification records do not imply release.
 
 The accepted scope is the complete seven-layer Team feature for local macOS,
-Linux and Windows Desktop. CLI and remote Team entry points are excluded.
+Linux and Windows Desktop. The original port excluded CLI and remote entry
+points. The [local CLI](CLI.md#list-team-members-and-groups) now supports
+read-only roster inspection.
 Windows follows the existing host-user shell permission contract. Members copy
 preset definitions instead of following later preset edits.
 

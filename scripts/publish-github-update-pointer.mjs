@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
@@ -24,6 +25,24 @@ export function shouldAdvance(version, currentTag) {
   return true;
 }
 
+export function cliPointer(release, version) {
+  assert.equal(release.tag_name, `v${version}`);
+  assert.equal(release.prerelease, false);
+  const names = ["SHA256SUMS", ...["darwin-amd64", "darwin-arm64", "linux-amd64", "linux-arm64",
+    "windows-amd64", "windows-arm64"].map(target => `deepzora-${target}.${target.startsWith("windows") ? "zip" : "tar.gz"}`)];
+  const assets = names.sort().map(name => {
+    const matches = release.assets.filter(asset => asset.name === name);
+    assert.equal(matches.length, 1, `missing or duplicate CLI asset: ${name}`);
+    const asset = matches[0];
+    assert.equal(asset.browser_download_url, `https://github.com/${repository}/releases/download/v${version}/${name}`);
+    assert.ok(Number.isSafeInteger(asset.size) && asset.size > 0);
+    // Download counters, timestamps and later ledger assets are mutable GitHub
+    // metadata and must not affect this immutable updater document.
+    return { name, size: asset.size, browser_download_url: asset.browser_download_url };
+  });
+  return { tag_name: release.tag_name, prerelease: false, assets };
+}
+
 function gh(...args) {
   return execFileSync("gh", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 }
@@ -44,20 +63,47 @@ function latestRelease() {
   }
 }
 
+function uploadImmutable(tag, file, directory) {
+  const name = path.basename(file);
+  const assets = api(`releases/tags/${tag}`).assets.filter(asset => asset.name === name);
+  if (assets.length === 0) {
+    gh("release", "upload", tag, file, "--repo", repository);
+  } else {
+    assert.equal(assets.length, 1, `duplicate ${name}`);
+    const existing = path.join(directory, `existing-${tag}-${name}`);
+    gh("release", "download", tag, "--repo", repository, "--pattern", name, "--output", existing);
+    const digest = target => createHash("sha256").update(readFileSync(target)).digest("hex");
+    assert.equal(digest(file), digest(existing), `immutable ${name} conflicts with the published release`);
+  }
+}
+
 export function publish(version, sourceSHA) {
   assert.match(version, stable);
   assert.match(sourceSHA, /^[0-9a-f]{40}$/);
+  const cliTag = `v${version}`;
   const desktopTag = `desktop-v${version}`;
-  const ref = api(`git/ref/tags/${desktopTag}`);
-  assert.equal(ref.object.type, "commit", "desktop release tag must be a lightweight commit ref");
-  assert.equal(ref.object.sha, sourceSHA);
-  const release = api(`releases/tags/${desktopTag}`);
+  for (const tag of [cliTag, desktopTag]) {
+    const ref = api(`git/ref/tags/${tag}`);
+    assert.equal(ref.object.type, "commit", "release tags must be lightweight immutable commit refs");
+    assert.equal(ref.object.sha, sourceSHA);
+    const release = api(`releases/tags/${tag}`);
+    assert.equal(release.draft, false);
+    assert.equal(release.prerelease, false);
+  }
   const directory = mkdtempSync(path.join(tmpdir(), "deepzora-update-pointer-"));
   try {
     const manifestPath = path.join(directory, "latest.json");
     gh("release", "download", desktopTag, "--repo", repository, "--pattern", "latest.json", "--output", manifestPath);
-    verifiedDesktopFiles(version, release, readFileSync(manifestPath));
+    verifiedDesktopFiles(version, api(`releases/tags/${desktopTag}`), readFileSync(manifestPath));
     execFileSync("bash", ["scripts/validate-desktop-release-manifest.sh", "stable", `v${version}`, `https://github.com/${repository}/releases/download/${desktopTag}/`, manifestPath, `v${version}`], { stdio: "inherit" });
+    uploadImmutable(cliTag, manifestPath, directory);
+    const cliPath = path.join(directory, "cli-latest.json");
+    const cli = api(`releases/tags/${cliTag}`);
+    writeFileSync(cliPath, `${JSON.stringify(cliPointer(cli, version))}\n`);
+    uploadImmutable(cliTag, cliPath, directory);
+    // The repository's public entry points at Desktop. Keep the CLI updater
+    // document there too, so both installed products can use releases/latest.
+    uploadImmutable(desktopTag, cliPath, directory);
     const current = latestRelease();
     if (current !== null) assert.equal(typeof current.tag_name, "string", "GitHub latest has no release tag");
     if (current?.tag_name !== desktopTag && shouldAdvance(version, current?.tag_name)) {
