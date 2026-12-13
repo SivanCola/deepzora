@@ -21,7 +21,7 @@ function splitPackageSpec(spec) {
 function fixture(
   t,
   version = "1.5.42",
-  { forbidCleanup = false, visibilityDelayReads = 0 } = {},
+  { forbidCleanup = false, alreadyRemoved = false, visibilityDelayReads = 0 } = {},
 ) {
   const root = mkdtempSync(join(tmpdir(), "deepzora-npm-publish-test-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -94,6 +94,11 @@ function fixture(
         throw new Error("npm dist-tag failed with exit code 1: npm error code E403");
       }
       packageState(args[2]).tags.delete(args[3]);
+      if (alreadyRemoved) {
+        throw new Error(
+          `npm dist-tag failed with exit code 1: npm error ${args[3]} is not a dist-tag on ${args[2]}`,
+        );
+      }
       return "";
     }
     throw new Error(`unsupported fake npm invocation: ${args.join(" ")}`);
@@ -258,6 +263,15 @@ test("rejects packages without current candidate provenance", (t) => {
   }
 
   assert.throws(() => fx.publish(), /belongs to candidate/);
+});
+
+test("accepts a staging tag removed between view and cleanup", (t) => {
+  const fx = fixture(t, "1.5.42", { alreadyRemoved: true });
+  fx.publish();
+  for (const { name } of fx.packages) {
+    assert.equal(fx.registry.get(name).tags.get("latest"), "1.5.42");
+    assert.equal(fx.registry.get(name).tags.has("latest-staging"), false);
+  }
 });
 
 test("does not fail a completed publish when npm forbids staging cleanup", (t) => {
