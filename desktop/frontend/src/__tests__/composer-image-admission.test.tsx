@@ -25,6 +25,9 @@ Object.defineProperty(dom.window.HTMLElement.prototype, "attachEvent", { configu
 Object.defineProperty(dom.window.HTMLElement.prototype, "detachEvent", { configurable: true, value() {} });
 window.matchMedia = (() => ({ matches: true, addEventListener() {}, removeEventListener() {} })) as typeof window.matchMedia;
 
+let releaseFails = false;
+let sends = 0;
+let released = 0;
 installDesktopHostStub({
   Commands: async () => [],
   Models: async () => [],
@@ -35,7 +38,9 @@ installDesktopHostStub({
   SearchFileRefsForTab: async () => [],
   StageImageForTab: async () => ({ draftId: "0123456789abcdef0123456789abcdef", displayName: "draft.png", mime: "image/png", width: 1, height: 1, bytes: 12 }),
   CaptureAttachmentTarget: async () => ({token:"target-a",capabilities:["attachments-v2"]}),
-  ReleaseAttachmentTarget: async () => {},
+  ReleaseAttachmentTarget: async () => {
+    if (releaseFails) throw new Error("disconnected after image submission");
+  },
   StartTurnForAttachmentTarget: async () => ({turnId:"turn",status:"queued",submissionId:"submission"}),
   StageImageForTarget: async () => ({ draftId: "0123456789abcdef0123456789abcdef", displayName: "draft.png", mime: "image/png", width: 1, height: 1, bytes: 12 }),
   ReadDraftImageForTarget: async () => "data:image/png;base64,iVBORw0KGgo=",
@@ -52,7 +57,13 @@ try {
       running={false} collaborationMode="normal" toolApprovalMode="ask" goal="" cwd="/repo"
       modelLabel="DeepSeek-R1" tabId="tab-a" sessionKey="session-a" ready
       insertRequest={{ id: 1, text: "keep this draft", mode: "replace" }}
-      onSend={async () => { throw new Error("deepzora_error:image_attachment_unreadable"); }}
+      onSend={async () => {
+        if (++sends === 1) {
+          releaseFails = true;
+          throw new Error("deepzora_error:image_attachment_unreadable");
+        }
+      }}
+      onReleaseSubmit={() => { released++; }}
       onCancel={async () => ({ discardedItemIds: [] })} onCycleMode={() => {}} onSetMode={() => {}}
       onSetCollaborationMode={() => {}} onSetToolApprovalMode={() => {}} onClearGoal={() => {}}
       onSwitchModel={() => {}} onSetEffort={() => {}}
@@ -75,6 +86,15 @@ try {
   assert.equal(textarea.value, "keep this draft");
   assert.equal(document.querySelectorAll(".composer-context__item").length, 1);
   assert.match(document.body.textContent ?? "", /The image could not be read\. Re-add it or try again/);
+  assert.equal(released,1,"a disconnected cleanup must release the captured submission");
+  releaseFails = false;
+  const retry = document.querySelector<HTMLButtonElement>(".composer__btn--send")!;
+  assert.equal(retry.disabled,false);
+  await act(async () => { retry.click(); await flush(); });
+  assert.equal(sends,2);
+  assert.equal(released,2);
+  assert.equal(textarea.value,"");
+  assert.equal(document.querySelectorAll(".composer-context__item").length,0);
   console.log("composer image admission: rejected image keeps text and attachment for retry");
 } finally {
   await act(async () => root.unmount());

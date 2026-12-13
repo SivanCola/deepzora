@@ -388,6 +388,8 @@
       ]
     ],
     "composer": [
+      ["tsx", "src/__tests__/composer-submit-isolation.test.tsx"],
+      ["tsx", "src/__tests__/composer-image-admission.test.tsx"],
       [
         "tsx",
         "src/__tests__/rich-composer-selection.test.tsx"
