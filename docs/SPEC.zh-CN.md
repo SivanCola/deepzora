@@ -472,7 +472,7 @@ MCP 启动与单次工具调用使用不同生命周期。调用方只短暂等�
 
 - `scripts/desktop-build.sh` 将 Electron 桌面应用、Go 服务与内置命令行工具一起打包。
 - 发布平台包括 macOS（Apple Silicon、Intel 和通用版）、Windows（x64 和 ARM64）及 Linux（x64）。
-- 桌面端（`desktop-vX.Y.Z`）、独立 CLI（`vX.Y.Z`）和 npm（`npm-vX.Y.Z`）使用同一提交发布。CLI 支持 macOS、Linux 和 Windows 的 x64 及 ARM64 架构。Homebrew 复用 macOS 和 Linux 归档。0.0.11 仅发布了桌面端。
+- 桌面端（`desktop-vX.Y.Z`）、独立 CLI（`vX.Y.Z`）和 npm（`npm-vX.Y.Z`）使用同一提交发布。CLI 支持 macOS、Linux 和 Windows 的 x64 及 ARM64 架构。Homebrew 复用 macOS 和 Linux 归档。0.0.11 和 0.0.12 仅发布了桌面端。
 - 通过 [R2](R2_DOWNLOAD_MIRROR.md) 分发已验证的安装包和更新清单，失败时回退到 GitHub。操作步骤见[发布手册](RELEASE_HANDBOOK.zh-CN.md)。
 
 ## 9. 路线图（当前范围之外）

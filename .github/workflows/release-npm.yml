@@ -14,7 +14,7 @@ name: Release npm
         required: true
         type: string
       tag:
-        description: 'stable: existing npm tag to publish (for example npm-v0.0.12)'
+        description: 'stable: existing npm tag to publish (for example npm-v0.0.13)'
         required: true
         type: string
   workflow_call:

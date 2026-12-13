@@ -3,9 +3,9 @@ import { desktopAssets, desktopName, verifyNamedDownloads } from "./desktop-down
 
 export const repository = "SivanCola/deepzora";
 
-// v0.0.11 shipped only Desktop. Its v* compatibility tag has no CLI assets.
+// These Desktop-only releases have v* compatibility tags without CLI assets.
 export function hasCLIDistribution(version) {
-  return version !== "0.0.11";
+  return version !== "0.0.11" && version !== "0.0.12";
 }
 
 export function publicAssets(release, tag) {

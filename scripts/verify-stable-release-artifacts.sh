@@ -26,7 +26,10 @@ if [[ ! "$desktop_sha" =~ ^[0-9a-f]{40}$ ]] || [ "$notes_sha" != "$desktop_sha" 
 	exit 1
 fi
 
-if [ "$version" != 0.0.11 ]; then
+has_cli=true
+if [[ "$version" = 0.0.11 || "$version" = 0.0.12 ]]; then
+	has_cli=false
+else
 	npm_sha="$(awk -v ref="refs/tags/npm-v$version" '$2 == ref {print $1}' <<<"$refs")"
 	if [ "$npm_sha" != "$desktop_sha" ] || [ "${CLI_TAG:-v$version}" != "v$version" ]; then
 		echo "::error::CLI, Desktop and npm tags must identify one source commit" >&2
@@ -50,7 +53,7 @@ validate_manifest "$tmp_dir/public.json" "$public_version"
 output="${RELEASE_LEDGER_OUTPUT:-$tmp_dir/ledger.json}"
 node "$script_dir/release-publication-ledger.mjs" desktop "$version" "$desktop_sha" "$operation" \
 	"$tmp_dir/release.json" "$tmp_dir/latest.json" "$tmp_dir/public.json" "$tmp_dir/desktop-ledger.json"
-if [ "$version" = 0.0.11 ]; then
+if [ "$has_cli" = false ]; then
 	cp "$tmp_dir/desktop-ledger.json" "$output"
 	echo "Desktop postflight OK: release=$desktop_tag public=$public_version"
 	exit 0

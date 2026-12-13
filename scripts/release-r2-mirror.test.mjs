@@ -59,14 +59,16 @@ test("only complete public stable releases with matching official URLs and check
   for (const bad of [undefined, "0.0.2-rc.1", "../../bad", "01.0.0"]) assert.throws(() => stableVersion(bad));
 });
 
-test("only 0.0.11 omits CLI archives and all other versions require verified checksums", () => {
-  const restored = planFor(combinedFixture("0.0.12"));
-  assert.equal(restored.files.filter(file => file.tag === "v0.0.12").length, 7);
-  assert.match(renderIndex(restored), /cli\/v0\.0\.12\/deepzora-windows-arm64.zip/);
-  assert.throws(() => planFor(desktopFixture("0.0.12")), /Missing CLI/);
-  const current = planFor(desktopFixture("0.0.11"));
-  assert.ok(current.files.every(file => file.tag === "desktop-v0.0.11"));
-  assert.doesNotMatch(renderIndex(current), /CLI:|\/cli\/|Portable\.zip/);
+test("only 0.0.11 and 0.0.12 omit CLI archives and all other versions require verified checksums", () => {
+  const restored = planFor(combinedFixture("0.0.13"));
+  assert.equal(restored.files.filter(file => file.tag === "v0.0.13").length, 7);
+  assert.match(renderIndex(restored), /cli\/v0\.0\.13\/deepzora-windows-arm64.zip/);
+  assert.throws(() => planFor(desktopFixture("0.0.13")), /Missing CLI/);
+  for (const version of ["0.0.11", "0.0.12"]) {
+    const current = planFor(desktopFixture(version));
+    assert.ok(current.files.every(file => file.tag === `desktop-v${version}`));
+    assert.doesNotMatch(renderIndex(current), /CLI:|\/cli\/|Portable\.zip/);
+  }
   const old = combinedFixture("0.0.10");
   assert.equal(planFor(old).files.length, 30);
   assert.match(renderIndex(planFor(old)), /CLI:/);
@@ -245,7 +247,7 @@ test("sync verifies every object, retries without immutable overwrites, and pres
     result = run({ MIRROR_CORRUPT: "source" }); assert.notEqual(result.status, 0); assert.match(result.stderr, /GitHub artifact integrity mismatch/);
     assert.deepEqual(JSON.parse(readFileSync(stateFile)).writes, [], "invalid sources cause no R2 writes");
     reset();
-    f = combinedFixture("0.0.12");
+    f = combinedFixture("0.0.13");
     writeFileSync(path.join(work, "fixture.json"), JSON.stringify(f));
     result = run({ MIRROR_CORRUPT: "cli-ref" });
     assert.notEqual(result.status, 0);
@@ -254,8 +256,8 @@ test("sync verifies every object, retries without immutable overwrites, and pres
     result = run();
     assert.equal(result.status, 0, result.stderr);
     state = JSON.parse(readFileSync(stateFile));
-    assert.equal(state.writes.filter(key => key.startsWith("cli/v0.0.12/")).length, 7);
-    assert.equal(state.objects["cli/v0.0.12/SHA256SUMS"].body, f.archives.checksums);
+    assert.equal(state.writes.filter(key => key.startsWith("cli/v0.0.13/")).length, 7);
+    assert.equal(state.objects["cli/v0.0.13/SHA256SUMS"].body, f.archives.checksums);
     assert.equal(state.writes.at(-1), "website/latest.json");
   } finally { rmSync(work, { recursive: true, force: true }); }
 });

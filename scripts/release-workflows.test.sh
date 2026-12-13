@@ -21,9 +21,12 @@ for surface in cli desktop npm; do
     fi
   done
 done
-if IN_TAG=v0.0.11 bash scripts/resolve-cli-release.sh >/dev/null 2>&1; then
-  echo "Desktop-only compatibility tag accepted for CLI publication" >&2; exit 1
-fi
+for version in 0.0.11 0.0.12; do
+  if IN_TAG="v$version" bash scripts/resolve-cli-release.sh >/dev/null 2>&1 ||
+     IN_TAG="npm-v$version" bash scripts/resolve-npm-release.sh >/dev/null 2>&1; then
+    echo "Desktop-only v$version accepted for CLI or npm publication" >&2; exit 1
+  fi
+done
 ACTUAL_CALLER_WORKFLOW_REF='SivanCola/deepzora/.github/workflows/release-promote.yml@refs/heads/main' \
 EXPECTED_CALLER_WORKFLOW_REF='SivanCola/deepzora/.github/workflows/release-promote.yml@refs/heads/main' \
 CALLER_EVENT_NAME=workflow_dispatch CALLER_REF=refs/heads/main CALLER_REF_PROTECTED=true \

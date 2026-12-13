@@ -126,10 +126,10 @@ test("postflight rejects missing versioned downloads and incorrect Homebrew rele
   assert.match(bad.stderr, /invalid Homebrew CLI reference/);
 });
 
-function desktopOnlyVerifier(t, { current = "0.0.11", mutate, notes = sha } = {}) {
+function desktopOnlyVerifier(t, { version = "0.0.11", current = version, mutate, notes = sha } = {}) {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), "desktop-postflight-")));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const { desktop, manifest } = desktopFixture("0.0.11");
+  const { desktop, manifest } = desktopFixture(version);
   const publicManifest = desktopFixture(current).manifest;
   mutate?.(desktop, publicManifest);
   const write = (name, value) => writeFileSync(path.join(root, name), JSON.stringify(value));
@@ -137,17 +137,17 @@ function desktopOnlyVerifier(t, { current = "0.0.11", mutate, notes = sha } = {}
   write("manifest.json", manifest);
   write("public.json", publicManifest);
   const tool = (file, body) => writeFileSync(path.join(root, file), "#!/bin/sh\nset -eu\n" + body, { mode: 0o755 });
-  tool("git", `printf '%s\\n' '${sha} refs/tags/desktop-v0.0.11' '${"f".repeat(40)} refs/tags/v0.0.11' '${notes} refs/tags/v0.0.11^{}'`);
+  tool("git", `printf '%s\\n' '${sha} refs/tags/desktop-v${version}' '${"f".repeat(40)} refs/tags/v${version}' '${notes} refs/tags/v${version}^{}'`);
   tool("gh", `case "$*" in
-    "api repos/SivanCola/deepzora/releases/tags/desktop-v0.0.11") cat "$FIXTURE/release.json" ;;
-    "release download desktop-v0.0.11 --repo SivanCola/deepzora --pattern latest.json --output "*) cp "$FIXTURE/manifest.json" "$9" ;;
+    "api repos/SivanCola/deepzora/releases/tags/desktop-v${version}") cat "$FIXTURE/release.json" ;;
+    "release download desktop-v${version} --repo SivanCola/deepzora --pattern latest.json --output "*) cp "$FIXTURE/manifest.json" "$9" ;;
     *) exit 97 ;;
   esac`);
   tool("npm", "exit 98");
   tool("go", 'test "$1" = run && cp "$FIXTURE/public.json" "$4"');
   const env = {
     ...process.env, FIXTURE: root, PATH: `${root}:${process.env.PATH}`, RELEASE_REPOSITORY: "SivanCola/deepzora",
-    RELEASE_VERSION: "0.0.11", DESKTOP_TAG: "desktop-v0.0.11", RELEASE_EXPECTED_SHA: sha,
+    RELEASE_VERSION: version, DESKTOP_TAG: `desktop-v${version}`, RELEASE_EXPECTED_SHA: sha,
     RELEASE_LEDGER_OUTPUT: path.join(root, "ledger.json"),
   };
   return {
@@ -158,11 +158,13 @@ function desktopOnlyVerifier(t, { current = "0.0.11", mutate, notes = sha } = {}
   };
 }
 
-test("0.0.11 postflight needs no registry, tap or CLI release and preserves newer Desktop pointers", t => {
-  const f = desktopOnlyVerifier(t);
-  const result = f.run();
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(Object.keys(f.ledger().surfaces).sort(), ["desktop", "stableManifest", "tags"]);
+test("Desktop-only postflight skips the registry and tap and preserves newer pointers", t => {
+  for (const version of ["0.0.11", "0.0.12"]) {
+    const f = desktopOnlyVerifier(t, { version });
+    const result = f.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(Object.keys(f.ledger().surfaces).sort(), ["desktop", "stableManifest", "tags"]);
+  }
   const newer = desktopOnlyVerifier(t, { current: "0.0.12" });
   assert.notEqual(newer.run().status, 0);
   assert.equal(newer.run("recover").status, 0);

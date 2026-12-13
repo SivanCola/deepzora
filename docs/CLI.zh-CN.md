@@ -143,7 +143,7 @@ deepzora upgrade --force          # 重新安装当前正式版
 下载后会根据 `SHA256SUMS` 校验压缩包。npm 用户可运行
 `npm install -g @sivancola/deepzora@latest`，Homebrew 用户可运行
 `brew upgrade --cask SivanCola/deepzora/deepzora`。内置 CLI 随桌面端更新。
-0.0.11 仅发布了桌面版。
+0.0.11 和 0.0.12 仅发布了桌面版。
 
 ## 配置供应商
 

@@ -43,6 +43,7 @@ git -C "$test_root/product" push -q origin refs/tags/v1.2.5 refs/tags/npm-v1.2.5
 refuse check recover 1.2.5
 grep -Fq "must point directly to a commit" "$test_root/refused.log"
 refuse activate recover 0.0.11
+refuse activate recover 0.0.12
 
 git -C "$test_root/product" push -q origin "$other_sha:refs/tags/v1.2.6"
 refuse activate recover 1.2.6

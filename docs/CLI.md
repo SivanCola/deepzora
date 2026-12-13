@@ -166,7 +166,7 @@ Use these commands for standalone binaries. The updater selects stable
 `vX.Y.Z` GitHub releases and verifies the archive against `SHA256SUMS`.
 For npm, run `npm install -g @sivancola/deepzora@latest`. For Homebrew,
 run `brew upgrade --cask SivanCola/deepzora/deepzora`. The bundled CLI
-updates with Deepzora Desktop. Version 0.0.11 shipped only for Desktop.
+updates with Deepzora Desktop. Versions 0.0.11 and 0.0.12 shipped only for Desktop.
 
 ## Configure providers
 

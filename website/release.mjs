@@ -16,7 +16,7 @@ export function versionAtLeast(candidate, floor) {
 export function validateRelease(release) {
   if (release?.schema !== 1 || release.repository !== 'SivanCola/deepzora' || release.publicBase !== publicBase || !versionPattern.test(release.version) || !/^[a-f0-9]{40}$/.test(release.sourceSHA)) throw new Error('Invalid release identity');
   if (!Array.isArray(release.files) || !release.files.length) throw new Error('Missing release assets');
-  const withCLI = release.version !== '0.0.11';
+  const withCLI = release.version !== '0.0.11' && release.version !== '0.0.12';
   const names = new Set();
   for (const file of release.files) {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file.name)) throw new Error('Invalid asset name');

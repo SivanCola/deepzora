@@ -3,7 +3,7 @@
 简体中文 | [English](RELEASE_HANDBOOK.md)
 
 适用仓库：`SivanCola/deepzora`。正式版统一从受保护的 `main` 准备和发布。
-本手册覆盖 CLI、npm、桌面端、Homebrew、R2 下载及中英文官网更新；以 `0.0.12`
+本手册覆盖 CLI、npm、桌面端、Homebrew、R2 下载及中英文官网更新；以 `0.0.13`
 为示例。每次操作请替换为真实版本，保留候选 ID、源码 SHA 和运行链接。
 
 日常发版需要人工完成：审核并合并代码与中英发布说明、确认候选安装包、批准正式发布。
@@ -26,7 +26,7 @@ flowchart TD
 
 ## 一、发版前检查
 
-0.0.11 只发布了桌面版，`v0.0.11` 是兼容标签。请保留该版本的原始发布记录。
+0.0.11 和 0.0.12 只发布了桌面版。请保留这两个版本的兼容标签及原始发布记录。
 后续版本恢复 CLI、npm、Homebrew 和桌面端联合发布。
 
 审批后、创建标签前，工作流检查 Homebrew 令牌是否已配置，并用
@@ -41,8 +41,8 @@ flowchart TD
 - 本机安装 Git、GitHub CLI (`gh`)、`jq`、Bash，以及仓库 `.node-version`
   指定的 Node.js。普通发版通过 Actions 执行，不需要在本机保存 R2 或签名私钥。
 - 发布代码和发布说明已通过 PR 审核并合并至 `main`，相应 CI 通过。
-- 版本使用尚未发布的稳定版本号，例如 `0.0.12`，输入工作流时不带 `v`。
-  不手动创建 `v0.0.12`、`npm-v0.0.12`、`desktop-v0.0.12` 标签；由发布流程原子创建。
+- 版本使用尚未发布的稳定版本号，例如 `0.0.13`，输入工作流时不带 `v`。
+  不手动创建 `v0.0.13`、`npm-v0.0.13`、`desktop-v0.0.13` 标签；由发布流程原子创建。
 - 确认没有同一候选的另一个发布正在运行或等待审批，避免重复派发。
 
 在仓库根目录检查身份和本地状态：
@@ -99,7 +99,7 @@ R2 凭据仅允许读写 `deepzora-releases`。不要用历史变量 `ENABLE_R2_
 未知发布者与 SmartScreen 风险。该例外不适用于预发布版或 `0.0.7` 等未列出的版本。
 
 每次准备候选前，以已审核源码中的策略和实时配置为准，可运行
-`node scripts/release-windows-policy.mjs 0.0.12 stable` 核对目标模式（替换为目标版本）。返回 `certum`
+`node scripts/release-windows-policy.mjs 0.0.13 stable` 核对目标模式（替换为目标版本）。返回 `certum`
 时必须配置全部三个 `CERTUM_*` Secret 及有效签名服务，否则任务会报
 `Certum signing configuration is incomplete for this Windows version`。
 凭据缺失不会自动降级；新增例外或更换签名方案需要独立修改并审核发布策略。
@@ -154,13 +154,13 @@ gh run list --repo SivanCola/deepzora --workflow certum-signing-smoke.yml --bran
 在 [release-notes/releases.json](../release-notes/releases.json) 顶部新增目标版本记录。
 参考已有记录填写完整结构，不只修改版本号：
 
-| 字段 | `0.0.12` 示例或要求 |
+| 字段 | `0.0.13` 示例或要求 |
 | --- | --- |
-| `version`、`releaseId`、`baseVersion` | 均为 `0.0.12` |
-| `previousRelease` | 上一个正式版本，例如 `0.0.11` |
+| `version`、`releaseId`、`baseVersion` | 均为 `0.0.13` |
+| `previousRelease` | 上一个正式版本，例如 `0.0.12` |
 | `date` | 实际计划发布日期，`YYYY-MM-DD` |
 | `channel` / `status` | `stable` / `reviewed`；审核完成后再设置 `reviewed` |
-| `builds` | `cli: v0.0.12`、`desktop: v0.0.12`、`npm: 0.0.12` |
+| `builds` | `cli: v0.0.13`、`desktop: v0.0.13`、`npm: 0.0.13` |
 | 内容 | 中英标题、摘要、变更、升级提醒、已知风险、适用产品和关联 PR/issue |
 | 链接 | 对应版本的下载、比较和文档链接，按已有结构填写 |
 
@@ -168,7 +168,7 @@ gh run list --repo SivanCola/deepzora --workflow certum-signing-smoke.yml --bran
 验证结构并预览两种语言：
 
 ```sh
-release_version=0.0.12
+release_version=0.0.13
 node scripts/release-notes.mjs validate
 node scripts/release-notes.mjs render --version "$release_version" --lang zh --output /tmp/deepzora-release-notes.zh.md
 node scripts/release-notes.mjs render --version "$release_version" --lang en --output /tmp/deepzora-release-notes.en.md
@@ -194,7 +194,7 @@ gh run list --repo SivanCola/deepzora --workflow release-candidate.yml --branch 
 只有没有合适运行，或修复问题后需要重新准备时，才手动触发：
 
 ```sh
-release_version=0.0.12
+release_version=0.0.13
 gh workflow run release-candidate.yml --repo SivanCola/deepzora --ref main \
   -f version="$release_version" -f rehearsal=false
 ```
@@ -211,7 +211,7 @@ gh run view RUN_ID --repo SivanCola/deepzora
 gh run watch RUN_ID --repo SivanCola/deepzora --exit-status
 ```
 
-候选 ID 格式是 `v0.0.12-<12位源码标识>-<12位目录摘要>`。原样复制，不按版本号猜测，
+候选 ID 格式是 `v0.0.13-<12位源码标识>-<12位目录摘要>`。原样复制，不按版本号猜测，
 也不要拿 rehearsal 候选发版。记录 Candidate input 中的 Product / Control SHA，
 确认源码包含计划发布的修改。
 
@@ -278,7 +278,7 @@ GitHub Release 出现或 Pages 钩子返回成功，都不能替代整条链路�
 
 - [中文官网下载区](https://deepzora.app/#download)与[英文官网下载区](https://deepzora.app/en/#download)：均显示目标版本。
 - [官网版本记录](https://deepzora.app/release.json)：`version`、`sourceSHA`、`commitSHA`、`builtAt` 和文件清单可追溯。
-- 下载链接指向 `https://downloads.deepzora.app/desktop/desktop-v0.0.12/…`；选择正确的系统和架构，抽查真实下载。
+- 下载链接指向 `https://downloads.deepzora.app/desktop/desktop-v0.0.13/…`；选择正确的系统和架构，抽查真实下载。
 
 可在终端核对公开元数据。`sourceSHA` 是产品发行源码，`commitSHA` 是构建官网的
 `main` 源码，两者职责不同，不要求相等：
@@ -357,7 +357,7 @@ candidate_id='粘贴原来的完整候选ID'
 执行下面命令即可重新同步、校验、触发官网并验收：
 
 ```sh
-release_version=0.0.12
+release_version=0.0.13
 gh workflow run release-mirror.yml --repo SivanCola/deepzora --ref main \
   -f version="$release_version"
 gh run list --repo SivanCola/deepzora --workflow release-mirror.yml --branch main --limit 10

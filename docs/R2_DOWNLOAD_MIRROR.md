@@ -52,7 +52,7 @@ gh workflow run release-mirror.yml --repo SivanCola/deepzora --ref main -f versi
 
 The manual workflow accepts an already-published stable version and runs only
 from protected `main`. Both CLI and Desktop tags must identify the same commit.
-Version 0.0.11 only has a Desktop release. Backfills for that version skip CLI files.
+Backfills for the Desktop-only releases 0.0.11 and 0.0.12 skip CLI files.
 The script validates the complete Desktop matrix against `latest.json`, CLI
 archives against `SHA256SUMS`, and every source file against its GitHub release
 SHA-256 digest before writing any objects. Signatures are copied byte for byte.
@@ -62,7 +62,7 @@ versioned objects must match size and SHA-256 metadata; conditional S3 writes
 prevent concurrent runs from overwriting them. Failed uploads leave the download
 index unchanged. Retry fills missing objects and verifies existing ones.
 
-Combined releases have 33 immutable objects. Version 0.0.11 has 26.
+Combined releases have 33 immutable objects. Versions 0.0.11 and 0.0.12 each have 26.
 The two Windows migration ZIPs remain available to older Desktop clients.
 The site lists the Windows installers. The release event stays on GitHub.
 Three shared paths advance separately after verification.

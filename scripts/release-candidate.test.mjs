@@ -92,7 +92,8 @@ test("seals and verifies a complete immutable candidate", t => {
 });
 
 test("sealing requires the complete CLI, Homebrew and versioned npm matrix", t => {
-  assert.equal(distributionFiles("0.0.12").length, 15);
+  assert.equal(distributionFiles("0.0.13").length, 15);
+  assert.deepEqual(distributionFiles("0.0.12"), []);
   assert.deepEqual(distributionFiles("0.0.11"), []);
   for (const file of ["cli/SHA256SUMS", "cli/deepzora.rb", "cli/deepzora-linux-arm64.tar.gz",
     "npm/sivancola-deepzora-1.2.3.tgz", "npm/sivancola-deepzora-cli-win32-x64-1.2.3.tgz"]) {

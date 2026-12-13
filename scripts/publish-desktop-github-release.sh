@@ -84,9 +84,9 @@ jq -e \
 	((.assets | map(.name) | length) == (.assets | map(.name) | unique | length))
 ' "$release_json" >/dev/null
 
-# v0.0.11 was the only Desktop-only version.
+# Historical Desktop-only versions have no CLI pointer.
 has_cli=true
-if [ "$tag" = desktop-v0.0.11 ]; then
+if [[ "$tag" = desktop-v0.0.11 || "$tag" = desktop-v0.0.12 ]]; then
 	has_cli=false
 fi
 existing_dir="$work_dir/existing"

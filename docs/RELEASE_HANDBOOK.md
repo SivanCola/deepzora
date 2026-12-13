@@ -4,7 +4,7 @@
 
 Repository: `SivanCola/deepzora`. Prepare and publish stable releases from protected
 `main`. This handbook covers the CLI, npm, desktop app, Homebrew, R2 downloads,
-and both website languages. Examples use `0.0.12`; replace it with the actual
+and both website languages. Examples use `0.0.13`; replace it with the actual
 version and retain the candidate ID, source SHA, and workflow run links.
 
 For each release, maintainers review and merge code and bilingual release notes,
@@ -30,9 +30,9 @@ flowchart TD
 
 ## 1. Pre-release checks
 
-Version 0.0.11 shipped only Desktop. Its `v0.0.11` tag is a compatibility
-reference. Keep the published record unchanged. The next release resumes
-the combined CLI, npm, Homebrew and Desktop workflow.
+Versions 0.0.11 and 0.0.12 shipped only Desktop. Keep their compatibility
+tags and release records unchanged. Subsequent releases use the combined
+CLI, npm, Homebrew and Desktop workflow.
 
 After approval, activation checks the Homebrew token is present and runs
 [`npm whoami`](https://docs.npmjs.com/cli/v11/commands/npm-whoami/) before
@@ -50,8 +50,8 @@ packages. Use the same candidate for recovery after correcting access.
   private keys are not required.
 - Review the code and release notes through a PR, merge them into `main`, and
   require the corresponding CI to pass.
-- Choose an unpublished stable version, such as `0.0.12`, without `v` in workflow
-  inputs. Do not manually create `v0.0.12`, `npm-v0.0.12`, or `desktop-v0.0.12`;
+- Choose an unpublished stable version, such as `0.0.13`, without `v` in workflow
+  inputs. Do not manually create `v0.0.13`, `npm-v0.0.13`, or `desktop-v0.0.13`;
   the publication workflow creates all three tags atomically.
 - Confirm that no other publication for the same candidate is running or awaiting
   approval before dispatching another one.
@@ -120,7 +120,7 @@ remain mandatory. Keep the unknown-publisher and SmartScreen risks in the releas
 notes. This exception does not cover prereleases or unlisted versions such as `0.0.7`.
 
 Before preparing each candidate, check the reviewed source policy and live
-configuration. Run `node scripts/release-windows-policy.mjs 0.0.12 stable` (substitute
+configuration. Run `node scripts/release-windows-policy.mjs 0.0.13 stable` (substitute
 the target version) to inspect the mode. A `certum` result requires all three
 `CERTUM_*` Secrets and a valid signing service; otherwise the job fails with
 `Certum signing configuration is incomplete for this Windows version`.
@@ -189,13 +189,13 @@ Add the target release at the top of
 [release-notes/releases.json](../release-notes/releases.json). Follow the full
 structure of an existing entry rather than changing only the version:
 
-| Field | Example or requirement for `0.0.12` |
+| Field | Example or requirement for `0.0.13` |
 | --- | --- |
-| `version`, `releaseId`, `baseVersion` | All `0.0.12` |
-| `previousRelease` | Previous stable release, such as `0.0.11` |
+| `version`, `releaseId`, `baseVersion` | All `0.0.13` |
+| `previousRelease` | Previous stable release, such as `0.0.12` |
 | `date` | Actual planned release date, `YYYY-MM-DD` |
 | `channel` / `status` | `stable` / `reviewed`; set `reviewed` only after review |
-| `builds` | `cli: v0.0.12`, `desktop: v0.0.12`, `npm: 0.0.12` |
+| `builds` | `cli: v0.0.13`, `desktop: v0.0.13`, `npm: 0.0.13` |
 | Content | Chinese and English title, summary, changes, upgrade notes, known risks, product targets, and related PR/issue references |
 | Links | Version-appropriate downloads, comparison, and documentation, following the existing structure |
 
@@ -204,7 +204,7 @@ disclosures must match the actual packages. Validate the catalog and preview bot
 languages:
 
 ```sh
-release_version=0.0.12
+release_version=0.0.13
 node scripts/release-notes.mjs validate
 node scripts/release-notes.mjs render --version "$release_version" --lang zh --output /tmp/deepzora-release-notes.zh.md
 node scripts/release-notes.mjs render --version "$release_version" --lang en --output /tmp/deepzora-release-notes.en.md
@@ -234,7 +234,7 @@ Dispatch manually only when there is no suitable run, or a problem has been fixe
 and a fresh preparation is needed:
 
 ```sh
-release_version=0.0.12
+release_version=0.0.13
 gh workflow run release-candidate.yml --repo SivanCola/deepzora --ref main \
   -f version="$release_version" -f rehearsal=false
 ```
@@ -254,7 +254,7 @@ gh run view RUN_ID --repo SivanCola/deepzora
 gh run watch RUN_ID --repo SivanCola/deepzora --exit-status
 ```
 
-The ID format is `v0.0.12-<12-character source identity>-<12-character catalog digest>`.
+The ID format is `v0.0.13-<12-character source identity>-<12-character catalog digest>`.
 Copy it exactly; do not guess it from the version or use a rehearsal candidate for
 publication. Record the Product / Control SHAs from Candidate input and confirm
 the source includes the intended changes.
@@ -335,7 +335,7 @@ delivery completed. Require every stage above to succeed, then check:
   [English downloads](https://deepzora.app/en/#download): both show the target version.
 - [Website release metadata](https://deepzora.app/release.json): the version,
   `sourceSHA`, `commitSHA`, `builtAt`, and inventory provide traceability.
-- Download URLs use `https://downloads.deepzora.app/desktop/desktop-v0.0.12/…`.
+- Download URLs use `https://downloads.deepzora.app/desktop/desktop-v0.0.13/…`.
   Select the correct operating system and architecture and check an actual download.
 
 Inspect public metadata from the terminal if needed. `sourceSHA` identifies the
@@ -430,7 +430,7 @@ its CLI and Desktop official tags identify one source commit. These commands
 resync, verify, trigger the website, and check production:
 
 ```sh
-release_version=0.0.12
+release_version=0.0.13
 gh workflow run release-mirror.yml --repo SivanCola/deepzora --ref main \
   -f version="$release_version"
 gh run list --repo SivanCola/deepzora --workflow release-mirror.yml --branch main --limit 10

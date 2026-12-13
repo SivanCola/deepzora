@@ -12,8 +12,8 @@ operation="$2"
 version="$3"
 source_sha="$4"
 remote="${RELEASE_REMOTE:-origin}"
-if [ "$version" = 0.0.11 ]; then
-	echo "v0.0.11 is reserved for the existing Desktop-only release" >&2
+if [[ "$version" = 0.0.11 || "$version" = 0.0.12 ]]; then
+	echo "v$version is reserved for an existing Desktop-only release" >&2
 	exit 1
 fi
 tags=("v$version" "npm-v$version" "desktop-v$version")
