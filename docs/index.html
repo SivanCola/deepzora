@@ -63,6 +63,10 @@
   .sub{color:var(--muted);font-size:18px;max-width:560px;margin:0}
   .head{margin-bottom:48px}
 
+  .cli-install{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+  .cli-install summary{cursor:pointer;font-weight:600}
+  .cli-install code{display:block;margin-top:10px;overflow-wrap:anywhere}
+
   /* desktop downloads */
   .undertext{margin-top:16px;color:var(--muted);font-size:15px}
   .undertext code{font-family:var(--mono);font-size:13px;background:var(--paper);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--ink)}
@@ -161,6 +165,12 @@
     </div>
     <p class="undertext"><span data-en>The release page lists current installers, signatures and installation notes. Or browse <a href="https://github.com/SivanCola/deepzora/releases">all releases on GitHub</a>.</span><span data-zh>发布页会列出当前安装包、签名文件和安装说明。也可在 <a href="https://github.com/SivanCola/deepzora/releases">GitHub Releases</a> 浏览全部版本。</span></p>
   </div>
+  <details class="cli-install">
+    <summary><span data-en>Install the standalone CLI</span><span data-zh>安装独立 CLI</span></summary>
+    <code>npm i -g @sivancola/deepzora</code>
+    <code>brew install --cask SivanCola/deepzora/deepzora</code>
+    <p class="undertext"><a href="https://github.com/SivanCola/deepzora/releases?q=%22Deepzora%20CLI%22&amp;expanded=true"><span data-en>Native CLI archives</span><span data-zh>原生 CLI 压缩包</span></a></p>
+  </details>
 </section>
 
 <section id="features" class="wrap">

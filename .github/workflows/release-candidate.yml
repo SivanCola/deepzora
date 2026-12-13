@@ -230,6 +230,43 @@ jobs:
           bash scripts/verify-embedded-docs.sh "$DOCS_BUILD_VERSION" "$DOCS_SOURCE_REVISION"
           ./scripts/cache-guard.sh
 
+  cli-npm:
+    name: build shared CLI and npm candidate
+    needs: resolve
+    if: needs.resolve.outputs.reuse != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 10.34.5
+      - name: Build each CLI binary once and package both surfaces
+        env:
+          RELEASE_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          RELEASE_BUILD_TIME="$(git show -s --format=%cI "$RELEASE_SOURCE_SHA")"
+          export RELEASE_BUILD_TIME
+          node scripts/build-release-cli-candidate.mjs "${{ needs.resolve.outputs.version }}" candidate-cli
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: candidate-cli-${{ needs.resolve.outputs.candidate_id }}
+          path: |
+            candidate-cli/cli
+            candidate-cli/npm
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
   desktop:
     name: build, sign, and accept Desktop candidate
     needs: resolve
@@ -245,6 +282,7 @@ jobs:
     with:
       channel: stable
       tag: desktop-v${{ needs.resolve.outputs.version }}
+      approved_cli_tag: v${{ needs.resolve.outputs.version }}
       approved_sha: ${{ github.sha }}
       orchestrated: true
       orchestrator: candidate
@@ -255,11 +293,11 @@ jobs:
 
   seal:
     name: seal reusable release candidate
-    needs: [resolve, notes, desktop]
+    needs: [resolve, notes, cli-npm, desktop]
     if: >-
       always() && !cancelled() && needs.resolve.outputs.reuse != 'true' &&
       needs.resolve.result == 'success' && needs.notes.result == 'success' &&
-      needs.desktop.result == 'success'
+      needs.cli-npm.result == 'success' && needs.desktop.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -276,6 +314,10 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: "22"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: candidate-cli-${{ needs.resolve.outputs.candidate_id }}
+          path: payload
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: ${{ needs.desktop.outputs.artifact_prefix }}-darwin-arm64
@@ -407,7 +449,7 @@ jobs:
 
   metrics:
     name: record candidate timing
-    needs: [resolve, notes, desktop, seal]
+    needs: [resolve, notes, cli-npm, desktop, seal]
     if: ${{ always() && !cancelled() }}
     continue-on-error: true
     runs-on: ubuntu-latest

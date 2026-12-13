@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { desktopFixture } from "./fixtures/desktop-release.mjs";
-import { repository, shouldAdvance } from "./publish-github-update-pointer.mjs";
+import { cliPointer, repository, shouldAdvance } from "./publish-github-update-pointer.mjs";
 
 test("recovery preserves newer updates and rejects ambiguous identities", () => {
   assert.equal(shouldAdvance("1.2.3", null), true);
@@ -17,17 +17,35 @@ test("recovery preserves newer updates and rejects ambiguous identities", () => 
   assert.throws(() => shouldAdvance("1.2.3-rc.1", "v1.2.2"));
 });
 
+test("CLI pointer remains immutable across downloads and later release records", () => {
+  const release = { tag_name: "v1.2.3", prerelease: false, assets:
+    ["SHA256SUMS", ...["darwin-amd64", "darwin-arm64", "linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64"]
+      .map(target => `deepzora-${target}.${target.startsWith("windows") ? "zip" : "tar.gz"}`)]
+      .map(name => ({ name, size: 100, download_count: 0,
+        browser_download_url: `https://github.com/${repository}/releases/download/v1.2.3/${name}` })) };
+  const before = cliPointer(release, "1.2.3");
+  release.assets.reverse().forEach(asset => { asset.download_count = 99; });
+  release.assets.push({ name: "release-event.json" });
+  assert.deepEqual(cliPointer(release, "1.2.3"), before);
+  release.assets[0].browser_download_url = "https://github.com/esengine/DeepSeek-Reasonix/releases/download/v1.2.3/SHA256SUMS";
+  assert.throws(() => cliPointer(release, "1.2.3"));
+});
+
 function publicationFixture(t, latest = "v1.2.3") {
   const root = mkdtempSync(path.join(tmpdir(), "deepzora-latest-contract-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(path.join(root, "bin"));
+  mkdirSync(path.join(root, "scripts"));
   const { desktop, payloads } = desktopFixture();
-  const tag = desktop.tag_name;
-  const state = {
-    latest,
-    releases: { [tag]: { ...desktop, name: "Deepzora Desktop v1.2.3", body: "notes\n" } },
-    files: { [tag]: Object.fromEntries(desktop.assets.map(({ name }) => [name, payloads[`${tag}/${name}`]])) },
-  };
+  const names = ["SHA256SUMS", ...["darwin-amd64", "darwin-arm64", "linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64"]
+    .map(target => `deepzora-${target}.${target.startsWith("windows") ? "zip" : "tar.gz"}`)];
+  const state = { latest, releases: {}, files: {} };
+  for (const tag of ["v1.2.3", "desktop-v1.2.3"]) {
+    state.files[tag] = tag.startsWith("desktop") ? Object.fromEntries(desktop.assets.map(({ name }) => [name, payloads[`${tag}/${name}`]]))
+      : Object.fromEntries(names.map(name => [name, "fixture"]));
+    state.releases[tag] = { assets: tag.startsWith("desktop") ? desktop.assets : [], tag_name: tag, draft: false, prerelease: false,
+      name: tag.startsWith("desktop") ? "Deepzora Desktop v1.2.3" : "Deepzora CLI v1.2.3", body: "notes\n" };
+  }
   const statePath = path.join(root, "state.json");
   const save = () => writeFileSync(statePath, JSON.stringify(state));
   save();
@@ -40,7 +58,7 @@ const value = flag => args[args.indexOf(flag) + 1];
 const release = tag => ({ ...state.releases[tag], tag_name: tag,
   assets: Object.entries(state.files[tag] || {}).map(([name, content]) => ({ name, size: Buffer.byteLength(content),
     digest: state.releases[tag]?.assets.find(asset => asset.name === name)?.digest,
-    browser_download_url: state.releases[tag]?.assets.find(asset => asset.name === name)?.browser_download_url })) });
+    browser_download_url: tag.startsWith('desktop') ? state.releases[tag]?.assets.find(asset => asset.name === name)?.browser_download_url : 'https://github.com/SivanCola/deepzora/releases/download/' + tag + '/' + name })) });
 if (args[0] === 'api') {
   const endpoint = args[1];
   if (endpoint.includes('/git/ref/tags/')) console.log(JSON.stringify({object:{type:'commit',sha:'a'.repeat(40)}}));
@@ -57,7 +75,7 @@ if (args[0] === 'api') {
     fs.writeFileSync(output, files[name]);
   }
 } else if (args[0] === 'release' && args[1] === 'upload') {
-  if (args[2] !== 'desktop-v1.2.3') process.exit(92);
+  if (process.env.FAIL_DESKTOP_UPLOAD === 'true' && args[2].startsWith('desktop')) process.exit(92);
   state.files[args[2]][path.basename(args[3])] = fs.readFileSync(args[3], 'utf8');
   fs.writeFileSync(file, JSON.stringify(state));
 } else if (args[0] === 'release' && args[1] === 'edit' && args.includes('--latest')) {
@@ -75,16 +93,34 @@ if (args[0] === 'api') {
   };
 }
 
-test("promotion verifies Desktop alone, never uploads extra assets, and retries idempotently", t => {
+test("Desktop becomes Latest only after both updater documents are available, including on retry", t => {
   const f = publicationFixture(t);
   for (let attempt = 0; attempt < 2; attempt++) {
     const result = f.run();
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(f.read().latest, "desktop-v1.2.3");
-    assert.deepEqual(f.read().files, f.state.files);
+    const state = f.read();
+    assert.equal(state.latest, "desktop-v1.2.3");
+    const desktop = state.files[state.latest], cli = state.files["v1.2.3"];
+    assert.equal(desktop["latest.json"], cli["latest.json"]);
+    assert.equal(desktop["cli-latest.json"], cli["cli-latest.json"]);
+    assert.equal(JSON.parse(desktop["cli-latest.json"]).tag_name, "v1.2.3");
+    assert.equal(JSON.parse(desktop["cli-latest.json"]).assets.length, 7);
   }
-  assert.doesNotMatch(f.calls(), /"upload"|tags\/v1\.2\.3|cli-latest/);
   assert.equal(f.calls().match(/"edit"/g).length, 1);
+});
+
+test("incomplete or conflicting CLI metadata cannot move Latest", t => {
+  for (const conflict of [false, true]) {
+    const f = publicationFixture(t);
+    if (conflict) {
+      f.state.files["desktop-v1.2.3"]["cli-latest.json"] = "conflict";
+      f.save();
+    }
+    const result = f.run({ FAIL_DESKTOP_UPLOAD: String(!conflict) });
+    assert.notEqual(result.status, 0);
+    assert.equal(f.read().latest, "v1.2.3");
+    assert.doesNotMatch(f.calls(), /"edit"/);
+  }
 });
 
 test("incomplete, altered or non-final Desktop releases cannot move Latest", t => {
@@ -120,21 +156,12 @@ test("Desktop package recovery accepts promotion metadata while rejecting unexpe
   writeFileSync(path.join(candidate, "Deepzora.zip"), "package");
   const notes = path.join(f.root, "notes.md");
   writeFileSync(notes, "notes\n");
-  f.state.files["desktop-v1.2.3"] = { "Deepzora.zip": "package", "release-event.json": "event" };
+  f.state.files["desktop-v1.2.3"] = { "Deepzora.zip": "package", "cli-latest.json": "pointer" };
   f.save();
-  const run = (version = "1.2.3") => spawnSync("bash", [new URL("./publish-desktop-github-release.sh", import.meta.url).pathname,
-    `desktop-v${version}`, `v${version}`, "false", notes, candidate], { env: f.env, encoding: "utf8" });
+  const run = () => spawnSync("bash", [new URL("./publish-desktop-github-release.sh", import.meta.url).pathname,
+    "desktop-v1.2.3", "v1.2.3", "false", notes, candidate], { env: f.env, encoding: "utf8" });
   const recovered = run();
   assert.equal(recovered.status, 0, recovered.stderr);
-  f.state.releases["desktop-v0.0.10"] = { ...f.state.releases["desktop-v1.2.3"], tag_name: "desktop-v0.0.10", name: "Deepzora Desktop v0.0.10" };
-  f.state.files["desktop-v0.0.10"] = { "Deepzora.zip": "package", "cli-latest.json": "archived" };
-  f.state.files["desktop-v1.2.3"]["cli-latest.json"] = "unexpected";
-  f.save();
-  const historical = run("0.0.10");
-  assert.equal(historical.status, 0, historical.stderr);
-  assert.equal(f.read().files["desktop-v0.0.10"]["cli-latest.json"], "archived");
-  assert.match(run().stderr, /unexpected asset: cli-latest.json/);
-  delete f.state.files["desktop-v1.2.3"]["cli-latest.json"];
   f.state.files["desktop-v1.2.3"]["unexpected.zip"] = "unknown";
   f.save();
   const rejected = run();

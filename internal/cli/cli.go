@@ -73,16 +73,6 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 	if len(args) > 0 {
 		cmd = args[0]
 	}
-	// Handle discontinued commands before loading settings. The bundled
-	// executable must stay in sync with the signed Desktop app.
-	if cmd == "upgrade" || cmd == "update" {
-		if len(args) == 2 && (args[1] == "--help" || args[1] == "-h") {
-			fmt.Println(i18n.M.UpgradeRetired)
-			return 0
-		}
-		fmt.Fprintln(os.Stderr, i18n.M.UpgradeRetired)
-		return 2
-	}
 	if cmd == "--acp" {
 		cmd = "acp"
 	}
@@ -98,7 +88,8 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 		cmd = ""
 	}
 	doctorRepair := isDoctorRepairCommand(args)
-	if !doctorRepair {
+	// Reading the local team roster needs no project config or startup upgrades.
+	if !doctorRepair && cmd != "team" {
 		if cfg, err := config.Load(); err == nil {
 			if cfg.Language != "" {
 				i18n.DetectLanguage(cfg.Language)
@@ -149,6 +140,8 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 		return pluginCommand(rest)
 	case "preset":
 		return presetCommand(rest)
+	case "team":
+		return teamCommand(rest)
 	case "subagent":
 		configureCLIThemeFromConfigForTTYOutput()
 		return subagentCommand(rest)
@@ -173,6 +166,9 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 	case "review":
 		configureCLIThemeFromConfig()
 		return reviewCommand(rest)
+	case "upgrade", "update":
+		configureCLIThemeFromConfig()
+		return upgradeCommand(rest, version)
 	case "version":
 		// Detailed identity: version --verbose / --json. Top-level --version/-v
 		// stay single-line for script compatibility (Integration D/E).

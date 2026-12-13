@@ -164,6 +164,9 @@ func cliCompletionRootSpec() cliCompletionSpec {
 			completionSpec("doctor", []cliCompletionFlag{help}),
 		),
 		presetCompletionSpec(help),
+		completionSpec("team", []cliCompletionFlag{help},
+			completionSpec("list", []cliCompletionFlag{completionFlag("--json", cliCompletionNoValue), help}),
+		),
 		completionSpec("subagent", []cliCompletionFlag{help},
 			completionSpecWithAliases("list", []string{"ls"}, []cliCompletionFlag{completionFlag("--dir", cliCompletionPathValue), help}),
 			completionSpecWithAliases("create", []string{"new"}, append(subagentCompletionFlags(model, effort, help), completionFlag("--scope", cliCompletionStaticValue, "project", "global"))),
@@ -227,6 +230,9 @@ func cliCompletionRootSpec() cliCompletionSpec {
 		),
 		completionSpec("review", []cliCompletionFlag{
 			completionFlag("--base --commit --instructions", cliCompletionStaticValue), model, help,
+		}),
+		completionSpecWithAliases("upgrade", []string{"update"}, []cliCompletionFlag{
+			completionFlag("--check --force", cliCompletionNoValue), completionFlag("--channel", cliCompletionStaticValue), help,
 		}),
 		completionSpec("completion", []cliCompletionFlag{help},
 			completionSpec("bash", nil),

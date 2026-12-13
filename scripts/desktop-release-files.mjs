@@ -3,10 +3,9 @@ import { desktopAssets, desktopName, verifyNamedDownloads } from "./desktop-down
 
 export const repository = "SivanCola/deepzora";
 
-// These immutable releases predate the Desktop-only distribution. Keep their
-// historical metadata readable without allowing it on a new release.
-export function hasLegacyDistributions(version) {
-  return /^0\.0\.(?:[1-9]|10)$/.test(version);
+// These Desktop-only releases have v* compatibility tags without CLI assets.
+export function hasCLIDistribution(version) {
+  return version !== "0.0.11" && version !== "0.0.12";
 }
 
 export function publicAssets(release, tag) {
@@ -70,7 +69,7 @@ export function verifiedDesktopFiles(version, release, manifestBytes) {
   files.push(pointer);
   const allowed = new Set(files.map(file => file.name));
   allowed.add("release-event.json");
-  if (hasLegacyDistributions(version)) allowed.add("cli-latest.json");
+  if (hasCLIDistribution(version)) allowed.add("cli-latest.json");
   for (const name of assets.keys()) {
     if (!allowed.has(name)) throw new Error(`Unexpected Desktop release asset: ${name}`);
   }

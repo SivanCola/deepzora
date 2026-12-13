@@ -15,6 +15,7 @@ import {
   artifactNamespace,
   candidateId,
   desktopPlatforms,
+  distributionFiles,
   sealCandidate,
   sealedNotesPath,
   verifyCandidate,
@@ -24,6 +25,10 @@ function fixture(t, version = "1.2.3") {
   const root = mkdtempSync(path.join(tmpdir(), "deepzora-candidate-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(path.join(root, "desktop"));
+  for (const file of distributionFiles(version)) {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), file);
+  }
   for (const platform of desktopPlatforms) {
     const source = path.join(root, "staging");
     mkdirSync(source);
@@ -86,10 +91,22 @@ test("seals and verifies a complete immutable candidate", t => {
   assert.doesNotThrow(() => verifyCandidate(root, record, new Date("2026-01-02T00:00:00Z")));
 });
 
-test("sealing rejects packages outside Desktop and its evidence", t => {
+test("sealing requires the complete CLI, Homebrew and versioned npm matrix", t => {
+  assert.equal(distributionFiles("0.0.13").length, 15);
+  assert.deepEqual(distributionFiles("0.0.12"), []);
+  assert.deepEqual(distributionFiles("0.0.11"), []);
+  for (const file of ["cli/SHA256SUMS", "cli/deepzora.rb", "cli/deepzora-linux-arm64.tar.gz",
+    "npm/sivancola-deepzora-1.2.3.tgz", "npm/sivancola-deepzora-cli-win32-x64-1.2.3.tgz"]) {
+    const root = fixture(t);
+    rmSync(path.join(root, file));
+    assert.throws(() => sealCandidate(root, metadata), /missing distribution files/);
+  }
+});
+
+test("sealing rejects unapproved files on all surfaces", t => {
   for (const group of ["npm", "cli", "desktop/unknown"]) {
     const root = fixture(t);
-    mkdirSync(path.join(root, group));
+    mkdirSync(path.join(root, group), { recursive: true });
     writeFileSync(path.join(root, group, "extra"), "unapproved");
     assert.throws(() => sealCandidate(root, metadata), /unexpected candidate payload/);
   }

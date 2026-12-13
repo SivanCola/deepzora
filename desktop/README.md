@@ -253,8 +253,8 @@ settings offer verification without starting a session.
 
 ## Releases & auto-update
 
-Desktop releases use `desktop-v<semver>`. From v0.0.11 the plain `v*` tag links
-older clients to the Desktop release. Bundled tools update with the app.
+Desktop releases use `desktop-v<semver>`. Bundled tools update with the app.
+Plain `v*` tags identify CLI releases except for the v0.0.11 and v0.0.12 compatibility tags.
 Prepare and publish a sealed candidate from protected `main`, following the
 [candidate workflow](../docs/RELEASE_CANDIDATES.md). Native runners build and
 accept each platform's signed packages before maintainer approval. Publication

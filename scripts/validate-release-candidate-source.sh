@@ -24,7 +24,7 @@ git merge-base --is-ancestor "$candidate" "$main_sha" || {
 	exit 1
 }
 
-for tag in "v$version" "desktop-v$version"; do
+for tag in "v$version" "npm-v$version" "desktop-v$version"; do
 	if [ "$purpose" = release ] && git show-ref --verify --quiet "refs/tags/$tag"; then
 		echo "candidate preparation refuses existing release tag: $tag" >&2
 		exit 1

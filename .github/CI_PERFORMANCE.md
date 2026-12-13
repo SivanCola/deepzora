@@ -169,8 +169,8 @@ qualification. A green gate still does not prove offline heap-retainer attributi
 The successful candidate signing preflight hands its full native matrix to the
 desktop publisher. The publisher revalidates authorization, candidate identity,
 signing contract and cache/docs guards, then verifies and publishes the same
-signed bytes without rebuilding or signing them again. After the Desktop release passes
-public checks, the workflow mirrors the files to R2 and verifies both website languages.
+signed bytes without rebuilding or signing them again. CLI and npm publication
+still wait for the entire preflight; no public surface starts early.
 
 Each platform bundle binds file sizes and SHA-256 hashes to candidate/control
 SHAs, version, tag, channel, signing fingerprint, run, invocation and producer

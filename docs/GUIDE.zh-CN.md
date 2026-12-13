@@ -18,6 +18,7 @@ Provider 模型能力元数据见
 - [Desktop 设置中心展示与交互标准](./SETTINGS_UI_STANDARD.zh-CN.md)
 - [计费与展示币种](./BILLING.zh-CN.md)
 - [CLI 命令参考](./CLI.zh-CN.md)
+- [团队快速开始，创建成员、组建群聊和共享记忆](./TEAM.zh-CN.md#快速开始)
 - [环境变量](#环境变量)
 - [配置路径](./CONFIG_PATHS.zh-CN.md)
 - [思考语言](./REASONING_LANGUAGE.zh-CN.md)

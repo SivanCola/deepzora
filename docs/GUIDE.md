@@ -17,6 +17,7 @@ Provider model capability metadata is documented in
 - [Configuration](#configuration)
 - [Billing and display currency](./BILLING.md)
 - [CLI reference](./CLI.md)
+- [Team quick start — create members, open a group and share memory](./TEAM.md#quick-start)
 - [Environment variables](#environment-variables)
 - [Configuration paths](./CONFIG_PATHS.md)
 - [Reasoning language](./REASONING_LANGUAGE.md)

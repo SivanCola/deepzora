@@ -3,6 +3,21 @@ set -euo pipefail
 
 root="${1:-$(git rev-parse --show-toplevel)}"
 required=(
+	.github/workflows/release.yml
+	.github/workflows/release-npm.yml
+	npm/publish-candidate.mjs
+	npm/publish.mjs
+	npm/build.mjs
+	npm/publish.test.mjs
+	scripts/decide-cli-release-publication.sh
+	scripts/resolve-cli-release.sh
+	scripts/resolve-npm-release.sh
+	npm/deepzora/package.json
+	npm/deepzora/bin/deepzora.js
+	scripts/build-release-cli-candidate.mjs
+	scripts/build-web-ui.mjs
+	scripts/finalize-npm-official-release.mjs
+	scripts/publish-homebrew-cask.mjs
 	.github/actions/setup-certum/action.yml
 	.github/workflows/release-candidate.yml
 	.github/workflows/release-candidate-verify.yml
@@ -71,6 +86,10 @@ for file in \
 done
 
 node --check "$root/scripts/release-candidate.mjs"
+node --check "$root/scripts/build-release-cli-candidate.mjs"
+node --check "$root/npm/publish-candidate.mjs"
+node --check "$root/scripts/finalize-npm-official-release.mjs"
+node --check "$root/scripts/publish-homebrew-cask.mjs"
 node --check "$root/scripts/release-r2-mirror.mjs"
 node --check "$root/scripts/release-website-deploy.mjs"
 node --check "$root/website/release.mjs"

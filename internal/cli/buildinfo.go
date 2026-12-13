@@ -143,7 +143,7 @@ func (b BuildInfo) withDefaults() BuildInfo {
 	// Commit may fall back to the embedded VCS revision from `go build` when
 	// ldflags were not set (local `go run` / untagged builds). Build time must
 	// NOT use vcs.time — that is commit timestamp, not the binary's build clock.
-	// Desktop packaging and the Makefile inject buildTimeUTC explicitly.
+	// Official release/npm/desktop/Makefile paths inject buildTimeUTC explicitly.
 	if strings.TrimSpace(b.GitCommit) == "" {
 		if rev, ok := buildSetting("vcs.revision"); ok {
 			b.GitCommit = shortGitRevision(rev)

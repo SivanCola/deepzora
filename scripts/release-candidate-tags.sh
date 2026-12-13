@@ -12,9 +12,11 @@ operation="$2"
 version="$3"
 source_sha="$4"
 remote="${RELEASE_REMOTE:-origin}"
-# Old updaters require /releases/tag/vX.Y.Z/ even though every binary is
-# hosted by desktop-vX.Y.Z. Give the source tag a link to the actual release.
-tags=("v$version" "desktop-v$version")
+if [[ "$version" = 0.0.11 || "$version" = 0.0.12 ]]; then
+	echo "v$version is reserved for an existing Desktop-only release" >&2
+	exit 1
+fi
+tags=("v$version" "npm-v$version" "desktop-v$version")
 refs=()
 for tag in "${tags[@]}"; do refs+=("refs/tags/$tag" "refs/tags/$tag^{}"); done
 
@@ -26,12 +28,12 @@ observe() {
 		oid="$(awk -v ref="refs/tags/$tag" '$2 == ref { print $1 }' <<<"$listing")"
 		peeled="$(awk -v ref="refs/tags/$tag^{}" '$2 == ref { print $1 }' <<<"$listing")"
 		if [ -n "$oid" ]; then
-			if [ "$tag" = "desktop-v$version" ] && [ -n "$peeled" ]; then
-				echo "desktop release tag must point directly to a commit" >&2
+			if [ -n "$peeled" ]; then
+				echo "release tag must point directly to a commit: $tag" >&2
 				return 1
 			fi
 			present=$((present + 1))
-			test "${peeled:-$oid}" = "$source_sha" || {
+			test "$oid" = "$source_sha" || {
 				echo "release tag content conflict: $tag" >&2
 				return 1
 			}
@@ -50,22 +52,10 @@ if [ "$operation" = publish ] && [ "$present" -ne 0 ]; then
 fi
 if [ "$stage" = activate ] && [ "$present" -eq 0 ]; then
 	git cat-file -e "$source_sha^{commit}"
-	source_time="$(git show -s --format=%ct "$source_sha")"
-	notes_tag="$(git mktag <<EOF
-object $source_sha
-type commit
-tag v$version
-tagger Deepzora release workflow <github-actions[bot]@users.noreply.github.com> $source_time +0000
-
-Deepzora Desktop v$version
-
-Release notes and downloads / 发布说明与下载
-https://github.com/SivanCola/deepzora/releases/tag/desktop-v$version
-EOF
-)"
 	git push --atomic "$remote" \
-		"$notes_tag:refs/tags/v$version" \
-		"$source_sha:refs/tags/desktop-v$version"
+		"$source_sha:refs/tags/${tags[0]}" \
+		"$source_sha:refs/tags/${tags[1]}" \
+		"$source_sha:refs/tags/${tags[2]}"
 	observe
 	test "$present" -eq "${#tags[@]}"
 fi

@@ -6,13 +6,13 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { verifyIdentity } from "./verify-release-tag-identity.mjs";
 
-const rule = { id: 1, target: "tag", enforcement: "active", current_user_can_bypass: "always", conditions: { ref_name: { include: ["refs/tags/v*", "refs/tags/desktop-v*"], exclude: [] } }, rules: [{ type: "creation" }, { type: "update" }, { type: "deletion" }] };
+const rule = { id: 1, target: "tag", enforcement: "active", current_user_can_bypass: "always", conditions: { ref_name: { include: ["refs/tags/v*", "refs/tags/npm-v*", "refs/tags/desktop-v*"], exclude: [] } }, rules: [{ type: "creation" }, { type: "update" }, { type: "deletion" }] };
 const fixture = () => ({ actor: { login: "publisher", id: 42, type: "User" }, repo: { full_name: "SivanCola/deepzora", permissions: { push: true } }, rulesets: [structuredClone(rule)], expectedActor: "publisher", version: "1.2.3" });
 
 test("authorized identity, unrelated rules, and immutable-only restrictions", () => {
   assert.equal(verifyIdentity(fixture()).actorID, "42");
   const input = fixture();
-  input.rulesets.push({ ...rule, id: 2, current_user_can_bypass: "never", conditions: { ref_name: { include: ["refs/tags/unrelated-*", "refs/tags/npm-v*"], exclude: [] } } });
+  input.rulesets.push({ ...rule, id: 2, current_user_can_bypass: "never", conditions: { ref_name: { include: ["refs/tags/unrelated-*"], exclude: [] } } });
   assert.deepEqual(verifyIdentity(input).rulesets, [1]);
   input.rulesets[0].rules = [{ type: "update" }, { type: "deletion" }];
   input.rulesets[0].current_user_can_bypass = "never";
@@ -67,7 +67,7 @@ console.log(JSON.stringify(responses[args.at(-1)]));
 test("workflow binds preflight and activation to the same credential without checkout fallback", () => {
   const workflow = readFileSync(".github/workflows/release-promote.yml", "utf8");
   const preflight = workflow.split("\n  authorize:")[0];
-  const activate = workflow.split("\n  activate:")[1].split("\n  desktop:")[0];
+  const activate = workflow.split("\n  activate:")[1].split("\n  cli:")[0];
   assert.match(preflight, /id: identity/);
   assert.match(preflight, /secrets.RELEASE_TAG_TOKEN/);
   assert.match(activate, /secrets.RELEASE_TAG_TOKEN/);
