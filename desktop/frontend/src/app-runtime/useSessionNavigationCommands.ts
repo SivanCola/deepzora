@@ -97,8 +97,8 @@ export function useSessionNavigationCommands(input: SessionNavigationCommandsInp
     const target = blankSessionTarget();
     await openBlankSession(target.scope, target.workspaceRoot);
   });
-  const startInitialConversation = useCommittedCommand(async () => {
-    if (activeTab?.session) { input.enterConversation(); return; }
+  const startInitialConversation = useCommittedCommand(async (whenActive: "resume" | "new" = "resume") => {
+    if (whenActive === "resume" && activeTab?.session) { input.enterConversation(); return; }
     const target = blankSessionTarget();
     await openBlankSession(target.scope, target.workspaceRoot, true);
   });

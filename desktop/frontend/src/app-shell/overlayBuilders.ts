@@ -73,7 +73,7 @@ export function buildOverlayHostProps(input: {
           if (target.kind === "agent") void navigation.handleOpenTeamAgent(target.id, target.delivery);
           else navigation.handleOpenTeamGroup(target.id, target.delivery);
         },
-        onOnboardingStart: navigation.startInitialConversation },
+        onOnboardingStart: () => navigation.startInitialConversation("new") },
     } : undefined,
     palette: shell.paletteOpen ? {
       view: { open: true, items: input.paletteItems, placeholder: t("palette.placeholder"), emptyText: t("palette.empty") },

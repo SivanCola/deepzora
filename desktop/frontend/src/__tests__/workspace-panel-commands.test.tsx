@@ -31,7 +31,7 @@ function Probe({ workspace, visible, sessionId }: { workspace: string; visible: 
     globalWorkspace: workspace === "" || workspace === globalRoot,
     availableWidth: 800, clampTreeWidth: (width) => width, setTreeWidth, t: (key: string) => key } as never);
   navigation = useSessionNavigationCommands({
-    activeTab: { id: "fixture", scope: workspace === globalRoot ? "global" : "project", workspaceRoot: workspace },
+    activeTab: { id: "fixture", session: visible ? { hostId: "local", sessionId } : undefined, scope: workspace === globalRoot ? "global" : "project", workspaceRoot: workspace },
     closeTransientOverlays: closeOverlays, clearImDetail: () => {}, prepareBlankWorkspace: commands.prepareBlankWorkspace,
     enterConversation: () => {},
     beginNavigationSurface: () => {}, settleNavigationSurface: () => {}, cancelNavigationSurface: () => {},
@@ -167,6 +167,13 @@ try {
   await act(async () => navigation.startInitialConversation());
   assert.equal(loadWorkspacePanelOpen(globalRoot), true, "onboarding completion preserves an explicitly open layout");
   assert.equal(useLayoutStore.getState().workspacePanelOpen, true);
+  await paint(globalRoot, true, "existing-conversation");
+  const intentBeforeSetup = intent;
+  await act(async () => navigation.startInitialConversation());
+  assert.equal(intent, intentBeforeSetup, "ordinary welcome action can return to the existing session");
+  await act(async () => navigation.startInitialConversation("new"));
+  assert.equal(intent, intentBeforeSetup + 1, "starting with a newly verified model cannot silently resume the old session");
+  assert.equal(loadWorkspacePanelOpen(globalRoot), true, "new conversation after setup preserves layout");
   await act(async () => navigation.openBlankSession("global", globalRoot));
   assert.deepEqual(creationTarget, { scope: "global", workspaceRoot: "" }, "global formal creation uses the empty root contract");
   assert.ok(navigationRequest, "local new-session navigates to its formal identity");
