@@ -303,7 +303,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "AddPermissionRule",
       "owner": "App.AddPermissionRule",
       "params": [
@@ -324,12 +324,12 @@
         "resolver": "App.AddPermissionRule"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "AddProviderConnection",
       "owner": "App.AddProviderConnection",
       "params": [
@@ -357,12 +357,12 @@
         "resolver": "App.AddProviderConnection"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "AddProviderConnectionWithOptions",
       "owner": "App.AddProviderConnectionWithOptions",
       "params": [
@@ -398,12 +398,12 @@
         "resolver": "App.AddProviderConnectionWithOptions"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "AddProviderConnectionWithURL",
       "owner": "App.AddProviderConnectionWithURL",
       "params": [
@@ -435,12 +435,12 @@
         "resolver": "App.AddProviderConnectionWithURL"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_presets.go",
       "name": "AddProviderPresetAccess",
       "owner": "App.AddProviderPresetAccess",
       "params": [
@@ -464,7 +464,7 @@
         "resolver": "App.AddProviderPresetAccess"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_presets.go"
       ]
     },
     {
@@ -1822,7 +1822,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "ClearProviderKey",
       "owner": "App.ClearProviderKey",
       "params": [
@@ -1839,7 +1839,7 @@
         "resolver": "App.ClearProviderKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
@@ -3276,7 +3276,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_catalog.go",
       "name": "FetchAllProviderModelCatalogs",
       "owner": "App.FetchAllProviderModelCatalogs",
       "params": [
@@ -3309,12 +3309,12 @@
         "resolver": "App.FetchAllProviderModelCatalogs"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_catalog.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_catalog.go",
       "name": "FetchProviderModelCatalog",
       "owner": "App.FetchProviderModelCatalog",
       "params": [
@@ -3339,7 +3339,7 @@
         "resolver": "App.FetchProviderModelCatalog"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_catalog.go"
       ]
     },
     {
@@ -8461,7 +8461,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_runtime.go",
       "name": "ReloadRuntime",
       "owner": "App.ReloadRuntime",
       "params": [
@@ -8478,12 +8478,12 @@
         "resolver": "App.ReloadRuntime"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_runtime.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "ReloadSettings",
       "owner": "App.ReloadSettings",
       "params": [],
@@ -8494,7 +8494,7 @@
         "resolver": "App.ReloadSettings"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -8603,7 +8603,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "RemovePermissionRule",
       "owner": "App.RemovePermissionRule",
       "params": [
@@ -8624,7 +8624,7 @@
         "resolver": "App.RemovePermissionRule"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -8822,7 +8822,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "RenameProviderConnections",
       "owner": "App.RenameProviderConnections",
       "params": [
@@ -8846,7 +8846,7 @@
         "resolver": "App.RenameProviderConnections"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
@@ -9182,7 +9182,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_presets.go",
       "name": "ResetProviderPresetAccess",
       "owner": "App.ResetProviderPresetAccess",
       "params": [
@@ -9199,7 +9199,7 @@
         "resolver": "App.ResetProviderPresetAccess"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_presets.go"
       ]
     },
     {
@@ -10834,7 +10834,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "SaveProvider",
       "owner": "App.SaveProvider",
       "params": [
@@ -10852,12 +10852,12 @@
         "resolver": "App.SaveProvider"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "SaveProviderKey",
       "owner": "App.SaveProviderKey",
       "params": [
@@ -10881,12 +10881,12 @@
         "resolver": "App.SaveProviderKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_catalog.go",
       "name": "SaveProviderModelCatalogs",
       "owner": "App.SaveProviderModelCatalogs",
       "params": [
@@ -10913,12 +10913,12 @@
         "resolver": "App.SaveProviderModelCatalogs"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_catalog.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "SaveProviderWithKey",
       "owner": "App.SaveProviderWithKey",
       "params": [
@@ -10943,7 +10943,7 @@
         "resolver": "App.SaveProviderWithKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
@@ -11993,7 +11993,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetAgentParams",
       "owner": "App.SetAgentParams",
       "params": [
@@ -12014,7 +12014,7 @@
         "resolver": "App.SetAgentParams"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -12093,7 +12093,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetCompactRatio",
       "owner": "App.SetCompactRatio",
       "params": [
@@ -12110,7 +12110,7 @@
         "resolver": "App.SetCompactRatio"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -12155,7 +12155,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "SetConnectionKey",
       "owner": "App.SetConnectionKey",
       "params": [
@@ -12179,12 +12179,12 @@
         "resolver": "App.SetConnectionKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetDefaultModel",
       "owner": "App.SetDefaultModel",
       "params": [
@@ -12201,12 +12201,12 @@
         "resolver": "App.SetDefaultModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetDefaultToolApprovalMode",
       "owner": "App.SetDefaultToolApprovalMode",
       "params": [
@@ -12223,7 +12223,7 @@
         "resolver": "App.SetDefaultToolApprovalMode"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -12556,7 +12556,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetMaxParallelWriters",
       "owner": "App.SetMaxParallelWriters",
       "params": [
@@ -12573,12 +12573,12 @@
         "resolver": "App.SetMaxParallelWriters"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetMaxSubagentConcurrency",
       "owner": "App.SetMaxSubagentConcurrency",
       "params": [
@@ -12595,12 +12595,12 @@
         "resolver": "App.SetMaxSubagentConcurrency"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetMaxSubagentDepth",
       "owner": "App.SetMaxSubagentDepth",
       "params": [
@@ -12617,7 +12617,7 @@
         "resolver": "App.SetMaxSubagentDepth"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -12701,7 +12701,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetNetwork",
       "owner": "App.SetNetwork",
       "params": [
@@ -12719,12 +12719,12 @@
         "resolver": "App.SetNetwork"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetPermissionMode",
       "owner": "App.SetPermissionMode",
       "params": [
@@ -12741,7 +12741,7 @@
         "resolver": "App.SetPermissionMode"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -12784,7 +12784,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetPlannerModel",
       "owner": "App.SetPlannerModel",
       "params": [
@@ -12801,7 +12801,7 @@
         "resolver": "App.SetPlannerModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -12906,7 +12906,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "SetProviderKey",
       "owner": "App.SetProviderKey",
       "params": [
@@ -12930,12 +12930,12 @@
         "resolver": "App.SetProviderKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "SetProviderWebSearch",
       "owner": "App.SetProviderWebSearch",
       "params": [
@@ -12959,12 +12959,12 @@
         "resolver": "App.SetProviderWebSearch"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetReasoningLanguage",
       "owner": "App.SetReasoningLanguage",
       "params": [
@@ -12981,12 +12981,12 @@
         "resolver": "App.SetReasoningLanguage"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSandbox",
       "owner": "App.SetSandbox",
       "params": [
@@ -13022,7 +13022,7 @@
         "resolver": "App.SetSandbox"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -13219,7 +13219,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSubagentEffort",
       "owner": "App.SetSubagentEffort",
       "params": [
@@ -13236,12 +13236,12 @@
         "resolver": "App.SetSubagentEffort"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSubagentModel",
       "owner": "App.SetSubagentModel",
       "params": [
@@ -13258,12 +13258,12 @@
         "resolver": "App.SetSubagentModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSubagentProfileEffort",
       "owner": "App.SetSubagentProfileEffort",
       "params": [
@@ -13284,12 +13284,12 @@
         "resolver": "App.SetSubagentProfileEffort"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSubagentProfileModel",
       "owner": "App.SetSubagentProfileModel",
       "params": [
@@ -13310,7 +13310,7 @@
         "resolver": "App.SetSubagentProfileModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -13394,7 +13394,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetVisionModel",
       "owner": "App.SetVisionModel",
       "params": [
@@ -13411,7 +13411,7 @@
         "resolver": "App.SetVisionModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {

@@ -170,10 +170,10 @@
     }
   },
   "AddPermissionRule": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.AddPermissionRule",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -185,10 +185,10 @@
     }
   },
   "AddProviderConnection": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.AddProviderConnection",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -201,10 +201,10 @@
     }
   },
   "AddProviderConnectionWithOptions": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.AddProviderConnectionWithOptions",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -219,10 +219,10 @@
     }
   },
   "AddProviderConnectionWithURL": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.AddProviderConnectionWithURL",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -236,10 +236,10 @@
     }
   },
   "AddProviderPresetAccess": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_presets.go",
     "owner": "App.AddProviderPresetAccess",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_presets.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -986,10 +986,10 @@
     }
   },
   "ClearProviderKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.ClearProviderKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1764,10 +1764,10 @@
     }
   },
   "FetchAllProviderModelCatalogs": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_catalog.go",
     "owner": "App.FetchAllProviderModelCatalogs",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_catalog.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1778,10 +1778,10 @@
     }
   },
   "FetchProviderModelCatalog": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_catalog.go",
     "owner": "App.FetchProviderModelCatalog",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_catalog.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4532,10 +4532,10 @@
     }
   },
   "ReloadRuntime": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_runtime.go",
     "owner": "App.ReloadRuntime",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_runtime.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4546,10 +4546,10 @@
     }
   },
   "ReloadSettings": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.ReloadSettings",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -4615,10 +4615,10 @@
     }
   },
   "RemovePermissionRule": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.RemovePermissionRule",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4744,10 +4744,10 @@
     }
   },
   "RenameProviderConnections": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.RenameProviderConnections",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4946,10 +4946,10 @@
     }
   },
   "ResetProviderPresetAccess": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_presets.go",
     "owner": "App.ResetProviderPresetAccess",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_presets.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5820,10 +5820,10 @@
     }
   },
   "SaveProvider": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.SaveProvider",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5834,10 +5834,10 @@
     }
   },
   "SaveProviderKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.SaveProviderKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5849,10 +5849,10 @@
     }
   },
   "SaveProviderModelCatalogs": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_catalog.go",
     "owner": "App.SaveProviderModelCatalogs",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_catalog.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5863,10 +5863,10 @@
     }
   },
   "SaveProviderWithKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.SaveProviderWithKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6391,10 +6391,10 @@
     }
   },
   "SetAgentParams": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetAgentParams",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6450,10 +6450,10 @@
     }
   },
   "SetCompactRatio": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetCompactRatio",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6481,10 +6481,10 @@
     }
   },
   "SetConnectionKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.SetConnectionKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6496,10 +6496,10 @@
     }
   },
   "SetDefaultModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetDefaultModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6510,10 +6510,10 @@
     }
   },
   "SetDefaultToolApprovalMode": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetDefaultToolApprovalMode",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6725,10 +6725,10 @@
     }
   },
   "SetMaxParallelWriters": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetMaxParallelWriters",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6739,10 +6739,10 @@
     }
   },
   "SetMaxSubagentConcurrency": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetMaxSubagentConcurrency",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6753,10 +6753,10 @@
     }
   },
   "SetMaxSubagentDepth": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetMaxSubagentDepth",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6811,10 +6811,10 @@
     }
   },
   "SetNetwork": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetNetwork",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6825,10 +6825,10 @@
     }
   },
   "SetPermissionMode": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetPermissionMode",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6856,10 +6856,10 @@
     }
   },
   "SetPlannerModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetPlannerModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6929,10 +6929,10 @@
     }
   },
   "SetProviderKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.SetProviderKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6944,10 +6944,10 @@
     }
   },
   "SetProviderWebSearch": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.SetProviderWebSearch",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6959,10 +6959,10 @@
     }
   },
   "SetReasoningLanguage": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetReasoningLanguage",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6973,10 +6973,10 @@
     }
   },
   "SetSandbox": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSandbox",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7106,10 +7106,10 @@
     }
   },
   "SetSubagentEffort": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSubagentEffort",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7120,10 +7120,10 @@
     }
   },
   "SetSubagentModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSubagentModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7134,10 +7134,10 @@
     }
   },
   "SetSubagentProfileEffort": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSubagentProfileEffort",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7149,10 +7149,10 @@
     }
   },
   "SetSubagentProfileModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSubagentProfileModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7208,10 +7208,10 @@
     }
   },
   "SetVisionModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetVisionModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
