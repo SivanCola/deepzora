@@ -2,6 +2,8 @@
 
 import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
+import { packageNames as packages } from "../npm/trusted-publishing.mjs";
+import { compareDistTagVersions } from "../npm/publish.mjs";
 
 const version = process.argv[2];
 const expectedSha = process.env.EXPECTED_SHA || "";
@@ -19,13 +21,6 @@ if (!Number.isSafeInteger(verifyDelayMs) || verifyDelayMs < 0) {
 if (!Number.isSafeInteger(verifyAttempts) || verifyAttempts < 1) {
   throw new Error("NPM_TAG_VERIFY_ATTEMPTS must be a positive integer");
 }
-
-const packages = [
-  "@sivancola/deepzora",
-  "@sivancola/deepzora-cli-darwin-arm64", "@sivancola/deepzora-cli-darwin-x64",
-  "@sivancola/deepzora-cli-linux-arm64", "@sivancola/deepzora-cli-linux-x64",
-  "@sivancola/deepzora-cli-win32-arm64", "@sivancola/deepzora-cli-win32-x64",
-];
 
 const OFFICIAL_ALIASES = ["latest"];
 
@@ -66,7 +61,7 @@ async function waitForOfficialAliases(name) {
   let tags = {};
   for (let attempt = 1; attempt <= verifyAttempts; attempt += 1) {
     tags = distTags(name);
-    if (OFFICIAL_ALIASES.every((tag) => tags[tag] === version)) return tags;
+    if (OFFICIAL_ALIASES.every(tag => compareDistTagVersions(tag, version, tags[tag]) <= 0)) return tags;
     if (attempt < verifyAttempts) await delay(verifyDelayMs);
   }
   const actual = OFFICIAL_ALIASES
@@ -97,7 +92,8 @@ for (const name of packages) {
 for (const name of packages) {
   const before = distTags(name);
   for (const tag of OFFICIAL_ALIASES) {
-    if (before[tag] === version) continue;
+    // Recovering a historical immutable version must never roll latest back.
+    if (compareDistTagVersions(tag, version, before[tag]) <= 0) continue;
     execFileSync("npm", ["dist-tag", "add", `${name}@${version}`, tag], { stdio: "inherit" });
   }
   const tags = await waitForOfficialAliases(name);

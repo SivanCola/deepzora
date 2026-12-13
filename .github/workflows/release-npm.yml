@@ -1,5 +1,7 @@
 name: Release npm
-'on':
+run-name: Request npm recovery for ${{ inputs.tag }}
+
+on:
   workflow_dispatch:
     inputs:
       channel:
@@ -7,212 +9,44 @@ name: Release npm
         required: true
         default: stable
         type: choice
-        options:
-        - stable
+        options: [stable]
       base_version:
         description: Stable version to recover exactly
         required: true
         type: string
       tag:
-        description: 'stable: existing npm tag to publish (for example npm-v0.0.13)'
+        description: Existing npm tag to recover (for example npm-v0.0.13)
         required: true
         type: string
-  workflow_call:
-    inputs:
-      channel:
-        description: Publish channel selected by the approved release orchestrator
-        required: true
-        type: string
-      base_version:
-        description: Version to publish
-        required: true
-        type: string
-      tag:
-        description: Existing npm tag to check out for stable publication
-        required: true
-        type: string
-      approved_cli_tag:
-        description: Stable CLI tag recorded by the approved orchestrator
-        required: true
-        type: string
-      approved_sha:
-        description: Immutable commit recorded by the approved orchestrator
-        required: true
-        type: string
-      orchestrated:
-        description: True only when called by an approved release orchestrator
-        required: false
-        default: false
-        type: boolean
-      orchestrator:
-        description: Trusted release orchestrator
-        required: false
-        default: stable
-        type: string
-      candidate_artifact_name:
-        description: Same-run artifact containing a verified sealed release candidate
-        required: false
-        default: ''
-        type: string
-      candidate_verified:
-        description: Protected Stable preflight verified candidate provenance and bytes
-        required: false
-        default: false
-        type: boolean
+
+# Keep the existing manual entry point without granting a second workflow
+# publishing rights. Only release-promote.yml can request the npm identity.
 permissions:
   contents: read
-concurrency:
-  group: release-npm-stable
-  cancel-in-progress: false
+  actions: write
+
 jobs:
-  orchestration-guard:
-    name: verify approved orchestrator
-    if: ${{ inputs.orchestrated }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      with:
-        fetch-depth: 0
-        ref: ${{ github.sha }}
-    - name: Verify caller and approved release ref
-      env:
-        ACTUAL_CALLER_WORKFLOW_REF: ${{ github.workflow_ref }}
-        EXPECTED_CALLER_WORKFLOW_REF: ${{ format('{0}/.github/workflows/release-{1}.yml@{2}', github.repository, inputs.orchestrator, github.ref) }}
-        CALLER_EVENT_NAME: ${{ github.event_name }}
-        CALLER_REF: ${{ github.ref }}
-        CALLER_REF_PROTECTED: ${{ github.ref_protected }}
-        CALLER_WORKFLOW_SHA: ${{ github.workflow_sha }}
-        CALLER_SHA: ${{ github.sha }}
-        APPROVED_CLI_TAG: ${{ inputs.approved_cli_tag }}
-        APPROVED_SHA: ${{ inputs.approved_sha }}
-        APPROVED_CHANNEL: ${{ inputs.orchestrator == 'promote' && 'stable' || inputs.orchestrator }}
-        RELEASE_TAG: ${{ inputs.tag }}
-        VERIFY_RELEASE_CHECKOUT: false
-      run: |
-        bash scripts/verify-release-authorization.sh
-        bash scripts/verify-release-tag.sh
-        if [ -n "${{ inputs.candidate_artifact_name }}" ] && [ "${{ inputs.candidate_verified }}" != "true" ]; then
-          echo "::error::prepared npm packages require verified candidate provenance"
-          exit 1
-        fi
-  release-gate:
-    name: approve standalone npm release
-    if: ${{ !inputs.orchestrated }}
-    runs-on: ubuntu-latest
-    environment: release
-    steps:
-    - env:
-        RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-      run: echo "Approved standalone npm release $RELEASE_TAG"
-  cache-guard:
-    name: cache hit guard
-    needs:
-    - orchestration-guard
-    - release-gate
-    if: ${{ always() && !cancelled() && ((inputs.orchestrated && needs.orchestration-guard.result == 'success') || (!inputs.orchestrated && needs.release-gate.result
-      == 'success')) }}
+  request:
+    name: request npm-only recovery on protected main
+    if: github.repository == 'SivanCola/deepzora' && github.ref == 'refs/heads/main' && github.ref_protected
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      with:
-        ref: ${{ inputs.approved_sha || inputs.tag || github.ref }}
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-      if: ${{ !inputs.candidate_verified }}
-      with:
-        go-version-file: go.mod
-        cache: true
-    - if: ${{ !inputs.candidate_verified }}
-      run: ./scripts/cache-guard.sh
-    - name: Verify embedded documentation identity
-      if: ${{ !inputs.candidate_verified }}
-      env:
-        DOCS_BUILD_VERSION: v${{ inputs.base_version }}
-        DOCS_SOURCE_REVISION: ${{ inputs.approved_sha }}
-      run: |
-        revision="$DOCS_SOURCE_REVISION"
-        if [ -z "$revision" ]; then revision="$(git rev-parse HEAD)"; fi
-        bash scripts/verify-embedded-docs.sh "$DOCS_BUILD_VERSION" "$revision"
-  npm:
-    name: publish npm packages
-    needs: cache-guard
-    if: ${{ always() && !cancelled() && needs.cache-guard.result == 'success' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      with:
-        ref: ${{ inputs.approved_sha || inputs.tag || github.ref }}
-    - name: Load approved npm publication control plane
-      env:
-        RECOVERY_CONTROL_SHA: ${{ github.workflow_sha }}
-      run: |
-        set -euo pipefail
-        git fetch --no-tags --depth=1 origin "$RECOVERY_CONTROL_SHA"
-        git restore --source="$RECOVERY_CONTROL_SHA" -- \
-          npm/publish.mjs \
-          npm/publish-candidate.mjs \
-          scripts/finalize-npm-official-release.mjs
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-      if: ${{ inputs.candidate_artifact_name == '' }}
-      with:
-        go-version-file: go.mod
-        cache: true
-    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-      with:
-        node-version-file: .node-version
-        registry-url: https://registry.npmjs.org
-    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
-      if: ${{ inputs.candidate_artifact_name == '' }}
-      with:
-        version: 10.34.5
-    - name: Download sealed release candidate
-      if: ${{ inputs.candidate_artifact_name != '' }}
-      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-      with:
-        name: ${{ inputs.candidate_artifact_name }}
-        path: ${{ runner.temp }}/release-candidate
-    - name: Resolve version
-      id: ver
-      env:
-        EVENT_NAME: ${{ github.event_name }}
-        IN_ORCHESTRATED: ${{ inputs.orchestrated }}
-        IN_CHANNEL: ${{ inputs.channel }}
-        IN_BASE_VERSION: ${{ inputs.base_version }}
-        IN_TAG: ${{ inputs.tag }}
-        REF_NAME: ${{ github.ref_name }}
-        RUN_NUMBER: ${{ github.run_number }}
-      run: bash scripts/resolve-npm-release.sh
-    - name: Revalidate approved release ref
-      if: ${{ inputs.orchestrated }}
-      env:
-        RELEASE_TAG: ${{ inputs.tag }}
-        APPROVED_SHA: ${{ inputs.approved_sha }}
-      run: bash scripts/verify-release-tag.sh
-    - name: Publish or recover immutable npm packages
-      if: ${{ inputs.candidate_artifact_name == '' }}
-      env:
-        VERSION_ARG: ${{ steps.ver.outputs.arg }}
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      run: node npm/build.mjs "$VERSION_ARG" --publish
-    - name: Publish or recover prepared npm packages
-      if: ${{ inputs.candidate_artifact_name != '' }}
-      env:
-        VERSION: ${{ inputs.base_version }}
-        APPROVED_SHA: ${{ inputs.approved_sha }}
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      run: node npm/publish-candidate.mjs "$RUNNER_TEMP/release-candidate/npm" "$VERSION" "$APPROVED_SHA"
-    - name: Finalize official npm publication
-      if: ${{ inputs.channel == 'stable' }}
-      env:
-        VERSION: ${{ inputs.base_version }}
-        APPROVED_SHA: ${{ inputs.approved_sha }}
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      run: |
-        set -euo pipefail
-        candidate="$APPROVED_SHA"
-        if [ -z "$candidate" ]; then candidate="$(git rev-parse HEAD)"; fi
-        EXPECTED_SHA="$candidate" node scripts/finalize-npm-official-release.mjs "$VERSION"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate tag and version
+        env:
+          IN_CHANNEL: ${{ inputs.channel }}
+          IN_BASE_VERSION: ${{ inputs.base_version }}
+          IN_TAG: ${{ inputs.tag }}
+        run: bash scripts/resolve-npm-release.sh
+      - name: Queue protected recovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh workflow run release-promote.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f operation=recover-npm -f candidate_id="$TAG"
+          echo "Queued recover-npm $TAG. Review and approve the **Publish release candidate** run on main." >> "$GITHUB_STEP_SUMMARY"

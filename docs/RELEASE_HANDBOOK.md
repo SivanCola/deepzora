@@ -20,7 +20,8 @@ flowchart TD
   A[Review code and notes, merge into main] --> B[Automatically build, sign, notarize, accept and seal]
   B --> C[Accept candidate, request publication]
   C --> D[Maintainer approves release environment]
-  D --> E[Publish CLI, npm, Desktop and Homebrew]
+  D --> N[Verify npm access, activate tags and publish npm]
+  N --> E[Publish CLI, Desktop and Homebrew]
   E --> F[Public-channel postflight verification]
   F --> G[Mirror to R2 and verify full public readback]
   G --> H[Advance website pointer, trigger Pages]
@@ -34,11 +35,30 @@ Versions 0.0.11 and 0.0.12 shipped only Desktop. Keep their compatibility
 tags and release records unchanged. Subsequent releases use the combined
 CLI, npm, Homebrew and Desktop workflow.
 
-After approval, activation checks the Homebrew token is present and runs
-[`npm whoami`](https://docs.npmjs.com/cli/v11/commands/npm-whoami/) before
-creating tags. This checks identity only. If a publish request returns E404,
-check the npm account, token expiry and publish access to all seven scoped
-packages. Use the same candidate for recovery after correcting access.
+### npm trusted publishing
+
+Configure [GitHub Actions as a trusted publisher](https://docs.npmjs.com/trusted-publishers/)
+in **Settings → Trusted Publisher** on `@sivancola/deepzora` and each of the six
+platform packages in [optionalDependencies](../npm/deepzora/package.json). Use
+owner `SivanCola`, repository `deepzora`, workflow `release-promote.yml` and
+environment `release`. Enable both **Allow npm publish** and **Allow npm dist-tag**.
+Each new connection must publish successfully within two days. Recreate expired
+connections just before an approved release.
+
+After approval the protected job checks the Homebrew credential, all seven
+package identities and their OIDC exchanges before creating tags. It uses npm
+11.21.3 for both publication and tag management. No long-lived npm credential is
+needed. An exchange does not prove write access. For E404 or E403, check the
+affected package's connection, expiration and both permissions. Recover the same
+candidate, verify the source commit and `latest` on all seven packages, and
+confirm `latest-staging` was removed.
+
+For **npm-only recovery** of an existing `npm-vX.Y.Z` tag, the **Release npm**
+workflow queues `recover-npm` in **Publish release candidate** on protected
+`main`. Check the tag and source in that second run, then approve `release`
+there. A read-only build runner prepares the packages. Only the approved job
+uses OIDC, rechecks the tag and publishes missing packages. This path leaves
+Git tags, Desktop, Homebrew and the CLI releases untouched.
 
 ### 1. Account, tools, and source
 
@@ -101,7 +121,8 @@ Environment for environment-scoped settings.
 | Windows Authenticode | `CERTUM_USERNAME`, `CERTUM_OTP_URI`, `CERTUM_KEY_ID` | Valid signing service and certificate |
 | Package integrity signatures | `MINISIGN_PRIVATE_KEY`, `MINISIGN_PASSWORD` | `MINISIGN_PUBLIC_KEY` |
 | Official tags | `RELEASE_TAG_TOKEN` | Matching `RELEASE_TAG_ACTOR`, authorized by tag rules |
-| npm / Homebrew | `NPM_TOKEN`, `HOMEBREW_TAP_TOKEN` | Publish access to the package and tap |
+| npm | None | Trusted publishing for all seven packages, including dist-tag access |
+| Homebrew | `HOMEBREW_TAP_TOKEN` | Write access to the tap |
 | R2 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`, `R2_BUCKET` | `ENABLE_R2_DOWNLOADS=true`; `R2_PUBLIC_BASE=https://downloads.deepzora.app` |
 | Website | `CLOUDFLARE_PAGES_DEPLOY_HOOK` | Hook for `main` in Pages project `deepzora-website` |
 
@@ -311,8 +332,8 @@ delete tags or rebuild packages under the same version to repair an interruption
 
 | Stage | What success means |
 | --- | --- |
-| `activate` | The three official tags for one source commit were atomically created or verified |
-| `cli`, `npm`, `desktop` | The products and Homebrew were published from sealed files |
+| `activate` | Approval, npm access checks, atomic creation or verification of all three Git tags and publication of the sealed npm packages |
+| `cli`, `desktop` | The CLI, Homebrew and Desktop were published from sealed files |
 | `postflight` | Public tags, GitHub Releases, npm, Stable manifests, and Homebrew passed verification |
 | `Sync and read back every release object` inside `mirror` | Official source files and all R2 objects passed size and SHA-256 verification |
 | `Save verified mirror inventory` | The verification report was saved |

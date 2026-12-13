@@ -115,7 +115,7 @@ repository and obtain publishing rights for the npm `@sivancola` user or organiz
 | `APPLE_API_KEY_P8` | Base64 App Store Connect API private key / 公证 API 私钥 |
 | `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` | Notarization identity / 公证 API 身份 |
 | `CERTUM_USERNAME`, `CERTUM_OTP_URI`, `CERTUM_KEY_ID` | Your Certum SimplySign account, OTP URI and certificate SHA-1 thumbprint / Windows 签名 |
-| `NPM_TOKEN` | Publishing rights for the seven `@sivancola/deepzora*` packages / npm 发布权限 |
+| npm trusted publishing (OIDC) | Authorize `release-promote.yml` in `release` for publish and dist-tag on all seven packages / 七个 npm 包分别授权发布和标签管理，无需长期令牌 |
 | `HOMEBREW_TAP_TOKEN` | Write access to your separate `homebrew-deepzora` tap / 自有 tap 写入权限 |
 | `RELEASE_TAG_TOKEN` | Dedicated token allowed by your tag rules and allowed to read attestations / 发布标签身份 |
 

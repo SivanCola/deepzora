@@ -14,7 +14,7 @@ function run(
   expectedSha = candidate,
   publishedSha = candidate,
   staleReads = 0,
-  { staging = false, forbidRemoval = false } = {},
+  { staging = false, forbidRemoval = false, latest = "1.19.2" } = {},
 ) {
   const directory = mkdtempSync(join(tmpdir(), "deepzora-npm-alias-test-"));
   const npm = join(directory, "npm");
@@ -33,7 +33,7 @@ if (args[0] === "view" && args[1].includes("@1.19.2") && args.at(-1) === "--json
   const stale = reads < Number(process.env.NPM_FAKE_STALE_READS || 0);
   const tags = stale
     ? { latest: "1.19.1" }
-    : { latest: "1.19.2" };
+    : { latest: process.env.NPM_FAKE_LATEST };
   if (process.env.NPM_FAKE_STAGING === "1") tags["latest-staging"] = "1.19.2";
   console.log(JSON.stringify(tags));
 } else if (args[0] === "dist-tag" && (args[1] === "add" || args[1] === "rm")) {
@@ -60,6 +60,7 @@ if (args[0] === "view" && args[1].includes("@1.19.2") && args.at(-1) === "--json
       NPM_FAKE_STALE_READS: String(staleReads),
       NPM_FAKE_STAGING: staging ? "1" : "0",
       NPM_FAKE_FORBID_REMOVAL: forbidRemoval ? "1" : "0",
+      NPM_FAKE_LATEST: latest,
       NPM_FAKE_WRITES: writes,
       NPM_TAG_VERIFY_DELAY_MS: "1",
       PATH: `${directory}:${process.env.PATH}`,
@@ -96,6 +97,12 @@ test("writes nothing when the official aliases already point at the release", ()
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.writes, [], `unexpected registry writes: ${JSON.stringify(result.writes)}`);
+});
+
+test("recovering an older npm tag never moves a newer latest backward", () => {
+  const result = run(candidate, candidate, 0, { latest: "1.20.0" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.writes, []);
 });
 
 // Only the aliases that are actually behind get written.

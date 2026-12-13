@@ -263,14 +263,44 @@ test("frontend workflows share one exact Node runtime", () => {
 
 test("release tag mutation follows approval with an explicit identity and read-only default token", () => {
   assert.match(job(promote, "preflight"), /permissions:\n      actions: read\n      attestations: read\n      contents: read/);
-  assert.match(job(promote, "authorize"), /environment: release[\s\S]*permissions:\n      contents: read/);
   const activation = job(promote, "activate");
-  assert.match(activation, /needs: \[preflight, authorize\]/);
-  assert.match(activation, /permissions:\n      contents: read/);
+  assert.match(activation, /needs: preflight[\s\S]*environment: release/);
+  assert.match(activation, /permissions:\n      contents: read\n      id-token: write/);
+  assert.match(activation, /npm\/release\.sh prepare[\s\S]*release-candidate-tags\.sh activate[\s\S]*npm\/release\.sh publish/);
   assert.match(activation, /persist-credentials: false/);
   assert.match(activation, /GH_TOKEN: \$\{\{ secrets.RELEASE_TAG_TOKEN \}\}/);
   assert.match(activation, /RELEASE_TAG_ACTOR_ID: \$\{\{ needs.preflight.outputs.tag_actor_id \}\}/);
   assert.doesNotMatch(job(promote, "preflight"), /release-candidate-tags.sh activate|git push/);
+});
+
+test("npm recovery runs only on protected main and shares no jobs with other publishers", () => {
+  const github = { repository: "SivanCola/deepzora", ref: "refs/heads/main", ref_protected: true };
+  const prepare = job(promote, "prepare-npm-recovery");
+  const publish = job(promote, "recover-npm");
+  const normal = job(promote, "preflight");
+  for (const operation of ["recover-npm", "publish", "recover"]) {
+    const inputs = { operation };
+    const standalone = operation === "recover-npm";
+    assert.equal(condition(prepare, { github, inputs }), standalone);
+    assert.equal(condition(normal, { github, inputs }), !standalone);
+    assert.equal(condition(job(promote, "postflight"), { inputs }), !standalone);
+    for (const other of [{ repository: "another/repo" }, { ref: "refs/heads/feature" }, { ref_protected: false }]) {
+      for (const step of [normal, prepare]) {
+        assert.equal(condition(step, { github: { ...github, ...other }, inputs }), false);
+      }
+    }
+  }
+  assert.match(prepare, /resolve-npm-release\.sh[\s\S]*merge-base --is-ancestor[\s\S]*verify-release-tag\.sh[\s\S]*git checkout --detach/);
+  assert.match(prepare, /cache-guard\.sh[\s\S]*verify-embedded-docs\.sh[\s\S]*build-release-cli-candidate\.mjs/);
+  assert.doesNotMatch(prepare, /id-token: write|secrets\.|--publish/);
+  assert.match(publish, /needs: prepare-npm-recovery[\s\S]*environment: release[\s\S]*id-token: write/);
+  assert.match(publish, /npm\/release\.sh prepare[\s\S]*npm\/release\.sh publish/);
+  assert.doesNotMatch(publish, /RELEASE_TAG_TOKEN|release-candidate-tags\.sh|git push/);
+  assert.equal(promote.match(/id-token: write/g).length, 2);
+  assert.doesNotMatch(promote, /NPM_TOKEN|NODE_AUTH_TOKEN|npm whoami/);
+  const request = workflow("release-npm");
+  assert.match(request, /resolve-npm-release\.sh[\s\S]*gh workflow run release-promote\.yml[\s\S]*operation=recover-npm/);
+  assert.doesNotMatch(request, /id-token: write|NPM_TOKEN|NODE_AUTH_TOKEN|npm publish/);
 });
 
 
