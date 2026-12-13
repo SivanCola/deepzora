@@ -20,12 +20,21 @@ export function useTeamStorage(enabled: boolean) {
   }, []);
   useEffect(() => {
     if (enabled) void check();
-    return () => { generation.current++; };
+    return () => {
+      generation.current++;
+    };
   }, [enabled, check]);
   return { storage, check };
 }
 
-export function TeamSecretProtection({ storage, view, retry, migrate, disabled, migrated }: {
+export function TeamSecretProtection({
+  storage,
+  view,
+  retry,
+  migrate,
+  disabled,
+  migrated,
+}: {
   storage: TeamSecretStorageView | null;
   view: TeamSecretsView;
   retry: () => void;
@@ -35,22 +44,52 @@ export function TeamSecretProtection({ storage, view, retry, migrate, disabled, 
 }) {
   const t = useTeamT();
   const ready = storage?.status === "ready";
-  const provider = storage?.backend === "keychain" ? t("team.secretStorageKeychain")
-    : storage?.backend === "secret_service" ? t("team.secretStorageService")
-    : storage?.backend === "kwallet" ? "KWallet" : "Windows DPAPI";
-  return <>
-    {!storage ? <SettingsFeedback kind="loading" /> : ready ? <SettingsFeedback kind="info">
-      <strong>{t("team.secretStorageTitle", { provider })}</strong>
-      <div>{t("team.secretStorageHint")}</div>
-    </SettingsFeedback> : <SettingsFeedback kind={view.hasProtected ? "error" : "info"} onRetry={retry}>
-      {storage.status === "damaged" ? t("team.secretStorageDamaged") : view.hasProtected ? t("team.secretStorageLocked") : t("team.secretStorageUnavailable")}
-    </SettingsFeedback>}
-    {!!view.legacyCount && <SettingsFeedback kind="info">
-      <p>{t("team.secretLegacyNotice", { count: view.legacyCount })}</p>
-      <InlineConfirmButton label={t("team.secretMigrate")} confirmLabel={t("team.secretMigrateConfirm")} cancelLabel={t("common.cancel")}
-        disabled={!ready || disabled} onConfirm={migrate} />
-    </SettingsFeedback>}
-    {!!view.pendingMigration && <SettingsFeedback kind="info" onRetry={retry}>{t("team.secretMigrationPending")}</SettingsFeedback>}
-    {migrated && !view.pendingMigration && !view.legacyCount && <SettingsFeedback kind="success">{t("team.secretMigrated")}</SettingsFeedback>}
-  </>;
+  const provider =
+    storage?.backend === "keychain"
+      ? t("team.secretStorageKeychain")
+      : storage?.backend === "secret_service"
+        ? t("team.secretStorageService")
+        : storage?.backend === "kwallet"
+          ? "KWallet"
+          : "Windows DPAPI";
+  return (
+    <>
+      {!storage ? (
+        <SettingsFeedback kind="loading" />
+      ) : ready ? (
+        <SettingsFeedback kind="info">
+          <strong>{t("team.secretStorageTitle", { provider })}</strong>
+          <div>{t("team.secretStorageHint")}</div>
+        </SettingsFeedback>
+      ) : (
+        <SettingsFeedback kind={view.hasProtected ? "error" : "info"} onRetry={retry}>
+          {storage.status === "damaged"
+            ? t("team.secretStorageDamaged")
+            : view.hasProtected
+              ? t("team.secretStorageLocked")
+              : t("team.secretStorageUnavailable")}
+        </SettingsFeedback>
+      )}
+      {!!view.legacyCount && (
+        <SettingsFeedback kind="info">
+          <p>{t("team.secretLegacyNotice", { count: view.legacyCount })}</p>
+          <InlineConfirmButton
+            label={t("team.secretMigrate")}
+            confirmLabel={t("team.secretMigrateConfirm")}
+            cancelLabel={t("common.cancel")}
+            disabled={!ready || disabled}
+            onConfirm={migrate}
+          />
+        </SettingsFeedback>
+      )}
+      {!!view.pendingMigration && (
+        <SettingsFeedback kind="info" onRetry={retry}>
+          {t("team.secretMigrationPending")}
+        </SettingsFeedback>
+      )}
+      {migrated && !view.pendingMigration && !view.legacyCount && (
+        <SettingsFeedback kind="success">{t("team.secretMigrated")}</SettingsFeedback>
+      )}
+    </>
+  );
 }

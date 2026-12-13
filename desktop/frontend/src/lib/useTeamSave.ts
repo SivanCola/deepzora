@@ -5,9 +5,15 @@ import type { TeamMutationResult } from "../generated/desktopContract.generated"
 export function useTeamSave(onSaved: (result: TeamMutationResult) => Promise<boolean>) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<{ reason?: string; message: string } | null>(null);
-  const pending = useRef(false), alive = useRef(true);
+  const pending = useRef(false),
+    alive = useRef(true);
   const request = useRef({ digest: "", id: "" });
-  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
   const save = async (value: unknown, operation: (id: string) => Promise<TeamMutationResult>) => {
     if (pending.current) return false;
     const digest = JSON.stringify(value);
@@ -20,8 +26,10 @@ export function useTeamSave(onSaved: (result: TeamMutationResult) => Promise<boo
       if (!alive.current) return false;
       if (result.outcome !== "applied") {
         const reason = result.reason;
-        const message = reason === "conflict" || reason === "busy" || reason === "name_taken"
-          ? reason : result.message || reason || "Save failed";
+        const message =
+          reason === "conflict" || reason === "busy" || reason === "name_taken"
+            ? reason
+            : result.message || reason || "Save failed";
         setFailure({ reason, message });
       }
       return await onSaved(result);

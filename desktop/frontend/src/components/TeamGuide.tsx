@@ -8,8 +8,16 @@ import { Markdown } from "./Markdown";
 import { SettingsSubpageHeader } from "./SettingsExperience";
 
 // Use the same offline Quick start as the user and agent documentation.
-export default function TeamGuide({ writable, onBack, onTemplates, onCreate }: {
-  writable: boolean; onBack: () => void; onTemplates: () => void; onCreate: () => void;
+export default function TeamGuide({
+  writable,
+  onBack,
+  onTemplates,
+  onCreate,
+}: {
+  writable: boolean;
+  onBack: () => void;
+  onTemplates: () => void;
+  onCreate: () => void;
 }) {
   const t = useTeamT();
   const { locale } = useI18n();
@@ -17,17 +25,30 @@ export default function TeamGuide({ writable, onBack, onTemplates, onCreate }: {
   const source = (chinese ? zh : en).replace(/\r\n/g, "\n");
   const quickStart = source.split(/^## /m)[1]?.split("\n").slice(1).join("\n").trim();
   const link = "https://github.com/SivanCola/deepzora/blob/main/docs/" + (chinese ? "TEAM.zh-CN.md" : "TEAM.md");
-  return <>
-    <SettingsSubpageHeader mode="action" title={t("team.guide")} onBack={onBack} backLabel={t("team.tabRoster")}
-      actions={<button type="button" className="btn btn--small" onClick={() => openExternal(link)}>
-        {t("team.guideFull")} <ExternalLink size={14} aria-hidden="true"/>
-      </button>} />
-    <section className="team-help">
-      <div className="team-help__actions">
-        <button className="btn btn--primary" type="button" disabled={!writable} onClick={onTemplates}>{t("team.fromTemplate")}</button>
-        <button className="btn" type="button" disabled={!writable} onClick={onCreate}>{t("team.guideStart")}</button>
-      </div>
-      <Markdown text={quickStart || source} />
-    </section>
-  </>;
+  return (
+    <>
+      <SettingsSubpageHeader
+        mode="action"
+        title={t("team.guide")}
+        onBack={onBack}
+        backLabel={t("team.tabRoster")}
+        actions={
+          <button type="button" className="btn btn--small" onClick={() => openExternal(link)}>
+            {t("team.guideFull")} <ExternalLink size={14} aria-hidden="true" />
+          </button>
+        }
+      />
+      <section className="team-help">
+        <div className="team-help__actions">
+          <button className="btn btn--primary" type="button" disabled={!writable} onClick={onTemplates}>
+            {t("team.fromTemplate")}
+          </button>
+          <button className="btn" type="button" disabled={!writable} onClick={onCreate}>
+            {t("team.guideStart")}
+          </button>
+        </div>
+        <Markdown text={quickStart || source} />
+      </section>
+    </>
+  );
 }
