@@ -40,7 +40,7 @@ func TestTeamVaultUnlockAndRenewal(t *testing.T) {
 		t.Fatal(err)
 	}
 	host.mismatch = true
-	if err := v.Unlock(t.Context(), dir, host, true); err != ErrTeamKeyInvalid || v.Ready() {
+	if err := v.Unlock(t.Context(), dir, host, true); !errors.Is(err, ErrTeamKeyInvalid) || v.Ready() {
 		t.Fatal("accepted failed readback")
 	}
 	if _, err := os.Stat(filepath.Join(dir, teamKeyFile)); !os.IsNotExist(err) {
@@ -56,7 +56,7 @@ func TestTeamVaultUnlockAndRenewal(t *testing.T) {
 		t.Fatal("missing separate session fingerprint key")
 	}
 	host.denied = true
-	if err := v.Unlock(t.Context(), dir, host, true); err != ErrTeamKeyLocked || strings.Contains(err.Error(), "sensitive") || v.Ready() {
+	if err := v.Unlock(t.Context(), dir, host, true); !errors.Is(err, ErrTeamKeyLocked) || strings.Contains(err.Error(), "sensitive") || v.Ready() {
 		t.Fatal("denied key not locked")
 	}
 	if _, err := v.ValueFingerprint(body, false); err == nil {
@@ -81,11 +81,11 @@ func TestTeamVaultNeverRegeneratesOrFollowsKeyLinks(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "tp-"+strings.Repeat("a", 32)), []byte("protected"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := v.Unlock(t.Context(), dir, host, true); err != ErrTeamKeyInvalid || len(host.key) != 0 {
+	if err := v.Unlock(t.Context(), dir, host, true); !errors.Is(err, ErrTeamKeyInvalid) || len(host.key) != 0 {
 		t.Fatal("overwrote a lost key")
 	}
 	if err := os.Symlink(filepath.Join(dir, "missing"), path); err == nil {
-		if err := v.Unlock(t.Context(), dir, host, true); err != ErrTeamKeyInvalid || len(host.key) != 0 {
+		if err := v.Unlock(t.Context(), dir, host, true); !errors.Is(err, ErrTeamKeyInvalid) || len(host.key) != 0 {
 			t.Fatal("accepted key symlink")
 		}
 	}
@@ -104,7 +104,7 @@ func TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback(t *testing.T) 
 	s := TeamSecretSlots{Dir: t.TempDir(), Vault: new(TeamSecretVault)}
 	host := new(testTeamKeyStore)
 	value := strings.Repeat("a-secret", 2048)
-	if _, err := s.Save(t.Context(), value); err != ErrTeamKeyLocked {
+	if _, err := s.Save(t.Context(), value); !errors.Is(err, ErrTeamKeyLocked) {
 		t.Fatal("no automatic plaintext fallback allowed")
 	}
 	if err := s.Vault.Unlock(t.Context(), s.Dir, host, true); err != nil {
@@ -120,7 +120,7 @@ func TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback(t *testing.T) 
 		t.Fatal("plaintext in file")
 	}
 	s.Vault.Close()
-	if _, err = s.Read(id); err != ErrTeamKeyLocked {
+	if _, err = s.Read(id); !errors.Is(err, ErrTeamKeyLocked) {
 		t.Fatal("closed session still reads")
 	}
 	if err = s.Vault.Unlock(t.Context(), s.Dir, host, false); err != nil {
@@ -133,14 +133,14 @@ func TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback(t *testing.T) 
 	if err = os.WriteFile(filepath.Join(s.Dir, other), body, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.Read(other); err != ErrTeamKeyInvalid {
+	if _, err = s.Read(other); !errors.Is(err, ErrTeamKeyInvalid) {
 		t.Fatal("protected file was transferable between slots")
 	}
 	body[0] ^= 1
 	if err = os.WriteFile(path, body, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.Read(id); err != ErrTeamKeyInvalid {
+	if _, err = s.Read(id); !errors.Is(err, ErrTeamKeyInvalid) {
 		t.Fatal("accepted corrupt ciphertext")
 	}
 }
@@ -162,7 +162,7 @@ func TestTeamSessionSecretNoValueFileAndNoReuseAfterClose(t *testing.T) {
 		t.Fatal("missing temporary value")
 	}
 	s.Vault.Close()
-	if _, err = s.Read(id); err != ErrTeamSessionExpired {
+	if _, err = s.Read(id); !errors.Is(err, ErrTeamSessionExpired) {
 		t.Fatal("retained after close")
 	}
 	abandoned, err := s.SaveTemporaryWithIntent(t.Context(), "abandoned-secret", dir)
@@ -172,7 +172,7 @@ func TestTeamSessionSecretNoValueFileAndNoReuseAfterClose(t *testing.T) {
 	if err = s.RecoverPending(t.Context(), dir, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.Read(abandoned); err != ErrTeamSessionExpired {
+	if _, err = s.Read(abandoned); !errors.Is(err, ErrTeamSessionExpired) {
 		t.Fatal("kept abandoned secret")
 	}
 }

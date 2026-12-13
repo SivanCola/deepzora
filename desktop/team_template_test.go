@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -131,10 +132,10 @@ func TestApplyTeamTemplateToExistingRosterKeepsAuthorityAndLimits(t *testing.T) 
 	}
 	req := reviewTemplate()
 	req.ConfirmManager = false
-	if err := validateTeamTemplate(req, &teamroster.Roster{Agents: make([]teamroster.Agent, 31)}); err != teamroster.ErrAgentCapacity {
+	if err := validateTeamTemplate(req, &teamroster.Roster{Agents: make([]teamroster.Agent, 31)}); !errors.Is(err, teamroster.ErrAgentCapacity) {
 		t.Fatal("member capacity not enforced")
 	}
-	if err := validateTeamTemplate(req, &teamroster.Roster{Agents: make([]teamroster.Agent, 1), Groups: make([]teamroster.Group, 16)}); err != teamroster.ErrGroupCapacity {
+	if err := validateTeamTemplate(req, &teamroster.Roster{Agents: make([]teamroster.Agent, 1), Groups: make([]teamroster.Group, 16)}); !errors.Is(err, teamroster.ErrGroupCapacity) {
 		t.Fatal("group capacity not enforced")
 	}
 }
