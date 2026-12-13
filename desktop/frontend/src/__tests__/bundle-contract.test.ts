@@ -48,6 +48,12 @@ const stylesSource = readFileSync(resolve(here, "../styles.css"), "utf8");
 
 console.log("\nbundle contract");
 
+const bindingsOutput = ts.transpileModule(readFileSync(resolve(here, "../lib/bridgeBindings.ts"), "utf8"), {
+  compilerOptions: { module:ts.ModuleKind.ESNext, verbatimModuleSyntax:true, removeComments:true },
+}).outputText.trim();
+ok(bindingsOutput === "export {};" || !bindingsOutput,
+  "the shared bridge contract emits no commands, telemetry or browser mock imports");
+
 ok(
   lazyRuntimeImport("../lib/bridge.ts", "./browserMock") &&
     !readFileSync(resolve(here, "../lib/bridge.ts"), "utf8").includes("function makeMockApp("),

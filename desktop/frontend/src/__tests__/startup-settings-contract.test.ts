@@ -25,7 +25,7 @@ function ok(cond: boolean, label: string) {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const paletteSource = readFileSync(resolve(here, "../app-runtime/usePaletteCommands.tsx"), "utf8");
-const bridgeSource = readFileSync(resolve(here, "../lib/bridge.ts"), "utf8");
+const bridgeSource = readFileSync(resolve(here, "../lib/bridgeBindings.ts"), "utf8");
 const previewSettings = readFileSync(resolve(here, "../lib/mockBrowserSettings.ts"), "utf8");
 const previewDefaults = readFileSync(resolve(here, "../lib/mockBrowserWorkspace.ts"), "utf8");
 const previewCatalog = readFileSync(resolve(here, "../lib/mockPresetCatalog.ts"), "utf8");

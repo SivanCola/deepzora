@@ -8,7 +8,7 @@ const testDir = dirname(fileURLToPath(import.meta.url));
 const settings = readFileSync(resolve(testDir, "../components/SettingsPanel.tsx"), "utf8");
 const settingsNavigation = readFileSync(resolve(testDir, "../components/SettingsNavigation.tsx"), "utf8");
 const storagePage = readFileSync(resolve(testDir, "../components/StorageSettingsPage.tsx"), "utf8");
-const bridge = readFileSync(resolve(testDir, "../lib/bridge.ts"), "utf8");
+const bridge = ["bridge", "bridgeBindings"].map(name => readFileSync(resolve(testDir, "../lib/" + name + ".ts"), "utf8")).join("\n");
 const backend = readFileSync(resolve(testDir, "../../../storage_app.go"), "utf8");
 const styles = readFileSync(resolve(testDir, "../styles.css"), "utf8");
 const types = readFileSync(resolve(testDir, "../lib/types.ts"), "utf8");
