@@ -10,6 +10,7 @@ import { sessionTitleTarget } from "./sessionTitleOperation";
 import type { TopicActivationRequest, TopicActivationTicket, ProjectNode, TabMeta, TerminalSessionView } from "./types";
 import { notifyMockProjectTreeChanged } from "./mockBrowserRuntime";
 import type { BrowserWorkspace } from "./mockBrowserWorkspace";
+import { mockTopicIdentity } from "./browserMockInteractionIdentity";
 
 export function makeMockTabs(workspace: BrowserWorkspace) {
   const {
@@ -56,8 +57,7 @@ export function makeMockTabs(workspace: BrowserWorkspace) {
         gitBranch: "main",
         topicId: _topicID,
         topicTitle: topicLabel(_topicID, t("mock.newSession")),
-        sessionPath: `session-id:${_topicID}`,
-        sessionGeneration: 1,
+        ...mockTopicIdentity(_topicID),
         projectColor: mockProjectTree.find((node) => node.root === workspaceRoot)?.projectColor,
         label: mockModelLabel(settings.defaultModel),
         ready: true,

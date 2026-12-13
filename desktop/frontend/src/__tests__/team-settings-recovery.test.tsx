@@ -87,7 +87,7 @@ try {
   const view={available:true,revision:1,rosterRevision:team.roster.revision,secrets:[secret],requests:[],retiredCount:0,pendingCleanup:0};
   let finishSave:((result:TeamSecretResult)=>void)|undefined;
   const secretRequests:SaveTeamSecretRequest[]=[];
-  installBridgeApp({...bindings,GetTeamSecrets:async()=>structuredClone(view),SaveTeamSecret:(request:SaveTeamSecretRequest)=>{
+  installBridgeApp({...bindings,CheckTeamSecretStorage:async()=>({status:"ready",backend:"keychain"}),GetTeamSecrets:async()=>structuredClone(view),SaveTeamSecret:(request:SaveTeamSecretRequest)=>{
     secretRequests.push(request);
     return new Promise<TeamSecretResult>(resolve=>{finishSave=resolve;});
   }});
@@ -148,6 +148,50 @@ try {
   assert.equal(document.activeElement?.querySelector("h3")?.textContent,"two");
  });
 
+ await test("Reviewing changed secret grants retains the password and never restores a revoked member",async()=>{
+  await render(<div/>);
+  const secret={name:"SERVICE",purpose:"old",agents:[agent.id],updatedAt:"2026-11-04T00:00:00Z",storage:"system"};
+  const view={available:true,revision:2,rosterRevision:team.roster.revision,secrets:[secret],requests:[],retiredCount:0,pendingCleanup:0};
+  const submitted:SaveTeamSecretRequest[]=[];
+  let unavailable=false;
+  installBridgeApp({...bindings,CheckTeamSecretStorage:async()=>({status:"ready",backend:"keychain"}),
+    GetTeamSecrets:async()=>{
+      if(unavailable)throw new Error("offline");
+      return structuredClone(view);
+    },
+    SaveTeamSecret:async(input:SaveTeamSecretRequest)=>{
+      submitted.push(input);
+      if(submitted.length===1){
+        view.revision++;
+        secret.agents=[];
+        return {outcome:"rejected",reason:"conflict",view:structuredClone(view)};
+      }
+      return {outcome:"applied",view:structuredClone(view)};
+    }});
+  await render(<TeamSecretSettings team={team}/>);await settle();await click("Edit");
+  const inputs=document.querySelectorAll<HTMLInputElement>("form input");
+  await change(inputs[1],"edited description");
+  await change(inputs[2],"private-retry-credential");
+  await submit();await settle();
+  assert.equal(button("Save").disabled,true);
+  unavailable=true;
+  await click("Review current grants");
+  assert.equal(button("Save").disabled,true,"failed review leaves the conflict in place");
+  assert.equal(inputs[2].value,"private-retry-credential");
+  unavailable=false;
+  await click("Review current grants");await settle();
+  assert.equal(submitted.length,1,"review does not resubmit");
+  assert.equal(inputs[1].value,"edited description");
+  assert.equal(inputs[2].value,"private-retry-credential");
+  assert.equal(inputs[3].checked,false,"a revoked member must not stay preselected");
+  await submit();await settle();
+  assert.equal(submitted[1].expectedRevision,3);
+  assert.notEqual(submitted[1].requestId,submitted[0].requestId);
+  assert.deepEqual(submitted[1].agents,[]);
+  assert.equal(submitted[1].value,"private-retry-credential");
+  assert.ok(!document.body.textContent!.includes("private-retry-credential"));
+ });
+
  await test("A secret request link selects the requested card, and a temporary outage retains the editor",async()=>{
   await render(<div/>);
   const requests=["first","second"].map(id=>({id,name:id.toUpperCase(),purpose:"fixture",agent:agent.id,at:new Date().toISOString()}));
@@ -159,6 +203,9 @@ try {
   await act(async()=>card.querySelector("button")!.click());
   const input=document.querySelector<HTMLInputElement>('input[type="password"]')!;
   await change(input,"disposable-draft");
+  assert.equal(button("Save").disabled,true,"unavailable protection never selects temporary storage automatically");
+  await click("This session only");
+  assert.equal(button("Save").disabled,false);
   view.available=false;
   await act(async()=>notifyTeamChanged());await settle();
   assert.equal(document.querySelector('input[type="password"]'),input);
@@ -170,5 +217,64 @@ try {
   assert.equal(input.disabled,false);
   assert.equal(input.value,"disposable-draft");
   assert.equal(button("Save").disabled,false);
+  assert.equal(button("This session only").getAttribute("aria-pressed"),"true");
+ });
+ await test("system recovery retains a denied migration until consent and never submits secret values",async()=>{
+  await render(<div/>);
+  let locked=true;
+  const saved:SaveTeamSecretRequest[]=[];
+  const view={available:true,revision:5,rosterRevision:team.roster.revision,secrets:[],requests:[],retiredCount:1,pendingCleanup:0,legacyCount:1};
+  installBridgeApp({...bindings,GetTeamSecrets:async()=>structuredClone(view),
+    CheckTeamSecretStorage:async()=>({backend:"keychain",status:locked?"unavailable":"ready"}),
+    SaveTeamSecret:async req=>{
+      saved.push(req);view.revision++;view.legacyCount=0;
+      return {outcome:"applied",view};
+    }});
+  await render(<TeamSecretSettings team={team}/>);await settle();
+  assert.equal(button("Protect existing secrets").disabled,true);
+  locked=false;
+  await click("Retry");await settle();
+  await click("Protect existing secrets");
+  assert.equal(saved.length,0,"first click only arms the action");
+  await click("Confirm migration");await settle();
+  assert.equal(saved.length,1);
+  assert.equal(saved[0].expectedRevision,5);
+  assert.equal(saved[0].operation,"migrate");
+  assert.equal(saved[0].confirmMigration,true);
+  assert.equal(saved[0].value,"");
+  assert.match(document.body.textContent!,/Secrets migrated and verified/);
+ });
+ await test("secret actions require fresh confirmation after a grant, roster or retained value change",async()=>{
+  await render(<div/>);
+  const secret={name:"SERVICE_KEY",purpose:"Testing",agents:[agent.id],updatedAt:"2026-11-04T00:00:00Z",storage:"legacy"};
+  const view={available:true,revision:5,rosterRevision:team.roster.revision,secrets:[secret],requests:[],retiredCount:1,pendingCleanup:0,legacyCount:2};
+  const saved:SaveTeamSecretRequest[]=[];
+  installBridgeApp({...bindings,GetTeamSecrets:async()=>structuredClone(view),
+    CheckTeamSecretStorage:async()=>({backend:"keychain",status:"ready"}),
+    SaveTeamSecret:async req=>{saved.push(req);return {outcome:"applied",view};}});
+  await render(<TeamSecretSettings team={team}/>);await settle();
+  await click("Delete");
+  view.revision++;
+  view.secrets[0].agents=[];
+  await act(async()=>notifyTeamChanged());await settle();
+  await click("Delete");
+  assert.equal(saved.length,0,"consent to delete the previous value cannot authorize its replacement");
+  await click("Cancel");
+  await click("Protect existing secrets");
+  view.rosterRevision++;
+  await act(async()=>notifyTeamChanged());await settle();
+  assert.ok(!document.body.textContent!.includes("Confirm migration"));
+  await click("Clear masking");
+  view.revision++;
+  view.retiredCount++;
+  await act(async()=>notifyTeamChanged());await settle();
+  assert.ok(!document.body.textContent!.includes("Confirm removal"));
+  assert.match(document.body.textContent!,/Values retained for masking · 2/);
+  assert.equal(saved.length,0);
+  await click("Clear masking");await click("Confirm removal");await settle();
+  assert.equal(saved.length,1);
+  assert.equal(saved[0].operation,"forget_retired");
+  assert.equal(saved[0].expectedRevision,view.revision);
+  assert.equal(saved[0].expectedRosterRevision,view.rosterRevision);
  });
 }finally{await act(async()=>root.unmount());dom.window.close();}

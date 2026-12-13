@@ -54,6 +54,10 @@ for (const [path, source] of [
   ["desktop/main.go", desktopMainSource],
   ["desktop/frontend/src/App.tsx", appSource],
   ["desktop/frontend/src/lib/bridge.ts", bridgeSource],
+  ...["bridgeBindings", "bridgeDiagnostics"].map(name => {
+    const file = "desktop/frontend/src/lib/" + name + ".ts";
+    return [file,readFileSync(resolve(repoRoot,file),"utf8")];
+  }),
   ["desktop/frontend/src/lib/bridgeEvents.ts", readFileSync(resolve(repoRoot, "desktop/frontend/src/lib/bridgeEvents.ts"), "utf8")],
   ["desktop/frontend/src/lib/browserMock.ts", readFileSync(resolve(repoRoot, "desktop/frontend/src/lib/browserMock.ts"), "utf8")],
 ]) {

@@ -376,7 +376,7 @@ func (a *App) shutdownBody(c *desktopShutdownCoordinator, items []desktopShutdow
 	}
 	a.mu.Unlock()
 	c.runStep("update-health", func() {
-		if !a.startupReady.Load() {
+		if !a.startupHealth.startupReady.Load() {
 			return
 		}
 		if err := a.commitPendingUpdateHealth(); err != nil {

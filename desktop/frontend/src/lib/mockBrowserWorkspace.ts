@@ -5,7 +5,7 @@ import { providerIsConfigured } from "./providerModels";
 import { DEFAULT_STATUS_BAR_ITEMS } from "./statusBarItems";
 import { normalizeMode, normalizeToolApprovalMode } from "./types";
 import { mockTopicHistory as topicHistoryFixture } from "./bridgeHistoryFixtures";
-import { createBrowserMockInteractionIdentity } from "./browserMockInteractionIdentity";
+import { createBrowserMockInteractionIdentity, mockTopicIdentity } from "./browserMockInteractionIdentity";
 import type { HistoryMessage, HistoryPage, ModelInfo, ProjectNode, SessionMeta, SettingsView, TabMeta } from "./types";
 import { browserPreviewShellSupport } from "./shellSupportPreview";
 import {
@@ -612,17 +612,16 @@ export function createBrowserWorkspace(getApp: () => MockAppBindings) {
   };
   const mockArchivedSessionIDs = new Set<string>();
   const mockPurgedSessionIDs = new Set<string>();
-  for (const parent of mockProjectTree) {
-    for (const node of projectChildren(parent)) {
-      node.session ??= { hostId: "local", sessionId: (node.topicId || node.key).replace(/[^a-zA-Z0-9._-]/g, "-") };
-    }
-  }
+  mockTabs = mockTabs.map(tab => ({ ...tab, ...mockTopicIdentity(tab.topicId, tab.sessionPath) }));
   const mockSessionIDForNode = (node: ProjectNode) => {
     // Dynamically added fixture rows allocate the same immutable mock identity
     // as the initial fixture tree.
-    node.session ??= { hostId: "local", sessionId: (node.topicId || node.key).replace(/[^a-zA-Z0-9._-]/g, "-") };
+    node.session ??= mockTopicIdentity(node.topicId || node.key, node.sessionPath).session!;
     return node.session.sessionId;
   };
+  for (const parent of mockProjectTree) {
+    for (const node of projectChildren(parent)) mockSessionIDForNode(node);
+  }
   const mockWorkspaceID = (node: ProjectNode) => node.kind === "global_folder" ? "global" : `project-${(node.root || node.key).replace(/[^a-zA-Z0-9._-]/g, "-")}`;
   const mockWorkspaceSnapshot = (): WorkspaceSnapshot => ({
     generation: 1,
@@ -648,7 +647,7 @@ export function createBrowserWorkspace(getApp: () => MockAppBindings) {
         workspacePath: globalWorkspaceRoot,
         topicId: _topicID,
         topicTitle: topicLabel(_topicID, "Global"),
-        sessionPath: `session-id:${_topicID}`,
+        ...mockTopicIdentity(_topicID),
         label: mockModelLabel(settings.defaultModel),
         ready: true,
         running: false,
@@ -665,7 +664,7 @@ export function createBrowserWorkspace(getApp: () => MockAppBindings) {
       const tab = scope === "project"
         ? await getApp().OpenProjectTab(workspaceRoot, topicID)
         : await this.openGlobalSession(topicID);
-      const active = { ...tab, sessionPath };
+      const active = { ...tab, sessionPath, ...mockTopicIdentity(topicID, sessionPath) };
       mockTabs = mockTabs.map((item) => (item.id === tab.id ? active : item));
       return { ...active };
     },

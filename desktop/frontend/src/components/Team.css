@@ -17,6 +17,7 @@
 
 .team-settings { min-width: 0; container-type: inline-size; }
 .team-settings .cap-skill-card { overflow-wrap: anywhere; }
+.team-settings__secret-list .inline-confirm { flex-wrap: wrap; }
 .team-settings__preview { min-width: 0; margin: 4px 0; padding: 10px 12px; border-radius: 8px; background: var(--bg-soft); color: var(--fg); font-size: var(--font-control-small); line-height: 1.55; overflow-wrap: anywhere; }
 .team-settings__preview p { margin: 0; }
 .team-settings [data-team-id]:focus { border-color: var(--accent); outline: none; box-shadow: var(--focus-ring); }
@@ -162,3 +163,18 @@
 .team-review > div { display: grid; grid-template-columns: minmax(65px, 20%) minmax(0, 1fr); gap: 10px; }
 .team-review dt { color: var(--fg-dim); }
 .team-review dd { margin: 0; unicode-bidi: isolate; }
+
+.team-help {
+  padding: 18px 20px;
+  overflow-wrap: anywhere;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.team-help__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.team-help .md { line-height: 1.7; font-size: var(--font-control); }
+.team-help .md h3 { margin-top: 20px; margin-bottom: 8px; }
+@container (max-width: 570px) {
+  .team-help { padding: 14px; }
+  .team-settings .settings-subpage-header__row { flex-wrap: wrap; }
+}

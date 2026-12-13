@@ -25,6 +25,10 @@ func recoverTeamSecretCreations(ctx context.Context, store teamroster.Store, slo
 		for _, slot := range book.PendingDeletion {
 			referenced[slot] = true
 		}
+		for _, pair := range book.PendingMigration {
+			referenced[pair.Legacy] = true
+			referenced[pair.Protected] = true
+		}
 		return slots.RecoverPending(ctx, teamSecretIntentDir(store), referenced)
 	})
 }
@@ -38,6 +42,6 @@ func (a *App) recoverTeamSecretCreations(ctx context.Context) error {
 		return err
 	}
 	return h.WithWriter(ctx, func(ctx context.Context, _ *team.Service) error {
-		return recoverTeamSecretCreations(ctx, desktopTeamStore(), config.DefaultTeamSecretSlots())
+		return recoverTeamSecretCreations(ctx, desktopTeamStore(), a.teamSecretSlots())
 	})
 }

@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:38cc44bcdd21e4d2955a43b5c953b907ef2d438255caf032ba6ecd77859c1903";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:2d391eee2577b4fdb1aa3383c5b3538e9b6cf4609caaea8ace9afca76fd51dba";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -27,6 +27,7 @@ export const DESKTOP_COMMANDS = [
   "AppendSessionExportPage",
   "ApplyModelSettings",
   "ApplySessionLifecycle",
+  "ApplyTeamTemplate",
   "ApplyUpdateRequest",
   "ArchiveCanonicalSession",
   "ArchiveSessionTarget",
@@ -69,6 +70,7 @@ export const DESKTOP_COMMANDS = [
   "CapabilityDiagnostics",
   "CaptureAttachmentTarget",
   "CaptureInboxTarget",
+  "CheckTeamSecretStorage",
   "CheckUpdate",
   "CheckpointsForTab",
   "ClearGoalForTab",
@@ -273,6 +275,7 @@ export const DESKTOP_COMMANDS = [
   "PickExportFile",
   "PickPluginFolder",
   "PickSkillFolder",
+  "PickTeamDirectory",
   "PickThemeBackground",
   "PickWorkspace",
   "PinFileForTab",
@@ -1662,6 +1665,19 @@ export interface AgentView {
   compactRatio?: number;
   effectiveCompactRatio?: number;
   compactRatioOverridden?: boolean;
+}
+
+export interface ApplyTeamTemplateRequest {
+  expectedRevision: number;
+  requestId: string;
+  template: string;
+  name: string;
+  notice: string;
+  members: TeamTemplateMember[];
+  folder: string;
+  mode: string;
+  adminIndex: number;
+  confirmManager: boolean;
 }
 
 export interface AttachmentTargetView {
@@ -3262,6 +3278,8 @@ export interface SaveTeamSecretRequest {
   expectedRosterRevision: number;
   requestId: string;
   operation: string;
+  storage?: string;
+  confirmMigration?: boolean;
   name: string;
   purpose: string;
   value: string;
@@ -4026,6 +4044,8 @@ export interface TeamSecretMetadata {
   purpose: string;
   agents: string[];
   updatedAt: string;
+  storage?: string;
+  expired?: boolean;
 }
 
 export interface TeamSecretResult {
@@ -4040,6 +4060,11 @@ export interface TeamSecretSeatView {
   groupId: string;
 }
 
+export interface TeamSecretStorageView {
+  backend: string;
+  status: string;
+}
+
 export interface TeamSecretsView {
   available: boolean;
   revision: number;
@@ -4048,6 +4073,9 @@ export interface TeamSecretsView {
   requests: TeamSecretRequest[];
   retiredCount: number;
   pendingCleanup: number;
+  legacyCount?: number;
+  pendingMigration?: number;
+  hasProtected?: boolean;
 }
 
 export interface TeamTargetMutationRequest {
@@ -4055,6 +4083,15 @@ export interface TeamTargetMutationRequest {
   groupId: string;
   expectedRevision: number;
   requestId: string;
+}
+
+export interface TeamTemplateMember {
+  name: string;
+  role: string;
+  instructions: string;
+  initialModel: string;
+  permission: string;
+  folder: string;
 }
 
 export interface TeamUsageRequest {
@@ -5296,6 +5333,7 @@ export interface GeneratedDesktopCommands {
   AppendSessionExportPage(arg0: string, arg1: SessionExportPage): Promise<void>;
   ApplyModelSettings(arg0: ModelSettingsChange): Promise<ModelSettingsResult>;
   ApplySessionLifecycle(arg0: SessionLifecycleRequest): Promise<SessionLifecycleResult>;
+  ApplyTeamTemplate(arg0: ApplyTeamTemplateRequest): Promise<TeamMutationResult>;
   ApplyUpdateRequest(arg0: string, arg1: string, arg2: string): Promise<void>;
   ArchiveCanonicalSession(arg0: SessionRef): Promise<void>;
   ArchiveSessionTarget(arg0: SessionSelector): Promise<SessionMutationResult>;
@@ -5338,6 +5376,7 @@ export interface GeneratedDesktopCommands {
   CapabilityDiagnostics(arg0: boolean): Promise<Report>;
   CaptureAttachmentTarget(arg0: ComposerTarget): Promise<AttachmentTargetView>;
   CaptureInboxTarget(arg0: string, arg1: string): Promise<InboxTargetView>;
+  CheckTeamSecretStorage(): Promise<TeamSecretStorageView>;
   CheckUpdate(arg0: string): Promise<UpdateInfo | null>;
   CheckpointsForTab(arg0: string): Promise<CheckpointMeta[]>;
   ClearGoalForTab(arg0: string): Promise<void>;
@@ -5542,6 +5581,7 @@ export interface GeneratedDesktopCommands {
   PickExportFile(arg0: string, arg1: string): Promise<string>;
   PickPluginFolder(): Promise<string>;
   PickSkillFolder(): Promise<string>;
+  PickTeamDirectory(arg0: string): Promise<string>;
   PickThemeBackground(): Promise<string>;
   PickWorkspace(): Promise<string>;
   PinFileForTab(arg0: string, arg1: string): Promise<PinnedFileInfo>;

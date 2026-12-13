@@ -16,8 +16,8 @@ func (a *App) discoverMagpieConnection(presetID, sourceName, key, baseURL, kind 
 	if presetID != "magpie" || sourceName != "" {
 		return nil, nil
 	}
-	if kind != "" && kind != "openai" && kind != "responses" && kind != "anthropic" {
-		return nil, fmt.Errorf("invalid provider protocol")
+	if err := validateProviderConnectionOptions(kind, baseURL); err != nil {
+		return nil, err
 	}
 	preset, _ := config.CuratedProviderPreset("magpie")
 	entry := preset.Entries[0]
