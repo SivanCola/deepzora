@@ -209,6 +209,9 @@ try {
   await settings.getByRole("button",{name:"New member",exact:true}).waitFor();
   await section("Secrets");
   await secrets.getByRole('heading',{name:'FIXTURE',exact:true}).waitFor();
+  await secrets.getByText("Authorized members · Chief",{exact:true}).waitFor();
+  assert.equal(await secrets.locator(".settings-section__actions").getByRole("button",{name:"Add secret"}).count(),1);
+  assert.equal(await secrets.locator(".cap-skill-card .cap-skill-badge").innerText(),"This session only");
   assert.equal((await secrets.textContent()).includes('browser-only-disposable-value'),false,'saved metadata never displays the value');
   await secrets.getByRole('button',{name:'Edit',exact:true}).click();
   assert.equal(await password.inputValue(),'','authorization edit does not fetch a credential');
@@ -219,9 +222,17 @@ try {
   assert.equal(await secrets.getByRole('heading',{name:'FIXTURE',exact:true}).count(),1,'delete requires a second confirmation');
   await secrets.getByRole('button',{name:'Delete',exact:true}).click();
   await secrets.getByRole('heading',{name:'FIXTURE',exact:true}).waitFor({state:'detached'});
-  await secrets.getByRole('button',{name:'Forget retired masking values',exact:true}).click();
-  await secrets.getByRole('button',{name:'Remove masking of old values, including in history?',exact:true}).click();
-  await secrets.getByRole('button',{name:'Forget retired masking values',exact:true}).waitFor({state:'detached'});
+  await secrets.getByText(/Clearing them may reveal those values and cannot be undone/).waitFor();
+  await secrets.getByRole('button',{name:'Clear masking',exact:true}).click();
+  for(const width of [400,1440]) {
+    await page.setViewportSize({width,height:880});
+    const confirm=secrets.getByRole("button",{name:"Confirm removal",exact:true});
+    await confirm.scrollIntoViewIfNeeded();
+    assert.ok(await secrets.evaluate(el=>el.scrollWidth-el.clientWidth)<=1,`old value warning and consent fit ${width}px`);
+    await page.screenshot({path:path.join(output,`team-clear-masking-${width}.png`)});
+  }
+  await secrets.getByRole('button',{name:'Confirm removal',exact:true}).click();
+  await secrets.getByRole('button',{name:'Clear masking',exact:true}).waitFor({state:'detached'});
   await secrets.getByRole("button",{name:"Add secret",exact:true}).click();
   await password.fill("discard-this-fixture");
   await section("Usage");

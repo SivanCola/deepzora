@@ -396,7 +396,9 @@ export function TeamSettingsPage({
                           <h3>{member.name}</h3>
                           {member.main && <span className="cap-skill-badge">{t("team.main")}</span>}
                         </div>
-                        <p className="cap-skill-card__desc">{member.role}</p>
+                        {member.role && member.role !== member.name && (
+                          <p className="cap-skill-card__desc">{member.role}</p>
+                        )}
                         {confirmation(member.id)}
                         {restoredId === member.id && team.view?.writable && !operation.busy && (
                           <TeamRejoin

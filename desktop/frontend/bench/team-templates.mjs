@@ -89,6 +89,8 @@ export async function verifyTeamTemplates(browser, baseURL, output) {
       await submit.click();
       await section.locator(".team-template__example").waitFor();
       assert.equal(await section.locator(".agent-preset-row").count(),2);
+      const roles=section.locator(".agent-preset-row .cap-skill-card__desc");
+      assert.deepEqual(await roles.allTextContents(),["Implementation"],"hide just the role that repeats the member name");
       const group = section.locator("[data-team-id]").filter({has:page.locator(".team-template__example")});
       await group.getByRole("button",{name:zh?"进入群聊":"Open group chat",exact:true}).click();
       const composer = page.locator(".team-chat textarea");

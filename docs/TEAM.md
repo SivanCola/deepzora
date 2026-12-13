@@ -103,8 +103,8 @@ Incoming Team work has host provenance and a scoped execution ceiling; it cannot
 rewrite the member's persistent permission. Fresh configuration approvals compare
 the reviewed roster revision before committing. Existing session, preset
 and provider credential formats are unchanged. New Team secrets use protected
-or temporary slots. Legacy slots remain readable until the user migrates them
-or explicitly forgets retired values. Additive Desktop commands/events change the
+or temporary slots. Unmigrated legacy secrets remain unencrypted on disk.
+Additional Desktop commands and events change the
 contract digest and require matching Go, frontend and Electron artifacts.
 The copied MIT license is retained
 in `internal/team/UPSTREAM_LICENSE` and also covers the extracted roster and
@@ -316,10 +316,10 @@ reloads member checkboxes from the saved grants. Check them before saving.
 Replacing or deleting a secret revokes its
 value for new commands. Previously saved values stay available for masking
 across restarts while temporary values expire with the service.
-**Forget retired masking values** requires separate confirmation. Old
-history may show those values again. It also queues removal of retired
-credential files. This cleanup never removes a currently referenced file.
-
+**Clear masking** requires separate confirmation. This action cannot be
+undone. History may show old values again. Cleanup removes only retired
+credential files. If the secret list or roster changes during confirmation,
+review the latest information and confirm the action again.
 
 Values never enter the global environment or the ordinary credentials `.env`
 backend. File tools refuse the dedicated host namespace even when the optional

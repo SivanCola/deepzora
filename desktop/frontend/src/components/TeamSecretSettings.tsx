@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 import type { TeamSecretMetadata, TeamSecretRequest, TeamView } from "../generated/desktopContract.generated";
 import { app } from "../lib/bridge";
 import { useTeamT } from "../lib/teamSettings.i18n";
@@ -6,7 +7,7 @@ import { notifyTeamChanged } from "../lib/useTeam";
 import { useTeamSecrets } from "../lib/useTeamSecrets";
 import { useTeamOperation } from "../lib/useTeamOperation";
 import { SettingsFeedback } from "./SettingsExperience";
-import { SettingsSection } from "./SettingsForm";
+import { SettingsField, SettingsSection } from "./SettingsForm";
 import { useTeamCardFocus } from "./useTeamCardFocus";
 import { TeamSecretEditor } from "./TeamSecretEditor";
 import { TeamSecretProtection, useTeamStorage } from "./TeamSecretStorage";
@@ -24,6 +25,9 @@ export function TeamSecretSettings({ team, recordId }: { team: TeamView; recordI
   } | null>(null);
   const [saved, setSaved] = useState("");
   const view = secrets.view?.available && !secrets.error ? secrets.view : null;
+  // A refresh can replace the value or its grants between the two clicks.
+  // Reset stale confirmations while preserving the editor and any unsaved value.
+  const confirmationVersion = view && `${view.revision}:${view.rosterRevision}`;
   const { storage, check } = useTeamStorage(!!view);
   const [migrated, setMigrated] = useState(false);
   const retry = () => {
@@ -94,9 +98,25 @@ export function TeamSecretSettings({ team, recordId }: { team: TeamView; recordI
     );
   };
   return (
-    <SettingsSection title={t("team.secrets")}>
+    <SettingsSection
+      title={t("team.secrets")}
+      actions={
+        view && !editing && (
+          <button
+            className="btn btn--small"
+            type="button"
+            disabled={!team.writable || operation.busy}
+            onClick={() => begin({ name: "", purpose: "", agents: [], updatedAt: new Date().toISOString() })}
+          >
+            <Plus size={14} aria-hidden="true" />
+            {t("team.secretAdd")}
+          </button>
+        )
+      }
+    >
       {view && (
         <TeamSecretProtection
+          key={confirmationVersion}
           view={view}
           storage={storage}
           retry={retry}
@@ -146,19 +166,14 @@ export function TeamSecretSettings({ team, recordId }: { team: TeamView; recordI
         />
       ) : (
         view && (
-          <>
-            <button
-              className="btn btn--small"
-              type="button"
-              disabled={!team.writable || operation.busy}
-              onClick={() => begin({ name: "", purpose: "", agents: [], updatedAt: new Date().toISOString() })}
-            >
-              {t("team.secretAdd")}
-            </button>
+          <div className="cap-skills team-settings__secret-list">
+            {!view.requests.length && !view.secrets.length && (
+              <SettingsFeedback kind="empty">{t("team.secretEmpty")}</SettingsFeedback>
+            )}
             {view.requests.map((request) => (
-              <article className="cap-skill-card" key={request.id} {...focus.props(request.id)}>
+              <article className="cap-skill-card agent-preset-row" key={`request:${request.id}`} {...focus.props(request.id)}>
                 <h3>{request.name}</h3>
-                <p>
+                <p className="agent-preset-row__summary">
                   {team.roster.agents.find((a) => a.id === request.agent)?.name ?? request.agent} · {request.purpose}
                 </p>
                 <button
@@ -180,22 +195,27 @@ export function TeamSecretSettings({ team, recordId }: { team: TeamView; recordI
               </article>
             ))}
             {view.secrets.map((secret) => (
-              <article className="cap-skill-card" key={secret.name} {...focus.props(secret.name)}>
-                <h3>{secret.name}</h3>
-                <p className="team-settings__preview">
-                  {secret.expired
-                    ? t("team.secretStorageExpired")
-                    : secret.storage === "system"
-                      ? t("team.secretStorageProtected")
-                      : secret.storage === "session"
-                        ? t("team.secretStorageTemporary")
-                        : t("team.secretStorageLegacy")}
-                </p>
+              <article className="cap-skill-card agent-preset-row" key={secret.name} {...focus.props(secret.name)}>
+                <div className="agent-preset-row__head">
+                  <h3>{secret.name}</h3>
+                  <span className="cap-skill-badge">
+                    {secret.expired
+                      ? t("team.secretStorageExpired")
+                      : secret.storage === "system"
+                        ? t("team.secretStorageProtected")
+                        : secret.storage === "session"
+                          ? t("team.secretStorageTemporary")
+                          : t("team.secretStorageLegacy")}
+                  </span>
+                </div>
                 {saved === secret.name && <SettingsFeedback kind="success">{t("settings.changesSaved")}</SettingsFeedback>}
-                <p>{secret.purpose}</p>
-                <p>
-                  {secret.agents.map((id) => team.roster.agents.find((a) => a.id === id)?.name ?? id).join(", ") ||
-                    t("team.secretNobody")}
+                {secret.purpose && <p className="agent-preset-row__summary">{secret.purpose}</p>}
+                <p className="agent-preset-row__summary">
+                  {secret.agents.length
+                    ? t("team.secretGranted", {
+                        names: secret.agents.map((id) => team.roster.agents.find((a) => a.id === id)?.name ?? id).join(" · "),
+                      })
+                    : t("team.secretNobody")}
                 </p>
                 <div className="agent-preset-row__actions">
                   <button
@@ -207,6 +227,7 @@ export function TeamSecretSettings({ team, recordId }: { team: TeamView; recordI
                     {t("common.edit")}
                   </button>
                   <InlineConfirmButton
+                    key={confirmationVersion}
                     label={t("common.delete")}
                     confirmLabel={t("common.delete")}
                     cancelLabel={t("common.cancel")}
@@ -220,34 +241,41 @@ export function TeamSecretSettings({ team, recordId }: { team: TeamView; recordI
               </article>
             ))}
             {view.retiredCount > 0 && (
-              <InlineConfirmButton
-                label={t("team.secretForget")}
-                confirmLabel={t("team.secretForgetConfirm")}
-                cancelLabel={t("common.cancel")}
-                danger
-                disabled={!team.writable || operation.busy}
-                onConfirm={async () => {
-                  await operation.run(
-                    { revision: view.revision, forget: true },
-                    (requestId) =>
-                      app.SaveTeamSecret({
-                        expectedRevision: view.revision,
-                        expectedRosterRevision: view.rosterRevision,
-                        requestId,
-                        operation: "forget_retired",
-                        name: "",
-                        purpose: "",
-                        value: "",
-                        agents: [],
-                        secretRequestId: "",
-                        confirmForget: true,
-                      }),
-                    done,
-                  );
-                }}
-              />
+              <SettingsField
+                stacked
+                label={t("team.secretRetired", { count: view.retiredCount })}
+                hint={<span>{t("team.secretRetiredHint")}</span>}
+              >
+                <InlineConfirmButton
+                  key={confirmationVersion}
+                  label={t("team.secretForget")}
+                  confirmLabel={t("team.secretForgetConfirm")}
+                  cancelLabel={t("common.cancel")}
+                  danger
+                  disabled={!team.writable || operation.busy}
+                  onConfirm={async () => {
+                    await operation.run(
+                      { revision: view.revision, forget: true },
+                      (requestId) =>
+                        app.SaveTeamSecret({
+                          expectedRevision: view.revision,
+                          expectedRosterRevision: view.rosterRevision,
+                          requestId,
+                          operation: "forget_retired",
+                          name: "",
+                          purpose: "",
+                          value: "",
+                          agents: [],
+                          secretRequestId: "",
+                          confirmForget: true,
+                        }),
+                      done,
+                    );
+                  }}
+                />
+              </SettingsField>
             )}
-          </>
+          </div>
         )
       )}
     </SettingsSection>

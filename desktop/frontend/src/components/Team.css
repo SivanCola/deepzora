@@ -17,6 +17,7 @@
 
 .team-settings { min-width: 0; container-type: inline-size; }
 .team-settings .cap-skill-card { overflow-wrap: anywhere; }
+.team-settings__secret-list .inline-confirm { flex-wrap: wrap; }
 .team-settings__preview { min-width: 0; margin: 4px 0; padding: 10px 12px; border-radius: 8px; background: var(--bg-soft); color: var(--fg); font-size: var(--font-control-small); line-height: 1.55; overflow-wrap: anywhere; }
 .team-settings__preview p { margin: 0; }
 .team-settings [data-team-id]:focus { border-color: var(--accent); outline: none; box-shadow: var(--focus-ring); }

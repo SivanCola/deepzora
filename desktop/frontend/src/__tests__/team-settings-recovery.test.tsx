@@ -244,4 +244,37 @@ try {
   assert.equal(saved[0].value,"");
   assert.match(document.body.textContent!,/Secrets migrated and verified/);
  });
+ await test("secret actions require fresh confirmation after a grant, roster or retained value change",async()=>{
+  await render(<div/>);
+  const secret={name:"SERVICE_KEY",purpose:"Testing",agents:[agent.id],updatedAt:"2026-11-04T00:00:00Z",storage:"legacy"};
+  const view={available:true,revision:5,rosterRevision:team.roster.revision,secrets:[secret],requests:[],retiredCount:1,pendingCleanup:0,legacyCount:2};
+  const saved:SaveTeamSecretRequest[]=[];
+  installBridgeApp({...bindings,GetTeamSecrets:async()=>structuredClone(view),
+    CheckTeamSecretStorage:async()=>({backend:"keychain",status:"ready"}),
+    SaveTeamSecret:async req=>{saved.push(req);return {outcome:"applied",view};}});
+  await render(<TeamSecretSettings team={team}/>);await settle();
+  await click("Delete");
+  view.revision++;
+  view.secrets[0].agents=[];
+  await act(async()=>notifyTeamChanged());await settle();
+  await click("Delete");
+  assert.equal(saved.length,0,"consent to delete the previous value cannot authorize its replacement");
+  await click("Cancel");
+  await click("Protect existing secrets");
+  view.rosterRevision++;
+  await act(async()=>notifyTeamChanged());await settle();
+  assert.ok(!document.body.textContent!.includes("Confirm migration"));
+  await click("Clear masking");
+  view.revision++;
+  view.retiredCount++;
+  await act(async()=>notifyTeamChanged());await settle();
+  assert.ok(!document.body.textContent!.includes("Confirm removal"));
+  assert.match(document.body.textContent!,/Values retained for masking · 2/);
+  assert.equal(saved.length,0);
+  await click("Clear masking");await click("Confirm removal");await settle();
+  assert.equal(saved.length,1);
+  assert.equal(saved[0].operation,"forget_retired");
+  assert.equal(saved[0].expectedRevision,view.revision);
+  assert.equal(saved[0].expectedRosterRevision,view.rosterRevision);
+ });
 }finally{await act(async()=>root.unmount());dom.window.close();}
