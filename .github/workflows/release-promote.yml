@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate_id:
-        description: "Sealed candidate from Prepare release candidate"
+        description: "Sealed candidate ID, or an existing npm-vX.Y.Z tag for recover-npm"
         required: true
         type: string
       operation:
@@ -13,7 +13,7 @@ on:
         required: true
         default: publish
         type: choice
-        options: [publish, recover]
+        options: [publish, recover, recover-npm]
 
 concurrency:
   group: stable-release-publication
@@ -30,7 +30,7 @@ jobs:
   preflight:
     # Handoff artifacts must outlive the release environment's 30-day approval wait.
     name: verify sealed candidate before approval
-    if: github.repository == 'SivanCola/deepzora' && github.ref == 'refs/heads/main' && github.ref_protected
+    if: inputs.operation != 'recover-npm' && github.repository == 'SivanCola/deepzora' && github.ref == 'refs/heads/main' && github.ref_protected
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -73,7 +73,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_REVOKED_CANDIDATES: ${{ vars.RELEASE_REVOKED_CANDIDATES }}
-        run: node scripts/resolve-release-candidate.mjs resolve "${{ inputs.candidate_id }}"
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
+        run: node scripts/resolve-release-candidate.mjs resolve "$CANDIDATE_ID"
       - name: Download exact candidate record
         env:
           GH_TOKEN: ${{ github.token }}
@@ -90,13 +91,14 @@ jobs:
       - name: Verify record provenance and resolve exact payload
         id: record
         env:
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
           GH_TOKEN: ${{ github.token }}
         run: |
           signer_sha="$(jq -r .head_sha /tmp/producer-run.json)"
           gh attestation verify record/record.json --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-candidate.yml" \
             --signer-digest "$signer_sha" --source-ref refs/heads/main --deny-self-hosted-runners
-          node scripts/resolve-release-candidate.mjs inspect "${{ inputs.candidate_id }}" \
+          node scripts/resolve-release-candidate.mjs inspect "$CANDIDATE_ID" \
             record/record.json /tmp/record-artifact.json /tmp/producer-run.json
       - name: Check the configured tag publisher before approval
         id: identity
@@ -119,6 +121,7 @@ jobs:
           unzip -q /tmp/payload.zip -d payload
       - name: Verify payload provenance, bytes, source, and operation
         env:
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
           GH_TOKEN: ${{ github.token }}
           OPERATION: ${{ inputs.operation }}
           VERSION: ${{ steps.record.outputs.version }}
@@ -145,7 +148,7 @@ jobs:
           {
             echo "### Sealed release approval"
             echo
-            echo "- Candidate: \`${{ inputs.candidate_id }}\`"
+            echo "- Candidate: \`$CANDIDATE_ID\`"
             echo "- Operation: \`$OPERATION\`"
             echo "- Product SHA: \`$SOURCE_SHA\`"
             echo "- Candidate record SHA-256: \`$(sha256sum record/record.json | awk '{print $1}')\`"
@@ -217,25 +220,22 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  authorize:
-    name: approve sealed Stable candidate
+  # Give npm's OIDC identity only to the job that receives release approval.
+  # Check all seven exchanges before creating any of the three Git tags.
+  activate:
+    name: approve sealed Stable candidate, activate tags and publish npm
     needs: preflight
     runs-on: ubuntu-latest
     environment: release
     permissions:
       contents: read
-    outputs:
-      version: ${{ needs.preflight.outputs.version }}
-      source_sha: ${{ needs.preflight.outputs.source_sha }}
-    steps:
-      - run: echo "Approved ${{ needs.preflight.outputs.candidate_id }} at ${{ needs.preflight.outputs.source_sha }}"
-
-  activate:
-    name: atomically activate release identity
-    needs: [preflight, authorize]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
+      SOURCE_SHA: ${{ needs.preflight.outputs.source_sha }}
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+      NPM_CONFIG_USERCONFIG: /dev/null
+      NPM_CONFIG_IGNORE_SCRIPTS: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -245,10 +245,13 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .node-version
-          registry-url: https://registry.npmjs.org
-      - name: Verify npm identity before creating release tags
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ needs.preflight.outputs.approved_artifact }}
+          path: ${{ runner.temp }}/release-candidate
+      - name: Check publisher access before creating release tags
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           HAS_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
         run: |
           set -euo pipefail
@@ -256,18 +259,13 @@ jobs:
             echo "::error::HOMEBREW_TAP_TOKEN is missing"
             exit 1
           fi
-          if [ -z "$NODE_AUTH_TOKEN" ] || ! npm whoami --registry=https://registry.npmjs.org/ >/dev/null; then
-            echo "::error::Cannot authenticate with npm. Check registry access and NPM_TOKEN before retrying."
-            exit 1
-          fi
+          bash npm/release.sh prepare
       - name: Create or verify all implementation tags
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TAG_TOKEN }}
           RELEASE_TAG_ACTOR: ${{ vars.RELEASE_TAG_ACTOR }}
           RELEASE_TAG_ACTOR_ID: ${{ needs.preflight.outputs.tag_actor_id }}
           OPERATION: ${{ inputs.operation }}
-          VERSION: ${{ needs.preflight.outputs.version }}
-          SOURCE_SHA: ${{ needs.preflight.outputs.source_sha }}
           CANDIDATE_ID: ${{ needs.preflight.outputs.candidate_id }}
           RELEASE_REVOKED_CANDIDATES: ${{ vars.RELEASE_REVOKED_CANDIDATES }}
         run: |
@@ -277,6 +275,8 @@ jobs:
           node scripts/resolve-release-candidate.mjs active "$CANDIDATE_ID"
           git fetch origin main --tags
           bash scripts/release-candidate-tags.sh activate "$OPERATION" "$VERSION" "$SOURCE_SHA"
+      - name: Publish and verify sealed npm packages
+        run: bash npm/release.sh publish
 
   cli:
     name: publish CLI and Homebrew from candidate
@@ -292,24 +292,97 @@ jobs:
       candidate_verified: true
     secrets: inherit
 
-  npm:
-    name: publish npm from candidate
-    needs: [preflight, activate]
+  # A tag-only recovery has no access to tag creation or other publishers.
+  prepare-npm-recovery:
+    if: inputs.operation == 'recover-npm' && github.repository == 'SivanCola/deepzora' && github.ref == 'refs/heads/main' && github.ref_protected
+    name: prepare npm recovery without publishing credentials
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.source.outputs.version }}
+      source_sha: ${{ steps.source.outputs.source_sha }}
+      artifact: npm-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Resolve an existing npm tag from main
+        id: source
+        env:
+          IN_TAG: ${{ inputs.candidate_id }}
+        run: |
+          set -euo pipefail
+          bash scripts/resolve-npm-release.sh
+          version="${IN_TAG#npm-v}"
+          sha="$(git rev-parse --verify "refs/tags/$IN_TAG^{commit}")"
+          git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
+          RELEASE_TAG="$IN_TAG" APPROVED_SHA="$sha" VERIFY_RELEASE_CHECKOUT=false bash scripts/verify-release-tag.sh
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Recover only npm packages for $IN_TAG at $sha" >> "$GITHUB_STEP_SUMMARY"
+          git checkout --detach "$sha"
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 10.34.5
+      - name: Rebuild packages from the verified tag
+        env:
+          VERSION: ${{ steps.source.outputs.version }}
+          RELEASE_SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          bash scripts/cache-guard.sh
+          DOCS_BUILD_VERSION="v$VERSION" DOCS_SOURCE_REVISION="$RELEASE_SOURCE_SHA" bash scripts/verify-embedded-docs.sh "v$VERSION" "$RELEASE_SOURCE_SHA"
+          RELEASE_BUILD_TIME="$(git show -s --format=%cI HEAD)" node scripts/build-release-cli-candidate.mjs "$VERSION" "$RUNNER_TEMP/rebuilt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: npm-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rebuilt/npm/*.tgz
+          if-no-files-found: error
+          retention-days: 30
+
+  recover-npm:
+    name: approve npm-only recovery for ${{ inputs.candidate_id }}
+    needs: prepare-npm-recovery
+    runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write
-    uses: ./.github/workflows/release-npm.yml
-    with:
-      channel: stable
-      base_version: ${{ needs.preflight.outputs.version }}
-      tag: npm-v${{ needs.preflight.outputs.version }}
-      approved_cli_tag: v${{ needs.preflight.outputs.version }}
-      approved_sha: ${{ needs.preflight.outputs.source_sha }}
-      orchestrated: true
-      orchestrator: promote
-      candidate_artifact_name: ${{ needs.preflight.outputs.approved_artifact }}
-      candidate_verified: true
-    secrets: inherit
+    env:
+      VERSION: ${{ needs.prepare-npm-recovery.outputs.version }}
+      SOURCE_SHA: ${{ needs.prepare-npm-recovery.outputs.source_sha }}
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+      NPM_CONFIG_USERCONFIG: /dev/null
+      NPM_CONFIG_IGNORE_SCRIPTS: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ needs.prepare-npm-recovery.outputs.artifact }}
+          path: ${{ runner.temp }}/release-candidate/npm
+      - name: Check package identity and publisher access
+        run: bash npm/release.sh prepare
+      - name: Recover and verify npm packages
+        run: bash npm/release.sh publish
 
   desktop:
     name: publish Desktop from candidate
@@ -335,8 +408,8 @@ jobs:
   postflight:
     name: verify every public Stable surface
     timeout-minutes: 45
-    needs: [preflight, cli, npm, desktop]
-    if: ${{ always() && !cancelled() }}
+    needs: [preflight, activate, cli, desktop]
+    if: ${{ always() && !cancelled() && inputs.operation != 'recover-npm' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -344,7 +417,7 @@ jobs:
       - name: Require every publisher
         env:
           CLI_RESULT: ${{ needs.cli.result }}
-          NPM_RESULT: ${{ needs.npm.result }}
+          NPM_RESULT: ${{ needs.activate.result }}
           DESKTOP_RESULT: ${{ needs.desktop.result }}
         run: |
           for result in "$CLI_RESULT" "$NPM_RESULT" "$DESKTOP_RESULT"; do test "$result" = success; done
@@ -411,8 +484,8 @@ jobs:
 
   metrics:
     name: record publication timing
-    needs: [preflight, authorize, activate, cli, npm, desktop, postflight]
-    if: ${{ always() && !cancelled() }}
+    needs: [preflight, activate, cli, desktop, postflight]
+    if: ${{ always() && !cancelled() && inputs.operation != 'recover-npm' }}
     continue-on-error: true
     runs-on: ubuntu-latest
     permissions:

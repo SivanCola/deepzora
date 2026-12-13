@@ -9,7 +9,7 @@ node --test scripts/release-candidate.test.mjs scripts/resolve-release-candidate
 node --test scripts/release-baseline.test.mjs scripts/release-manifest.test.mjs \
 	scripts/publish-github-update-pointer.test.mjs scripts/github-release-bootstrap.test.mjs \
 	scripts/build-release-cli-candidate.test.mjs scripts/publish-homebrew-cask.test.mjs \
-	scripts/finalize-npm-official-release.test.mjs scripts/release-cli-publication.test.mjs npm/publish.test.mjs
+	scripts/finalize-npm-official-release.test.mjs scripts/release-cli-publication.test.mjs npm/*.test.mjs
 bash scripts/release-candidate-tags.test.sh
 bash scripts/release-stable.test.sh
 bash scripts/release-approve.test.sh

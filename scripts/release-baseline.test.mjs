@@ -40,15 +40,17 @@ test("one sealed build publishes the desktop, CLI, Homebrew and npm before promo
   assert.match(candidate, /node scripts\/build-release-cli-candidate.mjs/);
   const promote = workflow("release-promote.yml");
   assert.match(promote, /environment: release/);
-  assert.match(promote, /needs: \[preflight, cli, npm, desktop\]/);
+  assert.match(promote, /needs: \[preflight, activate, cli, desktop\]/);
+  assert.match(promote, /NPM_RESULT: \$\{\{ needs\.activate\.result \}\}/);
   assert.match(promote, /needs: \[preflight, postflight\]/);
   const activate = promote.split("\n  activate:")[1].split("\n  cli:")[0];
-  assert.match(activate, /NODE_AUTH_TOKEN: \$\{\{ secrets\.NPM_TOKEN \}\}/);
-  assert.match(activate, /npm whoami[\s\S]+release-candidate-tags\.sh activate/);
-  for (const name of ["release.yml", "release-npm.yml", "release-desktop.yml"]) {
+  assert.match(activate, /needs\.preflight\.outputs\.approved_artifact/);
+  assert.match(activate, /environment: release[\s\S]*npm\/release\.sh prepare[\s\S]*release-candidate-tags\.sh activate[\s\S]*npm\/release\.sh publish/);
+  for (const name of ["release.yml", "release-desktop.yml"]) {
     assert(promote.includes(`uses: ./.github/workflows/${name}`));
   }
-  assert.match(workflow("release-npm.yml"), /Finalize official npm publication/);
+  const npm = readFileSync("npm/release.sh", "utf8");
+  assert.match(npm, /verify-release-tag\.sh[\s\S]*publish-candidate\.mjs .*--publish[\s\S]*finalize-npm-official-release\.mjs/);
   assert.match(workflow("release.yml"), /Publish prepared Homebrew cask/);
   assert.doesNotMatch(workflow("release.yml"), /ENABLE_R2_MIRROR|npm view deepzora |--clobber/);
 });
