@@ -148,7 +148,7 @@ func (s *Service) CommitBatch(ctx context.Context, prepared PreparedImages) ([]A
 			return nil, canceledError(err)
 		}
 		if item.Existing != nil {
-			if err := s.store.Verify(ctx, item.Existing.Content); err != nil {
+			if err := s.store.Retain(ctx, item.Existing.Content); err != nil {
 				return nil, Error{Code: CodeCorrupt, Name: item.DisplayName, Index: i + 1, Message: defaultDetail(CodeCorrupt), Cause: err}
 			}
 			refs = append(refs, *item.Existing)

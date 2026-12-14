@@ -517,7 +517,7 @@
       "kind": "command",
       "name": "CheckTeamSecretStorage",
       "detail": "() TeamSecretStorageView",
-      "location": "desktop/team_secret_protection.go:71",
+      "location": "desktop/team_secret_protection.go:80",
       "class": "host-managed",
       "owner": "business in Go; native step through nativeHost host/*"
     },
@@ -1317,7 +1317,7 @@
       "kind": "command",
       "name": "GitBranches",
       "detail": "() ([]string, error)",
-      "location": "desktop/workspace_changes.go:595",
+      "location": "desktop/workspace_changes.go:601",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1333,7 +1333,7 @@
       "kind": "command",
       "name": "GitCheckout",
       "detail": "(branch string) error",
-      "location": "desktop/workspace_changes.go:603",
+      "location": "desktop/workspace_changes.go:609",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1349,7 +1349,7 @@
       "kind": "command",
       "name": "GitCreateBranch",
       "detail": "(name string) error",
-      "location": "desktop/workspace_changes.go:622",
+      "location": "desktop/workspace_changes.go:628",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2277,7 +2277,7 @@
       "kind": "command",
       "name": "PurgeCanonicalSession",
       "detail": "(ref session.SessionRef) error",
-      "location": "desktop/session_purge.go:15",
+      "location": "desktop/session_purge.go:17",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2541,7 +2541,7 @@
       "kind": "command",
       "name": "ReleaseReadSnapshot",
       "detail": "(id string)",
-      "location": "desktop/read_snapshot_store.go:615",
+      "location": "desktop/read_snapshot_store.go:627",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4437,7 +4437,7 @@
       "kind": "command",
       "name": "WorkspaceChangeDetail",
       "detail": "(tabID string, path string) (WorkspaceChangeDetailView, error)",
-      "location": "desktop/workspace_changes.go:188",
+      "location": "desktop/workspace_changes.go:194",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4461,7 +4461,7 @@
       "kind": "command",
       "name": "WorkspaceGitCommitDetail",
       "detail": "(tabID string, hash string, path string) (GitCommitDetailView, error)",
-      "location": "desktop/workspace_changes.go:674",
+      "location": "desktop/workspace_changes.go:680",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4469,7 +4469,7 @@
       "kind": "command",
       "name": "WorkspaceGitHistory",
       "detail": "(tabID string, path string) ([]GitCommitView, error)",
-      "location": "desktop/workspace_changes.go:642",
+      "location": "desktop/workspace_changes.go:648",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4635,6 +4635,13 @@
       "kind": "frontend-event",
       "name": "runtime-state:changed",
       "location": "desktop/frontend/src/lib/runtimeStateSync.ts:63",
+      "class": "keep-business",
+      "owner": "desktopHost().events.on, same payload"
+    },
+    {
+      "kind": "frontend-event",
+      "name": "session_deleted",
+      "location": "desktop/frontend/src/app-runtime/useSessionComposerLifecycle.ts:57",
       "class": "keep-business",
       "owner": "desktopHost().events.on, same payload"
     },
@@ -4823,7 +4830,7 @@
     {
       "kind": "persistence",
       "name": "rows.sqlite",
-      "location": "desktop/read_snapshot_store.go:394",
+      "location": "desktop/read_snapshot_store.go:406",
       "class": "keep-business",
       "owner": "format unchanged; read by both shells"
     },

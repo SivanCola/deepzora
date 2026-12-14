@@ -231,6 +231,9 @@ func (s *Session) PrepareBatchContext(ctx context.Context, operationID string, b
 	if IsFramedCodec(manifestCodec) {
 		content := s.contentStore()
 		for i := range storedEvents {
+			if err := retainEventImages(ctx, content, storedEvents[i]); err != nil {
+				return PreparedBatch{}, fmt.Errorf("retain event images: %w", err)
+			}
 			if len(storedEvents[i].Payload) <= v4InlinePayloadBytes {
 				continue
 			}

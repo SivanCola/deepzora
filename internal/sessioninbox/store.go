@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	filelock "deepzora/internal/identitylock"
@@ -34,6 +35,9 @@ type Store struct {
 	man      *manifest
 	readonly bool
 	closed   bool
+	// Keep renderers independent of writers holding mu across disk operations.
+	display        atomic.Pointer[DisplaySnapshot]
+	nextOrphanScan time.Time
 	// listeners receive revision bumps after durable commits (non-blocking).
 	listeners []func(InboxSnapshot)
 }
@@ -76,9 +80,7 @@ func (s *Store) SessionRoute() string {
 	if s == nil {
 		return ""
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.session
+	return s.session // immutable from OpenAt, including after Close
 }
 
 // Close seals the store. Further mutations fail with ErrClosed.
@@ -129,6 +131,7 @@ func (s *Store) beginDiskTransactionLocked() (func(), error) {
 		release()
 		return nil, err
 	}
+	s.publishDisplayLocked(s.man)
 	return release, nil
 }
 
@@ -190,8 +193,12 @@ func (s *Store) loadOrInitLocked() error {
 	if recovered > 0 {
 		return s.commitManifestLocked(man)
 	}
-	// GC orphan blobs without holding callers longer than needed.
-	s.gcOrphansLocked()
+	// Amortize directory scans. Keep the disk lock during cleanup so a writer
+	// cannot be between writing a blob and publishing the new manifest.
+	if now := time.Now(); !now.Before(s.nextOrphanScan) {
+		s.nextOrphanScan = now.Add(15 * time.Minute)
+		s.gcOrphansLocked()
+	}
 	return nil
 }
 
@@ -232,32 +239,40 @@ func (s *Store) TryFreshSnapshot() (InboxSnapshot, error) {
 		return InboxSnapshot{}, ErrSnapshotBusy
 	}
 	defer s.mu.Unlock()
+	man, err := s.tryFreshManifestLocked()
+	if err != nil {
+		return InboxSnapshot{}, err
+	}
+	return s.snapshotFromManifestLocked(man, man.SchemaVersion > SchemaVersion), nil
+}
+
+func (s *Store) tryFreshManifestLocked() (*manifest, error) {
 	if s.closed {
-		return InboxSnapshot{}, ErrClosed
+		return nil, ErrClosed
 	}
 	if err := validatePrivateDir(s.dir); err != nil {
-		return InboxSnapshot{}, fmt.Errorf("sessioninbox: validate inbox directory: %w", err)
+		return nil, fmt.Errorf("sessioninbox: validate inbox directory: %w", err)
 	}
 	release, err := filelock.TryAcquire(filepath.Join(s.dir, diskLockName))
 	if err != nil {
 		if errors.Is(err, filelock.ErrHeld) {
-			return InboxSnapshot{}, ErrSnapshotBusy
+			return nil, ErrSnapshotBusy
 		}
-		return InboxSnapshot{}, fmt.Errorf("sessioninbox: acquire disk lock: %w", err)
+		return nil, fmt.Errorf("sessioninbox: acquire disk lock: %w", err)
 	}
 	defer release()
 	data, err := readRegularFile(filepath.Join(s.dir, manifestName), maxManifestBytes)
 	if errors.Is(err, os.ErrNotExist) {
-		return s.snapshotLocked(), nil
+		return s.man, nil
 	}
 	if err != nil {
-		return InboxSnapshot{}, fmt.Errorf("sessioninbox: read manifest: %w", err)
+		return nil, fmt.Errorf("sessioninbox: read manifest: %w", err)
 	}
 	man, err := decodeManifest(data)
 	if err != nil {
-		return InboxSnapshot{}, fmt.Errorf("sessioninbox: decode manifest: %w", err)
+		return nil, fmt.Errorf("sessioninbox: decode manifest: %w", err)
 	}
-	return s.snapshotFromManifestLocked(man, man.SchemaVersion > SchemaVersion), nil
+	return man, nil
 }
 
 func (s *Store) snapshotLocked() InboxSnapshot {

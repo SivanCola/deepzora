@@ -10,13 +10,13 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | native-call | 0 | 0 | 0 | 0 |
 | event | 10 | 0 | 0 | 10 |
 | frontend-native | 0 | 0 | 0 | 0 |
-| frontend-event | 10 | 0 | 0 | 10 |
+| frontend-event | 11 | 0 | 0 | 11 |
 | css-marker | 11 | 0 | 0 | 11 |
 | persistence | 16 | 0 | 0 | 16 |
 | shell-file | 1 | 24 | 0 | 25 |
 | artifact | 11 | 0 | 0 | 11 |
 | ci-job | 21 | 0 | 0 | 21 |
-| **all** | | | | **667** |
+| **all** | | | | **668** |
 
 ## Desktop commands (Go `App` methods bound to the UI)
 
@@ -86,7 +86,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `CapabilityDiagnostics` | `(includeSessionRuntime bool) capdiag.Report` | desktop/capdiag_app.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CaptureAttachmentTarget` | `(composer ComposerTarget) (AttachmentTargetView, error)` | desktop/attachment_targets.go:63 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CaptureInboxTarget` | `(tabID string, expectedPath string) (InboxTargetView, error)` | desktop/inbox_target.go:37 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CheckTeamSecretStorage` | `() TeamSecretStorageView` | desktop/team_secret_protection.go:71 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
+| `CheckTeamSecretStorage` | `() TeamSecretStorageView` | desktop/team_secret_protection.go:80 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `CheckUpdate` | `(selectedChannel string) (*UpdateInfo, error)` | desktop/updater_app.go:88 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CheckpointsForTab` | `(tabID string) []CheckpointMeta` | desktop/session_checkpoints.go:72 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ClearGoalForTab` | `(tabID string) error` | desktop/goal_app.go:57 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -186,11 +186,11 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `GetToolRecoveryForTab` | `(tabID string) (control.ToolRecoverySnapshot, error)` | desktop/tool_recovery.go:14 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetWorkspaceSnapshot` | `() (WorkspaceSnapshot, error)` | desktop/session_workspace_api.go:73 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetWorktreeStatus` | `(tabID string) (worktree.MergeInspection, error)` | desktop/delivery_worktree.go:148 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GitBranches` | `() ([]string, error)` | desktop/workspace_changes.go:595 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `GitBranches` | `() ([]string, error)` | desktop/workspace_changes.go:601 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GitBranchesForTab` | `(tabID string, workspaceRoot string) ([]string, error)` | desktop/workspace_git_branches.go:32 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GitCheckout` | `(branch string) error` | desktop/workspace_changes.go:603 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `GitCheckout` | `(branch string) error` | desktop/workspace_changes.go:609 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GitCheckoutForTab` | `(tabID string, workspaceRoot string, branch string) error` | desktop/workspace_git_branches.go:40 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GitCreateBranch` | `(name string) error` | desktop/workspace_changes.go:622 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `GitCreateBranch` | `(name string) error` | desktop/workspace_changes.go:628 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GitCreateBranchForTab` | `(tabID string, workspaceRoot string, name string) error` | desktop/workspace_git_branches.go:48 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `HeartbeatGenerateID` | `() string` | desktop/heartbeat.go:652 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `HeartbeatListTasks` | `() []HeartbeatTask` | desktop/heartbeat.go:603 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -306,7 +306,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `PreviewRewindForTab` | `(tabID string, turn int, scope string) RewindPlanView` | desktop/session_checkpoints.go:181 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PreviewSession` | `(path string) ([]HistoryMessage, error)` | desktop/session_actions.go:87 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PreviewWorkspaceFileRevertForTab` | `(tabID string, path string) RewindPlanView` | desktop/session_checkpoints.go:208 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `PurgeCanonicalSession` | `(ref session.SessionRef) error` | desktop/session_purge.go:15 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `PurgeCanonicalSession` | `(ref session.SessionRef) error` | desktop/session_purge.go:17 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadDraftImageForTab` | `(tabID string, draftID string) (string, error)` | desktop/attachments_app.go:280 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadDraftImageForTarget` | `(token string, draftID string) (string, error)` | desktop/attachment_targets.go:205 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadFile` | `(rel string) FilePreview` | desktop/workspace_browser.go:369 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -339,7 +339,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `ReleaseAttachmentTarget` | `(token string)` | desktop/attachment_targets.go:112 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReleaseDraftImageForTab` | `(tabID string, draftID string) error` | desktop/attachments_app.go:348 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReleaseDraftImageForTarget` | `(token string, draftID string) error` | desktop/attachment_targets.go:264 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReleaseReadSnapshot` | `(id string)` | desktop/read_snapshot_store.go:615 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReleaseReadSnapshot` | `(id string)` | desktop/read_snapshot_store.go:627 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReleaseSessionHistoryRead` | `(id string)` | desktop/session_history_binding.go:119 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReloadCommands` | `() error` | desktop/skill_paths.go:129 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReloadRuntime` | `(tabID string) error` | desktop/settings_runtime.go:404 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -576,11 +576,11 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `UpdateSubagentProfile` | `(name string, scope string, input SubagentProfileInput) error` | desktop/subagents_app.go:152 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `UsageStats` | `(req UsageStatsRequest) (UsageStatsRange, error)` | desktop/stats_app.go:45 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Version` | `() string` | desktop/updater_app.go:83 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `WorkspaceChangeDetail` | `(tabID string, path string) (WorkspaceChangeDetailView, error)` | desktop/workspace_changes.go:188 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `WorkspaceChangeDetail` | `(tabID string, path string) (WorkspaceChangeDetailView, error)` | desktop/workspace_changes.go:194 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `WorkspaceChanges` | `(tabID string) WorkspaceChangesView` | desktop/workspace_changes.go:52 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `WorkspaceConflictForTab` | `(tabID string) WorkspaceConflictView` | desktop/background_runtime.go:222 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `WorkspaceGitCommitDetail` | `(tabID string, hash string, path string) (GitCommitDetailView, error)` | desktop/workspace_changes.go:674 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `WorkspaceGitHistory` | `(tabID string, path string) ([]GitCommitView, error)` | desktop/workspace_changes.go:642 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `WorkspaceGitCommitDetail` | `(tabID string, hash string, path string) (GitCommitDetailView, error)` | desktop/workspace_changes.go:680 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `WorkspaceGitHistory` | `(tabID string, path string) ([]GitCommitView, error)` | desktop/workspace_changes.go:648 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `WorkspaceRevisionForTab` | `(tabID string) WorkspaceRevisionView` | desktop/workspace_watch.go:763 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `WorkspaceTurnChangeDetail` | `(tabID string, sessionPath string, turn int, resultID string, path string) *checkpoint.TurnFile` | desktop/workspace_turn_changes.go:60 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `WorkspaceTurnChanges` | `(tabID string, sessionPath string, turn int, resultID string) *checkpoint.TurnChanges` | desktop/workspace_turn_changes.go:47 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -624,6 +624,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `project-tree:changed-v2` |  | desktop/frontend/src/lib/sessionCatalogBridge.ts:8 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
 | `project-tree:runtime-changed` |  | desktop/frontend/src/lib/projectTreeRuntime.ts:194 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
 | `runtime-state:changed` |  | desktop/frontend/src/lib/runtimeStateSync.ts:63 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
+| `session_deleted` |  | desktop/frontend/src/app-runtime/useSessionComposerLifecycle.ts:57 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
 | `team:changed` |  | desktop/frontend/src/lib/useTeam.ts:29 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
 
 ## Shell CSS markers
@@ -660,7 +661,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `primary.lock` |  | desktop/lifecycle_diagnostics.go:120 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `publication.json` |  | desktop/session_export_journal.go:29 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `review.json` |  | desktop/team_review_state.go:38 | keep-business (保留业务实现) | format unchanged; read by both shells |
-| `rows.sqlite` |  | desktop/read_snapshot_store.go:394 | keep-business (保留业务实现) | format unchanged; read by both shells |
+| `rows.sqlite` |  | desktop/read_snapshot_store.go:406 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `service.lock` |  | desktop/web_enabled.go:38 | keep-business (保留业务实现) | format unchanged; read by both shells |
 
 ## Shell-specific Go files

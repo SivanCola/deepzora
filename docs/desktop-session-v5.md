@@ -66,6 +66,29 @@ Markdown export captures a canonical export snapshot and uses the shared
 `HistoryMessage` arrays. Remote resume tests and callers use the current
 selection-aware admission path, including its stale-selection fences.
 
+## Permanent deletion
+
+Desktop requires an archived target and a matching lifecycle generation.
+The registry first records the deletion. A restart can then resume file,
+editor and search cleanup before committing the operation. A busy SQLite
+checkpoint leaves a retryable operation. Committed targets notify the
+renderer to discard the matching input, pending follow-up and queue edits.
+Other members of a failed or partially completed batch keep their drafts.
+Read snapshots containing the deleted session are retired with any spill files.
+
+At startup, an earlier committed purge can authorize cleanup of leftover
+private caches, editor receipts, search sources and identifiable shared
+objects. The operation is checked again under directory ownership. A missing
+directory by itself provides no authority, and a replacement session blocks
+cleanup. A minimal lifecycle receipt remains for replay and topic ownership.
+
+An existing editor or search database may contain free pages from earlier
+deletions. The first confirmed cleanup compacts each legacy database once,
+including obsolete full-text postings. It records completion only after
+a successful SQLite checkpoint. Allow temporary free space for the rebuild.
+Subsequent connections enable secure deletion when they open. The stored
+record revisions and the database format version remain unchanged.
+
 ## Format boundary
 
 Desktop does not import historical JSONL files or older canonical directories.
@@ -104,3 +127,18 @@ Markdown 导出通过 canonical 快照和共享 `sessionexport` 渲染器完成�
 组织 sidecar 覆盖或旧 Desktop 物理回收站恢复。当前事件存储本身仍可采用
 JSONL；当前 DAG、canonical codec、写租约及清空/恢复操作的崩溃恢复继续保留。
 归档、恢复、永久删除、Fork 与工作区归属继续由当前会话及生命周期服务负责。
+
+## 永久删除
+
+桌面端会核对归档状态和操作时看到的版本，先在登记表中记录删除，再清理文件、草稿和搜索
+索引。若进程中断，重启后会继续清理。SQLite 写入日志暂时被其他读者占用时，可重试该操作。
+批量操作按会话核对结果，前端只清理成功项的输入、待确认追问和队列编辑草稿，失败项保留。
+包含已删除会话的分页快照和临时文件会失效并清理。
+
+升级后，已有的完成回执可以用于清理旧版遗留的私有缓存、提交回执、搜索记录和能够确认归属的
+共享对象。清理前会持有目录锁并再次核对回执。单凭目录缺失不会触发删除，同一标识已被
+新会话使用时跳过清理。保留必要的操作回执，便于安全重试并防止话题重新出现。
+
+旧版草稿库和搜索库可能在空闲页保留已删内容。首次处理有回执的删除时，应用会分别整理
+旧库和过期的全文索引，临时占用一些磁盘空间。SQLite 写入日志成功回写后才记录整理完成。
+以后新连接都会启用安全删除设置。原有记录的版本号和数据库格式版本保持不变。

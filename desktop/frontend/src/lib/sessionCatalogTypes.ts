@@ -20,7 +20,7 @@ export interface ProjectTopicPageRequest {
   limit?: number;
   query?: string;
   timeFilter?: string;
-  sortMode?: "created" | "updated" | string;
+  sortMode?: "created" | "updated" | "recent" | string;
   groupFilter?: "all" | "ungrouped" | "group" | string;
   groupId?: string;
   excludePinned?: boolean;

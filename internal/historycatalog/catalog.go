@@ -502,42 +502,6 @@ func bump(ctx context.Context, tx *sql.Tx) (uint64, error) {
 	return revision, err
 }
 
-func (c *Catalog) Purge(ctx context.Context, path string) error {
-	c.indexMu.Lock()
-	defer c.indexMu.Unlock()
-	return c.purge(ctx, path)
-}
-
-func (c *Catalog) purge(ctx context.Context, path string) error {
-	if c == nil {
-		return nil
-	}
-	tx, err := c.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM history_fts WHERE rowid IN (SELECT id FROM history_documents WHERE source_path=?)`, path); err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM history_sources WHERE path=?`, path); err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-	revision, err := bump(ctx, tx)
-	if err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-	if err := tx.Commit(); err != nil {
-		return err
-	}
-	_, _ = c.db.ExecContext(ctx, `PRAGMA wal_checkpoint(TRUNCATE)`)
-	_, _ = c.db.ExecContext(ctx, `PRAGMA incremental_vacuum(64)`)
-	c.publish(revision, nil, "purge")
-	return nil
-}
-
 func (c *Catalog) refreshStatus(ctx context.Context) {
 	var indexed, total, pending, failed int64
 	_ = c.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM history_sources WHERE health='ok'`).Scan(&indexed)

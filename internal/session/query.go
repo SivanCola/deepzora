@@ -434,7 +434,7 @@ func (q *Query) runMetadataRebuilds() {
 }
 
 // invalidateCatalog fences every metadata task scheduled for an older session
-// incarnation. Service calls it before deleting the directory, so a delayed
+// incarnation. Service calls it before deleting the cache, so a delayed
 // task cannot publish a cache entry that makes the deleted session reappear.
 func (q *Query) invalidateCatalog(sessionID string) {
 	if q == nil {
@@ -445,6 +445,32 @@ func (q *Query) invalidateCatalog(sessionID string) {
 	delete(q.metadataFailures, sessionID)
 	q.observeCatalogLocked(sessionID, MetadataReady, "")
 	q.rebuildMu.Unlock()
+}
+
+// A builder already reading the old log can publish after the directory
+// moves. Join it before unlinking the derived files. Later builders re-open
+// the source under these same locks and see that it is gone.
+func (q *Query) retireProjections(sessionID string) {
+	history := q.projectionLock("history", sessionID)
+	history.Lock()
+	q.historyMu.Lock()
+	delete(q.historyBuilds, sessionID)
+	q.historyMu.Unlock()
+	history.Unlock()
+	search := q.projectionLock("search", sessionID)
+	search.Lock()
+	q.searchMu.Lock()
+	delete(q.searchBuilds, sessionID)
+	q.searchMu.Unlock()
+	search.Unlock()
+	q.invalidateCatalog(sessionID)
+	q.contentMu.Lock()
+	for key := range q.contentGrants {
+		if strings.HasPrefix(key, sessionID+"\x00") {
+			delete(q.contentGrants, key)
+		}
+	}
+	q.contentMu.Unlock()
 }
 
 func (q *Query) rebuildCatalogMetadata(sessionID string, generation uint64, callers ...context.Context) error {

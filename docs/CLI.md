@@ -558,6 +558,20 @@ are runtime-only and are not written to configuration.
 
 ## Interactive controls
 
+### Slow shared storage
+
+The terminal shows up to three queued instructions using in-memory previews.
+Changes made in this process appear immediately. The terminal checks for changes
+from other processes in the background every five seconds. Use `/queue list`
+to inspect the current durable queue.
+
+If your home directory is on a slow network drive, run
+`DEEPZORA_TUI_WATCHDOG_STALL=45s deepzora` to allow a longer stretch without
+event-loop progress before the terminal diagnoses a stall. The default is
+10 seconds. Invalid durations and values below 10 seconds use that default.
+This timer measures terminal responsiveness. It does not limit how long a
+model request or tool can run.
+
 The `/model`, `/provider`, and `/resume` commands use searchable pickers.
 Approval prompts use the same row-selection behavior while retaining their
 single-key shortcuts.

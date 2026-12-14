@@ -30,21 +30,43 @@ try {
   await act(async () => branch().click());
   assert.deepEqual(calls, [available], "an enabled branch carries the complete source and boundary anchor");
   const statButtons = () => [...harness.container.querySelectorAll<HTMLButtonElement>(".chat-stat-trigger")];
-  assert.equal(statButtons().length, 2, "completed answers expose Harness usage and time pills");
+  assert.equal(statButtons().length, 1, "usage and time share a single turn action");
+  assert.match(statButtons()[0].getAttribute("aria-label") ?? "", /185K.*29/);
   assert.match(statButtons()[0].textContent ?? "", /185\.2K|185K/);
   await act(async () => statButtons()[0].click());
   const usageDialog = harness.dom.window.document.querySelector<HTMLElement>("[data-turn-usage-details]")!;
-  assert.ok(usageDialog, "usage pill opens its anchored details dialog");
+  assert.ok(usageDialog, "usage details are available on the first click");
   assert.match(usageDialog.textContent ?? "", /deepseek-official\/deepseek-flash/);
   assert.match(usageDialog.textContent ?? "", /155,520/);
-  await act(async () => statButtons()[1].click());
   const timeDialog = harness.dom.window.document.querySelector<HTMLElement>("[data-turn-time-details]")!;
-  assert.ok(timeDialog, "time pill opens its anchored details dialog");
+  assert.ok(timeDialog, "time and speed are in the same dialog");
+  assert.equal(usageDialog.closest("[role=dialog]"), timeDialog.closest("[role=dialog]"));
+  assert.equal(usageDialog.closest("[role=dialog]")?.id, statButtons()[0].getAttribute("aria-controls"));
   assert.match(timeDialog.textContent ?? "", /29/);
   assert.match(timeDialog.textContent ?? "", /183/);
+  const doc = harness.dom.window.document;
+  assert.equal(doc.activeElement, doc.querySelector(".chat-stat-dialog__close"));
+  await act(async () => { doc.dispatchEvent(new harness.dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+  assert.equal(doc.querySelector(".chat-stat-dialog"), null);
+  assert.equal(doc.activeElement, statButtons()[0]);
   assert.match(harness.container.querySelector(".chat-actions__time")?.textContent ?? "", /12:34/);
   assert.equal(harness.container.textContent?.includes("Like"), false, "feedback actions are intentionally not transplanted");
   assert.equal(harness.container.querySelector(".msg-edit"), null);
+
+  const answer = items[1];
+  assert.ok(answer.kind === "assistant");
+  for (const [usage, time] of [[false, true], [true, false], [false, false]]) {
+    await harness.render([items[0], { ...answer, turnUsage: usage ? answer.turnUsage : undefined,
+      turnDurationMs: undefined, workDurationMs: time ? 0 : undefined }], props);
+    await harness.settle();
+    assert.equal(statButtons().length, Number(usage || time));
+    if (!usage && !time) continue;
+    await act(async () => statButtons()[0].click());
+    assert.equal(Boolean(doc.querySelector("[data-turn-usage-details]")), usage);
+    assert.equal(Boolean(doc.querySelector("[data-turn-time-details]")), time);
+    await act(async () => doc.querySelector<HTMLButtonElement>(".chat-stat-dialog__close")!.click());
+    assert.equal(doc.activeElement, statButtons()[0]);
+  }
 
   const refusal = async (overrides: Record<string, unknown>, expect: RegExp, label: string) => {
     await harness.render(items, { ...props, ...overrides }); await harness.settle();

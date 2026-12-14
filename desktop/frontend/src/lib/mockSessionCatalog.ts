@@ -20,7 +20,7 @@ export function makeMockSessionCatalogBindings(cloneProjectTree: () => ProjectNo
       .filter((item) => !req.excludePinned || !item.pinned)
       .filter((item) => req.groupFilter !== "ungrouped" || !grouped.has(projectSessionIdentity(item)))
       .filter((item) => req.groupFilter !== "group" || Boolean(selectedGroup?.sessionKeys?.includes(projectSessionIdentity(item))))
-      .sort((left, right) => Number(Boolean(right.pinned)) - Number(Boolean(left.pinned))
+      .sort((left, right) => (req.sortMode === "recent" ? 0 : Number(Boolean(right.pinned)) - Number(Boolean(left.pinned)))
         || (created ? right.createdAt || right.lastActivityAt || 0 : right.lastActivityAt || right.createdAt || 0)
           - (created ? left.createdAt || left.lastActivityAt || 0 : left.lastActivityAt || left.createdAt || 0)
         || (left.topicId ?? "").localeCompare(right.topicId ?? ""));

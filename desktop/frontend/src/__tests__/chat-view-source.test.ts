@@ -231,3 +231,25 @@ for (const [ending, tail] of Object.entries(endings)) {
   source.dispose();
 }
 console.log("chat view: every ended turn is foldable by hand");
+
+{
+  const source = new ChatSource("process-return");
+  const question: Item = { kind: "user", id: "q", text: "go" };
+  const calls = Array.from({ length: 4 }, (_, i): Item => ({
+    kind: "tool", id: `step-${i}`, name: "read_file", args: "{}", readOnly: true, status: "done",
+  }));
+  const answer: Item = { kind: "assistant", id: "last", text: "working", reasoning: "", streaming: false };
+  const destination = async (items: Item[], running = false) => {
+    source.update({ ...input, items: [question, ...items], running });
+    await Promise.resolve();
+    const process = source.getNodeSnapshot("q:process");
+    assert.ok(process?.kind === "process");
+    return process.collapseAt;
+  };
+  assert.equal(await destination(calls, true), undefined, "no return control during active work");
+  assert.equal(await destination([...calls.slice(1), answer]), undefined, "short processes need only one disclosure");
+  assert.equal(await destination([...calls, answer]), answer.id, "the last answer follows long completed work");
+  assert.equal(await destination(calls), "q:tail", "without an answer, return only after the last tool");
+  assert.equal(await destination([answer, ...calls]), "q:tail", "trailing tools stay before the return control");
+  source.dispose();
+}

@@ -11,7 +11,9 @@ import { ComposerChoice } from "./ComposerChoice";
 import { ErrorMessage } from "./ErrorMessage";
 import { Tooltip } from "./Tooltip";
 
-export function AgentPresetChoice({ tabId, sessionKey, current, locked = false, running, disabled, dismissSignal, onPendingChange }: {
+export type PresetIndicator = { name: string; custom: boolean; warning: string };
+
+export function AgentPresetChoice({ tabId, sessionKey, current, locked = false, running, disabled, dismissSignal, onPendingChange, onIndicator }: {
   tabId: string;
   sessionKey?: string;
   current?: string;
@@ -20,6 +22,7 @@ export function AgentPresetChoice({ tabId, sessionKey, current, locked = false, 
   disabled?: boolean;
   dismissSignal?: number;
   onPendingChange: (pending: boolean) => void;
+  onIndicator?: (indicator: PresetIndicator) => void;
 }) {
   const t = useT();
   const { view, error, loading, reload } = useAgentPresets(tabId, `${sessionKey}:${running}:${current}:${locked}`);
@@ -34,6 +37,10 @@ export function AgentPresetChoice({ tabId, sessionKey, current, locked = false, 
   const preset = view?.presets.find(item => item.id === selected);
   const name = selected === "default" ? t("agentPresets.default") : preset?.name || selected;
   const isLocked = locked || view?.locked || running;
+  const warning = saveError || error || (view?.problems.length ? t("agentPresets.problems", { n: view.problems.length }) : "");
+  useEffect(() => {
+    onIndicator?.({ name, custom: selected !== "default", warning });
+  }, [onIndicator, name, selected, warning]);
   const choose = async (id: string) => {
     if (id === selected || pending || isLocked) return;
     setPending(true);

@@ -40,6 +40,7 @@ try {
   assert.equal(harness.container.querySelectorAll(".chat-tool").length, 0, "completed process unmounts heavy rows");
   const disclosure = harness.container.querySelector<HTMLButtonElement>(".chat-process");
   await act(async () => disclosure!.click());
+  assert.equal(harness.container.querySelector(".chat-process-close"), null, "short processes keep a single disclosure");
   const tool = harness.container.querySelector<HTMLElement>(".chat-tool [data-disclosure-row]");
   assert.ok(tool);
   await act(async () => tool.click());
@@ -171,12 +172,16 @@ try {
     renders.clear();
     const failed = toolItem(appended.id, "error");
     await publish([question, ...siblings, failed]);
+    assert.equal(harness.container.querySelector(".chat-process-close"), null, "running steps are never collapsed");
     assert.deepEqual([...renders.keys()], [failed.id], "a failure-count update renders only the changed tool");
     assert.equal(harness.container.querySelector(`[data-chat-anchor-key="${failed.id}"] .chat-tool`)?.getAttribute("data-state"), "error");
     const finalAnswer: Item = { kind: "assistant", id: "isolated-answer", text: "finished", reasoning: "", streaming: false };
     await publish([question, ...siblings, failed, finalAnswer], false);
     assert.equal(harness.container.querySelectorAll(".chat-tool").length, 0, "settlement still hides every process member");
     assert.ok(harness.container.querySelector('[data-chat-anchor-key="isolated-answer"][data-turn-process-answer]'), "the final answer still gets collapsed-process spacing");
+    const answerBody = harness.container.querySelector('[data-chat-anchor-key="isolated-answer"] .msg');
+    assert.ok(answerBody);
+    assert.ok(harness.container.querySelector(".chat-process__failure"), "a collapsed process keeps its failure count visible");
     await act(async () => harness.container.querySelector<HTMLButtonElement>(".chat-process")!.click());
     assert.equal(harness.container.querySelectorAll(".chat-tool").length, siblings.length + 1, "expansion still reveals every process member");
     assert.equal(harness.container.querySelector('[data-turn-process-answer]'), null, "expansion clears collapsed-answer spacing");
@@ -184,6 +189,11 @@ try {
     await act(async () => changeActions(old => ({ ...old, fork: { ...old.fork!, blocked: "creating" } })));
     assert.equal(renders.size, 0, "fork state changes do not rerender unchanged tools");
     assert.ok(harness.container.querySelector('[aria-label*="Creating the branch"]'), "fork controls still receive current state");
+    assert.equal(harness.container.querySelectorAll(".chat-process-close").length, 1);
+    await act(async () => harness.container.querySelector<HTMLButtonElement>(".chat-process-close")!.click());
+    assert.equal(harness.container.querySelectorAll(".chat-tool").length, 0);
+    assert.equal(harness.container.querySelector('[data-chat-anchor-key="isolated-answer"] .msg'), answerBody);
+    assert.equal(harness.container.querySelector(".chat-process")!.getAttribute("aria-expanded"), "false");
 
     await harness.loadModule("/src/components/PresentedFiles.tsx");
     const writes: Item[] = [

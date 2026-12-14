@@ -158,7 +158,18 @@ func (a *App) saveComposerSettlement(view, submission SessionComposerState) (Ses
 		}
 		companions = append(companions, sessionui.Record{Key: composerRecordKey(view.Ref) + "/" + submission.SubmissionID, Payload: receipt})
 	}
-	r, err := a.sessionUIStore().Save(a.bootContext(), "composer", composerRecordKey(view.Ref), view.Revision, payload, companions...)
+	// Check at the write boundary. Another desktop process may have purged
+	// the session since the first read, especially for revision-zero saves.
+	ctx, ui := a.bootContext(), a.sessionUIStore()
+	var r sessionui.Record
+	err = a.workspaceRegistry().WithStateLocked(ctx, func(state workspacestate.State) error {
+		if state.SessionStates[view.Ref.SessionID].Lifecycle == workspacestate.Deleted {
+			return session.ErrSessionNotFound
+		}
+		var saveErr error
+		r, saveErr = ui.Save(ctx, "composer", composerRecordKey(view.Ref), view.Revision, payload, companions...)
+		return saveErr
+	})
 	if errors.Is(err, sessionui.ErrConflict) {
 		if decodeErr := json.Unmarshal(r.Payload, &view); decodeErr != nil {
 			return view, decodeErr
@@ -181,13 +192,6 @@ func (a *App) SaveSessionComposerState(req SessionComposerSaveRequest) (result S
 	view, err := a.readSessionComposer(req.Ref)
 	if err != nil {
 		return view, err
-	}
-	state, err := a.workspaceRegistry().Load(a.bootContext())
-	if err != nil {
-		return view, err
-	}
-	if state.SessionStates[req.Ref.SessionID].Lifecycle == workspacestate.Deleted {
-		return view, session.ErrSessionNotFound
 	}
 	if view.SubmissionID != "" {
 		return view, errors.New("check the pending submission before editing")

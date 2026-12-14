@@ -29,11 +29,16 @@ func (a *App) recoverDesktopSessionOperations(ctx context.Context) error {
 		return a.replayDesktopSessionOperation(ctx, op)
 	}
 	joined := a.reconcileTopicRemovals(state)
+	var completed []string
 	for _, op := range state.PendingOperations {
 		if op.Kind == "purge" && op.Phase != "committed" {
 			joined = errors.Join(joined, replay(op))
 		}
+		if op.Kind == "purge" && len(op.SessionIDs) == 1 && workspacestate.ClassifyPurge(state, op.SessionIDs[0]) == workspacestate.PurgeCommitted {
+			completed = append(completed, op.SessionIDs[0])
+		}
 	}
+	joined = errors.Join(joined, a.retireCompletedPurgeCaches(ctx, completed))
 	for _, op := range state.PendingOperations {
 		if op.Phase != "committed" && (op.Kind == "archive" || op.Kind == "restore") {
 			joined = errors.Join(joined, replay(op))
