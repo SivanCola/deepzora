@@ -2,6 +2,205 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.0.15",
+      "releaseId": "0.0.15",
+      "baseVersion": "0.0.15",
+      "previousRelease": "0.0.14",
+      "date": "2026-12-14",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "cli": "v0.0.15",
+        "desktop": "v0.0.15",
+        "npm": "0.0.15"
+      },
+      "title": {
+        "en": "Faster drafts and group history",
+        "zh": "长会话草稿保存更快，群聊翻页更流畅"
+      },
+      "summary": {
+        "en": "Save drafts faster in long conversations. Browse older group messages and check unread counts with less waiting. Desktop also removes duplicate text from accepted submission receipts.",
+        "zh": "在长会话中更快地保存草稿，翻看群聊历史和查看未读数时减少等待。桌面端还会清理已接受提交回执中的重复正文。"
+      },
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
+      "guides": [
+        {
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.15/docs/TEAM.md#persistence-and-compatibility",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "How group history is stored",
+            "zh": "群聊记录如何保存"
+          },
+          "body": {
+            "en": "Learn how Deepzora rebuilds the index and checks your reading position.",
+            "zh": "了解群聊索引如何重建，以及应用如何核对已读位置。"
+          }
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Keep drafting while a reply arrives",
+            "zh": "助手回复时也能流畅地写草稿"
+          },
+          "body": {
+            "en": "Desktop reuses the last history check while you type. If earlier user messages change, you can review the change before overwriting a draft.",
+            "zh": "输入时，桌面端会复用上次的历史校验结果。如果之前的用户消息发生变化，覆盖草稿前会提示你确认。"
+          },
+          "refs": [
+            223
+          ]
+        },
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Read long group chats faster",
+            "zh": "更快翻阅长群聊"
+          },
+          "body": {
+            "en": "Group chat now uses an index to load pages, count unread activity and find scheduled messages. New messages preserve your place in older pages.",
+            "zh": "群聊通过索引加载历史、统计未读动态和定位定时消息。查看旧消息时，新消息到达不会打断翻页。"
+          },
+          "refs": [
+            223
+          ]
+        }
+      ],
+      "changes": {
+        "new": [],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Reduce duplicate local data",
+              "zh": "减少本地重复存储"
+            },
+            "body": {
+              "en": "Once a submission is accepted, Desktop keeps its identifier and fingerprint and clears the extra copies of the draft and request. Pending or uncertain submissions keep the input needed for recovery.",
+              "zh": "提交被接受后，桌面端保留用于去重的标识和指纹，清除回执里的草稿及请求副本。待确认或结果未知的提交仍保留恢复所需的输入。"
+            },
+            "refs": [
+              223
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Avoid duplicate group posts",
+              "zh": "避免群聊消息重复发送"
+            },
+            "body": {
+              "en": "Retrying the same request returns the original message without starting another round.",
+              "zh": "使用同一请求重试时，群聊会返回原消息，避免再次启动讨论。"
+            },
+            "refs": [
+              223
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Protect the reading position",
+              "zh": "保护群聊已读位置"
+            },
+            "body": {
+              "en": "A delayed acknowledgement from a replaced group log can no longer mark messages in the replacement as read.",
+              "zh": "群聊日志被替换后，旧页面迟到的已读确认不会把新日志中的消息标为已读。"
+            },
+            "refs": [
+              223
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "The first launch after updating",
+            "zh": "升级后首次启动"
+          },
+          "body": {
+            "en": "Desktop compacts older accepted receipts in the background. The first time you open a large group chat, building its index may take a moment.",
+            "zh": "桌面端会在后台分批精简旧的已接受回执。首次打开大型群聊时，建立索引可能需要一些时间。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose the Windows installer for your PC",
+            "zh": "选择合适的 Windows 安装包"
+          },
+          "body": {
+            "en": "Choose the x64 or ARM64 Setup.exe for your device. Before installing, check the Certum Authenticode signature in the file’s Digital Signatures tab.",
+            "zh": "根据设备选择 x64 或 ARM64 版 Setup.exe。安装前可在文件属性的「数字签名」页核对 Certum Authenticode 签名。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Update the standalone CLI",
+            "zh": "更新独立 CLI"
+          },
+          "body": {
+            "en": "Use the package manager you installed with, or run `deepzora upgrade` for a direct binary installation. The bundled CLI updates with Desktop.",
+            "zh": "通过 npm 或 Homebrew 安装的用户请用原包管理器更新。直接安装二进制文件的用户可运行 `deepzora upgrade`。内置 CLI 随桌面端更新。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Keep the original group logs",
+            "zh": "保留群聊原始日志"
+          },
+          "body": {
+            "en": "Back up log.jsonl with your Team data. Deepzora can rebuild log.index from the log, but the index cannot restore lost messages.",
+            "zh": "备份团队数据时请保留 log.jsonl。应用可以从日志重建 log.index，单独保留索引无法恢复消息。"
+          }
+        }
+      ],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/v0.0.15",
+        "compare": "https://github.com/SivanCola/deepzora/compare/v0.0.14...v0.0.15",
+        "download": "https://deepzora.app/#download"
+      },
+      "contributors": []
+    },
+    {
       "version": "0.0.14",
       "releaseId": "0.0.14",
       "baseVersion": "0.0.14",
@@ -1467,13 +1666,20 @@
         "new": [],
         "improved": [
           {
-            "targets": ["desktop"],
-            "title": { "en": "Filter Magpie models by upstream provider", "zh": "按上游供应商筛选 Magpie 模型" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Filter Magpie models by upstream provider",
+              "zh": "按上游供应商筛选 Magpie 模型"
+            },
             "body": {
               "en": "The model picker groups Magpie routes under upstream providers such as Ollama Cloud. Identical routes exposed through two Magpie connections remain separate options, retain their connection and send the original routing reference. Existing connection filters and favorites remain available.",
               "zh": "模型选择器按 Ollama Cloud 等上游供应商组织 Magpie 路由。两条 Magpie 连接提供相同路由时，仍保留独立选项、原连接及原始路由引用；现有连接筛选与收藏保持可用。"
             },
-            "refs": [183]
+            "refs": [
+              183
+            ]
           },
           {
             "targets": [
@@ -1523,8 +1729,14 @@
         ],
         "fixed": [
           {
-            "targets": ["desktop", "cli"],
-            "title": { "en": "Interrupt idle Unix terminal readers during session cleanup", "zh": "会话清理时中断 Unix 终端的空闲读取" },
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Interrupt idle Unix terminal readers during session cleanup",
+              "zh": "会话清理时中断 Unix 终端的空闲读取"
+            },
             "body": {
               "en": "Linux and macOS persistent shells register their PTY master for cancellable I/O, so closing a session can interrupt an idle reader even if another process keeps a terminal writer open. Command output, Unicode transport and persistent working-directory state remain covered by regression checks.",
               "zh": "Linux、macOS 持久化终端将 PTY 主端注册为可取消的 I/O，即使其他进程仍持有终端写入端，关闭会话也能中断空闲读取。命令输出、Unicode 传输及工作目录保持均继续通过回归检查。"
@@ -1593,7 +1805,11 @@
       "channel": "stable",
       "status": "reviewed",
       "targetingVersion": 1,
-      "builds": { "cli": "v0.0.7", "desktop": "v0.0.7", "npm": "0.0.7" },
+      "builds": {
+        "cli": "v0.0.7",
+        "desktop": "v0.0.7",
+        "npm": "0.0.7"
+      },
       "title": {
         "en": "Signed Windows packages with installer and portable acceptance",
         "zh": "Windows 签名发行与安装包、便携版验收"
@@ -1602,25 +1818,40 @@
         "en": "Deepzora 0.0.7 introduces Certum Authenticode signing for Windows x64 and ARM64 desktop installers and the programs inside portable archives. Both final package formats must pass native startup, repeated-launch and normal-exit acceptance before publication.",
         "zh": "Deepzora 0.0.7 为 Windows x64、ARM64 桌面安装包和便携版内的程序提供 Certum Authenticode 签名。两种最终发行包均须通过原生启动、重复启动和正常退出验收后才能发布。"
       },
-      "surfaces": ["desktop"],
+      "surfaces": [
+        "desktop"
+      ],
       "guides": [],
       "highlights": [
         {
-          "kind": "improved", "targets": ["desktop"],
-          "title": { "en": "Windows desktop packages identify their publisher", "zh": "Windows 桌面发行包具备发布者签名" },
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Windows desktop packages identify their publisher",
+            "zh": "Windows 桌面发行包具备发布者签名"
+          },
           "body": {
             "en": "Windows x64 and ARM64 installers and the executable payloads inside their portable ZIPs carry timestamped Certum Authenticode signatures. The portable archives also retain Minisign integrity signatures. Signing is required for this release; unavailable credentials or a failed signature block publication.",
             "zh": "Windows x64、ARM64 安装包及其便携 ZIP 内的可执行载荷采用带时间戳的 Certum Authenticode 签名，便携归档同时保留 Minisign 完整性签名。本版本要求实际签名，凭据不可用或签名失败均会阻止发布。"
           },
-          "refs": [175]
+          "refs": [
+            175
+          ]
         }
       ],
       "changes": {
         "new": [],
         "improved": [
           {
-            "targets": ["desktop"],
-            "title": { "en": "Both Windows download formats receive native acceptance", "zh": "两种 Windows 下载格式分别进行原生验收" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Both Windows download formats receive native acceptance",
+              "zh": "两种 Windows 下载格式分别进行原生验收"
+            },
             "body": {
               "en": "The exact final installer and portable ZIP each undergo startup, repeated-launch and normal-exit checks on native x64 and ARM64 runners. Installer checks also cover uninstall and user-data retention. Sealed acceptance receipts bind the SHA-256 of both downloads so publication reuses the tested files.",
               "zh": "最终安装包和便携 ZIP 分别在原生 x64、ARM64 环境验证启动、重复启动和正常退出；安装包还检查卸载与用户数据保留。封存验收回执同时绑定两种下载文件的 SHA-256，正式发布复用已验收的文件。"
@@ -1632,8 +1863,13 @@
       "upgrade": [],
       "risks": [
         {
-          "targets": ["desktop"],
-          "title": { "en": "Exit can still stall on some Windows systems", "zh": "部分 Windows 系统上退出仍可能卡住" },
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Exit can still stall on some Windows systems",
+            "zh": "部分 Windows 系统上退出仍可能卡住"
+          },
           "body": {
             "en": "The report of shutdown stopping in cancelling_background ([#126](https://github.com/SivanCola/deepzora/issues/126)) remains unresolved. If it happens, attach service.log and service.log.1 from %APPDATA%\\Deepzora\\logs to that issue; the logs name the stalled step.",
             "zh": "退出停在 cancelling_background 的问题（[#126](https://github.com/SivanCola/deepzora/issues/126)）仍未解决。如遇到，请把 %APPDATA%\\Deepzora\\logs 下的 service.log 和 service.log.1 附到该问题；日志会写明卡住的步骤。"
@@ -1656,7 +1892,11 @@
       "channel": "stable",
       "status": "reviewed",
       "targetingVersion": 1,
-      "builds": { "cli": "v0.0.6", "desktop": "v0.0.6", "npm": "0.0.6" },
+      "builds": {
+        "cli": "v0.0.6",
+        "desktop": "v0.0.6",
+        "npm": "0.0.6"
+      },
       "title": {
         "en": "Model display names, Windows title bar and shutdown diagnostics",
         "zh": "模型别名、Windows 标题栏与退出诊断"
@@ -1665,77 +1905,136 @@
         "en": "Deepzora 0.0.6 lets you give a configured model a display name, fixes the Windows window controls showing a mismatched box when the workspace panel is open, and names base theme styles consistently. Shutdown now records each step and reports a stalled one with diagnostics. Desktop moves to Electron 45.",
         "zh": "Deepzora 0.0.6 支持为已配置的模型设置别名，修复 Windows 上打开工作区面板时窗口按钮区域颜色不一致的问题，并统一基础主题的名称。退出过程现在会记录每一步，某一步卡住时会输出诊断信息。桌面端升级到 Electron 45。"
       },
-      "surfaces": ["desktop", "cli"],
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
       "guides": [],
       "highlights": [
         {
-          "kind": "new", "targets": ["desktop"],
-          "title": { "en": "Give a model a display name", "zh": "为模型设置别名" },
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Give a model a display name",
+            "zh": "为模型设置别名"
+          },
           "body": {
             "en": "In Settings → Model services, open a model and enter a display name, for example deepseek-flash for deepseek-flash-1017. The model switcher, the session's model label and the model list show it, with the model ID alongside. Requests, session records and model references keep the model ID, and renaming a model does not restart open sessions.",
             "zh": "在“设置 → 模型服务”中打开某个模型并填写别名，例如为 deepseek-flash-1017 填写 deepseek-flash。模型切换器、会话的模型标签和模型列表会显示别名，并在旁边保留模型 ID。请求、会话记录和模型引用仍使用模型 ID，修改别名不会重启已打开的会话。"
           },
-          "refs": [172, 137]
+          "refs": [
+            172,
+            137
+          ]
         }
       ],
       "changes": {
         "new": [],
         "improved": [
           {
-            "targets": ["desktop"],
-            "title": { "en": "Shutdown records its steps and reports a stall", "zh": "退出过程记录步骤并报告卡住的位置" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Shutdown records its steps and reports a stall",
+              "zh": "退出过程记录步骤并报告卡住的位置"
+            },
             "body": {
               "en": "Each shutdown step is now written to service.log. A step still running after 10 seconds logs a warning with every goroutine's stack, and the shutdown error names the step, for example stopped in cancelling_background (step …). This makes a stalled exit diagnosable; it does not by itself fix the stall reported in #126.",
               "zh": "退出的每一步现在都会写入 service.log。某一步运行超过 10 秒时会记录警告并输出全部协程堆栈，退出失败的提示也会带上具体步骤名，例如 stopped in cancelling_background (step …)。这使卡住的退出可以被定位，但本身并不修复 #126 中报告的卡住问题。"
             },
-            "refs": [169, 126]
+            "refs": [
+              169,
+              126
+            ]
           },
           {
-            "targets": ["desktop"],
-            "title": { "en": "Electron 45", "zh": "升级到 Electron 45" },
-            "body": { "en": "Desktop now runs on Electron 45.2.2 (Chromium 156, Node.js 24.22).", "zh": "桌面端运行时升级到 Electron 45.2.2（Chromium 156、Node.js 24.22）。" },
-            "refs": [168]
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Electron 45",
+              "zh": "升级到 Electron 45"
+            },
+            "body": {
+              "en": "Desktop now runs on Electron 45.2.2 (Chromium 156, Node.js 24.22).",
+              "zh": "桌面端运行时升级到 Electron 45.2.2（Chromium 156、Node.js 24.22）。"
+            },
+            "refs": [
+              168
+            ]
           }
         ],
         "fixed": [
           {
-            "targets": ["desktop"],
-            "title": { "en": "Windows window controls match the title bar", "zh": "Windows 窗口按钮与标题栏颜色一致" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Windows window controls match the title bar",
+              "zh": "Windows 窗口按钮与标题栏颜色一致"
+            },
             "body": {
               "en": "With the workspace panel open, the minimize, maximize and close buttons no longer sit in a white box beside the grey title bar.",
               "zh": "打开右侧工作区面板时，最小化、最大化和关闭按钮不再显示为灰色标题栏旁的白色方块。"
             },
-            "refs": [170, 135]
+            "refs": [
+              170,
+              135
+            ]
           },
           {
-            "targets": ["desktop"],
-            "title": { "en": "Base theme styles are named consistently", "zh": "基础主题名称统一" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Base theme styles are named consistently",
+              "zh": "基础主题名称统一"
+            },
             "body": {
               "en": "The theme gallery, theme library and appearance overview now name base styles the same way as the style picker. In Chinese they no longer appear in English; in English the gallery now reads Soft Aurora, Refined, Deep and Soft instead of Aurora, Slate, Carbon and Nocturne.",
               "zh": "主题画廊、主题库和外观概览中的基础主题名称现在与样式选择器一致：中文界面不再显示英文名；英文界面的画廊名称由 Aurora、Slate、Carbon、Nocturne 改为 Soft Aurora、Refined、Deep、Soft。"
             },
-            "refs": [171, 162]
+            "refs": [
+              171,
+              162
+            ]
           }
         ]
       },
       "upgrade": [],
       "risks": [
         {
-          "targets": ["desktop", "cli"],
-          "title": { "en": "Windows remains unsigned for this release", "zh": "本版 Windows 仍未代码签名" },
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Windows remains unsigned for this release",
+            "zh": "本版 Windows 仍未代码签名"
+          },
           "body": {
             "en": "The maintainer explicitly approved an unsigned Windows 0.0.6 Stable exception. These files have no Deepzora Authenticode publisher signature, so Windows may show unknown-publisher or SmartScreen warnings. Minisign integrity signatures, provenance and final-package native acceptance remain mandatory. This approval does not cover prereleases or later versions.",
             "zh": "维护者已明确批准 Windows 0.0.6 Stable 未签名发布例外。相关文件没有 Deepzora 的 Authenticode 发布者签名，Windows 可能显示未知发布者或 SmartScreen 提示。Minisign 完整性签名、来源验证及最终安装包原生验收仍必须完成。此批准不适用于预发布版或后续版本。"
           }
         },
         {
-          "targets": ["desktop"],
-          "title": { "en": "Exit can still stall on some Windows systems", "zh": "部分 Windows 系统上退出仍可能卡住" },
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Exit can still stall on some Windows systems",
+            "zh": "部分 Windows 系统上退出仍可能卡住"
+          },
           "body": {
             "en": "The report of shutdown stopping in cancelling_background (#126) is not resolved. If it happens, attach service.log and service.log.1 from %APPDATA%\\Deepzora\\logs to #126; this release's logs name the stalled step.",
             "zh": "退出停在 cancelling_background 的问题（#126）尚未解决。如遇到，请把 %APPDATA%\\Deepzora\\logs 下的 service.log 和 service.log.1 附到 #126；本版日志会写明卡住的步骤。"
           },
-          "refs": [126]
+          "refs": [
+            126
+          ]
         }
       ],
       "contributors": [],
@@ -1754,7 +2053,11 @@
       "channel": "stable",
       "status": "reviewed",
       "targetingVersion": 1,
-      "builds": { "cli": "v0.0.5", "desktop": "v0.0.5", "npm": "0.0.5" },
+      "builds": {
+        "cli": "v0.0.5",
+        "desktop": "v0.0.5",
+        "npm": "0.0.5"
+      },
       "title": {
         "en": "Persistent Teams, connected Bots and safer shutdown",
         "zh": "持久化团队、机器人连接与更可靠的退出"
@@ -1763,158 +2066,292 @@
         "en": "Deepzora 0.0.5 adds local Desktop Teams with persistent members, private and group conversations, shared memory, schedules, member-authorized secrets and usage tracking. Messaging Bots can connect to Team members with replies routed back to their originating conversation. Subagent delegation is simplified, DeepSeek endpoint handling is corrected, and shutdown, credential protection and settings conflict recovery are strengthened.",
         "zh": "Deepzora 0.0.5 新增本地桌面团队：持久化成员、私聊与群聊、共享记忆、定时任务、成员授权密钥及用量统计。消息机器人可连接团队成员，回复返回原始消息会话。同时简化子代理委派，修复 DeepSeek 接口地址处理，并加强退出清理、凭据保护和设置冲突恢复。"
       },
-      "surfaces": ["desktop", "cli"],
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
       "guides": [
         {
-          "targets": ["desktop"],
-          "title": { "en": "Using Desktop Teams", "zh": "使用桌面团队" },
-          "body": { "en": "Set up members, groups, memory, schedules and secret authorizations.", "zh": "配置成员、群组、记忆、定时任务及密钥授权。" },
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Using Desktop Teams",
+            "zh": "使用桌面团队"
+          },
+          "body": {
+            "en": "Set up members, groups, memory, schedules and secret authorizations.",
+            "zh": "配置成员、群组、记忆、定时任务及密钥授权。"
+          },
           "href": "https://github.com/SivanCola/deepzora/blob/v0.0.5/docs/TEAM.md"
         },
         {
-          "targets": ["desktop"],
-          "title": { "en": "Connecting messaging Bots", "zh": "连接消息机器人" },
-          "body": { "en": "Connect a messaging provider and choose its Team member and routing mode.", "zh": "连接消息平台，选择对应团队成员及路由方式。" },
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Connecting messaging Bots",
+            "zh": "连接消息机器人"
+          },
+          "body": {
+            "en": "Connect a messaging provider and choose its Team member and routing mode.",
+            "zh": "连接消息平台，选择对应团队成员及路由方式。"
+          },
           "href": "https://github.com/SivanCola/deepzora/blob/v0.0.5/docs/BOT_CHANNELS.md"
         }
       ],
       "highlights": [
         {
-          "kind": "new", "targets": ["desktop"],
-          "title": { "en": "A persistent local Team", "zh": "持久化本地团队" },
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "A persistent local Team",
+            "zh": "持久化本地团队"
+          },
           "body": {
             "en": "Create members from agent presets, manage groups, open private chats and coordinate bounded handoffs or group rounds. Member identity, conversation history and browser login partitions survive navigation and restart. Background Team work keeps its runtime when a chat is closed.",
             "zh": "从智能体预设创建成员、管理群组、打开私聊，并进行有边界的任务交接与群组轮次协作。成员身份、会话历史和浏览器登录分区在切页及重启后保留；关闭聊天显示不会直接终止后台团队运行时。"
           },
-          "refs": [146, 147, 148, 149, 156]
+          "refs": [
+            146,
+            147,
+            148,
+            149,
+            156
+          ]
         },
         {
-          "kind": "new", "targets": ["desktop"],
-          "title": { "en": "Bots connect messaging conversations to members", "zh": "机器人连接消息会话与团队成员" },
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Bots connect messaging conversations to members",
+            "zh": "机器人连接消息会话与团队成员"
+          },
           "body": {
             "en": "Configure messaging channels, including Weixin and Feishu, in Settings. Choose a Team member and receive replies in the originating channel conversation. Saved configuration, connection state and member conversation identity are kept distinct; reconnect and restart restore enabled connections.",
             "zh": "在设置中配置微信、飞书等消息渠道，选择团队成员，并在发起消息的渠道会话中接收回复。已保存配置、连接状态和成员会话身份分别管理；重新连接及重启会恢复已启用的连接。"
           },
-          "refs": [159]
+          "refs": [
+            159
+          ]
         }
       ],
       "changes": {
         "new": [
           {
-            "targets": ["desktop"],
-            "title": { "en": "Team memory and independent schedules", "zh": "团队记忆与独立定时任务" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Team memory and independent schedules",
+              "zh": "团队记忆与独立定时任务"
+            },
             "body": {
               "en": "Manage member-private, Team and group memory separately. Shared writes require explicit human approval. Optional memory review uses new human messages and preserves fixed guidance. Team schedules save their time zone and occurrence identity, with settings for editing, enabling and reviewing conflicts.",
               "zh": "分别管理成员私有、团队及群组记忆，共享写入需要明确人工批准。可选的自动记忆整理只使用新的人类消息并保留固定指导。团队定时任务保存时区和执行身份，可在设置中编辑、启停及处理冲突。"
             },
-            "refs": [151]
+            "refs": [
+              151
+            ]
           },
           {
-            "targets": ["desktop"],
-            "title": { "en": "Member-authorized secrets and attributed usage", "zh": "成员授权密钥与用量归属" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Member-authorized secrets and attributed usage",
+              "zh": "成员授权密钥与用量归属"
+            },
             "body": {
               "en": "Store Team secrets in dedicated local slots, authorize individual members, and rotate or revoke them. Approved commands receive values only for that invocation. Exact-value masking covers model, tool, stream, history and extension boundaries; usage is attributed to members, groups and seats.",
               "zh": "团队密钥使用专用本地存储，可逐成员授权、轮换及撤销；获批命令只在本次调用中接收密钥值。模型、工具、流式输出、历史及扩展边界执行精确值脱敏，用量可按成员、群组和席位归属。"
             },
-            "refs": [152, 153]
+            "refs": [
+              152,
+              153
+            ]
           }
         ],
         "improved": [
           {
-            "targets": ["desktop", "cli"],
-            "title": { "en": "Simpler synchronous subagent delegation", "zh": "更简单的同步子代理委派" },
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Simpler synchronous subagent delegation",
+              "zh": "更简单的同步子代理委派"
+            },
             "body": {
               "en": "Use spawn_agents for synchronous batches of one to eight independent tasks and read_subagent_result for archived results. Read-only children can run concurrently; writable work shares one writer slot. Profiles, model and effort choices, cancellation, tool restrictions and partial failure archives remain available.",
               "zh": "使用 spawn_agents 同步委派 1 至 8 个独立任务，通过 read_subagent_result 读取已归档结果。只读子任务可并行，写入任务共用一个写入席位。继续保留专业配置、模型与推理强度、取消、工具限制及部分失败归档。"
             },
-            "refs": [154]
+            "refs": [
+              154
+            ]
           },
           {
-            "targets": ["desktop"],
-            "title": { "en": "Stable welcome layouts and clearer session controls", "zh": "稳定的新会话欢迎页与更清晰的会话操作" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Stable welcome layouts and clearer session controls",
+              "zh": "稳定的新会话欢迎页与更清晰的会话操作"
+            },
             "body": {
               "en": "New empty sessions retain their centered welcome layout while starting, and model labels remain readable across startup and tab changes. Session status refresh and collapse actions are grouped on the right. Team private chats show the member identity and retain the saved session model.",
               "zh": "新建空白会话在启动期间保持居中欢迎布局，启动及切换标签时模型名称保持清晰稳定。会话状态的刷新与折叠操作统一位于右侧。团队私聊明确显示成员身份，并保留已保存的会话模型。"
             },
-            "refs": [155, 156, 157]
+            "refs": [
+              155,
+              156,
+              157
+            ]
           }
         ],
         "fixed": [
           {
-            "targets": ["desktop", "cli"],
-            "title": { "en": "Preserve complete DeepSeek Messages endpoints", "zh": "正确保留 DeepSeek Messages 完整接口地址" },
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Preserve complete DeepSeek Messages endpoints",
+              "zh": "正确保留 DeepSeek Messages 完整接口地址"
+            },
             "body": {
               "en": "Complete /anthropic/messages and /anthropic/v1/messages addresses no longer gain a duplicated Messages suffix. Model settings and selection show friendly names together with routing IDs while discovery, favorites and saved references retain the original IDs.",
               "zh": "完整的 /anthropic/messages 和 /anthropic/v1/messages 地址不再重复追加 Messages 路径。模型设置和选择器同时展示友好名称及路由 ID，发现、收藏及已保存引用继续保留原始 ID。"
             },
-            "refs": [150]
+            "refs": [
+              150
+            ]
           },
           {
-            "targets": ["desktop"],
-            "title": { "en": "Bound shutdown waits and recover unfinished cleanup", "zh": "限制退出等待并恢复未完成清理" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Bound shutdown waits and recover unfinished cleanup",
+              "zh": "限制退出等待并恢复未完成清理"
+            },
             "body": {
               "en": "Draft saving is bounded to 15 seconds and controller/Team cleanup waits to 20 seconds. Failures retain unsaved input and allow retry. Cleanup runs outside runtime gates, waits for finalization before releasing storage, and resumes completed failed Team attempts without repeating successful cleanup. Browser cleanup finishes before the window is destroyed.",
               "zh": "退出保存草稿最多等待 15 秒，Controller 和团队清理等待最多 20 秒；失败时保留未保存输入并允许重试。清理在运行时锁外执行，最终化后再释放存储；已结束但失败的团队清理可继续恢复，不重复成功清理。浏览器清理完成后才销毁窗口。"
             },
-            "refs": [156, 158, 160]
+            "refs": [
+              156,
+              158,
+              160
+            ]
           },
           {
-            "targets": ["desktop", "cli"],
-            "title": { "en": "Protect Bot credentials across runtime entry points", "zh": "跨运行入口保护机器人凭据" },
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Protect Bot credentials across runtime entry points",
+              "zh": "跨运行入口保护机器人凭据"
+            },
             "body": {
               "en": "Desktop, CLI/ACP sessions and standalone review protect the Bot credential directory and mask active and migration-backup values before model requests. Runtime owners share a live credential source; unreadable committed snapshots block new outbound requests until repaired. Rotation and deletion keep already observed values masked. Team secret parsing allows bounded cold PowerShell startup while preserving caller cancellation and shorter deadlines.",
               "zh": "桌面端、CLI/ACP 会话及独立 review 均保护机器人凭据目录，并在模型请求前脱敏当前凭据及迁移备份中的值。多个运行时共享实时凭据源；已提交凭据快照不可读时阻止新模型请求，直到存储修复。轮换和删除后继续脱敏已观察到的旧值。团队密钥解析为 PowerShell 冷启动保留有限等待，同时遵守调用方取消及更短的截止时间。"
             },
-            "refs": [160]
+            "refs": [
+              160
+            ]
           },
           {
-            "targets": ["desktop"],
-            "title": { "en": "Keep settings drafts through conflicts and saves", "zh": "设置冲突和保存期间保留草稿" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep settings drafts through conflicts and saves",
+              "zh": "设置冲突和保存期间保留草稿"
+            },
             "body": {
               "en": "Schedule conflicts show the latest saved settings while retaining the editor draft. Reviewing an overwrite and saving remain separate actions with revision checks. Secret values, descriptions and member grants are disabled together during save; a failed save restores editing without losing input.",
               "zh": "定时任务发生冲突时展示最新已保存设置并保留编辑草稿；审核覆盖和保存保持为两个独立操作，并继续校验版本。密钥值、说明和成员授权在保存时同时禁用，保存失败后恢复编辑且不丢失输入。"
             },
-            "refs": [160]
+            "refs": [
+              160
+            ]
           }
         ]
       },
       "upgrade": [
         {
-          "level": "warning", "targets": ["desktop", "cli"],
-          "title": { "en": "Update custom delegation instructions", "zh": "更新自定义委派指令" },
+          "level": "warning",
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Update custom delegation instructions",
+            "zh": "更新自定义委派指令"
+          },
           "body": {
             "en": "Replace references to task, read_only_task, parallel_tasks, fleet and complete_subtask with the new synchronous delegation tools. Background, continuation, dependency-graph and nested delegation are removed. Update Desktop, CLI and integrations together when they share the generated command contract.",
             "zh": "将自定义指令中的 task、read_only_task、parallel_tasks、fleet 和 complete_subtask 引用改为新的同步委派工具。后台委派、续跑、依赖图及嵌套委派已移除。共享生成命令契约时，请同时更新桌面端、CLI 和集成。"
           },
-          "refs": [154]
+          "refs": [
+            154
+          ]
         },
         {
-          "level": "info", "targets": ["desktop"],
-          "title": { "en": "Review migrated Bot connections", "zh": "检查迁移后的机器人连接" },
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Review migrated Bot connections",
+            "zh": "检查迁移后的机器人连接"
+          },
           "body": {
             "en": "Existing Bot preview configurations migrate to stable Team member identities and retain a user-only connections.pre-members.json backup. Check the selected member, permissions, model and connection status after updating. A saved connection is not proof that it connected or delivered a reply.",
             "zh": "已有机器人预览配置迁移为稳定的团队成员身份，并保留仅当前用户可读的 connections.pre-members.json 备份。升级后检查所选成员、权限、模型及连接状态；保存连接成功不等于连接或回复投递成功。"
           },
-          "refs": [159]
+          "refs": [
+            159
+          ]
         }
       ],
       "risks": [
         {
-          "targets": ["desktop", "cli"],
-          "title": { "en": "Windows remains unsigned for this release", "zh": "本版 Windows 仍未代码签名" },
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Windows remains unsigned for this release",
+            "zh": "本版 Windows 仍未代码签名"
+          },
           "body": {
             "en": "The maintainer explicitly approved an unsigned Windows 0.0.5 Stable exception. These files have no Deepzora Authenticode publisher signature, so Windows may show unknown-publisher or SmartScreen warnings. Minisign integrity signatures, provenance and final-package native acceptance remain mandatory. This approval does not cover prereleases or later versions.",
             "zh": "维护者已明确批准 Windows 0.0.5 Stable 未签名发布例外。相关文件没有 Deepzora 的 Authenticode 发布者签名，Windows 可能显示未知发布者或 SmartScreen 提示。Minisign 完整性签名、来源验证及最终安装包原生验收仍必须完成。此批准不适用于预发布版或后续版本。"
           }
         },
         {
-          "targets": ["desktop"],
-          "title": { "en": "Local secret and messaging boundaries", "zh": "本地密钥与消息投递边界" },
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Local secret and messaging boundaries",
+            "zh": "本地密钥与消息投递边界"
+          },
           "body": {
             "en": "Team secret slots are local unencrypted files accessible to programs running as the same user. Exact-value masking does not prevent encoded or transformed leaks. Messaging delivery can fail or be retried; provider acknowledgement is not a recipient read receipt, and public remote control is not included.",
             "zh": "团队密钥槽为本地未加密文件，同一用户运行的程序仍可读取；精确值脱敏不能防止编码或变形泄漏。消息投递可能失败或重试，平台确认不等于接收方已读，本版不包含公共远程控制。"
           },
-          "refs": [153, 159]
+          "refs": [
+            153,
+            159
+          ]
         }
       ],
       "contributors": [],
@@ -1933,7 +2370,11 @@
       "channel": "stable",
       "status": "reviewed",
       "targetingVersion": 1,
-      "builds": { "cli": "v0.0.4", "desktop": "v0.0.4", "npm": "0.0.4" },
+      "builds": {
+        "cli": "v0.0.4",
+        "desktop": "v0.0.4",
+        "npm": "0.0.4"
+      },
       "title": {
         "en": "Consistent Settings and personal agent presets",
         "zh": "统一设置体验与个性化智能体预设"
@@ -1942,126 +2383,215 @@
         "en": "Deepzora 0.0.4 unifies Settings layouts and protects unsaved edits when navigating. Create agent presets directly from the composer, choose a prompt mode, and customize their icons with colors or uploaded images. Provider branding, popup tooltips and release-note links are also corrected. The reported Windows shutdown stall remains under investigation.",
         "zh": "Deepzora 0.0.4 统一设置页布局，并在切页时保护未保存的修改。可直接从输入区新建智能体预设、选择提示词模式，并用颜色或上传图片自定义图标。同时修复服务商品牌图标、弹出菜单提示和发布说明链接。已报告的 Windows 退出卡住问题仍在排查。"
       },
-      "surfaces": ["desktop", "cli"],
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
       "guides": [],
       "highlights": [
         {
-          "kind": "improved", "targets": ["desktop"],
-          "title": { "en": "Settings keep your edits safe", "zh": "设置切页保护未保存修改" },
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Settings keep your edits safe",
+            "zh": "设置切页保护未保存修改"
+          },
           "body": {
             "en": "All 20 Settings pages share consistent headings, back navigation, spacing, action bars and feedback. When leaving an editor, keep editing, discard changes, or save before continuing. Failed saves retain the draft, and model dialogs apply their edits before the parent connection is saved. Installation, connection and feedback actions still require explicit submission.",
             "zh": "全部 20 个设置主页统一标题、返回入口、间距、操作栏和状态反馈。离开编辑器时可继续编辑、放弃更改或保存后继续；保存失败保留草稿，模型弹窗先应用修改再保存父级连接。安装、连接和发送反馈仍需明确提交。"
           },
-          "refs": [144]
+          "refs": [
+            144
+          ]
         },
         {
-          "kind": "new", "targets": ["desktop"],
-          "title": { "en": "Create and personalize agent presets", "zh": "快速创建个性化智能体预设" },
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Create and personalize agent presets",
+            "zh": "快速创建个性化智能体预设"
+          },
           "body": {
             "en": "Open New agent preset from the composer menu. Names suggest valid, collision-free IDs until you edit the ID yourself. Choose a built-in icon and color, randomize them, or upload and crop a PNG, JPEG or WebP image. The same icon appears in the editor, preset list and composer picker.",
             "zh": "从输入区预设菜单直接新建智能体预设。名称会自动建议合法且不冲突的 ID，手动编辑 ID 后停止跟随名称。可选择内置图标及颜色、随机组合，或上传并裁剪 PNG、JPEG、WebP 图片；编辑器、预设列表与输入区选择器显示同一图标。"
           },
-          "refs": [142]
+          "refs": [
+            142
+          ]
         }
       ],
       "changes": {
         "new": [
           {
-            "targets": ["desktop"],
-            "title": { "en": "Three clear preset prompt modes", "zh": "三种明确的预设提示词模式" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Three clear preset prompt modes",
+              "zh": "三种明确的预设提示词模式"
+            },
             "body": {
               "en": "Choose to extend default instructions, replace coding instructions, or provide the complete system prompt. The editor explains the selected mode and validates its required body. Runtime context moves into Advanced settings, while tool restrictions and existing prompt semantics are preserved.",
               "zh": "明确选择扩展默认指令、替换编程指令或提供完整系统提示词。编辑器说明所选模式并校验必要正文；运行时上下文移入高级设置，工具限制及已有提示词语义保持兼容。"
             },
-            "refs": [142]
+            "refs": [
+              142
+            ]
           }
         ],
         "improved": [
           {
-            "targets": ["desktop"],
-            "title": { "en": "Readable Settings at smaller window sizes", "zh": "窄窗口下的设置页更易用" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Readable Settings at smaller window sizes",
+              "zh": "窄窗口下的设置页更易用"
+            },
             "body": {
               "en": "Cards retain space around labels and controls, navigation stays reachable, long paths and dates wrap, and theme preview controls fit narrow windows. Loading failures now stop loading and offer retry instead of appearing as empty results.",
               "zh": "卡片文字与控件保留两侧留白，导航保持可达，长路径与日期可换行，主题预览控件适配窄窗口。加载失败会停止加载并提供重试，不再伪装成空列表。"
             },
-            "refs": [144]
+            "refs": [
+              144
+            ]
           },
           {
-            "targets": ["desktop"],
-            "title": { "en": "Magpie is easier to find", "zh": "更容易找到 Magpie" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Magpie is easier to find",
+              "zh": "更容易找到 Magpie"
+            },
             "body": {
               "en": "Magpie appears third in the Add Provider catalog, after DeepSeek and OpenCode, while the remaining brands keep their relative order.",
               "zh": "添加模型服务时，Magpie 位于 DeepSeek、OpenCode 之后的第三位，其他品牌的相对顺序保持不变。"
             },
-            "refs": [143]
+            "refs": [
+              143
+            ]
           }
         ],
         "fixed": [
           {
-            "targets": ["desktop"],
-            "title": { "en": "Provider icons keep their brand identity", "zh": "服务商图标保持品牌身份" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Provider icons keep their brand identity",
+              "zh": "服务商图标保持品牌身份"
+            },
             "body": {
               "en": "Generated or renamed connections and model rows retain the preset brand instead of showing a protocol or upstream model vendor's icon. GMI Cloud and Xiaomi MiMo artwork is included; brands without artwork keep their monograms.",
               "zh": "自动生成或重命名的连接及模型行保留预设品牌，不再误用协议或上游模型厂商的图标。补齐 GMI Cloud 与小米 MiMo 图标；没有图稿的品牌继续显示首字母。"
             },
-            "refs": [143]
+            "refs": [
+              143
+            ]
           },
           {
-            "targets": ["desktop"],
-            "title": { "en": "Tooltips no longer cover open menus", "zh": "提示气泡不再覆盖已展开菜单" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Tooltips no longer cover open menus",
+              "zh": "提示气泡不再覆盖已展开菜单"
+            },
             "body": {
               "en": "Preset, project and session menus hide their trigger's tooltip while expanded, including delayed hover and focus callbacks. Menu content no longer reopens the trigger's help when it receives focus.",
               "zh": "预设、项目和会话菜单展开时隐藏触发按钮的提示气泡，包括延迟的悬停与焦点回调；菜单内容获得焦点时也不会重新打开提示。"
             },
-            "refs": [141]
+            "refs": [
+              141
+            ]
           },
           {
-            "targets": ["desktop"],
-            "title": { "en": "Release notes open the latest Desktop release", "zh": "发布说明打开最新桌面版本" },
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Release notes open the latest Desktop release",
+              "zh": "发布说明打开最新桌面版本"
+            },
             "body": {
               "en": "About's Open on web action and newly created heartbeat update suggestions use the latest Desktop release URL instead of an incomplete tag URL that returned 404.",
               "zh": "关于页的在网页查看及新建心跳更新建议使用最新桌面版发布链接，不再打开返回 404 的不完整标签地址。"
             },
-            "refs": [138]
+            "refs": [
+              138
+            ]
           }
         ]
       },
       "upgrade": [
         {
-          "level": "info", "targets": ["desktop"],
-          "title": { "en": "Verify official update packages", "zh": "校验官方更新包" },
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Verify official update packages",
+            "zh": "校验官方更新包"
+          },
           "body": {
             "en": "Desktop packages must pass Minisign integrity and provenance verification, macOS signing and notarization, and the Windows Authenticode policy for this version. Use the official download links and retain package verification when updating.",
             "zh": "桌面安装包须通过 Minisign 完整性及来源验证、macOS 签名与公证，以及适用于本版本的 Windows Authenticode 策略。请使用官方下载链接，并在更新时保留安装包校验。"
           }
         },
         {
-          "level": "warning", "targets": ["desktop", "cli"],
-          "title": { "en": "Update before sharing image or color presets", "zh": "共享图片或彩色预设前先升级" },
+          "level": "warning",
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Update before sharing image or color presets",
+            "zh": "共享图片或彩色预设前先升级"
+          },
           "body": {
             "en": "Custom icons add optional icon-image and icon-color YAML fields. Update older Desktop and CLI installations before sharing these presets; older versions reject unfamiliar fields. Glyph-only presets remain compatible, and display metadata does not change runtime fingerprints or provider prompts.",
             "zh": "自定义图标新增可选的 icon-image、icon-color YAML 字段。共享此类预设前请先升级旧桌面端和 CLI，旧版会拒绝未知字段。仅用内置图标的预设保持兼容，显示元数据不会改变运行时指纹或供应商提示词。"
           },
-          "refs": [142]
+          "refs": [
+            142
+          ]
         }
       ],
       "risks": [
         {
-          "targets": ["desktop", "cli"],
-          "title": { "en": "Windows remains unsigned for this release", "zh": "本版 Windows 仍未代码签名" },
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Windows remains unsigned for this release",
+            "zh": "本版 Windows 仍未代码签名"
+          },
           "body": {
             "en": "The maintainer explicitly approved an unsigned Windows 0.0.4 exception. These files have no Deepzora Authenticode publisher signature, so Windows may show unknown-publisher or SmartScreen warnings. Minisign integrity signatures, provenance and final-package native acceptance remain mandatory. This approval does not cover later versions.",
             "zh": "维护者已明确批准 Windows 0.0.4 未签名发布例外。相关文件没有 Deepzora 的 Authenticode 发布者签名，Windows 可能显示未知发布者或 SmartScreen 提示。Minisign 完整性签名、来源验证及最终安装包原生验收仍必须完成。此批准不适用于后续版本。"
           }
         },
         {
-          "targets": ["desktop"],
-          "title": { "en": "Reported Windows shutdown stall remains under investigation", "zh": "Windows 退出卡住的报告仍在排查" },
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Reported Windows shutdown stall remains under investigation",
+            "zh": "Windows 退出卡住的报告仍在排查"
+          },
           "body": {
             "en": "The report of shutdown stopping at shutdown_incomplete: desktop shutdown stopped in cancelling_background remains open. This release's Settings and preset improvements do not resolve it. If affected, attach service.log and service.log.1 from %APPDATA%\\Deepzora\\logs to issue #126, retaining the desktop: shutdown step entries.",
             "zh": "退出停在 shutdown_incomplete: desktop shutdown stopped in cancelling_background 的报告仍未关闭，本版设置和预设改进不代表已解决该问题。如遇到，请向 issue #126 附上 %APPDATA%\\Deepzora\\logs 下的 service.log 与 service.log.1，并保留 desktop: shutdown step 记录。"
           },
-          "refs": [126]
+          "refs": [
+            126
+          ]
         }
       ],
       "contributors": [],
@@ -2102,7 +2632,9 @@
       "highlights": [
         {
           "kind": "new",
-          "targets": ["desktop"],
+          "targets": [
+            "desktop"
+          ],
           "title": {
             "en": "Conversation status in one panel",
             "zh": "在一个面板中查看会话状态"
@@ -2111,11 +2643,16 @@
             "en": "Expand the status pill at the top right of the chat to inspect the workspace and Git changes, Goal progress, plan and todos, background commands, workflows and subagents. Read background output and child conversations, or cancel a selected subagent without stopping its parent.",
             "zh": "展开聊天区右上角的状态按钮，查看工作区与 Git 变更、Goal 进度、计划与待办、后台命令、工作流和子智能体。可以查看后台输出和子会话，或取消指定子智能体而不停止父会话。"
           },
-          "refs": [131]
+          "refs": [
+            131
+          ]
         },
         {
           "kind": "new",
-          "targets": ["desktop", "cli"],
+          "targets": [
+            "desktop",
+            "cli"
+          ],
           "title": {
             "en": "Magpie gateway models",
             "zh": "接入 Magpie 网关模型"
@@ -2124,7 +2661,9 @@
             "en": "A new Magpie provider preset connects to the local gateway. Adding it in Desktop fetches and enables the gateway's configured models, keeping their display names while preserving the model IDs used for routing. Start Magpie and configure its providers first.",
             "zh": "新增 Magpie 服务商预设，可连接本机网关。在桌面端添加连接时会获取并启用网关中已配置的模型，显示模型名称并保留实际路由使用的模型 ID。使用前请先启动 Magpie 并配置其中的服务商。"
           },
-          "refs": [123]
+          "refs": [
+            123
+          ]
         },
         {
           "kind": "new",
@@ -2147,7 +2686,9 @@
       "changes": {
         "new": [
           {
-            "targets": ["desktop"],
+            "targets": [
+              "desktop"
+            ],
             "title": {
               "en": "Preset tool picker and icons",
               "zh": "预设工具选择器与图标"
@@ -2156,10 +2697,14 @@
               "en": "Choose built-in tools and MCP servers from a grouped, searchable list, or add custom tool names and patterns. Selected tools appear as removable chips. Choose an optional preset icon that also appears in the composer picker; card descriptions and editor hints now align consistently.",
               "zh": "在可搜索的分组列表中选择内置工具和 MCP 服务，也可添加自定义工具名称与匹配模式；已选工具显示为可移除标签。预设可选配图标，并同步显示在输入区选择器中；卡片说明与编辑提示的对齐也已修复。"
             },
-            "refs": [121]
+            "refs": [
+              121
+            ]
           },
           {
-            "targets": ["site"],
+            "targets": [
+              "site"
+            ],
             "title": {
               "en": "Bilingual official website",
               "zh": "中英双语官网"
@@ -2168,12 +2713,18 @@
               "en": "The official website at https://deepzora.app now offers Chinese and English pages with desktop downloads. Release delivery verifies the R2 download mirror before updating the website's version and download links.",
               "zh": "官网 https://deepzora.app 现提供中文和英文页面及桌面端下载。发布流程在验证 R2 下载镜像后，再更新官网版本和下载链接。"
             },
-            "refs": [120, 122, 124]
+            "refs": [
+              120,
+              122,
+              124
+            ]
           }
         ],
         "improved": [
           {
-            "targets": ["desktop"],
+            "targets": [
+              "desktop"
+            ],
             "title": {
               "en": "Verified mirror downloads for updates",
               "zh": "通过验证的镜像下载更新"
@@ -2182,7 +2733,9 @@
               "en": "The updater prefers the R2 mirror and falls back to GitHub when needed, verifying downloaded files against the release's expected integrity information.",
               "zh": "自动更新优先使用 R2 镜像，必要时回退到 GitHub，并依据目标版本的完整性信息校验下载文件。"
             },
-            "refs": [130]
+            "refs": [
+              130
+            ]
           },
           {
             "targets": [
@@ -2253,7 +2806,9 @@
         ],
         "fixed": [
           {
-            "targets": ["desktop"],
+            "targets": [
+              "desktop"
+            ],
             "title": {
               "en": "New sessions no longer disconnect every workspace",
               "zh": "新会话不再导致所有工作区显示断连"
@@ -2262,10 +2817,14 @@
               "en": "Creating a session, cancelling a turn, or entering recovery no longer makes one session's incomplete runtime state mark all workspaces as disconnected and disable their inputs. The separately reported shutdown stall is not fixed by this change.",
               "zh": "创建会话、取消一轮对话或进入恢复状态时，不再因单个会话的运行状态不完整而让所有工作区显示连接中断并禁用输入框。另行报告的退出卡住问题不属于本次修复范围。"
             },
-            "refs": [134]
+            "refs": [
+              134
+            ]
           },
           {
-            "targets": ["desktop"],
+            "targets": [
+              "desktop"
+            ],
             "title": {
               "en": "Conversation width applies to the transcript",
               "zh": "会话宽度设置对聊天内容生效"
@@ -2274,10 +2833,14 @@
               "en": "The standard and full-width settings now resize the conversation transcript as well as the composer. Collapsing the sidebar can widen the chat column again.",
               "zh": "标准和全宽设置现在会同时调整聊天内容与输入区宽度，折叠侧边栏后聊天列也能相应变宽。"
             },
-            "refs": [133]
+            "refs": [
+              133
+            ]
           },
           {
-            "targets": ["desktop"],
+            "targets": [
+              "desktop"
+            ],
             "title": {
               "en": "Quieter automatic update checks",
               "zh": "自动检查更新减少无效报错"
@@ -2286,10 +2849,14 @@
               "en": "Temporary network failures during startup or focus-triggered update checks no longer show an update-failed banner. Automatic checks retry after 15 minutes; checks you start manually still report failures.",
               "zh": "启动或窗口重新获得焦点时，自动检查更新遇到临时网络故障不再弹出更新失败提示，并会在 15 分钟后重试；手动检查仍会报告失败。"
             },
-            "refs": [132]
+            "refs": [
+              132
+            ]
           },
           {
-            "targets": ["desktop"],
+            "targets": [
+              "desktop"
+            ],
             "title": {
               "en": "No recovery warning during normal submission",
               "zh": "正常发送时不再闪现恢复警告"
@@ -2298,7 +2865,9 @@
               "en": "Submitting a message normally no longer briefly displays a recovery warning while the session state updates.",
               "zh": "正常提交消息时，会话状态更新期间不再短暂显示恢复警告。"
             },
-            "refs": [123]
+            "refs": [
+              123
+            ]
           },
           {
             "targets": [
@@ -2356,7 +2925,9 @@
       ],
       "risks": [
         {
-          "targets": ["desktop"],
+          "targets": [
+            "desktop"
+          ],
           "title": {
             "en": "Reported Windows shutdown stall remains under investigation",
             "zh": "Windows 退出卡住的报告仍在排查"
@@ -2365,7 +2936,9 @@
             "en": "A Windows report describes shutdown stopping at `shutdown_incomplete: desktop shutdown stopped in cancelling_background`. The issue has not been reproduced locally and is not resolved by the session-state fix. If it occurs, attach service.log and service.log.1 from %APPDATA%\\Deepzora\\logs to [issue #126](https://github.com/SivanCola/deepzora/issues/126), including the `desktop: shutdown step` entries.",
             "zh": "已有 Windows 报告显示退出停在 `shutdown_incomplete: desktop shutdown stopped in cancelling_background`。该问题尚未在本地复现，会话状态修复不代表已解决退出问题。如遇到，请在 [issue #126](https://github.com/SivanCola/deepzora/issues/126) 附上 %APPDATA%\\Deepzora\\logs 下的 service.log 与 service.log.1，保留其中的 `desktop: shutdown step` 记录。"
           },
-          "refs": [134]
+          "refs": [
+            134
+          ]
         },
         {
           "targets": [
@@ -2671,16 +3244,29 @@
       "upgrade": [],
       "risks": [
         {
-          "targets": ["desktop", "cli"],
-          "title": { "en": "Unsigned Windows first release", "zh": "Windows 首版暂未代码签名" },
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Unsigned Windows first release",
+            "zh": "Windows 首版暂未代码签名"
+          },
           "body": {
             "en": "Windows v0.0.1 has no Deepzora Authenticode publisher signature, so Windows may display an unknown-publisher or SmartScreen warning. Desktop download and payload integrity signatures remain required. This is a version-specific exception; SignPath approval is pending.",
             "zh": "Windows v0.0.1 没有 Deepzora 的 Authenticode 发布者签名，可能出现未知发布者或 SmartScreen 提示。桌面下载及载荷完整性签名仍须校验。本次例外仅限该版本，SignPath 授权仍待审核。"
           }
         },
         {
-          "targets": ["desktop", "cli", "service"],
-          "title": { "en": "Current formats only", "zh": "仅支持当前数据格式" },
+          "targets": [
+            "desktop",
+            "cli",
+            "service"
+          ],
+          "title": {
+            "en": "Current formats only",
+            "zh": "仅支持当前数据格式"
+          },
           "body": {
             "en": "This independent baseline does not migrate historical Reasonix credentials, storage formats or desktop interfaces. Review the privacy policy before configuring providers, tools or optional diagnostic collectors.",
             "zh": "独立首版不迁移 Reasonix 历史凭据、存储格式或旧桌面接口。配置模型、工具及可选诊断接收端前，请查看隐私政策。"
