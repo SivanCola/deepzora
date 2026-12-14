@@ -184,6 +184,23 @@
         "fixed": [
           {
             "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Undo a file rewind immediately",
+              "zh": "回退文件后可以立即撤销"
+            },
+            "body": {
+              "en": "Rewinding and undoing in quick succession could reuse the same backup name. Each operation now has its own file, even when both happen in the same clock tick.",
+              "zh": "快速连续执行回退和撤销时，两个操作有时会使用同一个备份文件名，导致撤销失败。现在每次操作都使用独立的备份名称。"
+            },
+            "refs": [
+              221
+            ]
+          },
+          {
+            "targets": [
               "desktop"
             ],
             "title": {
