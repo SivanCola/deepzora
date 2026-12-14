@@ -51,3 +51,35 @@ func TestStagingLeaseRejectsOccupiedFile(t *testing.T) {
 		t.Fatalf("unexpected file changed: %v", err)
 	}
 }
+
+func TestStagingRetainRequiresVerifiedContent(t *testing.T) {
+	root := t.TempDir()
+	objects := New(root)
+	ref, err := objects.Put(t.Context(), strings.NewReader("first"), Metadata{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	staged := NewStaging(root)
+	defer staged.CloseStaging()
+	lease := filepath.Join(root, stagingDir, ref.Digest)
+	// Keep the size and reference unchanged so only checking the actual
+	// content can detect the difference.
+	if err := os.WriteFile(objects.objectPath(ref.Digest), []byte("other"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := staged.Retain(t.Context(), ref); err == nil {
+		t.Fatal("accepted an object whose content no longer matches the digest")
+	}
+	if _, err := os.Lstat(lease); !os.IsNotExist(err) {
+		t.Fatalf("failed verification left a lease: %v", err)
+	}
+	if err := os.WriteFile(objects.objectPath(ref.Digest), []byte("first"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := staged.Retain(t.Context(), ref); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(lease); err != nil {
+		t.Fatalf("verified object did not acquire its lease: %v", err)
+	}
+}

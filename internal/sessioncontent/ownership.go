@@ -90,10 +90,11 @@ func (s *Store) Retain(ctx context.Context, ref Ref) error {
 		return err
 	}
 	defer release()
-	if err := s.Verify(ctx, ref); err != nil {
+	digest, err := s.verifiedDigest(ctx, ref)
+	if err != nil {
 		return err
 	}
-	return s.retain(ctx, ref.Digest)
+	return s.retain(ctx, digest)
 }
 
 func (s *Store) retain(ctx context.Context, digest string) error {
