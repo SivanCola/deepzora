@@ -188,6 +188,23 @@
               "cli"
             ],
             "title": {
+              "en": "Switch models right after a reply",
+              "zh": "回复结束后可立即切换模型"
+            },
+            "body": {
+              "en": "Switching models after a reply could briefly report that an idle conversation was busy. Background checks now start only when a goal is ready to continue.",
+              "zh": "在回复结束后立即切换模型，偶尔会提示空闲的会话仍在忙。现在只有目标可以自动继续执行时，才会启动后台检查。"
+            },
+            "refs": [
+              222
+            ]
+          },
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
               "en": "Undo a file rewind immediately",
               "zh": "回退文件后可以立即撤销"
             },
