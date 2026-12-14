@@ -2,6 +2,301 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.0.14",
+      "releaseId": "0.0.14",
+      "baseVersion": "0.0.14",
+      "previousRelease": "0.0.13",
+      "date": "2026-12-14",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "cli": "v0.0.14",
+        "desktop": "v0.0.14",
+        "npm": "0.0.14"
+      },
+      "title": {
+        "en": "Find conversations faster and clear their data on deletion",
+        "zh": "更快找到会话，彻底删除时同步清理数据"
+      },
+      "summary": {
+        "en": "Jump back to recent work, see which sessions need attention and keep drafts when you switch. Permanent deletion now clears local recovery and search data. The CLI stays responsive on slow storage.",
+        "zh": "从侧栏回到最近的会话，集中查看待处理事项。彻底删除会话时同步清理本地恢复缓存和搜索记录。命令行界面在慢速存储上也更流畅。"
+      },
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
+      "guides": [
+        {
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.14/docs/desktop-session-v5.md#permanent-deletion",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "What permanent deletion removes",
+            "zh": "了解彻底删除的范围"
+          },
+          "body": {
+            "en": "See how Desktop handles private copies, shared content and interrupted cleanup.",
+            "zh": "了解桌面端如何处理私有副本、共享内容及中断的清理操作。"
+          }
+        },
+        {
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.14/docs/CLI.md#slow-shared-storage",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Using the CLI on a network drive",
+            "zh": "在网络磁盘上使用 CLI"
+          },
+          "body": {
+            "en": "Check the saved queue and adjust stall detection for a slow home directory.",
+            "zh": "查看已保存的队列，按主目录所在磁盘的响应速度调整卡顿检测时间。"
+          }
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Resume recent work and find pending tasks",
+            "zh": "快速回到最近会话，集中查看待处理事项"
+          },
+          "body": {
+            "en": "Recent lists up to ten conversations in the current project, including grouped ones. Pending shows sessions across projects that need input, verification or help.",
+            "zh": "侧栏的「最近」列出当前项目中最近活跃的 10 个会话，包含分组内的会话。「待处理」汇总各项目中等待确认、需要验证、已暂停或遇到异常的会话。"
+          },
+          "refs": [
+            221
+          ]
+        },
+        {
+          "kind": "fixed",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Clear local copies when you permanently delete a conversation",
+            "zh": "彻底删除会话时清理本地副本"
+          },
+          "body": {
+            "en": "In Trash, permanently deleting a conversation now clears its recovery data, search entries, drafts and queued edits. Archiving alone keeps the conversation and its draft available to restore.",
+            "zh": "在回收站彻底删除会话时，同步清理恢复数据、搜索记录、输入草稿和队列编辑内容。仅归档时，会话与草稿仍可恢复。"
+          },
+          "refs": [
+            221
+          ]
+        },
+        {
+          "kind": "fixed",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Avoid terminal freezes on slow storage",
+            "zh": "修复慢速磁盘上的终端卡顿"
+          },
+          "body": {
+            "en": "The status line now shows queue previews from memory. A slow directory read no longer blocks each redraw, and a recovered session can keep running after a temporary stall.",
+            "zh": "状态栏从内存读取队列预览，刷新界面时无需反复扫描磁盘。短暂卡顿后已经恢复响应的会话可继续运行。"
+          },
+          "refs": [
+            191,
+            221
+          ]
+        }
+      ],
+      "changes": {
+        "new": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "See details for a single turn",
+              "zh": "查看单轮对话详情"
+            },
+            "body": {
+              "en": "Select the usage or duration below an answer to check the model, token usage and timing for that turn.",
+              "zh": "点击回答下方的用量或耗时，即可查看本轮使用的模型、令牌用量和运行时间。"
+            },
+            "refs": [
+              221
+            ]
+          }
+        ],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep common controls within reach",
+              "zh": "常用操作更容易找到"
+            },
+            "body": {
+              "en": "Use More session actions in the title bar to view a summary, copy a conversation or export it. Open Session options beside the input to choose an agent preset or adjust reasoning effort.",
+              "zh": "在标题栏的「更多会话操作」中查看摘要、复制或导出会话。输入区的「会话参数」集中提供智能体预设和模型支持的推理力度选项。"
+            },
+            "refs": [
+              221
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Read long answers with fewer interruptions",
+              "zh": "长对话更易阅读"
+            },
+            "body": {
+              "en": "Completed steps collapse automatically. Failure counts remain visible, and you can expand the steps to inspect tool calls and intermediate messages.",
+              "zh": "已完成的执行过程自动收起，失败次数仍然可见。展开后可查看工具调用和中间消息。"
+            },
+            "refs": [
+              221
+            ]
+          },
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Keep shared files until their last use",
+              "zh": "保留其他会话仍在使用的内容"
+            },
+            "body": {
+              "en": "Deletion checks for references from other sessions, forks, subagents and queued messages before removing shared originals. Interrupted cleanup can be retried.",
+              "zh": "删除前会核对其他会话、分叉、子智能体和排队消息的引用，在最后一份引用解除后再回收共享原件。清理中断后可以重试。"
+            },
+            "refs": [
+              221
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep drafts safe during bulk deletion",
+              "zh": "批量删除时保护未删会话的草稿"
+            },
+            "body": {
+              "en": "Only successful deletions clear the corresponding input. A late save can no longer bring back a deleted draft.",
+              "zh": "只清理已成功删除会话的输入内容。延迟完成的保存操作不会再把已删草稿写回来。"
+            },
+            "refs": [
+              221
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Open ordinary folders without a Git error",
+              "zh": "普通文件夹不再误报 Git 错误"
+            },
+            "body": {
+              "en": "When you work outside a Git repository, the title bar shows the conversation status without a spurious refresh error.",
+              "zh": "在 Git 仓库之外工作时，标题栏正常显示会话状态，不再误报刷新失败。"
+            },
+            "refs": [
+              221
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Let Desktop finish cleanup after upgrading",
+            "zh": "升级后请等待历史数据清理完成"
+          },
+          "body": {
+            "en": "Update in the app or install the new version. At startup, Desktop checks records of past permanent deletions and cleans up identifiable leftovers. The first cleanup may need temporary disk space to compact local databases.",
+            "zh": "通过应用内更新或下载安装包升级。启动时，桌面端会核对过去的彻底删除记录，补清能确认归属的残留数据。首次清理可能需要临时磁盘空间来整理本地数据库。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose the Windows installer for your PC",
+            "zh": "选择合适的 Windows 安装包"
+          },
+          "body": {
+            "en": "Choose the x64 or ARM64 Setup.exe for your device. Before installing, check the Certum Authenticode signature in the file’s Digital Signatures tab.",
+            "zh": "根据设备选择 x64 或 ARM64 版 Setup.exe。安装前可在文件属性的「数字签名」页核对 Certum Authenticode 签名。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Update the standalone CLI",
+            "zh": "更新独立 CLI"
+          },
+          "body": {
+            "en": "Use the package manager you installed with, or run `deepzora upgrade` for a direct binary installation. The bundled CLI updates with Desktop.",
+            "zh": "通过 npm 或 Homebrew 安装的用户请用原包管理器更新。直接安装二进制文件的用户可运行 `deepzora upgrade`。内置 CLI 随桌面端更新。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Check independent copies separately",
+            "zh": "单独管理导出文件和备份"
+          },
+          "body": {
+            "en": "Permanent deletion leaves exports, independent backups and workspace files in place. Older objects whose ownership cannot be verified are kept to protect other sessions.",
+            "zh": "彻底删除会话后，导出文件、独立备份和工作区源文件仍会保留。为保护其他会话，无法核实归属的旧对象也会保留。"
+          }
+        },
+        {
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Check for changes from another terminal",
+            "zh": "查看其他终端的队列变更"
+          },
+          "body": {
+            "en": "The preview checks for changes from other processes every five seconds. Run `/queue list` to read the saved queue immediately.",
+            "zh": "队列预览每 5 秒检查一次其他进程的变更。需要立即核对时，运行 `/queue list` 查看已保存的队列。"
+          }
+        }
+      ],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/v0.0.14",
+        "compare": "https://github.com/SivanCola/deepzora/compare/v0.0.13...v0.0.14",
+        "download": "https://deepzora.app/#download"
+      },
+      "contributors": []
+    },
+    {
       "version": "0.0.13",
       "releaseId": "0.0.13",
       "baseVersion": "0.0.13",
