@@ -58,7 +58,20 @@ func (s *Store) AdoptStaged(ctx context.Context, source *Store) error {
 	return nil
 }
 
+// A lease is always a single file named by the exact content digest.
+// Reject malformed input before taking the basename or creating the directory.
+func stagingLeaseName(digest string) (string, error) {
+	if err := validateRef(Ref{Digest: digest}); err != nil {
+		return "", err
+	}
+	return filepath.Base(digest), nil
+}
+
 func (d *draftLeases) acquire(ctx context.Context, root, digest string) error {
+	name, err := stagingLeaseName(digest)
+	if err != nil {
+		return err
+	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.release == nil {
@@ -74,8 +87,8 @@ func (d *draftLeases) acquire(ctx context.Context, root, digest string) error {
 	if info, err := os.Lstat(dir); err != nil || !info.IsDir() {
 		return errors.New("session content: invalid staging directory")
 	}
-	path := filepath.Join(dir, digest)
-	if info, err := os.Lstat(path); err == nil && !info.Mode().IsRegular() {
+	path := filepath.Join(dir, name)
+	if info, err := os.Lstat(path); err == nil && (!info.Mode().IsRegular() || info.Size() != 0) {
 		return errors.New("session content: invalid staging lease")
 	} else if err != nil && !os.IsNotExist(err) {
 		return err
@@ -115,7 +128,11 @@ func (s *Store) deferStaged(root *os.Root, candidates map[string]struct{}) (map[
 	defer dir.Close()
 	held := map[string]bool{}
 	for digest := range candidates {
-		info, err := dir.Lstat(digest)
+		name, err := stagingLeaseName(digest)
+		if err != nil {
+			return nil, err
+		}
+		info, err := dir.Lstat(name)
 		if os.IsNotExist(err) {
 			continue
 		}
@@ -125,7 +142,7 @@ func (s *Store) deferStaged(root *os.Root, candidates map[string]struct{}) (map[
 		if !info.Mode().IsRegular() || info.Size() != 0 {
 			return nil, errors.New("session content: invalid staging lease")
 		}
-		release, err := identitylock.TryAcquire(filepath.Join(s.root, stagingDir, digest))
+		release, err := identitylock.TryAcquire(filepath.Join(s.root, stagingDir, name))
 		if errors.Is(err, identitylock.ErrHeld) {
 			held[digest] = true
 			delete(candidates, digest)
@@ -135,7 +152,7 @@ func (s *Store) deferStaged(root *os.Root, candidates map[string]struct{}) (map[
 			return nil, err
 		}
 		release()
-		if err := dir.Remove(digest); err != nil {
+		if err := dir.Remove(name); err != nil {
 			return nil, err
 		}
 	}
