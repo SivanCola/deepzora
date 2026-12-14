@@ -41,13 +41,14 @@ type Session struct {
 	// externalHistory means durable UI messages live in HistoryQuery rather
 	// than this runtime projection. Messages then contains only the accepted,
 	// not-yet-durable tail; ModelMessages remains the exact provider workset.
-	externalHistory   bool
-	catalogPreview    string
-	recentMessages    []provider.Message
-	durableRecent     []provider.Message
-	messageIDs        messageIdentities
-	storageGeneration string
-	recovery          *recoveryStore
+	externalHistory       bool
+	catalogPreview        string
+	recentMessages        []provider.Message
+	durableRecent         []provider.Message
+	messageIDs            messageIdentities
+	storageGeneration     string
+	recovery              *recoveryStore
+	composerBaselineCache composerBaselineRuntime
 	// coldHandle backs a read-only session, which has no binding because it
 	// never enqueues or drains anything.
 	coldHandle SessionHandle
@@ -402,6 +403,7 @@ func (s *Session) commitPrepared(prepared PreparedBatch, expectedTitleSequence *
 		_ = applyRecentCommit(&s.recentMessages, commit)
 		s.next = commit.LastSequence() + 1
 		s.operations[prepared.operationID] = compactOperationRecord(commit)
+		s.noteComposerBaseline(commit)
 		s.acceptTranscriptCommit(commit)
 	})
 	s.mu.Unlock()
@@ -457,7 +459,7 @@ func (s *Session) snapshot(includeHistory, includeModel bool) Snapshot {
 		// progress and Goal paths use StateSnapshot; paged clients use Query.
 		// Reconstructing here preserves existing callers without keeping a second
 		// durable UI transcript resident in every runtime.
-		if messages, err := materializeSnapshotMessages(history, accepted, sequence); err == nil {
+		if messages, err := materializeSnapshotMessages(context.Background(), history, accepted, sequence); err == nil {
 			projection.Messages = messages
 		}
 	}
@@ -561,50 +563,6 @@ func (s *Session) RecentSnapshot() RecentSnapshot {
 		snapshot.Entries, _ = buildRecentEntries(context.Background(), sessionDir, messages, durable, snapshot.TotalTurns)
 	}
 	return snapshot
-}
-
-func materializeSnapshotMessages(history eventPageReader, accepted []Commit, acceptedSequence uint64) ([]provider.Message, error) {
-	projection, _ := Project(nil)
-	var cursor uint64
-	if history != nil {
-		for {
-			startCursor := cursor
-			page, err := history.Read(context.Background(), cursor, 1000)
-			if err != nil {
-				return nil, err
-			}
-			for _, commit := range page.Commits {
-				if commit.LastSequence() > acceptedSequence {
-					break
-				}
-				if err := applyProjectionCommit(&projection, commit); err != nil {
-					return nil, err
-				}
-				// Only UI messages are requested at this compatibility boundary.
-				// Clearing the provider projection after each commit prevents a
-				// second cumulative model-history allocation during reconstruction.
-				projection.ModelMessages = nil
-				cursor = commit.LastSequence()
-			}
-			if !page.Truncated || cursor >= acceptedSequence {
-				break
-			}
-			if cursor <= startCursor {
-				return nil, fmt.Errorf("%w: full snapshot cursor did not advance", ErrDamagedStore)
-			}
-		}
-	}
-	for _, commit := range accepted {
-		if commit.LastSequence() <= cursor || commit.FirstSequence > acceptedSequence {
-			continue
-		}
-		if err := applyProjectionCommit(&projection, commit); err != nil {
-			return nil, err
-		}
-		projection.ModelMessages = nil
-		cursor = commit.LastSequence()
-	}
-	return projection.Messages, nil
 }
 
 // externalizeDurableHistory switches a Service-owned runtime to the bounded

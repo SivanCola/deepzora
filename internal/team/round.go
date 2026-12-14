@@ -181,20 +181,15 @@ func (s *Service) postWithSource(ctx context.Context, group, text string, mentio
 			return teamroster.GroupLine{}, teamroster.ErrInvalid
 		}
 		digest = groupPostDigest(text, mentions, everyone) + source
-		var found *teamroster.GroupLine
-		if err := s.store.ScanLines(group, func(line teamroster.GroupLine) {
-			if line.RequestID == requestID {
-				copy := line
-				found = &copy
-			}
-		}); err != nil {
+		found, ok, err := s.store.RequestLine(group, requestID)
+		if err != nil {
 			return teamroster.GroupLine{}, err
 		}
-		if found != nil {
+		if ok {
 			if found.RequestDigest != digest {
 				return teamroster.GroupLine{}, teamroster.ErrRequestReused
 			}
-			return *found, nil
+			return found, nil
 		}
 	}
 	// A replay of an already accepted post must still return its original
@@ -222,9 +217,12 @@ func (s *Service) postWithSource(ctx context.Context, group, text string, mentio
 	if err != nil {
 		return teamroster.GroupLine{}, err
 	}
-	line, err := s.store.AppendLine(ctx, group, teamroster.GroupLine{From: teamroster.ByUser, Kind: teamroster.LinePost, Text: text, Mentions: ids, Everyone: everyone, At: s.now(), RequestID: requestID, RequestDigest: digest, Source: source})
+	line, created, err := s.store.AppendLineOnce(ctx, group, teamroster.GroupLine{From: teamroster.ByUser, Kind: teamroster.LinePost, Text: text, Mentions: ids, Everyone: everyone, At: s.now(), RequestID: requestID, RequestDigest: digest, Source: source})
 	if err != nil {
 		return line, err
+	}
+	if !created {
+		return line, nil
 	}
 	rs, err := s.store.Round(group)
 	if err != nil {

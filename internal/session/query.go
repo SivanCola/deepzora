@@ -191,6 +191,10 @@ func (q *Query) Snapshot(ctx context.Context, ref SessionRef) (Snapshot, error) 
 			return runtime.Session().Snapshot(), nil
 		}
 	}
+	return q.coldSnapshot(ctx, ref)
+}
+
+func (q *Query) coldSnapshot(ctx context.Context, ref SessionRef) (Snapshot, error) {
 	handle, err := q.persistence.Open(ref.SessionID, ReadOnly)
 	if err != nil {
 		return Snapshot{}, err

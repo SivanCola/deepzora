@@ -72,6 +72,17 @@ permission is left for the desktop owner to resolve. No Reasonix data is importe
 Newer schemas refuse writes; corrupt records are preserved and reported.
 Interrupted trailing JSONL entries are ignored and cut before the next append.
 
+Each group's `log.jsonl` remains authoritative. The adjacent `log.index`
+stores byte offsets, cumulative member message and event counts, prefix digests
+and request IDs. It omits message bodies. Missing, corrupt or outdated indexes
+are rebuilt from the log. Readers can use the log even when the index cannot be
+written. Writers check request IDs under the log lock to prevent duplicates.
+
+Appends preserve cursors and read positions. Replacing the file invalidates
+existing cursors and in-flight read acknowledgements. A saved read position
+remains valid if the content through that position has the same digest.
+Otherwise, all member messages and events count as unread again.
+
 A request ID can retry only the same sender, recipient, parent, group, reply
 destination, execution ceiling and message. A mismatching retry is rejected.
 On restart, unfinished exchanges and rounds are interrupted before sessions resume;
@@ -227,7 +238,8 @@ Mentions store IDs, including names with spaces, and explicitly flag departed
 members. History has immutable cursors in both directions and at most three
 resident 32-event pages. Appends preserve cursors; replacement returns
 `stale_cursor`, retaining the current reading window until explicit reload.
-Reader intent defers live replacement.
+Unread counts and read watermarks use the same validated prefix digest. Reader
+intent defers live replacement.
 
 Group drafts, mentions and submission identities persist in the Team namespace.
 Draft CAS conflicts preserve input and require an explicit reload before
