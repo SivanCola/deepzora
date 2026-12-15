@@ -107,8 +107,20 @@ func parseCLIUpgradeSyntax(args []string) (cliUpgradeSyntax, error) {
 
 var loadCLIUpgradeConfig = config.Load
 
+// Desktop signs and updates its service and CLI together. Its build sets
+// this marker at link time, including for both universal macOS slices.
+var cliDistribution = "standalone"
+
 // upgradeCommand handles `deepzora upgrade` (and `deepzora update`).
 func upgradeCommand(args []string, version string) int {
+	if cliDistribution == "desktop" {
+		if len(args) == 1 && commandHelpRequested(args, 1) {
+			fmt.Println(i18n.M.UpgradeDesktop)
+			return 0
+		}
+		fmt.Fprintln(os.Stderr, i18n.M.UpgradeDesktop)
+		return 2
+	}
 	syntax, err := parseCLIUpgradeSyntax(args)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)

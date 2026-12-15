@@ -1,6 +1,7 @@
 package session
 
 import (
+	"container/list"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
@@ -16,65 +17,103 @@ import (
 	"deepzora/internal/historywork"
 )
 
+const maxMetadataReads = 2048
+
 type sessionMetadataRead struct {
 	fingerprint [32]byte
 	info        SessionInfo
-	used        uint64
+	revision    *summaryRevision
+	identity    summaryFileVersion
+	generation  string
 }
 
 type sessionMetadataReads struct {
 	mu      sync.Mutex
-	clock   uint64
-	entries map[string]sessionMetadataRead
+	entries map[string]*list.Element
+	lru     list.List
 }
 
-// Keep list metadata separate from execution state. Validation reads actual
-// metadata bytes and the selected log revision, including external writers;
-// no body replay, TTL staleness or writer ownership is involved.
-func (p *FilesystemPersistence) cachedSessionInfo(ctx context.Context, id string) (SessionInfo, error) {
+// Entries are immutable once published. Never hold the lock during file I/O.
+func (c *sessionMetadataReads) get(id string) *sessionMetadataRead {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if element := c.entries[id]; element != nil {
+		c.lru.MoveToFront(element)
+		return element.Value.(*sessionMetadataRead)
+	}
+	return nil
+}
+
+func (c *sessionMetadataReads) forget(id string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if element := c.entries[id]; element != nil {
+		c.lru.Remove(element)
+		delete(c.entries, id)
+	}
+}
+
+func (c *sessionMetadataReads) put(id string, value *sessionMetadataRead) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if element := c.entries[id]; element != nil {
+		element.Value = value
+		c.lru.MoveToFront(element)
+		return
+	}
+	if c.entries == nil {
+		c.entries = make(map[string]*list.Element)
+	}
+	if c.lru.Len() >= maxMetadataReads {
+		oldest := c.lru.Remove(c.lru.Back()).(*sessionMetadataRead)
+		delete(c.entries, oldest.info.SessionID)
+	}
+	c.entries[id] = c.lru.PushFront(value)
+}
+
+func (p *FilesystemPersistence) summary(ctx context.Context, id string) (SessionInfo, error) {
+	return p.cachedSessionInfo(ctx, id, true)
+}
+
+// Both readers share one bounded index. Stat always fingerprints the actual
+// bytes. A passive list may reuse a display summary while all its sources
+// have the same file identity and change version, including external writes.
+func (p *FilesystemPersistence) cachedSessionInfo(ctx context.Context, id string, summary bool) (SessionInfo, error) {
 	if err := ctx.Err(); err != nil {
 		return SessionInfo{}, err
 	}
 	id = strings.TrimSpace(id)
-	input, key, err := p.readSessionMetadata(ctx, id)
+	entry := p.metadataReads.get(id)
+	if summary && entry != nil && entry.revision.current(p.Root) {
+		return entry.info, ctx.Err()
+	}
+	input, key, err := p.readSessionMetadata(ctx, id, summary)
 	if err != nil {
 		return SessionInfo{}, err
 	}
-	c := &p.metadataReads
-	c.mu.Lock()
-	c.clock++
-	if entry, ok := c.entries[id]; ok && entry.fingerprint == key {
-		entry.used = c.clock
-		c.entries[id] = entry
-		c.mu.Unlock()
-		return entry.info, nil
-	}
-	c.mu.Unlock()
-	info, err := input.info(id)
-	if err != nil {
-		return info, err
-	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.entries == nil {
-		c.entries = map[string]sessionMetadataRead{}
-	}
-	if len(c.entries) >= 2048 {
-		oldest := ""
-		var age uint64
-		for name, entry := range c.entries {
-			if oldest == "" || entry.used < age {
-				oldest, age = name, entry.used
-			}
+	var info SessionInfo
+	if entry != nil && entry.fingerprint == key {
+		info = entry.info
+		if input.sources == nil {
+			return info, nil
 		}
-		delete(c.entries, oldest)
+	} else {
+		info, err = input.info(id)
+		if err != nil {
+			return info, err
+		}
 	}
-	c.clock++
-	c.entries[id] = sessionMetadataRead{key, info, c.clock}
+	// Bind a successful read only to sources stable throughout the read.
+	// Pending metadata remains eligible for repair on every query.
+	if !input.hasHeader || !input.sources.current(p.Root) {
+		input.sources = nil
+	}
+	p.metadataReads.put(id, &sessionMetadataRead{fingerprint: key, info: info, revision: input.sources})
 	return info, nil
 }
 
 type sessionMetadataInput struct {
+	sources         *summaryRevision
 	dir             string
 	manifest        Manifest
 	header, catalog []byte
@@ -82,7 +121,7 @@ type sessionMetadataInput struct {
 	revision        logRevision
 }
 
-func (p *FilesystemPersistence) readSessionMetadata(ctx context.Context, id string) (sessionMetadataInput, [32]byte, error) {
+func (p *FilesystemPersistence) readSessionMetadata(ctx context.Context, id string, summary bool) (sessionMetadataInput, [32]byte, error) {
 	var input sessionMetadataInput
 	var zero [32]byte
 	dir, err := p.sessionDir(id, true)
@@ -96,7 +135,13 @@ func (p *FilesystemPersistence) readSessionMetadata(ctx context.Context, id stri
 	// Derive cache identity from the confined directory, as the store writer does.
 	// Keep protocol input out of filesystem paths after sessionDir resolves it.
 	cacheDir := filepath.Join(filepath.Dir(dir), ".query-cache", filepath.Base(dir))
-	paths := []string{filepath.Join(dir, "manifest.json"), filepath.Join(dir, sessionHeaderName), catalogMetadataPath(cacheDir)}
+	paths := [3]string{filepath.Join(dir, "manifest.json"), filepath.Join(dir, sessionHeaderName), catalogMetadataPath(cacheDir)}
+	if summary {
+		input.sources = newSummaryRevision(p.Root, [summarySourceCount]string{
+			summaryDirectory: dir, summaryManifest: paths[0], summaryHeader: paths[1],
+			summaryCatalog: paths[2], summaryLog: filepath.Join(dir, currentLogName),
+		})
+	}
 	for index, path := range paths {
 		body, readErr := readListingMetadata(ctx, path)
 		if index == 0 {
@@ -123,6 +168,9 @@ func (p *FilesystemPersistence) readSessionMetadata(ctx context.Context, id stri
 			input.header, input.hasHeader = body, readErr == nil
 		} else if readErr == nil {
 			input.catalog = body
+		} else if !os.IsNotExist(readErr) {
+			// A transient I/O failure is not a version of the catalog.
+			input.sources = nil
 		}
 		// Distinguish absent/unreadable fields from a readable empty file.
 		_, _ = fmt.Fprintf(h, "%d:%v:", index, readErr)

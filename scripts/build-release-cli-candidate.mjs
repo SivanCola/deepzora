@@ -11,7 +11,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 import { buildWebUI } from "./build-web-ui.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -40,7 +41,7 @@ export function platformPackage(target, version, candidateSha) {
     os: [target.goos === "windows" ? "win32" : target.goos],
     cpu: [target.goarch === "amd64" ? "x64" : "arm64"],
     files: ["bin/", ...LEGAL_FILES],
-    license: "AGPL-3.0-only",
+    license: "MIT",
     repository: { type: "git", url: "git+https://github.com/SivanCola/deepzora.git" },
     deepzoraCandidateSha: candidateSha,
     gitHead: candidateSha,
@@ -85,7 +86,7 @@ cask "deepzora" do
 
   name "deepzora"
   desc "Cache-first DeepSeek coding agent for the terminal."
-  homepage "https://deepzora.com"
+  homepage "https://deepzora.app"
 
   livecheck do
     skip "Auto-generated on release."
@@ -172,7 +173,7 @@ export function buildCandidate(version, output, env = process.env) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isReleaseEntrypoint(import.meta)) {
   const [version, output] = process.argv.slice(2);
   if (!version || !output) throw new Error("usage: build-release-cli-candidate.mjs VERSION OUTPUT");
   buildCandidate(version, path.resolve(output));

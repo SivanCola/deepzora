@@ -8,22 +8,18 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
+import { targets } from "./build-release-cli-candidate.mjs";
+import { hasCLIDistribution } from "./desktop-release-files.mjs";
+import { platforms as desktopPlatforms, verifyBundleContents } from "./desktop-release-artifacts.mjs";
 import { windowsSigningMode } from "./release-windows-policy.mjs";
 import { windowsInstallerOnly, verifyWindowsCompatibilityArchive } from "./windows-distribution.mjs";
 
 const SHA_RE = /^[0-9a-f]{40}$/;
 const VERSION_RE = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 const CANDIDATE_RE = /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-[0-9a-f]{12}-[0-9a-f]{12}$/;
-export const desktopPlatforms = [
-  "darwin-arm64", "darwin-amd64", "darwin-universal",
-  "windows-amd64", "windows-arm64", "linux-amd64",
-];
-export const npmPackages = [
-  "sivancola-deepzora", "sivancola-deepzora-cli-darwin-arm64", "sivancola-deepzora-cli-darwin-x64",
-  "sivancola-deepzora-cli-linux-arm64", "sivancola-deepzora-cli-linux-x64",
-  "sivancola-deepzora-cli-win32-arm64", "sivancola-deepzora-cli-win32-x64",
-];
+export { desktopPlatforms };
+const acceptanceKinds = ["windows-amd64", "windows-arm64", "macos-universal-intel"];
 
 export function artifactNamespace(purpose = "release") {
   if (!["release", "rehearsal"].includes(purpose)) throw new Error("invalid candidate purpose");
@@ -84,26 +80,28 @@ export function candidateId(version, sourceSHA, catalogSha256) {
   return `v${version}-${sourceSHA.slice(0, 12)}-${catalogSha256.slice(0, 12)}`;
 }
 
-function requirePayloadLayout(root, files) {
-  const names = new Set(files.map(file => file.path));
-  for (const platform of desktopPlatforms) {
-    const prefix = `desktop/${platform}/`;
-    if (![...names].some(name => name.startsWith(prefix) && name.endsWith("/identity.json"))) {
-      throw new Error(`candidate is missing Desktop bundle: ${platform}`);
-    }
-  }
-  const cli = [
-    "deepzora-darwin-amd64.tar.gz", "deepzora-darwin-arm64.tar.gz",
-    "deepzora-linux-amd64.tar.gz", "deepzora-linux-arm64.tar.gz",
-    "deepzora-windows-amd64.zip", "deepzora-windows-arm64.zip", "SHA256SUMS",
-    "deepzora.rb",
+export function distributionFiles(version) {
+  if (!hasCLIDistribution(version)) return [];
+  return [
+    "cli/SHA256SUMS", "cli/deepzora.rb", `npm/sivancola-deepzora-${version}.tgz`,
+    ...targets.flatMap(target => [
+      `cli/deepzora-${target.key}.${target.goos === "windows" ? "zip" : "tar.gz"}`,
+      `npm/sivancola-deepzora-cli-${target.npm}-${version}.tgz`,
+    ]),
   ];
-  for (const name of cli) if (!names.has(`cli/${name}`)) throw new Error(`candidate is missing CLI asset: ${name}`);
-  const tarballs = [...names].filter(name => name.startsWith("npm/") && name.endsWith(".tgz"));
-  if (tarballs.length !== npmPackages.length) throw new Error(`candidate has ${tarballs.length} npm packages; expected ${npmPackages.length}`);
-  for (const name of npmPackages) {
-    if (!tarballs.some(file => path.basename(file).startsWith(`${name}-`))) throw new Error(`candidate is missing npm package: ${name}`);
+}
+
+function requirePayloadLayout(files, version) {
+  const distributions = new Set(distributionFiles(version));
+  const evidence = new Set([sealedNotesPath, ...acceptanceKinds.map(kind => `evidence/${kind}.json`)]);
+  const identities = new Set(desktopPlatforms.map(platform => `desktop/${platform}/identity.json`));
+  for (const { path: name } of files) {
+    if (evidence.has(name) || identities.delete(name) || distributions.delete(name)) continue;
+    const bundle = /^desktop\/([^/]+)\/files\/[^/]+$/.exec(name);
+    if (!bundle || !desktopPlatforms.includes(bundle[1])) throw new Error(`unexpected candidate payload: ${name}`);
   }
+  if (identities.size) throw new Error(`candidate is missing Desktop bundle: ${[...identities].join(", ")}`);
+  if (distributions.size) throw new Error(`candidate is missing distribution files: ${[...distributions].join(", ")}`);
 }
 
 function desktopIdentity(payloadRoot, platform) {
@@ -115,25 +113,29 @@ function desktopIdentity(payloadRoot, platform) {
   return identity;
 }
 
-function requireDesktopIdentities(payloadRoot, metadata) {
+function requireDesktopIdentities(payloadRoot, files, metadata) {
+  const expected = {
+    sourceSHA: metadata.sourceSHA,
+    controlSHA: metadata.buildControlSHA,
+    tag: `desktop-v${metadata.version}`,
+    version: `v${metadata.version}`,
+    channel: "stable",
+    signingFingerprint: metadata.desktopFingerprint,
+    prefix: metadata.desktopPrefix,
+  };
   for (const platform of desktopPlatforms) {
-    const identity = desktopIdentity(payloadRoot, platform);
-    if (platform.startsWith("windows-") && (identity.windowsAuthenticode ?? "certum") !== windowsSigningMode(metadata.version, "stable")) {
-      throw new Error(`candidate Windows Authenticode policy mismatch: ${platform}`);
-    }
-    const expected = {
-      sourceSHA: metadata.sourceSHA,
-      controlSHA: metadata.buildControlSHA,
-      tag: `desktop-v${metadata.version}`,
-      version: `v${metadata.version}`,
-      channel: "stable",
-      signingFingerprint: metadata.desktopFingerprint,
-      prefix: metadata.desktopPrefix,
-    };
-    for (const [key, value] of Object.entries(expected)) {
-      if (identity[key] !== value) {
-        throw new Error(`candidate Desktop identity mismatch for ${platform}: ${key}`);
-      }
+    const prefix = `desktop/${platform}/files/`;
+    const artifacts = files.filter(file => file.path.startsWith(prefix))
+      .map(file => ({ name: file.path.slice(prefix.length), size: file.size, sha256: file.sha256 }));
+    verifyBundleContents(desktopIdentity(payloadRoot, platform), artifacts, platform, expected, metadata.runAttempt);
+  }
+}
+
+function requireAcceptanceSet(receipts) {
+  if (!Array.isArray(receipts) || receipts.length !== acceptanceKinds.length) throw new Error("incomplete candidate acceptance set");
+  for (const kind of acceptanceKinds) {
+    if (!receipts.some(item => item.kind === kind && item.evidencePath === `evidence/${kind}.json` && item.status === "passed")) {
+      throw new Error(`candidate is missing acceptance evidence: ${kind}`);
     }
   }
 }
@@ -199,14 +201,15 @@ function requireSealedNotes(files, renderedSha256) {
 export function sealCandidate(payloadRoot, metadata) {
   requireIdentity(metadata);
   const files = walk(payloadRoot);
-  requirePayloadLayout(payloadRoot, files);
-  requireDesktopIdentities(payloadRoot, metadata);
+  requirePayloadLayout(files, metadata.version);
+  requireDesktopIdentities(payloadRoot, files, metadata);
   const id = candidateId(metadata.version, metadata.sourceSHA, metadata.catalogSha256);
   const created = new Date(metadata.createdAt);
   const expires = new Date(metadata.expiresAt);
   if (!Number.isFinite(created.valueOf()) || !Number.isFinite(expires.valueOf()) || expires <= created) {
     throw new Error("invalid candidate validity window");
   }
+  requireAcceptanceSet(metadata.acceptance);
   const acceptance = metadata.acceptance.map(item => requireAcceptanceReceipt(payloadRoot, files, metadata, item));
   requireSealedNotes(files, metadata.renderedNotesSha256);
   return {
@@ -273,23 +276,21 @@ export function verifyCandidate(payloadRoot, record, now = new Date(), purpose =
   if (record.validity?.revoked !== false) throw new Error("candidate is revoked");
   if (new Date(record.validity?.expiresAt).valueOf() <= now.valueOf()) throw new Error("candidate has expired");
   const actual = walk(payloadRoot);
-  requirePayloadLayout(payloadRoot, actual);
+  requirePayloadLayout(actual, record.version);
   if (JSON.stringify(actual) !== JSON.stringify(record.files)) throw new Error("candidate payload digest mismatch");
   if (record.notes.renderedPath !== undefined) {
     if (record.notes.renderedPath !== sealedNotesPath) throw new Error("invalid sealed release notes path");
     requireSealedNotes(actual, record.notes.renderedSha256);
   }
-  requireDesktopIdentities(payloadRoot, {
+  requireDesktopIdentities(payloadRoot, actual, {
+    runAttempt: record.source.runAttempt,
     version: record.version,
     sourceSHA: record.sourceSHA,
     buildControlSHA: record.control.buildSHA,
     desktopFingerprint: record.signing.desktopFingerprint,
     desktopPrefix: record.source.desktopPrefix,
   });
-  const passed = new Set((record.acceptance ?? []).filter(item => item.status === "passed").map(item => item.kind));
-  for (const required of ["windows-amd64", "windows-arm64", "macos-universal-intel"]) {
-    if (!passed.has(required)) throw new Error(`candidate is missing acceptance evidence: ${required}`);
-  }
+  requireAcceptanceSet(record.acceptance);
   for (const item of record.acceptance) {
     const evidence = actual.find(file => file.path === item.evidencePath);
     if (!evidence || evidence.sha256 !== item.evidenceSha256) throw new Error(`candidate acceptance receipt mismatch: ${item.kind}`);
@@ -339,7 +340,7 @@ function parseMetadata(env) {
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isReleaseEntrypoint(import.meta)) {
   const [command, payload, recordPath, catalogSha256] = process.argv.slice(2);
   if (command === "seal") {
     mkdirSync(path.dirname(recordPath), { recursive: true });

@@ -1,6 +1,7 @@
 import type { PersistentMessage } from "../generated/desktopContract.generated";
 import { HistoryPreparingError } from "./historyPreparation";
 import { canonicalSteerGuidance, canonicalUserDisplay } from "./canonicalUserDisplay";
+import { teamInputFrame } from "./teamInput";
 import { isHostRecoveryGuidance } from "./hostRecoverySteer";
 import { parseSessionOperation, sessionOperationHistoryMessage } from "./sessionMaintenanceOperation";
 import type { HistoryContentChunk, HistoryContentRef, HistoryEntry, HistoryMessage, HistorySlice, HistorySliceRequest, HistoryWindowPageView, HistoryWindowRequestView, MemoryCitation } from "./types";
@@ -28,6 +29,11 @@ export function canonicalMessage(message: PersistentMessage, body: unknown): His
       status: message.contentRef ? "loading" : "unavailable",
       errorCode: message.contentRef ? undefined : "record_incomplete",
     });
+  }
+  if (raw.role === "user" && raw.origin === "host" && !raw.local_only && typeof raw.raw_content === "string") {
+    const frame = teamInputFrame(raw.raw_content);
+    if (frame) return { role:"notice", code:"team.input", level:"info", messageId:String(raw.id ?? message.messageId),
+      content:frame.body, detail:frame.header, createdAt:typeof raw.createdAt === "number" ? raw.createdAt : undefined };
   }
   if (raw.role === "notice") return { role: "notice", messageId: String(raw.id ?? message.messageId), content: String(raw.content ?? ""), detail: typeof raw.detail === "string" ? raw.detail : undefined, code: typeof raw.code === "string" ? raw.code : undefined, level: raw.level === "warn" ? "warn" : "info" };
   const decisionReceipt = asWireObject(raw.decision_receipt);

@@ -300,6 +300,46 @@ func TestHistoryPageKeepsSnapshotAndAuthorizesReferencedContent(t *testing.T) {
 	}
 }
 
+func TestLocateTeamInputResolvesOnlyCurrentHostDeliveries(t *testing.T) {
+	s, runtime, _, _ := historyBoundaryFixture(t)
+	raw := "<scheduled-task id=\"s-0123456789abcdef\" name=\"Report\">\ncontent\n</scheduled-task>\n"
+	request := "<agent-message from=\"A\" agent=\"a-0123456789abcdef\" exchange=\"x-1111111111111111\" reply=\"me\">\ntext\n</agent-message>\n"
+	reply := "<agent-reply from=\"B\" agent=\"a-0123456789abcdef\" exchange=\"x-1111111111111111\" status=\"replied\">\ntext\n</agent-reply>\n"
+	for _, m := range []provider.Message{
+		{ID: "old", CreatedAt: 10, RawContent: raw, Origin: provider.MessageOriginHost},
+		{ID: "new", CreatedAt: 20, RawContent: raw, Origin: provider.MessageOriginHost},
+		{ID: "paste", CreatedAt: 30, RawContent: raw, Origin: provider.MessageOriginUser},
+		{ID: "local", CreatedAt: 30, RawContent: raw, Origin: provider.MessageOriginHost, LocalOnly: true},
+		{ID: "request", RawContent: request, Origin: provider.MessageOriginHost},
+		{ID: "reply", RawContent: reply, Origin: provider.MessageOriginHost},
+	} {
+		m.Role, m.Content = provider.RoleUser, m.RawContent
+		payload, _ := json.Marshal(map[string]any{"message": m})
+		if _, err := runtime.Session().Append(t.Context(), Batch{OperationID: "delivery-" + m.ID, Events: []Event{{Kind: "message/complete", Payload: payload}}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := runtime.Session().Flush(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	q, ref := s.Query(), runtime.Ref()
+	_ = historyPageReady(t, q, ref, "", 1)
+	for _, tc := range []struct {
+		key   string
+		since int64
+		want  string
+	}{
+		{"schedule:s-0123456789abcdef", 0, "new"}, {"schedule:s-0123456789abcdef", 20, "new"},
+		{"schedule:s-0123456789abcdef", 21, ""}, {"request:x-1111111111111111", 0, "request"},
+		{"reply:x-1111111111111111", 0, "reply"}, {"request:x-2222222222222222", 0, ""},
+	} {
+		location, err := q.LocateTeamInput(t.Context(), ref, tc.key, tc.since)
+		if err != nil || location.MessageID != tc.want || (tc.want == "" && location.Status != "not_found") || (tc.want != "" && (location.Status != "ready" || location.Cursor == "")) {
+			t.Fatalf("%+v: location = %+v, %v", tc, location, err)
+		}
+	}
+}
+
 func TestLocateMessageReturnsFixedSnapshotCursorWithoutBody(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "sessions-v4")
 	service, err := NewService("local", NewFilesystemPersistence(root))

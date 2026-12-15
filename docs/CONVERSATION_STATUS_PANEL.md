@@ -1,9 +1,16 @@
 # Conversation status panel
 
-The pill at the chat's upper right expands a session status panel. It contains
-environment/Git, Goal, plan/todos, background shells, workflows and subagents.
-Sections use authoritative data. Goal and plan sections appear when present;
-supported task directories show their empty states when no runs exist.
+The upper right of a conversation has two independent actions. Click the file
+and line counts to open **Changes** in the existing workspace dock, even during
+an active task. The dock retains both the current-session and workspace views.
+Closing the dock returns focus to the same input when it is still mounted.
+The transcript controller continues to own the reading position.
+
+**Session status** shows pending approvals, blocked goals and Git errors before
+ordinary work. Its panel contains Git, goals, plans, terminals, workflows and
+subagents. Empty task sections start collapsed and remain available. **Refresh
+all statuses** updates Git, workflows and subagents. **Refresh Git** requests
+only the shared changes resource.
 
 - Git summary and the Changes dock share one scoped resource. Counts use the
   existing net diff against HEAD, plus bounded untracked-file statistics.
@@ -34,12 +41,13 @@ supported task directories show their empty states when no runs exist.
 ```mermaid
 flowchart LR
   Watcher[Existing workspace events] --> Git[Scoped changes resource]
-  Git --> Pill[Collapsed pill]
+  Git --> Counts[File and line counts]
   Git --> Dock[Changes dock]
   Runtime[Session runtime and canonical todos] --> Panel[Expanded status panel]
   Automation[Automation configuration and run history] --> Panel
   Child[Parent-owned child catalog] --> Panel
-  Pill --> Panel
+  Counts --> Dock
+  Status[Session status] --> Panel
   Panel --> Commands[Explicit scoped user commands]
 ```
 
@@ -50,3 +58,16 @@ coalesce; opening the dock must not create another business-state owner.
 Validation covers shared reads, session replacement, errors, watcher lifetime,
 non-consuming job output, child ownership/cancellation, actual Git actions in
 temporary repositories, and browser keyboard/layout/navigation paths.
+
+## Bottom status bar
+
+The default shows the current branch or workspace and the context meter when
+available. Running work and extension alerts remain visible. **Session stats**
+opens a labeled list of available metrics, including cost and cache data.
+Missing values leave no placeholder. Reported zeroes and estimate markers
+remain distinguishable. Escape returns focus to the trigger.
+
+**Settings → General** lets users show, hide and reorder items. Existing lists
+retain their order. Legacy branch and workspace entries share a single slot.
+**Show all** still offers the full list. **Restore default** selects the two
+everyday items.

@@ -129,7 +129,7 @@ func TestQuitAppSetsForceQuitBeforeHostQuit(t *testing.T) {
 	forceQuitAtQuit := false
 	host.onCall = func(name string) {
 		if name == "Quit" {
-			forceQuitAtQuit = app.forceQuit.Load()
+			forceQuitAtQuit = app.desktopShell.forceQuit.Load()
 		}
 	}
 	app.quitApp()
@@ -145,7 +145,7 @@ func TestQuitAppWithoutContextNeverReachesHost(t *testing.T) {
 	app.setNativeHost(host)
 	app.quitApp()
 	assertHostCalls(t, host)
-	if app.forceQuit.Load() {
+	if app.desktopShell.forceQuit.Load() {
 		t.Fatal("quitApp without a context must not arm forceQuit")
 	}
 }
@@ -190,7 +190,7 @@ func TestRestoreWindowGeometryPreservesShellPosition(t *testing.T) {
 	host.screens = []nativeScreen{{Width: 1920, Height: 1080, Primary: true, Scale: 1}}
 	app.restoreWindowGeometry()
 	assertHostCalls(t, host)
-	if app.backgroundMaximised.Load() {
+	if app.desktopShell.backgroundMaximised.Load() {
 		t.Fatal("a non-maximised state must not arm the maximise-before-show plan")
 	}
 }
@@ -218,7 +218,7 @@ func TestRestoreWindowGeometryMaximisedFollowsPlatformOrdering(t *testing.T) {
 	// The shell owns the restore rectangle; Go only applies presentation state.
 	if goruntime.GOOS == "windows" {
 		assertHostCalls(t, host)
-		if !app.backgroundMaximised.Load() {
+		if !app.desktopShell.backgroundMaximised.Load() {
 			t.Fatal("Windows must defer maximise to the presentation plan")
 		}
 		return

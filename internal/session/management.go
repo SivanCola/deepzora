@@ -348,53 +348,19 @@ func (r *contextReader) Read(buffer []byte) (int, error) {
 // be closed before moving its directory on Windows; the outer lock keeps a
 // competing opener from entering that interval.
 func (p *FilesystemPersistence) Delete(ctx context.Context, sessionID string) error {
-	return p.deleteWithArtifacts(ctx, sessionID, nil)
+	return p.deleteWithArtifacts(ctx, sessionID, nil, nil)
 }
 
-func (p *FilesystemPersistence) deleteWithArtifacts(ctx context.Context, sessionID string, removeArtifacts func() error) error {
-	if err := validateSessionID(sessionID); err != nil {
-		return err
-	}
-	source, err := p.sessionDir(sessionID, true)
-	if err != nil {
-		return err
-	}
-	releaseDirectory, err := filelock.Acquire(ctx, directoryOwnershipPath(source))
-	if err != nil {
-		return err
-	}
-	defer releaseDirectory()
-	if _, err := readManifest(filepath.Join(source, "manifest.json")); err != nil {
-		if os.IsNotExist(err) {
-			return fmt.Errorf("%w: %s", ErrSessionNotFound, sessionID)
-		}
-		return err
-	}
-	release, err := filelock.Acquire(ctx, filepath.Join(source, "writer.lock"))
-	if err != nil {
-		return fmt.Errorf("session: delete ownership: %w", err)
-	}
-	if removeArtifacts != nil {
-		if err := removeArtifacts(); err != nil {
-			release()
-			return err
-		}
-	}
-	release()
-	root, err := os.OpenRoot(p.Root)
-	if err != nil {
-		return err
-	}
-	defer root.Close()
-	if err := root.MkdirAll(".trash", 0o700); err != nil {
-		return err
-	}
-	tombstone := filepath.Join(".trash", sessionID+"-"+randomID())
-	if err := root.Rename(sessionID, tombstone); err != nil {
-		return err
-	}
-	_ = root.RemoveAll(filepath.Join(".query-cache", sessionID))
-	return root.RemoveAll(tombstone)
+func (p *FilesystemPersistence) deleteWithArtifacts(ctx context.Context, sessionID string, removeArtifacts func() error, drain func(string)) error {
+	return p.removeSession(ctx, sessionID, sessionRemoval{
+		direct: true, prepare: removeArtifacts,
+		retire: func(string) error {
+			if drain != nil {
+				drain(sessionID)
+			}
+			return nil
+		},
+	})
 }
 
 func (s *Service) Export(ctx context.Context, ref SessionRef, destination string) error {
@@ -554,6 +520,5 @@ func (s *Service) Delete(ctx context.Context, ref SessionRef) error {
 	if !ok {
 		return errors.New("session: persistence does not support delete")
 	}
-	s.query.invalidateCatalog(ref.SessionID)
-	return filesystem.deleteWithArtifacts(ctx, ref.SessionID, func() error { return s.DeleteSubagents(ctx, ref.SessionID) })
+	return filesystem.deleteWithArtifacts(ctx, ref.SessionID, func() error { return s.DeleteSubagents(ctx, ref.SessionID) }, s.query.retireProjections)
 }

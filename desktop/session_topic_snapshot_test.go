@@ -12,7 +12,7 @@ import (
 
 type workspaceInfoReaderFunc func(context.Context, session.SessionRef) (session.SessionInfo, error)
 
-func (f workspaceInfoReaderFunc) Stat(ctx context.Context, ref session.SessionRef) (session.SessionInfo, error) {
+func (f workspaceInfoReaderFunc) Summary(ctx context.Context, ref session.SessionRef) (session.SessionInfo, error) {
 	return f(ctx, ref)
 }
 
@@ -223,5 +223,28 @@ func TestProjectTopicSnapshotRejectsArchivedMember(t *testing.T) {
 		if row.Session != nil && row.Session.SessionID == "b" {
 			t.Fatal("archived row resurrected")
 		}
+	}
+}
+
+func TestProjectTopicSearchUsesDisplayFieldsAndReportsIncompleteReads(t *testing.T) {
+	app, root, _ := canonicalOrganizationFixture(t, "local-result", "other", "damaged")
+	reader := workspaceInfoReaderFunc(func(ctx context.Context, ref session.SessionRef) (session.SessionInfo, error) {
+		if ref.SessionID == "damaged" {
+			return session.SessionInfo{}, fmt.Errorf("header is unavailable")
+		}
+		return app.desktopSessionService("").Query().Stat(ctx, ref)
+	})
+	page, err := app.readProjectTopicPage(ProjectTopicPageRequest{
+		Scope: "project", WorkspaceRoot: root, Query: "LoCaL", Limit: 10,
+	}, reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer app.ReleaseReadSnapshot(page.SnapshotID)
+	if len(page.Items) != 1 || page.Items[0].Session.SessionID != "local-result" {
+		t.Fatalf("internal host key leaked into text matching: %+v", page.Items)
+	}
+	if page.Complete {
+		t.Fatal("metadata failure presented a partial search as complete")
 	}
 }

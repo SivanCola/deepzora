@@ -79,8 +79,8 @@ func TestTrayLossWhileBackgroundHiddenRequestsPresentation(t *testing.T) {
 	app.desktopShell.coordinator.backgroundHidden = true
 	tray := newDesktopTray()
 	app.mu.Lock()
-	app.tray = tray
-	app.trayReady = true
+	app.desktopShell.tray = tray
+	app.desktopShell.trayReady = true
 	app.desktopShell.trayState = "ready"
 	app.mu.Unlock()
 

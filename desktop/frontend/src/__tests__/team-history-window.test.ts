@@ -10,12 +10,14 @@ function page(start:number):TeamGroupHistoryPage {
 }
 const window=new TeamHistoryWindow();
 assert.ok(window.accept(page(289),"latest"));
+assert.equal(window.hasNewer(320),false,"read receipt or another group changing is not a new line");
+assert.equal(window.hasNewer(321),true,"the visible group advanced beyond this snapshot");
 const lastLine=window.lines[0];
 for(const start of [257,225,193,161,129,97,65,33,1]) {
   assert.ok(window.accept(page(start),"older"));
   assert.ok(window.lines.length<=96,"paging must release bodies from the opposite end");
   assert.equal(window.lines[0].seq,start);
-  if(start<=193)assert.ok(window.newerCursor,"reclaimed messages remain reachable");
+  if(start<=193)assert.ok(window.hasNewer(320),"reclaimed messages remain reachable");
 }
 for(const start of [97,129,161,193,225,257,289])assert.ok(window.accept(page(start),"newer"));
 assert.equal(window.lines[window.lines.length-1].seq,320);

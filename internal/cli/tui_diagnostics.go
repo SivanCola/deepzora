@@ -70,6 +70,9 @@ type watchdogEscalation struct {
 	cancelDeadline time.Time // zero until escalated for current generation
 	hardKillIssued bool
 	hardKilledGen  uint64
+	// A pending graceful request may still be waiting in Program.Send when
+	// the loop recovers. Its message and fallback share the same completion.
+	pending *tuiShutdownCompletion
 }
 
 // tuiDiagnostics owns diagnostics for the interactive terminal UI. Logs and
@@ -106,7 +109,10 @@ type tuiDiagnostics struct {
 	// tickLastSeen is the previous onTick time: consecutive ~1s ticks at least
 	// a stall apart mean suspend/starvation, not a wedged loop, so the
 	// first such tick refreshes instead of escalating (#9233).
-	tickLastSeen time.Time
+	tickLastSeen     time.Time
+	stallTimeout     time.Duration
+	lastHeartbeatLog time.Time
+	watchLog         chan string
 
 	// Injectable seams for deterministic tests (nil = production defaults).
 	nowFn      func() time.Time
@@ -133,12 +139,24 @@ type realTicker struct{ *time.Ticker }
 
 func (t realTicker) C() <-chan time.Time { return t.Ticker.C }
 
+func watchdogTimeout(value string) time.Duration {
+	if timeout, err := time.ParseDuration(strings.TrimSpace(value)); err == nil && timeout >= tuiWatchdogStall {
+		return timeout
+	}
+	return tuiWatchdogStall
+}
+
+func (d *tuiDiagnostics) timeout() time.Duration {
+	return max(tuiWatchdogStall, d.stallTimeout)
+}
+
 func startTUIDiagnostics(deepzoraHome string) *tuiDiagnostics {
 	d := &tuiDiagnostics{
-		previous:  slog.Default(),
-		writer:    io.Discard,
-		stopWatch: make(chan struct{}),
-		phase:     watchdogBooting,
+		previous:     slog.Default(),
+		writer:       io.Discard,
+		stopWatch:    make(chan struct{}),
+		phase:        watchdogBooting,
+		stallTimeout: watchdogTimeout(os.Getenv("DEEPZORA_TUI_WATCHDOG_STALL")),
 	}
 	if logDir := tuiDiagnosticLogDir(deepzoraHome); logDir != "" {
 		if err := os.MkdirAll(logDir, 0o700); err == nil {
@@ -147,6 +165,7 @@ func startTUIDiagnostics(deepzoraHome string) *tuiDiagnostics {
 				d.file = newRotatingDiagnosticLog(file, tuiDiagnosticLogLimit)
 				d.path = file.Name()
 				d.writer = d.file
+				d.startWatchLog()
 			}
 		}
 	}
@@ -204,6 +223,7 @@ func (d *tuiDiagnostics) NoteBooted() {
 	if d.phase != watchdogBooting {
 		return
 	}
+	d.withdrawShutdownLocked()
 	d.phase = watchdogIdle
 	d.lastHeartbeat = d.now()
 	d.lastHeartbeatSource = "booted"
@@ -222,6 +242,7 @@ func (d *tuiDiagnostics) NoteRunning(cancel func()) {
 	if d.phase == watchdogClosed {
 		return
 	}
+	d.withdrawShutdownLocked()
 	d.generation++
 	d.phase = watchdogRunning
 	d.lastHeartbeat = d.now()
@@ -244,6 +265,7 @@ func (d *tuiDiagnostics) NoteIdle() {
 		return
 	}
 	prev := d.phase
+	d.withdrawShutdownLocked()
 	d.phase = watchdogIdle
 	d.cancelFn = nil
 	d.escalation.cancelDeadline = time.Time{}
@@ -265,6 +287,7 @@ func (d *tuiDiagnostics) NoteActiveHeartbeat(source string) {
 	if d.phase != watchdogRunning {
 		return
 	}
+	d.withdrawShutdownLocked()
 	d.lastHeartbeat = d.now()
 	if source == "" {
 		source = "active"
@@ -341,8 +364,19 @@ func (d *tuiDiagnostics) watch() {
 	}
 }
 
-// logHeartbeatLocked records the per-tick heartbeat line in a stable format.
+// The watchdog still checks the loop every second. Only detailed stall
+// evidence needs one line per tick. A quiet terminal may sit idle for days.
 func (d *tuiDiagnostics) logHeartbeatLocked(now time.Time, phase tuiWatchdogPhase, gen uint64, age time.Duration, source string, escalated, hardKilled bool) {
+	interval := 15 * time.Second
+	if phase == watchdogIdle {
+		interval = time.Minute
+	} else if escalated || hardKilled || age >= d.timeout()/2 {
+		interval = 0
+	}
+	if !d.lastHeartbeatLog.IsZero() && now.Sub(d.lastHeartbeatLog) < interval {
+		return
+	}
+	d.lastHeartbeatLog = now
 	d.logfLocked("heartbeat t=%s phase=%s gen=%d last_progress_age=%s last_source=%s cancel_requested=%v hard_kill_phase=%v",
 		now.UTC().Format(time.RFC3339Nano), phase, gen, age.Round(time.Millisecond), source, escalated, hardKilled)
 }
@@ -360,8 +394,11 @@ func (d *tuiDiagnostics) absorbClockJumpLocked(now time.Time) {
 		d.escalation.generation = 0
 		d.escalation.cancelDeadline = time.Time{}
 	}
-	d.lastHeartbeat = now
-	d.lastHeartbeatSource = "clock_jump"
+	// A queued tick can be older than a heartbeat accepted during the gap.
+	if now.After(d.lastHeartbeat) {
+		d.lastHeartbeat = now
+		d.lastHeartbeatSource = "clock_jump"
+	}
 	d.logfLocked("watchdog_clock_jump gap=%s phase=%s gen=%d", gap.Round(time.Millisecond), d.phase, d.generation)
 	d.tickLastSeen = now
 }
@@ -385,7 +422,8 @@ func (d *tuiDiagnostics) onTick(now time.Time) {
 	if last.IsZero() {
 		last = now
 	}
-	age := now.Sub(last)
+	// A queued ticker timestamp can predate the most recent progress.
+	age := max(0, now.Sub(last))
 	source := d.lastHeartbeatSource
 	cancelDeadline := d.escalation.cancelDeadline
 	escalatedGen := d.escalation.generation
@@ -396,8 +434,6 @@ func (d *tuiDiagnostics) onTick(now time.Time) {
 	d.logHeartbeatLocked(now, phase, gen, age, source,
 		escalatedGen == gen && gen != 0 && !cancelDeadline.IsZero(),
 		hardKillIssued && hardKilledGen == gen)
-	d.Sync()
-
 	// Idle: never dump/cancel/kill. Heartbeat log above is the only activity.
 	if phase == watchdogIdle {
 		d.mu.Unlock()
@@ -412,17 +448,13 @@ func (d *tuiDiagnostics) onTick(now time.Time) {
 			return
 		}
 		// Deadline reached. Re-check heartbeat under the same lock before kill.
-		if now.Sub(d.lastHeartbeat) >= tuiWatchdogStall && !(d.escalation.hardKillIssued && d.escalation.hardKilledGen == gen) {
-			d.escalation.hardKillIssued = true
-			d.escalation.hardKilledGen = gen
-			d.escalation.cancelDeadline = time.Time{}
+		if age >= d.timeout() && !(hardKillIssued && hardKilledGen == gen) {
 			diag := d.formatDiagLocked(now, "watchdog_hard_kill")
 			d.mu.Unlock()
-			d.killCalls.Add(1)
 			d.doDump("watchdog_hard_kill")
 			d.writeLine(diag)
 			d.Sync()
-			d.doKill()
+			d.finishStall(phase, gen)
 			return
 		}
 		// Heartbeat recovered (or phase raced) before hard-kill — clear grace.
@@ -431,7 +463,7 @@ func (d *tuiDiagnostics) onTick(now time.Time) {
 		return
 	}
 
-	if age < tuiWatchdogStall {
+	if age < d.timeout() {
 		d.mu.Unlock()
 		return
 	}
@@ -461,9 +493,6 @@ func (d *tuiDiagnostics) onTick(now time.Time) {
 		// Cancel at most once per generation; re-stalls after recovery still
 		// get dump + grace + hard-kill, but not a second Cancel().
 		issueCancel := cancelFn != nil && d.escalation.cancelIssued != gen
-		if issueCancel {
-			d.escalation.cancelIssued = gen
-		}
 		// Snapshot cancel under lock; invoke after the dump outside this critical
 		// section, with a second generation check immediately before the call.
 		d.mu.Unlock()
@@ -483,15 +512,12 @@ func (d *tuiDiagnostics) onTick(now time.Time) {
 	}
 
 	// Booting stall: dump + hard-kill (no controller turn to cancel).
-	d.escalation.hardKillIssued = true
-	d.escalation.hardKilledGen = gen
 	d.mu.Unlock()
 	d.dumpCalls.Add(1)
-	d.killCalls.Add(1)
 	d.doDump("watchdog_boot_stall")
 	d.writeLine(diag)
 	d.Sync()
-	d.doKill()
+	d.finishStall(phase, gen)
 }
 
 func (d *tuiDiagnostics) cancelCurrentGeneration(gen uint64, cancelFn func()) {
@@ -500,9 +526,14 @@ func (d *tuiDiagnostics) cancelCurrentGeneration(gen uint64, cancelFn func()) {
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.phase != watchdogRunning || d.generation != gen || d.escalation.cancelIssued != gen {
+	if d.phase != watchdogRunning || d.generation != gen || d.escalation.generation != gen ||
+		d.escalation.cancelIssued == gen || d.escalation.cancelDeadline.IsZero() {
 		return
 	}
+	d.escalation.cancelIssued = gen
+	// Writing the dump can itself stall on a network mount. Start the full
+	// grace interval at delivery of the cancellation, not at detection.
+	d.escalation.cancelDeadline = d.now().Add(tuiWatchdogCancelGrace)
 	d.cancelCalls.Add(1)
 	cancelFn()
 }
@@ -535,7 +566,38 @@ func (d *tuiDiagnostics) doDump(reason string) {
 	d.dumpGoroutines(reason)
 }
 
-func (d *tuiDiagnostics) doKill() {
+// Re-check after every potentially blocking diagnostic operation. A heartbeat,
+// a completed turn or a new binding can invalidate the original decision.
+func (d *tuiDiagnostics) finishStall(phase tuiWatchdogPhase, gen uint64) {
+	d.mu.Lock()
+	if d.phase != phase || d.generation != gen ||
+		(phase == watchdogRunning && (d.escalation.generation != gen || d.escalation.cancelDeadline.IsZero())) ||
+		(d.escalation.hardKillIssued && d.escalation.hardKilledGen == gen) {
+		d.mu.Unlock()
+		return
+	}
+	d.escalation.hardKillIssued = true
+	d.escalation.hardKilledGen = gen
+	d.escalation.cancelDeadline = time.Time{}
+	completion := newTUIShutdownCompletion()
+	if d.shutdownFn != nil {
+		d.escalation.pending = completion
+	}
+	d.killCalls.Add(1)
+	d.mu.Unlock()
+	d.doKill(completion)
+}
+
+func (d *tuiDiagnostics) withdrawShutdownLocked() {
+	if pending := d.escalation.pending; pending != nil {
+		pending.complete()
+		d.escalation.pending = nil
+		d.escalation.hardKillIssued = false
+		d.escalation.generation = 0
+	}
+}
+
+func (d *tuiDiagnostics) doKill(completion *tuiShutdownCompletion) {
 	if d == nil {
 		return
 	}
@@ -550,7 +612,6 @@ func (d *tuiDiagnostics) doKill() {
 				time.AfterFunc(delay, fn)
 			}
 		}
-		completion := newTUIShutdownCompletion()
 		afterFunc(watchdogKillFallbackDelay, func() {
 			if completion.claimFallback() && kill != nil {
 				kill()
@@ -599,7 +660,12 @@ func (d *tuiDiagnostics) logfLocked(format string, args ...any) {
 		d.logFn(format, args...)
 		return
 	}
-	_, _ = fmt.Fprintf(d.Writer(), format+"\n", args...)
+	if d.watchLog != nil {
+		select {
+		case d.watchLog <- fmt.Sprintf(format, args...):
+		default: // Drop routine telemetry rather than holding the lifecycle lock.
+		}
+	}
 }
 
 // phaseForTest returns the current phase under lock (test helper).
@@ -623,9 +689,14 @@ func (d *tuiDiagnostics) Close() {
 	d.close.Do(func() {
 		d.mu.Lock()
 		d.phase = watchdogClosed
+		d.withdrawShutdownLocked()
 		d.cancelFn = nil
 		d.escalation.cancelDeadline = time.Time{}
 		d.logfLocked("watchdog_state phase=%s gen=%d source=closed", d.phase, d.generation)
+		if d.watchLog != nil {
+			close(d.watchLog)
+			d.watchLog = nil
+		}
 		d.mu.Unlock()
 
 		select {

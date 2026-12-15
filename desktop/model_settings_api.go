@@ -27,6 +27,7 @@ type ModelSettingsChange struct {
 	PresetID            string                       `json:"presetId,omitempty"`
 	BaseURL             string                       `json:"baseURL,omitempty"`
 	Protocol            string                       `json:"protocol,omitempty"`
+	InitialModel        string                       `json:"initialModel,omitempty"`
 	Names               []string                     `json:"names,omitempty"`
 	Provider            *ProviderView                `json:"provider,omitempty"`
 	Key                 *string                      `json:"key,omitempty"`
@@ -50,13 +51,14 @@ type ModelSettingsTarget struct {
 }
 
 type ModelSettingsResult struct {
-	RequestID       string                `json:"requestId"`
-	Persisted       bool                  `json:"persisted"`
-	Revision        string                `json:"revision"`
-	Application     string                `json:"application"`
-	Targets         []ModelSettingsTarget `json:"targets"`
-	Issues          []ModelSettingsIssue  `json:"issues"`
-	AppliedCatalogs []string              `json:"appliedCatalogs"`
+	RequestID        string                `json:"requestId"`
+	Persisted        bool                  `json:"persisted"`
+	Revision         string                `json:"revision"`
+	Application      string                `json:"application"`
+	Targets          []ModelSettingsTarget `json:"targets"`
+	Issues           []ModelSettingsIssue  `json:"issues"`
+	AppliedCatalogs  []string              `json:"appliedCatalogs"`
+	AddedConnections []string              `json:"addedConnections,omitempty"`
 }
 
 type modelSettingsReceipt struct {
@@ -219,6 +221,11 @@ func (a *App) commitModelSettingsChange(change ModelSettingsChange, digest strin
 			return err
 		}
 		result.Persisted = true
+		// The picker must test only the connection this edit created. Never
+		// return credentials or guess the provider by its display name.
+		for _, entry := range addedConnections {
+			result.AddedConnections = append(result.AddedConnections, entry.Name)
+		}
 		if saved, _, readErr := a.loadDesktopUserConfigForView(); readErr == nil {
 			result.Revision = modelSettingsEditFingerprint(saved)
 		} else {
@@ -302,7 +309,7 @@ func applyModelSettingsChange(c *config.Config, change ModelSettingsChange, resu
 		}
 		return setProviderWebSearchConfig(c, change.Names, *change.Enabled)
 	case "connection_add":
-		return addProviderConnectionConfig(c, change.PresetID, change.Name, modelSettingsKey(change), change.BaseURL, change.Protocol, catalogs...)
+		return addProviderConnectionConfig(c, change, catalogs...)
 	case "official_add":
 		return addOfficialProviderAccessConfig(c, change.Name, modelSettingsKey(change))
 	case "preset_add":
@@ -436,7 +443,10 @@ func validateModelSettingsFields(change ModelSettingsChange) error {
 	case "web_search_capability":
 		allowed = "Names Enabled"
 	case "connection_add":
-		allowed = "PresetID Name Key BaseURL Protocol"
+		if err := validateProviderConnectionOptions(change.Protocol, change.BaseURL); err != nil {
+			return err
+		}
+		allowed = "PresetID Name Key BaseURL Protocol InitialModel"
 	case "official_add":
 		allowed = "Name Key"
 	case "preset_add":

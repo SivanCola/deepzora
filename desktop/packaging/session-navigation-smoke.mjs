@@ -67,6 +67,29 @@ try {
   }
   assert.notEqual(refs.NAV_ALPHA.sessionId, refs.NAV_BETA.sessionId);
   const sessionRow = marker => page.locator(".project-tree__topic-main").filter({ has: page.getByText(marker, { exact: true }) });
+  // Exercise the native query bindings, including a match that cannot be
+  // recovered by filtering the rendered title a second time.
+  const search = page.locator(".project-tree__search input");
+  await page.locator(".project-tree__search-toggle").click();
+  await search.fill(refs.NAV_ALPHA.sessionId);
+  await sessionRow("NAV_BETA").waitFor({ state: "detached" });
+  await sessionRow("NAV_ALPHA").waitFor();
+  assert.equal((await active()).session.sessionId, refs.NAV_BETA.sessionId);
+  await search.press("Escape");
+  await search.waitFor({ state: "detached" });
+  await sessionRow("NAV_BETA").waitFor();
+  const history = { scope: "global", query: "NAV_", status: "all", timeFilter: "all", limit: 1 };
+  const first = await invoke("ListHistorySessions", [{ ...history, requestId: "native-first" }]);
+  try {
+    assert(!first.readError && first.nextCursor && first.items.length === 1);
+    const next = await invoke("ListHistorySessions", [{ ...history, requestId: "native-next", cursor: first.nextCursor }]);
+    assert(!next.readError && next.snapshotId === first.snapshotId && next.items.length === 1);
+    assert.deepEqual([first.items[0].sessionId, next.items[0].sessionId].sort(), [refs.NAV_ALPHA.sessionId, refs.NAV_BETA.sessionId].sort());
+  } finally {
+    if (first.snapshotId) await invoke("ReleaseReadSnapshot", [first.snapshotId]);
+  }
+  console.log("PASS native ID search, Escape restores the sidebar, history cursor survives changing request IDs");
+
   for (const marker of ["NAV_ALPHA", "NAV_BETA", "NAV_ALPHA"]) {
     console.log("Selecting", marker);
     await sessionRow(marker).click();

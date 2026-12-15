@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wait for successful push CI on one immutable main candidate.
+# Release candidates must prove that this exact main SHA passed all product jobs.
 set -euo pipefail
 
 if [ "$#" -ne 1 ] || [[ ! "$1" =~ ^[0-9a-f]{40}$ ]]; then
@@ -16,66 +16,74 @@ if [[ ! "$wait_seconds" =~ ^[0-9]+$ ]] || [[ ! "$poll_seconds" =~ ^[1-9][0-9]*$ 
 	echo "RELEASE_CI_WAIT_SECONDS must be non-negative and RELEASE_CI_POLL_SECONDS must be positive" >&2
 	exit 2
 fi
-for command in gh jq git; do
+for command in gh jq; do
 	command -v "$command" >/dev/null || {
 		echo "required command is unavailable: $command" >&2
 		exit 2
 	}
 done
 
-wait_for_success() {
-	local sha="$1" deadline runs run_status conclusion
-	deadline=$((SECONDS + wait_seconds))
-	while :; do
-		runs="$(gh run list --repo "$repository" --workflow ci.yml --commit "$sha" \
-			--event push --limit 20 --json headSha,status,conclusion 2>/dev/null || true)"
-		run_status="$(jq -r --arg sha "$sha" \
-			'[.[] | select(.headSha == $sha)][0].status // ""' <<<"$runs" 2>/dev/null || true)"
-		conclusion="$(jq -r --arg sha "$sha" \
-			'[.[] | select(.headSha == $sha and .status == "completed")][0].conclusion // ""' <<<"$runs" 2>/dev/null || true)"
-		case "$conclusion" in
-		success)
-			return 0
-			;;
-		failure | cancelled | timed_out | action_required | startup_failure)
-			echo "CI for $sha concluded $conclusion" >&2
-			return 1
-			;;
-		esac
-		if [ "$SECONDS" -ge "$deadline" ]; then
-			echo "timed out waiting for successful main CI on $sha (last status: ${run_status:-missing})" >&2
-			return 1
+# Check the latest attempt, including each OS leg. Before CI Gate, several
+# required jobs succeeded with every step skipped. Require execution evidence
+# for those jobs as well as both legacy aggregators on historical runs.
+full_evidence() {
+	jq -e '
+		def ran($name; $step):
+			any(.jobs[]; .name == $name and .conclusion == "success" and
+				any(.steps[]?; .name == $step and .conclusion == "success"));
+		[.jobs[] | select(.conclusion == "success") | .name | sub("^checks / "; "")] as $passed |
+		["test (ubuntu-latest)", "test (macos-latest)", "windows-root", "root", "lint", "race",
+		 "desktop-frontend", "desktop-tests", "desktop-browser",
+		 "desktop-go (ubuntu-latest)", "desktop-go (macos-latest)", "desktop-go (windows-latest)"] as $required |
+		(($required - $passed) | length == 0) and
+		if any(.jobs[]; .name == "CI Gate" or (.name | startswith("checks / "))) then
+			ran("CI Gate"; "Confirm full application validation")
+		else
+			ran("desktop"; "Require complete desktop evidence") and
+			ran("test (windows-latest)"; "Require successful detection and planned execution") and
+			ran("test (ubuntu-latest)"; "Build and test root module") and
+			ran("test (macos-latest)"; "Build and test root module") and
+			ran("root"; "Verify CI and release contracts") and
+			ran("lint"; "Lint root platform tags")
+		end
+	' >/dev/null
+}
+
+deadline=$((SECONDS + wait_seconds))
+event=push
+while :; do
+	runs="$(gh run list --repo "$repository" --workflow ci.yml --branch main --commit "$candidate" \
+		--event "$event" --limit 20 --json databaseId,headSha,headBranch,event,status,conclusion)"
+	run="$(jq -c --arg sha "$candidate" --arg event "$event" \
+		'[.[] | select(.headSha == $sha and .headBranch == "main" and .event == $event)][0]' <<<"$runs")"
+	status="$(jq -r '.status // "missing"' <<<"$run")"
+	if [ "$status" = completed ]; then
+		conclusion="$(jq -r '.conclusion' <<<"$run")"
+		if [ "$conclusion" != success ]; then
+			echo "$event CI for $candidate concluded $conclusion" >&2
+			exit 1
 		fi
-		sleep "$poll_seconds"
-	done
-}
-
-# A commit whose only changes are under release-notes/ skips the code matrix
-# in ci.yml (the `changes` job's notes_only output). Its code is identical to
-# its first parent, so the evidence is the nearest first-parent ancestor that
-# changed anything else. A root commit is treated as code.
-notes_only_commit() {
-	local sha="$1" files
-	git rev-parse --verify -q "$sha^" >/dev/null || return 1
-	files="$(git diff --name-only "$sha^" "$sha")"
-	[ -n "$files" ] || return 1
-	! grep -qvE '^release-notes/' <<<"$files"
-}
-
-sha="$candidate"
-hops=0
-while notes_only_commit "$sha"; do
-	hops=$((hops + 1))
-	if [ "$hops" -gt 5 ]; then
-		echo "$candidate sits behind more than 5 release-notes-only commits; refusing to infer its code CI" >&2
+		id="$(jq -er '.databaseId | numbers' <<<"$run")"
+		jobs="$(gh api "repos/$repository/actions/runs/$id/jobs?filter=latest&per_page=100")"
+		if full_evidence <<<"$jobs"; then
+			echo "Full three-platform main CI verified for $candidate ($event run $id)"
+			exit 0
+		fi
+		if [ "$event" = push ]; then
+			# A manual full CI run can supplement a green, scoped push.
+			event=workflow_dispatch
+			continue
+		fi
+		echo "CI run $id lacks full three-platform evidence for $candidate" >&2
 		exit 1
 	fi
-	sha="$(git rev-parse "$sha^")"
-	echo "$candidate changes only release-notes/; requiring push CI on ancestor $sha"
-	wait_for_success "$sha"
-	echo "successful main push CI verified for code ancestor: $sha"
+	if [ "$event" = workflow_dispatch ] && [ "$status" = missing ]; then
+		echo "Missing full CI evidence for $candidate. Run gh workflow run ci.yml --ref main on this SHA before preparing a release." >&2
+		exit 1
+	fi
+	if [ "$SECONDS" -ge "$deadline" ]; then
+		echo "Timed out waiting for $event CI on $candidate (last status: $status)" >&2
+		exit 1
+	fi
+	sleep "$poll_seconds"
 done
-if [ "$sha" = "$candidate" ]; then
-	wait_for_success "$candidate"
-	echo "successful main push CI verified: $candidate"
-fi

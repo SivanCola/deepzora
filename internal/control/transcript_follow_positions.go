@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"time"
 
 	"deepzora/internal/session"
 	"deepzora/internal/transcript"
@@ -24,7 +25,9 @@ func currentFollowRecordPositions(ctx context.Context, service *session.Service,
 			continue
 		}
 		present[id] = true
-		location, err := service.Query().LocateMessage(ctx, ref, id, snapshot.CoveredThroughSeq)
+		location, err := locateFollowRecord(ctx, func() (session.MessageLocation, error) {
+			return service.Query().LocateMessage(ctx, ref, id, snapshot.CoveredThroughSeq)
+		})
 		if err != nil {
 			return nil, err
 		}
@@ -40,4 +43,21 @@ func currentFollowRecordPositions(ctx context.Context, service *session.Service,
 		}
 	}
 	return positions, nil
+}
+
+// A concurrent history read can be preparing the index between the tail
+// read and a position lookup. That response has no generation yet. Retry the
+// same frozen cut, never a different generation or a more recent snapshot.
+func locateFollowRecord(ctx context.Context, read func() (session.MessageLocation, error)) (session.MessageLocation, error) {
+	for {
+		location, err := read()
+		if err != nil || location.Status != "preparing" || location.Generation != "" {
+			return location, err
+		}
+		select {
+		case <-ctx.Done():
+			return session.MessageLocation{}, ctx.Err()
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
 }

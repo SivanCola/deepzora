@@ -11,10 +11,8 @@ import (
 	"deepzora/internal/teamroster"
 )
 
-type SecretSlots interface {
-	Save(context.Context, string) (string, error)
-	Read(string) (string, error)
-}
+// SecretSlots reads authorized values for command admission, separately from masking.
+type SecretSlots func(context.Context, string) (string, error)
 
 var ErrSecretsUnavailable = errors.New("Team secrets are unavailable until complete masking is active")
 
@@ -70,11 +68,24 @@ func (s Seat) CommandSecretEnvironment(ctx context.Context, kind, executable, co
 		if i < 0 || !slices.Contains(book.Secrets[i].Agents, s.Ref.Agent) {
 			return nil, errors.New("this member is not authorized for a referenced Team secret; request authorization in its private chat")
 		}
-		value, err := s.Service.secretSlots.Read(book.Secrets[i].Slot)
+		value, err := s.Service.secretSlots(ctx, book.Secrets[i].Slot)
 		if err != nil {
 			return nil, errors.New("referenced Team secret credential slot is unavailable")
 		}
 		env = append(env, teamroster.SecretEnvPrefix+name+"="+value)
+	}
+	// A native unlock prompt can outlive a revocation. Recheck both
+	// authorities after the last read, before admitting any environment.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	fresh, err := s.Service.store.TeamSecrets()
+	if err != nil || fresh.Revision != book.Revision {
+		return nil, teamroster.ErrConflict
+	}
+	roster, err := s.Service.store.Load()
+	if err != nil || roster.Revision != r.Revision {
+		return nil, teamroster.ErrConflict
 	}
 	return env, nil
 }

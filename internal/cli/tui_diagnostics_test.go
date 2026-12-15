@@ -594,7 +594,7 @@ func TestWatchdogKillFallbackRunsWhileGracefulShutdownIsBlocked(t *testing.T) {
 
 	done := make(chan struct{})
 	go func() {
-		d.doKill()
+		d.doKill(newTUIShutdownCompletion())
 		close(done)
 	}()
 	defer func() {

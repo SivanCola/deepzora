@@ -1,6 +1,36 @@
-# Team implementation
+# Desktop teams
 
 [中文](TEAM.zh-CN.md)
+
+## Quick start
+
+A member is an AI assistant with its own conversation, instructions and working folder. A group brings members together for a task. Open **Settings → Team → Members & groups** to get started.
+
+### Try a code review
+
+1. Select **Use a template → Code review**. Review each member’s name, role, instructions, initial model and permissions. Both start read-only. Choose a shared group folder if both need to see the same project.
+2. Choose who opens the conversation. In a new team, confirm which member may manage the roster. Creating the group saves the setup without sending a message, calling a model or granting secrets.
+3. Select **Open group chat**. Copy the sample task or write your own. For example, “Check the current changes for regressions and tell me which tests are missing.” Send it when ready.
+
+**Admin opens the round** calls the group administrator first. **All members** calls a model for each member, starting with the administrator. Use **@** to choose specific responders. Further hand-offs can add calls and cost.
+
+### Start with one member
+
+Select **New member**, enter a name and save. The first member can manage the roster. Choose **Start private chat** to work one-on-one. Choose **Add second member**, then **New group** to invite both. Group administrators manage their own group. You decide who can manage the whole team and who can write files.
+
+In a manager’s private chat, try “Check who is on my team. Add a reviewer if needed and create a group for us.” The member can check the roster with `list_agents`, add a member with `create_agent`, create a group with `create_group` or delegate work with `message_agent`. In a regular conversation, use the settings page to get started. Team tools require a member’s chat.
+
+### Share only what is needed
+
+Use **Memory** for member preferences, group checklists or team conventions. Review each proposed shared change separately. In **Secrets**, enter values only in the password field. Grant access by member. Choose system protection or temporary use, and migrate older unencrypted values when ready.
+
+For agent instructions, open `/deepzora-guide` and ask for its Team reference, `references/team.md`. It loads on demand.
+
+You can also inspect the local roster in a terminal. `deepzora team list --json` shows active members and groups without changing membership, sending messages or authorizing actions.
+
+## Implementation
+
+See [List Team members and groups](CLI.md#list-team-members-and-groups) for the command output and its limits.
 
 The Team port supports local macOS, Linux and Windows Desktop. Its implementation
 is tracked in [the delivery ledger](TEAM_PORT_STATUS.md), with platform and model
@@ -42,6 +72,17 @@ permission is left for the desktop owner to resolve. No Reasonix data is importe
 Newer schemas refuse writes; corrupt records are preserved and reported.
 Interrupted trailing JSONL entries are ignored and cut before the next append.
 
+Each group's `log.jsonl` remains authoritative. The adjacent `log.index`
+stores byte offsets, cumulative member message and event counts, prefix digests
+and request IDs. It omits message bodies. Missing, corrupt or outdated indexes
+are rebuilt from the log. Readers can use the log even when the index cannot be
+written. Writers check request IDs under the log lock to prevent duplicates.
+
+Appends preserve cursors and read positions. Replacing the file invalidates
+existing cursors and in-flight read acknowledgements. A saved read position
+remains valid if the content through that position has the same digest.
+Otherwise, all member messages and events count as unread again.
+
 A request ID can retry only the same sender, recipient, parent, group, reply
 destination, execution ceiling and message. A mismatching retry is rejected.
 On restart, unfinished exchanges and rounds are interrupted before sessions resume;
@@ -71,8 +112,10 @@ Ordinary boots keep their existing provider request and tool registry. Team
 boots add the same Team tools and append current identity at the turn tail.
 Incoming Team work has host provenance and a scoped execution ceiling; it cannot
 rewrite the member's persistent permission. Fresh configuration approvals compare
-the reviewed roster revision before committing. Existing session, preset,
-credential formats are unchanged. Additive Desktop commands/events change the
+the reviewed roster revision before committing. Existing session, preset
+and provider credential formats are unchanged. New Team secrets use protected
+or temporary slots. Unmigrated legacy secrets remain unencrypted on disk.
+Additional Desktop commands and events change the
 contract digest and require matching Go, frontend and Electron artifacts.
 The copied MIT license is retained
 in `internal/team/UPSTREAM_LICENSE` and also covers the extracted roster and
@@ -111,19 +154,40 @@ retain the same partition and reject callbacks from the replaced page instance.
 
 ## Desktop Team navigation
 
-Open **Team → Manage team** to create members and groups. Members copy the
-entire selected preset, including prompt mode, runtime context and tool limits.
-Edit that independent copy in the member editor. The initial model seeds new
-conversations; existing sessions retain their chosen model. Names and avatars
-update immediately. Static prompt/tool changes wait for an idle rebuild and
-show pending status until applied.
+In an empty team, use the sidebar shortcut to create your first AI member.
+Only a name is required. Role and instructions describe the work. You can add
+an avatar, preset and working directory later. A duplicate name shows an
+inline message and preserves the other fields.
+
+Open **Team → Manage team → Members & groups**. The first member can manage
+members, and at least one member must retain that permission. Create two members
+to start a group. After saving, focus returns to the saved card, where you can
+open its chat.
+
+If you leave a member, group, memory, schedule or secret editor with unsaved
+changes, choose **Keep editing** or **Discard and leave**. Valid drafts also
+offer **Save and continue**. A failed save keeps the editor open with your input.
+
+**Activity** lists active chats, outstanding assignments and the 50 most recent
+settled assignments. **Recipient chat** jumps to the request. **Source chat**
+locates a reply returned to the sender's private chat or opens the originating
+group. Activity and both message cards share a short reference number.
+Private message text stays in the chat. Choose **Activity** on the message
+to return to the record. Read ordinary group messages in the group.
+
+Members copy the entire selected preset, including prompt mode, runtime context
+and tool limits. Edit that independent copy in the member editor. The initial
+model seeds new conversations. Existing sessions retain their chosen model.
+Names and avatars update immediately. Static prompt and tool changes show as
+pending until the member is idle and the desktop can apply them.
 
 Private chat shows the member's name and avatar above the composer and in the
-conversation title. **Member settings** edits the independent member copy;
-the permission selector also edits that member's saved permission for every
-private and group seat. Full access requires confirmation, and concurrent edits
-are rejected for review rather than retried. Model selection can still change
-the current conversation. Internal member workspaces do not appear as projects.
+conversation title. **Member settings** opens that member's editor directly.
+Closing settings returns to the private chat. The permission selector also
+edits that member's saved permission across private and group chats. Full access
+requires confirmation. If someone changes the configuration during an edit,
+review it before retrying. You can still switch the current conversation's
+model. Internal member workspaces do not appear as projects.
 
 Member permissions own every private and group seat. Restoration and chat
 controls cannot override that choice with a session-only preset. Full access uses the standard
@@ -140,16 +204,42 @@ identities and logs remain readable. Retired groups appear under **Archived
 history** and cannot receive messages.
 
 **Archive member** removes execution access while retaining the stable identity,
-private session and copied preset. **Archived members → Restore member** restores
-that same member. Review and add group memberships again explicitly; restoration
-does not join groups automatically. Deleted members cannot use this restore path.
+private session and copied preset. Check the affected groups before confirming.
+Groups left with fewer than two members become read-only. Other groups that
+lose their admin switch to everyone replying in order. The result lists the
+changes and links to those conversations.
+Use **Archived members → Restore member**, then **Review available groups**.
+Choose a group, review the membership and save to rejoin. Restoring the member
+leaves read-only history intact. Deleted members cannot use this restore path.
+
+Group settings preview the opening order. A new group starts with a relay
+limit of 20. Enter 0 to set it to three times the member count automatically.
+Pinning or hiding the group preserves the rule.
+
+The group composer shows who will reply first. Use the default order, select
+individual members in order or choose **Everyone**. **Group default** clears
+either override. In groups of more than five members, collapse the picker to
+retain the chosen order and make room for messages. Group and private chats
+follow the same keyboard preferences. By default, Enter sends and Shift +
+Enter adds a line break. The keyboard skip link focuses the active composer.
+**Continue round** appears when a
+relay pauses. Select **Waiting for approval** to review a request in the
+member's group session, then use **Back to group**. While you read another
+conversation, approval alerts identify the group and member. The header lets
+you open the sidebar or go back in compact windows.
+
+Shared memory and member changes require an explicit choice. Tab, arrow keys
+and number keys keep the focused option and pending choice in sync.
+Declining leaves the proposed change unapplied. Allowing a request grants
+permission once. On return, only the operator sees the decision reminder.
 
 Group chat uses the standard transcript, ChatSource and sole viewport writer.
 Mentions store IDs, including names with spaces, and explicitly flag departed
 members. History has immutable cursors in both directions and at most three
 resident 32-event pages. Appends preserve cursors; replacement returns
 `stale_cursor`, retaining the current reading window until explicit reload.
-Reader intent defers live replacement.
+Unread counts and read watermarks use the same validated prefix digest. Reader
+intent defers live replacement.
 
 Group drafts, mentions and submission identities persist in the Team namespace.
 Draft CAS conflicts preserve input and require an explicit reload before
@@ -164,19 +254,16 @@ and installed-package acceptance.
 
 ## Memory and schedules
 
-Team secret infrastructure is not yet enabled. The next layer must complete
-outbound, persistence, history and streaming masking before these controls are
-available. Values use separate immutable local unencrypted slots, never global
-environment assignments. POSIX commands require a direct
+Team secrets are scoped to authorized commands. POSIX commands require a direct
 `$DEEPZORA_SECRET_NAME` expansion; Windows PowerShell requires a direct
 `$env:DEEPZORA_SECRET_NAME` AST reference. Unsupported/invalid or indirect
 references receive no injected value. Authorized commands use isolated
 processes; host terminals and persistent shells cannot carry secret values.
 
-In **Settings → Team**, choose the team, a group or a member under **Team
-memory**. Member-private facts follow that member across seats. Shared memory
-tools request a new human decision for each exact change. A conflicting edit
-keeps your draft; reload the saved version explicitly before trying again.
+In **Settings → Team → Memory**, choose the team, a group or a member.
+Member-private facts follow that member across seats. Shared memory tools
+request a new human decision for each exact change. A conflicting edit keeps
+your draft. Reload the saved version explicitly before trying again.
 
 **Automatic memory review** starts off. It uses new human messages and existing
 facts, preserves fixed guidance, and excludes agent replies and scheduled input.
@@ -185,16 +272,23 @@ unavailable model records a failure instead of choosing another connection.
 Reviews use model quota. Turning review off waits for active cleanup to finish.
 
 **Team schedules** target a member or group. Choose once, daily, weekly or an
-interval of 10 minutes to 7 days, and save an IANA time zone. Start dates use an
-ISO 8601 timestamp with an explicit UTC offset, for example
-`2026-11-04T09:00:00+08:00`. Daily and weekly clocks use the saved zone even when
-the device travels. A nonexistent daylight-saving clock is skipped.
+interval of 10 minutes to 7 days. In **Schedules**, select a time zone and enter
+the local date and time. Changing the zone keeps the displayed local time.
+Enabled one-time schedules need a future start. If the clock skips that time or
+repeats it, pick a different time. Daily and weekly schedules keep the saved
+zone even when the device travels. Subsequent runs skip nonexistent local times.
 
 Schedules run only while Desktop is open. Missed work over two minutes late is
 skipped, and a busy target waits only within that window. **Run now** submits
 scheduler input under existing approval rules; it does not approve sensitive
-tools, grant permissions, or resume a stopped Goal. After an interrupted
-dispatch, inspect the target conversation before creating another occurrence.
+tools, grant permissions, or resume a stopped Goal. A manual run leaves the next
+automatic run unchanged. The schedule card shows its enabled state, last
+dispatch and next run. **Delivered to chat** confirms that the chat received
+the input. The task may still need approval or a reply. Open **View run in chat**
+to locate the latest delivery. If the message is unavailable, check the
+timestamp or retry. Use **View schedules** on the message to return to the
+schedule card. If dispatch was interrupted, check the chat before retrying.
+
 If a schedule save conflicts with background work or another edit, **Review
 latest saved version** shows current settings without replacing the draft.
 **Keep my draft for the next save** explicitly prepares those draft settings
@@ -202,17 +296,42 @@ against the reviewed revisions. A separate Save still checks for further changes
 
 ## Secrets, masking and usage
 
-**Team secrets** accepts values only in its password input and
-returns metadata only. While a secret save is pending, all value, description
-and member-grant controls are disabled. Failure keeps the draft and re-enables
-editing. Grants name exact member IDs; an empty list authorizes nobody and a
-new member inherits nothing. Replacement/deletion immediately
-revokes new commands. Old values remain in the retired masking set across
-restart. **Forget retired masking values** requires its own confirmation and
-can make old history values visible again. This action is independent of delete.
-It also removes retired credential files using a persisted cleanup intent.
-Interrupted or blocked removals retry while Desktop is open; settings show the
-remaining cleanup count. Active credential files are never cleanup targets.
+**Team secrets** accepts a value in a password field and returns only metadata.
+Select members individually. Empty grants authorize nobody. A new member never
+inherits access, and editing access alone does not read the value into the form.
+
+- **System protected** uses a random data key per profile. The Go service
+  encrypts each value using AES-256-GCM and binds it to its own slot ID. Only
+  the wrapped key goes to disk. The private desktop host uses
+  [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage)
+  with macOS Keychain, Windows DPAPI or a supported Linux Secret Service or
+  KWallet backend. Linux fallback and unknown providers are rejected.
+- **This session only** stores the value in service memory. Exiting or restarting
+  the service expires the value. The next writer removes expired entries and
+  grants. Names, grant metadata and request receipts can be present on disk.
+  Never put a value into a name, instructions, description, chat or memory.
+- **Protect existing secrets** migrates legacy active and retired values after
+  confirmation. It verifies every copy before publishing one metadata change,
+  then rechecks before removing originals. Interrupted cleanup retries while the
+  writer is running. Until cleanup finishes, old plaintext may still be on disk.
+  Keep an encrypted backup of the profile and the original system credentials.
+- If storage is locked, unlock it and choose **Retry**. Protected values need
+  their original system credentials. Copying the profile alone to another
+  account or machine may leave it unreadable. Missing or invalid keys are not
+  silently replaced. In environments without a supported host, new values
+  require an explicit temporary choice. Unreadable masking sources block
+  outbound requests until they can be verified again.
+
+A failed save retains the draft. When grants change during editing, choose
+**Review current grants**. This keeps your new value and purpose edits and
+reloads member checkboxes from the saved grants. Check them before saving.
+Replacing or deleting a secret revokes its
+value for new commands. Previously saved values stay available for masking
+across restarts while temporary values expire with the service.
+**Clear masking** requires separate confirmation. This action cannot be
+undone. History may show old values again. Cleanup removes only retired
+credential files. If the secret list or roster changes during confirmation,
+review the latest information and confirm the action again.
 
 Values never enter the global environment or the ordinary credentials `.env`
 backend. File tools refuse the dedicated host namespace even when the optional
@@ -236,11 +355,14 @@ Tool, file-write and MCP entry points refuse literal `[secret:…]` placeholders
 Old immutable history is projected when first read, without rewriting the source
 objects. A newly sensitive body receives a new content identity; old range grants
 return `stale_secret_projection`. Historical bodies larger than 64 MiB fail
-closed while masking is active. Stored originals and unencrypted credential
-slots remain accessible to same-account programs; exact masking cannot prevent
-encoded/transformed leakage or provide OS-level shell isolation.
+closed while masking is active. Applications under the same account may still read
+originals and unmigrated credentials. On Windows, DPAPI does not isolate users
+from other programs running as that user. Encoding or transforming a value can
+defeat exact-value masking. Masking does not provide shell isolation.
 
-**Member usage** groups actual calls by member, group, canonical seat, model and
+**Member usage** opens on the last 30 days with totals above the filters.
+Choose today, the last 7 days or a custom range. Details group actual calls
+by member, group, canonical seat, model and
 call source. Main calls, task children and automatic review share one recording
 path; each billable event is counted once. Older records remain unattributed.
 Currency buckets, estimates and missing-price reasons survive aggregation, and

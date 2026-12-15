@@ -8,7 +8,7 @@ import { LocaleProvider } from "../lib/i18n";
 import { resetWorkspaceRefreshStoreForTests } from "../lib/workspaceRefreshStore";
 import { installDesktopHostStub } from "./desktopHostStub";
 
-const dom = new JSDOM("<div id='root'></div>", { url: "http://localhost", pretendToBeVisual: true });
+const dom = new JSDOM("<div id='root'></div><textarea id='composer-input'>draft</textarea>", { url: "http://localhost", pretendToBeVisual: true });
 Object.assign(globalThis, { window: dom.window, document: dom.window.document, Node: dom.window.Node,
   HTMLElement: dom.window.HTMLElement, Element: dom.window.Element, localStorage: dom.window.localStorage, IS_REACT_ACT_ENVIRONMENT: true });
 window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList;
@@ -23,9 +23,10 @@ const waitFor = async (label: string, condition: () => boolean) => {
   throw new Error(`Timed out: ${label}`);
 };
 const calls: string[] = [];
+let gitReads = 0;
 const stub = installDesktopHostStub({
   WorkspaceRevisionForTab: async () => ({ revisions: { content: 0, tree: 0, workingTree: 0, gitMeta: 0, session: 0 }, watchState: "active" }),
-  WorkspaceChanges: async () => ({ gitAvailable: true, gitBranch: "main", added: 223, removed: 2, files: [{ path: "file.ts", sources: ["git"] }] }),
+  WorkspaceChanges: async () => { gitReads++; return { gitAvailable: true, gitBranch: "main", added: 223, removed: 2, files: [{ path: "file.ts", sources: ["git"] }] }; },
   ListSubagentRunsForTab: async (tab: string) => { calls.push(`children:${tab}`); return [{ ref: "sa_one", name: "Review changes", kind: "task", status: "running", createdAt: 1, updatedAt: 2 }]; },
   HeartbeatReloadConfig: async () => ({ tasks: [
     { id: "flow", title: "Check CI", prompt: "Inspect builds", interval: "1h", scope: "project", workspaceRoot: "/A", topicId: "topic", enabled: true, runHistory: [{ at: 10, topicId: "old-topic" }] },
@@ -68,8 +69,36 @@ const open = async () => {
   await waitFor("all sections", () => Boolean(document.querySelector('[role="dialog"]')) && document.body.textContent!.includes("Review changes"));
 };
 try {
+  await render();
+  await waitFor("Git snapshot", () => gitReads > 0);
+  const changes = document.querySelector<HTMLButtonElement>(".workspace-changes-badge");
+  assert(changes?.textContent?.includes("+223") && changes.textContent.includes("1"), "file and line counts stay actionable alongside active jobs");
+  const input = document.getElementById("composer-input") as HTMLTextAreaElement;
+  input.focus(); input.setSelectionRange(2, 2);
+  changes.focus();
+  await act(async () => changes.click());
+  assert.deepEqual(calls, ["changes"], "one click routes directly to Changes without loading the status dialog");
+  assert(!document.querySelector('[role="dialog"]'));
+  props.dockOpen = true;
+  await render();
+  props.dockOpen = false;
+  await render();
+  assert.equal(document.activeElement, input);
+  assert.equal(input.selectionStart, 2);
+  props.approvalPending = true;
+  await render();
+  assert.match(document.querySelector(".conversation-status-trigger")!.textContent!, /approval/i, "pending decisions take priority over running jobs");
+  props.approvalPending = false;
   await render(); await open();
-  await waitFor("Git snapshot", () => document.body.textContent!.includes("+223"));
+  const beforeRefresh = gitReads;
+  const refresh = document.querySelector<HTMLButtonElement>('[aria-label="Refresh all statuses"]');
+  assert(refresh && !refresh.disabled);
+  await act(async () => { refresh.click(); await flush(); });
+  assert.equal(gitReads, beforeRefresh + 1);
+  assert.equal(calls.filter(call => call === "children:A").length, 2);
+  await click("Refresh Git");
+  assert.equal(gitReads, beforeRefresh + 2);
+  assert.equal(calls.filter(call => call === "children:A").length, 2, "refresh Git only reloads the workspace");
   for (const label of ["Environment / Git", "Goal", "Plan / Todos", "Background terminals", "Workflows / Automations", "Subagents"]) assert(document.body.textContent?.includes(label), label);
   assert(!document.body.textContent?.includes("Foreign workflow"));
   await click("Pause goal"); await click("Continue");
@@ -102,6 +131,9 @@ try {
   props.readOnly = true;
   await render(); await open();
   await waitFor("replacement Git snapshot", () => [...document.querySelectorAll("button")].some(element => element.textContent === "Stage all"));
+  const collapsed = [...document.querySelectorAll<HTMLDetailsElement>(".conversation-status-section")].filter(section => !section.open);
+  assert(collapsed.some(section => section.textContent?.includes("Background terminals")));
+  assert(collapsed.some(section => section.textContent?.includes("Workflows / Automations")));
   assert(button("Stage all").disabled && button("Resume goal").disabled && button("Cancel").disabled,
     "read-only sessions expose inspection without mutation controls");
   console.log("PASS all status sections, scoped Git/jobs/child actions, Goal lifecycle, workflow navigation, Escape and session disposal");

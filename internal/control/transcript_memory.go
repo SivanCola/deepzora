@@ -16,7 +16,7 @@ func (c *Controller) newMemoryTranscriptProjection(ledger *turnevent.Ledger) (*t
 	if c.executor != nil && c.executor.Session() != nil {
 		messages = c.executor.Session().Snapshot()
 	}
-	rows := transcript.History(messages, transcript.HistoryOptions{CheckpointTurns: c.CheckpointTurnsByMessageIndex(), SubmitContent: func(m provider.Message) string {
+	rows := transcript.History(messages, transcript.HistoryOptions{ShowTeamInputs: true, CheckpointTurns: c.CheckpointTurnsByMessageIndex(), SubmitContent: func(m provider.Message) string {
 		return StripReferencedContextPrefix(StripComposePrefixes(m.Content))
 	}, UserContent: func(m provider.Message) string {
 		if m.RawContent != "" {

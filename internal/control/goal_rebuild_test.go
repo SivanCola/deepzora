@@ -12,7 +12,8 @@ import (
 	"deepzora/internal/tool"
 )
 
-func TestInheritLifecycleCarriesLiveGoalStateAcrossSameRuntimeRebuild(t *testing.T) {
+func goalRebuildControllers(t *testing.T) func() *Controller {
+	t.Helper()
 	service, err := session.NewService("desktop", session.NewFilesystemPersistence(t.TempDir()))
 	if err != nil {
 		t.Fatal(err)
@@ -22,17 +23,50 @@ func TestInheritLifecycleCarriesLiveGoalStateAcrossSameRuntimeRebuild(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	newController := func() *Controller {
+	return func() *Controller {
+		t.Helper()
 		exec := agent.New(nil, tool.NewRegistry(), agent.NewSession("system"), agent.Options{}, event.Discard)
-		return newOwnedTestController(t, Options{Executor: exec, Sink: event.Discard, SessionService: service, SessionRuntime: runtime, ExclusiveSession: true, GoalTokenBudget: 1000})
+		c := newOwnedTestController(t, Options{Executor: exec, Sink: event.Discard, SessionService: service, SessionRuntime: runtime, ExclusiveSession: true, GoalTokenBudget: 1000})
+		t.Cleanup(c.ReleaseResources)
+		return c
 	}
+}
+
+func TestIdleGoalKickDoesNotBlockControllerRebuild(t *testing.T) {
+	for _, state := range []string{"absent", "paused", "disarmed"} {
+		t.Run(state, func(t *testing.T) {
+			newController := goalRebuildControllers(t)
+			old := newController()
+			if state != "absent" {
+				if err := old.SetGoalDurable("keep this goal"); err != nil {
+					t.Fatal(err)
+				}
+				if state == "disarmed" {
+					old.disarmGoalLifecycle("interrupted")
+				} else if !old.PauseGoal() {
+					t.Fatal("could not pause goal")
+				}
+			}
+			replacement := newController()
+			// Hold the inbox check so a spurious worker cannot finish before
+			// the model switch. No sleep or scheduler ordering is required.
+			old.inbox.mu.Lock()
+			defer old.inbox.mu.Unlock()
+			old.kickGoalDriver()
+			if err := replacement.InheritLifecycleFrom(old); err != nil {
+				t.Fatalf("idle notification blocked controller replacement: %v", err)
+			}
+		})
+	}
+}
+
+func TestInheritLifecycleCarriesLiveGoalStateAcrossSameRuntimeRebuild(t *testing.T) {
+	newController := goalRebuildControllers(t)
 	old := newController()
-	t.Cleanup(old.ReleaseResources)
 	if err := old.SetGoalDurable("finish the rebuild"); err != nil {
 		t.Fatal(err)
 	}
 	replacement := newController()
-	t.Cleanup(replacement.ReleaseResources)
 	old.goalResourceMu.Lock()
 	old.goalTokensUsed = 340
 	old.goalRequestsUsed = 4
@@ -57,23 +91,9 @@ func TestInheritLifecycleCarriesLiveGoalStateAcrossSameRuntimeRebuild(t *testing
 }
 
 func TestInheritLifecycleRejectsActiveGoalDriverReservation(t *testing.T) {
-	service, err := session.NewService("desktop", session.NewFilesystemPersistence(t.TempDir()))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = service.CloseAll(context.Background()) })
-	runtime, err := service.Create(t.Context(), session.CreateOptions{SessionID: "goal-rebuild-busy"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	newController := func() *Controller {
-		exec := agent.New(nil, tool.NewRegistry(), agent.NewSession("system"), agent.Options{}, event.Discard)
-		return newOwnedTestController(t, Options{Executor: exec, Sink: event.Discard, SessionService: service, SessionRuntime: runtime, ExclusiveSession: true})
-	}
+	newController := goalRebuildControllers(t)
 	old := newController()
 	replacement := newController()
-	t.Cleanup(old.ReleaseResources)
-	t.Cleanup(replacement.ReleaseResources)
 	old.goalDriverMu.Lock()
 	old.goalDriverPending = true
 	old.goalDriverMu.Unlock()

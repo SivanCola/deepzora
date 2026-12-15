@@ -55,13 +55,16 @@ func (c *Controller) bindAttachmentService() {
 	content := c.sessionContentStore()
 	scope := c.attachmentScope()
 	current := c.attachments.Load()
-	if current != nil && c.attachmentOwnerScope != scope {
+	if current != nil {
+		// Two sessions may share the same blob directory. Retaining the
+		// previous store would charge new drafts to the previous session.
+		if c.attachmentOwnerScope == scope && current.Store().Root() == content.Root() {
+			return
+		}
 		current.Drafts().ReleaseScope(c.attachmentOwnerScope)
+		current.Store().CloseStaging()
 	}
 	c.attachmentOwnerScope = scope
-	if current != nil && current.Store().Root() == content.Root() {
-		return
-	}
 	c.attachments.Store(attachment.NewService(content, hostVariantCache))
 }
 
@@ -77,7 +80,11 @@ func (c *Controller) sessionContentStore() *sessioncontent.Store {
 		// Keep them in that owner's current shared content root so publication
 		// does not switch from a legacy SessionDir to a different object store.
 		if service != nil && service.Query().StorageRoot() != "" {
-			return sessioncontent.New(filepath.Join(service.Query().StorageRoot(), ".content-v1"))
+			root := filepath.Join(service.Query().StorageRoot(), ".content-v1")
+			if current := c.attachmentService().Store(); current.IsStaging() && current.Root() == root {
+				return current
+			}
+			return sessioncontent.NewStaging(root)
 		}
 		return nil
 	}

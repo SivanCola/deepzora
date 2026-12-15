@@ -39,12 +39,19 @@ type readSnapshotStore struct {
 }
 
 type readSnapshotBuild struct {
-	done     chan struct{}
-	snapshot *readSnapshot
-	err      error
+	purged    []string // IDs withdrawn while building, guarded by store.mu
+	ctx       context.Context
+	cancel    context.CancelFunc
+	waiters   int // guarded by store.mu
+	keepAlive bool
+	done      chan struct{}
+	snapshot  *readSnapshot
+	err       error
 }
 
 type readSnapshot struct {
+	sessions           map[string]bool // immutable after publication
+	revoked            bool            // guarded by store.mu
 	data               *readSnapshot
 	leases             int
 	removed            bool
@@ -53,12 +60,14 @@ type readSnapshot struct {
 	lifetime           readSnapshotLifetime
 	rows               [][]byte
 	db                 *sql.DB
+	spillTx            *sql.Tx
+	spillInsert        *sql.Stmt
 	dir                string
 	count              int
 	size, memory, disk int64
 	overhead           int64
 	metadata           json.RawMessage
-	validate           func() error
+	validate           func(context.Context) error
 	readPage           func(context.Context, int, int) ([][]byte, bool, error)
 	closeRead          func()
 	released           bool
@@ -118,15 +127,44 @@ func (s *readSnapshotStore) initLocked() {
 	s.ctx, s.cancel = context.WithCancel(context.Background())
 }
 
-// Cancellation belongs to the waiter. A shared build is cancelled only by
-// shutdown, so one dismissed UI cannot interrupt another reader's build.
+// Background builders retain their existing lifetime even after a waiter
+// leaves. Interactive searches may instead stop when their last reader leaves.
 func (s *readSnapshotStore) build(ctx context.Context, binding string, fill func(context.Context, *readSnapshot) error) (*readSnapshot, error) {
-	job, err := s.joinBuild(binding, fill)
+	return s.waitForBuild(ctx, binding, fill, true)
+}
+
+func (s *readSnapshotStore) buildObserved(ctx context.Context, binding string, fill func(context.Context, *readSnapshot) error) (*readSnapshot, error) {
+	return s.waitForBuild(ctx, binding, fill, false)
+}
+
+func (s *readSnapshotStore) waitForBuild(ctx context.Context, binding string, fill func(context.Context, *readSnapshot) error, keepAlive bool) (*readSnapshot, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	job, err := s.joinBuild(binding, fill, keepAlive)
 	if err != nil {
 		return nil, err
 	}
 	select {
 	case <-ctx.Done():
+		var orphan *readSnapshot
+		s.mu.Lock()
+		job.waiters--
+		if job.waiters == 0 && !job.keepAlive {
+			if s.building[binding] == job {
+				// Detach first so a retry cannot join the cancelled builder.
+				delete(s.building, binding)
+				job.cancel()
+			} else if snap := job.snapshot; snap != nil && s.entries[snap.id] == snap {
+				// Publication won the lock, but no reader took a handle.
+				delete(s.entries, snap.id)
+				orphan = snap
+			}
+		}
+		s.mu.Unlock()
+		if orphan != nil {
+			s.dispose(orphan)
+		}
 		return nil, ctx.Err()
 	case <-job.done:
 		if job.err != nil {
@@ -136,7 +174,7 @@ func (s *readSnapshotStore) build(ctx context.Context, binding string, fill func
 	}
 }
 
-func (s *readSnapshotStore) joinBuild(binding string, fill func(context.Context, *readSnapshot) error) (*readSnapshotBuild, error) {
+func (s *readSnapshotStore) joinBuild(binding string, fill func(context.Context, *readSnapshot) error, keepAlive bool) (*readSnapshotBuild, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.closed {
@@ -145,12 +183,17 @@ func (s *readSnapshotStore) joinBuild(binding string, fill func(context.Context,
 	s.initLocked()
 	job := s.building[binding]
 	if job != nil {
+		job.waiters++
+		job.keepAlive = job.keepAlive || keepAlive
 		return job, nil
 	}
 	if len(s.building) >= 64 {
 		return nil, fmt.Errorf("read snapshot resource limit: too many builds")
 	}
-	job = &readSnapshotBuild{done: make(chan struct{})}
+	job = &readSnapshotBuild{done: make(chan struct{}), ctx: s.ctx, waiters: 1, keepAlive: keepAlive}
+	if !keepAlive {
+		job.ctx, job.cancel = context.WithCancel(s.ctx)
+	}
 	s.building[binding] = job
 	s.buildWG.Add(1)
 	go s.runBuild(binding, job, fill)
@@ -159,20 +202,22 @@ func (s *readSnapshotStore) joinBuild(binding string, fill func(context.Context,
 
 func (s *readSnapshotStore) runBuild(binding string, job *readSnapshotBuild, fill func(context.Context, *readSnapshot) error) {
 	defer s.buildWG.Done()
+	if job.cancel != nil {
+		defer job.cancel()
+	}
 	select {
 	case s.gate <- struct{}{}:
 		defer func() { <-s.gate }()
-	case <-s.ctx.Done():
-		job.err = s.ctx.Err()
+	case <-job.ctx.Done():
 	}
 	var snap *readSnapshot
-	if job.err == nil {
-		snap, job.err = s.executeBuild(binding, fill)
+	if job.err = job.ctx.Err(); job.err == nil {
+		snap, job.err = s.executeBuild(job.ctx, binding, fill)
 	}
 	s.publishBuild(binding, job, snap)
 }
 
-func (s *readSnapshotStore) executeBuild(binding string, fill func(context.Context, *readSnapshot) error) (*readSnapshot, error) {
+func (s *readSnapshotStore) executeBuild(ctx context.Context, binding string, fill func(context.Context, *readSnapshot) error) (*readSnapshot, error) {
 	// Reclaim before allocating: expired disk reservations must not prevent the
 	// build that would otherwise reclaim them.
 	s.pruneExpired()
@@ -182,11 +227,14 @@ func (s *readSnapshotStore) executeBuild(binding string, fill func(context.Conte
 	}
 	now := time.Now()
 	snap := &readSnapshot{id: hex.EncodeToString(id[:]), binding: binding, lifetime: readSnapshotLifetime{created: now, used: now}, leases: 1}
-	if err := fill(s.ctx, snap); err != nil {
+	if err := fill(ctx, snap); err != nil {
+		return snap, err
+	}
+	if err := snap.finishSpill(ctx); err != nil {
 		return snap, err
 	}
 	if snap.validate != nil {
-		return snap, snap.validate()
+		return snap, snap.validate(ctx)
 	}
 	return snap, nil
 }
@@ -194,6 +242,19 @@ func (s *readSnapshotStore) executeBuild(binding string, fill func(context.Conte
 func (s *readSnapshotStore) publishBuild(binding string, job *readSnapshotBuild, snap *readSnapshot) {
 	s.mu.Lock()
 	var victims []*readSnapshot
+	if job.err == nil {
+		for _, id := range job.purged {
+			if snap.sessions[id] {
+				job.err = snapshotStale("session_deleted")
+				break
+			}
+		}
+	}
+	if s.building[binding] == job {
+		delete(s.building, binding)
+	} else {
+		job.err = context.Canceled
+	}
 	if job.err == nil && !s.closed {
 		victims = s.evictExpiredLocked()
 		if len(s.entries) >= 64 {
@@ -205,7 +266,6 @@ func (s *readSnapshotStore) publishBuild(binding string, job *readSnapshotBuild,
 	} else if job.err == nil {
 		job.err = snapshotStale("restarted")
 	}
-	delete(s.building, binding)
 	s.mu.Unlock()
 	for _, victim := range victims {
 		s.dispose(victim)
@@ -222,7 +282,7 @@ func (s *readSnapshotStore) acquireBuildHandle(binding string, root *readSnapsho
 		return nil, err
 	}
 	s.mu.Lock()
-	if s.closed || root.leases <= 0 {
+	if s.closed || root.revoked || root.leases <= 0 {
 		s.mu.Unlock()
 		return nil, snapshotStale("evicted")
 	}
@@ -288,6 +348,7 @@ func (s *readSnapshotStore) append(ctx context.Context, snap *readSnapshot, valu
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	snap.rememberSources(value)
 	b, err := json.Marshal(value)
 	if err != nil {
 		return err
@@ -310,43 +371,79 @@ func (s *readSnapshotStore) append(ctx context.Context, snap *readSnapshot, valu
 			snap.count++
 			return nil
 		}
-		s.mu.Lock()
-		if s.disk+readSnapshotMax > readSnapshotDisk {
-			s.mu.Unlock()
-			return fmt.Errorf("read snapshot resource limit: temporary storage exhausted")
-		}
-		s.disk += readSnapshotMax
-		snap.disk = readSnapshotMax
-		s.mu.Unlock()
-		snap.dir, err = os.MkdirTemp("", "deepzora-read-")
-		if err != nil {
+		if err := s.startSpill(ctx, snap); err != nil {
 			return err
 		}
-		snap.db, err = sql.Open("sqlite", filepath.Join(snap.dir, "rows.sqlite"))
-		if err != nil {
-			return err
-		}
-		snap.db.SetMaxOpenConns(1)
-		if _, err = snap.db.ExecContext(ctx, `PRAGMA journal_mode=OFF; PRAGMA max_page_count=16384; CREATE TABLE rows (n INTEGER PRIMARY KEY, body BLOB NOT NULL)`); err != nil {
-			return err
-		}
-		for n, row := range snap.rows {
-			if _, err = snap.db.ExecContext(ctx, `INSERT INTO rows VALUES (?,?)`, n, row); err != nil {
-				return err
-			}
-		}
-		snap.rows = nil
-		s.mu.Lock()
-		s.memory -= snap.memory - snap.overhead
-		snap.memory = snap.overhead
-		s.mu.Unlock()
 	}
-	if _, err = snap.db.ExecContext(ctx, `INSERT INTO rows VALUES (?,?)`, snap.count, b); err != nil {
+	if snap.spillInsert == nil {
+		return fmt.Errorf("read snapshot: cannot append to a sealed result")
+	}
+	if _, err = snap.spillInsert.ExecContext(ctx, snap.count, b); err != nil {
 		return err
 	}
 	snap.size += cost
 	snap.count++
 	return nil
+}
+
+// A private database holds one frozen result. Keep its inserts in one
+// transaction so a large project does not pay a disk commit per session.
+func (s *readSnapshotStore) startSpill(ctx context.Context, snap *readSnapshot) error {
+	s.mu.Lock()
+	if s.disk+readSnapshotMax > readSnapshotDisk {
+		s.mu.Unlock()
+		return fmt.Errorf("read snapshot resource limit: temporary storage exhausted")
+	}
+	s.disk += readSnapshotMax
+	snap.disk = readSnapshotMax
+	s.mu.Unlock()
+
+	var err error
+	snap.dir, err = os.MkdirTemp("", "deepzora-read-")
+	if err != nil {
+		return err
+	}
+	snap.db, err = sql.Open("sqlite", filepath.Join(snap.dir, "rows.sqlite"))
+	if err != nil {
+		return err
+	}
+	snap.db.SetMaxOpenConns(1)
+	if _, err = snap.db.ExecContext(ctx, `PRAGMA journal_mode=OFF; PRAGMA max_page_count=16384; CREATE TABLE rows (n INTEGER PRIMARY KEY, body BLOB NOT NULL)`); err != nil {
+		return err
+	}
+	snap.spillTx, err = snap.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	snap.spillInsert, err = snap.spillTx.PrepareContext(ctx, `INSERT INTO rows VALUES (?,?)`)
+	if err != nil {
+		return err
+	}
+	for n, row := range snap.rows {
+		if _, err = snap.spillInsert.ExecContext(ctx, n, row); err != nil {
+			return err
+		}
+	}
+	snap.rows = nil
+	s.mu.Lock()
+	s.memory -= snap.memory - snap.overhead
+	snap.memory = snap.overhead
+	s.mu.Unlock()
+	return nil
+}
+
+// Full-text candidate lists are walked before publication. Commit before
+// either kind of reader needs the database's sole connection.
+func (snap *readSnapshot) finishSpill(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if snap.spillTx == nil {
+		return nil
+	}
+	err := snap.spillTx.Commit()
+	snap.spillTx, snap.spillInsert = nil, nil
+	return err
 }
 
 // Retained dependency metadata cannot spill, so account for it separately from
@@ -401,6 +498,9 @@ func (s *readSnapshotStore) page(ctx context.Context, binding, cursor string, fi
 	// Per-snapshot lock is a read lease. Disposal cannot close a live DB read.
 	snap.mu.Lock()
 	defer snap.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return "", "", 0, nil, err
+	}
 	if snap.released {
 		return "", "", 0, nil, snapshotStale("evicted")
 	}
@@ -408,7 +508,7 @@ func (s *readSnapshotStore) page(ctx context.Context, binding, cursor string, fi
 		return "", "", 0, nil, snapshotStale("invalid_cursor")
 	}
 	if snap.validate != nil {
-		if err := snap.validate(); err != nil {
+		if err := snap.validate(ctx); err != nil {
 			return "", "", 0, nil, err
 		}
 	}
@@ -475,6 +575,10 @@ func (s *readSnapshotStore) dispose(snap *readSnapshot) {
 		snap.closeRead = nil
 	}
 	snap.readPage = nil
+	if snap.spillTx != nil {
+		_ = snap.spillTx.Rollback()
+		snap.spillTx, snap.spillInsert = nil, nil
+	}
 	if snap.db != nil {
 		_ = snap.db.Close()
 	}
@@ -492,6 +596,9 @@ func (s *readSnapshotStore) dispose(snap *readSnapshot) {
 // walk is builder-only and permits streaming conversion of captured candidates
 // after the source read transaction has closed.
 func (snap *readSnapshot) walk(ctx context.Context, consume func([]byte) error) error {
+	if err := snap.finishSpill(ctx); err != nil {
+		return err
+	}
 	if snap.db == nil {
 		for _, row := range snap.rows {
 			if err := consume(row); err != nil {

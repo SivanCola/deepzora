@@ -4,13 +4,13 @@ import { desktopHost } from "./desktopHost";
 import { TeamHistoryWindow } from "./teamHistoryWindow";
 import { TEAM_CHANGED } from "./useTeam";
 import type { HistoryLoadOutcome } from "./useController";
+import type { NavigateToTurn } from "./historyTurnNavigation";
 
-export function useTeamGroupHistory(groupID:string) {
+export function useTeamGroupHistory(groupID:string, lastSequence?:number) {
   const window=useMemo(()=>new TeamHistoryWindow(),[groupID]);
   const [,publish]=useState(0);
-  const [loading,setLoading]=useState(false);
+  const [loading,setLoading]=useState(true);
   const [error,setError]=useState<string|null>(null);
-  const [newAvailable,setNewAvailable]=useState(false);
   const request=useRef(0);
   const active=useRef(true);
   const following=useRef(true);
@@ -26,7 +26,7 @@ export function useTeamGroupHistory(groupID:string) {
     void app.MarkTeamGroupRead(groupID,window.snapshot,last).catch(()=>{if(marked.current===key)marked.current="";});
   };
   const markCurrent=useRef(markRead);markCurrent.current=markRead;
-  const load=useCallback((direction:"older"|"newer"|"latest"):Promise<HistoryLoadOutcome>=>{
+  const load=useCallback((direction:"older"|"newer"|"latest", target?:{ occurrence:string; current:()=>boolean }):Promise<HistoryLoadOutcome>=>{
     if(!active.current)return Promise.resolve("empty");
     if(flight.current)return flight.current;
     const cursor=direction==="older"?window.olderCursor:direction==="newer"?window.newerCursor:"";
@@ -35,29 +35,46 @@ export function useTeamGroupHistory(groupID:string) {
     setLoading(true);setError(null);
     const run=async():Promise<HistoryLoadOutcome>=>{
       try {
-        const page=await app.ReadTeamGroupHistory(groupID,cursor);
-        if(!active.current||request.current!==sequence)return "empty";
+        const page=target ? await app.ReadTeamGroupDelivery(groupID,target.occurrence) : await app.ReadTeamGroupHistory(groupID,cursor);
+        if(!active.current||request.current!==sequence||(target&&!target.current()))return "empty";
+        if(target&&page.status==="not_found")return "empty";
         if(!window.accept(page,direction)){setError("stale_cursor");return "stale";}
-        publish(revision=>revision+1);if(direction==="latest")setNewAvailable(false);
+        publish(revision=>revision+1);
         queueMicrotask(()=>markCurrent.current());
         return page.lines.length?"loaded":"empty";
-      }catch(cause){if(active.current&&request.current===sequence)setError(cause instanceof Error?cause.message:String(cause));return "empty";}
+      }catch(cause){if(active.current&&!target&&request.current===sequence)setError(cause instanceof Error?cause.message:String(cause));return "empty";}
       finally{if(active.current&&request.current===sequence)setLoading(false);if(flight.current===pending){flight.current=null;queueMicrotask(()=>drainRefresh.current());}}
     };
     const pending=Promise.resolve().then(run);flight.current=pending;
     return pending;
   },[groupID,window]);
-  drainRefresh.current=()=>{if(active.current&&refreshQueued.current){refreshQueued.current=false;if(following.current&&!window.newerCursor)void load("latest");else setNewAvailable(true);}};
+  const navigate: NavigateToTurn = async ({ delivery }, current) => {
+    if (delivery?.kind !== "schedule") return "unavailable";
+    following.current = false;
+    while (flight.current && current()) await flight.current;
+    if (!active.current || !current()) return "cancelled";
+    const result = await load("latest", { occurrence: delivery.occurrence, current });
+    if (!active.current || !current()) return "cancelled";
+    return result === "loaded" || result === "stale" ? result : "unavailable";
+  };
+  drainRefresh.current=()=>{
+    if(!active.current||!refreshQueued.current)return;
+    refreshQueued.current=false;
+    if(following.current&&!window.newerCursor)void load("latest");
+  };
   useEffect(()=>{
-    active.current=true;flight.current=null;refreshQueued.current=false;setNewAvailable(false);void load("latest");
-    const changed=()=>{if(flight.current){refreshQueued.current=true;return;}if(following.current&&!window.newerCursor)void load("latest");else setNewAvailable(true);};
+    active.current=true;flight.current=null;refreshQueued.current=false;void load("latest");
+    const changed=()=>{
+      if(flight.current){refreshQueued.current=true;return;}
+      if(following.current&&!window.newerCursor)void load("latest");
+    };
     const off=desktopHost().events.on("team:changed",changed);
     const offResync=desktopHost().events.on("desktop:resync",changed);
     windowAdd(changed);
     const visibility=()=>markCurrent.current();document.addEventListener("visibilitychange",visibility);
     return()=>{active.current=false;request.current++;off();offResync();windowRemove(changed);document.removeEventListener("visibilitychange",visibility);};
   },[load,window]);
-  return {lines:window.lines,hasOlder:!!window.olderCursor,hasNewer:!!window.newerCursor||newAvailable,loading,error,newAvailable,
+  return {lines:window.lines,hasOlder:!!window.olderCursor,hasNewer:window.hasNewer(lastSequence),loading,error,navigate,
     loadOlder:()=>load("older"),loadNewer:(latest=false)=>load(latest||!window.newerCursor?"latest":"newer"),refresh:()=>load("latest"),
     onFollowChange:(value:boolean)=>{following.current=value;if(value)markCurrent.current();}};
 }

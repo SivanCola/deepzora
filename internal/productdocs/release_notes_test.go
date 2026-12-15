@@ -71,7 +71,7 @@ func TestLegacyReleaseDocumentsKeepOriginalSections(t *testing.T) {
 	}
 }
 
-func TestTargetedReleaseDocumentsExplainEmptyCLISection(t *testing.T) {
+func TestDesktopReleaseDocumentsOmitRetiredCLISection(t *testing.T) {
 	release := releaseRecord{
 		Version:          "2.0.1",
 		TargetingVersion: 1,
@@ -85,6 +85,13 @@ func TestTargetedReleaseDocumentsExplainEmptyCLISection(t *testing.T) {
 			Body:    localizedText{English: "Body.", Chinese: "正文。"},
 		}},
 	}
+	for _, lang := range []string{"zh-CN", "en"} {
+		if text := renderReleaseMarkdown(release, lang); strings.Contains(text, "CLI") || !strings.Contains(text, "## ") {
+			t.Fatalf("invalid Desktop-only release notes:\n%s", text)
+		}
+	}
+	// Archived releases could ship the CLI even when no changes targeted it.
+	release.Builds.CLI = "v2.0.1"
 	markdown := renderReleaseMarkdown(release, "zh-CN")
 	if !strings.Contains(markdown, "CLI 用户可按需跳过") {
 		t.Fatalf("empty CLI section missing actionable guidance:\n%s", markdown)

@@ -1,18 +1,18 @@
-# deepzora.com
+# deepzora.app
 
-Deepzora's canonical homepage is `https://deepzora.com`. The domain is managed
-through Tencent Cloud DNSPod. Owning the domain does not yet provide a website
-or download server.
+[Deepzora 官网](https://deepzora.app/)使用 Cloudflare Pages，源码位于
+[website](../website/README.md)，提供[中文](https://deepzora.app/#download)及
+[英文](https://deepzora.app/en/#download)桌面端和 CLI 下载页面。
 
-DNS 在腾讯云 DNSPod 管理。选定网站托管平台后，在该平台绑定 `deepzora.com`
-和 `www.deepzora.com`，再把平台提供的 A/AAAA 或 CNAME 记录填入 DNSPod。
-根域名的记录类型以托管平台的要求为准；不要凭空填写 IP。完成域名验证后，
-在托管平台启用 HTTPS，并将 `www` 重定向到根域名。
+GitHub 上的 `SivanCola/deepzora` 是正式发布源。`downloads.deepzora.app`
+提供已校验的 R2 下载镜像。桌面客户端先读取 `/desktop/latest.json`，
+失败时回退到 GitHub。官网构建读取 `/website/latest.json` 指向的版本清单，
+按清单展示桌面端和独立 CLI 下载。0.0.11 和 0.0.12 仅提供桌面端。
 
-当前决定暂不建站，仓库没有独立网站源码，DNS 无需配置。应用下载、发布和更新指针
-继续使用 `SivanCola/deepzora` 的 GitHub Releases，Homebrew 使用
-`SivanCola/homebrew-deepzora`，避免依赖尚未接入的下载域名。未来接入下载镜像
-时须同时验证 HTTPS、更新签名和旧版本的更新路径。
+`deepzora.com` 在腾讯云 DNSPod 管理，桌面发布流程不依赖这个域名。若后续需要接入，
+先在托管平台绑定根域和 `www`，按该平台提供的记录类型和值配置 DNSPod，
+验证域名并启用 HTTPS 后再设置重定向。
 
-GitHub/npm/Homebrew 凭据继续由原有 Secrets 提供；仓库更名不需要重新生成
-MINISIGN 密钥。不要把 DNSPod 的 SecretId/SecretKey 写入源码或聊天。
+详细配置与恢复步骤见 [R2 镜像手册](R2_DOWNLOAD_MIRROR.md)和
+[发布手册](RELEASE_HANDBOOK.zh-CN.md)。域名调整时保留签名密钥和旧版更新路径，
+核验 HTTPS、安装包签名和实际下载。请勿把 DNS、R2 或部署凭据写入源码或聊天。

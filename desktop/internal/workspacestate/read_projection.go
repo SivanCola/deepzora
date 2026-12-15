@@ -124,3 +124,32 @@ func cloneUnknownFields(fields map[string]json.RawMessage) map[string]json.RawMe
 	}
 	return clone
 }
+
+// ManualRanks maps canonical session keys to their positions when an
+// explicit order is enabled. Automatic ordering ignores saved positions.
+func (o *Organization) ManualRanks() map[string]int {
+	if o == nil || !o.ManualOrderEnabled {
+		return nil
+	}
+	ranks := make(map[string]int, len(o.Order))
+	for rank, key := range o.Order {
+		ranks[key] = rank
+	}
+	return ranks
+}
+
+// TopicOwners records the single session allowed to use each topic alias.
+// An empty owner marks an ambiguous alias, even if one member was archived.
+func (w Workspace) TopicOwners(presentation map[string]Presentation) map[string]string {
+	owners := make(map[string]string)
+	for _, id := range w.SessionIDs {
+		if topic := presentation[id].TopicID; topic != "" {
+			if _, exists := owners[topic]; exists {
+				owners[topic] = ""
+			} else {
+				owners[topic] = id
+			}
+		}
+	}
+	return owners
+}

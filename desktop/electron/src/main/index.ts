@@ -1,4 +1,5 @@
-import { app, clipboard, dialog, ipcMain, nativeImage, net, protocol, screen, session, shell } from "electron";
+import { app, clipboard, dialog, ipcMain, nativeImage, net, protocol, safeStorage, screen, session, shell } from "electron";
+import { teamKeyHost } from "./teamKey.js";
 import { readdirSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -365,6 +366,7 @@ function bootstrap(dataHome: string): void {
   });
 
   const hostCalls = buildHostCallTable({
+    teamKey: teamKeyHost(safeStorage),
     window: mainWindow,
     dialogs,
     tray,

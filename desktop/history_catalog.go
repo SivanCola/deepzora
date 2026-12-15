@@ -11,6 +11,7 @@ import (
 )
 
 type HistorySessionPageRequest struct {
+	RequestID     string `json:"requestId,omitempty"`
 	Scope         string `json:"scope"`
 	WorkspaceRoot string `json:"workspaceRoot,omitempty"`
 	Status        string `json:"status"`
@@ -32,6 +33,7 @@ type HistorySessionPage struct {
 }
 
 type HistorySearchRequest struct {
+	RequestID     string   `json:"requestId,omitempty"`
 	Query         string   `json:"query"`
 	Scope         string   `json:"scope"`
 	WorkspaceRoot string   `json:"workspaceRoot,omitempty"`
@@ -176,7 +178,7 @@ func (a *App) GetHistorySearchContext(req HistorySearchContextRequest) []History
 		return out
 	}
 	fence := historyCurrentFence{app: a, entries: map[string]historyCurrentSource{entry.info.Path: entry}, generations: map[string]string{entry.info.Path: generation}}
-	if fence.validate() != nil {
+	if fence.validate(a.bootContext()) != nil {
 		return out
 	}
 	for _, i := range history.ContextIndices(messages, req.MessageIndex, min(req.Before, historyContextMaxLines), min(req.After, historyContextMaxLines)) {

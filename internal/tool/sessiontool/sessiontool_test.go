@@ -421,3 +421,42 @@ func TestReadSessionUsesColdCurrentStoreWithoutTakingWriter(t *testing.T) {
 		t.Fatal("read acquired a runtime writer")
 	}
 }
+
+type scopedSessionStore struct {
+	*session.FilesystemPersistence
+}
+
+func (s scopedSessionStore) List(context.Context, string, int) (session.SessionPage, error) {
+	return session.SessionPage{}, errors.New("unexpected host scan")
+}
+
+func TestSessionToolsReadOnlyRegisteredMembersWithoutHostScan(t *testing.T) {
+	store := scopedSessionStore{session.NewFilesystemPersistence(t.TempDir())}
+	service, err := session.NewService("scoped-host", store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = service.Shutdown(context.Background()) })
+	ref := writeCurrentSession(t, service, "session.visible", []provider.Message{{Role: provider.RoleUser, Content: "visible content"}})
+	if err := service.Close(t.Context(), ref); err != nil {
+		t.Fatal(err)
+	}
+	writeCurrentSession(t, service, "other", []provider.Message{{Role: provider.RoleUser, Content: "private content"}})
+	allowed := map[string]bool{ref.SessionID: true, "other": false, "removed": true}
+	scope := func(context.Context) (map[string]bool, error) { return allowed, nil }
+	list := NewListSessionsTool(service.Query(), scope)
+	read := NewReadSessionTool(service.Query(), scope)
+	if out, err := list.Execute(t.Context(), nil); err != nil || !strings.Contains(out, "session.visible") || strings.Contains(out, "other") || strings.Contains(out, "removed") {
+		t.Errorf("scoped listing: %q, %v", out, err)
+	}
+	if out, err := read.Execute(t.Context(), json.RawMessage(`{"session":"session.visible"}`)); err != nil || !strings.Contains(out, "visible content") {
+		t.Errorf("scoped read: %q, %v", out, err)
+	}
+	delete(allowed, ref.SessionID)
+	if out, err := read.Execute(t.Context(), json.RawMessage(`{"session":"session.visible"}`)); err == nil || out != "" {
+		t.Errorf("membership revocation was ignored: %q, %v", out, err)
+	}
+	if out, err := list.Execute(t.Context(), nil); err != nil || out != "No sessions found.\n" {
+		t.Errorf("empty scope leaked the host catalog: %q, %v", out, err)
+	}
+}

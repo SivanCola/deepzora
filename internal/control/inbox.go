@@ -8,6 +8,7 @@ import (
 	"maps"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"deepzora/internal/event"
@@ -50,6 +51,8 @@ type InboxRequest struct {
 type Inbox interface {
 	EnqueueInbox(req InboxRequest) (sessioninbox.InboxReceipt, error)
 	InboxSnapshot() sessioninbox.InboxSnapshot
+	InboxDisplay() sessioninbox.DisplaySnapshot
+	RefreshInboxDisplay()
 	ReadInboxItem(id string) (sessioninbox.InboxItemMeta, sessioninbox.PromptEnvelope, error)
 	UpdateInboxItem(id string, display, raw, submit string) (sessioninbox.InboxItemMeta, error)
 	AppendInboxItem(id, text, idempotency string, extra map[string]string) (sessioninbox.InboxItemMeta, error)
@@ -80,7 +83,9 @@ type inboxState struct {
 	// dispatcher that may itself retire this controller during host admission.
 	scanMu sync.Mutex
 	mu     sync.Mutex
-	store  *sessioninbox.Store
+	// Only display readers can bypass mu. Opens, rotations and shutdown still
+	// serialize under mu, which can be held across a slow storage operation.
+	store  atomic.Pointer[sessioninbox.Store]
 	closed bool // seals new sidecar opens when controller teardown starts
 	// activeItemIDs includes the running follow-up and every accepted steer.
 	// TurnDone durable-acks the set so multi-steer rounds leave no orphans.
@@ -229,15 +234,14 @@ func (c *Controller) ensureInbox() (*sessioninbox.Store, error) {
 	if path == "" {
 		return nil, fmt.Errorf("inbox requires a session identity")
 	}
-	if c.inbox.store != nil && c.inbox.store.SessionRoute() == path {
-		return c.inbox.store, nil
+	if st := c.inbox.store.Load(); st != nil && st.SessionRoute() == path {
+		return st, nil
 	}
 	if c.inbox.closed {
 		return nil, fmt.Errorf("controller inbox is closed")
 	}
-	if c.inbox.store != nil {
-		c.inbox.store.Close()
-		c.inbox.store = nil
+	if old := c.inbox.store.Swap(nil); old != nil {
+		old.Close()
 	}
 	dir, err := c.inboxDirectory(path)
 	if err != nil {
@@ -248,7 +252,7 @@ func (c *Controller) ensureInbox() (*sessioninbox.Store, error) {
 		return nil, err
 	}
 	c.bindInboxStoreNotifications(st)
-	c.inbox.store = st
+	c.inbox.store.Store(st)
 	snap := st.Snapshot()
 	if snap.Recovered && snap.RecoveredN > 0 {
 		c.sink.Emit(event.Event{
@@ -271,14 +275,14 @@ func (c *Controller) rebindInbox() {
 	if c.inbox.closed {
 		return
 	}
-	if c.inbox.store != nil {
-		if path != "" && c.inbox.store.SessionRoute() == path {
+	if old := c.inbox.store.Load(); old != nil {
+		if path != "" && old.SessionRoute() == path {
 			return
 		}
 		// Pending work must remain inspectable if this session is reopened.
-		_ = c.inbox.store.PauseIfPending()
-		c.inbox.store.Close()
-		c.inbox.store = nil
+		c.inbox.store.Store(nil)
+		_ = old.PauseIfPending()
+		old.Close()
 		c.inbox.clearActive()
 	}
 	if path == "" {
@@ -295,7 +299,7 @@ func (c *Controller) rebindInbox() {
 		return
 	}
 	c.bindInboxStoreNotifications(st)
-	c.inbox.store = st
+	c.inbox.store.Store(st)
 	snap := st.Snapshot()
 	if snap.Recovered && snap.RecoveredN > 0 {
 		// Emit after unlock via deferred sink call would race; emit here.
@@ -313,11 +317,31 @@ func (c *Controller) rebindInbox() {
 
 func (c *Controller) pauseInboxOnRotate() {
 	c.inbox.mu.Lock()
-	st := c.inbox.store
+	st := c.inbox.store.Load()
 	c.inbox.mu.Unlock()
 	if st != nil {
 		_ = st.PauseIfPending()
 	}
+}
+
+// displayInbox never opens a sidecar. A new runtime is published before the
+// previous inbox is retired, so the store alone cannot identify this session.
+func (c *Controller) displayInbox() *sessioninbox.Store {
+	if c != nil {
+		if st := c.inbox.store.Load(); st != nil && st.SessionRoute() == c.inboxBinding() {
+			return st
+		}
+	}
+	return nil
+}
+
+func (c *Controller) InboxDisplay() sessioninbox.DisplaySnapshot {
+	return c.displayInbox().Display()
+}
+
+// RefreshInboxDisplay may read storage and must run outside the UI loop.
+func (c *Controller) RefreshInboxDisplay() {
+	c.displayInbox().RefreshDisplay()
 }
 
 func (c *Controller) InboxSnapshot() sessioninbox.InboxSnapshot {
@@ -584,7 +608,7 @@ func (c *Controller) onInboxTurnDone() {
 	// Inbox recovery can therefore proceed without waiting on extension hooks,
 	// transcript I/O, or the session file lock and will preserve this turn.
 	ids := c.inbox.activeIDs()
-	st := c.inbox.store
+	st := c.inbox.store.Load()
 	beforeSnapshot := c.inbox.beforeCompletionSnapshot
 	beforeAck := c.inbox.beforeCompletionAck
 	c.inbox.mu.Unlock()

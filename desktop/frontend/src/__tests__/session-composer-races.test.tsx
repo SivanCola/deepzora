@@ -34,6 +34,44 @@ test("composer submission boundaries", async t => {
     target.onPatch!(target.draftId, target.generation, { text });
   };
   try {
+    await t.test("a delayed startup read restores only the original session after a project switch", async () => {
+      const initial = {hostId:"local",sessionId:"slow-project"};
+      const next = {hostId:"local",sessionId:"active-project"};
+      const content = { text:"first session", attachments:[{path:"/first/image.png"}], workspaceRefs:[{path:"/first/src",isDir:true}] };
+      await backend.SaveSessionComposerState({ref:initial,expectedRevision:"0",contentVersion:1,contentJson:JSON.stringify(content),acknowledgeHistory:true});
+      const started = deferred(), response = deferred();
+      host.commands.GetSessionComposerState = async (ref: SessionRef) => {
+        const snapshot = await backend.GetSessionComposerState(ref);
+        if(ref.sessionId === initial.sessionId){started.resolve();await response.promise;}
+        return snapshot;
+      };
+      try {
+        await paint(initial.sessionId);
+        await started.promise;
+        assert.equal(editor.blocked, true, "input is locked until its first read");
+        await paint(next.sessionId);
+        const second = {text:"new draft",attachments:[{path:"/second/document.pdf"}],workspaceRefs:[{path:"/second/README.md"}]};
+        await act(async () => {
+          const target = editor.target!;
+          target.onPatch!(target.draftId,target.generation,second);
+          response.resolve();
+        });
+        assert.equal(editor.target!.initial.text,second.text);
+        assert.deepEqual(editor.target!.initial.workspaceRefs,second.workspaceRefs);
+        assert.deepEqual(editor.target!.initial.attachments,second.attachments);
+        await paint(initial.sessionId);
+        assert.equal(editor.target!.initial.text,content.text);
+        assert.equal(editor.target!.initial.attachments[0].path,content.attachments[0].path);
+        assert.deepEqual(editor.target!.initial.workspaceRefs,content.workspaceRefs);
+        await paint(next.sessionId);
+        assert.equal(editor.target!.initial.text,second.text);
+        assert.equal(JSON.parse((await backend.GetSessionComposerState(next)).contentJson).attachments[0].path,second.attachments[0].path);
+      } finally {
+        response.resolve();
+        host.commands.GetSessionComposerState=backend.GetSessionComposerState;
+      }
+    });
+
     await t.test("registration freezes the captured input before the RPC returns", async () => {
       await paint("begin-race");
       await act(async () => patch("submitted text"));

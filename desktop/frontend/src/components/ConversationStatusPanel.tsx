@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Activity, Check, ChevronDown, ListChecks, Minimize2, RefreshCw, Target } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Activity, CircleAlert, Check, ChevronDown, ListChecks, Minimize2, RefreshCw, Target } from "lucide-react";
 import { useT } from "../lib/i18n";
 import { useConversationStatusData } from "../lib/useConversationStatusData";
 import { useWorkspaceChangesResource } from "../lib/useWorkspaceChangesResource";
@@ -15,6 +15,7 @@ import { ErrorMessage } from "./ErrorMessage";
 
 export type ConversationStatusPanelProps = {
   tabId: string; scopeKey: string; workspaceRoot: string; readOnly: boolean;
+  dockOpen?: boolean; approvalPending?: boolean;
   running: boolean; goal: string; goalView?: GoalLifecycleView; goalRuntime?: GoalRuntime;
   todos: Todo[]; planText?: string; jobs: JobView[]; tabs: TabMeta[];
   onPauseGoal: () => void; onResumeGoal: () => void; onContinueTodos: () => void;
@@ -27,40 +28,66 @@ export type ConversationStatusPanelProps = {
 export function ConversationStatusPanel(props: ConversationStatusPanelProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const anchorRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const reviewInput = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (props.dockOpen || !reviewInput.current) return;
+    // This panel is keyed to the session. Do not move focus in a replacement
+    // Composer or write the transcript scroll position when closing the dock.
+    const input = reviewInput.current;
+    reviewInput.current = null;
+    if (input.isConnected && !input.closest("[inert], [aria-hidden=true]")) input.focus({ preventScroll: true });
+  }, [props.dockOpen]);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const { workspaceChanges: changes } = useWorkspaceChangesResource(props.tabId, props.scopeKey, 0);
+  const { loadWorkspaceChanges, loadingWorkspaceChanges, workspaceChangesErr, workspaceChanges } = useWorkspaceChangesResource(props.tabId, props.scopeKey, 0);
   const data = useConversationStatusData(props.tabId, props.scopeKey, props.workspaceRoot, open);
   const current = props.todos.find(todo => todo.status === "in_progress");
   const done = props.todos.filter(todo => todo.status === "completed").length;
   const goal = props.goalView?.objective || props.goal;
   const goalResumable = props.goalView?.phase === "paused" || props.goalView?.phase === "blocked"
     || (props.goalView?.phase === "active" && props.goalView.activation === "disarmed");
-  const hasChanges = Boolean(changes && ((changes.added ?? 0) + (changes.removed ?? 0) > 0
-    || changes.files.some(file => file.sources.includes("git")) || changes.incomplete));
-  const summary = props.jobs.length ? t("status.jobs", { n: props.jobs.length }) : current?.content || goal
+  const issue = props.approvalPending ? t("conversationStatus.approval")
+    : props.goalView?.phase === "blocked" ? t("conversationStatus.blocked")
+    : workspaceChangesErr || workspaceChanges?.gitErr ? t("conversationStatus.gitFailed") : "";
+  const summary = issue || (props.jobs.length ? t("status.jobs", { n: props.jobs.length }) : current?.content)
+    || (props.running ? t("conversationStatus.running") : goal)
     || (props.todos.length ? `${t("conversationStatus.plan")} ${done}/${props.todos.length}` : t("conversationStatus.title"));
-  const close = () => { setOpen(false); triggerRef.current?.focus(); };
+  const close = () => {
+    setOpen(false);
+    if (document.activeElement === document.body || closeRef.current?.closest("section")?.contains(document.activeElement)) {
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  };
+  const reviewChanges = () => {
+    setOpen(false);
+    reviewInput.current = document.getElementById("composer-input");
+    props.onOpenChanges();
+  };
 
-  return <div className="conversation-status" ref={anchorRef}>
-    {hasChanges && !current && !goal && !props.jobs.length ? <WorkspaceChangesBadge tabId={props.tabId} scopeKey={props.scopeKey} expanded={open} buttonRef={triggerRef} onOpenChanges={() => setOpen(value => !value)} />
-      : <div className="workspace-changes-bar"><button type="button" className="workspace-changes-badge conversation-status-trigger" ref={triggerRef}
-          aria-label={t(open ? "conversationStatus.collapse" : "conversationStatus.expand")} aria-expanded={open}
-          onClick={() => setOpen(value => !value)}>
-          {props.jobs.length ? <Activity size={15} /> : current ? <ListChecks size={15} /> : goal ? <Target size={15} /> : <Activity size={15} />}
-          <span>{summary}</span><ChevronDown size={13} />
-        </button></div>}
-    <AnchoredPopover open={open} anchorRef={anchorRef} onClose={close} className="conversation-status-popover" align="end" placement="bottom">
+  return <div className="conversation-status">
+    <WorkspaceChangesBadge tabId={props.tabId} scopeKey={props.scopeKey} onOpenChanges={reviewChanges} />
+    <button type="button" className="conversation-status-trigger" ref={triggerRef}
+      aria-label={t(open ? "conversationStatus.collapse" : "conversationStatus.expand")} aria-expanded={open}
+      aria-haspopup="dialog" aria-description={summary} title={summary}
+      onClick={() => setOpen(value => !value)}>
+      {issue ? <CircleAlert size={15} className="conversation-status-warning" /> : current ? <ListChecks size={15} />
+        : goal ? <Target size={15} /> : <Activity size={15} />}
+      <span>{summary}</span><ChevronDown size={13} />
+    </button>
+    <AnchoredPopover open={open} anchorRef={triggerRef} initialFocusRef={closeRef} onClose={close} className="conversation-status-popover" align="end" placement="bottom">
       <section className="conversation-status-panel" role="dialog" aria-label={t("conversationStatus.title")}>
         <header><strong>{t("conversationStatus.title")}</strong>
           <div className="conversation-status-panel__header-actions">
-            <button type="button" className="conversation-status-icon" disabled={data.loading} aria-label={t("conversationStatus.refresh")} onClick={() => { void data.reload(); }}><RefreshCw size={14} /></button>
-            <button type="button" className="conversation-status-icon" aria-label={t("conversationStatus.collapse")} onClick={close}><Minimize2 size={15} /></button>
+            <button type="button" className="conversation-status-icon" disabled={data.loading || loadingWorkspaceChanges}
+              aria-label={t("conversationStatus.refreshAll")} title={t("conversationStatus.refreshAll")}
+              onClick={() => { void data.reload(); void loadWorkspaceChanges(); }}><RefreshCw size={14} /></button>
+            <button type="button" className="conversation-status-icon" ref={closeRef} aria-label={t("conversationStatus.collapse")} onClick={close}><Minimize2 size={15} /></button>
           </div>
         </header>
         <div className="conversation-status-panel__sections">
+          {props.approvalPending && <p className="conversation-status-note" role="status">{t("conversationStatus.approval")}</p>}
           <ConversationGitSection tabId={props.tabId} scopeKey={props.scopeKey} workspaceRoot={props.workspaceRoot}
-            readOnly={props.readOnly} running={props.running} onOpenChanges={() => { close(); props.onOpenChanges(); }} />
+            readOnly={props.readOnly} running={props.running} onOpenChanges={reviewChanges} />
           {goal && <details open className="conversation-status-section">
             <summary>{t("conversationStatus.goal")}</summary>
             <div className="conversation-status-section__body">

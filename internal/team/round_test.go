@@ -88,6 +88,26 @@ func (h *harness) post(group, text string, mentions ...string) {
 	}
 }
 
+func TestGroupAudienceMustBeUnambiguous(t *testing.T) {
+	h := newHarness(t, "Chief", "Ada")
+	g := h.group("Group", teamroster.ModeEveryone, "", "Chief", "Ada")
+	mentions := []string{h.id("Ada")}
+	if _, err := h.svc.UserPostWithID(t.Context(), g, "hello", mentions, true, "invalid-audience"); !errors.Is(err, teamroster.ErrInvalid) {
+		t.Fatalf("ambiguous post: %v", err)
+	}
+	line, err := h.svc.UserPostWithID(t.Context(), g, "hello", nil, true, "valid-audience")
+	if err != nil || !line.Everyone || len(line.Mentions) != 0 || line.Seq != 1 {
+		t.Fatalf("explicit everyone post: %+v, %v", line, err)
+	}
+	legacy, err := h.store.AppendLine(t.Context(), g, teamroster.GroupLine{From: teamroster.ByUser, Kind: teamroster.LinePost, Text: "old", Mentions: mentions, RequestID: "legacy-audience", RequestDigest: groupPostDigest("old", mentions, true), At: h.svc.now()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if retry, err := h.svc.UserPostWithID(t.Context(), g, "old", mentions, true, "legacy-audience"); err != nil || retry.Seq != legacy.Seq {
+		t.Fatalf("legacy retry: %+v, %v", retry, err)
+	}
+}
+
 func TestUserGroupPostRetryCannotCreateAnotherRoundOrChangeMentions(t *testing.T) {
 	h := newHarness(t, "Chief", "Ada")
 	g := h.group("Group", teamroster.ModeEveryone, "", "Chief", "Ada")

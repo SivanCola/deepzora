@@ -21,7 +21,7 @@
   <a href="https://github.com/SivanCola/deepzora/releases"><img src="https://img.shields.io/github/v/release/SivanCola/deepzora?style=flat-square&amp;color=f97316&amp;label=release" alt="Latest release" /></a>
   <a href="https://www.npmjs.com/package/@sivancola/deepzora"><img src="https://img.shields.io/npm/v/%40sivancola%2Fdeepzora?style=flat-square&amp;color=ea580c&amp;logo=npm&amp;logoColor=white" alt="npm version" /></a>
   <a href="https://github.com/SivanCola/deepzora/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/SivanCola/deepzora/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="Main branch CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-64748b?style=flat-square" alt="License: AGPL-3.0-only" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-64748b?style=flat-square" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
@@ -80,6 +80,8 @@ cd /path/to/your/project
 deepzora
 ```
 
+On macOS you can also install with `brew install --cask SivanCola/deepzora/deepzora`.
+
 For a single task or a script:
 
 ```sh
@@ -109,7 +111,7 @@ Maintainers should follow the [release handbook](docs/RELEASE_HANDBOOK.md) for u
 | [Permissions & sandbox](docs/TOOL_APPROVAL_MODES.md) | [ACP editor integration](docs/ACP.md) | [Extension protocol](docs/EXTENSION_PROTOCOL.md) |
 | [Checkpoints & rewind](docs/CHECKPOINTS.md) | [Extensions & MCP](docs/EXTENSIONS.md) | [Release candidates](docs/RELEASE_CANDIDATES.md) |
 | [Context & memory](docs/SESSION_MEMORY_RETRIEVAL.md) | [Theme packs](docs/THEME_PACK.md) | [Optional feedback backend (中文)](supabase/README.md) |
-| [Agent presets](docs/AGENT_PRESETS.md) | Persona and tool allowlists for each conversation | |
+| [Team quick start](docs/TEAM.md#quick-start) | [Agent presets](docs/AGENT_PRESETS.md) for per-session personas and tool allowlists | |
 
 ## Build from source
 
@@ -142,7 +144,7 @@ For production builds and native packaging, follow the [desktop build guide](des
 
 Deepzora builds on the **Reasonix 1.x series** of [DeepSeek-Reasonix](https://github.com/esengine/DeepSeek-Reasonix/tree/main-v2). Thanks to the Reasonix authors and contributors for the foundation. Upstream authorship and source provenance are preserved in [NOTICE](NOTICE); the original MIT license is preserved in [LICENSE-MIT](LICENSE-MIT). Deepzora has independent release and update channels.
 
-The combined work is distributed under [AGPL-3.0-only](LICENSE). Commercial use and independent forks are allowed subject to the applicable licenses, including Corresponding Source obligations for distribution and modified network services. Inherited MIT permissions and explicitly licensed components remain in effect; see [Licensing](LICENSING.md). The separate [brand policy](TRADEMARK_POLICY.md) does not restrict rights granted by the software licenses.
+Deepzora uses the [MIT License](LICENSE). Commercial use, modification and redistribution are permitted. Keep the copyright and permission notices in all copies or substantial portions of the software. See [Licensing](LICENSING.md) for component licenses. The separate [brand policy](TRADEMARK_POLICY.md) does not restrict rights granted by the software licenses.
 
 [Privacy](PRIVACY.md) · [Code signing](CODE_SIGNING_POLICY.md) · [SignPath review materials](docs/SIGNPATH_REVIEW.md) · [Security](SECURITY.md)
 

@@ -56,6 +56,14 @@ func (s *Service) Query() *Query {
 	return s.query
 }
 
+// HostID is the namespace for references built from registered workspace IDs.
+func (q *Query) HostID() string {
+	if q == nil {
+		return ""
+	}
+	return q.hostID
+}
+
 // StorageRoot identifies this query's durable catalog for disposable host
 // indexes. Callers must still resolve sessions through Query rather than read
 // files underneath this directory themselves.
@@ -183,6 +191,10 @@ func (q *Query) Snapshot(ctx context.Context, ref SessionRef) (Snapshot, error) 
 			return runtime.Session().Snapshot(), nil
 		}
 	}
+	return q.coldSnapshot(ctx, ref)
+}
+
+func (q *Query) coldSnapshot(ctx context.Context, ref SessionRef) (Snapshot, error) {
 	handle, err := q.persistence.Open(ref.SessionID, ReadOnly)
 	if err != nil {
 		return Snapshot{}, err
@@ -223,14 +235,36 @@ func (q *Query) History(ctx context.Context, ref SessionRef) ([]provider.Message
 // Stat returns one header-backed metadata observation without opening event
 // bodies. Live projection state overlays the disposable cache, matching List.
 func (q *Query) Stat(ctx context.Context, ref SessionRef) (SessionInfo, error) {
+	return q.readInfo(ctx, ref, false)
+}
+
+// Summary is a display-only lookup for a catalog member. File-backed stores
+// can reuse an unchanged summary. Execution and ownership checks still use
+// Stat, which verifies metadata bytes on every call.
+func (q *Query) Summary(ctx context.Context, ref SessionRef) (SessionInfo, error) {
+	return q.readInfo(ctx, ref, true)
+}
+
+func (q *Query) readInfo(ctx context.Context, ref SessionRef, summary bool) (SessionInfo, error) {
 	if q == nil || q.persistence == nil {
 		return SessionInfo{}, fmt.Errorf("session: nil session query")
 	}
 	if err := ref.validate(q.hostID); err != nil {
 		return SessionInfo{}, err
 	}
+	if err := ctx.Err(); err != nil {
+		return SessionInfo{}, err
+	}
+	read := q.persistence.Stat
+	if summary {
+		if index, ok := q.persistence.(interface {
+			summary(context.Context, string) (SessionInfo, error)
+		}); ok {
+			read = index.summary
+		}
+	}
 	publication := q.catalogReadPublication()
-	info, err := q.persistence.Stat(ctx, ref.SessionID)
+	info, err := read(ctx, ref.SessionID)
 	if err != nil {
 		return SessionInfo{}, err
 	}
@@ -404,7 +438,7 @@ func (q *Query) runMetadataRebuilds() {
 }
 
 // invalidateCatalog fences every metadata task scheduled for an older session
-// incarnation. Service calls it before deleting the directory, so a delayed
+// incarnation. Service calls it before deleting the cache, so a delayed
 // task cannot publish a cache entry that makes the deleted session reappear.
 func (q *Query) invalidateCatalog(sessionID string) {
 	if q == nil {
@@ -415,6 +449,32 @@ func (q *Query) invalidateCatalog(sessionID string) {
 	delete(q.metadataFailures, sessionID)
 	q.observeCatalogLocked(sessionID, MetadataReady, "")
 	q.rebuildMu.Unlock()
+}
+
+// A builder already reading the old log can publish after the directory
+// moves. Join it before unlinking the derived files. Later builders re-open
+// the source under these same locks and see that it is gone.
+func (q *Query) retireProjections(sessionID string) {
+	history := q.projectionLock("history", sessionID)
+	history.Lock()
+	q.historyMu.Lock()
+	delete(q.historyBuilds, sessionID)
+	q.historyMu.Unlock()
+	history.Unlock()
+	search := q.projectionLock("search", sessionID)
+	search.Lock()
+	q.searchMu.Lock()
+	delete(q.searchBuilds, sessionID)
+	q.searchMu.Unlock()
+	search.Unlock()
+	q.invalidateCatalog(sessionID)
+	q.contentMu.Lock()
+	for key := range q.contentGrants {
+		if strings.HasPrefix(key, sessionID+"\x00") {
+			delete(q.contentGrants, key)
+		}
+	}
+	q.contentMu.Unlock()
 }
 
 func (q *Query) rebuildCatalogMetadata(sessionID string, generation uint64, callers ...context.Context) error {

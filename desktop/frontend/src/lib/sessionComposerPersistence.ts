@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { app } from "./bridge";
 import type { SessionRef } from "./sessionRef";
+import { onLocalSessionPurged } from "./sessionPurge";
 import type { PersistentComposerDraft, PersistentComposerTarget } from "./composerDraftTypes";
 import type { SessionComposerState } from "../generated/desktopContract.generated";
 import { followupNotSubmitted } from "./pendingFollowup";
@@ -8,6 +9,7 @@ import { submissionOutcome, modelApplicationError, type ModelApplicationDetails 
 
 export const emptySessionInput = (): PersistentComposerDraft => ({ text: "", invocations: [], attachments: [], workspaceRefs: [], pastedBlocks: [], openPastedLabels: [], sessionRefs: [], selectedTextRefs: [] });
 type Entry = { ref: SessionRef; state?: SessionComposerState; content: PersistentComposerDraft; generation: number; version: number; saved: number; users: number; touched: number;
+  revoked?: boolean;
   application?: ModelApplicationDetails; error?: string; unreadable?: boolean; registering?: boolean; recovering?: Promise<void>; inFlightSubmissionId?: string; unsubmittedId?: string; settledId?: string; tasks: Set<Promise<unknown>>; loading?: Promise<void>; saving?: Promise<void>; timer?: ReturnType<typeof setTimeout> };
 const entries = new Map<string, Entry>();
 const tabs = new Map<string, string>();
@@ -43,6 +45,22 @@ const keyFor = (ref: SessionRef) => `${ref.hostId}:${ref.sessionId}`;
 const notify = () => { revision++; listeners.forEach(fn => fn()); };
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 const snapshot = () => revision;
+onLocalSessionPurged(ref => {
+  const key = keyFor(ref);
+  const entry = entries.get(key);
+  if (!entry) return;
+  entries.delete(key);
+  for (const [tab, mapped] of tabs) {
+    if (mapped === key) { tabs.delete(tab); tabOwners.delete(tab); }
+  }
+  if (entry.timer) clearTimeout(entry.timer);
+  entry.revoked = true;
+  entry.generation = ++serial;
+  entry.state = undefined;
+  entry.content = emptySessionInput();
+  entry.version = entry.saved;
+  notify();
+});
 function prune() {
   const idle=[...entries.entries()].filter(([,entry])=>entry.users===0 && entry.state && !entry.error && !entry.recovering && !entry.loading && !entry.saving && !entry.tasks.size && entry.version===entry.saved).sort((a,b)=>b[1].touched-a[1].touched);
   for (const [key,entry] of idle.slice(20)) {
@@ -74,13 +92,13 @@ function entryFor(ref: SessionRef) {
   if (!entry) { entry = { ref, content: emptySessionInput(), generation: ++serial, version: 0, saved: 0, users:0, touched:Date.now(), tasks: new Set() }; entries.set(key, entry); }
   return entry;
 }
-const locked = (entry: Entry) => !entry.state || Boolean(entry.registering || entry.recovering || entry.unreadable || entry.state.submissionId);
+const locked = (entry: Entry) => entry.revoked || !entry.state || Boolean(entry.registering || entry.recovering || entry.unreadable || entry.state.submissionId);
 async function load(entry: Entry) {
   if (entry.loading) return entry.loading;
   entry.loading = (async () => {
     try {
       const state = await app.GetSessionComposerState(entry.ref);
-      if (entry.version !== entry.saved) return;
+      if (entry.revoked || entry.version !== entry.saved) return;
       const content=parse(state.contentJson);
       entry.state = state; entry.content = content; entry.error = undefined; entry.unreadable = false;
       const tabId = [...tabs].find(([, key]) => key === keyFor(entry.ref))?.[0];
@@ -103,8 +121,10 @@ async function load(entry: Entry) {
   return entry.loading;
 }
 async function flush(entry: Entry) {
+  if (entry.revoked) return;
   if (entry.recovering) await entry.recovering;
   if (entry.loading) await entry.loading;
+  if (entry.revoked) return;
   if (entry.saving) { await entry.saving; if (entry.version > entry.saved) return flush(entry); return; }
   if (entry.error || !entry.state) throw new Error(entry.error || "Input is not loaded");
   if (entry.version === entry.saved && !entry.state.historyChanged) return;
@@ -115,6 +135,7 @@ async function flush(entry: Entry) {
       const version = entry.version;
       const result = await app.SaveSessionComposerState({ ref: entry.ref, expectedRevision: entry.state.revision,
         contentJson: encoded(entry.content), contentVersion: 1, acknowledgeHistory: true });
+      if (entry.revoked) return;
       if (result.conflict) {
         entry.state = result;
         if (rebased || result.submissionId) throw new Error("Input changed during saving; retry to save the retained input");
@@ -164,7 +185,9 @@ export async function beginPersistedComposerSubmission(tabId: string, submission
   entry.registering = true;
   notify();
   try {
-    entry.state = await app.BeginSessionComposerSubmission(entry.ref, entry.state.revision, submissionId, requestJSON);
+    const state = await app.BeginSessionComposerSubmission(entry.ref, entry.state.revision, submissionId, requestJSON);
+    if (entry.revoked) throw new Error("deepzora_error:inbox_not_submitted");
+    entry.state = state;
   } catch (error) {
     // The host may have committed despite transport failure. Reconcile before
     // allowing edits or another send; never infer rejection from a lost reply.
@@ -188,7 +211,9 @@ export async function beginPersistedComposerSubmission(tabId: string, submission
 }
 
 async function settleSubmission(entry: Entry, submissionId: string, outcome: "accepted" | "not_accepted" | "unknown", submittedVersion: number) {
+    if (entry.revoked) return;
     const result = await app.CompleteSessionComposerSubmission(entry.ref, submissionId, outcome);
+    if (entry.revoked) return;
     if (result.conflict) { notify(); throw new Error("The input changed during submission"); }
     if (!entry.state || BigInt(result.revision) >= BigInt(entry.state.revision)) {
       entry.state = result;
@@ -203,6 +228,7 @@ async function settleSubmission(entry: Entry, submissionId: string, outcome: "ac
 }
 
 async function recoverInput(entry: Entry) {
+  if (entry.revoked) return;
   if (entry.recovering) return entry.recovering;
   if (entry.registering) return;
   entry.recovering = (async () => {
@@ -212,10 +238,12 @@ async function recoverInput(entry: Entry) {
     const pending = previous?.submissionId || entry.unsubmittedId;
     try {
       let state = await app.GetSessionComposerState(entry.ref);
+      if (entry.revoked) return;
       // This renderer never invoked send after a failed registration. Only its
       // own registration can be released; an absent receipt alone is not proof.
       if (entry.unsubmittedId && state.submissionId === entry.unsubmittedId) {
         state = await app.CompleteSessionComposerSubmission(entry.ref, entry.unsubmittedId, "not_accepted");
+        if (entry.revoked) return;
       }
       const content = parse(state.contentJson);
       if (entry.state && BigInt(state.revision) < BigInt(entry.state.revision)) return;
@@ -245,7 +273,7 @@ export function useSessionComposerPersistence(ref: SessionRef | undefined, tabId
   const entry = useMemo(() => key && ref ? entryFor(ref) : undefined, [key]);
   useSyncExternalStore(subscribe, snapshot);
   useEffect(() => {
-    if (!entry) return;
+    if (!entry || entry.revoked) return;
     entries.set(key,entry);
     entry.users++; entry.touched=Date.now();
     const owner = Symbol();

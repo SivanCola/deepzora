@@ -571,6 +571,7 @@ var Chinese = Messages{
 	ProviderNoModelsFmt:  "供应商 %s 没有已配置的模型",
 
 	// 自更新
+	UpgradeDesktop:             "请升级 Deepzora 桌面端以更新内置命令行工具。",
 	UpgradeChecking:            "正在检查更新…",
 	UpgradeDevBuild:            "开发版本无法自更新",
 	UpgradeFetchFailed:         "检查更新失败：%v",
@@ -631,6 +632,7 @@ var Chinese = Messages{
   deepzora report [list|show|send|delete] [ID]           审阅并明确发送本地 CLI 崩溃报告
   deepzora mcp <add|remove|list|import>                 管理 deepzora.toml 里的 MCP 服务器
   deepzora preset <list|show|new|edit|copy|rm>             管理角色/工具预设
+  deepzora team list [--json]                             只读查看本机团队成员和群组
   deepzora subagent <list|create|edit|delete|try|run>   管理和运行隔离子智能体 profile
   deepzora init                                         查看如何生成项目记忆（AGENTS.md）
   deepzora doctor [--json]                              输出脱敏的本地诊断信息

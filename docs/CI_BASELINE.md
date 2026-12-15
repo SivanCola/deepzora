@@ -1,29 +1,38 @@
 # CI baseline / CI 基线
 
-Ordinary PR and main-push CI has twelve validation job definitions,
-plus a non-gating timing evidence collector. Root and desktop checks cover
-Linux, macOS, and Windows. Full PRs and main each execute 15 validation jobs.
-The seven protected check contexts
-remain `lint`, `root`, `desktop`, `race`, and the three `test (OS)` contexts.
+PRs and main pushes use the same path-based plan. **CI Gate** verifies the
+plan against actual workflow and job results, including skipped jobs. The
+application workflow expands only when needed. The optional timing collector
+runs after application or release-contract checks. See [CI execution](../.github/CI_PERFORMANCE.md).
 
-普通 PR 与主分支推送的 CI 有12类验证任务，并有独立耗时采集。
-根模块与桌面模块在相关输入变化时各运行三平台验证；全量 PR 与 main 均执行15个验证任务。
-七个受保护检查名称保持不变：`lint`、`root`、`desktop`、`race` 和三平台 `test`。
+PR 和 main 推送共用一份按路径生成的计划。**CI Gate** 核验实际工作流与任务结果，
+包括跳过的任务。按需展开应用验证，仅在执行应用或发布契约测试时采集耗时。
+详见[CI 执行说明](../.github/CI_PERFORMANCE.zh-CN.md)。
 
 | Owner / 检查 | Coverage / 范围 |
 | --- | --- |
-| `changes` | Detect relevant inputs; failures cannot silently approve skipped checks / 识别输入，失败时不能靠跳过检查获准合并 |
+| `changes` | Plan checks and validate Markdown, local links and affected release notes / 生成计划，验证 Markdown、本地链接和相关发布说明 |
+| `website` | Build both languages and verify downloads and deployment contracts / 双语构建、下载和部署契约 |
+| `codeql` | Scan affected languages and retain weekly full coverage / 按语言扫描，保留每周全量 |
 | `test` | Linux/macOS root full tests, which compile every package / Linux/macOS 根模块全量测试（编译全部包） |
 | `windows-root` | Dynamically discovered complete root build/test coverage and both Windows PowerShell runtimes / 动态发现根模块全部包、完整构建与测试、两种 PowerShell |
-| `test-windows` | Preserve `test (windows-latest)` and require the planned `windows-root` result / 保持必需检查名称并要求 `windows-root` 计划内结果 |
-| `root` | Nested stdlib-only SDK tests and race checks; workflow and release-control contracts / 独立 SDK 测试、并发检查、工作流和发布控制约束 |
+| `root` | Workflow, signing and release contracts / 工作流、签名及发布契约 |
 | `race` | Concurrency owners including agent, control, bot, session, inbox, and serve / 代理、控制器、机器人、会话、收件箱和服务等并发所有者 |
 | `desktop-frontend` | Host contract drift check and one identified stable frontend build / 生成协议漂移校验和带身份的单次前端构建 |
 | `desktop-tests` | Deduplicated frontend suites, Electron types/tests/build, packaging unit tests / 去重前端单测、Electron 和打包单测 |
 | `desktop-browser` | Verify producer artifact; approval and transcript Chromium regressions / 校验产物身份后运行审批与 Transcript 浏览器回归 |
 | `desktop-go` | Independent complete three-platform Go suites and lint; focused macOS races / 独立三平台整包验证，保留 macOS 并发检查 |
-| `desktop` | Validate the versioned execution plan and each required result; pure UI may skip native Go / 按版本化计划核验结果，纯 UI 可跳过原生 Go |
+| `CI Gate` | Require successful detection and exact agreement with the plan / 唯一必需检查，要求检测成功且所有任务结果符合计划 |
 | `lint` | Formatting, repository standards, pinned Go linter, and root platform build tags / 格式、仓库规范、固定版本 Go lint 和根模块平台构建标签 |
+
+Changes to session queries, workspace state, startup settings or their benchmarks
+also run one iteration of the affected benchmark suite in the existing Linux
+`desktop-go` job. Full plans exercise it as well. The step checks that each
+benchmark runs successfully and reports allocations. It sets no timing threshold.
+
+会话查询、工作区状态、启动配置及相关基准发生变更时，现有 Linux `desktop-go`
+任务会额外执行一轮基准。全量计划也包含此步骤。检查会确认各项基准实际执行成功，
+并记录分配开销，不设置耗时阈值。
 
 Windows desktop PRs execute the full module once after runner-volume temporary
 storage made desktop sharding no longer cost-effective. Root PRs and main each
@@ -35,14 +44,14 @@ use `-count=1` to execute tests and avoid expensive result-cache input processin
 the compilation cache remains enabled. Both PowerShell runtime checks run before
 the root suite with their unchanged two-minute limit. Root packages retain their
 15-minute limit and share a 30-minute build/test budget within the existing
-35-minute job. All seven protected contexts stay intact.
+35-minute job. CI Gate checks the Windows result directly.
 Windows 桌面采用 runner 工作卷临时目录后恢复整包，避免不再划算的分片开销。
 根模块 PR 与 main 均采用一路全量执行：先独立运行完整 CLI 包，再运行完整 control
 包，其余全部包最多两个包并发。执行器要求每个发现的包均 pass 或 skip，否则失败；
 必需汇总核验路径检测成功及计划内结果。Windows 根模块与桌面使用 `-count=1` 实际执行测试，避免测试结果缓存的
 昂贵输入处理；编译缓存保持启用。两种 PowerShell 检查先于根模块执行，仍各限两分钟。
 根模块包级期限仍为15分钟，构建与测试共享30分钟预算，任务总上限仍为35分钟。
-七个必需检查名称不变，失败或缺失证据不能通过。
+CI Gate 直接核验 Windows 结果，失败或缺失证据不能通过。
 
 Remove obsolete historical-release partitions and credential-migration
 acceptance, duplicate per-package selectors, stable/canary build duplication,

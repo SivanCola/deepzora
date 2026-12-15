@@ -67,6 +67,14 @@ try {
   await act(async () => { states.openTurnChanges(historical, "src/app.ts"); });
   assert.equal(states.verificationRevealRequest?.view, "changes");
   assert.equal(states.verificationRevealRequest?.initialPath, "src/app.ts", "a changed-file row selects its frozen diff");
+  await act(async () => { states.openTurnChanges(); });
+  assert.equal(states.verificationRevealRequest, null, "full review exits any historical turn");
+  assert.deepEqual(states.changeListRequest?.changes, [], "empty scope requests the full live overview");
+  const overviewID = states.changeListRequest?.id;
+  await act(async () => { states.openTurnChanges(); });
+  assert.notEqual(states.changeListRequest?.id, overviewID, "a repeat click issues a new navigation intent");
+  await act(async () => { states.openTurnChanges(historical); });
+  assert.equal(states.changeListRequest, null, "opening a frozen turn supersedes live overview navigation");
   await act(async () => { states.closeTurnResult(); });
   assert.equal(states.verificationRevealRequest, null);
 

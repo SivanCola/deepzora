@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useCommittedCommand } from "../lib/useCommittedCommand";
 import { useTeamSpeaker } from "../lib/useTeamSpeaker";
+import { useTeamDecisionReturn } from "./useTeamDecisionReturn";
+import type { ToastContextValue } from "../lib/toast";
 import { projectSessionAvailability } from "../lib/sessionAvailability";
 import { activeLeaseBlockedTab } from "../lib/tabMetaRefresh";
 import { topicTitle } from "../lib/sessionTitles";
@@ -68,7 +70,7 @@ type LiveStore = Runtime["snapshot"]["liveStore"];
 export type AppSessionCompositionInput = {
   runtime: Runtime;
   t: Translator;
-  showToast: (message: string, level?: "info" | "warn" | "error", options?: { durationMs?: number }) => void;
+  showToast: ToastContextValue["showToast"];
   shell: Shell;
   core: {
     state: State;
@@ -421,7 +423,7 @@ export function useAppSessionComposition(input: AppSessionCompositionInput) {
     ready: controllerReady && !state.approval && !state.ask && !state.mcpInteraction,
     operations: sessionOperations, send: sendRevision, report: reportPendingRevisionFailure,
   });
-  const promptCommands = useSessionPromptCommands({
+  const prompts = useSessionPromptCommands({
     target: { tabId: activeTabId ?? "", sessionKey: activeSessionIdentity },
     session: state.meta?.session,
     sessionGeneration: state.meta?.sessionGeneration,
@@ -649,6 +651,11 @@ export function useAppSessionComposition(input: AppSessionCompositionInput) {
     showChat: enterConversation,
   });
   const assistantSpeaker=useTeamSpeaker(tabMetas.find(tab=>tab.id===visibleTranscriptTabId)?.teamAgentId);
+  const promptCommands = useTeamDecisionReturn(prompts, {
+    seat: activeTab?.teamGroupId,
+    group: shell.page.kind==="workspace" ? shell.page.teamGroupID : undefined,
+    tool: state.approval?.tool, t, showToast,
+  });
   return {
     tabMetas,
     insertCommands,

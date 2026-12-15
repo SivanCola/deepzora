@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"sort"
 	"strings"
 
 	"deepzora/desktop/internal/sessionui"
@@ -63,38 +62,7 @@ func (a *App) readSessionComposer(ref session.SessionRef) (SessionComposerState,
 // advance history without a SubmissionID. Model settings and streaming assistant
 // output must not invalidate input while the user composes the next turn.
 func (a *App) composerBaseline(ref session.SessionRef) (string, error) {
-	snapshot, err := a.desktopSessionService("").Query().Snapshot(a.bootContext(), ref)
-	if err != nil {
-		return "", err
-	}
-	payload, err := json.Marshal(snapshot.Projection.Submissions)
-	if err != nil {
-		return "", err
-	}
-	var receipts map[string]json.RawMessage
-	if err := json.Unmarshal(payload, &receipts); err != nil {
-		return "", err
-	}
-	keys := make([]string, 0, len(receipts))
-	for key := range receipts {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	users := []json.RawMessage{}
-	for _, message := range snapshot.Projection.Messages {
-		if message.Role == "user" {
-			encoded, err := json.Marshal(message)
-			if err != nil {
-				return "", err
-			}
-			users = append(users, encoded)
-		}
-	}
-	encoded, _ := json.Marshal(struct {
-		Receipts []string
-		Users    []json.RawMessage
-	}{keys, users})
-	return fmt.Sprintf("%x", sha256.Sum256(encoded)), nil
+	return a.desktopSessionService("").Query().ComposerBaseline(a.bootContext(), ref)
 }
 
 func (a *App) GetSessionComposerState(ref session.SessionRef) (result SessionComposerState, err error) {
@@ -145,6 +113,14 @@ func (a *App) saveComposerView(view SessionComposerState) (SessionComposerState,
 	return a.saveComposerSettlement(view, view)
 }
 
+func compactComposerSubmission(submission SessionComposerState) SessionComposerState {
+	if submission.SubmissionPhase == "accepted" {
+		submission.ContentJSON = "{}"
+		submission.SubmissionRequest = ""
+	}
+	return submission
+}
+
 func (a *App) saveComposerSettlement(view, submission SessionComposerState) (SessionComposerState, error) {
 	payload, err := json.Marshal(view)
 	if err != nil {
@@ -152,13 +128,24 @@ func (a *App) saveComposerSettlement(view, submission SessionComposerState) (Ses
 	}
 	companions := []sessionui.Record{}
 	if submission.SubmissionID != "" {
-		receipt, marshalErr := json.Marshal(submission)
+		receipt, marshalErr := json.Marshal(compactComposerSubmission(submission))
 		if marshalErr != nil {
 			return view, marshalErr
 		}
 		companions = append(companions, sessionui.Record{Key: composerRecordKey(view.Ref) + "/" + submission.SubmissionID, Payload: receipt})
 	}
-	r, err := a.sessionUIStore().Save(a.bootContext(), "composer", composerRecordKey(view.Ref), view.Revision, payload, companions...)
+	// Check at the write boundary. Another desktop process may have purged
+	// the session since the first read, especially for revision-zero saves.
+	ctx, ui := a.bootContext(), a.sessionUIStore()
+	var r sessionui.Record
+	err = a.workspaceRegistry().WithStateLocked(ctx, func(state workspacestate.State) error {
+		if state.SessionStates[view.Ref.SessionID].Lifecycle == workspacestate.Deleted {
+			return session.ErrSessionNotFound
+		}
+		var saveErr error
+		r, saveErr = ui.Save(ctx, "composer", composerRecordKey(view.Ref), view.Revision, payload, companions...)
+		return saveErr
+	})
 	if errors.Is(err, sessionui.ErrConflict) {
 		if decodeErr := json.Unmarshal(r.Payload, &view); decodeErr != nil {
 			return view, decodeErr
@@ -181,13 +168,6 @@ func (a *App) SaveSessionComposerState(req SessionComposerSaveRequest) (result S
 	view, err := a.readSessionComposer(req.Ref)
 	if err != nil {
 		return view, err
-	}
-	state, err := a.workspaceRegistry().Load(a.bootContext())
-	if err != nil {
-		return view, err
-	}
-	if state.SessionStates[req.Ref.SessionID].Lifecycle == workspacestate.Deleted {
-		return view, session.ErrSessionNotFound
 	}
 	if view.SubmissionID != "" {
 		return view, errors.New("check the pending submission before editing")

@@ -1,7 +1,8 @@
 import { createContext, lazy, Suspense, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { FileText, Globe, GitBranch, PackageOpen, Search, Terminal, Users, Wrench, X } from "lucide-react";
+import { ChevronUp, FileText, Globe, GitBranch, PackageOpen, Search, Terminal, Users, Wrench, X } from "lucide-react";
+import { TeamDelivery } from "./TeamDelivery";
 import { ErrorMessage } from "./ErrorMessage";
-import { AgentPresetIcon } from "./AgentPresetIcon";
+import { TeamAvatar } from "./TeamAvatar";
 import type { Item } from "../lib/useController";
 
 export const ChatSpeakerContext=createContext<Item["speaker"]>(undefined);
@@ -11,11 +12,12 @@ import type { ChatScrollController } from "../lib/chatScrollController";
 import { reconcileMountedOrder, revealEarlierMountedOrder, type ChatMountedOrder } from "../lib/chatMountedOrder";
 import { forkBlockReason, forkReasonKey, type ForkBlockReason, type ForkTargetView } from "../lib/forkTargets";
 import { useT } from "../lib/i18n";
+import { declinedTeamTool, isTeamDecision, teamDecisionMessage, teamMemoryNote, teamToolLabel } from "../lib/teamActivity";
 import { AssistantMessage, UserMessage } from "./Message";
 import { CopyButton } from "./CopyButton";
 import { ExtensionCard } from "./ExtensionCard";
 import { Tooltip } from "./Tooltip";
-import { formatMessageClock, TurnTimePanel, TurnUsagePanel } from "./TurnStats";
+import { formatMessageClock, TurnStatsPanel } from "./TurnStats";
 import { ReasoningRow } from "./harness-chat/ReasoningRow";
 import { TurnProcessNodeView } from "./harness-chat/TurnProcessNodeView";
 import { ContextInjectionRow } from "./harness-chat/ContextInjectionRow";
@@ -43,7 +45,8 @@ function useProcessVisibility(source: ChatSource, node: ChatNode | undefined) {
   const subscribe = useCallback((listener: () => void) => source.subscribeNode(processKey, listener), [source, processKey]);
   const snapshot = useCallback(() => {
     const process = source.getNodeSnapshot(processKey);
-    if (process?.kind !== "process" || !process.collapsed || !key) return "visible";
+    if (process?.kind !== "process" || !process.foldable || !key) return "visible";
+    if (!process.collapsed) return key === process.collapseAt ? "processEnd" : "visible";
     if (process.members.includes(key)) return "hidden";
     return kind === "assistant" ? "answer" : "visible";
   }, [source, processKey, key, kind]);
@@ -138,17 +141,38 @@ const ChatNodeSeat = memo(function ChatNodeSeat({ source, nodeKey, loader, scrol
     case "tail": body = <ChatTurnTail node={node} source={source} actions={actions} loader={loader} tabId={tabId} />; break;
   }
   return <div className="chat-node" data-chat-anchor-key={node.key} data-chat-turn={node.turnKey} data-chat-kind={node.kind}
-    data-turn-process-answer={visibility === "answer" || undefined}>{(node.kind==="user"||node.kind==="assistant")&&<ChatSpeaker speaker={node.item.speaker??(node.kind==="assistant"?assistantSpeaker:undefined)}/>}{body}</div>;
+    data-turn-process-answer={visibility === "answer" || undefined}>
+    {visibility === "processEnd" && <button type="button" className="chat-process-close" onClick={event => {
+      const headings = event.currentTarget.closest(".chat-column")?.querySelectorAll<HTMLButtonElement>("[data-turn-process]");
+      const heading = Array.from(headings ?? []).find(el => el.dataset.turnProcess === node.turnKey);
+      scroll.beforeChange();
+      heading?.focus({ preventScroll: true });
+      source.toggleProcess(node.turnKey);
+    }}><ChevronUp size={15} aria-hidden="true" />{t("chat.hideProcess")}</button>}
+    {body && (node.kind === "user" || node.kind === "assistant") &&
+      <ChatSpeaker speaker={node.item.speaker ?? (node.kind === "assistant" ? assistantSpeaker : undefined)} />}
+    {body}
+  </div>;
 });
 
 function ChatSpeaker({speaker}:{speaker:Item["speaker"]}) {
-  return speaker?<div className="team-chat__speaker" data-team-speaker={speaker.id}><AgentPresetIcon icon={speaker.glyph} image={speaker.image} color={speaker.color}/><span>{speaker.name}</span></div>:null;
+  return speaker?<div className="team-chat__speaker" data-team-speaker={speaker.id}>{speaker.id!=="user"&&<TeamAvatar name={speaker.name} icon={speaker.glyph} image={speaker.image} color={speaker.color}/>}<span>{speaker.name}</span></div>:null;
 }
 
 function ChatNotice({ node, actions, scroll }: { node: Extract<ChatNode, { kind: "notice" }>; actions: ChatActions; scroll: ChatScrollController }) {
   const t = useT();
   const item = node.item;
   const summary = item.completionSummary;
+  if (item.teamInput) return <TeamDelivery input={item.teamInput} text={item.text} createdAt={item.createdAt}/>;
+  const receipt = item.decisionReceipt;
+  if (receipt && isTeamDecision(receipt) && (receipt.outcome === "deny" || receipt.outcome === "allow_once")) {
+    return <div className="team-decision" role="status" data-team-decision={receipt.outcome}>
+      {teamDecisionMessage(receipt.tool, receipt.outcome === "allow_once", t)}
+    </div>;
+  }
+  if (item.code === "team.memory_updated" || item.code === "team.memory") {
+    return <div className="team-decision" role="status">{teamMemoryNote(item.text, t)}</div>;
+  }
   if (item.code === "capability_proxy_audit") return <ChatDisclosure label={t("chat.details")}><pre>{item.text}{"\n"}{item.detail}</pre></ChatDisclosure>;
   // Empty delivery accounting is not a chat result. Keep meaningful records in details.
   if (summary && !summary.mutations && !summary.changed_files && !summary.checks_passed && !summary.checks_failed) return null;
@@ -188,15 +212,19 @@ function ChatTool({ node, loader, actions, scroll }: { node: Extract<ChatNode, {
   const presentSummary = item.name === "present"
     ? t(item.status === "running" ? "present.presenting" : item.status === "done" ? "present.presented" : "present.failed", { count: presentCount })
     : "";
-  const summary = presentSummary || description || subjectOf(item.name, item.args) || item.subject || item.summary || "";
+  const teamTool = teamToolLabel(item.name, t);
+  const declined = declinedTeamTool(item);
+  const recipient = item.name === "message_agent" && typeof args.to === "string" ? args.to : "";
+  const summary = presentSummary || recipient || description || subjectOf(item.name, item.args) || item.subject || item.summary || "";
   const toolKind = classifyTool(item);
   const presentation = toolPresentation(item);
   const Icon = toolKind === "present" ? PackageOpen : { search: Search, web: Globe, shell: Terminal, agent: Users, file: FileText, tool: Wrench }[toolKind];
-  const title = item.name === "web_search" ? t("chat.tool.search") : item.name === "web_fetch" ? t("chat.tool.web")
-    : item.name === "present" ? t("present.toolTitle") : toolKind === "shell" ? shellDisplayName(item) : item.resolvedName || item.name;
+  const title = teamTool || (item.name === "web_search" ? t("chat.tool.search") : item.name === "web_fetch" ? t("chat.tool.web")
+    : item.name === "present" ? t("present.toolTitle") : toolKind === "shell" ? shellDisplayName(item) : item.resolvedName || item.name);
   return <ToolRow icon={<Icon size={14} />} title={title} summary={[summary, summarizeFileDiff(item.fileDiff)].filter(Boolean).join(" · ")}
-    state={presentation.state} dot={presentation.dot} statusLabel={t(presentation.label)}
-    errorSummary={item.error?.trim().split("\n")[0]} beforeToggle={scroll.beforeChange}
+    state={declined ? "stopped" : presentation.state} dot={declined ? "idle" : presentation.dot}
+    statusLabel={t(declined ? "notice.decisionDeny" : presentation.label)}
+    errorSummary={declined ? undefined : item.error?.trim().split("\n")[0]} beforeToggle={scroll.beforeChange}
     inspectLabel={t("chat.details")} inspect={trigger => actions.openDetails(node.key, trigger)}>
     <Suspense fallback={<p role="status">{t("chat.loading")}</p>}><ChatToolBody item={item} loader={loader} /></Suspense>
   </ToolRow>;
@@ -310,11 +338,10 @@ function ChatTurnTail({ node, source, actions, loader, tabId }: { node: Extract<
         onClick={reason || !target || !create ? undefined : () => create(target)}
       ><GitBranch aria-hidden="true" /></button>
     </Tooltip>}
-    {answer!.item.turnUsage && answer!.item.turnUsage.totalTokens > 0 && <TurnUsagePanel usage={answer!.item.turnUsage} />}
-    {(answer!.item.turnDurationMs ?? answer!.item.workDurationMs) != null && <TurnTimePanel
-      durationMs={(answer!.item.turnDurationMs ?? answer!.item.workDurationMs)!}
+    <TurnStatsPanel usage={answer!.item.turnUsage}
+      durationMs={answer!.item.turnDurationMs ?? answer!.item.workDurationMs}
       tokensPerSecond={answer!.item.tokensPerSecond}
-    />}
+    />
     {answer!.item.createdAt != null && <time className="chat-actions__time" dateTime={new Date(answer!.item.createdAt).toISOString()}>{formatMessageClock(answer!.item.createdAt)}</time>}
   </div>}
   </div>;

@@ -4,6 +4,7 @@ import { inboxQueueDrafts, type QueueEditDraft } from "./inboxQueueDrafts";
 import type { InboxQueueRequest, InboxQueueResult } from "./inboxQueueCommands";
 import type { InboxSnapshotLike } from "./composerInboxQueue";
 import type { InboxTarget } from "./pendingFollowup";
+import { onLocalSessionPurged } from "./sessionPurge";
 
 export function useInboxQueueEditor(scope: string, tabId: string, sessionPath: string, apply: (snapshot: InboxSnapshotLike) => unknown, refresh: () => void) {
   const drafts = useSyncExternalStore(inboxQueueDrafts.subscribe, () => inboxQueueDrafts.get(scope));
@@ -16,7 +17,15 @@ export function useInboxQueueEditor(scope: string, tabId: string, sessionPath: s
     owner.current = {};
     gate.current = null;
     setBusy(false);
-    return () => { owner.current = null; gate.current = null; };
+    const unsubscribe = onLocalSessionPurged(ref => {
+      if (sessionPath !== `session-id:${ref.sessionId}`) return;
+      owner.current = null;
+      gate.current = null;
+      setBusy(false);
+      setOpen(false);
+      setNotice("");
+    });
+    return () => { unsubscribe(); owner.current = null; gate.current = null; };
   }, [scope, tabId, sessionPath]);
   // Component lifetime, not just session path: leaving and returning to the
   // same session creates a new editor that an old reply must never clear.

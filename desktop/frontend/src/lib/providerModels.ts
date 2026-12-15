@@ -110,6 +110,19 @@ function normalizedContextWindow(value: unknown): number {
   return Math.min(Math.trunc(parsed), Number.MAX_SAFE_INTEGER);
 }
 
+// Match the desktop host's local-address hint for edited endpoints. The
+// saved provider's requiresKey flag remains authoritative after creation.
+export function providerEndpointAllowsMissingKey(hostname: string): boolean {
+  if (hostname === "localhost" || hostname.endsWith(".localhost")) return true;
+  if (hostname.startsWith("[")) {
+    return hostname === "[::1]" || /^\[(?:f[cd][\da-f]{2}|fe[89ab][\da-f]):/i.test(hostname);
+  }
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(hostname)) return false;
+  const [a, b] = hostname.split(".").map(Number);
+  return a === 127 || a === 10 || (a === 192 && b === 168)
+    || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254);
+}
+
 export function providerRequiresKey(provider: { requiresKey?: boolean; apiKeyEnv?: string }): boolean {
   if (typeof provider.requiresKey === "boolean") return provider.requiresKey;
   return Boolean((provider.apiKeyEnv ?? "").trim());

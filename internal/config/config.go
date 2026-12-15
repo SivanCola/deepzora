@@ -48,7 +48,6 @@ type Config struct {
 	DefaultModel  string              `toml:"default_model"`
 	Language      string              `toml:"language"` // ui/model language tag (e.g. "zh"); empty = auto-detect from $LANG / $DEEPZORA_LANG
 	UI            UIConfig            `toml:"ui"`
-	CLI           CLIConfig           `toml:"cli"`
 	Desktop       DesktopConfig       `toml:"desktop"`
 	Billing       BillingConfig       `toml:"billing"`
 	Telemetry     TelemetryConfig     `toml:"telemetry"`
@@ -246,11 +245,6 @@ type UIConfig struct {
 	CursorShape   string `toml:"cursor_shape"`    // block|underline|bar; empty defaults to bar
 }
 
-// CLIConfig controls user-global native CLI behavior. It is separate from
-// project runtime settings so a repository cannot change the installed
-// binary's update channel.
-type CLIConfig struct{}
-
 // NotificationsConfig controls optional system notifications for CLI chat/run.
 type NotificationsConfig struct {
 	Enabled         bool `toml:"enabled"`
@@ -422,7 +416,10 @@ func (c *Config) DesktopStatusBarStyle() string {
 	}
 }
 
-var defaultDesktopStatusBarItems = []string{
+var defaultDesktopStatusBarItems = []string{"workspace", "context"}
+
+// Accept legacy identifiers and custom metrics independently of the defaults.
+var knownDesktopStatusBarItems = desktopStatusBarItemSet([]string{
 	"model",
 	"workspace",
 	"git_branch",
@@ -439,9 +436,7 @@ var defaultDesktopStatusBarItems = []string{
 	"compact",
 	"cost",
 	"balance",
-}
-
-var knownDesktopStatusBarItems = desktopStatusBarItemSet(defaultDesktopStatusBarItems)
+})
 
 func desktopStatusBarItemSet(items []string) map[string]bool {
 	out := make(map[string]bool, len(items))
@@ -458,7 +453,7 @@ func DefaultDesktopStatusBarItems() []string {
 }
 
 // DesktopStatusBarItems normalizes the ordered visible desktop status bar items.
-// An unset or empty list uses the default full set; explicit non-empty lists
+// An unset or empty list uses compact defaults; explicit non-empty lists
 // preserve user order and omit hidden items.
 func (c *Config) DesktopStatusBarItems() []string {
 	return normalizeDesktopStatusBarItems(c.Desktop.StatusBarItems)
@@ -488,14 +483,6 @@ func (c *Config) DesktopCheckUpdates() bool {
 		return true
 	}
 	return *c.Desktop.CheckUpdates
-}
-
-// CLIUpdateChannel returns the user-global native CLI update channel.
-func (c *Config) CLIUpdateChannel() string {
-	if c == nil {
-		return "stable"
-	}
-	return "stable"
 }
 
 // NormalizeDesktopUpdateChannel admits only the current public update channel.

@@ -15,6 +15,8 @@ const testDir = dirname(fileURLToPath(import.meta.url));
 // Strip comments so declaration parsing never matches prose inside them.
 const styles = readFileSync(resolve(testDir, "../styles.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const composerSource = readFileSync(resolve(testDir, "../components/Composer.tsx"), "utf8");
+const layoutSource = readFileSync(resolve(testDir, "../components/useComposerLayout.ts"), "utf8");
+const draftSource = readFileSync(resolve(testDir, "../components/useComposerDraft.ts"), "utf8");
 
 let passed = 0;
 let failed = 0;
@@ -84,21 +86,21 @@ eq(
 );
 
 ok(
-  /composerAutoOverflow = composerHeight === null && textareaAutoOverflow/.test(composerSource)
+  /composerAutoOverflow = composerHeight === null && textareaAutoOverflow/.test(layoutSource)
     && /composerAutoOverflow \? " composer-card--auto-overflow" : ""/.test(composerSource),
   "Composer wires the auto-overflow modifier to the autosize overflow state",
 );
 ok(
-  /Math\.min\(Math\.floor\(window\.innerHeight \* 0\.3\), 160\)/.test(composerSource),
+  /Math\.min\(Math\.floor\(window\.innerHeight \* 0\.3\), 160\)/.test(layoutSource),
   "hero input JS cap is min(30vh, 160px)",
 );
 ok(
-  /const measureTaRef = useRef<HTMLTextAreaElement>\(null\)/.test(composerSource)
+  /const measureTaRef = useRef<HTMLTextAreaElement>\(null\)/.test(draftSource)
     && /ref=\{measureTaRef\}[\s\S]*?value=\{text\}[\s\S]*?aria-hidden="true"/.test(composerSource),
   "Composer renders a text-synchronized, accessibility-hidden measurement mirror",
 );
 ok(
-  !/\.style\.height\s*=\s*"auto"/.test(composerSource),
+  [composerSource,layoutSource,draftSource].every(source=>!/\.style\.height\s*=\s*"auto"/.test(source)),
   "autosize measurement never collapses the live textarea",
 );
 

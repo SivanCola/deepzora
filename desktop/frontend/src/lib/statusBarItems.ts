@@ -1,3 +1,5 @@
+import type { Translator } from "./i18n";
+
 export const STATUS_BAR_ITEM_IDS = [
   "workspace",
   "cache",
@@ -17,7 +19,7 @@ export const STATUS_BAR_ITEM_IDS = [
 
 export type StatusBarItemId = typeof STATUS_BAR_ITEM_IDS[number];
 
-export const DEFAULT_STATUS_BAR_ITEMS: StatusBarItemId[] = [...STATUS_BAR_ITEM_IDS];
+export const DEFAULT_STATUS_BAR_ITEMS: StatusBarItemId[] = ["workspace", "context"];
 
 const statusBarItemSet = new Set<string>(STATUS_BAR_ITEM_IDS);
 
@@ -36,4 +38,37 @@ export function normalizeStatusBarItems(items: readonly string[] | null | undefi
     seen.add(id);
   }
   return out.length > 0 ? out : removedModel ? ["workspace"] : [...DEFAULT_STATUS_BAR_ITEMS];
+}
+
+export function statusBarItemLabel(id: StatusBarItemId, t: Translator): string {
+  switch (id) {
+    case "workspace":
+      return t("settings.statusBarItem.workspace");
+    case "cache":
+      return t("status.cacheLabel");
+    case "cache_avg":
+      return t("status.cacheAvgLabel");
+    case "session_tokens":
+      return t("status.sessionTokensLabel");
+    case "turn_tokens":
+      return t("status.turnTokensLabel");
+    case "turn_tps":
+      return t("status.tpsLabel");
+    case "turn_output_tokens":
+      return t("status.outputTokensLabel");
+    case "turn_cache_tokens":
+      return t("status.cacheTokensLabel");
+    case "turn_cost":
+      return t("status.turnCostLabel");
+    case "session_turns":
+      return t("status.sessionTurnsLabel");
+    case "context":
+      return t("status.ctxLabel");
+    case "compact":
+      return t("status.compactLabel");
+    case "cost":
+      return t("status.costLabel");
+    case "balance":
+      return t("status.balanceLabel");
+  }
 }

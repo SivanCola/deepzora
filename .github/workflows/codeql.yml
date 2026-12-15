@@ -1,20 +1,11 @@
 name: CodeQL
 
 on:
-  # Docs/release-notes/root-Markdown changes carry no analyzable code; the
-  # weekly cron keeps the full scan cadence regardless.
-  push:
-    branches: ["main"]
-    paths-ignore:
-      - 'docs/**'
-      - 'release-notes/**'
-      - '*.md'
-  pull_request:
-    branches: ["main", "codex/team-port-*"]
-    paths-ignore:
-      - 'docs/**'
-      - 'release-notes/**'
-      - '*.md'
+  workflow_call:
+    inputs:
+      languages:
+        type: string
+        required: true
   schedule:
     - cron: "27 3 * * 1"
 
@@ -30,20 +21,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - language: go
-            build-mode: autobuild
-          - language: javascript-typescript
-            build-mode: none
-          - language: actions
-            build-mode: none
+        language: ${{ fromJSON(inputs.languages || '["go","javascript-typescript","actions"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Initialize CodeQL
         uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
+          build-mode: ${{ matrix.language == 'go' && 'autobuild' || 'none' }}
           config-file: ./.github/codeql/codeql-config.yml
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3

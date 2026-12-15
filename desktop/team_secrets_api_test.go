@@ -1,7 +1,6 @@
 package service
 
 import (
-	"deepzora/internal/config"
 	"deepzora/internal/teamroster"
 	"encoding/json"
 	"strings"
@@ -24,7 +23,7 @@ func TestTeamSecretsRemainUnavailableUntilMaskingIsReady(t *testing.T) {
 }
 
 func TestUserSecretRotationKeepsRetiredSlotsAndExplicitEmptyGrants(t *testing.T) {
-	slots := config.TeamSecretSlots{Dir: t.TempDir()}
+	slots := protectedSlots(t, t.TempDir())
 	roster := teamroster.Roster{}
 	member := roster.AddAgent(teamroster.Agent{Name: "Ada"})
 	book := teamroster.TeamSecretBook{}
@@ -49,6 +48,7 @@ func TestUserSecretRotationKeepsRetiredSlotsAndExplicitEmptyGrants(t *testing.T)
 		t.Fatal("serialized secret value into metadata")
 	}
 	req.Operation = "forget_retired"
+	req.Value = ""
 	req.ConfirmForget = false
 	if err := applyUserTeamSecret(t.Context(), &book, roster, slots, req, slots.Dir+"/intents"); err == nil {
 		t.Fatal("forgot old values without new confirmation")

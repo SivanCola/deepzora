@@ -13,13 +13,14 @@ export interface ProjectTreeSnapshot {
 }
 
 export interface ProjectTopicPageRequest {
+  requestId?: string;
   scope: "global" | "project" | string;
   workspaceRoot?: string;
   cursor?: string;
   limit?: number;
   query?: string;
   timeFilter?: string;
-  sortMode?: "created" | "updated" | string;
+  sortMode?: "created" | "updated" | "recent" | string;
   groupFilter?: "all" | "ungrouped" | "group" | string;
   groupId?: string;
   excludePinned?: boolean;
@@ -76,6 +77,7 @@ export interface SessionCatalogBindings {
   GetProjectTreeSnapshot(): Promise<ProjectTreeSnapshot>;
   GetProjectTreeRuntimeSnapshot?(): Promise<ProjectTreeRuntimeSnapshot>;
   ListProjectTopics(req: ProjectTopicPageRequest): Promise<ProjectTopicPage>;
+  CancelSessionListRead(requestId: string): Promise<void>;
   GetSessionSummary(ref: import("./sessionRef").SessionRef): Promise<ProjectNode>;
   GetSessionCatalogStatus(): Promise<SessionCatalogStatus>;
   RebuildSessionCatalog(): Promise<void>;

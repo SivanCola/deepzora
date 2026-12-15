@@ -642,5 +642,30 @@ await act(async () => {
   await latestCatalog.promise;
 });
 
+// A composer submit can move focus immediately after the portal is shown.
+// Opening the menu must not schedule a second focus that steals that Enter.
+const modelTrigger = document.querySelector<HTMLButtonElement>(".modelsw__trigger")!;
+const composer = document.createElement("textarea");
+document.body.append(composer);
+const scheduleFrame = window.requestAnimationFrame;
+const frames: FrameRequestCallback[] = [];
+window.requestAnimationFrame = callback => frames.push(callback);
+try {
+  await act(async () => {
+    modelTrigger.focus();
+    modelTrigger.click();
+  });
+  const searchInput = document.querySelector<HTMLInputElement>(".modelsw__search-input");
+  if (!searchInput || document.activeElement !== searchInput) throw new Error("model search must focus on first visible placement");
+  composer.focus();
+  await act(async () => {
+    for (const callback of frames.splice(0)) callback(performance.now());
+  });
+  if (document.querySelector(":focus") !== composer) throw new Error("late model menu focus stole composer input");
+} finally {
+  window.requestAnimationFrame = scheduleFrame;
+  composer.remove();
+}
+
 await act(async () => root.unmount());
 console.log(`model switcher refresh: PASS (${Object.keys(providerCatalog.catalogs).length} presets, ${presetBrands.length} brand cases in rail and list)`);

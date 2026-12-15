@@ -13,7 +13,6 @@ func runtimeConfigHostClassification() []configTypeClassification {
 		classifyConfigType[config.UIConfig](configFieldClasses{
 			excluded: "Theme ThemeStyle ShowReasoning ShowTurnUsage CursorShape",
 		}),
-		classifyConfigType[config.CLIConfig](configFieldClasses{excluded: ""}),
 		classifyConfigType[config.TelemetryConfig](configFieldClasses{excluded: "CLIMetrics"}),
 		classifyConfigType[config.NotificationsConfig](configFieldClasses{excluded: "Enabled TurnDone ApprovalRequest AskRequest"}),
 		classifyConfigType[config.StatuslineConfig](configFieldClasses{excluded: "Command"}),

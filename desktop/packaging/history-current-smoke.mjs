@@ -44,6 +44,22 @@ try {
     return false;
   });
   const invoke = (method, args = []) => page.evaluate(({ method, args }) => window.deepzoraDesktop.invoke(method, args), { method, args });
+  // A concurrent reader may be preparing the locator at any page boundary.
+  // Repeat only that lifecycle state, keeping the handle, sequence and cursor.
+  const readReady = async (method, args) => {
+    let page;
+    await waitForSmokeCondition(async () => {
+      page = await invoke(method, args);
+      if (page.status === "preparing") {
+        if (method === "SearchSessionHistoryRead") assert.equal(page.hits.length, 0);
+        if (method === "ReadSessionHistoryWindow") assert.equal(page.messages.length, 0);
+        return false;
+      }
+      assert.equal(page.status, "ready", `${method} returned ${page.status}`);
+      return true;
+    });
+    return page;
+  };
   const build = JSON.parse(readFileSync(join(bundle, "Contents/Resources/build.json"), "utf8"));
   assert.equal(await invoke("Version"), build.version);
   assert.equal(await application.evaluate(({ app }) => app.isPackaged && !process.env.DEEPZORA_DEV), true);
@@ -68,38 +84,23 @@ try {
     assert.equal(await page.locator(".composer__btn--send").isEnabled(), false);
     await composer.fill("");
     const handle = await invoke("BeginSessionHistoryReadForTab", [ticket.tabId]);
-    let newest;
-    await waitForSmokeCondition(async () => {
-      newest = await invoke("ReadSessionHistoryWindow", [handle.id, { anchor: "newest", limit: 32 }]);
-      assert.ok(["preparing", "ready"].includes(newest.status));
-      return newest.status === "ready";
-    });
+    const newest = await readReady("ReadSessionHistoryWindow", [handle.id, { anchor: "newest", limit: 32 }]);
     assert.equal(newest.hasOlder, true);
     assert.equal(newest.messages.length <= 32, true);
-    const outline = await invoke("ReadSessionHistoryOutline", [handle.id, { limit: 128 }]);
-    assert.equal(outline.status, "ready");
+    const outline = await readReady("ReadSessionHistoryOutline", [handle.id, { limit: 128 }]);
     assert.equal(outline.entries.length, 128);
     assert.equal(outline.totalTurns, 140);
     const target = outline.entries[3];
-    const location = await invoke("LocateSessionHistoryMessage", [handle.id, target.messageId, outline.snapshotSequence]);
-    assert.equal(location.status, "ready");
-    const located = await invoke("ReadSessionHistoryWindow", [handle.id, { anchor: "cursor", cursor: location.cursor, limit: 2, generation: outline.generation, snapshotSequence: outline.snapshotSequence }]);
-    assert.equal(located.status, "ready");
+    const location = await readReady("LocateSessionHistoryMessage", [handle.id, target.messageId, outline.snapshotSequence]);
+    const located = await readReady("ReadSessionHistoryWindow", [handle.id, { anchor: "cursor", cursor: location.cursor, limit: 2, generation: outline.generation, snapshotSequence: outline.snapshotSequence }]);
     assert.equal(located.messages.at(-1).messageId, target.messageId);
-    let search;
-    await waitForSmokeCondition(async () => {
-      search = await invoke("SearchSessionHistoryRead", [handle.id, `CURRENT_${fixture.kind}_USER_`, "", 2]);
-      assert.ok(["preparing", "ready"].includes(search.status));
-      if (search.status === "preparing") assert.equal(search.hits.length, 0);
-      return search.status === "ready";
-    });
+    const search = await readReady("SearchSessionHistoryRead", [handle.id, `CURRENT_${fixture.kind}_USER_`, "", 2]);
     assert.equal(search.hits.length, 2);
     assert.equal(search.hasMore, true);
     assert.equal(search.hits[0].preview, `CURRENT_${fixture.kind}_USER_139`);
-    const searchLocation = await invoke("LocateSessionHistoryMessage", [handle.id, search.hits[0].messageId, search.snapshotSequence]);
-    assert.equal(searchLocation.status, "ready");
-    const nextSearch = await invoke("SearchSessionHistoryRead", [handle.id, `CURRENT_${fixture.kind}_USER_`, search.nextCursor, 2]);
-    assert.equal(nextSearch.status, "ready");
+    const searchLocation = await readReady("LocateSessionHistoryMessage", [handle.id, search.hits[0].messageId, search.snapshotSequence]);
+    assert.equal(searchLocation.messageId, search.hits[0].messageId);
+    const nextSearch = await readReady("SearchSessionHistoryRead", [handle.id, `CURRENT_${fixture.kind}_USER_`, search.nextCursor, 2]);
     assert.equal(nextSearch.hits[0].preview, `CURRENT_${fixture.kind}_USER_137`);
     const ref = newest.messages.find(message => message.contentRef)?.contentRef;
     assert.ok(ref);
@@ -115,7 +116,7 @@ try {
     await invoke("ReleaseSessionHistoryRead", [handle.id]);
     await assert.rejects(invoke("ReadSessionHistoryContent", [handle.id, ref, 0]));
     const reopen = await invoke("BeginSessionHistoryReadForTab", [ticket.tabId]);
-    assert.equal((await invoke("ReadSessionHistoryWindow", [reopen.id, { anchor: "newest", limit: 2 }])).status, "ready");
+    await readReady("ReadSessionHistoryWindow", [reopen.id, { anchor: "newest", limit: 2 }]);
     await assert.rejects(invoke("ReadSessionHistoryContent", [handle.id, ref, 0]));
     await invoke("ReleaseSessionHistoryRead", [reopen.id]);
     await waitForSmokeCondition(async () => (await invoke("ListTabs")).find(tab => tab.id === ticket.tabId)?.runtime?.phase === "lease_blocked");

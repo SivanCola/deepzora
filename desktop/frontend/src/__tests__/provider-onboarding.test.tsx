@@ -16,9 +16,11 @@ assert.doesNotMatch(render([{...provider,keySet:true}],false), /provider-onboard
 assert.doesNotMatch(render([provider]), /class="provider-catalog"/);
 assert.match(render([provider]), /My connection/);
 assert.doesNotMatch(render([provider]), /完成配置，开始对话|Finish setup and start a conversation/);
-assert.match(render([{...provider,keySet:true}]), /完成配置，开始对话|Finish setup and start a conversation/);
+assert.doesNotMatch(render([{...provider,keySet:true}]), /完成配置，开始对话|Finish setup and start a conversation/);
+assert.match(render([{...provider,keySet:true}]), /验证连接|Verify connection/);
+assert.match(render([{...provider,keySet:true}]), /尚未验证|Not verified/);
 assert.match(render([{...provider,keySet:true}]), /provider-onboarding-footer/);
-assert.match(render([{...provider,keySet:true}]), /将使用 model 开始对话|Start a conversation with model/);
+assert.match(render([{...provider,keySet:true}]), /model/);
 assert.match(render([{...provider,keySet:true}]), /API Key 已保存|API Key saved/);
 assert.doesNotMatch(render([{...provider,keySet:true}]), /模型服务已配置，将使用它|Your model service is configured/);
 assert.doesNotMatch(render([{...provider,keySet:true,models:[]}]), /完成配置，开始对话|Finish setup and start a conversation/);

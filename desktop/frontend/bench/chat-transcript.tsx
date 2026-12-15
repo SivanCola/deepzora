@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Transcript } from "../src/components/Transcript";
-import { LocaleProvider } from "../src/lib/i18n";
+import { LocaleProvider, normalizeLangPref, useI18n } from "../src/lib/i18n";
 import { ToastProvider } from "../src/lib/toast";
 import { getMarkdownWorkerClient } from "../src/lib/markdownWorkerClient";
 import { Composer } from "../src/components/Composer";
@@ -49,6 +49,10 @@ function weatherTurn(): Item[] {
 }
 declare global { interface Window { chatFixture: { steer(order: "record-first" | "event-first", count: number): void; unappliedSteer(order: "record-first" | "event-first", count: number): void; maintenance(stage: "start" | "refresh" | "completed" | "unknown"): void; authored(): void; toolAliasRegression(): void; backgroundLaunch(): void; backgroundOutputHistory(): void; weather(): void; replace(count: number): void; reset(count: number): void; older(): void; tick(index: number): void; settle(): void; switchSession(): void; prepend(): void; ready: number; pending(): number } } }
 function Fixture() {
+  const { setPref } = useI18n();
+  useLayoutEffect(() => {
+    setPref(normalizeLangPref(new URLSearchParams(window.location.search).get("lang")));
+  }, [setPref]);
   const [items, setItems] = useState(() => new URLSearchParams(window.location.search).has("deliverables") ? weatherTurn() : makeTurns(20));
   const [session, setSession] = useState(0);
   const [running, setRunning] = useState(false);

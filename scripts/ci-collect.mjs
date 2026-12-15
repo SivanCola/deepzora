@@ -24,21 +24,30 @@ writeFileSync(path.join(output, "run.json"), JSON.stringify(run, null, 2));
 writeFileSync(path.join(output, "jobs.json"), JSON.stringify(jobs, null, 2));
 writeFileSync(path.join(output, "jobs-all-attempts.json"), JSON.stringify(history, null, 2));
 // Parse only the small needs subset of our workflow; no YAML expressions execute.
-const workflow = options.workflow ? readFileSync(options.workflow, "utf8")
-  : api(`contents/.github/workflows/ci.yml?ref=${run.head_sha}`, ["-H", "Accept: application/vnd.github.raw+json"]);
-writeFileSync(path.join(output, "ci.yml"), workflow);
-const dependencies = {};
-for (const [, name, body] of workflow.matchAll(/^  ([\w-]+):\n([\s\S]*?)(?=^  [\w-]+:|$(?![\s\S]))/gm)) {
-  const needs = body.match(/^    needs:\s*(\[[^\]]*\]|[^\n]+)/m)?.[1] ?? "";
-  dependencies[name] = needs.replace(/[\[\]]/g, "").split(",").map(value => value.trim()).filter(Boolean);
-  const displayName = body.match(/^    name: ([^\n]+)$/m)?.[1];
-  if (displayName && !displayName.includes("${{")) dependencies[displayName] = dependencies[name];
+function readWorkflow(file) {
+  const source = options.workflow ? readFileSync(file === "ci.yml" ? options.workflow : path.join(path.dirname(options.workflow), file), "utf8")
+    : api(`contents/.github/workflows/${file}?ref=${run.head_sha}`, ["-H", "Accept: application/vnd.github.raw+json"]);
+  writeFileSync(path.join(output, file), source);
+  return source;
 }
+const workflow = readWorkflow("ci.yml");
+const dependencies = {};
+function addJobs(source, prefix = "") {
+  for (const [, name, body] of source.matchAll(/^  ([\w-]+):\n([\s\S]*?)(?=^  [\w-]+:|$(?![\s\S]))/gm)) {
+    const needs = body.match(/^    needs:\s*(\[[^\]]*\]|[^\n]+)/m)?.[1] ?? "";
+    const parents = needs.replace(/[\[\]]/g, "").split(",").map(value => value.trim()).filter(Boolean);
+    dependencies[prefix + name] = prefix && !parents.length ? dependencies.checks : parents.map(value => prefix + value);
+    const displayName = body.match(/^    name: ([^\n]+)$/m)?.[1];
+    if (displayName && !displayName.includes("${{")) dependencies[prefix + displayName] = dependencies[prefix + name];
+  }
+}
+addJobs(workflow);
+if (workflow.includes("uses: ./.github/workflows/ci-checks.yml")) addJobs(readWorkflow("ci-checks.yml"), "checks / ");
 const report = timingReport(run, jobs, { dependencies, historyJobs: history.jobs });
 let markdown = timingMarkdown(report);
 const warnings = [];
 const logFlags = execFileSync("gh", ["api", "--help"], { encoding: "utf8" }).includes("--allow-escape-sequences") ? ["--allow-escape-sequences"] : [];
-for (const job of jobs.jobs.filter(job => /^(desktop-go|windows-root)/.test(job.name) && job.completed_at && job.conclusion !== "skipped")) {
+for (const job of jobs.jobs.filter(job => /^(?:checks \/ )?(desktop-go|windows-root)/.test(job.name) && job.completed_at && job.conclusion !== "skipped")) {
   try {
     const log = api(`actions/jobs/${job.id}/logs`, logFlags);
     writeFileSync(path.join(output, `${job.id}.log`), log);
@@ -50,7 +59,7 @@ for (const job of jobs.jobs.filter(job => /^(desktop-go|windows-root)/.test(job.
     for (const row of timings.packages) markdown += `| ${row.package} | ${row.seconds ?? "unknown"} | ${row.testProcessSeconds ?? "unknown"} | ${row.postResultSeconds ?? "unknown"} |\n`;
   } catch (error) { warnings.push(`${job.name}: ${error.message}`); }
 }
-if (jobs.jobs.some(job => /^windows-root(?: \(|$)/.test(job.name) && job.conclusion !== "skipped")) {
+if (jobs.jobs.some(job => /^(?:checks \/ )?windows-root(?: \(|$)/.test(job.name) && job.conclusion !== "skipped")) {
   try {
     const directory = path.join(output, "windows-root");
     execFileSync("gh", ["run", "download", String(run.id), "--repo", repository,

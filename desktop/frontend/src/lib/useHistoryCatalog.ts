@@ -15,6 +15,7 @@ export function useHistoryCatalog({ isTrash, suppliedSessions, scope, status, ti
   const [view, setView] = useState(emptyView);
   const viewRef = useRef(view); viewRef.current = view;
   const generation = useRef(0);
+  const activeReads = useRef(new Set<string>());
   const pending = useRef<number | null>(null);
   const refreshPending = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -37,6 +38,15 @@ export function useHistoryCatalog({ isTrash, suppliedSessions, scope, status, ti
     let page: HistorySessionPage | null = null;
     let body: HistorySearchPage | null = null;
     let replace = !append;
+    // The metadata list and full-text search run together, but each page
+    // (including retries) owns one cancellable host request.
+    const read = async <T,>(load: (requestId: string) => Promise<T>) => {
+      if (seq !== generation.current) throw new Error("Obsolete history request");
+      const requestId = crypto.randomUUID();
+      activeReads.current.add(requestId);
+      try { return await load(requestId); }
+      finally { activeReads.current.delete(requestId); }
+    };
     const releaseStaged = () => {
       if (page?.snapshotId && page.snapshotId !== ids.current.sessions) releaseReadSnapshot(page.snapshotId);
       if (body?.snapshotId && body.snapshotId !== ids.current.search) releaseReadSnapshot(body.snapshotId);
@@ -48,10 +58,10 @@ export function useHistoryCatalog({ isTrash, suppliedSessions, scope, status, ti
         // successful sibling if the other request fails.
         const results = await Promise.allSettled([
           replace || before.sessionCursor ? loadProjectTreePageWindow<SessionMeta, HistorySessionPage>(replace ? "" : before.sessionCursor, replace ? desired.sessions : 50, async (cursor, limit) => {
-            const result = await app.ListHistorySessions({ ...base, cursor, limit }); assertReadPage(result); return result;
+            const result = await read(requestId => app.ListHistorySessions({ ...base, cursor, limit, requestId })); assertReadPage(result); return result;
           }, desired.sessions, false) : Promise.resolve(null),
           query.trim() && (replace || before.searchCursor) ? loadProjectTreePageWindow<HistorySearchHit, HistorySearchPage>(replace ? "" : before.searchCursor, replace ? desired.search : 50, async (cursor, limit) => {
-            const result = await app.SearchHistoryContent({ ...base, cursor, limit, kinds: [], toolName: "" }); assertReadPage(result); return result;
+            const result = await read(requestId => app.SearchHistoryContent({ ...base, cursor, limit, kinds: [], toolName: "", requestId })); assertReadPage(result); return result;
           }, desired.search, false) : Promise.resolve(null),
         ]);
         page = results[0].status === "fulfilled" ? results[0].value : null;
@@ -59,6 +69,7 @@ export function useHistoryCatalog({ isTrash, suppliedSessions, scope, status, ti
         const failure = results.find((result) => result.status === "rejected");
         if (!failure || failure.status !== "rejected") break;
         releaseStaged(); page = null; body = null;
+        if (seq !== generation.current) return;
         if (attempt === 1 || !isStaleRead(failure.reason)) throw failure.reason;
         replace = true;
       }
@@ -94,6 +105,7 @@ export function useHistoryCatalog({ isTrash, suppliedSessions, scope, status, ti
   useLayoutEffect(() => {
     identityRef.current = identity;
     const seq = ++generation.current;
+    const requests = activeReads.current;
     releaseReadSnapshot(ids.current.sessions); releaseReadSnapshot(ids.current.search);
     ids.current = { sessions: "", search: "" };
     windowSize.current = { sessions: 50, search: 50 };
@@ -101,6 +113,8 @@ export function useHistoryCatalog({ isTrash, suppliedSessions, scope, status, ti
     const initial = !isTrash && desktopHost().kind !== "none" ? setTimeout(() => { void fetchPage(false, seq); }, query.trim() ? 200 : 0) : undefined;
     return () => {
       clearTimeout(initial); ++generation.current;
+      for (const id of requests) void app.CancelSessionListRead?.(id).catch(() => {});
+      requests.clear();
       if (timer.current !== undefined) clearTimeout(timer.current); timer.current = undefined;
     };
   }, [fetchPage, identity, isTrash, query]);

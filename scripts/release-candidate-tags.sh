@@ -12,6 +12,10 @@ operation="$2"
 version="$3"
 source_sha="$4"
 remote="${RELEASE_REMOTE:-origin}"
+if [[ "$version" = 0.0.11 || "$version" = 0.0.12 ]]; then
+	echo "v$version is reserved for an existing Desktop-only release" >&2
+	exit 1
+fi
 tags=("v$version" "npm-v$version" "desktop-v$version")
 refs=()
 for tag in "${tags[@]}"; do refs+=("refs/tags/$tag" "refs/tags/$tag^{}"); done
@@ -24,14 +28,18 @@ observe() {
 		oid="$(awk -v ref="refs/tags/$tag" '$2 == ref { print $1 }' <<<"$listing")"
 		peeled="$(awk -v ref="refs/tags/$tag^{}" '$2 == ref { print $1 }' <<<"$listing")"
 		if [ -n "$oid" ]; then
+			if [ -n "$peeled" ]; then
+				echo "release tag must point directly to a commit: $tag" >&2
+				return 1
+			fi
 			present=$((present + 1))
-			test "${peeled:-$oid}" = "$source_sha" || {
+			test "$oid" = "$source_sha" || {
 				echo "release tag content conflict: $tag" >&2
 				return 1
 			}
 		fi
 	done
-	if [ "$present" -ne 0 ] && [ "$present" -ne 3 ]; then
+	if [ "$present" -ne 0 ] && [ "$present" -ne "${#tags[@]}" ]; then
 		echo "partial release tag identity; refusing to create or move tags" >&2
 		return 1
 	fi
@@ -49,6 +57,6 @@ if [ "$stage" = activate ] && [ "$present" -eq 0 ]; then
 		"$source_sha:refs/tags/${tags[1]}" \
 		"$source_sha:refs/tags/${tags[2]}"
 	observe
-	test "$present" -eq 3
+	test "$present" -eq "${#tags[@]}"
 fi
 echo "release tag identity verified: stage=$stage operation=$operation present=$present sha=$source_sha"

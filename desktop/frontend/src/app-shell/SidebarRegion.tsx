@@ -28,6 +28,7 @@ export type SidebarRegionProps = {
   onOpenAutomation: () => void;
   onOpenSettings: (tab: SettingsTab) => void;
   onOpenTeamAgent?: (id:string)=>void;
+  onCreateTeamAgent?: () => void;
   onOpenTeamGroup?: (id:string)=>void;
   activeTeamGroup?:string;
 };
@@ -49,10 +50,16 @@ export function SidebarRegion(props: SidebarRegionProps) {
           </button>
         </div>
         <section className="sidebar__section sidebar__section--projects">
-          {props.onOpenTeamAgent&&props.onOpenTeamGroup&&<Suspense fallback={null}><TeamSidebar activeSessionPath={props.projectTree.activeSessionPath} activeGroup={props.activeTeamGroup} onOpenAgent={props.onOpenTeamAgent} onOpenGroup={props.onOpenTeamGroup} onManage={()=>props.onOpenSettings("team")}/></Suspense>}
           <Suspense fallback={<div className="project-tree__empty project-tree__empty--subtle" role="status">{t("projectTree.loadingProjects")}</div>}>
             <ProjectTree {...props.projectTree} />
           </Suspense>
+          {props.onOpenTeamAgent && props.onOpenTeamGroup && (
+            <Suspense fallback={null}>
+              <TeamSidebar activeSessionPath={props.projectTree.activeSessionPath} activeGroup={props.activeTeamGroup}
+                onOpenAgent={props.onOpenTeamAgent} onOpenGroup={props.onOpenTeamGroup}
+                onCreate={props.onCreateTeamAgent} onManage={() => props.onOpenSettings("team")} />
+            </Suspense>
+          )}
         </section>
         <nav className="sidebar__nav sidebar__nav--footer">
           <div className="sidebar__utility-row" aria-label={t("sidebar.utilityActions")}>

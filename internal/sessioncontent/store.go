@@ -58,7 +58,10 @@ type integrityIndex struct {
 // Store is a process-independent content-addressed object store. Publishing is
 // no-overwrite: concurrent writers of the same digest converge on one object.
 type Store struct {
-	root string
+	root    string
+	owner   *objectOwner
+	staging *draftLeases
+	inFork  bool
 }
 
 // ObjectWitness is a process-local observation of an immutable object. It is
@@ -100,6 +103,9 @@ func (s *Store) Put(ctx context.Context, r io.Reader, meta Metadata) (Ref, error
 	}
 	if err := ctx.Err(); err != nil {
 		return Ref{}, err
+	}
+	if s.owner != nil && s.owner.info == nil {
+		return Ref{}, errors.New("session content: unavailable owner")
 	}
 	tmpDir := filepath.Join(s.root, ".tmp")
 	if err := os.MkdirAll(tmpDir, 0o700); err != nil {
@@ -148,6 +154,13 @@ func (s *Store) Put(ctx context.Context, r io.Reader, meta Metadata) (Ref, error
 	}
 	indexSum := sha256.Sum256(indexBytes)
 	ref.IndexDigest = hex.EncodeToString(indexSum[:])
+	if !s.inFork {
+		release, err := s.beginPublication(ctx, ref.Digest)
+		if err != nil {
+			return Ref{}, err
+		}
+		defer release()
+	}
 	dest := s.objectPath(ref.Digest)
 	if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
 		return Ref{}, fmt.Errorf("create session content object directory: %w", err)
@@ -171,7 +184,7 @@ func (s *Store) Open(ctx context.Context, ref Ref) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := s.verifyOpenFile(ctx, f, ref); err != nil {
+	if _, err := s.verifyOpenFile(ctx, f, ref); err != nil {
 		_ = f.Close()
 		return nil, err
 	}
@@ -186,12 +199,19 @@ func (s *Store) Open(ctx context.Context, ref Ref) (*os.File, error) {
 // the object. It is the explicit integrity boundary used by import/export and
 // diagnostics.
 func (s *Store) Verify(ctx context.Context, ref Ref) error {
+	_, err := s.verifiedDigest(ctx, ref)
+	return err
+}
+
+// Return the digest computed from the stored bytes. Callers that need an
+// ownership or lease name must not use the input's digest as a file name.
+func (s *Store) verifiedDigest(ctx context.Context, ref Ref) (string, error) {
 	if err := validateRef(ref); err != nil {
-		return err
+		return "", err
 	}
 	f, err := s.openRaw(ref)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer f.Close()
 	return s.verifyOpenFile(ctx, f, ref)
@@ -252,7 +272,7 @@ func (s *Store) ReadRange(ctx context.Context, ref Ref, offset, length int64) ([
 	}
 	defer f.Close()
 	if ref.IndexDigest == "" {
-		if err := s.verifyOpenFile(ctx, f, ref); err != nil {
+		if _, err := s.verifyOpenFile(ctx, f, ref); err != nil {
 			return nil, err
 		}
 	} else if err := s.verifyRange(ctx, f, ref, offset, length); err != nil {
@@ -297,24 +317,24 @@ func (s *Store) openRaw(ref Ref) (*os.File, error) {
 	return f, nil
 }
 
-func (s *Store) verifyOpenFile(ctx context.Context, f *os.File, ref Ref) error {
+func (s *Store) verifyOpenFile(ctx context.Context, f *os.File, ref Ref) (string, error) {
 	if ref.IndexDigest != "" {
 		if _, err := s.readIndex(ctx, ref); err != nil {
-			return err
+			return "", err
 		}
 	}
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
-		return err
+		return "", err
 	}
 	digest := sha256.New()
 	if _, err := copyWithContext(ctx, digest, f); err != nil {
-		return fmt.Errorf("verify session content %s: %w", ref.Digest, err)
+		return "", fmt.Errorf("verify session content %s: %w", ref.Digest, err)
 	}
 	got := hex.EncodeToString(digest.Sum(nil))
 	if got != ref.Digest {
-		return fmt.Errorf("session content %s failed SHA-256 verification: got %s", ref.Digest, got)
+		return "", fmt.Errorf("session content %s failed SHA-256 verification: got %s", ref.Digest, got)
 	}
-	return nil
+	return got, nil
 }
 
 func validateRef(ref Ref) error {

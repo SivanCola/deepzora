@@ -2,6 +2,16 @@
 
 > GitHub Issue: https://github.com/SivanCola/deepzora/issues/3185
 
+## 当前桌面端行为
+
+输入 `#` 可引用当前工作区里的历史会话。继续在对话输入框中键入关键词，方向键切换候选，Page Up 和 Page Down 翻页，Enter 选中，Esc 保留原来的文字。通过 `@past:chats` 进入时，焦点转到独立搜索框，支持多词查询。返回文件列表后，焦点回到对话输入框。
+
+每次打开面板，`ListSessionReferencesForTarget` 根据发起请求的标签和会话读取当前工作区的元数据。当前会话、已归档或删除的记录、团队私聊和其他工作区的记录均不参与匹配。输入关键词后按标题和摘要筛选，按最近活动时间排序，每页最多挂载 50 条。搜索和悬停预览均不加载会话正文。
+
+关闭、切换应用内标签或替换草稿会取消正在进行的读取。迟到的结果不能覆盖新的候选。界面分别提示无历史、无匹配、部分记录不可读和读取失败。重试保留检索词。
+
+实现入口包括 [桌面服务](../desktop/session_references.go)、[查询状态](../desktop/frontend/src/lib/useSessionReferences.ts) 和 [引用面板](../desktop/frontend/src/components/SessionReferencePicker.tsx)。下方保留早期设计及示例代码供追溯。
+
 ## 1. 功能需求
 
 在当前会话中使用 `@` 引用其他会话的聊天记录作为内容发送给 AI。

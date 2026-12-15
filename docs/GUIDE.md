@@ -17,6 +17,7 @@ Provider model capability metadata is documented in
 - [Configuration](#configuration)
 - [Billing and display currency](./BILLING.md)
 - [CLI reference](./CLI.md)
+- [Team quick start — create members, open a group and share memory](./TEAM.md#quick-start)
 - [Environment variables](#environment-variables)
 - [Configuration paths](./CONFIG_PATHS.md)
 - [Reasoning language](./REASONING_LANGUAGE.md)
@@ -376,6 +377,12 @@ traditional terminal cursor or `underline` for a lower-profile cursor. This
 setting does not change desktop or web text fields.
 
 ### Desktop GUI
+
+- **Recent** lists up to ten sessions by last activity in the current project, including grouped sessions. You can switch workspaces here. Pins and manual ordering in the project tree stay intact.
+- **Pending** shows sessions across workspaces that need confirmation or verification, are paused or have an error. Select a row to open its session. Use the arrow keys to browse and `Esc` to close the list. Team approvals also appear in the Team section.
+- Open **More session actions** (…) in the title bar for the session summary. If the session has content, you can copy it or export Markdown, JSON, PDF, an image or diagnostics.
+- Completed processes start collapsed with any failed calls counted in the summary. Long processes have a second **Collapse process** button at the end. Select the usage or duration below an answer to inspect the recorded model, tokens, time and speed together.
+- Permissions and model selection stay in the composer. Open [**Session options**](COMPOSER_CONTROLS.md#controls) for the agent preset and any reasoning effort choices the model supports.
 
 The Desktop Todo shelf derives its label from both `todo_write` and the owning
 tab's runtime: active work is **In progress**, an approval or question is

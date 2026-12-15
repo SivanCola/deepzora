@@ -13,7 +13,7 @@ test("shared Web changes exercise CLI, service, frontend and real browser checks
   }
 });
 import { pathToFileURL } from "node:url";
-import { changedFiles, classifyPaths } from "./ci-paths.mjs";
+import { changedFiles, classifyEvent, classifyPaths } from "./ci-paths.mjs";
 
 test("shared application service inputs also validate root CLI consumers", () => {
   for (const path of ["desktop/app.go", "desktop/go.mod", "desktop/go.sum", "desktop/internal/hostrpc/server.go"]) {
@@ -25,11 +25,18 @@ test("shared application service inputs also validate root CLI consumers", () =>
 });
 
 test("explicit documentation skips build surfaces", () => {
-  for (const path of ["README.md", "docs/guide.md", "desktop/AGENTS.md", "desktop/README.md", "desktop/electron/README.md"]) {
-    const { flags, unknown } = classifyPaths([path]);
+  for (const path of ["README.md", "docs/guide.md", "desktop/AGENTS.md", "desktop/README.md", "desktop/electron/README.md",
+    "desktop/frontend/src/components/harness-chat/README.md", "internal/shellrun/README.md", "tools/pathidentityprobe/README.md", "website/README.md"]) {
+    const { flags, unknown, validation } = classifyEvent([path]);
     assert.equal(flags.desktop, false, path);
     assert.equal(flags.memory, false, path);
+    assert.equal(validation.checks || validation.website, false, path);
     assert.deepEqual(unknown, [], path);
+  }
+  assert.equal(classifyEvent(["website/README.md", "website/build.mjs"]).validation.website, true);
+  for (const path of ["internal/guardian/guardian_policy.md", "internal/skill/builtincontent/deepzora-guide/SKILL.md",
+    "desktop/frontend/public/provider-icons/SOURCE.md"]) {
+    assert.equal(classifyEvent([path]).validation.checks, true, path);
   }
 });
 
@@ -153,8 +160,8 @@ test("shared Node runtime changes validate every frontend artifact surface", () 
 test("release notes and full events are deterministic", () => {
   assert.equal(classifyPaths(["release-notes/v1.md"]).flags.notes_only, true);
   const notesPush = classifyPaths(["release-notes/v1.md"], { full: true }).flags;
-  assert.equal(notesPush.notes_only, true);
-  assert.equal(notesPush.desktop, false);
+  assert.equal(notesPush.notes_only, false);
+  assert.equal(notesPush.desktop, true);
   assert.equal(classifyPaths([]).flags.desktop, false);
   const full = classifyPaths([], { full: true }).flags;
   assert.equal(full.notes_only, false);
@@ -250,6 +257,11 @@ test("CLI writes GitHub output and module import stays side-effect free", t => {
 });
 
 test("host bridges and CI execution infrastructure require native validation", () => {
+  for (const source of ["lib/webTransport.ts", "lib/desktopHost.ts", "lib/browserHost.ts",
+    "lib/sessionReaderBridge.ts", "app-runtime/desktopBridgeAdapter.ts"]) {
+    const { validation } = classifyEvent(["desktop/frontend/src/" + source]);
+    assert.ok(validation.desktop.browser && validation.desktop.native, source);
+  }
   for (const file of ["desktop/frontend/src/generated/desktopContract.generated.ts", "desktop/frontend/src/lib/bridge.ts", "desktop/frontend/src/lib/bridgeBenchFixtures.ts", "desktop/frontend/src/lib/hostEvents.ts", "desktop/frontend/src/lib/hostRecoverySteer.ts", "desktop/frontend/src/custom/features/heartbeat/heartbeat.bridge.ts", ".github/actions/go-build-cache/action.yml", "scripts/ci-collect.mjs", "scripts/ci-plan.mjs", "scripts/ci-windows-root.mjs"]) {
     const { plan } = classifyPaths([file]);
     assert.equal(plan.native, true, file);
@@ -279,21 +291,137 @@ test("CI routing changes exercise their owning workflow surfaces", () => {
 
 test("release control changes run focused contracts without selecting product suites", () => {
   for (const path of [
+    ".github/workflows/release.yml",
+    ".github/workflows/release-npm.yml",
+    ".goreleaser.yaml",
+    "npm/deepzora/bin/deepzora.js",
+    "npm/publish-candidate.mjs",
+    "scripts/build-release-cli-candidate.mjs",
+    "scripts/publish-homebrew-cask.mjs",
+    "scripts/finalize-npm-official-release.mjs",
+    "scripts/resolve-cli-release.sh",
     ".github/workflows/release-candidate.yml",
     ".github/workflows/release-candidate-verify.yml",
     ".github/workflows/release-promote.yml",
     "scripts/release-candidate.mjs",
+    "scripts/fixtures/desktop-release.mjs",
     "scripts/reconcile-release-publication.sh",
     "scripts/reconcile-release-publication.test.mjs",
     "scripts/check-release-public-access.sh",
     "scripts/validate-release-control-plane.sh",
     "scripts/verify-release-artifact-archive.mjs",
     "scripts/desktop-release-artifacts.test.mjs",
-    "npm/publish-candidate.mjs",
+    "scripts/resolve-desktop-release.sh",
+    "scripts/validate-stable-candidate.sh",
+    "scripts/github-release-bootstrap.mjs",
+    "scripts/verify-release-push-ci.sh",
+    "scripts/verify-desktop-release-manifest-assets.sh",
+    "scripts/compare-desktop-release-versions.sh",
+    "scripts/sign-certum.ps1",
+    ".github/release-signing.yml",
+    ".github/workflows/apple-notary-log.yml",
+    "scripts/publish-github-update-pointer.mjs",
+    "scripts/publish-desktop-github-release.sh",
   ]) {
     const flags = classifyPaths([path]).flags;
     assert.equal(flags.release_control, true, path);
     assert.equal(flags.code, false, path);
     assert.equal(flags.desktop, false, path);
   }
+});
+
+test("CodeQL selects only relevant languages, and retains all for ambiguous changes", () => {
+  const all = ["go", "javascript-typescript", "actions"];
+  const routes = [
+    [["website/public/app.js", "website/src/page.mjs", "website/public/styles.css"], ["javascript-typescript"]],
+    [["website/public/styles.css"], []],
+    [["README.md", "docs/CI_BASELINE.md"], []],
+    [["desktop/frontend/src/styles.css"], []],
+    [["desktop/frontend/src/components/Panel.tsx"], ["javascript-typescript"]],
+    [["desktop/electron/src/preload.ts"], ["javascript-typescript"]],
+    [["internal/team/main.go", "go.sum"], ["go"]],
+    [["desktop/go.mod"], ["go"]],
+    [[".github/workflows/release-desktop.yml"], ["actions"]],
+    [["website/public/app.js", ".github/workflows/website.yml"], ["javascript-typescript", "actions"]],
+    [["internal/agent/loop.go", "desktop/frontend/src/App.tsx"], ["go", "javascript-typescript"]],
+    [["desktop/frontend/src/styles.css", "unexpected/other"], all],
+    [[".github/workflows/codeql.yml"], all],
+    [["scripts/ci-paths.mjs"], all],
+    [[], all],
+  ];
+  for (const mode of ["push", "pull_request"]) {
+    for (const [paths, expected] of routes) {
+      assert.deepEqual(classifyEvent(paths, { mode }).validation.languages, expected, String(paths));
+    }
+  }
+});
+
+test("lightweight changes cannot suppress embedded docs, release qualification or mixed ownership", () => {
+  for (const file of ["docs/embed.go", "docs/GUIDE.md", "docs/CLI.zh-CN.md", "release-notes/embed.go"]) {
+    const { validation } = classifyEvent([file]);
+    assert.equal(validation.code && validation.desktop.native, true, file);
+  }
+  for (const file of ["docs/CI_BASELINE.md", "README.md", "website/public/app.js"]) {
+    assert.equal(classifyEvent([file], { mode: "push" }).validation.checks, false);
+  }
+  const release = classifyEvent(["website/release.mjs"]).validation;
+  assert.equal(release.website && release.contracts, true);
+  const mixed = classifyEvent(["website/public/app.js", "internal/agent/main.go"]).validation;
+  assert.equal(mixed.website && mixed.code && mixed.desktop.native, true);
+  const notes = ["release-notes/releases.json"];
+  assert.equal(classifyEvent(notes).validation.checks, false);
+  assert.equal(classifyEvent(notes).validation.notes, true);
+  for (const plan of [
+    classifyEvent(notes, { mode: "push" }), classifyEvent(notes, { full: true }),
+    classifyEvent([], { mode: "push" }), classifyEvent(["unknown/input"]),
+  ]) {
+    const { code, contracts, lint, desktop, languages, website, notes } = plan.validation;
+    assert.ok(code && contracts && lint && desktop.native && website && notes);
+    assert.equal(languages.length, 3);
+  }
+});
+
+test("an unavailable diff falls back to complete checks in CI, including all CodeQL languages", () => {
+  const output = execFileSync(process.execPath, ["scripts/ci-paths.mjs", "--ci", "--mode", "push", "--base", "0".repeat(40)],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const plan = JSON.parse(output.split("\n").find(line => line.startsWith("plan=")).slice(5));
+  assert.equal(plan.code && plan.checks && plan.desktop.native && plan.website, true);
+  assert.equal(plan.languages.length, 3);
+});
+
+test("every tracked Go, JS/TS and workflow source has an owner and a matching security scan", () => {
+  const paths = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8", maxBuffer: 16 * 1024 ** 2 }).split("\0");
+  for (const file of paths.filter(Boolean)) {
+    const go = /(?:\.go|(?:^|\/)go\.(?:mod|sum))$/.test(file);
+    const js = /\.[cm]?[jt]sx?$/i.test(file);
+    const actions = /^\.github\/(?:actions|workflows)\/.*\.ya?ml$/.test(file);
+    if (!go && !js && !actions) continue;
+    const { validation: plan } = classifyEvent([file], { mode: "push" });
+    if (go) {
+      assert.ok(file.startsWith("desktop/") ? plan.desktop.native : plan.code, file);
+      assert.ok(plan.languages.includes("go"), file);
+    }
+    if (js) assert.ok(plan.languages.includes("javascript-typescript"), file);
+    if (actions) assert.ok(plan.languages.includes("actions"), file);
+  }
+});
+
+test("desktop benchmark smoke covers session, registry and startup changes without adding a job", () => {
+  for (const path of [
+    "desktop/session_workspace_api.go", "desktop/app_session_test.go", "desktop/session_catalog_benchmark_test.go",
+    "desktop/history_session_snapshot.go", "desktop/history_snapshot_test.go", "desktop/read_snapshot_store.go",
+    "desktop/internal/workspacestate/read_benchmark_test.go", "internal/session/query.go", "internal/config/load.go", "internal/tool/sessiontool/sessiontool.go", "internal/fileops/native_windows.go",
+    "desktop/settings_app.go", "desktop/app_settings_test.go", "desktop/app.go", "scripts/ci-plan.mjs",
+    ".github/workflows/ci-checks.yml",
+  ]) {
+    const { validation } = classifyEvent([path]);
+    assert.equal(validation.benchmarks, true, path);
+    assert.equal(validation.desktop.native, true, path);
+  }
+  for (const path of ["desktop/frontend/src/App.tsx", "website/public/app.js", "internal/agent/main.go",
+    "desktop/terminal.go", "desktop/electron/src/main.ts", "README.md", "release-notes/releases.json"]) {
+    assert.equal(classifyEvent([path]).validation.benchmarks, false, path);
+  }
+  assert.equal(classifyEvent([], { full: true }).validation.benchmarks, true);
+  assert.equal(classifyEvent(["release-notes/releases.json"], { mode: "push" }).validation.benchmarks, true);
 });

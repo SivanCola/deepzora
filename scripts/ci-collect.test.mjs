@@ -25,7 +25,8 @@ if(a[0]==='run' && a[1]==='download') {
   conclusion:process.env.FIXTURE_SKIP==='true'?'skipped':'success',started_at:stamp(1),completed_at:stamp(5),steps:[]}]}]));
 } else { console.log(JSON.stringify({id:42,head_sha:'a'.repeat(40),run_attempt:1,created_at:stamp(0),run_started_at:stamp(0)})); }
 `, { mode: 0o755 });
-  for (const [i, [name, skip]] of [["windows-root", false], ["windows-root (partition 1)", false], ["windows-root", true]].entries()) {
+  for (const [i, [name, skip]] of [["windows-root", false], ["windows-root (partition 1)", false], ["windows-root", true],
+    ["checks / windows-root", false], ["checks / windows-root", true]].entries()) {
     const output = path.join(root, `output-${i}`);
     const result = spawnSync(process.execPath, ["scripts/ci-collect.mjs", "--repository", "example/repo", "--run", "42",
       "--workflow", workflow, "--output", output], {

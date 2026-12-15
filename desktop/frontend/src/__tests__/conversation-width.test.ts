@@ -15,6 +15,7 @@ import {
 const testDir = dirname(fileURLToPath(import.meta.url));
 const stylesSource = readFileSync(resolve(testDir, "../styles.css"), "utf8");
 const settingsSource = readFileSync(resolve(testDir, "../components/SettingsPanel.tsx"), "utf8");
+const settingsValues = readFileSync(resolve(testDir, "../components/settingsValues.ts"), "utf8");
 
 let passed = 0;
 let failed = 0;
@@ -88,7 +89,7 @@ ok(
   "authoritative desktop settings replace the early-paint cache",
 );
 ok(
-  settingsSource.includes("conversationWidth: normalizeConversationWidth(view.conversationWidth)"),
+  settingsValues.includes("conversationWidth: normalizeConversationWidth(view.conversationWidth)"),
   "older settings payloads without the field normalize to standard",
 );
 

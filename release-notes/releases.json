@@ -2,6 +2,1494 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.0.15",
+      "releaseId": "0.0.15",
+      "baseVersion": "0.0.15",
+      "previousRelease": "0.0.14",
+      "date": "2026-12-14",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "cli": "v0.0.15",
+        "desktop": "v0.0.15",
+        "npm": "0.0.15"
+      },
+      "title": {
+        "en": "Faster drafts and group history",
+        "zh": "长会话草稿保存更快，群聊翻页更流畅"
+      },
+      "summary": {
+        "en": "Save drafts faster in long conversations. Browse older group messages and check unread counts with less waiting. Desktop also removes duplicate text from accepted submission receipts.",
+        "zh": "在长会话中更快地保存草稿，翻看群聊历史和查看未读数时减少等待。桌面端还会清理已接受提交回执中的重复正文。"
+      },
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
+      "guides": [
+        {
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.15/docs/TEAM.md#persistence-and-compatibility",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "How group history is stored",
+            "zh": "群聊记录如何保存"
+          },
+          "body": {
+            "en": "Learn how Deepzora rebuilds the index and checks your reading position.",
+            "zh": "了解群聊索引如何重建，以及应用如何核对已读位置。"
+          }
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Keep drafting while a reply arrives",
+            "zh": "助手回复时也能流畅地写草稿"
+          },
+          "body": {
+            "en": "Desktop reuses the last history check while you type. If earlier user messages change, you can review the change before overwriting a draft.",
+            "zh": "输入时，桌面端会复用上次的历史校验结果。如果之前的用户消息发生变化，覆盖草稿前会提示你确认。"
+          },
+          "refs": [
+            223
+          ]
+        },
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Read long group chats faster",
+            "zh": "更快翻阅长群聊"
+          },
+          "body": {
+            "en": "Group chat now uses an index to load pages, count unread activity and find scheduled messages. New messages preserve your place in older pages.",
+            "zh": "群聊通过索引加载历史、统计未读动态和定位定时消息。查看旧消息时，新消息到达不会打断翻页。"
+          },
+          "refs": [
+            223
+          ]
+        }
+      ],
+      "changes": {
+        "new": [],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Reduce duplicate local data",
+              "zh": "减少本地重复存储"
+            },
+            "body": {
+              "en": "Once a submission is accepted, Desktop keeps its identifier and fingerprint and clears the extra copies of the draft and request. Pending or uncertain submissions keep the input needed for recovery.",
+              "zh": "提交被接受后，桌面端保留用于去重的标识和指纹，清除回执里的草稿及请求副本。待确认或结果未知的提交仍保留恢复所需的输入。"
+            },
+            "refs": [
+              223
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Avoid duplicate group posts",
+              "zh": "避免群聊消息重复发送"
+            },
+            "body": {
+              "en": "Retrying the same request returns the original message without starting another round.",
+              "zh": "使用同一请求重试时，群聊会返回原消息，避免再次启动讨论。"
+            },
+            "refs": [
+              223
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Protect the reading position",
+              "zh": "保护群聊已读位置"
+            },
+            "body": {
+              "en": "A delayed acknowledgement from a replaced group log can no longer mark messages in the replacement as read.",
+              "zh": "群聊日志被替换后，旧页面迟到的已读确认不会把新日志中的消息标为已读。"
+            },
+            "refs": [
+              223
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "The first launch after updating",
+            "zh": "升级后首次启动"
+          },
+          "body": {
+            "en": "Desktop compacts older accepted receipts in the background. The first time you open a large group chat, building its index may take a moment.",
+            "zh": "桌面端会在后台分批精简旧的已接受回执。首次打开大型群聊时，建立索引可能需要一些时间。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose the Windows installer for your PC",
+            "zh": "选择合适的 Windows 安装包"
+          },
+          "body": {
+            "en": "Choose the x64 or ARM64 Setup.exe for your device. Before installing, check the Certum Authenticode signature in the file’s Digital Signatures tab.",
+            "zh": "根据设备选择 x64 或 ARM64 版 Setup.exe。安装前可在文件属性的「数字签名」页核对 Certum Authenticode 签名。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Update the standalone CLI",
+            "zh": "更新独立 CLI"
+          },
+          "body": {
+            "en": "Use the package manager you installed with, or run `deepzora upgrade` for a direct binary installation. The bundled CLI updates with Desktop.",
+            "zh": "通过 npm 或 Homebrew 安装的用户请用原包管理器更新。直接安装二进制文件的用户可运行 `deepzora upgrade`。内置 CLI 随桌面端更新。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Keep the original group logs",
+            "zh": "保留群聊原始日志"
+          },
+          "body": {
+            "en": "Back up log.jsonl with your Team data. Deepzora can rebuild log.index from the log, but the index cannot restore lost messages.",
+            "zh": "备份团队数据时请保留 log.jsonl。应用可以从日志重建 log.index，单独保留索引无法恢复消息。"
+          }
+        }
+      ],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/v0.0.15",
+        "compare": "https://github.com/SivanCola/deepzora/compare/v0.0.14...v0.0.15",
+        "download": "https://deepzora.app/#download"
+      },
+      "contributors": []
+    },
+    {
+      "version": "0.0.14",
+      "releaseId": "0.0.14",
+      "baseVersion": "0.0.14",
+      "previousRelease": "0.0.13",
+      "date": "2026-12-14",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "cli": "v0.0.14",
+        "desktop": "v0.0.14",
+        "npm": "0.0.14"
+      },
+      "title": {
+        "en": "Find conversations faster and clear their data on deletion",
+        "zh": "更快找到会话，彻底删除时同步清理数据"
+      },
+      "summary": {
+        "en": "Jump back to recent work, see which sessions need attention and keep drafts when you switch. Permanent deletion now clears local recovery and search data. The CLI stays responsive on slow storage.",
+        "zh": "从侧栏回到最近的会话，集中查看待处理事项。彻底删除会话时同步清理本地恢复缓存和搜索记录。命令行界面在慢速存储上也更流畅。"
+      },
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
+      "guides": [
+        {
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.14/docs/desktop-session-v5.md#permanent-deletion",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "What permanent deletion removes",
+            "zh": "了解彻底删除的范围"
+          },
+          "body": {
+            "en": "See how Desktop handles private copies, shared content and interrupted cleanup.",
+            "zh": "了解桌面端如何处理私有副本、共享内容及中断的清理操作。"
+          }
+        },
+        {
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.14/docs/CLI.md#slow-shared-storage",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Using the CLI on a network drive",
+            "zh": "在网络磁盘上使用 CLI"
+          },
+          "body": {
+            "en": "Check the saved queue and adjust stall detection for a slow home directory.",
+            "zh": "查看已保存的队列，按主目录所在磁盘的响应速度调整卡顿检测时间。"
+          }
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Resume recent work and find pending tasks",
+            "zh": "快速回到最近会话，集中查看待处理事项"
+          },
+          "body": {
+            "en": "Recent lists up to ten conversations in the current project, including grouped ones. Pending shows sessions across projects that need input, verification or help.",
+            "zh": "侧栏的「最近」列出当前项目中最近活跃的 10 个会话，包含分组内的会话。「待处理」汇总各项目中等待确认、需要验证、已暂停或遇到异常的会话。"
+          },
+          "refs": [
+            221
+          ]
+        },
+        {
+          "kind": "fixed",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Clear local copies when you permanently delete a conversation",
+            "zh": "彻底删除会话时清理本地副本"
+          },
+          "body": {
+            "en": "In Trash, permanently deleting a conversation now clears its recovery data, search entries, drafts and queued edits. Archiving alone keeps the conversation and its draft available to restore.",
+            "zh": "在回收站彻底删除会话时，同步清理恢复数据、搜索记录、输入草稿和队列编辑内容。仅归档时，会话与草稿仍可恢复。"
+          },
+          "refs": [
+            221
+          ]
+        },
+        {
+          "kind": "fixed",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Avoid terminal freezes on slow storage",
+            "zh": "修复慢速磁盘上的终端卡顿"
+          },
+          "body": {
+            "en": "The status line now shows queue previews from memory. A slow directory read no longer blocks each redraw, and a recovered session can keep running after a temporary stall.",
+            "zh": "状态栏从内存读取队列预览，刷新界面时无需反复扫描磁盘。短暂卡顿后已经恢复响应的会话可继续运行。"
+          },
+          "refs": [
+            191,
+            221
+          ]
+        }
+      ],
+      "changes": {
+        "new": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "See details for a single turn",
+              "zh": "查看单轮对话详情"
+            },
+            "body": {
+              "en": "Select the usage or duration below an answer to check the model, token usage and timing for that turn.",
+              "zh": "点击回答下方的用量或耗时，即可查看本轮使用的模型、令牌用量和运行时间。"
+            },
+            "refs": [
+              221
+            ]
+          }
+        ],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep common controls within reach",
+              "zh": "常用操作更容易找到"
+            },
+            "body": {
+              "en": "Use More session actions in the title bar to view a summary, copy a conversation or export it. Open Session options beside the input to choose an agent preset or adjust reasoning effort.",
+              "zh": "在标题栏的「更多会话操作」中查看摘要、复制或导出会话。输入区的「会话参数」集中提供智能体预设和模型支持的推理力度选项。"
+            },
+            "refs": [
+              221
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Read long answers with fewer interruptions",
+              "zh": "长对话更易阅读"
+            },
+            "body": {
+              "en": "Completed steps collapse automatically. Failure counts remain visible, and you can expand the steps to inspect tool calls and intermediate messages.",
+              "zh": "已完成的执行过程自动收起，失败次数仍然可见。展开后可查看工具调用和中间消息。"
+            },
+            "refs": [
+              221
+            ]
+          },
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Keep shared files until their last use",
+              "zh": "保留其他会话仍在使用的内容"
+            },
+            "body": {
+              "en": "Deletion checks for references from other sessions, forks, subagents and queued messages before removing shared originals. Interrupted cleanup can be retried.",
+              "zh": "删除前会核对其他会话、分叉、子智能体和排队消息的引用，在最后一份引用解除后再回收共享原件。清理中断后可以重试。"
+            },
+            "refs": [
+              221
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Switch models right after a reply",
+              "zh": "回复结束后可立即切换模型"
+            },
+            "body": {
+              "en": "Switching models after a reply could briefly report that an idle conversation was busy. Background checks now start only when a goal is ready to continue.",
+              "zh": "在回复结束后立即切换模型，偶尔会提示空闲的会话仍在忙。现在只有目标可以自动继续执行时，才会启动后台检查。"
+            },
+            "refs": [
+              222
+            ]
+          },
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Undo a file rewind immediately",
+              "zh": "回退文件后可以立即撤销"
+            },
+            "body": {
+              "en": "Rewinding and undoing in quick succession could reuse the same backup name. Each operation now has its own file, even when both happen in the same clock tick.",
+              "zh": "快速连续执行回退和撤销时，两个操作有时会使用同一个备份文件名，导致撤销失败。现在每次操作都使用独立的备份名称。"
+            },
+            "refs": [
+              221
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep drafts safe during bulk deletion",
+              "zh": "批量删除时保护未删会话的草稿"
+            },
+            "body": {
+              "en": "Only successful deletions clear the corresponding input. A late save can no longer bring back a deleted draft.",
+              "zh": "只清理已成功删除会话的输入内容。延迟完成的保存操作不会再把已删草稿写回来。"
+            },
+            "refs": [
+              221
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Open ordinary folders without a Git error",
+              "zh": "普通文件夹不再误报 Git 错误"
+            },
+            "body": {
+              "en": "When you work outside a Git repository, the title bar shows the conversation status without a spurious refresh error.",
+              "zh": "在 Git 仓库之外工作时，标题栏正常显示会话状态，不再误报刷新失败。"
+            },
+            "refs": [
+              221
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Let Desktop finish cleanup after upgrading",
+            "zh": "升级后请等待历史数据清理完成"
+          },
+          "body": {
+            "en": "Update in the app or install the new version. At startup, Desktop checks records of past permanent deletions and cleans up identifiable leftovers. The first cleanup may need temporary disk space to compact local databases.",
+            "zh": "通过应用内更新或下载安装包升级。启动时，桌面端会核对过去的彻底删除记录，补清能确认归属的残留数据。首次清理可能需要临时磁盘空间来整理本地数据库。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose the Windows installer for your PC",
+            "zh": "选择合适的 Windows 安装包"
+          },
+          "body": {
+            "en": "Choose the x64 or ARM64 Setup.exe for your device. Before installing, check the Certum Authenticode signature in the file’s Digital Signatures tab.",
+            "zh": "根据设备选择 x64 或 ARM64 版 Setup.exe。安装前可在文件属性的「数字签名」页核对 Certum Authenticode 签名。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Update the standalone CLI",
+            "zh": "更新独立 CLI"
+          },
+          "body": {
+            "en": "Use the package manager you installed with, or run `deepzora upgrade` for a direct binary installation. The bundled CLI updates with Desktop.",
+            "zh": "通过 npm 或 Homebrew 安装的用户请用原包管理器更新。直接安装二进制文件的用户可运行 `deepzora upgrade`。内置 CLI 随桌面端更新。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Check independent copies separately",
+            "zh": "单独管理导出文件和备份"
+          },
+          "body": {
+            "en": "Permanent deletion leaves exports, independent backups and workspace files in place. Older objects whose ownership cannot be verified are kept to protect other sessions.",
+            "zh": "彻底删除会话后，导出文件、独立备份和工作区源文件仍会保留。为保护其他会话，无法核实归属的旧对象也会保留。"
+          }
+        },
+        {
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Check for changes from another terminal",
+            "zh": "查看其他终端的队列变更"
+          },
+          "body": {
+            "en": "The preview checks for changes from other processes every five seconds. Run `/queue list` to read the saved queue immediately.",
+            "zh": "队列预览每 5 秒检查一次其他进程的变更。需要立即核对时，运行 `/queue list` 查看已保存的队列。"
+          }
+        }
+      ],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/v0.0.14",
+        "compare": "https://github.com/SivanCola/deepzora/compare/v0.0.13...v0.0.14",
+        "download": "https://deepzora.app/#download"
+      },
+      "contributors": []
+    },
+    {
+      "version": "0.0.13",
+      "releaseId": "0.0.13",
+      "baseVersion": "0.0.13",
+      "previousRelease": "0.0.12",
+      "date": "2026-12-14",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "cli": "v0.0.13",
+        "desktop": "v0.0.13",
+        "npm": "0.0.13"
+      },
+      "title": {
+        "en": "Start a Team from a template and protect its secrets",
+        "zh": "用模板组建团队，安全管理密钥"
+      },
+      "summary": {
+        "en": "Choose a team for development, code review, design or research. Keep secrets encrypted on this device or use them for one session. The standalone CLI is available again.",
+        "zh": "从软件开发、代码审阅、产品设计或技术调研模板开始协作。团队密钥可在本机加密保存，也可仅本次使用。独立 CLI 恢复发布。"
+      },
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
+      "guides": [
+        {
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.13/docs/TEAM.md#quick-start",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Team quick start",
+            "zh": "团队快速开始"
+          },
+          "body": {
+            "en": "Create your first group, choose who replies and share information with selected members.",
+            "zh": "创建第一个群组，选择回复方式，按需向成员共享信息。"
+          }
+        },
+        {
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.13/docs/CLI.md",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "CLI guide",
+            "zh": "命令行使用指南"
+          },
+          "body": {
+            "en": "Check the local roster and update your standalone installation.",
+            "zh": "查看本机团队名册，了解独立 CLI 的更新方式。"
+          }
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Review the team before creating it",
+            "zh": "创建前核对团队分工"
+          },
+          "body": {
+            "en": "In Settings → Team, choose a template and edit each member’s role, model, permissions and working directory. Members start with read-only access. Creating a group sends no messages.",
+            "zh": "在「设置 → 团队」中选择模板，逐一调整成员的角色、模型、权限和工作目录。成员默认仅可查看，创建群组不会自动发送消息。"
+          },
+          "refs": [
+            219
+          ]
+        },
+        {
+          "kind": "security",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Control who can use a secret",
+            "zh": "按成员授权密钥"
+          },
+          "body": {
+            "en": "Choose system protection for encrypted storage or keep a value in memory until the service exits. Grant access to individual members and revoke it without re-entering the secret.",
+            "zh": "选择系统保护加密保存密钥，或仅在服务退出前保存在内存中。可单独授权成员，撤回授权无需重新输入密钥。"
+          },
+          "refs": [
+            219
+          ]
+        },
+        {
+          "kind": "new",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Inspect your team from the terminal",
+            "zh": "在终端查看团队名册"
+          },
+          "body": {
+            "en": "Run `deepzora team list` to see members and groups. Use `deepzora team list --json` in scripts. Both commands are read-only.",
+            "zh": "运行 `deepzora team list` 查看成员与群组，脚本可使用 `deepzora team list --json`。两种方式都只读取名册。"
+          },
+          "refs": [
+            217
+          ]
+        }
+      ],
+      "changes": {
+        "new": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Read the guide offline",
+              "zh": "离线阅读团队指南"
+            },
+            "body": {
+              "en": "Open the Team guide in Settings and go straight to a template or create one member. Copy an example task when you are ready to start a conversation.",
+              "zh": "在设置中打开团队使用指南，可直接选择模板或先创建一位成员。准备开始对话时，可以复制示例任务。"
+            },
+            "refs": [
+              217,
+              219
+            ]
+          }
+        ],
+        "improved": [
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Ask for help with Team workflows",
+              "zh": "向助手询问团队用法"
+            },
+            "body": {
+              "en": "Use `/deepzora-guide` to look up Team instructions, including how to delegate work and approve shared memory changes.",
+              "zh": "通过 `/deepzora-guide` 查阅团队操作说明，了解如何交办任务和审批共享记忆更改。"
+            },
+            "refs": [
+              217,
+              219
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Review changes to member access",
+              "zh": "核对最新的密钥授权"
+            },
+            "body": {
+              "en": "If someone changes access while you are editing, review the latest grants without losing the new value or purpose you typed.",
+              "zh": "编辑期间若授权发生变化，可核对最新名单，并保留刚输入的密钥和用途。"
+            },
+            "refs": [
+              219
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep drafts with the right conversation",
+              "zh": "切换会话时保留各自的草稿"
+            },
+            "body": {
+              "en": "Project text, files and images stay with their conversation. Group drafts keep their own text and mentions when you switch away or restart Desktop.",
+              "zh": "切换会话或重启桌面端后，项目对话保留文字、文件引用和图片，群聊保留自己的草稿和点名对象。"
+            },
+            "refs": [
+              219
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Retry an unreadable image",
+              "zh": "图片读取失败后可以重试"
+            },
+            "body": {
+              "en": "If an image is missing, Desktop keeps your text and attachment and tells you how to retry. Restore the file or add the image again before sending.",
+              "zh": "图片丢失时，桌面端保留文字和附件并提示重试。恢复原文件或重新添加图片后即可再次发送。"
+            },
+            "refs": [
+              219
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Check the connection address first",
+              "zh": "先检查模型服务地址"
+            },
+            "body": {
+              "en": "Desktop validates the service address before testing the connection. Results from an earlier check no longer replace your current selection.",
+              "zh": "桌面端会先校验服务地址再测试连接。较早返回的检查结果不会覆盖当前选择。"
+            },
+            "refs": [
+              219
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "warning",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Migrate existing Team secrets",
+            "zh": "迁移已有团队密钥"
+          },
+          "body": {
+            "en": "Older values remain unencrypted until migrated. In Settings → Team → Secrets, choose Protect existing secrets and confirm. Desktop verifies encrypted copies before removing the originals. Member access stays the same.",
+            "zh": "旧版密钥在迁移前仍以明文保存在本机。请在「设置 → 团队 → 密钥」中选择「迁移至系统保护」并确认。桌面端核验加密副本后才会清理原文件，成员授权保持不变。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Update Desktop",
+            "zh": "更新桌面端"
+          },
+          "body": {
+            "en": "Use the in-app updater or download the installer for your system. On Windows, choose the x64 or ARM64 Setup.exe with a Certum Authenticode signature. The bundled CLI updates with Desktop.",
+            "zh": "可使用应用内更新或下载对应系统的安装包。Windows 用户请选择带有 Certum Authenticode 签名的 x64 或 ARM64 版 Setup.exe。内置 CLI 随桌面端一起更新。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Update the standalone CLI",
+            "zh": "更新独立 CLI"
+          },
+          "body": {
+            "en": "CLI releases resume after the Desktop-only versions 0.0.11 and 0.0.12. Use your original package manager or run `deepzora upgrade` for a direct binary installation.",
+            "zh": "0.0.11 和 0.0.12 仅发布了桌面端。独立 CLI 从本版恢复发布。通过 npm 或 Homebrew 安装的用户请用原包管理器更新，直接安装二进制文件的用户可运行 `deepzora upgrade`。"
+          },
+          "refs": [
+            217
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Keep access to the system credential store",
+            "zh": "保留原系统凭据"
+          },
+          "body": {
+            "en": "If protection is unavailable, unlock your system credential store and choose Retry. Copying the data folder alone to another account or device may leave encrypted secrets unreadable.",
+            "zh": "若系统保护不可用，请解锁系统凭据服务后点击「重试」。更换账户或设备时，仅复制数据目录可能无法解密已有密钥。"
+          }
+        }
+      ],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/v0.0.13",
+        "compare": "https://github.com/SivanCola/deepzora/compare/v0.0.12...v0.0.13",
+        "download": "https://deepzora.app/#download"
+      },
+      "contributors": []
+    },
+    {
+      "version": "0.0.12",
+      "releaseId": "0.0.12",
+      "baseVersion": "0.0.12",
+      "previousRelease": "0.0.11",
+      "date": "2026-12-13",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "desktop": "v0.0.12"
+      },
+      "title": {
+        "en": "Search from the sidebar and open history faster",
+        "zh": "从侧栏搜索会话，更快打开历史记录"
+      },
+      "summary": {
+        "en": "Find conversations by title, preview or session ID. Large projects load history faster, and switching projects stops searches you no longer need.",
+        "zh": "在侧栏按标题、摘要或会话 ID 查找对话。大项目的历史记录加载更快，切换项目时会自动停止上一次搜索。"
+      },
+      "surfaces": [
+        "desktop"
+      ],
+      "guides": [],
+      "highlights": [
+        {
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Search beyond the visible rows",
+            "zh": "查找列表之外的会话"
+          },
+          "body": {
+            "en": "Select the magnifying glass next to Projects and start typing. Press Esc to clear the search and return to your previous list.",
+            "zh": "点击「项目」旁的放大镜，输入关键词即可查找尚未展开的会话。按 Esc 清空搜索并回到原来的列表。"
+          },
+          "refs": [
+            216
+          ]
+        },
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Spend less time waiting for history",
+            "zh": "更快查看历史记录"
+          },
+          "body": {
+            "en": "Desktop reuses unchanged summaries and reads details for the requested page. Conversations in other projects have less impact on the time it takes to open your list.",
+            "zh": "桌面端会复用未变化的会话摘要，按页读取详情。即使其他项目中保存了大量会话，也能更快打开当前项目的列表。"
+          },
+          "refs": [
+            216
+          ]
+        }
+      ],
+      "changes": {
+        "new": [],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Lighter startup",
+              "zh": "减少启动时的加载量"
+            },
+            "body": {
+              "en": "Desktop reads your layout, language and theme first. It resolves model credentials when needed and keeps browser demo data out of startup.",
+              "zh": "启动时优先读取布局、语言和主题，模型凭据按需读取。桌面端首屏不再加载浏览器演示数据。"
+            },
+            "refs": [
+              216
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Open the right conversation from a task",
+              "zh": "从任务直接定位会话"
+            },
+            "body": {
+              "en": "Opening a task checks its workspace and goes directly to the linked conversation, even when other conversations have similar names.",
+              "zh": "从任务打开会话时，桌面端会核对所属工作区，直接定位关联的会话，避免同名会话造成混淆。"
+            },
+            "refs": [
+              216
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep the latest search results",
+              "zh": "避免旧搜索覆盖新结果"
+            },
+            "body": {
+              "en": "Older results no longer replace the current list when you type quickly or switch projects. If a search fails, retry without retyping the query.",
+              "zh": "连续输入或切换项目时，旧结果不会覆盖当前列表。搜索失败后可直接重试，无需重新输入关键词。"
+            },
+            "refs": [
+              216
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Keep focus in the composer",
+              "zh": "避免模型菜单抢走输入焦点"
+            },
+            "body": {
+              "en": "After you return to the message box, the model menu no longer intercepts Enter.",
+              "zh": "从模型菜单回到输入框后，按 Enter 不会再被菜单搜索框截获。"
+            },
+            "refs": [
+              216
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Wait for file changes before opening a review",
+              "zh": "文件改动就绪后再打开审阅"
+            },
+            "body": {
+              "en": "Review buttons become available when the change details are ready, so you can open the diff reliably.",
+              "zh": "改动详情准备好后，文件审阅按钮才会启用，避免点击后暂时看不到差异。"
+            },
+            "refs": [
+              216
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Update Deepzora Desktop",
+            "zh": "更新 Deepzora 桌面端"
+          },
+          "body": {
+            "en": "Use the in-app updater or download the installer for your system. The bundled tools are included in the update.",
+            "zh": "可使用应用内更新，或在官网下载对应系统的安装包。内置工具随桌面端一起更新。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose the Windows installer",
+            "zh": "选择 Windows 安装包"
+          },
+          "body": {
+            "en": "Choose the x64 or ARM64 Setup.exe installer with a Certum Authenticode signature. The Windows ZIP files contain migration instructions for older clients.",
+            "zh": "请选择带有 Certum Authenticode 签名的 x64 或 ARM64 版 Setup.exe 安装包。Windows ZIP 文件仅包含旧版客户端的迁移说明。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "First access to a large project",
+            "zh": "首次打开大型项目"
+          },
+          "body": {
+            "en": "The first time you open a large project, Desktop may take a moment to read its session summaries. Later reads can reuse them.",
+            "zh": "首次打开会话较多的项目时，桌面端需要读取会话摘要，可能要稍等片刻。后续读取可以复用这些摘要。"
+          },
+          "refs": [
+            216
+          ]
+        }
+      ],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/desktop-v0.0.12",
+        "compare": "https://github.com/SivanCola/deepzora/compare/desktop-v0.0.11...desktop-v0.0.12",
+        "download": "https://deepzora.app/#download"
+      },
+      "contributors": []
+    },
+    {
+      "version": "0.0.11",
+      "releaseId": "0.0.11",
+      "baseVersion": "0.0.11",
+      "previousRelease": "0.0.10",
+      "date": "2026-12-13",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "desktop": "v0.0.11"
+      },
+      "title": {
+        "en": "Find past conversations and review changes in one click",
+        "zh": "找回历史会话，一键审阅改动"
+      },
+      "summary": {
+        "en": "Search past conversations by title or summary, verify a model before starting a chat and open changed files directly from the conversation.",
+        "zh": "输入 # 即可按标题或摘要查找历史会话。新连接可以先验证模型再开始对话，点击会话右上角的改动统计就能查看文件清单。"
+      },
+      "surfaces": [
+        "desktop",
+        "site"
+      ],
+      "guides": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Connect a model",
+            "zh": "接入模型服务"
+          },
+          "body": {
+            "en": "Choose a model, check the service address and verify the connection. A Chinese edition is linked at the top.",
+            "zh": "了解如何选择模型、核对服务地址和验证连接。页面顶部可切换至中文。"
+          },
+          "href": "https://github.com/SivanCola/deepzora/blob/desktop-v0.0.11/docs/MODEL_SETTINGS.md"
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "fixed",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Search beyond the 50 most recent conversations",
+            "zh": "搜到第 50 条以后的会话"
+          },
+          "body": {
+            "en": "Type # in the composer to search eligible conversations in this workspace. Results highlight matching text and show up to 50 conversations per page. Use Page Up or Page Down to change pages and Enter to insert a reference.",
+            "zh": "在输入框键入 #，即可检索当前工作区中所有可引用会话。结果会高亮匹配文字，每页最多 50 条。用 Page Up、Page Down 翻页，按回车插入引用。"
+          },
+          "refs": [
+            215
+          ]
+        },
+        {
+          "kind": "new",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Verify the model you selected",
+            "zh": "先验证模型，再开始对话"
+          },
+          "body": {
+            "en": "Each new connection has its own API key. Save it for later or choose Save and verify. If the check fails, retry the same connection without creating a duplicate.",
+            "zh": "新连接的密钥独立保存。可选择稍后配置，也可以点击「保存并验证」。验证失败后可直接重试，不会重复创建连接。"
+          },
+          "refs": [
+            215
+          ]
+        }
+      ],
+      "changes": {
+        "new": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Open Session stats",
+              "zh": "查看会话统计"
+            },
+            "body": {
+              "en": "The status bar shows the workspace and available context usage by default. Open Session stats for costs, token usage and other available metrics. Existing custom layouts are preserved.",
+              "zh": "底栏默认显示工作区和可用的上下文用量。打开「会话统计」可查看费用、令牌用量等详细数据。已有的自定义显示项和顺序会保留。"
+            },
+            "refs": [
+              215
+            ]
+          }
+        ],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Open changed files directly",
+              "zh": "从改动统计直达文件清单"
+            },
+            "body": {
+              "en": "Click the file or line counts to review session and workspace changes. Close the panel to resume editing your draft. Session status has its own button and prioritizes approvals and blocked tasks.",
+              "zh": "点击文件数或增删行数，即可审阅本会话和工作区的改动。关闭面板后可继续编辑草稿。独立的「会话状态」入口会优先提示待审批和阻塞事项。"
+            },
+            "refs": [
+              215
+            ]
+          },
+          {
+            "targets": [
+              "site"
+            ],
+            "title": {
+              "en": "Choose an installer on the website",
+              "zh": "在官网选择安装包"
+            },
+            "body": {
+              "en": "The redesigned bilingual website introduces Desktop and AI Team and groups downloads by operating system and processor.",
+              "zh": "新版中英文官网介绍了桌面端和 AI 团队功能，下载区按操作系统和处理器架构提供安装包。"
+            },
+            "refs": [
+              213
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Retry an interrupted search",
+              "zh": "历史读取失败时保留检索词"
+            },
+            "body": {
+              "en": "A failed read is now distinct from an empty search. Retry with your query intact. Switching workspaces cancels the previous lookup.",
+              "zh": "读取失败时会显示重试操作，检索词会保留。切换工作区时会取消上一次查询，避免显示旧结果。"
+            },
+            "refs": [
+              215
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Update Desktop and its bundled tools together",
+            "zh": "桌面端与内置工具一同更新"
+          },
+          "body": {
+            "en": "Use the in-app updater or download the installer for your platform. Starting with v0.0.11, bundled tools ship with Desktop. The standalone CLI, npm and Homebrew remain at their previous releases.",
+            "zh": "请使用应用内更新或在官网下载对应安装包。从 v0.0.11 起，内置工具随桌面端一起升级。独立 CLI、npm 和 Homebrew 保留历史版本。"
+          },
+          "refs": [
+            212
+          ]
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose the Windows installer",
+            "zh": "选择 Windows 安装包"
+          },
+          "body": {
+            "en": "Choose the x64 or ARM64 Setup.exe installer with a Certum Authenticode signature. The Windows ZIP files contain migration instructions for older clients.",
+            "zh": "请选择带有 Certum Authenticode 签名的 x64 或 ARM64 版 Setup.exe 安装包。Windows ZIP 文件仅包含旧版客户端的迁移说明。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Check the destination before verifying",
+            "zh": "验证前核对服务地址"
+          },
+          "body": {
+            "en": "Save and verify sends a short request to the selected model. Your provider may charge for it. Choose Save only to store the connection without sending a test prompt.",
+            "zh": "「保存并验证」会向所选模型发送一条简短请求，服务商可能计费。选择「仅保存」可保存配置，不发送测试提示词。"
+          },
+          "refs": [
+            215
+          ]
+        }
+      ],
+      "contributors": [],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/desktop-v0.0.11",
+        "compare": "https://github.com/SivanCola/deepzora/compare/desktop-v0.0.10...desktop-v0.0.11",
+        "download": "https://deepzora.app/#download"
+      }
+    },
+    {
+      "version": "0.0.10",
+      "releaseId": "0.0.10",
+      "baseVersion": "0.0.10",
+      "previousRelease": "0.0.9",
+      "date": "2026-12-12",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "cli": "v0.0.10",
+        "desktop": "v0.0.10",
+        "npm": "0.0.10"
+      },
+      "title": {
+        "en": "Follow a Team task from handoff to reply",
+        "zh": "追踪团队交办，直达对应回复"
+      },
+      "summary": {
+        "en": "In Desktop, open the exact task or reply from Team activity, see who will speak next in a group and review changes to shared memory before they take effect.",
+        "zh": "桌面端的协作记录可以直达交办消息和对应回复。群聊会显示接下来的发言顺序，共享记忆变更需要先选择再确认。"
+      },
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
+      "guides": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Desktop Team guide",
+            "zh": "桌面端团队使用指南"
+          },
+          "body": {
+            "en": "Create members, set up group conversations and review scheduled deliveries. A Chinese edition is linked at the top.",
+            "zh": "了解如何创建成员、组织群聊和查看定时投递。页面顶部可切换到中文。"
+          },
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.10/docs/TEAM.md"
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Find the right conversation",
+            "zh": "找回每次交办的上下文"
+          },
+          "body": {
+            "en": "Each handoff has a short reference. Open the matching request or reply, even in a long conversation. Private messages stay in their original chats.",
+            "zh": "每次交办都有简短编号。即使会话很长，也能从协作记录定位到对应的任务或回复。私聊正文只在原会话中显示。"
+          },
+          "refs": [
+            211
+          ]
+        },
+        {
+          "kind": "fixed",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose before confirming",
+            "zh": "先选择，再确认"
+          },
+          "body": {
+            "en": "Team approvals open with no option selected. Pressing Enter on Deny rejects the proposed change, and the confirmation button names the action.",
+            "zh": "团队审批打开时没有默认选项。焦点在拒绝上时按回车会拒绝本次变更，确认按钮也会显示将执行的操作。"
+          },
+          "refs": [
+            211
+          ]
+        }
+      ],
+      "changes": {
+        "new": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Review the effects of archiving",
+              "zh": "归档前逐群核对影响"
+            },
+            "body": {
+              "en": "See which groups will lose a member, change their reply order or become read-only. After restoring a member, review each active group before adding them back.",
+              "zh": "归档前可查看哪些群会移除成员、改变回复顺序或转为只读。恢复成员后，可逐群核对名单并确认重新加入。"
+            },
+            "refs": [
+              211
+            ]
+          }
+        ],
+        "improved": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Create a member from the sidebar",
+              "zh": "从侧栏直接创建成员"
+            },
+            "body": {
+              "en": "Enter a name to get started. Duplicate names are flagged next to the field, and correcting a name keeps the rest of the draft.",
+              "zh": "填写名称即可创建首位成员。重名时，名称旁会显示修改提示，已填写的角色和指令会保留。"
+            },
+            "refs": [
+              211
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "See who will reply",
+              "zh": "发送前核对发言顺序"
+            },
+            "body": {
+              "en": "Use the group default, select members in order or invite everyone. Large groups can collapse the selection list. Group and private chats share your send shortcut.",
+              "zh": "可以按群组设置发言、依次点名或选择全体成员。大群收起点名列表后仍能看到已选顺序。群聊和私聊共用发送快捷键。"
+            },
+            "refs": [
+              211
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Check scheduled deliveries",
+              "zh": "核对定时任务的投递记录"
+            },
+            "body": {
+              "en": "Preview the recipient, time zone and schedule before saving. Open the latest recorded delivery in a private or group chat, then check replies for the outcome.",
+              "zh": "保存前可预览投递对象、时区和执行安排。投递后可跳至私聊或群聊中的对应消息，查看回复确认实际执行结果。"
+            },
+            "refs": [
+              211
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Review access and usage",
+              "zh": "核对密钥授权和成员用量"
+            },
+            "body": {
+              "en": "Review who can use a secret before saving it. Filter usage by date and member, then check the conversation and source for each entry.",
+              "zh": "保存密钥前可核对授权成员。用量支持按日期和成员筛选，并可查看对应会话与调用来源。"
+            },
+            "refs": [
+              211
+            ]
+          },
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Project license update",
+              "zh": "项目许可更新"
+            },
+            "body": {
+              "en": "Deepzora now uses the MIT License. Component licenses still apply. See the license included with each earlier version for its terms.",
+              "zh": "Deepzora 采用 MIT 许可证，各组件保留各自的许可条款。历史版本的授权以该版本附带的许可证为准。"
+            },
+            "refs": [
+              210
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Preserve automatic relay limits",
+              "zh": "保留群组自动接力上限"
+            },
+            "body": {
+              "en": "Pinning a group or changing its sidebar visibility now preserves an automatic relay limit. A two-member group in automatic mode retains its six-turn limit.",
+              "zh": "置顶群组或调整侧栏显示状态后，自动接力上限会保留。两人群使用自动模式时仍为 6 次。"
+            },
+            "refs": [
+              211
+            ]
+          },
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Keep credential checks in sync with active sessions",
+              "zh": "凭据检查跟随当前会话"
+            },
+            "body": {
+              "en": "A credential check from a closed session can no longer block new requests. If an active credential store becomes unreadable, requests remain blocked until a fresh check succeeds.",
+              "zh": "已关闭会话的凭据检查结果不会再误拦新请求。当前凭据存储无法读取时，系统会拦截新请求，直到重新检查成功。"
+            },
+            "refs": [
+              211
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Updating Desktop",
+            "zh": "更新桌面端"
+          },
+          "body": {
+            "en": "Use the in-app updater. Windows x64 and ARM64 installers continue to use Certum Authenticode signatures. The first search for an older delivery may take longer while Deepzora rebuilds its local index. Saved conversations are preserved.",
+            "zh": "可通过应用内更新升级。Windows x64 和 ARM64 安装包继续使用 Certum Authenticode 签名。首次查找旧消息时，本地索引可能需要重建，耗时会稍长。已保存的会话会保留。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Check replies for completion",
+            "zh": "请通过回复确认执行结果"
+          },
+          "body": {
+            "en": "Delivered means the input reached the conversation. A member may still be working or waiting for approval. If the message is unavailable, check the delivery time and retry.",
+            "zh": "已投递表示输入已送达会话，成员可能仍在处理或等待审批。暂时找不到消息时，可核对投递时间并重试。"
+          }
+        },
+        {
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Secret storage",
+            "zh": "密钥存储"
+          },
+          "body": {
+            "en": "Team secrets are stored unencrypted on this device. Grant access only to members that need it, and revoke access when it is no longer needed.",
+            "zh": "团队密钥在本机以未加密方式保存。请只向需要使用的成员授权，用完后可撤回授权。"
+          }
+        }
+      ],
+      "contributors": [],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/v0.0.10",
+        "compare": "https://github.com/SivanCola/deepzora/compare/v0.0.9...v0.0.10",
+        "download": "https://deepzora.app/#download"
+      }
+    },
+    {
       "version": "0.0.9",
       "releaseId": "0.0.9",
       "baseVersion": "0.0.9",

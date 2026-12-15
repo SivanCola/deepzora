@@ -200,11 +200,21 @@ try {
   const singleLineHeight = await input.evaluate((element) => element.getBoundingClientRect().height);
   let lastSingleLineLength = 8;
   let firstWrappedLength = 256;
+  // The minimum height can hold several lines. Establish a real upper
+  // bound for this font and viewport before bisecting the growth point.
+  const heightAt = async (length) => {
+    await input.fill("x".repeat(length));
+    await settleFrames(page, 2);
+    return input.evaluate((element) => element.getBoundingClientRect().height);
+  };
+  while (await heightAt(firstWrappedLength) <= singleLineHeight + 1) {
+    if (firstWrappedLength >= 4096) throw new Error("composer did not grow with a multiline draft");
+    lastSingleLineLength = firstWrappedLength;
+    firstWrappedLength *= 2;
+  }
   while (lastSingleLineLength + 1 < firstWrappedLength) {
     const candidate = Math.floor((lastSingleLineLength + firstWrappedLength) / 2);
-    await input.fill("x".repeat(candidate));
-    await settleFrames(page, 2);
-    const height = await input.evaluate((element) => element.getBoundingClientRect().height);
+    const height = await heightAt(candidate);
     if (height <= singleLineHeight + 1) lastSingleLineLength = candidate;
     else firstWrappedLength = candidate;
   }
@@ -265,6 +275,25 @@ try {
   const readerDeviation = Math.max(0, ...readerResult.samples.map((sample) => Math.abs(sample.top - readerBaseline.top)));
   assert(readerDeviation <= 1, `editing while reading upward preserves scrollTop (${readerDeviation.toFixed(1)}px deviation)`);
   assert(readerResult.final.mode === "reader", "editing while reading upward preserves manual reader ownership");
+  const options = page.locator(".composer-options-trigger");
+  const toggleOptions = async () => {
+    const draft = await input.inputValue();
+    const editor = await input.elementHandle();
+    const height = await input.evaluate(el => el.offsetHeight);
+    await options.click();
+    await page.locator(".composer-options:not([hidden])").waitFor();
+    await settleFrames(page);
+    assert(await input.evaluate(el => el.offsetHeight) === height, "options do not reduce the draft viewport");
+    await page.keyboard.press("Escape");
+    await settleFrames(page);
+    assert(await options.evaluate(el => document.activeElement === el && el.getAttribute("aria-expanded") === "false"),
+      "Escape closes the option panel and restores its trigger");
+    assert(await editor.evaluate(el => el.isConnected) && await input.inputValue() === draft, "options preserve the draft and editor");
+  };
+  await toggleOptions();
+  const afterOptions = await transcript.evaluate(el => ({ top: el.scrollTop, mode: el.dataset.scrollMode }));
+  assert(afterOptions.mode === "reader" && Math.abs(afterOptions.top - readerResult.final.top) <= 1,
+    "opening and closing options preserves a reader's position");
 
   // A saved manual composer height uses the same off-flow mirror. Once the
   // resize itself settles, ordinary edits must leave reader geometry untouched.
@@ -276,6 +305,8 @@ try {
   await resizeHandle.press("ArrowUp");
   await waitForTail(page);
   assert(await page.locator(".composer-card--resized").count() === 1, "fixture enters user-resized composer mode");
+  await toggleOptions();
+  await waitForTail(page);
   await input.focus();
   const resizedBaseline = await resetScrollProbe(page);
   await input.type("q");

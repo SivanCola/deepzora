@@ -9,6 +9,18 @@ const { default: React, act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { LocaleProvider } = await import("../lib/i18n");
 const { TrashPage } = await import("../components/TrashPage");
+const { inboxQueueDrafts } = await import("../lib/inboxQueueDrafts");
+const { followupSessionKey, pendingFollowups } = await import("../lib/pendingFollowup");
+const pending = (id: string) => followupSessionKey(`session-id:${id}`);
+const scope = (id: string, tab = "tab") => JSON.stringify([tab, pending(id)]);
+const key = (id: string, tab?: string) => `deepzora.inbox-edit.v1:${scope(id, tab)}`;
+for (const id of ["a", "a-extra", "b", "c"]) {
+  const target = { sessionPath: `session-id:${id}`, generation: 1, selection: 1, tabId: "tab" };
+  const edit = { id, references: [], text: id, value: id, target, contentVersion: "1" };
+  inboxQueueDrafts.set(scope(id), { edit, recovered: [edit] });
+  sessionStorage.setItem(key(id, "closed"), JSON.stringify({ recovered: [edit] }));
+  pendingFollowups.set(pending(id), { key: id, tabId: "tab", draft: id, display: id, submit: id });
+}
 type Row = { id: string; ref: { hostId: string; sessionId: string }; title: string; workspaceId: string; workspaceTitle: string; archivedAt: number; health: string; canPreview: boolean; canRestore: boolean; canPurge: boolean };
 const row = (id: string): Row => ({ id, ref: { hostId: "local", sessionId: id }, title: id, workspaceId: "global", workspaceTitle: "Global", archivedAt: 0, health: "ready", canPreview: true, canRestore: true, canPurge: true });
 let rows = [row("a"), row("b"), row("c")];
@@ -63,6 +75,15 @@ assert.ok(document.querySelector('[role="dialog"]')?.textContent?.includes("all 
 assert.equal(document.activeElement?.textContent, "Cancel");
 await act(async () => button("Delete all 3 conversations").click());
 assert.deepEqual(calls, ["purge:a", "purge:b", "purge:c"]);
+assert.equal(sessionStorage.getItem(key("a")), null, "confirmed deletion kept a queue edit");
+assert.equal(sessionStorage.getItem(key("a", "closed")), null, "closed tab kept recovered input");
+assert.deepEqual(inboxQueueDrafts.get(scope("a")), { recovered: [] });
+assert.equal(pendingFollowups.get(pending("a")), undefined);
+for (const id of ["a-extra", "b", "c"]) {
+  assert.ok(sessionStorage.getItem(key(id)), "failed or unrelated draft was cleared");
+  assert.ok(sessionStorage.getItem(key(id, "closed")));
+  assert.equal(pendingFollowups.get(pending(id))?.key, id);
+}
 assert.ok(document.body.textContent?.includes("changed state. Refresh and try again"));
 assert.equal(document.querySelectorAll('.archived-sessions__row').length, 2);
 await act(async () => button("Retry failed items").click());
@@ -70,6 +91,7 @@ assert.deepEqual(calls, ["purge:a", "purge:b", "purge:c", "purge:b"]);
 assert.equal(requests[0], requests[1], "retry keeps the durable operation ID");
 assert.equal(fullRequests[0], fullRequests[1], "mixed retry keeps every original target and the original version");
 await act(async () => button("Restore").click());
+assert.equal(inboxQueueDrafts.get(scope("b")).edit?.value, "b", "restore must preserve saved input");
 assert.ok(document.body.textContent?.includes("Operation completed. Refresh failed"));
 assert.equal(document.querySelectorAll('.archived-sessions__row').length, 1);
 listFails = false;

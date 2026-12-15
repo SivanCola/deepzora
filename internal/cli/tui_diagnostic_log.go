@@ -1,10 +1,24 @@
 package cli
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"sync"
 )
+
+// Maintenance logs are best effort. Disk writes and rotation run off the
+// lifecycle lock, with one bounded queue per interactive terminal.
+func (d *tuiDiagnostics) startWatchLog() {
+	lines := make(chan string, 32)
+	d.watchLog = lines
+	w := d.Writer()
+	d.watchWG.Go(func() {
+		for line := range lines {
+			_, _ = fmt.Fprintln(w, line)
+		}
+	})
+}
 
 // rotatingDiagnosticLog keeps the newest diagnostics of a long session within
 // limit bytes on disk: the live file holds at most half, and when it fills it

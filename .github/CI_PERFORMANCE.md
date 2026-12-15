@@ -2,24 +2,35 @@
 
 [中文](CI_PERFORMANCE.zh-CN.md)
 
-## Desktop PR checks
+## Pull requests and main pushes
 
-`scripts/ci-paths.mjs` is the shared path classifier for normal and memory CI.
-It distinguishes frontend, Go, generated protocol, Electron, native and
-packaging inputs. Explicit documentation such as `desktop/AGENTS.md` skips
-build and soak work, while Markdown inside the frontend remains a build input.
-Unknown paths and unavailable diffs fail closed. `website/`, `supabase/` and
-their workflow files belong to `website.yml` and `supabase-reports.yml`, so
-changes limited to them leave every main-CI surface unselected. Pull requests use merge-base
-diffs; pushes use `before..sha`; normal `main` pushes keep the complete
-qualification matrix after the existing release-notes-only exception.
+`ci.yml` uses one required result, **CI Gate**. It runs for every supported PR
+and main push, even when an upstream job fails. `scripts/ci-paths.mjs` reads
+the merge-base diff for a PR and `before..sha` for a push. Both sides of a
+rename count. Mixed changes combine their checks. Unknown paths, an unavailable
+diff or a manual dispatch select full validation. A failed detector, invalid
+plan, missing result, cancellation or unexpected skip blocks merging.
 
-Full PR CI and main each have fifteen validation jobs. Both add a non-gating timing collector and retain all seven required contexts;
-see [the CI baseline](../docs/CI_BASELINE.md) for the complete coverage map.
-Root Go routing is unchanged. Desktop Go suites run on Linux, macOS, and Windows
-for Go, host bridges, generated contracts, Electron, packaging and toolchain inputs.
-Ordinary frontend components, styles, resources and tests skip native Go suites.
-Unknown paths select all checks; renames inspect both old and new paths.
+| Change | Selected verification |
+| --- | --- |
+| Ordinary documentation | Markdown content and local links, including incoming links to removed files |
+| Website | Bilingual build, R2 download inventory, deployment and mirror contracts |
+| Renderer component or CSS | Frontend lint, TypeScript, build, unit tests and Chromium regressions |
+| Electron, host bridge, packaging or workspace toolchain | Frontend, Electron, packaging, native three-OS Desktop tests and lint |
+| Shared Go code | Root tests on three platforms, race checks, contracts, lint and affected Desktop checks |
+| Release control | Workflow, release and signing contracts, plus any affected product checks |
+| Reviewed release catalog pushed to main | Complete validation on the exact candidate SHA |
+
+Shipped documentation listed by `docs/embed.go` is application input.
+`website/release.mjs` also owns release contracts. Supabase keeps its dedicated
+workflow. The selected CodeQL languages are Go, JavaScript/TypeScript and
+Actions as applicable. The weekly schedule still covers all three.
+
+The reusable `ci-checks.yml` only expands for application or contract work.
+Its job results feed the gate along with website and CodeQL outcomes. Timing
+collection is optional and only runs after application or contract jobs.
+See the [CI baseline](../docs/CI_BASELINE.md) for coverage and the
+[release handbook](../docs/RELEASE_HANDBOOK.md) for full qualification.
 
 Windows native Go jobs set `TEMP` and `TMP` to an isolated directory under
 `RUNNER_TEMP`. This uses the hosted runner's workspace volume rather than its
@@ -44,9 +55,8 @@ The complete `internal/cli` package runs alone first, followed by the complete
 overlapping agent/session writers. All batches share the same deadline.
 Both PowerShell runtimes are checked before the root suite, each retaining its
 two-minute limit and executing uncached tests. `scripts/ci-windows-root.mjs`
-fails unless every discovered package reports pass or skip, so the existing
-required context `test (windows-latest)` only checks successful detection and the
-planned `windows-root` result; failed detection and unexpected skips cannot pass.
+fails unless every discovered package reports pass or skip. CI Gate requires
+the planned `windows-root` result and rejects unexpected skips.
 The job limit remains 35 minutes; build/test share a 30-minute executor budget.
 PRs only restore existing caches, while main has one writer. Linux/macOS root
 jobs start independently. Raw JSON, package timings and reports last 14 days.
@@ -66,11 +76,11 @@ suite deadline has expired while an ordinary test had run for only three seconds
 this budget covers the complete suite without skipping tests. Linux and macOS
 retain their 15-minute test-process deadlines and 35-minute job budgets.
 
-PRs requiring native validation, main and manual CI execute the complete desktop
+PRs and main pushes requiring native validation, plus manual CI, execute the complete desktop
 suite once on each platform, including all other desktop packages, and lint.
 `go test` compiles every package, including those without tests, and the
-golangci-lint step runs govet natively, so no separate vet or build step repeats them. The desktop gate requires every planned job to succeed. Ordinary
-frontend-only PRs still skip native Go validation.
+golangci-lint step runs govet natively, so no separate vet or build step repeats them. CI Gate requires every planned job to succeed.
+Pure UI changes skip native Go validation on both events.
 
 After moving temporary files to runner storage, the [three warm-cache pairs](https://github.com/SivanCola/deepzora/actions/runs/38777142608)
 passed all coverage checks, but sharding reduced median test time by only 34.2%
@@ -84,19 +94,18 @@ Re-enabling desktop PR sharding requires new tooling whose results meet the 35%
 test-time reduction target with no more than 25% additional compile/test/cleanup
 time; use Actions job timings separately to evaluate total runner cost and queue effects.
 
-`desktop-frontend` regenerates the desktop host contract (failing on drift) and
-produces one `electron/stable` frontend build on Linux. `desktop-tests` runs unit,
-Electron and packaging tests independently. `desktop-browser` consumes the build
+`desktop-frontend` builds `electron/stable` once on Linux. Native changes also
+regenerate the desktop host contract and fail on drift. `desktop-tests` runs
+frontend unit tests, adding Electron and packaging tests for native changes.
+`desktop-browser` consumes the build
 and verifies its SHA, run, producer attempt, inputs, toolchain and byte hashes
 before Chromium checks. Artifacts last seven days; expired artifacts require
 rerunning the producer. The Go service does not embed the frontend and starts
 independently without downloading it. Release artifact verification is unchanged.
 
-The protected `lint` job checks formatting, repository standards and root Go
-platform tags. The protected `desktop` job requires successful frontend and
-native matrix results according to a versioned execution plan; failed detection,
-invalid plans and unexpected skips cannot approve a change. Motion unit tests
-run once; the browser job retains approval and transcript Chromium regressions.
+The `lint` job checks formatting, repository standards and root Go platform tags.
+CI Gate verifies the versioned plan. Motion unit tests run once. The browser
+job retains approval, transcript and Team regressions in Chromium.
 The transcript harness builds its own entrypoint separately. Installer packaging,
 signed-package startup and native acceptance belong to the release workflows.
 Memory screening is a separate manual workflow.
@@ -118,7 +127,7 @@ copied results new job IDs. Historical jobs are archived alongside the latest re
 
 The manual memory workflow summary reports stage execution without queue time,
 workflow wall time, recorded job queue time and the sum of runner execution.
-Ordinary CI uploads raw run/jobs metadata, desktop logs and timing reports for
+Application CI uploads raw run/jobs metadata, desktop logs and timing reports for
 14 days. Collection failure does not override test results. Missing queue data
 is unknown, not zero; known dependency waiting is separated from queue time.
 Go JSON logs report top-level tests separately from subtests to avoid double counting.

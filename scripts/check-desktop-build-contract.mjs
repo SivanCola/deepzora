@@ -11,7 +11,8 @@ const read = (relativePath) =>
 
 const frontendPackage = JSON.parse(read("desktop/frontend/package.json"));
 const desktopPackage = JSON.parse(read("desktop/package.json"));
-const ciWorkflow = read(".github/workflows/ci.yml");
+const ciWorkflow = read(".github/workflows/ci-checks.yml");
+const ciEntry = read(".github/workflows/ci.yml");
 const releaseWorkflow = read(".github/workflows/release-desktop.yml");
 const readme = read("README.md");
 const chineseReadme = read("README.zh-CN.md");
@@ -64,9 +65,11 @@ assert.ok(
 
 assert.deepEqual(nodeVersions(jobBody(ciWorkflow, "desktop-frontend")), [pinnedNodeVersion]);
 assert.deepEqual(nodeVersions(jobBody(ciWorkflow, "desktop-go")), [], "native whole-suite checks do not need Node");
-for (const name of ["desktop-tests", "desktop-browser", "desktop"]) {
+for (const name of ["desktop-tests", "desktop-browser"]) {
   assert.deepEqual(nodeVersions(jobBody(ciWorkflow, name)), [pinnedNodeVersion]);
 }
+
+assert.deepEqual(nodeVersions(jobBody(ciEntry, "gate")), [pinnedNodeVersion]);
 
 const releaseNodeVersions = nodeVersions(releaseWorkflow);
 assert.ok(releaseNodeVersions.length > 0, "release workflow must set up Node");
@@ -127,6 +130,8 @@ for (const [name, content] of [
 // GitHub's release search matches release titles and notes, not tag names. Keep
 // the public download surfaces aligned with the title emitted by the publisher.
 assert.match(publishDesktopReleaseScript, /title="Deepzora Desktop \$version"/);
+assert.match(landingPage, /npm i -g @sivancola\/deepzora/);
+assert.doesNotMatch(landingPage, /npm i -g deepzora\b/);
 const landingDesktopLinks = [...landingPage.matchAll(/<a class="dl" href="([^"]+)"/g)]
   .map(match => match[1].replaceAll("&amp;", "&"));
 assert.ok(landingDesktopLinks.length > 0, "landing page must expose desktop downloads");
@@ -139,6 +144,8 @@ assert.doesNotMatch(
 
 assert.match(desktopReadme, /npm i(?:nstall)? -g pnpm@10/);
 assert.match(readme, /go build -o deepzora \.\/cmd\/deepzora/);
+assert.match(desktopBuildScript, /go build [^\n]+-o "\$cli_out" \.\/cmd\/deepzora\)/);
+assert.match(desktopBuildScript, /cli_identity_ldflags="[^"]+-X deepzora\/internal\/cli\.cliDistribution=desktop /);
 assert.match(desktopReadme, /go build -o build\/bin\/deepzora-desktop-service \./);
 
 // The desktop build is the Electron packaging entrypoint: it must regenerate

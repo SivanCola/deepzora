@@ -47,45 +47,56 @@ func historySearchScopeMatches(req HistorySearchRequest, scope, root string) boo
 	return req.WorkspaceRoot == "" || sameProjectRoot(req.WorkspaceRoot, root)
 }
 
-func historyWorkspaceOwners(state workspacestate.State) (map[string]workspacestate.Workspace, error) {
-	owners := map[string]workspacestate.Workspace{}
-	for _, workspace := range state.Workspaces {
-		for _, id := range workspace.SessionIDs {
-			if _, exists := owners[id]; exists {
-				return nil, errors.New("history: ambiguous session ownership")
-			}
-			owners[id] = workspace
-		}
+func (a *App) historyRegistrySnapshot(ctx context.Context) (*workspacestate.ReadSnapshot, error) {
+	snapshot, err := a.workspaceRegistry().VerifySnapshot(ctx)
+	if err != nil {
+		return nil, err
 	}
-	return owners, nil
+	if snapshot.HasOwnershipConflicts() {
+		return nil, errors.New("history: ambiguous session ownership")
+	}
+	return snapshot, nil
 }
 
 func (a *App) currentHistorySources(ctx context.Context, req HistorySearchRequest, admit func(historyCurrentSource) error) (map[string]historyCurrentSource, error) {
-	state, versions, err := a.workspaceRegistry().LoadProjectionWithVersions(ctx)
+	snapshot, err := a.historyRegistrySnapshot(ctx)
 	if err != nil {
 		return nil, err
 	}
-	owners, err := historyWorkspaceOwners(state)
-	if err != nil {
-		return nil, err
-	}
+	versions := snapshot.ReadVersions()
 	query := a.desktopSessionService("").Query()
 	entries, parents := map[string]historyCurrentSource{}, map[string]historyCurrentSource{}
-	for id, lifecycle := range state.SessionStates {
-		workspace, registered := owners[id]
+	members := snapshot.SessionStates()
+	if req.Scope == "project" && req.WorkspaceRoot != "" {
+		// A project excludes archives. Resolve its membership before opening any session.
+		workspaceID, found, err := snapshot.ResolveWorkspaceID(req.WorkspaceRoot)
+		if err != nil {
+			return nil, err
+		}
+		if !found {
+			return entries, nil
+		}
+		members = snapshot.Members(workspaceID)
+	}
+	for id, lifecycle := range members {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		metadata := snapshot.Session(id)
+		workspace := metadata.Workspace
 		scope := "project"
 		if workspace.ID == workspacestate.GlobalWorkspaceID {
 			scope = "global"
 		}
-		if lifecycle.Lifecycle == workspacestate.Archived {
+		if lifecycle == workspacestate.Archived {
 			scope = "archive"
-		} else if lifecycle.Lifecycle != workspacestate.Active || !registered {
+		} else if lifecycle != workspacestate.Active || workspace.ID == "" {
 			continue
 		}
 		if !historySearchScopeMatches(req, scope, workspace.Root) {
 			continue
 		}
-		info, err := query.Stat(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: id})
+		info, err := query.Summary(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: id})
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
@@ -98,7 +109,7 @@ func (a *App) currentHistorySources(ctx context.Context, req HistorySearchReques
 		if info.Error != "" {
 			return nil, fmt.Errorf("history: session %s: %s", id, info.Error)
 		}
-		presentation := state.Presentation[id]
+		presentation := metadata.Presentation
 		title, _ := sessionDisplayTitle(info, presentation)
 		entry := historyCurrentSource{query: query, info: info, catalog: historySessionCatalog, parentID: id,
 			scope: scope, workspaceRoot: workspace.Root, title: title, topicTitle: presentation.Title,
@@ -110,43 +121,58 @@ func (a *App) currentHistorySources(ctx context.Context, req HistorySearchReques
 		}
 		entries[info.Path], parents[id] = entry, entry
 	}
+	if len(parents) == 0 || ctx.Err() != nil {
+		return entries, ctx.Err()
+	}
+	if err := appendHistoryChildren(ctx, query, parents, entries, admit); err != nil {
+		return nil, err
+	}
+	return entries, nil
+}
+
+// Child artifacts have separate storage. Admit them only through a parent
+// included in this exact registry projection and search scope.
+func appendHistoryChildren(ctx context.Context, query *session.Query, parents, entries map[string]historyCurrentSource, admit func(historyCurrentSource) error) error {
 	children, err := query.Subagents()
 	if err != nil {
-		return nil, err
+		return err
 	}
 	artifacts, err := agent.ListSubagentArtifacts(children.StorageRoot())
 	if err != nil {
-		return nil, err
+		return err
 	}
 	for _, artifact := range artifacts {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		parent, allowed := parents[artifact.Meta.ParentSession]
 		if !allowed {
 			continue
 		}
-		info, err := children.Stat(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: artifact.Ref})
+		info, err := children.Summary(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: artifact.Ref})
 		if ctx.Err() != nil {
-			return nil, ctx.Err()
+			return ctx.Err()
 		}
 		if errors.Is(err, session.ErrSessionNotFound) || errors.Is(err, os.ErrNotExist) {
 			continue
 		}
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if info.Error != "" {
-			return nil, fmt.Errorf("history: child %s: %s", artifact.Ref, info.Error)
+			return fmt.Errorf("history: child %s: %s", artifact.Ref, info.Error)
 		}
 		entry := parent
 		entry.query, entry.info, entry.catalog = children, info, historySubagentCatalog
 		entry.title = info.Title
 		if admit != nil {
 			if err := admit(entry); err != nil {
-				return nil, err
+				return err
 			}
 		}
 		entries[info.Path] = entry
 	}
-	return entries, nil
+	return nil
 }
 
 type historyCurrentFence struct {
@@ -155,13 +181,16 @@ type historyCurrentFence struct {
 	generations map[string]string
 }
 
-func (f *historyCurrentFence) validate() error {
-	current, err := f.app.workspaceRegistry().VerifySnapshot(f.app.bootContext())
+func (f *historyCurrentFence) validate(ctx context.Context) error {
+	current, err := f.app.workspaceRegistry().VerifySnapshot(ctx)
 	if err != nil {
 		return err
 	}
 	var children *agent.SubagentStore
 	for path, entry := range f.entries {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		member := current.Session(entry.parentID)
 		if member.OwnershipConflict || member.Workspace.ID != entry.owner.workspaceID || member.Workspace.Root != entry.owner.root || current.ReadVersions().Session(entry.parentID) != entry.owner.version {
 			return snapshotStale("lifecycle_changed")
@@ -178,11 +207,11 @@ func (f *historyCurrentFence) validate() error {
 			if err != nil || meta.ParentSession != entry.parentID {
 				return snapshotStale("lifecycle_changed")
 			}
-			if _, err := f.app.desktopSessionService("").Query().Stat(f.app.bootContext(), session.SessionRef{HostID: localDesktopHostID, SessionID: entry.parentID}); err != nil {
+			if _, err := f.app.desktopSessionService("").Query().Stat(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: entry.parentID}); err != nil {
 				return snapshotStale("lifecycle_changed")
 			}
 		}
-		generation, err := entry.query.StorageGeneration(f.app.bootContext(), entry.info.Ref)
+		generation, err := entry.query.StorageGeneration(ctx, entry.info.Ref)
 		if errors.Is(err, session.ErrSessionNotFound) || errors.Is(err, os.ErrNotExist) || errors.Is(err, session.ErrStaleGeneration) {
 			return snapshotStale("lifecycle_changed")
 		}

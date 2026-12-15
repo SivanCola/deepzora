@@ -8,6 +8,7 @@ import { ToastProvider } from "../lib/toast";
 import { LocaleProvider } from "../lib/i18n";
 import { setAttentionPreference, setSuccessPreference } from "../lib/sound";
 import { installDesktopHostStub } from "./desktopHostStub";
+import { useAppNavigationStore } from "../store/appNavigation";
 
 const dom = new JSDOM("<div id='root'></div>", { url: "http://localhost" });
 Object.assign(globalThis, { window: dom.window, document: dom.window.document,
@@ -17,7 +18,11 @@ let chimes = 0;
 Object.assign(globalThis, { AudioContext: class { constructor() { chimes++; } } });
 setAttentionPreference("synth");
 setSuccessPreference("synth");
-installDesktopHostStub({ ListTabs: async () => [] });
+const teamSeat = { tabId: "detached:A", sessionId: "desktop-team-session", generation: 1,
+  agentId: "agent", groupId: "group", work: { pendingPrompt: true } };
+const team = { seats: [teamSeat], roster: { agents: [{ id: "agent", name: "Ada" }], groups: [{ id: "group", name: "Review" }] } };
+let getTeam = async () => team;
+installDesktopHostStub({ ListTabs: async () => [], GetTeam: () => getTeam() });
 let handlers!: ReturnType<typeof useRuntimeEventHandlers>;
 function Probe({ active = "B" }: { active?: string }) {
   handlers = useRuntimeEventHandlers({ activeTabId: active, workspaceScopeKey: "fixture",
@@ -90,8 +95,29 @@ try {
       approval: { id: "1", tool: "fixture", subject: "fixture", kind } }));
   }
   assert.equal(chimes, 8, "plan and recovery approvals share request/snapshot dedupe");
+  const groupApproval = (turn: string): RuntimeSession => ({
+    ...session("approval", turn), sessionId: teamSeat.sessionId,
+  });
+  const count = () => document.querySelectorAll(".toast").length;
+  const before = count();
+  useAppNavigationStore.getState().openPage({ kind: "workspace", teamGroupID: "group" });
+  await publish([groupApproval("visible-group")]);
+  assert.equal(count(), before, "the visible group has its own approval button");
+  useAppNavigationStore.getState().openPage({ kind: "workspace", teamGroupID: "other" });
+  await publish([groupApproval("other-group")]);
+  assert.equal(count(), before + 1);
+  assert.match(document.querySelector(".toast:last-child")!.textContent!, /Review · Ada/);
+  await publish([]);
+  assert.equal(count(), before, "settling the exact prompt clears just its team notification");
+  let resolveTeam!: (value: typeof team) => void;
+  getTeam = () => new Promise(resolve => { resolveTeam = resolve; });
+  await publish([groupApproval("late-roster")]);
+  await publish([]);
+  await act(async () => resolveTeam(team));
+  assert.equal(count(), before, "a late seat lookup cannot revive an answered request");
+  assert.equal(chimes, 11, "team approvals retain the normal chime");
   await act(async () => root.unmount());
   await publish([session("ask", "turn-disposed")]);
-  assert.equal(chimes, 8, "unmount removes the global state subscription");
+  assert.equal(chimes, 11, "unmount removes the global state subscription");
   console.log("runtime attention: background Ask, approval, replay, navigation, detached sessions, reconnect, mute and disposal passed");
 } finally { dom.window.close(); }

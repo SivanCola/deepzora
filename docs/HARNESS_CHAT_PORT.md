@@ -53,7 +53,7 @@ released heap growth across 20 switches was 125,396 bytes. The weather fixture
 verifies 24 px tool rows, collapsed permission bodies and no mounted tool
 subtrees in a folded process. WebKit does not expose the Long Tasks API.
 
-Raw results and screenshots: [`evidence/harness-chat-port`](evidence/harness-chat-port).
+The original run stored raw results and screenshots in `evidence/harness-chat-port`. The current checkout omits that archive.
 Fixtures contain synthetic weather data. Native verification additionally
 opened the user's existing weather turn and the settings screen in the final
 packaged app. Package identity and native smoke details are in

@@ -30,6 +30,7 @@ const recoveryProjectionVersion = 11
 
 const (
 	recoveryFormatVersion = 1
+	recoveryCacheName     = ".recovery-cache"
 	recoveryDBName        = "recovery-v1.bolt"
 	storageIdentityName   = "storage.identity.json"
 	RecentMessageLimit    = 100
@@ -136,7 +137,7 @@ type recoveryStore struct {
 }
 
 func recoveryCacheDir(sessionDir string) string {
-	return filepath.Join(filepath.Dir(sessionDir), ".recovery-cache", filepath.Base(sessionDir))
+	return filepath.Join(filepath.Dir(sessionDir), recoveryCacheName, filepath.Base(sessionDir))
 }
 
 func ensureStorageIdentity(sessionDir string, manifest Manifest) (storageIdentity, error) {

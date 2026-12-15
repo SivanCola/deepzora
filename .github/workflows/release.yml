@@ -319,7 +319,7 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ needs.resolve.outputs.tag }}
       run: |
-        gh release create "$TAG" \
+        gh release create "$TAG" --verify-tag \
           "$RUNNER_TEMP/release-candidate/cli/deepzora-darwin-amd64.tar.gz" \
           "$RUNNER_TEMP/release-candidate/cli/deepzora-darwin-arm64.tar.gz" \
           "$RUNNER_TEMP/release-candidate/cli/deepzora-linux-amd64.tar.gz" \
@@ -328,202 +328,32 @@ jobs:
           "$RUNNER_TEMP/release-candidate/cli/deepzora-windows-arm64.zip" \
           "$RUNNER_TEMP/release-candidate/cli/SHA256SUMS" \
           --title "Deepzora CLI $TAG" --notes-file /tmp/release-notes.md --latest=false
+    - name: Verify published CLI archives against GitHub and the sealed checksums
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ needs.resolve.outputs.tag }}
+        PREPARED: ${{ inputs.candidate_artifact_name != '' }}
+      run: |
+        set -euo pipefail
+        gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/cli.json"
+        gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --output "$RUNNER_TEMP/CLI-SHA256SUMS"
+        decision="$(bash release-control/scripts/decide-cli-release-publication.sh stable "$TAG" "$GITHUB_REPOSITORY" \
+          "$RUNNER_TEMP/cli.json" "$RUNNER_TEMP/CLI-SHA256SUMS")"
+        test "$decision" = reuse
+        if [ "$PREPARED" = true ]; then
+          cmp "$RUNNER_TEMP/CLI-SHA256SUMS" "$RUNNER_TEMP/release-candidate/cli/SHA256SUMS"
+          node release-control/scripts/publish-homebrew-cask.mjs verify "$RUNNER_TEMP/release-candidate/cli/deepzora.rb" \
+            "${TAG#v}" "$RUNNER_TEMP/CLI-SHA256SUMS"
+        fi
     - name: Publish prepared Homebrew cask
       if: ${{ inputs.candidate_artifact_name != '' && needs.resolve.outputs.channel == 'stable' }}
       env:
         HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
       run: node release-control/scripts/publish-homebrew-cask.mjs "$RUNNER_TEMP/release-candidate/cli/deepzora.rb"
+    # The approved parent publishes both updater documents after every
+    # publisher succeeds. Only its postflight can advance Latest and R2.
     - name: Publish product release notes
       env:
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ needs.resolve.outputs.tag }}
       run: gh release edit "$TAG" --notes-file /tmp/release-notes.md
-    - name: Publish CLI release metadata to R2
-      env:
-        GH_TOKEN: ${{ github.token }}
-        TAG: ${{ needs.resolve.outputs.tag }}
-        NOTES_TAG: ${{ needs.resolve.outputs.notes_version }}
-        HAS_R2: ${{ vars.ENABLE_R2_MIRROR == 'true' && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ACCOUNT_ID != '' && secrets.R2_BUCKET
-          != '' }}
-        AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        AWS_DEFAULT_REGION: auto
-        R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-        R2_BUCKET: ${{ secrets.R2_BUCKET }}
-      run: |
-        set -euo pipefail
-        if [ "$HAS_R2" != "true" ]; then
-          echo "R2 secrets not configured; skipping CLI release metadata"
-          exit 0
-        fi
-
-        channel=""
-        if [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-          channel="stable"
-        else
-          echo "internal CLI release $TAG; publishing only immutable metadata"
-        fi
-
-        required_assets='[
-          "deepzora-darwin-amd64.tar.gz",
-          "deepzora-darwin-arm64.tar.gz",
-          "deepzora-linux-amd64.tar.gz",
-          "deepzora-linux-arm64.tar.gz",
-          "deepzora-windows-amd64.zip",
-          "deepzora-windows-arm64.zip",
-          "SHA256SUMS"
-        ]'
-        gh api "repos/${{ github.repository }}/releases/tags/$TAG" > /tmp/cli-release.raw.json
-        jq --arg tag "$TAG" --arg notes_tag "$NOTES_TAG" --argjson required "$required_assets" '
-          if .tag_name != $tag then error("release tag mismatch") else . end |
-          if .draft then error("draft release cannot be published") else . end |
-          . as $release |
-          ($release.assets | map({key: .name, value: .}) | from_entries) as $assets |
-          if ($required | all(. as $name | $assets[$name] != null))
-          then {
-            tag_name: $release.tag_name,
-            prerelease: $release.prerelease,
-            html_url: $release.html_url,
-            release_notes_url: ("https://github.com/SivanCola/deepzora/releases/tag/" + $notes_tag + "/"),
-            assets: [
-              $required[] as $name |
-              $assets[$name] |
-              {
-                name: .name,
-                browser_download_url: .browser_download_url,
-                size: .size
-              }
-            ]
-          }
-          else error("release is missing one or more required CLI assets")
-          end
-        ' /tmp/cli-release.raw.json > /tmp/cli-release.json
-        if [ -n "$channel" ]; then
-          bash scripts/validate-cli-release-manifest.sh \
-            "$channel" "$TAG" "${{ github.repository }}" /tmp/cli-release.json "$NOTES_TAG"
-        else
-          bash scripts/validate-cli-release-manifest.sh \
-            any "$TAG" "${{ github.repository }}" /tmp/cli-release.json "$NOTES_TAG"
-        fi
-
-        endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-        validation_channel="${channel:-any}"
-        immutable_key="cli/releases/${TAG}/latest.json"
-        immutable_error="$(mktemp)"
-        if aws s3 cp "s3://${R2_BUCKET}/${immutable_key}" /tmp/cli-release.immutable.json \
-          --endpoint-url "$endpoint" 2>"$immutable_error"; then
-          bash scripts/validate-cli-release-manifest.sh \
-            "${validation_channel}" "$TAG" "${{ github.repository }}" \
-            /tmp/cli-release.immutable.json "$NOTES_TAG"
-          if ! bash scripts/compare-cli-release-manifests.sh \
-            /tmp/cli-release.json /tmp/cli-release.immutable.json; then
-            echo "::error::immutable CLI release metadata for $TAG already exists with different content"
-            exit 1
-          fi
-          echo "immutable CLI release metadata for $TAG already exists; preserving it"
-        elif grep -Eiq '404|NoSuchKey|Not Found' "$immutable_error"; then
-          aws s3 cp /tmp/cli-release.json "s3://${R2_BUCKET}/${immutable_key}" \
-            --endpoint-url "$endpoint" \
-            --content-type "application/json; charset=utf-8" \
-            --cache-control "public, max-age=31536000, immutable"
-        else
-          cat "$immutable_error" >&2
-          exit 1
-        fi
-        rm -f "$immutable_error"
-
-        aws s3 cp "s3://${R2_BUCKET}/${immutable_key}" /tmp/cli-release.immutable.json \
-          --endpoint-url "$endpoint"
-        bash scripts/validate-cli-release-manifest.sh \
-          "${validation_channel}" "$TAG" "${{ github.repository }}" \
-          /tmp/cli-release.immutable.json "$NOTES_TAG"
-        bash scripts/compare-cli-release-manifests.sh \
-          /tmp/cli-release.json /tmp/cli-release.immutable.json
-
-        if [ -z "$channel" ]; then
-          echo "internal CLI release $TAG; Stable and Preview pointers remain unchanged"
-          exit 0
-        fi
-
-        current_tag=""
-        pointer_error="$(mktemp)"
-        if aws s3 cp "s3://${R2_BUCKET}/cli/${channel}/latest.json" /tmp/cli-release.pointer.json \
-          --endpoint-url "$endpoint" 2>"$pointer_error"; then
-          current_tag="$(jq -er '.tag_name | strings' /tmp/cli-release.pointer.json)"
-          bash scripts/validate-cli-release-manifest.sh \
-            "${channel}" "$current_tag" "${{ github.repository }}" \
-            /tmp/cli-release.pointer.json "$current_tag"
-        elif grep -Eiq '404|NoSuchKey|Not Found' "$pointer_error"; then
-          echo "CLI $channel pointer does not exist yet"
-        else
-          cat "$pointer_error" >&2
-          exit 1
-        fi
-        rm -f "$pointer_error"
-
-        pointer_manifest=-
-        if [ -n "$current_tag" ]; then
-          pointer_manifest=/tmp/cli-release.pointer.json
-        fi
-        pointer_decision="$(
-          bash scripts/decide-cli-pointer-update.sh \
-            "$channel" /tmp/cli-release.json "$pointer_manifest"
-        )"
-        if [ "$pointer_decision" = "skip" ]; then
-          echo "CLI $channel pointer remains ${current_tag:-unset}; candidate $TAG is not newer and needs no repair"
-          exit 0
-        fi
-        aws s3 cp /tmp/cli-release.json "s3://${R2_BUCKET}/cli/${channel}/latest.json" \
-          --endpoint-url "$endpoint" \
-          --content-type "application/json; charset=utf-8" \
-          --cache-control "public, max-age=300, stale-if-error=86400"
-
-        aws s3 cp "s3://${R2_BUCKET}/cli/${channel}/latest.json" /tmp/cli-release.pointer.json \
-          --endpoint-url "$endpoint"
-        bash scripts/validate-cli-release-manifest.sh \
-          "$channel" "$TAG" "${{ github.repository }}" \
-          /tmp/cli-release.pointer.json "$NOTES_TAG"
-        cmp -s /tmp/cli-release.json /tmp/cli-release.pointer.json
-        echo "CLI $channel pointer -> $TAG"
-    - name: Attach desktop manifest compatibility asset
-      env:
-        GH_TOKEN: ${{ github.token }}
-        TAG: ${{ needs.resolve.outputs.tag }}
-        HAS_R2: ${{ vars.ENABLE_R2_MIRROR == 'true' && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ACCOUNT_ID != '' && secrets.R2_BUCKET
-          != '' }}
-        R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-        R2_BUCKET: ${{ secrets.R2_BUCKET }}
-      run: "set -euo pipefail\ncase \"$TAG\" in\n  *-*)\n    echo \"prerelease $TAG \u2014 GitHub latest does not move here; skipping desktop manifest compatibility\
-        \ asset\"\n    exit 0\n    ;;\nesac\nif [ \"$HAS_R2\" != \"true\" ]; then\n  echo \"R2 secrets not configured; skipping desktop manifest compatibility asset\"\
-        \n  exit 0\nfi\n# An optional mirror may restrict GitHub Actions egress IPs (Cloudflare bot\n# protection), so read the manifest over the authenticated S3\
-        \ API instead\n# of the public edge.\naws configure set aws_access_key_id \"${{ secrets.R2_ACCESS_KEY_ID }}\"\naws configure set aws_secret_access_key \"\
-        ${{ secrets.R2_SECRET_ACCESS_KEY }}\"\naws configure set region auto\naws s3 cp \"s3://${R2_BUCKET}/latest/latest.json\" latest.raw.json \\\n  --endpoint-url\
-        \ \"https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com\"\njq '.download_page = \"https://github.com/SivanCola/deepzora/releases\"' latest.raw.json > latest.json\n\
-        jq -e '\n  ([.platforms[] | (.url, .sig)] |\n    all(type == \"string\" and startswith(\"https://github.com/SivanCola/deepzora/releases/download/\") and (contains(\"\
-        /releases/latest/\") | not)))\n' latest.json >/dev/null\ngh release upload \"$TAG\" latest.json --clobber\n"
-    - name: Verify published CLI release assets
-      env:
-        GH_TOKEN: ${{ github.token }}
-        TAG: ${{ needs.resolve.outputs.tag }}
-        HAS_R2: ${{ vars.ENABLE_R2_MIRROR == 'true' && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ACCOUNT_ID != '' && secrets.R2_BUCKET
-          != '' }}
-      run: "set -euo pipefail\ncase \"$TAG\" in\n  *-*)\n    echo \"prerelease $TAG \u2014 no compatibility asset uploaded; skipping\"\n    exit 0\n    ;;\nesac\n\
-        if [ \"$HAS_R2\" != \"true\" ]; then\n  echo \"R2 secrets not configured; no compatibility asset uploaded; skipping\"\n  exit 0\nfi\nrelease_json=/tmp/published-cli-release.json\n\
-        checksums=/tmp/published-cli-SHA256SUMS\ngh api \"repos/${{ github.repository }}/releases/tags/$TAG\" >\"$release_json\"\ngh release download \"$TAG\" -R\
-        \ \"${{ github.repository }}\" \\\n  --pattern SHA256SUMS --output \"$checksums\" --clobber\ndecision=\"$(bash release-control/scripts/decide-cli-release-publication.sh\
-        \ \\\n  stable \"$TAG\" \"${{ github.repository }}\" \"$release_json\" \"$checksums\")\"\ntest \"$decision\" = \"reuse\"\njq -e '[.assets[].name] | index(\"\
-        latest.json\") != null' \"$release_json\" >/dev/null\nwant=\"sha256:$(sha256sum latest.json | cut -d' ' -f1)\"\ngot=\"$(jq -r '.assets[] | select(.name ==\
-        \ \"latest.json\") | .digest' \"$release_json\")\"\ntest \"$want\" = \"$got\"\necho \"published CLI release $TAG assets verified against SHA256SUMS and the\
-        \ uploaded manifest\"\n"
-    - name: Check npm latest dist-tag freshness
-      env:
-        TAG: ${{ needs.resolve.outputs.tag }}
-      run: "set -euo pipefail\ncase \"$TAG\" in\n  *-*)\n    echo \"prerelease $TAG \u2014 npm latest does not move on prereleases; skipping\"\n    exit 0\n    ;;\n\
-        esac\nversion=\"${TAG#v}\"\nif ! git ls-remote --exit-code origin \"refs/tags/npm-v$version\" >/dev/null; then\n  echo \"::error::the npm-v$version tag was\
-        \ never pushed \u2014 the npm channel is being left behind and 'npm update -g' users will be downgraded to the old 'latest'. Push it: git tag npm-v$version\
-        \ ${TAG} && git push origin npm-v$version (or 'npm dist-tag add deepzora@$version latest' for an already-published version).\"\n  exit 1\nfi\nfor attempt\
-        \ in 1 2 3 4 5 6; do\n  got=\"$(npm view deepzora dist-tags.latest 2>/dev/null || true)\"\n  if [ -n \"$got\" ]; then\n    newest=\"$(printf '%s\\n%s\\n'\
-        \ \"$got\" \"$version\" | sort -V | tail -1)\"\n    if [ \"$newest\" = \"$got\" ]; then\n      echo \"npm latest -> $got (>= $version) OK\"\n      exit 0\n\
-        \    fi\n  fi\n  echo \"npm latest -> ${got:-<unreadable>}, want >= $version (attempt $attempt)\"\n  sleep 10\ndone\necho \"::warning::npm-v$version is pushed\
-        \ but npm 'latest' is still ${got:-<unreadable>} \u2014 the concurrent npm publish is likely still running or propagating. Monitor the npm job; its verify\
-        \ step asserts the dist-tag lands.\"\nexit 0\n"

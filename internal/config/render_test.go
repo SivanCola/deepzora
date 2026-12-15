@@ -889,3 +889,22 @@ func TestRenderTOMLPersistsSecretsSection(t *testing.T) {
 		t.Fatalf("user-scope render still exposes removed live-redaction setting:\n%s", out)
 	}
 }
+
+func TestRetiredCLIUpdateSettingLeavesDesktopPreferenceIntact(t *testing.T) {
+	var cfg Config
+	input := []byte(`[cli]
+update_channel = "stable"
+[desktop]
+check_updates = false
+`)
+	if _, err := decodeTOMLBytes(input, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	if cfg.DesktopCheckUpdates() || cfg.DesktopUpdateChannel() != "stable" {
+		t.Fatal("retired CLI settings changed the desktop update preference")
+	}
+	saved := RenderTOML(&cfg)
+	if strings.Contains(saved, "[cli]") || strings.Contains(saved, "update_channel") || !strings.Contains(saved, "check_updates = false") {
+		t.Fatal("saving preferences must preserve Desktop checks and omit retired CLI settings")
+	}
+}

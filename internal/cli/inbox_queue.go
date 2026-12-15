@@ -2,22 +2,16 @@ package cli
 
 import (
 	"context"
-	"deepzora/internal/session"
 	"fmt"
 	"strings"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
 
 	"deepzora/internal/control"
+	"deepzora/internal/session"
 	"deepzora/internal/sessioninbox"
 )
-
-// inboxPreview is a bounded UI row for the composer shelf (never full body).
-type inboxPreview struct {
-	ID      string
-	Preview string
-	State   sessioninbox.InboxState
-	Intent  sessioninbox.InboxIntent
-	Pos     int
-}
 
 func (m *chatTUI) inboxSnap() sessioninbox.InboxSnapshot {
 	if m == nil || m.ctrl == nil {
@@ -26,23 +20,26 @@ func (m *chatTUI) inboxSnap() sessioninbox.InboxSnapshot {
 	return m.ctrl.InboxSnapshot()
 }
 
-func (m *chatTUI) inboxPreviews() []inboxPreview {
-	snap := m.inboxSnap()
-	out := make([]inboxPreview, 0, len(snap.Items))
-	for i, it := range snap.Items {
-		out = append(out, inboxPreview{
-			ID:      it.ID,
-			Preview: it.Preview,
-			State:   it.State,
-			Intent:  it.Intent,
-			Pos:     i + 1,
-		})
+func (m *chatTUI) inboxDisplay() sessioninbox.DisplaySnapshot {
+	if m == nil || m.ctrl == nil {
+		return sessioninbox.DisplaySnapshot{}
 	}
-	return out
+	return m.ctrl.InboxDisplay()
 }
 
-func (m *chatTUI) inboxQueuedCount() int {
-	return len(m.inboxSnap().Items)
+type inboxDisplayRefreshed struct{}
+
+// Local writes publish immediately. A single self-paced command also observes
+// external writers. Its result only schedules the next check on the current
+// controller, so a late completion cannot replace a newly bound queue.
+func refreshInboxDisplay(ctrl control.SessionAPI) tea.Cmd {
+	if ctrl == nil {
+		return nil
+	}
+	return tea.Tick(5*time.Second, func(time.Time) tea.Msg {
+		ctrl.RefreshInboxDisplay()
+		return inboxDisplayRefreshed{}
+	})
 }
 
 // enqueueFollowup persists a follow-up and kicks dispatch if the controller is

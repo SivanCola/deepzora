@@ -6,6 +6,7 @@ import { notifyTeamChanged } from "../lib/useTeam";
 import { useTeamOperation } from "../lib/useTeamOperation";
 import { SettingsFeedback, useSettingsDraft, useSettingsExperience } from "./SettingsExperience";
 import { SettingsField, SettingsSection } from "./SettingsForm";
+import { useTeamCardFocus } from "./useTeamCardFocus";
 import { SettingsSelect } from "./SettingsSelect";
 import { InlineConfirmButton } from "./InlineConfirmButton";
 
@@ -13,41 +14,50 @@ export function TeamMemorySettings({team,reload}:{team:TeamView;reload:()=>Promi
   const t=useT(),{requestLeave}=useSettingsExperience();
   const [scope,setScope]=useState("team"),[version,setVersion]=useState(0);
   const [view,setView]=useState<TeamMemoryView|null>(null),[error,setError]=useState("");
-  const [editing,setEditing]=useState<MemoryFact|null>(null);
+  const [editing,setEditing]=useState<{fact:MemoryFact;view:TeamMemoryView;target:TeamMemoryTarget}|null>(null);
+  const [saved,setSaved]=useState("");
+  const focus=useTeamCardFocus(undefined,!!view&&!editing&&!error);
   const targets=[{value:"team",label:t("team.memoryTeam"),target:{tier:"team"}},...team.roster.agents.map(a=>({value:`agent:${a.id}`,label:`${t("team.memoryPrivate")} · ${a.name}`,target:{tier:"private",agentId:a.id}})),...team.roster.groups.map(g=>({value:`group:${g.id}`,label:`${t("team.groups")} · ${g.name}`,target:{tier:"group",groupId:g.id}}))];
   const target:TeamMemoryTarget|undefined=targets.find(x=>x.value===scope)?.target;
   const targetKey=JSON.stringify(target??null);
   useEffect(()=>{let active=true;setView(null);setError("");const selected=JSON.parse(targetKey) as TeamMemoryTarget|null;if(selected)void app.GetTeamMemory(selected).then(value=>{if(active)setView(value);},cause=>{if(active)setError(String(cause));});return()=>{active=false;};},[targetKey,version]);
+  const begin=(fact:MemoryFact)=>{setSaved("");if(view&&target)setEditing({fact,view,target});};
   const blank:MemoryFact={name:"",description:"",body:"",type:"user",scope:"project",freshness:""};
-  const changed=()=>{setEditing(null);setVersion(v=>v+1);notifyTeamChanged();};
+  const changed=(id?:string)=>{
+    setView(null);setSaved(id??"");focus.focus(id);
+    setEditing(null);setVersion(v=>v+1);notifyTeamChanged();
+  };
   return <>
-    <TeamReviewPreferences team={team} reload={reload}/>
     <SettingsSection title={t("team.memory")} description={t("team.memoryHint")}>
-      <SettingsField label={t("team.memoryScope")}><SettingsSelect value={scope} options={targets} onValueChange={value=>requestLeave(()=>{setEditing(null);setScope(value);})}/></SettingsField>
-      {error&&<SettingsFeedback kind="error">{error}</SettingsFeedback>}
-      {!target&&<SettingsFeedback kind="error">{t("team.memoryTargetGone")}</SettingsFeedback>}
-      {view&&target&&(editing?<TeamMemoryEditor key={`${scope}:${editing.id??"new"}`} target={target} view={view} initial={editing} writable={team.writable} onSaved={changed} onCancel={()=>setEditing(null)} onReload={()=>requestLeave(()=>{setEditing(null);setVersion(v=>v+1);})}/>:<>
-        <button type="button" className="btn btn--small" disabled={!team.writable} onClick={()=>setEditing(blank)}>{t("team.memoryAdd")}</button>
-        {view.facts.length===0&&<SettingsFeedback kind="empty">{t("common.none")}</SettingsFeedback>}
-        {view.facts.map(fact=><article className="cap-skill-card" key={fact.id}><h3>{fact.description||fact.name}</h3><p className="cap-skill-card__desc">{fact.body}</p><button type="button" className="btn btn--small" disabled={!team.writable} onClick={()=>setEditing(fact)}>{t("common.edit")}</button></article>)}
-      </>)}
+      <SettingsField label={t("team.memoryScope")}><SettingsSelect value={scope} options={targets} onValueChange={value=>requestLeave(()=>{setEditing(null);setView(null);setSaved("");focus.focus(undefined);setScope(value);})}/></SettingsField>
+      {error&&<SettingsFeedback kind="error" onRetry={()=>setVersion(v=>v+1)}>{error}</SettingsFeedback>}
+      {!view&&target&&!editing&&!error&&<SettingsFeedback kind="loading"/>}
+      {!target&&<SettingsFeedback kind="error">{t(editing?"team.archivedDraft":"team.memoryTargetGone")}</SettingsFeedback>}
+      {editing?<TeamMemoryEditor key={`${scope}:${editing.fact.id??"new"}`} target={editing.target} view={editing.view} initial={editing.fact} writable={team.writable&&!!target} onSaved={changed} onCancel={()=>setEditing(null)} onReload={()=>requestLeave(()=>{setEditing(null);setVersion(v=>v+1);})}/>:view&&target&&<>
+        <button type="button" className="btn btn--small" disabled={!team.writable} onClick={()=>begin(blank)}>{t("team.memoryAdd")}</button>
+        {view.facts.length===0&&<SettingsFeedback kind="empty">{t("team.memoryEmpty")}</SettingsFeedback>}
+        {view.facts.map(fact=><article className="cap-skill-card" key={fact.id} {...focus.props(fact.id??"")}><h3>{fact.description||fact.name}</h3>
+          {saved===fact.id&&<SettingsFeedback kind="success">{t("settings.changesSaved")}</SettingsFeedback>}<p className="cap-skill-card__desc">{fact.body}</p><button type="button" className="btn btn--small" disabled={!team.writable} onClick={()=>begin(fact)}>{t("common.edit")}</button></article>)}
+      </>}
     </SettingsSection>
+    <TeamReviewPreferences team={team} reload={reload}/>
   </>;
 }
 
-function TeamMemoryEditor({target,view,initial,writable,onSaved,onCancel,onReload}:{target:TeamMemoryTarget;view:TeamMemoryView;initial:MemoryFact;writable:boolean;onSaved:()=>void;onCancel:()=>void;onReload:()=>void}){
+function TeamMemoryEditor({target,view,initial,writable,onSaved,onCancel,onReload}:{target:TeamMemoryTarget;view:TeamMemoryView;initial:MemoryFact;writable:boolean;onSaved:(id?:string)=>void;onCancel:()=>void;onReload:()=>void}){
   const t=useT(),operation=useTeamOperation();
   const [draft,setDraft]=useState(initial);
   const valid=Boolean(draft.description.trim()&&draft.body.trim());
-  const commit=(archive:boolean)=>operation.run({target,draft,archive,revision:view.rosterRevision},requestId=>app.SaveTeamMemory({target,expectedRosterRevision:view.rosterRevision,requestId,fact:draft,archive}),onSaved);
-  const guard=useSettingsDraft({label:t("team.memory"),order:3,dirty:JSON.stringify(draft)!==JSON.stringify(initial),busy:operation.busy,canSave:writable&&valid,save:()=>commit(false),discard:()=>setDraft(initial)});
-  return <form onSubmit={event=>{event.preventDefault();if(valid)void commit(false);}} aria-busy={operation.busy}>
+  const canSave=writable&&valid&&operation.error!=="conflict";
+  const commit=(archive:boolean)=>operation.run({target,draft,archive,revision:view.rosterRevision},requestId=>app.SaveTeamMemory({target,expectedRosterRevision:view.rosterRevision,requestId,fact:draft,archive}),result=>onSaved(archive?undefined:result.fact.id));
+  const guard=useSettingsDraft({label:t("team.memory"),order:3,dirty:JSON.stringify(draft)!==JSON.stringify(initial),busy:operation.busy,canSave,save:()=>commit(false),discard:()=>setDraft(initial)});
+  return <form onSubmit={event=>{event.preventDefault();if(canSave&&!operation.busy)void commit(false);}} aria-busy={operation.busy}>
     {operation.error&&<SettingsFeedback kind="error">{operation.error==="conflict"?t("team.conflict"):operation.error}</SettingsFeedback>}
     {operation.error==="conflict"&&<button className="btn" type="button" onClick={onReload}>{t("team.reloadSaved")}</button>}
-    <SettingsField label={t("team.memoryDescription")}><input className="mem-input set-grow" value={draft.description} disabled={operation.busy} maxLength={400} onChange={e=>setDraft({...draft,description:e.target.value,name:draft.id?draft.name:e.target.value})}/></SettingsField>
+    <SettingsField label={t("team.memoryDescription")}><input autoFocus className="mem-input set-grow" value={draft.description} disabled={operation.busy} maxLength={400} onChange={e=>setDraft({...draft,description:e.target.value,name:draft.id?draft.name:e.target.value})}/></SettingsField>
     <SettingsField label={t("team.memoryBody")} stacked><textarea className="mem-textarea" rows={5} value={draft.body} disabled={operation.busy} maxLength={16000} onChange={e=>setDraft({...draft,body:e.target.value})}/></SettingsField>
-    <div className="agent-preset-row__actions"><button className="btn btn--primary" disabled={!writable||!valid||operation.busy}>{t("common.save")}</button><button className="btn" type="button" disabled={operation.busy} onClick={()=>guard.leave(onCancel)}>{t("common.cancel")}</button>
-      {draft.id&&<InlineConfirmButton label={t("team.memoryArchive")} confirmLabel={t("team.memoryArchiveConfirm")} cancelLabel={t("common.cancel")} disabled={!writable||operation.busy} onConfirm={async()=>{await commit(true);}}/>}
+    <div className="agent-preset-row__actions"><button className="btn btn--primary" disabled={!canSave||operation.busy}>{t("common.save")}</button><button className="btn" type="button" disabled={operation.busy} onClick={()=>guard.leave(onCancel)}>{t("common.cancel")}</button>
+      {draft.id&&<InlineConfirmButton label={t("team.memoryArchive")} confirmLabel={t("team.memoryArchiveConfirm")} cancelLabel={t("common.cancel")} disabled={!writable||operation.busy||operation.error==="conflict"} onConfirm={async()=>{await commit(true);}}/>}
     </div>
   </form>;
 }
@@ -67,6 +77,6 @@ function TeamReviewPreferences({team,reload}:{team:TeamView;reload:()=>Promise<u
     <SettingsField label={t("team.memoryReview")}><input type="checkbox" checked={draft.enabled} disabled={!team.writable||operation.busy} onChange={e=>setDraft({...draft,enabled:e.target.checked})}/></SettingsField>
     <SettingsField label={t("team.memoryReviewModel")} hint={t("team.memoryReviewModelHint")}><input className="mem-input set-grow" value={draft.model} disabled={!team.writable||operation.busy} onChange={e=>setDraft({...draft,model:e.target.value})}/></SettingsField>
     <button className="btn" type="button" disabled={!team.writable||!dirty||operation.busy} onClick={()=>void save()}>{t("common.save")}</button>
-    {status.slice(-5).reverse().map((item,index)=><p role="status" key={`${item.at}:${index}`}>{item.agentId} · {new Date(item.at).toLocaleString()} · {item.outcome==="failed"?`${t("team.memoryReviewFailed")}: ${item.error??""}`:`+${item.added} / ~${item.edited} / −${item.archived}`}</p>)}
+    {status.slice(-5).reverse().map((item,index)=><p role="status" key={`${item.at}:${index}`}>{team.roster.agents.find(agent=>agent.id===item.agentId)?.name??item.agentId} · {new Date(item.at).toLocaleString()} · {item.outcome==="failed"?`${t("team.memoryReviewFailed")}: ${item.error??""}`:`+${item.added} / ~${item.edited} / −${item.archived}`}</p>)}
   </SettingsSection>;
 }
