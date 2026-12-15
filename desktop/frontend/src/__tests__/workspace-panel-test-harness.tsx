@@ -1,4 +1,5 @@
 import { JSDOM } from "jsdom";
+import { installVirtualizerClientSize } from "./virtualizerTestDom";
 import { registerHooks } from "node:module";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -71,6 +72,7 @@ function installDom() {
   (dom.window.HTMLElement.prototype as unknown as { attachEvent: () => void }).attachEvent = () => {};
   (dom.window.HTMLElement.prototype as unknown as { detachEvent: () => void }).detachEvent = () => {};
   Object.defineProperty(dom.window.HTMLElement.prototype, "scrollIntoView", { configurable: true, value: () => {} });
+  installVirtualizerClientSize(dom.window.HTMLElement.prototype);
   Object.defineProperty(dom.window.HTMLElement.prototype, "offsetWidth", {
     configurable: true,
     get: () => 320,

@@ -1,6 +1,7 @@
 // Run: tsx src/__tests__/workspace-context-menu.test.tsx
 
 import { JSDOM } from "jsdom";
+import { installVirtualizerClientSize } from "./virtualizerTestDom";
 import React from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -68,6 +69,7 @@ function installDom() {
   globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
   globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.window);
   Object.defineProperty(dom.window.HTMLElement.prototype, "scrollIntoView", { configurable: true, value: () => {} });
+  installVirtualizerClientSize(dom.window.HTMLElement.prototype);
   Object.defineProperty(dom.window.HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 320 });
   Object.defineProperty(dom.window.HTMLElement.prototype, "offsetHeight", {
     configurable: true,
