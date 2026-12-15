@@ -70,6 +70,7 @@ func TestLiveOpenCodeGoV10Acceptance(t *testing.T) {
 		t.Skip("OPENCODE_GO_API_KEY is required")
 	}
 	requests, attempts, input, output := 0, 0, 0, 0
+	var reasoningSeen bool
 	t.Cleanup(func() {
 		t.Logf("logical requests=%d actual HTTP attempts=%d input_tokens=%d output_tokens=%d", requests, attempts, input, output)
 	})
@@ -142,6 +143,7 @@ func TestLiveOpenCodeGoV10Acceptance(t *testing.T) {
 				}
 			}
 		}
+		reasoningSeen = reasoningSeen || message.ReasoningContent != ""
 		input += usage.PromptTokens
 		output += usage.CompletionTokens
 		t.Logf("request=%d prompt=%d completion=%d cache_hits=%d text_bytes=%d reasoning_bytes=%d tool_calls=%d", requests, usage.PromptTokens, usage.CompletionTokens, usage.CacheHitTokens, len(message.Content), len(message.ReasoningContent), len(message.ToolCalls))
@@ -172,8 +174,13 @@ func TestLiveOpenCodeGoV10Acceptance(t *testing.T) {
 		tools := []provider.ToolSchema{{Name: "get_marker", Description: "Return the integration-test marker. Call this tool before answering.", Parameters: json.RawMessage(`{"type":"object","properties":{},"additionalProperties":false}`)}}
 		messages := []provider.Message{{Role: provider.RoleSystem, Content: "You are Deepzora, a coding assistant. Call get_marker once, then report its result."}, {Role: provider.RoleUser, Content: "Call get_marker now."}}
 		first := collect(t, p, provider.Request{Messages: messages, Tools: tools, MaxTokens: 512})
-		if len(first.ToolCalls) == 0 || first.ReasoningContent == "" {
-			t.Fatal("missing tool call or reasoning to replay")
+		if len(first.ToolCalls) != 1 || first.ToolCalls[0].Name != "get_marker" || first.ToolCalls[0].ID == "" {
+			t.Fatal("expected one identified get_marker call")
+		}
+		// Go can stream a valid function call without any reasoning deltas.
+		// Exercise the same empty-string replay policy as the agent.
+		if first.ReasoningContent == "" && !provider.AllowsEmptyReasoningFallback(p) {
+			t.Fatal("missing required reasoning for tool replay")
 		}
 		messages = append(messages, first)
 		for _, call := range first.ToolCalls {
@@ -212,5 +219,8 @@ func TestLiveOpenCodeGoV10Acceptance(t *testing.T) {
 			p := newModel(t, kind, "deepseek-v4.1-flash", "low")
 			collect(t, p, provider.Request{Messages: []provider.Message{{Role: provider.RoleUser, Content: "Reply with just OK."}}, MaxTokens: 512})
 		})
+	}
+	if requests == 12 && !reasoningSeen {
+		t.Fatal("no streamed reasoning observed across the acceptance run")
 	}
 }
