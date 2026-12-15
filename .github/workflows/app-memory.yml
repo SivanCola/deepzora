@@ -26,7 +26,7 @@ jobs:
         with:
           ref: ${{ env.EXPECTED_SOURCE_SHA }}
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .node-version
       - id: paths
@@ -56,7 +56,7 @@ jobs:
         with:
           version: 10
           run_install: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .node-version
           cache: pnpm
@@ -97,7 +97,7 @@ jobs:
         with:
           version: 10
           run_install: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .node-version
           cache: pnpm
@@ -155,7 +155,7 @@ jobs:
         if: needs.changes.outputs.memory == 'true'
         with:
           ref: ${{ env.EXPECTED_SOURCE_SHA }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: needs.changes.outputs.memory == 'true'
         with:
           node-version-file: .node-version

@@ -91,7 +91,7 @@ const cacheGate = (step, context) => vm.runInNewContext(step.match(/if: ([^\n]+)
 });
 
 test("workflows pin setup-go to the retrievable Node 24 release", () => {
-  const expectedPin = "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e";
+  const expectedPin = "d8cbb8045d7f43706b9177cceb36c1f91a6644d5";
   const workflowDirectory = new URL("../.github/workflows/", import.meta.url);
   const pins = readdirSync(workflowDirectory)
     .filter(name => name.endsWith(".yml"))
