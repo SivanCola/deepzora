@@ -1,6 +1,7 @@
 // Run: tsx src/__tests__/virtual-menu-identity.test.tsx
 
 import { JSDOM } from "jsdom";
+import { installVirtualizerClientSize } from "./virtualizerTestDom";
 import React from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -67,6 +68,7 @@ Object.defineProperty(dom.window.HTMLElement.prototype, "getBoundingClientRect",
     return rect(0);
   },
 });
+installVirtualizerClientSize(dom.window.HTMLElement.prototype);
 Object.defineProperty(dom.window.HTMLElement.prototype, "offsetWidth", {
   configurable: true,
   get() {
