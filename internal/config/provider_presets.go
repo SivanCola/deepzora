@@ -645,10 +645,10 @@ var curatedProviderPresets = []ProviderPreset{
 		Entries: []ProviderEntry{{
 			Name:            "opencode-go",
 			Kind:            "openai",
-			BaseURL:         "https://opencode.ai/zen/go/v1",
+			BaseURL:         provider.OpenCodeGoOpenAIURL,
 			Models:          opencodeGoModels,
 			VisionModels:    opencodeGoVisionModels,
-			Default:         "glm-5.2",
+			Default:         "glm-5.3",
 			APIKeyEnv:       "OPENCODE_GO_API_KEY",
 			ContextWindow:   128000,
 			MaxOutputTokens: 32_768,
@@ -686,7 +686,7 @@ var curatedProviderPresets = []ProviderPreset{
 				},
 				"kimi-k3": {
 					ReasoningProtocol: ReasoningProtocolOpenAI,
-					SupportedEfforts:  []string{"high", "max"},
+					SupportedEfforts:  []string{"max"},
 					DefaultEffort:     "max",
 				},
 				"hy3": {

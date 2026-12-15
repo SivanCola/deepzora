@@ -3,7 +3,7 @@ package responses
 import "deepzora/internal/provider"
 
 func (c *client) ContextBudgetPolicy() provider.ContextBudgetPolicy {
-	if lim, ok := provider.LookupOfficialOpenCodeGo("responses", c.baseURL, c.model); ok {
+	if lim, ok := provider.OpenCodeGoRequestLimits("responses", c.baseURL, c.requestURL, c.model, c.modelInfo); ok {
 		return provider.ContextBudgetPolicy{
 			WindowMode:       provider.ContextWindowShared,
 			AutoOutputTokens: lim.MaxOutput,

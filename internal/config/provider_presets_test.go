@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
 )
 
 func TestAnthropicPresetsDoNotImplicitlyEnableServerTools(t *testing.T) {
@@ -167,7 +166,7 @@ func TestOpenCodeGoChatPresetsExposeDeepSeekVisionModel(t *testing.T) {
 				break
 			}
 		}
-		if entry == nil || !entry.HasModel(openai.OfficialDeepSeekVisionModel) || !entry.HasVisionModel(openai.OfficialDeepSeekVisionModel) {
+		if entry == nil || !entry.HasModel("deepseek-v4.1-flash") || !entry.HasVisionModel("deepseek-v4.1-flash") {
 			t.Fatalf("%s Chat entry = %+v, want DeepSeek vision SKU", presetID, entry)
 		}
 	}
@@ -227,13 +226,13 @@ func TestOpenCodeGoDeepSeekAlternativeProtocolPresets(t *testing.T) {
 		t.Fatalf("opencode-go-deepseek-responses preset = %+v, found=%v", responsesPreset, ok)
 	}
 	responses := responsesPreset.Entries[0]
-	if responses.Kind != "responses" || responses.BaseURL != "https://opencode.ai/zen/go/v1" || responses.ResponsesMode != "stateless" || responses.Default != "deepseek-v4-flash" {
+	if responses.Kind != "responses" || responses.BaseURL != "https://opencode.ai/inference/go/openai/v1" || responses.ResponsesMode != "stateless" || responses.Default != "deepseek-v4.1-flash" {
 		t.Fatalf("opencode-go-deepseek-responses entry = %+v", responses)
 	}
-	if !responses.HasModel("deepseek-v4-flash") || responses.HasModel("deepseek-v4-pro") {
+	if !responses.HasModel("deepseek-v4.1-flash") || responses.HasModel("deepseek-v4-pro") {
 		t.Fatalf("opencode-go-deepseek-responses models = %v, want currently verified Flash only", responses.ModelList())
 	}
-	if !EffectiveWebSearch(&responses) || !HasServerWebSearchCapability(&responses) {
+	if EffectiveWebSearch(&responses) || HasServerWebSearchCapability(&responses) {
 		t.Fatalf("opencode-go-deepseek-responses web search = effective:%t capability:%t", EffectiveWebSearch(&responses), HasServerWebSearchCapability(&responses))
 	}
 	if cap := EffortCapabilityForEntry(&responses); !cap.Supported || cap.Default != "high" || !containsString(cap.Levels, "none") || !containsString(cap.Levels, "low") || !containsString(cap.Levels, "max") {
@@ -248,12 +247,12 @@ func TestOpenCodeGoDeepSeekAlternativeProtocolPresets(t *testing.T) {
 	if err := cfg.UpsertProvider(anthropicPreset.Entries[0]); err != nil {
 		t.Fatalf("UpsertProvider(opencode-go-deepseek-anthropic): %v", err)
 	}
-	flash, ok := cfg.ResolveModel("opencode-go-deepseek-anthropic/deepseek-v4-flash")
+	flash, ok := cfg.ResolveModel("opencode-go-deepseek-anthropic/deepseek-v4.1-flash")
 	if !ok {
-		t.Fatal("opencode-go-deepseek-anthropic/deepseek-v4-flash did not resolve")
+		t.Fatal("opencode-go-deepseek-anthropic/deepseek-v4.1-flash did not resolve")
 	}
-	if cfgEntry, _ := cfg.Provider("opencode-go-deepseek-anthropic"); cfgEntry.HasModel("deepseek-v4-pro") || !EffectiveWebSearch(cfgEntry) || !HasServerWebSearchCapability(cfgEntry) {
-		t.Fatalf("opencode-go-deepseek-anthropic entry = %+v, want Flash-only web search capability", cfgEntry)
+	if cfgEntry, _ := cfg.Provider("opencode-go-deepseek-anthropic"); cfgEntry.HasModel("deepseek-v4-pro") || EffectiveWebSearch(cfgEntry) || HasServerWebSearchCapability(cfgEntry) {
+		t.Fatalf("opencode-go-deepseek-anthropic entry = %+v, want Flash only without native search", cfgEntry)
 	}
 	if cap := EffortCapabilityForEntry(flash); !cap.Supported || cap.Default != "high" || !containsString(cap.Levels, "max") {
 		t.Fatalf("opencode-go-deepseek-anthropic Flash effort capability = %+v", cap)
@@ -266,10 +265,10 @@ func TestOpenCodeGoResponsesPresetRoutesGrokToResponsesAPI(t *testing.T) {
 		t.Fatalf("opencode-go-responses preset = %+v, found=%v", preset, ok)
 	}
 	entry := preset.Entries[0]
-	if entry.Kind != "responses" || entry.BaseURL != "https://opencode.ai/zen/go/v1" || entry.ResponsesMode != "stateless" || entry.DefaultModel() != "grok-4.5" {
+	if entry.Kind != "responses" || entry.BaseURL != "https://opencode.ai/inference/go/openai/v1" || entry.ResponsesMode != "stateless" || entry.DefaultModel() != "grok-4.7" {
 		t.Fatalf("opencode-go-responses entry = %+v", entry)
 	}
-	for _, model := range []string{"grok-4.5", "gpt-5.6-luna", "muse-spark-1.2-contributor"} {
+	for _, model := range []string{"grok-4.7", "gpt-5.6-luna", "muse-spark-1.2-contributor"} {
 		if !entry.HasModel(model) || !entry.HasVisionModel(model) {
 			t.Fatalf("opencode-go-responses model %q missing from model/vision catalog: %+v", model, entry)
 		}
@@ -278,7 +277,7 @@ func TestOpenCodeGoResponsesPresetRoutesGrokToResponsesAPI(t *testing.T) {
 		t.Fatalf("opencode-go-responses Grok capability = %+v", entry)
 	}
 	for model, want := range map[string][]string{
-		"grok-4.5":                   {"low", "medium", "high"},
+		"grok-4.7":                   {"low", "medium", "high", "xhigh"},
 		"gpt-5.6-luna":               {"none", "low", "medium", "high", "xhigh", "max"},
 		"muse-spark-1.2-contributor": {"minimal", "low", "medium", "high", "xhigh"},
 	} {
@@ -311,9 +310,9 @@ func TestOpenCodeGoRecommendedPresetIsOneClickAndCostBounded(t *testing.T) {
 		model  string
 		window int
 	}{
-		"opencode-go":           {kind: "openai", base: "https://opencode.ai/zen/go/v1", model: "glm-5.3", window: 128_000},
-		"opencode-go-anthropic": {kind: "anthropic", base: "https://opencode.ai/zen/go", model: "qwen3.7-plus", window: 262_144},
-		"opencode-go-responses": {kind: "responses", base: "https://opencode.ai/zen/go/v1", model: "grok-4.5", window: 500_000},
+		"opencode-go":           {kind: "openai", base: "https://opencode.ai/inference/go/openai/v1", model: "glm-5.3", window: 128_000},
+		"opencode-go-anthropic": {kind: "anthropic", base: "https://opencode.ai/inference/go/anthropic", model: "qwen3.7-plus", window: 262_144},
+		"opencode-go-responses": {kind: "responses", base: "https://opencode.ai/inference/go/openai/v1", model: "grok-4.7", window: 500_000},
 	}
 	for _, entry := range preset.Entries {
 		w, exists := want[entry.Name]
@@ -746,10 +745,10 @@ func TestCuratedProviderPresetCapabilities(t *testing.T) {
 	if protocol := ReasoningProtocolForEntry(kimiK3); protocol != ReasoningProtocolOpenAI {
 		t.Fatalf("opencode Kimi K3 protocol = %q, want openai", protocol)
 	}
-	if cap := EffortCapabilityForEntry(kimiK3); !cap.Supported || cap.Default != "max" || !containsString(cap.Levels, "high") || !containsString(cap.Levels, "max") {
-		t.Fatalf("opencode Kimi K3 effort capability = %+v, want high/max", cap)
+	if cap := EffortCapabilityForEntry(kimiK3); !cap.Supported || cap.Default != "max" || containsString(cap.Levels, "high") || !containsString(cap.Levels, "max") {
+		t.Fatalf("opencode Kimi K3 effort capability = %+v, want max only", cap)
 	}
-	for _, level := range []string{"high", "max"} {
+	for _, level := range []string{"max"} {
 		if got, err := NormalizeEffort(kimiK3, level); err != nil || got != level {
 			t.Fatalf("opencode Kimi K3 /effort %s = %q, %v; want %s", level, got, err, level)
 		}
@@ -776,7 +775,7 @@ func TestCuratedProviderPresetCapabilities(t *testing.T) {
 	if !ok {
 		t.Fatal("opencode-go-anthropic provider missing")
 	}
-	if goAnthropic.Kind != "anthropic" || goAnthropic.BaseURL != "https://opencode.ai/zen/go" || goAnthropic.DefaultModel() != "qwen3.7-plus" || !goAnthropic.HasModel("qwen3.8-max") || !goAnthropic.HasModel("minimax-m3") || goAnthropic.HasModel("deepseek-v4-flash") {
+	if goAnthropic.Kind != "anthropic" || goAnthropic.BaseURL != "https://opencode.ai/inference/go/anthropic" || goAnthropic.DefaultModel() != "qwen3.7-plus" || !goAnthropic.HasModel("qwen3.8-max") || !goAnthropic.HasModel("minimax-m3") || goAnthropic.HasModel("deepseek-v4-flash") {
 		t.Fatalf("opencode-go-anthropic capability mismatch: %+v", goAnthropic)
 	}
 

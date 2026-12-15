@@ -82,50 +82,18 @@ func TestEffectiveWebSearchDefaultsOnlySupportedOfficialDeepSeekAPIs(t *testing.
 	}
 }
 
-func TestOpenCodeGoDeepSeekWebSearchCapabilityIsModelScoped(t *testing.T) {
-	explicitTrue := true
-	tests := []struct {
-		name  string
-		entry ProviderEntry
-		want  bool
-	}{
-		{
-			name:  "responses flash",
-			entry: ProviderEntry{Kind: "responses", BaseURL: "https://opencode.ai/zen/go/v1", Models: []string{"deepseek-v4-flash"}, WebSearch: &explicitTrue},
-			want:  true,
-		},
-		{
-			name:  "anthropic flash trailing slash",
-			entry: ProviderEntry{Kind: "anthropic", BaseURL: "https://opencode.ai/zen/go/", Model: "deepseek-v4-flash", WebSearch: &explicitTrue},
-			want:  true,
-		},
-		{
-			name:  "mixed anthropic catalog remains unverified",
-			entry: ProviderEntry{Kind: "anthropic", BaseURL: "https://opencode.ai/zen/go", Models: []string{"qwen3.7-plus", "deepseek-v4-flash"}, WebSearch: &explicitTrue},
-			want:  false,
-		},
-		{
-			name:  "pro remains unsupported",
-			entry: ProviderEntry{Kind: "responses", BaseURL: "https://opencode.ai/zen/go/v1", Model: "deepseek-v4-pro", WebSearch: &explicitTrue},
-			want:  false,
-		},
-		{
-			name:  "wrong responses path",
-			entry: ProviderEntry{Kind: "responses", BaseURL: "https://opencode.ai/zen/go", Model: "deepseek-v4-flash", WebSearch: &explicitTrue},
-			want:  false,
-		},
-		{
-			name:  "lookalike host",
-			entry: ProviderEntry{Kind: "anthropic", BaseURL: "https://opencode.ai.attacker.example/zen/go", Model: "deepseek-v4-flash", WebSearch: &explicitTrue},
-			want:  false,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := HasServerWebSearchCapability(&tt.entry); got != tt.want {
-				t.Fatalf("HasServerWebSearchCapability(%+v) = %t, want %t", tt.entry, got, tt.want)
-			}
-		})
+func TestOpenCodeGoDoesNotAdvertiseNativeSearch(t *testing.T) {
+	enabled := true
+	for _, e := range []ProviderEntry{
+		{Kind: "responses", BaseURL: "https://opencode.ai/zen/go/v1", Model: "deepseek-v4-flash"},
+		{Kind: "anthropic", BaseURL: "https://opencode.ai/zen/go/", Model: "deepseek-v4-flash"},
+		{Kind: "responses", BaseURL: "https://opencode.ai/inference/go/openai/v1", Model: "deepseek-v4.1-flash"},
+		{Kind: "anthropic", BaseURL: "https://opencode.ai/inference/go/anthropic", Model: "deepseek-v4-pro"},
+	} {
+		e.WebSearch = &enabled
+		if HasServerWebSearchCapability(&e) || EffectiveWebSearch(&e) || EffectiveIndependentWebSearch(&e) || !*e.WebSearch {
+			t.Fatalf("unexpected search capability or changed saved setting for %+v", e)
+		}
 	}
 }
 

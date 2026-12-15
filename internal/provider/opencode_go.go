@@ -11,12 +11,15 @@ import (
 // Similar hostnames, custom proxies, and extra query/userinfo never match.
 const (
 	openCodeGoHost          = "opencode.ai"
-	openCodeGoChatPath      = "/zen/go/v1"
-	openCodeGoAnthropicPath = "/zen/go"
+	openCodeGoChatPath      = "/inference/go/openai/v1"
+	openCodeGoAnthropicPath = "/inference/go/anthropic"
+	OpenCodeGoOpenAIURL     = "https://" + openCodeGoHost + openCodeGoChatPath
+	OpenCodeGoAnthropicURL  = "https://" + openCodeGoHost + openCodeGoAnthropicPath
+	OpenCodeGoModelsURL     = "https://" + openCodeGoHost + "/inference/go/v1/models"
 )
 
-// OpenCodeGoModelLimits is the static models.dev snapshot used by both config
-// presets and provider policy. There is no runtime network fetch.
+// OpenCodeGoModelLimits describes the shared window and output ceiling.
+// Presets use the embedded catalog until a discovery result is available.
 type OpenCodeGoModelLimits struct {
 	Context   int
 	MaxOutput int
@@ -28,17 +31,23 @@ const (
 	OpenCodeGoRouteResponses = "responses"
 )
 
-// OpenCodeGoChatModels is the official Chat Completions catalog.
+// OpenCodeGoChatModels includes compatibility entries for saved Chat sessions.
 func OpenCodeGoChatModels() map[string]OpenCodeGoModelLimits {
 	return mergeOpenCodeGoLimits(OpenCodeGoRouteChat, map[string]OpenCodeGoModelLimits{
 		"glm-5.3": {Context: 1_000_000, MaxOutput: 131_072}, "glm-5.2": {Context: 1_000_000, MaxOutput: 131_072},
-		"glm-5.1": {Context: 202_752, MaxOutput: 32_768}, "kimi-k3": {Context: 1_048_576, MaxOutput: 131_072},
+		"glm-5.1": {Context: 202_752, MaxOutput: 32_768}, "kimi-k3": {Context: 1_048_576, MaxOutput: 1_048_576},
 		"kimi-k2.7-code": {Context: 262_144, MaxOutput: 262_144}, "kimi-k2.6": {Context: 262_144, MaxOutput: 65_536},
 		"deepseek-flash": {Context: 1_000_000, MaxOutput: 384_000}, "deepseek-v4-pro": {Context: 1_000_000, MaxOutput: 384_000}, "deepseek-v4-flash": {Context: 1_000_000, MaxOutput: 384_000},
 		"deepseek-v4-flash-vision-exp": {Context: 1_000_000, MaxOutput: 384_000}, "mimo-v2.5-pro": {Context: 1_048_576, MaxOutput: 128_000},
-		"mimo-v2.5": {Context: 1_000_000, MaxOutput: 128_000}, "hy3": {Context: 256_000, MaxOutput: 64_000},
-		// Keep verified serving routes when a newer Pi snapshot removes old SKUs.
-		"qwen3.6-plus": {Context: 1_000_000, MaxOutput: 65_536}, "qwen3.7-max": {Context: 1_000_000, MaxOutput: 65_536},
+		"mimo-v2.5": {Context: 1_000_000, MaxOutput: 128_000}, "hy3": {Context: 256_000, MaxOutput: 128_000},
+		"qwen3.7-plus": {Context: 1_000_000, MaxOutput: 65_536}, "qwen3.8-max": {Context: 1_000_000, MaxOutput: 131_072},
+		"minimax-m4": {Context: 1_000_000, MaxOutput: 262_144}, "gemini-4-argon": {Context: 1_048_576, MaxOutput: 65_536},
+		// Keep previous catalog limits for saved models without recommending retired IDs.
+		"hy4-preview":              {Context: 1_024_000, MaxOutput: 64_000},
+		"longcat-2.0":              {Context: 1_000_000, MaxOutput: 131_072},
+		"longcat-2.5-preview-free": {Context: 1_000_000, MaxOutput: 131_072},
+		"space-bunny-free":         {Context: 1_048_576, MaxOutput: 524_288},
+		"qwen3.6-plus":             {Context: 1_000_000, MaxOutput: 65_536}, "qwen3.7-max": {Context: 1_000_000, MaxOutput: 65_536},
 	})
 }
 
@@ -56,7 +65,7 @@ func OpenCodeGoAnthropicModels() map[string]OpenCodeGoModelLimits {
 // separately verified alternative Responses route remains supported below.
 func OpenCodeGoResponsesModels() map[string]OpenCodeGoModelLimits {
 	return mergeOpenCodeGoLimits(OpenCodeGoRouteResponses, map[string]OpenCodeGoModelLimits{
-		"grok-4.5": {Context: 500_000, MaxOutput: 500_000}, "gpt-5.6-luna": {Context: 1_050_000, MaxOutput: 128_000},
+		"grok-4.5": {Context: 500_000, MaxOutput: 500_000}, "grok-4.6": {Context: 500_000, MaxOutput: 500_000}, "gpt-5.6-luna": {Context: 1_050_000, MaxOutput: 128_000},
 		"muse-spark-1.2-contributor": {Context: 1_048_576, MaxOutput: 131_072},
 	})
 }
@@ -95,7 +104,7 @@ func OpenCodeGoVisionModelIDs(route string) []string {
 	ids := OpenCodeGoModelIDs(route)
 	out := make([]string, 0, len(ids))
 	for _, id := range ids {
-		if info, ok := OpenCodeGoModelInfo(routeKind(route), routeURL(route), id); ok && info.SupportsInput(ModalityImage) {
+		if info, ok := OpenCodeGoModelInfo(routeKind(route), OpenCodeGoBaseURL(route), id); ok && info.SupportsInput(ModalityImage) {
 			out = append(out, id)
 		}
 	}
@@ -113,17 +122,18 @@ func routeKind(route string) string {
 	}
 }
 
-func routeURL(route string) string {
+// OpenCodeGoBaseURL is the canonical SDK root for an already validated route.
+func OpenCodeGoBaseURL(route string) string {
 	if route == OpenCodeGoRouteAnthropic {
-		return "https://opencode.ai/zen/go"
+		return OpenCodeGoAnthropicURL
 	}
-	return "https://opencode.ai/zen/go/v1"
+	return OpenCodeGoOpenAIURL
 }
 
 func officialOpenCodeGoPath(baseURL string) (string, bool) {
 	u, err := url.Parse(strings.TrimSpace(baseURL))
-	if err != nil || !strings.EqualFold(u.Scheme, "https") || !strings.EqualFold(u.Hostname(), openCodeGoHost) ||
-		u.Port() != "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+	if err != nil || !strings.EqualFold(u.Scheme, "https") || !strings.EqualFold(u.Host, openCodeGoHost) ||
+		u.User != nil || u.ForceQuery || u.RawQuery != "" || u.Fragment != "" {
 		return "", false
 	}
 	return strings.TrimRight(u.EscapedPath(), "/"), true
@@ -136,17 +146,18 @@ func OfficialOpenCodeGoRoute(kind, baseURL string) (string, bool) {
 	if !ok {
 		return "", false
 	}
+	shared := path == "/zen/go/v1" || path == "/inference/go/v1"
 	switch strings.ToLower(strings.TrimSpace(kind)) {
 	case "openai", "chat", "":
-		if path == openCodeGoChatPath {
+		if path == openCodeGoChatPath || shared {
 			return OpenCodeGoRouteChat, true
 		}
 	case "responses":
-		if path == openCodeGoChatPath {
+		if path == openCodeGoChatPath || shared {
 			return OpenCodeGoRouteResponses, true
 		}
 	case "anthropic":
-		if path == openCodeGoAnthropicPath {
+		if path == openCodeGoAnthropicPath || path == openCodeGoAnthropicPath+"/v1" || path == "/zen/go" || path == "/inference/go" || shared {
 			return OpenCodeGoRouteAnthropic, true
 		}
 	}
@@ -203,6 +214,7 @@ func LookupOfficialOpenCodeGo(kind, baseURL, model string) (OpenCodeGoModelLimit
 // listed model unless the local adapter has an explicit image declaration.
 func OpenCodeGoModelInfo(kind, baseURL, model string) (ModelInfo, bool) {
 	if info, ok := PiCatalogModelInfo(kind, baseURL, model); ok {
+		info.BaseURL = strings.TrimRight(strings.TrimSpace(baseURL), "/")
 		return info, true
 	}
 	route, ok := OfficialOpenCodeGoRoute(kind, baseURL)
@@ -214,20 +226,24 @@ func OpenCodeGoModelInfo(kind, baseURL, model string) (ModelInfo, bool) {
 		return ModelInfo{}, false
 	}
 	info := ModelInfo{
-		ID: strings.TrimSpace(model), API: expectedCatalogAPI(kind), BaseURL: routeURL(route),
+		ID: strings.TrimSpace(model), API: expectedCatalogAPI(kind), BaseURL: strings.TrimRight(strings.TrimSpace(baseURL), "/"),
 		InputModalities: []ModelModality{ModalityText}, ContextWindow: limits.Context, MaxOutputTokens: limits.MaxOutput,
 	}
-	if model == "kimi-k2.6" {
+	switch model {
+	case "kimi-k2.6", "kimi-k2.7-code", "glm-5.2", "hy3", "hy4-preview", "minimax-m4", "gemini-4-argon",
+		"mimo-v2.5", "mimo-v2.5-pro", "longcat-2.0", "longcat-2.5-preview-free", "space-bunny-free", "grok-4.6":
 		info.Reasoning = true
+	default:
+		info.Reasoning = OpenCodeGoDeepSeekModel(model) || strings.HasPrefix(model, "qwen")
 	}
-	if model == "deepseek-v4-flash-vision-exp" {
+	if model == "deepseek-v4-flash-vision-exp" || model == "deepseek-v4.1-flash" {
 		info.InputModalities = []ModelModality{ModalityText, ModalityImage}
 		return info, true
 	}
 	vision := map[string]map[string]bool{
-		OpenCodeGoRouteChat:      {"kimi-k3": true, "kimi-k2.6": true, "qwen3.6-plus": true},
+		OpenCodeGoRouteChat:      {"kimi-k3": true, "kimi-k2.6": true, "kimi-k2.7-code": true, "mimo-v2.5": true, "space-bunny-free": true, "longcat-2.5-preview-free": true, "qwen3.6-plus": true, "qwen3.7-plus": true, "qwen3.8-max": true, "gemini-4-argon": true, "minimax-m4": true},
 		OpenCodeGoRouteAnthropic: {"qwen3.8-max": true, "qwen3.7-plus": true, "qwen3.6-plus": true},
-		OpenCodeGoRouteResponses: {"grok-4.5": true, "gpt-5.6-luna": true, "muse-spark-1.2-contributor": true},
+		OpenCodeGoRouteResponses: {"grok-4.5": true, "grok-4.6": true, "gpt-5.6-luna": true, "muse-spark-1.2-contributor": true},
 	}[route]
 	if vision[strings.ToLower(strings.TrimSpace(model))] {
 		info.InputModalities = []ModelModality{ModalityText, ModalityImage}

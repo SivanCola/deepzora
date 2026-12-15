@@ -30,7 +30,7 @@ func NewClientIdentityHeaders() http.Header {
 // for all three wire adapters. It never changes model input or other vendors.
 func ApplyOpenCodeGoHeaders(req *http.Request, _ string, fallback http.Header) {
 	path, ok := officialOpenCodeGoPath(req.URL.String())
-	if !ok || (path != "/zen/go/v1/chat/completions" && path != "/zen/go/v1/messages" && path != "/zen/go/v1/responses" && path != "/zen/go/v1/models") {
+	if !ok || (openCodeGoRequestPath(path) == "" && !IsOpenCodeGoModelsURL(req.URL.String())) {
 		return
 	}
 	if req.Header.Get("User-Agent") == "" {
@@ -46,4 +46,11 @@ func ApplyOpenCodeGoHeaders(req *http.Request, _ string, fallback http.Header) {
 	if id != "" {
 		req.Header.Set("x-opencode-session", id)
 	}
+}
+
+// IsOpenCodeGoModelsURL only accepts official subscription catalog endpoints.
+func IsOpenCodeGoModelsURL(raw string) bool {
+	path, ok := officialOpenCodeGoPath(raw)
+	return ok && (path == "/inference/go/v1/models" || path == "/zen/go/v1/models" ||
+		path == openCodeGoChatPath+"/models" || path == openCodeGoAnthropicPath+"/v1/models")
 }

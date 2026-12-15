@@ -6,7 +6,7 @@ import (
 	"deepzora/internal/config"
 )
 
-func TestProviderViewFromEntryUsesOpenCodeGoDeepSeekWebSearch(t *testing.T) {
+func TestProviderViewFromEntryDisablesRetiredOpenCodeGoSearch(t *testing.T) {
 	enabled := true
 	view := providerViewFromEntry(config.ProviderEntry{
 		Name:      "opencode-go-deepseek-responses",
@@ -15,7 +15,7 @@ func TestProviderViewFromEntryUsesOpenCodeGoDeepSeekWebSearch(t *testing.T) {
 		Models:    []string{"deepseek-v4-flash"},
 		WebSearch: &enabled,
 	}, false, true)
-	if !view.ServerWebSearchCapability || !view.WebSearch {
-		t.Fatalf("OpenCode Go DeepSeek web search view = %+v, want enabled verified capability", view)
+	if view.ServerWebSearchCapability || view.WebSearch {
+		t.Fatalf("OpenCode Go DeepSeek web search view = %+v, want no native capability", view)
 	}
 }

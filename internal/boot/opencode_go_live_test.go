@@ -18,10 +18,50 @@ import (
 	"deepzora/internal/config"
 	"deepzora/internal/netclient"
 	"deepzora/internal/provider"
-	"deepzora/internal/websearch"
 )
 
-// Opt-in release acceptance: 11 logical requests, at most 512 output tokens
+// The live catalog can gain new models between Pi releases. Verify current
+// recommended routes and report any omissions without logging credentials.
+func TestLiveOpenCodeGoCatalog(t *testing.T) {
+	key := os.Getenv("OPENCODE_GO_API_KEY")
+	if key == "" {
+		t.Skip("OPENCODE_GO_API_KEY is required")
+	}
+	preset, _ := config.CuratedProviderPreset("opencode-go-recommended")
+	seen := map[string]bool{}
+	for _, entry := range preset.Entries {
+		entry = entry.WithAPIKeyForProbe(key)
+		models, err := entry.FetchModelCatalogWithProxy(context.Background(), netclient.ProxySpec{Mode: netclient.ModeAuto})
+		if err != nil {
+			t.Fatal(strings.ReplaceAll(err.Error(), key, "[redacted]"))
+		}
+		route, _ := provider.OfficialOpenCodeGoRoute(entry.Kind, entry.BaseURL)
+		for _, m := range models {
+			if route != m.RecommendedRoute {
+				continue
+			}
+			seen[m.ID] = true
+			if !entry.HasModel(m.ID) {
+				t.Logf("new online model %s/%s", route, m.ID)
+				continue
+			}
+			lim, ok := provider.LookupOfficialOpenCodeGo(entry.Kind, entry.BaseURL, m.ID)
+			if !ok || lim.Context != m.ContextWindow || lim.MaxOutput != m.MaxOutputTokens ||
+				entry.HasVisionModel(m.ID) != m.SupportsInput(provider.ModalityImage) {
+				t.Errorf("model metadata changed for %s/%s", route, m.ID)
+			}
+		}
+		for _, id := range entry.ModelList() {
+			if !seen[id] {
+				t.Errorf("missing recommended route %s/%s", route, id)
+			}
+		}
+		t.Logf("%s: %d routes including compatible alternatives", route, len(models))
+	}
+	t.Logf("distinct recommended models=%d", len(seen))
+}
+
+// Opt-in release acceptance: 12 logical requests, at most 512 output tokens
 // per request. No user history is sent. The credential exists only in the
 // process environment and neither prompts nor reasoning are logged.
 func TestLiveOpenCodeGoV10Acceptance(t *testing.T) {
@@ -33,18 +73,23 @@ func TestLiveOpenCodeGoV10Acceptance(t *testing.T) {
 	t.Cleanup(func() {
 		t.Logf("logical requests=%d actual HTTP attempts=%d input_tokens=%d output_tokens=%d", requests, attempts, input, output)
 	})
-	newModel := func(t *testing.T, kind, model, effort string, search bool) provider.Provider {
+	newModel := func(t *testing.T, kind, model, effort string) provider.Provider {
 		t.Helper()
-		base := "https://opencode.ai/zen/go/v1"
-		endpoint := map[string]string{"openai": "chat/completions", "anthropic": "messages", "responses": "responses"}[kind]
+		base := provider.OpenCodeGoOpenAIURL
+		if kind == "anthropic" {
+			base = provider.OpenCodeGoAnthropicURL
+		}
+		if strings.HasSuffix(t.Name(), "/legacy") {
+			base = "https://opencode.ai/zen/go/v1"
+		}
 		entry := config.ProviderEntry{Name: "opencode-v10-acceptance", Kind: kind, BaseURL: base,
-			RequestURL: base + "/" + endpoint, Model: model, APIKeyEnv: "OPENCODE_GO_API_KEY", Effort: effort,
-			Thinking: "enabled", MaxOutputTokens: 512, WebSearch: &search, ResponsesMode: "stateless"}
+			Model: model, APIKeyEnv: "OPENCODE_GO_API_KEY", Effort: effort,
+			Thinking: "enabled", MaxOutputTokens: 512, ResponsesMode: "stateless"}
 		if !provider.OpenCodeGoDeepSeekModel(model) {
 			entry.Thinking = "adaptive"
 		}
 		entry.ResolveAPIKeyFromProcessEnvForProbe()
-		p, err := newProviderWithSearchMode(&entry, netclient.ProxySpec{Mode: netclient.ModeAuto}, nil, !search)
+		p, err := NewProviderWithProxy(&entry, netclient.ProxySpec{Mode: netclient.ModeAuto})
 		if err != nil {
 			t.Fatal(strings.ReplaceAll(err.Error(), key, "[redacted]"))
 		}
@@ -99,31 +144,31 @@ func TestLiveOpenCodeGoV10Acceptance(t *testing.T) {
 		}
 		input += usage.PromptTokens
 		output += usage.CompletionTokens
-		t.Logf("request=%d prompt=%d completion=%d text_bytes=%d reasoning_bytes=%d tool_calls=%d", requests, usage.PromptTokens, usage.CompletionTokens, len(message.Content), len(message.ReasoningContent), len(message.ToolCalls))
+		t.Logf("request=%d prompt=%d completion=%d cache_hits=%d text_bytes=%d reasoning_bytes=%d tool_calls=%d", requests, usage.PromptTokens, usage.CompletionTokens, usage.CacheHitTokens, len(message.Content), len(message.ReasoningContent), len(message.ToolCalls))
 		if len(message.Content) == 0 && len(message.ToolCalls) == 0 {
 			t.Fatal("no visible answer or tool call")
 		}
 		return message
 	}
 	for _, test := range []struct{ kind, model string }{
-		{"openai", "deepseek-v4-flash"}, {"openai", "deepseek-v4-pro"}, {"openai", "deepseek-v4-flash-vision-exp"},
-		{"anthropic", "minimax-m3"}, {"responses", "grok-4.6"},
+		{"openai", "deepseek-v4.1-flash"}, {"openai", "deepseek-v4-pro"}, {"openai", "glm-5.3"},
+		{"anthropic", "minimax-m3"}, {"responses", "grok-4.7"},
 	} {
 		t.Run(test.kind+"/"+test.model, func(t *testing.T) {
 			effort := "high"
 			if provider.OpenCodeGoDeepSeekModel(test.model) {
 				effort = "max"
-			} else if test.model == "grok-4.6" {
-				// The current Responses route does not expose a local reasoning
-				// effort contract for Grok 4.6; leave it unset for the wire probe.
-				effort = ""
 			}
-			p := newModel(t, test.kind, test.model, effort, false)
+			p := newModel(t, test.kind, test.model, effort)
 			collect(t, p, provider.Request{Messages: []provider.Message{{Role: provider.RoleSystem, Content: "You are Deepzora, a coding assistant running a small protocol integration test."}, {Role: provider.RoleUser, Content: "Reply with just OK."}}, MaxTokens: 128})
 		})
 	}
+	t.Run("legacy", func(t *testing.T) {
+		p := newModel(t, "openai", "qwen3.7-plus", "")
+		collect(t, p, provider.Request{Messages: []provider.Message{{Role: provider.RoleUser, Content: "Reply with just OK."}}, MaxTokens: 256})
+	})
 	t.Run("tool-replay", func(t *testing.T) {
-		p := newModel(t, "openai", "deepseek-v4-flash", "max", false)
+		p := newModel(t, "openai", "deepseek-v4.1-flash", "max")
 		tools := []provider.ToolSchema{{Name: "get_marker", Description: "Return the integration-test marker. Call this tool before answering.", Parameters: json.RawMessage(`{"type":"object","properties":{},"additionalProperties":false}`)}}
 		messages := []provider.Message{{Role: provider.RoleSystem, Content: "You are Deepzora, a coding assistant. Call get_marker once, then report its result."}, {Role: provider.RoleUser, Content: "Call get_marker now."}}
 		first := collect(t, p, provider.Request{Messages: messages, Tools: tools, MaxTokens: 512})
@@ -145,7 +190,7 @@ func TestLiveOpenCodeGoV10Acceptance(t *testing.T) {
 		}
 	})
 	t.Run("vision", func(t *testing.T) {
-		p := newModel(t, "openai", "deepseek-v4-flash-vision-exp", "max", false)
+		p := newModel(t, "openai", "deepseek-v4.1-flash", "high")
 		img := image.NewRGBA(image.Rect(0, 0, 32, 32))
 		for y := 0; y < 32; y++ {
 			for x := 0; x < 32; x++ {
@@ -163,36 +208,9 @@ func TestLiveOpenCodeGoV10Acceptance(t *testing.T) {
 		}
 	})
 	for _, kind := range []string{"anthropic", "responses"} {
-		t.Run("search/"+kind, func(t *testing.T) {
-			p := newModel(t, kind, "deepseek-v4-flash", "low", true)
-			requests++
-			search := &websearch.Tool{Factory: func() (provider.Provider, error) { return boundedOpenCodeLiveProvider{p}, nil }, ReportUsage: func(u *provider.Usage) {
-				input += u.PromptTokens
-				output += u.CompletionTokens
-				attempts += u.RequestCount
-				t.Logf("search HTTP attempts=%d prompt=%d completion=%d", u.RequestCount, u.PromptTokens, u.CompletionTokens)
-			}}
-			result, err := search.Execute(context.Background(), json.RawMessage(`{"query":"Find the official OpenCode Go coding subscription documentation. Give one source URL and a short description."}`))
-			if err != nil {
-				t.Fatal(strings.ReplaceAll(err.Error(), key, "[redacted]"))
-			}
-			var decoded websearch.Result
-			if err := json.Unmarshal([]byte(result), &decoded); err != nil {
-				t.Fatal(err)
-			}
-			if decoded.Summary == "" || len(decoded.Sources) == 0 {
-				t.Fatal("search produced no summary and structured source evidence")
-			}
-			t.Logf("search sources=%d summary_bytes=%d", len(decoded.Sources), len(decoded.Summary))
+		t.Run("translated/"+kind, func(t *testing.T) {
+			p := newModel(t, kind, "deepseek-v4.1-flash", "low")
+			collect(t, p, provider.Request{Messages: []provider.Message{{Role: provider.RoleUser, Content: "Reply with just OK."}}, MaxTokens: 512})
 		})
 	}
-}
-
-type boundedOpenCodeLiveProvider struct{ provider.Provider }
-
-func (p boundedOpenCodeLiveProvider) Stream(ctx context.Context, req provider.Request) (<-chan provider.Chunk, error) {
-	if req.MaxTokens > 512 {
-		req.MaxTokens = 512
-	}
-	return p.Provider.Stream(ctx, req)
 }

@@ -203,3 +203,21 @@ no unverified reasoning overrides are added. These are protocol presets, not
 certification of every model's agent/tool/reasoning capabilities. Model discovery,
 tool calls and thinking require authenticated platform verification; none was
 performed in this batch. Icons use the existing pinned LobeHub MIT source.
+
+## OpenCode Go
+
+New connections use [Console's SDK endpoints](https://opencode.ai/docs/console/harnesses/).
+Chat Completions and Responses use `https://opencode.ai/inference/go/openai/v1`.
+Messages uses `https://opencode.ai/inference/go/anthropic`. Existing `/zen/go`
+addresses and exact request URLs still work. The recommended preset lists each
+model once. Qwen Chat and DeepSeek Messages and Responses remain available.
+
+Refresh the [Go model list](https://opencode.ai/inference/go/v1/models) to get
+current chat models, image support, reasoning levels and limits. Fresh results
+take priority over the embedded Pi catalog for 24 hours. Explicit model settings
+take priority over both. Refreshing does not change a saved model selection.
+If a retired model such as `deepseek-v4-flash` fails, select `deepseek-v4.1-flash`.
+
+Go did not return native search events during verification. Choose a separate
+search-capable account explicitly if needed. Deepzora does not enable
+[Console's separately billed web search](https://opencode.ai/docs/console/websearch).

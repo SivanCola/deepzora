@@ -7,7 +7,7 @@ func TestOpenCodeGoChatModelsMatchPinnedLimits(t *testing.T) {
 		"glm-5.3":                      {Context: 1_000_000, MaxOutput: 131_072},
 		"glm-5.2":                      {Context: 1_000_000, MaxOutput: 131_072},
 		"glm-5.1":                      {Context: 202_752, MaxOutput: 32_768},
-		"kimi-k3":                      {Context: 1_048_576, MaxOutput: 131_072},
+		"kimi-k3":                      {Context: 1_048_576, MaxOutput: 1_048_576},
 		"kimi-k2.7-code":               {Context: 262_144, MaxOutput: 262_144},
 		"kimi-k2.6":                    {Context: 262_144, MaxOutput: 65_536},
 		"deepseek-v4-pro":              {Context: 1_000_000, MaxOutput: 384_000},
@@ -106,7 +106,7 @@ func TestLookupOfficialOpenCodeGoRejectsLookalikes(t *testing.T) {
 
 func TestLookupOfficialOpenCodeGoKnownRoutes(t *testing.T) {
 	chat, ok := LookupOfficialOpenCodeGo("openai", "https://opencode.ai/zen/go/v1", "kimi-k3")
-	if !ok || chat.Context != 1_048_576 || chat.MaxOutput != 131_072 {
+	if !ok || chat.Context != 1_048_576 || chat.MaxOutput != 1_048_576 {
 		t.Fatalf("chat kimi-k3 = %+v ok=%v", chat, ok)
 	}
 	anth, ok := LookupOfficialOpenCodeGo("anthropic", "https://opencode.ai/zen/go", "qwen3.7-plus")
@@ -153,11 +153,11 @@ func TestPiCatalogModelInfosContainsMultipleProviders(t *testing.T) {
 }
 
 func TestPiCatalogModelInfoForProviderRequiresExactServingRoute(t *testing.T) {
-	model, ok := PiCatalogModelInfoForProvider("opencode-go", "openai", "https://opencode.ai/zen/go/v1", "qwen3.7-plus")
-	if !ok || !model.SupportsInput(ModalityImage) || model.API != "openai-completions" {
+	model, ok := PiCatalogModelInfoForProvider("opencode-go", "anthropic", "https://opencode.ai/zen/go", "qwen3.7-plus")
+	if !ok || !model.SupportsInput(ModalityImage) || model.API != "anthropic-messages" {
 		t.Fatalf("OpenCode catalog model = %+v, ok=%t", model, ok)
 	}
-	if _, ok := PiCatalogModelInfoForProvider("opencode-go", "openai", "https://gateway.example/v1", "qwen3.7-plus"); ok {
+	if _, ok := PiCatalogModelInfoForProvider("opencode-go", "anthropic", "https://gateway.example/v1", "qwen3.7-plus"); ok {
 		t.Fatal("custom endpoint must not inherit pi catalog metadata")
 	}
 }
@@ -190,10 +190,10 @@ func TestPiCatalogContractKeepsKnownCapabilityFacts(t *testing.T) {
 		image                bool
 	}{
 		{"openai", "https://opencode.ai/zen/go/v1", "kimi-k3", true},
-		{"openai", "https://opencode.ai/zen/go/v1", "glm-5.2", false},
-		{"openai", "https://opencode.ai/zen/go/v1", "deepseek-v4-flash-vision-exp", true},
+		{"openai", "https://opencode.ai/zen/go/v1", "glm-5.3", false},
+		{"openai", "https://opencode.ai/zen/go/v1", "deepseek-v4.1-flash", true},
 		{"anthropic", "https://opencode.ai/zen/go", "qwen3.8-flash", true},
-		{"responses", "https://opencode.ai/zen/go/v1", "grok-4.6", true},
+		{"responses", "https://opencode.ai/zen/go/v1", "grok-4.7", true},
 	}
 	for _, tc := range cases {
 		info, ok := PiCatalogModelInfo(tc.kind, tc.baseURL, tc.model)
@@ -251,11 +251,14 @@ func TestOpenCodeGoMiniMaxM27ServedOnlyOnAnthropicRoute(t *testing.T) {
 	}
 }
 
-// models.dev serves these Qwen models over the OpenAI-compatible SDK while the
-// docs table lists /v1/messages; both routes stay available.
+// Keep existing Chat connections when the recommended API moves to Messages.
 func TestOpenCodeGoQwenModelsKeepBothRoutes(t *testing.T) {
 	for _, id := range []string{"qwen3.6-plus", "qwen3.7-max", "qwen3.7-plus", "qwen3.8-max"} {
-		if route, ok := OpenCodeGoRecommendedRoute(id); !ok || route != OpenCodeGoRouteChat {
+		want := OpenCodeGoRouteChat
+		if id == "qwen3.7-plus" || id == "qwen3.8-max" {
+			want = OpenCodeGoRouteAnthropic
+		}
+		if route, ok := OpenCodeGoRecommendedRoute(id); !ok || route != want {
 			t.Errorf("%s recommended route = %q, %t", id, route, ok)
 		}
 		if _, ok := LookupOfficialOpenCodeGo("openai", "https://opencode.ai/zen/go/v1", id); !ok {

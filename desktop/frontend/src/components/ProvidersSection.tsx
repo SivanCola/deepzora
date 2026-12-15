@@ -305,17 +305,6 @@ export function ProvidersSection(props: ProvidersSectionProps) {
             }}
             onSaveDraftModels={() => saveModelDraft(group)}
             onToggleWebSearch={(enabled) => {
-              if (group.id === "custom:opencode-go") {
-                const searchProviderNames = group.providers
-                  .map((provider) => provider.name)
-                  .filter((name) => name.startsWith("opencode-go-deepseek-"));
-                if (enabled) {
-                  void apply(() => saveModelSettings(s, {kind: "preset_add", presetId: "opencode-go-deepseek-responses", key: ""}));
-                } else if (searchProviderNames.length > 0) {
-                  void apply(() => saveModelSettings(s, {kind: "access_remove", names: searchProviderNames}));
-                }
-                return;
-              }
               const providerNames = group.providers.map((provider) => provider.name);
               if (providerNames.length === 0) return;
               void apply(() => saveModelSettings(s, {kind: "web_search_capability", names: providerNames, enabled}));

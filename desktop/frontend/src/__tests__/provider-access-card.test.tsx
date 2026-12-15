@@ -463,9 +463,9 @@ ok(rootEl.querySelector<HTMLInputElement>('input[placeholder*="OPENCODE_API_KEY"
 ok(rootEl.querySelector<HTMLButtonElement>('button.settings-select[id$="-format"]')?.value === "anthropic", "Zen selects its supported API format");
 
 const openCodeProviders: ProviderView[] = [
-  { ...deepSeekAnthropic, builtIn: false, name: "opencode-go", kind: "openai", baseUrl: "https://opencode.ai/zen/go/v1", apiKeyEnv: "OPENCODE_GO_API_KEY", webSearch: false },
-  { ...deepSeekAnthropic, builtIn: false, name: "opencode-go-anthropic", baseUrl: "https://opencode.ai/zen/go", apiKeyEnv: "OPENCODE_GO_API_KEY", webSearch: false },
-  { ...deepSeekAnthropic, builtIn: false, name: "opencode-go-responses", kind: "responses", baseUrl: "https://opencode.ai/zen/go/v1", apiKeyEnv: "OPENCODE_GO_API_KEY", webSearch: false },
+  { ...deepSeekAnthropic, builtIn: false, name: "opencode-go", kind: "openai", baseUrl: "https://opencode.ai/zen/go/v1", apiKeyEnv: "OPENCODE_GO_API_KEY", serverWebSearchCapability: false, webSearch: false },
+  { ...deepSeekAnthropic, builtIn: false, name: "opencode-go-anthropic", baseUrl: "https://opencode.ai/zen/go", apiKeyEnv: "OPENCODE_GO_API_KEY", serverWebSearchCapability: false, webSearch: false },
+  { ...deepSeekAnthropic, builtIn: false, name: "opencode-go-responses", kind: "responses", baseUrl: "https://opencode.ai/zen/go/v1", apiKeyEnv: "OPENCODE_GO_API_KEY", serverWebSearchCapability: false, webSearch: false },
 ];
 const openCodeGroups = providerAccessGroups(openCodeProviders, ((key: string) => key) as never);
 ok(openCodeGroups.length === 1, "installed OpenCode Go routes render as one product connection");
@@ -475,6 +475,7 @@ await act(async () => {
   root.render(renderCard(openCodeGroups[0]));
   await flushPromises();
 });
+ok(rootEl.querySelector('input[role="switch"]') === null, "Go does not offer native search without verified support");
 const routeSettings = rootEl.querySelector<HTMLDetailsElement>("details.provider-route-settings");
 ok(routeSettings !== null && routeSettings.open === false, "installed OpenCode Go keeps protocol routes collapsed by default");
 ok(

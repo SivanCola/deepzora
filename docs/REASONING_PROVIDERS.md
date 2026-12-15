@@ -24,7 +24,7 @@ get a tailored request shape automatically — no extra config needed.
 |----------------|----------|-------------------|------------------|-------|
 | Kimi CN/Global `kimi-k3` | `api.moonshot.cn/v1`, `api.moonshot.ai/v1` | `reasoning_effort` | `low`, `high`, `max` | Always thinks; defaults to `max`. Deepzora replays the complete assistant message, uses `max_completion_tokens`, and omits K3's fixed sampling fields. |
 | Custom Kimi K3 gateway | Any OpenAI-compatible K3 endpoint | `reasoning_effort` | `low`, `high`, `max` | Select `reasoning_protocol = "kimi-k3"` to opt into K3's complete-message replay and request shape. |
-| OpenCode Go `kimi-k3` | `opencode.ai/zen/go/v1` | `reasoning_effort` | `high`, `max` | Relay-specific scale; defaults to `max` and keeps the relay's standard OpenAI-compatible request shape. |
+| OpenCode Go `kimi-k3` | `opencode.ai/inference/go/openai/v1` | `reasoning_effort` | `max` | Relay-specific scale; defaults to `max` and keeps the relay's standard OpenAI-compatible request shape. |
 | Token Rhythm DeepSeek V4 | `tokenrhythm.studio/v1` | DeepSeek `thinking.type` + `reasoning_effort` | Model-specific DeepSeek scale | Selected through the preset's model override, independent of the gateway host. |
 | Token Rhythm GLM 5/5.1/5.2 | `tokenrhythm.studio/v1` | GLM `thinking.type` (`enabled`\|`disabled`) | `auto`, `enabled`, `disabled` | Selected through the preset's model override; `reasoning_effort` is omitted. |
 
@@ -54,7 +54,7 @@ This explicit protocol is needed when the gateway host cannot be safely
 auto-detected. It preserves `reasoning_content` in later assistant history,
 uses `max_completion_tokens`, and omits K3's fixed sampling fields. Do not add
 it to the curated OpenCode Go preset: that relay intentionally keeps its
-standard OpenAI-compatible request shape and its own `high`/`max` scale.
+standard OpenAI-compatible request shape and its single `max` effort level.
 While this protocol is selected, Deepzora always exposes K3's fixed
 `auto`/`low`/`high`/`max` effort menu with `max` as the protocol default;
 persisted `supported_efforts` metadata is retained but does not override it.

@@ -65,6 +65,7 @@ type ModelCapabilityCacheFile struct {
 }
 
 type ModelCapabilityCacheEntry struct {
+	OpenCodeGo          *provider.ModelInfo      `json:"openCodeGo,omitempty"`
 	DisplayName         string                   `json:"displayName,omitempty"`
 	ProviderFingerprint string                   `json:"providerFingerprint"`
 	ModelID             string                   `json:"modelID"`
@@ -180,16 +181,20 @@ func (r *ModelCapabilityResolver) resolveAutomatic(entry *ProviderEntry, credent
 	catalogURL := entry.BaseURL
 	if entry.RequestURL != "" {
 		catalogURL = entry.RequestURL
-
 	}
-	if contract, ok := provider.LookupOpenCodeGoContract(entry.Kind, entry.BaseURL, entry.RequestURL, model); ok {
-		switch contract.Route {
-		case provider.OpenCodeGoRouteChat:
-			catalogURL = "https://opencode.ai/zen/go/v1"
-		case provider.OpenCodeGoRouteAnthropic:
-			catalogURL = "https://opencode.ai/zen/go"
-		case provider.OpenCodeGoRouteResponses:
-			catalogURL = "https://opencode.ai/zen/go/v1"
+	if route, ok := provider.OpenCodeGoRequestRoute(entry.Kind, entry.BaseURL, entry.RequestURL); ok {
+		catalogURL = provider.OpenCodeGoBaseURL(route)
+		if r != nil {
+			key := r.entryKeyWithCredentialRevision(entry, model, credentialsRevision)
+			r.mu.RLock()
+			cached := r.entries[key]
+			r.mu.RUnlock()
+			if cached.OpenCodeGo != nil && time.Now().Before(cached.ExpiresAt) {
+				resolved := capabilityFromModalities(model, cached.InputModalities, cached.Source)
+				resolved.ModelInfo = *cached.OpenCodeGo
+				resolved.ModelInfo.ReasoningEfforts = slices.Clone(cached.OpenCodeGo.ReasoningEfforts)
+				return resolved
+			}
 		}
 	}
 	facts, hasFacts := provider.PiCatalogModelInfoForProvider(entry.Name, entry.Kind, catalogURL, model)
@@ -296,7 +301,15 @@ func (r *ModelCapabilityResolver) PutCatalogAt(entry ProviderEntry, catalog []pr
 		if previous, ok := r.entries[key]; ok && !started.After(previous.FetchedAt) {
 			continue
 		}
+		var goFacts *provider.ModelInfo
+		if _, ok := provider.OpenCodeGoRequestRoute(entry.Kind, entry.BaseURL, entry.RequestURL); ok &&
+			(entry.ModelsURL == "" || provider.IsOpenCodeGoModelsURL(entry.ModelsURL)) && model.RecommendedRoute != "" {
+			model.ReasoningEfforts = slices.Clone(model.ReasoningEfforts)
+			model.InputModalities = modalities
+			goFacts = &model
+		}
 		r.entries[key] = ModelCapabilityCacheEntry{
+			OpenCodeGo:          goFacts,
 			DisplayName:         strings.TrimSpace(model.Name),
 			ProviderFingerprint: providerFingerprint,
 			ModelID:             id,

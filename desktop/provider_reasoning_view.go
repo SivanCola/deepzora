@@ -10,6 +10,7 @@ func providerModelCapabilitiesForView(p config.ProviderEntry, models []string) [
 		entry.Model = model
 		capability := resolver.Resolve(&entry)
 		view := modelCapabilityView(capability)
+		entry = entry.WithCatalogFacts(capability.ModelInfo)
 		view.Reasoning = config.ResolveReasoningView(&entry)
 		out = append(out, view)
 	}
