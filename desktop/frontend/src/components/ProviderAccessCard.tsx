@@ -86,11 +86,8 @@ export function ProviderAccessCard({
   const [editorRevision, setEditorRevision] = useState(0);
   const editingProvider = group.providers.find((p) => editing === p.name) ?? (detail && !isOpenCodeGoConnection ? editableProvider : undefined);
   const primaryProviderExpanded = Boolean(editableProvider && editing === editableProvider.name);
-  const supportsServerWebSearch = isOpenCodeGoConnection
-    || (group.providers.length > 0 && group.providers.every(providerSupportsServerWebSearchForView));
-  const webSearchEnabled = supportsServerWebSearch && (isOpenCodeGoConnection
-    ? group.providers.some((provider) => provider.name.startsWith("opencode-go-deepseek-") && Boolean(provider.webSearch))
-    : group.providers.every((provider) => Boolean(provider.webSearch)));
+  const supportsServerWebSearch = group.providers.length > 0 && group.providers.every(providerSupportsServerWebSearchForView);
+  const webSearchEnabled = supportsServerWebSearch && group.providers.every((provider) => Boolean(provider.webSearch));
   const visibleModels = group.models.slice(0, 6);
   const hiddenModelCount = Math.max(0, group.models.length - visibleModels.length);
   const providerProfiles = (

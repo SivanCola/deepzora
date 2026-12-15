@@ -29,28 +29,45 @@ func OpenCodeGoRequestRoute(kind, baseURL, requestURL string) (string, bool) {
 		if !ok {
 			return "", false
 		}
-		switch {
-		case (kind == "openai" || kind == "chat") && path == "/zen/go/v1/chat/completions":
-			return OpenCodeGoRouteChat, true
-		case kind == "anthropic" && path == "/zen/go/v1/messages":
-			return OpenCodeGoRouteAnthropic, true
-		case kind == "responses" && path == "/zen/go/v1/responses":
-			return OpenCodeGoRouteResponses, true
-		default:
-			return "", false
+		route := openCodeGoRequestPath(path)
+		if route != "" && (kind == routeKind(route) || route == OpenCodeGoRouteChat && kind == "chat") {
+			return route, true
 		}
-	}
-	if kind == "anthropic" {
-		baseURL = strings.TrimSuffix(strings.TrimRight(strings.TrimSpace(baseURL), "/"), "/v1")
+		return "", false
 	}
 	return OfficialOpenCodeGoRoute(kind, baseURL)
 }
 
-// OpenCodeGoRecommendedRoute uses the pinned Pi catalog first. The compatibility
-// catalog only fills absent IDs; alternate DeepSeek routes are not recommendations.
+func openCodeGoRequestPath(path string) string {
+	switch path {
+	case openCodeGoChatPath + "/chat/completions", "/zen/go/v1/chat/completions", "/inference/go/v1/chat/completions":
+		return OpenCodeGoRouteChat
+	case openCodeGoChatPath + "/responses", "/zen/go/v1/responses", "/inference/go/v1/responses":
+		return OpenCodeGoRouteResponses
+	case openCodeGoAnthropicPath + "/v1/messages", "/zen/go/v1/messages", "/inference/go/v1/messages":
+		return OpenCodeGoRouteAnthropic
+	}
+	return ""
+}
+
+// OpenCodeGoRequestLimits respects complete request URL overrides, including
+// custom gateways configured over a built-in base.
+func OpenCodeGoRequestLimits(kind, baseURL, requestURL, model string, info ModelInfo) (OpenCodeGoModelLimits, bool) {
+	route, ok := OpenCodeGoRequestRoute(kind, baseURL, requestURL)
+	if !ok {
+		return OpenCodeGoModelLimits{}, false
+	}
+	if info.ID == model && info.RecommendedRoute != "" && info.MaxOutputTokens > 0 {
+		return OpenCodeGoModelLimits{Context: info.ContextWindow, MaxOutput: info.MaxOutputTokens}, true
+	}
+	return LookupOfficialOpenCodeGo(kind, OpenCodeGoBaseURL(route), model)
+}
+
+// OpenCodeGoRecommendedRoute follows Console's recommended API where it
+// differs from Pi. Gemini uses Console's Chat translation.
 func OpenCodeGoRecommendedRoute(model string) (string, bool) {
 	model = strings.TrimSpace(model)
-	if OpenCodeGoDeepSeekModel(model) {
+	if OpenCodeGoDeepSeekModel(model) || model == "minimax-m4" || model == "gemini-4-argon" {
 		return OpenCodeGoRouteChat, true
 	}
 	for _, route := range []string{OpenCodeGoRouteChat, OpenCodeGoRouteAnthropic, OpenCodeGoRouteResponses} {
@@ -71,7 +88,7 @@ func OpenCodeGoRecommendedRoute(model string) (string, bool) {
 
 func OpenCodeGoDeepSeekModel(model string) bool {
 	switch strings.TrimSpace(model) {
-	case "deepseek-flash", "deepseek-v4-flash", "deepseek-v4-pro", "deepseek-v4-flash-vision-exp":
+	case "deepseek-flash", "deepseek-v4-flash", "deepseek-v4.1-flash", "deepseek-v4-pro", "deepseek-v4-flash-vision-exp":
 		return true
 	}
 	return false
@@ -94,31 +111,47 @@ func OpenCodeGoContractForRoute(route, model string) (OpenCodeGoContract, bool) 
 	if route != OpenCodeGoRouteChat && route != OpenCodeGoRouteAnthropic && route != OpenCodeGoRouteResponses {
 		return OpenCodeGoContract{}, false
 	}
-	if _, supported := LookupOfficialOpenCodeGo(routeKind(route), routeURL(route), model); !supported {
+	if _, supported := LookupOfficialOpenCodeGo(routeKind(route), OpenCodeGoBaseURL(route), model); !supported {
 		return OpenCodeGoContract{}, false
 	}
 	c := OpenCodeGoContract{Model: model, Route: route, RecommendedRoute: recommended}
 	if OpenCodeGoDeepSeekModel(model) {
 		c.RecommendedRoute, c.ReasoningProtocol, c.Thinking = OpenCodeGoRouteChat, "deepseek", "enabled"
-		c.Reasoning = ReasoningOptions("high", "disabled", "low", "high", "max")
+		off := "disabled"
 		if route == OpenCodeGoRouteResponses {
-			c.Reasoning = ReasoningOptions("high", "none", "low", "high", "max")
+			off = "none"
+		}
+		c.Reasoning = ReasoningOptions("high", off, "low", "high", "max")
+		if model == "deepseek-v4-pro" {
+			c.Reasoning = ReasoningOptions("high", off, "high", "max")
 		}
 		return c, true
 	}
 	if route == OpenCodeGoRouteAnthropic {
 		c.Thinking = "adaptive"
 		c.Reasoning = ReasoningOptions("", "low", "medium", "high", "xhigh", "max")
+		switch model {
+		case "qwen3.8-max", "qwen3.8-flash":
+			c.Reasoning = ReasoningOptions("", "low", "medium", "xhigh")
+		case "qwen4-max":
+			c.Reasoning = ReasoningOptions("", "low", "high", "xhigh")
+		}
 		return c, true
 	}
 	levels := map[string][]string{
 		"glm-5.3": {"low", "high", "max"}, "glm-5.2": {"high", "max"}, "glm-5.1": {"low", "high"},
-		"kimi-k3": {"high", "max"}, "kimi-k2.7-code": {"low", "medium", "high"}, "kimi-k2.6": {"low", "medium", "high"},
-		"hy3": {"none", "low", "high"}, "grok-4.5": {"low", "medium", "high"},
+		"kimi-k2.7-code": {"low", "medium", "high"}, "kimi-k2.6": {"low", "medium", "high"},
+		"minimax-m4": {"low", "medium", "high", "xhigh", "max"}, "gemini-4-argon": {"low", "medium", "high"},
+		"hy4-preview": {"none", "high"}, "grok-4.6": {"low", "medium", "high", "xhigh"},
+		"space-bunny-free": {"low", "medium", "high", "xhigh", "max"},
+		"hy3":              {"none", "low", "high"}, "grok-4.5": {"low", "medium", "high"},
 		"gpt-5.6-luna":               {"none", "low", "medium", "high", "xhigh", "max"},
 		"muse-spark-1.2-contributor": {"minimal", "low", "medium", "high", "xhigh"},
 	}
-	if ids, ok := levels[model]; ok {
+	if model == "qwen3.8-max" || model == "qwen3.8-flash" {
+		c.ReasoningProtocol = "openai"
+		c.Reasoning = ReasoningOptions("low", "low", "medium", "xhigh")
+	} else if ids, ok := levels[model]; ok {
 		c.ReasoningProtocol = "openai"
 		c.Reasoning = ReasoningOptions("high", ids...)
 	} else if cap, ok := PiCatalogOpenCodeGoReasoning(route, model); ok {

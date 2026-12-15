@@ -97,3 +97,19 @@ AI 编程工具使用，其密钥和额度与普通 API 相互独立。
 连接配置使用对齐表单；模型选择、刷新和添加集中在同一区域。添加和编辑共用模型弹窗，可设置上下文窗口、最大输出 token 与图片输入能力，并恢复继承或自动识别。文本输入和输出固定勾选；视频和 PDF 在请求链路支持前置灰。应用弹窗只修改配置草稿，保存连接后持久化。连接标题与保存栏固定占位，目录与配置内容独立滚动，模型列表不再嵌套滚动。底部保存栏区分未修改、未保存和保存失败；失败不会清空草稿。密钥继续单独保存，不随模型草稿提交。
 
 本地隔离预览：启动前端后打开 `/dev/provider-layout-preview.html`。预览使用真实组件和内存数据，不操作实际连接或凭据。视觉检查见仓库根目录 `design-qa.md`。
+
+## OpenCode Go
+
+新连接使用 [Console 官方 SDK 地址](https://opencode.ai/docs/console/harnesses/)。
+Chat Completions 与 Responses 共用 `https://opencode.ai/inference/go/openai/v1`，
+Messages 使用 `https://opencode.ai/inference/go/anthropic`。已有 `/zen/go` 地址和
+完整请求地址仍可使用。推荐预设对每个模型只展示一个入口，同时保留 Qwen 的 Chat
+以及 DeepSeek 的 Messages 和 Responses 兼容路由。
+
+刷新 [Go 模型列表](https://opencode.ai/inference/go/v1/models) 可获取当前对话模型、
+图片能力、推理档位和限制。结果缓存 24 小时，过期后回退至内置 Pi 目录。
+手动设置优先，刷新不会自动改选模型。旧的 `deepseek-v4-flash` 已下架，
+可手动改选 `deepseek-v4.1-flash`。
+
+实测 Go 未返回原生搜索事件。需要搜索时可明确指定其他支持搜索的连接。
+Deepzora 不会自动启用 [Console 单独计费的托管搜索](https://opencode.ai/docs/console/websearch)。

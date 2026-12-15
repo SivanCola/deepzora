@@ -8,7 +8,7 @@ import (
 )
 
 func TestOpenCodeGoHeadersScopedStableAndPrivate(t *testing.T) {
-	for _, endpoint := range []string{"https://opencode.ai/zen/go/v1/messages", "https://opencode.ai/zen/go/v1/chat/completions", "https://opencode.ai/zen/go/v1/responses"} {
+	for _, endpoint := range []string{OpenCodeGoModelsURL, OpenCodeGoOpenAIURL + "/chat/completions", OpenCodeGoOpenAIURL + "/responses", OpenCodeGoAnthropicURL + "/v1/messages", "https://opencode.ai/zen/go/v1/messages", "https://opencode.ai/zen/go/v1/chat/completions", "https://opencode.ai/zen/go/v1/responses"} {
 		ctx := WithCacheSession(context.Background(), "/private/path/to/session.jsonl")
 		var previous string
 		for i := range 3 {
@@ -29,7 +29,7 @@ func TestOpenCodeGoHeadersScopedStableAndPrivate(t *testing.T) {
 			t.Fatal("child retained parent identity")
 		}
 	}
-	for _, base := range []string{"https://opencode.ai/zen/v1", "https://opencode.ai.evil/zen/go/v1", "http://opencode.ai/zen/go/v1", "https://opencode.ai/zen/go/v1?x=1", "https://api.deepseek.com", "https://opencode.ai:8443/zen/go"} {
+	for _, base := range []string{"https://opencode.ai/inference/openai/v1/responses", "https://opencode.ai/inference/go/openai/v1/responses?key=a", "https://opencode.ai/zen/v1", "https://opencode.ai.evil/zen/go/v1", "http://opencode.ai/zen/go/v1", "https://opencode.ai/zen/go/v1?x=1", "https://api.deepseek.com", "https://opencode.ai:8443/zen/go"} {
 		req, _ := http.NewRequest(http.MethodPost, base, nil)
 		ApplyOpenCodeGoHeaders(req, base, NewClientIdentityHeaders())
 		if len(req.Header) != 0 {

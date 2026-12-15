@@ -54,6 +54,7 @@ func (r *LocalProviderResolver) Catalog() []provider.Descriptor {
 			capability := config.ResolvedModelCapability{State: config.CapabilityUnknown}
 			if r.capabilities != nil {
 				capability = r.capabilities.Resolve(&entry)
+				entry = entry.WithCatalogFacts(capability.ModelInfo)
 			}
 			d := provider.Descriptor{
 				Ref: ref, DisplayName: entry.Name, Model: entry.Model,
@@ -101,14 +102,6 @@ func (r *LocalProviderResolver) Resolve(selection provider.Selection) (provider.
 	if !ok {
 		return nil, fmt.Errorf("%w %q", ErrUnknownModel, ref)
 	}
-	if selection.Effort != nil {
-		if *selection.Effort != "" {
-			if _, err := config.NormalizeEffort(entry, *selection.Effort); err != nil {
-				return nil, err
-			}
-		}
-		entry.Effort = *selection.Effort
-	}
 	var modelInfo *provider.ModelInfo
 	if r.capabilities != nil {
 		resolved := r.capabilities.Resolve(entry)
@@ -117,6 +110,16 @@ func (r *LocalProviderResolver) Resolve(selection provider.Selection) (provider.
 			info = provider.ModelInfo{ID: resolved.Model, InputModalities: resolved.InputModalities}
 		}
 		modelInfo = &info
+		withFacts := entry.WithCatalogFacts(info)
+		entry = &withFacts
+	}
+	if selection.Effort != nil {
+		if *selection.Effort != "" {
+			if _, err := config.NormalizeEffort(entry, *selection.Effort); err != nil {
+				return nil, err
+			}
+		}
+		entry.Effort = *selection.Effort
 	}
 	return NewProviderWithProxyAndModelInfo(entry, r.proxy, modelInfo)
 }

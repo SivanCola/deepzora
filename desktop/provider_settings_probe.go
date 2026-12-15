@@ -110,6 +110,7 @@ func (a *App) FetchProviderModelCatalogDraft(p ProviderView, key string) ([]Prov
 		entry.Model = model.ID
 		resolved := capabilities.Resolve(&entry)
 		view := modelCapabilityView(resolved)
+		entry = entry.WithCatalogFacts(resolved.ModelInfo)
 		view.Reasoning = config.ResolveReasoningView(&entry)
 		result = append(result, view)
 	}

@@ -35,13 +35,15 @@ func newProviderWithSearchMode(e *config.ProviderEntry, proxy netclient.ProxySpe
 	if err := config.ValidateProviderEndpoint(e); err != nil {
 		return nil, err
 	}
-	reasoning := config.ReasoningCapabilityForEntry(e)
-	if err := reasoning.Validate(e.Model, config.EffectiveEffort(e)); err != nil {
-		return nil, err
-	}
 	if modelInfo == nil {
 		resolved := config.NewModelCapabilityResolver().Resolve(e)
 		modelInfo = &resolved.ModelInfo
+	}
+	withFacts := e.WithCatalogFacts(*modelInfo)
+	e = &withFacts
+	reasoning := config.ReasoningCapabilityForEntry(e)
+	if err := reasoning.Validate(e.Model, config.EffectiveEffort(e)); err != nil {
+		return nil, err
 	}
 	return provider.New(e.Kind, provider.Config{
 		Name: e.Name, DisplayName: e.DisplayName, Protocol: e.Kind,

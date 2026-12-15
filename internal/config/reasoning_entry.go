@@ -3,7 +3,49 @@ package config
 import (
 	"slices"
 	"strings"
+
+	"deepzora/internal/provider"
 )
+
+// WithCatalogFacts applies live Go facts to a private runtime copy. Explicit
+// settings, including a user's dialect or output cap, remain authoritative.
+func (e ProviderEntry) WithCatalogFacts(info provider.ModelInfo) ProviderEntry {
+	if info.ID != e.Model || info.RecommendedRoute == "" {
+		return e
+	}
+	route, ok := provider.OpenCodeGoRequestRoute(e.Kind, e.BaseURL, e.RequestURL)
+	if !ok {
+		return e
+	}
+	if e.ContextWindow == 0 && info.ContextWindow > 0 {
+		e.ContextWindow = info.ContextWindow
+	}
+	if len(info.ReasoningEfforts) == 0 || len(e.SupportedEfforts) > 0 && !e.reasoningAutomatic ||
+		explicitReasoningProtocol(&e) != "" && !e.reasoningProtocolAutomatic {
+		return e
+	}
+	levels := normalizedEffortLevels(info.ReasoningEfforts)
+	if len(levels) == 0 {
+		return e
+	}
+	if provider.OpenCodeGoDeepSeekModel(info.ID) {
+		e.ReasoningProtocol = ReasoningProtocolDeepSeek
+		off := "disabled"
+		if route == provider.OpenCodeGoRouteResponses {
+			off = "none"
+		}
+		if !slices.Contains(levels, off) {
+			levels = append([]string{off}, levels...)
+		}
+	} else if route != provider.OpenCodeGoRouteAnthropic {
+		e.ReasoningProtocol = ReasoningProtocolOpenAI
+	}
+	e.SupportedEfforts = levels
+	if (e.DefaultEffort == "" || e.reasoningDefaultAutomatic) && !slices.Contains(levels, e.DefaultEffort) {
+		e.DefaultEffort = info.ReasoningEfforts[0]
+	}
+	return e
+}
 
 // ResolveReasoningEntry overlays current built-in facts on a private model
 // entry. Only the user's declarations live in Config. Missing declarations

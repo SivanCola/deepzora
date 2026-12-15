@@ -35,8 +35,8 @@ func PiCatalogModelInfoForProvider(providerID, kind, baseURL, model string) (Mod
 	}
 	api := expectedCatalogAPI(kind)
 	configuredURL := strings.TrimRight(strings.TrimSpace(baseURL), "/")
-	if route, ok := OfficialOpenCodeGoRoute(kind, configuredURL); ok && piRouteCorrectedAway(route, strings.TrimSpace(model)) {
-		return ModelInfo{}, false
+	if providerID == "opencode-go" {
+		return PiCatalogModelInfo(kind, configuredURL, model)
 	}
 	for _, candidate := range piAI.GetModels(providerID) {
 		if candidate == nil || candidate.ID != strings.TrimSpace(model) || strings.ToLower(strings.TrimSpace(string(candidate.Api))) != api {
@@ -150,11 +150,11 @@ func piCatalogOpenCodeGoModels(route string) []*piAI.Model {
 	var wantAPI, wantBaseURL string
 	switch route {
 	case OpenCodeGoRouteChat:
-		wantAPI, wantBaseURL = "openai-completions", "https://opencode.ai/zen/go/v1"
+		wantAPI, wantBaseURL = "openai-completions", OpenCodeGoOpenAIURL
 	case OpenCodeGoRouteAnthropic:
-		wantAPI, wantBaseURL = "anthropic-messages", "https://opencode.ai/zen/go"
+		wantAPI, wantBaseURL = "anthropic-messages", OpenCodeGoAnthropicURL
 	case OpenCodeGoRouteResponses:
-		wantAPI, wantBaseURL = "openai-responses", "https://opencode.ai/zen/go/v1"
+		wantAPI, wantBaseURL = "openai-responses", OpenCodeGoOpenAIURL
 	default:
 		return nil
 	}

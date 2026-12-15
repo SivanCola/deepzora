@@ -35,8 +35,9 @@ const (
 )
 
 type FetchModelsOptions struct {
-	Headers  map[string]string
-	AuthMode ModelFetchAuthMode
+	OpenCodeGoRoute string
+	Headers         map[string]string
+	AuthMode        ModelFetchAuthMode
 	// Proxy routes the model-list request through the same transport policy as
 	// chat requests, so a broken proxy surfaces at setup time instead of only
 	// stalling the first chat turn later (#9560).
@@ -91,6 +92,11 @@ func FetchModelCatalogWithOptions(ctx context.Context, baseURL, apiKey string, o
 	applyModelFetchAPIKeyHeader(req.Header, baseURL, apiKey, opts.AuthMode)
 	req.Header.Set("Accept", "application/json")
 	applyCustomHeaders(req.Header, opts.Headers)
+	goCatalog := opts.OpenCodeGoRoute != "" && provider.IsOpenCodeGoModelsURL(url)
+	if goCatalog {
+		provider.ApplyOpenCodeGoHeaders(req, baseURL, provider.NewClientIdentityHeaders())
+		cli.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	}
 
 	resp, err := cli.Do(req)
 	if err != nil {
@@ -120,7 +126,12 @@ func FetchModelCatalogWithOptions(ctx context.Context, baseURL, apiKey string, o
 	modelsByID := make(map[string]provider.ModelInfo, len(result.Data))
 	conflicts := make(map[string]bool)
 	for _, raw := range result.Data {
-		model := parseModelInfo(baseURL, raw)
+		var model provider.ModelInfo
+		if goCatalog {
+			model = provider.OpenCodeGoCatalogModel(opts.OpenCodeGoRoute, raw)
+		} else {
+			model = parseModelInfo(baseURL, raw)
+		}
 		if model.ID == "" {
 			continue
 		}

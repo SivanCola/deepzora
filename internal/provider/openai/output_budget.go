@@ -15,7 +15,7 @@ func (c *client) SharedWindowInputPolicy() provider.SharedWindowInputPolicy {
 }
 
 func (c *client) ContextBudgetPolicy() provider.ContextBudgetPolicy {
-	if lim, ok := provider.LookupOfficialOpenCodeGo("openai", c.baseURL, c.model); ok {
+	if lim, ok := provider.OpenCodeGoRequestLimits("openai", c.baseURL, c.chatURL, c.model, c.modelInfo); ok {
 		return provider.ContextBudgetPolicy{
 			WindowMode:       provider.ContextWindowShared,
 			AutoOutputTokens: lim.MaxOutput,

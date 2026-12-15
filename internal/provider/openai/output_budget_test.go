@@ -39,7 +39,7 @@ func TestOpenCodeGoChatPolicySendsGenericMaxTokens(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := p.(provider.ContextBudgetPolicyProvider).ContextBudgetPolicy()
-	if got.WindowMode != provider.ContextWindowShared || got.MaxOutputTokens != 131_072 || got.LimitMode != provider.OutputLimitAlways {
+	if got.WindowMode != provider.ContextWindowShared || got.MaxOutputTokens != 1_048_576 || got.LimitMode != provider.OutputLimitAlways {
 		t.Fatalf("OpenCode Go kimi-k3 policy = %+v", got)
 	}
 	req := p.(*client).buildRequest(provider.Request{MaxTokens: 131_072})

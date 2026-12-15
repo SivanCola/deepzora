@@ -53,7 +53,12 @@ func (e *ProviderEntry) FetchModelCatalogWithProxy(ctx context.Context, proxy ne
 	if e.RequiresAPIKey() && key == "" {
 		return nil, fmt.Errorf("fetch models: provider %q has no API key (set %s in .env)", e.Name, e.APIKeyEnv)
 	}
-	candidates, err := BuildModelFetchURLs(e.BaseURL, e.ModelsURL)
+	route, isGo := provider.OpenCodeGoRequestRoute(e.Kind, e.BaseURL, e.RequestURL)
+	modelsURL := strings.TrimSpace(e.ModelsURL)
+	if isGo && modelsURL == "" {
+		modelsURL = provider.OpenCodeGoModelsURL
+	}
+	candidates, err := BuildModelFetchURLs(e.BaseURL, modelsURL)
 	if err != nil {
 		return nil, err
 	}
@@ -61,12 +66,20 @@ func (e *ProviderEntry) FetchModelCatalogWithProxy(ctx context.Context, proxy ne
 	var firstHardErr error
 	authMode := modelFetchAuthMode(e)
 	for _, u := range candidates {
+		goCatalog := isGo && provider.IsOpenCodeGoModelsURL(u)
+		if goCatalog {
+			authMode = openai.ModelFetchAuthBearer
+		}
 		models, err := openai.FetchModelCatalogWithOptions(ctx, u, key, openai.FetchModelsOptions{
-			Headers:  e.Headers,
-			AuthMode: authMode,
-			Proxy:    proxy,
+			OpenCodeGoRoute: route,
+			Headers:         e.Headers,
+			AuthMode:        authMode,
+			Proxy:           proxy,
 		})
 		if err == nil {
+			if goCatalog || !isGo {
+				return models, nil
+			}
 			allowed := provider.FilterOpenCodeGoRequestModels(e.Kind, e.BaseURL, e.RequestURL, modelInfoIDs(models))
 			keep := make(map[string]bool, len(allowed))
 			for _, id := range allowed {

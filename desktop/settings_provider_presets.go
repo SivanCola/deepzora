@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"deepzora/internal/config"
+	"deepzora/internal/provider"
 )
 
 func providerPresetViewsForRootWithResolver(cfg *config.Config, root string, resolver *config.CredentialResolver) []ProviderPresetView {
@@ -181,8 +182,13 @@ func providerEntryBelongsToPreset(existing config.ProviderEntry, preset config.P
 }
 
 func providerEntryCoreMatches(existing, preset config.ProviderEntry) bool {
+	sameBase := normalizeProviderURL(existing.BaseURL) == normalizeProviderURL(preset.BaseURL)
+	if route, ok := provider.OfficialOpenCodeGoRoute(preset.Kind, preset.BaseURL); ok {
+		existingRoute, official := provider.OfficialOpenCodeGoRoute(existing.Kind, existing.BaseURL)
+		sameBase = official && existingRoute == route
+	}
 	return strings.EqualFold(strings.TrimSpace(existing.Kind), strings.TrimSpace(preset.Kind)) &&
-		normalizeProviderURL(existing.BaseURL) == normalizeProviderURL(preset.BaseURL) &&
+		sameBase &&
 		strings.TrimSpace(existing.RequestURL) == strings.TrimSpace(preset.RequestURL) &&
 		existing.AuthHeader == preset.AuthHeader
 }

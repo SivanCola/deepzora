@@ -231,19 +231,19 @@
   },
   "opencode|global|go": {
     "openai": {
-      "baseUrl": "https://opencode.ai/zen/go/v1",
-      "source": "https://opencode.ai/docs/go/",
-      "checkedOn": "2026-09-07"
+      "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+      "source": "https://opencode.ai/docs/console/harnesses/",
+      "checkedOn": "2026-12-15"
     },
     "anthropic": {
-      "baseUrl": "https://opencode.ai/zen/go",
-      "source": "https://opencode.ai/docs/go/",
-      "checkedOn": "2026-09-07"
+      "baseUrl": "https://opencode.ai/inference/go/anthropic",
+      "source": "https://opencode.ai/docs/console/harnesses/",
+      "checkedOn": "2026-12-15"
     },
     "responses": {
-      "baseUrl": "https://opencode.ai/zen/go/v1",
-      "source": "https://opencode.ai/docs/go/",
-      "checkedOn": "2026-09-07"
+      "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+      "source": "https://opencode.ai/docs/console/harnesses/",
+      "checkedOn": "2026-12-15"
     }
   },
   "opencode|global|zen": {

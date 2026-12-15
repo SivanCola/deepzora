@@ -937,22 +937,22 @@
       "region": "global",
       "product": "go",
       "format": "openai",
-      "baseUrl": "https://opencode.ai/zen/go/v1",
+      "baseUrl": "https://opencode.ai/inference/go/openai/v1",
       "protocols": {
         "anthropic": {
-          "baseUrl": "https://opencode.ai/zen/go",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/anthropic",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "openai": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "responses": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         }
       }
     },
@@ -962,22 +962,22 @@
       "region": "global",
       "product": "go",
       "format": "anthropic",
-      "baseUrl": "https://opencode.ai/zen/go",
+      "baseUrl": "https://opencode.ai/inference/go/anthropic",
       "protocols": {
         "anthropic": {
-          "baseUrl": "https://opencode.ai/zen/go",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/anthropic",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "openai": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "responses": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         }
       }
     },
@@ -987,22 +987,22 @@
       "region": "global",
       "product": "go",
       "format": "anthropic",
-      "baseUrl": "https://opencode.ai/zen/go",
+      "baseUrl": "https://opencode.ai/inference/go/anthropic",
       "protocols": {
         "anthropic": {
-          "baseUrl": "https://opencode.ai/zen/go",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/anthropic",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "openai": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "responses": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         }
       }
     },
@@ -1012,22 +1012,22 @@
       "region": "global",
       "product": "go",
       "format": "responses",
-      "baseUrl": "https://opencode.ai/zen/go/v1",
+      "baseUrl": "https://opencode.ai/inference/go/openai/v1",
       "protocols": {
         "anthropic": {
-          "baseUrl": "https://opencode.ai/zen/go",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/anthropic",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "openai": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "responses": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         }
       }
     },
@@ -1040,19 +1040,19 @@
       "baseUrl": "",
       "protocols": {
         "anthropic": {
-          "baseUrl": "https://opencode.ai/zen/go",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/anthropic",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "openai": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "responses": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         }
       }
     },
@@ -1062,22 +1062,22 @@
       "region": "global",
       "product": "go",
       "format": "responses",
-      "baseUrl": "https://opencode.ai/zen/go/v1",
+      "baseUrl": "https://opencode.ai/inference/go/openai/v1",
       "protocols": {
         "anthropic": {
-          "baseUrl": "https://opencode.ai/zen/go",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/anthropic",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "openai": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         },
         "responses": {
-          "baseUrl": "https://opencode.ai/zen/go/v1",
-          "source": "https://opencode.ai/docs/go/",
-          "checkedOn": "2026-09-07"
+          "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+          "source": "https://opencode.ai/docs/console/harnesses/",
+          "checkedOn": "2026-12-15"
         }
       }
     },

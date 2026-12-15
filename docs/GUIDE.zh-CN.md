@@ -225,14 +225,12 @@ composer/`@` 用户图片会按官方文档的三种方式发出：本地小图�
 `http(s)` 图片链接原样作为 URL 传入；`file-api-` 引用走 Files API（官方 DeepSeek 上
 超过 32 MiB 的本地图会自动上传）。Chat Completions 用 `image_url` 或 `file`，Anthropic
 用 `image`+`source.base64|url|file`，Responses 用 `input_image`。Flash 及其旧别名支持图片，
-V4 Pro 仍是纯文本模型。专用的 OpenCode Go DeepSeek Anthropic 与
-DeepSeek Responses 预设接入已验证的 Flash 线路，并默认启用 provider 侧 `web_search`；
-Responses 变体使用无状态上下文回放。原有混合 OpenCode Go Anthropic 预设仍只包含 Qwen
-与 MiniMax，避免把服务端搜索工具发送给未验证模型。DeepSeek Pro 暂时仍只放在 Chat
-Completions 预设中，因为真实 Anthropic
-和 Responses 请求目前会在 OpenCode Go 的上游转换阶段失败。OpenCode Go 预设原生包含
-订阅线路的 `kimi-k3`，并配置图像输入、`high`/`max` 推理强度和 1,048,576 token 上下文窗口。未修改过
-模型目录的既有 OpenCode Go 预设会自动升级；用户编辑过的模型目录保持不变。
+V4 Pro 仍是纯文本模型。OpenCode Go 新连接使用 `/inference/go/`，旧版 `/zen/go/` 地址仍可使用。
+Go 订阅中的 `deepseek-v4.1-flash` 支持图片，旧的 `deepseek-v4-flash` 已下架。
+如旧会话使用已下架模型，可刷新模型列表后重新选择。Messages 和 Responses 可用于对话和
+工具调用，当前未验证到原生搜索结果。需要联网搜索时，请另选已配置且支持搜索的连接。
+Go 订阅的 `kimi-k3` 支持图像输入、`max` 推理强度和 1,048,576 token 共享上下文窗口。
+预设默认将每轮输出限制为 32,768 token。
 Kimi CN 和 Kimi Global 直连 API 预设也包含 `kimi-k3`，支持图像输入、1,048,576 token
 上下文窗口以及官方 `low`/`high`/`max` 推理强度（默认 `max`）。对官方 K3 端点，Deepzora
 会在多轮请求中保留完整 assistant message，使用 `max_completion_tokens` 传递输出上限，
