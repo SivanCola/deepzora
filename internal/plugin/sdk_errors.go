@@ -47,10 +47,14 @@ func isMCPHTTPNotFound(err error) bool {
 	visitMCPRPCErrors(err, func(*mcpjsonrpc.Error) {
 		hasRPCError = true
 	})
-	if hasRPCError && !hasMCPTransportRejection(err) {
-		return false
-	}
 	message := strings.ToLower(strings.TrimSpace(err.Error()))
+	if hasRPCError {
+		if !hasMCPTransportRejection(err) {
+			return false
+		}
+		// The SDK appends ErrRejected to independent HTTP request failures.
+		message = strings.TrimSuffix(message, ": rejected by transport")
+	}
 	return message == "not found" ||
 		strings.HasSuffix(message, ": not found") ||
 		strings.Contains(message, "http 404") ||
