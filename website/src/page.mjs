@@ -60,7 +60,7 @@ function header(t, guide) {
         <button class="menu-toggle" type="button" aria-label="${t.menu}" data-close="${t.closeMenu}" aria-expanded="false" aria-controls="navigation" hidden>${icon("menu")}${icon("close")}</button>
         <nav class="navigation" aria-label="${t.navigation}" id="navigation">
           ${Object.entries(t.nav).map(([id, label]) => `<a href="#${id}">${label}</a>`).join("")}
-          <a href="${guide}" ${newTab}>${t.docs}${icon("northeast")}</a>
+          <a href="${guide}" ${newTab}>${t.docs}</a>
         </nav>
         <div class="header-actions">
           <a class="language-switch" href="${t.otherPath}" lang="${t.otherLang}" hreflang="${t.otherLang}" data-language-switch>${icon("globe")}${t.switchLabel}</a>
@@ -70,24 +70,69 @@ function header(t, guide) {
     </header>`;
 }
 
-function hero(t, releaseLink, version) {
+function hero(t, releaseLink, version, hasCLI) {
   return `<div class="hero">
     <div class="hero-copy">
-      <a class="release" href="${releaseLink}" ${newTab}><span>v${version}</span>${t.release}${icon("chevron")}</a>
       <h1>${t.hero}</h1>
-      <p>${t.intro.split("\n").map(escape).join('<br class="compact-break">')}</p>
-      <a class="button hero-action" href="#download">${icon("download")}${t.primary}</a>
-      <div class="platforms">${Object.entries(systems).map(([key, os]) => `<a href="#download" data-platform="${key}">${icon(os.icon)}${os.title}</a>`).join("")}</div>
+      <p>${escape(t.intro)}</p>
+      <div class="hero-actions">
+        <a class="button hero-action" href="#download">${icon("download")}${t.primary}</a>
+        <a class="button button-quiet" href="#demo" data-tour>${icon("circle-play")}${t.tour}</a>
+      </div>
+      <div class="platforms">
+        ${Object.entries(systems).map(([key, os]) => `<a href="#download" data-platform="${key}">${icon(os.icon)}${os.title}</a>`).join("")}
+        ${hasCLI ? `<a class="hero-cli" href="#cli">${t.installCLI}${icon("chevron")}</a>` : ""}
+        <a class="release" href="${releaseLink}" ${newTab}><span class="sr-only">${t.release} </span>v${version}</a>
+      </div>
     </div>
-    ${demo(t.demo)}
+    ${demo(t.demo, brand)}
   </div>`;
 }
 
+function copyBlock(t, label, body) {
+  return `<div class="example">
+    <div class="example-heading">${label}
+      <button type="button" data-copy data-success="${t.copied}" data-error="${t.copyFailed}" hidden>${icon("copy")}<span>${t.copy}</span><span class="sr-only"> ${label}</span></button>
+    </div>
+    ${body}
+    <span aria-live="polite" class="copy-status"></span>
+  </div>`;
+}
+
+function example(t, task, id) {
+  return copyBlock(t, t.taskLabel, `<p id="${id}">${escape(task)}</p>`);
+}
+
+function command(t, label, text) {
+  return copyBlock(t, label, `<code>${escape(text)}</code>`);
+}
+
+function templates(t, doc) {
+  const names = ["software", "review", "design", "research"];
+  return `<section id="templates" class="templates section" aria-labelledby="templates-title">
+    <div>
+      <h2 id="templates-title">${t.templatesTitle}</h2>
+      <p>${t.templatesIntro}</p>
+      <a class="text-link" href="${doc("TEAM")}" ${newTab}>${t.teamGuide}${icon("northeast")}</a>
+    </div>
+    <div>
+      <div class="tabs" role="tablist" aria-label="${t.templatesTitle}" hidden>
+        ${names.map((name, i) => `<button type="button" role="tab" id="template-${name}" aria-controls="roles-${name}" aria-selected="false">${t.templates[i][0]}</button>`).join("")}
+      </div>
+      ${t.templates.map(([title, roles, task], i) => `<div class="roles" id="roles-${names[i]}" aria-labelledby="template-${names[i]}" tabindex="0">
+        <h3>${title}</h3>
+        <strong>${icon("team")}${roles}</strong>
+        ${example(t, task, `prompt-${names[i]}`)}
+      </div>`).join("")}
+    </div>
+  </section>`;
+}
+
 function features(t, doc) {
-  const guides = ["MODEL_SETTINGS", "TEAM", "TOOL_APPROVAL_MODES"];
+  const guides = ["MODEL_SETTINGS", "TOOL_APPROVAL_MODES", "TEAM"];
   return `<section class="features section" id="features" aria-label="${t.featuresTitle}">
     ${t.features.map((feature, i) => `<article>
-      <h2>${icon(["model", "team", "shield"][i])}${feature.title}</h2>
+      <h2>${icon(["model", "shield", "terminal"][i])}${feature.title}</h2>
       <p>${feature.text}</p>
       <a class="text-link" href="${doc(guides[i])}" ${newTab}>${feature.link}${icon("northeast")}</a>
     </article>`).join("")}
@@ -97,7 +142,7 @@ function features(t, doc) {
 function packages(t, release, os, system) {
   const { names, note } = t.packages[os];
   return `<div class="os-panel" id="packages-${os}" aria-labelledby="os-${os}">
-    <h3>${system.title}</h3>
+    <h4>${system.title}</h4>
     <p class="os-note">${note}</p>
     ${system.files.map((suffix, index) => {
       const file = release.files.find(f => f.name === `Deepzora-${release.version}-${suffix}`);
@@ -110,29 +155,17 @@ function packages(t, release, os, system) {
   </div>`;
 }
 
-function cliDownloads(t, release) {
-  const files = release.files.filter(file => file.tag === `v${release.version}`);
-  if (!files.length) return "";
-  const links = files.map(file => {
-    const label = file.name === "SHA256SUMS" ? t.checksums : file.name
-      .replace(/^deepzora-/, "").replace(/\.(tar\.gz|zip)$/, "")
-      .replace("darwin-", "macOS ").replace("windows-", "Windows ").replace("linux-", "Linux ")
-      .replace("amd64", "x64").replace("arm64", "ARM64");
-    return `<a class="text-link" href="${file.url}">${label}</a>`;
-  });
-  return `<details class="cli-downloads">
-    <summary>${t.cli}</summary>
-    <pre><code>npm install -g @sivancola/deepzora</code></pre>
-    <pre><code>brew install --cask SivanCola/deepzora/deepzora</code></pre>
-    <div class="download-foot">${links.join("")}
-      <a class="text-link" href="${github}/blob/main/docs/CLI${t.lang === "zh-CN" ? ".zh-CN" : ""}.md" ${newTab}>${t.cliGuide}${icon("northeast")}</a>
-    </div>
-  </details>`;
+function instructions(title, steps, extra = "") {
+  return `<div class="workflow"${extra ? ' id="workflow"' : ""}>
+    <h3>${title}</h3>
+    <ol>${steps.map(([label, text]) => `<li><h4>${label}</h4><p>${text}</p></li>`).join("")}</ol>
+    ${extra}
+  </div>`;
 }
 
-function download(t, release, releaseLink) {
-  return `<section class="download" id="download" aria-labelledby="download-title">
-    <h2 id="download-title">${t.downloadTitle} <a href="${releaseLink}" ${newTab}>v${release.version}</a></h2>
+function desktop(t, release, releaseLink) {
+  return `<div class="download">
+    <h3>${t.downloadTitle} <a href="${releaseLink}" ${newTab}>v${release.version}</a></h3>
     <div class="tabs" role="tablist" aria-label="${t.platforms}" hidden>
       ${Object.entries(systems).map(([os, system]) => `<button type="button" id="os-${os}" role="tab" aria-controls="packages-${os}" aria-selected="false" data-os="${os}">${icon(system.icon)}${system.title}</button>`).join("")}
     </div>
@@ -141,20 +174,65 @@ function download(t, release, releaseLink) {
       <a class="text-link" href="${r2}/" ${newTab}>${t.allDownloads}${icon("northeast")}</a>
       <a class="text-link" href="${releaseLink}" ${newTab}>${t.githubFallback}${icon("northeast")}</a>
     </div>
-    ${cliDownloads(t, release)}
-  </section>`;
+  </div>
+  ${instructions(t.workflowTitle, t.steps, example(t, t.templates[1][2], "example-task-text"))}`;
 }
 
-function workflow(t) {
-  return `<section id="workflow" class="workflow" aria-labelledby="workflow-title">
-    <h2 id="workflow-title">${t.workflowTitle}</h2>
-    <ol>${t.steps.map(([title, text]) => `<li><h3>${title}</h3><p>${text}</p></li>`).join("")}</ol>
-    <div class="example">
-      <div class="example-heading">${t.taskLabel}
-        <button type="button" data-copy data-success="${t.copied}" data-error="${t.copyFailed}" hidden>${icon("copy")}<span>${t.copy}</span></button>
-      </div>
-      <p id="example-task-text">${escape(t.exampleTask)}</p>
-      <span aria-live="polite" id="copy-status"></span>
+function cliDownloads(t, files, doc) {
+  const links = files.map(file => {
+    const label = file.name === "SHA256SUMS" ? t.checksums : file.name
+      .replace(/^deepzora-/, "").replace(/\.(tar\.gz|zip)$/, "")
+      .replace("darwin-", "macOS ").replace("windows-", "Windows ").replace("linux-", "Linux ")
+      .replace("amd64", "x64").replace("arm64", "ARM64");
+    return `<a class="text-link" href="${file.url}">${label}${icon("download")}</a>`;
+  });
+  return `<div>
+    <h3>${t.cli.title}</h3>
+    <p>${t.cli.intro}</p>
+    ${command(t, "npm", "npm install -g @sivancola/deepzora")}
+    ${command(t, "Homebrew · macOS", "brew install --cask SivanCola/deepzora/deepzora")}
+    <h4>${t.cli.files}</h4>
+    <p>${t.cli.unpack}</p>
+    <div class="archive-links">${links.join("")}</div>
+  </div>
+  <div>
+    <h3>${t.cli.start}</h3>
+    ${command(t, t.cli.setup, "deepzora setup")}
+    ${command(t, t.cli.interactive, "deepzora")}
+    ${command(t, t.cli.once, `deepzora run "${t.cli.task}"`)}
+    <a class="text-link" href="${doc("CLI")}" ${newTab}>${t.cliGuide}${icon("northeast")}</a>
+  </div>`;
+}
+
+function integration(t, mode, doc) {
+  const info = t[mode];
+  const web = mode === "web";
+  return `<div>
+    <h3>${info.title}</h3>
+    <p>${info.intro}</p>
+    ${command(t, info.command, web ? "deepzora web" : "deepzora acp")}
+    <div class="integration-links">
+      <a class="text-link" href="#cli">${t.installCLI}${icon("chevron")}</a>
+      <a class="text-link" href="${doc(web ? "CLI" : "ACP")}" ${newTab}>${info.guide}${icon("northeast")}</a>
+    </div>
+  </div>
+  ${instructions(info.heading, info.steps)}`;
+}
+
+function download(t, release, releaseLink, cli, doc) {
+  const panels = { desktop: desktop(t, release, releaseLink) };
+  if (cli.length) {
+    panels.cli = cliDownloads(t, cli, doc);
+    panels.web = integration(t, "web", doc);
+    panels.editor = integration(t, "editor", doc);
+  }
+  return `<section class="getting-started" id="download" aria-labelledby="ways-title">
+    <div class="section" id="ways">
+      <h2 id="ways-title">${t.waysTitle}</h2>
+      ${cli.length ? `<div class="tabs methods" role="tablist" aria-label="${t.waysTitle}" hidden>
+        ${Object.keys(panels).map(mode => `<button type="button" role="tab" id="method-${mode}" aria-controls="${mode}" aria-selected="false">${t.ways[mode]}</button>`).join("")}
+      </div>` : ""}
+      ${Object.entries(panels).map(([mode, body]) => `<div class="method" id="${mode}"${cli.length ? ` aria-labelledby="method-${mode}"` : ""}>${body}</div>`).join("")}
     </div>
   </section>`;
 }
@@ -188,6 +266,7 @@ export function renderPage(t, release, stylesheetURL = "/styles.css", scriptURL 
   const doc = name => repoFile(`docs/${name}`);
   const privacy = repoFile("PRIVACY");
   const license = github + "/blob/main/LICENSE";
+  const cli = release.files.filter(file => file.tag === `v${release.version}`);
   const releaseLink = `${github}/releases/tag/desktop-v${release.version}`;
   return `<!doctype html>
 <html lang="${t.lang}">
@@ -195,12 +274,10 @@ ${head(t, release, stylesheetURL, scriptURL)}
 <body>
   ${header(t, doc("GUIDE"))}
   <main id="main">
-    ${hero(t, releaseLink, release.version)}
+    ${hero(t, releaseLink, release.version, cli.length > 0)}
+    ${templates(t, doc)}
     ${features(t, doc)}
-    <div class="getting-started"><div class="section">
-      ${download(t, release, releaseLink)}
-      ${workflow(t)}
-    </div></div>
+    ${download(t, release, releaseLink, cli, doc)}
     ${faq(t, [license, privacy, doc("TEAM"), doc("CHECKPOINTS"), doc("EXTENSIONS")])}
   </main>
   ${footer(t, [doc("GUIDE"), github + "/releases", github + "/issues", github + "/blob/main/CONTRIBUTING.md", privacy, license])}

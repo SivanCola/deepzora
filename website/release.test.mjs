@@ -31,6 +31,8 @@ for (const version of ['0.0.11', '0.0.12']) {
       assert(html.includes(`v${version}`));
       assert.doesNotMatch(html, /npm (?:i|install) -g|brew install|\/cli\/v|@sivancola\/deepzora|Portable\.zip/);
       assert.doesNotMatch(html, /desktop-v0\.0\.2/);
+      assert.match(html, /id="desktop"/);
+      assert.doesNotMatch(html, /id="method-|href="#cli"|<code>deepzora (web|acp|setup)/);
       for (const file of release.files.filter(file => /\.(dmg|exe|deb)$/.test(file.name))) assert(html.includes(file.url));
     }
     const metadata = JSON.parse(await readFile(`${dist}/release.json`, 'utf8'));
@@ -50,6 +52,19 @@ test('combined releases include verified CLI downloads, checksums and both packa
     assert(html.includes('npm install -g @sivancola/deepzora'));
     assert(html.includes('brew install --cask SivanCola/deepzora/deepzora'));
     for (const file of cli) assert(html.includes(file.url));
+    assert.match(html, /class="hero-cli" href="#cli"/);
+    for (const mode of ['desktop', 'cli', 'web', 'editor']) {
+      assert(html.includes(`id="method-${mode}" aria-controls="${mode}"`));
+      assert(html.includes(`id="${mode}" aria-labelledby="method-${mode}"`));
+    }
+    assert.match(html, /<code>deepzora setup<\/code>/);
+    assert.match(html, /<code>deepzora run &quot;.+&quot;<\/code>/);
+    for (const [mode, command] of [['web', 'web'], ['editor', 'acp']]) {
+      const panel = html.split(`class="method" id="${mode}"`)[1].split('</section>')[0].split('class="method"')[0];
+      assert(panel.includes(`<code>deepzora ${command}</code>`));
+      assert(panel.includes('href="#cli"'));
+      assert(!panel.includes('downloads.deepzora.app/'));
+    }
   }
   for (const file of cli) {
     assert.throws(() => validateRelease({ ...release, files: release.files.filter(item => item !== file) }), /Missing CLI download/);
