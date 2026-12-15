@@ -34,10 +34,10 @@ func writeOAuthMCPFixtureResponse(w http.ResponseWriter, r *http.Request) {
 		response["result"] = map[string]any{
 			"protocolVersion": testCurrentProtocolVersion,
 			"serverInfo":      map[string]any{"name": "oauth-fixture", "version": "1"},
-			"capabilities":    map[string]any{},
+			"capabilities":    map[string]any{"tools": map[string]any{}},
 		}
-	case "ping":
-		response["result"] = map[string]any{}
+	case "tools/list":
+		response["result"] = map[string]any{"tools": []any{}}
 	default:
 		response["error"] = map[string]any{"code": -32601, "message": "Method not found"}
 	}

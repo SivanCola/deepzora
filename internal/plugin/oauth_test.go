@@ -234,12 +234,12 @@ func TestAuthorizeHTTPMCPUsesDiscoveryPKCEAndPersistsPrivateToken(t *testing.T) 
 		t.Fatal(err)
 	}
 	defer transport.close()
-	result, err := transport.call(context.Background(), "ping", map[string]any{})
+	result, err := transport.call(context.Background(), "tools/list", map[string]any{})
 	if err != nil {
 		t.Fatalf("authenticated MCP call: %v", err)
 	}
-	if string(result) != `{}` {
-		t.Fatalf("result = %s, want typed empty ping result", result)
+	if string(result) != `{"tools":[]}` {
+		t.Fatalf("result = %s, want typed empty tools list", result)
 	}
 }
 
@@ -364,7 +364,7 @@ func TestHTTPMCPRefreshesExpiredTokenAndRotatesRefreshToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer transport.close()
-	if _, err := transport.call(context.Background(), "ping", nil); err != nil {
+	if _, err := transport.call(context.Background(), "tools/list", nil); err != nil {
 		t.Fatalf("call after refresh: %v", err)
 	}
 	if refreshCalls != 1 {
@@ -457,14 +457,14 @@ func TestHTTPMCPSerializesSharedRefreshTokenRotation(t *testing.T) {
 
 	errs := make(chan error, 2)
 	go func() {
-		_, err := first.call(context.Background(), "ping", nil)
+		_, err := first.call(context.Background(), "tools/list", nil)
 		errs <- err
 	}()
 	<-refreshStarted
 	secondStarted := make(chan struct{})
 	go func() {
 		close(secondStarted)
-		_, err := second.call(context.Background(), "ping", nil)
+		_, err := second.call(context.Background(), "tools/list", nil)
 		errs <- err
 	}()
 	<-secondStarted
@@ -570,7 +570,7 @@ func TestHTTPMCPRefreshReleasesCrossProcessLockDuringTokenRequest(t *testing.T) 
 	defer releaseRefresh()
 	callDone := make(chan error, 1)
 	go func() {
-		_, callErr := transport.call(context.Background(), "ping", nil)
+		_, callErr := transport.call(context.Background(), "tools/list", nil)
 		callDone <- callErr
 	}()
 	select {
@@ -751,7 +751,7 @@ func TestClearedOAuthStateCannotBeResurrectedByStaleTransport(t *testing.T) {
 	if changed, err := ClearHTTPMCPOAuth(Spec{StateDir: stateDir}); err != nil || !changed {
 		t.Fatalf("ClearHTTPMCPOAuth = (%v, %v), want (true, nil)", changed, err)
 	}
-	if _, err := transport.call(context.Background(), "ping", nil); err == nil {
+	if _, err := transport.call(context.Background(), "tools/list", nil); err == nil {
 		t.Fatal("stale transport call unexpectedly succeeded after clearing OAuth state")
 	}
 	if _, err := os.Stat(filepath.Join(stateDir, mcpOAuthStateFile)); !errors.Is(err, os.ErrNotExist) {
