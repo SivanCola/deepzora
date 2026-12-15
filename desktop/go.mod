@@ -10,14 +10,14 @@ toolchain go1.26.9
 require deepzora v0.0.0
 
 require (
-	aead.dev/minisign v0.3.0
+	aead.dev/minisign v0.4.0
 	github.com/BurntSushi/toml v1.6.0
 	github.com/UserExistsError/conpty v0.1.4
 	github.com/creack/pty v1.1.24
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/websocket v1.5.3
-	github.com/larksuite/oapi-sdk-go/v3 v3.12.2
+	github.com/larksuite/oapi-sdk-go/v3 v3.14.0
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 	github.com/tc-hib/winres v0.3.1
 	golang.org/x/image v0.48.0

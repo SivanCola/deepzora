@@ -53,7 +53,7 @@ require (
 replace deepzora/desktop => ./desktop
 
 require (
-	aead.dev/minisign v0.3.0 // indirect
+	aead.dev/minisign v0.4.0 // indirect
 	github.com/UserExistsError/conpty v0.1.4 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20261008173134-6b8d4baf91b4 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
@@ -67,7 +67,7 @@ require (
 	github.com/gogo/protobuf v1.3.2 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/larksuite/oapi-sdk-go/v3 v3.12.2 // indirect
+	github.com/larksuite/oapi-sdk-go/v3 v3.14.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mattn/go-pointer v0.0.1 // indirect
