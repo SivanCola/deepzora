@@ -2,6 +2,211 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.0.16",
+      "releaseId": "0.0.16",
+      "baseVersion": "0.0.16",
+      "previousRelease": "0.0.15",
+      "date": "2026-12-15",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "cli": "v0.0.16",
+        "desktop": "v0.0.16",
+        "npm": "0.0.16"
+      },
+      "title": {
+        "en": "Updated OpenCode Go model support",
+        "zh": "更新 OpenCode Go 模型支持"
+      },
+      "summary": {
+        "en": "New OpenCode Go connections use the latest endpoints. Existing connections keep their addresses. Refresh the model list to see current image support, reasoning options and token limits.",
+        "zh": "新建 OpenCode Go 连接使用新版接口，已有连接保留原地址。刷新模型列表即可获取最新的图片输入能力、推理档位和 token 限制。"
+      },
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
+      "guides": [
+        {
+          "href": "https://github.com/SivanCola/deepzora/blob/v0.0.16/docs/PROVIDER_CATALOG.md#opencode-go",
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "OpenCode Go connections",
+            "zh": "OpenCode Go 连接指南"
+          },
+          "body": {
+            "en": "Learn how to refresh models and keep existing protocol settings.",
+            "zh": "了解如何刷新模型列表并保留已有协议设置。"
+          }
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Find the right model once",
+            "zh": "按推荐协议选择模型"
+          },
+          "body": {
+            "en": "The recommended preset lists each of the 31 bundled chat models once. Existing Qwen Chat and DeepSeek Messages and Responses connections remain available.",
+            "zh": "推荐预设按协议列出 31 个内置对话模型，每个模型只出现一次。已有的 Qwen Chat 和 DeepSeek Messages、Responses 连接仍可使用。"
+          },
+          "refs": [
+            224
+          ]
+        }
+      ],
+      "changes": {
+        "new": [],
+        "improved": [
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Refresh model capabilities",
+              "zh": "刷新模型能力"
+            },
+            "body": {
+              "en": "Deepzora caches the OpenCode Go catalog for 24 hours and uses Pi v1.10.38 for offline lookup. Explicit model settings take priority.",
+              "zh": "Deepzora 将 OpenCode Go 目录缓存 24 小时，离线时可使用 Pi v1.10.38 内置目录。手动设置的模型参数优先。"
+            },
+            "refs": [
+              224
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Desktop dependency updates",
+              "zh": "更新桌面端依赖"
+            },
+            "body": {
+              "en": "Updated Electron, the virtualized list and rendering libraries, and shared Go dependencies.",
+              "zh": "更新 Electron、虚拟列表、内容渲染库及共用的 Go 依赖。"
+            },
+            "refs": [
+              206,
+              209
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Recognize missing MCP endpoints",
+              "zh": "识别不可用的 MCP 端点"
+            },
+            "body": {
+              "en": "Deepzora recognizes HTTP 404 responses when the updated MCP SDK appends a transport rejection message.",
+              "zh": "新版 MCP SDK 在错误末尾附加传输拒绝信息时，Deepzora 仍能识别 HTTP 404 响应。"
+            },
+            "refs": [
+              207
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Hide an unavailable search option",
+              "zh": "隐藏不可用的搜索选项"
+            },
+            "body": {
+              "en": "OpenCode Go returned no native search results in testing. Desktop no longer offers the native search switch on these connections.",
+              "zh": "实测 OpenCode Go 未返回原生搜索结果，桌面端已隐藏这些连接的原生搜索开关。"
+            },
+            "refs": [
+              224
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Replace retired OpenCode Go models",
+            "zh": "替换 OpenCode Go 已下架的模型"
+          },
+          "body": {
+            "en": "If you used deepseek-v4-flash on OpenCode Go, refresh the model list and select deepseek-v4.1-flash. Deepzora keeps your saved selection until you change it.",
+            "zh": "如果你在 OpenCode Go 使用 deepseek-v4-flash，请刷新模型列表并改选 deepseek-v4.1-flash。Deepzora 不会自动替换已保存的选择。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Choose the Windows installer for your PC",
+            "zh": "选择合适的 Windows 安装包"
+          },
+          "body": {
+            "en": "Choose the x64 or ARM64 Setup.exe for your device. Before installing, check the Certum Authenticode signature in the file’s Digital Signatures tab.",
+            "zh": "根据设备选择 x64 或 ARM64 版 Setup.exe。安装前可在文件属性的「数字签名」页核对 Certum Authenticode 签名。"
+          }
+        },
+        {
+          "level": "info",
+          "targets": [
+            "cli"
+          ],
+          "title": {
+            "en": "Update the standalone CLI",
+            "zh": "更新独立 CLI"
+          },
+          "body": {
+            "en": "Use the package manager you installed with, or run `deepzora upgrade` for a direct binary installation. The bundled CLI updates with Desktop.",
+            "zh": "通过 npm 或 Homebrew 安装的用户请用原包管理器更新。直接安装二进制文件的用户可运行 `deepzora upgrade`。内置 CLI 随桌面端更新。"
+          }
+        }
+      ],
+      "risks": [
+        {
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Web search requires a supported connection",
+            "zh": "联网搜索需要可用的搜索连接"
+          },
+          "body": {
+            "en": "Select a separate search-capable connection if you need web search. Deepzora does not enable a separately billed search service automatically.",
+            "zh": "需要联网搜索时，请另选支持搜索的连接。Deepzora 不会自动启用单独计费的搜索服务。"
+          }
+        }
+      ],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/v0.0.16",
+        "compare": "https://github.com/SivanCola/deepzora/compare/v0.0.15...v0.0.16",
+        "download": "https://deepzora.app/#download"
+      },
+      "contributors": []
+    },
+    {
       "version": "0.0.15",
       "releaseId": "0.0.15",
       "baseVersion": "0.0.15",
