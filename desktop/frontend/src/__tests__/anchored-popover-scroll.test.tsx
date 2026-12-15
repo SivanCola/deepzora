@@ -34,11 +34,14 @@ function Harness({ showAnchor = true, open = true, hidden = false, visibilityHid
   zero?: boolean;
 }) {
   const anchorRef = useRef<HTMLButtonElement>(null);
+  const initialFocus = useRef<HTMLButtonElement>(null);
   return (
     <div hidden={hidden || undefined} inert={inert || undefined} style={visibilityHidden ? { visibility: "hidden" } : undefined}>
       {showAnchor && <button ref={anchorRef} data-testid="anchor" data-zero={zero || undefined}>Anchor</button>}
       <AnchoredPopover open={open} anchorRef={anchorRef} onClose={() => { closeCount += 1; }}
-        className="test-popover" placement="bottom"><div>Menu</div></AnchoredPopover>
+        className="test-popover" placement="bottom" initialFocusRef={initialFocus}>
+        <button ref={initialFocus}>Menu</button><button>Second</button>
+      </AnchoredPopover>
     </div>
   );
 }
@@ -83,6 +86,7 @@ eq(popover.style.top, "0px", "unmeasured popover stays at an inert origin");
 eq(popover.style.visibility, "hidden", "unmeasured popover stays hidden");
 eq(popover.style.pointerEvents, "none", "unmeasured popover cannot intercept input");
 eq(popover.dataset.ready, "false", "unmeasured position does not pretend layout is ready");
+ok(!popover.contains(document.activeElement), "a hidden portal cannot take focus");
 
 await nextFrame();
 await act(async () => { root.render(<Harness />); });
@@ -91,6 +95,9 @@ popover = document.querySelector<HTMLElement>("[data-anchored-popover='active']"
 if (!popover) throw new Error("popover did not recover when its anchor mounted");
 eq(popover.style.top, "138px", "popover starts below a late-mounted anchor");
 eq(popover.dataset.ready, "true", "popover becomes ready after measurement recovers");
+eq(document.activeElement, popover.querySelector("button"), "requested initial focus waits for a visible anchor");
+const second = popover.querySelectorAll("button")[1];
+second.focus();
 
 anchorTop = 40;
 anchorLeft = 90;
@@ -102,6 +109,7 @@ anchorTop = 300;
 menuHeight = 180;
 await nextFrame();
 eq(popover.style.top, "338px", "bottom placement follows menu layout-size changes");
+eq(document.activeElement, second, "repositioning never steals focus from another control");
 
 await act(async () => { root.render(<Harness showAnchor={false} />); });
 await nextFrame();

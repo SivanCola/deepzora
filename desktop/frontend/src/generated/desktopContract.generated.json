@@ -303,7 +303,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "AddPermissionRule",
       "owner": "App.AddPermissionRule",
       "params": [
@@ -324,12 +324,12 @@
         "resolver": "App.AddPermissionRule"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "AddProviderConnection",
       "owner": "App.AddProviderConnection",
       "params": [
@@ -357,12 +357,12 @@
         "resolver": "App.AddProviderConnection"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "AddProviderConnectionWithOptions",
       "owner": "App.AddProviderConnectionWithOptions",
       "params": [
@@ -398,12 +398,12 @@
         "resolver": "App.AddProviderConnectionWithOptions"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "AddProviderConnectionWithURL",
       "owner": "App.AddProviderConnectionWithURL",
       "params": [
@@ -435,12 +435,12 @@
         "resolver": "App.AddProviderConnectionWithURL"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_presets.go",
       "name": "AddProviderPresetAccess",
       "owner": "App.AddProviderPresetAccess",
       "params": [
@@ -464,12 +464,12 @@
         "resolver": "App.AddProviderPresetAccess"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_presets.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/skill_paths.go",
       "name": "AddSkillPath",
       "owner": "App.AddSkillPath",
       "params": [
@@ -486,7 +486,7 @@
         "resolver": "App.AddSkillPath"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/skill_paths.go"
       ]
     },
     {
@@ -567,6 +567,33 @@
       },
       "sources": [
         "desktop/session_lifecycle_api.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
+      "domain": "desktop/team_template.go",
+      "name": "ApplyTeamTemplate",
+      "owner": "App.ApplyTeamTemplate",
+      "params": [
+        {
+          "kind": "object",
+          "ref": "main.ApplyTeamTemplateRequest"
+        }
+      ],
+      "result": {
+        "kind": "object",
+        "ref": "main.TeamMutationResult"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "req"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.ApplyTeamTemplate"
+      },
+      "sources": [
+        "desktop/team_template.go"
       ]
     },
     {
@@ -930,7 +957,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/capability_views.go",
       "name": "AvailableSubagentTools",
       "owner": "App.AvailableSubagentTools",
       "params": [],
@@ -947,7 +974,7 @@
         "resolver": "App.AvailableSubagentTools"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/capability_views.go"
       ]
     },
     {
@@ -974,7 +1001,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_status.go",
       "name": "Balance",
       "owner": "App.Balance",
       "params": [],
@@ -988,12 +1015,12 @@
         "resolver": "App.Balance"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_status.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_status.go",
       "name": "BalanceForTab",
       "owner": "App.BalanceForTab",
       "params": [
@@ -1013,7 +1040,7 @@
         "resolver": "App.BalanceForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_status.go"
       ]
     },
     {
@@ -1223,7 +1250,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_turn_commands.go",
       "name": "Cancel",
       "owner": "App.Cancel",
       "params": [],
@@ -1233,12 +1260,12 @@
         "resolver": "App.Cancel"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_turn_commands.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_status.go",
       "name": "CancelJob",
       "owner": "App.CancelJob",
       "params": [
@@ -1258,12 +1285,12 @@
         "resolver": "App.CancelJob"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_status.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_status.go",
       "name": "CancelJobForTab",
       "owner": "App.CancelJobForTab",
       "params": [
@@ -1287,7 +1314,7 @@
         "resolver": "App.CancelJobForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_status.go"
       ]
     },
     {
@@ -1407,6 +1434,48 @@
     },
     {
       "cancellation": "before-dispatch",
+      "domain": "desktop/session_topic_list.go",
+      "name": "CancelSessionListRead",
+      "owner": "App.CancelSessionListRead",
+      "params": [
+        {
+          "kind": "string"
+        }
+      ],
+      "scope": {
+        "inputs": [
+          "requestID"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.CancelSessionListRead"
+      },
+      "sources": [
+        "desktop/session_topic_list.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
+      "domain": "desktop/session_references.go",
+      "name": "CancelSessionReferenceRead",
+      "owner": "App.CancelSessionReferenceRead",
+      "params": [
+        {
+          "kind": "string"
+        }
+      ],
+      "scope": {
+        "inputs": [
+          "requestID"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.CancelSessionReferenceRead"
+      },
+      "sources": [
+        "desktop/session_references.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
       "domain": "desktop/conversation_status.go",
       "name": "CancelSubagentForTab",
       "owner": "App.CancelSubagentForTab",
@@ -1436,7 +1505,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_turn_commands.go",
       "name": "CancelTab",
       "owner": "App.CancelTab",
       "params": [
@@ -1452,7 +1521,7 @@
         "resolver": "App.CancelTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_turn_commands.go"
       ]
     },
     {
@@ -1532,7 +1601,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/capability_views.go",
       "name": "Capabilities",
       "owner": "App.Capabilities",
       "params": [],
@@ -1546,7 +1615,7 @@
         "resolver": "App.Capabilities"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/capability_views.go"
       ]
     },
     {
@@ -1633,6 +1702,25 @@
     },
     {
       "cancellation": "before-dispatch",
+      "domain": "desktop/team_secret_protection.go",
+      "name": "CheckTeamSecretStorage",
+      "owner": "App.CheckTeamSecretStorage",
+      "params": [],
+      "result": {
+        "kind": "object",
+        "ref": "main.TeamSecretStorageView"
+      },
+      "scope": {
+        "inputs": [],
+        "kind": "owner-state",
+        "resolver": "App.CheckTeamSecretStorage"
+      },
+      "sources": [
+        "desktop/team_secret_protection.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
       "domain": "desktop/updater_app.go",
       "name": "CheckUpdate",
       "owner": "App.CheckUpdate",
@@ -1662,7 +1750,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_checkpoints.go",
       "name": "CheckpointsForTab",
       "owner": "App.CheckpointsForTab",
       "params": [
@@ -1685,7 +1773,7 @@
         "resolver": "App.CheckpointsForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_checkpoints.go"
       ]
     },
     {
@@ -1734,7 +1822,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "ClearProviderKey",
       "owner": "App.ClearProviderKey",
       "params": [
@@ -1751,7 +1839,7 @@
         "resolver": "App.ClearProviderKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
@@ -1903,7 +1991,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/capability_views.go",
       "name": "Commands",
       "owner": "App.Commands",
       "params": [],
@@ -1920,7 +2008,7 @@
         "resolver": "App.Commands"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/capability_views.go"
       ]
     },
     {
@@ -1962,7 +2050,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_checkpoints.go",
       "name": "CommitWorkspaceFileRevertForTab",
       "owner": "App.CommitWorkspaceFileRevertForTab",
       "params": [
@@ -1990,12 +2078,12 @@
         "resolver": "App.CommitWorkspaceFileRevertForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_checkpoints.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_turn_commands.go",
       "name": "CompactForTab",
       "owner": "App.CompactForTab",
       "params": [
@@ -2012,7 +2100,7 @@
         "resolver": "App.CompactForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_turn_commands.go"
       ]
     },
     {
@@ -2052,7 +2140,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/app_window.go",
       "name": "ConfirmAction",
       "owner": "App.ConfirmAction",
       "params": [
@@ -2073,7 +2161,7 @@
         "resolver": "App.ConfirmAction"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/app_window.go"
       ]
     },
     {
@@ -2100,7 +2188,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/onboarding.go",
       "name": "ConnectKey",
       "owner": "App.ConnectKey",
       "params": [
@@ -2120,7 +2208,7 @@
         "resolver": "App.ConnectKey"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/onboarding.go"
       ]
     },
     {
@@ -2150,7 +2238,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_status.go",
       "name": "ContextUsageForTab",
       "owner": "App.ContextUsageForTab",
       "params": [
@@ -2170,7 +2258,7 @@
         "resolver": "App.ContextUsageForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_status.go"
       ]
     },
     {
@@ -2348,7 +2436,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "CreatePresentedBrowserPreviewForTab",
       "owner": "App.CreatePresentedBrowserPreviewForTab",
       "params": [
@@ -2376,7 +2464,7 @@
         "resolver": "App.CreatePresentedBrowserPreviewForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
@@ -2501,7 +2589,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "CreateWorkspaceBrowserPreviewForTab",
       "owner": "App.CreateWorkspaceBrowserPreviewForTab",
       "params": [
@@ -2525,7 +2613,7 @@
         "resolver": "App.CreateWorkspaceBrowserPreviewForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
@@ -2848,7 +2936,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_effort.go",
       "name": "Effort",
       "owner": "App.Effort",
       "params": [],
@@ -2862,12 +2950,12 @@
         "resolver": "App.Effort"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_effort.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_effort.go",
       "name": "EffortForTab",
       "owner": "App.EffortForTab",
       "params": [
@@ -2887,7 +2975,7 @@
         "resolver": "App.EffortForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_effort.go"
       ]
     },
     {
@@ -3188,7 +3276,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_catalog.go",
       "name": "FetchAllProviderModelCatalogs",
       "owner": "App.FetchAllProviderModelCatalogs",
       "params": [
@@ -3221,12 +3309,12 @@
         "resolver": "App.FetchAllProviderModelCatalogs"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_catalog.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_catalog.go",
       "name": "FetchProviderModelCatalog",
       "owner": "App.FetchProviderModelCatalog",
       "params": [
@@ -3251,7 +3339,7 @@
         "resolver": "App.FetchProviderModelCatalog"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_catalog.go"
       ]
     },
     {
@@ -3343,7 +3431,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "Forget",
       "owner": "App.Forget",
       "params": [
@@ -3360,12 +3448,12 @@
         "resolver": "App.Forget"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "ForgetForTab",
       "owner": "App.ForgetForTab",
       "params": [
@@ -3386,12 +3474,12 @@
         "resolver": "App.ForgetForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_actions.go",
       "name": "ForkForTab",
       "owner": "App.ForkForTab",
       "params": [
@@ -3416,7 +3504,7 @@
         "resolver": "App.ForkForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_actions.go"
       ]
     },
     {
@@ -3509,7 +3597,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_actions.go",
       "name": "ForkWorktreeForTab",
       "owner": "App.ForkWorktreeForTab",
       "params": [
@@ -3534,7 +3622,7 @@
         "resolver": "App.ForkWorktreeForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_actions.go"
       ]
     },
     {
@@ -4708,7 +4796,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/mcp_configuration.go",
       "name": "InstallMCPServer",
       "owner": "App.InstallMCPServer",
       "params": [
@@ -4730,7 +4818,7 @@
         "resolver": "App.InstallMCPServer"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/mcp_configuration.go"
       ]
     },
     {
@@ -4918,7 +5006,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_status.go",
       "name": "Jobs",
       "owner": "App.Jobs",
       "params": [],
@@ -4935,12 +5023,12 @@
         "resolver": "App.Jobs"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_status.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_status.go",
       "name": "JobsForTab",
       "owner": "App.JobsForTab",
       "params": [
@@ -4963,7 +5051,7 @@
         "resolver": "App.JobsForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_status.go"
       ]
     },
     {
@@ -5014,7 +5102,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_browser.go",
       "name": "ListDir",
       "owner": "App.ListDir",
       "params": [
@@ -5037,12 +5125,12 @@
         "resolver": "App.ListDir"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_browser.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_browser.go",
       "name": "ListDirForTab",
       "owner": "App.ListDirForTab",
       "params": [
@@ -5069,7 +5157,7 @@
         "resolver": "App.ListDirForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_browser.go"
       ]
     },
     {
@@ -5179,6 +5267,37 @@
       },
       "sources": [
         "desktop/session_topic_list.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
+      "domain": "desktop/session_references.go",
+      "name": "ListSessionReferencesForTarget",
+      "owner": "App.ListSessionReferencesForTarget",
+      "params": [
+        {
+          "kind": "object",
+          "ref": "main.ComposerTarget"
+        },
+        {
+          "kind": "string"
+        }
+      ],
+      "result": {
+        "kind": "object",
+        "ref": "main.SessionReferenceList"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "target",
+          "requestID"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.ListSessionReferencesForTarget"
+      },
+      "sources": [
+        "desktop/session_references.go"
       ]
     },
     {
@@ -5435,7 +5554,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_selection.go",
       "name": "ListWorkspaces",
       "owner": "App.ListWorkspaces",
       "params": [],
@@ -5452,7 +5571,7 @@
         "resolver": "App.ListWorkspaces"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_selection.go"
       ]
     },
     {
@@ -5556,6 +5675,44 @@
       },
       "sources": [
         "desktop/session_history_service.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
+      "domain": "desktop/team_history.go",
+      "name": "LocateTeamDeliveryForTab",
+      "owner": "App.LocateTeamDeliveryForTab",
+      "params": [
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        }
+      ],
+      "result": {
+        "kind": "object",
+        "ref": "session.MessageLocation"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "tabID",
+          "kind",
+          "id",
+          "occurrence"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.LocateTeamDeliveryForTab"
+      },
+      "sources": [
+        "desktop/team_history.go"
       ]
     },
     {
@@ -5727,7 +5884,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/mcp_registry_views.go",
       "name": "MCPMarketplace",
       "owner": "App.MCPMarketplace",
       "params": [
@@ -5748,12 +5905,12 @@
         "resolver": "App.MCPMarketplace"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/mcp_registry_views.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/mcp_registry_views.go",
       "name": "MCPMarketplaceResolve",
       "owner": "App.MCPMarketplaceResolve",
       "params": [
@@ -5774,7 +5931,7 @@
         "resolver": "App.MCPMarketplaceResolve"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/mcp_registry_views.go"
       ]
     },
     {
@@ -5858,7 +6015,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/capability_views.go",
       "name": "MCPServers",
       "owner": "App.MCPServers",
       "params": [],
@@ -5875,7 +6032,7 @@
         "resolver": "App.MCPServers"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/capability_views.go"
       ]
     },
     {
@@ -5910,7 +6067,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "Memory",
       "owner": "App.Memory",
       "params": [],
@@ -5924,12 +6081,12 @@
         "resolver": "App.Memory"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "MemoryForTab",
       "owner": "App.MemoryForTab",
       "params": [
@@ -5949,12 +6106,12 @@
         "resolver": "App.MemoryForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "MemoryRevisions",
       "owner": "App.MemoryRevisions",
       "params": [
@@ -5977,12 +6134,12 @@
         "resolver": "App.MemoryRevisions"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "MemoryRevisionsForTab",
       "owner": "App.MemoryRevisionsForTab",
       "params": [
@@ -6009,7 +6166,7 @@
         "resolver": "App.MemoryRevisionsForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
@@ -6085,7 +6242,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_status.go",
       "name": "Meta",
       "owner": "App.Meta",
       "params": [],
@@ -6099,12 +6256,12 @@
         "resolver": "App.Meta"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_status.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_status.go",
       "name": "MetaForTab",
       "owner": "App.MetaForTab",
       "params": [
@@ -6124,12 +6281,12 @@
         "resolver": "App.MetaForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_status.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_model.go",
       "name": "Models",
       "owner": "App.Models",
       "params": [],
@@ -6146,7 +6303,7 @@
         "resolver": "App.Models"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_model.go"
       ]
     },
     {
@@ -6300,7 +6457,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/onboarding.go",
       "name": "NeedsOnboarding",
       "owner": "App.NeedsOnboarding",
       "params": [],
@@ -6313,7 +6470,7 @@
         "resolver": "App.NeedsOnboarding"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/onboarding.go"
       ]
     },
     {
@@ -6502,7 +6659,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "OpenPresentedPathForTab",
       "owner": "App.OpenPresentedPathForTab",
       "params": [
@@ -6527,7 +6684,7 @@
         "resolver": "App.OpenPresentedPathForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
@@ -6642,7 +6799,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/task_actions.go",
       "name": "OpenTaskSessionForTab",
       "owner": "App.OpenTaskSessionForTab",
       "params": [
@@ -6667,7 +6824,7 @@
         "resolver": "App.OpenTaskSessionForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/task_actions.go"
       ]
     },
     {
@@ -6744,7 +6901,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "OpenWorkspacePathForTab",
       "owner": "App.OpenWorkspacePathForTab",
       "params": [
@@ -6765,7 +6922,7 @@
         "resolver": "App.OpenWorkspacePathForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
@@ -6823,7 +6980,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_permissions.go",
       "name": "PermissionSnapshotForTab",
       "owner": "App.PermissionSnapshotForTab",
       "params": [
@@ -6844,7 +7001,7 @@
         "resolver": "App.PermissionSnapshotForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_permissions.go"
       ]
     },
     {
@@ -6868,7 +7025,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/export_files.go",
       "name": "PickExportFile",
       "owner": "App.PickExportFile",
       "params": [
@@ -6892,12 +7049,12 @@
         "resolver": "App.PickExportFile"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/export_files.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/skill_paths.go",
       "name": "PickPluginFolder",
       "owner": "App.PickPluginFolder",
       "params": [],
@@ -6911,12 +7068,12 @@
         "resolver": "App.PickPluginFolder"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/skill_paths.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/skill_paths.go",
       "name": "PickSkillFolder",
       "owner": "App.PickSkillFolder",
       "params": [],
@@ -6930,7 +7087,32 @@
         "resolver": "App.PickSkillFolder"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/skill_paths.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
+      "domain": "desktop/team_template.go",
+      "name": "PickTeamDirectory",
+      "owner": "App.PickTeamDirectory",
+      "params": [
+        {
+          "kind": "string"
+        }
+      ],
+      "result": {
+        "kind": "string"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "current"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.PickTeamDirectory"
+      },
+      "sources": [
+        "desktop/team_template.go"
       ]
     },
     {
@@ -6954,7 +7136,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_selection.go",
       "name": "PickWorkspace",
       "owner": "App.PickWorkspace",
       "params": [],
@@ -6968,7 +7150,7 @@
         "resolver": "App.PickWorkspace"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_selection.go"
       ]
     },
     {
@@ -7202,7 +7384,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_checkpoints.go",
       "name": "PreviewRewindForTab",
       "owner": "App.PreviewRewindForTab",
       "params": [
@@ -7230,12 +7412,12 @@
         "resolver": "App.PreviewRewindForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_checkpoints.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_actions.go",
       "name": "PreviewSession",
       "owner": "App.PreviewSession",
       "params": [
@@ -7259,12 +7441,12 @@
         "resolver": "App.PreviewSession"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_checkpoints.go",
       "name": "PreviewWorkspaceFileRevertForTab",
       "owner": "App.PreviewWorkspaceFileRevertForTab",
       "params": [
@@ -7288,7 +7470,7 @@
         "resolver": "App.PreviewWorkspaceFileRevertForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_checkpoints.go"
       ]
     },
     {
@@ -7374,7 +7556,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_browser.go",
       "name": "ReadFile",
       "owner": "App.ReadFile",
       "params": [
@@ -7394,12 +7576,12 @@
         "resolver": "App.ReadFile"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_browser.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_browser.go",
       "name": "ReadFileForTab",
       "owner": "App.ReadFileForTab",
       "params": [
@@ -7423,7 +7605,7 @@
         "resolver": "App.ReadFileForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_browser.go"
       ]
     },
     {
@@ -7458,7 +7640,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "ReadPresentedFileForTab",
       "owner": "App.ReadPresentedFileForTab",
       "params": [
@@ -7486,12 +7668,12 @@
         "resolver": "App.ReadPresentedFileForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "ReadPresentedFileSourceForTab",
       "owner": "App.ReadPresentedFileSourceForTab",
       "params": [
@@ -7519,12 +7701,12 @@
         "resolver": "App.ReadPresentedFileSourceForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "ReadPresentedTextPageForTab",
       "owner": "App.ReadPresentedTextPageForTab",
       "params": [
@@ -7561,7 +7743,7 @@
         "resolver": "App.ReadPresentedTextPageForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
@@ -7897,6 +8079,36 @@
     },
     {
       "cancellation": "before-dispatch",
+      "domain": "desktop/team_history.go",
+      "name": "ReadTeamGroupDelivery",
+      "owner": "App.ReadTeamGroupDelivery",
+      "params": [
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        }
+      ],
+      "result": {
+        "kind": "object",
+        "ref": "main.TeamGroupHistoryPage"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "groupID",
+          "occurrence"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.ReadTeamGroupDelivery"
+      },
+      "sources": [
+        "desktop/team_history.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
       "domain": "desktop/team_preferences.go",
       "name": "ReadTeamGroupDraft",
       "owner": "App.ReadTeamGroupDraft",
@@ -8031,7 +8243,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/mcp_configuration.go",
       "name": "ReconnectMCPServer",
       "owner": "App.ReconnectMCPServer",
       "params": [
@@ -8048,7 +8260,7 @@
         "resolver": "App.ReconnectMCPServer"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/mcp_configuration.go"
       ]
     },
     {
@@ -8080,7 +8292,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/skill_paths.go",
       "name": "RefreshSkills",
       "owner": "App.RefreshSkills",
       "params": [],
@@ -8091,7 +8303,7 @@
         "resolver": "App.RefreshSkills"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/skill_paths.go"
       ]
     },
     {
@@ -8233,7 +8445,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/skill_paths.go",
       "name": "ReloadCommands",
       "owner": "App.ReloadCommands",
       "params": [],
@@ -8244,12 +8456,12 @@
         "resolver": "App.ReloadCommands"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/skill_paths.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_runtime.go",
       "name": "ReloadRuntime",
       "owner": "App.ReloadRuntime",
       "params": [
@@ -8266,12 +8478,12 @@
         "resolver": "App.ReloadRuntime"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_runtime.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "ReloadSettings",
       "owner": "App.ReloadSettings",
       "params": [],
@@ -8282,7 +8494,7 @@
         "resolver": "App.ReloadSettings"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -8307,7 +8519,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "Remember",
       "owner": "App.Remember",
       "params": [
@@ -8331,12 +8543,12 @@
         "resolver": "App.Remember"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "RememberForTab",
       "owner": "App.RememberForTab",
       "params": [
@@ -8364,12 +8576,12 @@
         "resolver": "App.RememberForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/mcp_configuration.go",
       "name": "RemoveMCPServer",
       "owner": "App.RemoveMCPServer",
       "params": [
@@ -8386,12 +8598,12 @@
         "resolver": "App.RemoveMCPServer"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/mcp_configuration.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "RemovePermissionRule",
       "owner": "App.RemovePermissionRule",
       "params": [
@@ -8412,7 +8624,7 @@
         "resolver": "App.RemovePermissionRule"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -8486,7 +8698,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/skill_paths.go",
       "name": "RemoveSkillPath",
       "owner": "App.RemoveSkillPath",
       "params": [
@@ -8503,7 +8715,7 @@
         "resolver": "App.RemoveSkillPath"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/skill_paths.go"
       ]
     },
     {
@@ -8535,7 +8747,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_selection.go",
       "name": "RemoveWorkspace",
       "owner": "App.RemoveWorkspace",
       "params": [
@@ -8552,7 +8764,7 @@
         "resolver": "App.RemoveWorkspace"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_selection.go"
       ]
     },
     {
@@ -8610,7 +8822,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "RenameProviderConnections",
       "owner": "App.RenameProviderConnections",
       "params": [
@@ -8634,12 +8846,12 @@
         "resolver": "App.RenameProviderConnections"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_actions.go",
       "name": "RenameSession",
       "owner": "App.RenameSession",
       "params": [
@@ -8660,7 +8872,7 @@
         "resolver": "App.RenameSession"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_actions.go"
       ]
     },
     {
@@ -8881,7 +9093,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_turn_commands.go",
       "name": "ReplayPendingPromptsForTab",
       "owner": "App.ReplayPendingPromptsForTab",
       "params": [
@@ -8897,7 +9109,7 @@
         "resolver": "App.ReplayPendingPromptsForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_turn_commands.go"
       ]
     },
     {
@@ -8970,7 +9182,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_presets.go",
       "name": "ResetProviderPresetAccess",
       "owner": "App.ResetProviderPresetAccess",
       "params": [
@@ -8987,7 +9199,7 @@
         "resolver": "App.ResetProviderPresetAccess"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_presets.go"
       ]
     },
     {
@@ -9092,7 +9304,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "ResolvePresentedPathForTab",
       "owner": "App.ResolvePresentedPathForTab",
       "params": [
@@ -9120,7 +9332,7 @@
         "resolver": "App.ResolvePresentedPathForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
@@ -9270,7 +9482,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "RestoreArchivedMemory",
       "owner": "App.RestoreArchivedMemory",
       "params": [
@@ -9291,12 +9503,12 @@
         "resolver": "App.RestoreArchivedMemory"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "RestoreArchivedMemoryForTab",
       "owner": "App.RestoreArchivedMemoryForTab",
       "params": [
@@ -9321,7 +9533,7 @@
         "resolver": "App.RestoreArchivedMemoryForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
@@ -9365,7 +9577,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "RestoreMemoryRevision",
       "owner": "App.RestoreMemoryRevision",
       "params": [
@@ -9390,12 +9602,12 @@
         "resolver": "App.RestoreMemoryRevision"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "RestoreMemoryRevisionForTab",
       "owner": "App.RestoreMemoryRevisionForTab",
       "params": [
@@ -9424,7 +9636,7 @@
         "resolver": "App.RestoreMemoryRevisionForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
@@ -9666,7 +9878,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "RevealPath",
       "owner": "App.RevealPath",
       "params": [
@@ -9683,12 +9895,12 @@
         "resolver": "App.RevealPath"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "RevealPresentedPathForTab",
       "owner": "App.RevealPresentedPathForTab",
       "params": [
@@ -9713,7 +9925,7 @@
         "resolver": "App.RevealPresentedPathForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
@@ -9744,7 +9956,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "RevealWorkspacePathForTab",
       "owner": "App.RevealWorkspacePathForTab",
       "params": [
@@ -9765,7 +9977,7 @@
         "resolver": "App.RevealWorkspacePathForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
@@ -9796,7 +10008,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_permissions.go",
       "name": "RevokePermissionGrantForTab",
       "owner": "App.RevokePermissionGrantForTab",
       "params": [
@@ -9829,12 +10041,12 @@
         "resolver": "App.RevokePermissionGrantForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_permissions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "RevokeWorkspaceBrowserPreview",
       "owner": "App.RevokeWorkspaceBrowserPreview",
       "params": [
@@ -9850,12 +10062,12 @@
         "resolver": "App.RevokeWorkspaceBrowserPreview"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "RevokeWorkspaceMediaPreview",
       "owner": "App.RevokeWorkspaceMediaPreview",
       "params": [
@@ -9871,12 +10083,12 @@
         "resolver": "App.RevokeWorkspaceMediaPreview"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_turn_commands.go",
       "name": "RunShellForTab",
       "owner": "App.RunShellForTab",
       "params": [
@@ -9897,7 +10109,7 @@
         "resolver": "App.RunShellForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_turn_commands.go"
       ]
     },
     {
@@ -10166,7 +10378,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "SaveDoc",
       "owner": "App.SaveDoc",
       "params": [
@@ -10190,12 +10402,12 @@
         "resolver": "App.SaveDoc"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/memory_actions.go",
       "name": "SaveDocForTab",
       "owner": "App.SaveDocForTab",
       "params": [
@@ -10223,12 +10435,12 @@
         "resolver": "App.SaveDocForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/memory_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/export_files.go",
       "name": "SaveExportFile",
       "owner": "App.SaveExportFile",
       "params": [
@@ -10253,12 +10465,12 @@
         "resolver": "App.SaveExportFile"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/export_files.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/export_files.go",
       "name": "SaveExportImageFiles",
       "owner": "App.SaveExportImageFiles",
       "params": [
@@ -10282,7 +10494,7 @@
         "resolver": "App.SaveExportImageFiles"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/export_files.go"
       ]
     },
     {
@@ -10589,7 +10801,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "SavePresentedPathAsForTab",
       "owner": "App.SavePresentedPathAsForTab",
       "params": [
@@ -10617,12 +10829,12 @@
         "resolver": "App.SavePresentedPathAsForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "SaveProvider",
       "owner": "App.SaveProvider",
       "params": [
@@ -10640,12 +10852,12 @@
         "resolver": "App.SaveProvider"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "SaveProviderKey",
       "owner": "App.SaveProviderKey",
       "params": [
@@ -10669,12 +10881,12 @@
         "resolver": "App.SaveProviderKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_catalog.go",
       "name": "SaveProviderModelCatalogs",
       "owner": "App.SaveProviderModelCatalogs",
       "params": [
@@ -10701,12 +10913,12 @@
         "resolver": "App.SaveProviderModelCatalogs"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_catalog.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "SaveProviderWithKey",
       "owner": "App.SaveProviderWithKey",
       "params": [
@@ -10731,7 +10943,7 @@
         "resolver": "App.SaveProviderWithKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
@@ -11061,7 +11273,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/presented_files.go",
       "name": "SaveWorkspacePathAsForTab",
       "owner": "App.SaveWorkspacePathAsForTab",
       "params": [
@@ -11085,12 +11297,12 @@
         "resolver": "App.SaveWorkspacePathAsForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/presented_files.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_prompt_history.go",
       "name": "ScanPromptHistory",
       "owner": "App.ScanPromptHistory",
       "params": [
@@ -11111,12 +11323,12 @@
         "resolver": "App.ScanPromptHistory"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_prompt_history.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_browser.go",
       "name": "SearchFileRefs",
       "owner": "App.SearchFileRefs",
       "params": [
@@ -11139,12 +11351,12 @@
         "resolver": "App.SearchFileRefs"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_browser.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_browser.go",
       "name": "SearchFileRefsForTab",
       "owner": "App.SearchFileRefsForTab",
       "params": [
@@ -11171,7 +11383,7 @@
         "resolver": "App.SearchFileRefsForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_browser.go"
       ]
     },
     {
@@ -11781,7 +11993,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetAgentParams",
       "owner": "App.SetAgentParams",
       "params": [
@@ -11802,7 +12014,7 @@
         "resolver": "App.SetAgentParams"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -11855,7 +12067,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_permissions.go",
       "name": "SetCollaborationModeForTab",
       "owner": "App.SetCollaborationModeForTab",
       "params": [
@@ -11876,12 +12088,12 @@
         "resolver": "App.SetCollaborationModeForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_permissions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetCompactRatio",
       "owner": "App.SetCompactRatio",
       "params": [
@@ -11898,12 +12110,12 @@
         "resolver": "App.SetCompactRatio"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_permissions.go",
       "name": "SetComposerProfileForTab",
       "owner": "App.SetComposerProfileForTab",
       "params": [
@@ -11938,12 +12150,12 @@
         "resolver": "App.SetComposerProfileForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_permissions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "SetConnectionKey",
       "owner": "App.SetConnectionKey",
       "params": [
@@ -11967,12 +12179,12 @@
         "resolver": "App.SetConnectionKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetDefaultModel",
       "owner": "App.SetDefaultModel",
       "params": [
@@ -11989,12 +12201,12 @@
         "resolver": "App.SetDefaultModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetDefaultToolApprovalMode",
       "owner": "App.SetDefaultToolApprovalMode",
       "params": [
@@ -12011,7 +12223,7 @@
         "resolver": "App.SetDefaultToolApprovalMode"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -12240,7 +12452,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_effort.go",
       "name": "SetEffortForTab",
       "owner": "App.SetEffortForTab",
       "params": [
@@ -12261,7 +12473,7 @@
         "resolver": "App.SetEffortForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_effort.go"
       ]
     },
     {
@@ -12318,7 +12530,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/mcp_configuration.go",
       "name": "SetMCPServerEnabled",
       "owner": "App.SetMCPServerEnabled",
       "params": [
@@ -12339,12 +12551,12 @@
         "resolver": "App.SetMCPServerEnabled"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/mcp_configuration.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetMaxParallelWriters",
       "owner": "App.SetMaxParallelWriters",
       "params": [
@@ -12361,12 +12573,12 @@
         "resolver": "App.SetMaxParallelWriters"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetMaxSubagentConcurrency",
       "owner": "App.SetMaxSubagentConcurrency",
       "params": [
@@ -12383,12 +12595,12 @@
         "resolver": "App.SetMaxSubagentConcurrency"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetMaxSubagentDepth",
       "owner": "App.SetMaxSubagentDepth",
       "params": [
@@ -12405,12 +12617,12 @@
         "resolver": "App.SetMaxSubagentDepth"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_permissions.go",
       "name": "SetModeForTab",
       "owner": "App.SetModeForTab",
       "params": [
@@ -12436,12 +12648,12 @@
         "resolver": "App.SetModeForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_permissions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_model.go",
       "name": "SetModel",
       "owner": "App.SetModel",
       "params": [
@@ -12458,12 +12670,12 @@
         "resolver": "App.SetModel"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_model.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_model.go",
       "name": "SetModelForTab",
       "owner": "App.SetModelForTab",
       "params": [
@@ -12484,12 +12696,12 @@
         "resolver": "App.SetModelForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_model.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetNetwork",
       "owner": "App.SetNetwork",
       "params": [
@@ -12507,12 +12719,12 @@
         "resolver": "App.SetNetwork"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetPermissionMode",
       "owner": "App.SetPermissionMode",
       "params": [
@@ -12529,12 +12741,12 @@
         "resolver": "App.SetPermissionMode"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_permissions.go",
       "name": "SetPermissionPresetForTab",
       "owner": "App.SetPermissionPresetForTab",
       "params": [
@@ -12567,12 +12779,12 @@
         "resolver": "App.SetPermissionPresetForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_permissions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetPlannerModel",
       "owner": "App.SetPlannerModel",
       "params": [
@@ -12589,7 +12801,7 @@
         "resolver": "App.SetPlannerModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -12694,7 +12906,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_credentials.go",
       "name": "SetProviderKey",
       "owner": "App.SetProviderKey",
       "params": [
@@ -12718,12 +12930,12 @@
         "resolver": "App.SetProviderKey"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_credentials.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_provider_connections.go",
       "name": "SetProviderWebSearch",
       "owner": "App.SetProviderWebSearch",
       "params": [
@@ -12747,12 +12959,12 @@
         "resolver": "App.SetProviderWebSearch"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_provider_connections.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetReasoningLanguage",
       "owner": "App.SetReasoningLanguage",
       "params": [
@@ -12769,12 +12981,12 @@
         "resolver": "App.SetReasoningLanguage"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSandbox",
       "owner": "App.SetSandbox",
       "params": [
@@ -12810,7 +13022,7 @@
         "resolver": "App.SetSandbox"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -12886,7 +13098,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/skill_paths.go",
       "name": "SetSkillEnabled",
       "owner": "App.SetSkillEnabled",
       "params": [
@@ -12907,12 +13119,12 @@
         "resolver": "App.SetSkillEnabled"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/skill_paths.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/capability_views.go",
       "name": "SetSkillImplicitInvocation",
       "owner": "App.SetSkillImplicitInvocation",
       "params": [
@@ -12929,12 +13141,12 @@
         "resolver": "App.SetSkillImplicitInvocation"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/capability_views.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/skill_paths.go",
       "name": "SetSkillPathEnabled",
       "owner": "App.SetSkillPathEnabled",
       "params": [
@@ -12955,7 +13167,7 @@
         "resolver": "App.SetSkillPathEnabled"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/skill_paths.go"
       ]
     },
     {
@@ -13007,7 +13219,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSubagentEffort",
       "owner": "App.SetSubagentEffort",
       "params": [
@@ -13024,12 +13236,12 @@
         "resolver": "App.SetSubagentEffort"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSubagentModel",
       "owner": "App.SetSubagentModel",
       "params": [
@@ -13046,12 +13258,12 @@
         "resolver": "App.SetSubagentModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSubagentProfileEffort",
       "owner": "App.SetSubagentProfileEffort",
       "params": [
@@ -13072,12 +13284,12 @@
         "resolver": "App.SetSubagentProfileEffort"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetSubagentProfileModel",
       "owner": "App.SetSubagentProfileModel",
       "params": [
@@ -13098,12 +13310,12 @@
         "resolver": "App.SetSubagentProfileModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_permissions.go",
       "name": "SetToolApprovalModeForTab",
       "owner": "App.SetToolApprovalModeForTab",
       "params": [
@@ -13129,7 +13341,7 @@
         "resolver": "App.SetToolApprovalModeForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_permissions.go"
       ]
     },
     {
@@ -13182,7 +13394,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/settings_app.go",
+      "domain": "desktop/settings_controls.go",
       "name": "SetVisionModel",
       "owner": "App.SetVisionModel",
       "params": [
@@ -13199,7 +13411,7 @@
         "resolver": "App.SetVisionModel"
       },
       "sources": [
-        "desktop/settings_app.go"
+        "desktop/settings_controls.go"
       ]
     },
     {
@@ -13271,7 +13483,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/capability_views.go",
       "name": "SkillsSettings",
       "owner": "App.SkillsSettings",
       "params": [],
@@ -13285,7 +13497,7 @@
         "resolver": "App.SkillsSettings"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/capability_views.go"
       ]
     },
     {
@@ -13576,7 +13788,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_turn_commands.go",
       "name": "Steer",
       "owner": "App.Steer",
       "params": [
@@ -13593,12 +13805,12 @@
         "resolver": "App.Steer"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_turn_commands.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/tab_turn_commands.go",
       "name": "SteerForTab",
       "owner": "App.SteerForTab",
       "params": [
@@ -13619,7 +13831,7 @@
         "resolver": "App.SteerForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/tab_turn_commands.go"
       ]
     },
     {
@@ -14029,7 +14241,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_actions.go",
       "name": "SummarizeFromForTab",
       "owner": "App.SummarizeFromForTab",
       "params": [
@@ -14050,12 +14262,12 @@
         "resolver": "App.SummarizeFromForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_actions.go",
       "name": "SummarizeUpToForTab",
       "owner": "App.SummarizeUpToForTab",
       "params": [
@@ -14076,12 +14288,12 @@
         "resolver": "App.SummarizeUpToForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_actions.go"
       ]
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/workspace_selection.go",
       "name": "SwitchWorkspace",
       "owner": "App.SwitchWorkspace",
       "params": [
@@ -14101,7 +14313,7 @@
         "resolver": "App.SwitchWorkspace"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/workspace_selection.go"
       ]
     },
     {
@@ -14239,7 +14451,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/session_checkpoints.go",
       "name": "ToolResultForTab",
       "owner": "App.ToolResultForTab",
       "params": [
@@ -14266,7 +14478,7 @@
         "resolver": "App.ToolResultForTab"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/session_checkpoints.go"
       ]
     },
     {
@@ -14552,7 +14764,7 @@
     },
     {
       "cancellation": "before-dispatch",
-      "domain": "desktop/app.go",
+      "domain": "desktop/mcp_configuration.go",
       "name": "UpdateMCPServer",
       "owner": "App.UpdateMCPServer",
       "params": [
@@ -14574,7 +14786,7 @@
         "resolver": "App.UpdateMCPServer"
       },
       "sources": [
-        "desktop/app.go"
+        "desktop/mcp_configuration.go"
       ]
     },
     {
@@ -15013,6 +15225,7 @@
     "project-tree:runtime-changed",
     "runtime-state:changed",
     "runtime:rebuilt",
+    "session_deleted",
     "tab:meta",
     "team:changed",
     "terminal:exit",
@@ -18126,6 +18339,17 @@
           }
         },
         {
+          "name": "teamReview",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "eventwire.TeamReviewField"
+            },
+            "kind": "array"
+          }
+        },
+        {
           "name": "turnId",
           "optional": true,
           "type": {
@@ -19958,6 +20182,22 @@
         }
       ]
     },
+    "eventwire.TeamReviewField": {
+      "fields": [
+        {
+          "name": "key",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "value",
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
     "eventwire.Tool": {
       "fields": [
         {
@@ -20882,6 +21122,74 @@
         {
           "name": "compactRatioOverridden",
           "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ]
+    },
+    "main.ApplyTeamTemplateRequest": {
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "name": "requestId",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "template",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "notice",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "members",
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "main.TeamTemplateMember"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "folder",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "mode",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "adminIndex",
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "name": "confirmManager",
           "type": {
             "kind": "boolean"
           }
@@ -23952,6 +24260,13 @@
     "main.HistorySearchRequest": {
       "fields": [
         {
+          "name": "requestId",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
           "name": "query",
           "type": {
             "kind": "string"
@@ -24076,6 +24391,13 @@
     },
     "main.HistorySessionPageRequest": {
       "fields": [
+        {
+          "name": "requestId",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
         {
           "name": "scope",
           "type": {
@@ -26331,6 +26653,13 @@
           }
         },
         {
+          "name": "initialModel",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
           "name": "names",
           "optional": true,
           "type": {
@@ -26455,6 +26784,16 @@
         },
         {
           "name": "appliedCatalogs",
+          "type": {
+            "elem": {
+              "kind": "string"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "addedConnections",
+          "optional": true,
           "type": {
             "elem": {
               "kind": "string"
@@ -27496,6 +27835,13 @@
     },
     "main.ProjectTopicPageRequest": {
       "fields": [
+        {
+          "name": "requestId",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
         {
           "name": "scope",
           "type": {
@@ -29363,6 +29709,20 @@
           }
         },
         {
+          "name": "storage",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "confirmMigration",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
           "name": "name",
           "type": {
             "kind": "string"
@@ -30793,6 +31153,26 @@
           "optional": true,
           "type": {
             "kind": "string"
+          }
+        }
+      ]
+    },
+    "main.SessionReferenceList": {
+      "fields": [
+        {
+          "name": "sessions",
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "main.SessionMeta"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "incomplete",
+          "type": {
+            "kind": "boolean"
           }
         }
       ]
@@ -32509,6 +32889,66 @@
         }
       ]
     },
+    "main.TeamExchangeView": {
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "from",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "to",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "group",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "parent",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "state",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "replyTo",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "returned",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "name": "at",
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
     "main.TeamGroupDraft": {
       "fields": [
         {
@@ -32788,6 +33228,43 @@
           "name": "unread",
           "type": {
             "kind": "integer"
+          }
+        },
+        {
+          "name": "speaking",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "queued",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "string"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "working",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "string"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "parked",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "string"
+            },
+            "kind": "array"
           }
         }
       ]
@@ -33235,6 +33712,20 @@
           "type": {
             "kind": "string"
           }
+        },
+        {
+          "name": "storage",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "expired",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
         }
       ]
     },
@@ -33279,6 +33770,22 @@
         },
         {
           "name": "groupId",
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
+    "main.TeamSecretStorageView": {
+      "fields": [
+        {
+          "name": "backend",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "status",
           "type": {
             "kind": "string"
           }
@@ -33336,6 +33843,27 @@
           "type": {
             "kind": "integer"
           }
+        },
+        {
+          "name": "legacyCount",
+          "optional": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "name": "pendingMigration",
+          "optional": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "name": "hasProtected",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
         }
       ]
     },
@@ -33361,6 +33889,46 @@
         },
         {
           "name": "requestId",
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
+    "main.TeamTemplateMember": {
+      "fields": [
+        {
+          "name": "name",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "role",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "instructions",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "initialModel",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "permission",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "folder",
           "type": {
             "kind": "string"
           }
@@ -33432,6 +34000,24 @@
               "ref": "main.TeamAgentActivity"
             },
             "kind": "array"
+          }
+        },
+        {
+          "name": "exchanges",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "main.TeamExchangeView"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "exchangesUnavailable",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
           }
         }
       ]
@@ -37988,6 +38574,13 @@
               "kind": "string"
             },
             "kind": "array"
+          }
+        },
+        {
+          "name": "everyone",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
           }
         },
         {

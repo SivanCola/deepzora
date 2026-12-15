@@ -1,4 +1,5 @@
 import type { Translator } from "../lib/i18n";
+import { teamToolLabel } from "../lib/teamActivity";
 import { isShellToolName, isPowerShellToolName } from "../lib/shellToolIdentity";
 
 export function approvalToolLabel(tool: string, t: Translator): string {
@@ -18,6 +19,6 @@ export function approvalToolLabel(tool: string, t: Translator): string {
     case "config_write": return t("approval.toolLabelConfigWrite");
     case "plan_mode_read_only_command": return t("approval.toolLabelPlanModeReadOnly");
     case "exit_plan_mode": return t("approval.toolLabelExitPlan");
-    default: return tool;
+    default: return teamToolLabel(tool, t) || tool;
   }
 }

@@ -612,6 +612,7 @@ type Messages struct {
 	ProviderNoModelsFmt  string // provider has no models
 
 	// `deepzora upgrade` / `deepzora update` — self-update
+	UpgradeDesktop             string
 	UpgradeChecking            string // "Checking for updates…"
 	UpgradeDevBuild            string // dev builds cannot self-update
 	UpgradeFetchFailed         string // "failed to check for updates: %v"

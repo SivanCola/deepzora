@@ -59,7 +59,7 @@ if ! gh api "$release_endpoint" >"$release_json" 2>"$release_error"; then
 		cat "$release_error" >&2
 		exit 1
 	fi
-	args=(--title "$title" --notes-file "$notes_file")
+	args=(--verify-tag --title "$title" --notes-file "$notes_file")
 	if [ "$prerelease" = "true" ]; then
 		args+=(--prerelease --latest=false)
 	else
@@ -84,13 +84,16 @@ jq -e \
 	((.assets | map(.name) | length) == (.assets | map(.name) | unique | length))
 ' "$release_json" >/dev/null
 
+# Historical Desktop-only versions have no CLI pointer.
+has_cli=true
+if [[ "$tag" = desktop-v0.0.11 || "$tag" = desktop-v0.0.12 ]]; then
+	has_cli=false
+fi
 existing_dir="$work_dir/existing"
 mkdir -p "$existing_dir"
 while IFS= read -r name; do
-	# Stable promotion owns this updater document after Desktop publication.
-	# It is not part of the sealed Desktop package set; promotion verifies it
-	# against the immutable CLI release on every recovery.
-	if [ "$name" = "cli-latest.json" ]; then
+	# Reconciliation attaches and byte-compares this event after publication.
+	if [ "$name" = "release-event.json" ] || { [ "$has_cli" = true ] && [ "$name" = "cli-latest.json" ]; }; then
 		continue
 	fi
 	if [ -z "$name" ] || [ ! -f "$asset_dir/$name" ]; then
@@ -112,6 +115,9 @@ done < <(find "$asset_dir" -mindepth 1 -maxdepth 1 -type f -print0)
 published_dir="$work_dir/published"
 mkdir -p "$published_dir"
 gh release download "$tag" -R "$repository" --dir "$published_dir"
-rm -f -- "$published_dir/cli-latest.json"
+rm -f -- "$published_dir/release-event.json"
+if [ "$has_cli" = true ]; then
+	rm -f -- "$published_dir/cli-latest.json"
+fi
 bash "$directory_verifier" "$asset_dir" "$published_dir"
 echo "Desktop GitHub release verified: tag=$tag assets=$(find "$asset_dir" -mindepth 1 -maxdepth 1 -type f | wc -l | tr -d ' ')"

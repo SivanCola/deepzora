@@ -24,6 +24,16 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
     return null;
   };
   const commit=(key:string,request:unknown,target:string)=>{receipts.set(key,{request:JSON.stringify(request),target});view.roster.revision++;return result("applied",target);};
+  const leaveGroups=(member:TeamAgentView)=>{
+    view.roster.groups=view.roster.groups.filter(group=>{
+      if(!group.members.includes(member.id))return true;
+      if(group.members.length<=2){view.roster.retiredGroups.push({...group,archived:true});return false;}
+      group.members=group.members.filter(id=>id!==member.id);
+      if(group.memberSessions)delete group.memberSessions[member.id];
+      if(group.admin===member.id){group.admin="";group.mode="everyone";}
+      return true;
+    });
+  };
   const prepare=async(agentID:string)=>{
     const member=view.roster.agents.find(member=>member.id===agentID);
     if(!member)throw new Error("no such agent");
@@ -33,7 +43,11 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
     return ref;
   };
   return {
+    LocateTeamDeliveryForTab:async()=>({status:"not_found",snapshotSequence:0,coverageSequence:0}),
+    ReadTeamGroupDelivery:async()=>({...stale(),status:"not_found"}),
     GetTeamSecrets:makeUnavailableTeamHostMock().GetTeamSecrets,
+    CheckTeamSecretStorage:makeUnavailableTeamHostMock().CheckTeamSecretStorage,
+    PickTeamDirectory:makeUnavailableTeamHostMock().PickTeamDirectory,
     GetTeamUsage:async()=>[],
     SaveTeamSecret:makeUnavailableTeamHostMock().SaveTeamSecret,
     ...(typeof window!=="undefined"&&new URLSearchParams(window.location.search).get("benchTeamSecrets")==="1"?makeTeamSecretMock(view):{}),
@@ -43,12 +57,14 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
       const prior=check(request.requestId,request.expectedRevision,{...request,action:"archive"});if(prior)return prior;
       const member=view.roster.agents.find(a=>a.id===request.agentId);if(!member)return result("rejected","","target_invalid");
       if(member.main&&!view.roster.agents.some(a=>a.main&&a.id!==member.id))return result("rejected","","invalid");
+      leaveGroups(member);
       view.roster.retiredAgents.push({...member,archived:true});view.roster.agents=view.roster.agents.filter(a=>a.id!==member.id);
       view.roster.revision++;receipts.set(request.requestId,{request:JSON.stringify({...request,action:"archive"}),target:member.id});return result("applied",member.id);
     },
     RestoreTeamAgent:async request=>{
       const prior=check(request.requestId,request.expectedRevision,{...request,action:"restore"});if(prior)return prior;
       const member=view.roster.retiredAgents.find(a=>a.id===request.agentId&&a.archived);if(!member)return result("rejected","","target_invalid");
+      if(view.roster.agents.some(a=>a.name.toLowerCase()===member.name.toLowerCase()))return result("rejected","","name_taken");
       view.roster.agents.push({...member,archived:false});view.roster.retiredAgents=view.roster.retiredAgents.filter(a=>a.id!==member.id);
       view.roster.revision++;receipts.set(request.requestId,{request:JSON.stringify({...request,action:"restore"}),target:member.id});return result("applied",member.id);
     },
@@ -61,9 +77,38 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
       const next={revision:request.expectedRevision+1,draft:structuredClone(request.draft)};drafts.set(request.groupId,next);return {outcome:"applied",view:structuredClone(next)};
     },
     MarkTeamGroupRead:async(group,snapshot,sequence)=>{if(snapshots.get(snapshot)?.group!==group)throw new Error("stale_cursor");read.set(group,Math.max(read.get(group)??0,sequence));},
+    ApplyTeamTemplate: async request => {
+      const prior = check(request.requestId, request.expectedRevision, request);
+      if (prior) return prior;
+      const { roster } = view;
+      const count = request.template === "review" ? 2 : 3;
+      if (!["review", "software", "design", "research"].includes(request.template) || request.members.length !== count
+        || !request.members[request.adminIndex] || request.confirmManager !== !roster.agents.length || !request.name.trim()
+        || roster.agents.length + count > 32 || roster.groups.length >= 16
+        || request.members.some(m => !m.name.trim() || !m.role.trim() || !["read-only","workspace-write"].includes(m.permission))) {
+        return result("rejected", "", "invalid");
+      }
+      const names = [...roster.agents, ...request.members].map(m => m.name.trim().toLowerCase());
+      if (new Set(names).size !== names.length || roster.groups.some(g => g.name?.toLowerCase() === request.name.trim().toLowerCase())) {
+        return result("rejected", "", "name_taken");
+      }
+      const createdAt = new Date().toISOString();
+      const newID = (prefix: string) => prefix + "-" + (++identity).toString(16).padStart(16, "0");
+      const agents = request.members.map((member, i) => ({
+        ...member, id: newID("a"), name: member.name.trim(), role: member.role.trim(),
+        main: !roster.agents.length && i === request.adminIndex, pinned: false, hidden: false, avatar: {},
+        createdAt, createdBy: "user", sessionPath: "",
+      } satisfies TeamAgentView));
+      const id = newID("g");
+      roster.agents.push(...agents);
+      roster.groups.push({ id, name: request.name.trim(), notice: request.notice, members: agents.map(m => m.id),
+        admin: agents[request.adminIndex].id, mode: request.mode, folder: request.folder, createdAt, createdBy: "user" });
+      return commit(request.requestId, request, id);
+    },
     SaveTeamAgent:async request=>{
       const prior=check(request.requestId,request.expectedRevision,request);if(prior)return prior;
       if(!request.settings.name.trim())return result("rejected","","invalid");
+      if(view.roster.agents.some(a=>a.id!==request.id&&a.name.toLowerCase()===request.settings.name.toLowerCase()))return result("rejected","","name_taken");
       let member=view.roster.agents.find(member=>member.id===request.id);
       if(request.id&&!member)return result("rejected","","target_invalid");
       let preset=request.settings.preset;
@@ -82,10 +127,12 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
     SaveTeamGroup:async request=>{
       const prior=check(request.requestId,request.expectedRevision,request);if(prior)return prior;
       if(request.settings.members.length<2||request.settings.members.some(id=>!view.roster.agents.some(member=>member.id===id)))return result("rejected","","invalid");
+      if(view.roster.groups.some(g=>g.id!==request.id&&g.name?.toLowerCase()===request.settings.name.toLowerCase()))return result("rejected","","name_taken");
       let group=view.roster.groups.find(group=>group.id===request.id);
       if(request.id&&!group)return result("rejected","","target_invalid");
       if(!group){group={...structuredClone(request.settings),id:`g-${(++identity).toString(16).padStart(16,"0")}`,createdAt:new Date().toISOString(),createdBy:"user"};view.roster.groups.push(group);}
       Object.assign(group,structuredClone(request.settings));
+      if(group.relayLimit===0)delete group.relayLimit;
       return commit(request.requestId,request,group.id);
     },
     PrepareTeamAgentSession:prepare,
@@ -96,11 +143,7 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
         if(!member)return result("rejected","","target_invalid");
         if(member.main&&view.roster.agents.length>1&&!view.roster.agents.some(other=>other.id!==member.id&&other.main))return result("rejected","","invalid");
         view.roster.retiredAgents.push(member);view.roster.agents=view.roster.agents.filter(other=>other.id!==member.id);
-        view.roster.groups=view.roster.groups.filter(group=>{
-          if(!group.members.includes(member.id))return true;
-          if(group.members.length<=2){view.roster.retiredGroups.push({...group,archived:true});return false;}
-          group.members=group.members.filter(id=>id!==member.id);if(group.admin===member.id){group.admin="";group.mode="everyone";}return true;
-        });
+        leaveGroups(member);
       }else{
         const group=view.roster.groups.find(group=>group.id===request.groupId);
         if(!group)return result("rejected","","target_invalid");
@@ -124,7 +167,8 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
       const old=receipts.get(request.requestId);
       const lines=logs.get(group.id)??[];
       if(old)return old.request===JSON.stringify(request)?{outcome:"accepted",line:lines.find(line=>line.requestId===request.requestId)}:{outcome:"rejected",reason:"request_reused"};
-      const line:GroupLine={seq:lines.length+1,at:new Date().toISOString(),from:"user",kind:"post",text:request.text,mentions:request.mentions,requestId:request.requestId};
+      if(request.everyone&&request.mentions.length)return {outcome:"rejected",reason:"invalid"};
+      const line:GroupLine={seq:lines.length+1,at:new Date().toISOString(),from:"user",kind:"post",text:request.text,mentions:request.mentions,everyone:request.everyone,requestId:request.requestId};
       logs.set(group.id,[...lines,line]);receipts.set(request.requestId,{request:JSON.stringify(request),target:group.id});
       return {outcome:"accepted",line};
     },

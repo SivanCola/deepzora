@@ -6,7 +6,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { ApprovalModal } from "../components/ApprovalModal";
 import { activeFileReferenceToken, pickInlineFileReference } from "../components/FileReferenceMenu";
-import { LocaleProvider, preloadDetectedLocale } from "../lib/i18n";
+import { LocaleProvider, preloadDetectedLocale, useT } from "../lib/i18n";
+import { ToastProvider, useToast } from "../lib/toast";
+import { useTeamDecisionReturn } from "../app-runtime/useTeamDecisionReturn";
 import type { AppBindings } from "../lib/bridge";
 import type { WireApproval } from "../lib/types";
 import { installDesktopHostStub } from "./desktopHostStub";
@@ -133,6 +135,81 @@ function confirmButton(): HTMLButtonElement {
   const button = document.querySelector(".decision-confirm-bar__confirm") as HTMLButtonElement | null;
   if (!button) throw new Error("confirm button did not render");
   return button;
+}
+
+{
+  const dom = installDom();
+  await preloadDetectedLocale();
+  const root = createRoot(document.getElementById("root")!);
+  const prompts = { handleApprovalAnswer: async () => {} } as Parameters<typeof useTeamDecisionReturn>[0];
+  function Seat({ group }: { group?: string }) {
+    const commands = useTeamDecisionReturn(prompts, {
+      seat: "group-a", group, tool: "team_shared_memory", t: useT(), showToast: useToast().showToast,
+    });
+    return <button id="reject" onClick={() => void commands.handleApprovalAnswer(false, false, false)}>Reject</button>;
+  }
+  const visit = (group?: string) => act(async () => {
+    root.render(<React.StrictMode><LocaleProvider><ToastProvider><Seat group={group} /></ToastProvider></LocaleProvider></React.StrictMode>);
+  });
+  const reject = () => act(async () => document.getElementById("reject")!.click());
+  const notices = () => document.querySelectorAll(".toast").length;
+  await visit();
+  await reject();
+  eq(notices(), 0, "team acknowledgement waits for return to the originating group");
+  await visit("group-a");
+  eq(notices(), 1, "returning shows one personal acknowledgement");
+  await visit();
+  eq(notices(), 0, "the previous decision cannot overlay the next approval");
+  await reject();
+  await visit("group-b");
+  await visit("group-a");
+  eq(notices(), 0, "a different group discards the pending acknowledgement");
+  await act(async () => root.unmount());
+  dom.window.close();
+}
+
+for (const tool of ["team_shared_memory", "team_change"]) {
+  const dom = installDom();
+  mockApp({});
+  const answers: boolean[] = [];
+  const { root, rerender } = await renderApproval({
+    approval: { id: "team-1", tool, subject: "Team change" },
+    onAnswer: (allow) => { answers.push(allow); },
+  });
+  const options = () => [...document.querySelectorAll<HTMLButtonElement>(".prompt-action[role=option]")];
+  const key = async (value: string, init: KeyboardEventInit = {}) => {
+    await act(async () => {
+      document.activeElement!.dispatchEvent(new window.KeyboardEvent("keydown", {
+        key: value, bubbles: true, cancelable: true, ...init,
+      }));
+    });
+  };
+  ok(confirmButton().disabled && options().every(b => b.ariaSelected !== "true"), "team change has no implicit grant");
+  await key("Enter");
+  eq(answers.length, 0, "Enter before an explicit choice is inert");
+  await key("1");
+  ok(document.activeElement === options()[0], "digit focuses the selected option");
+  await act(async () => { options()[1].focus(); });
+  eq(options()[1].getAttribute("aria-selected"), "true", "Tab focus on Deny also selects it");
+  ok(!!confirmButton().textContent?.toLowerCase().includes("deny"), "confirm spells out denial");
+  await key("Enter", { isComposing: true });
+  await key("Enter", { repeat: true });
+  eq(answers.length, 0, "composition and held keys do not approve");
+  await key("Enter");
+  eq(JSON.stringify(answers), "[false]", "Enter on focused Deny never approves");
+  await rerender({ approval: { id: "team-2", tool, subject: "Next change" } });
+  ok(confirmButton().disabled, "new approval needs a fresh choice");
+  await key("2");
+  await key("ArrowUp");
+  ok(document.activeElement === options()[0], "arrow moves focus and selection together");
+  await act(async () => { document.querySelector<HTMLButtonElement>(".prompt-shelf__header-button")!.focus(); });
+  await key("Enter");
+  eq(answers.length, 1, "header action does not submit a decision");
+  await act(async () => { options()[0].click(); });
+  await act(async () => { confirmButton().click(); });
+  eq(JSON.stringify(answers), "[false,true]", "explicit allow and confirm works");
+  await act(async () => root.unmount());
+  dom.window.close();
 }
 
 async function selectAndConfirm(label: string) {

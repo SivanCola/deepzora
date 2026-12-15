@@ -4,7 +4,6 @@ import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { createCoreLedger, createPointerLedger, mergeLedgers, npmPackageNames } from "./release-publication-ledger.mjs";
 
 const sha = "a".repeat(40);
 function fixture(t, parentEnv = process.env) {
@@ -13,10 +12,9 @@ function fixture(t, parentEnv = process.env) {
   const scripts = path.join(root, "scripts"), bin = path.join(root, "bin");
   mkdirSync(scripts); mkdirSync(bin);
   for (const file of ["reconcile-release-publication.sh", "fetch-stable-release-manifest.sh", "check-release-public-access.sh", "release-publication-ledger.mjs"]) copyFileSync(`scripts/${file}`, path.join(scripts, file));
-  const release = { isDraft: false, isPrerelease: false, assets: [] };
-  const core = createCoreLedger({ version: "1.2.3", sourceSHA: sha, operation: "recover", cliRelease: release, desktopRelease: release, npmPackages: npmPackageNames.map(name => ({ name, version: "1.2.3", latest: "1.2.3", deepzoraCandidateSha: sha, gitHead: sha, integrity: "sha512-example" })) });
-  writeFileSync(path.join(root, "core.json"), JSON.stringify(core));
-  writeFileSync(path.join(root, "full.json"), JSON.stringify(mergeLedgers(core, createPointerLedger({ version: "1.2.3", sourceSHA: sha, operation: "recover", manifest: { version: "v1.2.3" }, homebrewVersion: "1.2.3" }))));
+  const surfaces = { tags: {}, desktop: {}, cli: {}, npm: {} };
+  writeFileSync(path.join(root, "core.json"), JSON.stringify({ surfaces }));
+  writeFileSync(path.join(root, "full.json"), JSON.stringify({ surfaces: { ...surfaces, stableManifest: {}, homebrew: {} } }));
   writeFileSync(path.join(scripts, "verify-stable-release-artifacts.sh"), `#!/usr/bin/env bash
 set -euo pipefail
 test "$VERIFY_PUBLIC_POINTERS" = true

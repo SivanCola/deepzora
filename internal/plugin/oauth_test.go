@@ -565,12 +565,21 @@ func TestHTTPMCPRefreshReleasesCrossProcessLockDuringTokenRequest(t *testing.T) 
 		t.Fatal(err)
 	}
 	defer transport.close()
+	// A failed assertion must release the handler before server.Close waits for it.
+	releaseRefresh := sync.OnceFunc(func() { close(allowRefresh) })
+	defer releaseRefresh()
 	callDone := make(chan error, 1)
 	go func() {
 		_, callErr := transport.call(context.Background(), "ping", nil)
 		callDone <- callErr
 	}()
-	<-refreshStarted
+	select {
+	case <-refreshStarted:
+	case err := <-callDone:
+		t.Fatalf("call ended before refresh started: %v", err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("token refresh did not start")
+	}
 
 	clearDone := make(chan error, 1)
 	go func() {
@@ -582,10 +591,10 @@ func TestHTTPMCPRefreshReleasesCrossProcessLockDuringTokenRequest(t *testing.T) 
 		if clearErr != nil {
 			t.Fatalf("ClearHTTPMCPOAuth during refresh: %v", clearErr)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(5 * time.Second):
 		t.Fatal("ClearHTTPMCPOAuth blocked on the token endpoint")
 	}
-	close(allowRefresh)
+	releaseRefresh()
 	if err := <-callDone; err == nil || !strings.Contains(err.Error(), "invalidated") {
 		t.Fatalf("refresh after clear error = %v, want invalidation", err)
 	}

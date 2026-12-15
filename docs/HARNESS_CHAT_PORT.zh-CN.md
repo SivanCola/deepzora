@@ -43,7 +43,7 @@
 重复切换 20 次后释放堆增长为 125,396 字节。天气样例验证工具行高 24 px、权限记录
 默认收起，以及收起的过程不挂载工具子树。WebKit 不提供 Long Tasks API。
 
-原始数据与截图见 [`evidence/harness-chat-port`](evidence/harness-chat-port)。截图中的
+当时的原始数据与截图保存在 `evidence/harness-chat-port`，当前代码库已移除该目录。截图中的
 天气数据是测试样例。另在实际打包应用中打开了用户已有天气记录及设置页，验证了
 新展示；包身份及原生启动检查见 [`design-qa.md`](../design-qa.md)。
 

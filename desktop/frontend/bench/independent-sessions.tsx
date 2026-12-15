@@ -10,7 +10,8 @@ import { useHistoryCommands } from "../src/app-runtime/useHistoryCommands";
 import { desktopProjectAdapter } from "../src/app-runtime/desktopProjectAdapter";
 import type { HistoryViewState } from "../src/app-runtime/historyViewProjection";
 import { app } from "../src/lib/bridge";
-import { DESKTOP_COMMANDS, type SessionSelector, type SessionOrganizationMutation, type SessionOrganizationSnapshot } from "../src/generated/desktopContract.generated";
+import { browserPreviewCommands } from "../src/__tests__/browserPreviewStub";
+import { type SessionSelector, type SessionOrganizationMutation, type SessionOrganizationSnapshot } from "../src/generated/desktopContract.generated";
 import { ApprovalModal } from "../src/components/ApprovalModal";
 import { useSessionOperations } from "../src/app-runtime/useSessionOperations";
 import { useSessionPromptCommands } from "../src/app-runtime/useSessionPromptCommands";
@@ -58,14 +59,14 @@ const resolve = (selector: SessionSelector) => {
   if (!row) throw new Error("fixture target_not_found");
   return row;
 };
-const fallback = Object.fromEntries(DESKTOP_COMMANDS.map(name => [name, app[name]]));
+const fallback = browserPreviewCommands();
 const host = installDesktopHostStub({ ...fallback,
   Platform: async () => "linux",
   GetProjectTreeSnapshot: async () => ({ revision, projects: [folder], catalog: catalogStatus(), indexed: 2, total: 2, indexingDone: true }),
   ListProjectTopics: async (request: { groupId?: string; cursor?: string; limit?: number }) => {
     if (largeWindow) {
       const entry = { cursor: request.cursor || "", revision, rejected: false }; pageRequests.push(entry);
-      if (request.cursor === "old:200") { paginationInvalidated = true; entry.rejected = true; throw new Error("session_operation:stale_cursor:expired"); }
+      if (request.cursor === "old:200") { paginationInvalidated = true; entry.rejected = true; throw Object.assign(new Error("expired"), { code: "stale_cursor" }); }
       const start = Number(request.cursor?.split(":")[1] || 0), end = Math.min(rows.length, start + (request.limit || 5));
       const id = paginationInvalidated ? "new" : "old";
       return { revision, snapshotId: id, items: structuredClone(rows.slice(start, end)).map((row, i) => ({ ...row, sortOrder: start+i })), nextCursor: end < rows.length ? `${id}:${end}` : "", complete: true, readyDirectories: 1, pendingDirectories: 0, failedDirectories: 0 };
@@ -75,7 +76,7 @@ const host = installDesktopHostStub({ ...fallback,
       pageRequests.push(entry);
       if (request.cursor === "old:5") {
         paginationInvalidated = true; revision++; entry.rejected = true;
-        throw new Error("session_operation:stale_cursor:The session list changed. Reload it.");
+        throw Object.assign(new Error("The session list changed. Reload it."), { data: { sessionCode: "stale_cursor" } });
       }
       const ids = paginationInvalidated ? ["c", "a", "b", "d", "e", "f", "g"] : ["a", "b", "d", "e", "f", "g"];
       const start = request.cursor ? Number(request.cursor.split(":")[1]) : 0;

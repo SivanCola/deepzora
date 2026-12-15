@@ -49,7 +49,8 @@ func TestMagpieConnectionsUseCatalogProtocolsAndIndependentKeys(t *testing.T) {
 		{"anthropic", "http://127.0.0.1:3425", "http://127.0.0.1:3425/v1/messages"},
 	} {
 		if _, err := a.applyModelConfigChangeWithWarning("provider access", func(c *config.Config) error {
-			return addProviderConnectionConfig(c, "magpie", "", "magpie-deepzora", tc.baseURL, tc.kind)
+			key := "magpie-deepzora"
+			return addProviderConnectionConfig(c, ModelSettingsChange{PresetID: "magpie", Key: &key, BaseURL: tc.baseURL, Protocol: tc.kind})
 		}); err != nil {
 			t.Fatal(err)
 		}

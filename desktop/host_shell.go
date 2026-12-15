@@ -46,19 +46,19 @@ func (b *hostShellBridge) trayLabels(locale string) hostTrayLabels {
 
 func (b *hostShellBridge) startTray() bool {
 	a := b.app
-	if a.shuttingDown.Load() || a.forceQuit.Load() {
+	if a.shuttingDown.Load() || a.desktopShell.forceQuit.Load() {
 		return false
 	}
 	a.mu.Lock()
-	if a.tray != nil {
+	if a.desktopShell.tray != nil {
 		a.mu.Unlock()
 		return true
 	}
 	t := newDesktopTray()
-	a.tray = t
+	a.desktopShell.tray = t
 	a.desktopShell.trayState = "probing"
 	a.desktopShell.trayReason = ""
-	a.trayReady = false
+	a.desktopShell.trayReady = false
 	a.mu.Unlock()
 
 	ctx, cancel := context.WithTimeout(context.Background(), rpcHostWindowTimeout)
@@ -79,8 +79,8 @@ func (b *hostShellBridge) startTray() bool {
 	}
 	if !result.Ready || err != nil {
 		a.mu.Lock()
-		if a.tray == t {
-			a.tray = nil
+		if a.desktopShell.tray == t {
+			a.desktopShell.tray = nil
 		}
 		a.mu.Unlock()
 		return false
@@ -91,8 +91,8 @@ func (b *hostShellBridge) startTray() bool {
 func (b *hostShellBridge) stopTray() {
 	a := b.app
 	a.mu.Lock()
-	t := a.tray
-	a.tray = nil
+	t := a.desktopShell.tray
+	a.desktopShell.tray = nil
 	a.mu.Unlock()
 	if t == nil {
 		return
@@ -106,7 +106,7 @@ func (b *hostShellBridge) stopTray() {
 func (b *hostShellBridge) updateTrayLocale(locale string) {
 	a := b.app
 	a.mu.RLock()
-	present := a.tray != nil
+	present := a.desktopShell.tray != nil
 	a.mu.RUnlock()
 	if !present {
 		return

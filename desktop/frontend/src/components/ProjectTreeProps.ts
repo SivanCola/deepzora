@@ -17,6 +17,7 @@ export interface ProjectTreeProps {
   onTopicsChanged?: () => Promise<void> | void;
   refreshSignal?: number;
   searchExpanded?: boolean;
+  onSearchExpandedChange?: (open: boolean) => void;
   searchFocusSignal?: number;
   showShortcutBadges?: boolean;
   shortcutPlatform?: ShortcutPlatform;

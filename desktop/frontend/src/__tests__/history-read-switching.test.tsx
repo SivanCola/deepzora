@@ -8,13 +8,15 @@ import type { SessionMeta } from "../lib/types";
 
 const dom = new JSDOM('<div id="root"></div>', { url: "http://localhost/" });
 Object.assign(globalThis, { window: dom.window, document: dom.window.document, localStorage: dom.window.localStorage, IS_REACT_ACT_ENVIRONMENT: true });
-type Request = { workspaceRoot: string; cursor: string };
+type Request = { workspaceRoot: string; cursor: string; requestId: string };
 const reads: { name: string; req: Request; resolve: (page: unknown) => void }[] = [];
 const released: string[] = [];
+const cancelled: string[] = [];
 window.deepzoraDesktop = {
-  kind: "electron", contract: { commands: ["ListHistorySessions", "SearchHistoryContent", "ReleaseReadSnapshot"] }, native: { window: {} },
+  kind: "electron", contract: { commands: ["ListHistorySessions", "SearchHistoryContent", "ReleaseReadSnapshot", "CancelSessionListRead"] }, native: { window: {} },
   on: () => () => {},
   invoke: (name: string, args: unknown[]) => {
+    if (name === "CancelSessionListRead") { cancelled.push(String(args[0])); return Promise.resolve(); }
     if (name === "ReleaseReadSnapshot") { released.push(String(args[0])); return Promise.resolve(); }
     return new Promise(resolve => reads.push({ name, req: args[0] as Request, resolve }));
   },
@@ -43,7 +45,10 @@ try {
   const oldLoadMore = state.loadMore;
   await act(async () => state.loadMore());
   assert.equal(reads.length, 4);
+  const pendingIds = reads.slice(2).map(read => read.req.requestId);
+  assert.ok(pendingIds.every(Boolean) && new Set(pendingIds).size === 2, "history and full-text have independent request IDs");
   await render("/B", "/B/1");
+  assert.deepEqual(cancelled.slice().sort(), pendingIds.slice().sort(), "switching workspace stops both pending reads and leaves finished pages alone");
   assert.equal(state.searchHits.length, 0, "A must disappear before B's debounce completes");
   assert.equal(state.nextCursor, "");
   await act(async () => { state.loadMore(); oldLoadMore(); });
@@ -75,7 +80,10 @@ try {
   await advance(); await finish(12, "canonical-b", "cb");
   assert.equal(reads.length, 14);
   assert.equal(state.sessions[0].path, "canonical-b");
+  await act(async () => state.loadMore());
+  assert.equal(reads.length, 16);
   await act(async () => root.unmount());
+  assert.ok(reads.slice(-2).every(read => cancelled.includes(read.req.requestId)), "unmount cancels both history loads");
   assert.ok(released.includes("a2-hits"));
 } finally { mock.timers.reset(); }
 console.log("PASS project/session A-B-A switching, debounce clicks, late responses, trash and snapshot ownership");

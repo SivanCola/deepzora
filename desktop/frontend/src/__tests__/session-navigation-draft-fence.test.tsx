@@ -67,8 +67,9 @@ function Probe() {
     pickWorkspace: async () => "",
     switchWorkspace: async () => {},
     ports: {
-      openTaskSessionForTab: async () => ({ ok: false }),
-      listSessionsForTab: async () => [],
+      openTaskSessionForTab: async (_tabId, taskId) => ({
+        schema_version: 1, command: "open_session", task_id: taskId, session_id: "task.session", accepted: true, idempotent: false,
+      }),
     },
   } as SessionNavigationCommandsInput);
   return null;
@@ -77,6 +78,11 @@ function Probe() {
 const root = createRoot(document.getElementById("root")!);
 try {
   await act(async () => { root.render(<Probe />); });
+  await act(async () => { assert.equal(await commands.openTaskMonitorSession("fixture", "task-1"), true); });
+  assert.deepEqual(enqueued.at(-1)?.request, {
+    kind: "canonical-session", ref: { hostId: "local", sessionId: "task.session" },
+  });
+  begun.length = 0;
   await act(async () => { await commands.handleOpenTopic("project", "/workspace", "existing-topic", "session-id:existing-session"); });
   assert.deepEqual(enqueued.at(-1)?.request, {
     kind: "canonical-session", ref: { hostId: "local", sessionId: "existing-session" },

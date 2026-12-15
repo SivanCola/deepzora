@@ -1,4 +1,5 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { sessionIdentityBaseKey } from "../lib/sessionIdentity";
 import { TopicbarActionsRegion } from "./TopicbarActionsRegion";
 import { shouldMountExternalOpener } from "../components/ExternalOpener";
 import { tabWorkspaceTitle, topicDisplayTitle, topicTitle } from "../lib/sessionTitles";
@@ -8,6 +9,38 @@ import type { Translator } from "../lib/i18n";
 import type { SessionExportFormat } from "../app-runtime/useSessionExportCommands";
 
 const TaskMonitorPanel = lazy(() => import("../components/TaskMonitorPanel").then((module) => ({ default: module.TaskMonitorPanel })));
+
+function SessionSummaryPopover({ label, children, onClose }: { label: string; children: ReactNode; onClose: () => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const previous = document.activeElement;
+    const element = root.current;
+    element?.focus({ preventScroll: true });
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected && element?.contains(document.activeElement)) {
+        previous.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+  useEffect(() => {
+    const dismiss = (event: Event) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) onClose();
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [onClose]);
+  return <div className="taskmonitor-popover" role="dialog" ref={root} tabIndex={-1} aria-label={label}
+    onKeyDown={event => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
+      event.stopPropagation();
+      event.preventDefault();
+      onClose();
+    }}>{children}</div>;
+}
 
 /** Topicbar view projection: IM/bot detail identity, workspace label/subtitle,
  *  worktree merge entry and rename gating. Pure function of the committed tab
@@ -24,10 +57,11 @@ export function buildTopicbarView(input: {
   rename: { editing: boolean; draft: string };
   draft?: { title: string; workspaceLabel: string };
   teamMemberName?: string;
+  teamSeatLabel?: string;
 }): TopicbarView {
   const { t, locale, activeTab } = input;
   const topicbarTitle = input.teamMemberName ?? input.draft?.title ?? topicDisplayTitle(activeTab);
-  const topicbarWorkspaceLabel = input.teamMemberName ? t("team.privateChat") : input.draft?.workspaceLabel ?? (activeTab ? tabWorkspaceTitle(activeTab) : "");
+  const topicbarWorkspaceLabel = input.teamMemberName ? input.teamSeatLabel ?? t("team.privateChat") : input.draft?.workspaceLabel ?? (activeTab ? tabWorkspaceTitle(activeTab) : "");
   const topicbarWorkspacePath = activeTab?.scope === "project" ? activeTab.workspaceRoot || input.cwd : "";
   const topicbarSubtitleVisible = Boolean(activeTab?.isolatedWorktree);
   const topicbarSubtitleTitle = topicbarWorkspacePath || topicbarWorkspaceLabel;
@@ -38,7 +72,7 @@ export function buildTopicbarView(input: {
     chromeHidden: input.chromeHidden,
     brand: input.windowsBrand,
     sidebar: input.sidebar,
-    title: { text: topicbarTitle, hover: input.teamMemberName ?? topicTitle(activeTab),
+    title: { text: topicbarTitle, hover: input.teamMemberName ?? input.draft?.title ?? topicTitle(activeTab),
       renameLabel: t("topicBar.renameSession"), editing: !input.teamMemberName && input.rename.editing, draft: input.rename.draft,
       canRename: topicbarCanRename, workspaceLabel: topicbarWorkspaceLabel },
     subtitle: { visible: topicbarSubtitleVisible, title: topicbarSubtitleTitle, worktreeTabId: activeTab?.isolatedWorktree ? activeTab.id : undefined,
@@ -69,10 +103,11 @@ export function TopicbarActionsStack(props: {
   const { t, activeTab } = props;
   return (
     <div className="topicbar__actions">
-      <TopicbarActionsRegion sessionIdentity={activeTab?.id}
+      <TopicbarActionsRegion sessionIdentity={JSON.stringify([activeTab?.id ?? props.activeTabId, sessionIdentityBaseKey(activeTab), activeTab?.sessionGeneration])}
         external={shouldMountExternalOpener(activeTab) && activeTab
           ? { tabId: activeTab.id, dismissSignal: props.dismissSignal } : undefined}
         session={{
+          dismissSignal: props.dismissSignal,
           sessionHasContent: props.sessionHasContent,
           getSessionMarkdown: props.exportCommands.getSessionMarkdown,
           exportSession: (format) => void props.exportCommands.exportSession(format),
@@ -83,7 +118,7 @@ export function TopicbarActionsStack(props: {
       />
       {props.dockToggle}
       {props.tasksOpen && (
-        <div className="taskmonitor-popover" role="dialog" aria-label={t("summary.session")}>
+        <SessionSummaryPopover label={t("summary.session")} onClose={props.onCloseTasks}>
           <Suspense fallback={null}>
             <TaskMonitorPanel
               key={`${activeTab?.id || props.activeTabId || "none"}:${activeTab?.workspaceRoot || "global"}:${activeTab?.sessionPath || ""}:${props.tasksOpen}`}
@@ -95,7 +130,7 @@ export function TopicbarActionsStack(props: {
               onOpenSession={props.onOpenTaskSession}
             />
           </Suspense>
-        </div>
+        </SessionSummaryPopover>
       )}
     </div>
   );

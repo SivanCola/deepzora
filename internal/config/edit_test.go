@@ -295,10 +295,8 @@ func TestDesktopStatusBarItemsNormalizeAndValidate(t *testing.T) {
 	if got, want := Default().DesktopStatusBarItems(), DefaultDesktopStatusBarItems(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("default desktop status bar items = %v, want %v", got, want)
 	}
-	for _, id := range []string{"workspace", "git_branch"} {
-		if !slices.Contains(DefaultDesktopStatusBarItems(), id) {
-			t.Fatalf("default desktop status bar items must include configurable item %q", id)
-		}
+	if got := DefaultDesktopStatusBarItems(); !slices.Equal(got, []string{"workspace", "context"}) {
+		t.Fatalf("desktop status bar defaults = %v, want compact workspace and context", got)
 	}
 
 	c := Default()

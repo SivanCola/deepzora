@@ -3769,6 +3769,7 @@ func (c *Controller) close(fireSessionEnd bool, jobsMode closeJobsMode) {
 		if c.goalDriverControl.cancel != nil {
 			c.goalDriverControl.cancel()
 		}
+		c.attachmentService().Store().CloseStaging()
 		if !turnActive {
 			c.finalizeControllerClose()
 		}
@@ -3801,9 +3802,8 @@ func (c *Controller) finalizeControllerClose() {
 		c.inbox.scanMu.Lock()
 		c.inbox.mu.Lock()
 		c.inbox.closed = true
-		if c.inbox.store != nil {
-			c.inbox.store.Close()
-			c.inbox.store = nil
+		if st := c.inbox.store.Swap(nil); st != nil {
+			st.Close()
 		}
 		c.inbox.mu.Unlock()
 		c.inbox.scanMu.Unlock()

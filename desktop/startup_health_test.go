@@ -293,7 +293,7 @@ func TestShutdownRecordsLKGOnlyAfterReady(t *testing.T) {
 	a := NewApp()
 	// Pre-ready shutdown is a no-op for LKG (startupReady is false).
 	a.shutdown(context.Background())
-	a.startupReady.Store(true)
+	a.startupHealth.startupReady.Store(true)
 	// Post-ready shutdown attempts RecordHealthyConfig; missing user config is fine.
 	a.shutdown(context.Background())
 }
@@ -318,8 +318,8 @@ func TestCaptureAndCommitPendingUpdateHealthUsesExactStartupIdentity(t *testing.
 	app := NewApp()
 	capturePendingUpdateHealthIdentity(app)
 	wantID := repair.UpdateTransactionID(tx)
-	if app.healthyUpdateCreatedAt != tx.CreatedAt || app.healthyUpdateTransactionID != wantID {
-		t.Fatalf("captured health identity=(%q,%q), want (%q,%q)", app.healthyUpdateCreatedAt, app.healthyUpdateTransactionID, tx.CreatedAt, wantID)
+	if app.startupHealth.healthyUpdateCreatedAt != tx.CreatedAt || app.startupHealth.healthyUpdateTransactionID != wantID {
+		t.Fatalf("captured health identity=(%q,%q), want (%q,%q)", app.startupHealth.healthyUpdateCreatedAt, app.startupHealth.healthyUpdateTransactionID, tx.CreatedAt, wantID)
 	}
 	called := false
 	markPendingUpdateHealthyAfterReady = func(running, createdAt, transactionID string) error {
@@ -354,9 +354,9 @@ func TestCapturePendingUpdateHealthAcceptsVersionPrefixMismatch(t *testing.T) {
 	}
 	app := &App{}
 	capturePendingUpdateHealthIdentity(app)
-	if app.healthyUpdateCreatedAt == "" || app.healthyUpdateTransactionID == "" {
+	if app.startupHealth.healthyUpdateCreatedAt == "" || app.startupHealth.healthyUpdateTransactionID == "" {
 		t.Fatalf("expected health identity for v-prefix mismatch, got createdAt=%q id=%q",
-			app.healthyUpdateCreatedAt, app.healthyUpdateTransactionID)
+			app.startupHealth.healthyUpdateCreatedAt, app.startupHealth.healthyUpdateTransactionID)
 	}
 }
 
@@ -368,7 +368,7 @@ func TestCapturePendingUpdateHealthRejectsDifferentTargetVersion(t *testing.T) {
 	}
 	app := NewApp()
 	capturePendingUpdateHealthIdentity(app)
-	if app.healthyUpdateCreatedAt != "" || app.healthyUpdateTransactionID != "" {
+	if app.startupHealth.healthyUpdateCreatedAt != "" || app.startupHealth.healthyUpdateTransactionID != "" {
 		t.Fatalf("captured unrelated transaction: %+v", app)
 	}
 }

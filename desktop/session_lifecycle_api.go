@@ -310,6 +310,12 @@ func (a *App) applyLifecycleTarget(req SessionLifecycleRequest, key string, inde
 		release := a.lockRuntimeMutation("purge lifecycle command")
 		opErr = a.purgeCanonicalSession(ctx, *target.Ref, req.ExpectedGeneration)
 		release()
+		if opErr == nil {
+			a.emitSessionTargetChange("session_deleted", SessionTargetChangeEvent{
+				TargetKey:   (SessionTarget{SessionRef: *target.Ref}).key(),
+				OperationID: req.OperationID, WorkspaceID: item.WorkspaceID,
+			})
+		}
 	case "restore":
 
 		var restored SessionRestoreResult

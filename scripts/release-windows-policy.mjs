@@ -1,4 +1,4 @@
-import { pathToFileURL } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 
 // Explicit per-version exceptions approved by the maintainer. Credential
 // absence never selects this mode, and unlisted versions require signing.
@@ -13,7 +13,7 @@ export function windowsSigningMode(version, channel) {
   return unsignedStableVersions.has(version.replace(/^v/, "")) && channel === "stable" ? "unsigned" : "certum";
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isReleaseEntrypoint(import.meta)) {
   if (process.argv.length !== 4) throw new Error("usage: release-windows-policy.mjs VERSION CHANNEL");
   console.log(windowsSigningMode(process.argv[2], process.argv[3]));
 }

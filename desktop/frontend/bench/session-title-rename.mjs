@@ -24,10 +24,9 @@ try {
   await page.waitForFunction(() => document.querySelector(".transcript")?.textContent?.includes("ASYNC LAYOUT EXPANSION COMPLETE"));
   await composer.fill("keep my draft");
   await page.evaluate(async () => {
-    const { app } = await import("/src/lib/bridge.ts");
     const { installDesktopHostStub } = await import("/src/__tests__/desktopHostStub.ts");
-    const { DESKTOP_COMMANDS } = await import("/src/generated/desktopContract.generated.ts");
-    const fallback = Object.fromEntries(DESKTOP_COMMANDS.map(key => [key, app[key]]));
+    const { browserPreviewCommands } = await import("/src/__tests__/browserPreviewStub.ts");
+    const fallback = browserPreviewCommands();
     window.__titleFixture = { requests: [], composer: document.querySelector("textarea.composer__input:not([aria-hidden=true])"), nodes: [...document.querySelectorAll("[data-chat-anchor-key]")] };
     installDesktopHostStub({ ...fallback, AIRenameSessionTarget: selector => new Promise((resolve, reject) => {
       window.__titleFixture.requests.push({

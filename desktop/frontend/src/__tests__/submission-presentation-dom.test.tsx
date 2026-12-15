@@ -10,7 +10,12 @@ const harness = await createTranscriptHarness({ deterministic: true });
 const pending: LocalSubmission = { submissionId: "send", localId: "optimistic", text: "unique question", createdAt: 1, sequence: 0, status: "sending" };
 const confirmed: Item = { kind: "user", id: "m:durable", messageId: "durable", submissionId: "send", text: "unique question" };
 try {
-  await harness.loadModule("/src/components/ChatToolBody.tsx");
+  // The hostless tool surface also issues a lazy bridge read. The fake
+  // frame clock cannot finish that import before the SSR server closes.
+  await Promise.all([
+    harness.loadModule("/src/components/ChatToolBody.tsx"),
+    harness.loadModule("/src/lib/browserMock.ts"),
+  ]);
   await harness.render([], { tabId: "identity-dom", localSubmissions: [pending], localSubmissionSendRevision: 1, running: true });
   await harness.settle();
   const selector = '[data-chat-kind="user"]';

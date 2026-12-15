@@ -123,7 +123,7 @@ func TestHostShellTrayUnavailableWhenTheShellHasNone(t *testing.T) {
 		t.Fatal("tray must not start when the shell has no tray")
 	}
 	a.mu.RLock()
-	state, reason, tray := a.desktopShell.trayState, a.desktopShell.trayReason, a.tray
+	state, reason, tray := a.desktopShell.trayState, a.desktopShell.trayReason, a.desktopShell.tray
 	a.mu.RUnlock()
 	if state != "unavailable" || reason != "platform_no_tray" || tray != nil {
 		t.Fatalf("tray state %q/%q tray=%v", state, reason, tray)

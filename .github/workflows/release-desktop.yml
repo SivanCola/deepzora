@@ -36,9 +36,8 @@ name: Release desktop
         required: true
         type: string
       tag:
-        description: Existing desktop tag to publish
-        required: false
-        default: ''
+        description: Desktop tag approved for the candidate or publication
+        required: true
         type: string
       approved_cli_tag:
         description: Stable CLI tag recorded by the approved orchestrator
@@ -198,7 +197,7 @@ jobs:
         APPROVED_CLI_TAG: ${{ inputs.approved_cli_tag }}
         APPROVED_SHA: ${{ inputs.approved_sha }}
         APPROVED_CHANNEL: ${{ (inputs.orchestrator == 'candidate' || inputs.orchestrator == 'promote') && 'stable' || inputs.orchestrator }}
-        RELEASE_TAG: ${{ inputs.approved_cli_tag }}
+        RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
         VERIFY_RELEASE_CHECKOUT: false
       run: |
         bash scripts/verify-release-authorization.sh
@@ -1165,7 +1164,7 @@ jobs:
     - name: Revalidate approved release ref
       if: ${{ inputs.orchestrated }}
       env:
-        RELEASE_TAG: ${{ inputs.approved_cli_tag }}
+        RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
         APPROVED_SHA: ${{ inputs.approved_sha }}
       run: bash scripts/verify-release-tag.sh
     - name: Publish GitHub release

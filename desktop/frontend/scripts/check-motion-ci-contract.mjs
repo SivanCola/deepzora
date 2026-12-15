@@ -8,7 +8,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const workflow = readFileSync(resolve(repoRoot, ".github/workflows/ci.yml"), "utf8");
+const entry = readFileSync(resolve(repoRoot, ".github/workflows/ci.yml"), "utf8");
+const workflow = readFileSync(resolve(repoRoot, ".github/workflows/ci-checks.yml"), "utf8");
 const packageJSON = JSON.parse(readFileSync(resolve(repoRoot, "desktop/frontend/package.json"), "utf8"));
 const appSource = readFileSync(resolve(repoRoot, "desktop/frontend/src/App.tsx"), "utf8");
 const bridgeSource = readFileSync(resolve(repoRoot, "desktop/frontend/src/lib/bridge.ts"), "utf8");
@@ -26,16 +27,15 @@ const unitRunner = "node frontend/scripts/run-ci-tests.mjs";
 if (!jobBody("desktop-tests").includes(unitRunner) || workflow.split(unitRunner).length !== 2) {
   throw new Error("motion-ci-contract: desktop-tests must own the single deduplicated unit-test execution");
 }
-const aggregate = jobBody("desktop");
-for (const command of ["node scripts/ci-plan.mjs", "DESKTOP_PLAN: ${{ needs.changes.outputs.desktop_plan }}", "CI_NEEDS: ${{ toJSON(needs) }}"]) {
-  assert.ok(aggregate.includes(command), `motion-ci-contract: required desktop must verify ${command}`);
-}
-const dependencies = aggregate.match(/needs: \[([^\]]+)\]/)?.[1].split(",").map(name => name.trim()) ?? [];
+assert.match(entry, /needs: \[changes, website, codeql, checks\]/);
+assert.match(entry, /uses: \.\/\.github\/workflows\/ci-checks\.yml/);
+assert.match(entry, /run: node scripts\/ci-plan\.mjs/);
+assert.ok(workflow.includes("value: ${{ toJSON(jobs) }}"), "motion-ci-contract: the gate needs all renderer results");
 const frontendJobs = ["desktop-frontend", "desktop-tests", "desktop-browser"];
 const planned = desktopPlan({ desktop: true, native: false });
-const results = { changes: { result: "success" }, "desktop-go": { result: "skipped" } };
+const results = { "desktop-go": { result: "skipped" } };
 for (const name of frontendJobs) {
-  assert.ok(dependencies.includes(name), `motion-ci-contract: required desktop must wait for ${name}`);
+  assert.ok(jobBody(name), `motion-ci-contract: missing ${name}`);
   results[name] = { result: "success" };
 }
 verifyDesktopResults(planned, results);
@@ -54,6 +54,12 @@ for (const [path, source] of [
   ["desktop/main.go", desktopMainSource],
   ["desktop/frontend/src/App.tsx", appSource],
   ["desktop/frontend/src/lib/bridge.ts", bridgeSource],
+  ...["bridgeBindings", "bridgeDiagnostics"].map(name => {
+    const file = "desktop/frontend/src/lib/" + name + ".ts";
+    return [file,readFileSync(resolve(repoRoot,file),"utf8")];
+  }),
+  ["desktop/frontend/src/lib/bridgeEvents.ts", readFileSync(resolve(repoRoot, "desktop/frontend/src/lib/bridgeEvents.ts"), "utf8")],
+  ["desktop/frontend/src/lib/browserMock.ts", readFileSync(resolve(repoRoot, "desktop/frontend/src/lib/browserMock.ts"), "utf8")],
 ]) {
   for (const forbidden of [
     "DEEPZORA_WEBVIEW2_APPROVAL_SMOKE",

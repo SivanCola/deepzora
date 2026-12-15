@@ -1,6 +1,13 @@
 package service
 
-import "deepzora/internal/sessioninbox"
+import (
+	"deepzora/internal/sessioninbox"
+	"deepzora/internal/teamroster"
+)
+
+func teamExchangePending(x teamroster.Exchange) bool {
+	return !x.State.Settled() || x.State == teamroster.ExchangeReplied && x.ReplyTo == teamroster.ReplyToSender && !x.Returned
+}
 
 // Called under both configuration and runtime admission. A settled exchange
 // with an unread reply still owns its participants and cannot be discarded.
@@ -17,7 +24,7 @@ func (a *App) requireTeamTargetIdle(agent, group string) error {
 		return err
 	}
 	for _, x := range exchanges {
-		if (agent != "" && (x.From == agent || x.To == agent) || group != "" && x.Group == group) && (!x.State.Settled() || x.State == "replied" && x.ReplyTo == "me" && !x.Returned) {
+		if (agent != "" && (x.From == agent || x.To == agent) || group != "" && x.Group == group) && teamExchangePending(x) {
 			return errTeamBusy
 		}
 	}

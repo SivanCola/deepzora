@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import test from "node:test";
-import { classifyPaths } from "./ci-paths.mjs";
+import { classifyEvent } from "./ci-paths.mjs";
 
 const workflow = name => readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), "utf8");
 function job(source, name) {
@@ -22,31 +22,21 @@ function shellStep(body, name) {
   return body.split(`      - name: ${name}\n`)[1].match(/        run: \|\n((?:          .*\n|\n)+)/)[1]
     .replace(/^          /gm, "");
 }
-const ci = workflow("ci");
+const entry = workflow("ci");
+const ci = workflow("ci-checks");
 const release = workflow("release-desktop");
 const promote = workflow("release-promote");
 const appMemory = workflow("app-memory");
 const goCache = readFileSync(new URL("../.github/actions/go-build-cache/action.yml", import.meta.url), "utf8");
 
-test("Windows root gate requires valid detection and planned success", () => {
-  const gate = job(ci, "test-windows"), worker = job(ci, "windows-root");
-  const script = shellStep(gate, "Require successful detection and planned execution");
-  for (const changes of ["success", "failure", "cancelled", "skipped", ""]) {
-    for (const code of ["true", "false", ""]) {
-      for (const result of ["success", "failure", "cancelled", "skipped", ""]) {
-        const run = spawnSync("bash", ["-c", `set -e\n${script}`], { env: { ...process.env, CHANGES_RESULT: changes, CODE: code, ROOT_RESULT: result } });
-        assert.equal(run.status === 0, changes === "success" && (code === "true" && result === "success" || code === "false" && result === "skipped"));
-      }
-    }
-  }
+test("Windows root validation remains a single complete native job", () => {
+  const worker = job(ci, "windows-root");
   assert.doesNotMatch(worker, /matrix|PARTITION_COUNT/);
   assert.match(worker, /node scripts\/ci-windows-root\.mjs "\$RUNNER_TEMP\/windows-root"/);
   assert.match(worker, /@\('pwsh', 'powershell.exe'\)/);
   assert.match(worker, /go test -count=1 -timeout=2m -run '\^TestPowerShell'/);
   assert.ok(worker.indexOf("name: Test both Windows PowerShell runtimes") < worker.indexOf("ci-windows-root.mjs"));
-  // The worker itself rejects missing or failed packages; the gate only needs results.
-  assert.doesNotMatch(gate, /checkout|download-artifact/);
-  assert.doesNotMatch(gate + worker, /continue-on-error/);
+  assert.doesNotMatch(worker, /continue-on-error/);
 });
 
 test("desktop disables only Windows test-result caching and retains complete suites and deadlines", () => {
@@ -61,27 +51,39 @@ test("desktop disables only Windows test-result caching and retains complete sui
   }
 });
 
-test("actual workflow conditions implement frontend-only and native execution plans", () => {
-  for (const [file, frontend, native] of [
-    ["README.md", false, false], ["desktop/frontend/src/components/Button.tsx", true, false],
-    ["desktop/frontend/src/lib/bridge.ts", true, true], ["desktop/app.go", true, true],
-    [".github/actions/go-build-cache/action.yml", true, true], ["unknown/input", true, true],
-  ]) {
-    const { plan } = classifyPaths([file]);
-    const context = { fromJSON: JSON.parse, needs: {
-      changes: { result: "success", outputs: { desktop_plan: JSON.stringify(plan) } },
-      "desktop-frontend": { result: frontend ? "success" : "skipped" },
-    } };
-    for (const name of ["desktop-frontend", "desktop-tests", "desktop-browser"]) {
-      assert.equal(Boolean(condition(job(ci, name), context)), frontend, `${file}: ${name}`);
+test("actual workflow jobs follow the shared PR and main plan without starting empty runners", () => {
+  for (const mode of ["pull_request", "push"]) {
+    for (const [file, code, contracts, lint, frontend, native, website] of [
+      ["README.md", false, false, false, false, false, false],
+      ["website/src/page.mjs", false, false, false, false, false, true],
+      ["scripts/release-candidate.mjs", false, true, false, false, false, false],
+      ["desktop/frontend/src/components/Button.tsx", false, false, false, true, false, false],
+      ["desktop/frontend/src/lib/bridge.ts", false, false, true, true, true, false],
+      ["desktop/electron/src/main.ts", false, false, true, true, true, false],
+      ["desktop/app.go", true, true, true, true, true, false],
+      ["internal/agent/agent.go", true, true, true, true, true, false],
+      [".github/actions/go-build-cache/action.yml", true, true, true, true, true, false],
+      ["unknown/input", true, true, true, true, true, true],
+    ]) {
+      const { validation } = classifyEvent([file], { mode });
+      const plan = JSON.stringify(validation);
+      const context = { fromJSON: JSON.parse, inputs: { plan }, needs: { changes: { outputs: { plan } } } };
+      assert.equal(condition(job(entry, "checks"), context), contracts || frontend, file);
+      assert.equal(condition(job(entry, "website"), context), website, file);
+      assert.equal(condition(job(entry, "codeql"), context), !!validation.languages.length, file);
+      const expected = {
+        test: code, "windows-root": code, race: code, root: contracts, lint,
+        "desktop-frontend": frontend, "desktop-tests": frontend, "desktop-browser": frontend, "desktop-go": native,
+      };
+      for (const [name, selected] of Object.entries(expected)) {
+        assert.equal(condition(job(ci, name), context), selected, `${mode}: ${file}: ${name}`);
+      }
     }
-    assert.equal(Boolean(condition(job(ci, "desktop-go"), context)), native, file);
   }
-  const broken = { fromJSON: JSON.parse, needs: { changes: { result: "failure", outputs: {} } } };
-  for (const name of ["desktop-frontend", "desktop-tests", "desktop-go"]) {
-    assert.equal(condition(job(ci, name), broken), true, name);
+  assert.equal(condition(job(entry, "gate"), { cancelled: () => true }), true);
+  for (const result of ["success", "failure", "skipped", "cancelled"]) {
+    assert.equal(condition(job(entry, "timings"), { needs: { checks: { result } } }), ["success", "failure"].includes(result));
   }
-  assert.equal(condition(job(ci, "desktop"), { cancelled: () => true }), true, "aggregate still checks upstream cancellation");
 });
 const cacheSteps = source => source.split(/\n    - /).filter(step => step.includes("uses: actions/cache/"));
 const cacheGate = (step, context) => vm.runInNewContext(step.match(/if: ([^\n]+)/)[1], {
@@ -209,11 +211,11 @@ test("each CI module namespace has one writer and skipped checks never save", ()
         owners.set(namespace, name);
       }
     }
-    if (["test", "root", "lint"].includes(name)) {
-      const saveCondition = steps[1].match(/^if: (.+)$/m)[1];
-      assert.equal(vm.runInNewContext(saveCondition, { always: () => true, env: { RUN_STEPS: "false" } }), false, name);
-      assert.equal(vm.runInNewContext(saveCondition, { always: () => true, env: { RUN_STEPS: "true" } }), true, name);
-    } else assert.match(steps[1], /^if: always\(\)/);
+    assert.match(steps[1], /^if: always\(\)/);
+    assert.match(body, /^    if: \$\{\{ fromJSON\(inputs\.plan\)\./m);
+    if (name === "desktop-frontend") {
+      for (const step of steps) assert.match(step, /if: .*fromJSON\(inputs\.plan\)\.desktop\.native/);
+    }
     if (["test", "race", "desktop-frontend", "desktop-go"].includes(name)) assert.match(body, /run: go mod download/);
   }
   assert.deepEqual(Object.fromEntries(owners), {
@@ -261,14 +263,44 @@ test("frontend workflows share one exact Node runtime", () => {
 
 test("release tag mutation follows approval with an explicit identity and read-only default token", () => {
   assert.match(job(promote, "preflight"), /permissions:\n      actions: read\n      attestations: read\n      contents: read/);
-  assert.match(job(promote, "authorize"), /environment: release[\s\S]*permissions:\n      contents: read/);
   const activation = job(promote, "activate");
-  assert.match(activation, /needs: \[preflight, authorize\]/);
-  assert.match(activation, /permissions:\n      contents: read/);
+  assert.match(activation, /needs: preflight[\s\S]*environment: release/);
+  assert.match(activation, /permissions:\n      contents: read\n      id-token: write/);
+  assert.match(activation, /npm\/release\.sh prepare[\s\S]*release-candidate-tags\.sh activate[\s\S]*npm\/release\.sh publish/);
   assert.match(activation, /persist-credentials: false/);
   assert.match(activation, /GH_TOKEN: \$\{\{ secrets.RELEASE_TAG_TOKEN \}\}/);
   assert.match(activation, /RELEASE_TAG_ACTOR_ID: \$\{\{ needs.preflight.outputs.tag_actor_id \}\}/);
   assert.doesNotMatch(job(promote, "preflight"), /release-candidate-tags.sh activate|git push/);
+});
+
+test("npm recovery runs only on protected main and shares no jobs with other publishers", () => {
+  const github = { repository: "SivanCola/deepzora", ref: "refs/heads/main", ref_protected: true };
+  const prepare = job(promote, "prepare-npm-recovery");
+  const publish = job(promote, "recover-npm");
+  const normal = job(promote, "preflight");
+  for (const operation of ["recover-npm", "publish", "recover"]) {
+    const inputs = { operation };
+    const standalone = operation === "recover-npm";
+    assert.equal(condition(prepare, { github, inputs }), standalone);
+    assert.equal(condition(normal, { github, inputs }), !standalone);
+    assert.equal(condition(job(promote, "postflight"), { inputs }), !standalone);
+    for (const other of [{ repository: "another/repo" }, { ref: "refs/heads/feature" }, { ref_protected: false }]) {
+      for (const step of [normal, prepare]) {
+        assert.equal(condition(step, { github: { ...github, ...other }, inputs }), false);
+      }
+    }
+  }
+  assert.match(prepare, /resolve-npm-release\.sh[\s\S]*merge-base --is-ancestor[\s\S]*verify-release-tag\.sh[\s\S]*git checkout --detach/);
+  assert.match(prepare, /cache-guard\.sh[\s\S]*verify-embedded-docs\.sh[\s\S]*build-release-cli-candidate\.mjs/);
+  assert.doesNotMatch(prepare, /id-token: write|secrets\.|--publish/);
+  assert.match(publish, /needs: prepare-npm-recovery[\s\S]*environment: release[\s\S]*id-token: write/);
+  assert.match(publish, /npm\/release\.sh prepare[\s\S]*npm\/release\.sh publish/);
+  assert.doesNotMatch(publish, /RELEASE_TAG_TOKEN|release-candidate-tags\.sh|git push/);
+  assert.equal(promote.match(/id-token: write/g).length, 2);
+  assert.doesNotMatch(promote, /NPM_TOKEN|NODE_AUTH_TOKEN|npm whoami/);
+  const request = workflow("release-npm");
+  assert.match(request, /resolve-npm-release\.sh[\s\S]*gh workflow run release-promote\.yml[\s\S]*operation=recover-npm/);
+  assert.doesNotMatch(request, /id-token: write|NPM_TOKEN|NODE_AUTH_TOKEN|npm publish/);
 });
 
 
@@ -300,37 +332,20 @@ test("macOS signing diagnostics require protected main and cannot publish", () =
   assert.match(verify, /if: always\(\)/);
 });
 
-test("every ci job is reachable from a required aggregate", () => {
-  const required = ["test", "test-windows", "race", "lint", "desktop", "root"];
-  const jobs = ci.slice(ci.indexOf("\njobs:\n")); // `on:` also nests two-space keys
-  const allNames = [...jobs.matchAll(/^ {2}([a-z][a-z0-9-]*):$/gm)].map(match => match[1]);
-  const manual = job(ci,"team-native-acceptance");
-  assert.match(manual,/if: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.team_acceptance \}\}/);
-  assert.ok(allNames.includes("team-native-acceptance"));
-  const names=allNames.filter(name=>name!=="team-native-acceptance");
-  assert.equal(names.length, 13, "twelve validation jobs plus non-gating timing evidence");
-  // A bracketed list may wrap across lines, so consume up to its closing ].
-  const edges = new Map(names.map(name => [name, (job(ci, name).match(/^ {4}needs:\s*(\[[^\]]*\]|\S.*)$/m)?.[1] ?? "")
-    .replace(/[[\]]/g, "").split(",").map(entry => entry.trim()).filter(Boolean)]));
-  const reachable = new Set(required);
-  for (const name of required) for (const dependency of edges.get(name) ?? []) reachable.add(dependency);
-  for (let size = 0; size !== reachable.size;) {
-    size = reachable.size;
-    for (const name of [...reachable]) for (const dependency of edges.get(name) ?? []) reachable.add(dependency);
-  }
-  for (const name of names) {
-    if (name === "timings") {
-      assert.match(job(ci, name), /continue-on-error: true/);
-      assert.match(job(ci, name), /actions: read/);
-      continue;
-    }
-    if (reachable.has(name)) continue;
-    assert.fail(`${name} is gated by no required check`);
-  }
+test("one required gate covers every workflow branch except telemetry", () => {
+  const names = source => [...source.split("\njobs:\n")[1].matchAll(/^  ([a-z][a-z0-9-]*):$/gm)].map(match => match[1]);
+  const dependencies = job(entry, "gate").match(/needs: \[([^\]]+)\]/)[1].split(", ");
+  assert.deepEqual(names(entry).filter(name => !["gate", "timings"].includes(name)).sort(), dependencies.sort());
+  assert.match(job(entry, "timings"), /continue-on-error: true/);
+  assert.match(job(entry, "timings"), /actions: read/);
+  assert.match(job(entry, "checks"), /uses: \.\/\.github\/workflows\/ci-checks\.yml/);
+  assert.deepEqual(names(ci).sort(), [
+    "team-native-acceptance", "test", "windows-root", "race", "root", "lint",
+    "desktop-frontend", "desktop-tests", "desktop-browser", "desktop-go",
+  ].sort());
+  assert.match(job(ci, "team-native-acceptance"), /github\.event_name == 'workflow_dispatch' && inputs\.team_acceptance/);
+  assert.doesNotMatch(ci, /continue-on-error|env.RUN_STEPS/);
 });
-
-
-
 
 test("Windows package evidence excludes running payloads and cache files on every publisher", () => {
   for (const body of [job(release, "windows-runtime-acceptance")]) {
@@ -345,5 +360,64 @@ test("Windows package evidence excludes running payloads and cache files on ever
       for (const excluded of [`${payload}/**`, "**/cache/**"])
         assert.ok(upload.includes(`!\${{ runner.temp }}/${directory}/${excluded}`));
     }
+  }
+});
+
+test("plain UI changes keep frontend checks but skip native tooling, Electron and the packaged CLI", () => {
+  const nativeSteps = [];
+  for (const name of ["desktop-frontend", "desktop-tests", "desktop-browser"]) {
+    const steps = job(ci, name).split("\n      - ").slice(1);
+    for (const step of steps) {
+      if (/actions\/setup-go|actions\/go-build-cache|run: go mod download|Verify generated host contract|Test and build Electron|Check the packaged CLI|name: web-workspace-/.test(step)) {
+        assert.match(step, /if: (?:always\(\) && )?fromJSON\(inputs.plan\)\.desktop\.native/, step);
+        nativeSteps.push(step);
+      }
+      if (/run: pnpm --dir frontend build:electron|run: node frontend\/scripts\/run-ci-tests|Check transcript and approval behavior/.test(step)) {
+        assert.doesNotMatch(step, /if:.*native/, step);
+      }
+    }
+  }
+  assert.equal(nativeSteps.length, 9);
+});
+
+test("website and security checks are called once, with weekly full language coverage", () => {
+  const codeql = workflow("codeql"), site = workflow("website");
+  const bases = entry.match(/pull_request:\n    branches: (.+)/)[1];
+  assert.ok(workflow("release-notes").includes(`branches-ignore: ${bases}`));
+  for (const source of [site, codeql]) {
+    assert.match(source, /^  workflow_call:/m);
+    assert.doesNotMatch(source, /^  (push|pull_request):/m);
+  }
+  assert.match(codeql, /cron: "27 3 \* \* 1"/);
+  assert.match(codeql, /inputs\.languages \|\| '\["go","javascript-typescript","actions"\]'/);
+  assert.match(codeql, /matrix.language == 'go' && 'autobuild' \|\| 'none'/);
+  assert.match(job(entry, "codeql"), /security-events: write/);
+  assert.doesNotMatch(job(entry, "checks") + job(entry, "changes") + job(entry, "gate"), /security-events: write/);
+  assert.match(site, /node --test website\/\*\.test\.mjs/);
+  assert.match(site, /npm --prefix website run check/);
+  assert.doesNotMatch(site, /cancel-in-progress/);
+  assert.match(site, /release-website-deploy\.test\.mjs scripts\/release-r2-mirror\.test\.mjs/);
+  assert.match(job(entry, "changes"), /node scripts\/release-notes\.mjs validate/);
+});
+
+test("benchmark smoke runs once on Linux and detects missing or failing benchmarks", () => {
+  const body = job(ci, "desktop-go");
+  assert.match(body, /- name: Smoke test desktop benchmarks\n        if: runner.os == 'Linux' && fromJSON\(inputs.plan\).benchmarks/);
+  const script = shellStep(body, "Smoke test desktop benchmarks");
+  const dir = mkdtempSync(path.join(os.tmpdir(), "benchmark-smoke-"));
+  try {
+    for (const [output, status, ok] of [
+      ["BenchmarkDesktopListSessionsScoped-2 1\nBenchmarkRegistryRead/cold-2 1\nBenchmarkDesktopSettingsPayloads/DesktopStartupSettings-2 1", 0, true],
+      ["BenchmarkDesktopListSessionsScoped-2 1\nBenchmarkRegistryRead/cold-2 1", 0, false],
+      ["PASS", 0, false],
+      ["BenchmarkDesktopListSessionsScoped-2 1\nBenchmarkRegistryRead/cold-2 1\nBenchmarkDesktopSettingsPayloads/DesktopStartupSettings-2 1", 1, false],
+    ]) {
+      const result = spawnSync("bash", ["-eo", "pipefail", "-c",
+        `go() { printf '%s\\n' "$OUTPUT"; return "$STATUS"; }\n${script}`],
+      { env: { ...process.env, RUNNER_TEMP: dir, OUTPUT: output, STATUS: String(status) }, encoding: "utf8" });
+      assert.equal(result.status === 0, ok, result.stderr);
+    }
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
   }
 });

@@ -21,9 +21,9 @@ const transcriptSurfaceSource = readFileSync(resolve(testDir, "../app-runtime/us
 const desktopNavigationOwnerSource = readFileSync(resolve(testDir, "../app-runtime/desktopNavigationOwner.ts"), "utf8");
 const appViewSource = readFileSync(resolve(testDir, "../app-shell/AppRuntimeView.tsx"), "utf8");
 const transcriptSource = readFileSync(resolve(testDir, "../components/Transcript.tsx"), "utf8");
-const composerSource = readFileSync(resolve(testDir, "../components/Composer.tsx"), "utf8");
+const composerLayout = readFileSync(resolve(testDir, "../components/useComposerLayout.ts"), "utf8");
 const controllerSource = readFileSync(resolve(testDir, "../lib/useController.ts"), "utf8"), forkWorktreeSource = readFileSync(resolve(testDir, "../lib/forkWorktree.ts"), "utf8");
-const bridgeSource = readFileSync(resolve(testDir, "../lib/bridge.ts"), "utf8");
+const bridgeSource = readFileSync(resolve(testDir, "../lib/bridgeBindings.ts"), "utf8");
 const workspacePanelSource = readFileSync(resolve(testDir, "../components/WorkspacePanel.tsx"), "utf8");
 const rewindCommitSource = readFileSync(resolve(testDir, "../lib/rewindCommit.ts"), "utf8");
 const layoutStoreSource = readFileSync(resolve(testDir, "../store/layout.ts"), "utf8");
@@ -338,8 +338,8 @@ ok(/const transcriptHydrating = input\.hydrating && !input\.hydrateHistoryLoaded
 
 
 ok(
-  /if \(heroMode\) \{[\s\S]*?const maxHeight = composerHeroInputMaxHeight\(\);[\s\S]*?setTextareaAutoHeight/.test(composerSource) &&
-    !/if \(heroMode\) \{\s*setTextareaAutoHeight\(20\);/.test(composerSource),
+  /if \(heroMode\) \{[\s\S]*?const maxHeight = composerHeroInputMaxHeight\(\);[\s\S]*?setTextareaAutoHeight/.test(composerLayout) &&
+    !/if \(heroMode\) \{\s*setTextareaAutoHeight\(20\);/.test(composerLayout),
   "Creation hero composer auto-grows multi-line drafts instead of clipping at 20px",
 );
 

@@ -11,6 +11,7 @@ import (
 	"deepzora/internal/attachment"
 	"deepzora/internal/provider"
 	"deepzora/internal/sessioncontent"
+	"deepzora/internal/transcript"
 )
 
 func indexOneMessage(ctx context.Context, content *sessioncontent.Store, state *historyBuildState, message provider.Message, sequence uint64, upsert bool) error {
@@ -57,6 +58,11 @@ func indexOneMessageBody(ctx context.Context, content *sessioncontent.Store, sta
 	}
 	if err := insertContentRef(ctx, state, ref); err != nil {
 		return err
+	}
+	if key := transcript.TeamInputKey(message); key != "" {
+		if _, err := state.tx.ExecContext(ctx, `INSERT OR IGNORE INTO team_inputs(delivery_key,created_at,message_id,digest) VALUES(?,?,?,?)`, key, message.CreatedAt, id, ref.Digest); err != nil {
+			return err
+		}
 	}
 	for _, extra := range attachment.CollectContentRefs(message.ImageInputs) {
 		if err := insertContentRef(ctx, state, extra); err != nil {

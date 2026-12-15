@@ -4,6 +4,7 @@ import { JSDOM } from "jsdom";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { ProviderCatalogPicker, type CatalogChoice } from "../components/ProviderCatalogPicker";
+import { SettingsExperienceProvider } from "../components/SettingsExperience";
 import { LocaleProvider } from "../lib/i18n";
 import data from "../lib/providerCatalog.generated.json";
 import { providerBrandIcons } from "../lib/providerBrandIcons";
@@ -14,12 +15,12 @@ window.matchMedia = (() => ({matches: true, addEventListener(){}, removeEventLis
 const rootEl = document.getElementById("root")!;
 const root = createRoot(rootEl);
 const choices: CatalogChoice[] = Object.entries(data.catalogs).map(([id, catalog]) => ({
- id, catalog, label: id, keyEnv: data.templates.find(p => p.id === id)?.keyEnv ?? (catalog.brandId === "mimo" ? (catalog.product === "token" ? "MIMO_TOKEN_PLAN_API_KEY" : "MIMO_API_KEY") : `${catalog.region}_KEY`), keySet: false, models: [`${id}-model`], status: "available", statusLabel: "", actionLabel: "Add", canAdd: true,
+ id, catalog, label: id, keyEnv: data.templates.find(p => p.id === id)?.keyEnv ?? (catalog.brandId === "mimo" ? (catalog.product === "token" ? "MIMO_TOKEN_PLAN_API_KEY" : "MIMO_API_KEY") : `${catalog.region}_KEY`), requiresKey: catalog.region !== "local", models: [`${id}-model`], status: "available", statusLabel: "", canAdd: true,
 }));
 let installed = "";
 let submittedFormat: string | undefined;
 let submittedURL: string | undefined;
-const render = (busy = false, rows = choices) => root.render(<LocaleProvider><ProviderCatalogPicker choices={rows} busy={busy} onConnect={(id, _key, url, format) => {installed = id; submittedFormat = format; submittedURL = url;}} onView={() => {}} onReset={() => {throw new Error("unexpected reset");}} /></LocaleProvider>);
+const render = (busy = false, rows = choices) => root.render(<LocaleProvider><ProviderCatalogPicker choices={rows} busy={busy} onConnect={({presetId: id, baseURL: url, protocol: format}) => {installed = id; submittedFormat = format; submittedURL = url;}} onView={() => {}} onReset={() => {throw new Error("unexpected reset");}} /></LocaleProvider>);
 await act(async () => {render();});
 const select = (dimension: string) => rootEl.querySelector<HTMLButtonElement>(`button.settings-select[id$="-${dimension}"]`)!;
 async function change(dimension: string, value: string) {
@@ -130,7 +131,7 @@ assert.equal(deepseekTemplate.provider.default, "deepseek-flash");
 const deepseekChoice = {...choices.find(c => c.id === "deepseek-chat")!, models: deepseekTemplate.provider.models};
 await act(async () => {render(false, [{...deepseekChoice, catalog: {...deepseekChoice.catalog, format: "anthropic"}}]);});
 assert.equal(select("format").value, "openai");
-assert.match(rootEl.querySelector(".provider-catalog__models")!.textContent!, /deepseek-flash, deepseek-v4-pro/);
+assert.deepEqual(await settingsOptionValues(select("model")), ["deepseek-flash", "deepseek-v4-pro"], "the catalog makes both official models selectable");
 assert.doesNotMatch(rootEl.querySelector(".provider-catalog__models")!.textContent!, /deepseek-v4-flash/);
 assert.equal(rootEl.querySelector<HTMLInputElement>('input[id$="-url"]')!.value, "https://api.deepseek.com/v1");
 assert.deepEqual(await settingsOptionValues(select("format")), ["openai", "responses", "anthropic"]);
@@ -140,5 +141,25 @@ await change("format", "anthropic");
 await act(async () => {render(false, [deepseekChoice]);});
 assert.equal(select("format").value, "anthropic");
 assert.equal(rootEl.querySelector<HTMLInputElement>('input[id$="-url"]')!.value, "https://api.deepseek.com/anthropic");
+await act(async () => root.render(<LocaleProvider><SettingsExperienceProvider>
+  <ProviderCatalogPicker choices={choices} busy={false} onConnect={() => {}} onView={() => {}} onReset={() => {}} />
+</SettingsExperienceProvider></LocaleProvider>));
+await brand("MiMo");
+await change("product", "token");
+await change("region", "cn");
+const leaveDialog = () => document.querySelector<HTMLDialogElement>(".settings-leave-dialog");
+assert.ok(!leaveDialog(), "selecting a region does not discard a synthetic protocol draft");
+await change("format", "anthropic");
+await brand("MiMo");
+assert.ok(!leaveDialog(), "clicking the current service keeps its variant and draft");
+await change("region", "sgp");
+assert.ok(leaveDialog(), "changing region protects an explicit protocol edit");
+await act(async () => leaveDialog()!.querySelector<HTMLButtonElement>("[data-keep-editing]")!.click());
+assert.equal(select("region").value, "cn");
+assert.equal(select("format").value, "anthropic");
+await change("region", "sgp");
+await act(async () => leaveDialog()!.querySelector<HTMLButtonElement>(".btn--danger")!.click());
+assert.equal(select("region").value, "sgp");
+assert.equal(select("format").value, "anthropic", "the confirmed switch retains a supported explicit protocol");
 await act(async () => root.unmount());
 console.log("PASS provider catalog: grouping, constrained selection, exact install, refresh state, local setup");

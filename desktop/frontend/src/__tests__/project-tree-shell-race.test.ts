@@ -8,7 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const topic = readFileSync(join(root, "lib/projectTreeTopic.ts"), "utf8");
 const runtime = readFileSync(join(root, "lib/projectTreeRuntime.ts"), "utf8");
 const runtimeHook = readFileSync(join(root, "lib/useProjectTreeRuntimeProjection.ts"), "utf8");
-const bridge = readFileSync(join(root, "lib/bridge.ts"), "utf8");
+const bridge = readFileSync(join(root, "lib/bridgeEvents.ts"), "utf8");
 const panel = readFileSync(join(root, "components/ProjectTree.tsx"), "utf8");
 
 assert.match(topic, /projectTreeShouldApplyShellSnapshot/, "shell race helper exported");

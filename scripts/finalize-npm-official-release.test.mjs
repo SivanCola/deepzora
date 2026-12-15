@@ -14,7 +14,7 @@ function run(
   expectedSha = candidate,
   publishedSha = candidate,
   staleReads = 0,
-  { staging = false, forbidRemoval = false } = {},
+  { staging = false, forbidRemoval = false, removalError = "", latest = "1.19.2" } = {},
 ) {
   const directory = mkdtempSync(join(tmpdir(), "deepzora-npm-alias-test-"));
   const npm = join(directory, "npm");
@@ -33,11 +33,15 @@ if (args[0] === "view" && args[1].includes("@1.19.2") && args.at(-1) === "--json
   const stale = reads < Number(process.env.NPM_FAKE_STALE_READS || 0);
   const tags = stale
     ? { latest: "1.19.1" }
-    : { latest: "1.19.2" };
+    : { latest: process.env.NPM_FAKE_LATEST };
   if (process.env.NPM_FAKE_STAGING === "1") tags["latest-staging"] = "1.19.2";
   console.log(JSON.stringify(tags));
 } else if (args[0] === "dist-tag" && (args[1] === "add" || args[1] === "rm")) {
   fs.appendFileSync(process.env.NPM_FAKE_WRITES, JSON.stringify(args) + "\\n");
+  if (args[1] === "rm" && process.env.NPM_FAKE_REMOVAL_ERROR) {
+    console.error(process.env.NPM_FAKE_REMOVAL_ERROR.replace("<package>", args[2]));
+    process.exit(1);
+  }
   if (args[1] === "rm" && process.env.NPM_FAKE_FORBID_REMOVAL === "1") {
     console.error("npm error code E403");
     console.error("npm error 403 Forbidden");
@@ -59,7 +63,9 @@ if (args[0] === "view" && args[1].includes("@1.19.2") && args.at(-1) === "--json
       NPM_FAKE_STATE: state,
       NPM_FAKE_STALE_READS: String(staleReads),
       NPM_FAKE_STAGING: staging ? "1" : "0",
+      NPM_FAKE_REMOVAL_ERROR: removalError,
       NPM_FAKE_FORBID_REMOVAL: forbidRemoval ? "1" : "0",
+      NPM_FAKE_LATEST: latest,
       NPM_FAKE_WRITES: writes,
       NPM_TAG_VERIFY_DELAY_MS: "1",
       PATH: `${directory}:${process.env.PATH}`,
@@ -98,6 +104,12 @@ test("writes nothing when the official aliases already point at the release", ()
   assert.deepEqual(result.writes, [], `unexpected registry writes: ${JSON.stringify(result.writes)}`);
 });
 
+test("recovering an older npm tag never moves a newer latest backward", () => {
+  const result = run(candidate, candidate, 0, { latest: "1.20.0" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.writes, []);
+});
+
 // Only the aliases that are actually behind get written.
 test("writes only the aliases that are missing", () => {
   const result = run(candidate, candidate, 1);
@@ -118,6 +130,26 @@ test("removes the staging alias the publisher actually creates", () => {
   assert.equal(removed.length, 7, `expected one removal per package: ${JSON.stringify(removed)}`);
   for (const args of removed) {
     assert.equal(args.at(-1), "latest-staging");
+  }
+});
+
+test("accepts stale staging metadata after the publisher removed the tag", () => {
+  const result = run(candidate, candidate, 0, {
+    staging: true,
+    removalError: "npm error latest-staging is not a dist-tag on <package>",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.writes.filter((args) => args[1] === "rm").length, 7);
+});
+
+test("propagates registry failures and missing tags for other packages or channels", () => {
+  for (const removalError of [
+    "npm error code E404",
+    "npm error latest-staging is not a dist-tag on <package>-other",
+    "npm error latest is not a dist-tag on <package>",
+  ]) {
+    const result = run(candidate, candidate, 0, { staging: true, removalError });
+    assert.notEqual(result.status, 0, removalError);
   }
 });
 

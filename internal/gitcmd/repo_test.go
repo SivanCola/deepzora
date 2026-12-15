@@ -8,6 +8,24 @@ import (
 	"testing"
 )
 
+func TestWorkTreeMarkerRecognizesParentFileWithoutOpeningGit(t *testing.T) {
+	base := t.TempDir()
+	nested := filepath.Join(base, "project", "docs")
+	if err := os.MkdirAll(nested, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if found, err := WorkTreeMarker(nested); err != nil || found {
+		t.Fatalf("plain folder = %v, %v", found, err)
+	}
+	// Even a broken marker is not proof that this is an ordinary folder.
+	if err := os.WriteFile(filepath.Join(base, ".git"), []byte("gitdir: missing"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if found, err := WorkTreeMarker(nested); err != nil || !found {
+		t.Fatalf("ancestor marker = %v, %v", found, err)
+	}
+}
+
 // A Repo is resolved when the session opens; what the workspace gains
 // afterwards must not change which repository, or whose config, host git reads.
 

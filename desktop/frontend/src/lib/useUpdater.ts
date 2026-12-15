@@ -258,7 +258,7 @@ function useUpdaterInternal(): Updater {
 
   const runCheck = useCallback(async (trigger: "manual" | "automatic") => {
     if (desktopHost().kind === "web") {
-      if (trigger === "manual") setStatus(updateError("Web 版请在终端运行 deepzora upgrade / Run deepzora upgrade in the terminal."));
+      if (trigger === "manual") setStatus(updateError("请更新 Deepzora 桌面端或重新构建本地服务。 / Update Deepzora Desktop or rebuild the local service."));
       return;
     }
     // A newer check may supersede an in-flight check (and historically may

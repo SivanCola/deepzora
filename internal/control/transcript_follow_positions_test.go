@@ -17,6 +17,34 @@ import (
 	"deepzora/internal/turnevent"
 )
 
+func TestLocateFollowRecordWaitsForPreparationButPreservesGenerationChecks(t *testing.T) {
+	reads := 0
+	result, err := locateFollowRecord(t.Context(), func() (session.MessageLocation, error) {
+		reads++
+		if reads == 1 {
+			return session.MessageLocation{Status: "preparing"}, nil
+		}
+		return session.MessageLocation{Status: "ready", Generation: "frozen", SnapshotSequence: 12}, nil
+	})
+	if err != nil || result.Generation != "frozen" || result.SnapshotSequence != 12 || reads != 2 {
+		t.Fatalf("transient lookup: %+v after %d reads, %v", result, reads, err)
+	}
+	result, err = locateFollowRecord(t.Context(), func() (session.MessageLocation, error) {
+		return session.MessageLocation{Status: "preparing", Generation: "replacement"}, nil
+	})
+	if err != nil || result.Generation != "replacement" {
+		t.Fatalf("replacement hidden: %+v %v", result, err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	_, err = locateFollowRecord(ctx, func() (session.MessageLocation, error) {
+		cancel()
+		return session.MessageLocation{Status: "preparing"}, nil
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatal("cancelled observation kept waiting", err)
+	}
+}
+
 func TestTranscriptFollowLocatesActiveUserOutsideDurableTail(t *testing.T) {
 	c, service, runtime := newTranscriptBoundaryController(t, testutil.Turn{}, event.Discard)
 	if err := runtime.PublishTranscriptFrame(turnevent.Envelope{

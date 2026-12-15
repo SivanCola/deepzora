@@ -1642,37 +1642,37 @@ console.log("\ncomposer goal toggle");
     Commands: async () => [{ name: "skill", description: "Manage skills", kind: "builtin" }],
     ListDirForTarget: async () => [fileEntry("README.md")],
     SearchFileRefsForTarget: async () => [],
-    ListSessions: async () => [{ path: "/sessions/recent.jsonl", title: "Recent session", current: false }],
+    ListSessionReferencesForTarget: async () => ({ sessions: [{ path: "/sessions/recent.jsonl", title: "Recent session", current: false, turns: 0, createdAt: 0, lastActivityAt: 0, preview: "", open: false, turnsState: "valid" }], incomplete: false }),
   }, { getPathForFile: () => "" });
   const { root, rerender } = await renderComposer();
   const textarea = document.querySelector("textarea") as HTMLTextAreaElement | null;
   if (!textarea) throw new Error("composer textarea did not render");
 
   await replaceComposerDraft(rerender, 3000, "Follow up #recent\n");
-  await waitFor("typed hash recent-session picker", () => Boolean(document.querySelector(".slashmenu__search")));
-  const typedSessionSearch = document.querySelector(".slashmenu__search") as HTMLInputElement | null;
-  eq(typedSessionSearch?.value, "recent", "typing # opens recent sessions and carries the query across an invisible trailing newline");
-  ok(document.activeElement !== typedSessionSearch, "the typed # flow leaves focus in the composer instead of the panel search box");
+  await waitFor("typed hash recent-session picker", () => Boolean(document.querySelector(".session-reference-picker")));
+  ok(document.querySelector('[role="option"]')?.textContent?.includes("Recent session") === true,
+    "typing # filters suggestions across an invisible trailing newline");
+  ok(!document.querySelector(".slashmenu input"), "a typed # query is edited only in the composer");
   await act(async () => {
-    typedSessionSearch?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await flushTimers();
   });
   eq(textarea.value, "Follow up #recent\n", "Escape closes the typed recent-session picker and keeps the literal # text");
-  ok(!document.querySelector(".slashmenu__search"), "Escape dismisses the typed recent-session panel until the query changes");
+  ok(!document.querySelector(".session-reference-picker"), "Escape dismisses the typed recent-session panel until the query changes");
 
   await replaceComposerDraft(rerender, 3005, "issue#6310");
   await act(async () => {
     await flushTimers();
   });
-  ok(!document.querySelector(".slashmenu__search"), "an embedded hash remains ordinary composer text");
+  ok(!document.querySelector(".session-reference-picker"), "an embedded hash remains ordinary composer text");
 
   await replaceComposerDraft(rerender, 3006, "#\n");
-  await waitFor("typed hash picker before session selection", () => Boolean(document.querySelector(".slashmenu__search")));
+  await waitFor("typed hash picker before session selection", () => Boolean(document.querySelector(".session-reference-picker")));
   const typedSessionButton = Array.from(document.querySelectorAll<HTMLButtonElement>(".slashmenu button"))
     .find((button) => button.textContent?.includes("Recent session"));
   if (!typedSessionButton) throw new Error("typed recent-session option did not render");
   await act(async () => {
-    typedSessionButton.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    typedSessionButton.click();
     await flushTimers();
   });
   eq(textarea.value, "", "selecting a typed recent-session reference removes the # token");
@@ -1727,13 +1727,11 @@ console.log("\ncomposer goal toggle");
     sessionButton.click();
     await flushTimers();
   });
-  await waitFor("direct recent-session picker", () => Boolean(document.querySelector(".slashmenu__search")));
+  await waitFor("direct recent-session picker", () => Boolean(document.querySelector(".session-reference-picker")));
   eq(textarea.value, "@ #", "recent-session action inserts # at the remembered caret");
   ok(!document.querySelector(".composer-content-menu"), "recent-session picker replaces the add-content menu");
-  const sessionSearch = document.querySelector(".slashmenu__search") as HTMLInputElement | null;
-  if (!sessionSearch) throw new Error("recent-session search did not render");
   await act(async () => {
-    sessionSearch.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await flushTimers();
   });
   eq(textarea.value, "@ #", "Escape closes the direct recent-session picker and keeps the inserted # trigger");
@@ -1782,11 +1780,11 @@ console.log("\ncomposer goal toggle");
     runningSessionButton.click();
     await flushTimers();
   });
-  await waitFor("recent-session picker before running", () => Boolean(document.querySelector(".slashmenu__search")));
+  await waitFor("recent-session picker before running", () => Boolean(document.querySelector(".session-reference-picker")));
   await rerender({ running: true });
-  await waitFor("recent-session picker closes when a run starts", () => !document.querySelector(".slashmenu__search"));
+  await waitFor("recent-session picker closes when a run starts", () => !document.querySelector(".session-reference-picker"));
   await rerender({ running: false });
-  ok(!document.querySelector(".slashmenu__search"), "recent-session picker stays closed after the run ends");
+  ok(!document.querySelector(".session-reference-picker"), "recent-session picker stays closed after the run ends");
 
   await act(async () => {
     root.unmount();

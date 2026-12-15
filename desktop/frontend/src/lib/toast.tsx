@@ -8,12 +8,14 @@ export interface Toast {
   level: "info" | "warn" | "error";
   actionLabel?: string;
   onAction?: () => void;
+  signal?: AbortSignal;
 }
 
 export interface ToastOptions {
   actionLabel?: string;
   onAction?: () => void;
   durationMs?: number;
+  signal?: AbortSignal;
 }
 
 export interface ToastContextValue {
@@ -39,8 +41,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const showToast = useCallback((text: string, level: Toast["level"] = "info", options: ToastOptions = {}) => {
+    if (options.signal?.aborted) return;
     const id = nextId++;
-    setToasts((prev) => [...prev, { id, text, level, actionLabel: options.actionLabel, onAction: options.onAction }]);
+    setToasts((prev) => [...prev, { id, text, level, actionLabel: options.actionLabel, onAction: options.onAction, signal: options.signal }]);
     const timer = setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
       timers.current.delete(id);
@@ -54,6 +57,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     timers.current.delete(id);
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  useEffect(() => {
+    const remove = toasts.flatMap(({ id, signal }) => {
+      if (!signal) return [];
+      const dismiss = () => dismissToast(id);
+      if (signal.aborted) dismiss();
+      else signal.addEventListener("abort", dismiss);
+      return [() => signal.removeEventListener("abort", dismiss)];
+    });
+    return () => { for (const unsubscribe of remove) unsubscribe(); };
+  }, [toasts, dismissToast]);
 
   return (
     <ToastContext.Provider value={{ toasts, showToast }}>

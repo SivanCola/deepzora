@@ -1,4 +1,5 @@
-import type { ControlResult, SessionMeta } from "./types";
+import type { SessionRef } from "./sessionRef";
+import type { ControlResult } from "./types";
 
 export interface TaskMonitorNavigationDeps {
   tabID: string;
@@ -6,8 +7,6 @@ export interface TaskMonitorNavigationDeps {
   intentSeq: number;
   isIntentCurrent: (intentSeq: number) => boolean;
   openTaskSessionForTab: (tabID: string, taskID: string) => Promise<ControlResult>;
-  listSessionsForTab: (tabID: string) => Promise<SessionMeta[]>;
-  sessionIDFromPath: (path: string) => string;
 }
 
 // resolveTaskMonitorSession keeps every asynchronous lookup bound to the tab
@@ -19,9 +18,7 @@ export async function resolveTaskMonitorSession({
   intentSeq,
   isIntentCurrent,
   openTaskSessionForTab,
-  listSessionsForTab,
-  sessionIDFromPath,
-}: TaskMonitorNavigationDeps): Promise<SessionMeta | null> {
+}: TaskMonitorNavigationDeps): Promise<SessionRef | null> {
   let result: ControlResult;
   try {
     result = await openTaskSessionForTab(tabID, taskID);
@@ -35,18 +32,6 @@ export async function resolveTaskMonitorSession({
   }
 
   const sessionID = result.session_id?.trim();
-  if (!sessionID) throw new Error("Task session is unavailable");
-
-  let sessions: SessionMeta[];
-  try {
-    sessions = await listSessionsForTab(tabID);
-  } catch (error) {
-    if (!isIntentCurrent(intentSeq)) return null;
-    throw error;
-  }
-  if (!isIntentCurrent(intentSeq)) return null;
-
-  const session = sessions.find((candidate) => sessionIDFromPath(candidate.path) === sessionID);
-  if (!session) throw new Error("Task session is unavailable");
-  return session;
+  if (!result.accepted || result.task_id !== taskID || !sessionID) throw new Error("Task session is unavailable");
+  return { hostId: "local", sessionId: sessionID };
 }

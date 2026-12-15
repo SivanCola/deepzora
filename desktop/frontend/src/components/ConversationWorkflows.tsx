@@ -8,7 +8,7 @@ export function ConversationWorkflows({ tasks, tabs, onOpenTopic, onOpenDirector
   onOpenDirectory: () => void;
 }) {
   const t = useT();
-  return <details open className="conversation-status-section">
+  return <details open={tasks.length > 0} className="conversation-status-section">
     <summary>{t("conversationStatus.workflows")} <span>{tasks.length}</span></summary>
     <div className="conversation-status-section__body">
       <button type="button" className="conversation-status-row" onClick={onOpenDirectory}>{t("conversationStatus.workflowDirectory")}</button>

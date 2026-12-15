@@ -22,7 +22,7 @@ func (c *Controller) hasPendingUserWork() bool {
 		return true
 	}
 	c.inbox.mu.Lock()
-	store := c.inbox.store
+	store := c.inbox.store.Load()
 	c.inbox.mu.Unlock()
 	if store == nil {
 		return false

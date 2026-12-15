@@ -33,6 +33,7 @@ type ProjectTreeSnapshot struct {
 }
 
 type ProjectTopicPageRequest struct {
+	RequestID     string `json:"requestId,omitempty"`
 	Scope         string `json:"scope"`
 	WorkspaceRoot string `json:"workspaceRoot,omitempty"`
 	Cursor        string `json:"cursor,omitempty"`

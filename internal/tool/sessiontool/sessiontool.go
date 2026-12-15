@@ -6,6 +6,7 @@ package sessiontool
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -48,35 +49,20 @@ func (t *listSessionsTool) Execute(ctx context.Context, _ json.RawMessage) (stri
 	if t.query == nil {
 		return "", fmt.Errorf("list_sessions: current session catalog is unavailable")
 	}
-	var allowed map[string]bool
-	if t.scope != nil {
-		var err error
-		allowed, err = t.scope(ctx)
-		if err != nil {
-			return "", fmt.Errorf("list_sessions: %w", err)
-		}
-	}
-	var ordered []session.SessionInfo
-	for cursor := ""; ; {
-		page, err := t.query.List(ctx, cursor, 100)
-		if err != nil {
-			return "", fmt.Errorf("list_sessions: %w", err)
-		}
-		for _, info := range page.Sessions {
-			if t.scope == nil || allowed[info.SessionID] {
-				ordered = append(ordered, info)
-			}
-		}
-		if page.NextCursor == "" {
-			break
-		}
-		cursor = page.NextCursor
+	ordered, err := t.sessions(ctx)
+	if err != nil {
+		return "", fmt.Errorf("list_sessions: %w", err)
 	}
 	if len(ordered) == 0 {
 		return "No sessions found.\n", nil
 	}
 
-	sort.SliceStable(ordered, func(i, j int) bool { return ordered[i].UpdatedAt.After(ordered[j].UpdatedAt) })
+	sort.Slice(ordered, func(i, j int) bool {
+		if ordered[i].UpdatedAt.Equal(ordered[j].UpdatedAt) {
+			return ordered[i].SessionID < ordered[j].SessionID
+		}
+		return ordered[i].UpdatedAt.After(ordered[j].UpdatedAt)
+	})
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Saved Sessions (%d total)\n\n", len(ordered))
 	b.WriteString("| # | Timestamp | Model | Turns | Preview | Session ID\n")
@@ -88,6 +74,44 @@ func (t *listSessionsTool) Execute(ctx context.Context, _ json.RawMessage) (stri
 	}
 	b.WriteString("\nUse `read_session` with the Session ID to view the session.\n")
 	return b.String(), nil
+}
+
+func (t *listSessionsTool) sessions(ctx context.Context) ([]session.SessionInfo, error) {
+	var rows []session.SessionInfo
+	if t.scope == nil {
+		for cursor := ""; ; {
+			page, err := t.query.List(ctx, cursor, 100)
+			if err != nil {
+				return nil, err
+			}
+			rows = append(rows, page.Sessions...)
+			if page.NextCursor == "" {
+				return rows, nil
+			}
+			cursor = page.NextCursor
+		}
+	}
+	allowed, err := t.scope(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for id, member := range allowed {
+		if !member {
+			continue
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		info, err := t.query.Summary(ctx, session.SessionRef{HostID: t.query.HostID(), SessionID: id})
+		if errors.Is(err, session.ErrSessionNotFound) {
+			continue
+		}
+		if err != nil {
+			info = session.SessionInfo{SessionID: id, Error: err.Error()}
+		}
+		rows = append(rows, info)
+	}
+	return rows, ctx.Err()
 }
 
 // read_session tool
@@ -130,6 +154,29 @@ func (t *readSessionTool) Schema() json.RawMessage {
 }`)
 }
 
+func (t *readSessionTool) resolveSession(ctx context.Context, id string) (session.SessionRef, error) {
+	if t.scope == nil {
+		return t.query.ResolveSessionID(ctx, id)
+	}
+	allowed, err := t.scope(ctx)
+	if err != nil {
+		return session.SessionRef{}, err
+	}
+	if !allowed[id] || id != strings.TrimSpace(id) {
+		return session.SessionRef{}, errors.New("session is outside the current workspace")
+	}
+	// Scope authorizes the lookup. Require a fresh matching header before
+	// handing the observed reference to history.
+	info, err := t.query.Stat(ctx, session.SessionRef{HostID: t.query.HostID(), SessionID: id})
+	if err != nil {
+		return session.SessionRef{}, err
+	}
+	if info.Ref.SessionID != id {
+		return session.SessionRef{}, session.ErrSessionNotFound
+	}
+	return info.Ref, nil
+}
+
 func (t *readSessionTool) Execute(ctx context.Context, args json.RawMessage) (string, error) {
 	var params struct {
 		Session         string `json:"session"`
@@ -146,16 +193,7 @@ func (t *readSessionTool) Execute(ctx context.Context, args json.RawMessage) (st
 	if t.query == nil {
 		return "", fmt.Errorf("read_session: current session catalog is unavailable")
 	}
-	if t.scope != nil {
-		allowed, err := t.scope(ctx)
-		if err != nil {
-			return "", fmt.Errorf("read_session: %w", err)
-		}
-		if !allowed[params.Session] {
-			return "", fmt.Errorf("read_session: session is outside the current workspace")
-		}
-	}
-	ref, err := t.query.ResolveSessionID(ctx, params.Session)
+	ref, err := t.resolveSession(ctx, params.Session)
 	if err != nil {
 		return "", fmt.Errorf("read_session: %w", err)
 	}

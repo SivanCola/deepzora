@@ -12,6 +12,10 @@ import (
 	"deepzora/internal/sessioncontent"
 )
 
+// SnapshotManifestPath is the atomic publication point for the reachable
+// queue blobs. Callers can detect replacement after releasing FreezeSnapshot.
+func SnapshotManifestPath(dir string) string { return filepath.Join(dir, manifestName) }
+
 // FreezeSnapshot excludes queue transactions while a caller reads or copies
 // manifest-reachable blobs. An absent inbox stays absent.
 func FreezeSnapshot(ctx context.Context, dir string) (func(), error) {
@@ -31,7 +35,7 @@ func FreezeSnapshot(ctx context.Context, dir string) (func(), error) {
 // FrozenContentRefs reads only manifest-reachable blobs. The caller owns the
 // disk transaction lock or an exclusive copied snapshot; no state is created.
 func FrozenContentRefs(dir string) ([]sessioncontent.Ref, error) {
-	data, err := readRegularFile(filepath.Join(dir, manifestName), maxManifestBytes)
+	data, err := readRegularFile(SnapshotManifestPath(dir), maxManifestBytes)
 	if os.IsNotExist(err) {
 		return nil, nil
 	}

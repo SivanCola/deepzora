@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 
 // Legacy clients validate the complete v1 download matrix, including two ZIP
 // names they never use for Windows updates (platforms routes to Setup.exe).
@@ -60,7 +59,7 @@ export function verifyWindowsCompatibilityArchive(bytes, version, arch) {
     "Windows compatibility ZIP must contain only the exact installer migration notice");
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isReleaseEntrypoint(import.meta)) {
   const [command, version, arch, file] = process.argv.slice(2);
   if (command === "mode") console.log(windowsInstallerOnly(version) ? "installer-only" : "legacy-portable");
   else if (command === "create") writeFileSync(file, windowsCompatibilityArchive(version, arch));

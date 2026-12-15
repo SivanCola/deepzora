@@ -5,15 +5,16 @@ import { installDom, installBridgeApp } from "./composerInboxHarness";
 import { useInboxQueueEditor } from "../lib/useInboxQueueEditor";
 import { createInboxQueuePreview } from "../lib/inboxQueuePreview";
 import type { InboxQueueRequest } from "../lib/inboxQueueCommands";
-import type { InboxTarget } from "../lib/pendingFollowup";
+import { followupSessionKey, type InboxTarget } from "../lib/pendingFollowup";
+import { forgetPurgedSession } from "../lib/sessionPurge";
 
 const dom = installDom();
 globalThis.sessionStorage = dom.window.sessionStorage;
 const root = createRoot(document.getElementById("root")!);
 let editor!: ReturnType<typeof useInboxQueueEditor>;
 let applied = 0;
-function Harness({ scope }: { scope: string }) {
-  editor = useInboxQueueEditor(scope, "tab-a", "session-a", () => { applied++; }, () => {});
+function Harness({ scope, path = "session-a" }: { scope: string; path?: string }) {
+  editor = useInboxQueueEditor(scope, "tab-a", path, () => { applied++; }, () => {});
   return <p>{editor.drafts.edit?.value}</p>;
 }
 const render = (scope: string) => act(async () => { root.render(<Harness key={scope} scope={scope} />); });
@@ -92,6 +93,28 @@ await check("late read cannot replace an edit opened by the new owner", async ()
   assert.equal(editor.drafts.edit?.id, "queue-tests");
   assert.equal(editor.drafts.edit?.value, "new owner's draft");
   assert.equal(applied, before);
+});
+
+await check("late queue reads cannot restore a purged session's private input", async () => {
+  const fixture = createInboxQueuePreview();
+  const started = deferred(), reply = deferred();
+  const path = "session-id:removed";
+  const scope = JSON.stringify(["tab", followupSessionKey(path)]);
+  installBridgeApp({
+    CaptureInboxTarget: async () => ({ ...target, sessionPath: path }),
+    InboxQueueForTarget: async (captured: InboxTarget, request: InboxQueueRequest) => {
+      const result = await fixture.command(captured, request);
+      started.resolve(); await reply.promise;
+      return result;
+    },
+  });
+  await act(async () => root.render(<Harness key={scope} scope={scope} path={path} />));
+  let pending!: ReturnType<typeof editor.edit>;
+  await act(async () => { pending = editor.edit("queue-save"); await started.promise; });
+  await act(async () => { forgetPurgedSession({ hostId: "local", sessionId: "removed" }); });
+  await act(async () => { reply.resolve(); await pending; });
+  assert.equal(editor.drafts.edit, undefined);
+  assert.equal(sessionStorage.getItem("deepzora.inbox-edit.v1:" + scope), null);
 });
 
 await check("late failed save does not reconcile or overwrite a replacement draft", async () => {

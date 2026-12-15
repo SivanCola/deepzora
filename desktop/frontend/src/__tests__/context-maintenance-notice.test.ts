@@ -75,7 +75,8 @@ const many = Array.from({ length: 70 }, (_, i) => `op-${i}`);
 const bounded = rememberMaintenanceOperation(many.slice(0, 64), "op-new");
 ok(bounded.length === 64 && bounded[bounded.length - 1] === "op-new", "remember bounds to 64 ids");
 
-const settingsSource = readFileSync(new URL("../components/SettingsPanel.tsx", import.meta.url), "utf8");
+const settingsSource = ["SettingsPanel", "GeneralSettings", "ModelsSection"]
+  .map(name => readFileSync(new URL("../components/" + name + ".tsx", import.meta.url), "utf8")).join("\n");
 ok(
   !settingsSource.includes("settings.coldResumePrune") && !settingsSource.includes("SetColdResumePrune"),
   "SettingsPanel must not expose retired coldResumePrune control",

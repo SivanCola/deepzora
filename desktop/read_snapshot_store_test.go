@@ -2,9 +2,12 @@ package service
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -368,4 +371,80 @@ func listProjectTreeForTest(a *App) ([]ProjectNode, error) {
 		}
 	}
 	return snapshot.Projects, nil
+}
+
+func TestReadSnapshotSpillPublishesOneBatch(t *testing.T) {
+	var store readSnapshotStore
+	defer store.close()
+	snap := &readSnapshot{leases: 1}
+	defer store.dispose(snap)
+	ctx := t.Context()
+	if err := store.append(ctx, snap, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.reserve(snap, 512<<10); err != nil {
+		t.Fatal(err)
+	}
+	for i := 1; i < 10; i++ {
+		if err := store.append(ctx, snap, i); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if snap.db == nil {
+		t.Fatal("expected a disk-backed snapshot")
+	}
+	observer, err := sql.Open("sqlite", filepath.Join(snap.dir, "rows.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer observer.Close()
+	checkRows := func(want int) {
+		t.Helper()
+		var count int
+		if err := observer.QueryRowContext(ctx, "SELECT COUNT(*) FROM rows").Scan(&count); err != nil {
+			t.Fatal(err)
+		}
+		if count != want {
+			t.Fatalf("committed %d temporary rows, want %d", count, want)
+		}
+	}
+	checkRows(0)
+	// Full-text search traverses its candidates twice. Both passes must see
+	// the complete ordered batch, including rows first staged in memory.
+	for range 2 {
+		n := 0
+		if err := snap.walk(ctx, func(row []byte) error {
+			if string(row) != fmt.Sprint(n) {
+				return fmt.Errorf("row %d contained %s", n, row)
+			}
+			n++
+			return nil
+		}); err != nil || n != 10 {
+			t.Fatalf("walked %d rows: %v", n, err)
+		}
+	}
+	checkRows(10)
+}
+
+func TestReadSnapshotAbortedSpillReleasesPrivateFiles(t *testing.T) {
+	var store readSnapshotStore
+	defer store.close()
+	rejected := errors.New("scope changed before publication")
+	var path string
+	_, err := store.build(t.Context(), "aborted-spill", func(ctx context.Context, snap *readSnapshot) error {
+		if err := store.append(ctx, snap, strings.Repeat("x", 600<<10)); err != nil {
+			return err
+		}
+		path = snap.dir
+		return rejected
+	})
+	if !errors.Is(err, rejected) || path == "" {
+		t.Fatalf("spill failed unexpectedly: %q %v", path, err)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("private result directory remains after failed build: %v", err)
+	}
+	if d := store.diagnostics(); d.Handles != 0 || d.ResidentBytes != 0 || d.ReservedDiskBytes != 0 {
+		t.Fatalf("failed spill left a snapshot: %+v", d)
+	}
 }

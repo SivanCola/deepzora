@@ -232,12 +232,10 @@ Open an issue on GitHub with:
 
 ## License
 
-New contributions are licensed under the GNU Affero General Public License,
-version 3 only (`AGPL-3.0-only`), unless an explicitly separately licensed
-component requires its existing license. By submitting a contribution, you
-confirm that you have the rights needed to offer it under the applicable license.
-Contributors retain their copyright; no copyright assignment or separate
-commercial relicensing permission is required or implied.
+New contributions are licensed under the [MIT License](LICENSE) unless a
+component specifies a different license. By submitting a contribution, you
+confirm that you have the rights needed to offer it under the applicable
+license. Contributors retain their copyright.
 
 Preserve upstream copyright and license notices, including the original
 Reasonix MIT text in [LICENSE-MIT](LICENSE-MIT). See [LICENSING.md](LICENSING.md)

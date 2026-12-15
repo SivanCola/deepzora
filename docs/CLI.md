@@ -34,10 +34,25 @@ absolute local directory path.
 
 This first stage supports local access only. Native windows, the tray and the
 Electron browser are unavailable; bot integrations and scheduled heartbeats do
-not start automatically. Run `deepzora upgrade` in the terminal to update.
-Official CLI packages embed the UI and need no Node, pnpm or Electron at runtime.
+not start automatically. Update the CLI that starts the Web workspace.
+Native CLI archives embed the UI and run without Node, pnpm or Electron. The npm launcher requires Node.js.
 From source, use `make build` (Node 24+ and pnpm 10 required at build time).
 A plain Go build from a clean checkout has no built UI and reports how to rebuild.
+
+## List team members and groups
+
+Run `deepzora team list` for a readable roster or `deepzora team list --json`
+for scripts. Both read the local [Desktop team](TEAM.md#quick-start) in the
+current user state directory (`DEEPZORA_STATE_HOME` if set). Desktop can stay
+open. The command starts no conversations and takes no writer lease.
+
+The JSON object contains two arrays in roster order. `members` entries have
+`id`, `name` and `main` (can manage members). Each `groups` entry has `id`,
+`name`, `members` (member IDs), `admin` (member ID or `""`) and `mode`
+(`admin` or `everyone`). Hidden entries are included, archived and deleted
+entries are excluded. A missing roster returns `{"members":[],"groups":[]}`.
+An unreadable or unsupported roster produces a diagnostic on stderr and exits
+with status 1. Invalid arguments exit with status 2.
 
 ## Start a session
 
@@ -147,7 +162,11 @@ deepzora upgrade --check          # report the target without installing
 deepzora upgrade --force          # reinstall the current official release
 ```
 
-The updater selects only strict `vX.Y.Z` non-prerelease GitHub Releases. Historical channels and retired flags are unsupported.
+Use these commands for standalone binaries. The updater selects stable
+`vX.Y.Z` GitHub releases and verifies the archive against `SHA256SUMS`.
+For npm, run `npm install -g @sivancola/deepzora@latest`. For Homebrew,
+run `brew upgrade --cask SivanCola/deepzora/deepzora`. The bundled CLI
+updates with Deepzora Desktop. Versions 0.0.11 and 0.0.12 shipped only for Desktop.
 
 ## Configure providers
 
@@ -538,6 +557,20 @@ file-writer and sandboxed Bash write boundaries for the session. These additions
 are runtime-only and are not written to configuration.
 
 ## Interactive controls
+
+### Slow shared storage
+
+The terminal shows up to three queued instructions using in-memory previews.
+Changes made in this process appear immediately. The terminal checks for changes
+from other processes in the background every five seconds. Use `/queue list`
+to inspect the current durable queue.
+
+If your home directory is on a slow network drive, run
+`DEEPZORA_TUI_WATCHDOG_STALL=45s deepzora` to allow a longer stretch without
+event-loop progress before the terminal diagnoses a stall. The default is
+10 seconds. Invalid durations and values below 10 seconds use that default.
+This timer measures terminal responsiveness. It does not limit how long a
+model request or tool can run.
 
 The `/model`, `/provider`, and `/resume` commands use searchable pickers.
 Approval prompts use the same row-selection behavior while retaining their

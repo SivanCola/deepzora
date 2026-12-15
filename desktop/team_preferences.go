@@ -2,8 +2,6 @@ package service
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -96,43 +94,48 @@ func (a *App) SaveTeamGroupDraft(req SaveTeamGroupDraftRequest) (TeamGroupDraftR
 }
 
 type TeamGroupStatus struct {
-	GroupID      string `json:"groupId"`
-	LastSequence int64  `json:"lastSequence"`
-	ReadSequence int64  `json:"readSequence"`
-	Unread       int    `json:"unread"`
+	GroupID      string   `json:"groupId"`
+	LastSequence int64    `json:"lastSequence"`
+	ReadSequence int64    `json:"readSequence"`
+	Unread       int      `json:"unread"`
+	Speaking     string   `json:"speaking,omitempty"`
+	Queued       []string `json:"queued,omitempty"`
+	Working      []string `json:"working,omitempty"`
+	Parked       []string `json:"parked,omitempty"`
 }
 
 func teamGroupStatus(store teamroster.Store, id string) (TeamGroupStatus, error) {
 	status := TeamGroupStatus{GroupID: id}
+	round, err := store.Round(id)
+	if err != nil {
+		return status, err
+	}
+	if round.Speaking != nil {
+		status.Speaking = round.Speaking.Member
+	}
+	status.Working = round.Working
+	for _, slot := range round.Queue {
+		status.Queued = append(status.Queued, slot.Member)
+	}
+	for _, slot := range round.Parked {
+		status.Parked = append(status.Parked, slot.Member)
+	}
 	prefs, err := store.GroupPreferences(id)
 	if err != nil {
 		return status, err
 	}
-	h := sha256.New()
-	total, unread := 0, 0
-	valid := prefs.ReadSequence == 0
-	err = store.ScanLines(id, func(line teamroster.GroupLine) {
-		status.LastSequence = line.Seq
-		if line.Seq <= prefs.ReadSequence {
-			groupLineHash(h, line)
-		}
-		if line.Seq == prefs.ReadSequence {
-			valid = hex.EncodeToString(h.Sum(nil)) == prefs.ReadDigest
-		}
-		if line.From != teamroster.ByUser {
-			total++
-			if line.Seq > prefs.ReadSequence {
-				unread++
-			}
-		}
-	})
-	status.Unread = total
-	if valid {
-		status.ReadSequence, status.Unread = prefs.ReadSequence, unread
+	stats, err := store.GroupReadStats(id, prefs.ReadSequence, prefs.ReadDigest)
+	if err != nil {
+		return status, err
 	}
-	return status, err
+	status.LastSequence, status.Unread = stats.LastSequence, int(stats.TotalAgentCount)
+	if stats.Valid {
+		status.ReadSequence, status.Unread = stats.ReadSequence, int(stats.Unread)
+	}
+	return status, nil
 }
 
+var errTeamReadUnchanged = errors.New("group read position already reached")
 var errTeamHistoryStale = errors.New("stale_cursor")
 
 // MarkTeamGroupRead binds the watermark to the history snapshot actually
@@ -148,36 +151,32 @@ func (a *App) MarkTeamGroupRead(groupID, snapshotID string, sequence int64) erro
 	}
 	return a.withTeamWriter(func(ctx context.Context, _ *team.Service) error {
 		store := desktopTeamStore()
-		file, err := groupLogInfo(store, groupID)
-		if err != nil || !sameGroupLog(snapshot.file, file) {
-			return errTeamHistoryStale
-		}
-		_, digest, maxSeq, err := readTeamGroupPage(store, groupID, snapshot, teamGroupCursor{}, false)
-		if err != nil || digest != snapshot.digest || maxSeq != snapshot.max {
-			return errTeamHistoryStale
-		}
-		status, err := teamGroupStatus(store, groupID)
+		throughDigest, err := store.PrefixDigest(groupID, sequence)
 		if err != nil {
-			return err
-		}
-		if status.ReadSequence >= sequence {
-			return nil
-		}
-		h := sha256.New()
-		if err := store.ScanLines(groupID, func(line teamroster.GroupLine) {
-			if line.Seq <= sequence {
-				groupLineHash(h, line)
-			}
-		}); err != nil {
-			return err
+			return errTeamHistoryStale
 		}
 		_, err = store.UpdateGroupPreferences(ctx, groupID, func(current *teamroster.GroupPreferences) error {
-			if current.ReadSequence > sequence && current.ReadSequence == status.ReadSequence {
-				return nil
+			unchanged := false
+			if current.ReadSequence >= sequence {
+				stats, err := store.GroupReadStats(groupID, current.ReadSequence, current.ReadDigest)
+				if err != nil {
+					return err
+				}
+				unchanged = stats.Valid
 			}
-			current.ReadSequence, current.ReadDigest = sequence, hex.EncodeToString(h.Sum(nil))
+			// Revalidate after reading the target digest, inside the preference lock.
+			if !snapshot.matches(store) {
+				return errTeamHistoryStale
+			}
+			if unchanged {
+				return errTeamReadUnchanged
+			}
+			current.ReadSequence, current.ReadDigest = sequence, throughDigest
 			return nil
 		})
+		if errors.Is(err, errTeamReadUnchanged) {
+			return nil
+		}
 		if err == nil {
 			a.emitTeamChanged()
 		}

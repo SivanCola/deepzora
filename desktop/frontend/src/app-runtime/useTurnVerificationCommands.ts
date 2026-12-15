@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useCommittedCommand } from "../lib/useCommittedCommand";
 import type { WireCompletionSummary } from "../lib/types";
-import type { WorkspaceVerificationRevealRequest } from "../components/WorkspacePanel";
+import type { WorkspaceChangeListRequest, WorkspaceVerificationRevealRequest } from "../lib/dockDelivery";
 import { useVerificationRevealReset } from "./useLocalUiLifecycles";
 
 export type TurnVerificationCommandsInput = {
@@ -21,12 +21,12 @@ export type TurnVerificationCommandsInput = {
  */
 export function useTurnVerificationCommands(input: TurnVerificationCommandsInput) {
   const revealSequenceRef = useRef(0);
-  const [verificationRevealRequest, setVerificationRevealRequest] = useState<WorkspaceVerificationRevealRequest | null>(null);
+  const [request, setRequest] = useState<WorkspaceVerificationRevealRequest | WorkspaceChangeListRequest | null>(null);
 
   const openTurnResult = useCommittedCommand((summary: WireCompletionSummary, view: "changes" | "checks", initialPath?: string) => {
     input.openChangedDock();
     revealSequenceRef.current += 1;
-    setVerificationRevealRequest({
+    setRequest({
       id: revealSequenceRef.current,
       summary,
       tabId: input.activeTabId ?? "",
@@ -41,17 +41,25 @@ export function useTurnVerificationCommands(input: TurnVerificationCommandsInput
   const openTurnVerification = useCommittedCommand((summary: WireCompletionSummary) => openTurnResult(summary, "checks"));
   const openTurnChanges = useCommittedCommand((summary?: WireCompletionSummary, initialPath?: string) => {
     if (summary) openTurnResult(summary, "changes", initialPath);
-    else { setVerificationRevealRequest(null); input.openChangedDock(); }
+    else {
+      // An explicit review request must also exit a previously opened diff.
+      input.openChangedDock();
+      setRequest({ id: ++revealSequenceRef.current, changes: [] });
+    }
   });
-  const closeTurnResult = useCommittedCommand(() => setVerificationRevealRequest(null));
+  const closeTurnResult = useCommittedCommand(() => setRequest(null));
 
   useVerificationRevealReset({
     activeTabId: input.activeTabId,
     completionSummary: input.completionSummary,
     sessionPath: input.sessionPath,
     turnStartAt: input.turnStartAt,
-    reset: setVerificationRevealRequest,
+    reset: setRequest,
   });
 
-  return { verificationRevealRequest, openTurnVerification, openTurnChanges, closeTurnResult };
+  return {
+    verificationRevealRequest: request && "summary" in request ? request : null,
+    changeListRequest: request && "changes" in request ? request : null,
+    openTurnVerification, openTurnChanges, closeTurnResult,
+  };
 }

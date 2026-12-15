@@ -8,7 +8,7 @@ const testDir = dirname(fileURLToPath(import.meta.url));
 const settings = readFileSync(resolve(testDir, "../components/SettingsPanel.tsx"), "utf8");
 const settingsNavigation = readFileSync(resolve(testDir, "../components/SettingsNavigation.tsx"), "utf8");
 const storagePage = readFileSync(resolve(testDir, "../components/StorageSettingsPage.tsx"), "utf8");
-const bridge = readFileSync(resolve(testDir, "../lib/bridge.ts"), "utf8");
+const bridge = ["bridge", "bridgeBindings"].map(name => readFileSync(resolve(testDir, "../lib/" + name + ".ts"), "utf8")).join("\n");
 const backend = readFileSync(resolve(testDir, "../../../storage_app.go"), "utf8");
 const styles = readFileSync(resolve(testDir, "../styles.css"), "utf8");
 const types = readFileSync(resolve(testDir, "../lib/types.ts"), "utf8");
@@ -35,9 +35,7 @@ ok(types.includes('| "storage" | "updates";'), "SettingsTab exposes the storage 
 ok(settings.includes('tab === "storage"') && settings.includes("<StorageSettingsPage />"), "Storage renders the same page on every platform");
 ok(settings.includes('import("./StorageSettingsPage")'), "Storage data and UI are loaded only when its page bundle renders");
 
-const generalStart = settings.indexOf("function GeneralSection(");
-const generalEnd = settings.indexOf("function ModelsSection(", generalStart);
-const generalSection = settings.slice(generalStart, generalEnd);
+const generalSection = readFileSync(resolve(testDir, "../components/GeneralSettings.tsx"), "utf8");
 ok(!generalSection.includes("StorageSettingsPage"), "General no longer embeds storage settings");
 ok(storagePage.includes('className="mem-input"') && !storagePage.includes('className="text-input"'), "Storage paths reuse the shared settings input recipe");
 ok(storagePage.includes("readOnly"), "Every storage path input is explicitly read-only");

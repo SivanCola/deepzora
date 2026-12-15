@@ -46,6 +46,13 @@ export function sessionIdentityRoute(identity: SessionIdentity | undefined): str
   return identity?.session?.sessionId ? `session-id:${identity.session.sessionId}` : identity?.sessionPath;
 }
 
+// A canonical tab can start following before its path arrives in MetaForTab.
+// Use the same route for the first snapshot, later window reads and jumps.
+// An explicit path (including legacy paths) always takes precedence.
+export function transcriptSessionPath(identity: SessionIdentity | undefined, path = identity?.sessionPath): string {
+  return path?.trim() || sessionIdentityRoute({ session: identity?.session }) || "";
+}
+
 function sameGeneration(target: SessionIdentity, current: SessionIdentity | undefined): boolean {
   const targetGeneration = target.sessionGeneration;
   const currentGeneration = current?.sessionGeneration;

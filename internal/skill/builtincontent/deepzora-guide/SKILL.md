@@ -1,10 +1,16 @@
 ---
 name: deepzora-guide
-description: "Diagnose missing or misconfigured Deepzora skills, commands, hooks, MCP servers, plugins, and instructions."
+description: "Set up and manage Deepzora teams. Diagnose skills, commands, hooks, MCP servers, plugins, and instructions."
 runAs: inline
 ---
 
-# Deepzora capability diagnostics
+# Deepzora teams and capability diagnostics
+
+For a Team setup or delegation request, read the Team reference below first.
+Use `list_agents` in a Team member’s conversation if available. In ordinary
+sessions, direct the user to Settings → Team. For a read-only check of
+the local roster, use `deepzora team list --json`. The capability report
+does not inspect the roster.
 
 For a loading or configuration problem, start with the relevant section of
 `deepzora doctor capabilities --json`. This static report starts no MCP
@@ -18,6 +24,7 @@ in the binary; a `(builtin:...)` source is not a local filesystem path.
 
 | Capability | Reference |
 | --- | --- |
+| Team members, groups, handoffs, memory and secrets | [Team](references/team.md) |
 | Skill discovery, priority, overrides | [skills](references/skills.md) |
 | Slash command naming and overrides | [commands](references/commands.md) |
 | Hook events, matching, timeouts | [hooks](references/hooks.md) |

@@ -4,33 +4,17 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { cliPointer, repository, shouldAdvance, validatePointer } from "./publish-github-update-pointer.mjs";
+import { desktopFixture } from "./fixtures/desktop-release.mjs";
+import { cliPointer, repository, shouldAdvance } from "./publish-github-update-pointer.mjs";
 
 test("recovery preserves newer updates and rejects ambiguous identities", () => {
   assert.equal(shouldAdvance("1.2.3", null), true);
   assert.equal(shouldAdvance("1.2.3", "v1.2.3"), true);
   assert.equal(shouldAdvance("1.2.3", "v1.2.4"), false);
   assert.equal(shouldAdvance("2.0.0", "desktop-v1.9.9"), true);
-  assert.throws(() => shouldAdvance("1.2.3", "npm-v1.2.3"));
+  for (const malformed of ["npm-v1.2.3", "1.2.3", "", "v1.2.3-rc.1"]) assert.throws(() => shouldAdvance("1.2.3", malformed));
+  assert.equal(shouldAdvance("1.2.9007199254740992", "desktop-v1.2.9007199254740993"), false);
   assert.throws(() => shouldAdvance("1.2.3-rc.1", "v1.2.2"));
-});
-
-test("update publication rejects upstream assets and mismatched signatures", () => {
-  const make = () => ({
-    version: "v1.2.3", download_page: `https://github.com/${repository}/releases`,
-    platforms: Object.fromEntries(["darwin-arm64", "darwin-amd64", "linux-amd64", "windows-amd64", "windows-arm64"].map(platform => {
-      const url = `https://github.com/${repository}/releases/download/desktop-v1.2.3/Deepzora-${platform}.zip`;
-      return [platform, { url, sig: `${url}.minisig`, size: 100, sha256: "a".repeat(64) }];
-    })),
-  });
-  validatePointer(make(), "1.2.3");
-  const upstream = make();
-  upstream.platforms["darwin-arm64"].url = "https://github.com/esengine/DeepSeek-Reasonix/releases/download/desktop-v1.2.3/Reasonix-darwin-arm64.zip";
-  assert.throws(() => validatePointer(upstream, "1.2.3"));
-  const bad = make();
-  bad.platforms["darwin-arm64"].sig += ".evil";
-  assert.throws(() => validatePointer(bad, "1.2.3"));
-  assert.throws(() => validatePointer(make(), "1.2.4"));
 });
 
 test("CLI pointer remains immutable across downloads and later release records", () => {
@@ -52,20 +36,14 @@ function publicationFixture(t, latest = "v1.2.3") {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(path.join(root, "bin"));
   mkdirSync(path.join(root, "scripts"));
-  // Manifest schema validation is covered separately; exercise the real
-  // publication code with an isolated GitHub service and no network writes.
-  writeFileSync(path.join(root, "scripts/validate-desktop-release-manifest.sh"), "exit 0\n");
-  const url = `https://github.com/${repository}/releases/download/desktop-v1.2.3/Deepzora.zip`;
-  const manifest = { version: "v1.2.3", download_page: `https://github.com/${repository}/releases`,
-    platforms: Object.fromEntries(["darwin-arm64", "darwin-amd64", "linux-amd64", "windows-amd64", "windows-arm64"]
-      .map(platform => [platform, { url, sig: `${url}.minisig`, size: 100, sha256: "a".repeat(64) }])) };
+  const { desktop, payloads } = desktopFixture();
   const names = ["SHA256SUMS", ...["darwin-amd64", "darwin-arm64", "linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64"]
     .map(target => `deepzora-${target}.${target.startsWith("windows") ? "zip" : "tar.gz"}`)];
   const state = { latest, releases: {}, files: {} };
   for (const tag of ["v1.2.3", "desktop-v1.2.3"]) {
-    state.files[tag] = tag.startsWith("desktop") ? { "latest.json": JSON.stringify(manifest) }
+    state.files[tag] = tag.startsWith("desktop") ? Object.fromEntries(desktop.assets.map(({ name }) => [name, payloads[`${tag}/${name}`]]))
       : Object.fromEntries(names.map(name => [name, "fixture"]));
-    state.releases[tag] = { tag_name: tag, draft: false, prerelease: false,
+    state.releases[tag] = { assets: tag.startsWith("desktop") ? desktop.assets : [], tag_name: tag, draft: false, prerelease: false,
       name: tag.startsWith("desktop") ? "Deepzora Desktop v1.2.3" : "Deepzora CLI v1.2.3", body: "notes\n" };
   }
   const statePath = path.join(root, "state.json");
@@ -79,7 +57,8 @@ fs.appendFileSync(file + '.calls', JSON.stringify(args) + '\\n');
 const value = flag => args[args.indexOf(flag) + 1];
 const release = tag => ({ ...state.releases[tag], tag_name: tag,
   assets: Object.entries(state.files[tag] || {}).map(([name, content]) => ({ name, size: Buffer.byteLength(content),
-    browser_download_url: 'https://github.com/SivanCola/deepzora/releases/download/' + tag + '/' + name })) });
+    digest: state.releases[tag]?.assets.find(asset => asset.name === name)?.digest,
+    browser_download_url: tag.startsWith('desktop') ? state.releases[tag]?.assets.find(asset => asset.name === name)?.browser_download_url : 'https://github.com/SivanCola/deepzora/releases/download/' + tag + '/' + name })) });
 if (args[0] === 'api') {
   const endpoint = args[1];
   if (endpoint.includes('/git/ref/tags/')) console.log(JSON.stringify({object:{type:'commit',sha:'a'.repeat(40)}}));
@@ -110,7 +89,7 @@ if (args[0] === 'api') {
     read: () => JSON.parse(readFileSync(statePath, "utf8")),
     calls: () => readFileSync(`${statePath}.calls`, "utf8"),
     run: extra => spawnSync(process.execPath, [new URL("./publish-github-update-pointer.mjs", import.meta.url).pathname],
-      { cwd: root, env: { ...env, ...extra }, encoding: "utf8" }),
+      { env: { ...env, ...extra }, encoding: "utf8" }),
   };
 }
 
@@ -127,6 +106,7 @@ test("Desktop becomes Latest only after both updater documents are available, in
     assert.equal(JSON.parse(desktop["cli-latest.json"]).tag_name, "v1.2.3");
     assert.equal(JSON.parse(desktop["cli-latest.json"]).assets.length, 7);
   }
+  assert.equal(f.calls().match(/"edit"/g).length, 1);
 });
 
 test("incomplete or conflicting CLI metadata cannot move Latest", t => {
@@ -138,6 +118,24 @@ test("incomplete or conflicting CLI metadata cannot move Latest", t => {
     }
     const result = f.run({ FAIL_DESKTOP_UPLOAD: String(!conflict) });
     assert.notEqual(result.status, 0);
+    assert.equal(f.read().latest, "v1.2.3");
+    assert.doesNotMatch(f.calls(), /"edit"/);
+  }
+});
+
+test("incomplete, altered or non-final Desktop releases cannot move Latest", t => {
+  for (const change of [
+    (files) => { delete files["latest.json"]; },
+    (files) => { files["latest.json"] += " "; },
+    (files) => { delete files[Object.keys(files).find(name => name.endsWith(".minisig"))]; },
+    (_, release) => { release.assets[0].browser_download_url = "https://example.invalid/upstream"; },
+    (_, release) => { release.draft = true; },
+  ]) {
+    const f = publicationFixture(t);
+    change(f.state.files["desktop-v1.2.3"], f.state.releases["desktop-v1.2.3"]);
+    f.save();
+    const result = f.run();
+    assert.notEqual(result.status, 0, String(change));
     assert.equal(f.read().latest, "v1.2.3");
     assert.doesNotMatch(f.calls(), /"edit"/);
   }

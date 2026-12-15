@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { Info } from "lucide-react";
+import { Tooltip } from "./Tooltip";
 import type { ChatSource } from "../lib/chatViewSource";
 import type { ChatScrollController } from "../lib/chatScrollController";
 import type { ChatMountedOrder } from "../lib/chatMountedOrder";
@@ -79,7 +81,13 @@ export default function ChatTurnNavigator({ source, scroll, mounts, tabId, onNav
       onRetry={failed ? () => { if (tabId) void store.retry(tabId); } : failedTurn ? onRetryJump : undefined}
       jumpFailed={Boolean(failedTurn)} jumpReasonKey={failedReason === "snapshotExpired" ? "chat.turnNavigation.reasonExpired" : failedReason === "mountTimeout" ? "chat.turnNavigation.reasonMount" : "chat.turnNavigation.reasonUnavailable"}
       onCancelJump={busyTurn ? onCancelJump : undefined} />
-    {outline.mode === "unsupported" && knownTurns > loaded.length && <span className="chat-turn-navigation-status" role="status">{t("chat.turnNavigation.upgrade")}</span>}
+    {outline.mode === "unsupported" && knownTurns > loaded.length &&
+      <Tooltip label={t("chat.turnNavigation.upgrade")} className="chat-turn-navigation-status">
+        <span role="status" tabIndex={0}>
+          <Info size={14} aria-hidden="true" />
+          <span className="sr-only">{t("chat.turnNavigation.upgrade")}</span>
+        </span>
+      </Tooltip>}
   </>;
 }
 

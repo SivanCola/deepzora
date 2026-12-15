@@ -18,7 +18,7 @@ const SecretFile = "secrets.json"
 const SecretEnvPrefix = "DEEPZORA_SECRET_"
 
 var secretName = regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,39}$`)
-var secretSlotName = regexp.MustCompile(`^ts-[0-9a-f]{32}$`)
+var secretSlotName = regexp.MustCompile(`^t[spm]-[0-9a-f]{32}$`)
 var ErrUnknownSecret = errors.New("no such Team secret")
 
 type TeamSecret struct {
@@ -41,14 +41,22 @@ type RetiredTeamSecret struct {
 	At   time.Time `json:"at"`
 }
 type SecretReceipt struct{ Key, Digest string }
+
+// A migration intent binds deletion of a legacy slot to the protected copy
+// that must still be readable after publication or restart.
+type TeamSecretMigration struct {
+	Legacy    string `json:"legacy"`
+	Protected string `json:"protected"`
+}
 type TeamSecretBook struct {
-	SchemaVersion   int                 `json:"schemaVersion"`
-	Revision        uint64              `json:"revision"`
-	Secrets         []TeamSecret        `json:"secrets"`
-	Requests        []TeamSecretRequest `json:"requests"`
-	Retired         []RetiredTeamSecret `json:"retired"`
-	Receipts        []SecretReceipt     `json:"receipts"`
-	PendingDeletion []string            `json:"pendingDeletion,omitempty"`
+	SchemaVersion    int                   `json:"schemaVersion"`
+	Revision         uint64                `json:"revision"`
+	Secrets          []TeamSecret          `json:"secrets"`
+	Requests         []TeamSecretRequest   `json:"requests"`
+	Retired          []RetiredTeamSecret   `json:"retired"`
+	Receipts         []SecretReceipt       `json:"receipts"`
+	PendingDeletion  []string              `json:"pendingDeletion,omitempty"`
+	PendingMigration []TeamSecretMigration `json:"pendingMigration,omitempty"`
 }
 
 func NormalizeSecretName(name string) string {
@@ -122,6 +130,31 @@ func (b *TeamSecretBook) validate() error {
 	for _, slot := range b.PendingDeletion {
 		if !secretSlotName.MatchString(slot) || slices.ContainsFunc(b.Secrets, func(sc TeamSecret) bool { return sc.Slot == slot }) || slices.ContainsFunc(b.Retired, func(sc RetiredTeamSecret) bool { return sc.Slot == slot }) {
 			return ErrInvalid
+		}
+	}
+	return b.validateMigration()
+}
+
+func (b *TeamSecretBook) validateMigration() error {
+	if len(b.PendingMigration) > len(b.Secrets)+len(b.Retired) {
+		return ErrInvalid
+	}
+	if len(b.PendingMigration) > 0 {
+		active := make(map[string]bool)
+		for _, sc := range b.Secrets {
+			active[sc.Slot] = true
+		}
+		for _, sc := range b.Retired {
+			active[sc.Slot] = true
+		}
+		migrating := make(map[string]bool)
+		for _, pair := range b.PendingMigration {
+			if !secretSlotName.MatchString(pair.Legacy) || !strings.HasPrefix(pair.Legacy, "ts-") ||
+				!secretSlotName.MatchString(pair.Protected) || !strings.HasPrefix(pair.Protected, "tp-") ||
+				active[pair.Legacy] || !active[pair.Protected] || migrating[pair.Legacy] || migrating[pair.Protected] || slices.Contains(b.PendingDeletion, pair.Legacy) {
+				return ErrInvalid
+			}
+			migrating[pair.Legacy], migrating[pair.Protected] = true, true
 		}
 	}
 	return nil

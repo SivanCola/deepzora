@@ -424,7 +424,7 @@ await act(async () => {
   latestSwitchPromise = controller?.setModel("provider-b/model-b");
   await flushPromises();
 });
-eq(renderedBalance(), "-", "starting a hot model switch immediately hides the DeepSeek balance");
+eq(renderedBalance(), "", "starting a hot model switch immediately hides the DeepSeek balance");
 eq(modelSwitchCalls, modelSwitchStartCalls + 1, "rapid model switches enter the backend in click order");
 
 firstSwitchGate.resolve();
@@ -435,7 +435,7 @@ await act(async () => {
 });
 eq(firstSwitchResult, false, "superseded model switch reports that it no longer owns the UI");
 ok(await settleUntil(() => modelSwitchCalls === modelSwitchStartCalls + 2), "latest model switch starts after the older backend call");
-eq(renderedBalance(), "-", "superseded switch cannot restore its provider balance");
+eq(renderedBalance(), "", "superseded switch cannot restore its provider balance");
 
 latestSwitchGate.resolve();
 let latestSwitchResult: boolean | undefined;
@@ -508,7 +508,7 @@ await act(async () => {
   await overlappingSuccess;
   await flushPromises();
 });
-eq(renderedBalance(), "-", "older successful switch stays hidden while the latest switch is pending");
+eq(renderedBalance(), "", "older successful switch stays hidden while the latest switch is pending");
 overlappingFailureGate.resolve();
 let overlappingFailureResult: boolean | undefined;
 await act(async () => {
@@ -534,7 +534,7 @@ await act(async () => {
   failedSwitch = controller?.setModel("provider-c/model-c");
   await flushPromises();
 });
-eq(renderedBalance(), "-", "a failing switch hides the outgoing balance while pending");
+eq(renderedBalance(), "", "a failing switch hides the outgoing balance while pending");
 failedSwitchGate.resolve();
 let failedSwitchResult: boolean | undefined;
 await act(async () => {
@@ -558,7 +558,7 @@ await act(async () => {
   latestFailedQueueSwitch = controller?.setModel("provider-f/model-f");
   await flushPromises();
 });
-eq(renderedBalance(), "-", "queued failing switches keep the outgoing balance hidden while pending");
+eq(renderedBalance(), "", "queued failing switches keep the outgoing balance hidden while pending");
 eq(modelSwitchCalls, failedQueueStartCalls + 1, "queued failing switches enter the backend in click order");
 
 firstFailedQueueGate.resolve();
@@ -572,7 +572,7 @@ ok(
   await settleUntil(() => modelSwitchCalls === failedQueueStartCalls + 2),
   "latest queued failing switch starts after the older failure",
 );
-eq(renderedBalance(), "-", "superseded queued failure cannot restore the outgoing balance");
+eq(renderedBalance(), "", "superseded queued failure cannot restore the outgoing balance");
 
 latestFailedQueueGate.resolve();
 let latestFailedQueueResult: boolean | undefined;

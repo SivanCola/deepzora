@@ -170,10 +170,10 @@
     }
   },
   "AddPermissionRule": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.AddPermissionRule",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -185,10 +185,10 @@
     }
   },
   "AddProviderConnection": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.AddProviderConnection",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -201,10 +201,10 @@
     }
   },
   "AddProviderConnectionWithOptions": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.AddProviderConnectionWithOptions",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -219,10 +219,10 @@
     }
   },
   "AddProviderConnectionWithURL": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.AddProviderConnectionWithURL",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -236,10 +236,10 @@
     }
   },
   "AddProviderPresetAccess": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_presets.go",
     "owner": "App.AddProviderPresetAccess",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_presets.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -251,10 +251,10 @@
     }
   },
   "AddSkillPath": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/skill_paths.go",
     "owner": "App.AddSkillPath",
     "sources": [
-      "desktop/app.go"
+      "desktop/skill_paths.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -302,6 +302,20 @@
     "scope": {
       "kind": "owner-inputs",
       "resolver": "App.ApplySessionLifecycle",
+      "inputs": [
+        "req"
+      ]
+    }
+  },
+  "ApplyTeamTemplate": {
+    "domain": "desktop/team_template.go",
+    "owner": "App.ApplyTeamTemplate",
+    "sources": [
+      "desktop/team_template.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.ApplyTeamTemplate",
       "inputs": [
         "req"
       ]
@@ -498,10 +512,10 @@
     }
   },
   "AvailableSubagentTools": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/capability_views.go",
     "owner": "App.AvailableSubagentTools",
     "sources": [
-      "desktop/app.go"
+      "desktop/capability_views.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -522,10 +536,10 @@
     }
   },
   "Balance": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_status.go",
     "owner": "App.Balance",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_status.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -534,10 +548,10 @@
     }
   },
   "BalanceForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_status.go",
     "owner": "App.BalanceForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_status.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -651,10 +665,10 @@
     }
   },
   "Cancel": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_turn_commands.go",
     "owner": "App.Cancel",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_turn_commands.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -663,10 +677,10 @@
     }
   },
   "CancelJob": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_status.go",
     "owner": "App.CancelJob",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_status.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -677,10 +691,10 @@
     }
   },
   "CancelJobForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_status.go",
     "owner": "App.CancelJobForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_status.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -750,6 +764,34 @@
       ]
     }
   },
+  "CancelSessionListRead": {
+    "domain": "desktop/session_topic_list.go",
+    "owner": "App.CancelSessionListRead",
+    "sources": [
+      "desktop/session_topic_list.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.CancelSessionListRead",
+      "inputs": [
+        "requestID"
+      ]
+    }
+  },
+  "CancelSessionReferenceRead": {
+    "domain": "desktop/session_references.go",
+    "owner": "App.CancelSessionReferenceRead",
+    "sources": [
+      "desktop/session_references.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.CancelSessionReferenceRead",
+      "inputs": [
+        "requestID"
+      ]
+    }
+  },
   "CancelSubagentForTab": {
     "domain": "desktop/conversation_status.go",
     "owner": "App.CancelSubagentForTab",
@@ -766,10 +808,10 @@
     }
   },
   "CancelTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_turn_commands.go",
     "owner": "App.CancelTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_turn_commands.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -821,10 +863,10 @@
     }
   },
   "Capabilities": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/capability_views.go",
     "owner": "App.Capabilities",
     "sources": [
-      "desktop/app.go"
+      "desktop/capability_views.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -875,6 +917,18 @@
       ]
     }
   },
+  "CheckTeamSecretStorage": {
+    "domain": "desktop/team_secret_protection.go",
+    "owner": "App.CheckTeamSecretStorage",
+    "sources": [
+      "desktop/team_secret_protection.go"
+    ],
+    "scope": {
+      "kind": "owner-state",
+      "resolver": "App.CheckTeamSecretStorage",
+      "inputs": []
+    }
+  },
   "CheckUpdate": {
     "domain": "desktop/updater_app.go",
     "owner": "App.CheckUpdate",
@@ -890,10 +944,10 @@
     }
   },
   "CheckpointsForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_checkpoints.go",
     "owner": "App.CheckpointsForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_checkpoints.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -932,10 +986,10 @@
     }
   },
   "ClearProviderKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.ClearProviderKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1030,10 +1084,10 @@
     }
   },
   "Commands": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/capability_views.go",
     "owner": "App.Commands",
     "sources": [
-      "desktop/app.go"
+      "desktop/capability_views.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -1059,10 +1113,10 @@
     }
   },
   "CommitWorkspaceFileRevertForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_checkpoints.go",
     "owner": "App.CommitWorkspaceFileRevertForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_checkpoints.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1075,10 +1129,10 @@
     }
   },
   "CompactForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_turn_commands.go",
     "owner": "App.CompactForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_turn_commands.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1105,10 +1159,10 @@
     }
   },
   "ConfirmAction": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/app_window.go",
     "owner": "App.ConfirmAction",
     "sources": [
-      "desktop/app.go"
+      "desktop/app_window.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1133,10 +1187,10 @@
     }
   },
   "ConnectKey": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/onboarding.go",
     "owner": "App.ConnectKey",
     "sources": [
-      "desktop/app.go"
+      "desktop/onboarding.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1161,10 +1215,10 @@
     }
   },
   "ContextUsageForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_status.go",
     "owner": "App.ContextUsageForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_status.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1264,10 +1318,10 @@
     }
   },
   "CreatePresentedBrowserPreviewForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.CreatePresentedBrowserPreviewForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1340,10 +1394,10 @@
     }
   },
   "CreateWorkspaceBrowserPreviewForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.CreateWorkspaceBrowserPreviewForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1539,10 +1593,10 @@
     }
   },
   "Effort": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_effort.go",
     "owner": "App.Effort",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_effort.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -1551,10 +1605,10 @@
     }
   },
   "EffortForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_effort.go",
     "owner": "App.EffortForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_effort.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1710,10 +1764,10 @@
     }
   },
   "FetchAllProviderModelCatalogs": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_catalog.go",
     "owner": "App.FetchAllProviderModelCatalogs",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_catalog.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1724,10 +1778,10 @@
     }
   },
   "FetchProviderModelCatalog": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_catalog.go",
     "owner": "App.FetchProviderModelCatalog",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_catalog.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1781,10 +1835,10 @@
     }
   },
   "Forget": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.Forget",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1795,10 +1849,10 @@
     }
   },
   "ForgetForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.ForgetForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1810,10 +1864,10 @@
     }
   },
   "ForkForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_actions.go",
     "owner": "App.ForkForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -1869,10 +1923,10 @@
     }
   },
   "ForkWorktreeForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_actions.go",
     "owner": "App.ForkWorktreeForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -2534,10 +2588,10 @@
     }
   },
   "InstallMCPServer": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/mcp_configuration.go",
     "owner": "App.InstallMCPServer",
     "sources": [
-      "desktop/app.go"
+      "desktop/mcp_configuration.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -2638,10 +2692,10 @@
     }
   },
   "Jobs": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_status.go",
     "owner": "App.Jobs",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_status.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -2650,10 +2704,10 @@
     }
   },
   "JobsForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_status.go",
     "owner": "App.JobsForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_status.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -2690,10 +2744,10 @@
     }
   },
   "ListDir": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_browser.go",
     "owner": "App.ListDir",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_browser.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -2704,10 +2758,10 @@
     }
   },
   "ListDirForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_browser.go",
     "owner": "App.ListDirForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_browser.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -2770,6 +2824,21 @@
       "resolver": "App.ListProjectTopics",
       "inputs": [
         "req"
+      ]
+    }
+  },
+  "ListSessionReferencesForTarget": {
+    "domain": "desktop/session_references.go",
+    "owner": "App.ListSessionReferencesForTarget",
+    "sources": [
+      "desktop/session_references.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.ListSessionReferencesForTarget",
+      "inputs": [
+        "target",
+        "requestID"
       ]
     }
   },
@@ -2900,10 +2969,10 @@
     }
   },
   "ListWorkspaces": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_selection.go",
     "owner": "App.ListWorkspaces",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_selection.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -2956,6 +3025,23 @@
         "selector",
         "messageID",
         "snapshot"
+      ]
+    }
+  },
+  "LocateTeamDeliveryForTab": {
+    "domain": "desktop/team_history.go",
+    "owner": "App.LocateTeamDeliveryForTab",
+    "sources": [
+      "desktop/team_history.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.LocateTeamDeliveryForTab",
+      "inputs": [
+        "tabID",
+        "kind",
+        "id",
+        "occurrence"
       ]
     }
   },
@@ -3048,10 +3134,10 @@
     }
   },
   "MCPMarketplace": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/mcp_registry_views.go",
     "owner": "App.MCPMarketplace",
     "sources": [
-      "desktop/app.go"
+      "desktop/mcp_registry_views.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3062,10 +3148,10 @@
     }
   },
   "MCPMarketplaceResolve": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/mcp_registry_views.go",
     "owner": "App.MCPMarketplaceResolve",
     "sources": [
-      "desktop/app.go"
+      "desktop/mcp_registry_views.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3111,10 +3197,10 @@
     }
   },
   "MCPServers": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/capability_views.go",
     "owner": "App.MCPServers",
     "sources": [
-      "desktop/app.go"
+      "desktop/capability_views.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -3139,10 +3225,10 @@
     }
   },
   "Memory": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.Memory",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -3151,10 +3237,10 @@
     }
   },
   "MemoryForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.MemoryForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3165,10 +3251,10 @@
     }
   },
   "MemoryRevisions": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.MemoryRevisions",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3179,10 +3265,10 @@
     }
   },
   "MemoryRevisionsForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.MemoryRevisionsForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3234,10 +3320,10 @@
     }
   },
   "Meta": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_status.go",
     "owner": "App.Meta",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_status.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -3246,10 +3332,10 @@
     }
   },
   "MetaForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_status.go",
     "owner": "App.MetaForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_status.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3260,10 +3346,10 @@
     }
   },
   "Models": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_model.go",
     "owner": "App.Models",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_model.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -3349,10 +3435,10 @@
     }
   },
   "NeedsOnboarding": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/onboarding.go",
     "owner": "App.NeedsOnboarding",
     "sources": [
-      "desktop/app.go"
+      "desktop/onboarding.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -3472,10 +3558,10 @@
     }
   },
   "OpenPresentedPathForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.OpenPresentedPathForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3546,10 +3632,10 @@
     }
   },
   "OpenTaskSessionForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/task_actions.go",
     "owner": "App.OpenTaskSessionForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/task_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3603,10 +3689,10 @@
     }
   },
   "OpenWorkspacePathForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.OpenWorkspacePathForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3646,10 +3732,10 @@
     }
   },
   "PermissionSnapshotForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_permissions.go",
     "owner": "App.PermissionSnapshotForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_permissions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3672,10 +3758,10 @@
     }
   },
   "PickExportFile": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/export_files.go",
     "owner": "App.PickExportFile",
     "sources": [
-      "desktop/app.go"
+      "desktop/export_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3687,10 +3773,10 @@
     }
   },
   "PickPluginFolder": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/skill_paths.go",
     "owner": "App.PickPluginFolder",
     "sources": [
-      "desktop/app.go"
+      "desktop/skill_paths.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -3699,15 +3785,29 @@
     }
   },
   "PickSkillFolder": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/skill_paths.go",
     "owner": "App.PickSkillFolder",
     "sources": [
-      "desktop/app.go"
+      "desktop/skill_paths.go"
     ],
     "scope": {
       "kind": "owner-state",
       "resolver": "App.PickSkillFolder",
       "inputs": []
+    }
+  },
+  "PickTeamDirectory": {
+    "domain": "desktop/team_template.go",
+    "owner": "App.PickTeamDirectory",
+    "sources": [
+      "desktop/team_template.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.PickTeamDirectory",
+      "inputs": [
+        "current"
+      ]
     }
   },
   "PickThemeBackground": {
@@ -3723,10 +3823,10 @@
     }
   },
   "PickWorkspace": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_selection.go",
     "owner": "App.PickWorkspace",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_selection.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -3859,10 +3959,10 @@
     }
   },
   "PreviewRewindForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_checkpoints.go",
     "owner": "App.PreviewRewindForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_checkpoints.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3875,10 +3975,10 @@
     }
   },
   "PreviewSession": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_actions.go",
     "owner": "App.PreviewSession",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3889,10 +3989,10 @@
     }
   },
   "PreviewWorkspaceFileRevertForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_checkpoints.go",
     "owner": "App.PreviewWorkspaceFileRevertForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_checkpoints.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3948,10 +4048,10 @@
     }
   },
   "ReadFile": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_browser.go",
     "owner": "App.ReadFile",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_browser.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3962,10 +4062,10 @@
     }
   },
   "ReadFileForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_browser.go",
     "owner": "App.ReadFileForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_browser.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -3992,10 +4092,10 @@
     }
   },
   "ReadPresentedFileForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.ReadPresentedFileForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4008,10 +4108,10 @@
     }
   },
   "ReadPresentedFileSourceForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.ReadPresentedFileSourceForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4024,10 +4124,10 @@
     }
   },
   "ReadPresentedTextPageForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.ReadPresentedTextPageForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4198,6 +4298,21 @@
       ]
     }
   },
+  "ReadTeamGroupDelivery": {
+    "domain": "desktop/team_history.go",
+    "owner": "App.ReadTeamGroupDelivery",
+    "sources": [
+      "desktop/team_history.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.ReadTeamGroupDelivery",
+      "inputs": [
+        "groupID",
+        "occurrence"
+      ]
+    }
+  },
   "ReadTeamGroupDraft": {
     "domain": "desktop/team_preferences.go",
     "owner": "App.ReadTeamGroupDraft",
@@ -4279,10 +4394,10 @@
     }
   },
   "ReconnectMCPServer": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/mcp_configuration.go",
     "owner": "App.ReconnectMCPServer",
     "sources": [
-      "desktop/app.go"
+      "desktop/mcp_configuration.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4307,10 +4422,10 @@
     }
   },
   "RefreshSkills": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/skill_paths.go",
     "owner": "App.RefreshSkills",
     "sources": [
-      "desktop/app.go"
+      "desktop/skill_paths.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -4405,10 +4520,10 @@
     }
   },
   "ReloadCommands": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/skill_paths.go",
     "owner": "App.ReloadCommands",
     "sources": [
-      "desktop/app.go"
+      "desktop/skill_paths.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -4417,10 +4532,10 @@
     }
   },
   "ReloadRuntime": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_runtime.go",
     "owner": "App.ReloadRuntime",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_runtime.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4431,10 +4546,10 @@
     }
   },
   "ReloadSettings": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.ReloadSettings",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -4455,10 +4570,10 @@
     }
   },
   "Remember": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.Remember",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4470,10 +4585,10 @@
     }
   },
   "RememberForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.RememberForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4486,10 +4601,10 @@
     }
   },
   "RemoveMCPServer": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/mcp_configuration.go",
     "owner": "App.RemoveMCPServer",
     "sources": [
-      "desktop/app.go"
+      "desktop/mcp_configuration.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4500,10 +4615,10 @@
     }
   },
   "RemovePermissionRule": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.RemovePermissionRule",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4557,10 +4672,10 @@
     }
   },
   "RemoveSkillPath": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/skill_paths.go",
     "owner": "App.RemoveSkillPath",
     "sources": [
-      "desktop/app.go"
+      "desktop/skill_paths.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4585,10 +4700,10 @@
     }
   },
   "RemoveWorkspace": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_selection.go",
     "owner": "App.RemoveWorkspace",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_selection.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4629,10 +4744,10 @@
     }
   },
   "RenameProviderConnections": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.RenameProviderConnections",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4644,10 +4759,10 @@
     }
   },
   "RenameSession": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_actions.go",
     "owner": "App.RenameSession",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4776,10 +4891,10 @@
     }
   },
   "ReplayPendingPromptsForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_turn_commands.go",
     "owner": "App.ReplayPendingPromptsForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_turn_commands.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4831,10 +4946,10 @@
     }
   },
   "ResetProviderPresetAccess": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_presets.go",
     "owner": "App.ResetProviderPresetAccess",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_presets.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4893,10 +5008,10 @@
     }
   },
   "ResolvePresentedPathForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.ResolvePresentedPathForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4985,10 +5100,10 @@
     }
   },
   "RestoreArchivedMemory": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.RestoreArchivedMemory",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -4999,10 +5114,10 @@
     }
   },
   "RestoreArchivedMemoryForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.RestoreArchivedMemoryForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5040,10 +5155,10 @@
     }
   },
   "RestoreMemoryRevision": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.RestoreMemoryRevision",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5055,10 +5170,10 @@
     }
   },
   "RestoreMemoryRevisionForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.RestoreMemoryRevisionForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5199,10 +5314,10 @@
     }
   },
   "RevealPath": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.RevealPath",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5213,10 +5328,10 @@
     }
   },
   "RevealPresentedPathForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.RevealPresentedPathForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5244,10 +5359,10 @@
     }
   },
   "RevealWorkspacePathForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.RevealWorkspacePathForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5273,10 +5388,10 @@
     }
   },
   "RevokePermissionGrantForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_permissions.go",
     "owner": "App.RevokePermissionGrantForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_permissions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5290,10 +5405,10 @@
     }
   },
   "RevokeWorkspaceBrowserPreview": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.RevokeWorkspaceBrowserPreview",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5304,10 +5419,10 @@
     }
   },
   "RevokeWorkspaceMediaPreview": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.RevokeWorkspaceMediaPreview",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5318,10 +5433,10 @@
     }
   },
   "RunShellForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_turn_commands.go",
     "owner": "App.RunShellForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_turn_commands.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5475,10 +5590,10 @@
     }
   },
   "SaveDoc": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.SaveDoc",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5490,10 +5605,10 @@
     }
   },
   "SaveDocForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/memory_actions.go",
     "owner": "App.SaveDocForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/memory_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5506,10 +5621,10 @@
     }
   },
   "SaveExportFile": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/export_files.go",
     "owner": "App.SaveExportFile",
     "sources": [
-      "desktop/app.go"
+      "desktop/export_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5522,10 +5637,10 @@
     }
   },
   "SaveExportImageFiles": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/export_files.go",
     "owner": "App.SaveExportImageFiles",
     "sources": [
-      "desktop/app.go"
+      "desktop/export_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5689,10 +5804,10 @@
     }
   },
   "SavePresentedPathAsForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.SavePresentedPathAsForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5705,10 +5820,10 @@
     }
   },
   "SaveProvider": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.SaveProvider",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5719,10 +5834,10 @@
     }
   },
   "SaveProviderKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.SaveProviderKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5734,10 +5849,10 @@
     }
   },
   "SaveProviderModelCatalogs": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_catalog.go",
     "owner": "App.SaveProviderModelCatalogs",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_catalog.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5748,10 +5863,10 @@
     }
   },
   "SaveProviderWithKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.SaveProviderWithKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5934,10 +6049,10 @@
     }
   },
   "SaveWorkspacePathAsForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/presented_files.go",
     "owner": "App.SaveWorkspacePathAsForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/presented_files.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5949,10 +6064,10 @@
     }
   },
   "ScanPromptHistory": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_prompt_history.go",
     "owner": "App.ScanPromptHistory",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_prompt_history.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5963,10 +6078,10 @@
     }
   },
   "SearchFileRefs": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_browser.go",
     "owner": "App.SearchFileRefs",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_browser.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -5977,10 +6092,10 @@
     }
   },
   "SearchFileRefsForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_browser.go",
     "owner": "App.SearchFileRefsForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_browser.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6276,10 +6391,10 @@
     }
   },
   "SetAgentParams": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetAgentParams",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6320,10 +6435,10 @@
     }
   },
   "SetCollaborationModeForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_permissions.go",
     "owner": "App.SetCollaborationModeForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_permissions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6335,10 +6450,10 @@
     }
   },
   "SetCompactRatio": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetCompactRatio",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6349,10 +6464,10 @@
     }
   },
   "SetComposerProfileForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_permissions.go",
     "owner": "App.SetComposerProfileForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_permissions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6366,10 +6481,10 @@
     }
   },
   "SetConnectionKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.SetConnectionKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6381,10 +6496,10 @@
     }
   },
   "SetDefaultModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetDefaultModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6395,10 +6510,10 @@
     }
   },
   "SetDefaultToolApprovalMode": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetDefaultToolApprovalMode",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6550,10 +6665,10 @@
     }
   },
   "SetEffortForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_effort.go",
     "owner": "App.SetEffortForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_effort.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6595,10 +6710,10 @@
     }
   },
   "SetMCPServerEnabled": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/mcp_configuration.go",
     "owner": "App.SetMCPServerEnabled",
     "sources": [
-      "desktop/app.go"
+      "desktop/mcp_configuration.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6610,10 +6725,10 @@
     }
   },
   "SetMaxParallelWriters": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetMaxParallelWriters",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6624,10 +6739,10 @@
     }
   },
   "SetMaxSubagentConcurrency": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetMaxSubagentConcurrency",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6638,10 +6753,10 @@
     }
   },
   "SetMaxSubagentDepth": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetMaxSubagentDepth",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6652,10 +6767,10 @@
     }
   },
   "SetModeForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_permissions.go",
     "owner": "App.SetModeForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_permissions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6667,10 +6782,10 @@
     }
   },
   "SetModel": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_model.go",
     "owner": "App.SetModel",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_model.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6681,10 +6796,10 @@
     }
   },
   "SetModelForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_model.go",
     "owner": "App.SetModelForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_model.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6696,10 +6811,10 @@
     }
   },
   "SetNetwork": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetNetwork",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6710,10 +6825,10 @@
     }
   },
   "SetPermissionMode": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetPermissionMode",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6724,10 +6839,10 @@
     }
   },
   "SetPermissionPresetForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_permissions.go",
     "owner": "App.SetPermissionPresetForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_permissions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6741,10 +6856,10 @@
     }
   },
   "SetPlannerModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetPlannerModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6814,10 +6929,10 @@
     }
   },
   "SetProviderKey": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_credentials.go",
     "owner": "App.SetProviderKey",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_credentials.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6829,10 +6944,10 @@
     }
   },
   "SetProviderWebSearch": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_provider_connections.go",
     "owner": "App.SetProviderWebSearch",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_provider_connections.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6844,10 +6959,10 @@
     }
   },
   "SetReasoningLanguage": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetReasoningLanguage",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6858,10 +6973,10 @@
     }
   },
   "SetSandbox": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSandbox",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6919,10 +7034,10 @@
     }
   },
   "SetSkillEnabled": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/skill_paths.go",
     "owner": "App.SetSkillEnabled",
     "sources": [
-      "desktop/app.go"
+      "desktop/skill_paths.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6934,10 +7049,10 @@
     }
   },
   "SetSkillImplicitInvocation": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/capability_views.go",
     "owner": "App.SetSkillImplicitInvocation",
     "sources": [
-      "desktop/app.go"
+      "desktop/capability_views.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6948,10 +7063,10 @@
     }
   },
   "SetSkillPathEnabled": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/skill_paths.go",
     "owner": "App.SetSkillPathEnabled",
     "sources": [
-      "desktop/app.go"
+      "desktop/skill_paths.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -6991,10 +7106,10 @@
     }
   },
   "SetSubagentEffort": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSubagentEffort",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7005,10 +7120,10 @@
     }
   },
   "SetSubagentModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSubagentModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7019,10 +7134,10 @@
     }
   },
   "SetSubagentProfileEffort": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSubagentProfileEffort",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7034,10 +7149,10 @@
     }
   },
   "SetSubagentProfileModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetSubagentProfileModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7049,10 +7164,10 @@
     }
   },
   "SetToolApprovalModeForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_permissions.go",
     "owner": "App.SetToolApprovalModeForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_permissions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7093,10 +7208,10 @@
     }
   },
   "SetVisionModel": {
-    "domain": "desktop/settings_app.go",
+    "domain": "desktop/settings_controls.go",
     "owner": "App.SetVisionModel",
     "sources": [
-      "desktop/settings_app.go"
+      "desktop/settings_controls.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7148,10 +7263,10 @@
     }
   },
   "SkillsSettings": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/capability_views.go",
     "owner": "App.SkillsSettings",
     "sources": [
-      "desktop/app.go"
+      "desktop/capability_views.go"
     ],
     "scope": {
       "kind": "owner-state",
@@ -7290,10 +7405,10 @@
     }
   },
   "Steer": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_turn_commands.go",
     "owner": "App.Steer",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_turn_commands.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7304,10 +7419,10 @@
     }
   },
   "SteerForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/tab_turn_commands.go",
     "owner": "App.SteerForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/tab_turn_commands.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7512,10 +7627,10 @@
     }
   },
   "SummarizeFromForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_actions.go",
     "owner": "App.SummarizeFromForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7527,10 +7642,10 @@
     }
   },
   "SummarizeUpToForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_actions.go",
     "owner": "App.SummarizeUpToForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_actions.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7542,10 +7657,10 @@
     }
   },
   "SwitchWorkspace": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/workspace_selection.go",
     "owner": "App.SwitchWorkspace",
     "sources": [
-      "desktop/app.go"
+      "desktop/workspace_selection.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7629,10 +7744,10 @@
     }
   },
   "ToolResultForTab": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/session_checkpoints.go",
     "owner": "App.ToolResultForTab",
     "sources": [
-      "desktop/app.go"
+      "desktop/session_checkpoints.go"
     ],
     "scope": {
       "kind": "owner-inputs",
@@ -7793,10 +7908,10 @@
     }
   },
   "UpdateMCPServer": {
-    "domain": "desktop/app.go",
+    "domain": "desktop/mcp_configuration.go",
     "owner": "App.UpdateMCPServer",
     "sources": [
-      "desktop/app.go"
+      "desktop/mcp_configuration.go"
     ],
     "scope": {
       "kind": "owner-inputs",

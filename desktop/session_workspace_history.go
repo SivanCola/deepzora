@@ -2,6 +2,7 @@ package service
 
 import (
 	"sort"
+	"strings"
 
 	"deepzora/desktop/internal/workspacestate"
 	"deepzora/internal/session"
@@ -11,18 +12,28 @@ import (
 // sidebar. Archived sessions and sessions owned by another workspace are not
 // candidates for prompt recall or memory suggestions.
 func (a *App) workspaceHistorySessions(scope, root string) ([]session.SessionInfo, error) {
-	state, err := a.workspaceRegistry().LoadProjection(a.bootContext())
+	ctx := a.bootContext()
+	snapshot, err := a.workspaceRegistry().VerifySnapshot(ctx)
 	if err != nil {
 		return nil, err
 	}
-	id := desktopWorkspaceOwnerID(state, scope, root)
+	id := desktopWorkspaceID(scope, root)
+	if strings.TrimSpace(scope) == "project" {
+		persisted, found, err := snapshot.ResolveWorkspaceID(root)
+		if err != nil {
+			return nil, err
+		}
+		if found {
+			id = persisted
+		}
+	}
 	var ids []string
-	for _, sid := range state.Workspaces[id].SessionIDs {
-		if state.SessionStates[sid].Lifecycle == workspacestate.Active {
+	for sid, lifecycle := range snapshot.Members(id) {
+		if lifecycle == workspacestate.Active && !strings.HasPrefix(sid, "desktop-team-") {
 			ids = append(ids, sid)
 		}
 	}
-	infos, err := listWorkspaceSessionInfo(a.bootContext(), a.desktopSessionService("").Query(), ids)
+	infos, err := listWorkspaceSessionInfo(ctx, a.desktopSessionService("").Query(), ids)
 	if err != nil {
 		return nil, err
 	}

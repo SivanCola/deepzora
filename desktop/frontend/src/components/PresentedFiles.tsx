@@ -56,6 +56,9 @@ export const ModifiedFiles = memo(function ModifiedFiles({ files, summary, onOpe
   const t = useT();
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState("");
+  // Tool results can arrive before the turn summary. A connected review
+  // needs its own summary before it can resolve the correct session and file.
+  const reviewUnavailable = Boolean(onOpenReview && !summary);
   const recorded = summary?.receipt?.diff;
   // A complete empty receipt means all edits were undone. Never reconstruct
   // its net inventory from mutation calls or sum per-call preview diffs.
@@ -80,7 +83,8 @@ export const ModifiedFiles = memo(function ModifiedFiles({ files, summary, onOpe
     } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
   };
   return <section className="turn-files" aria-label={t("present.modifiedFiles")}>
-    <button type="button" className="turn-files__head" onClick={() => void openReview(rows[0]!.path)}
+    <button type="button" className="turn-files__head" disabled={reviewUnavailable}
+      title={reviewUnavailable ? t("completion.diffUnavailable") : undefined} onClick={() => void openReview(rows[0]!.path)}
       aria-label={t("present.openReview")}>
       <span className="turn-files__icon"><Code2 size={18} /></span>
       <span className="turn-files__summary">
@@ -91,7 +95,8 @@ export const ModifiedFiles = memo(function ModifiedFiles({ files, summary, onOpe
     </button>
     <ul className="turn-files__list">
       {shown.map(file => <li key={file.path}>
-        <button type="button" title={file.path} aria-label={t("present.openFileReview", { name: file.path })} onClick={() => void openReview(file.path)}>
+        <button type="button" disabled={reviewUnavailable} title={reviewUnavailable ? t("completion.diffUnavailable") : file.path}
+          aria-label={t("present.openFileReview", { name: file.path })} onClick={() => void openReview(file.path)}>
           <span>{file.path}</span>
           <span>{file.binary ? t("present.binary") : file.modeOnly ? t("completion.modeOnly") : file.uncounted ? t("present.linesUnknown") : <>
             <span className="turn-files__added">+{file.added ?? 0}</span>{" "}<span className="turn-files__removed">−{file.removed ?? 0}</span>

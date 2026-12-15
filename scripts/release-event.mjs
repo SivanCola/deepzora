@@ -2,7 +2,8 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
+import { hasCLIDistribution, repository } from "./desktop-release-files.mjs";
 import { loadCatalog, releaseForVersion } from "./release-notes.mjs";
 
 function invariant(condition, message) {
@@ -20,6 +21,11 @@ function parseArgs(argv) {
   return values;
 }
 
+function releaseURL(version) {
+  const tag = hasCLIDistribution(version) ? `v${version}` : `desktop-v${version}`;
+  return `https://github.com/${repository}/releases/tag/${tag}/`;
+}
+
 export function validateReleaseEvent(event, release) {
   invariant(event && typeof event === "object" && !Array.isArray(event), "release event must be an object");
   invariant(event.schemaVersion === 1, "release event schemaVersion must be 1");
@@ -33,13 +39,13 @@ export function validateReleaseEvent(event, release) {
     invariant(event.candidateSha === release.candidateSha, "release event candidateSha does not match reviewed notes");
   }
   invariant(/^\d{4}-\d{2}-\d{2}T/.test(event.publishedAt), "release event publishedAt must be an ISO timestamp");
-  invariant(event.releaseNotesUrl === `https://github.com/SivanCola/deepzora/releases/tag/v${release.version}/`, "release event URL is invalid");
+  invariant(event.releaseNotesUrl === releaseURL(release.version), "release event URL is invalid");
   invariant(event.builds && typeof event.builds === "object", "release event builds are required");
-  for (const surface of ["cli", "desktop", "npm"]) {
-    invariant(typeof event.builds[surface] === "string" && event.builds[surface], `release event builds.${surface} is required`);
-    if (release.builds?.[surface]) {
-      invariant(event.builds[surface] === release.builds[surface], `release event builds.${surface} does not match reviewed notes`);
-    }
+  const surfaces = hasCLIDistribution(release.version) ? ["cli", "desktop", "npm"] : ["desktop"];
+  invariant(Object.keys(event.builds).length === surfaces.length, "release event build set does not match reviewed notes");
+  for (const surface of surfaces) {
+    invariant(typeof event.builds[surface] === "string" && event.builds[surface] && event.builds[surface] === release.builds?.[surface],
+      `release event builds.${surface} does not match reviewed notes`);
   }
   return event;
 }
@@ -59,7 +65,7 @@ async function main() {
       channel: "stable",
       candidateSha: args.sha,
       publishedAt: args["published-at"] || new Date().toISOString(),
-      releaseNotesUrl: `https://github.com/SivanCola/deepzora/releases/tag/v${release.version}/`,
+      releaseNotesUrl: releaseURL(release.version),
       builds: release.builds,
     }, release);
     await writeFile(resolve(args.output), `${JSON.stringify(event, null, 2)}\n`);
@@ -72,7 +78,7 @@ async function main() {
   validateReleaseEvent(event, release);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isReleaseEntrypoint(import.meta)) {
   main().catch((error) => {
     console.error(error.message);
     process.exitCode = 1;

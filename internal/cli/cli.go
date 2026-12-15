@@ -88,7 +88,8 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 		cmd = ""
 	}
 	doctorRepair := isDoctorRepairCommand(args)
-	if !doctorRepair {
+	// Reading the local team roster needs no project config or startup upgrades.
+	if !doctorRepair && cmd != "team" {
 		if cfg, err := config.Load(); err == nil {
 			if cfg.Language != "" {
 				i18n.DetectLanguage(cfg.Language)
@@ -139,6 +140,8 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 		return pluginCommand(rest)
 	case "preset":
 		return presetCommand(rest)
+	case "team":
+		return teamCommand(rest)
 	case "subagent":
 		configureCLIThemeFromConfigForTTYOutput()
 		return subagentCommand(rest)

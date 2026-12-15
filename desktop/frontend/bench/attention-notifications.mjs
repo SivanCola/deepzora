@@ -40,12 +40,11 @@ try {
   await input.focus();
   const selected = await readActiveSessionLabel(page);
   await page.evaluate(async () => {
-    const { app } = await import("/src/lib/bridge.ts");
     const { installDesktopHostStub } = await import("/src/__tests__/desktopHostStub.ts");
-    const { DESKTOP_COMMANDS } = await import("/src/generated/desktopContract.generated.ts");
+    const { browserPreviewCommands } = await import("/src/__tests__/browserPreviewStub.ts");
     const { runtimeStateStore } = await import("/src/lib/runtimeStateStore.ts");
     const { setAttentionPreference } = await import("/src/lib/sound.ts");
-    const fallback = Object.fromEntries(DESKTOP_COMMANDS.map(key => [key, app[key]]));
+    const fallback = browserPreviewCommands();
     const readRuntime = async () => { window.__attentionReads++; return runtimeStateStore.getSnapshot(); };
     window.__attentionReads = 0;
     // Focus and periodic reads must use the same producer as the injected
@@ -89,6 +88,17 @@ try {
   const evidence = process.env.DEEPZORA_ATTENTION_EVIDENCE ?? "/tmp/deepzora-attention-evidence";
   await fs.mkdir(evidence, { recursive: true });
   await page.screenshot({ path: path.join(evidence, "background-ask.png") });
+  const pending = page.locator(".project-shortcuts__buttons button").filter({ hasText: "Pending" });
+  await pending.locator("strong").waitFor();
+  assert.equal(await pending.locator("strong").innerText(), "1", "a detached default workspace prompt counts even without a folder");
+  await pending.click();
+  const waiting = page.locator(".project-shortcuts__item");
+  assert.equal(await waiting.count(), 1, "a reused topic does not count its inactive sibling");
+  assert.match(await waiting.innerText(), /Conversation A/);
+  assert.match(await waiting.innerText(), /Default workspace/);
+  await page.screenshot({ path: path.join(evidence, "pending.png") });
+  await waiting.press("Escape");
+  assert.equal(await input.inputValue(), "B draft remains here while A asks");
   await page.evaluate(() => window.__publishAttention());
   assert.equal(await page.evaluate(() => window.__attentionContexts.length), 1, "repeated snapshot is silent");
   await page.evaluate(() => window.__publishAttention("approval", "turn-background-approval"));
@@ -101,6 +111,20 @@ try {
   assert.equal(await input.inputValue(), "B draft remains here while A asks", "draft survives real navigation");
   await page.evaluate(() => window.__publishAttention("approval", "turn-background-approval"));
   assert.equal(await page.evaluate(() => window.__attentionContexts.length), 2, "navigation must not reset notification identity");
+  await pending.click();
+  await waiting.waitFor();
+  await page.evaluate(async () => (await import("/src/lib/runtimeStateStore.ts")).runtimeStateStore.fail());
+  await page.getByText("Disconnected / awaiting state sync", { exact: true }).first().waitFor();
+  assert.equal(await waiting.count(), 0, "disconnected runtimes cannot offer stale actions");
+  await page.evaluate(() => window.__publishAttention("approval", "turn-background-approval"));
+  await waiting.waitFor();
+  await page.evaluate(async () => {
+    const { runtimeStateStore } = await import("/src/lib/runtimeStateStore.ts");
+    const state = runtimeStateStore.getSnapshot();
+    runtimeStateStore.commit({ ...state, revision: state.revision + 1, topics: [], sessions: [] });
+  });
+  await pending.locator("strong").waitFor({ state: "detached" });
+  assert.equal(await waiting.count(), 0, "resolved prompts leave the live list immediately");
   assert.deepEqual(errors, []);
   console.log("PASS background Ask and approval, immediate Web Audio, visible toast, focus/draft preservation, navigation and dedupe");
 } finally {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import React, { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { useSessionBannerCommands } from "../app-runtime/useSessionBannerCommands";
 import { UpdateBanner } from "../components/UpdateBanner";
 import { LocaleProvider } from "../lib/i18n";
 import {
@@ -33,6 +34,7 @@ Date.now = () => now;
 let checkCalls = 0;
 let checkErr = "";
 const manifestTimeout = 'update: fetch manifest: Get "https://github.com/SivanCola/deepzora/releases/download/v0.0.2/latest.json": context deadline exceeded';
+const externalOpens: string[] = [];
 const desktopStub = installDesktopHostStub({
   CheckUpdate: async () => {
     checkCalls += 1;
@@ -52,11 +54,19 @@ const desktopStub = installDesktopHostStub({
       assetSize: 0,
     };
   },
-});
+}, { externalOpens });
+
+function ReleaseNotesLink({ version }: { version: string }) {
+  const { showReleaseNotes } = useSessionBannerCommands({ reloadConfigWarnings: () => {} });
+  return <button id="release-notes" onClick={() => showReleaseNotes(version)}>Release notes</button>;
+}
 
 function ManualCheck() {
   const updater = useUpdater();
-  return <button id="manual-check" onClick={() => void updater.check()}>Check</button>;
+  return <>
+    <button id="manual-check" onClick={() => void updater.check()}>Check</button>
+    {updater.status.kind === "error" && <span id="update-error">{updater.status.message}</span>}
+  </>;
 }
 
 function AutomaticCheck() {
@@ -185,6 +195,26 @@ try {
     console.warn = originalWarn;
     checkErr = "";
   }
+
+  for (const version of ["v0.0.11", "desktop-v0.0.11", "0.0.11"]) {
+    await act(async () => root.render(<ReleaseNotesLink version={version} />));
+    await act(async () => document.getElementById("release-notes")!.click());
+    assert.equal(externalOpens.at(-1), "https://github.com/SivanCola/deepzora/releases/tag/desktop-v0.0.11/");
+  }
+  assert.equal(externalOpens.length, 3, "each click opens just the Desktop release");
+
+  // The bundled web workspace cannot self-update independently.
+  desktopStub.uninstall();
+  const web = document.createElement("meta");
+  web.name = "deepzora-web";
+  document.head.append(web);
+  const previousCalls = checkCalls;
+  await act(async () => root.render(<UpdaterProvider><ManualCheck /></UpdaterProvider>));
+  await act(async () => document.getElementById("manual-check")!.click());
+  const message = document.getElementById("update-error")?.textContent ?? "";
+  assert.match(message, /Deepzora Desktop/);
+  assert.doesNotMatch(message, /deepzora upgrade|npm install|brew upgrade/i);
+  assert.equal(checkCalls, previousCalls);
 
   console.log("PASS updater six-hour scheduling, persistence, manual bypass, disable, storage recovery, and quiet automatic failures");
 } finally {

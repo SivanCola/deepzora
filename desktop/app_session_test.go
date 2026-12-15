@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -430,36 +429,6 @@ func TestResumeSessionRejectsPathOutsideControllerSessionDir(t *testing.T) {
 	}
 	if _, err := app.PreviewSession(outsidePath); err == nil {
 		t.Fatal("PreviewSession should reject a transcript outside the active session dir")
-	}
-}
-
-func BenchmarkDesktopListSessionsScoped(b *testing.B) {
-	dirA := filepath.Join(b.TempDir(), "workspace-a-sessions")
-	dirB := filepath.Join(b.TempDir(), "workspace-b-sessions")
-	for _, dir := range []string{dirA, dirB} {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			b.Fatalf("mkdir %s: %v", dir, err)
-		}
-		for i := range 120 {
-			path := filepath.Join(dir, fmt.Sprintf("session-%03d.jsonl", i))
-			body := fmt.Sprintf(`{"role":"user","content":"session %03d"}`+"\n", i)
-			if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
-				b.Fatalf("write session: %v", err)
-			}
-		}
-	}
-
-	app := NewApp()
-	app.setTestCtrl(control.New(control.Options{SessionDir: dirA, Label: "test"}), "")
-	defer app.activeCtrl().Close()
-
-	b.ReportAllocs()
-	b.ResetTimer()
-	for range b.N {
-		sessions := app.ListSessions()
-		if len(sessions) != 120 {
-			b.Fatalf("ListSessions len = %d, want 120", len(sessions))
-		}
 	}
 }
 

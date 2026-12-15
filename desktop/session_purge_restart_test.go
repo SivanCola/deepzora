@@ -83,6 +83,9 @@ func TestPurgeCommandCrashRestart(t *testing.T) {
 			if _, err := os.Stat(filepath.Join(root, ref.SessionID)); !os.IsNotExist(err) {
 				t.Fatalf("body survived deletion: %v", err)
 			}
+			if _, err := os.Lstat(filepath.Join(root, ".recovery-cache", ref.SessionID)); !os.IsNotExist(err) {
+				t.Fatalf("private recovery survived purge replay: %v", err)
+			}
 		})
 	}
 }

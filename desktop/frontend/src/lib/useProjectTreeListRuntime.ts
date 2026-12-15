@@ -1,4 +1,6 @@
 import { useCallback, useRef, useState } from "react";
+import { app } from "./bridge";
+import type { ProjectTopicPageRequest } from "./sessionCatalogTypes";
 import { releaseReadSnapshot } from "./readSnapshot";
 import { invalidateProjectTreeTopicLoads } from "./projectTreeTopic";
 import {
@@ -41,22 +43,60 @@ export function useProjectTreeListRuntime() {
   const topicLoadPendingRef = useRef<Record<string, number>>({});
   const topicRequestLimiterRef = useRef(createProjectTreeRequestLimiter(4));
   const topicLoadErrorRef = useRef<Record<string, string>>({});
-  const invalidateProjectTopicLists = useCallback((projectKey: string) => {
-    const prefix = `${projectKey}\u001f`;
-    invalidateProjectTreeTopicLoads(topicLoadSeqRef.current, [projectKey]);
-    for (const records of [topicLoadPendingRef.current, topicRevisionRef.current, topicCompletePageRef.current]) {
-      for (const key of Object.keys(records)) if (key.startsWith(prefix)) delete records[key];
+  const activeReads = useRef(new Map<string, string>());
+  const cancelTopicRead = useCallback((key: string) => {
+    const id = activeReads.current.get(key);
+    if (!id) return;
+    activeReads.current.delete(key);
+    void app.CancelSessionListRead?.(id).catch(() => {});
+  }, []);
+  const readTopicPage = useCallback(async (key: string, sequence: number, request: ProjectTopicPageRequest) => {
+    // A window can require several backend pages or retry a stale cursor.
+    // Do not start another RPC after this list has been retired.
+    if (topicLoadSeqRef.current[key] !== sequence) throw new Error("Obsolete project topic request");
+    const requestId = crypto.randomUUID();
+    activeReads.current.set(key, requestId);
+    try {
+      return await app.ListProjectTopics({ ...request, requestId });
+    } finally {
+      if (activeReads.current.get(key) === requestId) activeReads.current.delete(key);
     }
-    const next = Object.fromEntries(Object.entries(topicPageStateRef.current).map(([key, state]) => {
-      if (!key.startsWith(prefix)) return [key, state];
-      releaseReadSnapshot(state.snapshotId);
-      return [key, { ...state, snapshotId: undefined, nextCursor: undefined, loading: false, refreshing: false, initialized: false, error: undefined }];
-    }));
-    topicPageStateRef.current = next;
-    setTopicPageState(next);
   }, []);
 
+  const invalidateLists = useCallback((projectKey?: string, dropSearch = false) => {
+    const prefix = projectKey === undefined ? "" : `${projectKey}\u001f`;
+    if (projectKey === undefined) {
+      for (const key of Object.keys(topicLoadSeqRef.current)) topicLoadSeqRef.current[key]++;
+    } else {
+      invalidateProjectTreeTopicLoads(topicLoadSeqRef.current, [projectKey]);
+    }
+    for (const key of activeReads.current.keys()) if (key.startsWith(prefix)) cancelTopicRead(key);
+    for (const records of [topicLoadPendingRef.current, topicRevisionRef.current, topicCompletePageRef.current, topicLoadErrorRef.current]) {
+      for (const key of Object.keys(records)) if (key.startsWith(prefix)) delete records[key];
+    }
+    const next = { ...topicPageStateRef.current };
+    for (const [key, state] of Object.entries(next)) {
+      if (!key.startsWith(prefix)) continue;
+      releaseReadSnapshot(state.snapshotId);
+      if (dropSearch && key.endsWith("\u001fsearch")) delete next[key];
+      else next[key] = { itemKeys: state.itemKeys, loading: false, initialized: false };
+    }
+    topicPageStateRef.current = next;
+    setTopicPageState(next);
+  }, [cancelTopicRead]);
+  const invalidateProjectTopicLists = useCallback((projectKey: string) => invalidateLists(projectKey), [invalidateLists]);
+  const invalidateAllTopicLists = useCallback((dropSearch: boolean) => invalidateLists(undefined, dropSearch), [invalidateLists]);
+  const retirePendingProject = useCallback((projectKey: string) => {
+    const prefix = `${projectKey}\u001f`;
+    if (Object.keys(topicLoadPendingRef.current).some(key => key.startsWith(prefix))) {
+      invalidateProjectTopicLists(projectKey);
+    }
+  }, [invalidateProjectTopicLists]);
+
   return {
+    readTopicPage,
+    cancelTopicRead,
+    retirePendingProject,
     topicRevisionRef,
     topicCompletePageRef,
     topicPageState,
@@ -72,5 +112,6 @@ export function useProjectTreeListRuntime() {
     topicRequestLimiterRef,
     topicLoadErrorRef,
     invalidateProjectTopicLists,
+    invalidateAllTopicLists,
   };
 }

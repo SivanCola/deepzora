@@ -2,9 +2,18 @@ import type { TabMeta, WireEvent } from "./types";
 
 type MockTurnIdentity = { turnId: string; runtimeEpoch: string };
 
+// Tabs, sidebar rows and turn events must identify the same formal session.
+// An unbound first-launch surface has neither a topic nor an editable session.
+export function mockTopicIdentity(topicId?: string, path?: string) {
+  const sessionId = path?.startsWith("session-id:") ? path.slice("session-id:".length)
+    : topicId?.replace(/[^a-zA-Z0-9._-]/g, "-");
+  if (!sessionId) return {};
+  return { sessionId, session: { hostId: "local", sessionId }, sessionPath: path || `session-id:${sessionId}`, sessionGeneration: 1 };
+}
+
 export function withMockSessionIdentity(tab: TabMeta | undefined): TabMeta | undefined {
   if (!tab) return undefined;
-  const sessionId = tab.session?.sessionId || tab.sessionId || tab.sessionPath || (tab.topicId ? `mock:${tab.topicId}` : "");
+  const sessionId = tab.session?.sessionId || tab.sessionId || mockTopicIdentity(tab.topicId, tab.sessionPath).sessionId;
   if (!sessionId) return tab;
   return {
     ...tab,

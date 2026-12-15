@@ -89,7 +89,7 @@ func TestBackgroundCloseReadySignalRequiresCurrentReadyState(t *testing.T) {
 	app := NewApp()
 	tray := newDesktopTray()
 	app.mu.Lock()
-	app.tray = tray
+	app.desktopShell.tray = tray
 	app.mu.Unlock()
 
 	if app.waitForTrayReady(0) {
@@ -102,14 +102,14 @@ func TestBackgroundCloseReadySignalRequiresCurrentReadyState(t *testing.T) {
 	}
 
 	app.mu.Lock()
-	app.trayReady = true
+	app.desktopShell.trayReady = true
 	app.mu.Unlock()
 	if !app.waitForTrayReady(0) {
 		t.Fatal("ready state should be accepted after the tray is marked ready")
 	}
 
 	app.mu.Lock()
-	app.trayReady = false
+	app.desktopShell.trayReady = false
 	app.mu.Unlock()
 	if app.waitForTrayReady(0) {
 		t.Fatal("stale ready signal should not count after the tray exits")
@@ -120,13 +120,13 @@ func TestBackgroundCloseWaitsForTrayReadySignal(t *testing.T) {
 	app := NewApp()
 	tray := newDesktopTray()
 	app.mu.Lock()
-	app.tray = tray
+	app.desktopShell.tray = tray
 	app.mu.Unlock()
 
 	go func() {
 		time.Sleep(10 * time.Millisecond)
 		app.mu.Lock()
-		app.trayReady = true
+		app.desktopShell.trayReady = true
 		app.mu.Unlock()
 		tray.markReady()
 	}()

@@ -718,12 +718,14 @@ func contentStoreForSessionDir(dir string) *sessioncontent.Store {
 		if json.Unmarshal(data, &location) == nil && strings.TrimSpace(location.ContentRoot) != "" {
 			candidate := filepath.Clean(filepath.Join(dir, location.ContentRoot))
 			relative, relErr := filepath.Rel(dir, candidate)
-			if relErr == nil && (relative == ".content-v1" || relative == sharedContentRoot) {
-				root = candidate
+			if relErr == nil && relative == ".content-v1" {
+				return sessioncontent.New(candidate)
 			}
 		}
 	}
-	return sessioncontent.New(root)
+	// Losing the manifest during a concurrent purge cannot turn a stale
+	// reader into an unbound writer for the shared catalog.
+	return sessioncontent.NewShared(root, dir)
 }
 
 func logPathForManifest(dir string, _ Manifest) string { return filepath.Join(dir, currentLogName) }

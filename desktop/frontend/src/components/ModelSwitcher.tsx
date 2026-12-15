@@ -126,7 +126,6 @@ export function ModelSwitcher({
     if (open) {
       setQuery("");
       void loadModels();
-      window.requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [loadModels, open]);
 
@@ -273,6 +272,7 @@ export function ModelSwitcher({
       <AnchoredPopover
         open={open && !disabled}
         anchorRef={triggerRef}
+        initialFocusRef={inputRef}
         onClose={() => setOpen(false)}
         className={`modelsw__menu modelsw__menu--portal${composerMenu ? " composer-menu-surface" : ""}`}
         style={composerMenu ? undefined : { minWidth: Math.max(triggerWidth || 200, 200), maxWidth: "min(90vw, 480px)" }}

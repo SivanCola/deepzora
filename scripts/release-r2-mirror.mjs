@@ -7,11 +7,11 @@ import { createReadStream } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { desktopAssets, desktopName, verifyNamedDownloads, publicDesktopAssets } from "./desktop-downloads.mjs";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
+import { desktopName, publicDesktopAssets } from "./desktop-downloads.mjs";
+import { repository, publicAssets, releaseFile, verifiedDesktopFiles, hasCLIDistribution } from "./desktop-release-files.mjs";
 import { validateRelease, validatePointer } from "../website/release.mjs";
 
-const repository = "SivanCola/deepzora";
 const publicBase = "https://downloads.deepzora.app";
 const immutableCache = "public, max-age=31536000, immutable";
 const cliNames = ["darwin-amd64.tar.gz", "darwin-arm64.tar.gz", "linux-amd64.tar.gz", "linux-arm64.tar.gz", "windows-amd64.zip", "windows-arm64.zip"].map(name => `deepzora-${name}`);
@@ -21,54 +21,37 @@ export function stableVersion(value) {
   return value.replace(/^v/, "");
 }
 
-function releaseAssets(release, tag) {
-  if (release.tag_name !== tag || release.draft !== false || release.prerelease !== false || !Array.isArray(release.assets)) throw new Error(`Not a public stable release: ${tag}`);
-  const assets = new Map();
-  for (const asset of release.assets) {
-    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(asset.name) || assets.has(asset.name)) throw new Error(`Unsafe or duplicate asset in ${tag}`);
-    assets.set(asset.name, asset);
-  }
-  return assets;
-}
-
-export function buildMirrorPlan(value, desktopRelease, cliRelease, manifest, checksums) {
-  const version = stableVersion(value);
-  const desktopTag = `desktop-v${version}`;
-  const cliTag = `v${version}`;
-  const desktop = releaseAssets(desktopRelease, desktopTag);
-  const cli = releaseAssets(cliRelease, cliTag);
-  if (manifest.version !== cliTag) throw new Error("Desktop manifest version mismatch");
-  verifyNamedDownloads(manifest);
-  const result = [];
-  function add(assets, tag, name, expected) {
-    const asset = assets.get(name);
-    if (!asset || !/^sha256:[a-f0-9]{64}$/.test(asset.digest) || !Number.isSafeInteger(asset.size) || asset.size <= 0 || asset.size > 5 * 1024 ** 3) throw new Error(`Missing asset, digest, or supported size: ${name}`);
-    const sha256 = asset.digest.slice(7);
-    const source = `https://github.com/${repository}/releases/download/${tag}/${name}`;
-    if (asset.browser_download_url !== source) throw new Error(`Unexpected source URL: ${name}`);
-    if (expected && (expected.sha256 !== sha256 || expected.size !== asset.size || expected.url !== source || expected.sig !== `${source}.minisig`)) throw new Error(`Manifest integrity mismatch: ${name}`);
-    const key = `${tag.startsWith("desktop-") ? "desktop" : "cli"}/${tag}/${name}`;
-    result.push({ name, tag, key, source, url: `${publicBase}/${key}`, size: asset.size, sha256 });
-  }
-  for (const spec of desktopAssets) {
-    const name = desktopName(version, spec);
-    add(desktop, desktopTag, name, manifest.downloads[name]);
-    add(desktop, desktopTag, `${name}.minisig`);
-  }
-  add(desktop, desktopTag, "latest.json");
+// Historical mirror.json and index.html are immutable too. Backfills up to
+// 0.0.10 must reproduce those exact bytes, including the old archive list.
+function cliArchives(version, cli) {
+  if (!cli) throw new Error("Missing CLI release and checksums");
+  const tag = `v${version}`;
+  const assets = publicAssets(cli.release, tag);
   const sums = new Map();
-  for (const line of checksums.trim().split(/\r?\n/)) {
+  for (const line of cli.checksums.trim().split(/\r?\n/)) {
     const match = /^([a-f0-9]{64}) {2}(deepzora-[A-Za-z0-9.-]+)$/.exec(line);
     if (!match || sums.has(match[2])) throw new Error("Invalid or duplicate CLI checksum");
     sums.set(match[2], match[1]);
   }
   if (sums.size !== cliNames.length) throw new Error("Unexpected CLI checksum matrix");
-  for (const name of cliNames) {
-    add(cli, cliTag, name);
-    if (sums.get(name) !== result.at(-1).sha256) throw new Error(`CLI checksum mismatch: ${name}`);
-  }
-  add(cli, cliTag, "SHA256SUMS");
-  return { schema: 1, version, repository, publicBase, files: result };
+  const files = cliNames.map(name => {
+    const file = releaseFile(assets, tag, name);
+    if (sums.get(name) !== file.sha256) throw new Error(`CLI checksum mismatch: ${name}`);
+    return file;
+  });
+  return [...files, releaseFile(assets, tag, "SHA256SUMS")];
+}
+
+export function buildMirrorPlan(value, desktopRelease, manifestBytes, cli) {
+  const version = stableVersion(value);
+  const verified = verifiedDesktopFiles(version, desktopRelease, manifestBytes);
+  if (hasCLIDistribution(version)) verified.push(...cliArchives(version, cli));
+  else if (cli) throw new Error("Unexpected CLI archives on a Desktop-only release");
+  const files = verified.map(({ name, tag, source, size, sha256 }) => {
+    const key = `${tag.startsWith("desktop-") ? "desktop" : "cli"}/${tag}/${name}`;
+    return { name, tag, key, source, url: `${publicBase}/${key}`, size, sha256 };
+  });
+  return { schema: 1, version, repository, publicBase, files };
 }
 
 export function indexShouldAdvance(current, requested) {
@@ -89,11 +72,12 @@ export function renderIndex(plan) {
     const file = plan.files.find(item => item.name === name);
     return `<tr><td>${spec.labelZh}<br><small>${spec.labelEn}</small></td><td>${spec.purposeZh}</td><td><a href="${file.url}">加速下载 / Download</a> · <a href="${file.source}">GitHub</a><br><small>${(file.size / 1024 ** 2).toFixed(1)} MiB</small></td></tr>`;
   }).join("\n");
+  const archiveLinks = hasCLIDistribution(plan.version) ? `<p>CLI: ${cliNames.map(name => `<a href="${publicBase}/cli/v${plan.version}/${name}">${name}</a>`).join(" · ")}</p>` : "";
   return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deepzora ${plan.version} Downloads</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:1040px;margin:48px auto;padding:0 24px;color:#242424;background:#faf9f6}h1{line-height:1.2}a{color:#a44612}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:16px 12px;border-bottom:1px solid #ddd}small{color:#666}footer{margin-top:32px}@media(max-width:600px){body{margin:24px auto;padding:0 12px}td,th{padding:12px 6px;font-size:14px}}</style>
 <h1>Deepzora ${plan.version}</h1><p>桌面版下载 · Desktop downloads</p><p>Mac M 系列选择 Apple Silicon；常见 Intel / AMD Windows 电脑选择 x64。<br>Choose Apple Silicon for M-series Macs; x64 for most Intel / AMD Windows PCs.</p>
 <table><thead><tr><th>系统 / System</th><th>用途 / Package</th><th>下载 / Download</th></tr></thead><tbody>${rows}</tbody></table>
-<footer><a href="${publicBase}/desktop/desktop-v${plan.version}/SHA256SUMS">SHA-256 checksums</a> · <a href="https://github.com/${repository}/releases/tag/desktop-v${plan.version}">发布说明 / Release notes</a><p>Mac 常规安装请选择 DMG。签名状态和安装说明以正式发布说明为准。</p><p>CLI: ${cliNames.map(name => `<a href="${publicBase}/cli/v${plan.version}/${name}">${name}</a>`).join(" · ")}</p></footer></html>\n`;
+<footer><a href="${publicBase}/desktop/desktop-v${plan.version}/SHA256SUMS">SHA-256 checksums</a> · <a href="https://github.com/${repository}/releases/tag/desktop-v${plan.version}">发布说明 / Release notes</a><p>Mac 常规安装请选择 DMG。签名状态和安装说明以正式发布说明为准。</p>${archiveLinks}</footer></html>\n`;
 }
 
 async function command(program, args) {
@@ -153,23 +137,29 @@ export async function mirrorRelease(value, env = process.env) {
     await rm(downloaded);
     if (observed.sha256 !== file.sha256 || observed.size !== file.size) throw new Error(`Public mirror integrity mismatch: ${file.key}`);
   }
+  async function readRelease(tag, name) {
+    const release = await github(tag);
+    const ref = JSON.parse(await command("gh", ["api", `repos/${repository}/git/ref/tags/${tag}`])).object;
+    if (ref.type !== "commit" || !/^[a-f0-9]{40}$/.test(ref.sha)) throw new Error(`Invalid release tag: ${tag}`);
+    const file = releaseFile(publicAssets(release, tag), tag, name);
+    if (file.size > 1024 * 1024) throw new Error(`Oversized ${name}`);
+    const local = path.join(directory, `${tag}-${name}`);
+    await download(file.source, local);
+    const digest = await hashes(local);
+    if (file.sha256 !== digest.sha256 || file.size !== digest.size) throw new Error(`Release metadata digest mismatch: ${name}`);
+    return { release, sha: ref.sha, bytes: await readFile(local) };
+  }
   try {
-    const [desktop, cli] = await Promise.all([github(`desktop-v${version}`), github(`v${version}`)]);
-    // Require the immutable CLI and Desktop tags to name the same source commit.
-    const refs = await Promise.all([`desktop-v${version}`, `v${version}`].map(async tag => JSON.parse(await command("gh", ["api", `repos/${repository}/git/ref/tags/${tag}`])).object));
-    if (refs.some(ref => ref.type !== "commit" || !/^[a-f0-9]{40}$/.test(ref.sha)) || refs[0].sha !== refs[1].sha) throw new Error("CLI and Desktop release tags do not identify one immutable source commit");
-    for (const [release, tag, name] of [[desktop, `desktop-v${version}`, "latest.json"], [cli, `v${version}`, "SHA256SUMS"]]) {
-      const asset = releaseAssets(release, tag).get(name);
-      if (!asset || asset.size > 1024 * 1024) throw new Error(`Missing or oversized ${name}`);
-      const url = `https://github.com/${repository}/releases/download/${tag}/${name}`;
-      if (asset.browser_download_url !== url) throw new Error(`Unexpected metadata source: ${name}`);
-      const local = path.join(directory, name);
-      await download(url, local);
-      const digest = await hashes(local);
-      if (asset.digest !== `sha256:${digest.sha256}` || asset.size !== digest.size) throw new Error(`Release metadata digest mismatch: ${name}`);
+    const desktop = await readRelease(`desktop-v${version}`, "latest.json");
+    let cli;
+    if (hasCLIDistribution(version)) {
+      const archive = await readRelease(`v${version}`, "SHA256SUMS");
+      if (desktop.sha !== archive.sha) throw new Error("CLI archives differ from the Desktop source commit");
+      cli = { release: archive.release, checksums: archive.bytes.toString("utf8") };
     }
-    const plan = buildMirrorPlan(version, desktop, cli, JSON.parse(await readFile(path.join(directory, "latest.json"), "utf8")), await readFile(path.join(directory, "SHA256SUMS"), "utf8"));
-    plan.sourceSHA = refs[0].sha;
+    const plan = buildMirrorPlan(version, desktop.release, desktop.bytes, cli);
+    plan.sourceSHA = desktop.sha;
+    validateRelease(plan);
     console.log(`Verified release ${version}: ${plan.files.length} files, source ${plan.sourceSHA}`);
     // Verify all source files before making any R2 writes. Valid cached local
     // files allow interrupted backfills to resume without another GitHub fetch.
@@ -235,7 +225,6 @@ export async function mirrorRelease(value, env = process.env) {
     } else console.log(`Preserved newer App update pointer ${currentUpdater.Metadata.version}`);
     // This pointer is the website's sole production release source. Advance it
     // only after the complete immutable mirror AND the download index pass.
-    validateRelease(plan);
     const inventory = files.find(file => file.name === "mirror.json");
     const pointer = validatePointer({ schema: 1, version, sourceSHA: plan.sourceSHA, inventory: { url: inventory.url, size: inventory.size, sha256: inventory.sha256 } });
     const pointerLocal = path.join(directory, "website-latest.json");
@@ -263,6 +252,6 @@ export async function mirrorRelease(value, env = process.env) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isReleaseEntrypoint(import.meta)) {
   mirrorRelease(process.argv[2]).catch(error => { console.error(error.message); process.exitCode = 1; });
 }
