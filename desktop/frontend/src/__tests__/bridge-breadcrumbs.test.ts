@@ -2,6 +2,7 @@
 
 import { snapshotBreadcrumbs } from "../lib/breadcrumbs";
 import { app } from "../lib/bridge";
+import { traceBridgeCall } from "../lib/bridgeDiagnostics";
 import { installDesktopHostStub } from "./desktopHostStub";
 
 let passed = 0;
@@ -71,12 +72,25 @@ const bridgeErrors = newBreadcrumbMessages(errorStart, "bridge.error");
 ok(errorBridge.includes("update CheckUpdate"), "records bridge start breadcrumb before failed calls");
 ok(bridgeErrors.includes("CheckUpdate ms=25"), "records bridge failure timing breadcrumbs");
 
+const sample = "fixture-value-never-log";
+const failure = new Error(sample);
+const before = snapshotBreadcrumbs().length;
+ok(traceBridgeCall("SaveProviderWithKey", () => sample) === sample, "synchronous results pass through");
+for (const invoke of [() => { throw failure; }, async () => { throw failure; }]) {
+  let caught: unknown;
+  try { await traceBridgeCall("SaveProviderWithKey", invoke); } catch (error) { caught=error; }
+  ok(caught === failure, "native errors preserve their identities");
+}
+ok(newBreadcrumbMessages(before,"bridge.error").length === 2 && !JSON.stringify(snapshotBreadcrumbs()).includes(sample),
+  "diagnostics retain timing without provider keys, responses or error details");
+
 desktopStub.uninstall();
 if (previousPerformance) {
   (globalThis as Record<string, unknown>).performance = previousPerformance;
 } else {
   delete (globalThis as { performance?: Performance }).performance;
 }
+if (failed) process.exitCode = 1;
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

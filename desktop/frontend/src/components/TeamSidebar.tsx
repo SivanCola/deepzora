@@ -21,10 +21,24 @@ export function TeamSidebar({activeSessionPath,activeGroup,onOpenAgent,onOpenGro
   },[activityNodes,activeGroup,activeSessionPath,markNodeRead]);
   const members=[...(view?.roster.agents??[])].filter(a=>!a.hidden).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
   const groups=[...(view?.roster.groups??[])].filter(g=>!g.hidden&&!g.archived).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
+  const empty = view?.writable && !error && !view.roster.agents.length && !view.roster.groups.length && !view.roster.retiredGroups.length;
+  const waiting = !expanded && view?.seats.some(seat => seat.work.pendingPrompt && (seat.groupId
+    ? groups.some(group => group.id === seat.groupId)
+    : members.some(member => member.id === seat.agentId)));
   return <section className="team-sidebar" aria-label={t("settings.tab.team")}>
-    <div className="team-sidebar__heading"><button type="button" onClick={()=>setExpanded(value=>!value)} aria-expanded={expanded}>{expanded?<ChevronDown size={14}/>:<ChevronRight size={14}/>}<Users size={15}/><span>{t("settings.tab.team")}</span></button>
+    <div className="team-sidebar__heading">
+      {empty ? <>
+        <span className="team-sidebar__label"><Users size={15} aria-hidden="true"/>{t("settings.tab.team")}</span>
+        <button className="team-sidebar__empty" type="button" onClick={onCreate ?? onManage}
+          aria-label={`${t("team.newAgent")} · ${t("settings.tab.team")}`} title={t("team.empty")}>
+          <Plus size={14} aria-hidden="true"/>{t("team.newAgent")}
+        </button>
+      </> : <button type="button" onClick={()=>setExpanded(value=>!value)} aria-expanded={expanded}>
+        {expanded?<ChevronDown size={14}/>:<ChevronRight size={14}/>}<Users size={15}/><span>{t("settings.tab.team")}</span>
+        {!expanded && waiting && <small>{t("team.approval")}</small>}
+      </button>}
       <button type="button" aria-label={t("team.manage")} onClick={onManage}><Settings size={14}/></button></div>
-    {expanded&&<div className="team-sidebar__list">
+    {!empty && expanded&&<div className="team-sidebar__list">
       {error&&<div role="alert"><ErrorMessage error={error}/><button type="button" onClick={()=>void reload()}>{t("common.retry")}</button></div>}
       {loading&&!view&&<span role="status">{t("settings.loading")}</span>}
       {view&&!members.length&&!groups.length&&<button className="team-sidebar__empty" type="button"

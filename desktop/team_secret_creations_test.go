@@ -47,7 +47,7 @@ func TestTeamSecretCreationRecoveryUsesCommittedBook(t *testing.T) {
 	for _, outcome := range []string{"unpublished", "publish_failed", "committed", "retired", "pending_deletion", "unknown", "corrupt"} {
 		t.Run(outcome, func(t *testing.T) {
 			store := teamroster.Store{Dir: t.TempDir()}
-			slots := config.TeamSecretSlots{Dir: t.TempDir()}
+			slots := protectedSlots(t, t.TempDir())
 			var slot string
 			_, err := store.MutateTeamSecrets(t.Context(), 0, "create-slot-intent", "digest", func(book *teamroster.TeamSecretBook) error {
 				var err error

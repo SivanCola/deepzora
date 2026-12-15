@@ -8,6 +8,13 @@ const states = new Map<string, QueueDraftState>();
 const listeners = new Set<() => void>();
 const storageKey = (scope: string) => `deepzora.inbox-edit.v1:${scope}`;
 
+function matchesSession(scope: string, pendingKey: string): boolean {
+  try {
+    const parts: unknown = JSON.parse(scope);
+    return Array.isArray(parts) && parts.length === 2 && parts[1] === pendingKey;
+  } catch { return false; }
+}
+
 // Separate from the main composer draft: switching tasks or closing the edit
 // view cannot overwrite either piece of user input. No requests are replayed.
 export const inboxQueueDrafts = {
@@ -29,5 +36,27 @@ export const inboxQueueDrafts = {
     states.set(scope, state);
     try { sessionStorage.setItem(storageKey(scope), JSON.stringify(state)); } catch { /* Keep the live draft. */ }
     listeners.forEach(fn => fn());
+  },
+  purge(pendingKey: string) {
+    if (!pendingKey) return;
+    let changed = false;
+    for (const scope of states.keys()) {
+      if (matchesSession(scope, pendingKey)) {
+        states.delete(scope);
+        changed = true;
+      }
+    }
+    // Closed tabs may still have an edit in sessionStorage. Match the
+    // canonical key in the scope tuple, never a substring of the text.
+    const prefix = storageKey("");
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const key = sessionStorage.key(i);
+        if (key?.startsWith(prefix) && matchesSession(key.slice(prefix.length), pendingKey)) {
+          sessionStorage.removeItem(key);
+        }
+      }
+    } catch { /* Storage is unavailable in some hosts. */ }
+    if (changed) listeners.forEach(fn => fn());
   },
 };

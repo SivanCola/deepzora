@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { ProviderAccessGroup } from "./SettingsPanel";
+import type { ProviderAccessGroup } from "./providerSettingsValues";
 import type { ProviderPresetView } from "../lib/types";
 import { catalogForPreset } from "../lib/providerCatalog";
 import { providerBrandIcons } from "../lib/providerBrandIcons";

@@ -7,11 +7,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
 	"sync"
 
+	"deepzora/internal/sqlitepurge"
 	"deepzora/internal/sqliteuri"
 
 	_ "modernc.org/sqlite"
@@ -52,16 +54,25 @@ func (s *Store) PurgeComposer(ctx context.Context, key string) error {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
-	if _, err = tx.ExecContext(ctx, `DELETE FROM records WHERE kind='composer' AND key=?`, key); err != nil {
+	// A submitted editor can have older copies in both SQLite pages and
+	// the live WAL. Do not acknowledge the purge until both are retired.
+	if err = sqlitepurge.Enable(ctx, tx); err != nil {
 		return err
 	}
-	if _, err = tx.ExecContext(ctx, `DELETE FROM conflicts WHERE kind='composer' AND key=?`, key); err != nil {
+	const match = ` WHERE (kind='composer' AND key=?) OR
+		(kind='submission' AND instr(key,?)=1)`
+	for _, stmt := range []string{"DELETE FROM records" + match, "DELETE FROM conflicts" + match} {
+		if _, err = tx.ExecContext(ctx, stmt, key, key+"/"); err != nil {
+			return err
+		}
+	}
+	if err = tx.Commit(); err != nil {
 		return err
 	}
-	if _, err = tx.ExecContext(ctx, `DELETE FROM records WHERE kind='submission' AND substr(key,1,?)=?`, len(key)+1, key+"/"); err != nil {
+	if err := sqlitepurge.CompactLegacy(ctx, s.db, nil); err != nil {
 		return err
 	}
-	return tx.Commit()
+	return sqlitepurge.Checkpoint(ctx, s.db)
 }
 
 func (s *Store) open() error {
@@ -74,7 +85,7 @@ func (s *Store) open() error {
 	if err := os.MkdirAll(filepath.Dir(s.path), 0700); err != nil {
 		return err
 	}
-	dsn, err := sqliteuri.Disk(s.path, nil)
+	dsn, err := sqliteuri.Disk(s.path, url.Values{"_pragma": {"secure_delete(ON)", "busy_timeout(5000)"}})
 	if err != nil {
 		return err
 	}
@@ -129,6 +140,9 @@ func (s *Store) open() error {
 			if _, err = tx.Exec(statement); err != nil {
 				return err
 			}
+		}
+		if err = sqlitepurge.MarkClean(context.Background(), tx); err != nil {
+			return err
 		}
 		if err = tx.Commit(); err != nil {
 			return err

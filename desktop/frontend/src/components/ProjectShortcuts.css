@@ -1,0 +1,77 @@
+.project-shortcuts {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 32px;
+  max-height: min(50%, 280px);
+  margin: 0 4px 4px;
+  color: var(--fg-dim);
+  font-size: 13px;
+}
+.project-shortcuts__buttons { display: flex; flex: none; gap: 4px; }
+.project-shortcuts button,
+.project-shortcuts select {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 32px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  color: inherit;
+  font: inherit;
+  gap: 6px;
+  text-align: start;
+  background: transparent;
+  cursor: pointer;
+}
+.project-shortcuts__buttons button { flex: 1 1 0; white-space: nowrap; }
+.project-shortcuts__buttons button:last-child { flex-grow: 1.25; }
+.project-shortcuts button:hover,
+.project-shortcuts select:hover,
+.project-shortcuts button[aria-expanded="true"] {
+  color: var(--fg);
+  background: var(--sidebar-hover);
+}
+.project-shortcuts :is(button, select):focus-visible,
+.team-sidebar :is(button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.project-shortcuts__buttons strong {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--fg);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.project-shortcuts__panel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 4px;
+  padding-block: 4px;
+  border-block: 1px solid var(--border-soft);
+}
+.project-shortcuts__panel p,
+.project-shortcuts__heading { margin: 4px 8px; font-size: 12px; overflow-wrap: anywhere; }
+.project-shortcuts__heading { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.project-shortcuts__panel select { font-size: 12px; }
+.project-shortcuts__panel .project-shortcuts__item { color: var(--fg); }
+.project-shortcuts__item[aria-current="page"] { background: var(--sidebar-active); }
+.project-shortcuts__item > span,
+.project-shortcuts__item small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-shortcuts__item > span { flex: 1; min-width: 0; }
+.project-shortcuts__item small { color: var(--fg-dim); font-size: 11px; }
+.project-shortcuts__item > small { max-width: 50%; }
+.sidebar--workbench .project-tree__folder--active .project-tree__folder-main[aria-current] .project-tree__folder-label {
+  color: var(--fg);
+  font-weight: 650;
+}
+.sidebar--workbench .project-tree__folder--active .project-tree__folder-main[aria-current] .project-tree__folder-icon {
+  color: var(--project-accent, var(--accent));
+}

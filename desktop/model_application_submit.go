@@ -42,7 +42,7 @@ func (a *App) startModelApplicationTurn(tabID, submissionID string, req control.
 	}
 	prepared, err := c.PrepareSubmission(a.reqCtx(), req)
 	if err != nil {
-		return TurnStartView{}, a.submissionAdmissionError(tabID, req, err)
+		return TurnStartView{}, a.submissionAdmissionError(tabID, req, inboxBridgeError(err))
 	}
 	setup := func() error {
 		if req.Goal != "" {

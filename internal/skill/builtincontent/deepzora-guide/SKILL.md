@@ -7,8 +7,10 @@ runAs: inline
 # Deepzora teams and capability diagnostics
 
 For a Team setup or delegation request, read the Team reference below first.
-Start in a Team member's conversation with `list_agents`. The capabilities
-doctor does not inspect the team roster.
+Use `list_agents` in a Team member’s conversation if available. In ordinary
+sessions, direct the user to Settings → Team. For a read-only check of
+the local roster, use `deepzora team list --json`. The capability report
+does not inspect the roster.
 
 For a loading or configuration problem, start with the relevant section of
 `deepzora doctor capabilities --json`. This static report starts no MCP

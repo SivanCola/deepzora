@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { packageNames as packages } from "../npm/trusted-publishing.mjs";
-import { compareDistTagVersions } from "../npm/publish.mjs";
+import { compareDistTagVersions, isMissingDistTag } from "../npm/publish.mjs";
 
 const version = process.argv[2];
 const expectedSha = process.env.EXPECTED_SHA || "";
@@ -50,6 +50,7 @@ function removeStagingTag(name) {
     const detail = [error?.message, error?.stdout, error?.stderr]
       .filter(Boolean)
       .join("\n");
+    if (isMissingDistTag(detail, name, stagingTag)) return;
     if (!/\bE403\b|\b403 Forbidden\b/.test(detail)) throw error;
     console.warn(
       `npm refused cleanup of ${name} dist-tag ${stagingTag} with E403; official aliases are already verified`,

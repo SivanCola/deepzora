@@ -19,6 +19,10 @@ try {
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/?mock=demo&bench=1`);
   await page.locator("#composer-input").waitFor();
   await newSessionButton(page).click();
+  const options = page.getByRole("button", { name: "Session options", exact: true });
+  await options.waitFor();
+  assert.equal(await options.getAttribute("aria-expanded"), "false");
+  await options.press("Enter");
   const picker = page.getByRole("button", { name: "Agent preset: Default", exact: true });
   await picker.focus();
   await picker.press("ArrowDown");
@@ -92,6 +96,8 @@ try {
   assert.equal(await page.locator('[aria-label="Custom icon"] img').getAttribute("src"), stored, "copy retains embedded image");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.locator("#management-back").click();
+  await options.waitFor();
+  if (await options.getAttribute("aria-expanded") === "false") await options.click();
   await picker.click();
   const option = page.getByRole("menuitemradio", { name: /Custom avatar/u });
   assert.equal(await option.locator("img").getAttribute("src"), stored, "picker and list use the same persisted image");
@@ -99,6 +105,11 @@ try {
   await page.getByRole("button", { name: "Agent preset: Custom avatar", exact: true }).waitFor();
   console.log("PASS saved image renders in the composer picker");
   assert.equal(await page.locator(".agent-preset-choice .composer-choice img").getAttribute("src"), stored);
+  await page.getByRole("button", { name: "Agent preset: Custom avatar", exact: true }).press("Escape");
+  assert.equal(await options.getAttribute("aria-expanded"), "false");
+  assert.match(await options.getAttribute("aria-description"), /Custom avatar/u);
+  assert.equal(await options.evaluate(el => document.activeElement === el), true);
+  await options.click();
   await page.getByRole("button", { name: "Agent preset: Custom avatar", exact: true }).click();
   await page.getByRole("menuitem", { name: "New agent preset…", exact: true }).click();
   await editor.waitFor();

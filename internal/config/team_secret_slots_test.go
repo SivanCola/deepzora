@@ -8,7 +8,7 @@ import (
 )
 
 func TestTeamSecretSlotsNeverExportOrMutatePriorValues(t *testing.T) {
-	s := TeamSecretSlots{Dir: filepath.Join(t.TempDir(), "slots")}
+	s := protectedTestSlots(t)
 	t.Setenv("DEEPZORA_SECRET_TEST", "host-value")
 	first, err := s.Save(t.Context(), "first-private-value")
 	if err != nil {
@@ -40,7 +40,7 @@ func TestTeamSecretSlotsNeverExportOrMutatePriorValues(t *testing.T) {
 }
 
 func TestTeamSecretSlotRemovalRejectsUnownedNamesAndIsRetryable(t *testing.T) {
-	s := TeamSecretSlots{Dir: t.TempDir()}
+	s := protectedTestSlots(t)
 	slot, err := s.Save(t.Context(), "removal-value")
 	if err != nil {
 		t.Fatal(err)
@@ -62,7 +62,7 @@ func TestTeamSecretSlotRemovalRejectsUnownedNamesAndIsRetryable(t *testing.T) {
 }
 
 func TestPendingTeamSecretRecoveryDoesNotSweepUntrackedSlots(t *testing.T) {
-	s := TeamSecretSlots{Dir: t.TempDir()}
+	s := protectedTestSlots(t)
 	intents := filepath.Join(t.TempDir(), "intents")
 	untracked, err := s.Save(t.Context(), "legacy-untracked-value")
 	if err != nil {
@@ -88,7 +88,7 @@ func TestPendingTeamSecretRecoveryDoesNotSweepUntrackedSlots(t *testing.T) {
 }
 
 func TestTeamSecretIntentFailurePreventsPlaintextWrite(t *testing.T) {
-	s := TeamSecretSlots{Dir: t.TempDir()}
+	s := protectedTestSlots(t)
 	intents := filepath.Join(t.TempDir(), "intents")
 	if err := os.WriteFile(intents, []byte("not a directory"), 0600); err != nil {
 		t.Fatal(err)
@@ -96,7 +96,7 @@ func TestTeamSecretIntentFailurePreventsPlaintextWrite(t *testing.T) {
 	if _, err := s.SaveWithIntent(t.Context(), "never-publish-value", intents); err == nil {
 		t.Fatal("published without an intent")
 	}
-	entries, err := os.ReadDir(s.Dir)
+	entries, err := filepath.Glob(filepath.Join(s.Dir, "t?-*"))
 	if err != nil || len(entries) != 0 {
 		t.Fatalf("plaintext written after journal failure: %v %v", entries, err)
 	}

@@ -777,15 +777,17 @@ func (m *chatTUI) resetSubmittedInputRecall() {
 // delta < 0 means ↑ (older), delta > 0 means ↓ (newer). Returns true if the
 // input was updated. Bodies are loaded by ID only for the selected row.
 func (m *chatTUI) navigateQueue(delta int) bool {
-	items := m.inboxPreviews()
+	// Ordinary cursor movement must not open a sidecar when the shelf is
+	// empty. A real queue selection still reads the authoritative item.
+	if m.queueEditCursor < 0 && (delta > 0 || m.inboxDisplay().Count == 0) {
+		return false
+	}
+	items := m.inboxSnap().Items
 	if len(items) == 0 {
 		return false
 	}
 	cursor := m.queueEditCursor
 	if cursor < 0 {
-		if delta > 0 {
-			return false // already at "new draft" — nothing newer
-		}
 		// First ↑: save the current draft and jump to the last queued item.
 		m.queueEditDraft = m.input.Value()
 		cursor = len(items) - 1
@@ -829,17 +831,17 @@ func (m *chatTUI) resetQueueNavigation() {
 // renderQueueIndicator renders up to three bounded inbox previews above the
 // input when instructions are queued. Full bodies are never materialised here.
 func (m chatTUI) renderQueueIndicator() string {
-	items := m.inboxPreviews()
-	if len(items) == 0 {
+	queue := m.inboxDisplay()
+	if queue.Count == 0 {
 		return ""
 	}
 	queueStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("240")) // dim grey
 	highlightStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("250"))
 	var lines []string
 	// Ordinary status: at most three rows; full list via /queue.
-	limit := min(len(items), 3)
+	limit := min(queue.Count, len(queue.Head))
 	for i := range limit {
-		it := items[i]
+		it := queue.Head[i]
 		preview := it.Preview
 		if preview == "" {
 			preview = "(empty)"
@@ -850,7 +852,7 @@ func (m chatTUI) renderQueueIndicator() string {
 		}
 		cursor := " "
 		style := queueStyle
-		if m.queueEditCursor == i || m.inboxSelectedID == it.ID {
+		if m.inboxSelectedID == it.ID || (m.inboxSelectedID == "" && m.queueEditCursor == i) {
 			cursor = "▸"
 			style = highlightStyle
 		}
@@ -863,12 +865,12 @@ func (m chatTUI) renderQueueIndicator() string {
 		case sessioninbox.StateRunning, sessioninbox.StateSteerAccepted, sessioninbox.StateSteerConsumed:
 			mark = " …"
 		}
-		lines = append(lines, style.Render(fmt.Sprintf("  %s [%d]%s %s", cursor, it.Pos, mark, preview)))
+		lines = append(lines, style.Render(fmt.Sprintf("  %s [%d]%s %s", cursor, i+1, mark, preview)))
 	}
-	if more := len(items) - limit; more > 0 {
+	if more := queue.Count - limit; more > 0 {
 		lines = append(lines, queueStyle.Render(fmt.Sprintf("  … +%d more (/queue list)", more)))
 	}
-	if m.inboxSnap().Paused {
+	if queue.Paused {
 		lines = append(lines, queueStyle.Render("  ⏸ inbox paused (space to resume)"))
 	}
 	return strings.Join(lines, "\n")
@@ -886,6 +888,7 @@ func (m chatTUI) Init() tea.Cmd {
 	return tea.Batch(
 		textarea.Blink, forceSyncOutputCmd(),
 		waitForAgentEvent(m.eventCh), fetchBalance(m.ctrl),
+		refreshInboxDisplay(m.ctrl),
 		m.runStatusline(), // nil (no-op) unless a custom status line is configured
 		m.refreshGitStatus(),
 	)
@@ -899,7 +902,8 @@ func (m chatTUI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// Confirm booting → idle on the first Update. User input (keys/mouse/focus)
 	// must NOT refresh the active-turn heartbeat; only elapsedTick and work
 	// events do, so interaction cannot mask a stuck event loop (#7809).
-	if m.diagnostics != nil {
+	// A shutdown request alone does not prove the boot sequence recovered.
+	if _, stopping := msg.(tuiShutdownMsg); m.diagnostics != nil && !stopping {
 		m.diagnostics.NoteBooted()
 	}
 	logFirstFrame := false
@@ -1438,7 +1442,7 @@ func (m chatTUI) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, finalize(m, cmds)
 			}
 		case " ":
-			if m.inboxQueuedCount() > 0 && m.input.Value() == "" {
+			if m.input.Value() == "" && m.inboxDisplay().Count > 0 {
 				m.toggleInboxPaused()
 				return m, finalize(m, cmds)
 			}
@@ -1700,14 +1704,14 @@ func (m chatTUI) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					return m, finalize(m, cmds)
 				}
 				body := m.expandPastedBlocks(line)
-				items := m.inboxPreviews()
-				if m.queueEditCursor >= 0 && m.queueEditCursor < len(items) {
-					id := items[m.queueEditCursor].ID
+				// The queue may have changed while editing. Never overwrite a
+				// different item that now happens to occupy the selected slot.
+				if id := m.inboxSelectedID; m.queueEditCursor >= 0 && id != "" {
 					if _, err := m.ctrl.UpdateInboxItem(id, body, body, body); err != nil {
 						m.notice("queue update: " + err.Error())
 						return m, finalize(m, cmds)
 					}
-					m.notice(fmt.Sprintf("queue [%d] updated", m.queueEditCursor+1))
+					m.notice("queue #" + shortID(id) + " updated")
 					m.resetQueueNavigation()
 				} else {
 					rec, err := m.enqueueFollowup(body, body)
@@ -1859,6 +1863,9 @@ func (m chatTUI) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case gitStatusMsg:
 		m.gitStatus = msg.status
+
+	case inboxDisplayRefreshed:
+		cmds = append(cmds, refreshInboxDisplay(m.ctrl))
 
 	case tuiShutdownMsg:
 		return m.shutdownAndQuit(msg)

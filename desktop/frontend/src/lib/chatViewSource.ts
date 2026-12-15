@@ -12,7 +12,8 @@ type Listener = () => void;
 type ItemNode = { [K in Item["kind"]]: { kind: K; key: string; turnKey: string; item: Extract<Item, { kind: K }> } }[Item["kind"]];
 export type ChatNode = ItemNode
   | { kind: "reasoning"; key: string; turnKey: string; item: Extract<Item, { kind: "assistant" }> }
-  | { kind: "process"; key: string; turnKey: string; members: readonly string[]; collapsed: boolean; foldable: boolean; toolCallCount: number; messageCount: number; subagentCount: number; failureCount: number }
+  | { kind: "process"; key: string; turnKey: string; members: readonly string[]; collapsed: boolean; foldable: boolean;
+      collapseAt?: string; toolCallCount: number; messageCount: number; subagentCount: number; failureCount: number }
   | { kind: "tail"; key: string; turnKey: string; answerKey?: string; turn?: number; latest: boolean; completionSummary?: WireCompletionSummary; presentedFiles: readonly PresentedFileView[]; modifiedFiles: readonly TurnFileView[] };
 export interface ChatStatus { running: boolean; hydrating: boolean; hasOlder: boolean; loadingOlder: boolean; error?: string; startedAt?: number }
 export interface ChatInput extends ChatStatus {
@@ -234,9 +235,14 @@ export class ChatSource implements ChatViewSource {
       const allCalls = current.items.filter((item): item is Extract<Item, { kind: "tool" }> => item.kind === "tool");
       const calls = allCalls.filter(item => !item.parentId);
       const subagentCount = calls.filter(item => ["task", "read_only_task", "parallel_tasks", "fleet", "subagent"].includes(item.name)).length;
+      const messageCount = current.items.filter(item => item.kind === "assistant" && item !== answer && item.text.trim()).length;
+      // Offer one return control for long disclosures. Interrupted tasks
+      // can continue past the last assistant paragraph, up to the turn tail.
+      const collapseAt = foldable && calls.length + messageCount >= 4
+        ? answer && !hasTrailingWork ? answer.id : `${turnKey}:tail`
+        : undefined;
       add({ kind: "process", key: processKey, turnKey, members: stableMembers, foldable, collapsed: foldable && !(this.choices.get(turnKey) ?? !settled),
-        toolCallCount: calls.length - subagentCount, subagentCount,
-        messageCount: current.items.filter(item => item.kind === "assistant" && item !== answer && item.text.trim()).length,
+        toolCallCount: calls.length - subagentCount, subagentCount, messageCount, collapseAt,
         failureCount: calls.filter(item => (item.status === "error" || item.error) && !declinedTeamTool(item)).length });
       for (const item of current.items) {
         if (item.kind === "assistant") add({ kind: "reasoning", key: `${item.id}:reasoning`, turnKey, item });

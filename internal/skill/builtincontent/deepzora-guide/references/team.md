@@ -3,8 +3,16 @@
 Team members keep their own conversations across tasks. For a one-off task,
 use the session's ordinary delegation tools. Team tools run in a Team member's
 private or group chat. If they are unavailable, guide the user to **Settings →
-Team → Members & groups**. For an empty roster, create the first member there
-and open its private chat. The first member has **Can manage members**.
+Team → Members & groups**. For an empty roster, offer **Use a template** (software
+development, code review, product design or technical research) or create a
+first member and open its private chat. The first member created individually
+has **Can manage members**. A template is a draft until the user
+confirms. Review individual models, permissions, folders and who may manage
+members. Never submit a sample message automatically. In a regular session,
+explain these steps without claiming that member tools are available.
+
+For a walkthrough see the Quick start in `docs/TEAM.md` or `docs/TEAM.zh-CN.md`
+through the bundled product documentation.
 
 ## Set up a team without duplicating work
 
@@ -93,6 +101,9 @@ In the requesting member's private Team chat, call `request_secret` with e.g.
 Use an uppercase name without the environment prefix and a stable 8–128
 character `request_id` for retries of that same request. Wait for the user's
 grant. New members inherit no authorization. Never ask for a value in chat.
+The user chooses system protection or this session only. When a temporary
+value expires, ask for authorization again in the same private chat. Never
+retrieve slot files, export secrets, or attempt to migrate them yourself.
 
 An authorized command must reference the variable directly. For a secret
 named `NAME` use `$env:DEEPZORA_SECRET_NAME` in Windows PowerShell or

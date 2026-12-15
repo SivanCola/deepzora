@@ -15,6 +15,7 @@ window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventLi
 const { createRoot } = await import("react-dom/client");
 const { ProvidersSection, SettingsPanel } = await import("../components/SettingsPanel");
 const { LocaleProvider } = await import("../lib/i18n");
+const { SettingsExperienceProvider } = await import("../components/SettingsExperience");
 const root = createRoot(document.getElementById("root")!);
 const template = { ...mockProviderTemplate({ name: "deepseek-flash", kind: "openai", baseUrl: "https://api.deepseek.com",
   apiKeyEnv: "DEEPSEEK_API_KEY", models: ["deepseek-flash"], default: "deepseek-flash", keySet: true }), builtIn: true, added: false };
@@ -43,12 +44,13 @@ const stub = installDesktopHostStub({
     if (fail) throw new Error("401 invalid key test-draft-value");
   },
 });
+let readbackRevision = "saved";
 function Harness() {
   const [settings, setSettings] = React.useState<SettingsView>(initial);
   const apply = async (operation: () => Promise<unknown>, refreshed?: (view: SettingsView | null) => void) => {
     await operation();
     if (refreshFails) return false;
-    const next = { ...settings, providers: [template, { ...connection, name: "another" }, connection], modelSettingsFingerprint: "saved" };
+    const next = { ...settings, providers: [template, { ...connection, name: "another" }, connection], modelSettingsFingerprint: readbackRevision };
     setSettings(next);
     refreshed?.(next);
     return true;
@@ -138,5 +140,27 @@ try {
   assert.equal(probes.length, attempts, "a missing fresh snapshot must never probe a stale provider");
   assert.match(detail().textContent!, /Saved.*open the connection/i, "persisted change stays saved even if refreshing settings fails");
   assert.ok(!detail().querySelector(".btn--primary"), "an uncertain readback cannot offer to add another connection");
+  refreshFails = false;
+  readbackRevision = "superseded";
+  await paint("concurrent-update");
+  await typeKey();
+  await act(async () => primary().click());
+  assert.equal(probes.length,attempts,"never verify another revision even when the connection name matches");
+  assert.match(detail().textContent!, /Saved.*open the connection/i);
+
+  const focus = (id?: number) => act(async () => root.render(<LocaleProvider><SettingsExperienceProvider>
+    <ProvidersSection s={id ? {...initial,providers:[template,connection]} : initial} busy={false} onboarding
+      focusRequestId={id} focusProvider={id ? connection.name : undefined} apply={async () => false}/>
+  </SettingsExperienceProvider></LocaleProvider>));
+  await focus();
+  await typeKey();
+  await focus(1);
+  await act(async () => document.querySelector<HTMLButtonElement>("[data-keep-editing]")!.click());
+  assert.equal(input().value,"test-draft-value","refusing navigation retains the unsaved catalog key");
+  await focus(2);
+  await act(async () => document.querySelector<HTMLButtonElement>("dialog .btn--danger")!.click());
+  assert.equal(detail(),null,"accepting navigation dismisses the catalog");
+  assert.ok(document.querySelector(".provider-connections__detail"));
+  assert.equal(document.querySelector<HTMLInputElement>('.provider-connections__detail input[type="password"]')?.value,"");
   console.log("PASS explicit save, independent probe, retained input, redaction, retry, double clicks, model choice and runtime status");
 } finally { await act(async () => root.unmount()); stub.uninstall(); dom.window.close(); }

@@ -7,7 +7,7 @@ import type { TabMeta } from "../lib/types";
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const source = (path: string) => readFileSync(resolve(dir, path), "utf8");
-const bridge = source("../lib/bridge.ts");
+const bridge = source("../lib/bridgeBindings.ts");
 const previewSource = source("../lib/browserMock.ts");
 const tree = source("../components/ProjectTree.tsx");
 const badge = source("../components/WorktreeBadge.tsx");

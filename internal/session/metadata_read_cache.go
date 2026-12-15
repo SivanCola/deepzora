@@ -44,6 +44,15 @@ func (c *sessionMetadataReads) get(id string) *sessionMetadataRead {
 	return nil
 }
 
+func (c *sessionMetadataReads) forget(id string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if element := c.entries[id]; element != nil {
+		c.lru.Remove(element)
+		delete(c.entries, id)
+	}
+}
+
 func (c *sessionMetadataReads) put(id string, value *sessionMetadataRead) {
 	c.mu.Lock()
 	defer c.mu.Unlock()

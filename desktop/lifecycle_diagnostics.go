@@ -121,18 +121,18 @@ func prepareDesktopDiagnostics(app *App) {
 	if err != nil {
 		return
 	}
-	app.diagnosticsOwner = true
-	app.diagnosticsOwnerRelease = release
+	app.startupHealth.diagnosticsOwner = true
+	app.startupHealth.diagnosticsOwnerRelease = release
 
 	cfg, err := config.Load()
 	if err != nil {
 		return
 	}
-	app.diagnosticsConfigLoaded = true
+	app.startupHealth.diagnosticsConfigLoaded = true
 	if !cfg.DesktopTelemetry() {
 		return
 	}
-	app.diagnosticsTelemetry = true
+	app.startupHealth.diagnosticsTelemetry = true
 	tracker := newDesktopLifecycleTracker(root, version, channel)
 	if tracker.start() == nil {
 		app.lifecycle.tracker = tracker
@@ -140,36 +140,36 @@ func prepareDesktopDiagnostics(app *App) {
 }
 
 func (a *App) releaseDesktopDiagnosticsOwnership() {
-	if a == nil || a.diagnosticsOwnerRelease == nil {
+	if a == nil || a.startupHealth.diagnosticsOwnerRelease == nil {
 		return
 	}
-	a.diagnosticsOwnerRelease()
-	a.diagnosticsOwnerRelease = nil
-	a.diagnosticsOwner = false
-	a.diagnosticsConfigLoaded = false
-	a.diagnosticsTelemetry = false
+	a.startupHealth.diagnosticsOwnerRelease()
+	a.startupHealth.diagnosticsOwnerRelease = nil
+	a.startupHealth.diagnosticsOwner = false
+	a.startupHealth.diagnosticsConfigLoaded = false
+	a.startupHealth.diagnosticsTelemetry = false
 }
 
 func initializeLifecycleDiagnostics(app *App) {
 	if app == nil {
 		return
 	}
-	if !app.diagnosticsOwner {
+	if !app.startupHealth.diagnosticsOwner {
 		return
 	}
-	if !app.diagnosticsConfigLoaded || version == "dev" {
+	if !app.startupHealth.diagnosticsConfigLoaded || version == "dev" {
 		return
 	}
 	tracker := app.lifecycle.tracker
 	if tracker == nil {
 		tracker = newDesktopLifecycleTracker(config.MemoryUserDir(), version, channel)
 	}
-	enabled := app.diagnosticsTelemetry
+	enabled := app.startupHealth.diagnosticsTelemetry
 	app.lifecycle.previousRuns = tracker.consumePrevious(enabled)
 }
 
 func (a *App) markDesktopHealthy() {
-	a.startupReady.Store(true)
+	a.startupHealth.startupReady.Store(true)
 	a.lifecycle.tracker.markAsync("healthy")
 }
 

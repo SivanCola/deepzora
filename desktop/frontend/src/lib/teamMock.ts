@@ -46,6 +46,8 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
     LocateTeamDeliveryForTab:async()=>({status:"not_found",snapshotSequence:0,coverageSequence:0}),
     ReadTeamGroupDelivery:async()=>({...stale(),status:"not_found"}),
     GetTeamSecrets:makeUnavailableTeamHostMock().GetTeamSecrets,
+    CheckTeamSecretStorage:makeUnavailableTeamHostMock().CheckTeamSecretStorage,
+    PickTeamDirectory:makeUnavailableTeamHostMock().PickTeamDirectory,
     GetTeamUsage:async()=>[],
     SaveTeamSecret:makeUnavailableTeamHostMock().SaveTeamSecret,
     ...(typeof window!=="undefined"&&new URLSearchParams(window.location.search).get("benchTeamSecrets")==="1"?makeTeamSecretMock(view):{}),
@@ -75,6 +77,34 @@ export function makeMockTeamBindings(ports:Ports):TeamHostBindings {
       const next={revision:request.expectedRevision+1,draft:structuredClone(request.draft)};drafts.set(request.groupId,next);return {outcome:"applied",view:structuredClone(next)};
     },
     MarkTeamGroupRead:async(group,snapshot,sequence)=>{if(snapshots.get(snapshot)?.group!==group)throw new Error("stale_cursor");read.set(group,Math.max(read.get(group)??0,sequence));},
+    ApplyTeamTemplate: async request => {
+      const prior = check(request.requestId, request.expectedRevision, request);
+      if (prior) return prior;
+      const { roster } = view;
+      const count = request.template === "review" ? 2 : 3;
+      if (!["review", "software", "design", "research"].includes(request.template) || request.members.length !== count
+        || !request.members[request.adminIndex] || request.confirmManager !== !roster.agents.length || !request.name.trim()
+        || roster.agents.length + count > 32 || roster.groups.length >= 16
+        || request.members.some(m => !m.name.trim() || !m.role.trim() || !["read-only","workspace-write"].includes(m.permission))) {
+        return result("rejected", "", "invalid");
+      }
+      const names = [...roster.agents, ...request.members].map(m => m.name.trim().toLowerCase());
+      if (new Set(names).size !== names.length || roster.groups.some(g => g.name?.toLowerCase() === request.name.trim().toLowerCase())) {
+        return result("rejected", "", "name_taken");
+      }
+      const createdAt = new Date().toISOString();
+      const newID = (prefix: string) => prefix + "-" + (++identity).toString(16).padStart(16, "0");
+      const agents = request.members.map((member, i) => ({
+        ...member, id: newID("a"), name: member.name.trim(), role: member.role.trim(),
+        main: !roster.agents.length && i === request.adminIndex, pinned: false, hidden: false, avatar: {},
+        createdAt, createdBy: "user", sessionPath: "",
+      } satisfies TeamAgentView));
+      const id = newID("g");
+      roster.agents.push(...agents);
+      roster.groups.push({ id, name: request.name.trim(), notice: request.notice, members: agents.map(m => m.id),
+        admin: agents[request.adminIndex].id, mode: request.mode, folder: request.folder, createdAt, createdBy: "user" });
+      return commit(request.requestId, request, id);
+    },
     SaveTeamAgent:async request=>{
       const prior=check(request.requestId,request.expectedRevision,request);if(prior)return prior;
       if(!request.settings.name.trim())return result("rejected","","invalid");

@@ -5,6 +5,7 @@ import { app, onProjectTreeChanged } from "../lib/bridge";
 import { getLocale, useT } from "../lib/i18n";
 import type { HistoryMessage } from "../lib/types";
 import type { SessionRef } from "../lib/sessionRef";
+import { forgetPurgedSession } from "../lib/sessionPurge";
 import type { SessionLifecycleRequest } from "../generated/desktopContract.generated";
 import { useConfirmDialog } from "./ConfirmDialog";
 import { ContextMenu, type ContextMenuPoint } from "./ContextMenu";
@@ -104,6 +105,13 @@ export function ArchivedSessionsList({ active, onOpenSession }: {
     let retryable = false, failed = 0, conflicts = 0;
     try {
       const result = await app.ApplySessionLifecycle(request);
+      // The result may arrive after navigation or a lost event. A batch
+      // can partially succeed, so clear only its committed local targets.
+      if (kind === "purge") {
+        for (const item of result.items) {
+          if (item.committed && item.target.ref) forgetPurgedSession(item.target.ref);
+        }
+      }
       if (surface !== surfaceGeneration.current) return;
       for (const item of result.items) {
         if (!item.committed) {

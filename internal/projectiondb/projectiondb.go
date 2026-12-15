@@ -221,9 +221,13 @@ func open(ctx context.Context, opts OpenOptions, mode Mode, checkIntegrity bool)
 		var err error
 		// journal_size_limit is per connection, so it rides the DSN to reach
 		// every pooled one; without it a checkpointed WAL keeps its peak size.
-		dsn, err = sqliteuri.Disk(opts.Path, url.Values{
+		parameters := url.Values{
 			"_pragma": {"busy_timeout(150)", "foreign_keys(1)", fmt.Sprintf("journal_size_limit(%d)", WALSizeLimit)},
-		})
+		}
+		if opts.SecureDelete {
+			parameters.Add("_pragma", "secure_delete(ON)")
+		}
+		dsn, err = sqliteuri.Disk(opts.Path, parameters)
 		if err != nil {
 			return nil, err
 		}

@@ -443,6 +443,9 @@ func validateModelSettingsFields(change ModelSettingsChange) error {
 	case "web_search_capability":
 		allowed = "Names Enabled"
 	case "connection_add":
+		if err := validateProviderConnectionOptions(change.Protocol, change.BaseURL); err != nil {
+			return err
+		}
 		allowed = "PresetID Name Key BaseURL Protocol InitialModel"
 	case "official_add":
 		allowed = "Name Key"

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -10,6 +11,26 @@ import (
 )
 
 const workspaceRepoOpenLimit = 3 * time.Second
+
+// An ordinary folder is a supported workspace, including the default
+// workspace on first launch. Suppress the alert only on a confirmed absence.
+// In particular, never run Git against a marker added after the session opened.
+func workspaceGitUnavailableReason(ctx context.Context, base string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if _, err := os.Stat(base); err != nil {
+		return err
+	}
+	marker, err := gitcmd.WorkTreeMarker(base)
+	if err != nil {
+		return err
+	}
+	if marker {
+		return gitcmd.ErrNotRepository
+	}
+	return ctx.Err()
+}
 
 // sessionWorkspaceRepo is the git identity ctrl's session resolved for base
 // when it opened, and whether that session holds one for base at all.

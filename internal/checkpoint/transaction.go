@@ -1,6 +1,7 @@
 package checkpoint
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -1434,7 +1435,9 @@ func (s *Store) restoreCheckpointBackup(backup []byte) error {
 }
 
 func newID(prefix string) string {
-	return fmt.Sprintf("%s-%d-%s", prefix, time.Now().UnixNano(), Digest(fmt.Appendf(nil, "%d", time.Now().UnixNano()))[:8])
+	// A rewind and its undo can share a clock tick. Their manifests and
+	// sibling backup files must still have independent names.
+	return prefix + "-" + rand.Text()
 }
 
 // RestoreCheckpointBackupPublic reloads backed-up checkpoints after an undo.

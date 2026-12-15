@@ -37,7 +37,9 @@ const mode = process.env.DEEPZORA_TRANSCRIPT_MODE ?? (process.env.DEEPZORA_TRANS
 try {
   for (const [name, engine] of Object.entries(process.env.CHAT_BROWSER === "electron" ? { electron: _electron } : process.env.CHAT_BROWSER === "webkit" ? { webkit } : process.env.CHAT_BROWSER === "chromium" ? { chromium } : { chromium, webkit })) {
     let electronApp;
-    const url = `http://127.0.0.1:${address.port}/bench/chat-transcript.html?mock=1`;
+    // UI assertions below check English labels, including on a non-English
+    // Electron host. Set only the test page's language.
+    const url = `http://127.0.0.1:${address.port}/bench/chat-transcript.html?mock=1&lang=en`;
     if (name === "electron") {
       const main = path.join(outDir, "main.cjs");
       await copyFile(path.join(root, "bench/transcript-layout-electron.cjs"), main);
@@ -399,6 +401,8 @@ try {
       assert.equal(await processToggle.getAttribute('aria-expanded'), 'false', 'recovered weather turn folds');
       assert.equal(await page.locator('.chat-tool').count(), 0, 'collapsed process does not mount tool bodies');
       assert.match(await processToggle.innerText(), /6/);
+      assert.equal(await processToggle.locator('.chat-process__failure').count(), 1, 'a failed step remains visible even when tools are folded');
+      const weatherBody = await page.locator('[data-chat-anchor-key="weather-final"] .msg').elementHandle();
       await page.screenshot({ path: path.join(evidence, `${name}-weather-collapsed.png`) });
       await processToggle.click();
       await page.locator('[data-chat-anchor-key="weather-search"]').scrollIntoViewIfNeeded();
@@ -416,6 +420,26 @@ try {
       await page.locator('[data-chat-anchor-key="weather-search"] [data-disclosure-row]').click();
       await page.locator('[data-web="search"]').waitFor();
       assert.equal(await page.locator('[data-web="search"] a').count(), 1, 'web sources retain safe host links');
+      const closeProcess = page.locator('.chat-process-close');
+      await closeProcess.click(); await frame();
+      assert.equal(await processToggle.getAttribute('aria-expanded'), 'false');
+      assert.equal(await processToggle.evaluate(el => el === document.activeElement), true, 'bottom collapse restores its own heading');
+      assert.equal(await page.locator('.chat-tool').count(), 0);
+      assert.equal(await weatherBody.evaluate(el => el.isConnected), true, 'collapsing at the end preserves the answer host');
+      const stats = page.locator('.chat-stat-trigger');
+      assert.equal(await stats.count(), 1);
+      await stats.click();
+      const details = page.locator('.chat-stat-dialog');
+      await details.waitFor();
+      assert.match(await details.locator('[data-turn-usage-details]').innerText(), /155,520/);
+      assert.match(await details.locator('[data-turn-time-details]').innerText(), /183/);
+      assert.ok(await details.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.x >= 0 && rect.right <= innerWidth && rect.y >= 0 && rect.bottom <= innerHeight;
+      }), 'combined details stay within the viewport');
+      await page.screenshot({ path: path.join(evidence, `${name}-turn-details.png`) });
+      await page.keyboard.press('Escape');
+      assert.equal(await stats.evaluate(el => el === document.activeElement), true);
       report.weatherRows = weatherRows;
       await page.evaluate(() => window.chatFixture.backgroundLaunch()); await frame();
       await page.locator('.chat-process').click(); await frame();

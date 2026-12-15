@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { desktopHost } from "../lib/desktopHost";
+import { handleSessionDeleted } from "../lib/sessionPurge";
 
 declare global {
   interface Window {
@@ -51,7 +53,10 @@ export function useSessionComposerLifecycle() {
     });
     window.__deepzoraFlushComposerInput = flush;
     window.__deepzoraResumeComposerEditing = resume;
+    const host = desktopHost();
+    const unsubscribe = host.kind === "none" ? undefined : host.events.on("session_deleted", handleSessionDeleted);
     return () => {
+      unsubscribe?.();
       if (window.__deepzoraFlushComposerInput === flush) delete window.__deepzoraFlushComposerInput;
       if (window.__deepzoraResumeComposerEditing === resume) delete window.__deepzoraResumeComposerEditing;
     };

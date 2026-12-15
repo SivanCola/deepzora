@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const panel = readFileSync(resolve(testDir, "../components/SettingsPanel.tsx"), "utf8");
+const models = readFileSync(resolve(testDir, "../components/ModelsSection.tsx"), "utf8");
 const navigation = readFileSync(resolve(testDir, "../components/SettingsNavigation.tsx"), "utf8");
 
 let passed = 0;
@@ -31,8 +32,8 @@ ok(navigation.includes('item.meta && query.trim()'), "navigation metadata appear
 
 ok(navigation.includes('tabs: ["models", "providers", "model-stats"]'), "model pages share one dedicated navigation group");
 ok(panel.includes('key="model-pages"'), "model page navigation retains shared editor ownership");
-ok(panel.includes('hidden={subtab !== "access"}'), "leaving model services hides rather than unmounts its drafts");
-ok(!panel.includes('setSubtab('), "model page routing has one navigation owner");
+ok(models.includes('hidden={subtab !== "access"}'), "leaving model services hides rather than unmounts its drafts");
+ok([panel,models].every(source => !source.includes('setSubtab(')), "model page routing has one navigation owner");
 
 console.log(`\n${passed} passed, ${failed} failed, ${passed + failed} total`);
 if (failed > 0) process.exit(1);

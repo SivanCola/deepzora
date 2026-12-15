@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { Clock3, Database } from "lucide-react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Clock3, Database, X } from "lucide-react";
 import type { TurnUsage } from "../lib/types";
 import { getLocale, useT } from "../lib/i18n";
 
@@ -17,6 +17,11 @@ function useStatDialog() {
   const [position, setPosition] = useState<CSSProperties | null>(null);
   const rootRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    rootRef.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, []);
 
   const updatePosition = useCallback(() => {
     const anchor = rootRef.current;
@@ -44,29 +49,32 @@ function useStatDialog() {
 
   useEffect(() => {
     if (!open) return;
-    const dismiss = (event: PointerEvent) => {
+    panelRef.current?.querySelector("button")?.focus({ preventScroll: true });
+    const dismiss = (event: Event) => {
       const target = event.target as Node;
       if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(false);
     };
     const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        event.preventDefault();
+        close();
       }
     };
     document.addEventListener("pointerdown", dismiss, true);
+    document.addEventListener("focusin", dismiss, true);
     document.addEventListener("keydown", keydown);
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
     return () => {
       document.removeEventListener("pointerdown", dismiss, true);
+      document.removeEventListener("focusin", dismiss, true);
       document.removeEventListener("keydown", keydown);
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [open, updatePosition]);
+  }, [open, updatePosition, close]);
 
-  return { open, setOpen, rootRef, panelRef, position };
+  return { open, setOpen, close, rootRef, panelRef, position };
 }
 
 function localeTag(): string {
@@ -115,53 +123,70 @@ export function formatMessageClock(time: number, now = Date.now()): string {
   return `${day} ${clock}`;
 }
 
-export function TurnUsagePanel({ usage }: { usage: TurnUsage }) {
+function UsageDetails({ usage }: { usage: TurnUsage }) {
   const t = useT();
-  const dialog = useStatDialog();
   const routes = usage.routes?.join(", ") ?? "";
   const inputTotal = Math.max(0, usage.totalTokens - usage.outputTokens);
   const cacheHit = usage.cacheReadTokens == null || inputTotal <= 0
     ? undefined
     : `${((usage.cacheReadTokens / inputTotal) * 100).toFixed(1)}%`;
-  return <span ref={dialog.rootRef} className="chat-stat-root">
-    <button type="button" className="chat-stat-trigger" aria-haspopup="dialog" aria-expanded={dialog.open}
-      onClick={() => dialog.setOpen(!dialog.open)}>
-      <Database aria-hidden="true" /><span>{t("chat.turnUsage", { total: `${compactTokens(usage.totalTokens)} tok` })}</span>
-    </button>
-    {dialog.open && createPortal(<div ref={dialog.panelRef} className="chat-stat-dialog" role="dialog"
-      aria-label={t("chat.turnUsageTitle")} style={dialog.position ?? MEASURE_STYLE}>
-      <div className="chat-stat-dialog__title"><strong><Database aria-hidden="true" />{t("chat.turnUsageTitle")}</strong><b>{exactTokens(usage.totalTokens)}</b></div>
-      <div className="chat-stat-dialog__rule" aria-hidden="true" />
-      <dl className="chat-stat-dialog__details" data-turn-usage-details>
-        {routes ? <><dt>{t("chat.turnUsageModel")}</dt><dd className="chat-stat-dialog__route" title={routes}>{routes}</dd></> : null}
-        {cacheHit ? <><dt>{t("chat.turnUsageCacheHit")}</dt><dd>{cacheHit}</dd></> : null}
-        <dt>{t("chat.turnUsageInput")}</dt><dd>{exactTokens(usage.uncachedInputTokens)}</dd>
-        {usage.cacheReadTokens != null ? <><dt>{t("chat.turnUsageCacheRead")}</dt><dd>{exactTokens(usage.cacheReadTokens)}</dd></> : null}
-        <dt>{t("chat.turnUsageOutput")}</dt><dd>{exactTokens(usage.outputTokens)}{(usage.reasoningTokens ?? 0) > 0
-          ? <span className="chat-stat-dialog__reasoning">{t("chat.turnUsageReasoning", { tokens: exactTokens(usage.reasoningTokens!) })}</span>
-          : null}</dd>
-      </dl>
-    </div>, document.body)}
-  </span>;
+  return <section>
+    <div className="chat-stat-dialog__title"><strong><Database aria-hidden="true" />{t("chat.turnUsageTitle")}</strong><b>{exactTokens(usage.totalTokens)}</b></div>
+    <div className="chat-stat-dialog__rule" aria-hidden="true" />
+    <dl className="chat-stat-dialog__details" data-turn-usage-details>
+      {routes ? <><dt>{t("chat.turnUsageModel")}</dt><dd className="chat-stat-dialog__route" title={routes}>{routes}</dd></> : null}
+      {cacheHit ? <><dt>{t("chat.turnUsageCacheHit")}</dt><dd>{cacheHit}</dd></> : null}
+      <dt>{t("chat.turnUsageInput")}</dt><dd>{exactTokens(usage.uncachedInputTokens)}</dd>
+      {usage.cacheReadTokens != null ? <><dt>{t("chat.turnUsageCacheRead")}</dt><dd>{exactTokens(usage.cacheReadTokens)}</dd></> : null}
+      <dt>{t("chat.turnUsageOutput")}</dt><dd>{exactTokens(usage.outputTokens)}{(usage.reasoningTokens ?? 0) > 0
+        ? <span className="chat-stat-dialog__reasoning">{t("chat.turnUsageReasoning", { tokens: exactTokens(usage.reasoningTokens!) })}</span>
+        : null}</dd>
+    </dl>
+  </section>;
 }
 
-export function TurnTimePanel({ durationMs, tokensPerSecond }: { durationMs: number; tokensPerSecond?: number }) {
+function TimeDetails({ duration, tokensPerSecond }: { duration: string; tokensPerSecond?: number }) {
   const t = useT();
+  return <section>
+    <div className="chat-stat-dialog__title"><strong><Clock3 aria-hidden="true" />{t("chat.turnTimeTitle")}</strong></div>
+    <div className="chat-stat-dialog__rule" aria-hidden="true" />
+    <dl className="chat-stat-dialog__details" data-turn-time-details>
+      <dt>{t("chat.turnTimeDuration")}</dt><dd>{duration}</dd>
+      {tokensPerSecond != null && tokensPerSecond > 0 ? <><dt>{t("chat.turnTimeSpeed")}</dt><dd>{t("chat.tokensPerSecond", { tps: tokensPerSecond >= 10 ? Math.round(tokensPerSecond) : Math.round(tokensPerSecond * 10) / 10 })}</dd></> : null}
+    </dl>
+  </section>;
+}
+
+type TurnStats = { usage?: TurnUsage; durationMs?: number; tokensPerSecond?: number };
+
+export function TurnStatsPanel({ usage, durationMs, tokensPerSecond }: TurnStats) {
+  const measured = usage && usage.totalTokens > 0 ? usage : undefined;
+  if (!measured && durationMs == null) return null;
+  return <TurnStatsButton usage={measured} durationMs={durationMs} tokensPerSecond={tokensPerSecond} />;
+}
+
+function TurnStatsButton({ usage, durationMs, tokensPerSecond }: TurnStats) {
+  const t = useT();
+  const id = useId();
   const dialog = useStatDialog();
-  const duration = formatRunDuration(durationMs);
+  const total = usage ? `${compactTokens(usage.totalTokens)} tok` : "";
+  const duration = durationMs == null ? "" : formatRunDuration(durationMs);
+  const label = [t("chat.turnStats"), total && t("chat.turnUsage", { total }), duration && t("chat.turnTime", { duration })]
+    .filter(Boolean).join(" · ");
+  const Icon = usage ? Database : Clock3;
   return <span ref={dialog.rootRef} className="chat-stat-root">
     <button type="button" className="chat-stat-trigger" aria-haspopup="dialog" aria-expanded={dialog.open}
+      aria-controls={dialog.open ? id : undefined} aria-label={label} title={label}
       onClick={() => dialog.setOpen(!dialog.open)}>
-      <Clock3 aria-hidden="true" /><span>{t("chat.turnTime", { duration })}</span>
+      <Icon aria-hidden="true" /><span>{[total, duration].filter(Boolean).join(" · ")}</span>
     </button>
-    {dialog.open && createPortal(<div ref={dialog.panelRef} className="chat-stat-dialog" role="dialog"
-      aria-label={t("chat.turnTimeTitle")} style={dialog.position ?? MEASURE_STYLE}>
-      <div className="chat-stat-dialog__title"><strong><Clock3 aria-hidden="true" />{t("chat.turnTimeTitle")}</strong></div>
-      <div className="chat-stat-dialog__rule" aria-hidden="true" />
-      <dl className="chat-stat-dialog__details" data-turn-time-details>
-        <dt>{t("chat.turnTimeDuration")}</dt><dd>{duration}</dd>
-        {tokensPerSecond != null && tokensPerSecond > 0 ? <><dt>{t("chat.turnTimeSpeed")}</dt><dd>{t("chat.tokensPerSecond", { tps: tokensPerSecond >= 10 ? Math.round(tokensPerSecond) : Math.round(tokensPerSecond * 10) / 10 })}</dd></> : null}
-      </dl>
+    {dialog.open && createPortal(<div id={id} ref={dialog.panelRef} className="chat-stat-dialog" role="dialog"
+      aria-label={t("chat.turnStats")} style={dialog.position ?? MEASURE_STYLE}>
+      <button type="button" className="chat-action-icon chat-stat-dialog__close" aria-label={t("common.close")} onClick={dialog.close}>
+        <X aria-hidden="true" />
+      </button>
+      {usage && <UsageDetails usage={usage} />}
+      {duration && <TimeDetails duration={duration} tokensPerSecond={tokensPerSecond} />}
     </div>, document.body)}
   </span>;
 }

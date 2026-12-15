@@ -14,8 +14,10 @@ delete it. Choose **User** to reuse it across projects or **Project** to save it
 with the current workspace. The built-in **Default** definition is read-only;
 copy it to start your own preset.
 
-In an empty conversation, open the preset picker and choose **New agent preset…**
-to go straight to the creation form. The icon selector also accepts PNG, JPEG
+In an empty conversation, open **Session options → Agent preset** in the composer.
+If the composer already shows the preset name, select it directly. Choose a
+preset or use **New agent preset…** at the bottom of the picker to create one.
+The icon selector also accepts PNG, JPEG
 and WebP files up to 5 MB and 8192 × 8192 pixels. Adjust the square crop and zoom,
 then choose **Use icon**. You can replace the image or restore the default icon.
 The cropped 128 × 128 PNG is embedded in the definition, so copies keep their

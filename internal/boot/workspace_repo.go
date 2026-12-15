@@ -2,7 +2,6 @@ package boot
 
 import (
 	"context"
-	"os"
 	"path/filepath"
 	"time"
 
@@ -24,7 +23,7 @@ func workspaceRepo(ctx context.Context, carried gitcmd.Repo, root string) gitcmd
 	if carried.Dir != "" && filepath.Clean(carried.Dir) == abs {
 		return carried
 	}
-	if !underGitMarker(abs) {
+	if found, _ := gitcmd.WorkTreeMarker(abs); !found {
 		return gitcmd.Repo{Dir: abs}
 	}
 	ctx, cancel := context.WithTimeout(ctx, workspaceRepoTimeout)
@@ -34,20 +33,4 @@ func workspaceRepo(ctx context.Context, carried gitcmd.Repo, root string) gitcmd
 		return gitcmd.Repo{Dir: abs}
 	}
 	return repo
-}
-
-// underGitMarker reports whether dir or an ancestor holds a .git entry, so a
-// workspace outside any repository never starts git (on macOS a missing git is
-// an installer prompt, not an error).
-func underGitMarker(dir string) bool {
-	for {
-		if _, err := os.Lstat(filepath.Join(dir, ".git")); err == nil {
-			return true
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return false
-		}
-		dir = parent
-	}
 }

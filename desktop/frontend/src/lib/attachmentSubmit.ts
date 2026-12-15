@@ -3,6 +3,20 @@ import type { StructuredInvocationSubmit } from "./invocationDisplay";
 import type { ComposerTarget } from "../generated/desktopContract.generated";
 import type { WorkspaceReference } from "./composerDraftTypes";
 
+// The host releases by opaque token and accepts repeats. Losing the cleanup
+// reply must never mask the original error or leave the composer submitting.
+export async function releaseAttachmentTarget(app: AppBindings, token: string): Promise<void> {
+  try {
+    await app.ReleaseAttachmentTarget?.(token);
+  } catch {
+    try {
+      await app.ReleaseAttachmentTarget?.(token);
+    } catch {
+      console.warn("[composer] attachment cleanup unavailable");
+    }
+  }
+}
+
 export async function restoreExternalFolderReferences(app: AppBindings, target: ComposerTarget, refs: WorkspaceReference[]) {
   const external = refs.filter(isExternalWorkspaceReference);
   if (!external.length) return;
@@ -15,7 +29,7 @@ export async function restoreExternalFolderReferences(app: AppBindings, target: 
         throw new Error("External folder changed; reattach the folder before sending");
       }
     }
-  } finally { await app.ReleaseAttachmentTarget?.(token); }
+  } finally { await releaseAttachmentTarget(app, token); }
 }
 
 export function isExternalWorkspaceReference(ref: WorkspaceReference): boolean {
@@ -84,7 +98,7 @@ export async function prepareImageSubmission(
       restored.push({ clientAttachmentId: item.clientAttachmentId || `image-${index + 1}`, draftId });
     }
   } catch (error) {
-    await app.ReleaseAttachmentTarget?.(token).catch(() => {});
+    await releaseAttachmentTarget(app, token);
     throw error;
   }
   return {

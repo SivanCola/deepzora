@@ -56,25 +56,26 @@ func (a *App) WorkspaceChanges(tabID string) WorkspaceChangesView {
 }
 
 func (a *App) workspaceChanges(ctx context.Context, tabID string) WorkspaceChangesView {
-	out := WorkspaceChangesView{Files: []WorkspaceChangeView{}, GitAvailable: true}
+	out := WorkspaceChangesView{Files: []WorkspaceChangeView{}}
 	tabID = strings.TrimSpace(tabID)
 
 	workspaceRoot, ctrl, ok := a.workspaceChangesTarget(tabID)
 	if !ok {
-		out.GitAvailable = false
 		out.GitErr = fmt.Sprintf("tab %q not found", tabID)
 		return out
 	}
 
 	repo, err := workspaceRepo(workspaceRoot, ctrl)
 	if err != nil {
-		out.GitAvailable = false
 		out.GitErr = err.Error()
 		return out
 	}
 	base := repo.Dir
 
-	out.GitBranch, _ = workspaceGitBranchContext(ctx, repo)
+	out.GitAvailable = repo.Valid()
+	if out.GitAvailable {
+		out.GitBranch, _ = workspaceGitBranchContext(ctx, repo)
+	}
 
 	changes := map[string]*workspaceChangeAccumulator{}
 	add := func(path string) *workspaceChangeAccumulator {
@@ -107,12 +108,17 @@ func (a *App) workspaceChanges(ctx context.Context, tabID string) WorkspaceChang
 		}
 	}
 
-	gitEntries, gitErr := workspaceGitStatusContext(ctx, repo)
-	if gitErr != nil {
-		out.GitAvailable = false
-		out.GitErr = gitErr.Error()
-		out.Incomplete = true
+	var gitEntries []gitStatusEntry
+	if out.GitAvailable {
+		gitEntries, err = workspaceGitStatusContext(ctx, repo)
+	} else {
+		err = workspaceGitUnavailableReason(ctx, base)
 	}
+	if err != nil {
+		out.GitAvailable = false
+		out.GitErr = err.Error()
+	}
+	out.Incomplete = !out.GitAvailable
 	var untracked []string
 	for _, entry := range gitEntries {
 		acc := add(entry.Path)

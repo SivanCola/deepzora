@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { startPreviewServer } from "./vite-preview-server.mjs";
+import { verifyTeamTemplates } from "./team-templates.mjs";
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 process.env.PLAYWRIGHT_BROWSERS_PATH = !process.env.PLAYWRIGHT_BROWSERS_PATH || process.env.PLAYWRIGHT_BROWSERS_PATH === ".pw-browsers"
@@ -26,7 +27,7 @@ try {
   const settings=page.locator(".settings-page--team");await settings.waitFor();
   const section=name=>settings.locator(".team-settings__sections").getByRole("button",{name,exact:true}).click();
   for(const name of ["Chief","Ada With Spaces"]) {
-    if(name!=="Chief")await settings.getByRole("button",{name:"New member",exact:true}).click();
+    if(name!=="Chief")await settings.getByRole("button",{name:"Add second member",exact:true}).click();
     const field=settings.getByRole("textbox",{name:"Name",exact:true});
     await field.waitFor();
     if(name==="Chief"){
@@ -60,6 +61,8 @@ try {
     await page.waitForFunction(expected=>document.activeElement?.matches("[data-team-id]")&&document.activeElement.querySelector("h3")?.textContent===expected,name);
     assert.equal(await page.evaluate(()=>{const rect=document.activeElement.getBoundingClientRect();return rect.top>=0&&rect.bottom<=innerHeight;}),true,'the saved member is visible and focused');
     if(name==="Chief"){
+      await settings.getByRole("button",{name:"Start private chat",exact:true}).waitFor();
+      assert.equal(await settings.locator(".agent-preset-row button:disabled").count(),0);
       assert.equal(await settings.getByRole("button",{name:"New group",exact:true}).isDisabled(),true);
       await settings.getByText("Create at least two members before starting a group.",{exact:true}).waitFor();
     }
@@ -186,11 +189,14 @@ try {
   await section("Secrets");
   const secrets=settings.locator('.settings-section').filter({has:page.getByRole('heading',{name:'Team secrets',exact:true})});
   await secrets.getByRole('button',{name:'Add secret',exact:true}).click();
-  await secrets.getByText('Secrets are stored unencrypted on this device',{exact:true}).waitFor();
+  await secrets.getByText(/System protection is unavailable/).waitFor();
+  assert.equal(await secrets.getByRole("button",{name:"System protected",exact:true}).isDisabled(),true);
   assert.equal(await secrets.getByText(/Leave blank to keep the current value/).count(),0);
   await secrets.getByRole('textbox',{name:'Variable name',exact:true}).fill('FIXTURE');
   const password=secrets.locator('input[type=password]');
   await password.fill('browser-only-disposable-value');
+  assert.equal(await secrets.getByRole("button",{name:"Save",exact:true}).isDisabled(),true,"no implicit downgrade");
+  await secrets.getByRole("button",{name:"This session only",exact:true}).click();
   assert.equal(await secrets.getByRole('checkbox',{name:'Chief',exact:true}).isChecked(),false,'grants default to nobody');
   await secrets.getByRole('checkbox',{name:'Chief',exact:true}).check();
   await secrets.getByText('Access after saving · Chief',{exact:true}).waitFor();
@@ -203,6 +209,9 @@ try {
   await settings.getByRole("button",{name:"New member",exact:true}).waitFor();
   await section("Secrets");
   await secrets.getByRole('heading',{name:'FIXTURE',exact:true}).waitFor();
+  await secrets.getByText("Authorized members · Chief",{exact:true}).waitFor();
+  assert.equal(await secrets.locator(".settings-section__actions").getByRole("button",{name:"Add secret"}).count(),1);
+  assert.equal(await secrets.locator(".cap-skill-card .cap-skill-badge").innerText(),"This session only");
   assert.equal((await secrets.textContent()).includes('browser-only-disposable-value'),false,'saved metadata never displays the value');
   await secrets.getByRole('button',{name:'Edit',exact:true}).click();
   assert.equal(await password.inputValue(),'','authorization edit does not fetch a credential');
@@ -213,9 +222,17 @@ try {
   assert.equal(await secrets.getByRole('heading',{name:'FIXTURE',exact:true}).count(),1,'delete requires a second confirmation');
   await secrets.getByRole('button',{name:'Delete',exact:true}).click();
   await secrets.getByRole('heading',{name:'FIXTURE',exact:true}).waitFor({state:'detached'});
-  await secrets.getByRole('button',{name:'Forget retired masking values',exact:true}).click();
-  await secrets.getByRole('button',{name:'Remove masking of old values, including in history?',exact:true}).click();
-  await secrets.getByRole('button',{name:'Forget retired masking values',exact:true}).waitFor({state:'detached'});
+  await secrets.getByText(/Clearing them may reveal those values and cannot be undone/).waitFor();
+  await secrets.getByRole('button',{name:'Clear masking',exact:true}).click();
+  for(const width of [400,1440]) {
+    await page.setViewportSize({width,height:880});
+    const confirm=secrets.getByRole("button",{name:"Confirm removal",exact:true});
+    await confirm.scrollIntoViewIfNeeded();
+    assert.ok(await secrets.evaluate(el=>el.scrollWidth-el.clientWidth)<=1,`old value warning and consent fit ${width}px`);
+    await page.screenshot({path:path.join(output,`team-clear-masking-${width}.png`)});
+  }
+  await secrets.getByRole('button',{name:'Confirm removal',exact:true}).click();
+  await secrets.getByRole('button',{name:'Clear masking',exact:true}).waitFor({state:'detached'});
   await secrets.getByRole("button",{name:"Add secret",exact:true}).click();
   await password.fill("discard-this-fixture");
   await section("Usage");
@@ -322,6 +339,7 @@ try {
   assert.equal(await chat.locator("textarea").count(),0);
   assert.equal(await page.locator(".skip-to-composer").count(),0);
   assert.deepEqual(errors,[],"no browser runtime errors");
+  await verifyTeamTemplates(browser, external ?? `http://127.0.0.1:${port}`, output);
   console.log("PASS Team creation, archive/restore, memory, review opt-in, schedules with explicit conflict review and retained drafts, secret password/explicit grants/revocation/confirmed retirement, usage, mentions, navigation, drafts and responsive group chat (preview fixture)");
 } finally {
   await page.close();await browser.close();if(preview)await preview.httpServer.close();

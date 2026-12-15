@@ -38,7 +38,7 @@ func (s TeamSecretSlots) RecoverPending(ctx context.Context, intentDir string, r
 			return errors.New("unknown Team secret creation intent version")
 		}
 		if !referenced[slot] {
-			if err := s.removeUnpublished(slot); err != nil {
+			if err := s.Remove(slot); err != nil {
 				return err
 			}
 		}
@@ -55,28 +55,4 @@ func (s TeamSecretSlots) RecoverPending(ctx context.Context, intentDir string, r
 		}
 	}
 	return nil
-}
-
-func (s TeamSecretSlots) removeUnpublished(slot string) error {
-	root, err := os.OpenRoot(s.Dir)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	defer root.Close()
-	info, err := root.Lstat(slot)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
-	}
-	if err == nil {
-		if !info.Mode().IsRegular() {
-			return errors.New("Team secret cleanup requires a regular slot")
-		}
-		if err := root.Remove(slot); err != nil {
-			return err
-		}
-	}
-	return fileutil.SyncParentDir(filepath.Join(s.Dir, slot))
 }

@@ -22,6 +22,7 @@ import (
 )
 
 type desktopTeamState struct {
+	vault              config.TeamSecretVault
 	mu                 sync.Mutex
 	host               *teamhost.Host
 	cancel             context.CancelFunc
@@ -111,7 +112,7 @@ func (a *App) localTeamHost() (*teamhost.Host, error) {
 	if a.teamState.host != nil {
 		return a.teamState.host, nil
 	}
-	h, err := teamhost.New(teamhost.Options{Store: desktopTeamStore(), Open: a.openTeamRuntime, Changed: a.emitTeamChanged, SecretSlots: config.DefaultTeamSecretSlots(), SecretsReady: teamSecretMaskingReady, AgentConfigurationChanged: func(ctx context.Context, r *teamroster.Roster, before, after teamroster.Agent) error {
+	h, err := teamhost.New(teamhost.Options{Store: desktopTeamStore(), Open: a.openTeamRuntime, Changed: a.emitTeamChanged, SecretSlots: a.readTeamCommandSlot, SecretsReady: teamSecretMaskingReady, AgentConfigurationChanged: func(ctx context.Context, r *teamroster.Roster, before, after teamroster.Agent) error {
 		if before.Folder == after.Folder {
 			return nil
 		}
@@ -183,8 +184,10 @@ func (a *App) startTeamHost() {
 				slog.Warn("desktop: team tick", "err", secrets.RedactError(err))
 			}
 			if h.Ready() {
-				if err := a.cleanupTeamSecretSlots(ctx); err != nil && ctx.Err() == nil {
+				if changed, err := a.cleanupTeamSecretSlots(ctx); err != nil && ctx.Err() == nil {
 					slog.Warn("desktop: retired Team secret cleanup", "err", secrets.RedactError(err))
+				} else if changed {
+					a.emitTeamChanged()
 				}
 				if err := a.recoverTeamSecretCreations(ctx); err != nil && ctx.Err() == nil {
 					slog.Warn("desktop: Team secret creation recovery", "err", secrets.RedactError(err))
@@ -237,6 +240,7 @@ func (a *App) stopTeamHostContext(ctx context.Context) error {
 		}
 	}
 	a.releaseTeamSecretMasking()
+	a.teamState.vault.Close()
 	return err
 }
 

@@ -320,6 +320,9 @@ func (a *App) SaveTeamGroup(req SaveTeamGroupRequest) (TeamMutationResult, error
 			group, _ = r.Group(created.ID)
 		}
 		s := req.Settings
+		if !validTeamDirectory(s.Folder) {
+			return "", teamroster.ErrInvalid
+		}
 		directoryChanged := group.Folder != s.Folder
 		unarchiving := group.Archived && !s.Archived
 		group.Name, group.Notice, group.Members = s.Name, s.Notice, slices.Clone(s.Members)
