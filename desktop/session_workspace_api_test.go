@@ -12,9 +12,7 @@ import (
 
 func TestCreateSessionBootstrapsGlobalWorkspace(t *testing.T) {
 	root := t.TempDir()
-	app := NewApp()
-	t.Cleanup(app.closeSessionServices)
-	app.ctx = t.Context()
+	app := newManualSessionTestApp(t)
 	app.desktopSessions.root = filepath.Join(root, "desktop-sessions-v5", "by-id")
 	app.desktopSessions.workspaceState = workspacestate.NewStore(filepath.Join(root, "desktop", "workspace-state-v1.json"))
 
