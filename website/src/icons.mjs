@@ -1,11 +1,14 @@
 const paths = {
+  // lucide-static 0.544.0, see public/assets/Lucide-LICENSE.txt
+  "circle-play": '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /><circle cx="12" cy="12" r="10" />',
+  "user-round": '<circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" />',
+  "box": '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" />',
   northeast: '<path d="M7 17 17 7M7 7h10v10"/>',
   download: '<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>',
   code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/>',
   shield: '<path d="M12 3 4 6v6c0 4 8 9 8 9s8-5 8-9V6l-8-3Z"/><path d="m8.5 11.5 2.5 2.5 5-5"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4"/>',
-  folder: '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v11H3V6Z"/>',
   file: '<path d="M6 3h8l4 4v14H6V3Zm8 0v5h4M9 12h6m-6 4h6"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/>',
   apple: '<path d="M15.8 4c.8-1 1-2 .9-3-1 .1-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.2-.5 3-1.4Zm3 8c0-2 1.6-3 1.7-3.1-1-1.5-2.6-1.8-3.2-1.8-1.4-.2-2.7.8-3.4.8-.7 0-1.8-.8-3-.8C8.5 7.2 6 9 6 12.5c0 2 1 4.2 2 5.7.9 1.3 1.8 2.7 3.2 2.6 1.3 0 1.7-.9 3.2-.9 1.5 0 1.9.9 3.2.9 1.4 0 2.2-1.3 3-2.6.8-1.1 1.2-2.3 1.3-2.4-.1 0-3.1-1.2-3.1-3.8Z" fill="currentColor" stroke="none" transform="translate(-2 0)"/>',
@@ -15,11 +18,9 @@ const paths = {
   chevron: '<path d="m9 6 6 6-6 6"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
   close: '<path d="m5 5 14 14M5 19 19 5"/>',
-  branch: '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 8v8m12-6c0 7-12 2-12 6"/>',
   team: '<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4a4 4 0 0 1 0 8m2 2a5 5 0 0 1 4 5v1"/>',
   model: '<path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',
   terminal: '<rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/>',
-  bot: '<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3H9M9 12v2m6-2v2M2 12v3m20-3v3"/>',
   search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
   up: '<path d="M12 20V4m-7 7 7-7 7 7"/>',
 };

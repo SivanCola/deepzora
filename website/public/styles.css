@@ -52,19 +52,19 @@ code, pre { font-family: var(--mono) }
   backdrop-filter: blur(15px);
   border-bottom: 1px solid #1616190d;
 }
-.header-inner { max-width: 1240px; width: calc(100% - 2 * var(--gutter)); height: 76px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center }
+.header-inner { max-width: 1380px; width: 92%; height: 81px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center }
 .brand, .navigation, .header-actions, .header-actions a, .navigation a, .text-link, .button, .platforms, .platforms a, .release { display: inline-flex; align-items: center }
-.brand { gap: 8px; font-size: 25px; font-weight: 800; letter-spacing: -.055em; justify-self: start; line-height: 1.2 }
-.brand img { width: 35px; height: auto }
-.navigation, .header-actions { font-size: 14px; font-weight: 550 }
-.navigation { gap: clamp(20px, 2.6vw, 42px); color: #414348 }
+.brand { gap: 8px; font-size: clamp(24px, 2vw, 30px); font-weight: 800; letter-spacing: -.055em; justify-self: start; line-height: 1.2 }
+.brand img { width: 1.35em; height: auto }
+.navigation, .header-actions { font-size: clamp(15px, 1.3vw, 19px); font-weight: 600 }
+.navigation { gap: clamp(20px, 3.7vw, 55px); color: #414348 }
 .navigation a { gap: 3px; min-height: 44px }
 .navigation .icon { width: 15px; height: 15px; color: #747579 }
 .header-actions { gap: 24px; justify-self: end }
 .header-actions a { gap: 7px; min-height: 40px }
-.language-switch { font-size: 13px; color: #494b52 }
+.language-switch { font-size: .95em; color: #494b52 }
 .language-switch .icon { width: 17px; height: 17px }
-.github-link { border: 1px solid #dcdee2; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 700 }
+.github-link { border: 1px solid #dcdee2; padding: 0 16px; border-radius: 10px; font-size: .95em; padding-block: 8px; font-weight: 700 }
 .github-link .icon { width: 19px; height: 19px }
 .github-link:hover { border-color: #b6b9be; background: #f7f7f7 }
 .navigation a:hover, .language-switch:hover, .platforms a:hover, .site-footer nav a:hover { color: var(--accent-text) }
@@ -72,47 +72,43 @@ code, pre { font-family: var(--mono) }
 
 /* The two edges of the mark continue behind the window. */
 .hero { isolation: isolate; text-align: center }
-.compact-break { display: none }
-.hero-copy { padding: clamp(56px, 5.4vw, 90px) var(--gutter) 44px; position: relative }
+.hero-copy { padding: clamp(52px, 4.25vw, 68px) var(--gutter) 58px; position: relative }
 .hero-copy::before {
   content: "";
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: auto 0 -190px;
-  height: 480px;
-  mask-image: linear-gradient(black 75%, transparent);
-  background: url(/assets/ribbon.svg) center / 100% 100% no-repeat,
-    radial-gradient(ellipse 38% 49% at 6% 63%, #ffab5821, transparent),
-    radial-gradient(ellipse 38% 49% at 94% 63%, #ffab5821, transparent);
+  inset: auto 0 -144px;
+  height: clamp(340px, 32vw, 480px);
+  background: url(/assets/ribbon.svg) center / 100% 100% no-repeat;
 }
-.release { gap: 9px; font-size: 13px; font-weight: 550; color: #51545b; border: 1px solid #e8e6e4; background: #fff; border-radius: 100px; padding: 5px 11px 5px 14px; line-height: 1.6 }
-.release span { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-text); font-weight: 750 }
-.release span::before { content: ""; width: 6px; height: 6px; background: var(--accent); border-radius: 50% }
-.release span::after { content: ""; height: 12px; width: 1px; background: #e7e5e3; margin-left: 2px }
-.release .icon { width: 13px; height: 13px; margin-left: -4px }
-.release:hover { border-color: #f3b792; color: var(--accent-text) }
-h1 { margin-top: 23px; font-size: clamp(50px, 5.55vw, 88px); font-weight: 800; line-height: 1.18; letter-spacing: -.025em }
+h1 { font-size: clamp(50px, 5.37vw, 80px); font-weight: 800; line-height: 1.18; letter-spacing: -.025em; color: #0c0d10 }
 :lang(en) h1 { letter-spacing: -.049em }
-.hero-copy p { margin: 18px auto 0; font-size: clamp(17px, 1.36vw, 21px); line-height: 1.66; text-wrap: balance }
+.hero-copy p { margin: 18px auto 0; font-size: clamp(17px, 1.6vw, 24px); line-height: 1.6; text-wrap: balance; color: #474d59 }
+:lang(en) .hero-copy p { max-width: 53ch }
 .button { justify-content: center; gap: 10px; font-weight: 650; border-radius: 12px; background: var(--ink); color: white; line-height: 1.3 }
 .button .icon { stroke-width: 2 }
+.hero-actions { display: flex; justify-content: center; gap: clamp(16px, 2.25vw, 34px); margin-top: 36px }
+.hero-actions .button { font-size: clamp(18px, 1.5vw, 23px); padding: 10px 30px; min-height: 62px; min-width: 11em }
+.hero-actions .hero-action { min-width: 11.6em }
+.hero-actions .button-quiet { border-color: #bcc1c9 }
+.hero-actions .button-quiet:hover { background: #f7f8fa; border-color: #777b83 }
 .hero-action {
-  margin-top: 30px;
-  min-height: 54px;
-  padding: 0 30px;
-  font-size: 19px;
   font-weight: 700;
   background: linear-gradient(#f5600f, #e84e00);
   border: 1px solid #e95a0c;
   box-shadow: inset 0 1px 1px #ffffff59, 0 3px 6px #c64e0614, 0 7px 22px #dc580e20;
   text-shadow: 0 1px 1px #b0390040;
 }
-.hero-action:hover { transform: translateY(-2px); box-shadow: inset 0 1px 1px #ffffff59, 0 6px 18px #db550635; background: #e34e00 }
+.hero-action:hover { transform: translateY(-2px); background: #d44900 }
 .hero-action:active { transform: translateY(0) }
-.platforms { display: flex; justify-content: center; margin-top: 12px; gap: 20px; font-size: 13px; color: #62646b; font-weight: 500 }
-.platforms a { gap: 5px; min-height: 32px }
-.platforms .icon { height: 17px; width: 17px }
+.platforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; margin-top: 19px; font-size: clamp(14px, 1.14vw, 17px); color: #50535a; font-weight: 500 }
+.platforms a { gap: 7px; min-height: 32px }
+.platforms .icon { height: 1.18em; width: 1.18em }
+.platforms .hero-cli { gap: 1px; font-weight: 650 }
+.platforms .hero-cli:hover { text-decoration: underline; text-underline-offset: 4px }
+.platforms .release { padding-left: 24px; color: var(--accent-text); text-decoration: underline; text-underline-offset: 4px; position: relative }
+.release::before { content: ""; position: absolute; left: 0; height: 1.1em; border-left: 1px solid #a7a9af }
 .icon-linux { stroke-width: 2 }
 
 /* Interactive Desktop example */
@@ -121,74 +117,70 @@ h1 { margin-top: 23px; font-size: clamp(50px, 5.55vw, 88px); font-weight: 800; l
   --rule: 1px solid var(--line);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  width: min(1056px, 100% - 2 * var(--gutter));
+  width: min(1358px, 91.4%);
   margin-inline: auto;
   text-align: left;
   background: white;
   border: 1px solid #dfe0e3;
-  border-radius: 18px;
-  box-shadow: 0 0 0 7px #ffffffab, 0 0 0 8px #653d140a, 0 24px 68px -14px #28211521, 0 6px 16px -6px #2821150c;
-  font-size: 14px;
+  border-radius: 22px;
+  box-shadow: 0 18px 44px -8px #36231126;
+  font-size: clamp(14px, 1.23vw, 18.5px);
   line-height: 1.55;
   overflow: clip;
 }
 .window-bar { height: 56px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: #fbfbfc; border-bottom: var(--rule); padding: 0 21px }
 .lights { display: flex; gap: 7px }
-.lights i { width: 11px; height: 11px; border-radius: 50%; background: #ff6059; border: 1px solid #0000000d }
+.lights i { width: .85em; height: .85em; border-radius: 50%; background: #ff6059; border: 1px solid #0000000d }
 .lights i:nth-child(2) { background: #ffbd44 }
 .lights i:last-child { background: #2bc943 }
-.demo-label { font-size: 12px; color: #71727a; justify-self: end }
+.demo-label { font-size: .94em; color: #565b66; justify-self: end }
 .tabs { display: flex; justify-content: center }
 .tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; color: var(--muted); white-space: nowrap }
 .tabs button:hover { color: var(--accent-text); background: #17130005 }
 .tabs .icon { width: 18px; height: 18px }
-.window-bar .tabs { height: 100%; gap: 8px }
-.window-bar button { font-size: 14px; padding: 0 18px; position: relative }
-.window-bar button[aria-selected="true"] { color: var(--accent-text) }
-.window-bar button[aria-selected="true"]::after { position: absolute; bottom: -1px; left: 8px; right: 8px; height: 2px; background: var(--accent); content: "" }
-/* Let the longest localized example size the window, even when switching tabs. */
-.workspace { grid-area: 2 / 1; display: grid; grid-template-columns: 20% 44% 36%; min-height: 458px }
+.demo-title { display: flex; align-items: center; gap: 10px; color: var(--accent-text); height: 100%; padding-inline: 16px; border-bottom: 2px solid var(--accent); font-size: 1.08em; font-weight: 650 }
+.demo .tabs { grid-row: 3; border-top: var(--rule); gap: 2em }
+.demo .tabs button, .templates .tabs button { min-height: 52px; padding: 0 12px; border-bottom: 2px solid transparent }
+.demo .tabs [aria-selected="true"], .templates .tabs [aria-selected="true"] { color: var(--accent-text); border-color: var(--accent) }
+.demo:is(:target, :has(.tabs :target)) .tabs { grid-area: 1 / 1; justify-self: center; z-index: 1; border: none }
+.demo .tabs button:focus-visible { outline-offset: -4px }
+.demo:is(:target, :has(.tabs :target)) .window-bar { grid-area: 1 / 1 }
+.demo:is(:target, :has(.tabs :target)):has(.tabs:not([hidden])) .demo-title { visibility: hidden }
+/* Keep the window steady as the language or active step changes. */
+.workspace { grid-area: 2 / 1; display: grid; grid-template-columns: 19.7% 35.4% minmax(0, 1fr); min-height: 24.8em }
 .workspace[inert] { visibility: hidden }
 .workspace:focus-visible { outline-offset: -4px }
-.sidebar { padding: 22px 14px 16px; background: var(--soft); border-right: var(--rule); font-size: 13px; display: flex; flex-direction: column; color: #4c5058 }
-.mini-brand, .member, .project, .branch, .topic { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 7px }
-.mini-brand { padding-block: 0; font-size: 18px; color: var(--ink); font-weight: 800; letter-spacing: -.045em; gap: 5px }
-.side-title { margin: 23px 10px 6px; font-size: 12px; font-weight: 600; color: #6b7078 }
-.avatar { display: grid; place-items: center; width: 23px; height: 23px; flex: none; border-radius: 7px; background: #e3ebff; color: #3c62bd }
-.avatar-1 { background: #dbf3e9; color: #117457 }
-.avatar .icon { stroke-width: 1.8 }
-.project { font-weight: 650; color: var(--ink); font-size: 14px }
-.topic { padding-inline: 34px 6px; line-height: 1.45 }
-.selected { color: #b83a00; font-weight: 600; background: #ffebdd }
-.branch { margin-top: auto; padding-bottom: 0; color: #666b75 }
-.chat-title, .inspector-title { min-height: 50px; display: flex; align-items: center; gap: 8px; padding: 0 22px; font-size: 14px; font-weight: 650 }
-.chat-title { font-size: 15px }
-.conversation { display: flex; flex-direction: column }
-.chat-body { padding: 10px 22px 18px; font-weight: 450 }
-.request { margin-left: auto; width: fit-content; max-width: 94%; padding: 10px 15px; border-radius: 15px 15px 3px 15px; background: #fff1e6; color: #422b1c }
-.answer { margin-top: 23px }
-.answer strong { display: flex; align-items: center; gap: 7px; font-weight: 750 }
-.answer strong img { width: 21px; height: auto }
-.answer .reply { margin-top: 16px }
-.reply .icon { color: #117457 }
-.answer p { margin-top: 8px; color: #34383f; text-wrap: pretty }
-.activity { margin-top: 15px; padding: 5px 12px; border-radius: 9px; background: #fafafa; border: var(--rule) }
-.activity li { display: flex; align-items: center; gap: 9px; font-size: 13px; padding: 5px 0; color: #555961 }
-.activity .icon-check, .test-log .icon { margin-left: auto; color: #19805a; stroke-width: 2.2 }
-.outcome { display: flex; align-items: center; gap: 7px; margin-top: 13px; font-size: 13px; color: #13764b; font-weight: 550 }
-.outcome .icon { background: #e1f6e9; padding: 2px; border-radius: 50%; stroke-width: 2.6 }
-.composer { margin: auto 20px 18px; padding: 11px 12px 8px; border: 1px solid #dcdee3; box-shadow: 0 2px 6px #00000007; border-radius: 13px; color: #686b72; font-size: 13px }
-.composer div, .composer span { display: flex; align-items: center; gap: 5px }
-.composer div { margin-top: 12px; font-size: 12px; color: #63666b }
-.composer span { margin-left: auto; background: var(--accent); padding: 5px; color: white; border-radius: 50% }
-.composer span .icon { stroke-width: 2.5 }
-.inspector { border-left: var(--rule); background: #fdfdfe; min-width: 0 }
-.inspector-title { border-bottom: var(--rule); padding-inline: 16px; font-size: 13px }
-.ts { font: 700 10px/1 Manrope, sans-serif; padding: 4px 2px 2px; border-radius: 2px; background: #3075c2; color: white }
-.count { margin-left: auto; color: #138350; font: 600 13px var(--mono) }
-.count span { color: #bd3c38 }
-.diff { margin-top: 16px; font-size: clamp(10px, 1.05vw, 13px); line-height: 2.1; color: #303745; tab-size: 2 }
-.line { display: grid; grid-template-columns: 2.9em 1.5em auto }
+.sidebar { padding: 1.35em .9em; background: var(--soft); border-right: var(--rule) }
+.mini-brand, .member, .byline, .inspector-title, .review-note strong, .assignment div { display: flex; align-items: center }
+.mini-brand { gap: .3em; padding-inline: .6em; font-size: 1.32em; font-weight: 800; letter-spacing: -.045em }
+.mini-brand img { width: 1.3em; height: auto }
+.side-title { margin: 1.8em .8em .8em; color: var(--muted) }
+.member { padding: .55em .72em; gap: .8em; border-radius: 14px }
+.side-title + .member { background: #fff0e5 }
+.member small { display: block; font-size: .88em; color: #494e58 }
+.avatar { display: inline-grid; flex: none; place-items: center; width: 2.65em; height: 2.65em; border-radius: 50%; background: #fff3eb; color: #943704 }
+.avatar .icon { width: 1.53em; height: 1.53em }
+.avatar-1 { background: #e7edff; color: #1555dc }
+.avatar-2 { background: #f0eaff; color: #6638da }
+.conversation { padding: 2.5em 1.75em 1.9em; min-width: 0 }
+.message { display: flex; gap: .9em; align-items: flex-start }
+.message + .message { margin-top: 2.4em }
+.byline { flex-wrap: wrap; gap: .15em .85em; color: #585f70; font-size: .86em; line-height: 1.65 }
+.byline strong { color: var(--ink); font-size: 1.16em }
+.message p { margin-top: .48em; border-radius: .9em; padding: .78em 1em; background: #f5f5f7; color: var(--ink); width: fit-content }
+.message:first-child p { background: #fff2e8 }
+.inspector { position: relative; min-width: 0; padding: .8em; border-left: var(--rule) }
+.inspector-title { min-height: 3.85em; border-bottom: var(--rule); padding-inline: 1.15em; gap: .8em; font-weight: 700 }
+.ts { font: 700 .8em/1 Manrope, sans-serif; padding: .35em; border-radius: 4px; background: #407ce5; color: white }
+.review-note { position: absolute; top: 14em; right: 1em; width: 12.6em; padding: .7em 1em; font-size: .9em; border: 1px solid #78b699; border-radius: 12px; background: #fffffff7; box-shadow: 0 4px 14px #23794617 }
+:lang(en) .review-note { width: 13.8em; line-height: 1.4 }
+.review-note strong { gap: .5em; font-size: .89em; margin-bottom: .4em }
+.review-note .avatar { font-size: .7em }
+.assignment { padding: 1.25em }
+.assignment div { gap: .8em; margin-bottom: 1.4em; flex-wrap: wrap }
+.assignment p { padding-top: 1em; border-top: var(--rule); font-size: .9em }
+.diff { margin-top: 16px; font-size: .98em; line-height: 2.05; color: #303745; tab-size: 2 }
+.line { display: grid; grid-template-columns: 2.9em 1.5em minmax(0, 1fr); white-space: pre-wrap; overflow-wrap: anywhere }
 .addition { background: #e6f7ec }
 .deletion { background: #ffebe9 }
 .number { color: #626772; text-align: right; padding-right: 1em; user-select: none; font-size: .92em }
@@ -198,22 +190,22 @@ h1 { margin-top: 23px; font-size: clamp(50px, 5.55vw, 88px); font-weight: 800; l
 .line b { color: #1d5dad }
 .line em { color: #993196 }
 .line i { color: #b0440d }
-.test-log, .handoff { padding: 26px 20px; font-size: 14px }
-.test-log { font-family: var(--mono); font-size: 13px; line-height: 2.1 }
+.test-log { padding: 1.3em; overflow-wrap: anywhere; font-family: var(--mono); font-size: .9em; line-height: 2.1 }
 .test-log p { margin: 18px 0 10px; color: #444952 }
 .test-log strong { padding: 3px 6px; border-radius: 4px; background: #19774c; color: white }
 .test-log b { color: #19774c }
 .test-log .icon { margin-right: 9px }
-.handoff > span { font: 13px var(--mono); color: var(--muted) }
-.handoff strong { display: block; font-size: 17px; margin-top: 7px }
-.handoff li { margin-block: 25px; display: flex; align-items: center; gap: 12px; position: relative; font-weight: 650 }
-.handoff .avatar { width: 34px; height: 34px; font-size: 17px; border-radius: 11px }
-.handoff small { display: block; margin-top: 2px; font-size: 13px; font-weight: 450; color: var(--muted) }
-.handoff li:first-child::after { content: ""; border-left: 1px dashed #b1b6c0; position: absolute; height: 24px; top: 100%; left: 17px }
-.handoff p { padding-top: 14px; border-top: var(--rule); font-size: 13px }
-.handoff p .icon { margin-right: 8px }
 
-/* Three reasons to choose the desktop app */
+.templates { padding-block: 110px 76px; display: grid; grid-template-columns: 35% minmax(0, 1fr); gap: 7%; border-bottom: 1px solid var(--line) }
+.templates p { margin: 18px 0 14px; line-height: 1.85 }
+.templates .tabs { justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--line) }
+.templates .tabs button { font-size: 15px; white-space: normal; flex: auto }
+.roles { padding-top: 22px }
+.roles[inert], .roles[role="tabpanel"] h3 { display: none }
+.roles strong { display: flex; align-items: center; gap: 10px; font-weight: 600 }
+.roles strong .icon { color: var(--accent-text) }
+.roles .example { margin-top: 16px; background: #fafafa; min-height: 124px }
+.roles .example p { margin-bottom: 0 }
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(32px, 5vw, 86px); padding-block: 94px 96px }
 .features article { display: flex; flex-direction: column; align-items: flex-start }
 .features h2 { display: flex; align-items: center; gap: 12px; font-size: clamp(21px, 1.7vw, 26px) }
@@ -227,17 +219,33 @@ h1 { margin-top: 23px; font-size: clamp(50px, 5.55vw, 88px); font-weight: 800; l
 
 /* Installation and first task */
 .getting-started { background: #f8f9fa; border-block: 1px solid var(--line) }
-.getting-started .section { padding-block: 80px; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(52px, 8.5vw, 150px) }
-.getting-started section { scroll-margin-top: 34px }
-.getting-started h2 { margin-bottom: 32px; font-size: clamp(26px, 2.35vw, 34px) }
-.download h2 a { display: inline-block; color: var(--muted); font-size: 14px; font-weight: 550; letter-spacing: normal; vertical-align: middle; margin-left: 4px }
-.download h2 a:hover { color: var(--accent-text) }
+.getting-started .section { padding-block: 60px 76px }
+.getting-started h2 { margin-bottom: 24px }
+.methods { border-bottom: 1px solid #dedfe2; justify-content: flex-start; gap: 28px }
+.methods button { min-height: 52px; padding: 0 16px; font-size: 17px; border-bottom: 2px solid transparent }
+.methods button[aria-selected="true"] { color: var(--accent-text); border-color: var(--accent) }
+.method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(52px, 7vw, 108px); margin-top: 40px; scroll-margin-top: 196px }
+.method[inert] { display: none }
+.method h3 { font-size: clamp(22px, 1.9vw, 27px); margin-bottom: 22px }
+.method h4 { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.35 }
+.method p { text-wrap: pretty }
+.method .example { margin-top: 16px; padding-block: 8px 16px }
+.method .example code { display: block; margin-top: 6px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere }
+.method .example + .text-link, .integration-links { margin-top: 20px }
+.integration-links { display: flex; flex-wrap: wrap; gap: 10px 24px }
+.integration-links a:first-child, .hero-cli { color: var(--accent-text) }
+#cli h4 { margin: 26px 0 6px }
+.archive-links { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 12px }
+.archive-links a { justify-content: space-between; border-bottom: 1px solid #dedfe2; padding: 6px 0; font-size: 13px }
+.archive-links a:hover .icon-download { transform: translateY(2px) }
+.download h3 a { display: inline-block; color: var(--muted); font-size: 14px; font-weight: 550; letter-spacing: normal; vertical-align: middle; margin-left: 4px }
+.download h3 a:hover { color: var(--accent-text) }
 .download .tabs { width: 100%; gap: 2px; padding: 4px; background: #eaebee; border-radius: 12px }
-.download .tabs button { flex: 1; padding: 9px 3px; font-size: 14px; border-radius: 9px; color: #4d5058; scroll-margin-top: 104px }
+.download .tabs button { flex: 1; padding: 9px 3px; font-size: 14px; border-radius: 9px; color: #4d5058; scroll-margin-top: 235px }
 .download button[aria-selected="true"] { color: var(--ink); background: white; box-shadow: 0 1px 5px #1d22311a }
-.os-panel h3 { margin-top: 32px }
+.os-panel h4 { margin-top: 32px }
 .os-panel[inert] { display: none }
-.os-panel[role="tabpanel"] h3 { display: none }
+.os-panel[role="tabpanel"] h4 { display: none }
 .os-note { min-height: 4em; font-size: 14px; padding: 16px 0; line-height: 1.65; text-wrap: pretty }
 .package, .download-foot, .example-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px }
 .package { border-top: 1px solid #dedfe2; min-height: 72px; padding: 12px 0 }
@@ -249,10 +257,6 @@ h1 { margin-top: 23px; font-size: clamp(50px, 5.55vw, 88px); font-weight: 800; l
 .package-button .icon { width: 16px; height: 16px }
 .download-foot { padding-top: 18px; border-top: 1px solid #dedfe2; justify-content: flex-start; flex-wrap: wrap; column-gap: 22px }
 .download-foot .text-link { font-size: 13px }
-.cli-downloads { margin-top: 20px; border-top: 1px solid #dedfe2 }
-.cli-downloads summary { padding: 16px 0; cursor: pointer; font-weight: 650 }
-.cli-downloads pre { margin: 0 0 8px; padding: 12px; background: #f3f4f6; border-radius: 8px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere }
-.cli-downloads .download-foot { border: 0; padding-top: 6px }
 .workflow ol { counter-reset: step }
 .workflow li { position: relative; padding-left: 42px; margin-bottom: 21px; counter-increment: step }
 .workflow li::before {
@@ -272,10 +276,10 @@ h1 { margin-top: 23px; font-size: clamp(50px, 5.55vw, 88px); font-weight: 800; l
 .workflow li p { margin-top: 5px; font-size: 14px; line-height: 1.7 }
 .example { margin-top: 26px; background: white; padding: 12px 21px 19px; border-radius: 14px; border: 1px solid #dedfe2 }
 .example-heading { font-size: 13px; color: var(--muted); font-weight: 550 }
-.example button { min-height: 34px; display: flex; align-items: center; gap: 6px; color: var(--ink); padding-inline: 6px; margin-right: -6px; border-radius: 6px }
+.example button { flex: none; min-height: 34px; display: flex; align-items: center; gap: 6px; color: var(--ink); padding-inline: 6px; border-radius: 6px }
 .example button:hover { color: var(--accent-text); background: var(--tint) }
 .example p { font-size: 14px; line-height: 1.75; margin-top: 5px; color: #41434a }
-#copy-status { color: var(--accent-text); font-size: 13px }
+.copy-status { color: var(--accent-text); font-size: 13px }
 
 /* Help and resources */
 .faq { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; padding-block: 94px }
@@ -307,11 +311,14 @@ details p { padding: 0 30px 9px 0; line-height: 1.85 }
 @media (max-width: 1100px) {
   .header-actions { gap: 15px }
   .navigation { gap: 21px }
-  .sidebar { padding-inline: 9px }
-  .member, .mini-brand, .project { padding-inline: 6px }
-  .topic { padding-left: 24px }
-  .chat-body { padding-inline: 17px }
-  .getting-started .section { gap: 6vw }
+  .sidebar { padding-inline: 7px }
+  .conversation { padding-inline: 1em }
+  .inspector .review-note { position: static; width: auto; margin-top: 1em }
+  .templates { gap: 4%; grid-template-columns: 32% minmax(0, 1fr) }
+  .templates .tabs button { padding-inline: 6px; font-size: 14px }
+  :lang(en) .templates .tabs { display: grid; grid-template-columns: repeat(2, 1fr) }
+  .method { gap: 6vw }
+  .archive-links { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .download-foot { gap: 4px 16px }
   .test-log { padding-inline: 14px; font-size: 12px }
   .footer-row { gap: 22px }
@@ -324,14 +331,13 @@ details p { padding: 0 30px 9px 0; line-height: 1.85 }
   .navigation { gap: 18px; font-size: 13px }
   .github-link { padding-inline: 10px }
   .sidebar { display: none }
-  .workspace { grid-template-columns: 54% 46%; min-height: 440px }
-  .diff { font-size: 12px }
+  .workspace { grid-template-columns: 47% 53%; min-height: 0 }
   .features { gap: 26px; padding-block: 72px }
   .features h2 { font-size: 20px; gap: 7px }
   .features p { font-size: 14px }
   .getting-started .section { padding-block: 64px }
   .download .tabs button { font-size: 13px; gap: 5px }
-  .download h2 a { font-size: 12px }
+  .download h3 a { font-size: 12px }
   .faq { padding-block: 64px }
 }
 
@@ -360,27 +366,27 @@ details p { padding: 0 30px 9px 0; line-height: 1.85 }
   h1 { font-size: 6.9vw }
   .hero-copy p { font-size: 16px; max-width: 550px }
   .hero-copy::before { height: 340px; bottom: -135px; opacity: .83 }
-  .demo-label { font-size: 11px }
-  .window-bar .tabs { gap: 0 }
-  .window-bar button { padding: 0 11px; font-size: 13px; gap: 6px }
+  .demo-label { font-size: 12px }
+  .templates .tabs { justify-content: center }
+  .demo .tabs { gap: 0 }
+  .hero-actions .hero-action { background: #c94800 }
+  .demo .tabs button { font-size: 13px; padding-inline: 9px; gap: 5px }
   .lights { gap: 5px }
   .lights i { width: 9px; height: 9px }
-  .workspace { grid-template-columns: 51% 49% }
-  .diff { font-size: 1.48vw }
-  .demo { font-size: 13px }
-  .chat-title, .inspector-title { min-height: 44px; font-size: 13px; padding-inline: 16px }
-  .chat-body { padding: 8px 14px 14px }
-  .request { max-width: 100% }
-  .answer { margin-top: 16px }
-  .composer { margin: auto 12px 14px }
+  .diff { font-size: 12px }
+  .templates { grid-template-columns: 100%; gap: 24px; padding-block: 60px }
+  .message { gap: 8px }
+  .message + .message { margin-top: 24px }
+  .avatar { font-size: 12px }
+  .conversation { padding-block: 22px }
   .features { grid-template-columns: 1fr; gap: 0; padding-block: 48px }
   .features article { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; padding-block: 20px }
   .features article + article { border-top: 1px solid var(--line) }
   .features p { grid-column: span 2; margin: 0 }
   .features .text-link { grid-column: 2; grid-row: 1; font-size: 13px }
-  .getting-started .section { grid-template-columns: 100%; max-width: 620px; gap: 64px }
-  .getting-started section { scroll-margin-top: 8px }
-  .getting-started h2 { margin-bottom: 24px }
+  .getting-started .section { max-width: 620px }
+  .method { grid-template-columns: 100%; gap: 40px; margin-top: 28px; scroll-margin-top: 186px }
+  .methods button { font-size: 15px; padding-inline: 8px }
   .download-foot { column-gap: 24px }
   .faq { grid-template-columns: 1fr; gap: 16px; max-width: 620px }
   .faq h2 { padding-top: 0; max-width: none; font-size: 26px }
@@ -389,52 +395,66 @@ details p { padding: 0 30px 9px 0; line-height: 1.85 }
 }
 
 @media (max-width: 680px) {
-  .window-bar { display: block; height: auto; padding: 0 }
-  .window-bar .tabs { height: 50px }
-  .window-bar button { padding: 0 8px; flex: 1; font-size: 13px }
-  .lights, .demo-label, .composer, .activity, .chat-title { display: none }
-  .workspace { display: block; min-height: 0 }
-  .chat-body { padding: 19px }
-  .answer p { font-size: 14px }
-  .inspector { border-top: var(--rule); border-left: 0; min-height: 295px }
-  .diff { font-size: 12px; line-height: 1.72; margin: 12px 0 }
-  .test-log { padding: 20px }
-  .handoff { padding: 13px 19px }
-  .handoff strong { font-size: 16px; display: inline; padding-left: 10px }
-  .handoff li { margin-block: 20px }
-  .handoff li:first-child::after { height: 20px }
+  .window-bar { padding: 0 12px; height: 46px }
+  .demo:has(.tabs:not([hidden])) .window-bar { display: flex; justify-content: space-between; grid-area: 1 / 1; height: 34px }
+  .demo:has(.tabs:not([hidden])) .demo-title { display: none }
+  .demo:has(.tabs:not([hidden])) .tabs { grid-area: 2 / 1; justify-self: stretch }
+  .demo:has(.tabs:not([hidden])) .workspace { grid-row: 3 }
+  .demo .tabs button { flex: auto; padding-inline: 6px; font-size: 13px }
+  .demo .tabs .icon { display: none }
+  .workspace { display: block; border-top: var(--rule) }
+  .workspace[inert] { display: none }
+  .conversation { padding: 20px }
+  .inspector { border-top: var(--rule); border-left: 0 }
+  .test-log { padding: 20px 12px }
+  .templates .tabs { display: grid; grid-template-columns: 1fr 1fr }
   .github-link { border: 0; padding-inline: 3px }
   .github-link span { display: none }
   .github-link .icon { width: 21px; height: 21px }
   .hero-copy { padding-block: 44px 28px }
   .hero-copy::before { height: 244px; bottom: -98px; opacity: .7 }
-  .hero-action { min-height: 50px; padding-inline: 20px; margin-top: 23px }
-  h1 { font-size: 8.85vw; margin-top: 21px }
+  .hero-actions { gap: 10px; margin-top: 22px }
+  .hero-actions .button { padding: 10px 12px; gap: 6px; min-height: 48px; min-width: 0; font-size: 15px }
+  :lang(en) .hero-actions { flex-direction: column; align-items: center }
+  :lang(en) .hero-actions .button { width: 220px }
+  .platforms .release { padding-left: 12px }
+  .platforms a { gap: 4px }
+  h1 { font-size: 8.85vw }
   :lang(en) h1 { font-size: 8.1vw }
   .hero-copy p { max-width: 420px; margin-top: 14px; font-size: 16px }
-  .compact-break { display: block }
-  .platforms { gap: 16px; font-size: 12px; margin-top: 8px }
+  .platforms { gap: 0 12px; font-size: 12px; margin-top: 8px }
   .demo { border-radius: 14px; box-shadow: 0 0 0 4px #fff9, 0 0 0 5px #653d140d, 0 12px 40px -14px #28211521 }
   .features { padding-block: 34px }
-  .getting-started .section { padding-block: 48px; gap: 52px }
+  .getting-started .section { padding-block: 40px }
+  .method { scroll-margin-top: 206px }
+  .methods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 }
+  .methods button { min-height: 46px; font-size: 14px; padding-inline: 2px; white-space: normal }
+  .methods button[aria-selected="true"] { background: var(--tint) }
+  .method h3 { font-size: 21px }
+  .method .example { padding-inline: 14px }
+  .method .example code { font-size: 13px }
   .faq { padding-block: 48px }
   summary { font-size: 16px }
   .site-footer { padding-block: 26px }
   .footer-row { gap: 14px }
 }
 
+@media (max-width: 540px) {
+  .platforms:has(.hero-cli)::before { content: ""; flex-basis: 100%; order: 1 }
+  .platforms .hero-cli, .platforms .release { order: 2; font-size: 14px }
+  .platforms .release { padding-left: 14px }
+}
+
 @media (max-width: 480px) {
   :root { --gutter: 19px }
   .brand { font-size: 21px; gap: 6px }
   .brand img { width: 29px }
-  .release { font-size: 12px }
   .hero-copy p { max-width: 320px; font-size: 15px }
   .hero-copy::before { height: 190px; bottom: -76px; opacity: .6 }
-  .window-bar .icon { width: 16px; height: 16px }
-  .window-bar button { font-size: 12px; padding-inline: 3px; gap: 5px }
-  :lang(en) .window-bar button { flex: auto }
-  .diff { font-size: clamp(10px, 3vw, 12px) }
-  .inspector { min-height: 260px }
+  .demo { width: calc(100% - 24px) }
+  .templates .tabs button { line-height: 1.3 }
+  .templates { padding-block: 38px }
+  .hero-actions .button { padding-inline: 10px; font-size: 14px }
   .features h2 { font-size: 18px }
   .features .text-link { font-size: 12px }
   .download-foot { column-gap: 14px }
@@ -454,11 +474,15 @@ details p { padding: 0 30px 9px 0; line-height: 1.85 }
   .features article { column-gap: 4px }
   .download .tabs button { gap: 3px; font-size: 12px }
   .download .tabs .icon { width: 15px }
-  .download h2, .workflow h2, .faq h2 { font-size: 22px }
+  .faq h2 { font-size: 22px }
   .download-foot { column-gap: 10px }
   .download-foot .text-link { font-size: 11px }
   .package strong { font-size: 14px }
-  .chat-body { padding: 16px }
+  .conversation { padding: 14px }
+  .platforms { gap: 0 9px }
+  .platforms .release { padding-left: 8px }
+  .hero-actions .button { font-size: 13px; padding-inline: 8px }
+  .demo .tabs button { font-size: 12px }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }

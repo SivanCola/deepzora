@@ -2,7 +2,7 @@
 
 Local-first Chinese / English product website. Static HTML, CSS and JavaScript; no runtime dependencies or credentials. Uses the current Deepzora brand assets and a clearly labeled interactive workflow illustration.
 
-The home page introduces the desktop app with a single download action and a three-part example. Visitors can explore a code change, an AI teammate handoff and its test results. The example uses fixed sample data. Short sections cover model choice, Team, change review, desktop downloads, a copyable first task and common questions.
+The homepage opens on a code review. The demo action starts with role assignment, then visitors can step through review and tests. All messages, models, code and test results are illustrative. No model calls are made. The four team templates mirror the roles in `desktop/frontend/src/lib/teamTemplates.ts` and include copyable example prompts. Desktop remains the primary download, with paths to local Web, CLI and ACP editors.
 
 ## Preview
 
@@ -51,9 +51,15 @@ To roll back website code, select an earlier successful production deployment in
 
 ## Downloads
 
-The expandable CLI section lists the six verified native archives, SHA256SUMS,
-npm and Homebrew installation commands. Versions 0.0.11 and 0.0.12 shipped only Desktop
-and have no CLI download section.
+The download area combines Desktop (`#download`), CLI (`#cli`), local Web
+(`#web`) and ACP editor setup (`#editor`). Desktop uses the visitor’s OS as a
+default, with explicit architecture choices. The hero links directly to CLI
+installation. The CLI panel lists six native archives, SHA256SUMS, npm and
+Homebrew commands and first-run examples. Local Web and ACP run via that CLI.
+Versions 0.0.11 and 0.0.12 shipped only Desktop and omit the CLI-dependent panels.
+
+Switching languages keeps the selected method or desktop OS. With JavaScript
+disabled all available methods and OS packages render in sequence.
 
 `src/release.json` is the offline preview and PR-validation snapshot for desktop v0.0.10. The verified inventory comes from
 
@@ -82,6 +88,7 @@ Use the default offline build for local development and PR previews. A deliberat
 - `src/ribbon.mjs` generates a decorative SVG at build time.
 - `public/styles.css` and `public/app.js` provide responsive presentation and keyboard-accessible interactions.
 - Brand files copied from the repository's current desktop branding.
+- Three icons from lucide-static 0.544.0 are bundled under the license in `public/assets/Lucide-LICENSE.txt`.
 - Manrope is bundled locally under the SIL Open Font License; see `public/assets/Manrope-OFL.txt`. No Google Fonts requests at runtime.
 
 No analytics, cookies, provider calls, or API-key collection. The browser detects the operating system locally to select a download tab. Visitors can also pick a platform below the main action and choose their architecture. With JavaScript disabled, all seven downloads are visible. The example task is copied only on request.
