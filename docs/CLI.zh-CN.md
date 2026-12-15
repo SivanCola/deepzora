@@ -28,10 +28,25 @@ Web 复用桌面界面和通用 Go 服务，支持真实对话、流式输出、
 选择项目时可输入本机目录的绝对路径。
 
 第一阶段仅支持本机访问。原生窗口、托盘和 Electron 内置浏览器不可用，机器人和
-心跳定时任务不随 Web 自动启动。更新请在终端运行 `deepzora upgrade`。
-官方 CLI 包内置页面，无需安装 Node、pnpm 或 Electron；从源码获取完整 CLI 请运行
+心跳定时任务不随 Web 自动启动。请更新启动 Web 工作台的 CLI。
+原生 CLI 压缩包内置页面，运行时无需 Node、pnpm 或 Electron。npm 启动器需要 Node.js。
+从源码获取完整 CLI 请运行
 `make build`（构建需要 Node 24+ 和 pnpm 10）。仅运行 `go build` 的干净检出不含
 前端构建产物，启动 Web 会给出重建说明。
+
+## 查看团队成员和群组
+
+运行 `deepzora team list` 查看名册，脚本可使用 `deepzora team list --json`。
+两条命令都只读查询当前用户状态目录下的[桌面端团队](TEAM.zh-CN.md#快速开始)。
+设置了 `DEEPZORA_STATE_HOME` 时会使用该目录。查询时无需关闭桌面端，命令不会
+启动会话或获取写入租约。
+
+JSON 对象包含两个按名册顺序排列的数组。`members` 每项包含 `id`、`name` 和
+`main`（是否允许管理成员）。`groups` 每项包含 `id`、`name`、`members`（成员 ID
+列表）、`admin`（管理员 ID，无管理员时为 `""`）和 `mode`（`admin` 或 `everyone`）。
+结果包含从侧栏隐藏的条目，排除已归档和已删除的条目。名册不存在时返回
+`{"members":[],"groups":[]}`。名册无法读取或版本不受支持时，错误写入标准错误，
+退出码为 1。参数错误的退出码为 2。
 
 ## 启动会话
 
@@ -124,7 +139,11 @@ deepzora upgrade --check          # 只报告目标版本
 deepzora upgrade --force          # 重新安装当前正式版
 ```
 
-更新器只选择严格的 `vX.Y.Z` 非 prerelease GitHub Release；不支持历史更新渠道与旧参数。
+以上命令用于独立二进制版本。更新器只选择 `vX.Y.Z` 格式的 GitHub 正式版，
+下载后会根据 `SHA256SUMS` 校验压缩包。npm 用户可运行
+`npm install -g @sivancola/deepzora@latest`，Homebrew 用户可运行
+`brew upgrade --cask SivanCola/deepzora/deepzora`。内置 CLI 随桌面端更新。
+0.0.11 和 0.0.12 仅发布了桌面版。
 
 ## 配置供应商
 
@@ -467,6 +486,15 @@ deepzora -p "同时更新两个项目" \
 不会写入配置。
 
 ## 交互操作
+
+### 在较慢的共享盘上使用
+
+终端从内存中显示最多三条排队消息的预览。本进程的改动即时可见，其他进程的
+改动由后台每 5 秒检查一次。可用 `/queue list` 查看磁盘上的最新队列。
+
+如果主目录位于较慢的网络盘，可用 `DEEPZORA_TUI_WATCHDOG_STALL=45s deepzora`
+启动，将终端持续无响应的诊断阈值延长至 45 秒。默认为 10 秒，格式无效或短于
+10 秒的值沿用默认值。此阈值仅用于检测终端响应情况，不限制模型请求或工具运行时长。
 
 `/model`、`/provider` 和 `/resume` 使用可搜索选择器。审批提示也使用相同的行选择
 交互，同时保留原有单键快捷操作。

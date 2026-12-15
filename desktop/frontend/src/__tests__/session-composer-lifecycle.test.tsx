@@ -64,6 +64,16 @@ try {
   assert.doesNotMatch(runtime, /useSessionDraftSurface|acceptedDraftSession/);
   const view = readFileSync(new URL("../app-shell/AppRuntimeView.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(view, /draft\.surface|PreviousInputRecovery|DraftTopicbarActions/);
+  const captured = editor.target!;
+  await act(async () => {
+    patch("private pending input");
+    stub.emit("session_deleted", { targetKey: "ref:other:formal-lifecycle" });
+  });
+  assert.ok(captured.isCurrent!(captured.draftId, captured.generation));
+  await act(async () => { stub.emit("session_deleted", { targetKey: "ref:local:formal-lifecycle" }); });
+  assert.equal(captured.isCurrent!(captured.draftId, captured.generation), false, "deleted draft must revoke stale uploads");
+  await act(async () => { await window.__deepzoraFlushComposerInput!(); });
+  assert.equal(JSON.parse((await backend.GetSessionComposerState(ref)).contentJson).text, "keep on failure", "late timer or quit flush restored deleted input");
   await act(async () => root.unmount());
   assert.equal(window.__deepzoraFlushComposerInput, undefined);
   assert.equal(window.__deepzoraResumeComposerEditing, undefined);

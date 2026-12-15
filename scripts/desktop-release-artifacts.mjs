@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 import { windowsSigningMode } from "./release-windows-policy.mjs";
 import { desktopAssets, desktopName } from "./desktop-downloads.mjs";
 
@@ -71,6 +71,14 @@ export function verifyBundle(bundle, platform, identity, currentAttempt) {
     throw new Error("invalid bundle entries");
   }
   const manifest = JSON.parse(readFileSync(path.join(bundle, "identity.json"), "utf8"));
+  const files = entries(path.join(bundle, "files"));
+  verifyBundleContents(manifest, files, platform, identity, currentAttempt);
+  return { manifest, files };
+}
+
+// The candidate walker has already hashed the payload. Apply the same checks
+// at seal, reuse and collection without reading large installers twice.
+export function verifyBundleContents(manifest, files, platform, identity, currentAttempt) {
   if (manifest.schema !== 1 || manifest.platform !== platform) throw new Error("invalid bundle identity");
   if (platform.startsWith("windows-") && (manifest.windowsAuthenticode ?? "certum") !== windowsSigningMode(identity.version, identity.channel)) {
     throw new Error("Windows Authenticode mode does not match the release policy");
@@ -79,11 +87,9 @@ export function verifyBundle(bundle, platform, identity, currentAttempt) {
   for (const [key, value] of Object.entries(identity)) {
     if (manifest[key] !== value) throw new Error(`artifact identity mismatch: ${key}`);
   }
-  const files = entries(path.join(bundle, "files"));
   if (JSON.stringify(files) !== JSON.stringify(manifest.files)) throw new Error(`artifact digest mismatch: ${platform}`);
   requireSignatures(files);
   requireArtifactNames(files, platform, identity.version);
-  return { manifest, files };
 }
 
 export function pack(source, target, platform, identity, buildAttempt = identity.prefix.split("-")[2]) {
@@ -116,7 +122,7 @@ export function collect(source, target, identity, currentAttempt = identity.pref
   for (const [name, file] of copies) copyFileSync(file, path.join(target, name));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isReleaseEntrypoint(import.meta)) {
   const [command, source, target, platform] = process.argv.slice(2);
   const identity = releaseIdentity(process.env);
   if (command === "pack") pack(source, target, platform, identity, process.env.GITHUB_RUN_ATTEMPT);

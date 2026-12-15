@@ -92,6 +92,9 @@ func (a *App) SaveTeamSchedule(req SaveTeamScheduleRequest) (TeamScheduleResult,
 						sc.Next = time.Time{}
 						if sc.Enabled {
 							sc.Next = sc.NextAfter(time.Now())
+							if sc.Next.IsZero() {
+								return teamroster.ErrInvalid
+							}
 						}
 						if sc.ID == "" {
 							sc.ID = teamroster.NewScheduleID()
@@ -139,6 +142,7 @@ func (a *App) RunTeamSchedule(req RunTeamScheduleRequest) (TeamScheduleResult, e
 			}
 			var selected teamroster.Schedule
 			admitted := false
+			key := "manual-" + req.RequestID
 			_, err := desktopTeamStore().UpdateSchedules(ctx, nil, func(book *teamroster.ScheduleBook) (bool, error) {
 				digest := teamMutationDigest(req)
 				for _, receipt := range book.Receipts {
@@ -164,19 +168,27 @@ func (a *App) RunTeamSchedule(req RunTeamScheduleRequest) (TeamScheduleResult, e
 					return false, err
 				}
 				book.Receipts = append(book.Receipts, teamroster.ScheduleReceipt{Key: req.RequestID, Digest: digest, Target: req.ID, Outcome: "dispatching"})
+				sc := &book.Schedules[index]
+				sc.LastOccurrence, sc.LastAt, sc.LastOutcome = key, time.Now().UTC(), "dispatching"
 				admitted = true
 				return true, nil
 			})
 			if err != nil || !admitted {
 				return err
 			}
-			dispatchErr := svc.DispatchSchedule(ctx, selected, "manual-"+req.RequestID)
+			defer a.emitTeamChanged()
+			dispatchErr := svc.DispatchSchedule(ctx, selected, key)
 			_, saveErr := desktopTeamStore().UpdateSchedules(ctx, nil, func(book *teamroster.ScheduleBook) (bool, error) {
 				for i := range book.Receipts {
 					if book.Receipts[i].Key == req.RequestID {
 						book.Receipts[i].Outcome = "delivered"
 						if dispatchErr != nil {
 							book.Receipts[i].Outcome = "failed"
+						}
+						for j := range book.Schedules {
+							if sc := &book.Schedules[j]; sc.ID == req.ID && sc.LastOccurrence == key {
+								sc.LastOutcome = book.Receipts[i].Outcome
+							}
 						}
 						return true, nil
 					}
@@ -189,13 +201,16 @@ func (a *App) RunTeamSchedule(req RunTeamScheduleRequest) (TeamScheduleResult, e
 			return saveErr
 		})
 	})
-	result.View, _ = a.GetTeamSchedules()
+	view, readErr := a.GetTeamSchedules()
+	if readErr != nil {
+		return result, readErr
+	}
+	result.View = view
 	result.TargetID = req.ID
 	if err != nil {
 		result.Reason, result.Message = teamMutationReason(err), err.Error()
 		return result, nil
 	}
 	result.Outcome = "accepted"
-	a.emitTeamChanged()
 	return result, nil
 }

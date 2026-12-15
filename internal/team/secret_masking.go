@@ -1,18 +1,21 @@
 package team
 
 import (
+	"deepzora/internal/config"
 	"deepzora/internal/secrets"
 	"deepzora/internal/teamroster"
 	"errors"
 	"sync"
 )
 
+type MaskSlots interface{ Read(string) (string, error) }
+
 var secretWatches struct {
 	sync.Mutex
 	refs map[string]int
 }
 
-func InstallSecretValues(store teamroster.Store, slots SecretSlots) func() {
+func InstallSecretValues(store teamroster.Store, slots MaskSlots) func() {
 	secretWatches.Lock()
 	defer secretWatches.Unlock()
 	if secretWatches.refs == nil {
@@ -36,7 +39,7 @@ func InstallSecretValues(store teamroster.Store, slots SecretSlots) func() {
 // WatchSecretValues reads content on each snapshot, never trusting mtime or
 // size. Both live and retired slots participate after restart. Only metadata
 // grants may authorize a command; this source supplies masking, not authority.
-func WatchSecretValues(store teamroster.Store, slots SecretSlots) {
+func WatchSecretValues(store teamroster.Store, slots MaskSlots) {
 	secrets.WatchValuesChecked("team:"+store.Dir, func() ([]secrets.Labeled, error) {
 		book, err := store.TeamSecrets()
 		if err != nil {
@@ -46,6 +49,10 @@ func WatchSecretValues(store teamroster.Store, slots SecretSlots) {
 		var failures []error
 		add := func(name, slot string) {
 			value, err := slots.Read(slot)
+			// An expired temporary value never existed on disk. No other failure may be ignored.
+			if config.TeamSecretStorage(slot) == config.TeamSecretTemporary && errors.Is(err, config.ErrTeamSessionExpired) {
+				return
+			}
 			if err != nil {
 				failures = append(failures, err)
 				return

@@ -10,9 +10,14 @@ const saved=new Map<string,TeamGroupDraftView>();
 let pause:Promise<void>|undefined;
 let entered:(()=>void)|undefined;
 let loseResponse=false;
+let readGate: Promise<void> | undefined;
 const requests:SaveTeamGroupDraftRequest[]=[];
 installDesktopHostStub({
-  ReadTeamGroupDraft:async (group:string)=>structuredClone(saved.get(group)??{revision:0,draft:emptyTeamDraft}),
+  ReadTeamGroupDraft:async (group:string)=>{
+    const view=structuredClone(saved.get(group)??{revision:0,draft:emptyTeamDraft});
+    await readGate;
+    return view;
+  },
   SaveTeamGroupDraft:async (request:SaveTeamGroupDraftRequest)=>{
     requests.push(structuredClone(request));
     entered?.();if(pause)await pause;
@@ -42,6 +47,16 @@ try {
   clearSubmittedTeamDraft("group-a",first);
   assert.equal(useTeamComposerStore.getState().drafts["group-a"],second,"a late accepted submission cannot erase the newer input");
 
+  let releaseRead!:()=>void;
+  readGate=new Promise<void>(resolve=>{releaseRead=resolve;});
+  const stale=loadTeamDraft("group-a",true);
+  useTeamComposerStore.getState().set("group-a",{...second,text:"newer after restore",mentions:["ada","ben"]});
+  const current=useTeamComposerStore.getState().drafts["group-a"];
+  readGate=undefined;releaseRead();await stale;
+  assert.equal(useTeamComposerStore.getState().drafts["group-a"],current,"a stale read cannot replace text, mentions or request identity");
+  await flushTeamDraft("group-a");
+  assert.deepEqual(saved.get("group-a")?.draft,current);
+
   await loadTeamDraft("group-b");edit("group-b","do not duplicate");loseResponse=true;
   await assert.rejects(flushTeamDraft("group-b"),/lost response/);
   assert.equal(useTeamComposerStore.getState().drafts["group-b"].text,"do not duplicate");
@@ -51,7 +66,7 @@ try {
 
   let finish!:()=>void;
   const admittedSend=new Promise<void>(resolve=>{finish=resolve;});
-  const submission=trackTeamSubmission("group-a",async()=>{await admittedSend;clearSubmittedTeamDraft("group-a",second);});
+  const submission=trackTeamSubmission("group-a",async()=>{await admittedSend;clearSubmittedTeamDraft("group-a",current);});
   let exited=false;const quitting=flushAllTeamDrafts().then(()=>{exited=true;});
   await Promise.resolve();assert.equal(exited,false,"quit joins admitted Team submissions");
   finish();await submission;await quitting;

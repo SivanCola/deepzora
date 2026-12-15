@@ -17,6 +17,8 @@ func TestDesktopTeamSecretSaveCommandRotationAndOutboundProjection(t *testing.T)
 	teamSecretMaskingReady = func() bool { return true }
 	defer func() { teamSecretMaskingReady = previousGate }()
 	a, id := newMemoryTeamApp(t)
+	host := &testKeyHost{}
+	a.setNativeHost(host)
 	view, err := a.GetTeamSecrets()
 	if err != nil {
 		t.Fatal(err)
@@ -81,7 +83,12 @@ func TestDesktopTeamSecretSaveCommandRotationAndOutboundProjection(t *testing.T)
 	if len(book.Retired) != 1 {
 		t.Fatal("retired value was not persisted")
 	}
-	if _, err := config.DefaultTeamSecretSlots().Read(book.Retired[0].Slot); err != nil {
+	restart := config.DefaultTeamSecretSlots()
+	restart.Vault = new(config.TeamSecretVault)
+	if err := restart.Vault.Unlock(t.Context(), restart.Dir, host, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := restart.Read(book.Retired[0].Slot); err != nil {
 		t.Fatal("restart cannot restore retired mask")
 	}
 	request.ExpectedRevision = deleted.View.Revision
@@ -98,7 +105,7 @@ func TestDesktopTeamSecretSaveCommandRotationAndOutboundProjection(t *testing.T)
 	if err != nil || forgotten.Outcome != "applied" || forgotten.View.RetiredCount != 0 || secrets.Masker().String(value) != value {
 		t.Fatalf("confirmed retirement did not forget its value: %+v %v", forgotten, err)
 	}
-	if _, err := config.DefaultTeamSecretSlots().Read(book.Retired[0].Slot); err == nil {
+	if _, err := restart.Read(book.Retired[0].Slot); err == nil {
 		t.Fatal("confirmed forgetting retained its plaintext credential slot")
 	}
 }

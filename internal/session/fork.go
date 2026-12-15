@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"deepzora/internal/fileutil"
+	"deepzora/internal/sessioncontent"
 )
 
 // Fork publishes an independent child session containing the exact durable
@@ -172,8 +173,16 @@ func writeForkChild(ctx context.Context, parentDir, parentID string, prefix []Co
 		commit.OperationHash = hash
 		inherited[i] = commit
 	}
+	content, release, err := sessioncontent.BeginFork(ctx, filepath.Join(filepath.Dir(childDir), ".content-v1"))
+	if err != nil {
+		return Manifest{}, err
+	}
+	defer release()
+	if info, err := os.Lstat(parentDir); err != nil || !info.IsDir() {
+		return Manifest{}, ErrStaleGeneration
+	}
 	var log bytes.Buffer
-	if _, err := encodeV4Commits(ctx, &log, contentStoreForSessionDir(childDir), inherited); err != nil {
+	if _, err := encodeV4Commits(ctx, &log, content, inherited); err != nil {
 		return Manifest{}, err
 	}
 	digest := sha256.Sum256(log.Bytes())

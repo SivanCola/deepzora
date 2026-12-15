@@ -54,7 +54,7 @@ fi
 GIT_COMMIT="$(git -C "$ROOT" rev-parse --short=12 HEAD 2>/dev/null || echo unknown)"
 BUILD_TIME_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 product_docs_ldflags="-X deepzora/internal/productdocs.linkedVersion=$VERSION -X deepzora/internal/productdocs.linkedRevision=$SOURCE_REVISION"
-cli_identity_ldflags="-X main.version=$VERSION -X main.gitCommit=$GIT_COMMIT -X main.buildTimeUTC=$BUILD_TIME_UTC $product_docs_ldflags"
+cli_identity_ldflags="-X main.version=$VERSION -X main.gitCommit=$GIT_COMMIT -X main.buildTimeUTC=$BUILD_TIME_UTC -X deepzora/internal/cli.cliDistribution=desktop $product_docs_ldflags"
 
 cleanup() {
 	if [ -n "$windows_resource_tool_dir" ]; then

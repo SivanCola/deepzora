@@ -13,7 +13,7 @@ import (
 
 func TestRetiredSlotCleanupPersistsIntentAcrossFailureAndProtectsActiveSlots(t *testing.T) {
 	a, _ := newMemoryTeamApp(t)
-	slots := config.DefaultTeamSecretSlots()
+	slots := protectedSlots(t, config.DefaultTeamSecretSlots().Dir)
 	retired, err := slots.Save(t.Context(), "retired-cleanup-value")
 	if err != nil {
 		t.Fatal(err)
@@ -39,7 +39,7 @@ func TestRetiredSlotCleanupPersistsIntentAcrossFailureAndProtectsActiveSlots(t *
 	if err := os.Mkdir(path, 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := a.cleanupTeamSecretSlots(t.Context()); err == nil {
+	if _, err := a.cleanupTeamSecretSlots(t.Context()); err == nil {
 		t.Fatal("cleanup silently discarded a failed removal")
 	}
 	reloaded, err := store.TeamSecrets()
@@ -51,8 +51,11 @@ func TestRetiredSlotCleanupPersistsIntentAcrossFailureAndProtectsActiveSlots(t *
 	if err := os.Remove(path); err != nil {
 		t.Fatal(err)
 	}
-	if err := a.cleanupTeamSecretSlots(t.Context()); err != nil {
-		t.Fatal(err)
+	if changed, err := a.cleanupTeamSecretSlots(t.Context()); err != nil || !changed {
+		t.Fatal("cleanup must refresh visible metadata on success", err)
+	}
+	if changed, err := a.cleanupTeamSecretSlots(t.Context()); err != nil || changed {
+		t.Fatal("idle cleanup must not trigger a refresh", err)
 	}
 	reloaded, err = store.TeamSecrets()
 	if err != nil || len(reloaded.PendingDeletion) != 0 {
@@ -72,7 +75,7 @@ func TestRetiredSlotCleanupPersistsIntentAcrossFailureAndProtectsActiveSlots(t *
 
 func TestRetiredSlotCleanupRequiresDurableMetadataBeforeAnyRemoval(t *testing.T) {
 	store := teamroster.Store{Dir: t.TempDir()}
-	slots := config.TeamSecretSlots{Dir: t.TempDir()}
+	slots := protectedSlots(t, t.TempDir())
 	var pending []string
 	for _, value := range []string{"first-retired-value", "second-retired-value"} {
 		slot, err := slots.Save(t.Context(), value)
@@ -98,7 +101,7 @@ func TestRetiredSlotCleanupRequiresDurableMetadataBeforeAnyRemoval(t *testing.T)
 	}
 	syncFailure := errors.New("injected metadata directory sync failure")
 	calls := 0
-	err = cleanupRetiredTeamSecretSlots(t.Context(), store, slots, func(path string) error {
+	_, err = cleanupRetiredTeamSecretSlots(t.Context(), store, slots, func(path string) error {
 		calls++
 		if path != filepath.Join(store.Dir, teamroster.SecretFile) {
 			t.Fatalf("sync targeted wrong metadata: %s", path)
@@ -116,7 +119,7 @@ func TestRetiredSlotCleanupRequiresDurableMetadataBeforeAnyRemoval(t *testing.T)
 	}
 	// Retrying after restart re-reads durable metadata and synchronizes it
 	// while every slot still exists, before the first destructive operation.
-	err = cleanupRetiredTeamSecretSlots(t.Context(), teamroster.Store{Dir: store.Dir}, slots, func(path string) error {
+	_, err = cleanupRetiredTeamSecretSlots(t.Context(), teamroster.Store{Dir: store.Dir}, slots, func(path string) error {
 		calls++
 		assertValuesPresent()
 		return fileutil.SyncParentDir(path)

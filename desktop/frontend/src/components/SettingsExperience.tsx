@@ -157,7 +157,7 @@ export function SettingsExperienceProvider({ children }: { children: ReactNode }
       <ul>{[...new Set(entries.map(([, ref]) => ref.current.label))].map(label => <li key={label}>{label}</li>)}</ul>
       {failure && <SettingsFeedback kind="error">{t("settings.saveFailedKeepDraft")}</SettingsFeedback>}
       <div className="settings-save-bar">
-        <button type="button" className="btn" autoFocus disabled={saving} onClick={stay}>{t("settings.keepEditing")}</button>
+        <button type="button" className="btn" data-keep-editing disabled={saving} onClick={stay}>{t("settings.keepEditing")}</button>
         <button type="button" className="btn btn--danger" disabled={blocked} onClick={() => void finish(false)}>{t("settings.discardAndLeave")}</button>
         <button type="button" className="btn btn--primary" disabled={blocked || !canSave} onClick={() => void finish(true)}>{t(saving ? "settings.savingChanges" : "settings.saveAndLeave")}</button>
       </div>
@@ -169,10 +169,15 @@ function LeaveDialog({ children, onCancel }: { children: ReactNode; onCancel: ()
   const ref = useRef<HTMLDialogElement>(null);
   const t = useT();
   useLayoutEffect(() => {
+    const dialog = ref.current;
     const previous = document.activeElement as HTMLElement | null;
-    if (ref.current?.showModal) ref.current.showModal(); else ref.current?.setAttribute("open", "");
-    ref.current?.querySelector<HTMLButtonElement>("[autofocus]")?.focus();
-    return () => { if (previous?.isConnected) previous.focus(); };
+    if (dialog?.showModal) dialog.showModal(); else dialog?.setAttribute("open", "");
+    dialog?.querySelector<HTMLButtonElement>("[data-keep-editing]")?.focus();
+    return () => {
+      // A modal dialog makes the underlying settings controls inert.
+      dialog?.close?.();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
   }, []);
   return createPortal(<dialog ref={ref} className="settings-leave-dialog" data-app-overlay="" aria-label={t("settings.unsavedTitle")} onCancel={event => { event.preventDefault(); onCancel(); }}>
     <div className="settings-leave-dialog__content">{children}</div>

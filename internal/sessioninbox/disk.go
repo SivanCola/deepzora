@@ -169,6 +169,7 @@ func (s *Store) commitManifestLocked(next *manifest) error {
 		_ = d.Close()
 	}
 	s.man = next
+	s.publishDisplayLocked(next)
 	return nil
 }
 

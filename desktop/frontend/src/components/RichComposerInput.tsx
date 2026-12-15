@@ -4,11 +4,9 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  type ClipboardEvent,
-  type CSSProperties,
+  type HTMLAttributes,
   type FormEvent,
   type KeyboardEvent,
-  type MouseEvent,
 } from "react";
 import {
   invocationDisplayForCommand,
@@ -485,12 +483,14 @@ export function slashQueryAt(text: string, selection: RichComposerSelection): Ri
 }
 
 
-export const RichComposerInput = forwardRef<RichComposerInputHandle, {
+type SurfaceProps = Pick<HTMLAttributes<HTMLDivElement>,
+  "aria-controls" | "aria-activedescendant" | "aria-autocomplete" | "style" | "onContextMenu" | "onPaste">;
+
+export const RichComposerInput = forwardRef<RichComposerInputHandle, SurfaceProps & {
   text: string;
   invocations: ComposerInvocation[];
   placeholder: string;
   disabled: boolean;
-  style?: CSSProperties;
   onChange: (
     text: string,
     invocations: ComposerInvocation[],
@@ -498,8 +498,6 @@ export const RichComposerInput = forwardRef<RichComposerInputHandle, {
   ) => void;
   onSelectionChange: (selection: RichComposerSelection, slashQuery: RichSlashQuery | null) => void;
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
-  onContextMenu: (event: MouseEvent<HTMLDivElement>) => void;
-  onPaste: (event: ClipboardEvent<HTMLDivElement>) => void;
   onCompositionStart: () => void;
   onCompositionEnd: () => void;
 }>(({
@@ -507,14 +505,12 @@ export const RichComposerInput = forwardRef<RichComposerInputHandle, {
   invocations,
   placeholder,
   disabled,
-  style,
   onChange,
   onSelectionChange,
   onKeyDown,
-  onContextMenu,
-  onPaste,
   onCompositionStart,
   onCompositionEnd,
+  ...surfaceProps
 }, ref) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const pendingSelectionRef = useRef<PendingSelection>(null);
@@ -920,18 +916,16 @@ export const RichComposerInput = forwardRef<RichComposerInputHandle, {
       contentEditable={!disabled} spellCheck={false} autoCorrect="off" autoCapitalize="off"
       suppressContentEditableWarning
       role="textbox"
+      {...surfaceProps}
       aria-multiline="true"
       aria-label={placeholder}
       data-placeholder={placeholder}
       data-empty={text === "" && invocations.length === 0 ? "true" : undefined}
-      style={style}
       onInput={onInput}
       onKeyDown={handleKeyDown}
       onKeyUp={reportSelection}
       onClick={reportSelection}
       onFocus={reportSelection}
-      onContextMenu={onContextMenu}
-      onPaste={onPaste}
     >
       {children}
     </div>

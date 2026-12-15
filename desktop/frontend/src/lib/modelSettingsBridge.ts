@@ -70,7 +70,22 @@ export function makeMockModelSettingsBindings(
           break;
         case "credential": for (const name of change.names ?? [change.name]) await this.SetConnectionKey(name, change.key); break;
         case "web_search_capability": await this.SetProviderWebSearch(change.names, change.enabled); break;
-        case "connection_add": await this.AddProviderConnectionWithOptions(change.presetId ?? "", change.name ?? "", change.key, change.baseURL ?? "", change.protocol ?? ""); break;
+        case "connection_add": {
+          const offset = settings.providers.length;
+          await this.AddProviderConnectionWithOptions(change.presetId ?? "", change.name ?? "", change.key, change.baseURL ?? "", change.protocol ?? "");
+          const created = settings.providers.slice(offset);
+          const initial = change.initialModel;
+          if (initial) {
+            const target = created.find(provider => provider.models.includes(initial));
+            if (!target) {
+              settings.providers.splice(offset);
+              throw new Error("Unavailable connection model");
+            }
+            target.default = initial;
+          }
+          result.addedConnections = created.map(provider => provider.name);
+          break;
+        }
         case "official_add": await this.AddOfficialProviderAccess(change.name, change.key); break;
         case "preset_add": await this.AddProviderPresetAccess(change.presetId, change.key); break;
         case "preset_reset": await this.ResetProviderPresetAccess(change.presetId); break;

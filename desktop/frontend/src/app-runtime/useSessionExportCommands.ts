@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import type { SessionSelector } from "../generated/desktopContract.generated";
 import { useCommittedCommand } from "../lib/useCommittedCommand";
 import { applyThemeScene } from "../lib/themePack";
-import { useOverlayStore } from "../store/overlays";
 import type { Translator } from "../lib/i18n";
 import type { Item, LiveStream } from "../lib/useController";
 
@@ -26,23 +25,11 @@ export function useSessionExportCommands(input: {
   showToast: (message: string, kind: "info" | "warn" | "error", options?: { durationMs?: number }) => void;
 }) {
   const { tabId, sessionTitle, items, live, hasContent, t, showToast } = input;
-  const topicExportOpen = useOverlayStore((state) => state.topicExportOpen);
-  const setTopicExportOpen = useOverlayStore((state) => state.setTopicExportOpen);
 
   // Theme pack scene: home when the session is empty, task once content exists.
   useEffect(() => {
     applyThemeScene(hasContent ? "task" : "home");
   }, [hasContent]);
-
-  useEffect(() => {
-    if (!topicExportOpen) return;
-    const onDown = (event: MouseEvent) => {
-      const target = event.target as Element | null;
-      if (!target?.closest(".topicbar__export")) setTopicExportOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [setTopicExportOpen, topicExportOpen]);
 
   const run = useCommittedCommand(async (format: SessionExportFormat | "clipboard") => (await import("../lib/sessionExportOperation")).runSessionExport({
     selector: input.selector ?? {}, tabId: tabId ?? "", format, title: sessionTitle,
@@ -59,7 +46,6 @@ export function useSessionExportCommands(input: {
     }
   });
   const exportSession = useCommittedCommand(async (format: SessionExportFormat) => {
-    setTopicExportOpen(false);
     try {
       const result = await run(format);
       if (result && !result.cancelled) showToast(`${sessionTitle} · ${t("topicBar.exportSuccess", { count: result.files })}`, "info");

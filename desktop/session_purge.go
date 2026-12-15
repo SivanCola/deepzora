@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strings"
 
 	"deepzora/desktop/internal/workspacestate"
+	"deepzora/internal/history"
 	"deepzora/internal/session"
 )
 
@@ -131,7 +133,10 @@ func (a *App) executeCanonicalPurge(ctx context.Context, ref session.SessionRef,
 	}
 	switch workspacestate.ClassifyPurge(state, ref.SessionID) {
 	case workspacestate.PurgeCommitted:
-		return prepare()
+		if err := prepare(); err != nil {
+			return err
+		}
+		return a.retireCompletedPurgeCaches(ctx, []string{ref.SessionID})
 	case workspacestate.PurgeInvalid:
 		return workspacestate.ErrMutationConflict
 	case workspacestate.PurgeAbsent:
@@ -148,23 +153,26 @@ func (a *App) executeCanonicalPurge(ctx context.Context, ref session.SessionRef,
 	if err := a.retireArchivedSessionRuntime(ctx, ref); err != nil {
 		return fmt.Errorf("session runtime is still in use: %w", err)
 	}
-	filesystem := session.NewFilesystemPersistence(a.desktopSessions.root)
-	if err := filesystem.PurgeWithTombstone(ctx, ref.SessionID, func() error {
+	service := a.desktopSessionService("")
+	if err := service.PurgeWithTombstone(ctx, ref, func() error {
 		a.lifecycleCheckpoint("before-tombstone")
 		if err := prepare(); err != nil {
 			return err
 		}
 		a.lifecycleCheckpoint("after-tombstone")
-		return a.desktopSessionService("").DeleteSubagents(ctx, ref.SessionID)
+		a.desktopSessions.readSnapshots.purgeSession(ref.SessionID)
+		return nil
+	}, func(path string) error {
+		if path != filepath.Join(a.desktopSessions.root, ref.SessionID) {
+			return history.PurgeSharedSource(ctx, path)
+		}
+		a.lifecycleCheckpoint("after-source-cleanup")
+		return errors.Join(a.sessionUIStore().PurgeComposer(ctx, composerRecordKey(ref)), history.PurgeSharedSource(ctx, path))
 	}); err != nil {
 		return fmt.Errorf("purge cleanup pending: %w", err)
 	}
 	a.lifecycleCheckpoint("after-file-cleanup")
 
-	a.lifecycleCheckpoint("after-source-cleanup")
-	if err := a.sessionUIStore().PurgeComposer(ctx, composerRecordKey(ref)); err != nil {
-		return err
-	}
 	a.sessionPresets.forget(ref.SessionID)
 	if err := store.AdvancePurge(ctx, ref.SessionID, "content_removed"); err != nil {
 		return err
@@ -175,6 +183,42 @@ func (a *App) executeCanonicalPurge(ctx context.Context, ref session.SessionRef,
 	}
 	a.lifecycleCheckpoint("after-purge-committed")
 	return nil
+}
+
+func (a *App) retireCompletedPurgeCaches(ctx context.Context, ids []string) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	root := a.desktopSessions.root
+	keys, paths := make([]string, len(ids)), make([]string, len(ids))
+	for i, id := range ids {
+		keys[i] = composerRecordKey(session.SessionRef{HostID: localDesktopHostID, SessionID: id})
+		paths[i] = filepath.Join(root, id)
+	}
+	receipts, uiErr := a.sessionUIStore().PreparePurgeRecovery(ctx, keys)
+	indexed, indexErr := history.IndexedSharedSources(ctx, paths)
+	copies := make(map[string]bool)
+	for _, key := range receipts {
+		copies[strings.TrimPrefix(key, localDesktopHostID+":")] = true
+	}
+	for _, path := range indexed {
+		copies[filepath.Base(path)] = true
+	}
+	fs := session.NewFilesystemPersistence(a.desktopSessions.root)
+	cleanupErr := fs.RetirePurgedCaches(ctx, ids, copies, func(id string) error {
+		err := a.workspaceRegistry().WithStateLocked(ctx, func(state workspacestate.State) error {
+			if workspacestate.ClassifyPurge(state, id) != workspacestate.PurgeCommitted {
+				return workspacestate.ErrMutationConflict
+			}
+			return nil
+		})
+		if err != nil || !copies[id] {
+			return err
+		}
+		ref := session.SessionRef{HostID: localDesktopHostID, SessionID: id}
+		return errors.Join(a.sessionUIStore().PurgeComposer(ctx, composerRecordKey(ref)), history.PurgeSharedSource(ctx, filepath.Join(root, id)))
+	})
+	return errors.Join(cleanupErr, uiErr, indexErr)
 }
 
 func (a *App) lifecycleCheckpoint(phase string) {

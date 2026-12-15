@@ -1,6 +1,8 @@
 package service
 
 import (
+	"context"
+	"errors"
 	"sort"
 	"strings"
 
@@ -8,14 +10,10 @@ import (
 	"deepzora/internal/session"
 )
 
-// Group and pin membership need no session header. Apply them before Stat so
-// opening a small group cannot load every unrelated current-format manifest.
-// The ordinary unfiltered view retains the existing header path.
+// Membership, lifecycle, groups and pins are known before reading headers.
+// Build one set for group membership, including for the ungrouped view.
 func admittedWorkspaceTopicMembers(req ProjectTopicPageRequest, state workspacestate.State, workspace workspacestate.Workspace) []string {
 	grouped := req.GroupFilter == "group" || req.GroupFilter == "ungrouped"
-	if !grouped && !req.pinnedOnly && !req.ExcludePinned {
-		return workspace.SessionIDs
-	}
 	members := map[string]bool{}
 	groups := req.groupAll
 	if req.GroupFilter == "group" {
@@ -31,12 +29,14 @@ func admittedWorkspaceTopicMembers(req ProjectTopicPageRequest, state workspaces
 	}
 	ids := make([]string, 0)
 	for _, id := range workspace.SessionIDs {
+		if state.SessionStates[id].Lifecycle != workspacestate.Active || strings.HasPrefix(id, "desktop-team-") {
+			continue
+		}
 		pin := state.Presentation[id].Pinned
 		if req.pinnedOnly && !pin || req.ExcludePinned && pin {
 			continue
 		}
-		member := members[workspacestate.SessionKey(id)]
-		if req.GroupFilter == "group" && !member || req.GroupFilter == "ungrouped" && member {
+		if grouped && members[workspacestate.SessionKey(id)] != (req.GroupFilter == "group") {
 			continue
 		}
 		ids = append(ids, id)
@@ -44,32 +44,53 @@ func admittedWorkspaceTopicMembers(req ProjectTopicPageRequest, state workspaces
 	return ids
 }
 
-// Sorting is owned by the immutable read snapshot. Do not retain a second
-// cache of mutable materialized rows with an independent eviction policy.
-func (a *App) indexedWorkspaceTopics(req ProjectTopicPageRequest, state workspacestate.State, workspace workspacestate.Workspace, org workspacestate.Organization, infos map[string]session.SessionInfo) []ProjectNode {
-	all := req
-	all.Query, all.TimeFilter, all.GroupFilter = "", "", "all"
-	all.ExcludePinned, all.groupSelected, all.groupAll = false, nil, nil
-	nodes := a.canonicalTopicNodes(all, state, workspace, infos)
-	nodes = filterWorkspaceSessionNodes(req, org, state, workspace.ID, nodes)
-	sort.SliceStable(nodes, func(i, j int) bool { return projectTopicLess(nodes[i], nodes[j], req.SortMode, org.ManualOrderEnabled) })
-	return nodes
-}
-
-func cloneTopicPage(nodes []ProjectNode) []ProjectNode {
-	result := make([]ProjectNode, len(nodes))
-	for i, node := range nodes {
-		node.Children = cloneTopicPage(node.Children)
-		node.IdentityAliases = append([]string(nil), node.IdentityAliases...)
-		if node.Session != nil {
-			ref := *node.Session
-			node.Session = &ref
-		}
-		if node.ParentSession != nil {
-			ref := *node.ParentSession
-			node.ParentSession = &ref
-		}
-		result[i] = node
+// Capture each eligible summary once. Time and text filters run before row
+// construction. The resulting order and display fields belong to the frozen
+// snapshot so later pages can survive concurrent activity and title updates.
+func (a *App) indexedWorkspaceTopics(ctx context.Context, req ProjectTopicPageRequest, reader workspaceSessionInfoReader, state workspacestate.State, workspace workspacestate.Workspace, org workspacestate.Organization) ([]ProjectNode, bool, error) {
+	ids := admittedWorkspaceTopicMembers(req, state, workspace)
+	if len(ids) == 0 {
+		return []ProjectNode{}, true, ctx.Err()
 	}
-	return result
+	service := a.desktopSessionService("")
+	topics := workspace.TopicOwners(state.Presentation)
+	ranks := org.ManualRanks()
+	needle := strings.ToLower(strings.TrimSpace(req.Query))
+	cutoff := projectTopicTimeCutoff(req)
+	nodes := make([]ProjectNode, 0, min(len(ids), 200))
+	complete := true
+	for _, id := range ids {
+		if err := ctx.Err(); err != nil {
+			return nil, false, err
+		}
+		info, err := reader.Summary(ctx, session.SessionRef{HostID: localDesktopHostID, SessionID: id})
+		if errors.Is(err, session.ErrSessionNotFound) {
+			continue
+		}
+		if err != nil || info.SessionID != id || info.MetadataStatus == session.MetadataFailed {
+			complete = false
+			continue
+		}
+		if cutoff > 0 && max(unixMillis(info.CreatedAt), unixMillis(info.UpdatedAt)) < cutoff {
+			continue
+		}
+		presentation := state.Presentation[id]
+		title := a.localizedTopicTitle(sessionDisplayTitle(info, presentation))
+		if needle != "" && !strings.Contains(strings.ToLower(title+"\n"+info.Preview+"\n"+id), needle) {
+			continue
+		}
+		metadata := workspacestate.SessionMetadata{
+			Workspace: workspace, Presentation: presentation, State: state.SessionStates[id],
+			ManualRank: -1, UniqueWorkspaceTopic: topics[presentation.TopicID] == id,
+		}
+		if rank, ok := ranks[workspacestate.SessionKey(id)]; ok {
+			metadata.ManualRank = rank
+		}
+		nodes = append(nodes, canonicalProjectSessionNode(service, metadata, info, title))
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, false, err
+	}
+	sort.SliceStable(nodes, func(i, j int) bool { return projectTopicLess(nodes[i], nodes[j], req.SortMode, org.ManualOrderEnabled) })
+	return nodes, complete, nil
 }

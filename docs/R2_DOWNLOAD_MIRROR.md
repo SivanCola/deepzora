@@ -47,11 +47,12 @@ release postflight succeeds. Mirror failure is visible as a failed job and can b
 retried independently without republishing CLI, npm, Desktop, or release pointers:
 
 ```sh
-gh workflow run release-mirror.yml --repo SivanCola/deepzora --ref main -f version=0.0.2
+gh workflow run release-mirror.yml --repo SivanCola/deepzora --ref main -f version=0.0.10
 ```
 
 The manual workflow accepts an already-published stable version and runs only
 from protected `main`. Both CLI and Desktop tags must identify the same commit.
+Backfills for the Desktop-only releases 0.0.11 and 0.0.12 skip CLI files.
 The script validates the complete Desktop matrix against `latest.json`, CLI
 archives against `SHA256SUMS`, and every source file against its GitHub release
 SHA-256 digest before writing any objects. Signatures are copied byte for byte.
@@ -61,7 +62,12 @@ versioned objects must match size and SHA-256 metadata; conditional S3 writes
 prevent concurrent runs from overwriting them. Failed uploads leave the download
 index unchanged. Retry fills missing objects and verifies existing ones.
 
-The mirror contains:
+Combined releases have 33 immutable objects. Versions 0.0.11 and 0.0.12 each have 26.
+The two Windows migration ZIPs remain available to older Desktop clients.
+The site lists the Windows installers. The release event stays on GitHub.
+Three shared paths advance separately after verification.
+
+The mirror contains the following paths.
 
 - `desktop/desktop-vVERSION/`: installers, updater archives, their `.minisig`
   signatures, the unchanged `latest.json`, generated `SHA256SUMS`, `mirror.json`,
@@ -138,7 +144,7 @@ Authenticate GitHub CLI and provide R2 S3 credentials using the process environm
 ```sh
 R2_MIRROR_WORKDIR=/tmp/deepzora-release-mirror \
 R2_MIRROR_REPORT=/tmp/deepzora-mirror-report.json \
-  node scripts/release-r2-mirror.mjs 0.0.2
+  node scripts/release-r2-mirror.mjs 0.0.10
 ```
 
 An explicit work directory retains source files for resumable backfill. Remove it

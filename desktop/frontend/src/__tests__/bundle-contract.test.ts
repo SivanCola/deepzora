@@ -48,6 +48,18 @@ const stylesSource = readFileSync(resolve(here, "../styles.css"), "utf8");
 
 console.log("\nbundle contract");
 
+const bindingsOutput = ts.transpileModule(readFileSync(resolve(here, "../lib/bridgeBindings.ts"), "utf8"), {
+  compilerOptions: { module:ts.ModuleKind.ESNext, verbatimModuleSyntax:true, removeComments:true },
+}).outputText.trim();
+ok(bindingsOutput === "export {};" || !bindingsOutput,
+  "the shared bridge contract emits no commands, telemetry or browser mock imports");
+
+ok(
+  lazyRuntimeImport("../lib/bridge.ts", "./browserMock") &&
+    !readFileSync(resolve(here, "../lib/bridge.ts"), "utf8").includes("function makeMockApp("),
+  "Desktop and Web load the browser preview only on a hostless command",
+);
+
 ok(
   !/import\s+\{[^}]*\}\s+from\s+["']\.\/lib\/sessionExport["']/.test(appSource),
   "App keeps session export code out of the initial chunk",
@@ -86,7 +98,7 @@ ok(
 ok(
   lazyRuntimeImport("../lib/useController.ts", "./controllerSwitchNotices") &&
     !readFileSync(resolve(here, "../lib/bridge.ts"), "utf8").includes('from "./forkWorktree"'),
-  "Fork actions load with message actions while the bridge imports only their mock implementation",
+  "Fork actions load with message actions without an eager bridge dependency",
 );
 ok(
   settingsEntrySource.includes('import "./CompactRatioSettings.css"') &&

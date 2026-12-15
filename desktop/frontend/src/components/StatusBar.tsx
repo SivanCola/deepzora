@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Activity, CircleDollarSign, CircleGauge, Database, FileOutput, Folder, Gauge, GitBranch, HardDrive, Layers, Percent, Puzzle, RefreshCw, Square, Wallet, Zap } from "lucide-react";
+import { Activity, ChartNoAxesColumn, ChevronUp, CircleDollarSign, CircleGauge, Database, FileOutput, Folder, Gauge, GitBranch, HardDrive, Layers, Percent, Puzzle, RefreshCw, Square, Wallet, X, Zap } from "lucide-react";
 import { AnchoredPopover } from "./AnchoredPopover";
 import { Tooltip } from "./Tooltip";
 import { contextWindowPercentages } from "../lib/contextWindow";
 import { formatTps } from "../lib/format";
 import { useI18n, type Translator } from "../lib/i18n";
 import { formatMoneyLocalized } from "../lib/money";
-import { normalizeStatusBarItems, type StatusBarItemId } from "../lib/statusBarItems";
+import { normalizeStatusBarItems, STATUS_BAR_ITEM_IDS, statusBarItemLabel, type StatusBarItemId } from "../lib/statusBarItems";
 import { appendRateBand, rateBandLabel } from "../lib/costRateBand";
 import type { ExtensionStatusEntry } from "../lib/useController";
 import { type BackgroundRuntimeView, type BalanceInfo, type ContextInfo, type JobView, type UsageSourceStats, type WireUsage } from "../lib/types";
@@ -14,7 +14,7 @@ import { type BackgroundRuntimeView, type BalanceInfo, type ContextInfo, type Jo
 type StatusBarLabelStyle = "icon" | "text";
 
 function formatRate(hit: number, denom: number): string | null {
-  return denom > 0 ? ((hit / denom) * 100).toFixed(2) : null;
+  return Number.isFinite(hit) && denom > 0 ? ((hit / denom) * 100).toFixed(2) : null;
 }
 
 // nowRate is the SINGLE-TURN prompt cache-hit % (latest turn) — the higher,
@@ -48,7 +48,7 @@ function contextAvgRate(ctx: ContextInfo): string | null {
 }
 
 function rateValueClass(rate: string | null): string {
-  if (rate === null) return "stat__value--empty";
+  if (rate === null) return "";
   const pct = Number.parseFloat(rate);
   if (!Number.isFinite(pct)) return "";
   if (pct >= 80) return "statusbar__rate-value--good";
@@ -154,6 +154,7 @@ function workspaceTooltip(t: Translator, displayPath: string, workspacePath?: st
 
 export function StatusBar({
   context,
+  running,
   usage,
   balance,
   sessionTurns,
@@ -220,8 +221,10 @@ export function StatusBar({
   const turnEstimated = usage?.estimated === true;
   const sessionEstimated = context.estimated === true;
   const markEstimated = (value: string, estimated: boolean) => estimated && value !== "-" ? `≈${value}` : value;
-  const turnCostLabel = appendRateBand(markEstimated(formatMoneyLocalized(turnCost, currency, { locale, fractionDigits: 2 }), turnEstimated), turnRateBand, t);
-  const costLabel = markEstimated(formatMoneyLocalized(cost, currency, { locale }), sessionEstimated);
+  const turnCostLabel = turnCost != null && Number.isFinite(turnCost) && turnCost >= 0
+    ? appendRateBand(markEstimated(formatMoneyLocalized(turnCost, currency, { locale, fractionDigits: 2 }), turnEstimated), turnRateBand, t) : null;
+  const costLabel = cost != null && Number.isFinite(cost) && cost >= 0
+    ? markEstimated(formatMoneyLocalized(cost, currency, { locale }), sessionEstimated) : null;
   const displayWorkspacePath = (workspacePath || workspaceName || "").trim();
   const workspaceLabel = compactPath(displayWorkspacePath, workspaceName);
   const branchLabel = (gitBranch || "").trim();
@@ -236,11 +239,11 @@ export function StatusBar({
   const rawStatusCostLabel = statusBucketed
     ? t("context.sessionCostBucketed")
     : statusUnavailable
-      ? "-"
-      : Number.isFinite(statusSelectedAmount) && statusSelectedAmount > 0
+      ? null
+      : Number.isFinite(statusSelectedAmount) && statusSelectedAmount >= 0
         ? markEstimated(formatMoneyLocalized(statusSelectedAmount, statusQuote?.selected?.currency || context.sessionCurrency || currency, { locale }), statusQuote?.estimated !== false)
         : costLabel;
-  const statusCostLabel = appendRateBand(rawStatusCostLabel, statusQuote?.rateBand, t);
+  const statusCostLabel = rawStatusCostLabel ? appendRateBand(rawStatusCostLabel, statusQuote?.rateBand, t) : null;
   const rateBandTooltip = t("billing.rateBand.tooltip");
   const turnCostTooltip = rateBandLabel(turnRateBand, t) ? `${t("status.turnCostTitle")} ${rateBandTooltip}` : t("status.turnCostTitle");
   const sessionCostTooltip = rateBandLabel(statusQuote?.rateBand, t) ? `${t("status.spendTitle")} ${rateBandTooltip}` : t("status.spendTitle");
@@ -259,143 +262,50 @@ export function StatusBar({
     : "-";
   const cacheHit = usage?.cacheHitTokens;
   const cacheMiss = usage?.cacheMissTokens;
-  const hasCacheTokens = typeof cacheHit === "number" || typeof cacheMiss === "number";
+  const hasCacheTokens = Number.isFinite(cacheHit) || Number.isFinite(cacheMiss);
   const metricLabelStyle = labelStyle === "text" ? "text" : "icon";
   const visibleItems = normalizeStatusBarItems(items);
-  const cacheTooltip = sourceCacheTooltip(t, t("status.cacheTitle"), context);
-  const avgCacheTooltip = sourceCacheTooltip(t, t("status.cacheAvgTitle"), context);
-  const itemRenderers: Record<StatusBarItemId, ReactNode> = {
-    workspace: branchLabel || workspaceLabel ? (
-      <Tooltip label={workspaceTitle} className="statusbar__metric statusbar__metric--workspace">
-        <span className="stat statusbar__workspace">
-          <span className="stat__label stat__label--icon" aria-hidden="true">{branchLabel ? <GitBranch size={12} /> : <Folder size={12} />}</span>
-          <b>{branchLabel || workspaceLabel}</b>
-        </span>
-      </Tooltip>
-    ) : null,
-    cache: (
-      <Tooltip label={cacheTooltip} className="statusbar__metric statusbar__metric--cache">
-        <span className="stat statusbar__cache">
-          <MetricLabel style={metricLabelStyle} icon={<Percent size={12} />} label={t("status.cacheLabel")} />
-          <b className={rateValueClass(nowPct) || undefined}>{nowPct !== null ? `${nowPct}%` : "-"}</b>
-        </span>
-      </Tooltip>
-    ),
-    cache_avg: (
-      <Tooltip label={avgCacheTooltip} className="statusbar__metric statusbar__metric--avg">
-        <span className="stat statusbar__avg">
-          <MetricLabel style={metricLabelStyle} icon={<Activity size={12} />} label={t("status.cacheAvgLabel")} />
-          <b className={rateValueClass(avgPct) || undefined}>{avgPct !== null ? `${avgPct}%` : "-"}</b>
-        </span>
-      </Tooltip>
-    ),
-    session_tokens: (
-      <Tooltip label={t("status.sessionTokensTitle")} className="statusbar__metric statusbar__metric--tokens">
-        <span className="stat statusbar__tokens">
-          <MetricLabel style={metricLabelStyle} icon={<Database size={12} />} label={t("status.sessionTokensLabel")} />
-          <b className={tokenLabel === "-" ? "stat__value--empty" : undefined}>{tokenLabel}</b>
-        </span>
-      </Tooltip>
-    ),
-    turn_tokens: (
-      <Tooltip label={t("status.turnTokensTitle")} className="statusbar__metric statusbar__metric--turn-tokens">
-        <span className="stat statusbar__turn-tokens">
-          <MetricLabel style={metricLabelStyle} icon={<Zap size={12} />} label={t("status.turnTokensLabel")} />
-          <b className={turnTokenLabel === "-" ? "stat__value--empty" : undefined}>{turnTokenLabel}</b>
-        </span>
-      </Tooltip>
-    ),
-    turn_cost: (
-      <Tooltip label={turnCostTooltip} className="statusbar__metric statusbar__metric--turn-cost">
-        <span className="stat statusbar__turn-cost">
-          <MetricLabel style={metricLabelStyle} icon={<CircleDollarSign size={12} />} label={t("status.turnCostLabel")} />
-          <b>{turnCostLabel}</b>
-        </span>
-      </Tooltip>
-    ),
-    session_turns: (
-      <Tooltip label={t("status.sessionTurnsTitle")} className="statusbar__metric statusbar__metric--turns">
-        <span className="stat statusbar__turns">
-          <MetricLabel style={metricLabelStyle} icon={<RefreshCw size={12} />} label={t("status.sessionTurnsLabel")} />
-          <b className={turnLabel === "-" ? "stat__value--empty" : undefined}>{turnLabel}</b>
-        </span>
-      </Tooltip>
-    ),
-    turn_tps: (
-      <Tooltip label={t("status.tpsTitle")} className="statusbar__metric statusbar__metric--tps">
-        <span className="stat statusbar__tps">
-          <MetricLabel style={metricLabelStyle} icon={<Gauge size={12} />} label={t("status.tpsLabel")} />
-          <b className={tpsLabel === null ? "stat__value--empty" : undefined}>{tpsLabel ?? "-"}</b>
-        </span>
-      </Tooltip>
-    ),
-    turn_output_tokens: (
-      <Tooltip label={t("status.outputTokensTitle")} className="statusbar__metric statusbar__metric--output-tokens">
-        <span className="stat statusbar__output-tokens">
-          <MetricLabel style={metricLabelStyle} icon={<FileOutput size={12} />} label={t("status.outputTokensLabel")} />
-          <b className={outputTokensLabel === "-" ? "stat__value--empty" : undefined}>{outputTokensLabel}</b>
-        </span>
-      </Tooltip>
-    ),
-    turn_cache_tokens: (
-      <Tooltip label={t("status.cacheTokensTitle")} className="statusbar__metric statusbar__metric--cache-tokens">
-        <span className="stat statusbar__cache-tokens">
-          <MetricLabel style={metricLabelStyle} icon={<HardDrive size={12} />} label={t("status.cacheTokensLabel")} />
-          {hasCacheTokens ? (
-            <>
-              <span>{t("status.cacheHitShort")} </span><b>{formatUsageToken(typeof cacheHit === "number" && cacheHit > 0 ? cacheHit : 0)}</b>
-              <span className="statusbar__cache-sep">|</span>
-              <span>{t("status.cacheMissShort")} </span><b>{formatUsageToken(typeof cacheMiss === "number" && cacheMiss > 0 ? cacheMiss : 0)}</b>
-            </>
-          ) : (
-            <b className="stat__value--empty">-</b>
-          )}
-        </span>
-      </Tooltip>
-    ),
-    context: (
-      <Tooltip label={t("status.ctxTitle")} className="statusbar__metric statusbar__metric--ctx">
-        <span className="stat statusbar__ctx">
-          <MetricLabel style={metricLabelStyle} icon={<CircleGauge size={12} />} label={t("status.ctxLabel")} />
-          <b className={pct === null ? "stat__value--empty" : undefined}>{pct !== null ? `${pct}%` : "-"}</b>
-        </span>
-      </Tooltip>
-    ),
-    compact: (
-      <Tooltip label={t("status.compactTitle")} className="statusbar__metric statusbar__metric--compact">
-        <span className="stat statusbar__compact">
-          <MetricLabel style={metricLabelStyle} icon={<Layers size={12} />} label={t("status.compactLabel")} />
-          <b
-            className={[
-              compactPct === null ? "stat__value--empty" : undefined,
-              compactReached ? "statusbar__compact-value--critical" : compactNear ? "statusbar__compact-value--warn" : undefined,
-            ].filter(Boolean).join(" ") || undefined}
-          >
-            {compactPct !== null ? `${compactPct}%` : "-"}
-          </b>
-        </span>
-      </Tooltip>
-    ),
-    cost: (
-      <Tooltip label={sessionCostTooltip} className="statusbar__metric statusbar__metric--cost">
-        <span className="stat statusbar__cost">
-          <MetricLabel style={metricLabelStyle} icon={<CircleDollarSign size={12} />} label={t("status.costLabel")} />
-          <b>{statusCostLabel}</b>
-        </span>
-      </Tooltip>
-    ),
-    balance: (
-      <Tooltip label={balanceTitle} className="statusbar__metric statusbar__metric--balance">
-        <span className="stat stat--balance statusbar__balance">
-          <MetricLabel style={metricLabelStyle} icon={<Wallet size={12} />} label={t("status.balanceLabel")} />
-          <b className={balanceLabel === "-" ? "stat__value--empty" : undefined}>{balanceLabel}</b>
-        </span>
-      </Tooltip>
-    ),
+  const thresholdClass = compactReached ? "statusbar__compact-value--critical" : compactNear ? "statusbar__compact-value--warn" : undefined;
+  // Bar and details share availability, formatting and estimate markers.
+  // A real zero (e.g. a reported cache miss rate or a free request) is valid.
+  const metrics: Record<StatusBarItemId, {
+    name: string; icon: ReactNode; value: string | null; title: ReactNode; tone?: string;
+  }> = {
+    workspace: { name: "workspace", icon: branchLabel ? <GitBranch size={12} /> : <Folder size={12} />,
+      value: branchLabel || workspaceLabel, title: workspaceTitle },
+    cache: { name: "cache", icon: <Percent size={12} />, value: nowPct && `${nowPct}%`, tone: rateValueClass(nowPct),
+      title: sourceCacheTooltip(t, t("status.cacheTitle"), context) },
+    cache_avg: { name: "avg", icon: <Activity size={12} />, value: avgPct && `${avgPct}%`, tone: rateValueClass(avgPct),
+      title: sourceCacheTooltip(t, t("status.cacheAvgTitle"), context) },
+    session_tokens: { name: "tokens", icon: <Database size={12} />, value: tokenLabel, title: t("status.sessionTokensTitle") },
+    turn_tokens: { name: "turn-tokens", icon: <Zap size={12} />, value: turnTokenLabel, title: t("status.turnTokensTitle") },
+    turn_cost: { name: "turn-cost", icon: <CircleDollarSign size={12} />, value: turnCostLabel, title: turnCostTooltip },
+    session_turns: { name: "turns", icon: <RefreshCw size={12} />, value: turnLabel, title: t("status.sessionTurnsTitle") },
+    turn_tps: { name: "tps", icon: <Gauge size={12} />, value: tpsLabel, title: t("status.tpsTitle") },
+    turn_output_tokens: { name: "output-tokens", icon: <FileOutput size={12} />, value: outputTokensLabel, title: t("status.outputTokensTitle") },
+    turn_cache_tokens: { name: "cache-tokens", icon: <HardDrive size={12} />, title: t("status.cacheTokensTitle"),
+      value: hasCacheTokens ? [
+        cacheHit != null && `${t("status.cacheHitShort")} ${formatUsageToken(cacheHit)}`,
+        cacheMiss != null && `${t("status.cacheMissShort")} ${formatUsageToken(cacheMiss)}`,
+      ].filter(Boolean).join(" | ") : null },
+    context: { name: "ctx", icon: <CircleGauge size={12} />, value: pct !== null ? `${pct}%` : null,
+      title: t("status.ctxTitle"), tone: thresholdClass },
+    compact: { name: "compact", icon: <Layers size={12} />, value: compactPct !== null ? `${compactPct}%` : null,
+      title: t("status.compactTitle"), tone: thresholdClass },
+    cost: { name: "cost", icon: <CircleDollarSign size={12} />, value: statusCostLabel, title: sessionCostTooltip },
+    balance: { name: "balance", icon: <Wallet size={12} />, value: balanceLabel, title: balanceTitle },
   };
-  const renderedItems = visibleItems
-    .map((id) => ({ id, node: itemRenderers[id] }))
-    .filter(({ node }) => node !== null && node !== undefined && node !== false);
+  const available = (id: StatusBarItemId) => !!metrics[id].value && metrics[id].value !== "-";
+  const renderedItems = visibleItems.filter(available);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const closeDetails = () => {
+    setDetailsOpen(false);
+    if (document.activeElement === document.body || document.activeElement === closeRef.current) {
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  };
   const statusbarRef = useRef<HTMLDivElement>(null);
   // React's onWheel is a passive listener, so preventDefault() there would be
   // a no-op (plus a console warning). Register a native non-passive listener
@@ -412,11 +322,8 @@ export function StatusBar({
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
   return (
-    <div
-      className={`statusbar statusbar--${metricLabelStyle}`}
-      ref={statusbarRef}
-    >
-      <div className="statusbar__group statusbar__group--items">
+    <div className={`statusbar statusbar--${metricLabelStyle}`}>
+      <div className="statusbar__group statusbar__group--items" ref={statusbarRef}>
         <JobsStatusBarChip
           jobs={jobs}
           onCancelJob={onCancelJob}
@@ -424,13 +331,40 @@ export function StatusBar({
           onCancelRuntimeJob={onCancelRuntimeJob}
           onRevealRuntime={onRevealRuntime}
         />
+        {running && <span className="stat statusbar__running"><Activity size={12} />{t("conversationStatus.running")}</span>}
         <ExtensionStatusBarChips statuses={extensionStatuses} />
-        {renderedItems.map(({ id, node }) => (
-          <span className="statusbar__item" data-statusbar-item={id} key={id}>
-            {node}
-          </span>
-        ))}
+        {renderedItems.map(id => {
+          const { name, icon, value, title, tone } = metrics[id];
+          const label = statusBarItemLabel(id, t);
+          return <span className="statusbar__item" data-statusbar-item={id} key={id}>
+            <Tooltip label={title} className={`statusbar__metric statusbar__metric--${name}`}>
+              <span className={`stat ${id === "balance" ? "stat--balance " : ""}statusbar__${name}`}>
+                <MetricLabel style={id === "workspace" ? "icon" : metricLabelStyle} icon={icon} label={label} />
+                <b className={tone || undefined}>{value}</b>
+              </span>
+            </Tooltip>
+          </span>;
+        })}
       </div>
+      <button ref={triggerRef} className="statusbar__details-trigger" type="button" aria-expanded={detailsOpen}
+        aria-haspopup="dialog" onClick={() => setDetailsOpen(value => !value)}>
+        <ChartNoAxesColumn size={14} />{t("status.details")}<ChevronUp size={12} />
+      </button>
+      <AnchoredPopover open={detailsOpen} anchorRef={triggerRef} initialFocusRef={closeRef}
+        onClose={closeDetails} className="statusbar-details-popover" align="end">
+        <section role="dialog" aria-label={t("status.details")} className="statusbar-details">
+          <header><strong>{t("status.details")}</strong>
+            <button ref={closeRef} type="button" aria-label={t("common.close")} onClick={closeDetails}><X size={15} /></button>
+          </header>
+          <dl>
+            {displayWorkspacePath && <div><dt>{t("status.workspaceTitle")}</dt><dd>{displayWorkspacePath}</dd></div>}
+            {branchLabel && <div><dt>{t("status.gitBranchTitle")}</dt><dd>{branchLabel}</dd></div>}
+            {STATUS_BAR_ITEM_IDS.filter(id => id !== "workspace" && available(id)).map(id =>
+              <div key={id}><dt>{statusBarItemLabel(id, t)}</dt><dd>{metrics[id].value}</dd></div>)}
+          </dl>
+          {!STATUS_BAR_ITEM_IDS.some(id => id !== "workspace" && available(id)) && <p>{t("status.detailsEmpty")}</p>}
+        </section>
+      </AnchoredPopover>
     </div>
   );
 }

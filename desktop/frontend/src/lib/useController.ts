@@ -25,7 +25,7 @@ import { beginTurnModelActivity, endTurnModelActivity, sampleTurnArguments } fro
 import { normalizeToolApprovalMode } from "./types";
 export { metaFromTab } from "./controllerTabMeta";
 import { invalidateCache } from "./composerHistory";
-import { formatInboxCancelError, isPermissionSessionChanged } from "./inboxError";
+import { formatInboxCancelError, formatTurnSubmissionError, isPermissionSessionChanged } from "./inboxError";
 import type { MessageActionScope, MessageActionState } from "./messageActions";
 import { mergeRateBand, type AggregatedRateBand } from "./costRateBand";
 import { requestSessionCancel, type CancelOutcome } from "./inboxCancel";
@@ -85,7 +85,7 @@ import { upsertReadPause } from "./readPause";
 import { applyHydrateErrorState, hydrateFailureDetail, hydratePlaceholderItems as resolveHydratePlaceholders } from "./hydrateErrorState";
 import { canAdoptUnboundLiveSurface, hasCachedLiveTurn, hasReusableCachedTranscript, sameSessionHydrateIdentity, sameSessionPlaceholderItems, type HydrateSurfacePolicy } from "./hydrateHistoryApply";
 import { useSessionCatalogActions } from "./useSessionCatalogActions";
-import { hydrateIdentityCurrent, sessionIdentityFields, sessionIdentityStableKey, type SessionHydrationOptions } from "./sessionIdentity";
+import { hydrateIdentityCurrent, sessionIdentityFields, sessionIdentityStableKey, transcriptSessionPath, type SessionHydrationOptions } from "./sessionIdentity";
 import { loadHistoryWindow } from "./historyWindowController";
 import { useHistoryTurnNavigation } from "./useHistoryTurnNavigation";
 import { reduceHistoryWindowState } from "./historyWindowState";
@@ -332,7 +332,7 @@ export type Item = { turnId?: string; speaker?:{ id:string; name:string; glyph?:
   | { kind: "user"; id: string; messageId?: string; submissionId?: string; submissionState?: "sending" | "confirmed" | "failed" | "unknown"; text: string; submitText?: string; failed?: boolean; createdAt?: number; checkpointTurn?: number; historyTurn?: number }
   | { kind: "assistant"; id: string; text: string; reasoning: string; streaming: boolean; turnFinal?: boolean; samplingCount?: number; toolCount?: number; wasStreamed?: true; reasoningComplete?: boolean; reasoningDurationMs?: number; workDurationMs?: number; turnDurationMs?: number; turnUsage?: TurnUsage; tokensPerSecond?: number; createdAt?: number; memoryCitations?: MemoryCitation[]; searchSources?: SearchSource[] }
   | { kind: "phase"; id: string; text: string }
-  | { kind: "notice"; id: string; local?: boolean; level: "info" | "warn"; text: string; detail?: string; diagnostic?: WireEvent["diagnostic"]; code?: string; title?: string; variant?: "completion"; action?: "open_changes" | "recover_context"; recoveryId?: string; completionSummary?: WireCompletionSummary; decisionReceipt?: WireDecisionReceipt; missing?: string[]; inboxItemId?: string }
+  | { kind: "notice"; id: string; teamInput?: import("./teamInput").TeamInput; createdAt?: number; local?: boolean; level: "info" | "warn"; text: string; detail?: string; diagnostic?: WireEvent["diagnostic"]; code?: string; title?: string; variant?: "completion"; action?: "open_changes" | "recover_context"; recoveryId?: string; completionSummary?: WireCompletionSummary; decisionReceipt?: WireDecisionReceipt; missing?: string[]; inboxItemId?: string }
   | {
       kind: "compaction";
       id: string;
@@ -2561,10 +2561,11 @@ export function useController() {
     transcriptSubscriptions.current.set(tabId, unsubscribe);
   }, [dispatchTo, bumpSessionLoadSeq]);
   const transcriptFollowerKey = useCallback((tabId: string, path: string) => JSON.stringify([
-    path, sessionIdentityStableKey(statesRef.current.get(tabId)?.meta), statesRef.current.get(tabId)?.sessionGen,
+    transcriptSessionPath(statesRef.current.get(tabId)?.meta, path), sessionIdentityStableKey(statesRef.current.get(tabId)?.meta), statesRef.current.get(tabId)?.sessionGen,
     runtimeEpochByTabRef.current.get(tabId) ?? statesRef.current.get(tabId)?.meta?.runtime?.epoch,
   ]), []);
-  const startTranscriptFollow = useCallback((tabId: string, path: string, reuseConnected = false) => {
+  const startTranscriptFollow = useCallback((tabId: string, suppliedPath: string, reuseConnected = false) => {
+    const path = transcriptSessionPath(statesRef.current.get(tabId)?.meta, suppliedPath);
     ensureTranscriptSubscription(tabId, { path, key: sessionIdentityStableKey(statesRef.current.get(tabId)?.meta) });
     const key = transcriptFollowerKey(tabId, path);
     const dispatch = (action: Action) => dispatchTo(tabId, action);
@@ -2629,7 +2630,7 @@ export function useController() {
     const surfacePolicy = options.surfacePolicy ?? "preserve-current"; const resetSurface = reset || surfacePolicy === "replace-surface";
     const stateMeta = statesRef.current.get(tabId)?.meta;
     const resolvedIdentity = sessionIdentityStableKey(options) ? options : stateMeta ?? options;
-    const sessionPath = (resolvedIdentity.sessionPath ?? "").trim();
+    const sessionPath = transcriptSessionPath(resolvedIdentity);
     const sessionRevision = "sessionRevision" in options ? options.sessionRevision : stateMeta?.sessionRevision;
     const sessionDigest = "sessionDigest" in options ? options.sessionDigest : stateMeta?.sessionDigest;
     const targetIdentity = { ...resolvedIdentity, sessionPath };
@@ -2785,7 +2786,7 @@ export function useController() {
     navigationIntent: number,
     current: () => boolean,
   ): Promise<"cached" | "loaded" | "miss" | "failed"> => {
-    const sessionPath = (target.sessionPath ?? "").trim();
+    const sessionPath = transcriptSessionPath(target);
     const identity = sessionIdentityFields(target);
     const key = JSON.stringify([sessionIdentityStableKey(target), target.sessionRevision, target.sessionDigest, navigationIntent]);
     const pending = coldHistoryInFlight.current.get(tabId);
@@ -3492,7 +3493,7 @@ export function useController() {
       void reconcileRuntimeAfterRejectedMutation(tabId);
       return;
     }
-    dispatchTo(tabId, { type: "turn_submit_rejected", submissionId, error: `${t("error.send")}\n${errorMessage(error)}` });
+    dispatchTo(tabId, { type: "turn_submit_rejected", submissionId, error: formatTurnSubmissionError(error, getLocale(), t("error.send")) });
     void reconcileRuntimeAfterRejectedMutation(tabId);
   }, [dispatchTo, reconcileRuntimeAfterRejectedMutation]);
 

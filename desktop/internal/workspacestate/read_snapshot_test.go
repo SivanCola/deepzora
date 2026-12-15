@@ -251,3 +251,41 @@ func TestReadSnapshotDoesNotRetainMutableTransactionInputs(t *testing.T) {
 		t.Fatal("compatibility Load leaked the snapshot's maps")
 	}
 }
+
+func TestReadSnapshotScopedDisplayDoesNotShareOrCopyOtherMembers(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "registry.json")
+	state := newState()
+	state.WorkspaceIDs = []string{"a", "b"}
+	state.Workspaces["a"] = Workspace{ID: "a", SessionIDs: []string{"one", "two", "three"}, Organization: &Organization{
+		ManualOrderEnabled: true, Order: []string{SessionKey("two"), SessionKey("one")},
+		Groups: []OrganizationGroup{{ID: "demo", Members: []string{SessionKey("one")}}},
+	}}
+	state.Workspaces["b"] = Workspace{ID: "b", SessionIDs: []string{"other"}}
+	state.Presentation["one"] = Presentation{TopicID: "single"}
+	state.Presentation["other"] = Presentation{TopicID: "single"}
+	state.Presentation["two"] = Presentation{TopicID: "shared"}
+	state.Presentation["three"] = Presentation{TopicID: "shared"}
+	state.SessionStates["three"] = SessionState{Lifecycle: Archived}
+	writeReadSnapshotFixture(t, path, state)
+	r, err := NewStore(path).VerifySnapshot(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	single, shared := r.Session("one"), r.Session("two")
+	if !single.UniqueWorkspaceTopic || single.ManualRank != 1 || !single.SharedTopic ||
+		shared.UniqueWorkspaceTopic || shared.SharedTopic || shared.ManualRank != 0 || r.Session("three").ManualRank != -1 {
+		t.Fatalf("manual rank or topic ownership lost: %+v, %+v", single, shared)
+	}
+	projection, ok := r.WorkspaceProjection("a")
+	if !ok || len(projection.Workspaces) != 1 || len(projection.SessionStates) != 3 || len(projection.Presentation) != 3 {
+		t.Fatalf("unrelated workspace in projection: %+v", projection)
+	}
+	projection.Workspaces["a"].SessionIDs[0] = "changed"
+	projection.Workspaces["a"].Organization.Groups[0].Members[0] = "changed"
+	delete(projection.Presentation, "one")
+	original, ok := r.Workspace("a")
+	if !ok || original.SessionIDs[0] != "one" || original.Organization.Groups[0].Members[0] != SessionKey("one") ||
+		r.Session("one").Presentation.TopicID != "single" {
+		t.Fatal("display caller mutated the verified registry")
+	}
+}

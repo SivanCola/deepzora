@@ -382,12 +382,10 @@ await act(async () => {
         key="official-installed"
         mode="official"
         kinds={["anthropic", "openai"]}
-        officialProviders={[{ ...deepSeekAnthropic, name: "deepseek" }]}
         providerPresets={[]}
         busy={false}
         onMode={() => undefined}
         onCancel={() => undefined}
-        onAddOfficial={async () => undefined}
         onAddPreset={async () => undefined}
         onViewPresetConflict={() => undefined}
         onResetPreset={async () => undefined}
@@ -434,7 +432,6 @@ await act(async () => {
         key="opencode-quick-setup"
         mode="official"
         kinds={["anthropic", "openai", "responses"]}
-        officialProviders={[{ ...deepSeekAnthropic, name: "deepseek" }]}
         providerPresets={[
           openCodePreset("opencode-go-recommended", "OpenCode Go (Recommended)", ["opencode-go", "opencode-go-anthropic", "opencode-go-responses"], "primary"),
           openCodePreset("opencode-go-anthropic", "OpenCode Go Anthropic", ["opencode-go-anthropic"], "advanced"),
@@ -445,7 +442,6 @@ await act(async () => {
         busy={false}
         onMode={() => undefined}
         onCancel={() => undefined}
-        onAddOfficial={async () => undefined}
         onAddPreset={async () => undefined}
         onViewPresetConflict={() => undefined}
         onResetPreset={async () => undefined}

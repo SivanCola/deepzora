@@ -31,6 +31,7 @@ const roots = ["/review-a", "/review-b"];
 const projects: ProjectNode[] = roots.map((root, i) => ({ key: `project-${i}`, kind: "project", label: i ? "B" : "A", root, children: [] }));
 let visibleProjects = projects;
 const releasedSnapshots: string[] = [];
+const cancelledReads: string[] = [];
 const topic = (id: string, root = roots[0]): ProjectNode => ({ key: id, topicId: id, kind: "topic", label: id, root, children: [] });
 const listeners = new Map<string, Set<(...args: unknown[]) => void>>();
 let revision = 1;
@@ -61,6 +62,7 @@ const bindings = {
     if (snapshotFailure) throw snapshotFailure;
     return { revision, projects: visibleProjects, catalog: catalog() };
   },
+  CancelSessionListRead: async (id: string) => { cancelledReads.push(id); },
   ReleaseReadSnapshot: async (id: string) => { releasedSnapshots.push(id); },
   ListProjectTopics: async (req: ProjectTopicPageRequest) => { calls.push(req); return intercept?.(req) ?? page(req); },
   GetSessionCatalogStatus: async () => catalog(),
@@ -114,7 +116,8 @@ async function search(value: string) {
   });
   await flush();
 }
-async function mount(withGroups = false, withSessions = false, onTopicsChanged?: () => Promise<void>) {
+async function mount(withGroups = false, withSessions = false, onTopicsChanged?: () => Promise<void>,
+  navigation: Partial<Pick<React.ComponentProps<typeof ProjectTree>, "onOpenTopic" | "searchExpanded">> = {}) {
   mountID++;
   revision = 1; calls = []; intercept = undefined; snapshotFailure = null; visibleProjects = projects; releasedSnapshots.length = 0; removedWorkspaces.length = 0;
   rows = Object.fromEntries(roots.map((path, i) => [path, Array.from({ length: 12 }, (_, n) => topic(`${i ? "B" : "A"}-${n}`, path))]));
@@ -122,7 +125,9 @@ async function mount(withGroups = false, withSessions = false, onTopicsChanged?:
   groups = withGroups ? [{ id: "feature", title: "Feature", sessionKeys: [] }] : [];
   resetProjectTreeRuntimeWindowLimits(); localStorage.clear();
   root = createRoot(container);
-  await act(async () => root.render(<LocaleProvider><ToastProvider><ProjectTree activeScope="project" activeWorkspaceRoot={roots[0]} onOpenTopic={() => {}} onAddProject={async () => {}} onTopicsChanged={onTopicsChanged} /></ToastProvider></LocaleProvider>));
+  await act(async () => root.render(<LocaleProvider><ToastProvider><ProjectTree activeScope="project"
+    activeWorkspaceRoot={roots[0]} onOpenTopic={() => {}} onAddProject={async () => {}}
+    onTopicsChanged={onTopicsChanged} {...navigation} /></ToastProvider></LocaleProvider>));
   await flush(); await advance();
 }
 async function unmount() { await act(async () => root.unmount()); }
@@ -135,6 +140,31 @@ function deferred<T>() {
 
 mock.timers.enable({ apis: ["setTimeout", "Date"] });
 try {
+  const opened: string[] = [];
+  await mount(false, false, undefined, {
+    searchExpanded: false, onOpenTopic: (_scope, _root, id) => { opened.push(id); },
+  });
+  const pointerClick = async (detail: number) => { await act(async () => {
+    container.querySelector(".project-tree__topic-main")!.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, detail }));
+  }); };
+  await pointerClick(1);
+  await pointerClick(2);
+  await advance();
+  assert.deepEqual(opened, [], "double-click rename cannot open the session");
+  await pointerClick(1);
+  await click(".project-shortcuts__buttons button");
+  await advance();
+  const shortcut = container.querySelectorAll<HTMLButtonElement>(".project-shortcuts__item")[1];
+  await act(async () => shortcut.click());
+  assert.deepEqual(opened, ["A-1"], "a recent session supersedes a pending tree click");
+  await click(".project-tree__topic-main");
+  assert.deepEqual(opened, ["A-1", "A-0"], "keyboard activation does not wait for a pointer double click");
+  await pointerClick(1);
+  await unmount();
+  await advance();
+  assert.deepEqual(opened, ["A-1", "A-0"], "unmounted tree retires pending navigation");
+  console.log("  PASS  keyboard navigation, recent shortcuts and rename share one session opening path");
+
   await mount(false, true);
   await act(async () => container.querySelector(".project-tree__topic-main")!.dispatchEvent(new dom.window.MouseEvent("contextmenu", { bubbles: true, clientX: 30, clientY: 30 })));
   await flush();
@@ -258,6 +288,24 @@ try {
   assert.equal(labels().length, 70);
   await unmount();
   console.log("  PASS  search results distinguish background refresh from explicit pagination");
+
+  await mount();
+  intercept = req => req.query === "A-11" && req.workspaceRoot === roots[0]
+    ? Promise.reject(new Error("temporary search failure")) : undefined;
+  await search("A-11");
+  assert.equal(container.querySelector(".project-tree__empty")?.textContent, "Loading…", "no premature empty message while typing");
+  await advance();
+  intercept = undefined;
+  await click('[aria-label="Retry loading A"]');
+  assert.deepEqual(labels(), ["A-11"], "retry searches again without clearing the input");
+  await search("absent");
+  assert.deepEqual(labels(), [], "a retired search cannot paint matches during the next debounce");
+  await advance();
+  assert.equal(container.querySelector(".project-tree__empty")?.textContent, "No matching projects or sessions");
+  await search("A-11"); await advance();
+  assert.deepEqual(labels(), ["A-11"], "returning to the same term starts a new read");
+  await unmount();
+  console.log("  PASS  pending, failed, empty and retried searches have distinct states");
 
   const archiveCases = [12, 2, 1].flatMap(size =>
     (["old-first", "fresh-first", "old-error"] as const).map(completion => ({ size, completion })));
@@ -396,10 +444,22 @@ try {
   await advance();
   assert.equal(count(), 2, "debounced search reuses the event's initialized page");
   assert.ok(labels().includes("A-search-new"));
+  const hiddenMatch = { ...topic("Different title"), preview: "unique excerpt", session: { hostId: "local", sessionId: "exact-id" } };
+  intercept = req => ["unique excerpt", "exact-id"].includes(req.query ?? "")
+    ? Promise.resolve({ revision, items: req.workspaceRoot === roots[0] ? [hiddenMatch] : [], complete: true })
+    : undefined;
+  for (const term of ["unique excerpt", "exact-id"]) {
+    await search(term); await advance();
+    assert.deepEqual(labels(), ["Different title"], "a server match on preview or session ID survives frontend filtering");
+  }
   const oldSearch = deferred<ProjectTopicPage>();
   intercept = req => req.query === "pending" ? oldSearch.promise : undefined;
   await search("pending"); await advance();
+  const pendingReads = calls.filter(req => req.query === "pending").map(req => req.requestId);
+  assert.ok(pendingReads.length > 0 && pendingReads.every(Boolean));
+  assert.equal(new Set(pendingReads).size, pendingReads.length, "expanded projects own distinct cancellation handles");
   await search("");
+  assert.ok(pendingReads.every(id => cancelledReads.includes(id!)), "replacing a search cancels each obsolete host query");
   await folder();
   await act(async () => oldSearch.resolve({ revision, items: [topic("stale-search")], complete: true })); await flush();
   assert.ok(labels().includes("A-search-new")); assert.ok(!labels().includes("stale-search"));
@@ -414,11 +474,13 @@ try {
   intercept = req => req.sortMode === initialSort ? oldSort.promise : undefined;
   await event();
   const oldSortPage = page(calls.at(-1)!);
+  const oldSortTicket = calls.at(-1)!.requestId!;
   await click('.project-tree__header-menu-wrap button[aria-haspopup="menu"]');
   const nextSortLabel = nextSort === "created" ? "Created time" : "Updated time";
   const nextSortButton = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(button => button.textContent?.includes(nextSortLabel));
   assert.ok(nextSortButton);
   await act(async () => nextSortButton.click()); await flush();
+  assert.ok(cancelledReads.includes(oldSortTicket), "changing order cancels the earlier sort");
   assert.equal(calls.at(-1)?.sortMode, nextSort, "sorting starts a new request while the old order is pending");
   assert.equal(calls.at(-1)?.cursor, "", "new sort discards the old order's pagination cursor");
   assert.equal(count(), 3);
@@ -432,10 +494,12 @@ try {
   const removedRequest = deferred<ProjectTopicPage>();
   intercept = req => req.workspaceRoot === roots[0] ? removedRequest.promise : undefined;
   await event();
+  const removedTicket = calls.at(-1)!.requestId!;
   visibleProjects = [projects[1]]; revision++;
   await act(async () => root.render(<LocaleProvider><ProjectTree activeScope="project" activeWorkspaceRoot={roots[1]} refreshSignal={1} onOpenTopic={() => {}} onAddProject={async () => {}} /></LocaleProvider>));
   await flush();
   assert.ok(!container.textContent?.includes("A-0"));
+  assert.ok(cancelledReads.includes(removedTicket), "project removal cancels its pending search");
   visibleProjects = projects; revision++;
   intercept = undefined;
   rows[roots[0]] = [topic("A-returned")];

@@ -42,6 +42,13 @@ try {
   await page.locator("textarea.composer__input:not([aria-hidden=true])").waitFor();
   await page.locator(".startup-splash").waitFor({ state: "detached" });
   await selectSession(page, "bench:small-6t");
+  await page.waitForFunction(() => document.querySelector(".transcript")?.textContent?.includes("ASYNC LAYOUT EXPANSION COMPLETE"));
+  const openDock = async () => {
+    const toggle = page.locator(".topicbar__chrome-btn--workspace");
+    await toggle.waitFor();
+    if (await toggle.getAttribute("aria-pressed") === "false") await toggle.click();
+  };
+  await openDock();
   await page.getByRole("tab", { name: "Overview", exact: true }).waitFor();
   const dock = page.locator(".workbench-dock");
   const near = async (width) => {
@@ -165,6 +172,7 @@ try {
         JSON.stringify({ tabs: [tab], activeTabId: tab.id }));
     }, type);
     await page.reload();
+    await openDock();
     await near(type === "context" ? 480 : 720);
   }
   assert.deepEqual(errors, []);

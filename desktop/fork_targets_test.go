@@ -32,6 +32,10 @@ type forkTargetsStubController struct {
 
 var _ control.IdentityLifecycle = (*forkTargetsStubController)(nil)
 
+// This fake owns no runtime. Let shutdown continue past controller finalization
+// so the real session service can join background history builders.
+func (*forkTargetsStubController) Close() {}
+
 func (c *forkTargetsStubController) InitializeEmptySession(context.Context, session.SessionRef) error {
 	return errors.New("not implemented")
 }
@@ -73,7 +77,13 @@ func enableForkTargetPersistence(t *testing.T, app *App, ctrl *forkTargetsStubCo
 	pinDesktopSessionRoot(t, app)
 	ctrl.service = app.desktopSessionService("")
 	ctrl.cwd = globalWorkspaceRoot()
-	t.Cleanup(func() { app.shutdown(context.Background()) })
+	t.Cleanup(func() {
+		if _, err := app.requestShutdown(context.Background(), shutdownRequest{
+			RequestID: newDesktopLifecycleRunID(), Reason: shutdownReasonUserQuit,
+		}); err != nil {
+			t.Errorf("fork test shutdown: %v", err)
+		}
+	})
 }
 
 func (c *forkTargetsStubController) UsesExclusiveSession() bool { return true }

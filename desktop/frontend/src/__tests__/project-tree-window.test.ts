@@ -15,6 +15,7 @@ import {
   reloadProjectTreeTopicLists,
   rememberProjectTreeWindowLimit,
   resetProjectTreeRuntimeWindowLimits,
+  retireProjectTreeSearch,
 } from "../lib/projectTreeWindow";
 import type { ProjectNode } from "../lib/types";
 
@@ -63,6 +64,18 @@ assert.equal(activeInside.filter((node) => node.topicId === "topic-3").length, 1
 
 assert.notEqual(projectTreeListKey("project", "group-a"), projectTreeListKey("project", "group-b"));
 assert.notEqual(projectTreeListKey("project", "", "needle"), projectTreeListKey("project", ""));
+assert.equal(new Set(Array.from({ length: 1000 }, (_, i) => projectTreeListKey("project", "", `term-${i}`))).size, 1,
+  "a project keeps one replaceable search window instead of retaining each search term");
+const transient = topics(6);
+transient[2].open = true;
+transient[3].pinned = true;
+transient[4].runtimeOnly = true;
+const cleared = retireProjectTreeSearch([{ kind: "project", key: "project", label: "P", children: transient }], {
+  [projectTreeListKey("project")]: { loading: false, itemKeys: ["topic_1"] },
+  [projectTreeListKey("project", "group-a")]: { loading: false, itemKeys: ["topic_2"] },
+  [projectTreeListKey("project", "", "needle")]: { loading: false, itemKeys: transient.map(row => row.key) },
+});
+assert.deepEqual(cleared[0].children, transient.slice(0, 5), "only rows owned solely by the retired query are reclaimed");
 assert.equal(projectTreeListKey("project", "", "  Needle "), projectTreeListKey("project", "", "needle"));
 
 const knownGroupStates = {

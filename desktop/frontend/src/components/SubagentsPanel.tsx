@@ -13,7 +13,7 @@ import type { MCPToolView, SettingsView, SkillView, SubagentProfileInput } from 
 
 import { InlineConfirmButton } from "./InlineConfirmButton";
 import { CopyButton } from "./CopyButton";
-import { allRefs, EFFORT_PRESETS, ModelPicker, toRef } from "./SettingsPanel";
+import { allRefs, EFFORT_PRESETS, ModelPicker, toRef } from "./ModelPicker";
 import { Tooltip } from "./Tooltip";
 
 const NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;

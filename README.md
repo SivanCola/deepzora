@@ -80,6 +80,8 @@ cd /path/to/your/project
 deepzora
 ```
 
+On macOS you can also install with `brew install --cask SivanCola/deepzora/deepzora`.
+
 For a single task or a script:
 
 ```sh
@@ -109,7 +111,7 @@ Maintainers should follow the [release handbook](docs/RELEASE_HANDBOOK.md) for u
 | [Permissions & sandbox](docs/TOOL_APPROVAL_MODES.md) | [ACP editor integration](docs/ACP.md) | [Extension protocol](docs/EXTENSION_PROTOCOL.md) |
 | [Checkpoints & rewind](docs/CHECKPOINTS.md) | [Extensions & MCP](docs/EXTENSIONS.md) | [Release candidates](docs/RELEASE_CANDIDATES.md) |
 | [Context & memory](docs/SESSION_MEMORY_RETRIEVAL.md) | [Theme packs](docs/THEME_PACK.md) | [Optional feedback backend (中文)](supabase/README.md) |
-| [Agent presets](docs/AGENT_PRESETS.md) | Persona and tool allowlists for each conversation | |
+| [Team quick start](docs/TEAM.md#quick-start) | [Agent presets](docs/AGENT_PRESETS.md) for per-session personas and tool allowlists | |
 
 ## Build from source
 

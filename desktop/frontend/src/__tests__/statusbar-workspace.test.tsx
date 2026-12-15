@@ -50,6 +50,7 @@ console.log("\nstatus bar workspace");
 
 {
   const defaultItems = DEFAULT_STATUS_BAR_ITEMS as readonly string[];
+  ok(defaultItems.join(",") === "workspace,context", "compact defaults keep the workspace and context meter");
   ok(defaultItems.includes("workspace"), "workspace is a default configurable status item");
   ok(!defaultItems.includes("git_branch"), "branch is merged into the workspace setting");
   ok(
@@ -169,7 +170,7 @@ console.log("\nstatus bar workspace");
     },
     currency: "USD",
   });
-  ok(!empty.includes("≈-"), "empty estimated metrics remain a plain dash");
+  ok(!empty.includes("stat__value--empty") && !empty.includes("≈-"), "missing metrics do not render placeholders");
 }
 
 {
@@ -204,7 +205,7 @@ console.log("\nstatus bar workspace");
   const unavailable = renderStatusBar({
     items: ["turn_tps"], lastRequestTps: null, lastTurnOutputTokens: 100, lastTurnModelMs: 5_000,
   });
-  ok(unavailable.includes('stat__value--empty">-</b>') && !unavailable.includes("20 t/s"), "unmeasured latest requests clear the stale turn fallback");
+  ok(!unavailable.includes('stat__value--empty') && !unavailable.includes("20 t/s"), "unmeasured latest requests clear the stale turn fallback");
 }
 
 {
@@ -239,11 +240,30 @@ console.log("\nstatus bar workspace");
         <StatusBar
           context={{ used: 0, window: 0, sessionTokens: 0 }}
           running={false}
-          jobs={[{ id: "bash-1", kind: "bash", label: "run tests", status: "running", startedAt: 1 }]}
-          onCancelJob={async (jobID) => { stopped = jobID; return true; }}
         />
       </LocaleProvider>,
     );
+  });
+  const details = rootEl.querySelector<HTMLButtonElement>(".statusbar__details-trigger");
+  ok(details?.getAttribute("aria-expanded") === "false", "all statistics are discoverable from the compact bar");
+  await act(async () => { details?.click(); });
+  const dialog = document.body.querySelector(".statusbar-details");
+  ok(dialog?.getAttribute("role") === "dialog" && !!dialog.textContent, "status details explain an empty session");
+  await act(async () => { window.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape" })); });
+  ok(details != null && document.activeElement === details && details.getAttribute("aria-expanded") === "false", "Escape restores focus to the details trigger");
+  await act(async () => {
+    root.render(<LocaleProvider><StatusBar running={true} context={{ used: 100, window: 1_000, sessionTokens: 0 }}
+      turnCost={0.25} cost={0} currency="USD" lastRequestTps={24} gitBranch="topic" /></LocaleProvider>);
+  });
+  ok(!rootEl.textContent?.includes("0.25") && !rootEl.textContent?.includes("24 t/s") && !!rootEl.textContent?.includes("topic"), "secondary metrics do not crowd the default bar");
+  await act(async () => { details?.click(); });
+  const statistics = document.querySelector(".statusbar-details")?.textContent ?? "";
+  ok(statistics.includes("0.25") && statistics.includes("24 t/s") && statistics.includes("$0.0000"), "details include valid cost, zero cost and throughput");
+  await act(async () => { details?.click(); });
+  await act(async () => {
+    root.render(<LocaleProvider><StatusBar context={{ used: 0, window: 0, sessionTokens: 0 }} running={false}
+      jobs={[{ id: "bash-1", kind: "bash", label: "run tests", status: "running", startedAt: 1 }]}
+      onCancelJob={async (jobID) => { stopped = jobID; return true; }} /></LocaleProvider>);
   });
   const jobsButton = rootEl.querySelector<HTMLButtonElement>(".statusbar__jobs-trigger");
   await act(async () => { jobsButton?.click(); });

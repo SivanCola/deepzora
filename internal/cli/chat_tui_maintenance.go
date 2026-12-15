@@ -64,14 +64,14 @@ func (m chatTUI) runningWorkingLine(cancelRequested, styled bool) string {
 	if m.turnTokens > 0 {
 		working += " · ↓" + shortTokens(m.turnTokens)
 	}
-	if n := m.inboxQueuedCount(); n > 0 {
+	if queue := m.inboxDisplay(); queue.Count > 0 {
 		var queued string
-		if n == 1 {
+		if queue.Count == 1 {
 			queued = " · ✎ 1 in inbox"
 		} else {
-			queued = fmt.Sprintf(" · ✎ %d in inbox", n)
+			queued = fmt.Sprintf(" · ✎ %d in inbox", queue.Count)
 		}
-		if m.inboxSnap().Paused {
+		if queue.Paused {
 			queued += " (paused)"
 		}
 		if styled {

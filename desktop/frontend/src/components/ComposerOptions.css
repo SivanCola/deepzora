@@ -1,0 +1,83 @@
+.composer-meta--unified .composer-meta__control--options { order: 4; }
+.composer-meta__control--options .tooltip-trigger { display: inline-flex; }
+.composer-options-trigger,
+.composer-options__close {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 5px 7px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fg-dim);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.composer-options-trigger[data-custom]::after {
+  position: absolute;
+  content: "";
+  top: 3px;
+  left: 21px;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.composer-options-trigger:hover,
+.composer-options-trigger[aria-expanded="true"],
+.composer-options__close:hover { color: var(--fg); background: var(--bg-soft); }
+.composer-options-trigger[data-warning] { color: var(--warn); }
+.composer-options-trigger:focus-visible,
+.composer-options__close:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.composer-options:not([hidden]) {
+  container-type: inline-size;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--bg-elev);
+  color: var(--fg);
+  font-size: var(--font-status);
+}
+.composer-options__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  min-width: 0;
+  flex: 1;
+}
+.composer-options .composer-meta__control--agent-preset,
+.composer-options .composer-effort-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-height: 30px;
+  min-width: 0;
+  max-width: 100%;
+}
+.composer-options__label { color: var(--fg-dim); }
+.composer-options .agent-preset-choice { flex-wrap: wrap; }
+.composer-options .composer-choice { min-width: 0; max-width: 100%; }
+.composer-options .composer-choice > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(14rem, 45cqi);
+}
+@container (max-width: 760px) {
+  .composer-options-trigger > span { display: none; }
+}
+@container (max-width: 480px) {
+  .composer-options__fields { flex-direction: column; }
+  .composer-options .composer-meta__control--agent-preset,
+  .composer-options .composer-effort-control { justify-content: space-between; }
+}

@@ -12,6 +12,7 @@
 // navigation is the common case and is the smallest useful addition.
 
 import { app } from "./bridge";
+import { onLocalSessionPurged } from "./sessionPurge";
 import type { PromptHistoryEntry, PromptHistoryResult } from "./types";
 
 // currentNonce identifies the backend tape. olderCursor points to the next
@@ -109,6 +110,8 @@ export function invalidateCache(): void {
   cachedEntries = [];
   generation++;
 }
+
+onLocalSessionPurged(invalidateCache);
 
 export function cacheGeneration(): number {
   return generation;

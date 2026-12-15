@@ -13,7 +13,10 @@ const { ProvidersSection } = await import("../components/SettingsPanel");
 const { LocaleProvider } = await import("../lib/i18n");
 const root = createRoot(document.getElementById("root")!);
 const mutations: ModelSettingsChange[] = [];
-installDesktopHostStub({ ApplyModelSettings: async (change: ModelSettingsChange) => {
+const probes: string[] = [];
+installDesktopHostStub({
+  TestProviderModel: async (provider: ProviderView, model: string, key: string) => { probes.push([provider.name, model, key].join("/")); },
+  ApplyModelSettings: async (change: ModelSettingsChange) => {
   mutations.push(change); return { persisted: true, issues: [] };
 } } as never);
 const provider = (name: string): ProviderView => ({ name, displayName: name, added: true, builtIn: false,
@@ -52,6 +55,12 @@ try {
   settings.providers = settings.providers.map(provider => ({ ...provider }));
   await paint();
   assert.ok(detail().textContent?.includes("B-preferred"), "authoritative save readback cannot reveal the first connection over a manually selected one");
+  assert.equal(probes.length, 0, "saving an existing key does not automatically verify it");
+  assert.match(primary().textContent!, /Verify connection/i);
+  await act(async () => primary().click());
+  assert.deepEqual(probes, ["B/B-preferred/"]);
+  assert.match(primary().textContent!, /Start conversation/i);
+  assert.equal(starts, 0, "verification alone cannot finish onboarding");
   failApply = true;
   await act(async () => primary().click());
   assert.equal(starts, 0, "a failed default-model write cannot finish onboarding");

@@ -15,7 +15,13 @@ func BenchmarkRegistryRead(b *testing.B) {
 	for i := range 150 {
 		id := fmt.Sprintf("session-%d", i)
 		state.Presentation[id] = Presentation{Title: id}
-		state.PendingOperations[id] = Operation{ID: id, Lifecycle: "active", Kind: "import", Phase: "committed", Request: json.RawMessage(`{"payload":"` + strings.Repeat("x", 5000) + `"}`)}
+		state.Generation++
+		state.PendingOperations[id] = Operation{
+			ID: id, Lifecycle: Active, Kind: "command", Phase: "committed",
+			ExpectedGeneration: state.Generation - 1, ResultGeneration: state.Generation, RequestFingerprint: id,
+			Request: json.RawMessage(`{"payload":"` + strings.Repeat("x", 5000) + `"}`),
+			Result:  json.RawMessage(fmt.Sprintf(`{"generation":%d}`, state.Generation)),
+		}
 	}
 	body, err := json.Marshal(state)
 	if err != nil {

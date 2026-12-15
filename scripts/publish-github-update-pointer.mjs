@@ -4,36 +4,25 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 
-export const repository = "SivanCola/deepzora";
+import { repository, verifiedDesktopFiles } from "./desktop-release-files.mjs";
+
+export { repository };
 const stable = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 
 export function shouldAdvance(version, currentTag) {
   assert.match(version, stable);
-  if (!currentTag) return true;
+  if (currentTag == null) return true;
+  assert.match(currentTag, /^(desktop-)?v/, "GitHub latest must have a release tag");
   const current = currentTag.replace(/^(desktop-)?v/, "");
   assert.match(current, stable, "GitHub latest must identify a stable Deepzora release");
-  const wanted = version.split(".").map(Number);
-  const actual = current.split(".").map(Number);
+  const wanted = version.split(".").map(BigInt);
+  const actual = current.split(".").map(BigInt);
   for (let index = 0; index < 3; index++) {
     if (wanted[index] !== actual[index]) return wanted[index] > actual[index];
   }
   return true;
-}
-
-export function validatePointer(manifest, version) {
-  assert.equal(manifest.version, `v${version}`);
-  assert.equal(manifest.download_page, `https://github.com/${repository}/releases`);
-  const assets = [...Object.values(manifest.platforms ?? {}), ...Object.values(manifest.native_packages ?? {}), ...Object.values(manifest.downloads ?? {})];
-  assert.ok(assets.length >= 5, "desktop pointer must include the platform matrix");
-  const base = `https://github.com/${repository}/releases/download/desktop-v${version}/`;
-  for (const asset of assets) {
-    assert.ok(asset.url.startsWith(base), "desktop asset belongs to another repository or release");
-    assert.equal(asset.sig, `${asset.url}.minisig`);
-    assert.match(asset.sha256, /^[0-9a-f]{64}$/);
-    assert.ok(Number.isSafeInteger(asset.size) && asset.size > 0);
-  }
 }
 
 export function cliPointer(release, version) {
@@ -105,7 +94,7 @@ export function publish(version, sourceSHA) {
   try {
     const manifestPath = path.join(directory, "latest.json");
     gh("release", "download", desktopTag, "--repo", repository, "--pattern", "latest.json", "--output", manifestPath);
-    validatePointer(JSON.parse(readFileSync(manifestPath, "utf8")), version);
+    verifiedDesktopFiles(version, api(`releases/tags/${desktopTag}`), readFileSync(manifestPath));
     execFileSync("bash", ["scripts/validate-desktop-release-manifest.sh", "stable", `v${version}`, `https://github.com/${repository}/releases/download/${desktopTag}/`, manifestPath, `v${version}`], { stdio: "inherit" });
     uploadImmutable(cliTag, manifestPath, directory);
     const cliPath = path.join(directory, "cli-latest.json");
@@ -116,7 +105,8 @@ export function publish(version, sourceSHA) {
     // document there too, so both installed products can use releases/latest.
     uploadImmutable(desktopTag, cliPath, directory);
     const current = latestRelease();
-    if (shouldAdvance(version, current?.tag_name)) {
+    if (current !== null) assert.equal(typeof current.tag_name, "string", "GitHub latest has no release tag");
+    if (current?.tag_name !== desktopTag && shouldAdvance(version, current?.tag_name)) {
       gh("release", "edit", desktopTag, "--repo", repository, "--latest");
       assert.equal(latestRelease().tag_name, desktopTag);
     }
@@ -125,6 +115,6 @@ export function publish(version, sourceSHA) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isReleaseEntrypoint(import.meta)) {
   publish(process.env.RELEASE_VERSION, process.env.RELEASE_EXPECTED_SHA);
 }

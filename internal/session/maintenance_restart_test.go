@@ -11,10 +11,10 @@ import (
 )
 
 func TestPurgeFilesystemCrashRestart(t *testing.T) {
-	for _, phase := range []string{"before-tombstone", "after-tombstone", "before-rename", "after-rename", "after-content-removal", "after-cleanup"} {
+	for _, phase := range []string{"before-tombstone", "after-tombstone", "before-rename", "after-rename", "after-content-removal", "after-recovery-removal", "after-cleanup"} {
 		t.Run(phase, func(t *testing.T) {
 			root := t.TempDir()
-			for _, dir := range []string{"victim", ".query-cache/victim"} {
+			for _, dir := range []string{"victim", ".query-cache/victim", ".recovery-cache/victim"} {
 				if err := os.MkdirAll(filepath.Join(root, dir), 0700); err != nil {
 					t.Fatal(err)
 				}
@@ -51,7 +51,7 @@ func TestPurgeFilesystemCrashRestart(t *testing.T) {
 			}
 			run("", false)
 			run("", false)
-			for _, path := range []string{"victim", ".purging/victim", ".purging/victim.receipt", ".query-cache/victim"} {
+			for _, path := range []string{"victim", ".purging/victim", ".purging/victim.receipt", ".query-cache/victim", ".recovery-cache/victim"} {
 				if _, err := os.Lstat(filepath.Join(root, path)); !os.IsNotExist(err) {
 					t.Fatalf("cleanup left %s: %v", path, err)
 				}
@@ -68,7 +68,7 @@ func TestPurgeFilesystemCrashHelper(t *testing.T) {
 	point := os.Getenv("DEEPZORA_PURGE_TEST_POINT")
 	err := NewFilesystemPersistence(root).purgeWithTombstone(t.Context(), "victim", func() error {
 		return os.WriteFile(filepath.Join(root, "tombstone"), []byte("deleted"), 0600)
-	}, func(phase string) {
+	}, nil, func(phase string) {
 		if phase == point {
 			os.Exit(23)
 		}

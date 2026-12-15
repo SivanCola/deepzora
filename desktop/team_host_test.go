@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"deepzora/internal/agentpreset"
+	"deepzora/internal/control"
 	"deepzora/internal/session"
 	"deepzora/internal/team"
 	"deepzora/internal/teamroster"
@@ -150,6 +151,28 @@ func TestDesktopTeamUsesCanonicalBackgroundRuntimeAndSettlesRealInbox(t *testing
 			t.Fatal("exchange did not settle after the durable reply was consumed")
 		}
 	}
+	view, err := a.GetTeam()
+	if err != nil || len(view.Exchanges) != 1 || view.Exchanges[0].ID != exchange || !view.Exchanges[0].Returned || view.Exchanges[0].From != chief.ID || view.Exchanges[0].To != ada.ID {
+		t.Fatalf("settled delivery is not visible to the desktop: %+v %v", view.Exchanges, err)
+	}
+	inputs := 0
+	// Controller.History is a model workset and strips provenance. Read the
+	// same display projection used by the foreground and restored chat.
+	ctrl, ok := owner.Ctrl.(*control.Controller)
+	if !ok {
+		t.Fatalf("unexpected team controller %T", owner.Ctrl)
+	}
+	for _, row := range currentTranscriptMessages(t, ctrl) {
+		if row.Code == "team.input" {
+			inputs++
+			if row.Content != "answer briefly" || row.Role != "notice" || !strings.Contains(row.Detail, exchange) {
+				t.Fatalf("unexpected team input: %+v", row)
+			}
+		}
+	}
+	if inputs != 1 {
+		t.Fatalf("got %d rendered handoff requests, expected one", inputs)
+	}
 	// Revealing and closing a chat release the display only, even while idle.
 	meta, err := a.openTopicTabWithActivation("project", workspace.Root, "", bound.SessionPath, true)
 	if err != nil {
@@ -163,6 +186,60 @@ func TestDesktopTeamUsesCanonicalBackgroundRuntimeAndSettlesRealInbox(t *testing
 	}
 	if pane, err := h.Ensure(ctx, team.SeatRef{Agent: ada.ID}); err != nil || pane == nil {
 		t.Fatal(err)
+	}
+	// A manual run has its own receipt and leaves the automatic occurrence
+	// intact. Retrying the same request must not enqueue a second delivery.
+	book, err := a.GetTeamSchedules()
+	if err != nil {
+		t.Fatal(err)
+	}
+	current, err := store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	later := time.Now().Add(time.Hour).UTC().Truncate(time.Second)
+	saved, err := a.SaveTeamSchedule(SaveTeamScheduleRequest{
+		RequestID: "desktop-schedule", ExpectedRevision: book.Revision, ExpectedRosterRevision: current.Revision,
+		Schedule: teamroster.Schedule{Name: "Review", Agent: ada.ID, Prompt: "Check this", Timezone: "UTC", Repeat: "once", Anchor: later, Enabled: true, Days: []int{}},
+	})
+	if err != nil || saved.Outcome != "applied" {
+		t.Fatalf("save team schedule: %+v %v", saved, err)
+	}
+	run := RunTeamScheduleRequest{ID: saved.TargetID, ExpectedRevision: saved.View.Revision, RequestID: "desktop-manual"}
+	var revision uint64
+	for i := range 2 {
+		result, err := a.RunTeamSchedule(run)
+		if err != nil || result.Outcome != "accepted" || len(result.View.Schedules) != 1 {
+			t.Fatalf("run: %+v %v", result, err)
+		}
+		sc := result.View.Schedules[0]
+		if sc.LastOccurrence != "manual-"+run.RequestID || sc.LastOutcome != "delivered" || sc.LastAt.IsZero() || !sc.Next.Equal(later) || !sc.Enabled {
+			t.Fatalf("wrong occurrence status: %+v", sc)
+		}
+		if i > 0 && result.View.Revision != revision {
+			t.Fatal("retry advanced the schedule twice")
+		}
+		revision = result.View.Revision
+	}
+	// The private seat's runtime may finish before the inbox removes its
+	// in-flight item. A team change notification is not an inbox-drained
+	// barrier, so observe both the provider request and the idle predicate.
+	scheduled := false
+	for !scheduled {
+		select {
+		case body := <-requests:
+			scheduled = strings.Contains(body, saved.TargetID) && strings.Contains(body, "Check this")
+		case <-ctx.Done():
+			t.Fatalf("no scheduled call: work=%+v inbox=%d", controllerActiveRuntimeWork(ctrl), len(ctrl.InboxSnapshot().Items))
+		}
+	}
+	waitFor(t, "manual task to leave the inbox", func() bool { return a.requireTeamTargetIdle(ada.ID, "") == nil })
+	select {
+	case body := <-requests:
+		if strings.Contains(body, saved.TargetID) {
+			t.Fatal("manual retry reached the model a second time")
+		}
+	default:
 	}
 	if err := a.stopTeamHost(); err != nil {
 		t.Fatal(err)

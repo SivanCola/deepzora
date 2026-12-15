@@ -16,7 +16,30 @@ import (
 	"testing"
 
 	"deepzora/internal/config"
+	"deepzora/internal/i18n"
 )
+
+func TestDesktopBundleCannotSelfUpdate(t *testing.T) {
+	isolateCLIConfigHome(t)
+	original := cliDistribution
+	cliDistribution = "desktop"
+	t.Cleanup(func() { cliDistribution = original })
+	for _, command := range []string{"upgrade", "update"} {
+		for _, arg := range []string{"--check", "--force", "--help"} {
+			var code int
+			out, diagnostic := captureCLIOutput(t, func() {
+				code = Run([]string{command, arg}, "v0.0.12")
+			})
+			if arg == "--help" {
+				if code != 0 || strings.TrimSpace(out) != i18n.M.UpgradeDesktop || diagnostic != "" {
+					t.Fatalf("%s help: %d %q %q", command, code, out, diagnostic)
+				}
+			} else if code != 2 || out != "" || strings.TrimSpace(diagnostic) != i18n.M.UpgradeDesktop {
+				t.Fatalf("%s %s: %d %q %q", command, arg, code, out, diagnostic)
+			}
+		}
+	}
+}
 
 func TestNormalizeVersion(t *testing.T) {
 	tests := []struct {

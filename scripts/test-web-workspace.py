@@ -143,6 +143,11 @@ api_key_env = "DEEPZORA_WEB_SMOKE_KEY"
             browser = playwright.chromium.launch(headless=True, executable_path=args.browser_executable)
             context = browser.new_context(viewport={"width": 1440, "height": 1000})
             page = context.new_page()
+            preview_scripts = []
+            def watch_request(request):
+                if re.search(r"/assets/browserMock-[^/]+\.js(?:\?|$)", request.url):
+                    preview_scripts.append(request.url)
+            page.on("request", watch_request)
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("console", lambda message: console.append(f"{message.type}: {message.text}"))
             def watch_socket(socket):
@@ -216,6 +221,8 @@ api_key_env = "DEEPZORA_WEB_SMOKE_KEY"
             assert len(requests) == request_count, "restart replayed a model request"
             page.screenshot(path=str(evidence / "service-restarted.png"), full_page=True)
             print("PASS session recovery after a full service restart without replay", flush=True)
+            assert not preview_scripts, "authenticated Web workspace loaded the browser preview"
+            print("PASS authenticated Web runs without preview data across reloads and restarts", flush=True)
             browser.close()
     finally:
         stream_release.set()

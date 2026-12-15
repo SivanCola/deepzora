@@ -72,6 +72,7 @@ func (a *App) fireTeamScheduleAdmitted(ctx context.Context, svc *team.Service, o
 	due := observed.Next
 	key := fmt.Sprintf("schedule-%s-%d", observed.ID, due.Unix())
 	admitted := false
+	changed := false
 	_, err := desktopTeamStore().UpdateSchedules(ctx, nil, func(book *teamroster.ScheduleBook) (bool, error) {
 		i := slices.IndexFunc(book.Schedules, func(sc teamroster.Schedule) bool { return sc.ID == observed.ID })
 		if i < 0 {
@@ -90,14 +91,19 @@ func (a *App) fireTeamScheduleAdmitted(ctx context.Context, svc *team.Service, o
 				return false, err
 			}
 			outcome = "dispatching"
+			observed = *sc
 			admitted = true
 		}
+		changed = true
 		sc.LastOccurrence, sc.LastOutcome, sc.LastAt = key, outcome, now.UTC()
 		sc.Next = sc.NextAfter(now)
 		sc.Enabled = !sc.Next.IsZero()
 		return true, nil
 	})
 	if err != nil || !admitted {
+		if err == nil && changed {
+			a.emitTeamChanged()
+		}
 		return err
 	}
 	dispatchErr := svc.DispatchSchedule(ctx, observed, key)

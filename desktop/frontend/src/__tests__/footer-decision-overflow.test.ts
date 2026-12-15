@@ -18,6 +18,7 @@ const testDir = dirname(fileURLToPath(import.meta.url));
 const styles = readFileSync(resolve(testDir, "../styles.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const appSource = readFileSync(resolve(testDir, "../app-shell/AppRuntimeView.tsx"), "utf8");
 const composerSource = readFileSync(resolve(testDir, "../components/Composer.tsx"), "utf8");
+const referenceMenu = readFileSync(resolve(testDir, "../components/useComposerReferences.ts"), "utf8");
 
 let passed = 0;
 let failed = 0;
@@ -79,7 +80,7 @@ eq(finalDeclaration(".slashmenu", "max-height"), "min(360px, var(--composer-menu
 eq(/visibleDecisionSurface \? "footer--decision" : ""/.test(appSource), true, "App.tsx toggles footer--decision on the visible decision surface");
 eq(/terminalSurfaceOpen \? "footer--compact" : ""/.test(appSource), true, "footer--compact wiring stays intact");
 eq(/ref=\{composerWrapRef\}/.test(composerSource), true, "Composer measures the real menu anchor");
-eq(/observeComposerMenuViewport\(anchor\)/.test(composerSource), true, "Composer observes geometry while a menu is open");
+eq(/observeComposerMenuViewport\(anchor\)/.test(referenceMenu), true, "Composer observes geometry while a menu is open");
 
 // AC5 — mutual-exclusivity guard: the composer host is hidden while a decision
 // owns the footer, so a menu can never open in the decision state.

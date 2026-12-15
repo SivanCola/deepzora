@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -10,6 +11,41 @@ import (
 
 	"deepzora/internal/control"
 )
+
+func TestAttachmentAdmissionReturnsLocalizableFailureAndDefiniteRejection(t *testing.T) {
+	a, ctrl, _ := currentInboxTestApp(t, control.Options{WorkspaceRoot: t.TempDir()})
+	t.Cleanup(ctrl.Close)
+	target, err := a.CaptureAttachmentTarget(ComposerTarget{Kind: "session", TabID: "test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { a.ReleaseAttachmentTarget(target.Token) })
+	images := []control.SubmissionAttachment{{ClientAttachmentID: "image-a", DraftID: "missing-image-draft"}}
+	req := control.SubmissionRequest{Input: "review", Attachments: images}
+	checkImage := func(t *testing.T, err error) {
+		t.Helper()
+		var failure control.ImageReferenceFailures
+		if !errors.As(err, &failure) || err.Error() != "deepzora_error:image_attachment_unreadable" {
+			t.Fatalf("expected a stable image failure without a local path or name, got %v", err)
+		}
+	}
+	t.Run("immediate", func(t *testing.T) {
+		_, err := a.StartTurnForAttachmentTarget(target.Token, "initial-image", req)
+		checkImage(t, err)
+		var data interface{ RPCErrorData() map[string]any }
+		if !errors.Is(err, control.ErrSubmissionNotAccepted) || !errors.As(err, &data) ||
+			data.RPCErrorData()["submissionOutcome"] != "not_accepted" {
+			t.Fatalf("rejection lost its submission state: %v", err)
+		}
+	})
+	t.Run("followup", func(t *testing.T) {
+		_, err := a.EnqueueForAttachmentTarget(target.Token, "queued-image", req.Input, req.Input, nil, images)
+		checkImage(t, err)
+	})
+	if ctrl.Running() {
+		t.Fatal("a missing attachment started a turn")
+	}
+}
 
 func TestAttachmentTargetRejectsReplacementBeforeFileUpload(t *testing.T) {
 	root := t.TempDir()

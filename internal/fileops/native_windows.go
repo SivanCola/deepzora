@@ -53,8 +53,7 @@ func windowsSnapshot(h windows.Handle) (string, []string) {
 		fmt.Sprintf("win.links=%d", byHandle.NumberOfLinks),
 		fmt.Sprintf("win.attributes=%d", byHandle.FileAttributes),
 	}
-	var basic windowsFileBasicInfo
-	if err := windows.GetFileInformationByHandleEx(h, windows.FileBasicInfo, (*byte)(unsafe.Pointer(&basic)), uint32(unsafe.Sizeof(basic))); err == nil {
+	if basic, err := readWindowsBasicInfo(h); err == nil {
 		meta = append(meta,
 			fmt.Sprintf("win.creation=%d", basic.CreationTime),
 			fmt.Sprintf("win.lastwrite=%d", basic.LastWriteTime),
@@ -63,4 +62,17 @@ func windowsSnapshot(h windows.Handle) (string, []string) {
 		)
 	}
 	return identity, meta
+}
+
+// WindowsChangeTime reads the file change clock, which advances independently
+// of LastWriteTime. Callers that require it must reject an incomplete version.
+func WindowsChangeTime(h windows.Handle) (int64, error) {
+	info, err := readWindowsBasicInfo(h)
+	return info.ChangeTime, err
+}
+
+func readWindowsBasicInfo(h windows.Handle) (windowsFileBasicInfo, error) {
+	var info windowsFileBasicInfo
+	err := windows.GetFileInformationByHandleEx(h, windows.FileBasicInfo, (*byte)(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info)))
+	return info, err
 }

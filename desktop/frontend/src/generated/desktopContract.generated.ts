@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:741361958d4562006951b91e64b8b87117359cedd028a3155d073f0076a672b7";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:8c616b161a4e487feb9736e7e52fa9b2f963e7b62cca029fccd4fb460a29e6e1";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -27,6 +27,7 @@ export const DESKTOP_COMMANDS = [
   "AppendSessionExportPage",
   "ApplyModelSettings",
   "ApplySessionLifecycle",
+  "ApplyTeamTemplate",
   "ApplyUpdateRequest",
   "ArchiveCanonicalSession",
   "ArchiveSessionTarget",
@@ -58,6 +59,8 @@ export const DESKTOP_COMMANDS = [
   "CancelModelApplicationBlockers",
   "CancelSessionExport",
   "CancelSessionForTab",
+  "CancelSessionListRead",
+  "CancelSessionReferenceRead",
   "CancelSubagentForTab",
   "CancelTab",
   "CancelTabWithInboxItemsResult",
@@ -67,6 +70,7 @@ export const DESKTOP_COMMANDS = [
   "CapabilityDiagnostics",
   "CaptureAttachmentTarget",
   "CaptureInboxTarget",
+  "CheckTeamSecretStorage",
   "CheckUpdate",
   "CheckpointsForTab",
   "ClearGoalForTab",
@@ -203,6 +207,7 @@ export const DESKTOP_COMMANDS = [
   "ListHistorySessions",
   "ListManualSessionCreations",
   "ListProjectTopics",
+  "ListSessionReferencesForTarget",
   "ListSessions",
   "ListSessionsForTab",
   "ListSubagentRunsForTab",
@@ -216,6 +221,7 @@ export const DESKTOP_COMMANDS = [
   "LocateSessionHistoryMessage",
   "LocateSessionMessageForTab",
   "LocateSessionMessageForTarget",
+  "LocateTeamDeliveryForTab",
   "LookupInboxFollowupForTarget",
   "MCPAppCallToolForTab",
   "MCPAppResourceDigest",
@@ -269,6 +275,7 @@ export const DESKTOP_COMMANDS = [
   "PickExportFile",
   "PickPluginFolder",
   "PickSkillFolder",
+  "PickTeamDirectory",
   "PickThemeBackground",
   "PickWorkspace",
   "PinFileForTab",
@@ -302,6 +309,7 @@ export const DESKTOP_COMMANDS = [
   "ReadSessionHistoryWindow",
   "ReadSubagentHistoryForTab",
   "ReadSubagentMessageForTab",
+  "ReadTeamGroupDelivery",
   "ReadTeamGroupDraft",
   "ReadTeamGroupHistory",
   "RebindDraftImageForTarget",
@@ -575,6 +583,7 @@ export const DESKTOP_EVENTS = [
   "project-tree:runtime-changed",
   "runtime-state:changed",
   "runtime:rebuilt",
+  "session_deleted",
   "tab:meta",
   "team:changed",
   "terminal:exit",
@@ -1167,6 +1176,7 @@ export interface Approval {
   fresh?: boolean;
   kind?: string;
   write_access?: WriteAccessApproval | null;
+  teamReview?: TeamReviewField[];
   turnId?: string;
   generation?: number;
   permissionRevision?: number;
@@ -1484,6 +1494,11 @@ export interface StreamAttempt {
   reason?: string;
 }
 
+export interface TeamReviewField {
+  key: string;
+  value: string;
+}
+
 export interface Tool {
   runState?: string;
   diagnostic?: unknown;
@@ -1651,6 +1666,19 @@ export interface AgentView {
   compactRatio?: number;
   effectiveCompactRatio?: number;
   compactRatioOverridden?: boolean;
+}
+
+export interface ApplyTeamTemplateRequest {
+  expectedRevision: number;
+  requestId: string;
+  template: string;
+  name: string;
+  notice: string;
+  members: TeamTemplateMember[];
+  folder: string;
+  mode: string;
+  adminIndex: number;
+  confirmManager: boolean;
 }
 
 export interface AttachmentTargetView {
@@ -2238,6 +2266,7 @@ export interface HistorySearchPage {
 }
 
 export interface HistorySearchRequest {
+  requestId?: string;
   query: string;
   scope: string;
   workspaceRoot?: string;
@@ -2261,6 +2290,7 @@ export interface HistorySessionPage {
 }
 
 export interface HistorySessionPageRequest {
+  requestId?: string;
   scope: string;
   workspaceRoot?: string;
   status: string;
@@ -2695,6 +2725,7 @@ export interface ModelSettingsChange {
   presetId?: string;
   baseURL?: string;
   protocol?: string;
+  initialModel?: string;
   names?: string[];
   provider?: ProviderView | null;
   key?: string | null;
@@ -2716,6 +2747,7 @@ export interface ModelSettingsResult {
   targets: ModelSettingsTarget[];
   issues: ModelSettingsIssue[];
   appliedCatalogs: string[];
+  addedConnections?: string[];
 }
 
 export interface ModelSettingsTarget {
@@ -2906,6 +2938,7 @@ export interface ProjectTopicPage {
 }
 
 export interface ProjectTopicPageRequest {
+  requestId?: string;
   scope: string;
   workspaceRoot?: string;
   cursor?: string;
@@ -3246,6 +3279,8 @@ export interface SaveTeamSecretRequest {
   expectedRosterRevision: number;
   requestId: string;
   operation: string;
+  storage?: string;
+  confirmMigration?: boolean;
   name: string;
   purpose: string;
   value: string;
@@ -3513,6 +3548,11 @@ export interface SessionOrganizationSnapshot {
 export interface SessionOrganizationWorkspace {
   scope: string;
   workspaceRoot?: string;
+}
+
+export interface SessionReferenceList {
+  sessions: SessionMeta[];
+  incomplete: boolean;
 }
 
 export interface SessionRuntimeIssue {
@@ -3837,6 +3877,18 @@ export interface TeamAgentView {
   archived?: boolean;
 }
 
+export interface TeamExchangeView {
+  id: string;
+  from: string;
+  to: string;
+  group?: string;
+  parent?: string;
+  state: string;
+  replyTo: string;
+  returned: boolean;
+  at: string;
+}
+
 export interface TeamGroupDraft {
   requestId: string;
   text: string;
@@ -3897,6 +3949,10 @@ export interface TeamGroupStatus {
   lastSequence: number;
   readSequence: number;
   unread: number;
+  speaking?: string;
+  queued?: string[];
+  working?: string[];
+  parked?: string[];
 }
 
 export interface TeamMemoryResult {
@@ -3989,6 +4045,8 @@ export interface TeamSecretMetadata {
   purpose: string;
   agents: string[];
   updatedAt: string;
+  storage?: string;
+  expired?: boolean;
 }
 
 export interface TeamSecretResult {
@@ -4003,6 +4061,11 @@ export interface TeamSecretSeatView {
   groupId: string;
 }
 
+export interface TeamSecretStorageView {
+  backend: string;
+  status: string;
+}
+
 export interface TeamSecretsView {
   available: boolean;
   revision: number;
@@ -4011,6 +4074,9 @@ export interface TeamSecretsView {
   requests: TeamSecretRequest[];
   retiredCount: number;
   pendingCleanup: number;
+  legacyCount?: number;
+  pendingMigration?: number;
+  hasProtected?: boolean;
 }
 
 export interface TeamTargetMutationRequest {
@@ -4018,6 +4084,15 @@ export interface TeamTargetMutationRequest {
   groupId: string;
   expectedRevision: number;
   requestId: string;
+}
+
+export interface TeamTemplateMember {
+  name: string;
+  role: string;
+  instructions: string;
+  initialModel: string;
+  permission: string;
+  folder: string;
 }
 
 export interface TeamUsageRequest {
@@ -4032,6 +4107,8 @@ export interface TeamView {
   seats: TeamSeatView[];
   groupStatus: TeamGroupStatus[];
   agentActivity: TeamAgentActivity[];
+  exchanges?: TeamExchangeView[];
+  exchangesUnavailable?: boolean;
 }
 
 export interface TerminalSessionView {
@@ -4926,6 +5003,7 @@ export interface GroupLine {
   text?: string;
   length?: number;
   mentions?: string[];
+  everyone?: boolean;
   event?: string;
   count?: number;
   code?: string;
@@ -5256,6 +5334,7 @@ export interface GeneratedDesktopCommands {
   AppendSessionExportPage(arg0: string, arg1: SessionExportPage): Promise<void>;
   ApplyModelSettings(arg0: ModelSettingsChange): Promise<ModelSettingsResult>;
   ApplySessionLifecycle(arg0: SessionLifecycleRequest): Promise<SessionLifecycleResult>;
+  ApplyTeamTemplate(arg0: ApplyTeamTemplateRequest): Promise<TeamMutationResult>;
   ApplyUpdateRequest(arg0: string, arg1: string, arg2: string): Promise<void>;
   ArchiveCanonicalSession(arg0: SessionRef): Promise<void>;
   ArchiveSessionTarget(arg0: SessionSelector): Promise<SessionMutationResult>;
@@ -5287,6 +5366,8 @@ export interface GeneratedDesktopCommands {
   CancelModelApplicationBlockers(arg0: string, arg1: ModelApplicationChoice, arg2: string[]): Promise<void>;
   CancelSessionExport(arg0: string): Promise<void>;
   CancelSessionForTab(arg0: string): Promise<CancelReceipt>;
+  CancelSessionListRead(arg0: string): Promise<void>;
+  CancelSessionReferenceRead(arg0: string): Promise<void>;
   CancelSubagentForTab(arg0: string, arg1: string): Promise<boolean>;
   CancelTab(arg0: string): Promise<void>;
   CancelTabWithInboxItemsResult(arg0: string, arg1: string[]): Promise<InboxCancelResultView>;
@@ -5296,6 +5377,7 @@ export interface GeneratedDesktopCommands {
   CapabilityDiagnostics(arg0: boolean): Promise<Report>;
   CaptureAttachmentTarget(arg0: ComposerTarget): Promise<AttachmentTargetView>;
   CaptureInboxTarget(arg0: string, arg1: string): Promise<InboxTargetView>;
+  CheckTeamSecretStorage(): Promise<TeamSecretStorageView>;
   CheckUpdate(arg0: string): Promise<UpdateInfo | null>;
   CheckpointsForTab(arg0: string): Promise<CheckpointMeta[]>;
   ClearGoalForTab(arg0: string): Promise<void>;
@@ -5432,6 +5514,7 @@ export interface GeneratedDesktopCommands {
   ListHistorySessions(arg0: HistorySessionPageRequest): Promise<HistorySessionPage>;
   ListManualSessionCreations(): Promise<ManualSessionCreationView[]>;
   ListProjectTopics(arg0: ProjectTopicPageRequest): Promise<ProjectTopicPage>;
+  ListSessionReferencesForTarget(arg0: ComposerTarget, arg1: string): Promise<SessionReferenceList>;
   ListSessions(): Promise<SessionMeta[]>;
   ListSessionsForTab(arg0: string): Promise<SessionMeta[]>;
   ListSubagentRunsForTab(arg0: string): Promise<SubagentRunView[]>;
@@ -5445,6 +5528,7 @@ export interface GeneratedDesktopCommands {
   LocateSessionHistoryMessage(arg0: string, arg1: string, arg2: number): Promise<MessageLocation>;
   LocateSessionMessageForTab(arg0: string, arg1: string, arg2: number): Promise<MessageLocation>;
   LocateSessionMessageForTarget(arg0: SessionSelector, arg1: string, arg2: number): Promise<MessageLocation>;
+  LocateTeamDeliveryForTab(arg0: string, arg1: string, arg2: string, arg3: string): Promise<MessageLocation>;
   LookupInboxFollowupForTarget(arg0: InboxTargetView, arg1: string): Promise<InboxReceiptView>;
   MCPAppCallToolForTab(arg0: string, arg1: string, arg2: string, arg3: unknown): Promise<string>;
   MCPAppResourceDigest(arg0: string): Promise<string>;
@@ -5498,6 +5582,7 @@ export interface GeneratedDesktopCommands {
   PickExportFile(arg0: string, arg1: string): Promise<string>;
   PickPluginFolder(): Promise<string>;
   PickSkillFolder(): Promise<string>;
+  PickTeamDirectory(arg0: string): Promise<string>;
   PickThemeBackground(): Promise<string>;
   PickWorkspace(): Promise<string>;
   PinFileForTab(arg0: string, arg1: string): Promise<PinnedFileInfo>;
@@ -5531,6 +5616,7 @@ export interface GeneratedDesktopCommands {
   ReadSessionHistoryWindow(arg0: string, arg1: HistoryWindowRequest): Promise<HistoryWindowPage>;
   ReadSubagentHistoryForTab(arg0: string, arg1: string, arg2: HistoryWindowRequest): Promise<HistoryWindowPage>;
   ReadSubagentMessageForTab(arg0: string, arg1: string, arg2: string, arg3: number, arg4: number): Promise<SubagentMessageText>;
+  ReadTeamGroupDelivery(arg0: string, arg1: string): Promise<TeamGroupHistoryPage>;
   ReadTeamGroupDraft(arg0: string): Promise<TeamGroupDraftView>;
   ReadTeamGroupHistory(arg0: string, arg1: string): Promise<TeamGroupHistoryPage>;
   RebindDraftImageForTarget(arg0: string, arg1: string): Promise<DraftImageView>;

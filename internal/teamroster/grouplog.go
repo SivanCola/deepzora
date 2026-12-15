@@ -4,6 +4,7 @@ import (
 	"context"
 	"deepzora/internal/secrets"
 	"encoding/json"
+	"errors"
 	"path/filepath"
 	"regexp"
 	"time"
@@ -68,6 +69,7 @@ type GroupLine struct {
 	Text          string    `json:"text,omitempty"`
 	Length        int       `json:"length,omitempty"`
 	Mentions      []string  `json:"mentions,omitempty"`
+	Everyone      bool      `json:"everyone,omitempty"`
 	Event         EventKind `json:"event,omitempty"`
 	Count         int       `json:"count,omitempty"`
 	Code          string    `json:"code,omitempty"`
@@ -117,75 +119,93 @@ func (s Store) groupDir(group string) (string, error) {
 	return filepath.Join(s.Dir, groupsDir, group), nil
 }
 
-// AppendLine adds l to the group's log under the next sequence number and
-// returns it as stored, stamped now when At is zero.
+// AppendLine adds l under the next sequence number, or returns the stored line
+// for a repeated RequestID, and stamps At when zero.
 func (s Store) AppendLine(ctx context.Context, group string, l GroupLine) (GroupLine, error) {
+	line, _, err := s.AppendLineOnce(ctx, group, l)
+	return line, err
+}
+
+// AppendLineOnce adds l unless its request ID already exists, reporting
+// whether this call created the stored line. A conflicting digest is rejected.
+func (s Store) AppendLineOnce(ctx context.Context, group string, l GroupLine) (GroupLine, bool, error) {
 	l.Text = secrets.Masker().String(l.Text)
 	if err := l.check(); err != nil {
-		return GroupLine{}, err
+		return GroupLine{}, false, err
 	}
 	dir, err := s.groupDir(group)
 	if err != nil {
-		return GroupLine{}, err
+		return GroupLine{}, false, err
 	}
 	if n := utf8.RuneCountInString(l.Text); n > MaxLineRunes {
 		l.Text, l.Length = string([]rune(l.Text)[:MaxLineRunes]), n
 	}
+	created := false
 	err = s.withLock(ctx, dir, GroupLogFile, func() error {
 		path := filepath.Join(dir, GroupLogFile)
-		var last int64
-		if err := readLines(path, func(old GroupLine) { last = old.Seq }); err != nil {
-			return err
+		// Invalid UTF-8 is normalized by JSON. Rebuild from the resulting
+		// records so the digest agrees with older readers after a restart.
+		if len(l.RequestID) > groupIndexMaxRequestBytes || !utf8.ValidString(l.Text) ||
+			!utf8.ValidString(l.RequestID) || !utf8.ValidString(l.RequestDigest) {
+			var legacyErr error
+			created, legacyErr = appendLegacyGroupLine(path, &l)
+			return legacyErr
 		}
-		l.Seq = last + 1
-		if l.At.IsZero() {
-			l.At = time.Now().UTC()
+		index, loadErr := s.loadGroupLogIndexLocked(group, dir, path)
+		if errors.Is(loadErr, errGroupLogNotIndexable) {
+			var legacyErr error
+			created, legacyErr = appendLegacyGroupLine(path, &l)
+			return legacyErr
 		}
-		return appendJSONL(path, l)
+		if loadErr != nil {
+			return loadErr
+		}
+		var appendErr error
+		created, appendErr = appendIndexedGroupLine(dir, path, index, &l)
+		return appendErr
 	})
 	if err != nil {
-		return GroupLine{}, err
+		return GroupLine{}, false, err
 	}
-	return l, nil
+	return l, created, nil
+}
+
+func appendLegacyGroupLine(path string, line *GroupLine) (bool, error) {
+	var last int64
+	var existing *GroupLine
+	if err := readLines(path, func(old GroupLine) {
+		last = old.Seq
+		if line.RequestID != "" && old.RequestID == line.RequestID {
+			copy := old
+			existing = &copy
+		}
+	}); err != nil {
+		return false, err
+	}
+	if existing != nil {
+		if existing.RequestDigest != line.RequestDigest {
+			return false, ErrRequestReused
+		}
+		*line = *existing
+		return false, nil
+	}
+	line.Seq = last + 1
+	if line.At.IsZero() {
+		line.At = time.Now().UTC()
+	}
+	return true, appendJSONL(path, *line)
 }
 
 // Lines returns up to limit lines after sequence number after, oldest first;
 // limit 0 or less is every one of them.
 func (s Store) Lines(group string, after int64, limit int) ([]GroupLine, error) {
-	dir, err := s.groupDir(group)
-	if err != nil {
-		return nil, err
-	}
-	out := []GroupLine{}
-	err = readLines(filepath.Join(dir, GroupLogFile), func(l GroupLine) {
-		if l.Seq > after && (limit <= 0 || len(out) < limit) {
-			out = append(out, l)
-		}
-	})
-	return out, err
+	return s.groupLinesWindow(group, true, after, -1, limit)
 }
 
 // LinesBefore returns the last limit lines before sequence number before (0 is
 // the end of the log), oldest first, for paging back through it.
 func (s Store) LinesBefore(group string, before int64, limit int) ([]GroupLine, error) {
-	dir, err := s.groupDir(group)
-	if err != nil {
-		return nil, err
-	}
-	out := []GroupLine{}
-	err = readLines(filepath.Join(dir, GroupLogFile), func(l GroupLine) {
-		if before <= 0 || l.Seq < before {
-			out = append(out, l)
-			if limit > 0 && len(out) > limit {
-				copy(out, out[len(out)-limit:])
-				out = out[:limit]
-			}
-		}
-	})
-	if limit > 0 && len(out) > limit {
-		out = out[len(out)-limit:]
-	}
-	return out, err
+	return s.groupLinesWindow(group, false, before, -1, limit)
 }
 
 // ScanLines streams persisted group events without retaining the transcript.

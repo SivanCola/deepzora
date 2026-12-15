@@ -68,6 +68,12 @@ func newModelApplicationError(ctrl control.SessionAPI, err error) error {
 type submissionNotAcceptedError struct{ cause error }
 
 func (e *submissionNotAcceptedError) Error() string {
+	// Stable renderer codes must start at byte zero. The admission outcome
+	// remains available through RPCErrorData and errors.Is.
+	var coded *inboxCodedError
+	if errors.As(e.cause, &coded) {
+		return coded.Error()
+	}
 	return fmt.Sprintf("submission not accepted\n%v", e.cause)
 }
 func (e *submissionNotAcceptedError) Unwrap() []error {

@@ -165,8 +165,9 @@ try {
       await page.locator(".agent-preset-editor .settings-back-button").click();
 
       await go("Team");
-      for(const name of ["Chief","Ada With Spaces"]) {
-        await page.getByRole("button",{name:"New member",exact:true}).click();
+      const teamSettings = page.locator(".settings-page--team");
+      for(const [name,action] of [["Chief","New member"],["Ada With Spaces","Add second member"]]) {
+        await teamSettings.getByRole("button",{name:action,exact:true}).click();
         await page.getByRole("textbox",{name:"Name",exact:true}).waitFor();
         await verify(page,`team-member-${name.split(" ")[0]}`,true);
         await page.getByRole("textbox",{name:"Name",exact:true}).fill(name);

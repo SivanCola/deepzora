@@ -1,7 +1,5 @@
 import { useCommittedCommand } from "../lib/useCommittedCommand";
-import { asArray } from "../lib/array";
 import { resolveTaskMonitorSession } from "../lib/taskMonitorNavigation";
-import { taskSessionIDFromPath } from "./sessionPathId";
 import { sessionCreationTargetForTab } from "./sessionCreationTarget";
 import type { useDesktopNavigation } from "./useDesktopNavigation";
 import type { WorkspaceNavigationPorts } from "./navigationOwner";
@@ -11,6 +9,7 @@ import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { SessionRef } from "../lib/sessionRef";
 import type { ManualCreationObservation } from "../lib/manualCreationRequests";
 import { useAppNavigationStore } from "../store/appNavigation";
+import type { TeamDeliveryTarget } from "../lib/teamNavigation";
 
 const loadNavigationOwner = () => import("./navigationOwner");
 
@@ -33,7 +32,6 @@ export type SessionNavigationCommandsInput = {
   switchWorkspace: WorkspaceNavigationPorts["switchWorkspace"];
   ports: {
     openTaskSessionForTab(tabId: string, taskId: string): Promise<ControlResult>;
-    listSessionsForTab(tabId: string): Promise<SessionMeta[]>;
   };
 };
 
@@ -96,8 +94,8 @@ export function useSessionNavigationCommands(input: SessionNavigationCommandsInp
     const target = blankSessionTarget();
     await openBlankSession(target.scope, target.workspaceRoot);
   });
-  const startInitialConversation = useCommittedCommand(async () => {
-    if (activeTab?.session) { input.enterConversation(); return; }
+  const startInitialConversation = useCommittedCommand(async (whenActive: "resume" | "new" = "resume") => {
+    if (whenActive === "resume" && activeTab?.session) { input.enterConversation(); return; }
     const target = blankSessionTarget();
     await openBlankSession(target.scope, target.workspaceRoot, true);
   });
@@ -112,17 +110,27 @@ export function useSessionNavigationCommands(input: SessionNavigationCommandsInp
     return navigation.enqueueNavigationWithIntent({ kind: "topic", scope, workspaceRoot, topicId, sessionPath }, navigationIntentSeq);
   });
 
-  const handleOpenTeamAgent=useCommittedCommand(async(agentID:string)=>{
-    const seq=input.noteNavigationIntent();
-    if(!input.isNavigationIntentCurrent(seq))return;
-    input.closeTransientOverlays();input.enterConversation();
-    await navigation.enqueueNavigationWithIntent({kind:"team-agent",agentID},seq);
-  });
-  const handleOpenTeamGroup=useCommittedCommand((groupID:string)=>{
-    const seq=input.noteNavigationIntent();
+  const handleOpenTeamAgent = useCommittedCommand(async (agentID: string, delivery?: TeamDeliveryTarget) => {
+    const seq = input.noteNavigationIntent();
+    if (!input.isNavigationIntentCurrent(seq)) return;
     input.closeTransientOverlays();
-    input.beginNavigationSurface(seq);input.cancelNavigationSurface(seq);
-    useAppNavigationStore.getState().openPage({kind:"workspace",teamGroupID:groupID});
+    input.enterConversation();
+    await navigation.enqueueNavigationWithIntent({ kind: "team-agent", agentID }, seq);
+    if (!delivery || !input.isNavigationIntentCurrent(seq)) return;
+    const { page } = useAppNavigationStore.getState();
+    if (page.kind === "workspace" && !page.teamGroupID) {
+      useAppNavigationStore.setState({ page: { ...page, teamDelivery: { chatId: agentID, requestId: seq, delivery } } });
+    }
+  });
+  const handleOpenTeamGroup = useCommittedCommand((groupID: string, delivery?: TeamDeliveryTarget) => {
+    const seq = input.noteNavigationIntent();
+    input.closeTransientOverlays();
+    input.beginNavigationSurface(seq);
+    input.cancelNavigationSurface(seq);
+    useAppNavigationStore.getState().openPage({
+      kind: "workspace", teamGroupID: groupID,
+      teamDelivery: delivery && { chatId: groupID, requestId: seq, delivery },
+    });
   });
 
   const onResumeSession = useCommittedCommand(async (session: SessionMeta): Promise<void> => {
@@ -144,26 +152,24 @@ export function useSessionNavigationCommands(input: SessionNavigationCommandsInp
     // switches tabs while the task/session lookup is pending, its completion is
     // stale and must not enqueue a newer navigation request.
     input.beginNavigationSurface(navigationIntentSeq);
-    let session: SessionMeta | null;
+    let ref: SessionRef | null;
     try {
-      session = await resolveTaskMonitorSession({
+      ref = await resolveTaskMonitorSession({
         tabID,
         taskID,
         intentSeq: navigationIntentSeq,
         isIntentCurrent: input.isNavigationIntentCurrent,
         openTaskSessionForTab: (sourceTabID, sourceTaskID) => ports.openTaskSessionForTab(sourceTabID, sourceTaskID),
-        listSessionsForTab: async (sourceTabID) => asArray(await ports.listSessionsForTab(sourceTabID)),
-        sessionIDFromPath: taskSessionIDFromPath,
       });
     } catch (error) {
       input.settleNavigationSurface(navigationIntentSeq);
       throw error;
     }
-    if (!session) {
+    if (!ref) {
       input.settleNavigationSurface(navigationIntentSeq);
       return false;
     }
-    await navigation.enqueueNavigationWithIntent({ kind: "resume-session", session }, navigationIntentSeq);
+    await navigation.enqueueNavigationWithIntent({ kind: "canonical-session", ref }, navigationIntentSeq);
     return input.isNavigationIntentCurrent(navigationIntentSeq);
   });
 

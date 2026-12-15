@@ -14,6 +14,26 @@ import (
 // that a Repo was used before one was resolved.
 var ErrNotRepository = errors.New("gitcmd: not inside a git work tree")
 
+// WorkTreeMarker checks an absolute directory and its ancestors for a .git
+// entry without starting Git (which can prompt for installation on macOS).
+// A marker is only a hint. It never authorizes commands or rebinds a Repo.
+// Report an inconclusive walk separately from a confirmed absence.
+func WorkTreeMarker(dir string) (bool, error) {
+	var probeErr error
+	for {
+		if _, err := os.Lstat(filepath.Join(dir, ".git")); err == nil {
+			return true, nil
+		} else if !errors.Is(err, os.ErrNotExist) && probeErr == nil {
+			probeErr = err
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return false, probeErr
+		}
+		dir = parent
+	}
+}
+
 // Repo is a repository identity resolved once, when a workspace is opened.
 // Commands run through it name the git dir, common dir and work tree
 // explicitly, so files the workspace gains later cannot change which

@@ -85,6 +85,12 @@ export function formatInboxError(error: unknown, locale: Locale): string {
   return ERROR_COPY[locale][index ?? UNKNOWN_INDEX];
 }
 
+// Keep the recovery action in the transcript after the temporary toast closes.
+export function formatTurnSubmissionError(error: unknown, locale: Locale, fallback: string): string {
+  const raw = errorText(error);
+  return raw.startsWith(CODE_PREFIX) ? formatInboxError(raw, locale) : `${fallback}\n${raw}`;
+}
+
 export function inboxSteerQueuedMessage(locale: Locale): string {
   return ERROR_COPY[locale][STEER_QUEUED_INDEX];
 }

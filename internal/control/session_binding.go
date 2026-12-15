@@ -119,6 +119,10 @@ func (c *Controller) bindFreshSessionWithCommit(ctx context.Context, options ses
 		return session.SessionRef{}, err
 	}
 	candidate := prepared.Runtime()
+	if err := candidate.Session().ContentStore().AdoptStaged(ctx, c.attachmentService().Store()); err != nil {
+		_ = service.Discard(context.Background(), prepared)
+		return session.SessionRef{}, err
+	}
 	fresh := agent.NewSession(c.basePrompt())
 	if err := c.seedRuntimeSession(ctx, candidate, "session-create", fresh.Snapshot()); err != nil {
 		_ = service.Discard(context.Background(), prepared)

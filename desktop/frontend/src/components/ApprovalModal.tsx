@@ -1,3 +1,4 @@
+import { TeamApprovalDetails } from "./TeamApprovalDetails";
 import { isShellToolName } from "../lib/shellToolIdentity";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -25,7 +26,7 @@ import { usePromptStop } from "../lib/usePromptStop";
 export { approvalToolLabel } from "./approvalToolLabel";
 
 function requiresFreshHumanApproval(tool: string): boolean {
-  return tool === "remember" || tool === "forget" || tool === "exit_plan_mode" || tool === "sandbox_escape" || tool === "config_write";
+  return tool === "team_shared_memory" || tool === "team_change" || tool === "remember" || tool === "forget" || tool === "exit_plan_mode" || tool === "sandbox_escape" || tool === "config_write";
 }
 
 const APPROVAL_MODE_RANK = { "read-only": 0, "workspace-write": 1, "danger-full-access": 2 } as const;
@@ -147,7 +148,13 @@ function InteractiveApprovalModal({
     initialToolApprovalModeRef.current !== undefined &&
     APPROVAL_MODE_RANK[normalizeToolApprovalMode(toolApprovalMode)] > APPROVAL_MODE_RANK[normalizeToolApprovalMode(initialToolApprovalModeRef.current)];
   const subject = localizeApprovalSubject(approval.tool, approval.subject, t);
-  const reason = localizePlanModeApprovalReason(approval.tool, localizeApprovalReason(approval.tool, approval.reason, t), t);
+  const teamDecision = approval.tool === "team_shared_memory" || approval.tool === "team_change";
+  const review = teamDecision ? approval.teamReview : undefined;
+  const reason = teamDecision
+    ? t(!review?.length ? "team.reviewUnavailable"
+      : approval.tool === "team_shared_memory" ? "team.approvalMemory"
+      : review.some(field => field.key === "folder") ? "team.approvalFolder" : "team.approvalAgent")
+    : localizePlanModeApprovalReason(approval.tool, localizeApprovalReason(approval.tool, approval.reason, t), t);
   // Plan approvals already show the plan above; keep a short hint. Tool
   // approvals render their command/subject in the details block, so header
   // metadata is only a fallback when there is no subject to show there.
@@ -157,9 +164,8 @@ function InteractiveApprovalModal({
   const [reasonOpen, setReasonOpen] = useState(() => {
     return Boolean(reason) && reason.length <= 160;
   });
-  // Immediate Plan/Auto decisions have no hidden selection. Ordinary tool
-  // approvals retain select-then-confirm and default to Allow once.
-  const [selectedIndex, setSelectedIndex] = useState(() => (isPlanApproval ? -1 : 0));
+  // Shared changes require an explicit choice on each new request.
+  const [selectedIndex, setSelectedIndex] = useState(() => (isPlanApproval || teamDecision ? -1 : 0));
   const [expandedDescriptionId, setExpandedDescriptionId] = useState<string | null>(null);
   const [descriptionTruncated, setDescriptionTruncated] = useState(false);
   const [revisionOpen, setRevisionOpen] = useState(false);
@@ -291,7 +297,12 @@ function InteractiveApprovalModal({
   const actionCount = toolActions.length;
   const selectedIndexRef = useRef(selectedIndex);
   selectedIndexRef.current = selectedIndex;
-  const selectedAction = toolActions[Math.min(selectedIndex, actionCount - 1)] ?? toolActions[0];
+  const selectedAction = toolActions[selectedIndex];
+  const selectChoice = useCallback((index: number, moveFocus = false) => {
+    selectedIndexRef.current = index;
+    setSelectedIndex(index);
+    if (moveFocus) cardRef.current?.querySelectorAll<HTMLButtonElement>(".prompt-action[role=option]")[index]?.focus();
+  }, []);
   const selectedDescriptionId = !isPlanApproval && selectedIndex >= 0
     ? `${instanceId}-description-${selectedIndex}`
     : undefined;
@@ -301,8 +312,10 @@ function InteractiveApprovalModal({
     // Ordinary permission cards must not steal focus from the composer or an
     // active IME composition. Plan and recovery decisions retain focus because
     // they replace the composer interaction rather than supplement it.
-    if (isPlanApproval) cardRef.current?.focus();
-  }, [isPlanApproval]);
+    if (isPlanApproval || (teamDecision && document.activeElement === document.body)) {
+      cardRef.current?.focus({ preventScroll: true });
+    }
+  }, [isPlanApproval, teamDecision]);
 
   useEffect(() => {
     setExpandedDescriptionId(null);
@@ -332,11 +345,16 @@ function InteractiveApprovalModal({
       return;
     }
 
-    setSelectedIndex(index);
-  }, [submitting]);
+    selectChoice(index);
+  }, [selectChoice, submitting]);
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.key === "Enter" && event.repeat) {
+        if (cardRef.current?.contains(event.target as Node)) event.preventDefault();
+        return;
+      }
       if (event.key === "Escape" && submitting) {
         event.preventDefault();
         stopTask();
@@ -345,6 +363,11 @@ function InteractiveApprovalModal({
       if (submitting) return;
 
       const target = event.target instanceof Element ? event.target : null;
+      const inside = !!target && cardRef.current?.contains(target);
+      // Enter on a header, disclosure, footer or unrelated button belongs to that control.
+      if (target && target !== document.body && !inside) return;
+      const option = target?.closest(".prompt-action[role=option]");
+      if (event.key === "Enter" && !option && target?.closest("button, a, [role=button]")) return;
       const tag = target?.tagName.toLowerCase();
       // Editing revision / file menu owns arrows and digits while focused.
       // Custom recovery guidance owns all decision shortcuts while expanded.
@@ -363,18 +386,14 @@ function InteractiveApprovalModal({
       }
       if (event.key === "ArrowUp") {
         event.preventDefault();
-        setSelectedIndex((i) => {
-          const base = i < 0 ? 0 : i;
-          return (base - 1 + actionCount) % actionCount;
-        });
+        selectChoice((Math.max(0, selectedIndexRef.current) - 1 + actionCount) % actionCount, true);
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
-        setSelectedIndex((i) => {
-          const base = i < 0 ? -1 : i;
-          return (base + 1) % actionCount;
-        });
+        selectChoice((selectedIndexRef.current + 1) % actionCount, true);
       } else if (event.key === "Enter") {
         event.preventDefault();
+        if (option && option.getAttribute("aria-selected") !== "true") return;
+        if (teamDecision && !option) return;
         confirmSelected();
       } else if (event.key === "1" || event.key === "2" || event.key === "3" || event.key === "4") {
         const index = Number(event.key) - 1;
@@ -385,7 +404,7 @@ function InteractiveApprovalModal({
           if (action) activateAction(action, index);
           return;
         }
-        setSelectedIndex(index);
+        selectChoice(index, true);
       } else if (event.key === "Escape") {
         event.preventDefault();
         stopTask();
@@ -393,7 +412,7 @@ function InteractiveApprovalModal({
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [actionCount, activateAction, confirmSelected, stopTask, submitting, isPlanApproval, toolActions]);
+  }, [actionCount, activateAction, confirmSelected, stopTask, submitting, isPlanApproval, toolActions, selectChoice, teamDecision]);
 
   useEffect(() => {
     revisionActiveRef.current = revisionOpen;
@@ -477,8 +496,9 @@ function InteractiveApprovalModal({
   };
 
   const confirmIsDanger = selectedAction?.tone === "danger";
-  const confirmLabel =
-    selectedAction?.kind === "toggle-revision"
+  const confirmLabel = teamDecision
+    ? !selectedAction ? t("team.chooseDecision") : confirmIsDanger ? t("team.confirmDeny") : t("team.confirmAllow")
+    : selectedAction?.kind === "toggle-revision"
       ? revisionOpen
         ? t("common.cancel")
         : t("approval.revisePlan")
@@ -535,6 +555,7 @@ function InteractiveApprovalModal({
                   description={action.desc}
                   descriptionId={`${instanceId}-description-${index}`}
                   descriptionDisclosure
+                  onOptionFocus={isPlanApproval ? undefined : () => selectChoice(index)}
                   onDescriptionOverflowChange={!isPlanApproval && selectedIndex === index
                     ? setDescriptionTruncated
                     : undefined}
@@ -571,6 +592,7 @@ function InteractiveApprovalModal({
               hint={t("decision.selectHint")}
               confirmLabel={confirmLabel}
               onConfirm={confirmSelected}
+              confirmDisabled={!selectedAction}
               disabled={submitting}
               danger={confirmIsDanger}
             />
@@ -590,7 +612,7 @@ function InteractiveApprovalModal({
             )}
             {!isPlanApproval && !isWriteAccessApproval && subject && (
               <div className="approval-details">
-                <pre className="approval-subject">{subject}</pre>
+                {review?.length ? <TeamApprovalDetails fields={review} /> : <pre className="approval-subject">{subject}</pre>}
                 {reasonOpen && reason && <div className="approval-reason">{reason}</div>}
               </div>
             )}

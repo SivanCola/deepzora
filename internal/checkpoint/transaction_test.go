@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"testing/synctest"
 
 	"deepzora/internal/diff"
 )
@@ -356,7 +357,35 @@ func TestFileRevertRejectsStalePreviewEvenWithOldOverwriteApproval(t *testing.T)
 	}
 }
 
+func TestRewindPlansSurviveSameClockTick(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := New("", t.TempDir())
+		first, err := s.PrepareRewind(0, RewindConversation, 1, 0, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		second, err := s.PrepareRewind(1, RewindConversation, 1, 2, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := s.DiscardPlan(second.PlanID); err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := s.PeekPlan(first.PlanID); !ok || got.Turn != first.Turn {
+			t.Fatal("discarding the second preview invalidated the first")
+		}
+	})
+}
+
 func TestUndoRestoresEmptyForwardFile(t *testing.T) {
+	t.Run("real clock", checkUndoRestoresEmptyForwardFile)
+	t.Run("same clock tick", func(t *testing.T) {
+		// Rewind and undo can both run before the system clock advances.
+		synctest.Test(t, checkUndoRestoresEmptyForwardFile)
+	})
+}
+
+func checkUndoRestoresEmptyForwardFile(t *testing.T) {
 	root := t.TempDir()
 	a := filepath.Join(root, "a.txt")
 	write(t, a, "before")
@@ -376,6 +405,9 @@ func TestUndoRestoresEmptyForwardFile(t *testing.T) {
 	undo, err := s.UndoRewind(result.TransactionID, nil)
 	if err != nil || !undo.OK {
 		t.Fatalf("undo: result=%+v err=%v", undo, err)
+	}
+	if undo.TransactionID == result.TransactionID {
+		t.Fatal("undo reused the original transaction identity")
 	}
 	if got := read(t, a); got != "" {
 		t.Fatalf("undo restored %q, want empty file", got)

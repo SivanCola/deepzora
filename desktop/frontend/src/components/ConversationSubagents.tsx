@@ -57,7 +57,7 @@ export function ConversationSubagents({ tabId, children, readOnly, onRefresh }: 
     finally { if (mounted.current) setCancelling(""); }
   };
 
-  return <details open className="conversation-status-section">
+  return <details open={children.length > 0 || !!selected || !!error} className="conversation-status-section">
     <summary>{t("conversationStatus.subagents")} <span>{children.length}</span></summary>
     <div className="conversation-status-section__body">
       {error && <p role="alert"><ErrorMessage error={error} /></p>}

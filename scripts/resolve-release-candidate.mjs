@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { appendFileSync } from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
 import { artifactNamespace } from "./release-candidate.mjs";
 
 const ID_RE = /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-[0-9a-f]{12}-[0-9a-f]{12}$/;
@@ -107,7 +106,7 @@ async function resolve(candidateId, required = true, purpose = "release") {
   outputs({ found: true, record_artifact_id: artifact.id, producer_run_id: run.id, producer_run_attempt: run.run_attempt });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isReleaseEntrypoint(import.meta)) {
   const [command, candidateId, recordPath, artifactPath, runPath] = process.argv.slice(2);
   if (command === "active") requireNotRevoked(candidateId, process.env.RELEASE_REVOKED_CANDIDATES);
   else if (command === "resolve") await resolve(candidateId);

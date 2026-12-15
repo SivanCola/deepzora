@@ -46,6 +46,11 @@ func (c *tuiShutdownCompletion) claimFallback() bool {
 // process keeps the active session's compatibility lock for the bounded wait.
 func (m chatTUI) shutdownAndQuit(msg tuiShutdownMsg) (tea.Model, tea.Cmd) {
 	if msg.completion != nil {
+		// The watchdog can withdraw a queued request if work resumed while
+		// Program.Send was waiting. Never apply it to a newer, healthy turn.
+		if msg.completion.state.Load() == tuiShutdownCompleted {
+			return m, nil
+		}
 		defer msg.completion.complete()
 	}
 	if m.ctrl != nil {

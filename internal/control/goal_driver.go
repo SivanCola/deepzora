@@ -95,11 +95,22 @@ func (r *goalRoundReservation) result() (error, bool) {
 	return r.runErr, r.cancelled
 }
 
+func (c *Controller) armedGoalView() *goaldomain.View {
+	view, err := c.goalLifecycleView()
+	if err != nil || view == nil || view.Phase != goaldomain.PhaseActive || view.Activation != goaldomain.ActivationArmed {
+		return nil
+	}
+	return view
+}
+
 // kickGoalDriver publishes one level-triggered scheduling check. Duplicate
 // idle notifications collapse to one worker; a successful worker admits at
 // most one ordinary top-level turn and the next TurnDone supplies a fresh kick.
 func (c *Controller) kickGoalDriver() {
-	if c == nil {
+	// Every turn signals idle. A pending worker blocks controller replacement,
+	// so only reserve one for an armed goal. The worker rechecks eligibility
+	// before and after the durability checkpoint.
+	if c.armedGoalView() == nil {
 		return
 	}
 	c.mu.Lock()
@@ -240,8 +251,8 @@ func (c *Controller) goalRoundEligibility() (*goaldomain.View, *session.Runtime,
 	if busy {
 		return nil, nil, session.RuntimeSnapshot{}, false
 	}
-	view, err := c.goalLifecycleView()
-	if err != nil || view == nil || view.Phase != goaldomain.PhaseActive || view.Activation != goaldomain.ActivationArmed {
+	view := c.armedGoalView()
+	if view == nil {
 		return nil, nil, session.RuntimeSnapshot{}, false
 	}
 	_, runtime, exclusive := c.v3Binding()

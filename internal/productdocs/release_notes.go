@@ -23,6 +23,9 @@ type releaseItem struct {
 }
 
 type releaseRecord struct {
+	Builds struct {
+		CLI string `json:"cli"`
+	} `json:"builds"`
 	Version          string        `json:"version"`
 	TargetingVersion int           `json:"targetingVersion"`
 	Date             string        `json:"date"`
@@ -128,14 +131,14 @@ func renderReleaseMarkdown(release releaseRecord, locale string) string {
 
 	fmt.Fprintf(&b, "\n## %s\n\n%s\n", heading("Summary", "摘要"), localize(release.Summary))
 	if release.TargetingVersion == 1 {
-		fmt.Fprintf(
-			&b,
-			"\n**Desktop %d · CLI %d**\n",
-			releaseTargetCount(release, "desktop"),
-			releaseTargetCount(release, "cli"),
-		)
+		includeCLI := release.Builds.CLI != "" || slices.Contains(release.Surfaces, "cli")
+		if includeCLI {
+			fmt.Fprintf(&b, "\n**Desktop %d · CLI %d**\n", releaseTargetCount(release, "desktop"), releaseTargetCount(release, "cli"))
+		}
 		renderReleaseTargetSection(&b, release, "desktop", heading("Desktop updates", "桌面端更新"), localize, heading)
-		renderReleaseTargetSection(&b, release, "cli", heading("CLI updates", "CLI 端更新"), localize, heading)
+		if includeCLI {
+			renderReleaseTargetSection(&b, release, "cli", heading("CLI updates", "CLI 端更新"), localize, heading)
+		}
 		renderOtherReleaseUpdates(&b, release, localize, heading)
 	} else {
 		renderReleaseItems(&b, heading("Highlights", "亮点"), release.Highlights, localize, heading)

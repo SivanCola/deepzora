@@ -1,6 +1,7 @@
 package service
 
 import (
+	"log/slog"
 	"sync"
 	"sync/atomic"
 
@@ -32,5 +33,10 @@ func newDesktopPersistenceState() desktopPersistenceState {
 }
 
 func (a *App) startDesktopPersistenceReconciliation() {
+	a.goSafe("compactSessionUIAcceptedReceipts", func() {
+		if _, err := a.sessionUIStore().CompactAcceptedReceipts(a.bootContext()); err != nil {
+			slog.Warn("desktop: compact accepted composer receipts", "err", err)
+		}
+	})
 	a.goSafe("reconcileManualSessionCreations", a.reconcileManualSessionCreations)
 }

@@ -237,26 +237,24 @@ node desktop/packaging/first-launch-smoke.mjs /path/to/Deepzora.app /tmp/deepzor
 node desktop/packaging/first-launch-smoke.mjs /path/to/Deepzora.app /tmp/deepzora-first-launch-open --open-before-setup --dark
 ```
 
-The script isolates config/state/cache from real user data and captures desktop
-and compact-window screens. It enters a dummy API Key through the actual catalog,
-saves the provider, edits and saves the key again, then uses the pinned completion
-footer to start a real session. It checks persisted defaults, runtime readiness,
-normal-restart layout restoration, native picker dispatch, one sidebar row per
-session, and page errors. The native picker is canceled at Electron's dialog seam;
-manually check its visible macOS sheet as well. The default fixture uses an
-unreachable local endpoint. `--official-visual` keeps the preset URL for brand
-and layout comparison, still using a dummy key; catalog/balance reads may occur,
-but the test never sends a conversation or uses real credentials. Neither mode
-proves upstream model availability or a successful inference request.
+The script isolates configuration, state and cache in a disposable home. A
+loopback fixture rejects the first verification and accepts a retry. The script
+checks the selected model, the saved connection's own test key and the absence
+of tools. It then edits the key and model list, verifies again and starts one
+real editable session. It checks durable defaults, restored layout, native
+picker dispatch and sidebar identity. The test intercepts the native dialog so
+it can cancel without a human. Use `--official-visual` to capture the original
+preset before switching to loopback. All probes use test credentials.
 
-First-time setup completion belongs to the selected connection's editor footer,
-not the settings page header. Unsaved edits keep the save action; only the clean,
-configured connection may finish setup. Ordinary model-service settings retain
-their save/cancel actions and never show the onboarding completion controls.
+In first-time setup, **Save and verify** checks the selected connection.
+**Start conversation** is available after a successful check. Changes to the
+key or model require saving and checking the new settings. Ordinary provider
+settings offer verification without starting a session.
 
 ## Releases & auto-update
 
-Desktop releases use `desktop-v<semver>` (plain `v*` tags identify CLI releases).
+Desktop releases use `desktop-v<semver>`. Bundled tools update with the app.
+Plain `v*` tags identify CLI releases except for the v0.0.11 and v0.0.12 compatibility tags.
 Prepare and publish a sealed candidate from protected `main`, following the
 [candidate workflow](../docs/RELEASE_CANDIDATES.md). Native runners build and
 accept each platform's signed packages before maintainer approval. Publication

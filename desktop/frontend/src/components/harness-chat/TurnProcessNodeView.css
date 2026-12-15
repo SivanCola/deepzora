@@ -3,27 +3,33 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   min-width: 0;
-  height: 33px;
-  padding: 0 0 8px;
+  min-height: 28px;
+  gap: 6px;
+  padding: 2px 6px;
+  margin-inline-start: -6px;
+  border-radius: 6px;
   border: none;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
   background: none;
   color: var(--dsw-alias-label-secondary);
   cursor: pointer;
   text-align: left;
 }
 
-.dsh-TurnProcessNodeView-root:not([data-open]) {
-  margin-bottom: 8px;
+.dsh-TurnProcessNodeView-root:hover,
+.dsh-TurnProcessNodeView-root:focus-visible {
+  background: var(--bg-soft);
+  color: var(--fg);
 }
+
+.dsh-TurnProcessNodeView-root:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 .dsh-TurnProcessNodeView-chevron {
   flex: none;
   width: 16px;
   height: 16px;
-  margin-left: 6px;
   color: var(--dsw-alias-label-tertiary);
   transform: rotate(-90deg);
   transition: transform 100ms ease;
@@ -36,7 +42,7 @@
 .dsh-TurnProcessNodeView-label {
   min-width: 0;
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--dsh-content-font-size-secondary);
   line-height: 24px;
   text-overflow: ellipsis;
   white-space: nowrap;

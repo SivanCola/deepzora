@@ -2,9 +2,10 @@ import type { Dispatch, SetStateAction } from "react";
 import { create } from "zustand";
 import type { SettingsInitialFocus } from "../components/SettingsPanel";
 import type { SettingsTab } from "../lib/types";
+import type { TeamDeliveryIntent } from "../lib/teamNavigation";
 import { applySetState } from "./setState";
 
-export type AppPage = { kind: "workspace"; teamGroupID?:string } | { kind: "settings"; tab: SettingsTab } | { kind: "trash" } | { kind: "automation" };
+export type AppPage = { kind: "workspace"; teamGroupID?:string; teamDelivery?: TeamDeliveryIntent } | { kind: "settings"; tab: SettingsTab } | { kind: "trash" } | { kind: "automation" };
 type NavigationState = {
   page: AppPage;
   workspaceTeamGroupID?:string;
@@ -16,6 +17,7 @@ type NavigationState = {
   settingsFocus: SettingsInitialFocus | null;
   automationReturn: boolean;
   openPage: (page: AppPage) => void;
+  clearTeamDelivery: (intent: TeamDeliveryIntent) => void;
   returnToWorkspace: () => void;
   setSettingsTarget: Dispatch<SetStateAction<SettingsTab | null>>;
   setSettingsFocus: Dispatch<SetStateAction<SettingsInitialFocus | null>>;
@@ -25,6 +27,8 @@ type NavigationState = {
 export const useAppNavigationStore = create<NavigationState>((set, get) => ({
   page: { kind: "workspace" }, workspaceFocus: null, generation: 0, visitedTrash: false, visitedAutomation: false,
   lastSettingsTarget: "general", settingsFocus: null, automationReturn: false,
+  clearTeamDelivery: (intent) => set(({ page }) => page.kind === "workspace" && page.teamDelivery === intent
+    ? { page: { ...page, teamDelivery: undefined } } : {}),
   openPage: (page) => set((state) => ({
     page,
     workspaceTeamGroupID:page.kind==="workspace"?page.teamGroupID:state.page.kind==="workspace"?state.page.teamGroupID:state.workspaceTeamGroupID,

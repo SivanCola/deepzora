@@ -173,6 +173,7 @@ func (b *historySearchSnapshotBuild) visit(encoded []byte) error {
 		return nil
 	}
 	entry := b.entries[row.SessionPath]
+	b.snapshot.rememberSession(entry.parentID)
 	hit := HistorySearchHit{Catalog: entry.catalog, SessionID: entry.info.SessionID, Source: entry.scope, MessageIndex: row.MessageIndex, PartIndex: row.PartIndex, ContentDigest: src.digest, Role: row.Role, Kind: row.Kind, ToolName: row.ToolName, Snippet: snippet, Score: row.Score, SessionTitle: entry.title, TopicTitle: entry.topicTitle, WorkspaceRoot: entry.workspaceRoot, LastActivityAt: unixMillis(entry.info.UpdatedAt), Open: overlay.open, Running: overlay.running, Current: entry.catalog == historySessionCatalog && sessionRoute(entry.info.SessionID) == b.active}
 	return b.store.append(b.ctx, b.snapshot, hit)
 }

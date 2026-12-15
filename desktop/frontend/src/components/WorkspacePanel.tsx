@@ -783,20 +783,16 @@ export function WorkspacePanel({
     const changes = changeListRequest.changes
       .map((change) => ({ ...change, path: change.path.trim() }))
       .filter((change) => change.path.length > 0);
-    const scopedChangesSettled =
-      scopedChangeRows !== null &&
-      scopedChangeRows.length === changes.length &&
+    const scopedChangesSettled = changes.length === 0 ? scopedChangeRows === null :
+      scopedChangeRows?.length === changes.length &&
       scopedChangeRows.every((change, index) => change.path === changes[index]?.path);
     if (dismissedChangeListRequestIdRef.current === changeListRequest.id) return;
     if (lastChangeListRequestIdRef.current === changeListRequest.id && viewMode === "changed" && scopedChangesSettled) return;
     lastChangeListRequestIdRef.current = changeListRequest.id;
     dismissedChangeListRequestIdRef.current = null;
-    if (changes.length === 0) {
-      setScopedChangeRows(null);
-      return;
-    }
+    // No path filter means the live overview, including both change scopes.
     setViewMode("changed");
-    setScopedChangeRows(changes);
+    setScopedChangeRows(changes.length ? changes : null);
     setScopedFilePaths(null);
     setSelectedChangePath(null);
     fileNavigation.clearEntries(fileScope);

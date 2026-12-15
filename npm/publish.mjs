@@ -265,6 +265,14 @@ function advanceDistTag(runner, name, version, distTag, attempts, sleep, log) {
   throw new Error(`${name} dist-tag ${distTag} did not reach ${version} or newer`);
 }
 
+// npm view can still return a staging tag after another step removed it.
+export function isMissingDistTag(detail, name, tag) {
+  const message = `npm error ${tag} is not a dist-tag on ${name}`;
+  return detail.split(/\r?\n/).some((line) =>
+    line === message || line === `npm dist-tag failed with exit code 1: ${message}`
+  );
+}
+
 function cleanupStagingTag(runner, name, version, stagingTag, log) {
   const current = readDistTag(runner, name, stagingTag);
   if (current !== version) return;
@@ -275,6 +283,7 @@ function cleanupStagingTag(runner, name, version, stagingTag, log) {
     runner(["dist-tag", "rm", name, stagingTag]);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
+    if (isMissingDistTag(detail, name, stagingTag)) return;
     if (!/\bE403\b|\b403 Forbidden\b/.test(detail)) throw error;
     log(
       `keep temporary ${name} dist-tag ${stagingTag}: npm refused cleanup with E403`,

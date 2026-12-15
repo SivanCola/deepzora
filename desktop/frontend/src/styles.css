@@ -3206,7 +3206,9 @@ a[href] {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
-.workspace-changes-bar {
+.conversation-status {
+  gap: 8px;
+  container-type: inline-size;
   flex: 0 0 auto;
   display: flex;
   justify-content: flex-end;
@@ -3214,7 +3216,8 @@ a[href] {
   min-width: 0;
 }
 
-.workspace-changes-badge {
+.workspace-changes-badge,
+.conversation-status-trigger {
   --deepzora-draggable: no-drag;
   display: inline-flex;
   align-items: center;
@@ -3234,11 +3237,14 @@ a[href] {
   box-shadow: 0 1px 3px color-mix(in srgb, var(--fg) 8%, transparent);
 }
 
-.workspace-changes-badge:hover {
+.workspace-changes-badge:hover,
+.conversation-status-trigger:hover,
+.conversation-status-trigger[aria-expanded="true"] {
   background: color-mix(in srgb, var(--fg) 6%, var(--bg-elev));
 }
 
-.workspace-changes-badge:focus-visible {
+.workspace-changes-badge:focus-visible,
+.conversation-status-trigger:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -3247,7 +3253,15 @@ a[href] {
 .workspace-changes-badge__removed { color: var(--danger); }
 .workspace-changes-badge__estimate { color: var(--fg-dim); }
 
-.conversation-status { flex: 0 0 auto; min-width: 0; }
+.workspace-changes-badge { flex: none; }
+.conversation-status-trigger { min-width: 0; }
+.conversation-status-trigger > svg { flex: none; }
+.conversation-status-warning { color: var(--warn); }
+@container (max-width: 348px) {
+  .workspace-changes-badge + .conversation-status-trigger > span,
+  .workspace-changes-badge + .conversation-status-trigger > svg:last-child { display: none; }
+  .workspace-changes-badge + .conversation-status-trigger { padding-inline: 7px; }
+}
 .conversation-status-trigger > span { overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 .conversation-status-popover {
   width: min(320px, calc(100vw - 24px));
@@ -7858,28 +7872,58 @@ body > .mermaid-diagram--fullscreen {
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
   color: var(--fg-faint);
-  /* One line, always: without this a narrow window squeezes the flex items and
-     CJK text breaks one character per line. The metric chips keep their width
-     (flex-shrink: 0) and only the model label ellipsizes to absorb the squeeze.
-     Horizontal overflow is scrollable via mouse wheel (scrollbar hidden). */
   white-space: nowrap;
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: hidden;
-  scrollbar-width: none;
-}
-.statusbar::-webkit-scrollbar {
-  display: none;
-}
-.statusbar > * {
-  flex-shrink: 0;
 }
 .statusbar__group {
   display: inline-flex;
   align-items: center;
-  gap: 0;
   min-width: 0;
-  flex-shrink: 0;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
+.statusbar__group > * { flex: none; }
+.statusbar__running { color: var(--accent-strong); }
+.statusbar__details-trigger,
+.statusbar-details button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  gap: 5px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg-dim);
+  font: inherit;
+  cursor: pointer;
+}
+.statusbar__details-trigger { margin-left: auto; flex: none; padding-inline: 8px; }
+.statusbar__details-trigger:is(:hover, :focus-visible, [aria-expanded="true"]),
+.statusbar-details button:is(:hover, :focus-visible) { background: var(--accent-soft); color: var(--accent-strong); }
+.statusbar-details-popover {
+  width: min(344px, calc(100vw - 24px));
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  box-shadow: var(--shadow-2);
+  color: var(--fg);
+  background: var(--bg-elev);
+}
+.statusbar-details { padding: 10px 14px; font-size: 12px; }
+.statusbar-details header,
+.statusbar-details dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.statusbar-details dl { margin: 4px 0 0; max-height: min(55vh, 460px); overflow-y: auto; overscroll-behavior: contain; }
+.statusbar-details dl > div { padding-block: 7px; border-top: 1px solid var(--border-soft); }
+.statusbar-details dt, .statusbar-details p { color: var(--fg-dim); flex: none; }
+.statusbar-details dd { text-align: right; margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .statusbar__group + .statusbar__group {
   margin-left: 18px;
   padding-left: 18px;
@@ -7896,15 +7940,6 @@ body > .mermaid-diagram--fullscreen {
   font-family: var(--font-mono);
   font-weight: 400;
 }
-/* shorter separator for intra-item splits like "hit X | miss Y" */
-.statusbar__cache-sep {
-  margin: 0 4px;
-  color: color-mix(in srgb, var(--fg-faint) 50%, transparent);
-  font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 0.75em;
-  line-height: 1;
-}
 .statusbar__group .tooltip-trigger {
   display: inline-flex;
   align-items: center;
@@ -7915,6 +7950,8 @@ body > .mermaid-diagram--fullscreen {
   align-items: center;
 }
 .statusbar__jobs-trigger {
+  min-height: 24px;
+  min-width: 24px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -19218,13 +19255,79 @@ body > .mermaid-diagram--fullscreen {
 .slashmenu__item--special:hover {
   background: color-mix(in srgb, var(--accent) 10%, var(--panel));
 }
-.slashmenu__item--back {
-  border-top: 1px solid var(--border);
+.session-reference-picker {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-2);
+  font-size: 13px;
+}
+.session-reference-picker mark { color: var(--accent-strong); font-weight: 650; background: transparent; }
+.session-reference-picker .slashmenu__name small {
+  display: block;
+  font-size: 12px;
   color: var(--fg-dim);
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.slashmenu__item--back:hover {
-  background: color-mix(in srgb, var(--fg) 6%, transparent);
+.session-reference-picker [role="listbox"] {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
+.session-reference-picker .slashmenu__name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: inherit;
+}
+.session-reference-picker__header,
+.session-reference-picker__notice,
+.session-reference-picker__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--fg-dim);
+  padding: 6px 8px;
+}
+.session-reference-picker__header { border-bottom: 1px solid var(--border-soft); }
+.session-reference-picker__count { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.session-reference-picker__footer { border-top: 1px solid var(--border-soft); padding: 4px 2px 0; }
+.session-reference-picker__footer button:first-child { margin-right: auto; }
+.session-reference-picker__footer button,
+.session-reference-picker__notice button {
+  color: var(--fg-dim);
+  font: inherit;
+  font-size: 12px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  min-width: 28px;
+  min-height: 26px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.session-reference-picker__notice button { color: var(--accent-strong); }
+.session-reference-picker button:disabled { opacity: .45; cursor: default; }
+.session-reference-picker button:is(:hover, :focus-visible):not(:disabled) { background: var(--accent-soft); }
+.session-reference-picker .slashmenu__search {
+  flex: 1;
+  min-width: 0;
+  min-height: 26px;
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.session-reference-picker__header:focus-within { border-color: var(--accent); }
 .slashmenu__item--empty {
   color: var(--fg-faint);
   cursor: default;
@@ -19744,6 +19847,7 @@ body > .mermaid-diagram--fullscreen {
   opacity: 0.5;
 }
 
+.topicbar > .tooltip-trigger { flex: none; }
 .topicbar__identity {
   flex: 1 1 auto;
   min-width: 0;
@@ -19758,6 +19862,15 @@ body > .mermaid-diagram--fullscreen {
   gap: 6px;
   min-width: 0;
   max-width: 100%;
+}
+
+.topicbar__workspace-label {
+  min-width: 0;
+  max-width: 36%;
+  color: var(--fg-dim);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .topicbar__title-row h1 {
@@ -19785,7 +19898,9 @@ body > .mermaid-diagram--fullscreen {
 }
 
 .topicbar__title-input {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
   width: 280px;
   height: 28px;
   padding: 0 12px;
@@ -19926,41 +20041,6 @@ body > .mermaid-diagram--fullscreen {
   display: inline-flex;
 }
 
-.topicbar__export-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 7px);
-  z-index: var(--z-app-chrome);
-  min-width: 172px;
-  padding: 5px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-elev);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
-}
-
-.topicbar__export-menu button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 9px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--fg-dim);
-  font: inherit;
-  font-size: 12.5px;
-  text-align: left;
-}
-
-.topicbar__export-menu button:hover,
-.topicbar__export-menu button:focus-visible {
-  color: var(--fg);
-  background: var(--button-bg);
-}
-
-/* Borderless icon-only entries: file opener, session actions, workspace toggle,
 /* Borderless icon-only entries: file opener, session actions, workspace toggle,
    and search. Default state has no background/border —
    hover/focus still highlight so the controls stay discoverable. */
@@ -20066,12 +20146,16 @@ body > .mermaid-diagram--fullscreen {
   display: inline-flex;
 }
 
-.topicbar__export-menu {
+.topicbar__actions .topicbar__export-menu {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
   z-index: var(--z-topicbar-menu);
-  min-width: 168px;
+  width: min(222px, calc(100vw - 32px));
+  min-width: 0;
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 5px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -20082,11 +20166,12 @@ body > .mermaid-diagram--fullscreen {
 
 .topicbar__export-menu button {
   width: 100%;
-  min-height: 30px;
+  min-height: 33px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 8px;
+  padding: 5px 8px;
+  overflow-wrap: anywhere;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -20102,6 +20187,11 @@ body > .mermaid-diagram--fullscreen {
   background: var(--sidebar-hover);
   outline: none;
 }
+
+.topicbar__export-menu button svg { flex: none; }
+.topicbar__export-menu [role="separator"] { height: 1px; margin: 4px 6px; background: var(--border); }
+.topicbar__export-menu p { margin: 3px 8px 6px; color: var(--fg-dim); font-size: 12px; white-space: normal; }
+.topicbar__export-menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .external-opener {
   position: relative;
@@ -23334,25 +23424,6 @@ body > .mermaid-diagram--fullscreen {
 }
 
 @media (max-width: 820px) {
-  .statusbar__group--account,
-  .statusbar__item[data-statusbar-item="cache_avg"],
-  .statusbar__item[data-statusbar-item="compact"],
-  .statusbar__item[data-statusbar-item="turn_cost"],
-  .statusbar__item[data-statusbar-item="cost"],
-  .statusbar__item[data-statusbar-item="balance"] {
-    display: none;
-  }
-
-  .statusbar__workspace,
-  .statusbar__branch {
-    max-width: none;
-  }
-
-  .statusbar__workspace b,
-  .statusbar__branch b {
-    display: none;
-  }
-
   :root[data-theme-style] .sidebar {
     position: absolute;
     top: 0;
@@ -23375,46 +23446,6 @@ body > .mermaid-diagram--fullscreen {
     opacity: 0;
     pointer-events: none;
     transform: none;
-  }
-}
-
-@media (max-width: 520px) {
-  .statusbar__item[data-statusbar-item="workspace"],
-  .statusbar__item[data-statusbar-item="git_branch"] {
-    display: none;
-  }
-}
-
-@media (max-width: 1180px) {
-  .statusbar__group {
-    gap: 10px;
-  }
-
-  .statusbar__group + .statusbar__group {
-    margin-left: 14px;
-    padding-left: 14px;
-  }
-}
-
-@media (max-width: 1040px) {
-  .statusbar__item[data-statusbar-item="cache_avg"] {
-    display: none;
-  }
-}
-
-@media (max-width: 940px) {
-  .statusbar__item[data-statusbar-item="compact"] {
-    display: none;
-  }
-}
-
-@media (max-width: 760px) {
-  .statusbar__group--context,
-  .statusbar__item[data-statusbar-item="session_tokens"],
-  .statusbar__item[data-statusbar-item="turn_tokens"],
-  .statusbar__item[data-statusbar-item="session_turns"],
-  .statusbar__item[data-statusbar-item="context"] {
-    display: none;
   }
 }
 
@@ -25310,8 +25341,32 @@ body > .mermaid-diagram--fullscreen {
   gap: 4px;
 }
 
-.sidebar--workbench .project-tree__search {
-  display: none;
+:root[data-theme-style] .sidebar--workbench .project-tree__search {
+  flex-basis: 32px;
+  height: 32px;
+  min-height: 32px;
+  gap: 6px;
+  border-radius: 8px;
+}
+
+.project-tree__search-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-faint);
+  cursor: pointer;
+}
+
+.project-tree__search-toggle:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--sidebar-hover);
+  color: var(--fg);
 }
 
 .sidebar--workbench .project-tree__header {
@@ -33096,7 +33151,43 @@ body > .mermaid-diagram--fullscreen {
   color: var(--fg);
 }
 
-/* ── Topic bar background ───────────────────────────────────────────
+/* Preserve space for the session name before secondary metadata. */
+@container (max-width: 420px) {
+  .topicbar__workspace-label { display: none; }
+  .topicbar__actions { gap: 3px; }
+}
+
+/* Caption buttons take up to 156px. Give actions their own row when the
+   remaining space would squeeze the session name or its rename field. */
+@media (max-width: 452px) {
+  :root .app:is(.app--darwin, .app--windows-frameless) .topicbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  :root .app:is(.app--darwin, .app--windows-frameless) .topicbar__identity {
+    flex: 1 1 0;
+  }
+  :root .app:is(.app--darwin, .app--windows-frameless) .topicbar__actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  :root[data-theme-style] .app.app--windows-frameless .topicbar,
+  .app.app--windows-frameless .topicbar { padding-right: 8px; }
+  .app--windows-frameless .topicbar__identity { margin-right: var(--windows-window-controls-safe); }
+}
+
+/* Anchor these menus to the full title bar on small windows. In particular
+   the Windows caption controls do not reserve space below the first row. */
+@media (max-width: 640px) {
+  .topicbar .topicbar__actions,
+  .topicbar .topicbar__actions :is(.topicbar__export, .external-opener) { position: static; }
+  .topicbar .topicbar__actions :is(.external-opener__menu, .topicbar__export-menu, .taskmonitor-popover) {
+    right: 8px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 98px);
+  }
+}
+
 /* ── Topic bar background ───────────────────────────────────────────
    Unify the chat-pane header with the surrounding chat surface. The
    topic bar defaults to --bg-elev; in light themes that reads as a hard

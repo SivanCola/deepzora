@@ -3,7 +3,7 @@
 简体中文 | [English](RELEASE_HANDBOOK.md)
 
 适用仓库：`SivanCola/deepzora`。正式版统一从受保护的 `main` 准备和发布。
-本手册覆盖 CLI、npm、桌面端、Homebrew、R2 下载及中英文官网更新；以 `0.0.9`
+本手册覆盖 CLI、npm、桌面端、Homebrew、R2 下载及中英文官网更新；以 `0.0.13`
 为示例。每次操作请替换为真实版本，保留候选 ID、源码 SHA 和运行链接。
 
 日常发版需要人工完成：审核并合并代码与中英发布说明、确认候选安装包、批准正式发布。
@@ -16,7 +16,8 @@ flowchart TD
   A[审核代码和发布说明，合入 main] --> B[自动构建、签名、公证、原生验收并封存]
   B --> C[人工确认候选，发起正式发布]
   C --> D[维护者批准 release 环境]
-  D --> E[发布 CLI、npm、Desktop 和 Homebrew]
+  D --> N[检查 npm 授权、创建或核对标签并发布 npm 包]
+  N --> E[发布 CLI、桌面端和 Homebrew]
   E --> F[公开渠道 postflight 验收]
   F --> G[R2 同步并完整回读校验]
   G --> H[推进官网版本指针，触发 Pages]
@@ -26,6 +27,30 @@ flowchart TD
 
 ## 一、发版前检查
 
+0.0.11 和 0.0.12 只发布了桌面版。请保留这两个版本的兼容标签及原始发布记录。
+后续版本恢复 CLI、npm、Homebrew 和桌面端联合发布。
+
+### npm 可信发布
+
+在 `@sivancola/deepzora` 和 [optionalDependencies](../npm/deepzora/package.json)
+列出的六个平台包中，逐个打开 **Settings → Trusted Publisher**，选择
+[GitHub Actions](https://docs.npmjs.com/trusted-publishers/)。所有者填 `SivanCola`，
+仓库填 `deepzora`，工作流填 `release-promote.yml`，环境填 `release`。
+同时勾选 **Allow npm publish** 和 **Allow npm dist-tag**。每个新连接都要在两天内
+首次成功发布。若已过期，在获准发版前重新配置。
+
+维护者审批后，受保护的作业在创建 Git 标签前检查 Homebrew 凭据、七个包的身份
+以及每个包的 OIDC 令牌交换。发布和标签管理统一使用 npm 11.21.3，无需长期 npm 令牌。
+令牌交换成功仍需验证实际写入权限。遇到 E404 或 E403 时，检查报错包的连接、有效期
+和两项授权。修复后复用同一候选恢复，核对七个包的来源提交和 `latest`，并确认
+`latest-staging` 已清除。
+
+如需**仅恢复已有 `npm-vX.Y.Z` 标签的 npm 包**，从 **Release npm** 启动。
+它会在受保护的 `main` 上发起 **Publish release candidate** 的 `recover-npm` 任务。
+在后者核对标签和源码后审批 `release`。构建作业只有读取权限，获批的发布作业
+使用 OIDC，复查标签后补齐缺失的包。这条路径不会改动 Git 标签、桌面端、Homebrew
+或 CLI 的公开版本。
+
 ### 1. 账号、工具和源码
 
 - 使用具备仓库操作权限的 GitHub 账号；正式发布还需要 `release` 环境的审批权限。
@@ -33,8 +58,8 @@ flowchart TD
 - 本机安装 Git、GitHub CLI (`gh`)、`jq`、Bash，以及仓库 `.node-version`
   指定的 Node.js。普通发版通过 Actions 执行，不需要在本机保存 R2 或签名私钥。
 - 发布代码和发布说明已通过 PR 审核并合并至 `main`，相应 CI 通过。
-- 版本使用尚未发布的稳定版本号，例如 `0.0.9`，输入工作流时不带 `v`。
-  不手动创建 `v0.0.9`、`npm-v0.0.9`、`desktop-v0.0.9` 标签；由发布流程原子创建。
+- 版本使用尚未发布的稳定版本号，例如 `0.0.13`，输入工作流时不带 `v`。
+  不手动创建 `v0.0.13`、`npm-v0.0.13`、`desktop-v0.0.13` 标签；由发布流程原子创建。
 - 确认没有同一候选的另一个发布正在运行或等待审批，避免重复派发。
 
 在仓库根目录检查身份和本地状态：
@@ -58,7 +83,10 @@ release_source_sha="$(git rev-parse origin/main)"
 RELEASE_CI_WAIT_SECONDS=0 bash scripts/verify-release-push-ci.sh "$release_source_sha"
 ```
 
-若 CI 尚在运行或失败，先等待或修复再继续；候选准备时还会独立执行此门禁。
+推送 `release-notes/releases.json` 的变更会自动触发完整 CI。若从后续轻量改动
+准备候选，需要在同一提交上执行 `gh workflow run ci.yml --ref main`，完成后重新核验。
+校验要求 main 推送成功，并从此次推送或同一 SHA 的手动 CI 中核实根模块与桌面模块
+三平台验证记录。推送失败或只有祖先提交的结果均不能通过。候选准备时会再次独立核验。
 
 ### 2. 签名、发布凭据和云端设置
 
@@ -72,7 +100,8 @@ variables → Actions；环境级配置同时核对相应 Environment。
 | Windows Authenticode | `CERTUM_USERNAME`、`CERTUM_OTP_URI`、`CERTUM_KEY_ID` | 签名服务和证书有效 |
 | 安装包完整性签名 | `MINISIGN_PRIVATE_KEY`、`MINISIGN_PASSWORD` | `MINISIGN_PUBLIC_KEY` |
 | 正式标签 | `RELEASE_TAG_TOKEN` | `RELEASE_TAG_ACTOR` 与凭据身份一致，且获标签规则授权 |
-| npm / Homebrew | `NPM_TOKEN`、`HOMEBREW_TAP_TOKEN` | 对目标包、tap 有发布权限 |
+| npm | 无 | 七个包均配置可信发布并允许管理 dist-tag |
+| Homebrew | `HOMEBREW_TAP_TOKEN` | 目标 tap 写入权限 |
 | R2 | `R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_ACCOUNT_ID`、`R2_BUCKET` | `ENABLE_R2_DOWNLOADS=true`；`R2_PUBLIC_BASE=https://downloads.deepzora.app` |
 | 官网 | `CLOUDFLARE_PAGES_DEPLOY_HOOK` | Pages 项目 `deepzora-website` 的钩子指向 `main` |
 
@@ -88,7 +117,7 @@ R2 凭据仅允许读写 `deepzora-releases`。不要用历史变量 `ENABLE_R2_
 未知发布者与 SmartScreen 风险。该例外不适用于预发布版或 `0.0.7` 等未列出的版本。
 
 每次准备候选前，以已审核源码中的策略和实时配置为准，可运行
-`node scripts/release-windows-policy.mjs 0.0.9 stable` 核对目标模式（替换为目标版本）。返回 `certum`
+`node scripts/release-windows-policy.mjs 0.0.13 stable` 核对目标模式（替换为目标版本）。返回 `certum`
 时必须配置全部三个 `CERTUM_*` Secret 及有效签名服务，否则任务会报
 `Certum signing configuration is incomplete for this Windows version`。
 凭据缺失不会自动降级；新增例外或更换签名方案需要独立修改并审核发布策略。
@@ -143,13 +172,13 @@ gh run list --repo SivanCola/deepzora --workflow certum-signing-smoke.yml --bran
 在 [release-notes/releases.json](../release-notes/releases.json) 顶部新增目标版本记录。
 参考已有记录填写完整结构，不只修改版本号：
 
-| 字段 | `0.0.9` 示例或要求 |
+| 字段 | `0.0.13` 示例或要求 |
 | --- | --- |
-| `version`、`releaseId`、`baseVersion` | 均为 `0.0.9` |
-| `previousRelease` | 上一个正式版本，例如 `0.0.8` |
+| `version`、`releaseId`、`baseVersion` | 均为 `0.0.13` |
+| `previousRelease` | 上一个正式版本，例如 `0.0.12` |
 | `date` | 实际计划发布日期，`YYYY-MM-DD` |
 | `channel` / `status` | `stable` / `reviewed`；审核完成后再设置 `reviewed` |
-| `builds` | `cli: v0.0.9`、`desktop: v0.0.9`、`npm: 0.0.9` |
+| `builds` | `cli: v0.0.13`、`desktop: v0.0.13`、`npm: 0.0.13` |
 | 内容 | 中英标题、摘要、变更、升级提醒、已知风险、适用产品和关联 PR/issue |
 | 链接 | 对应版本的下载、比较和文档链接，按已有结构填写 |
 
@@ -157,7 +186,7 @@ gh run list --repo SivanCola/deepzora --workflow certum-signing-smoke.yml --bran
 验证结构并预览两种语言：
 
 ```sh
-release_version=0.0.9
+release_version=0.0.13
 node scripts/release-notes.mjs validate
 node scripts/release-notes.mjs render --version "$release_version" --lang zh --output /tmp/deepzora-release-notes.zh.md
 node scripts/release-notes.mjs render --version "$release_version" --lang en --output /tmp/deepzora-release-notes.en.md
@@ -183,7 +212,7 @@ gh run list --repo SivanCola/deepzora --workflow release-candidate.yml --branch 
 只有没有合适运行，或修复问题后需要重新准备时，才手动触发：
 
 ```sh
-release_version=0.0.9
+release_version=0.0.13
 gh workflow run release-candidate.yml --repo SivanCola/deepzora --ref main \
   -f version="$release_version" -f rehearsal=false
 ```
@@ -200,7 +229,7 @@ gh run view RUN_ID --repo SivanCola/deepzora
 gh run watch RUN_ID --repo SivanCola/deepzora --exit-status
 ```
 
-候选 ID 格式是 `v0.0.9-<12位源码标识>-<12位目录摘要>`。原样复制，不按版本号猜测，
+候选 ID 格式是 `v0.0.13-<12位源码标识>-<12位目录摘要>`。原样复制，不按版本号猜测，
 也不要拿 rehearsal 候选发版。记录 Candidate input 中的 Product / Control SHA，
 确认源码包含计划发布的修改。
 
@@ -246,8 +275,8 @@ candidate_id='粘贴完整候选ID'
 
 | 阶段 | 成功含义 |
 | --- | --- |
-| `activate` | 同一源码的三个正式标签已原子创建或验证 |
-| `cli`、`npm`、`desktop` | 使用封存文件发布相应产品及 Homebrew |
+| `activate` | 审批和 npm 授权预检通过，三个 Git 标签已原子创建或验证，已发布封存的 npm 包 |
+| `cli`、`desktop` | 使用封存文件发布 CLI、Homebrew 和桌面端 |
 | `postflight` | 标签、GitHub Releases、npm、Stable 清单和 Homebrew 的公开状态通过核验 |
 | `mirror` 中的 `Sync and read back every release object` | 官方源文件及全部 R2 对象的大小与 SHA-256 校验通过 |
 | `Save verified mirror inventory` | 保存本次校验报告 |
@@ -267,7 +296,7 @@ GitHub Release 出现或 Pages 钩子返回成功，都不能替代整条链路�
 
 - [中文官网下载区](https://deepzora.app/#download)与[英文官网下载区](https://deepzora.app/en/#download)：均显示目标版本。
 - [官网版本记录](https://deepzora.app/release.json)：`version`、`sourceSHA`、`commitSHA`、`builtAt` 和文件清单可追溯。
-- 下载链接指向 `https://downloads.deepzora.app/desktop/desktop-v0.0.9/…`；选择正确的系统和架构，抽查真实下载。
+- 下载链接指向 `https://downloads.deepzora.app/desktop/desktop-v0.0.13/…`；选择正确的系统和架构，抽查真实下载。
 
 可在终端核对公开元数据。`sourceSHA` 是产品发行源码，`commitSHA` 是构建官网的
 `main` 源码，两者职责不同，不要求相等：
@@ -346,7 +375,7 @@ candidate_id='粘贴原来的完整候选ID'
 执行下面命令即可重新同步、校验、触发官网并验收：
 
 ```sh
-release_version=0.0.9
+release_version=0.0.13
 gh workflow run release-mirror.yml --repo SivanCola/deepzora --ref main \
   -f version="$release_version"
 gh run list --repo SivanCola/deepzora --workflow release-mirror.yml --branch main --limit 10

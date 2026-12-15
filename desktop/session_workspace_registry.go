@@ -26,6 +26,8 @@ type freshSessionCreator interface {
 // desktopSessionState groups the Desktop-only persistence and navigation
 // authority so App does not grow a second set of independent scalar owners.
 type desktopSessionState struct {
+	listReads               sync.Map // request ID -> context.CancelFunc for pending session list and search requests
+	referenceReads          sync.Map // request ID -> context.CancelFunc, only while a picker is loading
 	readSnapshots           readSnapshotStore
 	layoutWrites            tabLayoutWriter
 	root                    string
@@ -133,11 +135,11 @@ func (a *App) resolveDesktopWorkspaceID(ctx context.Context, scope, workspaceRoo
 	if strings.TrimSpace(scope) != "project" {
 		return id, nil
 	}
-	state, err := a.workspaceRegistry().Load(ctx)
+	snapshot, err := a.workspaceRegistry().VerifySnapshot(ctx)
 	if err != nil {
 		return "", err
 	}
-	persisted, ok, err := workspacestate.ResolveWorkspaceID(state, workspaceRoot)
+	persisted, ok, err := snapshot.ResolveWorkspaceID(workspaceRoot)
 	if err != nil {
 		return "", err
 	}

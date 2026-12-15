@@ -19,14 +19,7 @@ func cloneSnapshot(s State) State {
 	s.ArchivedSessionIDs = slices.Clone(s.ArchivedSessionIDs)
 	s.Workspaces = maps.Clone(s.Workspaces)
 	for id, w := range s.Workspaces {
-		w.SessionIDs = slices.Clone(w.SessionIDs)
-		w.FormerRoots = slices.Clone(w.FormerRoots)
-		w.extra = cloneUnknownFields(w.extra)
-		if w.Organization != nil {
-			o := w.Organization.Clone()
-			w.Organization = &o
-		}
-		s.Workspaces[id] = w
+		s.Workspaces[id] = cloneWorkspace(w)
 	}
 	s.PendingCreates = maps.Clone(s.PendingCreates)
 	for id, p := range s.PendingCreates {
@@ -63,4 +56,15 @@ func clonePresentation(p *Presentation) *Presentation {
 	copy := *p
 	copy.extra = cloneUnknownFields(p.extra)
 	return &copy
+}
+
+func cloneWorkspace(w Workspace) Workspace {
+	w.SessionIDs = slices.Clone(w.SessionIDs)
+	w.FormerRoots = slices.Clone(w.FormerRoots)
+	w.extra = cloneUnknownFields(w.extra)
+	if w.Organization != nil {
+		o := w.Organization.Clone()
+		w.Organization = &o
+	}
+	return w
 }

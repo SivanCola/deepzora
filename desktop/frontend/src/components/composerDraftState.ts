@@ -1,4 +1,4 @@
-import type { ComposerDraft } from "./Composer";
+import type { ComposerDraft } from "./composerTypes";
 import type { PersistentComposerDraft } from "../lib/composerDraftTypes";
 
 export function emptyComposerDraft(): ComposerDraft {
@@ -20,6 +20,26 @@ export function emptyComposerDraft(): ComposerDraft {
     submitting: false,
   };
 }
+export function cloneComposerDraft(draft: ComposerDraft): ComposerDraft {
+  return {
+    text: draft.text,
+    invocations: draft.invocations.map((invocation) => ({ ...invocation, command: { ...invocation.command } })),
+    attachments: [...draft.attachments],
+    workspaceRefs: [...draft.workspaceRefs],
+    pastedBlocks: [...draft.pastedBlocks],
+    openPastedLabels: [...draft.openPastedLabels],
+    sessionRefs: [...draft.sessionRefs],
+    selectedTextRefs: draft.selectedTextRefs.map((reference) => ({ ...reference })),
+    attachmentDedupKeys: { ...draft.attachmentDedupKeys },
+    nextPasteId: draft.nextPasteId,
+    historyIndex: draft.historyIndex,
+    savedText: draft.savedText,
+    pendingGuidance: draft.pendingGuidance.map((item) => ({ ...item })),
+    pendingPaste: draft.pendingPaste,
+    submitting: draft.submitting,
+  };
+}
+
 export function persistentComposerDraft(value: PersistentComposerDraft): ComposerDraft {
   return {
     ...emptyComposerDraft(),

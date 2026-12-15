@@ -10,7 +10,7 @@ import (
 
 type workspaceInfoProbe struct{ ids []string }
 
-func (p *workspaceInfoProbe) Stat(_ context.Context, ref session.SessionRef) (session.SessionInfo, error) {
+func (p *workspaceInfoProbe) Summary(_ context.Context, ref session.SessionRef) (session.SessionInfo, error) {
 	p.ids = append(p.ids, ref.SessionID)
 	return session.SessionInfo{SessionID: ref.SessionID, MetadataStatus: session.MetadataReady}, nil
 }

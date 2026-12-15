@@ -5,6 +5,24 @@ tests and real-provider requests. No release or PR merge is performed by these
 checks. / 本记录区分源码测试、原生打包测试、安装后测试及真实模型调用；验收不合并
 PR，也不发布正式版本。
 
+## Current regression checks / 当前回归验证
+
+Run `node desktop/packaging/team-native-smoke.mjs <executable> <evidence-dir>` on
+the target platform with a packaged application. This uses an isolated profile,
+a loopback provider and disposable credentials. It checks session-only expiry,
+template replay, unsent project text, image and file references, and separate
+group text and recipient selection across normal quit and restart.
+
+Set `TEAM_TEST_SYSTEM_STORAGE=1` to require a working, unlocked system store.
+This exercises a new protected value, migration of both active and retired
+legacy values, restart, tamper detection and recovery. It fails if that store
+is unavailable. The default smoke does not qualify platform credential storage.
+
+在目标平台用打包的可执行文件运行上述命令。脚本会隔离应用数据，以本地测试服务验证
+临时密钥到期、模板重复请求和两类草稿的重启恢复。在系统凭据服务可用且已解锁的设备上
+加设 `TEAM_TEST_SYSTEM_STORAGE=1`，会额外验证加密保存、在用及退役密钥迁移、重启、
+篡改检测和恢复。未启用这一项时，不能据此认定系统存储已通过原生验收。
+
 ## Source identity / 源码身份
 
 - Port base: `c6591b22d714ff43f17750974cb1c8078eb4ff99`.
@@ -170,9 +188,14 @@ flow with three requests and 22,728 tokens.
 
 ## Boundaries / 边界
 
-Local credential slots are unencrypted and readable by same-account programs.
+The historical builds qualified above stored unencrypted local credential
+slots readable by same-account programs. For current storage choices, recovery
+and migration, see [Team secrets](TEAM.md). These older results do not cover
+the newer platform storage backends.
 Exact masking does not stop encoded/transformed leakage. Windows Shell runs as
 the current user; file-tool checks and host approval do not imply an OS sandbox.
 Old raw immutable history remains local; projected history bodies above 64 MiB
-fail closed while masking is active. / 凭据未加密、同账户可读；精确值遮罩不阻止编码
+fail closed while masking is active. / 上述历史构建的凭据未加密、同账户可读。
+当前存储方式、恢复和迁移见[团队指南](TEAM.zh-CN.md)，历史验收不覆盖新增的系统存储后端。
+精确值遮罩不阻止编码
 变换泄漏；Windows Shell 沿用当前账户权限；旧原始对象保留，超大正文拒绝投影。

@@ -4,7 +4,11 @@ import type { NavigateToTurn, TurnNavigationTarget } from "./historyTurnNavigati
 
 export type TurnJumpReason = "turnUnavailable" | "snapshotExpired" | "mountTimeout";
 export type TurnJumpState = { turn: string | null; status: "idle" | "loading" | "failed"; reason?: TurnJumpReason };
-export type TurnJumpTarget = { turn: string; resolve: () => Promise<TurnNavigationTarget | undefined> };
+export type TurnJumpTarget = {
+  turn: string;
+  resolve: (current: () => boolean) => Promise<TurnNavigationTarget | undefined>;
+  onArrive?: (key: string) => void;
+};
 export interface TurnJumpDeps {
   mounts: ChatMountedOrder; scroll: ChatScrollController;
   resolveKey: (target: TurnNavigationTarget) => string | undefined;
@@ -39,12 +43,12 @@ export class ChatTurnJump {
     this.releaseReader = this.deps.scroll.subscribeReaderIntent(() => this.cancel());
     this.publish({ turn: target.turn, status: "loading" });
     try {
-      let resolved = await target.resolve();
+      let resolved = await target.resolve(current);
       if (!current()) return;
       if (!resolved) throw new Error("turnUnavailable");
       // A retry keeps the selected message even if ordinals changed meanwhile.
       const original = resolved;
-      this.retryTarget = { turn: target.turn, resolve: async () => original };
+      this.retryTarget = { ...target, resolve: async () => original };
       let key = this.deps.resolveKey(resolved);
       if (!key) {
         let outcome = await this.deps.navigate(resolved, current);
@@ -53,7 +57,7 @@ export class ChatTurnJump {
           // Preserve identity across a rewrite; never reinterpret the ordinal.
           await this.deps.refresh();
           if (!current()) return;
-          resolved = { messageId: resolved.messageId };
+          resolved = { messageId: resolved.messageId, ...(resolved.delivery && { delivery: resolved.delivery }) };
           outcome = await this.deps.navigate(resolved, current);
         }
         if (!current()) return;
@@ -64,6 +68,7 @@ export class ChatTurnJump {
       if (!current()) return;
       if (!key) throw new Error("mountTimeout");
       this.deps.scroll.jump(key);
+      if (current()) target.onArrive?.(key);
       this.releaseReader?.(); this.releaseReader = undefined;
       this.publish(IDLE);
     } catch (error) {
@@ -77,7 +82,8 @@ export class ChatTurnJump {
     const found = this.deps.resolveKey(target);
     if (found) return Promise.resolve(found);
     return new Promise(resolve => {
-      const clock = this.deps.clock ?? { setTimeout, clearTimeout };
+      // Window timers require their native receiver in Chromium.
+      const clock = this.deps.clock ?? globalThis;
       let off = () => {};
       const finish = (key?: string) => { off(); clock.clearTimeout(timer); this.cancelMount = undefined; resolve(key); };
       const timer = clock.setTimeout(() => finish(), 5000);

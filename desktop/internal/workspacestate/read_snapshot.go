@@ -3,6 +3,7 @@ package workspacestate
 import (
 	"context"
 	"errors"
+	"iter"
 	"slices"
 	"strings"
 )
@@ -12,10 +13,16 @@ import (
 // Verification is O(file bytes); lookups on a retained snapshot are O(1).
 type ReadSnapshot struct {
 	state        State
-	owners       map[string]string
+	owners       map[string]sessionMembership
 	conflicts    map[string]bool
 	activeTopics map[string]int
 	versions     *ReadVersions
+}
+
+type sessionMembership struct {
+	workspaceID string
+	manualRank  int
+	uniqueTopic bool
 }
 
 // SessionMetadata deliberately excludes workspace members and organization:
@@ -27,6 +34,10 @@ type SessionMetadata struct {
 	Registered        bool
 	OwnershipConflict bool
 	SharedTopic       bool
+	// Display aliases include archived members of this workspace. SharedTopic
+	// concerns active owners across the host and has different semantics.
+	UniqueWorkspaceTopic bool
+	ManualRank           int
 }
 
 type snapshotVerification struct {
@@ -37,13 +48,24 @@ type snapshotVerification struct {
 }
 
 func (s *Store) publishSnapshotLocked(body []byte, state State) {
-	r := &ReadSnapshot{state: state, owners: make(map[string]string), conflicts: make(map[string]bool), activeTopics: make(map[string]int), versions: NewReadVersions(state)}
+	r := &ReadSnapshot{state: state, owners: make(map[string]sessionMembership, len(state.SessionStates)), conflicts: make(map[string]bool), activeTopics: make(map[string]int), versions: NewReadVersions(state)}
 	for key, workspace := range state.Workspaces {
+		ranks := workspace.Organization.ManualRanks()
+		topics := workspace.TopicOwners(state.Presentation)
 		for _, id := range workspace.SessionIDs {
 			if _, exists := r.owners[id]; exists {
 				r.conflicts[id] = true
 			}
-			r.owners[id] = key
+			membership := sessionMembership{workspaceID: key, manualRank: -1}
+			if ranks != nil {
+				if rank, ok := ranks[SessionKey(id)]; ok {
+					membership.manualRank = rank
+				}
+			}
+			if topic := state.Presentation[id].TopicID; topic != "" {
+				membership.uniqueTopic = topics[topic] == id
+			}
+			r.owners[id] = membership
 		}
 	}
 	for id, p := range state.Presentation {
@@ -112,6 +134,22 @@ func (s *Store) PublishedSnapshot() *ReadSnapshot {
 
 func (r *ReadSnapshot) Generation() uint64 { return r.state.Generation }
 
+// HasOwnershipConflicts keeps the history readers' fail-closed rule without
+// rebuilding a host-wide session-to-workspace map for every search.
+func (r *ReadSnapshot) HasOwnershipConflicts() bool { return len(r.conflicts) != 0 }
+
+// SessionStates includes archived sessions even if they no longer have a
+// workspace. Members is the narrower iterator for a workspace-scoped list.
+func (r *ReadSnapshot) SessionStates() iter.Seq2[string, string] {
+	return func(yield func(id, lifecycle string) bool) {
+		for id, state := range r.state.SessionStates {
+			if !yield(id, state.Lifecycle) {
+				return
+			}
+		}
+	}
+}
+
 func (r *ReadSnapshot) WorkspaceMetadata(id string) (Workspace, bool) {
 	w, ok := r.state.Workspaces[id]
 	w.SessionIDs, w.Organization, w.extra = nil, nil, nil
@@ -124,11 +162,74 @@ func (r *ReadSnapshot) Session(id string) SessionMetadata {
 	status.extra = nil
 	p := r.state.Presentation[id]
 	p.extra = nil
-	w, _ := r.WorkspaceMetadata(r.owners[id])
+	owner := r.owners[id]
+	w, _ := r.WorkspaceMetadata(owner.workspaceID)
 	others := r.activeTopics[p.TopicID]
 	if status.Lifecycle == Active && p.TopicID != "" {
 		others--
 	}
 	return SessionMetadata{Workspace: w, State: status, Presentation: p, Registered: registered,
-		OwnershipConflict: r.conflicts[id], SharedTopic: p.TopicID != "" && others > 0}
+		OwnershipConflict: r.conflicts[id], UniqueWorkspaceTopic: owner.uniqueTopic, ManualRank: owner.manualRank,
+		SharedTopic: p.TopicID != "" && others > 0}
+}
+
+// Workspaces exposes workspace metadata without copying unrelated member
+// lists, presentation, organization or the operation journal.
+func (r *ReadSnapshot) Workspaces() iter.Seq[Workspace] {
+	return func(yield func(Workspace) bool) {
+		for id := range r.state.Workspaces {
+			workspace, _ := r.WorkspaceMetadata(id)
+			if !yield(workspace) {
+				return
+			}
+		}
+	}
+}
+
+// Members visits only the requested workspace, in registry order. A caller
+// can stop at a page boundary without retaining a mutable slice of the snapshot.
+func (r *ReadSnapshot) Members(workspaceID string) iter.Seq2[string, string] {
+	return func(yield func(id, lifecycle string) bool) {
+		for _, id := range r.state.Workspaces[workspaceID].SessionIDs {
+			if !yield(id, r.state.SessionStates[id].Lifecycle) {
+				return
+			}
+		}
+	}
+}
+
+// ResolveWorkspaceID checks physical aliases against this same publication.
+func (r *ReadSnapshot) ResolveWorkspaceID(root string) (string, bool, error) {
+	return ResolveWorkspaceID(r.state, root)
+}
+
+// Workspace copies a single workspace including its organization and members.
+func (r *ReadSnapshot) Workspace(id string) (Workspace, bool) {
+	w, ok := r.state.Workspaces[id]
+	return cloneWorkspace(w), ok
+}
+
+// WorkspaceProjection copies only the rows used to render one project. The
+// caller may filter and reorder this projection without changing the snapshot.
+func (r *ReadSnapshot) WorkspaceProjection(id string) (State, bool) {
+	w, ok := r.Workspace(id)
+	if !ok {
+		return State{}, false
+	}
+	state := State{
+		Version: r.state.Version, Generation: r.state.Generation, Initialized: r.state.Initialized,
+		WorkspaceIDs: []string{id}, Workspaces: map[string]Workspace{id: w},
+		SessionStates: make(map[string]SessionState, len(w.SessionIDs)),
+		Presentation:  make(map[string]Presentation, len(w.SessionIDs)),
+	}
+	for _, sid := range w.SessionIDs {
+		status := r.state.SessionStates[sid]
+		status.extra = nil
+		state.SessionStates[sid] = status
+		if presentation, ok := r.state.Presentation[sid]; ok {
+			presentation.extra = nil
+			state.Presentation[sid] = presentation
+		}
+	}
+	return state, true
 }

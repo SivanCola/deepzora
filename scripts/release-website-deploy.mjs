@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isReleaseEntrypoint } from './release-entrypoint.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { loadVerifiedRelease, pointerURL, sha256, validateRelease, versionAtLeast } from '../website/release.mjs';
 
@@ -47,7 +46,8 @@ export async function deployWebsite(report, hook, { fetcher = fetch, wait = dela
         const html = await page.text();
         if (!html.includes(`v${release.version}`)) throw new Error('Localized website version mismatch');
         if (/href=["'][^"']*-Windows-(?:x64|arm64)-Portable\.zip(?:["'?#])/.test(html)) throw new Error('Windows website must offer installers only');
-        for (const file of release.files.filter(file => /(?:\.(?:dmg|exe|deb)|-Linux-x64\.tar\.gz)$/.test(file.name))) if (!html.includes(file.url)) throw new Error('Localized website download mismatch');
+        const downloads = release.files.filter(file => file.key.startsWith('cli/') || /(?:\.(?:dmg|exe|deb)|-Linux-x64\.tar\.gz)$/.test(file.name));
+        for (const file of downloads) if (!html.includes(file.url)) throw new Error('Localized website download mismatch');
       }
       console.log(`Production verified: https://deepzora.app/ + /en/ · v${release.version} · ${deployed.commitSHA}`);
       return { version: release.version, sourceSHA: release.sourceSHA, commitSHA: deployed.commitSHA, builtAt: deployed.builtAt };
@@ -57,7 +57,7 @@ export async function deployWebsite(report, hook, { fetcher = fetch, wait = dela
   throw new Error('Website production verification timed out; inspect Cloudflare Pages, then rerun the mirror');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (isReleaseEntrypoint(import.meta)) {
   try {
     const result = await deployWebsite(JSON.parse(await readFile(process.env.R2_MIRROR_REPORT, 'utf8')), process.env.CLOUDFLARE_PAGES_DEPLOY_HOOK);
     if (process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY, `\n### Official website\n\n- ${result.skipped ? 'Preserved newer release' : 'Production verified'}: v${result.version}\n- https://deepzora.app/ · https://deepzora.app/en/\n`, { flag: 'a' });
