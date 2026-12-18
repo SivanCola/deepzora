@@ -32,7 +32,7 @@
   - cancel 不生成 `organize-summary.md`；
   - organize 发布 panel（surfaceId `organizer-panel`、draggable、三个桶、三条文档、apply/cancel 动作）；
   - apply 按传入分组写入摘要一次（Guides/Reference/Archive 内容正确）；重复 apply 消息为 already exists 且摘要 SHA-256 不变。
-- `go test ./internal/extension/protocol ./internal/extension/uihub ./internal/event ./internal/eventwire ./engine ./examples/docs-organizer -count=1` 全部通过。
+- `go test ./internal/extension/protocol ./internal/extension/uihub ./internal/event ./internal/eventwire ./engine ./examples/docs-organizer -count=1` 全部通过（含 `TestOrganizerNoPanelHostStillAppliesDefaultBuckets`：宿主无面板时 organize 返回 `panel publish failed` 且不写文件，随后 apply 按默认分组写入唯一摘要）。
 - `go test ./desktop -run TestHostContractGeneratedFilesAreCurrent -count=1` 通过（生成契约最新）。
 - 桌面前端 `npx tsx src/__tests__/extension-surface.test.tsx`：55 passed, 0 failed（含 panel reducer 替换/过期代际拒绝、面板桶渲染、拖拽标记、受控 apply 参数与结果内联）；`npx tsc --noEmit` 通过；CSS 语法检查通过。
 - CLI panel 编号列表测试、uihub panel 脱敏/过期/崩溃拒绝测试、SDK panel 事件投影测试、organizer 清单解析与扫描/写一次测试均通过。

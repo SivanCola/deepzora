@@ -1,6 +1,9 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -28,6 +31,57 @@ func TestOrganizerManifestParses(t *testing.T) {
 	}
 	if strings.Join(actions, ",") != "organize,apply,cancel" {
 		t.Fatalf("provided ui actions = %v", actions)
+	}
+}
+
+func TestOrganizerNoPanelHostStillAppliesDefaultBuckets(t *testing.T) {
+	root := t.TempDir()
+	for rel, body := range map[string]string{
+		"docs/intro.md":       "# Intro\n",
+		"api-reference.md":    "# API\n",
+		"misc/random-file.md": "# Misc\n",
+	} {
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	o := &organizer{workspaceRoot: root, sessionID: "s1", generation: 3}
+	in := bufio.NewReader(strings.NewReader(
+		"{\"jsonrpc\":\"2.0\",\"id\":\"ext-1\",\"error\":{\"code\":-32000,\"message\":\"panel UI unavailable\"}}\n" +
+			"{\"jsonrpc\":\"2.0\",\"id\":\"ext-2\",\"result\":{}}\n",
+	))
+	out := bufio.NewWriter(bytes.NewBuffer(nil))
+	organized, rpcErr := o.action(in, out, json.RawMessage(`{"actionId":"organize","sessionId":"s1","generation":3,"args":{}}`))
+	if rpcErr != nil {
+		t.Fatalf("organize rpc error: %+v", rpcErr)
+	}
+	organizedMap, ok := organized.(map[string]any)
+	if !ok || organizedMap["accepted"] != false || !strings.Contains(organizedMap["message"].(string), "panel publish failed") {
+		t.Fatalf("organize without panel = %#v", organized)
+	}
+	if _, err := os.Stat(filepath.Join(root, "organize-summary.md")); !os.IsNotExist(err) {
+		t.Fatal("failed panel publish still wrote summary")
+	}
+	applied, rpcErr := o.action(in, out, json.RawMessage(`{"actionId":"apply","sessionId":"s1","generation":3,"args":{}}`))
+	if rpcErr != nil {
+		t.Fatalf("apply rpc error: %+v", rpcErr)
+	}
+	appliedMap, ok := applied.(map[string]any)
+	if !ok || appliedMap["accepted"] != true {
+		t.Fatalf("apply without panel = %#v", applied)
+	}
+	body, err := os.ReadFile(filepath.Join(root, "organize-summary.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(body), "## Guides\n- docs/intro.md") ||
+		!strings.Contains(string(body), "## Reference\n- api-reference.md") ||
+		!strings.Contains(string(body), "## Archive\n- misc/random-file.md") {
+		t.Fatalf("default summary = %q", body)
 	}
 }
 
