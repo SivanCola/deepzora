@@ -1791,44 +1791,41 @@ fn updater_view(state: &UiState, t: tok::Theme) -> El {
                 .color(t.text),
         );
     }
-    surface
-        .child(
-            row()
-                .w_full()
-                .gap(8.0)
-                .child(
-                    el().key("updater-check")
-                        .role("button")
-                        .label("Check for updates")
-                        .focusable(true)
-                        .h(32.0)
-                        .px(10.0)
-                        .center()
-                        .radius(8.0)
-                        .fill(t.control_off)
-                        .child(text("Check for updates").font(type_::LABEL).color(t.text))
-                        .on_press(|s: &mut UiState, _tx: &mut Tx| {
-                            check_update(s);
-                        }),
-                )
-                .child(
-                    el().key("updater-install")
-                        .role("button")
-                        .label("Install update")
-                        .focusable(true)
-                        .h(32.0)
-                        .px(10.0)
-                        .center()
-                        .radius(8.0)
-                        .fill(t.control_off)
-                        .child(text("Install update").font(type_::LABEL).color(t.text))
-                        .on_press(|s: &mut UiState, _tx: &mut Tx| {
-                            s.updater.pending_action = Some("install".into());
-                            s.updater.status = "install-requested".into();
-                            s.status = "Update install requested".into();
-                        }),
-                ),
-        )
+    let mut actions = row().w_full().gap(8.0).child(
+        el().key("updater-check")
+            .role("button")
+            .label("Check for updates")
+            .focusable(true)
+            .h(32.0)
+            .px(10.0)
+            .center()
+            .radius(8.0)
+            .fill(t.control_off)
+            .child(text("Check for updates").font(type_::LABEL).color(t.text))
+            .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                check_update(s);
+            }),
+    );
+    if state.updater.available {
+        actions = actions.child(
+            el().key("updater-install")
+                .role("button")
+                .label("Install update")
+                .focusable(true)
+                .h(32.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text("Install update").font(type_::LABEL).color(t.text))
+                .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                    s.updater.pending_action = Some("install".into());
+                    s.updater.status = "install-requested".into();
+                    s.status = "Update install requested".into();
+                }),
+        );
+    }
+    surface.child(actions)
 }
 
 fn notifications_view(state: &UiState, t: tok::Theme) -> El {

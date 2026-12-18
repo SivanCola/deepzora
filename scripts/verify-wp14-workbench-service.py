@@ -1690,6 +1690,23 @@ def main() -> int:
                     except Exception:
                         diff_detail_loaded = False
             body_after_diff = page.locator("body").inner_text()
+            session_two_button_box = page.get_by_role("button", name="session-two.txt").bounding_box()
+            diff_switched_clicked = False
+            diff_switched_loaded = False
+            if session_two_button_box:
+                page.mouse.click(
+                    session_two_button_box["x"] + session_two_button_box["width"] / 2,
+                    session_two_button_box["y"] + session_two_button_box["height"] / 2,
+                )
+                diff_switched_clicked = True
+                try:
+                    wait_text(page, "+SESSION_TWO", timeout=30000)
+                    diff_switched_loaded = True
+                except Exception:
+                    diff_switched_loaded = False
+            body_after_diff_switched = page.locator("body").inner_text()
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "diff-session-two.png"))
             workspace_changes_requests = [
                 frame for frame in sent_commands_now() if frame.get("method") == "WorkspaceChanges"
             ][diff_requests_before:]
@@ -1708,6 +1725,11 @@ def main() -> int:
                 frame for frame in received_replies_now()
                 if isinstance(frame["value"].get("diff"), str)
                 and "APPROVED_WRITE" in frame["value"]["diff"]
+            ]
+            session_two_replies = [
+                frame for frame in received_replies_now()
+                if isinstance(frame["value"].get("diff"), str)
+                and "SESSION_TWO" in frame["value"]["diff"]
             ]
             page.wait_for_timeout(200)
             page.screenshot(path=str(screenshot_dir / "diff.png"))
@@ -1738,6 +1760,19 @@ def main() -> int:
                 and bool(detail_replies)
                 and detail_replies[-1]["value"].get("source") == "session"
             )
+            checks["real_diff_file_switching"] = (
+                diff_switched_clicked
+                and diff_switched_loaded
+                and "+SESSION_TWO" in body_after_diff_switched
+                and "+APPROVED_WRITE" not in body_after_diff_switched
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == [expected_tab, "session-two.txt"]
+                    for frame in detail_requests
+                )
+                and bool(session_two_replies)
+                and session_two_replies[-1]["value"].get("source") == "session"
+            )
             data["workspaceDiff"] = {
                 "clicked": diff_clicked,
                 "filesVisible": diff_files_visible,
@@ -1750,6 +1785,14 @@ def main() -> int:
                 "detailReply": {
                     "source": detail_replies[-1]["value"].get("source") if detail_replies else None,
                     "diffHasApprovedWrite": bool(detail_replies),
+                },
+                "switching": {
+                    "clicked": diff_switched_clicked,
+                    "loaded": diff_switched_loaded,
+                    "sessionTwoVisible": "+SESSION_TWO" in body_after_diff_switched,
+                    "approvedWriteRemoved": "+APPROVED_WRITE" not in body_after_diff_switched,
+                    "requests": detail_requests[:4],
+                    "replyHasSessionTwo": bool(session_two_replies),
                 },
             }
 
@@ -2736,6 +2779,8 @@ def main() -> int:
                 and updater_reply_value.get("channel") == "stable"
                 and updater_reply_value.get("available") is not True
                 and "Up to date" in body_after_updater_check
+                and "Install update" not in body_before_updater_check
+                and "Install update" not in body_after_updater_check
             )
             data["updater"] = {
                 "clicked": updater_clicked,
@@ -2750,6 +2795,8 @@ def main() -> int:
                     "available": updater_reply_value.get("available"),
                 },
                 "statusText": "Status: up-to-date" in body_after_updater_check,
+                "installHiddenWithoutUpdate": "Install update"
+                not in body_after_updater_check,
             }
 
             plugin_requests_before = len(
