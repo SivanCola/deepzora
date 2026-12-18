@@ -98,6 +98,19 @@ export function webSubmitMessage(input) {
   } catch { return false; }
 }
 
+export function webCancelTurn() {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "CancelSessionForTab",
+      args: [activeTabId],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webResolvePrompt(promptId, turnId, runtimeEpoch, kind, allow, sessionWide) {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return false;
   const id = nextTurnRequestId++;
@@ -135,6 +148,8 @@ extern "C" {
     fn js_set_active_tab(tab_id: &str);
     #[wasm_bindgen(js_name = webSubmitMessage)]
     fn js_submit_message(input: &str) -> bool;
+    #[wasm_bindgen(js_name = webCancelTurn)]
+    fn js_cancel_turn() -> u32;
     #[wasm_bindgen(js_name = webResolvePrompt)]
     fn js_resolve_prompt(
         prompt_id: &str,
@@ -179,6 +194,17 @@ fn apply_agent_event(state: &mut UiState, payload: &Value) {
         }
     }
     if let Ok(event) = serde_json::from_value::<EventwireEvent>(value) {
+        if event.kind == "turn_done" {
+            if event
+                .err
+                .as_deref()
+                .is_some_and(|err| !err.trim().is_empty())
+            {
+                state.status = "Turn failed".to_string();
+            } else if event.status.as_deref() == Some("interrupted") {
+                state.status = "Stopped".to_string();
+            }
+        }
         state.workbench.apply_event(&event);
     }
 }
@@ -389,6 +415,40 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 state.workspace_summary = format!("Runtime target unavailable: {}", error.message);
             }
         },
+        WebFrame::Reply { id, result } if id != 0 && id == state.cancel_request_id => {
+            state.cancel_request_id = 0;
+            match result {
+                Ok(value) => {
+                    let already_idle = value
+                        .get("alreadyIdle")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false);
+                    let accepted = value
+                        .get("accepted")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false);
+                    let recovery = value
+                        .get("recoveryRequired")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false);
+                    if already_idle {
+                        if let Some(session) = state.workbench.active_session().map(str::to_string) {
+                            state.workbench.stop_turn(&session, "Turn already idle");
+                        }
+                        state.status = "Stop settled: turn already idle".to_string();
+                    } else if recovery {
+                        state.status = "Stop requested; recovery required".to_string();
+                    } else if accepted {
+                        state.status = "Stop requested".to_string();
+                    } else {
+                        state.status = "Stop not accepted".to_string();
+                    }
+                }
+                Err(error) => {
+                    state.status = format!("Stop failed: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { result: Err(error), .. } => {
             state.workspace_summary = format!("Service data unavailable: {}", error.message);
         }
@@ -408,6 +468,7 @@ pub fn start(handle: AppHandle<UiState>) {
         state.service = ServiceConnection::Connecting;
         state.status = "Connecting to Deepzora service".to_string();
         state.active_tab_id.clear();
+        state.cancel_request_id = 0;
     });
 
     let client = Arc::new(Mutex::new(WebClient::new()));
@@ -470,6 +531,10 @@ pub fn resolve_prompt(
         return false;
     }
     js_resolve_prompt(prompt_id, turn_id, runtime_epoch, kind, allow, session_wide)
+}
+
+pub fn cancel_session() -> u64 {
+    js_cancel_turn() as u64
 }
 
 pub fn reload_page() {

@@ -268,6 +268,7 @@ pub struct UiState {
     pub service: ServiceConnection,
     pub workspace_summary: String,
     pub active_tab_id: String,
+    pub cancel_request_id: u64,
     pub surface: Surface,
     pub diff: DiffState,
     pub terminal: TerminalState,
@@ -291,6 +292,7 @@ impl Default for UiState {
             service: ServiceConnection::Local,
             workspace_summary: String::new(),
             active_tab_id: String::new(),
+            cancel_request_id: 0,
             surface: Surface::Chat,
             diff: DiffState::default(),
             terminal: TerminalState::default(),
@@ -365,6 +367,33 @@ fn approve(state: &mut UiState, decision: Decision, tx: &mut Tx) {
         };
         tx.scroll_to_bottom("messages");
     }
+}
+
+fn stop_active(state: &mut UiState, tx: &mut Tx) {
+    let Some(session) = state.workbench.active_session().map(str::to_string) else {
+        return;
+    };
+    let running = state
+        .workbench
+        .session(&session)
+        .is_some_and(|session| session.running);
+    if !running {
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::cancel_session();
+        if request_id == 0 {
+            state.status = "Stop not sent: Web service target unavailable".into();
+            return;
+        }
+        state.cancel_request_id = request_id;
+        state.status = "Stop requested".into();
+        return;
+    }
+    state.workbench.stop_turn(&session, "Turn stopped");
+    state.status = "Stopped".into();
+    tx.scroll_to_bottom("messages");
 }
 
 fn header(state: &UiState, t: tok::Theme) -> El {
@@ -1243,6 +1272,29 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
         .fill(t.card)
         .child(text("Send").font(type_::LABEL).color(t.text))
         .on_press(UiState::send);
+    let running = state
+        .workbench
+        .active_session()
+        .and_then(|id| state.workbench.session(id))
+        .is_some_and(|session| session.running);
+    let mut composer_row = row().w_full().gap(8.0).child(composer);
+    if running {
+        composer_row = composer_row.child(
+            el()
+                .key("stop-turn")
+                .role("button")
+                .label("Stop")
+                .focusable(true)
+                .h(48.0)
+                .px(14.0)
+                .center()
+                .radius(12.0)
+                .fill(t.card)
+                .child(text("Stop").font(type_::LABEL).color(t.text))
+                .on_press(|s: &mut UiState, tx: &mut Tx| stop_active(s, tx)),
+        );
+    }
+    composer_row = composer_row.child(send);
     col()
         .w_full()
         .h_full()
@@ -1254,7 +1306,7 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
         .child(service_banner(state, t))
         .child(crash_banner(state, t))
         .child(content)
-        .child(row().w_full().gap(8.0).child(composer).child(send))
+        .child(composer_row)
 }
 
 pub fn spec() -> AppSpec<UiState> {
@@ -1450,5 +1502,48 @@ mod tests {
         assert!(rt.state.notifications.items[0].read);
         click(&mut rt, "notifications-clear");
         assert!(rt.state.notifications.items.iter().all(|n| n.read));
+    }
+
+    #[test]
+    fn stop_button_appears_while_running_and_stops_local_turn() {
+        let mut state = seeded();
+        let started: EventwireEvent = serde_json::from_str(
+            r#"{"kind":"turn_started","sessionId":"s-a","seq":4,"status":"in_progress"}"#,
+        )
+        .unwrap();
+        state.workbench.apply_event(&started);
+        assert!(state.workbench.session("s-a").unwrap().running);
+        let mut rt = runtime(state);
+        assert!(rt.find("stop-turn").is_some());
+        click(&mut rt, "stop-turn");
+        let session = rt.state.workbench.session("s-a").unwrap();
+        assert!(!session.running);
+        assert!(rt.find("stop-turn").is_none());
+        assert!(session.messages.iter().any(|m| m.text == "Turn stopped"));
+        assert_eq!(rt.state.status, "Stopped");
+    }
+
+    #[test]
+    fn turn_done_surfaces_failure_and_cancellation_notices() {
+        for (raw, expected) in [
+            (
+                r#"{"kind":"turn_done","sessionId":"s-a","seq":4,"status":"failed","err":"mock provider failure"}"#,
+                "Turn failed: mock provider failure",
+            ),
+            (
+                r#"{"kind":"turn_done","sessionId":"s-a","seq":4,"status":"interrupted"}"#,
+                "Turn stopped",
+            ),
+        ] {
+            let mut state = seeded();
+            let event: EventwireEvent = serde_json::from_str(raw).unwrap();
+            state.workbench.apply_event(&event);
+            let session = state.workbench.session("s-a").unwrap();
+            assert!(!session.running);
+            assert!(
+                session.messages.iter().any(|m| m.text == expected),
+                "missing notice {expected}"
+            );
+        }
     }
 }

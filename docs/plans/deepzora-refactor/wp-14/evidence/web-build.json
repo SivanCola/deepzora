@@ -1,26 +1,26 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "ebaa17611 (working tree real approval prompt resolution)",
+  "commit": "63f02ee1c + working tree (Stop cancel & failure recovery)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
-  "buildResult": "exit 0, 10 s, wasm-opt unavailable (skipped -Oz pass)",
+  "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19169772,
-      "sha256": "a64703422bfda427dc74eb49c9601e54e8478076e7e1bbdb0902c6de70c17e57",
-      "gzipBytes": 7321610
+      "bytes": 19173058,
+      "sha256": "8f8e278f8e4c18f03234c501b62f6ce6b2dabb9f04f44dc217276e4c4731b51e",
+      "gzipBytes": 7328702
     },
     "app.js": {
-      "bytes": 131876,
-      "sha256": "9fea230bd5e3ca9e9a6e0ed5362c0db9a6d88cccf7484d2d279ffe6abd67026c"
+      "bytes": 132047,
+      "sha256": "9deed9b721de6718c141167c3f1ba55b684a32a198c4a54aea8ca2758dd783fd"
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "71b7133df7fb58189221c99af653d0e69cb0dd28fc67acba229c7e6778520f90"
+      "sha256": "7c3f411f5d5e6fc402061204876c9b81c12c4e341dbc98103ee24e311e42c9d9"
     },
     "assets.json": {
       "bytes": 5758,
-      "sha256": "c99be0e025d58065f54ee777a9e93db3dc976fd6c0c41e673629662f13200c59",
+      "sha256": "0719e9245b8ec8a449428b01e1e2eabc3593b4b3f14e98d2c98274e365abe675",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -36,15 +36,16 @@
   "smokePassed": true,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 21,
+  "serviceChecks": 25,
   "notes": [
     "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads in headless Chromium with CPU fallback.",
     "The verifier seeds one real session turn through the existing Web UI against a local OpenAI-compatible mock using the instance .env key, then switches to the Rust/WASM bundle.",
     "The WASM UI exchanges the access token via POST /web/auth, keeps the socket key in tab sessionStorage, connects to /web/socket with the authenticated origin cookie, validates ready protocol/digest, and invokes the real Version command.",
     "After Version, the bridge calls GetWorkspaceSnapshot, ListSessions, ReadSessionHistory and GetRuntimeStateSnapshot; the loaded history renders SEEDED_PROMPT and SEEDED_REPLY.",
     "The browser test drives the Rune composer, submits LIVE_PROMPT through SubmitToTabWithID, and verifies streamed agent:event frames render LIVE_REPLY; reload restores it from history.",
-    "A second prompt makes the mock emit a write_file tool call; the Rust UI shows Approval required, clicking Allow once calls ResolvePromptForTab with exact prompt identity, the file stays absent before click and is written after approval, then APPROVAL_DONE streams back.",
-    "Allow-session and Deny share the same RPC path but only Allow once is browser-driven in this verifier; remaining desktop protocol commands, cancellation UI, workspace operations, WP-13, packaging/CI switch and cross-browser acceptance remain pending.",
-    "The built dist stays under ignored desktop-rust/target and is not committed."
+    "A write_file approval request is resolved three ways in the real UI: Allow once writes rust-approval.txt, Deny keeps rust-deny.txt absent while the turn completes, and Allow session (one ResolvePromptForTab with session:true) lets the second write in the same turn run without another prompt.",
+    "A slow streaming provider turn is stopped through the Rune Stop button, which sends CancelSessionForTab; the partial chunk stays visible, turn_done interrupted renders Turn stopped, the upstream mock stream is aborted, and a follow-up turn succeeds.",
+    "A mock provider HTTP 400 surfaces Turn failed with the provider message, clears the running state, and a following RETRY_PROMPT streams RETRY_REPLY on the same session.",
+    "Workspace diff/terminal/settings actions, full desktop protocol commands, unified packaging/CI switching and cross-browser acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }

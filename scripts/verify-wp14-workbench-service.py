@@ -64,6 +64,7 @@ def main() -> int:
     workspace.mkdir()
     model_secret = "wp14-secret-must-not-reach-browser"
     seed_requests: list[dict[str, object]] = []
+    aborted_streams: list[str] = []
 
     class Provider(BaseHTTPRequestHandler):
         def log_message(self, *_args):
@@ -139,6 +140,14 @@ def main() -> int:
                     )
                 else:
                     kind = "session_done"
+            elif "SLOW_PROMPT" in prompt:
+                kind = "slow"
+            elif "FAIL_PROMPT" in prompt:
+                kind = "fail"
+            elif "RECOVER_PROMPT" in prompt:
+                kind = "recover"
+            elif "RETRY_PROMPT" in prompt:
+                kind = "retry"
             elif "LIVE_PROMPT" in prompt:
                 kind = "live"
             else:
@@ -152,6 +161,60 @@ def main() -> int:
                     "toolResults": tool_results,
                 }
             )
+            if kind == "fail":
+                body = json.dumps(
+                    {
+                        "error": {
+                            "message": "mock provider failure",
+                            "type": "invalid_request_error",
+                            "code": "mock_failure",
+                        }
+                    }
+                ).encode()
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                self.wfile.flush()
+                return
+            if kind == "slow":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                try:
+                    for index in range(60):
+                        chunk = json.dumps(
+                            {
+                                "choices": [
+                                    {
+                                        "index": 0,
+                                        "delta": {"content": f"SLOW_CHUNK_{index:02d} "},
+                                        "finish_reason": None,
+                                    }
+                                ]
+                            }
+                        )
+                        self.wfile.write(("data: " + chunk + "\n\n").encode())
+                        self.wfile.flush()
+                        time.sleep(0.2)
+                    done = json.dumps(
+                        {
+                            "choices": [
+                                {
+                                    "index": 0,
+                                    "delta": {"content": "SLOW_DONE"},
+                                    "finish_reason": "stop",
+                                }
+                            ]
+                        }
+                    )
+                    self.wfile.write(("data: " + done + "\n\n").encode())
+                    self.wfile.write(b"data: [DONE]\n\n")
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    aborted_streams.append("slow")
+                return
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()
@@ -175,6 +238,8 @@ def main() -> int:
                     "approval_done": "APPROVAL_DONE",
                     "deny_done": "DENY_DONE",
                     "session_done": "SESSION_DONE",
+                    "recover": "RECOVER_REPLY",
+                    "retry": "RETRY_REPLY",
                 }.get(kind, "SEEDED_REPLY")
                 delta_payload = {"content": content}
                 finish = "stop"
@@ -794,6 +859,236 @@ def main() -> int:
             }
             page.wait_for_timeout(200)
             page.screenshot(path=str(screenshot_dir / "session-approval.png"))
+
+            def sent_commands_now():
+                sent = [
+                    entry for entry in ws_frames
+                    if entry.get("direction") == "sent"
+                ]
+                return [
+                    frame for frame in parse_frames(sent)
+                    if isinstance(frame, dict)
+                    and frame.get("method")
+                    and frame.get("id") not in (None, 0)
+                ]
+
+            def received_agent_events():
+                events = []
+                for entry in ws_frames:
+                    if entry.get("direction") != "received":
+                        continue
+                    try:
+                        frame = json.loads(entry["data"])
+                    except Exception:
+                        continue
+                    if (
+                        isinstance(frame, dict)
+                        and frame.get("event") == "agent:event"
+                        and isinstance(frame.get("args"), list)
+                        and frame["args"]
+                        and isinstance(frame["args"][0], dict)
+                    ):
+                        events.append(frame["args"][0])
+                return events
+
+            def submit_prompt(prompt_text, expect_text, timeout=30000):
+                prompt_box = page.get_by_role("textbox", name="Message").bounding_box()
+                if not prompt_box:
+                    return False, False
+                page.mouse.click(
+                    prompt_box["x"] + prompt_box["width"] / 2,
+                    prompt_box["y"] + prompt_box["height"] / 2,
+                )
+                page.keyboard.type(prompt_text)
+                page.wait_for_function(
+                    "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Send'); return b && !b.disabled; }",
+                    timeout=10000,
+                )
+                prompt_send_box = page.get_by_role("button", name="Send").bounding_box()
+                if not prompt_send_box:
+                    return False, False
+                page.mouse.click(
+                    prompt_send_box["x"] + prompt_send_box["width"] / 2,
+                    prompt_send_box["y"] + prompt_send_box["height"] / 2,
+                )
+                try:
+                    wait_text(page, expect_text, timeout=timeout)
+                    return True, True
+                except Exception:
+                    return True, False
+
+            # Stop a real streaming turn and continue with a fresh turn.
+            cancel_commands_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "CancelSessionForTab"]
+            )
+            slow_submitted = False
+            stop_visible = False
+            stop_clicked = False
+            stop_settled = False
+            stop_hidden = False
+            slow_box = page.get_by_role("textbox", name="Message").bounding_box()
+            if slow_box:
+                page.mouse.click(
+                    slow_box["x"] + slow_box["width"] / 2,
+                    slow_box["y"] + slow_box["height"] / 2,
+                )
+                page.keyboard.type("SLOW_PROMPT stream until stopped")
+                page.wait_for_function(
+                    "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Send'); return b && !b.disabled; }",
+                    timeout=10000,
+                )
+                slow_send_box = page.get_by_role("button", name="Send").bounding_box()
+                if slow_send_box:
+                    page.mouse.click(
+                        slow_send_box["x"] + slow_send_box["width"] / 2,
+                        slow_send_box["y"] + slow_send_box["height"] / 2,
+                    )
+                    slow_submitted = True
+                    try:
+                        wait_text(page, "SLOW_CHUNK_00", timeout=30000)
+                        stop_button = page.get_by_role("button", name="Stop")
+                        stop_box = stop_button.bounding_box()
+                        stop_visible = stop_box is not None
+                        if stop_box:
+                            page.mouse.click(
+                                stop_box["x"] + stop_box["width"] / 2,
+                                stop_box["y"] + stop_box["height"] / 2,
+                            )
+                            stop_clicked = True
+                        wait_text(page, "Turn stopped", timeout=30000)
+                        stop_settled = True
+                    except Exception:
+                        stop_settled = False
+            try:
+                page.wait_for_function(
+                    "() => [...document.querySelectorAll('button')].every(e => e.innerText.trim() !== 'Stop')",
+                    timeout=20000,
+                )
+                stop_hidden = True
+            except Exception:
+                stop_hidden = False
+            body_after_stop = page.locator("body").inner_text()
+            cancel_commands = [
+                frame
+                for frame in sent_commands_now()
+                if frame.get("method") == "CancelSessionForTab"
+            ][cancel_commands_before:]
+            interrupted_done = any(
+                event.get("kind") == "turn_done"
+                and event.get("status") == "interrupted"
+                for event in received_agent_events()
+            )
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "stop.png"))
+            recover_submitted, recover_reply_visible = submit_prompt(
+                "RECOVER_PROMPT continue after stop", "RECOVER_REPLY"
+            )
+            body_after_recover = page.locator("body").inner_text()
+            stop_provider_requests = [
+                request
+                for request in seed_requests[seed_request_count:]
+                if request.get("kind") in ("slow", "recover")
+            ]
+            checks["real_cancel_stops_streaming_turn_and_recovers"] = (
+                slow_submitted
+                and stop_visible
+                and stop_clicked
+                and stop_settled
+                and stop_hidden
+                and "SLOW_CHUNK_00" in body_after_stop
+                and "Turn stopped" in body_after_stop
+                and "SLOW_DONE" not in body_after_stop
+                and interrupted_done
+                and len(cancel_commands) == 1
+                and isinstance(cancel_commands[0].get("args"), list)
+                and len(cancel_commands[0]["args"]) == 1
+                and isinstance(cancel_commands[0]["args"][0], str)
+                and bool(cancel_commands[0]["args"][0])
+                and recover_submitted
+                and recover_reply_visible
+                and "RECOVER_REPLY" in body_after_recover
+                and any(
+                    request.get("kind") == "slow" and request.get("authorized")
+                    for request in stop_provider_requests
+                )
+                and any(
+                    request.get("kind") == "recover" and request.get("authorized")
+                    for request in stop_provider_requests
+                )
+            )
+            data["cancelTurn"] = {
+                "submitted": slow_submitted,
+                "stopVisible": stop_visible,
+                "stopClicked": stop_clicked,
+                "stoppedNoticeVisible": stop_settled,
+                "stopHiddenAfterDone": stop_hidden,
+                "interruptedTurnDone": interrupted_done,
+                "cancelCommands": cancel_commands[:2],
+                "partialChunkVisible": "SLOW_CHUNK_00" in body_after_stop,
+                "completedChunkUnexpected": "SLOW_DONE" in body_after_stop,
+                "recoveryReplyVisible": recover_reply_visible,
+                "providerRequests": stop_provider_requests[:5],
+                "abortedStreams": list(aborted_streams),
+            }
+
+            # A provider failure must surface on the turn and leave the next
+            # turn deliverable on the same session.
+            fail_submitted, fail_notice_visible = submit_prompt(
+                "FAIL_PROMPT trigger provider failure", "Turn failed"
+            )
+            fail_stop_hidden = False
+            try:
+                page.wait_for_function(
+                    "() => [...document.querySelectorAll('button')].every(e => e.innerText.trim() !== 'Stop')",
+                    timeout=20000,
+                )
+                fail_stop_hidden = True
+            except Exception:
+                fail_stop_hidden = False
+            body_after_failure = page.locator("body").inner_text()
+            failure_done = any(
+                event.get("kind") == "turn_done" and bool(event.get("err"))
+                for event in received_agent_events()
+            )
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "failure.png"))
+            retry_submitted, retry_reply_visible = submit_prompt(
+                "RETRY_PROMPT retry after failure", "RETRY_REPLY"
+            )
+            body_after_retry = page.locator("body").inner_text()
+            failure_provider_requests = [
+                request
+                for request in seed_requests[seed_request_count:]
+                if request.get("kind") in ("fail", "retry")
+            ]
+            checks["real_provider_failure_surfaces_and_recovers"] = (
+                fail_submitted
+                and fail_notice_visible
+                and fail_stop_hidden
+                and "Turn failed" in body_after_failure
+                and "mock provider failure" in body_after_failure
+                and failure_done
+                and any(
+                    request.get("kind") == "fail" and request.get("authorized")
+                    for request in failure_provider_requests
+                )
+                and retry_submitted
+                and retry_reply_visible
+                and "RETRY_REPLY" in body_after_retry
+                and any(
+                    request.get("kind") == "retry" and request.get("authorized")
+                    for request in failure_provider_requests
+                )
+            )
+            data["failureTurn"] = {
+                "submitted": fail_submitted,
+                "failureNoticeVisible": fail_notice_visible,
+                "stopHiddenAfterFailure": fail_stop_hidden,
+                "failureTurnDoneEvent": failure_done,
+                "providerErrorMessageVisible": "mock provider failure" in body_after_failure,
+                "retryReplyVisible": retry_reply_visible,
+                "providerRequests": failure_provider_requests[:6],
+            }
 
             # A second page takes over the single command socket; reloading the
             # first page reconnects from its existing cookie + session key.

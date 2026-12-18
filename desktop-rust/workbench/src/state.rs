@@ -236,6 +236,31 @@ impl WorkbenchState {
         Some(decision)
     }
 
+    /// Marks a session's active turn stopped without waiting for a host event.
+    pub fn stop_turn(&mut self, session: &str, notice: &str) {
+        let Some(state) = self.by_id.get_mut(session) else {
+            return;
+        };
+        state.running = false;
+        for message in state.messages.iter_mut().rev() {
+            if message.role == MessageRole::Assistant && message.streaming {
+                message.streaming = false;
+                break;
+            }
+        }
+        let notice = notice.trim();
+        if !notice.is_empty() {
+            state.messages.push(Message {
+                id: format!("n-{}", state.messages.len()),
+                role: MessageRole::Notice,
+                text: notice.to_string(),
+                reasoning: String::new(),
+                tool: None,
+                streaming: false,
+            });
+        }
+    }
+
     pub fn apply_event(&mut self, event: &EventwireEvent) {
         let session_id = event.session_id.clone().unwrap_or_default();
         if session_id.is_empty() {
@@ -253,7 +278,11 @@ impl WorkbenchState {
             state.last_sequence = state.last_sequence.max(seq);
         }
         match event.kind.as_str() {
+            "turn_started" => {
+                state.running = true;
+            }
             "user_message" => {
+                state.running = true;
                 if let Some(text) = &event.text {
                     let id = event
                         .message_id
@@ -363,6 +392,30 @@ impl WorkbenchState {
                         message.streaming = false;
                         break;
                     }
+                }
+                if let Some(err) = event
+                    .err
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|err| !err.is_empty())
+                {
+                    state.messages.push(Message {
+                        id: format!("n-{}", state.messages.len()),
+                        role: MessageRole::Notice,
+                        text: format!("Turn failed: {err}"),
+                        reasoning: String::new(),
+                        tool: None,
+                        streaming: false,
+                    });
+                } else if event.status.as_deref() == Some("interrupted") {
+                    state.messages.push(Message {
+                        id: format!("n-{}", state.messages.len()),
+                        role: MessageRole::Notice,
+                        text: "Turn stopped".to_string(),
+                        reasoning: String::new(),
+                        tool: None,
+                        streaming: false,
+                    });
                 }
             }
             _ => {}
