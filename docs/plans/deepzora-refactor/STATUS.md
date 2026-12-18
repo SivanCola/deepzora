@@ -1,0 +1,28 @@
+# Deepzora 重构实施进度总览
+
+更新时间：2026-12-18。基线提交 `4cee6b178`。详细记录见各工作包目录。
+
+| 工作包 | 状态 | 已完成 / 证据 | 剩余 |
+| --- | --- | --- | --- |
+| 01 锁定功能与数据基线 | 进行中 | 基线核实（v0.0.16 对比）；668 条盘点归属建议与失效策略/测试映射；S1（CLI 预设近似）、S3（Web 150→300 行大差异）、S4（Web 允许/拒绝/取消）证据已录制 | S1 模块禁用正式版、S2 长会话分页、S5–S8、CLI/ACP/Electron 同任务对照；人工复核 CSV 中 389 条缺测试引用行 |
+| 02 验证渲染方案与平台风险 | 进行中 | Rune 固定 rev `1a448ef`；探针 9 项原生测试通过（IME 预编辑/提交、Tab 焦点顺序、复制、无障碍树、40 次流式追加、82 条消息滚动）；原生/Web 首屏截图；`--dev` 与 `--size` WASM 构建及无头 Chromium 加载（CPU 回退）；发布 wasm 18.7 MB raw / 7.18 MB gzip | 真实 OS 输入法、系统剪贴板跨块复制、VoiceOver/NVDA 读屏、长会话性能/虚拟化、独立窗口网页面板焦点/崩溃/接管、Windows/Linux、Safari/Firefox/Edge、WebGL2/许可证归档 |
+| 03 整理模块和资源依赖 | 进行中（主体完成） | 根模块统一为 `github.com/SivanCola/deepzora`；桌面模块并入；Web 嵌入移至 `desktop/frontend` 由 CLI 注入 `fs.FS`；`engine` 占位包与依赖门禁测试；`go build ./...`（170 包）、desktop 合同、protocolgen、inventory、`make build` + Web 7 项 smoke、CI node 测试通过 | `internal/boot`（5 个）与 `internal/control`（2 个）可选模块依赖未解耦（待 05/09）；`engine` 真实 SDK API 待 06；全量 `go test ./...` 与三平台打包未跑 |
+| 04 全局状态收回引擎实例 | 进行中（大部分完成） | 附件 variant cache 每控制器；`secrets.Policy` 实例策略 + 上下文携带；bash/grep/in-process readers/LSP/CLI+桌面 notify/plugin stdio（BaseEnv、shell PATH、launcher）/gitcmd/ccswitch/CLI paste/hook/environment probe/桌面终端/PDF 提取/剪贴板图像/botcredentials HostSecretPaths/boot forbid-read roots 均已实例化或支持实例路径 | `internal/sandbox` shell/可执行探测仍用全局 env；`RuntimeForbidReadRoots` 公共入口与桌面团队密钥路径注册仍写全局登记表；旧 `confineRead` 包装与部分旧入口保留全局回退；`projectMCPNoticesShown`/`startExtensionPackages` 等包级状态未收回；provider/tool 全局注册表未实例化；config 目录 224 处环境读取未注入 |
+| 05 统一权限与模块选择 | 进行中（核心机制完成一部分） | `BuiltinToolSelection`/显式空集语义；`ToolCeiling` 应用上限与预设准入取交（注册+执行重检）；宿主拒绝不可被扩展 allow 覆盖；`Registry.Admitted`/派生注册表继承；`use_capability` 代理不能绕过准入；终端/! 命令门禁；缺失预设回落仍受上限约束；重载保留实例上限 | 模块启用状态/插件授权/会话权限多层取交未完整实现；旧编程会话恢复关闭专用工具依赖 WP-09；应用上限中的模块与权限维度；更多子代理/工具代理边界审计 |
+| 06 进程内 Go SDK | 未开始 | `engine` 仅占位与依赖门禁 | 依赖 04/05；最小 API、实例标识事件、仓库外示例与无 replace 验收 |
+| 07 跨语言进程与旧编辑器兼容 | 未开始 | — | 依赖 05；ACP 能力协商与独立精简引擎程序 |
+| 08 统一插件中心 | 未开始 | — | 依赖 05；签名/依赖/原子启停/失败恢复 |
+| 09 预装编程与可选官方模块分离 | 未开始 | — | 依赖 08；模块化 team/bot/scheduler/browser/coding |
+| 10 可移植插件示例 | 未开始 | — | 依赖 07/08 |
+| 11 Rust 桌面工作台迁移 | 未开始（仅有 Rune 探针） | WP-02 探针可复用 | 依赖 02/06–10；宿主协议生成、Rust 类型、事件回放、滚动契约、面板/托盘/更新/内嵌浏览器 |
+| 12 数据迁移与失败恢复演练 | 未开始 | — | 依赖 09/11 |
+| 13 原生候选发布与切换 | 未开始 | — | 依赖 10–12；三平台签名/升级/性能门槛 |
+| 14 WASM 工作台接入本机服务 | 未开始 | WP-02 已验证 WASM 编译与加载 | 依赖 13 后展开 |
+| 15 切换 Web 并清理旧依赖 | 未开始 | — | 依赖 14 |
+
+## 已提交的关键节点（本地，未推送）
+
+- WP-01/02 归档与探针：`e0cb8fcf3`、`eaea3e1b0`、`4f3e9ce98`、`dbbec2bd3`、`7642064d5`、`e0135dd94`、`51320d360`、`91847b747`、`576c1cf4a`
+- WP-03：`835c01e63`
+- WP-04：`347ddec8d`、`780d2e4db`、`d3dcdd842`、`3e2c8f046`、`40b0da61c`、`013724235`、`1e298fb59`、`eb8c70a07`、`9e4723ee8`、`6504643e5`、`6776defee`、`752f1f0ef`、`30d113306`、`390bd3100`、`69430d24e`、`29d1eab59`、`5a530ed87`、`5f7aefcf8`、`9138de91f`、`085d632aa`、`704928bb8`、`442afedeb`
+- WP-05：`15ed88d04`、`5caf0488e`、`ba040749a`、`b28bf74ae`、`c094f2c3d`、`37d82aa99`、`e5a9e2e66`、`77471372d`、`e83296db9`、`c7783594c`
