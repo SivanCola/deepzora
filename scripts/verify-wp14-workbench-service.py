@@ -703,6 +703,8 @@ def main() -> int:
                     "pageUrlRedacted": page.url,
                     "workspaceSummaryVisible": "Workspace · workspace" in body and "1 session(s)" in body,
                     "sessionEntryVisible": "SEEDED_PROMPT" in body or "Session 1" in body,
+                    "localDemoBannerVisible": "Recovered unsent draft for session s-a" in body,
+                    "initialInboxEmptyVisible": "Inbox (0)" in body,
                     "sentMethods": sent_methods,
                     "seedTurn": {
                         "created": seed_turn_ok,
@@ -749,6 +751,9 @@ def main() -> int:
                         and any(history_reply["value"].get("messages") for history_reply in history_replies)
                         and "SEEDED_PROMPT" in body
                         and "SEEDED_REPLY" in body
+                    ),
+                    "service_hides_local_demo_state": (
+                        not data["localDemoBannerVisible"] and data["initialInboxEmptyVisible"]
                     ),
                 }
             )

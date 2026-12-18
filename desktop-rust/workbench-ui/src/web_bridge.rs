@@ -719,6 +719,7 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
             Ok(Value::String(version)) => {
                 state.status = format!("Connected · Deepzora {version}");
                 state.notifications.items.clear();
+                state.crash_recovery.pending = None;
                 state.updater.version = version.clone();
                 state.service = ServiceConnection::Ready {
                     version: Some(version),
