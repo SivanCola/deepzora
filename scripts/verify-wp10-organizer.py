@@ -42,6 +42,25 @@ def main() -> int:
         manifest = json.loads((repo / "examples/docs-organizer/deepzora-plugin.json").read_text())
         actions = sorted(p["id"] for p in manifest.get("provides", []) if p.get("kind") == "uiaction")
         record("manifest-ui-actions", actions == ["apply", "cancel", "organize"] and manifest.get("runtime", {}).get("capabilities") == ["ui"], actions)
+        deps_proc = subprocess.run(
+            ["go", "list", "-deps", "./examples/docs-organizer"],
+            cwd=repo, text=True, capture_output=True,
+        )
+        non_std_proc = subprocess.run(
+            ["go", "list", "-deps", "-f", "{{if not .Standard}}{{.ImportPath}}{{end}}", "./examples/docs-organizer"],
+            cwd=repo, text=True, capture_output=True,
+        )
+        all_deps = [line.strip() for line in deps_proc.stdout.splitlines() if line.strip()]
+        non_std = [line.strip() for line in non_std_proc.stdout.splitlines() if line.strip()]
+        net_deps = [dep for dep in all_deps if dep == "net" or dep.startswith("net/")]
+        record(
+            "portable-no-internal-no-net",
+            deps_proc.returncode == 0
+            and non_std_proc.returncode == 0
+            and non_std == ["github.com/SivanCola/deepzora/examples/docs-organizer"]
+            and not net_deps,
+            {"nonStandard": non_std, "netDeps": net_deps},
+        )
 
         workspace = tmp_path / "workspace"
         docs = workspace / "docs"

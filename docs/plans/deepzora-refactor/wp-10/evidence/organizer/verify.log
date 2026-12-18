@@ -1,5 +1,6 @@
 [PASS] build-sidecar: 
 [PASS] manifest-ui-actions: ['apply', 'cancel', 'organize']
+[PASS] portable-no-internal-no-net: {'nonStandard': ['github.com/SivanCola/deepzora/examples/docs-organizer'], 'netDeps': []}
 [PASS] initialize: {'declared': ['apply', 'cancel', 'organize']}
 [PASS] cancel-writes-nothing: {'accepted': True, 'message': 'Cancelled; no files written.'}
 [PASS] organize-publishes-panel: {'items': ['api-reference.md', 'docs/intro.md', 'notes.md'], 'surface': 'organizer-panel'}

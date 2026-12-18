@@ -21,12 +21,13 @@
 - 可移植资料整理包 `examples/docs-organizer`：
   - `deepzora-plugin.json`（v2 清单，声明 ui action 能力与 `runtime.capabilities=["ui"]`，带技能资源）与独立 Go 标准库 sidecar（仅 NDJSON JSON-RPC，不依赖 Deepzora internal 包）。
   - 动作：`organize` 扫描工作区 Markdown 并发布可拖拽 panel；`cancel` 发布通知且不写任何文件；`apply` 只通过受控 action 参数写入唯一 `organize-summary.md`，重复 apply 返回“已存在”且不改写（校验哈希不变）。
-- 验证脚本：`scripts/verify-wp10-organizer.py`（真实启动 sidecar，模拟扩展协议宿主完成握手、cancel、organize、apply、重复 apply 与 shutdown）。
+- 验证脚本：`scripts/verify-wp10-organizer.py`（真实启动 sidecar，模拟扩展协议宿主完成握手、cancel、organize、apply、重复 apply 与 shutdown，并检查 sidecar 仅依赖标准库且无 `net`/Deepzora internal 包）。
 
 ## 验证结果（2026-12-18，macOS arm64）
 
-- `python3 scripts/verify-wp10-organizer.py` 全部检查通过（证据见 `evidence/organizer/`）：
+- `python3 scripts/verify-wp10-organizer.py` 8 项检查全部通过（证据见 `evidence/organizer/`）：
   - sidecar 构建成功；清单声明 `organize/apply/cancel` 三个 ui action 且运行时能力为 `["ui"]`；
+  - `go list -deps` 证明 sidecar 仅包含 Go 标准库与自身示例包，不含 `net`/`net/*`、Deepzora engine/internal 或浏览器模块依赖；
   - initialize 返回协议 v2 与三个动作；
   - cancel 不生成 `organize-summary.md`；
   - organize 发布 panel（surfaceId `organizer-panel`、draggable、三个桶、三条文档、apply/cancel 动作）；

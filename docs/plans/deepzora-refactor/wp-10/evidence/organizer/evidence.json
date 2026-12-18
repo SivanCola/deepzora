@@ -1,5 +1,5 @@
 {
-  "commit": "c6e5b00958942002d71aab81bfaa274b58b43123",
+  "commit": "a4cf5035814d8a7a3a75d34e666d99b01e7f5c17",
   "platform": {
     "system": "Darwin",
     "machine": "arm64"
@@ -71,6 +71,15 @@
         "cancel",
         "organize"
       ]
+    },
+    "portable-no-internal-no-net": {
+      "ok": true,
+      "detail": {
+        "nonStandard": [
+          "github.com/SivanCola/deepzora/examples/docs-organizer"
+        ],
+        "netDeps": []
+      }
     },
     "initialize": {
       "ok": true,
