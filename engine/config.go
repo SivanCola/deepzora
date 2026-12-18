@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/config"
@@ -67,9 +68,21 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 	if len(opts.PermissionAllow) > 0 {
 		cfg.Permissions.Allow = append([]string(nil), opts.PermissionAllow...)
 	}
-	lookup := opts.LookupEnv
-	if lookup == nil {
-		lookup = os.Getenv
+	dotEnv, err := loadEngineDotEnv(opts.DataDir)
+	if err != nil {
+		return nil, "", err
+	}
+	lookup := func(name string) string {
+		if opts.LookupEnv != nil {
+			if value := strings.TrimSpace(opts.LookupEnv(name)); value != "" {
+				return value
+			}
+			return strings.TrimSpace(dotEnv[name])
+		}
+		if value := strings.TrimSpace(dotEnv[name]); value != "" {
+			return value
+		}
+		return strings.TrimSpace(os.Getenv(name))
 	}
 	entries := make([]config.ProviderEntry, 0, len(cfg.Providers)+len(opts.Providers))
 	index := map[string]int{}
@@ -162,6 +175,25 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 	}
 	cfg.DefaultModel = resolved.Name + "/" + resolved.Model
 	return cfg, cfg.DefaultModel, nil
+}
+
+func loadEngineDotEnv(dataDir string) (map[string]string, error) {
+	dataDir = strings.TrimSpace(dataDir)
+	if dataDir == "" {
+		return nil, nil
+	}
+	path := filepath.Join(dataDir, ".env")
+	if _, err := os.Stat(path); err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("engine: dotenv: %w", err)
+	}
+	values, err := config.LoadDotEnvFileValues(path)
+	if err != nil {
+		return nil, err
+	}
+	return values, nil
 }
 
 func pinEngineProviderCredential(entry config.ProviderEntry, lookup func(string) string) config.ProviderEntry {

@@ -18,10 +18,10 @@
 
 ## 显式配置文件加载
 
-- `engine.Options.ConfigPath`：读取宿主持有的单个 TOML 配置文件（`default_model`、`agent`、`permissions`、`tools`、`modules`、`providers` 等），不读取进程环境路径、用户全局配置或全局 `.env`。
+- `engine.Options.ConfigPath`：读取宿主持有的单个 TOML 配置文件（`default_model`、`agent`、`permissions`、`tools`、`modules`、`providers` 等），不读取进程环境路径、用户全局配置或全局 `.env`。未指定 `ConfigPath` 且 `DataDir/config.toml` 存在时自动加载该实例配置。
 - 新增 `config.LoadConfigFileSnapshot(path)`：仅从显式文件合并默认值并规范化；文件未声明 `default_model` 时不继承内置 `deepseek-flash` 默认值。
-- Provider 语义：配置文件 provider 与 `Options.Providers` 按名称合并（显式项覆盖同名项），凭据仅通过 `Options.LookupEnv`（缺省进程环境）解析 `api_key_env`；未解析到 key 时清空 `api_key_env`，绝不回退 `~/.deepzora/.env`。显式 `SystemPrompt`、权限规则、`DisabledModules` 继续覆盖/收窄文件配置；SDK 仍默认关闭环境探测以避免启动辅助进程。
-- 验证：`TestLoadConfigFileSnapshotReadsOnlyExplicitFile`（config）与 `TestEngineLoadsExplicitConfigFileAndResolvesLookupEnv`（engine：读取配置文件中的 provider/提示词/工具白名单，`LookupEnv` 提供 Bearer key，进程环境未变）通过；`go test ./engine -count=1` 全量通过。
+- Provider 语义：配置文件 provider 与 `Options.Providers` 按名称合并（显式项覆盖同名项）。凭据优先级：显式 `Provider.APIKey` → `Options.LookupEnv` → `DataDir/.env`（`config.LoadDotEnvFileValues` 只读解析，不改进程环境）→ 进程环境（仅当 `LookupEnv` 未提供时）。未解析到 key 时清空 `api_key_env`，绝不回退 `~/.deepzora/.env`。显式 `SystemPrompt`、权限规则、`DisabledModules` 继续覆盖/收窄文件配置；SDK 仍默认关闭环境探测以避免启动辅助进程。
+- 验证：`TestLoadConfigFileSnapshotReadsOnlyExplicitFile`、`TestLoadDotEnvFileValuesDoesNotMutateProcessEnvironment`（config）与 `TestEngineLoadsExplicitConfigFileAndResolvesLookupEnv`、`TestEngineAutoLoadsDataDirConfigAndDotEnvWithoutEnvMutation`（engine：显式/自动配置、`.env` 凭据、`LookupEnv` 优先级、进程环境未变）通过；`go test ./engine -count=1` 全量通过。
 
 ## 验证结果（2026-12-18，macOS arm64）
 
@@ -39,5 +39,5 @@
 
 - Windows 真实外部程序复核 SDK 不启动第二个宿主（监听辅助进程）尚未执行。
 - 临时模块代理验证的是当前 HEAD 的 `v0.0.0` 快照，不代表已发布公开版本；发布后再用正式版本复跑。
-- SDK 已支持显式 `ConfigPath` 读取 TOML 配置，但不会自动读取 `DataDir/config.toml` 或 `DataDir/.env`；凭据仍只使用调用方提供的 `APIKey` 或 `LookupEnv` 解析。更多公开配置项与自动默认路径策略待后续补齐。
+- SDK 已支持显式 `ConfigPath` 与自动 `DataDir/config.toml`，并以只读方式加载 `DataDir/.env` 作为凭据回退（不写进程环境）；进程环境只在未注入 `LookupEnv` 时使用。更多公开配置项（例如自定义模块/扩展装配）待后续补齐。
 - 其他未跑：全仓 `go test ./...` 与三平台打包。

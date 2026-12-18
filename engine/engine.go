@@ -39,8 +39,8 @@ var (
 )
 
 // Provider configures one model provider for an Engine. APIKey is the direct
-// credential source; when empty, APIKeyEnv is resolved through Options.LookupEnv
-// (or the process environment) without mutating the process environment.
+// credential source; when empty, APIKeyEnv is resolved through Options.LookupEnv,
+// then DataDir/.env, then the process environment without mutating process env.
 type Provider struct {
 	Name            string
 	Kind            string // "openai" (default), "anthropic", "responses", ...
@@ -71,10 +71,11 @@ type Options struct {
 	Providers []Provider
 	// ConfigPath loads one explicit TOML configuration file (providers,
 	// default_model, agent/permission/tool/module settings) without reading
-	// global environment paths or the process-wide credential store. Explicit
-	// Options fields override or extend the file; credentials are resolved only
-	// through Provider.APIKey or Options.LookupEnv (or the process environment
-	// when LookupEnv is nil).
+	// global environment paths or the process-wide credential store. When empty
+	// and DataDir/config.toml exists it is loaded automatically. DataDir/.env is
+	// also read without mutating the process environment as a credential source
+	// after Provider.APIKey and Options.LookupEnv. Explicit Options fields
+	// override or extend the file.
 	ConfigPath string
 	// Model selects a default model (provider, provider/model, or bare model).
 	// Empty selects the first Provider's default model.
@@ -173,6 +174,12 @@ func New(ctx context.Context, opts Options) (*Engine, error) {
 	}
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return nil, fmt.Errorf("engine: create data dir: %w", err)
+	}
+	if strings.TrimSpace(opts.ConfigPath) == "" {
+		candidate := filepath.Join(dataDir, "config.toml")
+		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+			opts.ConfigPath = candidate
+		}
 	}
 	if strings.TrimSpace(opts.ConfigPath) != "" {
 		configPath, err := filepath.Abs(opts.ConfigPath)
