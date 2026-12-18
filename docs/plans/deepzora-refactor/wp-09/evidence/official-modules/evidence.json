@@ -1,11 +1,11 @@
 {
-  "commit": "a893fcfafadfce3b0398a02599a2a7fdec1108c4",
+  "commit": "9e10c320e67111c0859a90dc02e05383f9349739",
   "platform": {
     "system": "Darwin",
     "machine": "arm64"
   },
   "go_version": "go version go1.26.5 darwin/arm64",
-  "public_key_sha256": "ad1c67e20b96291671e871d16e416c8a31e41fb0ff3cb369aabcad99e9a9c420",
+  "public_key_sha256": "89c5f4203af29a721f931e055e1907a378c03be47a128ea5ebfbd1317eb7ad47",
   "artifacts": {
     "coding": [
       "deepzora-plugin.json",
