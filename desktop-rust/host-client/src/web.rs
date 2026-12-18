@@ -114,6 +114,97 @@ pub fn parse_frame(raw: &str) -> Result<WebFrame, String> {
     Ok(WebFrame::Other)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct WorkspaceIndex {
+    pub title: String,
+    pub session_ids: Vec<String>,
+}
+
+/// Project the real GetWorkspaceSnapshot response into workspace title and
+/// ordered session IDs. Unknown additive fields are ignored.
+pub fn parse_workspace_snapshot(value: &Value) -> Result<WorkspaceIndex, String> {
+    let workspaces = value
+        .get("workspaces")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "workspace snapshot missing workspaces".to_string())?;
+    let mut index = WorkspaceIndex::default();
+    for workspace in workspaces {
+        if index.title.is_empty() {
+            if let Some(title) = workspace
+                .get("title")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|title| !title.is_empty())
+            {
+                index.title = title.to_string();
+            }
+        }
+        let Some(ids) = workspace.get("sessionIds").and_then(Value::as_array) else {
+            continue;
+        };
+        for id in ids {
+            let Some(id) = id
+                .as_str()
+                .map(str::trim)
+                .filter(|id| !id.is_empty())
+            else {
+                continue;
+            };
+            if !index.session_ids.iter().any(|existing| existing == id) {
+                index.session_ids.push(id.to_string());
+            }
+        }
+    }
+    Ok(index)
+}
+
+/// Project ListSessions into ordered (sessionId, display title) entries.
+/// User titles win over previews; entries without either keep an empty title.
+pub fn parse_session_list(value: &Value) -> Result<Vec<(String, String)>, String> {
+    let sessions = value
+        .as_array()
+        .ok_or_else(|| "session list is not an array".to_string())?;
+    let mut entries = Vec::with_capacity(sessions.len());
+    let mut seen = std::collections::HashSet::new();
+    for session in sessions {
+        if session
+            .get("deletedAt")
+            .and_then(Value::as_i64)
+            .unwrap_or(0)
+            != 0
+        {
+            continue;
+        }
+        let Some(id) = session
+            .get("sessionId")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+        else {
+            continue;
+        };
+        if !seen.insert(id.to_string()) {
+            continue;
+        }
+        let title = session
+            .get("title")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|title| !title.is_empty())
+            .or_else(|| {
+                session
+                    .get("preview")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|preview| !preview.is_empty())
+            })
+            .unwrap_or("")
+            .to_string();
+        entries.push((id.to_string(), title));
+    }
+    Ok(entries)
+}
+
 #[derive(Debug, Default, Clone)]
 pub struct WebClient {
     next_id: u64,
@@ -239,6 +330,50 @@ mod tests {
         );
         assert_eq!(parse_frame(r#"{"unexpected":true}"#).unwrap(), WebFrame::Other);
         assert!(parse_frame("{").is_err());
+    }
+
+#[test]
+    fn parses_real_workspace_and_session_shapes() {
+        let snapshot = parse_workspace_snapshot(&json!({
+            "generation": 5,
+            "workspaces": [{
+                "id": "project-1",
+                "root": "/tmp/wp14-real-workspace",
+                "title": "wp14-real-workspace",
+                "sessionIds": ["desktop-abc", "desktop-abc", "desktop-def"],
+                "visible": true,
+                "createdAt": 1,
+                "updatedAt": 2
+            }],
+            "archivedSessionIds": [],
+            "pendingCreates": []
+        }))
+        .unwrap();
+        assert_eq!(
+            snapshot,
+            WorkspaceIndex {
+                title: "wp14-real-workspace".to_string(),
+                session_ids: vec!["desktop-abc".to_string(), "desktop-def".to_string()],
+            }
+        );
+        let sessions = parse_session_list(&json!([
+            {"sessionId": "desktop-abc", "title": "", "preview": "", "turns": 0},
+            {"sessionId": "desktop-def", "title": "Named", "preview": "preview text"},
+            {"sessionId": "desktop-ghi", "preview": "preview only"},
+            {"sessionId": "desktop-abc", "title": "duplicate"},
+            {"path": "missing-id", "preview": "skip"}
+        ]))
+        .unwrap();
+        assert_eq!(
+            sessions,
+            vec![
+                ("desktop-abc".to_string(), String::new()),
+                ("desktop-def".to_string(), "Named".to_string()),
+                ("desktop-ghi".to_string(), "preview only".to_string()),
+            ]
+        );
+        assert!(parse_workspace_snapshot(&json!({})).is_err());
+        assert!(parse_session_list(&json!({})).is_err());
     }
 
     #[test]

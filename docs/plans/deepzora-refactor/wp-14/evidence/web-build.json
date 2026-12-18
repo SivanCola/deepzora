@@ -1,14 +1,14 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "e5c6b3cac (working tree WP-14 service integration)",
+  "commit": "48b3be79e (working tree WP-14 workspace/session projection)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
-  "buildResult": "exit 0, 9 s, wasm-opt unavailable (skipped -Oz pass)",
+  "buildResult": "exit 0, 8 s, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 18811508,
-      "sha256": "9c31857e51a6a737ee68b35ff38cfcbedf775a23c5427744e398f48b8f17ca1a",
-      "gzipBytes": 7217085
+      "bytes": 18829479,
+      "sha256": "ca74d49fb5bb6a9d0dbbdb4a585c974922dbbc076d8aa906d6761d40012f70da",
+      "gzipBytes": 7222533
     },
     "app.js": {
       "bytes": 131150,
@@ -16,11 +16,11 @@
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "6e1e4d0e62863ce5f0e18e8024ce181f671f7ea97dfa56cc583f70fe950c20ef"
+      "sha256": "75f2e5579de85dbda85db68e2c22fbaf812cd0ff61824e0669c0d595906e1f87"
     },
     "assets.json": {
       "bytes": 5758,
-      "sha256": "d9eb9aa642fc3d7c7914f4df3ed94cfc7988ebff0ac392671284d76155b5efa9",
+      "sha256": "103871d05ad47af61e2fd78e8b1af77eff1a43f5659d8396d5e3c2c69964252c",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -36,12 +36,13 @@
   "smokePassed": true,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 15,
+  "serviceChecks": 16,
   "notes": [
     "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads in headless Chromium with CPU fallback.",
-    "The WASM UI now exchanges the access token via POST /web/auth, keeps the socket key in tab sessionStorage, connects to /web/socket with the authenticated origin cookie, validates ready protocol/digest, and invokes the real Version command.",
+    "The WASM UI exchanges the access token via POST /web/auth, keeps the socket key in tab sessionStorage, connects to /web/socket with the authenticated origin cookie, validates ready protocol/digest, and invokes the real Version command.",
+    "After Version, the bridge calls GetWorkspaceSnapshot to replace demo sessions with live workspace/session IDs and workspace summary, then ListSessions for real user titles/previews.",
     "Single-page control handoff, wrong-token rejection, service shutdown and restart recovery were verified against a real deepzora web process using --ui-dir.",
-    "Full session streaming, tool approval and workspace operations remain in the existing React Web UI; WP-13, packaging/CI switch and cross-browser acceptance are still pending.",
+    "Real message/transcript streaming, tool approval and workspace operations remain in the existing React Web UI; WP-13, packaging/CI switch and cross-browser acceptance are still pending.",
     "The built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }

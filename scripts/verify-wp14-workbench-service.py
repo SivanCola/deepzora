@@ -230,6 +230,7 @@ def main() -> int:
             if version_value:
                 wait_text(page, f"Connected · Deepzora {version_value}")
 
+            sent_methods = [frame.get("method") for frame in sent_commands]
             data.update(
                 {
                     "httpStatus": response.status if response else None,
@@ -261,6 +262,9 @@ def main() -> int:
                     "socketKeyDistinctFromToken": bool(socket_key and socket_key != token),
                     "socketKeyDistinctFromModelSecret": bool(socket_key and socket_key != model_secret),
                     "pageUrlRedacted": page.url,
+                    "workspaceSummaryVisible": "Workspace · workspace" in body and "1 session(s)" in body,
+                    "sessionEntryVisible": "Session 1" in body,
+                    "sentMethods": sent_methods,
                 }
             )
             checks.update(
@@ -275,6 +279,12 @@ def main() -> int:
                     "socket_key_scoped_to_session_storage": data["socketKeyPresent"] and data["socketKeyDistinctFromToken"] and data["socketKeyDistinctFromModelSecret"] and not storage["local"] and not data["documentCookieVisibleToScript"],
                     "ready_frame_validated": bool(ready_frames) and all(frame.get("protocolVersion") == 11 and str(frame.get("digest", "")).startswith("sha256:") for frame in ready_frames),
                     "authenticated_version_rpc_replied": any(frame.get("method") == "Version" and frame.get("args") == [] for frame in sent_commands) and bool(version_value),
+                    "real_workspace_and_session_loaded": (
+                        "GetWorkspaceSnapshot" in sent_methods
+                        and "ListSessions" in sent_methods
+                        and data["workspaceSummaryVisible"]
+                        and data["sessionEntryVisible"]
+                    ),
                 }
             )
 

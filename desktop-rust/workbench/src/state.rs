@@ -106,6 +106,49 @@ impl WorkbenchState {
         self.by_id.get_mut(id).expect("session inserted")
     }
 
+/// Replace the visible session index from a host snapshot while preserving
+    /// replay state and drafts for sessions that still exist.
+    pub fn replace_sessions(&mut self, sessions: &[(String, String)]) {
+        let old_by_id = std::mem::take(&mut self.by_id);
+        let old_drafts = std::mem::take(&mut self.drafts);
+        let old_active = self.active.take();
+        self.sessions.clear();
+        for (id, title) in sessions {
+            let id = id.trim();
+            if id.is_empty() || self.by_id.contains_key(id) {
+                continue;
+            }
+            let mut state = old_by_id.get(id).cloned().unwrap_or_else(|| SessionState {
+                id: id.to_string(),
+                ..SessionState::default()
+            });
+            if !title.trim().is_empty() {
+                state.title = title.trim().to_string();
+            }
+            self.sessions.push(id.to_string());
+            self.by_id.insert(id.to_string(), state);
+            if let Some(draft) = old_drafts.get(id) {
+                self.drafts.insert(id.to_string(), draft.clone());
+            }
+        }
+        self.selected_items
+            .retain(|session, _| self.by_id.contains_key(session));
+        self.active = old_active
+            .filter(|id| self.by_id.contains_key(id))
+            .or_else(|| self.sessions.first().cloned());
+    }
+
+    pub fn set_session_title(&mut self, id: &str, title: &str) {
+        let title = title.trim();
+        if title.is_empty() {
+            return;
+        }
+        if let Some(session) = self.by_id.get_mut(id) {
+            session.title = title.to_string();
+        }
+    }
+
+
     pub fn select_session(&mut self, id: &str) {
         self.ensure_session(id);
         self.active = Some(id.to_string());

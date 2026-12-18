@@ -1,7 +1,8 @@
 use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
-    WebClient, WebFrame, WebReady, parse_frame, validate_ready,
+    WebClient, WebFrame, WebReady, parse_frame, parse_session_list, parse_workspace_snapshot,
+    validate_ready,
 };
 use rune::AppHandle;
 use serde_json::Value;
@@ -139,15 +140,22 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
             }
             state.service = ServiceConnection::Ready { version: None };
             state.status = "Connected to Deepzora service".to_string();
-            let payload = client
-                .lock()
-                .ok()
-                .and_then(|mut client| client.command_text("Version", &[]).ok());
-            if let Some(payload) = payload {
-                let _ = js_send(&payload);
-            } else {
+            let payloads = client.lock().ok().and_then(|mut client| {
+                Some(vec![
+                    client.command_text("Version", &[]).ok()?,
+                    client.command_text("GetWorkspaceSnapshot", &[]).ok()?,
+                ])
+            });
+            let Some(payloads) = payloads else {
                 fail(state, "Could not encode Web command.".to_string());
                 js_close();
+                return;
+            };
+            for payload in payloads {
+                if !js_send(&payload) {
+                    fail(state, "Web connection closed before commands could be sent.".to_string());
+                    return;
+                }
             }
         }
         WebFrame::Reply { id: 1, result } => match result {
@@ -169,9 +177,59 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 js_close();
             }
         },
+        WebFrame::Reply { id: 2, result } => {
+            match result {
+                Ok(value) => match parse_workspace_snapshot(&value) {
+                    Ok(index) => {
+                        let entries: Vec<(String, String)> = index
+                            .session_ids
+                            .iter()
+                            .map(|id| (id.clone(), String::new()))
+                            .collect();
+                        state.workbench.replace_sessions(&entries);
+                        state.workspace_summary = if index.title.is_empty() {
+                            format!("Workspace · {} session(s)", index.session_ids.len())
+                        } else {
+                            format!(
+                                "Workspace · {} · {} session(s)",
+                                index.title,
+                                index.session_ids.len()
+                            )
+                        };
+                    }
+                    Err(error) => {
+                        state.workspace_summary = format!("Workspace unavailable: {error}")
+                    }
+                },
+                Err(error) => {
+                    state.workspace_summary = format!("Workspace unavailable: {}", error.message);
+                }
+            }
+            let next = client
+                .lock()
+                .ok()
+                .and_then(|mut client| client.command_text("ListSessions", &[]).ok());
+            if let Some(payload) = next {
+                let _ = js_send(&payload);
+            } else {
+                state.workspace_summary = "Sessions unavailable: command encoding failed".to_string();
+            }
+        }
+        WebFrame::Reply { id: 3, result } => match result {
+            Ok(value) => match parse_session_list(&value) {
+                Ok(sessions) => {
+                    for (id, title) in sessions {
+                        state.workbench.set_session_title(&id, &title);
+                    }
+                }
+                Err(error) => state.workspace_summary = format!("Sessions unavailable: {error}"),
+            },
+            Err(error) => {
+                state.workspace_summary = format!("Sessions unavailable: {}", error.message);
+            }
+        },
         WebFrame::Reply { result: Err(error), .. } => {
-            fail(state, format!("Web service error: {}", error.message));
-            js_close();
+            state.workspace_summary = format!("Service data unavailable: {}", error.message);
         }
         WebFrame::Event { .. } | WebFrame::Reply { .. } | WebFrame::Other => {}
     }

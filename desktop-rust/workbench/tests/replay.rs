@@ -81,3 +81,40 @@ fn event_replay_keeps_sessions_drafts_approvals_and_panels_isolated() {
     );
     assert_eq!(state.submit_draft("s-a").as_deref(), Some("draft a"));
 }
+#[test]
+fn replace_sessions_preserves_matching_state_and_removes_stale_sessions() {
+    let mut state = WorkbenchState::new();
+    state.set_draft("s-a", "keep draft");
+    state.select_session("s-a");
+    let user: EventwireEvent = serde_json::from_str(
+        r#"{"kind":"user_message","sessionId":"s-a","seq":1,"messageId":"m1","text":"keep history"}"#,
+    )
+    .unwrap();
+    state.apply_event(&user);
+    state.set_selection("s-a", vec!["item-1".into()]);
+    state.ensure_session("s-b");
+    state.select_session("s-b");
+    state.set_selection("s-b", vec!["item-2".into()]);
+
+    state.replace_sessions(&[
+        ("s-a".to_string(), "Renamed".to_string()),
+        ("s-c".to_string(), String::new()),
+        ("s-a".to_string(), "Duplicate".to_string()),
+        ("".to_string(), "Ignored".to_string()),
+    ]);
+    assert_eq!(state.session_order(), &["s-a", "s-c"]);
+    assert_eq!(state.active_session(), Some("s-a"));
+    let a = state.session("s-a").expect("preserved session");
+    assert_eq!(a.title, "Renamed");
+    assert_eq!(a.messages.len(), 1);
+    assert_eq!(state.draft("s-a"), "keep draft");
+    assert_eq!(state.selection("s-a"), &["item-1"]);
+    assert!(state.session("s-b").is_none());
+    assert!(state.selection("s-b").is_empty());
+
+    state.select_session("s-c");
+    state.set_session_title("s-c", "Service title");
+    assert_eq!(state.session("s-c").unwrap().title, "Service title");
+    state.set_session_title("missing", "ignored");
+    assert!(state.session("missing").is_none());
+}

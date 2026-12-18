@@ -266,6 +266,7 @@ pub struct UiState {
     pub submitted: Vec<String>,
     pub status: String,
     pub service: ServiceConnection,
+    pub workspace_summary: String,
     pub surface: Surface,
     pub diff: DiffState,
     pub terminal: TerminalState,
@@ -287,6 +288,7 @@ impl Default for UiState {
             submitted: Vec::new(),
             status: "Ready".into(),
             service: ServiceConnection::Local,
+            workspace_summary: String::new(),
             surface: Surface::Chat,
             diff: DiffState::default(),
             terminal: TerminalState::default(),
@@ -460,22 +462,34 @@ fn navigation(state: &UiState, t: tok::Theme) -> El {
 
 fn service_banner(state: &UiState, t: tok::Theme) -> El {
     let label = state.service.label();
+    let mut content = col()
+        .w_full()
+        .grow(1.0)
+        .gap(2.0)
+        .child(
+            text(label.clone())
+                .key("service-connection-label")
+                .font(type_::LABEL)
+                .color(t.text),
+        );
+    if !state.workspace_summary.is_empty() {
+        content = content.child(
+            text(state.workspace_summary.clone())
+                .key("workspace-summary")
+                .font(type_::LABEL)
+                .color(t.text_secondary),
+        );
+    }
     let mut banner = row()
         .key("service-connection")
         .role("status")
-        .label(label.clone())
+        .label(label)
         .w_full()
         .gap(8.0)
         .padding(10.0)
         .radius(8.0)
         .fill(t.card)
-        .child(
-            text(label)
-                .key("service-connection-label")
-                .font(type_::LABEL)
-                .color(t.text)
-                .grow(1.0),
-        );
+        .child(content);
     if state.service.failed() {
         banner = banner.child(
             el().key("service-reload")
@@ -735,20 +749,27 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
 
 fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
     let mut session_row = row().key("sessions").w_full().gap(8.0);
-    for id in state.workbench.session_order() {
+    for (index, id) in state.workbench.session_order().iter().enumerate() {
         let target = id.clone();
+        let display = state
+            .workbench
+            .session(id)
+            .map(|session| session.title.trim())
+            .filter(|title| !title.is_empty())
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("Session {}", index + 1));
         let active = state.workbench.active_session() == Some(id.as_str());
         session_row = session_row.child(
             el().key(format!("session-{id}"))
                 .role("button")
-                .label(id)
+                .label(display.clone())
                 .focusable(true)
                 .h(36.0)
                 .px(10.0)
                 .center()
                 .radius(8.0)
                 .fill(if active { t.control_off } else { t.card })
-                .child(text(id.clone()).font(type_::LABEL).color(t.text))
+                .child(text(display).font(type_::LABEL).color(t.text))
                 .on_press(move |s: &mut UiState, tx: &mut Tx| {
                     if let Some(current) = s.workbench.active_session().map(str::to_string) {
                         s.workbench.set_draft(&current, &s.composer.text);
