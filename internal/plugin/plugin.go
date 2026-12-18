@@ -71,6 +71,10 @@ type Spec struct {
 	Command string
 	Args    []string
 	Env     map[string]string
+	// BaseEnv, when non-nil, is the inherited environment for stdio subprocesses
+	// (normally a per-instance secrets policy snapshot). Nil uses the
+	// process-global environment. It is host-only and excluded from fingerprints.
+	BaseEnv []string
 	URL     string
 	Headers map[string]string
 	// DefaultStartupTimeout is the background initialize + tools/list safety cap

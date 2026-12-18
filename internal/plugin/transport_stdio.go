@@ -39,6 +39,16 @@ type stdioTransport struct {
 	releaseSlot func() // returns a bounded instance slot (e.g. CodeGraph) on close; nil when unbounded
 }
 
+// specProcessEnv returns the inherited environment for a plugin subprocess.
+// Instance-built specs carry BaseEnv from their secrets policy snapshot; specs
+// built without one keep the legacy process-global environment.
+func specProcessEnv(s Spec) []string {
+	if s.BaseEnv != nil {
+		return s.BaseEnv
+	}
+	return secrets.ProcessEnv()
+}
+
 func newStdioTransport(ctx context.Context, s Spec) (*stdioTransport, error) {
 	if strings.TrimSpace(s.Command) == "" {
 		return nil, fmt.Errorf("stdio plugin %q: command is required", s.Name)
@@ -58,7 +68,7 @@ func newStdioTransport(ctx context.Context, s Spec) (*stdioTransport, error) {
 			releaseSlot()
 		}
 	}()
-	env := mergeEnv(secrets.ProcessEnv(), s.Env)
+	env := mergeEnv(specProcessEnv(s), s.Env)
 	exe, env, err := resolveStdioExecutable(ctx, s, env)
 	if err != nil {
 		return nil, err

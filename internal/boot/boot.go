@@ -762,6 +762,12 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		applyMCPIsolation(&extraSpecs[i], root, pluginSpecOptions)
 	}
 	configSpecs := PluginSpecsForRootWithOptions(autoStartEntries, root, pluginSpecOptions)
+	if len(configSpecs) > 0 {
+		baseEnv := secretPolicy.ProcessEnv()
+		for i := range configSpecs {
+			configSpecs[i].BaseEnv = baseEnv
+		}
+	}
 	if opts.Stderr != nil {
 		for i := range configSpecs {
 			configSpecs[i].Stderr = opts.Stderr
