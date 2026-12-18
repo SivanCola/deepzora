@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "974169950 + working tree (clear local demo state on service connect)",
+  "commit": "c52c55816 + working tree (settings persistence across restart verification)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
@@ -37,32 +37,32 @@
   "smokeChecks": 12,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 40,
+  "serviceChecks": 41,
   "browsers": {
     "chromium": {
       "version": "148.0.7778.96",
       "passed": true,
-      "checks": 40,
+      "checks": 41,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json"
     },
     "chrome": {
       "version": "159.0.8154.108",
       "channel": "chrome",
       "passed": true,
-      "checks": 40,
+      "checks": 41,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json"
     },
     "msedge": {
       "version": "159.0.4402.55",
       "channel": "msedge",
       "passed": true,
-      "checks": 40,
+      "checks": 41,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
-      "checks": 40,
+      "checks": 41,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json"
     }
   },
@@ -84,9 +84,10 @@
     "After service restart and reconnect, the Plugins tab calls Plugins() and renders the seeded wp14-demo v1.2.0 plugin with skills 1; Disable sends SetPluginEnabled('wp14-demo', false), plugin-packages.json persists enabled false, a refreshed Plugins reply renders disabled and the Enable button, and Enable sends SetPluginEnabled('wp14-demo', true) to restore enabled state in the file and UI.",
     "Once Version succeeds the service-backed UI clears the local crash-recovery demo banner and the default demo inbox, so Connected shows Inbox (0) and no Recovered unsent draft banner.",
     "Approval requests, interrupted turns and provider failures append real notification rows; long notification text truncates so Dismiss stays visible and clickable. The Inbox label reports 5 unread, Dismiss drops it to 4, Mark all read reaches 0, and the old static Update available item is gone.",
+    "After the service restarts with the same home, clicking Settings calls Settings() again and renders Model wp14/model, Approval mode danger-full-access and Theme light from the persisted config.toml values.",
     "After restart the Updates tab shows the Version reply version (never the old static 0.0.16) and Check for updates sends CheckUpdate('stable'); the dev build returns current/channel with available false and the UI renders Status: up-to-date and Channel: stable.",
     "A local handshake mock serves the real WASM bundle and returns ready frames with a wrong protocol version (12 vs 11) or a zero digest; in both cases the browser authenticates once, upgrades the socket once, shows Web UI and service versions differ, removes the URL token, and sends no business commands; this passes in all four browser engines.",
-    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 40 checks including takeover, wrong token, wrong handshake, plugin toggle, updater check, shutdown and restart.",
+    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 41 checks including takeover, wrong token, wrong handshake, plugin toggle, updater check, shutdown and restart.",
     "Firefox headless launch is blocked by the host macOS sandbox (plugin-container sandbox_extension and SWGL errors), real Safari UI automation was not enabled, and OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }

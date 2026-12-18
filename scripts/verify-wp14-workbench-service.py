@@ -2521,6 +2521,78 @@ def main() -> int:
                 "tokenInStorage": restarted_token in json.dumps(restarted_storage),
             }
 
+            settings_restart_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "Settings"]
+            )
+            settings_restart_box = page.get_by_role("button", name="Settings").bounding_box()
+            settings_restart_clicked = False
+            settings_restart_loaded = False
+            if settings_restart_box:
+                page.mouse.click(
+                    settings_restart_box["x"] + settings_restart_box["width"] / 2,
+                    settings_restart_box["y"] + settings_restart_box["height"] / 2,
+                )
+                settings_restart_clicked = True
+                try:
+                    wait_text(page, "Settings loaded from service", timeout=30000)
+                    wait_text(page, "Theme: light", timeout=30000)
+                    wait_text(page, "Approval mode: danger-full-access", timeout=30000)
+                    wait_text(page, "Model: wp14/model", timeout=30000)
+                    settings_restart_loaded = True
+                except Exception:
+                    settings_restart_loaded = False
+            body_after_restart_settings = page.locator("body").inner_text()
+            settings_restart_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "Settings"
+            ][settings_restart_requests_before:]
+            settings_restart_replies = [
+                frame
+                for frame in received_frames_now()
+                if frame.get("id") in {request.get("id") for request in settings_restart_requests}
+                and isinstance(frame.get("value"), dict)
+            ]
+            restart_settings_reply = (
+                settings_restart_replies[-1]["value"] if settings_restart_replies else {}
+            )
+            restart_config_text = (
+                (home / "config.toml").read_text(encoding="utf-8")
+                if (home / "config.toml").exists()
+                else ""
+            )
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "settings-restarted.png"))
+            checks["settings_persist_across_service_restart"] = (
+                settings_restart_clicked
+                and settings_restart_loaded
+                and "Model: wp14/model" in body_after_restart_settings
+                and "Approval mode: danger-full-access" in body_after_restart_settings
+                and "Theme: light" in body_after_restart_settings
+                and "Source: service" in body_after_restart_settings
+                and any(
+                    isinstance(frame.get("args"), list) and frame["args"] == []
+                    for frame in settings_restart_requests
+                )
+                and restart_settings_reply.get("defaultModel") == "wp14/model"
+                and restart_settings_reply.get("defaultToolApprovalMode") == "danger-full-access"
+                and restart_settings_reply.get("desktopTheme") == "light"
+                and bool(re.search(r'(?m)^\s*default_model\s*=\s*"wp14/model"\s*(?:#.*)?$', restart_config_text))
+                and bool(re.search(r'(?m)^\s*default_tool_approval_mode\s*=\s*"danger-full-access"\s*(?:#.*)?$', restart_config_text))
+                and bool(re.search(r'(?m)^\s*theme\s*=\s*"light"\s*(?:#.*)?$', restart_config_text))
+            )
+            data["restartSettings"] = {
+                "clicked": settings_restart_clicked,
+                "loaded": settings_restart_loaded,
+                "requests": settings_restart_requests[:2],
+                "reply": {
+                    "defaultModel": restart_settings_reply.get("defaultModel"),
+                    "defaultToolApprovalMode": restart_settings_reply.get("defaultToolApprovalMode"),
+                    "desktopTheme": restart_settings_reply.get("desktopTheme"),
+                },
+                "themeVisible": "Theme: light" in body_after_restart_settings,
+                "approvalVisible": "Approval mode: danger-full-access" in body_after_restart_settings,
+                "modelVisible": "Model: wp14/model" in body_after_restart_settings,
+            }
+
             service_version_replies = [
                 frame["value"]
                 for frame in received_frames_now()
