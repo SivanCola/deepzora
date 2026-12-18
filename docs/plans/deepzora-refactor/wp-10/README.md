@@ -25,8 +25,8 @@
 
 ## 验证结果（2026-12-18，macOS arm64）
 
-- `python3 scripts/verify-wp10-organizer.py` 8 项检查全部通过（证据见 `evidence/organizer/`）：
-  - sidecar 构建成功；清单声明 `organize/apply/cancel` 三个 ui action 且运行时能力为 `["ui"]`；
+- `python3 scripts/verify-wp10-organizer.py` 9 项检查全部通过（证据见 `evidence/organizer/`）：
+  - sidecar 构建成功；`go test ./examples/docs-organizer`（含无面板宿主场景）通过；清单声明 `organize/apply/cancel` 三个 ui action 且运行时能力为 `["ui"]`；
   - `go list -deps` 证明 sidecar 仅包含 Go 标准库与自身示例包，不含 `net`/`net/*`、Deepzora engine/internal 或浏览器模块依赖；
   - initialize 返回协议 v2 与三个动作；
   - cancel 不生成 `organize-summary.md`；

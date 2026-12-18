@@ -39,6 +39,15 @@ def main() -> int:
         if build.returncode != 0:
             (evidence / "verify.log").write_text("\n".join(logs) + "\n")
             return 1
+        unit_tests = subprocess.run(
+            ["go", "test", "./examples/docs-organizer", "-count=1"],
+            cwd=repo, text=True, capture_output=True,
+        )
+        record(
+            "organizer-go-tests",
+            unit_tests.returncode == 0 and "ok" in unit_tests.stdout,
+            unit_tests.stdout.strip()[-500:],
+        )
         manifest = json.loads((repo / "examples/docs-organizer/deepzora-plugin.json").read_text())
         actions = sorted(p["id"] for p in manifest.get("provides", []) if p.get("kind") == "uiaction")
         record("manifest-ui-actions", actions == ["apply", "cancel", "organize"] and manifest.get("runtime", {}).get("capabilities") == ["ui"], actions)
