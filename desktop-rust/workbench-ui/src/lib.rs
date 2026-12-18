@@ -297,6 +297,8 @@ pub struct UiState {
     pub settings_request_id: u64,
     pub settings_update_request_id: u64,
     pub settings_pending_theme: String,
+    pub settings_approval_request_id: u64,
+    pub settings_pending_approval: String,
     pub terminal_workspace_request_id: u64,
     pub terminal_create_request_id: u64,
     pub terminal_write_request_id: u64,
@@ -341,6 +343,8 @@ impl Default for UiState {
             settings_request_id: 0,
             settings_update_request_id: 0,
             settings_pending_theme: String::new(),
+            settings_approval_request_id: 0,
+            settings_pending_approval: String::new(),
             terminal_workspace_request_id: 0,
             terminal_create_request_id: 0,
             terminal_write_request_id: 0,
@@ -600,6 +604,23 @@ fn request_settings(state: &mut UiState) {
     }
     state.settings_request_id = request_id;
     state.status = "Loading settings".into();
+}
+
+#[cfg(target_arch = "wasm32")]
+fn request_cycle_approval(state: &mut UiState) {
+    let next = match state.settings.approval_mode.as_str() {
+        "read-only" => "workspace-write",
+        "workspace-write" => "danger-full-access",
+        _ => "read-only",
+    };
+    let request_id = web_bridge::set_default_tool_approval_mode(next);
+    if request_id == 0 {
+        state.status = "Approval mode setting not sent: Web service target unavailable".into();
+        return;
+    }
+    state.settings_approval_request_id = request_id;
+    state.settings_pending_approval = next.to_string();
+    state.status = "Saving approval mode setting".into();
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -1194,6 +1215,11 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                         .fill(t.control_off)
                         .child(text("Cycle approval").font(type_::LABEL).color(t.text))
                         .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                            #[cfg(target_arch = "wasm32")]
+                            if !matches!(s.service, ServiceConnection::Local) {
+                                request_cycle_approval(s);
+                                return;
+                            }
                             s.settings.approval_mode = match s.settings.approval_mode.as_str() {
                                 "read-only" => "workspace-write".into(),
                                 "workspace-write" => "danger-full-access".into(),

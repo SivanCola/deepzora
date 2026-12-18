@@ -1,26 +1,26 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "71383e32d + working tree (Chrome/Edge channel verification)",
+  "commit": "5bbd0ac33 + working tree (approval mode setting write)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19216743,
-      "sha256": "6011cd4b96d416b10d3133bdf6c2f1c33ca2fd4e400096a54ef0bfba18cc921c",
-      "gzipBytes": 7335936
+      "bytes": 19217811,
+      "sha256": "5c91ff3a7733b880fe99eae84aecf17ebdd3c97100d17d1e78c0c22e673cb6fb",
+      "gzipBytes": 7336557
     },
     "app.js": {
-      "bytes": 134350,
-      "sha256": "26a70ddf0f7e5b99490e2da3f31de92d924826899d69fc0e89fdd8afb9a02161"
+      "bytes": 134588,
+      "sha256": "09ef81324562cca8b13ecda5b77ea1730848714d7bb1c0d04fce55907c30dbdf"
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "1b9de3484051b62097519c657d16cdeeca225d30b1c282fb67c82faffa43d4a6"
+      "sha256": "7309482546b852500b5136774a2f87bbaf52d1bb516d9b8903b49ee684a2227b"
     },
     "assets.json": {
       "bytes": 5758,
-      "sha256": "045cea7171bedd7c9bc226f9454a7be9ebc9f5475ce852b656d826d2397639c8",
+      "sha256": "86367433aaa1663e3b17c975be4ba3d5bcac18cb1b8171a378d257d08eccfb7b",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -36,35 +36,32 @@
   "smokePassed": true,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 32,
+  "serviceChecks": 33,
   "browsers": {
     "chromium": {
       "version": "148.0.7778.96",
       "passed": true,
-      "checks": 32,
+      "checks": 33,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json"
     },
     "chrome": {
       "version": "159.0.8154.108",
       "channel": "chrome",
-      "command": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --browser chrome --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome",
       "passed": true,
-      "checks": 32,
+      "checks": 33,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json"
     },
     "msedge": {
       "version": "159.0.4402.55",
       "channel": "msedge",
-      "command": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --browser msedge --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge",
       "passed": true,
-      "checks": 32,
+      "checks": 33,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
-      "command": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --browser webkit --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit",
       "passed": true,
-      "checks": 32,
+      "checks": 33,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json"
     }
   },
@@ -80,9 +77,9 @@
     "A slow streaming provider turn is stopped through the Rune Stop button, which sends CancelSessionForTab; the partial chunk stays visible, turn_done interrupted renders Turn stopped, the upstream mock stream is aborted, and a follow-up turn succeeds.",
     "A mock provider HTTP 400 surfaces Turn failed with the provider message, clears the running state, and a following RETRY_PROMPT streams RETRY_REPLY on the same session.",
     "The Diff tab calls WorkspaceChanges(tabId) and shows the real checkpoint files; clicking rust-approval.txt calls WorkspaceChangeDetail(tabId, path) and renders the session-sourced unified diff with +APPROVED_WRITE while hiding the old static demo.",
-    "The Settings tab calls Settings() and displays the real wp14/model default, workspace-write approval mode, Theme auto and Source: service; Cycle theme calls SetDesktopAppearance('light', ''), updates Theme light and Revision 1, and the temp instance config.toml persists theme = 'light'.",
+    "The Settings tab calls Settings() and displays the real wp14/model default, workspace-write approval mode, Theme auto and Source: service; Cycle theme calls SetDesktopAppearance('light', ''), Cycle approval calls SetDefaultToolApprovalMode('danger-full-access'), UI shows Theme light / Approval mode danger-full-access / Revision 2, and the temp instance config.toml persists both desktop settings.",
     "The Terminal tab calls TerminalWorkspaceForTab(tabId), runs printf 'TERM_%s\\n' OK through RunShellForTab, and projects streamed tool_progress/tool_result output into the terminal tab until Shell command finished; New terminal creates a PTY via CreateTerminalForTab, WriteTerminalForTab/TerminalOutputForTab show PTY_OK, and CloseTerminalForTab removes it.",
-    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 32 checks including takeover, wrong token, shutdown and restart.",
+    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 33 checks including takeover, wrong token, shutdown and restart.",
     "Firefox headless launch is blocked by the host macOS sandbox (plugin-container sandbox_extension and SWGL errors), real Safari UI automation was not enabled, and OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }

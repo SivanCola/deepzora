@@ -1520,6 +1520,66 @@ def main() -> int:
                 "configPersisted": theme_persisted,
             }
 
+            approval_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "SetDefaultToolApprovalMode"]
+            )
+            cycle_approval_box = page.get_by_role("button", name="Cycle approval").bounding_box()
+            approval_clicked = False
+            approval_saved = False
+            if cycle_approval_box:
+                page.mouse.click(
+                    cycle_approval_box["x"] + cycle_approval_box["width"] / 2,
+                    cycle_approval_box["y"] + cycle_approval_box["height"] / 2,
+                )
+                approval_clicked = True
+                try:
+                    wait_text(page, "Approval mode setting saved", timeout=30000)
+                    approval_saved = True
+                except Exception:
+                    approval_saved = False
+            body_after_approval_mode = page.locator("body").inner_text()
+            approval_mode_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "SetDefaultToolApprovalMode"
+            ][approval_requests_before:]
+            approval_request_ids = {frame.get("id") for frame in approval_mode_requests}
+            approval_mode_replies = [
+                frame for frame in received_frames_now() if frame.get("id") in approval_request_ids
+            ]
+            approval_mode_error_replies = [
+                frame for frame in approval_mode_replies if "error" in frame
+            ]
+            config_text = config_path.read_text(encoding="utf-8") if config_path.exists() else ""
+            approval_persisted = bool(
+                re.search(
+                    r'(?m)^\s*default_tool_approval_mode\s*=\s*"danger-full-access"\s*(?:#.*)?$',
+                    config_text,
+                )
+            )
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "settings-approval.png"))
+            checks["real_settings_approval_mode_write_persists"] = (
+                approval_clicked
+                and approval_saved
+                and "Approval mode: danger-full-access" in body_after_approval_mode
+                and "Source: service" in body_after_approval_mode
+                and len(approval_mode_requests) == 1
+                and isinstance(approval_mode_requests[0].get("args"), list)
+                and approval_mode_requests[0]["args"] == ["danger-full-access"]
+                and bool(approval_mode_replies)
+                and not approval_mode_error_replies
+                and approval_persisted
+            )
+            data["settingsApprovalWrite"] = {
+                "clicked": approval_clicked,
+                "saved": approval_saved,
+                "modeVisible": "Approval mode: danger-full-access" in body_after_approval_mode,
+                "sourceVisible": "Source: service" in body_after_approval_mode,
+                "requests": approval_mode_requests[:2],
+                "replyCount": len(approval_mode_replies),
+                "errorReplies": approval_mode_error_replies[:1],
+                "configPersisted": approval_persisted,
+            }
+
             terminal_requests_before = len(
                 [frame for frame in sent_commands_now() if frame.get("method") == "TerminalWorkspaceForTab"]
             )

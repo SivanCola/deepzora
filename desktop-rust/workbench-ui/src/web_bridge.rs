@@ -175,6 +175,19 @@ export function webSettings() {
   } catch { return 0; }
 }
 
+export function webSetDefaultToolApprovalMode(mode) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "SetDefaultToolApprovalMode",
+      args: [String(mode)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webSetDesktopAppearance(theme, style) {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
   const id = nextTurnRequestId++;
@@ -324,6 +337,8 @@ extern "C" {
     fn js_workspace_change_detail(path: &str) -> u32;
     #[wasm_bindgen(js_name = webSettings)]
     fn js_settings() -> u32;
+    #[wasm_bindgen(js_name = webSetDefaultToolApprovalMode)]
+    fn js_set_default_tool_approval_mode(mode: &str) -> u32;
     #[wasm_bindgen(js_name = webSetDesktopAppearance)]
     fn js_set_desktop_appearance(theme: &str, style: &str) -> u32;
     #[wasm_bindgen(js_name = webTerminalWorkspace)]
@@ -914,6 +929,25 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.settings_approval_request_id => {
+            state.settings_approval_request_id = 0;
+            let pending = std::mem::take(&mut state.settings_pending_approval);
+            match result {
+                Ok(_) => {
+                    if !pending.is_empty() {
+                        state.settings.approval_mode = pending;
+                    }
+                    state.settings.saved_revision += 1;
+                    state.settings.loaded_from_service = true;
+                    state.status = "Approval mode setting saved".to_string();
+                }
+                Err(error) => {
+                    state.status = format!("Approval mode setting failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("Approval mode setting failed: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.terminal_workspace_request_id => {
             state.terminal_workspace_request_id = 0;
             match result {
@@ -1155,6 +1189,8 @@ pub fn start(handle: AppHandle<UiState>) {
         state.settings_request_id = 0;
         state.settings_update_request_id = 0;
         state.settings_pending_theme.clear();
+        state.settings_approval_request_id = 0;
+        state.settings_pending_approval.clear();
         state.terminal_workspace_request_id = 0;
         state.terminal_create_request_id = 0;
         state.terminal_write_request_id = 0;
@@ -1247,6 +1283,10 @@ pub fn settings() -> u64 {
 
 pub fn set_desktop_appearance(theme: &str, style: &str) -> u64 {
     js_set_desktop_appearance(theme, style) as u64
+}
+
+pub fn set_default_tool_approval_mode(mode: &str) -> u64 {
+    js_set_default_tool_approval_mode(mode) as u64
 }
 
 pub fn terminal_workspace() -> u64 {

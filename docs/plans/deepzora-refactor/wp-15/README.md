@@ -5,12 +5,12 @@
 ## 已完成
 
 - 共享 Rust/WASM 工作台在真实本机 `deepzora web --ui-dir` 服务上，通过同一 `scripts/verify-wp14-workbench-service.py` 流程验证四个浏览器引擎/品牌：
-  - Chromium 148.0.7778.96（macOS arm64 无头）：32 项断言全部通过，证据 [`../wp-14/evidence/service-web/result.json`](../wp-14/evidence/service-web/result.json)。
-  - Google Chrome 159.0.8154.108（Playwright `channel=chrome`）：32 项断言全部通过，证据 [`../wp-14/evidence/service-web-chrome/result.json`](../wp-14/evidence/service-web-chrome/result.json)。
-  - Microsoft Edge 159.0.4402.55（Playwright `channel=msedge`）：32 项断言全部通过，证据 [`../wp-14/evidence/service-web-edge/result.json`](../wp-14/evidence/service-web-edge/result.json)。
-  - Playwright WebKit 26.4（缓存 `webkit-2336/pw_run.sh`）：32 项断言全部通过，证据 [`../wp-14/evidence/service-web-webkit/result.json`](../wp-14/evidence/service-web-webkit/result.json)。
+  - Chromium 148.0.7778.96（macOS arm64 无头）：33 项断言全部通过，证据 [`../wp-14/evidence/service-web/result.json`](../wp-14/evidence/service-web/result.json)。
+  - Google Chrome 159.0.8154.108（Playwright `channel=chrome`）：33 项断言全部通过，证据 [`../wp-14/evidence/service-web-chrome/result.json`](../wp-14/evidence/service-web-chrome/result.json)。
+  - Microsoft Edge 159.0.4402.55（Playwright `channel=msedge`）：33 项断言全部通过，证据 [`../wp-14/evidence/service-web-edge/result.json`](../wp-14/evidence/service-web-edge/result.json)。
+  - Playwright WebKit 26.4（缓存 `webkit-2336/pw_run.sh`）：33 项断言全部通过，证据 [`../wp-14/evidence/service-web-webkit/result.json`](../wp-14/evidence/service-web-webkit/result.json)。
   - 每轮证据目录均含 `result.json`、`ws-frames.json`、`service.log` 与全部截图，日志已脱敏。
-  - 每轮覆盖：真实认证/token 脱敏/cookie+sessionStorage 边界、ready 契约握手/Version、真实工作区与会话索引、34 轮历史与旧页分页、composer 真实输入与 `agent:event` 流式回复、Allow once/Deny/Allow session 审批、工具卡片、Stop 取消与失败恢复、Diff/Settings 读写（含 config.toml 持久化）、Terminal/RunShell 与交互式 PTY、单页接管、错 token 拒绝、停服与重启恢复。
+  - 每轮覆盖：真实认证/token 脱敏/cookie+sessionStorage 边界、ready 契约握手/Version、真实工作区与会话索引、34 轮历史与旧页分页、composer 真实输入与 `agent:event` 流式回复、Allow once/Deny/Allow session 审批、工具卡片、Stop 取消与失败恢复、Diff/Settings 读写（含主题与审批模式的 config.toml 持久化）、Terminal/RunShell 与交互式 PTY、单页接管、错 token 拒绝、停服与重启恢复。
 - WebKit 兼容性修复：WebKit 在单页接管时先触发 `onerror` 再触发 `onclose`，桥接对错误增加 250ms 去抖以保留 `onclose` 的“only one page can control this workspace”提示，并保留 1s `WebSocket.readyState === CLOSED` 轮询兜底；验证脚本支持 `--browser chromium|chrome|msedge|webkit`。
 - Firefox 150.0.2 已通过 Playwright 下载，但在本机宿主沙箱下无头启动超时（`sandbox_extension_issue_file_to_process` 与 SWGL framebuffer 错误），Firefox 仍标记为未验证。
 - 复现：`python3 scripts/verify-wp14-workbench-service.py --binary <deepzora> --browser <chromium|chrome|msedge|webkit> --evidence <目录>`。
