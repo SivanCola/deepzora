@@ -29,8 +29,26 @@ python3 scripts/test-web-workspace.py bin/deepzora --evidence docs/plans/deepzor
 | `browser-errors.json` | 空数组（无 pageerror） |
 | `console.txt` | 空文件（无浏览器控制台输出） |
 
+## 第二轮记录：Web 拒绝与取消（S4 补齐）
+
+记录时间：2026-12-18。命令：
+
+```sh
+python3 scripts/refactor-baseline-web.py bin/deepzora --evidence docs/plans/deepzora-refactor/wp-01/evidence/web-deny-cancel
+```
+
+同一套临时夹具 + 本地流式模型，断言全部通过：
+
+1. PASS deny approval keeps file unchanged and turn completes——审批前 `deny-proof.txt` 未变；选择 Deny 并确认后文件仍为原文，审批卡片消失，回合正常结束。
+2. PASS cancellation suppresses late provider output——流式首块出现后点击停止，提供方后续发出的迟到文本未进入界面。
+3. PASS session accepts a new turn after cancellation——取消后同一会话可继续发送并完成新回合。
+
+产物：`web-deny-cancel/`，5 次模型请求、601 条 WebSocket 帧、无浏览器异常/控制台输出，含 `deny-pending.png`、`denied.png`、`cancelled.png`、`after-cancel.png` 截图与 `protocol.json`/`model-requests.json`/`service.log`。
+
+复现脚本：[scripts/refactor-baseline-web.py](../../../../../scripts/refactor-baseline-web.py)（仅本地测试服务与占位凭据）。
+
 ## 覆盖与缺口
 
-- 覆盖：S4 的“允许写入”路径——审批前文件不变、页面重载后审批仍挂起且未写入、确认后真实文件被改写、变更可检查；并覆盖流式中途重载/服务重启后的会话恢复且不重放提交。
-- 未覆盖：S4 的拒绝与取消路径；S1 无 Git 资料目录/关闭编程模块；S2 长会话分页；S3 大差异；S5–S8；CLI/ACP/Electron 的同任务对照。上述仍为待录制。
+- 覆盖：S4 在 Web 面的允许、拒绝、取消三条路径——待审批时文件不变且重载不绕过；批准后真实改写；拒绝后文件保持原样且回合结束；取消后迟到输出不显示且会话可继续。另覆盖流式中途重载/服务重启后的会话恢复且不重放提交。
+- 未覆盖：S1 无 Git 资料目录/关闭编程模块；S2 长会话分页；S3 大差异；S5–S8；CLI/ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
 - 证据为本地夹具输出；脚本创建的临时工作区不在本目录内。
