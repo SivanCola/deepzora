@@ -78,8 +78,14 @@
 
 - 新增 `TestTwoInstancesCloseConcurrentlyWithoutLeakingSidecars`：两个独立 `config.NewInstancePaths` 引擎各自安装并启动一个假扩展 sidecar（PID 文件不同、互不可见），并发调用 `Close` 后两个 sidecar 客户端均在 10 秒内退出，且构建/关闭不修改进程 `DEEPZORA_HOME`。
 
+## 已完成：实例窄重建 sidecar home 隔离（2026-12-19）
+
+- `tryRebuildSubgraph` 的 `stageSidecarSubgraph` 改为使用 `opts.homeDir()`，不再读取全局 `config.DeepzoraHomeDir()`；嵌入实例的 interceptor/UI/provider/MCP 窄重建现在从自身 home 加载插件 sidecar。
+- 新增 `TestInstanceRebuildSubgraphUsesInstanceHomeForSidecars`（修复前失败）：实例 `Paths` 插件触发 `SubgraphInterceptorOnly` 窄重建后，新 sidecar 从实例 home 启动并可拦截、PID 更换；老 sidecar 仅在老控制器关闭后退出，进程 `DEEPZORA_HOME` 不变。
+- 验证：定向重建/sidecar/双实例测试通过（3.837s）；`go test ./internal/boot -count=1 -timeout=15m` 全量通过（103.575s）。记录见 [evidence/instance-rebuild-home.md](evidence/instance-rebuild-home.md)。
+
 ## 尚未完成（WP-04 验收前）
 
-1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
+1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`AcquireAuxiliaryProvider` 目前仍以全局 home 启动插件 provider（desktop 调用方为全局 home，尚未提供实例 home 覆盖）；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
 2. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
 3. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。
