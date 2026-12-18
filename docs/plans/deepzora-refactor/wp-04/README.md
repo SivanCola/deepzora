@@ -74,6 +74,10 @@
 - 测试：`TestInstanceRegistriesAreIsolated`（provider）与 `TestLocalProviderResolverUsesInstanceFactoryRegistry`（boot，同一 kind 在两个实例分别解析为 A/B 且不泄漏到默认注册表）通过。
 - 工具内置目录也已实例化：`internal/tool` 新增并发安全 `Catalog`（`Register`/`Remove`/`Lookup`/`Builtins`/`Clone`）与 `DefaultCatalog()`，包级 `RegisterBuiltin`/`Builtins`/`LookupBuiltin` 委托默认目录保持兼容；`builtin.Workspace.Catalog` 与 `boot.Options.ToolCatalog` 支持按实例传入克隆目录（可移除/新增模板而不影响其他实例）。测试：`TestCatalogCloneRemoveIsIsolated`（tool）与 `TestBuildToolCatalogIsInstanceScoped`（boot：实例目录移除 `read_file` 后 provider 请求不再包含它，默认目录仍保留）通过。
 
+## 已完成：双实例并发关闭与 sidecar 隔离
+
+- 新增 `TestTwoInstancesCloseConcurrentlyWithoutLeakingSidecars`：两个独立 `config.NewInstancePaths` 引擎各自安装并启动一个假扩展 sidecar（PID 文件不同、互不可见），并发调用 `Close` 后两个 sidecar 客户端均在 10 秒内退出，且构建/关闭不修改进程 `DEEPZORA_HOME`。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 为 boot/control 增加实例级配置目录与凭据来源注入，替换 224 处全局路径读取；验收需同一进程两个不同语言/凭据/数据目录的引擎互不泄漏。
