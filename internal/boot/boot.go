@@ -79,7 +79,19 @@ var ErrUnknownModel = errors.New("unknown model")
 // Options carries the per-run knobs a frontend chooses; everything else is
 // read from configuration. Model "" falls back to default_model; MaxSteps 0
 // uses automatic execution; RequireKey fails fast on a missing key.
+// BuiltinToolSelection overrides [tools].enabled for one engine instance.
+// A nil pointer inherits the configured list and its legacy empty-means-all
+// contract. A non-nil selection with an empty Enabled list registers no
+// built-in tools at all.
+type BuiltinToolSelection struct {
+	Enabled []string
+}
+
 type Options struct {
+	// BuiltinTools replaces the configured built-in tool selection for this
+	// engine instance. Non-nil with an empty Enabled list disables all built-in
+	// tools explicitly; non-built-in tools (MCP, plugins, modules) are separate.
+	BuiltinTools *BuiltinToolSelection
 	// TeamSeat is supplied only by the local Desktop Team host.
 	TeamSeat        control.TeamSeat
 	BackgroundScope *jobs.SessionBackgroundScope
@@ -652,11 +664,16 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	searchSpec := builtin.ResolveSearch(cfg.Tools.Search.Engine, cfg.Tools.Search.RgPath, stderr)
 	bashTimeout := time.Duration(cfg.BashTimeoutSeconds()) * time.Second
 	enabledBuiltins := cfg.Tools.Enabled
+	explicitEmptyBuiltins := false
+	if opts.BuiltinTools != nil {
+		enabledBuiltins = append([]string(nil), opts.BuiltinTools.Enabled...)
+		explicitEmptyBuiltins = len(enabledBuiltins) == 0
+	}
 	readPathResolver := builtin.NewPathResolver()
 	sessionTemp, persistentShell := sessionManagers(opts)
 	// Register the full built-in inventory for use_capability dispatch. The
 	// provider-visible surface is narrowed later via SetProviderVisibleTools.
-	addBuiltins(reg, enabledBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt)
+	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt)
 	bindTeamSecretEnvironment(reg, opts.TeamSeat)
 	bindPersistentShell(reg, persistentShell)
 	addWebSearch(reg, cfg, entry, proxySpec, sink)
@@ -2115,19 +2132,19 @@ func subagentEffectiveIdentity(cfg *config.Config, resolver provider.Resolver, b
 // and makes bash warn when a command references them. managedConfig names the
 // Deepzora-owned config files writable outside writeRoots after a fresh
 // per-write human approval.
-func addBuiltins(reg *tool.Registry, enabled, writeRoots []string, writeRootSet *sandbox.WritableRootSet, bashSpec sandbox.Spec, bashTimeout time.Duration, searchSpec builtin.SearchSpec, stderr io.Writer, workDir string, proxySpec netclient.ProxySpec, forbidReadRoots []string, readPathResolver *builtin.PathResolver, sessionGuard builtin.SessionDataGuard, managedConfig builtin.ManagedConfigPaths, overlay builtin.FileOverlay, terminal builtin.TerminalRunner, sessionTemp *sessiontemp.Manager, fileWriteReceipt func(path string, hadPrior bool, prior []byte)) {
+func addBuiltins(reg *tool.Registry, enabled []string, explicitEmpty bool, writeRoots []string, writeRootSet *sandbox.WritableRootSet, bashSpec sandbox.Spec, bashTimeout time.Duration, searchSpec builtin.SearchSpec, stderr io.Writer, workDir string, proxySpec netclient.ProxySpec, forbidReadRoots []string, readPathResolver *builtin.PathResolver, sessionGuard builtin.SessionDataGuard, managedConfig builtin.ManagedConfigPaths, overlay builtin.FileOverlay, terminal builtin.TerminalRunner, sessionTemp *sessiontemp.Manager, fileWriteReceipt func(path string, hadPrior bool, prior []byte)) {
 	// If a workspace directory is set, use workspace-bound tools that resolve
 	// paths relative to that directory. Otherwise fall back to the process-cwd
 	// compile-time builtins.
 	if workDir != "" {
-		ws := builtin.Workspace{Dir: workDir, WriteRoots: writeRoots, WriteRootSet: writeRootSet, ForbidReadRoots: forbidReadRoots, Bash: bashSpec, BashTimeout: bashTimeout, Search: searchSpec, ProxySpec: proxySpec, ReadPaths: readPathResolver, SessionGuard: sessionGuard, ManagedConfig: managedConfig, FileOverlay: overlay, Terminal: terminal, SessionTemp: sessionTemp, FileWriteReceipt: fileWriteReceipt}
+		ws := builtin.Workspace{ExplicitEmpty: explicitEmpty && len(enabled) == 0, Dir: workDir, WriteRoots: writeRoots, WriteRootSet: writeRootSet, ForbidReadRoots: forbidReadRoots, Bash: bashSpec, BashTimeout: bashTimeout, Search: searchSpec, ProxySpec: proxySpec, ReadPaths: readPathResolver, SessionGuard: sessionGuard, ManagedConfig: managedConfig, FileOverlay: overlay, Terminal: terminal, SessionTemp: sessionTemp, FileWriteReceipt: fileWriteReceipt}
 		for _, t := range ws.Tools(enabled...) {
 			reg.Add(t)
 		}
 		return
 	}
 
-	if len(enabled) == 0 {
+	if len(enabled) == 0 && !explicitEmpty {
 		for _, t := range tool.Builtins() {
 			reg.Add(t)
 		}

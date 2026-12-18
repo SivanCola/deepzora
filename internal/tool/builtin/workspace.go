@@ -27,6 +27,9 @@ import (
 // rejects writer-tool targets inside Deepzora's own session stores and makes
 // bash warn when a command references them (see SessionDataGuard).
 type Workspace struct {
+	// ExplicitEmpty makes an empty enabled list select no built-in tools.
+	// The zero value keeps the legacy contract where an empty list means all.
+	ExplicitEmpty   bool
 	Dir             string
 	WriteRoots      []string
 	ForbidReadRoots []string
@@ -66,6 +69,9 @@ type Workspace struct {
 // per-workspace analogue of the cli's process-cwd assembly — a desktop driver
 // calls it once per agent instead of relying on the global working directory.
 func (w Workspace) Tools(enabled ...string) []tool.Tool {
+	if len(enabled) == 0 && w.ExplicitEmpty {
+		return nil
+	}
 	writeRoots := w.WriteRoots
 	if len(writeRoots) == 0 && w.Dir != "" {
 		writeRoots = []string{w.Dir}
