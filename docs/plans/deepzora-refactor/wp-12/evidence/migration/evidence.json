@@ -1,0 +1,41 @@
+{
+  "commit": "0d3542ec742681092d42e4de805696d614911af9",
+  "checks": {
+    "build": {
+      "ok": true,
+      "detail": ""
+    },
+    "plan-readonly-usage": {
+      "ok": true,
+      "detail": {
+        "teamRoster": true,
+        "botChannels": true,
+        "heartbeatTasks": true,
+        "browserProfile": true,
+        "plugins": true,
+        "pendingApprovals": true
+      }
+    },
+    "interrupt-after-rename": {
+      "ok": true,
+      "detail": "injected fault at after-rename"
+    },
+    "resume-to-completed": {
+      "ok": true,
+      "detail": "completed"
+    },
+    "secret-mode-preserved": {
+      "ok": true,
+      "detail": "0o600"
+    },
+    "rollback-saves-new-and-legacy-copy": {
+      "ok": true,
+      "detail": "rolled_back"
+    },
+    "unreadable-credential-fails-closed": {
+      "ok": true,
+      "detail": "migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-4azxr8gh/bad-home/.env: permission denied"
+    }
+  },
+  "passed": true
+}

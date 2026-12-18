@@ -1,0 +1,252 @@
+package migration
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/SivanCola/deepzora/internal/filelock"
+)
+
+func seedLegacySource(t *testing.T) string {
+	t.Helper()
+	source := t.TempDir()
+	files := map[string]string{
+		"config.toml":                         "default_model = \"x\"\n",
+		".env":                                "DEEPSEEK_API_KEY=secret-token\n",
+		"sessions/s1/transcript.jsonl":        "{\"role\":\"user\",\"text\":\"hi\"}\n",
+		"sessions/s1/inbox-pending.json":      "{\"pending\":true}\n",
+		"memory/facts.json":                   "{\"facts\":[\"a\"]}\n",
+		"plugins/legacy/deepzora-plugin.json": "{\"name\":\"legacy\"}",
+		"plugin-packages.json":                "{\"plugins\":[]}",
+		"bot-channels/connections.json":       "[]\n",
+		"team/roster.json":                    "{\"agents\":[{\"id\":\"a-1\"}]}\n",
+		"heartbeat-tasks.json":                "{\"tasks\":[]}\n",
+		"browser/profile/Default/Cookies":     "binary-cookie-data",
+	}
+	for rel, body := range files {
+		path := filepath.Join(source, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		mode := os.FileMode(0o600)
+		if rel == "config.toml" || rel == "sessions/s1/transcript.jsonl" {
+			mode = 0o644
+		}
+		if err := os.WriteFile(path, []byte(body), mode); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return source
+}
+
+func migrationDirs(t *testing.T, source string) (target, work string) {
+	t.Helper()
+	parent := t.TempDir()
+	return filepath.Join(parent, "new-home"), filepath.Join(parent, "migration-work")
+}
+
+func TestPlanAndRunCopyWithUsageAndSecretPreservation(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work, Now: func() time.Time { return time.Unix(1700000000, 0).UTC() }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := m.Plan()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Items) == 0 || plan.TransactionID == "" {
+		t.Fatalf("plan = %+v", plan)
+	}
+	if !plan.Usage.TeamRoster || !plan.Usage.BotChannels || !plan.Usage.HeartbeatTasks || !plan.Usage.BrowserProfile || !plan.Usage.Plugins || !plan.Usage.PendingApprovals {
+		t.Fatalf("usage = %+v", plan.Usage)
+	}
+	if _, err := os.Stat(work); !os.IsNotExist(err) {
+		t.Fatal("Plan wrote to work directory")
+	}
+	manifest, err := m.Run(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Stage != StageCompleted {
+		t.Fatalf("stage = %q", manifest.Stage)
+	}
+	for _, rel := range []string{"config.toml", ".env", "sessions/s1/transcript.jsonl", "team/roster.json", "heartbeat-tasks.json", "browser/profile/Default/Cookies"} {
+		want, _ := os.ReadFile(filepath.Join(source, filepath.FromSlash(rel)))
+		got, err := os.ReadFile(filepath.Join(target, filepath.FromSlash(rel)))
+		if err != nil || string(got) != string(want) {
+			t.Fatalf("migrated %s = %q err=%v", rel, got, err)
+		}
+	}
+	info, err := os.Stat(filepath.Join(target, ".env"))
+	if err != nil || info.Mode().Perm() != 0o600 {
+		t.Fatalf(".env mode = %v err=%v", info.Mode().Perm(), err)
+	}
+	// Re-running is idempotent and does not duplicate writes.
+	if again, err := m.Run(context.Background()); err != nil || again.Stage != StageCompleted {
+		t.Fatalf("rerun = %+v, %v", again, err)
+	}
+}
+
+func TestStopOldRefusesWhileLegacyWriterLockHeld(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Prepare(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	release, err := filelock.Acquire(context.Background(), m.opts.OldWriterLock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.StopOld(context.Background()); !errors.Is(err, ErrOldWriterActive) {
+		t.Fatalf("StopOld with held writer lock = %v", err)
+	}
+	release()
+	if manifest, err := m.StopOld(context.Background()); err != nil || manifest.Stage != StageOldStopped {
+		t.Fatalf("StopOld after release = %+v %v", manifest, err)
+	}
+}
+
+func TestUnreadableCredentialFailsClosedWithoutPlaintextFallback(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	secret := filepath.Join(source, ".env")
+	if err := os.Chmod(secret, 0o000); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(secret, 0o600) })
+	if os.Geteuid() == 0 {
+		t.Skip("root can read mode 000 files")
+	}
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Prepare(context.Background()); !errors.Is(err, ErrCredentialUnreadable) {
+		t.Fatalf("Prepare with unreadable .env = %v", err)
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatal("failed migration created target")
+	}
+	if _, err := os.Stat(filepath.Join(work, "manifest.json")); !os.IsNotExist(err) {
+		t.Fatal("failed migration persisted manifest")
+	}
+}
+
+func TestInterruptionAfterRenameResumesWithoutOverwrite(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	crashed := false
+	m, err := New(Options{
+		SourceRoot: source, TargetRoot: target, WorkDir: work,
+		Fault: func(step string) error {
+			if step == "after-rename" && !crashed {
+				crashed = true
+				return errors.New("simulated power loss")
+			}
+			return nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Run(context.Background()); err == nil {
+		t.Fatal("run did not report injected crash")
+	}
+	if _, err := os.Stat(target); err != nil {
+		t.Fatal("target was not moved before crash")
+	}
+	manifest, err := m.Resume(context.Background())
+	if err != nil {
+		t.Fatalf("Resume: %v", err)
+	}
+	if manifest.Stage != StageCompleted {
+		t.Fatalf("resume stage = %q", manifest.Stage)
+	}
+	if body, err := os.ReadFile(filepath.Join(target, "config.toml")); err != nil || string(body) != "default_model = \"x\"\n" {
+		t.Fatalf("resumed target config = %q err=%v", body, err)
+	}
+}
+
+func TestInterruptionBeforeTakeoverKeepsPreparedStagingAndResumes(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	crashed := false
+	m, err := New(Options{
+		SourceRoot: source, TargetRoot: target, WorkDir: work,
+		Fault: func(step string) error {
+			if step == "before-takeover" && !crashed {
+				crashed = true
+				return errors.New("simulated interruption")
+			}
+			return nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Run(context.Background()); err == nil {
+		t.Fatal("expected injected crash")
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatal("target created before takeover completed")
+	}
+	manifest, err := m.Resume(context.Background())
+	if err != nil || manifest.Stage != StageCompleted {
+		t.Fatalf("Resume = %+v, %v", manifest, err)
+	}
+}
+
+func TestRollbackPreservesNewDataAndWritesLegacyCompatibleCopy(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	// New version writes new-only data plus updates a legacy-compatible file.
+	if err := os.MkdirAll(filepath.Join(target, "rust-desktop"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(target, "rust-desktop", "new-state.json"), []byte("new-only"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(target, "memory", "new-facts.json"), []byte("new-memory"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := m.Rollback(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Stage != StageRolledBack || manifest.Rollback == nil {
+		t.Fatalf("rollback manifest = %+v", manifest)
+	}
+	if body, err := os.ReadFile(filepath.Join(manifest.Rollback.NewVersionBackup, "rust-desktop", "new-state.json")); err != nil || string(body) != "new-only" {
+		t.Fatalf("new-version backup missing new data: %q %v", body, err)
+	}
+	if _, err := os.Stat(filepath.Join(manifest.Rollback.LegacyCompatibleCopy, "rust-desktop", "new-state.json")); !os.IsNotExist(err) {
+		t.Fatal("legacy-compatible copy included new-only data")
+	}
+	if body, err := os.ReadFile(filepath.Join(manifest.Rollback.LegacyCompatibleCopy, "memory", "new-facts.json")); err != nil || string(body) != "new-memory" {
+		t.Fatalf("legacy-compatible copy missing compatible new data: %q %v", body, err)
+	}
+	if _, err := os.Stat(filepath.Join(manifest.Rollback.LegacyCompatibleCopy, ".env")); err != nil {
+		t.Fatal("legacy-compatible copy missing credentials")
+	}
+	// Original legacy source stays untouched as the rollback authority.
+	if body, err := os.ReadFile(filepath.Join(source, "config.toml")); err != nil || string(body) != "default_model = \"x\"\n" {
+		t.Fatalf("legacy source changed: %q %v", body, err)
+	}
+}

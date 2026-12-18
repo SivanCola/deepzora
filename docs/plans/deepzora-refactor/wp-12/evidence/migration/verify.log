@@ -1,0 +1,7 @@
+[PASS] build: 
+[PASS] plan-readonly-usage: {'teamRoster': True, 'botChannels': True, 'heartbeatTasks': True, 'browserProfile': True, 'plugins': True, 'pendingApprovals': True}
+[PASS] interrupt-after-rename: injected fault at after-rename
+[PASS] resume-to-completed: completed
+[PASS] secret-mode-preserved: 0o600
+[PASS] rollback-saves-new-and-legacy-copy: rolled_back
+[PASS] unreadable-credential-fails-closed: migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-4azxr8gh/bad-home/.env: permission denied
