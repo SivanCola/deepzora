@@ -55,6 +55,12 @@
 - `internal/agent/usecapability.go`：解析 `mcp-tool:<server>/<tool>` 得到规范工具名后，先检查 `registry.Admitted(modelName)`；未准入时返回 `resolveUnavailable`（`capability unavailable: ... not admitted by this instance`），不再通过已连接宿主工具列表或延迟连接路径回退解析目标。
 - 回归测试：`TestCapabilityProxyRefusesUnadmittedMCPTool`（`internal/agent/usecapability_admission_test.go`）通过——注册表准入拒绝 `mcp__docs__search` 时，`use_capability` 调用 `mcp-tool:docs/search` 返回不可用且不设置可执行目标。
 
+## 已完成：重载（Rebuild）保留实例上限
+
+- `internal/control/controller.go` 新增 `RuntimeLimits`（`ToolCeiling`/`HasToolCeiling`、`BuiltinTools`/`HasBuiltinTools`、`LookupEnv`）与 `Controller.RuntimeLimits()`；`Options.Limits` 在 `New` 时保存副本。
+- `internal/boot/boot.go` 在构建控制器时写入这些限制；`internal/boot/reload.go` 新增 `inheritRuntimeLimits(old, &opts)`，在 `rebuildWithPrevious` 中把旧控制器的应用上限、内置工具选择（含显式空集）与环境查找函数带入新构建；宿主显式传入的新限制优先。
+- 测试：`TestInheritRuntimeLimitsPreservesExplicitEmptyAndLookup`（`internal/boot/rebuild_limits_test.go`）通过——显式空 `ToolCeiling` 与显式空 `BuiltinTools` 在重载后仍为“非 nil 空集”，`LookupEnv` 保留，显式新上限不会被覆盖。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 应用可用能力上限仍需覆盖模块启用状态、插件授权、会话权限的组合；当前已落地工具准入维度的应用上限与预设取交。

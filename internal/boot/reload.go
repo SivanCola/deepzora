@@ -45,6 +45,28 @@ func Rebuild(ctx context.Context, old *control.Controller, opts Options) (*Build
 	return rebuildWithPrevious(ctx, old, nil, opts)
 }
 
+// inheritRuntimeLimits keeps an instance's application ceiling, built-in tool
+// selection and environment lookup when a rebuild supplies config-derived
+// options. An explicitly supplied new limit still wins (narrowing or replacing).
+func inheritRuntimeLimits(old *control.Controller, opts *Options) {
+	if old == nil || opts == nil {
+		return
+	}
+	limits := old.RuntimeLimits()
+	if opts.ToolCeiling == nil && limits.HasToolCeiling {
+		opts.ToolCeiling = append([]string(nil), limits.ToolCeiling...)
+		if opts.ToolCeiling == nil { // preserve non-nil empty slice
+			opts.ToolCeiling = []string{}
+		}
+	}
+	if opts.BuiltinTools == nil && limits.HasBuiltinTools {
+		opts.BuiltinTools = &BuiltinToolSelection{Enabled: append([]string(nil), limits.BuiltinTools...)}
+	}
+	if opts.LookupEnv == nil && limits.LookupEnv != nil {
+		opts.LookupEnv = limits.LookupEnv
+	}
+}
+
 func rebuildWithPrevious(ctx context.Context, old *control.Controller, previous *BuildResult, opts Options) (*BuildResult, error) {
 	if old == nil {
 		return nil, fmt.Errorf("boot: Rebuild requires the controller being replaced")
@@ -59,6 +81,7 @@ func rebuildWithPrevious(ctx context.Context, old *control.Controller, previous 
 		opts.Owner = old.RuntimeOwner()
 	}
 	opts.inheritSessionBinding(old)
+	inheritRuntimeLimits(old, &opts)
 	// Capture migratable state before building: every accessor returns a
 	// copy, so a slow build cannot observe a half-appended turn.
 	m := runtimeMigration{

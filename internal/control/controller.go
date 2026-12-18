@@ -109,6 +109,7 @@ type Controller struct {
 	// shellAdmission, when non-nil, gates non-model shell entry points (the
 	// desktop terminal and "!" commands) with the instance's tool admission.
 	shellAdmission func(string) bool
+	limits         RuntimeLimits
 	// subagentGate is the shared gate every headless-only sub-agent surface
 	// reads from (see Options.SubagentGate). Nil when the caller didn't build
 	// one — sub-agents then keep whatever gate they were constructed with.
@@ -421,10 +422,23 @@ type externalFolderToolRefs interface {
 	RegisterReadRoot(token, root string)
 }
 
+// RuntimeLimits carries instance-scoped capability limits that must survive a
+// rebuild even when the host reconstructs its options from configuration.
+type RuntimeLimits struct {
+	ToolCeiling     []string
+	HasToolCeiling  bool
+	BuiltinTools    []string
+	HasBuiltinTools bool
+	LookupEnv       func(string) string
+}
+
 // Options carries the already-built pieces setup assembles. Lifecycle metadata
 // lets the controller mint and rotate session files; Host/Commands are surfaced
 // to frontends that resolve MCP prompts and slash commands.
 type Options struct {
+	// Limits records instance-scoped ceilings enforced for the controller's
+	// lifetime; rebuilds inherit them from the previous controller.
+	Limits           RuntimeLimits
 	Team             TeamOptions
 	ImageRouteConfig *config.Config
 	Runner           agent.Runner
@@ -684,6 +698,7 @@ func New(opts Options) *Controller {
 		sink:                           sink,
 		policy:                         opts.Policy,
 		shellAdmission:                 opts.ToolAdmission,
+		limits:                         opts.Limits,
 		subagentGate:                   opts.SubagentGate,
 		label:                          opts.Label,
 		selection:                      modelSelection{ref: opts.ModelRef, identity: opts.ModelIdentity},
@@ -1570,6 +1585,19 @@ func shellCommandPreview(command string) string {
 		return string(r[:max]) + "…"
 	}
 	return command
+}
+
+// RuntimeLimits returns a copy of the instance-scoped limits captured at
+// construction. Rebuilds use it so a host that only supplies config-derived
+// options cannot widen an application ceiling.
+func (c *Controller) RuntimeLimits() RuntimeLimits {
+	if c == nil {
+		return RuntimeLimits{}
+	}
+	out := c.limits
+	out.ToolCeiling = append([]string(nil), out.ToolCeiling...)
+	out.BuiltinTools = append([]string(nil), out.BuiltinTools...)
+	return out
 }
 
 func (c *Controller) shellCommandAllowed(toolName, command string) bool {
