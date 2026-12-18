@@ -1,14 +1,14 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "b7625350a + working tree (default model setting write)",
+  "commit": "2aface699 + working tree (model fingerprint refresh)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19221274,
-      "sha256": "a88610e124240057c80c733d87f5322ce783dd3c4b87bafb8770690cc020cac9",
-      "gzipBytes": 7337685
+      "bytes": 19221322,
+      "sha256": "c66af57c9b77e32ed831432b2e7771191fc3fde6edde06d2303676af21268121",
+      "gzipBytes": 7337652
     },
     "app.js": {
       "bytes": 134843,
@@ -16,11 +16,11 @@
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "c971cad13523fa1a952ceb33c1b28b15192e02895c22d45384048dcb5179a0c9"
+      "sha256": "bacfde0a527f8149f4c28009fc3f17110c4e610bed98b7d07a179be4bba531a4"
     },
     "assets.json": {
       "bytes": 5758,
-      "sha256": "7cb665423bd18c265b51bfcb7783713694594e57eac11039c96736edbac09989",
+      "sha256": "4b53669f396ede9d4285da36ad565fef37481269afb5953372aa43687bc661aa",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -36,32 +36,32 @@
   "smokePassed": true,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 34,
+  "serviceChecks": 35,
   "browsers": {
     "chromium": {
       "version": "148.0.7778.96",
       "passed": true,
-      "checks": 34,
+      "checks": 35,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json"
     },
     "chrome": {
       "version": "159.0.8154.108",
       "channel": "chrome",
       "passed": true,
-      "checks": 34,
+      "checks": 35,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json"
     },
     "msedge": {
       "version": "159.0.4402.55",
       "channel": "msedge",
       "passed": true,
-      "checks": 34,
+      "checks": 35,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
-      "checks": 34,
+      "checks": 35,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json"
     }
   },
@@ -77,9 +77,9 @@
     "A slow streaming provider turn is stopped through the Rune Stop button, which sends CancelSessionForTab; the partial chunk stays visible, turn_done interrupted renders Turn stopped, the upstream mock stream is aborted, and a follow-up turn succeeds.",
     "A mock provider HTTP 400 surfaces Turn failed with the provider message, clears the running state, and a following RETRY_PROMPT streams RETRY_REPLY on the same session.",
     "The Diff tab calls WorkspaceChanges(tabId) and shows the real checkpoint files; clicking rust-approval.txt calls WorkspaceChangeDetail(tabId, path) and renders the session-sourced unified diff with +APPROVED_WRITE while hiding the old static demo.",
-    "The Settings tab calls Settings() and displays the real wp14/model default, workspace-write approval mode, Theme auto and Source: service; Cycle theme calls SetDesktopAppearance('light', ''), Cycle approval calls SetDefaultToolApprovalMode('danger-full-access'), Next model calls ApplyModelSettings preference/default ref wp14/model2 with the settings fingerprint, and the temp instance config.toml persists theme light, approval danger-full-access and default_model wp14/model2 with Revision 3.",
+    "The Settings tab calls Settings() and displays the real wp14/model default, workspace-write approval mode, Theme auto and Source: service; Cycle theme calls SetDesktopAppearance('light', ''), Cycle approval calls SetDefaultToolApprovalMode('danger-full-access'), Next model calls ApplyModelSettings preference/default ref wp14/model2 with the settings fingerprint and refreshes Settings, and a second Next model uses the new fingerprint to write back wp14/model; the temp instance config.toml persists all writes with Revision 4.",
     "The Terminal tab calls TerminalWorkspaceForTab(tabId), runs printf 'TERM_%s\\n' OK through RunShellForTab, and projects streamed tool_progress/tool_result output into the terminal tab until Shell command finished; New terminal creates a PTY via CreateTerminalForTab, WriteTerminalForTab/TerminalOutputForTab show PTY_OK, and CloseTerminalForTab removes it.",
-    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 34 checks including takeover, wrong token, shutdown and restart.",
+    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 35 checks including takeover, wrong token, shutdown and restart.",
     "Firefox headless launch is blocked by the host macOS sandbox (plugin-container sandbox_extension and SWGL errors), real Safari UI automation was not enabled, and OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }

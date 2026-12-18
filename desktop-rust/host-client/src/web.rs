@@ -421,10 +421,7 @@ pub fn parse_settings_summary(value: &Value) -> Result<SettingsSummary, String> 
             .to_string()
     };
     let mut models = Vec::new();
-    for key in ["providers", "officialProviders"] {
-        let Some(providers) = value.get(key).and_then(Value::as_array) else {
-            continue;
-        };
+    if let Some(providers) = value.get("providers").and_then(Value::as_array) {
         for provider in providers {
             let Some(name) = provider
                 .get("name")

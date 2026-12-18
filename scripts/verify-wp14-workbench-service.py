@@ -1081,6 +1081,14 @@ def main() -> int:
                     if isinstance(frame, dict) and frame.get("id") not in (None, 0)
                 ]
 
+            def wait_until(predicate, timeout=30):
+                deadline = time.monotonic() + timeout
+                while time.monotonic() < deadline:
+                    if predicate():
+                        return True
+                    page.wait_for_timeout(100)
+                return False
+
             def received_agent_events():
                 events = []
                 for entry in ws_frames:
@@ -1583,7 +1591,7 @@ def main() -> int:
             model_requests_before = len(
                 [frame for frame in sent_commands_now() if frame.get("method") == "ApplyModelSettings"]
             )
-            cycle_model_box = page.get_by_role("button", name="Next model").bounding_box()
+            cycle_model_box = page.locator("button").filter(has_text="Next model").first.bounding_box()
             model_clicked = False
             model_saved = False
             if cycle_model_box:
@@ -1656,6 +1664,96 @@ def main() -> int:
                 },
                 "errorReplies": model_error_replies[:1],
                 "configPersisted": model_persisted,
+            }
+
+            first_model_fingerprint = model_change.get("expectedFingerprint", "")
+            cycle_model2_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "ApplyModelSettings"]
+            )
+            cycle_model2_box = page.locator("button").filter(has_text="Next model").first.bounding_box()
+            model2_clicked = False
+            model2_done = False
+            if cycle_model2_box:
+                page.mouse.click(
+                    cycle_model2_box["x"] + cycle_model2_box["width"] / 2,
+                    cycle_model2_box["y"] + cycle_model2_box["height"] / 2,
+                )
+                model2_clicked = True
+
+            def model2_state():
+                requests_now = [
+                    frame for frame in sent_commands_now() if frame.get("method") == "ApplyModelSettings"
+                ][cycle_model2_before:]
+                ids = {frame.get("id") for frame in requests_now}
+                replies_now = [
+                    frame for frame in received_frames_now() if frame.get("id") in ids
+                ]
+                done = any(
+                    not isinstance(frame.get("error"), dict)
+                    and isinstance(frame.get("value"), dict)
+                    and frame["value"].get("persisted") is True
+                    for frame in replies_now
+                )
+                return requests_now, replies_now, done
+
+            if model2_clicked:
+                model2_done = wait_until(lambda: model2_state()[2], timeout=30)
+            model2_requests, model2_replies, _ = model2_state()
+            model2_change = (
+                model2_requests[0]["args"][0]
+                if model2_requests
+                and isinstance(model2_requests[0].get("args"), list)
+                and len(model2_requests[0]["args"]) >= 1
+                and isinstance(model2_requests[0]["args"][0], dict)
+                else {}
+            )
+            model2_reply_value = (
+                model2_replies[-1].get("value")
+                if model2_replies and isinstance(model2_replies[-1].get("value"), dict)
+                else {}
+            )
+            model2_ui_updated = wait_until(
+                lambda: any(
+                    line.strip() == "Model: wp14/model"
+                    for line in page.locator("body").inner_text().splitlines()
+                ),
+                timeout=30,
+            )
+            body_after_model_cycle = page.locator("body").inner_text()
+            config_text = config_path.read_text(encoding="utf-8") if config_path.exists() else ""
+            model2_persisted = bool(
+                re.search(r'(?m)^\s*default_model\s*=\s*"wp14/model"\s*(?:#.*)?$', config_text)
+            )
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "settings-model-cycle.png"))
+            checks["real_settings_model_reloads_fingerprint_across_saves"] = (
+                model2_clicked
+                and model2_done
+                and model2_ui_updated
+                and len(model2_requests) == 1
+                and model2_change.get("ref") == "wp14/model"
+                and isinstance(model2_change.get("expectedFingerprint"), str)
+                and bool(model2_change.get("expectedFingerprint"))
+                and model2_change.get("expectedFingerprint") != first_model_fingerprint
+                and bool(model2_replies)
+                and not any("error" in frame for frame in model2_replies)
+                and model2_reply_value.get("persisted") is True
+                and model2_reply_value.get("issues") == []
+                and "Revision: 4" in body_after_model_cycle
+                and "Source: service" in body_after_model_cycle
+                and model2_persisted
+            )
+            data["settingsModelCycle"] = {
+                "clicked": model2_clicked,
+                "done": model2_done,
+                "uiUpdated": model2_ui_updated,
+                "requests": model2_requests[:2],
+                "fingerprintChanged": model2_change.get("expectedFingerprint") != first_model_fingerprint,
+                "reply": {
+                    "persisted": model2_reply_value.get("persisted"),
+                    "issues": model2_reply_value.get("issues"),
+                },
+                "configPersisted": model2_persisted,
             }
 
             terminal_requests_before = len(
@@ -1798,14 +1896,6 @@ def main() -> int:
                     for event in shell_output_events[:3]
                 ],
             }
-
-            def wait_until(predicate, timeout=30):
-                deadline = time.monotonic() + timeout
-                while time.monotonic() < deadline:
-                    if predicate():
-                        return True
-                    page.wait_for_timeout(100)
-                return False
 
             create_requests_before = len(
                 [frame for frame in sent_commands_now() if frame.get("method") == "CreateTerminalForTab"]

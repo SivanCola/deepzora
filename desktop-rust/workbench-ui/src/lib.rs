@@ -6,7 +6,9 @@
 #[cfg(target_arch = "wasm32")]
 mod web_bridge;
 
-use deepzora_workbench_state::{Decision, MessageRole, ToolCard, WorkbenchState};
+use deepzora_workbench_state::{Decision, MessageRole, WorkbenchState};
+#[cfg(test)]
+use deepzora_workbench_state::ToolCard;
 use rune::tok::{self, type_};
 use rune::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, col, el, row, text, text_input};
 use rune_kit::{Kit, Markdown};
@@ -305,6 +307,7 @@ pub struct UiState {
     pub settings_pending_approval: String,
     pub settings_model_request_id: u64,
     pub settings_pending_model: String,
+    pub settings_refresh_status: String,
     pub terminal_workspace_request_id: u64,
     pub terminal_create_request_id: u64,
     pub terminal_write_request_id: u64,
@@ -353,6 +356,7 @@ impl Default for UiState {
             settings_pending_approval: String::new(),
             settings_model_request_id: 0,
             settings_pending_model: String::new(),
+            settings_refresh_status: String::new(),
             terminal_workspace_request_id: 0,
             terminal_create_request_id: 0,
             terminal_write_request_id: 0,

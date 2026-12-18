@@ -921,7 +921,12 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                         state.settings.fingerprint = summary.fingerprint;
                         state.settings.models = summary.models;
                         state.settings.loaded_from_service = true;
-                        state.status = "Settings loaded from service".to_string();
+                        let preserved = std::mem::take(&mut state.settings_refresh_status);
+                        state.status = if preserved.is_empty() {
+                            "Settings loaded from service".to_string()
+                        } else {
+                            preserved
+                        };
                     }
                     Err(error) => {
                         state.status = "Settings unavailable".to_string();
@@ -967,6 +972,11 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                         }
                         state.settings.saved_revision += 1;
                         state.settings.loaded_from_service = true;
+                        let refresh_id = crate::web_bridge::settings();
+                        if refresh_id != 0 {
+                            state.settings_request_id = refresh_id;
+                            state.settings_refresh_status = "Model setting saved".to_string();
+                        }
                         state.status = "Model setting saved".to_string();
                     } else {
                         let issues: Vec<String> = value
@@ -1261,6 +1271,7 @@ pub fn start(handle: AppHandle<UiState>) {
         state.settings_pending_approval.clear();
         state.settings_model_request_id = 0;
         state.settings_pending_model.clear();
+        state.settings_refresh_status.clear();
         state.terminal_workspace_request_id = 0;
         state.terminal_create_request_id = 0;
         state.terminal_write_request_id = 0;
