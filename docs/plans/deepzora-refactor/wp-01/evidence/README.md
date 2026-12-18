@@ -66,8 +66,26 @@ python3 scripts/refactor-baseline-cli.py bin/deepzora --evidence docs/plans/deep
 
 **限定说明**：这是用 CLI 预设限制可见工具的基线验证，不是 WP-05/09 的“安装并禁用编程模块”最终验收；模块级禁用、后台进程不启动、恢复旧编程会话关闭专用工具仍需在 WP-05/09 落地后重跑。
 
+## 第四轮记录：S3 大差异（Web）
+
+记录时间：2026-12-18。命令：
+
+```sh
+python3 scripts/refactor-baseline-s3.py bin/deepzora --evidence docs/plans/deepzora-refactor/wp-01/evidence/web-s3-large-diff
+```
+
+临时仓库含 150 行中文 `large-diff.txt`；先执行一轮普通对话建立会话检查点基线，再让本地模型夹具按 `read_file` → `write_file` 将其改写为 300 行；通过 Web 审批后打开该文件的差异卡片。断言全部通过：
+
+- 审批前文件保持 150 行旧内容；确认后文件为 300 行新内容。
+- 差异预览包含旧文件第 150 行与新文件第 300 行（首尾均渲染）。
+- 4 次模型请求、655 条 WebSocket 帧；最大帧 84,489 字节，最大模型请求载荷 62,339 字节；无浏览器异常。
+- 差异区域实测 `scrollHeight = clientHeight = 8579`（当前视口下整段差异直接展开，未出现内部滚动条；页面自身可滚动）。
+
+产物在 `web-s3-large-diff/`：`result.json`、`pending.png`、`diff-preview.png`、`protocol.json`、`model-requests.json`、`service.log` 等。
+
 ## 覆盖与缺口
 
 - 覆盖：S4 在 Web 面的允许、拒绝、取消三条路径——待审批时文件不变且重载不绕过；批准后真实改写；拒绝后文件保持原样且回合结束；取消后迟到输出不显示且会话可继续。另覆盖流式中途重载/服务重启后的会话恢复且不重放提交。S1 以 CLI 预设限制工具的方式覆盖无 Git 资料目录的读取→生成摘要流程（模块禁用验收待 WP-05/09）。
-- 未覆盖：S1 真正“安装并禁用编程模块”与旧会话恢复；S2 长会话分页；S3 大差异；S5–S8；ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
+- 覆盖：S3 在 Web 面的 150→300 行大差异预览（审批前后文件校验、首尾差异文本、协议/请求载荷大小与差异区域尺寸）。
+- 未覆盖：S1 真正“安装并禁用编程模块”与旧会话恢复；S2 长会话分页；S5–S8；ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
 - 证据为本地夹具输出；脚本创建的临时工作区不在本目录内。

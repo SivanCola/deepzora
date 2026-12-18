@@ -1,0 +1,17 @@
+{
+  "scenario": "S3-large-diff",
+  "surface": "web",
+  "old_lines": 150,
+  "new_lines": 300,
+  "requests": 4,
+  "protocol_frames": 655,
+  "max_frame_bytes": 84489,
+  "max_model_request_bytes": 62339,
+  "diff_metrics": {
+    "scrollHeight": 8579,
+    "clientHeight": 8579,
+    "scrollWidth": 616,
+    "clientWidth": 616
+  },
+  "browser_errors": []
+}
