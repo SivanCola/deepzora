@@ -85,6 +85,13 @@ func DefaultProbes() []string {
 	}
 }
 
+func probeProcessEnv(ctx context.Context) []string {
+	if policy := secrets.PolicyFromContext(ctx); policy != nil {
+		return policy.ProcessEnv()
+	}
+	return secrets.ProcessEnv()
+}
+
 func RunProbes(ctx context.Context, commands []string) []ProbeResult {
 	return RunProbesWithOverrides(ctx, commands, nil)
 }
@@ -240,7 +247,7 @@ func runOne(ctx context.Context, command string, opts ProbeOptions) ProbeResult 
 	// Always set the env explicitly: leaving cmd.Env nil would inherit the
 	// full process environment and bypass [secrets] filter_subprocess_env for
 	// probes that declare no extra variables of their own.
-	cmd.Env = append(secrets.ProcessEnv(), probe.Env...)
+	cmd.Env = append(probeProcessEnv(ctx), probe.Env...)
 	prepareProbeCommand(cmd)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
