@@ -152,6 +152,58 @@ def existing_tests(location: str) -> str:
     return ";".join(dict.fromkeys(tests))
 
 
+_FRONTEND_TESTS: list[tuple[str, str]] | None = None
+
+
+def _frontend_test_texts() -> list[tuple[str, str]]:
+    global _FRONTEND_TESTS
+    if _FRONTEND_TESTS is None:
+        base = ROOT / "desktop/frontend/src"
+        _FRONTEND_TESTS = []
+        for path in sorted(base.rglob("*")):
+            if path.suffix not in (".ts", ".tsx"):
+                continue
+            if not (path.name.endswith(".test.ts") or path.name.endswith(".test.tsx")):
+                continue
+            try:
+                _FRONTEND_TESTS.append((str(path.relative_to(ROOT)), path.read_text(encoding="utf-8", errors="ignore")))
+            except OSError:
+                continue
+    return _FRONTEND_TESTS
+
+
+def related_test_reference(location: str, name: str) -> tuple[str, str]:
+    """Best-effort test reference: sibling test file, then symbol/marker search."""
+    sibling = existing_tests(location)
+    if sibling:
+        return sibling, "sibling-file"
+    rel = (location or "").split(":")[0]
+    name = (name or "").strip()
+    if not rel or not name:
+        return "", "missing"
+    if rel.endswith(".go"):
+        src = ROOT / rel
+        if not src.exists():
+            return "", "missing"
+        pattern = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(name) + r"(?![A-Za-z0-9_])")
+        hits = []
+        for test in sorted(src.parent.glob("*_test.go")):
+            try:
+                text = test.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if pattern.search(text):
+                hits.append(test.name)
+        if hits:
+            return ";".join(hits), "symbol-reference"
+        return "", "missing"
+    if rel.startswith("desktop/frontend/src"):
+        hits = [path for path, text in _frontend_test_texts() if name in text]
+        if hits:
+            return ";".join(hits), "frontend-reference"
+    return "", "missing"
+
+
 def main() -> int:
     inventory = json.loads(INVENTORY.read_text(encoding="utf-8"))
     rows = []
@@ -177,6 +229,7 @@ def main() -> int:
             src = ROOT / location.split(":")[0]
             if not src.exists():
                 missing_sources.append((entry["kind"], entry.get("name") or "", location))
+        test_ref, test_source = related_test_reference(location, entry.get("name") or "")
         rows.append({
             "kind": entry["kind"],
             "name": entry.get("name") or "",
@@ -189,7 +242,8 @@ def main() -> int:
             "proposed_owner": owner,
             "proposed_authorization": authorization,
             "failure_behavior": FAILURE[scope],
-            "test_reference": existing_tests(location) or "待补充（无同名桌面测试）",
+            "test_reference": test_ref or "待补充（无同名或符号引用测试）",
+            "test_reference_source": test_source,
             "rule_basis": basis,
             "review_state": "proposed",
         })
@@ -204,7 +258,8 @@ def main() -> int:
         print(field, dict(sorted(Counter(r[field] for r in rows).items(), key=lambda x: -x[1])))
     print("commands by scope", dict(sorted(Counter(r["proposed_scope"] for r in rows if r["kind"] == "command").items())))
     print("by kind", dict(Counter(r["kind"] for r in rows)))
-    print("rows with existing sibling test", sum(1 for r in rows if r["test_reference"].startswith("" ) and not r["test_reference"].startswith("待补充")))
+    print("test reference sources", dict(sorted(Counter(r["test_reference_source"] for r in rows).items())))
+    print("rows without test reference", sum(1 for r in rows if r["test_reference_source"] == "missing"))
     print("missing source locations", len(missing_sources), missing_sources[:5])
     if "--list-review" in sys.argv:
         want = sys.argv[sys.argv.index("--list-review") + 1]

@@ -26,7 +26,7 @@
 
 ## 第一轮归属建议（全部为 proposed，未逐项核对）
 
-生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（668 行，每行带 `rule_basis` 与 `review_state=proposed`）。所有 `location` 均已在基线源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`；279 行映射到同源目录下已存在的 `*_test.go`，其余 389 行标注“待补充（无同名桌面测试）”。
+生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（668 行，每行带 `rule_basis`、`test_reference_source` 与 `review_state=proposed`）。所有 `location` 均已在基线源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`。测试引用分三档自动映射：279 行为同源同名 `*_test.go`（`sibling-file`），215 行为同目录测试中对命令/条目符号的引用（`symbol-reference`），15 行为前端测试对事件/标记的引用（`frontend-reference`）；其余 159 行（多为发布制品、CI 作业、Electron 壳文件及无符号引用的命令）标注“待补充（无同名或符号引用测试）”，仍需人工补测或签字。
 
 | proposed_scope | 全部条目 | 其中 command | proposed_target |
 | --- | ---: | ---: | --- |
@@ -69,7 +69,7 @@ python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
 
 ## 尚未完成（进入验收前必须补齐）
 
-1. 人工复核 CSV 中全部 668 行的归属与失效策略，补齐 389 行缺失的测试引用/负责人，并处理规则误分（尤其 browser、legacy-migration、platform-adapter）。
+1. 人工复核 CSV 中全部 668 行的归属与失效策略（自动映射已为 509 行给出测试引用，其中符号/前端引用需人工确认覆盖语义），补齐 159 行缺失的测试引用，并处理规则误分（尤其 browser、legacy-migration、platform-adapter）。
 2. ~~核实正式版 0.0.16 与基线的实际差异~~（已完成：见上）。
 3. 续补 S2 分页、S5–S8；对比 CLI / Web / ACP / Electron 的流式事件、文件结果、请求次数与会话恢复（S4 的 Web 允许/拒绝/取消与 S1 模块禁用已录）。
 4. 补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单（盘点 JSON 已列事件/持久化/壳文件，但反向请求与后台任务仍需细表）。
