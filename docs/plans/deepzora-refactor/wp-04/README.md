@@ -29,7 +29,8 @@
 - 环境探测子进程已迁移：`internal/environment/probe.go` 新增 `probeProcessEnv(ctx)`，探测命令在上下文携带实例策略时使用 `policy.ProcessEnv()`；测试 `TestProbeProcessEnvUsesInstancePolicyFromContext` 通过。
 - 桌面终端已迁移：`desktop/terminal.go` 新增 `createWithEnv(..., processEnv)`；`CreateTerminalForTab` 通过 `config.LoadForRootReadOnly(workspaceRoot)` 构造该工作区 `cfg.Secrets` 策略并以 `policy.ProcessEnv` 启动终端，加载失败时回退旧进程环境；旧 `create` 保留为 nil 回退。测试 `go test ./desktop -run TestTerminal` 通过。
 - PDF 提取子进程已迁移：`internal/control/refs.go` 新增 `readFileRefWithVisionEnv`/`readFileRefUnscopedEnv`/`readPDFRefEnv`/`extractPDFTextDefaultEnv`/`runPDFTextCommandEnv`；`ResolveRefs` 在控制器持有 `secretPolicy` 时传入 `policy.ProcessEnv` 运行 `pdftotext`/Python 提取。测试 `TestPDFTextCommandUsesInstanceEnv` 通过（实例环境不继承凭据类变量，旧 nil 路径仍读进程环境）。
-- 仍待迁移：`internal/sandbox` 的 shell/可执行探测子进程、`control/attachments` 的剪贴板命令（缺少上下文参数）；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
+- 剪贴板图像子进程已迁移：`internal/control/attachments.go` 新增 `SaveClipboardImageInRootWithEnv(root, processEnv, commit...)` 与 `runClipboardToolWithEnv`；darwin `osascript`、windows `powershell`、linux `wl-paste`/`xclip` 在提供 processEnv 时使用实例环境，旧入口保留为 nil 回退。桌面端新增 `workspaceSecretsProcessEnv(root)` 供终端与四处剪贴板粘贴调用复用。测试 `TestClipboardToolUsesInstanceEnv` 与 desktop 相关定向测试通过。
+- 仍待迁移：`internal/sandbox` 的 shell/可执行探测子进程；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
 
 ## 已完成：环境读取注入（SHELL）
 

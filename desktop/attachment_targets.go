@@ -223,7 +223,7 @@ func (a *App) SaveClipboardImageForTarget(token string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return control.SaveClipboardImageInRoot(target.root, a.finishAttachmentWrite(target))
+	return control.SaveClipboardImageInRootWithEnv(target.root, workspaceSecretsProcessEnv(target.root), a.finishAttachmentWrite(target))
 }
 
 func (a *App) AttachmentDataURLForTarget(token, path string) (string, error) {

@@ -172,6 +172,18 @@ func (a *App) TerminalOutputForTab(tabID, sessionID string) (string, error) {
 // CreateTerminalForTab starts an interactive shell at a workspace-relative
 // file or directory. Files resolve to their parent directory after an os.Stat;
 // symlinked directories are checked against the canonical workspace root.
+// workspaceSecretsProcessEnv returns the instance subprocess environment for a
+// workspace config, or nil when the config cannot be loaded (callers fall back
+// to the legacy process environment).
+func workspaceSecretsProcessEnv(root string) func() []string {
+	cfg, err := config.LoadForRootReadOnly(root)
+	if err != nil || cfg == nil {
+		return nil
+	}
+	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	return policy.ProcessEnv
+}
+
 func (a *App) CreateTerminalForTab(tabID, rel, shellID string) (TerminalSessionView, error) {
 	target, err := a.terminalTargetForTab(tabID, true)
 	if err != nil {
@@ -200,10 +212,9 @@ func (a *App) CreateTerminalForTab(tabID, rel, shellID string) (TerminalSessionV
 	if a.terminals == nil {
 		return TerminalSessionView{}, errTerminalManagerOff
 	}
-	processEnv := func() []string { return secrets.ProcessEnv() }
-	if cfg, loadErr := config.LoadForRootReadOnly(target.workspaceRoot); loadErr == nil && cfg != nil {
-		policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
-		processEnv = policy.ProcessEnv
+	processEnv := workspaceSecretsProcessEnv(target.workspaceRoot)
+	if processEnv == nil {
+		processEnv = func() []string { return secrets.ProcessEnv() }
 	}
 	return a.terminals.createWithEnv(target.tabID, target.workspaceKey, dir, command, processEnv)
 }

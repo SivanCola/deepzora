@@ -168,7 +168,7 @@ func (a *App) SaveClipboardImage() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return control.SaveClipboardImageInRoot(target.root, a.finishAttachmentWrite(target))
+	return control.SaveClipboardImageInRootWithEnv(target.root, workspaceSecretsProcessEnv(target.root), a.finishAttachmentWrite(target))
 }
 
 func (a *App) SaveClipboardImageForTab(tabID string) (string, error) {
@@ -176,7 +176,7 @@ func (a *App) SaveClipboardImageForTab(tabID string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return control.SaveClipboardImageInRoot(target.root, a.finishAttachmentWrite(target))
+	return control.SaveClipboardImageInRootWithEnv(target.root, workspaceSecretsProcessEnv(target.root), a.finishAttachmentWrite(target))
 }
 
 // SavePastedFile stores a dropped non-image file (the browser exposes its bytes

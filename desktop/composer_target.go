@@ -1,10 +1,10 @@
 package service
 
 import (
-	"github.com/SivanCola/deepzora/internal/control"
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/control"
 	"strings"
 )
 
@@ -82,7 +82,7 @@ func (a *App) SaveClipboardImageForComposerTarget(target ComposerTarget) (string
 	if err != nil {
 		return "", err
 	}
-	return control.SaveClipboardImageInRoot(root)
+	return control.SaveClipboardImageInRootWithEnv(root, workspaceSecretsProcessEnv(root))
 }
 
 func decodeBase64(value string) ([]byte, error) {
