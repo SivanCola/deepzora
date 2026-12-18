@@ -164,7 +164,7 @@ pub fn wasm_start() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rune::{Env, Key, KeyEvent, Mods, Runtime};
+    use rune::{Env, Ime, Key, KeyEvent, Mods, Runtime};
 
     fn runtime_with(state: State) -> Runtime<State> {
         let mut rt = Runtime::new(
@@ -219,6 +219,26 @@ mod tests {
         rt.key(KeyEvent { key: Key::Enter, mods: Mods::default() });
         rt.frame(1.0 / 60.0);
         assert_eq!(rt.state.streamed, 1, "Enter activates the focused button");
+    }
+
+    #[test]
+    fn chinese_ime_composition_commits_into_composer() {
+        let mut rt = runtime();
+        let (x, y) = rt.find("composer").expect("composer is present");
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 60.0);
+        rt.ime(Ime::Preedit("hui yi".into(), Some((0, 6)), Vec::new()));
+        rt.frame(1.0 / 60.0);
+        assert!(rt.state.draft.text.is_empty(), "preedit stays out of committed text");
+        rt.ime(Ime::Commit("会议".into()));
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.draft.text, "会议");
+        let (sx, sy) = rt.find("send").expect("send button is present");
+        rt.pointer_down(sx, sy);
+        rt.pointer_up(sx, sy);
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.messages.last().unwrap(), "会议");
     }
 
     #[test]

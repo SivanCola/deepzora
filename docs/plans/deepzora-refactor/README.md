@@ -33,5 +33,5 @@
 
 - 候选框架 Rune：`https://github.com/anomalyco/rune`，MIT，默认分支 `dev`，固定 rev `1a448ef30f12dd184af88e7b753473687bc35b0e`；要求 Rust 1.99.1、`wasm32-unknown-unknown`、`wasm-bindgen-cli 0.2.129`，Web 构建脚本需 Python 3.11+。
 - 共享消息组件探针位于 [desktop-rust/probe](../../../desktop-rust/probe)，覆盖中文、Markdown 表格、流式追加、输入框与复制。
-- 已验证：原生测试 6 项通过（含复制按钮内存剪贴板、聚焦后 Enter 激活、无障碍树中文标签、连续 40 次流式追加）；原生首屏快照 [wp-02/native-first-screen.png](wp-02/native-first-screen.png)；WASM dev 构建成功（约 46 MiB 未优化产物，未入库）；无头 Chromium 加载成功并回退 CPU 渲染，截图 [wp-02/web-runtime.png](wp-02/web-runtime.png)。
+- 已验证：原生测试 7 项通过（含中文 IME 预编辑/提交、复制按钮内存剪贴板、聚焦后 Enter 激活、无障碍树中文标签、连续 40 次流式追加）；原生首屏快照 [wp-02/native-first-screen.png](wp-02/native-first-screen.png)；WASM dev 构建成功（约 46 MiB 未优化产物，未入库）；无头 Chromium 加载成功并回退 CPU 渲染，截图 [wp-02/web-runtime.png](wp-02/web-runtime.png)。
 - 未验证：真实中文 IME、跨块选区与系统剪贴板、真实 Tab 焦点顺序与读屏、长会话流式/滚动性能、独立窗口面板、Windows/Linux、Safari/Firefox/Edge、发布体积。Rune 仍为候选框架，未锁定。
