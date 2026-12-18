@@ -39,7 +39,7 @@ def main() -> int:
     parser.add_argument("--binary", type=Path, default=Path("bin/deepzora"))
     parser.add_argument("--dist", type=Path, default=Path("desktop-rust/target/wp-14-web-release"))
     parser.add_argument("--evidence", type=Path, default=Path("docs/plans/deepzora-refactor/wp-14/evidence/service-web"))
-    parser.add_argument("--browser", choices=("chromium", "webkit"), default="chromium")
+    parser.add_argument("--browser", choices=("chromium", "chrome", "msedge", "webkit"), default="chromium")
     parser.add_argument("--webkit-executable", type=Path, default=None)
     args = parser.parse_args()
 
@@ -298,6 +298,10 @@ def main() -> int:
     def launch_ui_browser(playwright):
         if args.browser == "chromium":
             return playwright.chromium.launch(headless=True)
+        if args.browser == "chrome":
+            return playwright.chromium.launch(headless=True, channel="chrome")
+        if args.browser == "msedge":
+            return playwright.chromium.launch(headless=True, channel="msedge")
         if args.webkit_executable is not None:
             return playwright.webkit.launch(
                 headless=True, executable_path=str(args.webkit_executable)

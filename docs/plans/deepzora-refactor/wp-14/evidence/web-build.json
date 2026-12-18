@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "191e39237 + working tree (WebKit engine verification and close handling)",
+  "commit": "71383e32d + working tree (Chrome/Edge channel verification)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
@@ -39,9 +39,26 @@
   "serviceChecks": 32,
   "browsers": {
     "chromium": {
+      "version": "148.0.7778.96",
       "passed": true,
       "checks": 32,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json"
+    },
+    "chrome": {
+      "version": "159.0.8154.108",
+      "channel": "chrome",
+      "command": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --browser chrome --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome",
+      "passed": true,
+      "checks": 32,
+      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json"
+    },
+    "msedge": {
+      "version": "159.0.4402.55",
+      "channel": "msedge",
+      "command": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --browser msedge --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge",
+      "passed": true,
+      "checks": 32,
+      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
@@ -52,7 +69,7 @@
     }
   },
   "notes": [
-    "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads in headless Chromium and WebKit 26.4 with CPU fallback.",
+    "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads with CPU fallback in Chromium 148, Google Chrome 159, Microsoft Edge 159 and Playwright WebKit 26.4.",
     "The verifier seeds 34 real turns through the existing Web UI against a local OpenAI-compatible mock using the instance .env key, then switches to the Rust/WASM bundle.",
     "The WASM UI exchanges the access token via POST /web/auth, keeps the socket key in tab sessionStorage, connects to /web/socket with the authenticated origin cookie, validates ready protocol/digest, and invokes the real Version command.",
     "After Version, the bridge calls GetWorkspaceSnapshot, ListSessions, ReadSessionHistory (limit 32) and GetRuntimeStateSnapshot; the initial page starts at turn 2 of 34 with hasOlder=true and renders 64 messages.",
@@ -65,7 +82,7 @@
     "The Diff tab calls WorkspaceChanges(tabId) and shows the real checkpoint files; clicking rust-approval.txt calls WorkspaceChangeDetail(tabId, path) and renders the session-sourced unified diff with +APPROVED_WRITE while hiding the old static demo.",
     "The Settings tab calls Settings() and displays the real wp14/model default, workspace-write approval mode, Theme auto and Source: service; Cycle theme calls SetDesktopAppearance('light', ''), updates Theme light and Revision 1, and the temp instance config.toml persists theme = 'light'.",
     "The Terminal tab calls TerminalWorkspaceForTab(tabId), runs printf 'TERM_%s\\n' OK through RunShellForTab, and projects streamed tool_progress/tool_result output into the terminal tab until Shell command finished; New terminal creates a PTY via CreateTerminalForTab, WriteTerminalForTab/TerminalOutputForTab show PTY_OK, and CloseTerminalForTab removes it.",
-    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. Both Chromium and WebKit complete the same 32 checks including takeover, wrong token, shutdown and restart.",
-    "Firefox/Edge, real Safari app UI automation, OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
+    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 32 checks including takeover, wrong token, shutdown and restart.",
+    "Firefox headless launch is blocked by the host macOS sandbox (plugin-container sandbox_extension and SWGL errors), real Safari UI automation was not enabled, and OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }
