@@ -405,6 +405,7 @@ pub struct SettingsSummary {
     pub default_model: String,
     pub approval_mode: String,
     pub theme: String,
+    pub theme_style: String,
 }
 
 /// Project the real Settings panel payload into the shared settings state.
@@ -421,6 +422,7 @@ pub fn parse_settings_summary(value: &Value) -> Result<SettingsSummary, String> 
         default_model: field("defaultModel"),
         approval_mode: field("defaultToolApprovalMode"),
         theme: field("desktopTheme"),
+        theme_style: field("desktopThemeStyle"),
     };
     if summary.default_model.is_empty()
         && summary.approval_mode.is_empty()
@@ -760,12 +762,14 @@ mod tests {
         let settings = parse_settings_summary(&json!({
             "defaultModel": "wp14/model",
             "defaultToolApprovalMode": "workspace-write",
-            "desktopTheme": "system"
+            "desktopTheme": "system",
+            "desktopThemeStyle": "aurora"
         }))
         .unwrap();
         assert_eq!(settings.default_model, "wp14/model");
         assert_eq!(settings.approval_mode, "workspace-write");
         assert_eq!(settings.theme, "system");
+        assert_eq!(settings.theme_style, "aurora");
         assert!(parse_settings_summary(&json!({})).is_err());
     }
 

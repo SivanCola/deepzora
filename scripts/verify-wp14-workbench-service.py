@@ -1046,6 +1046,15 @@ def main() -> int:
                     and frame.get("id") not in (None, 0)
                 ]
 
+            def received_frames_now():
+                return [
+                    frame
+                    for frame in parse_frames(
+                        [entry for entry in ws_frames if entry.get("direction") == "received"]
+                    )
+                    if isinstance(frame, dict) and frame.get("id") not in (None, 0)
+                ]
+
             def received_agent_events():
                 events = []
                 for entry in ws_frames:
@@ -1431,6 +1440,60 @@ def main() -> int:
                 },
             }
 
+            theme_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "SetDesktopAppearance"]
+            )
+            cycle_theme_box = page.get_by_role("button", name="Cycle theme").bounding_box()
+            theme_clicked = False
+            theme_saved = False
+            if cycle_theme_box:
+                page.mouse.click(
+                    cycle_theme_box["x"] + cycle_theme_box["width"] / 2,
+                    cycle_theme_box["y"] + cycle_theme_box["height"] / 2,
+                )
+                theme_clicked = True
+                try:
+                    wait_text(page, "Theme setting saved", timeout=30000)
+                    theme_saved = True
+                except Exception:
+                    theme_saved = False
+            body_after_theme = page.locator("body").inner_text()
+            theme_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "SetDesktopAppearance"
+            ][theme_requests_before:]
+            theme_request_ids = {frame.get("id") for frame in theme_requests}
+            theme_replies = [
+                frame for frame in received_frames_now() if frame.get("id") in theme_request_ids
+            ]
+            theme_error_replies = [frame for frame in theme_replies if "error" in frame]
+            config_path = home / "config.toml"
+            config_text = config_path.read_text(encoding="utf-8") if config_path.exists() else ""
+            theme_persisted = bool(re.search(r'(?m)^\s*theme\s*=\s*"light"\s*(?:#.*)?$', config_text))
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "settings-theme.png"))
+            checks["real_settings_theme_write_persists"] = (
+                theme_clicked
+                and theme_saved
+                and "Theme: light" in body_after_theme
+                and "Source: service" in body_after_theme
+                and len(theme_requests) == 1
+                and isinstance(theme_requests[0].get("args"), list)
+                and theme_requests[0]["args"] == ["light", ""]
+                and bool(theme_replies)
+                and not theme_error_replies
+                and theme_persisted
+            )
+            data["settingsWrite"] = {
+                "clicked": theme_clicked,
+                "saved": theme_saved,
+                "themeVisible": "Theme: light" in body_after_theme,
+                "sourceVisible": "Source: service" in body_after_theme,
+                "requests": theme_requests[:2],
+                "replyCount": len(theme_replies),
+                "errorReplies": theme_error_replies[:1],
+                "configPersisted": theme_persisted,
+            }
+
             terminal_requests_before = len(
                 [frame for frame in sent_commands_now() if frame.get("method") == "TerminalWorkspaceForTab"]
             )
@@ -1567,15 +1630,6 @@ def main() -> int:
                     for event in shell_output_events[:3]
                 ],
             }
-
-            def received_frames_now():
-                return [
-                    frame
-                    for frame in parse_frames(
-                        [entry for entry in ws_frames if entry.get("direction") == "received"]
-                    )
-                    if isinstance(frame, dict) and frame.get("id") not in (None, 0)
-                ]
 
             def wait_until(predicate, timeout=30):
                 deadline = time.monotonic() + timeout

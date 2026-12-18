@@ -154,6 +154,19 @@ export function webSettings() {
   } catch { return 0; }
 }
 
+export function webSetDesktopAppearance(theme, style) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "SetDesktopAppearance",
+      args: [String(theme), String(style)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webTerminalWorkspace() {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
   const id = nextTurnRequestId++;
@@ -290,6 +303,8 @@ extern "C" {
     fn js_workspace_change_detail(path: &str) -> u32;
     #[wasm_bindgen(js_name = webSettings)]
     fn js_settings() -> u32;
+    #[wasm_bindgen(js_name = webSetDesktopAppearance)]
+    fn js_set_desktop_appearance(theme: &str, style: &str) -> u32;
     #[wasm_bindgen(js_name = webTerminalWorkspace)]
     fn js_terminal_workspace() -> u32;
     #[wasm_bindgen(js_name = webRunShellCommand)]
@@ -845,6 +860,7 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                         if !summary.theme.is_empty() {
                             state.settings.theme = summary.theme;
                         }
+                        state.settings.theme_style = summary.theme_style;
                         state.settings.loaded_from_service = true;
                         state.status = "Settings loaded from service".to_string();
                     }
@@ -856,6 +872,24 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 Err(error) => {
                     state.status = "Settings unavailable".to_string();
                     state.workspace_summary = format!("Settings unavailable: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.settings_update_request_id => {
+            state.settings_update_request_id = 0;
+            let pending = std::mem::take(&mut state.settings_pending_theme);
+            match result {
+                Ok(_) => {
+                    if !pending.is_empty() {
+                        state.settings.theme = pending;
+                    }
+                    state.settings.saved_revision += 1;
+                    state.settings.loaded_from_service = true;
+                    state.status = "Theme setting saved".to_string();
+                }
+                Err(error) => {
+                    state.status = format!("Theme setting failed: {}", error.message);
+                    state.workspace_summary = format!("Theme setting failed: {}", error.message);
                 }
             }
         }
@@ -1098,6 +1132,8 @@ pub fn start(handle: AppHandle<UiState>) {
         state.change_detail_request_id = 0;
         state.change_detail_path.clear();
         state.settings_request_id = 0;
+        state.settings_update_request_id = 0;
+        state.settings_pending_theme.clear();
         state.terminal_workspace_request_id = 0;
         state.terminal_create_request_id = 0;
         state.terminal_write_request_id = 0;
@@ -1186,6 +1222,10 @@ pub fn workspace_change_detail(path: &str) -> u64 {
 
 pub fn settings() -> u64 {
     js_settings() as u64
+}
+
+pub fn set_desktop_appearance(theme: &str, style: &str) -> u64 {
+    js_set_desktop_appearance(theme, style) as u64
 }
 
 pub fn terminal_workspace() -> u64 {

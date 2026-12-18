@@ -150,6 +150,7 @@ pub struct SettingsState {
     pub model: String,
     pub approval_mode: String,
     pub theme: String,
+    pub theme_style: String,
     pub saved_revision: i64,
     pub loaded_from_service: bool,
 }
@@ -160,6 +161,7 @@ impl Default for SettingsState {
             model: "deepseek-flash".into(),
             approval_mode: "workspace-write".into(),
             theme: "system".into(),
+            theme_style: String::new(),
             saved_revision: 0,
             loaded_from_service: false,
         }
@@ -293,6 +295,8 @@ pub struct UiState {
     pub change_detail_request_id: u64,
     pub change_detail_path: String,
     pub settings_request_id: u64,
+    pub settings_update_request_id: u64,
+    pub settings_pending_theme: String,
     pub terminal_workspace_request_id: u64,
     pub terminal_create_request_id: u64,
     pub terminal_write_request_id: u64,
@@ -335,6 +339,8 @@ impl Default for UiState {
             change_detail_request_id: 0,
             change_detail_path: String::new(),
             settings_request_id: 0,
+            settings_update_request_id: 0,
+            settings_pending_theme: String::new(),
             terminal_workspace_request_id: 0,
             terminal_create_request_id: 0,
             terminal_write_request_id: 0,
@@ -594,6 +600,23 @@ fn request_settings(state: &mut UiState) {
     }
     state.settings_request_id = request_id;
     state.status = "Loading settings".into();
+}
+
+#[cfg(target_arch = "wasm32")]
+fn request_cycle_theme(state: &mut UiState) {
+    let next = match state.settings.theme.as_str() {
+        "auto" => "light",
+        "light" => "dark",
+        _ => "auto",
+    };
+    let request_id = web_bridge::set_desktop_appearance(next, &state.settings.theme_style);
+    if request_id == 0 {
+        state.status = "Theme setting not sent: Web service target unavailable".into();
+        return;
+    }
+    state.settings_update_request_id = request_id;
+    state.settings_pending_theme = next.to_string();
+    state.status = "Saving theme setting".into();
 }
 
 fn load_older_history(state: &mut UiState, tx: &mut Tx) {
@@ -1193,6 +1216,11 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                         .fill(t.control_off)
                         .child(text("Cycle theme").font(type_::LABEL).color(t.text))
                         .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                            #[cfg(target_arch = "wasm32")]
+                            if !matches!(s.service, ServiceConnection::Local) {
+                                request_cycle_theme(s);
+                                return;
+                            }
                             s.settings.theme = match s.settings.theme.as_str() {
                                 "system" => "dark".into(),
                                 "dark" => "light".into(),
