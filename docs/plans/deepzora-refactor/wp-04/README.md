@@ -31,7 +31,8 @@
 - PDF 提取子进程已迁移：`internal/control/refs.go` 新增 `readFileRefWithVisionEnv`/`readFileRefUnscopedEnv`/`readPDFRefEnv`/`extractPDFTextDefaultEnv`/`runPDFTextCommandEnv`；`ResolveRefs` 在控制器持有 `secretPolicy` 时传入 `policy.ProcessEnv` 运行 `pdftotext`/Python 提取。测试 `TestPDFTextCommandUsesInstanceEnv` 通过（实例环境不继承凭据类变量，旧 nil 路径仍读进程环境）。
 - 剪贴板图像子进程已迁移：`internal/control/attachments.go` 新增 `SaveClipboardImageInRootWithEnv(root, processEnv, commit...)` 与 `runClipboardToolWithEnv`；darwin `osascript`、windows `powershell`、linux `wl-paste`/`xclip` 在提供 processEnv 时使用实例环境，旧入口保留为 nil 回退。桌面端新增 `workspaceSecretsProcessEnv(root)` 供终端与四处剪贴板粘贴调用复用。测试 `TestClipboardToolUsesInstanceEnv` 与 desktop 相关定向测试通过。
 - 宿主秘密路径实例化（首批）：`secrets.Policy` 新增 `HostSecretPaths`、`AddHostSecretPaths`、`HostSecretPath`、`HostSecretTree`（先查实例路径，再回退全局登记表以保留桌面团队密钥路径）；`host_paths.go` 抽出无锁匹配辅助；`confineReadWithPolicy` 与 `grepTool` 的路径/树检查改为读取实例策略；`boot.Build` 将 `home/bot-channels` 加入实例策略。测试 `TestInstancePolicyHostSecretPathsAreScoped` 通过（策略 A 保护自身 bot 路径，策略 B 不继承）。
-- 仍待迁移：`botcredentials.Install` 与 `RuntimeForbidReadRoots` 仍向全局登记表写入 bot 路径（桌面团队密钥路径注册也仍为全局）；`internal/sandbox` 的 shell/可执行探测子进程仍走全局环境；`confineRead` 旧公共包装仍读全局开关。
+- Bot 凭证命名空间实例化：`internal/botcredentials` 新增 `InstallWithPolicy(dir, policy)`（不写全局登记表，改为 `policy.AddHostSecretPaths(dir)`；nil 保留旧全局注册）；`boot.Build` 在开头创建实例策略并以 `InstallWithPolicy` 安装 bot 命名空间，配置加载后填充策略字段。测试 `TestInstallWithPolicyDoesNotMutateGlobalHostPaths` 通过。
+- 仍待迁移：`RuntimeForbidReadRoots` 仍向全局登记表写入 bot 路径（桌面团队密钥路径注册也仍为全局）；`internal/sandbox` 的 shell/可执行探测子进程仍走全局环境；`confineRead` 旧公共包装仍读全局开关。
 
 ## 已完成：环境读取注入（SHELL）
 

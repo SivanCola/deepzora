@@ -242,7 +242,8 @@ type Options struct {
 // assembled. The returned controller owns plugin subprocesses; call Close
 // (via Controller.Close) to release them.
 func build(ctx context.Context, opts Options) (*BuildResult, error) {
-	releaseCredentials := botcredentials.Install(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
+	secretPolicy := &secrets.Policy{}
+	releaseCredentials := botcredentials.InstallWithPolicy(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"), secretPolicy)
 	credentialsOwned := false
 	defer func() {
 		if !credentialsOwned {
@@ -686,7 +687,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		enabledBuiltins = append([]string(nil), opts.BuiltinTools.Enabled...)
 		explicitEmptyBuiltins = len(enabledBuiltins) == 0
 	}
-	secretPolicy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	secretPolicy.FilterSubprocessEnv = cfg.Secrets.FilterSubprocessEnv
+	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
+	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNames()...)
 	secretPolicy.AddHostSecretPaths(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
 	readPathResolver := builtin.NewPathResolver()
 	sessionTemp, persistentShell := sessionManagers(opts)

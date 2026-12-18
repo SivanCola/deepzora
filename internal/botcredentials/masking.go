@@ -36,6 +36,22 @@ func credentialValues(entries []credential) []secrets.Labeled {
 // every masking boundary so another app process's edits are observed too.
 func Install(dir string) func() {
 	secrets.RegisterHostSecretPath(dir)
+	return install(dir)
+}
+
+// InstallWithPolicy attaches the credential namespace to an instance secrets
+// policy instead of mutating the process-wide host secret path registry.
+// A nil policy keeps the legacy global registration.
+func InstallWithPolicy(dir string, policy *secrets.Policy) func() {
+	if policy != nil {
+		policy.AddHostSecretPaths(dir)
+	} else {
+		secrets.RegisterHostSecretPath(dir)
+	}
+	return install(dir)
+}
+
+func install(dir string) func() {
 	secretWatches.Lock()
 	defer secretWatches.Unlock()
 	if secretWatches.refs == nil {
