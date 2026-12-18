@@ -48,7 +48,7 @@ func (a *App) sessionOpenBootOptions(
 		StatsSource:             "desktop",
 		TaskStore:               a.taskStore(),
 		OnConfigLoadWarnings:    a.configLoadWarningsHandler(),
-		Sink:                    a.desktopControllerSink(snap.sink, cfg.Notifications),
+		Sink:                    a.desktopControllerSinkForConfig(snap.sink, cfg),
 		WorkspaceRoot:           root,
 		SessionDir:              sessionDirForSnapshot(snap),
 		SessionService:          service,

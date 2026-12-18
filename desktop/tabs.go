@@ -4,6 +4,10 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
 	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/billing"
@@ -16,12 +20,9 @@ import (
 	"github.com/SivanCola/deepzora/internal/fileutil"
 	"github.com/SivanCola/deepzora/internal/notify"
 	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/session"
 	"github.com/SivanCola/deepzora/internal/sessiontitle"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
 	"log/slog"
 	"maps"
 	"os"
@@ -2519,6 +2520,20 @@ func (a *App) desktopNotificationSender() notify.Sender {
 	return a.notificationSender
 }
 
+// desktopControllerSinkForConfig builds a notification sink whose platform
+// sender uses the workspace configuration's secrets policy instead of the
+// process-global environment. Tests can still inject a.notificationSender.
+func (a *App) desktopControllerSinkForConfig(inner event.Sink, cfg *config.Config) event.Sink {
+	if cfg == nil || !cfg.Notifications.Enabled {
+		return inner
+	}
+	if a != nil && a.notificationSender != nil {
+		return notify.NewSink(inner, a.notificationSender, cfg.Notifications)
+	}
+	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	return notify.NewSink(inner, notify.NewPlatformSenderWithEnv(policy.ProcessEnv), cfg.Notifications)
+}
+
 func (a *App) desktopControllerSink(inner event.Sink, cfg config.NotificationsConfig) event.Sink {
 	if !cfg.Enabled {
 		return inner
@@ -2699,7 +2714,7 @@ func (a *App) buildTabControllerWithContextCore(tab *WorkspaceTab, loadedSession
 	// resurrecting removed tools on the shared host.
 	extensionGen := a.currentExtensionGeneration()
 	sharedHost := a.acquireSharedHost(rootKey)
-	sink := a.desktopControllerSink(buildSink, cfg.Notifications)
+	sink := a.desktopControllerSinkForConfig(buildSink, cfg)
 	booted := a.bootTabControllerWithModelFallback(buildCtx, tab, cfg, sharedHost, boot.Options{
 		Model:                model,
 		RequireKey:           false,
