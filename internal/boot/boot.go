@@ -266,6 +266,10 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if err != nil {
 		return nil, err
 	}
+	secretPolicy.FilterSubprocessEnv = cfg.Secrets.FilterSubprocessEnv
+	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
+	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNames()...)
+	secretPolicy.AddHostSecretPaths(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
 	liveSettings := newLiveRuntimeSettings(cfg.Agent.CompactRatio)
 	handleConfigLoadWarnings(opts, cfg)
 	if err := preflightRoleReasoning(cfg, opts, opts.ProviderResolver, false); err != nil {
@@ -519,7 +523,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	shell := sandbox.ResolveShell(cfg.Tools.Shell.Prefer, cfg.Tools.Shell.Path, stderr)
+	shell := sandbox.ResolveShellWithEnv(cfg.Tools.Shell.Prefer, cfg.Tools.Shell.Path, stderr, secretPolicy.ProcessEnv)
 
 	preset, err := resolveAgentPreset(ctx, root, opts, sink)
 	if err != nil {
@@ -687,10 +691,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		enabledBuiltins = append([]string(nil), opts.BuiltinTools.Enabled...)
 		explicitEmptyBuiltins = len(enabledBuiltins) == 0
 	}
-	secretPolicy.FilterSubprocessEnv = cfg.Secrets.FilterSubprocessEnv
-	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
-	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNames()...)
-	secretPolicy.AddHostSecretPaths(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
 	readPathResolver := builtin.NewPathResolver()
 	sessionTemp, persistentShell := sessionManagers(opts)
 	// Register the full built-in inventory for use_capability dispatch. The

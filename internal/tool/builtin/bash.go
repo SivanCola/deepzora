@@ -151,6 +151,9 @@ func (b bash) resolved() sandbox.Shell {
 	if b.sb.Shell.Path != "" {
 		return b.sb.Shell
 	}
+	if b.secretPolicy != nil {
+		return sandbox.ResolveShellWithEnv("", "", nil, b.secretPolicy.ProcessEnv)
+	}
 	return sandbox.ResolveShell("", "", nil)
 }
 

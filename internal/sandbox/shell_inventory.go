@@ -182,6 +182,10 @@ func shellInventoryKey(goos, prefer, configPath string) string {
 // the standard install roots. Auto selection prefers native PowerShell; this
 // ordering applies when Bash is explicitly requested.
 func buildShellSnapshot(goos, prefer, configPath string) *shellSnapshot {
+	return buildShellSnapshotWithEnv(goos, prefer, configPath, nil)
+}
+
+func buildShellSnapshotWithEnv(goos, prefer, configPath string, processEnv func() []string) *shellSnapshot {
 	snap := &shellSnapshot{
 		key:          shellInventoryKey(goos, prefer, configPath),
 		builtAt:      time.Now(),
@@ -193,7 +197,7 @@ func buildShellSnapshot(goos, prefer, configPath string) *shellSnapshot {
 		isWSL:        isWindowsWSLBash,
 		gitPreflight: gitCandidatePreflight,
 		gitProbe:     probeGit,
-		probeFunc:    probeBash,
+		probeFunc:    probeBashWithEnv(processEnv),
 		sources:      map[string]string{},
 		probeCache:   map[string]bool{},
 	}

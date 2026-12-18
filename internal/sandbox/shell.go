@@ -78,6 +78,17 @@ func ResolveShell(prefer, path string, warn io.Writer) Shell {
 	return resolveShell(prefer, path, warn, snap.goos, snap.lookPath, snap.exists, snap.bashCands, snap.psCands, snap.probe, snap.isWSL)
 }
 
+// ResolveShellWithEnv resolves the shell without using the process-wide
+// inventory cache, probing candidates with processEnv when non-nil so an engine
+// instance's secrets policy does not leak into probe subprocesses.
+func ResolveShellWithEnv(prefer, path string, warn io.Writer, processEnv func() []string) Shell {
+	if processEnv == nil {
+		return ResolveShell(prefer, path, warn)
+	}
+	snap := buildShellSnapshotWithEnv(runtime.GOOS, prefer, path, processEnv)
+	return resolveShell(prefer, path, warn, snap.goos, snap.lookPath, snap.exists, snap.bashCands, snap.psCands, snap.probe, snap.isWSL)
+}
+
 // ResolveExplicitBash preserves the dialect of user-authored POSIX hooks.
 // Agent interpreter policy must not reinterpret an explicit hook command.
 func ResolveExplicitBash(path string) (Shell, bool) {
@@ -266,11 +277,15 @@ func isWindowsWSLBashPath(path, windowsRoot string) bool {
 // Windows ships a bash.exe launcher stub in %SystemRoot% that opens the WSL
 // install prompt instead of running anything, so confirm bash actually works
 // before trusting it. Timeout-bounded in case the stub blocks on that prompt.
-func probeBash(path string) bool {
-	if runtime.GOOS != "windows" {
-		return true
+func probeBash(path string) bool { return probeBashWithEnv(nil)(path) }
+
+func probeBashWithEnv(processEnv func() []string) func(string) bool {
+	return func(path string) bool {
+		if runtime.GOOS != "windows" {
+			return true
+		}
+		return probeExecutableWithEnv(path, processEnv, "-c", "true")
 	}
-	return probeExecutable(path, "-c", "true")
 }
 
 // executableProbeTimeout must outlast a cold start: the first launch of MSYS
@@ -279,10 +294,18 @@ func probeBash(path string) bool {
 const executableProbeTimeout = 15 * time.Second
 
 func probeExecutable(path string, args ...string) bool {
+	return probeExecutableWithEnv(path, nil, args...)
+}
+
+func probeExecutableWithEnv(path string, processEnv func() []string, args ...string) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), executableProbeTimeout)
 	defer cancel()
 	cmd := proc.CommandContext(ctx, path, args...)
-	cmd.Env = secrets.ProcessEnv()
+	env := secrets.ProcessEnv()
+	if processEnv != nil {
+		env = processEnv()
+	}
+	cmd.Env = env
 	proc.HideWindow(cmd)
 	return cmd.Run() == nil
 }

@@ -33,7 +33,8 @@
 - 宿主秘密路径实例化（首批）：`secrets.Policy` 新增 `HostSecretPaths`、`AddHostSecretPaths`、`HostSecretPath`、`HostSecretTree`（先查实例路径，再回退全局登记表以保留桌面团队密钥路径）；`host_paths.go` 抽出无锁匹配辅助；`confineReadWithPolicy` 与 `grepTool` 的路径/树检查改为读取实例策略；`boot.Build` 将 `home/bot-channels` 加入实例策略。测试 `TestInstancePolicyHostSecretPathsAreScoped` 通过（策略 A 保护自身 bot 路径，策略 B 不继承）。
 - Bot 凭证命名空间实例化：`internal/botcredentials` 新增 `InstallWithPolicy(dir, policy)`（不写全局登记表，改为 `policy.AddHostSecretPaths(dir)`；nil 保留旧全局注册）；`boot.Build` 在开头创建实例策略并以 `InstallWithPolicy` 安装 bot 命名空间，配置加载后填充策略字段。测试 `TestInstallWithPolicyDoesNotMutateGlobalHostPaths` 通过。
 - Boot 禁止读取根实例化：`internal/boot/boot.go` 新增 `runtimeForbidReadRootsForInstance(cfg, root, goos, policy)`；`boot.Build` 改用它，使用实例策略的 `HostSecretPaths`（含 bot-channels）计算禁止读取根，不再经由该路径写全局 bot 登记表；公共 `RuntimeForbidReadRoots` 仍保留旧全局注册以兼容其他工具装配器。测试 `TestForbidReadRootsUsesInstancePolicyWithoutGlobalBotRegistration` 通过。
-- 仍待迁移：`RuntimeForbidReadRoots` 公共入口与桌面团队密钥路径注册仍写全局登记表；`internal/sandbox` 的 shell/可执行探测子进程仍走全局环境；`confineRead` 旧公共包装仍读全局开关。
+- Sandbox shell 探测已迁移（Windows PowerShell 候选探测仍走全局变量）：`internal/sandbox` 新增 `ResolveShellWithEnv(prefer, path, warn, processEnv)`、`buildShellSnapshotWithEnv` 与 `probeBashWithEnv`、`probeExecutableWithEnv`；`boot.Build` 用实例 `secretPolicy.ProcessEnv` 解析 shell（策略字段已前移到配置加载后）；`bash.resolved()` 在持有实例策略时使用 `ResolveShellWithEnv`。测试 `TestProbeExecutableWithEnvUsesInstancePolicy` 通过。
+- 仍待迁移：`RuntimeForbidReadRoots` 公共入口与桌面团队密钥路径注册仍写全局登记表；Windows PowerShell/launchProbes 探测仍调用全局 `probePowerShell`；`confineRead` 旧公共包装仍读全局开关。
 
 ## 已完成：环境读取注入（SHELL）
 
