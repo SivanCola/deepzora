@@ -35,3 +35,4 @@
 - WP-08：`b20783e13`
 - WP-09 预装编程与可选官方模块：`c2ecb04d4`（详见 `docs/plans/deepzora-refactor/wp-09/README.md`）
 - WP-10 可移植插件示例：`c2d2ac1d7`（详见 `docs/plans/deepzora-refactor/wp-10/README.md`）
+- WP-11 起步：`3ab391fca`（Rust 宿主契约生成与事件回放种子，详见 `docs/plans/deepzora-refactor/wp-11/README.md`）
