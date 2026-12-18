@@ -1,0 +1,41 @@
+{
+  "scenario": "WP-14-workbench-web-build",
+  "commit": "fbef9885b",
+  "platform": "macOS arm64 (aarch64-apple-darwin)",
+  "buildCommand": "cd desktop-rust && PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-workbench-ui --size --out target/wp-14-web-release",
+  "buildResult": "exit 0, 20 s, wasm-opt unavailable (skipped -Oz pass)",
+  "artifacts": {
+    "app_bg.wasm": {
+      "bytes": 18754543,
+      "sha256": "a2de04215e48a8e48720a464ddd3fd52a092a6549a5730b52000a54f716ee421",
+      "gzipBytes": 7194803
+    },
+    "app.js": {
+      "bytes": 129747,
+      "sha256": "e2a00598506b1557c3250c61ea666ab4d8b571f3435897f8c728822a343feae6"
+    },
+    "index.html": {
+      "bytes": 920,
+      "sha256": "01eb1512e6f9d497e43c61349c6b48aba9a84747bb21acaba2abea773d512fab"
+    },
+    "assets.json": {
+      "bytes": 5540,
+      "sha256": "72f0df46ece42e5312cbb9ff1fd6960118d0c1847f7fffbaebbe2fce941287a6"
+    },
+    "spell.06bf3b3954bf.wasm": {
+      "bytes": 201919,
+      "sha256": "06bf3b3954bfc3e1cb9c308fe35df6369350efb4cb5e8cd3503945ac247a36bf"
+    },
+    "screenshot": {
+      "path": "docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
+      "bytes": 59403
+    }
+  },
+  "smokeCommand": "python3 scripts/verify-wp14-workbench-web.py --evidence docs/plans/deepzora-refactor/wp-14/evidence/web-smoke --screenshot docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
+  "smokePassed": true,
+  "notes": [
+    "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads in headless Chromium with CPU fallback.",
+    "This is WP-14 groundwork only; WP-13 has not completed and local WebSocket service/auth/single-page control integration is not implemented.",
+    "The built dist stays under ignored desktop-rust/target and is not committed."
+  ]
+}
