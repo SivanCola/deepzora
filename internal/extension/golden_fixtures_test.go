@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension"
 )
 
 func fixturesDir(t *testing.T) string {

@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // wholeWorkspaceDelegate stands in for run_skill/task at depth 0: its Execute

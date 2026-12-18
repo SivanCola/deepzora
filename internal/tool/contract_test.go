@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
-	_ "deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestBuiltinToolContractDocumentation(t *testing.T) {

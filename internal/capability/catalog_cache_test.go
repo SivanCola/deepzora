@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func boolPtr(b bool) *bool { return &b }

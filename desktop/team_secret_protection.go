@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/secrets"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 type teamKeyHost interface {

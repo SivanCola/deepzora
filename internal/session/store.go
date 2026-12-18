@@ -22,10 +22,10 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/filelock"
-	"deepzora/internal/fileutil"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 const (

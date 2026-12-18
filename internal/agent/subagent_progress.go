@@ -8,7 +8,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // Sub-agent progress previews. A tracker per child run converts the child's

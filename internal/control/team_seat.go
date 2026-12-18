@@ -5,9 +5,9 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/hostframe"
-	"deepzora/internal/team"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/hostframe"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // TeamSeat is a host-owned binding, never selected by model arguments.

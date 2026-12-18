@@ -1,12 +1,12 @@
 package boot
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/jobs"
-	"deepzora/internal/session"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 	"fmt"
 	"time"
 )

@@ -17,9 +17,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/filelock"
-	"deepzora/internal/fileutil"
-	"deepzora/internal/workspaceid"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/workspaceid"
 )
 
 // A project file can name programs the host runs: hooks, language servers,

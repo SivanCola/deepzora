@@ -7,8 +7,8 @@ import (
 	"io"
 	"sort"
 
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // WriteColdSessionDiagnostics serializes the durable evidence of a fixed

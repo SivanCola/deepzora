@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"slices"
 
-	"deepzora/internal/config"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // The caller owns the roster revision, writer lease and secret book lock.

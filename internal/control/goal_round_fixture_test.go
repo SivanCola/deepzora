@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // Round-count semantics must not depend on hundreds of host fsync latencies.

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // AgentPresetList includes definitions and diagnostics from the same workspace

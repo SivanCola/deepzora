@@ -2,7 +2,7 @@ package responses
 
 import (
 	"context"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"encoding/json"
 )
 

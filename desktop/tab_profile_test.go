@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func testTab(id, root string) *WorkspaceTab {

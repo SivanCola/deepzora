@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/diff"
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/diff"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 type gitStatusEntry struct {

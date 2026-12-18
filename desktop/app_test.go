@@ -12,17 +12,17 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/history"
-	"deepzora/internal/plugin"
-	"deepzora/internal/session"
-	"deepzora/internal/stats"
-	"deepzora/internal/taskcatalog"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/taskcatalog"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type todoMetaController struct {

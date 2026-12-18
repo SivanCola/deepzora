@@ -1,6 +1,6 @@
 package main
 
-import service "deepzora/desktop"
+import service "github.com/SivanCola/deepzora/desktop"
 
 var (
 	version       = "dev"

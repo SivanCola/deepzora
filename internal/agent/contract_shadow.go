@@ -1,8 +1,8 @@
 package agent
 
 import (
-	"deepzora/internal/completion"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/completion"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // emitTurnShadows records end-of-turn facts without a quality decision.

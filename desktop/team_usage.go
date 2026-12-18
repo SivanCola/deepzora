@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/stats"
 	"errors"
 	"slices"
 	"time"

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // maxReceiptGapLines bounds the card. A receipt long enough to scroll is a

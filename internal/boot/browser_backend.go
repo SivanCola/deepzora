@@ -3,9 +3,9 @@ package boot
 import (
 	"time"
 
-	"deepzora/internal/browser"
-	"deepzora/internal/browser/cdp"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser/cdp"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // browserLaunchTimeout bounds the first attach: a browser that has not shown a

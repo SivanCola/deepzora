@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func TestBootstrapGivesAnEmptyTeamOneMainAgent(t *testing.T) {

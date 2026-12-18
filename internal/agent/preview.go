@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // TransientUserBlockTags names every block the host prepends to a user turn as

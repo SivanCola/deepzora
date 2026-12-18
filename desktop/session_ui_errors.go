@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
 	"errors"
 )
 

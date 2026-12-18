@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // responseFormatContextKey carries a per-turn structured-output request through

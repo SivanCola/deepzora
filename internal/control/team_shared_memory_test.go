@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestSharedMemoryAlwaysAsksFreshAndFencesRosterChanges(t *testing.T) {

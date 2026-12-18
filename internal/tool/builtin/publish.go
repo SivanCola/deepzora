@@ -8,8 +8,8 @@ import (
 	"io"
 	"os"
 
-	"deepzora/internal/fileops"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/fileops"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ErrFileChanged is returned when a structured write tool re-reads the target

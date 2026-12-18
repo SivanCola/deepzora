@@ -12,8 +12,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/diff"
-	fileenc "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/diff"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 func write(t *testing.T, p, s string) {

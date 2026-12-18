@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // A fresh CLI/ACP process must protect Desktop's store without any Desktop

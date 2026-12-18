@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 func TestComposeChildTaskPromptUsesFactsPack(t *testing.T) {

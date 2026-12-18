@@ -11,15 +11,15 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/desktop/internal/browserops"
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/internal/config"
-	"deepzora/internal/historywork"
-	"deepzora/internal/notify"
-	"deepzora/internal/repair"
-	"deepzora/internal/session"
-	"deepzora/internal/skill/skillwatch"
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/desktop/internal/browserops"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/historywork"
+	"github.com/SivanCola/deepzora/internal/notify"
+	"github.com/SivanCola/deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 // eventChannel is the host event name the frontend subscribes to for the

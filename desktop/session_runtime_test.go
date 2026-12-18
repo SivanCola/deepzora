@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
-	"deepzora/internal/subagentpersist"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestCleanupStaleRunningWithCurrentParentWriter(t *testing.T) {

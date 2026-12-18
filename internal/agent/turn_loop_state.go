@@ -4,7 +4,7 @@ import (
 	"sort"
 	"sync"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // turnLoopState groups per-turn loop-guard maps so parallel tool goroutines

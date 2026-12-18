@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // resolveRegistryTool binds a registry tool by name for use_capability call.

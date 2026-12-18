@@ -7,12 +7,12 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/memory"
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 const teamReviewDelay = 2 * time.Second

@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 type runningQueueController struct {

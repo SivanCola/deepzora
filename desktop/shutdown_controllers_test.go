@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func TestShutdownJoinsControllersOutsideRuntimeGates(t *testing.T) {

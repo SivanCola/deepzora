@@ -9,7 +9,7 @@ import (
 
 	"strings"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 func (s *Store) Create(name string, scope Scope) (string, error) {

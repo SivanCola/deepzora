@@ -2,11 +2,11 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/agent"
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
 	"encoding/json"
 	"os"
 	"path/filepath"

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Compatible Anthropic gateways often omit message_stop after message_delta

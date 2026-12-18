@@ -4,9 +4,9 @@ import (
 	"log/slog"
 	"slices"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 func (c *Controller) updateTurnLedgerTranscript(ledger *turnevent.Ledger) *provider.ReadCompletion {

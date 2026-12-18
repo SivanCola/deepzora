@@ -2,7 +2,7 @@ package boot
 
 import (
 	"context"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 	"io"
 	"testing"
 )

@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/boot"
 )
 
 func TestTeamAgentCopiesSelectedProjectPresetIntoIndependentDirectory(t *testing.T) {

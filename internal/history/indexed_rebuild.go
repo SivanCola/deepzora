@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
 )
 
 // RebuildSharedCatalog closes the process-local reader, atomically replaces the

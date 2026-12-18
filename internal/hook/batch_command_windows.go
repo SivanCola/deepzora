@@ -6,7 +6,7 @@ import (
 	"context"
 	"os/exec"
 
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 func windowsBatchCommand(ctx context.Context, command string) (*exec.Cmd, bool) {

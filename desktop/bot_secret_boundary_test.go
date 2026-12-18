@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/desktop/internal/botchannels"
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestBotCredentialsProtectFilesAndProjectProviderAndEventBoundaries(t *testing.T) {

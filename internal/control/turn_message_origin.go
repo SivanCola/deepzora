@@ -3,8 +3,8 @@ package control
 import (
 	"context"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func withTurnInputOrigin(ctx context.Context, synthetic bool) context.Context {

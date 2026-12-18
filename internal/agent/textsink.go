@@ -6,10 +6,10 @@ import (
 	"io"
 	"strings"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // TextSink renders a turn's event stream to ANSI text on an io.Writer. It is

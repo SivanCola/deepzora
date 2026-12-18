@@ -3,7 +3,7 @@ package evidence
 import (
 	"encoding/json"
 
-	"deepzora/internal/shellsafe"
+	"github.com/SivanCola/deepzora/internal/shellsafe"
 )
 
 // ToolEffects projects shell effects onto policy and evidence boundaries.

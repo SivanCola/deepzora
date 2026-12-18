@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 var errTabsSnapshotChanged = errors.New("desktop tabs changed during startup reconciliation")

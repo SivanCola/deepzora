@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/uihub"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/uihub"
 )
 
 func extStatusEvent(severity string) event.Event {

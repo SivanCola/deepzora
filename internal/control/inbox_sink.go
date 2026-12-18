@@ -1,9 +1,9 @@
 package control
 
 import (
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // inboxEventSink observes unapplied-steer events and forwards optional inbox

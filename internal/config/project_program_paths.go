@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // newSingleProgram digests a single program path with the binary's content, so

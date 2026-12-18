@@ -6,11 +6,11 @@ import (
 	"math"
 	"sync/atomic"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Only a threshold is shared, never the mutable config snapshot. Foreground

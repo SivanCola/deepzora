@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"slices"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/attachment"
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // imageReadError distinguishes local attachment loss from upload/auth failures.

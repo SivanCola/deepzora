@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // Constraints are explicit user or host limits. They never encode task

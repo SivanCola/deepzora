@@ -10,10 +10,10 @@ import (
 	"sort"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 const terminationFlushTimeout = 15 * time.Second

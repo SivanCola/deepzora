@@ -3,7 +3,7 @@ package boot
 import (
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type modalityProvider struct {

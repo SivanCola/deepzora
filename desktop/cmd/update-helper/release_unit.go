@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 // stagedWindowsPayloadMembers binds each named staged file to its signed

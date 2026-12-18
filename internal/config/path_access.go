@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 // resolveConfigAccessPath resolves a config file symlink before any content is

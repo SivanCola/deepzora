@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Chunked session recovery summarizes an over-length transcript in

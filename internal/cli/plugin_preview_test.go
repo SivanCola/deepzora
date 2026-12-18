@@ -1,7 +1,7 @@
 package cli
 
 import (
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 	"encoding/json"
 	"path/filepath"
 	"strings"

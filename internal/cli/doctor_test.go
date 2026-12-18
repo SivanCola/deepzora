@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/i18n"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestDoctorCommandPrintsJSON(t *testing.T) {

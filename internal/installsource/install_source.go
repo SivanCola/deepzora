@@ -15,10 +15,10 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // MCPConnectResult is what the ConnectMCP callback returns. Disconnect is

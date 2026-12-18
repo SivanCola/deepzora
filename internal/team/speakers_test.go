@@ -3,7 +3,7 @@ package team
 import (
 	"testing"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func members(slots []teamroster.Slot) []string {

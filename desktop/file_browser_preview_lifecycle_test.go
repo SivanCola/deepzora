@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 func filePreviewLifecycleFixture(t *testing.T) (*App, *WorkspaceTab, FileBrowserPreviewRequest) {

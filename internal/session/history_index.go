@@ -11,10 +11,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 func (q *Query) prepareHistoryIndex(ctx context.Context, ref SessionRef) (*FilesystemPersistence, string, error) {

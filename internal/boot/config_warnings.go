@@ -1,7 +1,7 @@
 package boot
 
 import (
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func handleConfigLoadWarnings(opts Options, cfg *config.Config) bool {

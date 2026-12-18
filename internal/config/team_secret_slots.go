@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 var teamSecretSlotName = regexp.MustCompile(`^t[spm]-[0-9a-f]{32}$`)

@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // baseConfig is the -c override set every invocation carries.

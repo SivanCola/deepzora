@@ -5,7 +5,7 @@ package winaclresidue
 import (
 	"bytes"
 	"context"
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 	"fmt"
 	"os"
 	"path/filepath"

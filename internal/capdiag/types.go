@@ -6,8 +6,8 @@ package capdiag
 import (
 	"time"
 
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // SchemaVersion is the JSON report version. Bump only on breaking shape changes.

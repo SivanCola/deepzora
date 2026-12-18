@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 const (

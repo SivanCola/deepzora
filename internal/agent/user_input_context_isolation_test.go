@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/jobs"
-	"deepzora/internal/runtimepolicy"
-	"deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
 )
 
 // CodeQL's generic context model propagates the raw input through any Value

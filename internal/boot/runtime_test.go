@@ -3,7 +3,7 @@ package boot
 import (
 	"bytes"
 	"context"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 	"errors"
 	"os"
 	"path/filepath"
@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestBuildRuntimeDisablesImplicitSkillInvocation(t *testing.T) {

@@ -2,11 +2,11 @@ package control
 
 import (
 	"crypto/sha256"
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 	"encoding/hex"
 	"encoding/json"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type ToolRecoverySnapshot struct {

@@ -3,7 +3,7 @@ package anthropic
 import (
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func (c *client) requiresReceivedReasoning(m provider.Message) bool {

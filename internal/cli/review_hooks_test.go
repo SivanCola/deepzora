@@ -13,9 +13,9 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/hook"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const reviewHookProbeKind = "cli-review-hook-probe"

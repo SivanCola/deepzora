@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/hostframe"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/hostframe"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // TagGroupTurn is the block that hands a member its turn in a group.

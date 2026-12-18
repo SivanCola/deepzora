@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
 )
 
 func TestRebuildReusesSessionTempManager(t *testing.T) {

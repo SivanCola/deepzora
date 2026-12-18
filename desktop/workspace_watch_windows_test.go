@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 const workspaceGitCreateNoWindow = 0x08000000

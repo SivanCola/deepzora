@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/identitylock"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestTryExportColdRetainsSourceAndDoesNotWaitForOwner(t *testing.T) {

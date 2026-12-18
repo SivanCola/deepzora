@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func TestInboxQueueFullBodySavePreservesEnvelopeAndSession(t *testing.T) {

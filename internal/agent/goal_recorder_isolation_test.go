@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/provider"
-	"deepzora/internal/testutil"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type childIsolationGoalOwner struct{ updates int }

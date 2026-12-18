@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/history"
-	"deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
 )
 
 func TestPurgeRetiresSearchSourcesIncludingChildrenImmediately(t *testing.T) {

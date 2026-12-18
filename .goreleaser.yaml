@@ -17,7 +17,7 @@ builds:
     ldflags:
       # Inject version identity for `deepzora version --verbose/--json` (Integration D/E).
       # buildTimeUTC is the goreleaser run time (UTC), not vcs.time.
-      - -s -w -X main.version={{ .Tag }} -X main.gitCommit={{ .ShortCommit }} -X main.buildTimeUTC={{ .Date }} -X deepzora/internal/productdocs.linkedVersion={{ .Tag }} -X deepzora/internal/productdocs.linkedRevision={{ .Commit }}
+      - -s -w -X main.version={{ .Tag }} -X main.gitCommit={{ .ShortCommit }} -X main.buildTimeUTC={{ .Date }} -X github.com/SivanCola/deepzora/internal/productdocs.linkedVersion={{ .Tag }} -X github.com/SivanCola/deepzora/internal/productdocs.linkedRevision={{ .Commit }}
     goos: [darwin, linux, windows]
     goarch: [amd64, arm64]
 

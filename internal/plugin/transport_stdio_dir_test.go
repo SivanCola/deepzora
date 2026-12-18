@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
 )
 
 // TestNewStdioTransportDirExplicit verifies that explicit Spec.Dir takes

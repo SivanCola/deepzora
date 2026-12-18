@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
 )
 
 // The disposable index starts with the complete current schema. It never

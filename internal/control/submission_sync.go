@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/jobs"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // RunTurn executes one foreground turn synchronously through the same lifecycle

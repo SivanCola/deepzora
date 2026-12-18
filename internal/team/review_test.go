@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 func reviewStore(t *testing.T, facts ...memory.Memory) memory.Store {

@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"slices"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/transcript"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 // Transcript is owned by the runtime, not a replaceable controller. The

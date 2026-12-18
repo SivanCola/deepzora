@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type historyTool struct {

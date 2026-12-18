@@ -12,11 +12,11 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/desktop/internal/botchannels"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/filelock"
 )
 
 type BotConnectionInput struct {

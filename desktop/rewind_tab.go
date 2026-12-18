@@ -3,7 +3,7 @@ package service
 import (
 	"strings"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // CommitRewindForTab executes prepare (if planID empty) then commit immediately.

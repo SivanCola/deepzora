@@ -15,10 +15,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/desktop/internal/browserops"
-	"deepzora/internal/browser"
-	"deepzora/internal/config"
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/desktop/internal/browserops"
+	"github.com/SivanCola/deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 // Shell error codes for host/browser.* replies; anything else is transport

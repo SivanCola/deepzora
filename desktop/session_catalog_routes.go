@@ -5,10 +5,10 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/config"
-	"deepzora/internal/session"
-	"deepzora/internal/tool/sessiontool"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool/sessiontool"
 )
 
 func sessionRoute(id string) string {

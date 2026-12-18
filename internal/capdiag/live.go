@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 func lookPath(cmd string) (string, error) {

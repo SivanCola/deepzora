@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const (

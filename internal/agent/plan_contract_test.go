@@ -2,10 +2,10 @@ package agent
 
 import (
 	"context"
-	"deepzora/internal/event"
-	"deepzora/internal/plancontract"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/plancontract"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 	"reflect"
 	"testing"
 )

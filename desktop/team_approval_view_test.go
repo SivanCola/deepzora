@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 type pendingTeamReview struct {

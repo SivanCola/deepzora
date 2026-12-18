@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 func (a *App) Effort() EffortInfo {

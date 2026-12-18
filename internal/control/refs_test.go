@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 func TestResolveRefsInjectsOnlyNewNestedInstructionsOnce(t *testing.T) {

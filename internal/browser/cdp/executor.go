@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 const (

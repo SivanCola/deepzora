@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/filelock"
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 type Mode = filelock.Mode

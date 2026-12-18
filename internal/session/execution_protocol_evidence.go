@@ -3,7 +3,7 @@ package session
 import (
 	"encoding/json"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Only the latest local protocol incident can authorize a manual retry. Keep

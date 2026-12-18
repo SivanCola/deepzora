@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/desktop/internal/botchannels"
+	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
 )
 
 func (a *App) SaveBotConnection(input BotConnectionInput) error {

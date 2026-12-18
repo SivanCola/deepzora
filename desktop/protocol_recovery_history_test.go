@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"encoding/json"
 	"strings"
 	"testing"

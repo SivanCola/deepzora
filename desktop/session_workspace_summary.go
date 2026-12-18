@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/session"
+import "github.com/SivanCola/deepzora/internal/session"
 
 type WorkspaceSessionSummary struct {
 	Ref             session.SessionRef `json:"ref"`

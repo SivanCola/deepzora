@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 func renderModels(width int, refs []string, active string) string {

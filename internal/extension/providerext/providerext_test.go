@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // fakeClient implements ProviderClient with programmable behavior; streams are

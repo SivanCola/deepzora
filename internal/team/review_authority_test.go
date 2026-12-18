@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 func TestMemoryReviewPreservesConcurrentEdits(t *testing.T) {

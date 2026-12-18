@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/frontmatter"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/frontmatter"
 )
 
 // Store is the scoped auto-memory store: project and global directories of

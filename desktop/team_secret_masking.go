@@ -1,9 +1,9 @@
 package service
 
 import (
-	"deepzora/internal/secrets"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 	"path/filepath"
 )
 

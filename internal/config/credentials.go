@@ -11,7 +11,7 @@ import (
 
 	"github.com/joho/godotenv"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 const (

@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestProtocolRecoveryACPRejectsMissingAndUnsupportedToken(t *testing.T) {

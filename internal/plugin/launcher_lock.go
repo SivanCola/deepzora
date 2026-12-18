@@ -14,10 +14,10 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/mcplaunch"
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 type launcherLocator struct {

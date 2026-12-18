@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func chunksOf(t *testing.T, events ...string) []provider.Chunk {

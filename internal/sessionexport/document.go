@@ -17,11 +17,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/attachment"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 type Item map[string]any

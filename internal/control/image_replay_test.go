@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestHistoricalImageLossDoesNotBlockTextOrHealthyImages(t *testing.T) {

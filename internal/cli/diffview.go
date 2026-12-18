@@ -15,8 +15,8 @@ import (
 	"github.com/alecthomas/chroma/v2/styles"
 	"github.com/charmbracelet/x/ansi"
 
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 const tabWidth = 4

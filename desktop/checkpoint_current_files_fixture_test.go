@@ -7,14 +7,14 @@ import (
 	"strconv"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // Capture actual current-runtime mutation receipts; no old checkpoint sidecar

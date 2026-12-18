@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
 )
 
 // rpcNativeHost implements nativeHost over host/* requests to the Electron

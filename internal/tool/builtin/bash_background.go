@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/jobs"
-	"deepzora/internal/proc"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/shellrun"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/shellrun"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func (b bash) startBackground(ctx context.Context, p bashParams, sh sandbox.Shell, argv []string, wrapped bool, cmdEnv []string, lease *sessiontemp.Lease, releaseLease *bool, start time.Time, ex *tool.ShellExecution) (tool.DetailedResult, error) {

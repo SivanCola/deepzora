@@ -1,7 +1,7 @@
 package persistentshell
 
 import (
-	"deepzora/internal/shellrun"
+	"github.com/SivanCola/deepzora/internal/shellrun"
 	"encoding/json"
 	"strings"
 	"testing"

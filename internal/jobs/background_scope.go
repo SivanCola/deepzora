@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 )
 
 // SessionBackgroundScope owns resources which outlive a controller generation.

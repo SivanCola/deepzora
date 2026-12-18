@@ -9,7 +9,7 @@ import (
 	"sort"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func composerBaselineMessageEvent(kind string, message provider.Message) Event {

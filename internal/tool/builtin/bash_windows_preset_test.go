@@ -5,7 +5,7 @@ package builtin
 import (
 	"testing"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // Restricted presets must not demand an OS sandbox on Windows: the platform

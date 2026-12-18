@@ -2,8 +2,8 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 type runtimeStatusSessionController struct {

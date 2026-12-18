@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ClassifyCall resolves only local metadata. Execution still rechecks the live

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // RunInboxTurn synchronously claims and executes one durable item. Bot and ACP

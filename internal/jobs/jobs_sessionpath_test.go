@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // captureSink records every event the manager emits so tests can assert that

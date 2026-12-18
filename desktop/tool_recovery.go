@@ -3,7 +3,7 @@ package service
 import (
 	"fmt"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 type toolRecoveryController interface {

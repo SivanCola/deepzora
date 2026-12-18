@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // DescriptorFromShell builds a partial ShellExecution from a resolved sandbox

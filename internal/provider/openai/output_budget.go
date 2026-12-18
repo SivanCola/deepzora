@@ -1,6 +1,6 @@
 package openai
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 // SharedWindowInputPolicy mirrors the assistant replay rule in chat message
 // conversion: these adapters send reasoning_content on every history turn that

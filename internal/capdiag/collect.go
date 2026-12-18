@@ -7,14 +7,14 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/command"
-	"deepzora/internal/config"
-	"deepzora/internal/hook"
-	"deepzora/internal/memory"
-	"deepzora/internal/plugin"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/secrets"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // Collect builds a capability diagnostics report. It never writes config,

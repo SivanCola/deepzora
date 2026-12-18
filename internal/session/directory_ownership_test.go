@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	filelock "deepzora/internal/identitylock"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 func writerProbeFixture(t *testing.T) string {

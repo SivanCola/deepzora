@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/sandbox"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 var windowsHookBash struct {

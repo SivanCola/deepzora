@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
 )
 
 type manualCreationStore interface {

@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 func TestTodoStateAllowsParallelAndOutOfOrderStatuses(t *testing.T) {

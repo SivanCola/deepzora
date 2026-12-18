@@ -22,10 +22,10 @@ import (
 	"syscall"
 	"time"
 
-	"deepzora/desktop/internal/hostrpc"
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/internal/config"
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 const (

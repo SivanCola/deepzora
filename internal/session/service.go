@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 // SessionRef is the only execution identity used by the linear session

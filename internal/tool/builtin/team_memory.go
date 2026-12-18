@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func teamMemoryTools(link *tool.TeamLink) []tool.Tool {

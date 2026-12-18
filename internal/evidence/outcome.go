@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/shellsafe"
+	"github.com/SivanCola/deepzora/internal/shellsafe"
 )
 
 // OutcomeSample decomposes one tool round's receipts by outcome: information

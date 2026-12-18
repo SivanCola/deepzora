@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strconv"
 
-	"deepzora/internal/event"
-	"deepzora/internal/mcpinteraction"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // pendingMCPInteraction is one server-initiated elicitation awaiting the user's

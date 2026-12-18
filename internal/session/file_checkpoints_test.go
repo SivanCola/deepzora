@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
 )
 
 func TestFileCheckpointsExportImportKeepsPreimagesAndTurnIdentity(t *testing.T) {

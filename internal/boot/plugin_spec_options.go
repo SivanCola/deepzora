@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
 )
 
 // PluginSpecOptions carries host runtime policy into plugin specifications.

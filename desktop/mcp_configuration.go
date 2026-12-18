@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // MCPServerInput is the drawer's "add server" form. Transport is "stdio" (Command

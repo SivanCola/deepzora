@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // showMemory reports what memory is loaded and where it lives — the TUI analog

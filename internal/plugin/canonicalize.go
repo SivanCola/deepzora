@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"sort"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // sortToolsByName returns a new slice of tools sorted alphabetically by Name().

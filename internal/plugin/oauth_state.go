@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/fileutil"
-	filelock "deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 // oauthRefreshGates prevent duplicate refresh requests from transports in the

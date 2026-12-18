@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/hook"
 )
 
 type machineHook struct {

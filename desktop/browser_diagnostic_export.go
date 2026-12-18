@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/desktop/internal/browserops"
-	"deepzora/internal/config"
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/desktop/internal/browserops"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 func browserDiagnosticScope(hostID, sessionID string) string {

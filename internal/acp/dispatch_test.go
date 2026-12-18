@@ -2,7 +2,7 @@ package acp
 
 import (
 	"context"
-	"deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permission"
 	"encoding/json"
 	"path/filepath"
 	"strings"
@@ -11,10 +11,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // fakeNotifier captures Notify calls and answers Request via an injectable hook,

@@ -11,7 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 const gitStatusTimeout = 700 * time.Millisecond

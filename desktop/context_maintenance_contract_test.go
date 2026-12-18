@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 )
 
 func TestContextMaintenanceInfoUsesOptionalCamelCaseFields(t *testing.T) {

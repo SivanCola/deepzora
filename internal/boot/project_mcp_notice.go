@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // projectMCPNoticesShown keeps the notice to once per process for each

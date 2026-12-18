@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestShutdownReleasesCachedSessionOwner(t *testing.T) {

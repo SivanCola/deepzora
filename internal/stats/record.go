@@ -26,8 +26,8 @@ import (
 	"strings"
 	"time"
 
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/usagecatalog"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/usagecatalog"
 )
 
 // dayLayout names one stats file per UTC-free local day, e.g. 2026-08-02.jsonl.

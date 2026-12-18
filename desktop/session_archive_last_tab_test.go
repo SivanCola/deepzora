@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 // Archiving the only visible session hands the surface to the empty welcome.

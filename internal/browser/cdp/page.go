@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 // worldName labels the isolated world in DevTools; page script can neither

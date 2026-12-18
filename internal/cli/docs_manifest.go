@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/productdocs"
+	"github.com/SivanCola/deepzora/internal/productdocs"
 )
 
 // docsManifestCommand is an intentionally undocumented release/diagnostic

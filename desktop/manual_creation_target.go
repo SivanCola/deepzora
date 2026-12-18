@@ -3,8 +3,8 @@ package service
 import (
 	"errors"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
 )
 
 func manualCreationTargetError(err error) error {

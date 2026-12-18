@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestInspectInvalidProjectConfigIsReadOnlyByDefault(t *testing.T) {

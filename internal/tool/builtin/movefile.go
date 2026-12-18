@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/fileops"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/fileops"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func init() { tool.RegisterBuiltin(moveFile{}) }

@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/desktoplauncher"
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/desktoplauncher"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 func TestResolveDesktopPathUsesCurrentJSON(t *testing.T) {

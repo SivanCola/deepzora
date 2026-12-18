@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type capabilityContextKey struct{}

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 func uploadRequest(tab browser.Tab, token, op string, files ...string) browser.ActRequest {

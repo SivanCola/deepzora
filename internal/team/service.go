@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // Options assembles a Service. OnChange, when set, is told after a call that

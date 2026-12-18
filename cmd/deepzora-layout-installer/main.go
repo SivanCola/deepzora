@@ -8,9 +8,9 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/desktopinstance"
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/desktopinstance"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 var version = "dev"

@@ -2,7 +2,7 @@ package session
 
 import (
 	"context"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 	"encoding/json"
 )
 

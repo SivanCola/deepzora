@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 func TestCommittedPurgeRetiresOnlyProvenDeletedCaches(t *testing.T) {

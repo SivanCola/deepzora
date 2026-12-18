@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func TestNormalizeSkillPathDirectoryLayout(t *testing.T) {

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 func installMachineTestIdentity(t *testing.T) []byte {

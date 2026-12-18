@@ -1,7 +1,7 @@
 package completion
 
 import (
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 	"testing"
 )
 

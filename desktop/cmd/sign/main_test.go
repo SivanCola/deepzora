@@ -10,8 +10,8 @@ import (
 
 	"aead.dev/minisign"
 
-	"deepzora/desktop/internal/update"
-	"deepzora/internal/releaseassets"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/internal/releaseassets"
 )
 
 func TestGenManifest(t *testing.T) {

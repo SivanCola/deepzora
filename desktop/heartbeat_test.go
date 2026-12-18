@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 	"encoding/json"
 	"errors"
 	"os"
@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	fileencoding "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 func TestHeartbeatConfigPathUsesDeepzoraUserStateDir(t *testing.T) {

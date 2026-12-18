@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 const memoryBatchJournal = ".memory-batch.json"

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func (b bash) Schema() json.RawMessage {

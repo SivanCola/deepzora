@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // v1.20+ removes product Safe Mode. DEEPZORA_SAFE_MODE no longer changes boot

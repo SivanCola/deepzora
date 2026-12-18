@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func projectionConfig(t *testing.T) *config.Config {

@@ -3,7 +3,7 @@ package anthropic
 import (
 	"encoding/json"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type messageAssembler struct {

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/sessioncontent"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // A batch purge should not decompress every other conversation once per

@@ -20,8 +20,8 @@ import (
 	"syscall"
 	"unicode"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/nilutil"
 )
 
 // Role is the role of a message.

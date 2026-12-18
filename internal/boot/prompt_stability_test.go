@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/memory"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontext"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontext"
 )
 
 func sessionContextMessage(msgs []provider.Message) string {

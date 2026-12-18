@@ -9,8 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/nilutil"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const (

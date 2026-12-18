@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 func (s *Store) EnsureWorkspace(ctx context.Context, workspace Workspace) error {

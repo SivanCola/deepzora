@@ -6,10 +6,10 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Workspace builds a built-in tool set bound to a working directory, so several

@@ -1,7 +1,7 @@
 package cli
 
 import (
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 	"os"
 	"path/filepath"
 	"strings"

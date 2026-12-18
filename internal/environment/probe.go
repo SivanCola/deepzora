@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 const ProbeTimeout = 2 * time.Second

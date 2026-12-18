@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
-	filelock "deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 const (

@@ -5,11 +5,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // A reclaim releases the CLI's writer and closes the runtime's store; the

@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
 )
 
 func historyBoundaryFixture(t *testing.T) (*Service, *Runtime, string, string) {

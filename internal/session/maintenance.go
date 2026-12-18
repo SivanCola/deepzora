@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/fileutil"
-	filelock "deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 // PurgeWithTombstone keeps directory ownership across writer-lock release and

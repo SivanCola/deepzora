@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // SessionContextMaintenance records bookkeeping beside the exact current model

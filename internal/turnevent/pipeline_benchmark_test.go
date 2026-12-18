@@ -3,8 +3,8 @@ package turnevent_test
 import (
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 type benchmarkLedgerSink struct {

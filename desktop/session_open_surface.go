@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"os"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // surfaceForCanonicalSession returns the tab OpenSession installs ref into.

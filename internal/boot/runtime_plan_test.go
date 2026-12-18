@@ -4,11 +4,11 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/extensioncontract"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestRebuildPlanNoOpCacheGuard(t *testing.T) {

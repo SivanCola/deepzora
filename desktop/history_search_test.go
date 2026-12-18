@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestHistoryMessagesIncludeServerSearch(t *testing.T) {

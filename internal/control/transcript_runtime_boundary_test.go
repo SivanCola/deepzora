@@ -9,13 +9,13 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 func TestTranscriptFollowAssignsUniqueIdentityToOutsideTurnNotices(t *testing.T) {

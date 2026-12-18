@@ -1,6 +1,6 @@
 package cli
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 func (s *metricsSink) RuntimeStateChanged(snapshot event.RuntimeStateSnapshot) {
 	if s != nil {

@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // stubSessionAPI supplies port defaults for the test controllers that only

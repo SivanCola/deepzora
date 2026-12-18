@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func newOwnedTestController(t testing.TB, options Options) *Controller {

@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // Plugin themes are .deepzora-theme packs contributed by ENABLED installed

@@ -3,7 +3,7 @@ package cli
 import (
 	"strings"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // slashCompletionCache memoizes the two expensive completion snapshots: the

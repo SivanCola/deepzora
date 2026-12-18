@@ -18,8 +18,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
 )
 
 const SchemaVersion = 1

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
 )
 
 // BenchmarkExtensionKernelStartup measures the immutable snapshot assembly

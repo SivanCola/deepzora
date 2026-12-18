@@ -2,7 +2,7 @@ package memory
 
 import (
 	"context"
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 	"encoding/json"
 	"errors"
 	"os"

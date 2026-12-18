@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"testing"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 // refuseCanonicalizingUnder makes every path below mount fail to canonicalize

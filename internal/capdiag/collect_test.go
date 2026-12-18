@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/capdiag"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/capdiag"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 func TestCollectStaticNoNetworkSideEffects(t *testing.T) {

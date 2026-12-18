@@ -5,7 +5,7 @@ package notify
 import (
 	"os/exec"
 
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // PlatformSender delivers notifications through the host OS.

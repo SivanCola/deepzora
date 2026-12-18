@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestInteractiveAgentToolsEndNaturallyWithoutFinish(t *testing.T) {

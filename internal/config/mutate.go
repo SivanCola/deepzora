@@ -15,7 +15,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	filelock "deepzora/internal/identitylock"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 // userEditMu serializes in-process read-modify-write cycles. The public lock

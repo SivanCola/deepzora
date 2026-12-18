@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func TestPresetCommandScopedCRUD(t *testing.T) {

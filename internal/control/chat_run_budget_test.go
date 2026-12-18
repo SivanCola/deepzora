@@ -6,10 +6,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // wanderingChatProvider never repeats itself: every round reads one more path,

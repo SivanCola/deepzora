@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/internal/fileutil"
-	filelock "deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 // FileName is the roster file inside a Store's directory.

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestBuildReviewTask(t *testing.T) {

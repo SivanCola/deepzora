@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/installlayout"
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 const gracefulTimeout = 20 * time.Second

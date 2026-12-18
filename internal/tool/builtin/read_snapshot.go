@@ -8,8 +8,8 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/fileops"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/fileops"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Full/range reads may capture a bounded source for version-safe paging. A

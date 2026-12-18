@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
 )
 
 const identityPNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="

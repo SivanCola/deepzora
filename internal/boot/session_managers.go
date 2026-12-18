@@ -1,10 +1,10 @@
 package boot
 
 import (
-	"deepzora/internal/persistentshell"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/persistentshell"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func sessionManagers(opts Options) (*sessiontemp.Manager, *persistentshell.Manager) {

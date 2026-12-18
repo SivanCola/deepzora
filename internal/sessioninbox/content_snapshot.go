@@ -7,9 +7,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/attachment"
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 // SnapshotManifestPath is the atomic publication point for the reachable

@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/attachment"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func writeVisionTestConfig(t *testing.T, root string) {

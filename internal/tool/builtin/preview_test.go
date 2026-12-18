@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/diff"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/diff"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // TestWritersImplementPreviewer locks in that every file-writer exposes the

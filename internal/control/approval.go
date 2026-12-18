@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
-	"deepzora/internal/permission"
-	"deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
 )
 
 // Approve answers a pending ApprovalRequest by ID. It remains the compatibility

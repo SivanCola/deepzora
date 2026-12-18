@@ -4,17 +4,17 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/jobs"
-	"deepzora/internal/mcpinteraction"
-	"deepzora/internal/memory"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 )
 
 // agentServices are the collaborators an Agent talks to, separated from the

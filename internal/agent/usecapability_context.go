@@ -3,8 +3,8 @@ package agent
 import (
 	"context"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // contextualEntry overlays live availability on a copy. The cached catalog

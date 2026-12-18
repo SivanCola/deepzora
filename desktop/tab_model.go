@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ModelInfo is one (provider, model) the bottom switcher can pick. Ref ("provider/

@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 )
 
 func TestPinnedContextSnapshotPreservesSpecialPathAndContent(t *testing.T) {

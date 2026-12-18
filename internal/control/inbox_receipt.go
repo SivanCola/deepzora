@@ -1,7 +1,7 @@
 package control
 
 import (
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"errors"
 )
 

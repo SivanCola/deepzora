@@ -11,10 +11,10 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/command"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // writeAt creates dir/rel (with parents) holding content, for fs-backed tests.

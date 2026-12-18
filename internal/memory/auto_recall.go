@@ -10,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"deepzora/internal/retrieval"
+	"github.com/SivanCola/deepzora/internal/retrieval"
 )
 
 const (

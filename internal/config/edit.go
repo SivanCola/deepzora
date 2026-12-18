@@ -13,13 +13,13 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/fileutil"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/mcpdiag"
-	"deepzora/internal/netclient"
-	"deepzora/internal/permission"
-	"deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/mcpdiag"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
 )
 
 var validDesktopExternalOpenerID = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)

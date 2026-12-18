@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 // HasClaims is only a discovery hint. Retire reopens every component and

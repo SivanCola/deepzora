@@ -1,8 +1,8 @@
 package event
 
 import (
-	"deepzora/internal/evidence"
-	"deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/nilutil"
 )
 
 // AuditForwarder forwards every optional sink capability to Inner. Embed it in

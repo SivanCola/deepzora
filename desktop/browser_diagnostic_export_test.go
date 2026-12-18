@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/desktop/internal/browserops"
+	"github.com/SivanCola/deepzora/desktop/internal/browserops"
 )
 
 type diagnosticRequestHost func(context.Context, string, any, any) error

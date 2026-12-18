@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Message ids are 128 bits in Crockford base32 (26 chars, ULID layout for new

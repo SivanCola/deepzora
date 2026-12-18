@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 type TeamMemoryReviewStatus struct {

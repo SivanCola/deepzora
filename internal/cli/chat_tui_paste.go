@@ -16,12 +16,12 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/atotto/clipboard"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/control"
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // This file holds the chat TUI's paste & image-attachment input layer: folding

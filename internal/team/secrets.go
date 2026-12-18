@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/secrets"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // SecretSlots reads authorized values for command admission, separately from masking.

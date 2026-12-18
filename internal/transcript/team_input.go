@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Only the delivery frames rendered by team/render.go and team/schedule.go

@@ -3,7 +3,7 @@ package jobs
 import (
 	"testing"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 func TestTaskMutationEvidencePreservesPathsWithoutRisk(t *testing.T) {

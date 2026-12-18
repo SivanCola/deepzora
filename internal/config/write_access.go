@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/permission"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // PersistWorkspaceWriteAccess records extra writable directories and an

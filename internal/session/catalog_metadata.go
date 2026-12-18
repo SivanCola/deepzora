@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/fileutil"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Rebuild authored previews, retracted input/turn metadata, title sequencing,

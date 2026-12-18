@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func countingMCPStub(t *testing.T, name string) (*httptest.Server, *atomic.Int32) {

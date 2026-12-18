@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/hostframe"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/hostframe"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // Tags of the blocks rendered here.

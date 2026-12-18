@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"slices"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func (a *App) cleanupTeamSecretSlots(ctx context.Context) (bool, error) {

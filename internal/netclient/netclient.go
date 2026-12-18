@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/net/http/httpproxy"
 
-	"deepzora/internal/sysproxy"
+	"github.com/SivanCola/deepzora/internal/sysproxy"
 )
 
 const (

@@ -1,9 +1,9 @@
 package service
 
 import (
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 )
 
 func rebuildTabRuntime(a *App, tab *WorkspaceTab, old *control.Controller, opts boot.Options) (*boot.BuildResult, error) {

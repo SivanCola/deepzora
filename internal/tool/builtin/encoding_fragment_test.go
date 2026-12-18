@@ -11,8 +11,8 @@ import (
 
 	"golang.org/x/text/encoding/simplifiedchinese"
 
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/tool"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // longGBKLine is a GB18030 file whose first line outruns any detection window

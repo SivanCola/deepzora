@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 // Session owns the live business state for one session identity: sequence

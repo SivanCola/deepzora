@@ -8,7 +8,7 @@ import (
 	"git.sr.ht/~jackmordaunt/go-toast/v2"
 	"golang.org/x/sys/windows/registry"
 
-	"deepzora/internal/appidentity"
+	"github.com/SivanCola/deepzora/internal/appidentity"
 )
 
 // PlatformSender delivers notifications through the Windows Toast API.

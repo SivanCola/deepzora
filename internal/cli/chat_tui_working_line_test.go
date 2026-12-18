@@ -6,8 +6,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // TestWorkingLineRowsWrapAccounting pins the pure wrap-count helper shared by

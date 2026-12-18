@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // TestCompactionCardLines locks the finished-compaction card: a header naming

@@ -39,7 +39,7 @@ trap cleanup EXIT
 binary="$tmp_dir/deepzora"
 build_time_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 git_commit="$(printf '%s' "$revision" | cut -c1-12)"
-ldflags="-s -w -X main.version=$version -X main.gitCommit=$git_commit -X main.buildTimeUTC=$build_time_utc -X deepzora/internal/productdocs.linkedVersion=$version -X deepzora/internal/productdocs.linkedRevision=$revision"
+ldflags="-s -w -X main.version=$version -X main.gitCommit=$git_commit -X main.buildTimeUTC=$build_time_utc -X github.com/SivanCola/deepzora/internal/productdocs.linkedVersion=$version -X github.com/SivanCola/deepzora/internal/productdocs.linkedRevision=$revision"
 (
 	cd "$repo_root"
 	CGO_ENABLED=0 go build -trimpath -ldflags="$ldflags" -o "$binary" ./cmd/deepzora

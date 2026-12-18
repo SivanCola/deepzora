@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
 )
 
 // The production Client interface exists so the real sidecar client drops in

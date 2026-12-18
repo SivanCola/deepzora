@@ -1,11 +1,11 @@
 package boot
 
 import (
-	"deepzora/internal/command"
-	"deepzora/internal/extension"
-	"deepzora/internal/hook"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ReusedAssembly holds rediscovery-free inputs for narrow/no-op rebuilds.

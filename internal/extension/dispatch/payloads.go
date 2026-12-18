@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"io"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/providerconv"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/providerconv"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Host payload DTOs: one struct per intercept point. These are the host-side

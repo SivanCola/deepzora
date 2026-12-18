@@ -1,7 +1,7 @@
 package responses
 
 import (
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"slices"
 	"strings"
 )

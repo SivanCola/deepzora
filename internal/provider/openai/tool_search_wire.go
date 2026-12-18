@@ -1,6 +1,6 @@
 package openai
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 func encodeChatTools(req provider.Request, mimo bool) []chatTool {
 	var tools []chatTool

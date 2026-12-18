@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/testenv"
-	"deepzora/internal/winaclresidue"
+	"github.com/SivanCola/deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/winaclresidue"
 	"golang.org/x/sys/windows"
 )
 

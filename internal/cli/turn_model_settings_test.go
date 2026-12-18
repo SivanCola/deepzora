@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func TestTurnAppliesExternalCredentialSaveBeforeAuthentication(t *testing.T) {

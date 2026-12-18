@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type commandCodeRoundTripFunc func(*http.Request) (*http.Response, error)

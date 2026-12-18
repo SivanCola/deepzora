@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // AuthenticationStatus describes whether this controller generation may start

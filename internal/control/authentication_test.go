@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type authenticationTestRunner struct {

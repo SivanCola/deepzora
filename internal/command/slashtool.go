@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // SlashEntry is one invocable slash command exposed to the model through the

@@ -28,10 +28,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/nilutil"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 var renamePath = os.Rename

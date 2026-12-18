@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	"deepzora/internal/session"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 // NewRuntimeTranscriptReader captures a host-owned transcript independently of

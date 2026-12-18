@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/boot"
 )
 
 func doctorRuntimeCommand(args []string) int {

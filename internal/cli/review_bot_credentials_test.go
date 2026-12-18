@@ -13,10 +13,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func TestReviewCommandProtectsBotCredentialsInIndependentProcess(t *testing.T) {

@@ -3,8 +3,8 @@ package skill
 import (
 	"testing"
 
-	"deepzora/internal/skill/skillwatch"
-	"deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/testenv"
 )
 
 func TestMain(m *testing.M) {

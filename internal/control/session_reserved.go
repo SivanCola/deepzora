@@ -2,8 +2,8 @@ package control
 
 import (
 	"context"
-	"deepzora/internal/agent"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/session"
 	"errors"
 )
 

@@ -5,7 +5,7 @@ import (
 	"path"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ToolReferenceOptions separates known identities from a session snapshot.

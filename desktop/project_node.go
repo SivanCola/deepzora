@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/session"
+import "github.com/SivanCola/deepzora/internal/session"
 
 // ProjectNode is one node in the sidebar project tree (a project folder or a
 // topic leaf).

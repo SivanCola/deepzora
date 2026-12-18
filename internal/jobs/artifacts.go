@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 const (

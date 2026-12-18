@@ -4,8 +4,8 @@ import (
 	"log/slog"
 	"os"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 )
 
 // sharedSkillWatchService returns the one skill-watch service this host shares

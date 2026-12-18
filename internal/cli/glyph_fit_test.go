@@ -7,9 +7,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // conhostCJKCells is what a legacy conhost window with the default Chinese

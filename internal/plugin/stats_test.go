@@ -1,7 +1,7 @@
 package plugin
 
 import (
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 	"encoding/json"
 	"os"
 	"path/filepath"

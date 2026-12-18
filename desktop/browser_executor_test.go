@@ -7,9 +7,9 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/desktop/internal/browserops"
-	"deepzora/internal/browser"
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/desktop/internal/browserops"
+	"github.com/SivanCola/deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 type fakeBrowserHost struct {

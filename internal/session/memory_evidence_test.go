@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestMemoryEvidencePagesOnlyNewHumanTurnsWithoutLoadingAssistantBodies(t *testing.T) {

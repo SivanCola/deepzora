@@ -3,12 +3,12 @@ package boot
 import (
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/extensioncontract"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // SystemPromptPolicy selects whether assembly refreshes the prompt or retains

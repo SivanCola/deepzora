@@ -3,8 +3,8 @@ package service
 import (
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 // memory panel (frontend ⇄ controller)

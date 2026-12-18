@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // A checkpoint opens with the composed turn, so its stored prompt carries the

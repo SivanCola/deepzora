@@ -9,10 +9,10 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"deepzora/internal/config"
-	"deepzora/internal/desktopinstance"
-	"deepzora/internal/installlayout"
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/desktopinstance"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 func coordinatedLaunch(root string, args []string) (bool, int) {

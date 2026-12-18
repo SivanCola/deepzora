@@ -17,10 +17,10 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/internal/config"
-	"deepzora/internal/installlayout"
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 func resolveWindowsUpdateHelperSource(installDir string) string {

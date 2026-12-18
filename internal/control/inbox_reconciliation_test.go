@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/sessioninbox"
-	"deepzora/internal/tool"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 func TestSteerEventFollowsDurableConsumedTransition(t *testing.T) {

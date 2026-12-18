@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"deepzora/internal/historywork"
+	"github.com/SivanCola/deepzora/internal/historywork"
 )
 
 type queryReadScope struct {

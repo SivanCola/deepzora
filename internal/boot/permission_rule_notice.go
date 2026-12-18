@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
 )
 
 // emitUnmatchableRuleNotice warns about permission rules that name a tool

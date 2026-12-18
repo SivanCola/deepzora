@@ -3,8 +3,8 @@ package service
 import (
 	"errors"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
 	"sort"
 )
 

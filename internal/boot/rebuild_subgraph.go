@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/extension/uihub"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/extension/uihub"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // tryRebuildSubgraph patches narrow plans without BuildRuntime (fail-atomic).

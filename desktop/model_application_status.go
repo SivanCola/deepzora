@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"maps"
 
-	"deepzora/internal/control"
-	"deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/jobs"
 )
 
 type ModelApplicationDetails = control.ModelApplicationDetails

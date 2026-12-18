@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	"deepzora/internal/history"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 var errTabControllerExtensionsChanged = errors.New("desktop: controller extensions changed during build")

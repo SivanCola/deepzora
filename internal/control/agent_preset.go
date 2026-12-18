@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"reflect"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // ErrAgentPresetLocked refuses to run a session under a preset other than the

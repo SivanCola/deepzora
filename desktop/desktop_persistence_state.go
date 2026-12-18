@@ -5,8 +5,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"deepzora/desktop/internal/sessionui"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // desktopPersistenceState groups process-lifetime stores and their recovery

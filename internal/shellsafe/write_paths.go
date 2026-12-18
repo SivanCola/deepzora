@@ -1,7 +1,7 @@
 package shellsafe
 
 import (
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 	"mvdan.cc/sh/v3/syntax"
 	"strings"
 )

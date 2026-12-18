@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func benchmarkComposerBaselineFixture(b *testing.B, messages int) (*Service, SessionRef, *Session) {

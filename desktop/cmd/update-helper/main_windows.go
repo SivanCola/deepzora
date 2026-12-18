@@ -19,10 +19,10 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"deepzora/desktop/internal/winuninstall"
-	"deepzora/internal/installlayout"
-	"deepzora/internal/proc"
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/desktop/internal/winuninstall"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 const parentExitTimeout = 2 * time.Minute

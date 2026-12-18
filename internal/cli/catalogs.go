@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
 )
 
 type catalogInspection struct {

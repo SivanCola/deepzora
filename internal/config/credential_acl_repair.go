@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/winaclresidue"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/winaclresidue"
 )
 
 // Test seams for the writer-side recovery ladder.

@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension"
 )
 
 // trackPublishedHostStream binds cancel to the context's runtime owner so a

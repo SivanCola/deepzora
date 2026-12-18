@@ -8,10 +8,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"deepzora/internal/event"
-	"deepzora/internal/jobs"
-	"deepzora/internal/session"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 // RuntimeStateReader returns a fresh runtime projection for callers that need

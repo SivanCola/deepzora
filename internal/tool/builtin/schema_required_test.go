@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestBuiltinContractSchemasDeclareRequiredArray(t *testing.T) {

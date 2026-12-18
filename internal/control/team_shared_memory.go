@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/memory"
-	"deepzora/internal/secrets"
-	"deepzora/internal/team"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const TeamMemoryApprovalTool = "team_shared_memory"

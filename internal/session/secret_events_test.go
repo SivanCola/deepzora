@@ -1,8 +1,8 @@
 package session
 
 import (
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"encoding/json"
 	"errors"
 	"strings"

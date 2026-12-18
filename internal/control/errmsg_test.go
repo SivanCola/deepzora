@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 func TestExplainError(t *testing.T) {

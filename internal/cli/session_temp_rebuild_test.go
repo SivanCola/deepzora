@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // TestCLIHotRebuildPathsKeepSessionTemp covers the CLI commands that replace a

@@ -15,7 +15,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 type SaveOptions struct {

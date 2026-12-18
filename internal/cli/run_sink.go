@@ -6,11 +6,11 @@ import (
 
 	"golang.org/x/term"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/telemetry"
-	"deepzora/internal/trajectory"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/telemetry"
+	"github.com/SivanCola/deepzora/internal/trajectory"
 )
 
 // runSinkChain is the assembled event pipeline for one `run` invocation, with

@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func currentTopicInfo(t *testing.T, app *App, topicID string) (session.SessionRef, session.SessionInfo) {

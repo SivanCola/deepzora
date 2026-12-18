@@ -11,10 +11,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/internal/extension/rpcwire"
-	"deepzora/internal/pathidentity"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Hooks are the lifecycle owners behind the desktop/* requests. A nil hook

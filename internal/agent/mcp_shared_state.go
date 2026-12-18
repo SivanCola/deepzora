@@ -3,7 +3,7 @@ package agent
 import (
 	"strings"
 
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // The live-connection view every frontend on one session observes. It is

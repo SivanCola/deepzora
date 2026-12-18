@@ -9,7 +9,7 @@ import (
 
 	"mvdan.cc/sh/v3/syntax"
 
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // readOnlyCommands holds single-word commands whose base name alone implies a

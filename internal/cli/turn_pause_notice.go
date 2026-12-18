@@ -3,8 +3,8 @@ package cli
 import (
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // commitTurnPauseNotice renders a controlled-pause TurnDone outcome as one

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func TestRecursiveSearchKeepsHostSecretNamespacePrivateWithoutOptionalDenylist(t *testing.T) {

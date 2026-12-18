@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func steerAlreadyAdmitted(state sessioninbox.InboxState) bool {

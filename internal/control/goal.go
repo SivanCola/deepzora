@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 const (

@@ -2,7 +2,7 @@ package agent
 
 import (
 	"context"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/plugin"
 	"fmt"
 )
 

@@ -3,12 +3,12 @@ package agent
 import (
 	"context"
 
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/event"
-	"deepzora/internal/imageinput"
-	"deepzora/internal/provider"
-	"deepzora/internal/runtimepolicy"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/imageinput"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // NewSubagentRunner is the internal standard constructor for SubagentRunner.

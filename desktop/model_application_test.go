@@ -3,9 +3,9 @@ package service
 import (
 	"bufio"
 	"context"
-	"deepzora/internal/control"
-	"deepzora/internal/proc"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"fmt"
 	"io"
 	"net/http"

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // InboxQueueRequest is the additive, session-fenced queue editing protocol.

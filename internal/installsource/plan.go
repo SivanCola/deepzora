@@ -11,7 +11,7 @@ import (
 	"strings"
 	"unicode"
 
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 var githubAPIBaseURL = "https://api.github.com"

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestCLICompletionCoversRunDispatch(t *testing.T) {

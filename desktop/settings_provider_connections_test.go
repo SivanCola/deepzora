@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestProviderEndpointValidatedBeforeCatalogDiscovery(t *testing.T) {

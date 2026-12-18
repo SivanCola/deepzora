@@ -7,10 +7,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // checkpointManager owns the snapshot-based rewind bookkeeping: the per-session

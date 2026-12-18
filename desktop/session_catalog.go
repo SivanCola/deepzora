@@ -2,10 +2,10 @@ package service
 
 import (
 	"context"
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/history"
-	"deepzora/internal/stats"
-	"deepzora/internal/taskcatalog"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/taskcatalog"
 	"strings"
 	"time"
 )

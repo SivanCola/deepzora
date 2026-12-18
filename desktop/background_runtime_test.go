@@ -1,13 +1,13 @@
 package service
 
 import (
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 	"os"
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/jobs"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 )
 
 type backgroundRuntimeController struct {

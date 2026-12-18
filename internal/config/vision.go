@@ -3,7 +3,7 @@ package config
 import (
 	"strings"
 
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 // VisionCapability is the model-level image-input fact used by settings and

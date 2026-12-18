@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 const testInstallerSHA256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"

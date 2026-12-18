@@ -6,13 +6,13 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/boundedllm"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/stats"
-	"deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/boundedllm"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/team"
 )
 
 func (a *App) teamMemoryReviewer(ctx context.Context, ref team.SeatRef, sessionID, root, model string) (team.Reviewer, func(), error) {

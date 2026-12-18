@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 const (

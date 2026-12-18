@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestEffectTeamPresetSnapshotSurvivesSourceReplacement(t *testing.T) {

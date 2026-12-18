@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 // livePage exercises the snapshot walker and every input path the executor

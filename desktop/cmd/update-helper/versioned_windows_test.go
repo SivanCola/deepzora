@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/installlayout"
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 func writeVersionedWindowsStaging(t *testing.T, dir, prefix, version string, names ...string) {

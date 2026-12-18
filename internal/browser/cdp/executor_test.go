@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 // openTab opens one tab and returns it with a fresh snapshot's token.

@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"testing"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestReadOnlySpawnWorksThroughDirectAndCapabilityEntrances(t *testing.T) {

@@ -3,7 +3,7 @@ package botchannels
 import (
 	"bytes"
 	"context"
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/netclient"
 	"encoding/json"
 	"errors"
 	"fmt"

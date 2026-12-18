@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // docState tracks what we last sent the server for a document, so ensureSynced

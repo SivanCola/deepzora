@@ -16,7 +16,7 @@ import (
 	"time"
 
 	"aead.dev/minisign"
-	"deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
 )
 
 func updateResponse(status int, body []byte) *http.Response {

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 type sharedManager struct {

@@ -1,6 +1,6 @@
 package agent
 
-import "deepzora/internal/fileops"
+import "github.com/SivanCola/deepzora/internal/fileops"
 
 // InheritFileObservationsFrom is for an idle, same-session runtime rebuild.
 // Resume, fork and rewind intentionally use SetSession without this transfer.

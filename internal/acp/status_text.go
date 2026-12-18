@@ -4,9 +4,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func clipStatusText(value string, limit int) string {

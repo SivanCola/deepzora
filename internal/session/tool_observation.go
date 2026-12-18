@@ -3,7 +3,7 @@ package session
 import (
 	"context"
 	"database/sql"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 // ToolObservation separates execution evidence from resident result bodies.

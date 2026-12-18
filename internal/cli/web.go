@@ -7,8 +7,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	service "deepzora/desktop"
-	"deepzora/internal/weboptions"
+	service "github.com/SivanCola/deepzora/desktop"
+	webassets "github.com/SivanCola/deepzora/desktop/frontend"
+	"github.com/SivanCola/deepzora/internal/weboptions"
 )
 
 func webCommand(args []string, version string) int {
@@ -24,8 +25,13 @@ func webCommand(args []string, version string) int {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	assets, err := webassets.Dist()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "deepzora web:", err)
+		return 1
+	}
 	service.ConfigureBuildIdentity(version, "stable", "false")
-	err = service.RunWeb(ctx, options)
+	err = service.RunWeb(ctx, options, assets)
 	if err == nil {
 		return 0
 	}

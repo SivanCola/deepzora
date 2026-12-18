@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func newMemoryTeamApp(t *testing.T) (*App, string) {

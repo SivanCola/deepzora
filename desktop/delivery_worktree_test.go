@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/worktree"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/worktree"
 )
 
 func TestDeliveryWorktreeAvailabilityDelegatesWithoutRequiringGit(t *testing.T) {

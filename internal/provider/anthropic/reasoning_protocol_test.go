@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestNewHonorsExplicitDeepSeekReasoningProtocol(t *testing.T) {

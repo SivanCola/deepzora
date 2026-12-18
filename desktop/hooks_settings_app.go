@@ -10,10 +10,10 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/hook"
 )
 
 type HookConfigView struct {

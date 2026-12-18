@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type workspaceInfoProbe struct{ ids []string }

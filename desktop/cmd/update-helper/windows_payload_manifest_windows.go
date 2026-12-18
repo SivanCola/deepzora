@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
 )
 
 // maxWindowsPayloadMetadataSize bounds the signed manifest read; a schema 2

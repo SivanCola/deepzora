@@ -3,8 +3,8 @@ package agent
 import (
 	"encoding/json"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // recordToolReceipts files the turn-scoped evidence for one executed call:

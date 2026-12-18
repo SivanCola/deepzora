@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/plancontract"
+	"github.com/SivanCola/deepzora/internal/plancontract"
 )
 
 func submitPlan(t *testing.T, ctx context.Context, args string) (string, error) {

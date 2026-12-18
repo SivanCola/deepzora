@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 const sessionHistoryContentChunkBytes = 1 << 20

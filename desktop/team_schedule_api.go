@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 type TeamScheduleView struct {

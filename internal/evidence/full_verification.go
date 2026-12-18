@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/shellparse"
-	"deepzora/internal/shellsafe"
+	"github.com/SivanCola/deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellsafe"
 )
 
 // IsFullVerificationCommand reports whether a recognized verifier clearly

@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func requirePOSIXShellTest(t *testing.T) {

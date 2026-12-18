@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // TestNoBuiltinToolNameHasWhitespace pins the invariant that lets

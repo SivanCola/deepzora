@@ -1,6 +1,6 @@
 package event
 
-import "deepzora/internal/checkpoint"
+import "github.com/SivanCola/deepzora/internal/checkpoint"
 
 // CompletionReceipt is the user-facing completion record on TurnDone: what the
 // host could verify about the turn's work, and — the part no prose reliably

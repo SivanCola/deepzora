@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // CapabilityExecutor is optional. CDP and older remote implementations retain

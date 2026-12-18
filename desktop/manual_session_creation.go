@@ -8,12 +8,12 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/desktop/internal/sessionui"
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type ManualSessionCreationRequest struct {

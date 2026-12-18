@@ -1,11 +1,11 @@
 package service
 
 import (
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/control"
-	"deepzora/internal/gitcmd"
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // TabMeta is the frontend-facing shape of one tab.

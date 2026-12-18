@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/sessioninbox"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func teamExchangePending(x teamroster.Exchange) bool {

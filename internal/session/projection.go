@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type Projection struct {

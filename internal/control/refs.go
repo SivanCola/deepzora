@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/fileref"
-	"deepzora/internal/instruction"
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/fileref"
+	"github.com/SivanCola/deepzora/internal/instruction"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // maxFileRefBytes caps how much of an @-referenced file is injected into a

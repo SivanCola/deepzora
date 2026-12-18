@@ -10,16 +10,16 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 
-	"deepzora/internal/command"
-	"deepzora/internal/event"
-	"deepzora/internal/hook"
-	"deepzora/internal/memory"
-	"deepzora/internal/provider"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
-	releasenotes "deepzora/release-notes"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
+	releasenotes "github.com/SivanCola/deepzora/release-notes"
 )
 
 func embeddedReleaseVersionForTest(t *testing.T) string {

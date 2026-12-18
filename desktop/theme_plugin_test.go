@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // Plugin theme contract tests (Stage 4b): discovery from enabled installed

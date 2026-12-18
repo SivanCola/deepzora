@@ -8,13 +8,13 @@ import (
 	"log/slog"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func bindInitialSessionRuntime(opts Options) (*session.Runtime, *session.ClientBinding) {

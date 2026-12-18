@@ -2,12 +2,12 @@ package boot
 
 import (
 	"context"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 	"testing"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // TestEffectMessageIDsPersistThroughRealBuild pins the identity contract at

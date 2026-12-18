@@ -156,7 +156,7 @@ export function buildCandidate(version, output, env = process.env) {
       const directory = path.join(binaries, target.key);
       mkdirSync(directory);
       const binary = path.join(directory, filename);
-      const ldflags = `-s -w -X main.version=v${version} -X main.gitCommit=${candidateSha.slice(0, 12)} -X main.buildTimeUTC=${buildTime} -X deepzora/internal/productdocs.linkedVersion=v${version} -X deepzora/internal/productdocs.linkedRevision=${candidateSha}`;
+      const ldflags = `-s -w -X main.version=v${version} -X main.gitCommit=${candidateSha.slice(0, 12)} -X main.buildTimeUTC=${buildTime} -X github.com/SivanCola/deepzora/internal/productdocs.linkedVersion=v${version} -X github.com/SivanCola/deepzora/internal/productdocs.linkedRevision=${candidateSha}`;
       run("go", ["build", "-trimpath", "-ldflags", ldflags, "-o", binary, "./cmd/deepzora"], {
         cwd: ROOT, env: { ...env, CGO_ENABLED: "0", GOOS: target.goos, GOARCH: target.goarch },
       });

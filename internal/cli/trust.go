@@ -7,9 +7,9 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/hook"
 )
 
 type trustOptions struct {

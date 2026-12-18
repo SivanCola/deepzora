@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 func TestSharedHostMCPRegistrationLifecycle(t *testing.T) {

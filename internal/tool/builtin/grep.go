@@ -17,12 +17,12 @@ import (
 
 	"golang.org/x/text/transform"
 
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/proc"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const (

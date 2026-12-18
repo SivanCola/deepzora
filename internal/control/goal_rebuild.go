@@ -1,8 +1,8 @@
 package control
 
 import (
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/session"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // InheritLifecycleFrom carries same-session lifecycle state across controller

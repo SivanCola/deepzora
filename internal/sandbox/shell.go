@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // psUTF8Prologue makes captured output UTF-8 rather than the console code page

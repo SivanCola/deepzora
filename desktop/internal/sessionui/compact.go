@@ -7,7 +7,7 @@ import (
 	"errors"
 	"os"
 
-	"deepzora/internal/sqlitepurge"
+	"github.com/SivanCola/deepzora/internal/sqlitepurge"
 )
 
 const (

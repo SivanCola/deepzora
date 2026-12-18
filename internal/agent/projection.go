@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Cache state labels for resume/preflight telemetry. They never enter the

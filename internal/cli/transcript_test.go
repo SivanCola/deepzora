@@ -1,7 +1,7 @@
 package cli
 
 import (
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/i18n"
 	"encoding/json"
 	"errors"
 	"strings"
@@ -11,7 +11,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestAssistantMarkdownHasIdentityAndIndentedBody(t *testing.T) {

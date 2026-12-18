@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"deepzora/internal/sqlitepurge"
+	"github.com/SivanCola/deepzora/internal/sqlitepurge"
 )
 
 // Purge removes the source immediately instead of waiting out the missing-file

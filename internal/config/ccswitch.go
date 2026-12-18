@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 const ccSwitchDir = ".cc-switch"

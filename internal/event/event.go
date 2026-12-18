@@ -14,10 +14,10 @@ package event
 import (
 	"encoding/json"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/evidence"
-	"deepzora/internal/nilutil"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Kind tags an Event. Read the field(s) documented for that kind.

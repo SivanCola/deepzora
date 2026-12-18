@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 // Lazy is the executor a session is configured with but has not paid for yet.

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func createQualityTestSession(t *testing.T, root string, messages []string, state []session.Event) (*session.Service, session.SessionRef) {

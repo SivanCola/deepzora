@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestIngestEventPrintsWebSearchFootnotesAfterAnswer(t *testing.T) {

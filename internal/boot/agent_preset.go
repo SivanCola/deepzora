@@ -1,7 +1,7 @@
 package boot
 
 import (
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // CoreProviderToolNames is the stable top-level tool surface shared by every

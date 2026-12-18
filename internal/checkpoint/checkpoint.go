@@ -24,8 +24,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/diff"
-	fileenc "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/diff"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // FileSnap is one file's state at the moment it was first touched in a turn.

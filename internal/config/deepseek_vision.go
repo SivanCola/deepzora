@@ -1,8 +1,8 @@
 package config
 
 import (
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 func backfillOfficialDeepSeekVisionPrice(p *ProviderEntry) {

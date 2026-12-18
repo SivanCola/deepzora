@@ -3,7 +3,7 @@ package service
 import (
 	"errors"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type startupFailureRestorePolicy uint8

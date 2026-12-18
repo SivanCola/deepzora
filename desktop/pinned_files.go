@@ -12,9 +12,9 @@ import (
 	"sync/atomic"
 	"unicode/utf8"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/control"
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 const (

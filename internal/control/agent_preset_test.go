@@ -8,11 +8,11 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/event"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func presetController(t *testing.T, service *session.Service, runtime *session.Runtime, id, prompt string) *Controller {

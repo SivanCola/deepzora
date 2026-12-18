@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/control"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 	"errors"
 )
 

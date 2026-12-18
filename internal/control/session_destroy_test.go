@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/jobs"
 )
 
 func TestSessionDestroyHandleJoinsExitAfterGraceExpires(t *testing.T) {

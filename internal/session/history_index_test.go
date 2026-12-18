@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func searchHistoryReady(t *testing.T, query *Query, ref SessionRef, text, cursor string, limit int) SearchHistoryPage {

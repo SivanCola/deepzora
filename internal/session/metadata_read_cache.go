@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/historywork"
+	"github.com/SivanCola/deepzora/internal/historywork"
 )
 
 const maxMetadataReads = 2048

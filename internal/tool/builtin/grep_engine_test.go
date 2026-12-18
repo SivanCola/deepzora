@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/sandbox"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func TestGrepTimeoutClamp(t *testing.T) {

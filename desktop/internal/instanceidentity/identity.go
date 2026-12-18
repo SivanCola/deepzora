@@ -11,7 +11,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 const Prefix = "com.deepzora.desktop"

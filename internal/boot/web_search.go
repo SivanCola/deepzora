@@ -3,13 +3,13 @@ package boot
 import (
 	"slices"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
-	"deepzora/internal/websearch"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/websearch"
 )
 
 func addWebSearch(reg *tool.Registry, cfg *config.Config, current *config.ProviderEntry, proxy netclient.ProxySpec, sink event.Sink) {

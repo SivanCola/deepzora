@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // MaxCreatesPerTurn bounds how many agents one turn may create.

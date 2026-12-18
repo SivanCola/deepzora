@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 func (c *Controller) startGoalCommandTurnWithAdmission(cmd GoalCommand, display string, admission turnAdmission) {

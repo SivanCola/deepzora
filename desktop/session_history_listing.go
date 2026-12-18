@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // ListSessions returns the saved sessions newest-first for the history panel,

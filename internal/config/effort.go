@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/provider"
-	_ "deepzora/internal/provider/anthropic"
-	"deepzora/internal/provider/openai"
-	_ "deepzora/internal/provider/responses"
+	"github.com/SivanCola/deepzora/internal/provider"
+	_ "github.com/SivanCola/deepzora/internal/provider/anthropic"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
+	_ "github.com/SivanCola/deepzora/internal/provider/responses"
 )
 
 const (

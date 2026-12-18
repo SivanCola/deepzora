@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/installlayout"
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 const shellServiceEnv = "DEEPZORA_DESKTOP_SERVICE"

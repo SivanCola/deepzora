@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/session"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // goalWorkSpan belongs to one foreground Run, not to the lifetime of a goal.

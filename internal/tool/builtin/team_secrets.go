@@ -2,7 +2,7 @@ package builtin
 
 import (
 	"context"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 	"encoding/json"
 )
 

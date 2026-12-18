@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func materializeSnapshotMessages(ctx context.Context, history eventPageReader, accepted []Commit, acceptedSequence uint64) ([]provider.Message, error) {

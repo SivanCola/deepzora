@@ -2,8 +2,8 @@ package service
 
 import (
 	"context"
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
 	"errors"
 	"log/slog"
 	"strings"

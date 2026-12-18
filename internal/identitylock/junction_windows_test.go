@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/filelock"
 )
 
 func TestJunctionLocksExcludeLegacyAndCurrentWriters(t *testing.T) {

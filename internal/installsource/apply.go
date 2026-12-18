@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // apply dispatches to the per-action implementation. Each branch is

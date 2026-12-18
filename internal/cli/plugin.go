@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/hook"
-	"deepzora/internal/installsource"
-	"deepzora/internal/plugincatalog"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/installsource"
+	"github.com/SivanCola/deepzora/internal/plugincatalog"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func pluginCommand(args []string) int {

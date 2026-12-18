@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // mainConversationRequests is retained as a test helper name for callers that

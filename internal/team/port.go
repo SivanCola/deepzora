@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/memory"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // SeatRef names a session an agent speaks through: its own chat when Group is

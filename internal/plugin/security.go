@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/mcplaunch"
-	"deepzora/internal/secrets"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // projectLaunchIdentityDigest resolves a secret-free identity before a project

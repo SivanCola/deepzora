@@ -54,7 +54,7 @@ for (const t of TARGETS) {
       "build",
       "-trimpath",
       "-ldflags",
-      `-s -w -X main.version=${binaryVersion} -X main.gitCommit=${gitCommit} -X main.buildTimeUTC=${buildTimeUTC} -X deepzora/internal/productdocs.linkedVersion=${binaryVersion} -X deepzora/internal/productdocs.linkedRevision=${candidateSha}`,
+      `-s -w -X main.version=${binaryVersion} -X main.gitCommit=${gitCommit} -X main.buildTimeUTC=${buildTimeUTC} -X github.com/SivanCola/deepzora/internal/productdocs.linkedVersion=${binaryVersion} -X github.com/SivanCola/deepzora/internal/productdocs.linkedRevision=${candidateSha}`,
       "-o",
       join(dir, "bin", exe),
       "./cmd/deepzora",

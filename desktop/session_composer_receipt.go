@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"encoding/json"
 )
 

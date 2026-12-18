@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sync"
 
-	"deepzora/internal/skill/builtincontent"
+	"github.com/SivanCola/deepzora/internal/skill/builtincontent"
 )
 
 var (

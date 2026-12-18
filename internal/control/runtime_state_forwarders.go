@@ -1,6 +1,6 @@
 package control
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 func (s *inboxEventSink) RuntimeStateChanged(snapshot event.RuntimeStateSnapshot) {
 	if s != nil {

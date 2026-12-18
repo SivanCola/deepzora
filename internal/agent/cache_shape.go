@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"sort"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // PrefixShape hashes the portions of the request prefix that influence

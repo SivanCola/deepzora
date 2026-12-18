@@ -1,7 +1,7 @@
 package sidecar
 
 import (
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 // NewProbeClient is a host-test seam: non-process Client with declared

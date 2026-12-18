@@ -15,13 +15,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
-	"deepzora/internal/netclient"
-	"deepzora/internal/notify"
-	"deepzora/internal/telemetry"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/notify"
+	"github.com/SivanCola/deepzora/internal/telemetry"
 )
 
 func TestChdirTo(t *testing.T) {

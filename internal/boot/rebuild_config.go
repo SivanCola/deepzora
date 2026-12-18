@@ -7,9 +7,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 // Config can contain proxy passwords, headers, and service tokens. Keep its

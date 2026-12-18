@@ -3,7 +3,7 @@ package event
 import (
 	"testing"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 // capabilityRecorder accepts every optional sink capability and names the ones

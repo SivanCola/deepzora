@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"deepzora/desktop/internal/botchannels"
+	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
 	"github.com/google/uuid"
 )
 

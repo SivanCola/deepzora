@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 const maxInboxDispatchRetryAttempts = 3

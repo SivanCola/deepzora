@@ -7,10 +7,10 @@ import (
 	"sort"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/mcpdiag"
-	"deepzora/internal/mcpregistry"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/mcpdiag"
+	"github.com/SivanCola/deepzora/internal/mcpregistry"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 type MCPMarketplaceEntryView struct {

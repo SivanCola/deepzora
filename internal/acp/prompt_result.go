@@ -3,8 +3,8 @@ package acp
 import (
 	"log/slog"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // promptStopReason maps a finished controller run onto ACP v1. Controlled

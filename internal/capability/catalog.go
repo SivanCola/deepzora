@@ -7,10 +7,10 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Catalog is the unified capability inventory for one routing turn.

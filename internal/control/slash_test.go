@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/instruction"
-	"deepzora/internal/memory"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/instruction"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func labelsOf(items []SlashItem) []string {

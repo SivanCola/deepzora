@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/provider"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 func businessFrame(t *testing.T, p *Projection, covered uint64, e event.Event) {

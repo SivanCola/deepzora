@@ -5,7 +5,7 @@ import (
 	"io"
 	"time"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // streamScanEndError classifies why the SSE scanner stopped. A clean close

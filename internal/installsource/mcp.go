@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // mcpEntryAction assembles the DTO for a single MCP server install. The

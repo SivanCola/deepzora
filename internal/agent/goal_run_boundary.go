@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // maxStepsPause is a resumable stop after a positive model-round budget.

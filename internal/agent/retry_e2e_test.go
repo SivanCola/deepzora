@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/anthropic"
-	"deepzora/internal/provider/openai"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/anthropic"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type recordSink struct {

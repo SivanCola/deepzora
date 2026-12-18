@@ -1,10 +1,10 @@
 package service
 
 import (
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"testing"
 )
 

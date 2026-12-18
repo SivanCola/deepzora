@@ -6,8 +6,8 @@ import (
 
 	"mvdan.cc/sh/v3/syntax"
 
-	"deepzora/internal/config"
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // IssueAwaitingApproval marks a project hook held back until the user approves

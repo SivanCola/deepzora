@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/extension"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // RebuildFrom is Rebuild using previous BuildResult for incremental sidecars

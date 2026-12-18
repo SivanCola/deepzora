@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"sort"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // CurrentRoot indexes the supplied authoritative catalog. Host membership is

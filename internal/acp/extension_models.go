@@ -3,8 +3,8 @@ package acp
 import (
 	"strings"
 
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // enrichStateWithExtensionModels folds a live controller's merged provider

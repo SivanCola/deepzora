@@ -3,8 +3,8 @@ package agent
 import (
 	"fmt"
 
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 const (

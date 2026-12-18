@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/persistentshell"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/persistentshell"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func TestPowerShellNeverUsesPersistentSession(t *testing.T) {

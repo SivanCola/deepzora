@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/testutil"
 )
 
 // installFakePlugin writes a v1 manifest for a fake sidecar package and

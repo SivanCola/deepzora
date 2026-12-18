@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // mcpManager owns the session's live tool/plugin surface: the MCP plugin Host

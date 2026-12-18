@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // Task ownership uses the currently bound immutable session identity.

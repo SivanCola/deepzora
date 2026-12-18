@@ -7,7 +7,7 @@ import (
 	"maps"
 	"sort"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // RuntimeSnapshot is the frozen, effective runtime configuration produced by

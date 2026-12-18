@@ -2,11 +2,11 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestCanonicalNavigationSameWorkspaceBlankRetainsHost(t *testing.T) {

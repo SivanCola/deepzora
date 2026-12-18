@@ -4,13 +4,13 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/i18n"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // CommandInfo describes one available slash command for the composer's "/" menu.

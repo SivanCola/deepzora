@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func TestRejectedTeamSecretNeverWritesPlaintext(t *testing.T) {

@@ -6,9 +6,9 @@ import (
 	"maps"
 	"strings"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/tool/sessiontool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool/sessiontool"
 )
 
 // Kind identifies the part of a saved message indexed for retrieval.

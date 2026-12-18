@@ -4,7 +4,7 @@ import (
 	"context"
 	"unicode/utf8"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // slimToolResultRunes bounds one tool result inside a transcript-form summary

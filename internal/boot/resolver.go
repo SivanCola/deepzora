@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // LocalProviderResolver preserves the historical config-backed provider path.

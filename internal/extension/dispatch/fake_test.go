@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 // recordedCall captures one intercept or event call a fake client received.

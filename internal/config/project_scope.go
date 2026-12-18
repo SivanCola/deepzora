@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/permission"
-	"deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
 )
 
 // heldScope is what the user granted, held across the project merge. A

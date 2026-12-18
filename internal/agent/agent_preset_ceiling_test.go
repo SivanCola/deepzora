@@ -6,11 +6,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/capability"
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestAgentPresetCeilingSurvivesRegistryAndCapabilityChildren(t *testing.T) {

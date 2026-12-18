@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 // historyServerSearch copies card-visible search fields and drops encrypted
 // replay payloads. Those stay on the session message for the next provider turn.

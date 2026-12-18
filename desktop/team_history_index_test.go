@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func TestTeamGroupHistoryIndexPagesWithoutGapsOrDuplicates(t *testing.T) {

@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestUseCapabilitySkillCallAcceptsStringArgumentsPayload(t *testing.T) {

@@ -3,8 +3,8 @@ package installsource
 import (
 	"encoding/json"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // request mirrors the public schema. Fields stay exported because Execute

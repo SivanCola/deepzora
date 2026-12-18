@@ -3,7 +3,7 @@ package jobs
 import (
 	"context"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // HasTimedOut reports whether teardown returned before every job had unwound.

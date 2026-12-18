@@ -9,8 +9,8 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Bound encoded payload size consistently with MCP image results.

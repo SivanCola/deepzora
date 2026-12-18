@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
 )
 
 // File checkpoints belong to the current session, not to a replaceable UI

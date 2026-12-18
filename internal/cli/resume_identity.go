@@ -6,8 +6,8 @@ import (
 	"errors"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func resumeTargetService(target cliResumeTarget) *session.Service {

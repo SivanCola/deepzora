@@ -3,8 +3,8 @@ package service
 import (
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // contextRead binds every field in an overview response to one runtime. Reads

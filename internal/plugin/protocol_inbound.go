@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // progressTransport is optional so lightweight transports used by embedders and

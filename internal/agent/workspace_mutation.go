@@ -5,9 +5,9 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type workspaceEffectiveCall struct {

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestBindChildWriteRootsSnapshotsParentGrants(t *testing.T) {

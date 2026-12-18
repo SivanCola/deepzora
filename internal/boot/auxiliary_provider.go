@@ -6,11 +6,11 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/config"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // AuxiliaryProviderRequest describes a bounded provider-only operation that

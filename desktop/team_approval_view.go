@@ -5,12 +5,12 @@ import (
 	"regexp"
 	"slices"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/secrets"
-	"deepzora/internal/tool"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 // Follow snapshots and deltas carry the ordered prompt identity but deliberately

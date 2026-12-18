@@ -20,9 +20,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 const mib = int64(1 << 20)

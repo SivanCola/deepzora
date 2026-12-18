@@ -21,11 +21,11 @@ import (
 
 	"golang.org/x/mod/semver"
 
-	"deepzora/desktop/internal/update"
-	"deepzora/internal/config"
-	"deepzora/internal/installlayout"
-	"deepzora/internal/netclient"
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 // updater.go is the transport-free core of the desktop auto-updater: manifest

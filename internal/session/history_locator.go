@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 const (

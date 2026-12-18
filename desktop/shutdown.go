@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/repair"
-	"deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/internal/stats"
 )
 
 const (

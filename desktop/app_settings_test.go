@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func setDesktopTestCredential(t *testing.T, key, value string) {

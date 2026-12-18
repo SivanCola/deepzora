@@ -5,9 +5,9 @@ import (
 	"errors"
 	"strings"
 
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/secrets"
-	"deepzora/internal/textutil"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/textutil"
 )
 
 // HistoryOutlineRequest addresses visible turns in a fixed durable cut.

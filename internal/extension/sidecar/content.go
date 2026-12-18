@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"sync"
 
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 // storeMaxEntries bounds the per-client content store; the oldest object is

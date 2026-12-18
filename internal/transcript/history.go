@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // HistoryOptions supplies surface-specific presentation without allowing a

@@ -1,11 +1,11 @@
 package service
 
 import (
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/provider"
-	"deepzora/internal/transcript"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 	"encoding/json"
 	"reflect"
 	"testing"

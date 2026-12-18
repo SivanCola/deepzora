@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/memory"
-	"deepzora/internal/secrets"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 type TeamMemoryTarget struct {

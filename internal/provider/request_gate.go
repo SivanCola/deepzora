@@ -2,7 +2,7 @@ package provider
 
 import (
 	"context"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"errors"
 	"strings"
 )

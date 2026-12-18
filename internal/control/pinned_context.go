@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // controllerPromptState owns the assembled prompt and preset policy. Complete

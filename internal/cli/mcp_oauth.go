@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/mcpdiag"
-	"deepzora/internal/netclient"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/mcpdiag"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 var mcpAuthorizeForCLI = plugin.AuthorizeHTTPMCP

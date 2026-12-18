@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	textdiff "deepzora/internal/diff"
+	"github.com/SivanCola/deepzora/internal/config"
+	textdiff "github.com/SivanCola/deepzora/internal/diff"
 )
 
 const RepairPlanSchemaVersion = 1

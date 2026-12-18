@@ -11,7 +11,7 @@ import (
 	"image/png"
 	"sync"
 
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 	xdraw "golang.org/x/image/draw"
 )
 

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func TestShutdownBoundsWaitStartsEveryCloseAndRetainsLeaseAcrossRetry(t *testing.T) {

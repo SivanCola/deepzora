@@ -10,15 +10,15 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
 
-	"deepzora/internal/testutil"
-	_ "deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/testutil"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // goalRegistry returns a registry carrying the update_goal builtin so scripted

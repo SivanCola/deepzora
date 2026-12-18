@@ -1,9 +1,9 @@
 package control
 
 import (
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 	"time"
 )
 

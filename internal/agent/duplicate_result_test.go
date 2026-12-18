@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestProviderVisibleResultKeepsExactRepeats(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"os/exec"
 	"sync"
 
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 type pipeProcess struct {

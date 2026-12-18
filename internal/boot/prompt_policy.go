@@ -1,6 +1,6 @@
 package boot
 
-import "deepzora/internal/config"
+import "github.com/SivanCola/deepzora/internal/config"
 
 func appendCorePolicies(prompt string) string {
 	for _, policy := range []string{config.UserDecisionPolicy, config.WorkPracticePolicy, config.LanguagePolicy} {

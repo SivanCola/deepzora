@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"time"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // ExchangeFile is the append-only record of messages between agents.

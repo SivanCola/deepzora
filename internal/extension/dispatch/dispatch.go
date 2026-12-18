@@ -27,9 +27,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Client is the subset of sidecar.Client the dispatcher needs, abstracted for

@@ -3,9 +3,9 @@ package control
 import (
 	"sync"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // goalUsageTee wraps the controller's event sink and attributes billable usage

@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/command"
-	"deepzora/internal/control"
-	"deepzora/internal/plugin"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 const helpMaxDynamicItems = 8

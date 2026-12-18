@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/pluginpkg"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // SourceStatus describes one hooks settings file for diagnostics.

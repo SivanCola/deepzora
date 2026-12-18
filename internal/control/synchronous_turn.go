@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"deepzora/internal/event"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // runSynchronousTurn owns the blocking transport lifecycle. Durable steer

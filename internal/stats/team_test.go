@@ -1,9 +1,9 @@
 package stats
 
 import (
-	"deepzora/internal/billing"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"testing"
 	"time"
 )

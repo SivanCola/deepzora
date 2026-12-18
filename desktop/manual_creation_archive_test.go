@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 // Exercise the reported ordering on disposable state, including a retired

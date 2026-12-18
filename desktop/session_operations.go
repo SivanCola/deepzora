@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/identitylock"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // SessionMutationResult is the stable response for an explicitly targeted

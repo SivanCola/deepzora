@@ -2,10 +2,10 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/config"
-	"deepzora/internal/secrets"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 	"encoding/json"
 	"errors"
 	"slices"

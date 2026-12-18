@@ -6,8 +6,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 var hostVariantCache = attachment.NewVariantCache(attachment.DefaultCacheBytes, attachment.DefaultTransforms)

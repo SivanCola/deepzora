@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/memory"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // ReviewLine is one line of a conversation a memory review reads. User marks

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // powerShellLaunches reports whether a found PowerShell can start. A Store

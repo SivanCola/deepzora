@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/jobs"
 )
 
 func TestPurgeCanonicalSessionRemovesOwnedArtifacts(t *testing.T) {

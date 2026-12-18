@@ -19,8 +19,8 @@ import (
 	nethtml "golang.org/x/net/html"
 	"golang.org/x/net/proxy"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func init() { tool.RegisterBuiltin(webFetch{}) }

@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func officialProviderTemplate(kind string) ([]config.ProviderEntry, string, error) {

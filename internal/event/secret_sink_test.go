@@ -1,8 +1,8 @@
 package event
 
 import (
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"strings"
 	"testing"
 )

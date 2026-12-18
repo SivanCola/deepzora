@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/history"
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type HistorySessionPageRequest struct {

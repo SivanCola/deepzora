@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 func completePluginHookExecutionConfig(h pluginpkg.Hook, root, goos string, mode ExecutionMode) HookConfig {

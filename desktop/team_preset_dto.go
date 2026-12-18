@@ -3,8 +3,8 @@ package service
 import (
 	"time"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // RestrictTools makes nil vs an explicitly empty allowlist unambiguous on the

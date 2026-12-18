@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func init() { tool.RegisterBuiltin(todoWrite{}) }

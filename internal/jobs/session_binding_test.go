@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestBindSessionMigratesRunningJobArtifacts(t *testing.T) {

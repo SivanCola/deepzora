@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
-	"deepzora/internal/taskcatalog"
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/taskcatalog"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 func TestTaskMonitorColdTabUsesCurrentIdentityAndOwnWorkspace(t *testing.T) {

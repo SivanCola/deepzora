@@ -2,7 +2,7 @@ package builtin
 
 import (
 	"context"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 	"encoding/json"
 	"runtime"
 	"strings"

@@ -19,8 +19,8 @@ import (
 	"slices"
 	"time"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 const (

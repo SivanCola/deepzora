@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/instruction"
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/instruction"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 func TestMemoryViewReturnsNonNilArraysBeforeStartup(t *testing.T) {

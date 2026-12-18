@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/history"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
 )
 
 func readyCurrentDesktopHistory(t *testing.T, app *App) {

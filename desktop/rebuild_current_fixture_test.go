@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func newCurrentRebuildController(t *testing.T, app *App, opts control.Options) *control.Controller {

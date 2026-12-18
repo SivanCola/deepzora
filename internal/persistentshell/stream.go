@@ -4,7 +4,7 @@ import (
 	"io"
 	"strings"
 
-	"deepzora/internal/shellrun"
+	"github.com/SivanCola/deepzora/internal/shellrun"
 )
 
 // maxIncompleteEscape bounds the escape-sequence fragment carried between PTY

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func currentHistoryStore(t *testing.T) *session.Service {

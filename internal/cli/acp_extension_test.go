@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/acp"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/acp"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ACP-level coverage for extension-hosted providers: a plugin/... model in

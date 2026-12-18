@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // TestSlashItemsIncludesSkills proves every loaded skill is offered in the slash

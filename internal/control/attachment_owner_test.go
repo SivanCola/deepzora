@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioncontent"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestAttachmentStoreFollowsLatePublishedSessionOwner(t *testing.T) {

@@ -9,17 +9,17 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/boot"
-	"deepzora/internal/botcredentials"
-	"deepzora/internal/config"
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/hook"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/botcredentials"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func reviewCommand(args []string) int {

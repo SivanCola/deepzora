@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 )
 
 // RuntimeDoctorReport is the structured runtime diagnostics document for

@@ -7,12 +7,12 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // applyConfigChange mutates the user-global config and rebuilds the controller so

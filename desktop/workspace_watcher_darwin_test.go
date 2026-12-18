@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
-	currentSession "deepzora/internal/session"
-	"deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
+	currentSession "github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
 
 	"github.com/fsnotify/fsnotify"
 	"golang.org/x/sys/unix"

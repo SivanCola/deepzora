@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
 )
 
 // resolveModelForCLI picks the chat model a CLI subcommand should boot on. A

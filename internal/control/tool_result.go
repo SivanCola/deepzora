@@ -3,8 +3,8 @@ package control
 import (
 	"slices"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Bind stable local message IDs before publishing a result. Provider call IDs

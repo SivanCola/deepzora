@@ -14,7 +14,7 @@ import (
 	_ "time/tzdata"
 	"unicode/utf8"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 const ScheduleFile = "schedules.json"

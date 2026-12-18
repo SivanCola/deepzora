@@ -11,9 +11,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // TurnAdmission is the exported classification of TrySubmitInboxItem /

@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestPluginSpecsCarryOAuthHTTPClient(t *testing.T) {

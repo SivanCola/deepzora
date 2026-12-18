@@ -6,10 +6,10 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Recorder is a passthrough event.Sink that snapshots token usage (event.Usage)

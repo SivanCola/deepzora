@@ -8,9 +8,9 @@ import (
 	"runtime"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 // The changes panel reads a tab through the identity its session resolved when

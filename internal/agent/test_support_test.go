@@ -8,9 +8,9 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // readProbe is a small read-only tool used by budget and lifecycle tests.

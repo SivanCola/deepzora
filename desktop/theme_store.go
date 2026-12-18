@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 func themeStatePath() string {

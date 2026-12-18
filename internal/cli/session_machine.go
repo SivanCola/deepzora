@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/fileutil"
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 const (

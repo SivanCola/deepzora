@@ -11,9 +11,9 @@ import (
 	"testing"
 	"testing/fstest"
 
-	productcontent "deepzora/docs"
-	"deepzora/internal/provider"
-	releasenotes "deepzora/release-notes"
+	productcontent "github.com/SivanCola/deepzora/docs"
+	"github.com/SivanCola/deepzora/internal/provider"
+	releasenotes "github.com/SivanCola/deepzora/release-notes"
 )
 
 func embeddedReleaseVersionForTest(t *testing.T) string {

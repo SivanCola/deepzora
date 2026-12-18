@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/hostframe"
-	"deepzora/internal/memory"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/hostframe"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // SharedTier names a memory several agents share. Each agent's own memory is

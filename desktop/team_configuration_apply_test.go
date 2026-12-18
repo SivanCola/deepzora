@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/team"
 )
 
 func teamAdmissionFixture(t *testing.T) (*App, *WorkspaceTab, *control.Controller, string, TeamAgentSettings) {

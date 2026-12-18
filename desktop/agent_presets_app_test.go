@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestAgentPresetAuthoringWithoutRuntime(t *testing.T) {

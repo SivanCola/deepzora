@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/command"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // mergeInstalledPluginPackages overlays enabled plugin package capabilities onto

@@ -13,9 +13,9 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 const (

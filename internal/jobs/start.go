@@ -2,9 +2,9 @@ package jobs
 
 import (
 	"context"
-	"deepzora/internal/event"
-	"deepzora/internal/nilutil"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"errors"
 	"fmt"
 	"io"

@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/anthropic"
-	"deepzora/internal/provider/openai"
-	"deepzora/internal/provider/responses"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/anthropic"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/provider/responses"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestTerminationPolicyPreservesSemanticsAndProviderBytes(t *testing.T) {

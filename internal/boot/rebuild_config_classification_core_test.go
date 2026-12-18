@@ -1,8 +1,8 @@
 package boot
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func runtimeConfigCoreClassification() []configTypeClassification {

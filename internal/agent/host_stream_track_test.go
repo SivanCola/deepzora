@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension"
 )
 
 func TestTrackPublishedHostStreamUsesContextOwner(t *testing.T) {

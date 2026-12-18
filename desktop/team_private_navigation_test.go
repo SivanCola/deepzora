@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func TestTeamPrivateNavigationUsesMemberIdentityModelAndPermissions(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/instruction"
+	"github.com/SivanCola/deepzora/internal/instruction"
 )
 
 // Set is everything memory loaded for one session: hierarchical standing docs,

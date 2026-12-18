@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 func TestRemoteMarkdownImageRevalidatesRedirectDNS(t *testing.T) {

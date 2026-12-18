@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/event"
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // waitForGoalTerminal is the CLI/ACP/bot observer. It owns no Activity and

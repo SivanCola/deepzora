@@ -2,10 +2,10 @@ package control
 
 import (
 	"context"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 	"errors"
 
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 var ErrTranscriptProjectionUnavailable = errors.New("transcript projection is unavailable")

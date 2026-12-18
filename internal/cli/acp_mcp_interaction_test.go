@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"deepzora/internal/acp"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/acp"
+	"github.com/SivanCola/deepzora/internal/plugin"
 	"testing"
 )
 

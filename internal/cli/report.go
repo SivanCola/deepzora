@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/crashreport"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/crashreport"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 var sendCLIReport = crashreport.Send

@@ -13,8 +13,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"deepzora/internal/diff"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/diff"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Tool is a capability the model can invoke.

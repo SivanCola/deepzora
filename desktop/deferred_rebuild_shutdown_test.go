@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func TestStoppedDeferredRebuildDoesNotResumeCapturedRequest(t *testing.T) {

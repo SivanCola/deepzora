@@ -2,7 +2,7 @@ package provider
 
 import (
 	"bytes"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"encoding/json"
 	"errors"
 	"slices"

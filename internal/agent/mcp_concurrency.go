@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // MCP concurrency policies. A server is parallel unless something says

@@ -1,7 +1,7 @@
 package config
 
 import (
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 func deepSeekV4EffortOverrides() map[string]ProviderModelOverride {

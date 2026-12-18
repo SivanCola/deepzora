@@ -7,10 +7,10 @@ import (
 	"errors"
 	"time"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // Directory changes fork at a proven completed turn, because the existing

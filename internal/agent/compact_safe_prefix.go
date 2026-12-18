@@ -3,7 +3,7 @@ package agent
 import (
 	"fmt"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // summaryPlanMarginRatio is the planning headroom left under the window for

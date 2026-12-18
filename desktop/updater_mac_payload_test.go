@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"testing"
 
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 func TestMacUpdateHandoffPublishesPayloadDigestAcrossModeChange(t *testing.T) {

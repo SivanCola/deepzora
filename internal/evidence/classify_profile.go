@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"deepzora/internal/shellsafe"
+	"github.com/SivanCola/deepzora/internal/shellsafe"
 )
 
 // ClassifyEffect returns the concrete effect profile for one invocation.

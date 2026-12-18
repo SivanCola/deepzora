@@ -9,9 +9,9 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/anthropic"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/anthropic"
 )
 
 func TestCustomAnthropicCompatibilityToolLoop(t *testing.T) {

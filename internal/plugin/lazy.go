@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // spawnState is the lazy-spawn state machine. Transitions are:

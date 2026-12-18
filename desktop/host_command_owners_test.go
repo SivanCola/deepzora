@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
 )
 
 func TestHostCommandOwnersMatchSource(t *testing.T) {

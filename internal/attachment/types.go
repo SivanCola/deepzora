@@ -1,6 +1,6 @@
 package attachment
 
-import "deepzora/internal/sessioncontent"
+import "github.com/SivanCola/deepzora/internal/sessioncontent"
 
 const (
 	RefVersion = 1

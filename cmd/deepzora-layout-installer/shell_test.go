@@ -1,7 +1,7 @@
 package main
 
 import (
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 	"os"
 	"path/filepath"
 	"runtime"

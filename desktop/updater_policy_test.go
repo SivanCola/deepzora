@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func setDesktopBuildIdentityForTest(t *testing.T, buildVersion, buildChannel string) {

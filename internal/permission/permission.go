@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // Decision is the outcome of evaluating a tool call against a Policy.

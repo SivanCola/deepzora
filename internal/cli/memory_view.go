@@ -3,8 +3,8 @@ package cli
 import (
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 func renderMemory(width int, set *memory.Set) string {

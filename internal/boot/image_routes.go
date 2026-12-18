@@ -2,10 +2,10 @@ package boot
 
 import (
 	"context"
-	"deepzora/internal/attachment"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"fmt"
 )
 

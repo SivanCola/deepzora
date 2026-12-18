@@ -14,11 +14,11 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
-	"deepzora/internal/testutil"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // echoTool is a trivial read-only tool used to drive a multi-step tool loop:

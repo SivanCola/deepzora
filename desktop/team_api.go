@@ -9,11 +9,11 @@ import (
 	"slices"
 	"time"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/boot"
-	"deepzora/internal/session"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 type TeamView struct {

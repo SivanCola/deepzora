@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/fileutil"
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
 )
 
 // MCP activation is the durable enable/disable switch for configured servers.

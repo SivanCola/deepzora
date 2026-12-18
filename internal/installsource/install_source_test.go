@@ -15,12 +15,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/skill"
-	"deepzora/internal/testenv"
-	"deepzora/internal/testutil"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestMain(m *testing.M) {

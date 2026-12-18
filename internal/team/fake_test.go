@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 type fakePane struct {

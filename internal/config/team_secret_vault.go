@@ -15,8 +15,8 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 const teamKeyFile = "protected-key-v1"

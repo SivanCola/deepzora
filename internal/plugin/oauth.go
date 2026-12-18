@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/mcpdiag"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/mcpdiag"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 const (

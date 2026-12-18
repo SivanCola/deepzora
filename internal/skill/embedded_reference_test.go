@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/skill"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestEmbeddedGuideReferencesAreReadableOnDemand(t *testing.T) {

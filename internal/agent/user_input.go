@@ -3,8 +3,8 @@ package agent
 import (
 	"context"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type rawUserInputKey struct{}

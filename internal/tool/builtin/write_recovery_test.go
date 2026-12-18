@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/tool"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestWriteIntentDurabilityBeforeMutation(t *testing.T) {

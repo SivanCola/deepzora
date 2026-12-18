@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/event"
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 // memoryManager owns the session's loaded memory snapshot, the queue of pending

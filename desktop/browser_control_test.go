@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 func browserControlTab() *WorkspaceTab {

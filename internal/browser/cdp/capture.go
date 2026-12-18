@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 // downloadPollInterval is how often a waiting browser_download re-reads the

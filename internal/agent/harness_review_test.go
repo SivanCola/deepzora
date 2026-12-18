@@ -6,11 +6,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestRebuiltAgentKeepsLiveFileObservationsAndRealShellWorks(t *testing.T) {

@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestHistoryReindexUsesCurrentMainAndChildCatalogs(t *testing.T) {

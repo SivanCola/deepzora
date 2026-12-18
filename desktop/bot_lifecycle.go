@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"deepzora/desktop/internal/botchannels"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 var errBotSessionUnavailable = errors.New("open the bound local session in Desktop before connecting")

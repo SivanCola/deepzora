@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/imageinput"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/imageinput"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // prepareVisionTurn shares the same per-session processor as tool results.

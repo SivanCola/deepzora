@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 // deadUpstreamTunnel forwards bytes to a TLS backend. Connections accepted up

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func openTool(exec Executor) tool.Tool {

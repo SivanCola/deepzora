@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func sessionOrSessionsCommand(command string, args []string) int {

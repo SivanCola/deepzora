@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pathidentity"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type sessionCatalogTarget struct {

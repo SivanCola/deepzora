@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 func TestNewCollidingProjectGetsOwnStateWithoutMovingExistingProject(t *testing.T) {

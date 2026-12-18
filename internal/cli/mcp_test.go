@@ -13,11 +13,11 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/mcpregistry"
-	"deepzora/internal/plugin"
-	"deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/mcpregistry"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/testutil"
 )
 
 func stubMCPReadinessProbe(t *testing.T) {

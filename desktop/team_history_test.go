@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func TestTeamGroupHistoryIsBidirectionalBoundedAndRejectsReplacement(t *testing.T) {

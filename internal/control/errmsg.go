@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 // explainStreamFailure explains a failure of the response body itself, or

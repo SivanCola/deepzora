@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permission"
 )
 
 // TestManagedConfigWriteApprovalIsFreshHuman pins the security contract of the

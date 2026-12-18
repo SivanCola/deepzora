@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
 	"testing"
 )
 

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // MessageAgent sends req from the calling agent and returns once the receiver's

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func TestWindowsPowerShellCandidatesIncludeStoreAlias(t *testing.T) {

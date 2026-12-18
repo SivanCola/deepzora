@@ -3,8 +3,8 @@ package agent
 import (
 	"context"
 
-	"deepzora/internal/persistentshell"
-	"deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/persistentshell"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
 )
 
 // withSubagentSessionTemp installs a private temporary directory and persistent

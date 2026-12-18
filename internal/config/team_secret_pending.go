@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // RecoverPending reconciles only explicitly journaled new slots. It never

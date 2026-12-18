@@ -1,6 +1,6 @@
 package responses
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 func (c *client) ReasoningReplayCapabilities() provider.ReasoningReplayCapabilities {
 	fallback := ""

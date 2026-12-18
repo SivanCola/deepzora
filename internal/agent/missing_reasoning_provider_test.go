@@ -5,8 +5,8 @@ import (
 	"errors"
 	"sync/atomic"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type toolCallReasoningRequiredProvider struct{ *testutil.MockProvider }

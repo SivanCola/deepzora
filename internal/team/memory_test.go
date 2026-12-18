@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/memory"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func groupOf(t *testing.T, h *harness, admin string, members ...string) string {

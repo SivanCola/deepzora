@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 type desktopShellRuntimeState struct {

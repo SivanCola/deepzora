@@ -28,12 +28,12 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/proc"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Event is a point in the agent loop a hook can fire at.

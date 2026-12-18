@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 const teamUsageText = `usage: deepzora team list [--json]

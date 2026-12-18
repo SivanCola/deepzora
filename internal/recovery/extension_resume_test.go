@@ -3,7 +3,7 @@ package recovery
 import (
 	"testing"
 
-	"deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension"
 )
 
 func TestAssessRuntimeResumeIrreversible(t *testing.T) {

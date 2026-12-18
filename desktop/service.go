@@ -10,10 +10,10 @@ import (
 	"fmt"
 	"sync"
 
-	"deepzora/desktop/internal/hostrpc"
-	"deepzora/internal/plugin"
-	"deepzora/internal/plugincatalog"
-	"deepzora/internal/weboptions"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/plugincatalog"
+	"github.com/SivanCola/deepzora/internal/weboptions"
 )
 
 type WebOptions = weboptions.Options

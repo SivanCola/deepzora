@@ -3,7 +3,7 @@ package tool
 import (
 	"context"
 
-	"deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/goal"
 )
 
 type GoalSource string

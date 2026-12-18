@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/config"
-	"deepzora/internal/imageinput"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/imageinput"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func writeImageGateConfig(t *testing.T, root string) {

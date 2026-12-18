@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // teamTurn is the team side of the turn in flight, read from the inbox items

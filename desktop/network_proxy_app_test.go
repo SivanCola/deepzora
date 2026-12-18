@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 // The proxy is the user's: a checkout's [network] is ignored.

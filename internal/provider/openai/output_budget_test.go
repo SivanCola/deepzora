@@ -3,7 +3,7 @@ package openai
 import (
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestUnknownEndpointBudgetPolicy(t *testing.T) {

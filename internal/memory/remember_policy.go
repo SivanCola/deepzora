@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 const maxAutoRememberBodyRunes = 6000

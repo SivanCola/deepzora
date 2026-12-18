@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func (a *Agent) prepareToolBatch(ctx context.Context, calls []provider.ToolCall) error {

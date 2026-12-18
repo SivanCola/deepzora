@@ -8,11 +8,11 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/provider"
-	"deepzora/internal/retrieval"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/retrieval"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type IndexedSearcher struct {

@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // Round timers and bounds.

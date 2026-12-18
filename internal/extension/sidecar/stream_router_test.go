@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/testutil"
 )
 
 // recordingRouter captures routed provider stream notifications.

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
 )
 
 func TestRuntimePlanNoOp(t *testing.T) {

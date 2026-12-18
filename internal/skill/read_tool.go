@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // readSkillTool loads an inline skill body into context without running anything.

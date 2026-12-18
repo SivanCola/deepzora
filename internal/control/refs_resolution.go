@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/attachment"
 )
 
 // ResolveRefs resolves the @references in a line into a single tagged context

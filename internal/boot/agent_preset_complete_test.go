@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontext"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontext"
 )
 
 func TestEffectCompleteAgentPresetOwnsFinalPrompt(t *testing.T) {

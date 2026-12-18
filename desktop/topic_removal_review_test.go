@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 func TestTopicRemovalCanonicalConfirmationFencedAtArchiveAdmission(t *testing.T) {

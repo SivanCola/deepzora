@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestFinishedStreamUnregistersDrainCancel(t *testing.T) {

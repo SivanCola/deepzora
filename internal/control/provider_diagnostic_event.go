@@ -3,10 +3,10 @@ package control
 import (
 	"encoding/json"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // One bounded, optional record shares the terminal commit. Cold exports can

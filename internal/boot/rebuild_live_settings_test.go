@@ -7,9 +7,9 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func liveSettingsFixture(t *testing.T) (*BuildResult, *config.Config, string) {

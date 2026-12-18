@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/i18n"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // sessionTitleWriter is the controller's canonical title owner for the

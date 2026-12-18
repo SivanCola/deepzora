@@ -11,9 +11,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/mcpdiag"
-	"deepzora/internal/mcpinteraction"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/mcpdiag"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/tool"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

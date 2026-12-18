@@ -10,8 +10,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/provider"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Load builds the configuration: defaults, then user config, then project

@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/jobs"
 )
 
 // leasePendingBackgroundEvidence re-leases this session's uncommitted job

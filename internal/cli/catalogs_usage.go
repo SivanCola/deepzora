@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 
-	"deepzora/internal/config"
-	"deepzora/internal/usagecatalog"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/usagecatalog"
 )
 
 func init() {

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // NewSession snapshots the current conversation and rotates to a fresh one.

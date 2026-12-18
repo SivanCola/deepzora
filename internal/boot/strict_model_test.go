@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestBuildFailsWhenGuardianModelIsUnresolvable(t *testing.T) {

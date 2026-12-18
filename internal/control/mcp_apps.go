@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/mcpinteraction"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // MCPAppCallTool executes one App-initiated tools/call. Security model:

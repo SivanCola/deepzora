@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 type attachmentTarget struct {

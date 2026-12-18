@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 func TestMemoryBatchRejectsEveryChangeWhenAnyRevisionConflicts(t *testing.T) {

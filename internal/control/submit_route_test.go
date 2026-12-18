@@ -3,7 +3,7 @@ package control
 import (
 	"testing"
 
-	"deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/command"
 )
 
 func TestClassifySubmitRouteSeparatesManagementFromTurns(t *testing.T) {

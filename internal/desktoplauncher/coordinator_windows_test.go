@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/desktopinstance"
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/desktopinstance"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 func TestPortableRemoteLocationStopsBeforeDesktopCoordination(t *testing.T) {

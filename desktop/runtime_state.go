@@ -5,8 +5,8 @@ import (
 	"sort"
 	"sync"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 type RuntimeSessionState struct {

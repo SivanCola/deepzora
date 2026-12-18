@@ -6,8 +6,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func (m *chatTUI) runEffortCommand(input string) tea.Cmd {

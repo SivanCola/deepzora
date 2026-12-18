@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func (a *Agent) contextMaintenanceInputHash(visible []provider.Message) string {

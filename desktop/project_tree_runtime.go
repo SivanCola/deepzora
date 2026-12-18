@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type projectTreeRuntimeState struct {

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type indexedCatalogManager struct {

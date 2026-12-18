@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/filelock"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 type Config struct {

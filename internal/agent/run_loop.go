@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/provider"
-	"deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
 )
 
 // streamedTurn is one provider completion collected by stream. Keeping the

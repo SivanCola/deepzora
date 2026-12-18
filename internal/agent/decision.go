@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 type acceptedDecision struct {

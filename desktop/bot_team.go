@@ -13,15 +13,15 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/desktop/internal/botchannels"
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/session"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 type BotMemberView struct {

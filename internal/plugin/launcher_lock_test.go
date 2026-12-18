@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
 )
 
 func TestStoredNPXLauncherLockUsesExactOfflinePackage(t *testing.T) {

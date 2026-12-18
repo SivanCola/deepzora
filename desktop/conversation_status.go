@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/jobs"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type BackgroundJobInspection struct {

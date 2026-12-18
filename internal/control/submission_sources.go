@@ -2,7 +2,7 @@ package control
 
 import (
 	"context"
-	"deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/attachment"
 	"path/filepath"
 	"slices"
 	"strings"

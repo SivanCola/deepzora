@@ -9,11 +9,11 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/capability"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // SourceUsage is one Usage origin's share of a run. Steps counts every billed

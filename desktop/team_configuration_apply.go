@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func savedTeamPresetFingerprint(member teamroster.Agent) string {

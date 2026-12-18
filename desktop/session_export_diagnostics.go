@@ -6,9 +6,9 @@ import (
 	"io"
 	"os"
 
-	"deepzora/desktop/internal/hostrpc"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func (a *App) writeSessionDiagnosticExport(job *sessionExportJob) error {

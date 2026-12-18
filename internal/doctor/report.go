@@ -14,13 +14,13 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/netclient"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 type Options struct {

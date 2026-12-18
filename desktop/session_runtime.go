@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type SessionRuntimePhase string

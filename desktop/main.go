@@ -7,14 +7,14 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 
 	// Blank imports wire compile-time built-ins into their registries, exactly as
 	// cmd/deepzora does — boot.Build resolves providers/tools from these registries.
-	_ "deepzora/internal/provider/anthropic"
-	_ "deepzora/internal/provider/openai"
-	_ "deepzora/internal/provider/responses"
-	_ "deepzora/internal/tool/builtin"
+	_ "github.com/SivanCola/deepzora/internal/provider/anthropic"
+	_ "github.com/SivanCola/deepzora/internal/provider/openai"
+	_ "github.com/SivanCola/deepzora/internal/provider/responses"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // Executable entry points pass their linked identity through ConfigureBuildIdentity.

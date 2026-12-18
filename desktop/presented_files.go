@@ -13,11 +13,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/proc"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func (a *App) presentedPathForTab(tabID, toolCallID, requested string) (string, error) {

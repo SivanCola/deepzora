@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 type unlockedRuntimeLogHandler struct {

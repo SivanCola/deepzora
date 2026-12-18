@@ -1,8 +1,8 @@
 package event
 
 import (
-	"deepzora/internal/evidence"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func (s *SecretSink) RuntimeStateChanged(snapshot RuntimeStateSnapshot) {

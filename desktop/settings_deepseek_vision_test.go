@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 	"testing"
 )
 

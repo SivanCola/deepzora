@@ -1,6 +1,6 @@
 package team
 
-import "deepzora/internal/teamroster"
+import "github.com/SivanCola/deepzora/internal/teamroster"
 
 func authorizeCreate(r *teamroster.Roster, c Caller) (*teamroster.Agent, error) {
 	a, ok := r.Agent(c.Agent)

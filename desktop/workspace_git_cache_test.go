@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 func TestWorkspaceGitCheckoutInvalidatesInFlightBranchProbe(t *testing.T) {

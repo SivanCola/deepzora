@@ -1,8 +1,8 @@
 package botchannels
 
 import (
-	"deepzora/internal/botcredentials"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/botcredentials"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func credentialValues(entries []Saved) []secrets.Labeled {

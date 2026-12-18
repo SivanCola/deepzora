@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"sync/atomic"
 
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ErrRewindCoverageConfirmationRequired refuses command-only restoration of

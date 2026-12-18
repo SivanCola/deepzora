@@ -7,8 +7,8 @@ import (
 	"slices"
 	"time"
 
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func (a *App) tickTeamSchedules(ctx context.Context, now time.Time) error {

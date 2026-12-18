@@ -8,7 +8,7 @@ import (
 	"time"
 	"unicode"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // Template inputs can describe new members, never an existing identity,

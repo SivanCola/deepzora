@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // CommandMatches reports whether a cited verification command is proven by a

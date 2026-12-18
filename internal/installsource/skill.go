@@ -10,10 +10,10 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/frontmatter"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/frontmatter"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 const (

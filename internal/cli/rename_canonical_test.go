@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 func TestRenameCurrentCanonicalSessionWritesTitleEvent(t *testing.T) {

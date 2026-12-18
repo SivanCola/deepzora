@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/hostrpc"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 // hostRPCShell runs runHostRPC over pipes and returns the fake shell, the

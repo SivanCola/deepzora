@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 // Fork publishes an independent child session containing the exact durable

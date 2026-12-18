@@ -1,7 +1,7 @@
 package secrets
 
 import (
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 	"path/filepath"
 	"slices"
 	"strings"

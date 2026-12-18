@@ -7,11 +7,11 @@ import (
 	"errors"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/attachment"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 func indexOneMessage(ctx context.Context, content *sessioncontent.Store, state *historyBuildState, message provider.Message, sequence uint64, upsert bool) error {

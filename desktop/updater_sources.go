@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
 )
 
 // A stalled mirror must eventually yield to GitHub. This bounds the entire R2

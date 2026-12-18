@@ -3,9 +3,9 @@ package skill
 import (
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/tool"
-	_ "deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/tool"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestToolReferenceDiagnostics(t *testing.T) {

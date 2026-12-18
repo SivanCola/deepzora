@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 type previewTestExecutor struct {

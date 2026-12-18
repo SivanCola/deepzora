@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/stats"
 )
 
 // TestResolveStatsRange covers the six branches of resolveStatsRange: the four

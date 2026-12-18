@@ -7,12 +7,12 @@ import path from "node:path";
 import { execute, packageBatches, testBatches, packageResults, runWindowsRoot } from "./ci-windows-root.mjs";
 
 test("CLI and durable control packages run alone without removing or repeating any package", () => {
-  const packages = ["deepzora/internal/agent", "deepzora/internal/cli", "deepzora/internal/control", "deepzora/internal/session"];
+  const packages = ["github.com/SivanCola/deepzora/internal/agent", "github.com/SivanCola/deepzora/internal/cli", "github.com/SivanCola/deepzora/internal/control", "github.com/SivanCola/deepzora/internal/session"];
   const groups = testBatches(packages);
-  assert.deepEqual(groups.slice(0, 2), [["deepzora/internal/cli"], ["deepzora/internal/control"]]);
+  assert.deepEqual(groups.slice(0, 2), [["github.com/SivanCola/deepzora/internal/cli"], ["github.com/SivanCola/deepzora/internal/control"]]);
   assert.deepEqual(groups.flat().sort(), packages);
-  assert.equal(groups.slice(2).flat().includes("deepzora/internal/control"), false);
-  assert.deepEqual(testBatches(["deepzora/internal/control"]), [["deepzora/internal/control"]]);
+  assert.equal(groups.slice(2).flat().includes("github.com/SivanCola/deepzora/internal/control"), false);
+  assert.deepEqual(testBatches(["github.com/SivanCola/deepzora/internal/control"]), [["github.com/SivanCola/deepzora/internal/control"]]);
 });
 
 test("long package arguments are bounded without losing or duplicating packages", () => {
@@ -50,7 +50,7 @@ test("process runner preserves failures, enforces a deadline and accepts spaced 
 test("real Go runner preserves complete package builds, test execution, no-test packages and failures", { timeout: 180_000 }, async t => {
   const root = mkdtempSync(path.join(os.tmpdir(), "windows root fixture "));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  writeFileSync(path.join(root, "go.mod"), "module deepzora\n\ngo 1.26\n");
+  writeFileSync(path.join(root, "go.mod"), "module github.com/SivanCola/deepzora\n\ngo 1.26\n");
   writeFileSync(path.join(root, "main.go"), "package main\nfunc main() {}\n");
   for (const name of ["a", "b", "internal/cli", "internal/control"]) {
     mkdirSync(path.join(root, name), { recursive: true });
@@ -64,16 +64,16 @@ test("real Go runner preserves complete package builds, test execution, no-test 
 
   const report = await runWindowsRoot({ directory: root, output: path.join(root, "whole") });
   assert.equal(report.completed.length, 6);
-  assert.ok(report.completed.some(r => r.package === "deepzora/testonly" && r.result === "pass"));
-  assert.ok(report.completed.some(r => r.package === "deepzora" && r.result === "skip"));
-  assert.ok(!report.buildInventory.includes("deepzora/testonly"));
-  assert.deepEqual(report.testBatches.slice(0, 2), [["deepzora/internal/cli"], ["deepzora/internal/control"]]);
+  assert.ok(report.completed.some(r => r.package === "github.com/SivanCola/deepzora/testonly" && r.result === "pass"));
+  assert.ok(report.completed.some(r => r.package === "github.com/SivanCola/deepzora" && r.result === "skip"));
+  assert.ok(!report.buildInventory.includes("github.com/SivanCola/deepzora/testonly"));
+  assert.deepEqual(report.testBatches.slice(0, 2), [["github.com/SivanCola/deepzora/internal/cli"], ["github.com/SivanCola/deepzora/internal/control"]]);
   const events = readFileSync(path.join(root, "whole", "tests.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
-  const cliEnd = events.findIndex(e => e.Package === "deepzora/internal/cli" && !e.Test && e.Action === "pass");
-  const controlStart = events.findIndex(e => e.Package === "deepzora/internal/control" && e.Action === "start");
-  const controlEnd = events.findIndex(e => e.Package === "deepzora/internal/control" && !e.Test && e.Action === "pass");
+  const cliEnd = events.findIndex(e => e.Package === "github.com/SivanCola/deepzora/internal/cli" && !e.Test && e.Action === "pass");
+  const controlStart = events.findIndex(e => e.Package === "github.com/SivanCola/deepzora/internal/control" && e.Action === "start");
+  const controlEnd = events.findIndex(e => e.Package === "github.com/SivanCola/deepzora/internal/control" && !e.Test && e.Action === "pass");
   assert.ok(cliEnd >= 0 && cliEnd < controlStart && controlStart < controlEnd);
-  assert.ok(events.findIndex(e => e.Action === "start" && !["deepzora/internal/cli", "deepzora/internal/control"].includes(e.Package)) > controlEnd);
+  assert.ok(events.findIndex(e => e.Action === "start" && !["github.com/SivanCola/deepzora/internal/cli", "github.com/SivanCola/deepzora/internal/control"].includes(e.Package)) > controlEnd);
 
   writeFileSync(path.join(root, "a", "value.go"), "package value\nfunc Value() int { return 0 }\n");
   await assert.rejects(runWindowsRoot({ directory: root, output: path.join(root, "failure") }));

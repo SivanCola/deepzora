@@ -3,7 +3,7 @@ package control
 import (
 	"strings"
 
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 var managementNoticeCommands = map[string]struct{}{

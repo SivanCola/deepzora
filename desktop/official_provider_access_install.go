@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // AddOfficialProviderAccess adds one curated desktop provider template to the

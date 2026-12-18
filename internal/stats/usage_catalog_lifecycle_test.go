@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/usagecatalog"
+	"github.com/SivanCola/deepzora/internal/usagecatalog"
 )
 
 func TestUsageManagerCloseFencesOpenAndAllowsRestart(t *testing.T) {

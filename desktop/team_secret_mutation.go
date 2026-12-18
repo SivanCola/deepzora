@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func applyUserTeamSecret(ctx context.Context, book *teamroster.TeamSecretBook, roster teamroster.Roster, slots config.TeamSecretSlots, req SaveTeamSecretRequest, intentDir string) error {

@@ -2,9 +2,9 @@ package boot
 
 import (
 	"context"
-	"deepzora/internal/control"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func bindTeamSecretEnvironment(reg *tool.Registry, seat control.TeamSeat) {

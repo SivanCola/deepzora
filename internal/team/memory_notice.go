@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func MemoryReviewNote(report ReviewReport) string {

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/desktop/internal/botchannels"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 type BotModelView struct {

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 // activePortFile is where Chrome records the port it actually bound, which is

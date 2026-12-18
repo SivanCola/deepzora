@@ -2,13 +2,13 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/sessionexport"
+	"github.com/SivanCola/deepzora/internal/sessionexport"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // SaveSessionMarkdownForTab writes the complete host-side transcript without

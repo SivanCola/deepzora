@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/provider"
-	"deepzora/internal/testutil"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type phaseSink struct {

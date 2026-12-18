@@ -14,8 +14,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/config"
-	"deepzora/internal/reporttransport"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/reporttransport"
 )
 
 // crash_app.go is the crash/feedback/performance reporting surface. Frontend

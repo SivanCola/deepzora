@@ -1,7 +1,7 @@
 package control
 
 import (
-	"deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/jobs"
 	"fmt"
 )
 

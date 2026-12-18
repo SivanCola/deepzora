@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
 )
 
 // ComponentID is the stable identity of one lifecycle component (initially one

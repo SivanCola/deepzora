@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 // MergeBlocker is a stable, structured reason why merge or cleanup cannot

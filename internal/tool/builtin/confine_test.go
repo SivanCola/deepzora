@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/testenv"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestPowerShellToolUsesPwshIdentityAndConfinedLegacyAlias(t *testing.T) {

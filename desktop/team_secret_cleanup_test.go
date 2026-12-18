@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func TestRetiredSlotCleanupPersistsIntentAcrossFailureAndProtectsActiveSlots(t *testing.T) {

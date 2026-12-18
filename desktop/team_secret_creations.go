@@ -4,9 +4,9 @@ import (
 	"context"
 	"path/filepath"
 
-	"deepzora/internal/config"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func teamSecretIntentDir(store teamroster.Store) string {

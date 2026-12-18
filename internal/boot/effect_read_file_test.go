@@ -8,10 +8,10 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // readThenMutateProvider reads a large file, then runs git commit, then lists

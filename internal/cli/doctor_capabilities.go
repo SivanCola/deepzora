@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/internal/capdiag"
+	"github.com/SivanCola/deepzora/internal/capdiag"
 )
 
 func doctorCapabilitiesCommand(args []string) int {

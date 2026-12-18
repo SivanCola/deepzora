@@ -1,6 +1,6 @@
 package agent
 
-import "deepzora/internal/secrets"
+import "github.com/SivanCola/deepzora/internal/secrets"
 
 func (a *Agent) boundProviderVisibleResult(raw, toolName, callID string) (body, notice, original string) {
 	raw = secrets.Masker().String(raw)

@@ -11,10 +11,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/attachment"
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/sessioncontent"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // SetTitle updates mutable session metadata through the canonical event log.

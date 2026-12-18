@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Bounded-close budgets, mirrored from internal/plugin's stdio transport: a

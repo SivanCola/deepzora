@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/nilutil"
 )
 
 // AssistantReasoningReplayPolicy is optionally implemented by providers whose

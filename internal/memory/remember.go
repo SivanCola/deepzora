@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // rememberTool lets the model persist a durable fact to the auto-memory store.

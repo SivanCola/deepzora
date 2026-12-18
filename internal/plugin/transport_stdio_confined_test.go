@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // TestWrapConfinedCommandFailsClosedWhenBackendUnavailable pins the fail-closed

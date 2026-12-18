@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
 )
 
 func stubDesktopHandoff(t *testing.T) {

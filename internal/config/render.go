@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type RenderScope string

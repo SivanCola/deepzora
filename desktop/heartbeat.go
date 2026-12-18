@@ -12,7 +12,7 @@ package service
 
 import (
 	"crypto/sha256"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 	"encoding/hex"
 	"errors"
 	"log"
@@ -22,10 +22,10 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/config"
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/config"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // ── Data model ──────────────────────────────────────────────────────────────

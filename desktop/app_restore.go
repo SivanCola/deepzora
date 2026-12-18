@@ -4,8 +4,8 @@ import (
 	"log/slog"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // restoreOrBuildTabs restores the tabs from the last session, or creates a

@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func newEmptyCurrentRoot(t *testing.T) historycatalog.Root {

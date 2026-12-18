@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
 )
 
 func writeWindowsPayloadManifestForTest(t *testing.T, staging, version string) {

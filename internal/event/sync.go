@@ -3,8 +3,8 @@ package event
 import (
 	"sync"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/nilutil"
 )
 
 // Sync wraps a Sink so concurrent Emit calls are serialized. The base Sink

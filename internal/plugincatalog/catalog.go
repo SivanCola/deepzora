@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 	"golang.org/x/mod/semver"
 )
 

@@ -22,11 +22,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/mcplaunch"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // MCPProcessMode selects how a local stdio MCP process is launched.

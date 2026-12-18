@@ -3,7 +3,7 @@ package service
 import (
 	"strings"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // SetGoalForTab activates or clears a Goal only after the session accepts it.

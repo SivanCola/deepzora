@@ -9,9 +9,9 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestCurrentChildForeignWriterExclusion(t *testing.T) {

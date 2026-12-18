@@ -3,9 +3,9 @@ package cli
 import (
 	"sync"
 
-	"deepzora/internal/config"
-	"deepzora/internal/history"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func cliHistorySources() []history.Source {

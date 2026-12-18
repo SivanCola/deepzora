@@ -6,7 +6,7 @@ import (
 	"os"
 	"reflect"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 
 	"github.com/BurntSushi/toml"
 )

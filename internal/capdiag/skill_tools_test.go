@@ -10,9 +10,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/capdiag"
-	"deepzora/internal/config"
-	"deepzora/internal/doctor"
+	"github.com/SivanCola/deepzora/internal/capdiag"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/doctor"
 )
 
 func TestSkillDiagnosticsProbeHelper(t *testing.T) {

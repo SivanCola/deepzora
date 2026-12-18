@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestDraftEffortFollowsItsModel(t *testing.T) {

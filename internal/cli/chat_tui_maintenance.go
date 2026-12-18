@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
 	"fmt"
 	"strings"
 

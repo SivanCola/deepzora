@@ -3,7 +3,7 @@ package service
 import (
 	"errors"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // ForkForTab forks the requested source tab even if focus changes before the

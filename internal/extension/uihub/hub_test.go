@@ -8,9 +8,9 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 const testCredential = "api_key=sk-abcdef1234567890SECRETKEY"

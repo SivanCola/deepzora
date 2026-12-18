@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/hook"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const plannerHookProbeKind = "boot-planner-hook-probe"

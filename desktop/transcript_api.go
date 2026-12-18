@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/control"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 // ResumeTranscriptSessionForTab adopts a session without materializing a legacy

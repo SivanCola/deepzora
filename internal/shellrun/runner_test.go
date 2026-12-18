@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestDescriptorFromShell(t *testing.T) {

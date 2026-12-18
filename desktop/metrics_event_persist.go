@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 // persistMetricsEvent snapshots controller-owned recovery counters after
 // display persistence has acknowledged the final projection.

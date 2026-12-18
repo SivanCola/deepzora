@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 func TestBrowserExecutorFollowsRuntimeDetachAndReattach(t *testing.T) {

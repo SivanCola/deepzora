@@ -2,16 +2,16 @@ package boot
 
 import (
 	"context"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 	"encoding/json"
 	"reflect"
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestUnifiedSurfaceExposesUseCapabilityForAllRoleSettings(t *testing.T) {

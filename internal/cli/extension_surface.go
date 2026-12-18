@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/uihub"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/uihub"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // Extension structured-UI rendering (Extension Protocol v2). The

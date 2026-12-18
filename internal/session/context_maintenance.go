@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 )
 
 const ContextMaintenanceKind = "context/maintenance"

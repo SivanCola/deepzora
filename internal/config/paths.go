@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/command"
 )
 
 var (

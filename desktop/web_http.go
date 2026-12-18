@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/desktop/internal/hostrpc"
-	"deepzora/internal/extension/rpcwire"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/secrets"
 
 	"github.com/gorilla/websocket"
 )

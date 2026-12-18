@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // QuoteContext supplies an explicit display request for the CostQuote

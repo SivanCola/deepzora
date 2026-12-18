@@ -1,8 +1,8 @@
 package agent
 
 import (
-	"deepzora/internal/completion"
-	"deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/completion"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
 )
 
 // turnRuntime is the host state for exactly one Agent.Run. beginRunTurn builds

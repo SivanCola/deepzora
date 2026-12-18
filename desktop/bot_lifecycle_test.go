@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/botchannels"
-	"deepzora/internal/event"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type lifecycleBotAdapter struct {

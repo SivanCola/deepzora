@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 const fileBrowserPreviewTimeout = 60 * time.Second

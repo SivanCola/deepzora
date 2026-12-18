@@ -3,7 +3,7 @@ package responses
 import (
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // resolveEndpoints returns the trimmed base URL and the URL requests POST to.

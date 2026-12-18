@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/team"
 )
 
 func TestTeamPermissionSettingsSynchronizeSeatsAndRejectStaleEdits(t *testing.T) {

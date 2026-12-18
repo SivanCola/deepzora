@@ -3,9 +3,9 @@ package control
 import (
 	"context"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // Snapshot flushes the current session's event sequence. Content and runtime

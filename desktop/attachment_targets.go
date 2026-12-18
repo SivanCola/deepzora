@@ -9,11 +9,11 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 type ComposerTarget struct {

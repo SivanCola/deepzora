@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/attachment"
 )
 
 const (

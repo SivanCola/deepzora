@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/capability"
 )
 
 func TestMergeCapabilityAuditCopiesNestedCounters(t *testing.T) {

@@ -5,8 +5,8 @@ import (
 	"maps"
 	"slices"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Execution evidence is retained separately from the provider wire projection.

@@ -3,7 +3,7 @@ package anthropic
 import (
 	"slices"
 
-	"deepzora/internal/sessioncontext"
+	"github.com/SivanCola/deepzora/internal/sessioncontext"
 )
 
 func sessionContextTextBlocks(content string) []contentBlock {

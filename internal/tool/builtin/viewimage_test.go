@@ -3,7 +3,7 @@ package builtin
 import (
 	"bytes"
 	"context"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 	"encoding/base64"
 	"errors"
 	"image"

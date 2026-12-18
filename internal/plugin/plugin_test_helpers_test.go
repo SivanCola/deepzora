@@ -1,6 +1,6 @@
 package plugin
 
-import "deepzora/internal/tool"
+import "github.com/SivanCola/deepzora/internal/tool"
 
 func findToolByName(tools []tool.Tool, name string) tool.Tool {
 	for _, candidate := range tools {

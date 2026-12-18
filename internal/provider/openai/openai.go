@@ -35,8 +35,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // maxPrefixContinuations keeps automatic recovery bounded. A second length

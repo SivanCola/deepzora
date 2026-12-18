@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/command"
-	"deepzora/internal/hook"
-	"deepzora/internal/memory"
-	"deepzora/internal/outputstyle"
-	"deepzora/internal/plugin"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/outputstyle"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func TestRenderSkillListUsesSharedVisualLanguage(t *testing.T) {

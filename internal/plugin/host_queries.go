@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Prompts returns every MCP prompt discovered across connected servers.

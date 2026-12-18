@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // RoleReasoningError retains the adapter error for errors.As while giving every

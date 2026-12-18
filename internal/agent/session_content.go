@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ContentDigest captures the content of the current in-memory transcript.

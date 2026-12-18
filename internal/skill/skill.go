@@ -27,10 +27,10 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/frontmatter"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/frontmatter"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ErrInvocationUnavailable marks a profile/dependency gate that can become

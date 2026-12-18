@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"deepzora/internal/extension/protocolgen"
+	"github.com/SivanCola/deepzora/internal/extension/protocolgen"
 )
 
 func main() {

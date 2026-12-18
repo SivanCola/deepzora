@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // onboardingKeyEnv is the default provider (deepseek) key from config.Default().

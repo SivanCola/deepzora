@@ -18,9 +18,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 const maxImageAttachmentBytes = 64 * 1024 * 1024

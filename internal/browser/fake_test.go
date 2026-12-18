@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // fakeExecutor records every call and answers from its fixed fields; err,

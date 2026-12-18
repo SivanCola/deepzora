@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 // topicStatusAwaitingDelivery is a delivery-check pause, not a recovery pause.
 const topicStatusAwaitingDelivery = "awaiting_delivery"

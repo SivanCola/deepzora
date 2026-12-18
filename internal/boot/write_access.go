@@ -5,12 +5,12 @@ import (
 	"io"
 	"os"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/hook"
-	"deepzora/internal/lsp"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/lsp"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func newBootHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, sink event.Sink) *hook.Runner {

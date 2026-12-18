@@ -19,10 +19,10 @@ import (
 	"slices"
 	"strings"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/netclient"
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/provider"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 var validSkillName = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$`)

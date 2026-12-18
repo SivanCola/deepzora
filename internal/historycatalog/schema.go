@@ -4,8 +4,8 @@ import (
 	"context"
 	"database/sql"
 
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/sqlitepurge"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/sqlitepurge"
 )
 
 const migrationV1 = `

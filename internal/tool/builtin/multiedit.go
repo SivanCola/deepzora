@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func init() { tool.RegisterBuiltin(multiEdit{}) }

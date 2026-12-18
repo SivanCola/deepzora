@@ -3,9 +3,9 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/notify"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/notify"
 )
 
 type desktopRecordSink struct {

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/historywork"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/historywork"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Query is the read model shared by desktop, CLI, Serve, ACP and bots. It uses

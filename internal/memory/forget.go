@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // forgetTool deletes a saved memory the model judges wrong or stale. Like

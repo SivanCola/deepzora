@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ErrInvalidFunctionCall identifies a malformed function call in completed output.

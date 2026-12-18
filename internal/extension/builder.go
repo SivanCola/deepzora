@@ -7,8 +7,8 @@ import (
 	"maps"
 	"strings"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Activator binds live resources (MCP sidecars, watchers) to a freshly

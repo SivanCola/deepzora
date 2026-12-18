@@ -3,8 +3,8 @@ package session
 import (
 	"bytes"
 	"context"
-	"deepzora/internal/secrets"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 	"errors"
 	"io"
 	"path/filepath"

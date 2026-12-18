@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 // Every sidebar read loads the projects file, and on Windows one resolution

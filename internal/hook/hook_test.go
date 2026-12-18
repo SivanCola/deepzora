@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/sandbox"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func writeSettings(t *testing.T, dir, json string) {

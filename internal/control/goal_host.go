@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	goaldomain "deepzora/internal/goal"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
 )
 
 // EditGoalDurable edits the current v3 Goal without replacing its identity or

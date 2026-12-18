@@ -9,7 +9,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"deepzora/internal/diff"
+	"github.com/SivanCola/deepzora/internal/diff"
 )
 
 type recordingConversationApplier struct {

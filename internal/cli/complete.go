@@ -8,11 +8,11 @@ import (
 	"charm.land/lipgloss/v2"
 	rw "github.com/mattn/go-runewidth"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/i18n"
-	"deepzora/internal/plugin"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // compKind distinguishes the two completion menus.

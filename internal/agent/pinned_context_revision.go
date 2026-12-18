@@ -18,7 +18,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const (

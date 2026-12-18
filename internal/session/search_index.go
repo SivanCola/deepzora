@@ -4,7 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"database/sql"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"errors"
 	"fmt"
 	"os"
@@ -12,9 +12,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 const searchIndexVersion = 4

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 const SecretFile = "secrets.json"

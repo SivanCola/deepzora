@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browser"
 )
 
 func TestLazyAttachesOnFirstUseOnly(t *testing.T) {

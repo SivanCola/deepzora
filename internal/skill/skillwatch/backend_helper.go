@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 // helperClient speaks the pipe protocol to a watcher helper process. Control

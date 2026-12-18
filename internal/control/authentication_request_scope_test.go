@@ -2,9 +2,9 @@ package control
 
 import (
 	"context"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/skill"
 	"testing"
 )
 

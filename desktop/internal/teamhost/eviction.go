@@ -5,7 +5,7 @@ import (
 	"errors"
 	"sort"
 
-	"deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/team"
 )
 
 func (h *Host) evict(ctx context.Context) error {

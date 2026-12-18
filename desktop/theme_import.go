@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 func themeReplaceFile(tmp, dest string) error {

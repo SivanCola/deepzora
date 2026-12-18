@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestScreenshotReturnsPNGImage(t *testing.T) {

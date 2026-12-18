@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/stats"
 )
 
 // UsageStatsRequest asks for the usage statistics panel aggregate.

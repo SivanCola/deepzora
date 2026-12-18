@@ -2,7 +2,7 @@ package team
 
 import (
 	"context"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 	"strings"
 	"testing"
 )

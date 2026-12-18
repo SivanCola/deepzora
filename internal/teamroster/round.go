@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // SlotCause is why a member was called to speak, which decides whether its

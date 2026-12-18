@@ -5,7 +5,7 @@ import (
 	"errors"
 	"log/slog"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // Run after controllers and lifecycle barriers release their bindings.

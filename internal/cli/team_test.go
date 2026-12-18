@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func runTeamCLI(t *testing.T, wantCode int, args ...string) string {

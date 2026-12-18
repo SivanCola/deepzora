@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/history"
-	"deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
 )
 
 // isolateConfigHome redirects user config and cache paths to a per-test temp

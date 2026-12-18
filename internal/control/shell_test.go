@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // collectSink returns a Sink that collects events and a channel that receives

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 func TestBrowserControlHookReceivesEnabledFlag(t *testing.T) {

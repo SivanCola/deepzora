@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/command"
-	"deepzora/internal/hook"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // The adapters wrap existing discovery in the Contributor interface. They do

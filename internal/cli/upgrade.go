@@ -20,9 +20,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/i18n"
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/netclient"
 
 	"github.com/spf13/pflag"
 	"golang.org/x/mod/semver"

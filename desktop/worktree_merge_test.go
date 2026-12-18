@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 	"encoding/json"
 	"errors"
 	"os"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/worktree"
+	"github.com/SivanCola/deepzora/internal/worktree"
 )
 
 func TestWorktreeCleanupResultJSONKeepsArraysAndOptionalRecoveryReceipt(t *testing.T) {

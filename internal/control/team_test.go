@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
-	"deepzora/internal/provider"
-	"deepzora/internal/team"
-	"deepzora/internal/teamroster"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func teamControllerFixture(t *testing.T, runner agent.Runner, executor *agent.Agent) (*Controller, *team.Service, teamroster.Store, string, string) {

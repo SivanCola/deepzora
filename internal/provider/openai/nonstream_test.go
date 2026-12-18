@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // TestStreamHTMLResponseDiagnostic reproduces #8781: a gateway that answers a

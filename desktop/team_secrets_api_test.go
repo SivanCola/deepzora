@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 	"encoding/json"
 	"strings"
 	"testing"

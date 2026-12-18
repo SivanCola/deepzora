@@ -1,8 +1,8 @@
 package agent
 
 import (
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // admissionGatedDelegations are the delegation tools whose admission is audited.

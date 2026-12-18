@@ -3,8 +3,8 @@ package boot
 import (
 	"testing"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestPlannerOffHasHighestPrecedence(t *testing.T) {

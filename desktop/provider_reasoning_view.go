@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/config"
+import "github.com/SivanCola/deepzora/internal/config"
 
 func providerModelCapabilitiesForView(p config.ProviderEntry, models []string) []ProviderModelCapabilityView {
 	resolver := config.NewModelCapabilityResolver()

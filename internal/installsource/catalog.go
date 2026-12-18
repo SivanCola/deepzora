@@ -2,7 +2,7 @@ package installsource
 
 import (
 	"context"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"errors"
 	"fmt"
 	"os"
@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/filelock"
-	"deepzora/internal/plugincatalog"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/plugincatalog"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 var fullCommit = regexp.MustCompile(`^[a-f0-9]{40}$`)

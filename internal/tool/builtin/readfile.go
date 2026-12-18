@@ -17,8 +17,8 @@ import (
 
 	"golang.org/x/text/transform"
 
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/tool"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const (

@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type transientOnceTool struct {

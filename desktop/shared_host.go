@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 // bumpExtensionGeneration records that plugin/MCP configuration changed while

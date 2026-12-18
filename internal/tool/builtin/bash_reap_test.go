@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // TestReapTreeKillsGroupStragglers covers #3702: a foreground command that

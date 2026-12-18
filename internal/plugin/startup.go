@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // defaultStartupTimeout bounds the real initialize + tools/list handshake.

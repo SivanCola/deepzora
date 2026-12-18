@@ -1,6 +1,6 @@
 package control
 
-import "deepzora/internal/jobs"
+import "github.com/SivanCola/deepzora/internal/jobs"
 
 func (c *Controller) InspectBackgroundJob(id string) (jobs.Result, bool) {
 	parent := c.parentSessionID()

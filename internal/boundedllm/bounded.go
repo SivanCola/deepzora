@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/nilutil"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const (

@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func init() { tool.RegisterBuiltin(codeIndex{}) }

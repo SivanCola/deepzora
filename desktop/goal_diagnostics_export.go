@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // ExportGoalDiagnostics lets the user save the authoritative event stream,

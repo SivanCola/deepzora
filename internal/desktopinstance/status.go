@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 const StatusLimit = 16 * 1024

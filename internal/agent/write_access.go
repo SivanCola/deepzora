@@ -7,10 +7,10 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/nilutil"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 const (

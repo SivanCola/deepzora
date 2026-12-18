@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
 )
 
 func writeWindowsPayloadDir(t *testing.T, treeNames []string) string {

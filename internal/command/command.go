@@ -14,8 +14,8 @@ import (
 	"strconv"
 	"strings"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/frontmatter"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/frontmatter"
 )
 
 // Command is a custom slash command loaded from a .md file.

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 // Rebuild replaces only the disposable task projection after replaying the

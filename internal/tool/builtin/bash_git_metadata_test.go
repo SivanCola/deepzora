@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func gitMetadataWorkspace(t *testing.T) string {

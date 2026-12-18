@@ -3,7 +3,7 @@ package checkpoint
 import (
 	"time"
 
-	fileenc "deepzora/internal/fileutil/encoding"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // Current formats for rewind transactions and per-turn checkpoints.

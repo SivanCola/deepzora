@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // PickSkillFolder opens a directory picker for adding custom skill roots. It only

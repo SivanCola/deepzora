@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
 )
 
 // Rebuild replaces only the disposable FTS projection after indexing every

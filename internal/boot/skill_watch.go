@@ -5,8 +5,8 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/skill"
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 )
 
 // watchSkillsEnabled reports whether production controllers own physical

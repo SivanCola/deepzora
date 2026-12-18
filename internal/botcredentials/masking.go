@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 var secretWatches struct {

@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/rpcwire"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // Re-exec fake sidecar (the standard Go helper-process pattern): the test

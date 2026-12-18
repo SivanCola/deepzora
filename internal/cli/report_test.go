@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/crashreport"
-	"deepzora/internal/i18n"
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/crashreport"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 func isolateCLIReports(t *testing.T) string {

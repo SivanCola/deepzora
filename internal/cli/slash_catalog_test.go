@@ -8,11 +8,11 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/command"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/memory"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func TestSlashCatalogCachesAcrossKeystrokes(t *testing.T) {

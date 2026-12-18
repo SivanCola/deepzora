@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 type GroupPreferences struct {

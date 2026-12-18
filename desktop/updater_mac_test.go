@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 // duplicateMacHandoffFD gives the in-process helper the same exclusive FD

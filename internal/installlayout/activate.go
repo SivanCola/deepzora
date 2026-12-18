@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	filelock "deepzora/internal/identitylock"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 const activationLockName = ".deepzora-activate.lock"

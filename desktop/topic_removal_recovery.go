@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 	"errors"
 )
 

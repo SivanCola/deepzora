@@ -3,8 +3,8 @@ package agent
 import (
 	"testing"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 func TestEvidenceAblationStandsDownTheReadinessGate(t *testing.T) {

@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // stubRuntimeRebuilder records how often the /reload build seam ran and

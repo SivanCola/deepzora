@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // TestRealOpenCodeGoDeepSeekResponsesWebSearch exercises Deepzora's stateless

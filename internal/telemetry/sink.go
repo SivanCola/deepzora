@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type Options struct {

@@ -13,9 +13,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/workspacelease"
-	"deepzora/internal/worktree"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/worktree"
 )
 
 var (

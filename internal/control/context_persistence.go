@@ -5,8 +5,8 @@ import (
 	"crypto/sha256"
 	"fmt"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func (c *Controller) SessionContextMaintenance() *agent.SessionContextMaintenance {

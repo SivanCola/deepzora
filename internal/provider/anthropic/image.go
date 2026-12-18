@@ -1,6 +1,6 @@
 package anthropic
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 func imageSourceFromRef(ref string) *imageSource {
 	switch provider.ClassifyImage(ref) {

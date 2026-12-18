@@ -3,11 +3,11 @@ package boot
 import (
 	"context"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/lsp"
-	"deepzora/internal/plugin"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/lsp"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func closeSkillStores(stores ...*skill.Store) {

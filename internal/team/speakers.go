@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // openingSpeakers is who answers a post: the members it mentions, otherwise

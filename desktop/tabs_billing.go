@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/billing"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func (a *App) balanceRequestTarget(tabID string) (*WorkspaceTab, control.SessionAPI, uint64) {

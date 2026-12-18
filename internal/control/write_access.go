@@ -7,12 +7,12 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const writeAccessKind = event.ApprovalKindWriteAccess

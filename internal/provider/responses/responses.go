@@ -19,9 +19,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 const (

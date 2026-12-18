@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/attachment"
 )
 
 // Images is a transient provider encoding. Durable messages always use ImageInputs.

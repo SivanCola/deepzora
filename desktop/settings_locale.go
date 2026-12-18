@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/i18n"
+import "github.com/SivanCola/deepzora/internal/i18n"
 
 // refreshBackendNoticeLocale keeps host-generated notices aligned with the
 // live desktop language without adding catalog state to each controller.

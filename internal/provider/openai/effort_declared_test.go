@@ -3,7 +3,7 @@ package openai
 import (
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // A third-party endpoint can serve a DeepSeek model under its own effort scale.

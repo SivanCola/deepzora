@@ -3,7 +3,7 @@ package sandbox
 import (
 	"context"
 
-	"deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
 )
 
 type permissionPresetContextKey struct{}

@@ -7,9 +7,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/control"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 func (m *chatTUI) runPresetCommand(input string) tea.Cmd {

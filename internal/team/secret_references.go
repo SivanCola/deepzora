@@ -11,8 +11,8 @@ import (
 
 	"mvdan.cc/sh/v3/syntax"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // ReferencedPOSIXSecrets only recognizes direct shell AST expansions. A single

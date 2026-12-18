@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 func TestMergeDecisionsIsMonotonic(t *testing.T) {

@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 // RecordSubagentLifecycle consumes content-free child lifecycle telemetry.
 // ToolResult already carries the live card metadata; this side channel only

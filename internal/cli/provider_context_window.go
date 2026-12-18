@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // defaultCustomContextWindow is the fallback for a relay whose window we cannot

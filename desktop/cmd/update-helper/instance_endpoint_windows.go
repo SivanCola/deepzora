@@ -7,7 +7,7 @@ import (
 	"os"
 	"unsafe"
 
-	"deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
 	"golang.org/x/sys/windows"
 )
 

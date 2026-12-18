@@ -1,7 +1,7 @@
 package checkpoint
 
 import (
-	fileenc "deepzora/internal/fileutil/encoding"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 	"fmt"
 )
 

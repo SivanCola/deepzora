@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func TestPermissionPresetChangeWaitsForApprovalCommit(t *testing.T) {

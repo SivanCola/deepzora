@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"deepzora/internal/browser"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // A dead loopback port: the backend is lazy, so a build that never calls a

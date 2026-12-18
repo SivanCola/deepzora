@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestExternalFileNativeAndDriveTokensReachReadTool(t *testing.T) {

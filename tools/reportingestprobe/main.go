@@ -14,8 +14,8 @@ import (
 	"slices"
 	"time"
 
-	"deepzora/internal/crashreport"
-	"deepzora/internal/reporttransport"
+	"github.com/SivanCola/deepzora/internal/crashreport"
+	"github.com/SivanCola/deepzora/internal/reporttransport"
 	"github.com/joho/godotenv"
 )
 

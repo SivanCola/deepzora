@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/hook"
 )
 
 func TestHookRuntimeIssueIsActionableAndScoped(t *testing.T) {

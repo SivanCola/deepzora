@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 type CapabilityState string

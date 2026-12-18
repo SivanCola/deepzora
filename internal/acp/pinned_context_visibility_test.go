@@ -3,7 +3,7 @@ package acp
 import (
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestTitleFromHistorySkipsPinnedContextRevision(t *testing.T) {

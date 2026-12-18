@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // DesktopZoomFactor persists the user's zoom factor preference across

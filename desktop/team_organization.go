@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 type TeamTargetMutationRequest struct {

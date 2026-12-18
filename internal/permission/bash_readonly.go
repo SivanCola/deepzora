@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"deepzora/internal/shellsafe"
+	"github.com/SivanCola/deepzora/internal/shellsafe"
 )
 
 // BashCommandIsReadOnly reports whether a bash tool call is a known foreground

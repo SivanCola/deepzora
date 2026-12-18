@@ -3,8 +3,8 @@ package transcript
 import (
 	"slices"
 
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
 )
 
 func (p *Projection) PersistenceFailed() {

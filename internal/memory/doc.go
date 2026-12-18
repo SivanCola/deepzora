@@ -16,7 +16,7 @@ package memory
 import (
 	"path/filepath"
 
-	"deepzora/internal/instruction"
+	"github.com/SivanCola/deepzora/internal/instruction"
 )
 
 // Scope labels where a doc source was discovered, so the assembled block can

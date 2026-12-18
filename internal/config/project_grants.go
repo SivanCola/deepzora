@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/filelock"
-	"deepzora/internal/fileutil"
-	"deepzora/internal/permission"
-	"deepzora/internal/workspaceid"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/workspaceid"
 )
 
 // ProjectGrant is what the user granted one workspace folder: allow rules

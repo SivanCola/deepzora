@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/config"
+import "github.com/SivanCola/deepzora/internal/config"
 
 // rebindEffortModel commits the model/effort pair under the caller's tab lock.
 func (t *WorkspaceTab) rebindEffortModel(cfg *config.Config, model string) {

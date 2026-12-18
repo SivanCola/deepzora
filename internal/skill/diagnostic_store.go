@@ -3,7 +3,7 @@ package skill
 import (
 	"io"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // DiagnosticStore applies the same discovery policy in both doctor entrypoints.

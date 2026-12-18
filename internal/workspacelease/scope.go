@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/filelock"
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 // All workspaces share a fixed set of hashed path-lock files. Hash collisions

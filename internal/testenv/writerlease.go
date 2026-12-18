@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/filelock"
 )
 
 // ReportLeakedFileLocks summarizes leaked locks without failing the binary. Use

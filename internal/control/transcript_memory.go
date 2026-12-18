@@ -2,9 +2,9 @@ package control
 
 import (
 	"crypto/rand"
-	"deepzora/internal/provider"
-	"deepzora/internal/transcript"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 // Ephemeral controllers project resident messages without disk state.

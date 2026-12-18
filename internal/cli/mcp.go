@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/mcpregistry"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/mcpregistry"
 )
 
 // mcp.go holds the MCP server-management surface shared by the `deepzora mcp`

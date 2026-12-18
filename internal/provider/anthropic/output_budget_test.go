@@ -3,7 +3,7 @@ package anthropic
 import (
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestNativeAnthropicBudgetPolicy(t *testing.T) {

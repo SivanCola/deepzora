@@ -7,10 +7,10 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/event"
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // UseCapabilityTool is the stable MCP capability proxy for Delivery, the

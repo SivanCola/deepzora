@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 type harness struct {

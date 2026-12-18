@@ -3,7 +3,7 @@ package productdocs
 import (
 	"io/fs"
 
-	productcontent "deepzora/docs"
+	productcontent "github.com/SivanCola/deepzora/docs"
 )
 
 // SourceManifest computes the corpus identity from the source Markdown and

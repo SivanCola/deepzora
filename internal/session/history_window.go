@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"slices"
 
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/secrets"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 // History window reading (capability history-window-v1) pages a bounded

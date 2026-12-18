@@ -5,7 +5,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 func decodeTOMLFile(path string, v any) (toml.MetaData, error) {

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestCompressOnUnifiedSurfaceForAllRoleSettings(t *testing.T) {

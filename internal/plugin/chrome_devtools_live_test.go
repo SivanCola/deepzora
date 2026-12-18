@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/secrets"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // TestChromeDevtoolsMCPLive is an opt-in release smoke test for the real npm

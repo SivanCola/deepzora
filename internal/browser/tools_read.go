@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const screenshotMaxBytes = 8 << 20

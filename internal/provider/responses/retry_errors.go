@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // isCommandCodeTransientResponsesError recognizes Command Code's anonymous,

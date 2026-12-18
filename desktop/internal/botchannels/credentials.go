@@ -4,7 +4,7 @@ import (
 	"os"
 	"runtime"
 
-	"deepzora/internal/winaclresidue"
+	"github.com/SivanCola/deepzora/internal/winaclresidue"
 )
 
 // RestrictCredentialFile makes a newly created, still-empty credential file

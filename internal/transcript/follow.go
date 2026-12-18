@@ -7,7 +7,7 @@ import (
 	"errors"
 	"time"
 
-	"deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/eventwire"
 )
 
 const FollowProtocolVersion = 2

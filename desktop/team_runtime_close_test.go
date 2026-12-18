@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/teamhost"
-	"deepzora/internal/control"
-	"deepzora/internal/team"
+	"github.com/SivanCola/deepzora/desktop/internal/teamhost"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/team"
 )
 
 func TestTeamRuntimeCloseReleasesGatesRetainsOwnerAndJoinsRetry(t *testing.T) {

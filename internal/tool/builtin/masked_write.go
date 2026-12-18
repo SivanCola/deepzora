@@ -1,8 +1,8 @@
 package builtin
 
 import (
-	"deepzora/internal/secrets"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 	"encoding/json"
 )
 

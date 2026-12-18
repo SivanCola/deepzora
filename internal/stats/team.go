@@ -1,7 +1,7 @@
 package stats
 
 import (
-	"deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/billing"
 	"slices"
 	"strings"
 )

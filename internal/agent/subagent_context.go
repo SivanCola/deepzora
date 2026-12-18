@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 const defaultReviewOutputTokens = 2048

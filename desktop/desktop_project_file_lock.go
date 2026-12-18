@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"time"
 
-	filelock "deepzora/internal/identitylock"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 const desktopProjectsFileLockTimeout = 2 * time.Second

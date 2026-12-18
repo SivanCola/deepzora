@@ -2,8 +2,8 @@ package team
 
 import (
 	"context"
-	"deepzora/internal/hostframe"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/hostframe"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // WithScheduleAdmission fences configuration changes across occurrence claim

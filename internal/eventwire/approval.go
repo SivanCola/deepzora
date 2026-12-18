@@ -1,6 +1,6 @@
 package eventwire
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 // Approval is the JSON form of an event.Approval.
 type Approval struct {

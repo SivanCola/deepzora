@@ -3,8 +3,8 @@ package transcript
 import (
 	"testing"
 
-	"deepzora/internal/hostframe"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/hostframe"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestTeamDeliveryOnlyShowsHostBodyInOptedInTranscript(t *testing.T) {

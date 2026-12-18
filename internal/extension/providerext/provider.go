@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/providerconv"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/providerconv"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Provider is the host-side handle for one extension-hosted provider ref.

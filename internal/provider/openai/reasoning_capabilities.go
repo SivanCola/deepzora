@@ -2,7 +2,7 @@ package openai
 
 import (
 	"context"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func (c *client) ReasoningReplayCapabilities() provider.ReasoningReplayCapabilities {

@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/frontmatter"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/frontmatter"
 )
 
 // OutputStyle is one selectable persona. Body is appended to the system prompt

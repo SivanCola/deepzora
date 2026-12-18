@@ -9,10 +9,10 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // SessionGrantSummary is a transport-safe description of an in-memory grant.

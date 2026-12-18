@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 func TestModelCandidateDiscardPreservesLiveExtensionManager(t *testing.T) {

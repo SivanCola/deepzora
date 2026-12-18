@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"embed"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -14,19 +13,14 @@ import (
 	"runtime"
 	"time"
 
-	"deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/filelock"
 )
-
-//go:embed all:frontend/dist
-var webAssets embed.FS
 
 // RunWeb exposes the shared application service through an authenticated
 // loopback transport. Browser lifetimes never own the engine or session leases.
-func RunWeb(ctx context.Context, o WebOptions) (runErr error) {
-	assets, err := fs.Sub(webAssets, "frontend/dist")
-	if err != nil {
-		return err
-	}
+// The caller supplies the Web root as an fs.FS so the host package does not
+// embed frontend build output.
+func RunWeb(ctx context.Context, o WebOptions, assets fs.FS) (runErr error) {
 	if _, err := fs.Stat(assets, "index.html"); err != nil {
 		return errors.New("Web UI is missing; rebuild with make build")
 	}

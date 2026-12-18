@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 // The shape reproduces the reported long tool-driven turn without any copied

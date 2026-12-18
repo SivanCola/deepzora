@@ -2,9 +2,9 @@ package acp
 
 import (
 	"context"
-	"deepzora/internal/permission"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 	"errors"
 	"testing"
 )

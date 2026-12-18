@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func (a *Agent) emitBatchToolResult(ctx context.Context, c provider.ToolCall, o toolOutcome, committedMessage provider.Message, duration, started int64, parallel bool, batchStart time.Time) error {

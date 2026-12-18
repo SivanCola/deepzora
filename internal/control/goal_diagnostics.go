@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // GoalDiagnosticMetadata is supplied by the host so a user-exported artifact

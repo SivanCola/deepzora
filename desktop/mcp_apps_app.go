@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // MCPAppInstanceView describes one live App surface for the frontend.

@@ -12,11 +12,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
-	_ "deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // TestTruncateToolOutputUnderCap leaves small payloads alone — the cap should

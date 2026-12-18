@@ -1,14 +1,14 @@
 package cli
 
 import (
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 type busyInboxController struct {

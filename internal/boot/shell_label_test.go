@@ -3,7 +3,7 @@ package boot
 import (
 	"testing"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func TestResolvedShellLabelUsesBoundInterpreter(t *testing.T) {

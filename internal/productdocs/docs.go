@@ -26,10 +26,10 @@ import (
 	"github.com/yuin/goldmark/parser"
 	goldmarktext "github.com/yuin/goldmark/text"
 
-	productcontent "deepzora/docs"
-	"deepzora/internal/retrieval"
-	"deepzora/internal/tool"
-	releasenotes "deepzora/release-notes"
+	productcontent "github.com/SivanCola/deepzora/docs"
+	"github.com/SivanCola/deepzora/internal/retrieval"
+	"github.com/SivanCola/deepzora/internal/tool"
+	releasenotes "github.com/SivanCola/deepzora/release-notes"
 )
 
 const (

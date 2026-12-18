@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // deferredRebuildRetryInterval is how often pending runtime changes retry.

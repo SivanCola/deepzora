@@ -3,7 +3,7 @@ package extension
 import (
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func src(scope Scope, pluginID, origin string) ContributionSource {

@@ -2,8 +2,8 @@ package cli
 
 import (
 	"context"
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/session"
 	"errors"
 	"flag"
 	"fmt"

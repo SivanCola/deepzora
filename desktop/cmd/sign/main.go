@@ -34,9 +34,9 @@ import (
 
 	"aead.dev/minisign"
 
-	"deepzora/desktop/internal/update"
-	"deepzora/internal/installlayout"
-	"deepzora/internal/releaseassets"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/releaseassets"
 )
 
 func main() {

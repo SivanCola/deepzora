@@ -4,7 +4,7 @@ import (
 	"io"
 	"log"
 
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // The process entry owns the log writer; individual App fixtures must not

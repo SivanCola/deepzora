@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func awaitRemovalTest[T any](t *testing.T, ch <-chan T) T {

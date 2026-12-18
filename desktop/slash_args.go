@@ -3,9 +3,9 @@ package service
 import (
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // SlashArgItem is one sub-command / argument suggestion for the composer's slash

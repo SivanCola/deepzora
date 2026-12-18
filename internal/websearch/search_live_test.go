@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
-	_ "deepzora/internal/provider/anthropic"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
+	_ "github.com/SivanCola/deepzora/internal/provider/anthropic"
 )
 
 // Explicitly opt in: one bounded Flash search on the canonical official search wire.

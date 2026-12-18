@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/sessioncontent"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func withoutContentMarkers(t *testing.T, root string) {

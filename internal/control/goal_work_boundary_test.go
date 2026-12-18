@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/hook"
-	"deepzora/internal/session"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestGoalWorkPinsAppendDestinationAcrossBindingChange(t *testing.T) {

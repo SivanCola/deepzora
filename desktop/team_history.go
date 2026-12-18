@@ -8,8 +8,8 @@ import (
 	"os"
 	"time"
 
-	"deepzora/internal/session"
-	"deepzora/internal/teamroster"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 // LocateTeamDeliveryForTab never searches message text or another member's

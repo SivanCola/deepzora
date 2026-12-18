@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/capdiag"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/capdiag"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // CapabilityDiagnostics returns a read-only capability report for the active

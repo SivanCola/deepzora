@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/desktop/internal/sessionui"
-	"deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 var errManualCreationIdentity = errors.New("invalid manual creation identity or state")

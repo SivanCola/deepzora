@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestOutcomeRunStatePreservesOriginalUncertainty(t *testing.T) {

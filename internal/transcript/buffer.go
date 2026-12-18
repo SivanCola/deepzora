@@ -1,9 +1,9 @@
 package transcript
 
 import (
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"fmt"
 	"slices"
 	"strings"

@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/stats"
-	"deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/team"
 )
 
 func TestTeamReviewModelCleanupFlushesOwnedRealHTTPUsage(t *testing.T) {

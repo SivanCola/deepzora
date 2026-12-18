@@ -3,8 +3,8 @@ package agent
 import (
 	"encoding/json"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // resolvedSkipOutcome completes proxy actions that resolve locally, without a

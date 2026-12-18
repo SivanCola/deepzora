@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/plugin"
+import "github.com/SivanCola/deepzora/internal/plugin"
 
 func pluginServerToView(server plugin.ServerStatus) ServerView {
 	return ServerView{

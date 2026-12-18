@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ManagedConfigPaths is the set of Deepzora-owned configuration FILES a file

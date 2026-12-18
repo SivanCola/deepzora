@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 // TranscriptInitializationError crosses service and migration boundaries

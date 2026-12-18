@@ -12,7 +12,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
 )
 
 // SchemaVersion is the roster shape this build writes.

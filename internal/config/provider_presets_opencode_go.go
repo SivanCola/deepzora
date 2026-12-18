@@ -3,7 +3,7 @@ package config
 import (
 	"sort"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 var (

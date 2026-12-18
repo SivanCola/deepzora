@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // runSamplingAttempt records the exact HTTP-attempt delta for one replay of a

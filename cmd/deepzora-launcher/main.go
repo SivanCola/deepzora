@@ -7,7 +7,7 @@ package main
 import (
 	"os"
 
-	"deepzora/internal/desktoplauncher"
+	"github.com/SivanCola/deepzora/internal/desktoplauncher"
 )
 
 var version = "dev"

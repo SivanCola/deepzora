@@ -7,7 +7,7 @@ import (
 	"sort"
 	"sync"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 type PendingPromptOwner struct {

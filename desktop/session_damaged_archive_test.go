@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func reopenLifecycleFixture(t *testing.T, a *App, ref session.SessionRef) (*session.Runtime, func()) {

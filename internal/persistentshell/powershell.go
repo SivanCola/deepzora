@@ -19,8 +19,8 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 //go:embed powershell.ps1

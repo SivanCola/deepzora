@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func uploadFixture(t *testing.T) (*App, string, string) {

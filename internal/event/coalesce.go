@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/nilutil"
 )
 
 // coalesceMaxBytes bounds a merged delta so one event never carries an

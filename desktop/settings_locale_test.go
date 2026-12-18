@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 func TestRefreshBackendNoticeLocale(t *testing.T) {

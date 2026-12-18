@@ -7,7 +7,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"deepzora/internal/localeenv"
+	"github.com/SivanCola/deepzora/internal/localeenv"
 )
 
 var (

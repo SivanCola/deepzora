@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/mcpinteraction"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 func blockPromptTestLedger(t *testing.T, c *Controller, root string) {

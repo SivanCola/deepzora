@@ -11,14 +11,14 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/hook"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func TestProviderViewFromEntry_FiltersNonChatModels(t *testing.T) {

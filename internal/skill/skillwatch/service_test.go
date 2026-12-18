@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/testutil"
 	"io"
 	"os"
 	"path/filepath"

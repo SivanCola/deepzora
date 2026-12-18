@@ -3,7 +3,7 @@
 package notify
 
 import (
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"os/exec"
 	"strings"
 )

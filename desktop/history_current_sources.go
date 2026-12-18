@@ -7,11 +7,11 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/agent"
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/session"
-	"deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
 )
 
 const (

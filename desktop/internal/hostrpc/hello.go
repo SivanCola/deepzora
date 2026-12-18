@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"maps"
 
-	"deepzora/internal/extension/rpcwire"
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 // Error codes from docs/DESKTOP_HOST_PROTOCOL.md. Business errors raised by

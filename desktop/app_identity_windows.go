@@ -5,8 +5,8 @@ package service
 import (
 	"os"
 
-	"deepzora/internal/appidentity"
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/appidentity"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 // applyDesktopProcessIdentity runs only for the native desktop executable.

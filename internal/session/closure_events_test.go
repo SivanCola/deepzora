@@ -2,7 +2,7 @@ package session
 
 import (
 	"bytes"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"encoding/json"
 	"reflect"
 	"testing"

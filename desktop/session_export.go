@@ -14,9 +14,9 @@ import (
 	"path/filepath"
 	"sync"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
-	"deepzora/internal/sessionexport"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessionexport"
 )
 
 type SessionExportHandle struct {

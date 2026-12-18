@@ -3,8 +3,8 @@ package boot
 import (
 	"testing"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
 )
 
 func TestRebuildFromGraphUsesPreviousAsFrom(t *testing.T) {

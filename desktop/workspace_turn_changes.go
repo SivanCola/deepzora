@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"unicode/utf8"
 )
 

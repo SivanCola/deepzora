@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/command"
 )
 
 func TestDecoratePluginCommandConflicts(t *testing.T) {

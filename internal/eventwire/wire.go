@@ -4,9 +4,9 @@ package eventwire
 import (
 	"encoding/json"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // CompletionSummary is the JSON form of event.CompletionSummaryInfo.

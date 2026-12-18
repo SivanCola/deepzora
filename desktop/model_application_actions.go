@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // CancelModelApplicationBlockers is a fenced recovery operation, not a generic

@@ -7,14 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/acp"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/acp"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 
-	_ "deepzora/internal/tool/builtin"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 const acpTestProviderKind = "acp-test-provider"

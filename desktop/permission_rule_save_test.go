@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestAddPermissionRuleRejectsBareShellCommandBeforeSaving(t *testing.T) {

@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // newFixtureController binds writable session ownership to the test lifetime.
