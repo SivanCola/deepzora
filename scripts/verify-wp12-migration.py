@@ -101,6 +101,20 @@ def main() -> int:
         (target / "rust-desktop").mkdir(parents=True, exist_ok=True)
         (target / "rust-desktop" / "new-state.json").write_text("new-only")
         (target / "memory" / "new-facts.json").write_text("new-memory")
+        rollback_fault = run(
+            "rollback-disk-full",
+            ["-action", "rollback", "-fault-step", "rollback-copy:rust-desktop/new-state.json"],
+        )
+        manifest_after_rollback_fault = json.loads((work / "manifest.json").read_text())
+        record(
+            "rollback-disk-full-keeps-target-and-retries",
+            rollback_fault.returncode != 0
+            and "injected fault at rollback-copy:rust-desktop/new-state.json" in rollback_fault.stderr
+            and (target / "rust-desktop" / "new-state.json").read_text() == "new-only"
+            and manifest_after_rollback_fault.get("stage") != "rolled_back"
+            and "rollback" not in manifest_after_rollback_fault,
+            manifest_after_rollback_fault.get("stage"),
+        )
         rollback = run("rollback", ["-action", "rollback"])
         rollback_doc = json.loads(rollback.stdout) if rollback.returncode == 0 else {}
         rb = rollback_doc.get("rollback") or {}

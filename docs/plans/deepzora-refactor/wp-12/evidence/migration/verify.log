@@ -4,5 +4,6 @@
 [PASS] interrupt-after-rename: injected fault at after-rename
 [PASS] resume-to-completed: completed
 [PASS] secret-mode-preserved: 0o600
+[PASS] rollback-disk-full-keeps-target-and-retries: completed
 [PASS] rollback-saves-new-and-legacy-copy: rolled_back
-[PASS] unreadable-credential-fails-closed: migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-ugvzpcky/bad-home/.env: permission denied
+[PASS] unreadable-credential-fails-closed: migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-qb97ii3_/bad-home/.env: permission denied

@@ -17,9 +17,10 @@
 ## 验证结果（2026-12-18，macOS arm64）
 
 - `go test ./internal/migration -count=1 -v` 9 项测试通过：plan/run 与原样复制、旧写者锁拒绝、不可读凭据失败关闭、rename 后中断恢复、takeover 前中断恢复、staging 复制期间磁盘满注入后清理并可重试完成、工作目录迁移锁被占用时拒绝并发写且无目标/manifest 副作用、回退备份复制期间磁盘满注入后目标不变且重试完成、回退保存新数据与兼容副本。
-- `python3 scripts/verify-wp12-migration.py` 8 项检查全部通过（证据见 `evidence/migration/`）：
+- `python3 scripts/verify-wp12-migration.py` 9 项检查全部通过（证据见 `evidence/migration/`）：
   - plan 不写工作目录且识别团队/渠道/定时任务/浏览器/插件/待审批；
   - CLI `-fault-step copy:.env` 模拟 staging 磁盘满：非零退出、不创建目标/manifest/残留 staging、源凭据不变，随后重试可完成；
+  - CLI `-fault-step rollback-copy:rust-desktop/new-state.json` 模拟回退备份磁盘满：非零退出、目标新数据不变、manifest 不标记 rolled_back，随后重试回退可完成；
   - after-rename 注入故障后 resume 到 completed；
   - `.env` 权限 0600 与内容保留；
   - rollback 保存 `rust-desktop/new-state.json` 但旧版兼容副本不含它，同时保留兼容新数据与凭据；
