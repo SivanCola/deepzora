@@ -14,7 +14,7 @@ func TestHostContractGeneratedFilesAreCurrent(t *testing.T) {
 	if err := emitContract(dir); err != nil {
 		t.Fatalf("emit contract: %v", err)
 	}
-	for _, name := range []string{contractTSFile, contractJSONFile} {
+	for _, name := range []string{contractTSFile, contractJSONFile, contractRustFile} {
 		want, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil {
 			t.Fatal(err)

@@ -33,6 +33,7 @@ const (
 	emitContractFlag = "-emit-contract"
 	contractTSFile   = "desktopContract.generated.ts"
 	contractJSONFile = "desktopContract.generated.json"
+	contractRustFile = "hostContract.generated.rs"
 
 	desktopWindowMinWidth       = 760
 	desktopWindowMinHeight      = 480
@@ -91,11 +92,14 @@ func emitHostContract(dir, ownersDir string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	var ts, js bytes.Buffer
+	var ts, js, rs bytes.Buffer
 	if err := hostrpc.WriteTypeScript(&ts, contract); err != nil {
 		return err
 	}
 	if err := hostrpc.WriteJSON(&js, contract); err != nil {
+		return err
+	}
+	if err := hostrpc.WriteRust(&rs, contract); err != nil {
 		return err
 	}
 	ownerJSON, err := json.MarshalIndent(owners, "", "  ")
@@ -108,7 +112,10 @@ func emitHostContract(dir, ownersDir string) error {
 	if err := os.WriteFile(filepath.Join(dir, contractTSFile), ts.Bytes(), 0o644); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(dir, contractJSONFile), js.Bytes(), 0o644)
+	if err := os.WriteFile(filepath.Join(dir, contractJSONFile), js.Bytes(), 0o644); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, contractRustFile), rs.Bytes(), 0o644)
 }
 
 func runEmitContract(dir string) int {
