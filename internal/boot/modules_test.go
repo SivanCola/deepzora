@@ -159,6 +159,93 @@ web_search = true
 	}
 }
 
+func TestEffectRestoredCodingSessionDropsCodingToolsWhenModuleDisabled(t *testing.T) {
+	opts, rec := moduleEffectSetup(t, "module-old-session-coding-off")
+	first, err := BuildRuntime(t.Context(), opts)
+	if err != nil {
+		t.Fatalf("initial BuildRuntime: %v", err)
+	}
+	if err := first.Controller.Run(t.Context(), "original coding session"); err != nil {
+		t.Fatalf("initial Run: %v", err)
+	}
+	ref, _ := first.Controller.SessionRef()
+	_, runtime, _ := first.Controller.SessionBinding()
+	if err := first.Controller.Snapshot(); err != nil {
+		t.Fatalf("Snapshot: %v", err)
+	}
+	before := runtime.Session().Snapshot()
+	if err := first.Controller.ReleaseSessionRuntimeBinding(); err != nil {
+		t.Fatalf("ReleaseSessionRuntimeBinding: %v", err)
+	}
+	if err := opts.SessionService.Close(t.Context(), ref); err != nil {
+		t.Fatalf("close session: %v", err)
+	}
+	first.Controller.Close()
+	restoreOpts := withTestSession(t, Options{
+		WorkspaceRoot:     opts.WorkspaceRoot,
+		SessionDir:        opts.SessionDir,
+		SessionService:    opts.SessionService,
+		Sink:              event.Discard,
+		AgentPresetSource: &ref,
+		Modules:           selectionWith(modules.Coding),
+	})
+	restored, err := BuildRuntime(t.Context(), restoreOpts)
+	if err != nil {
+		t.Fatalf("restored BuildRuntime: %v", err)
+	}
+	defer restored.Controller.Close()
+	if _, err := restored.Controller.OpenSession(t.Context(), ref); err != nil {
+		t.Fatalf("OpenSession: %v", err)
+	}
+	if err := restored.Controller.Run(t.Context(), "restored coding session"); err != nil {
+		t.Fatalf("restored Run: %v", err)
+	}
+	reqs := rec.requests()
+	if len(reqs) < 2 {
+		t.Fatalf("provider requests = %d, want >= 2", len(reqs))
+	}
+	latest := reqs[len(reqs)-1]
+	system := latest.Messages[0].Content
+	if !strings.Contains(system, "general-purpose AI agent") || strings.Contains(system, "coding agent") {
+		t.Fatalf("restored coding session did not switch to general prompt: %s", system[:min(len(system), 240)])
+	}
+	names := map[string]bool{}
+	for _, entry := range restored.Controller.AllToolContractEntries() {
+		names[entry.Name] = true
+	}
+	for _, banned := range []string{"code_index", "delete_symbol", "review", "security_review", "init"} {
+		if names[banned] {
+			t.Fatalf("restored coding-disabled session still registered %q: %v", banned, names)
+		}
+	}
+	for name := range names {
+		if strings.HasPrefix(name, "lsp_") {
+			t.Fatalf("restored coding-disabled session registered LSP tool %q", name)
+		}
+	}
+	if !names["read_file"] || !names["write_file"] || !names["bash"] {
+		t.Fatalf("restored coding-disabled session lost general tools: %v", names)
+	}
+	history := restored.Controller.History()
+	foundOriginal := false
+	for _, message := range history {
+		if strings.Contains(message.Content, "original coding session") {
+			foundOriginal = true
+			break
+		}
+	}
+	if !foundOriginal {
+		t.Fatalf("restored session lost older history: %+v", history)
+	}
+	after, err := opts.SessionService.Query().Snapshot(t.Context(), ref)
+	if err != nil {
+		t.Fatalf("snapshot restored session: %v", err)
+	}
+	if len(after.Projection.Messages) == 0 || after.Projection.Messages[0].Content != before.Projection.Messages[0].Content {
+		t.Fatalf("restored session changed canonical history")
+	}
+}
+
 func TestEffectBrowserModuleDisabledNeverCallsProviderAndKeepsWebSearch(t *testing.T) {
 	opts, rec := moduleEffectSetup(t, "module-browser-off")
 	calls := 0

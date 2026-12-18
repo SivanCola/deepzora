@@ -73,6 +73,12 @@
 - `desktop/terminal.go` 新增 `terminalShellToolName` 与 `terminalShellAllowed`：`CreateTerminalForTab` 在解析 shell 后按 bash/pwsh 检查权限，被拒返回 `errTerminalShellDisabled`；`TerminalWorkspaceForTab` 将可用性置为不可用并给出权限原因；`WriteTerminalForTab` 在权限撤销后拒绝继续向已打开终端写入。
 - 测试：`TestShellEntryAllowedFollowsAdmissionAndPermission`（control）与 `TestInteractiveTerminalEntryHonorsControllerAdmission`（desktop，覆盖创建拒绝、权限撤销后写入拒绝、可用性视图原因）通过。
 
+## 已完成：恢复旧编程会话按当前模块刷新默认提示词
+
+- 修复默认 Agent 会话恢复时沿用旧编码提示词的问题：`control.Options.RefreshRestoredSystemPrompt` 让 Boot 在模块选择显式存在（`Modules`/`ModuleResolver`）或 `coding` 模块关闭时，把旧会话中已持久化的内置默认编码/通用提示词替换为当前基础提示词；仅在首条 model message 属于两个内置默认提示词前缀且当前基础提示词也属于内置默认时才替换，不重写用户自定义提示词、压缩摘要上下文或展示历史。
+- `boot.Options` 到 `control.Options` 已接线；`internal/boot` 新增 `TestEffectRestoredCodingSessionDropsCodingToolsWhenModuleDisabled`：关闭 coding 后恢复旧编码会话，验证历史保留、提示词切换为 general-purpose agent、`code_index/delete_symbol/review/security_review/init/lsp_*` 均未注册、`read_file/write_file/bash` 保留。
+- 验证：`go test ./internal/control -count=1` 全量通过（144s）；`go test ./internal/boot -count=1` 全量通过（106s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 应用可用能力上限仍需覆盖模块启用状态、插件授权、会话权限的组合；当前已落地工具准入维度的应用上限与预设取交。

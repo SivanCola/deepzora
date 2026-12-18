@@ -110,9 +110,10 @@ type Controller struct {
 	policy       permission.Policy
 	// shellAdmission, when non-nil, gates non-model shell entry points (the
 	// desktop terminal and "!" commands) with the instance's tool admission.
-	shellAdmission func(string) bool
-	secretPolicy   *secrets.Policy
-	limits         RuntimeLimits
+	shellAdmission              func(string) bool
+	refreshRestoredSystemPrompt bool
+	secretPolicy                *secrets.Policy
+	limits                      RuntimeLimits
 	// subagentGate is the shared gate every headless-only sub-agent surface
 	// reads from (see Options.SubagentGate). Nil when the caller didn't build
 	// one — sub-agents then keep whatever gate they were constructed with.
@@ -500,6 +501,11 @@ type Options struct {
 	// and synchronous turn admission, outside every controller lock.
 	BeforeInboxDispatch func(*Controller) (func(), error)
 	SystemPrompt        string
+	// RefreshRestoredSystemPrompt lets default-agent sessions replace a
+	// persisted built-in coding/general default prompt with this controller's
+	// current base prompt on attach. Used when module selection changed while
+	// preserving display history; custom prompts are never rewritten.
+	RefreshRestoredSystemPrompt bool
 	// AgentPreset is the preset id boot assembled SystemPrompt and Registry
 	// with; empty is the default agent. See agent_preset.go.
 	AgentPreset string
@@ -707,6 +713,7 @@ func New(opts Options) *Controller {
 		sink:                           sink,
 		policy:                         opts.Policy,
 		shellAdmission:                 opts.ToolAdmission,
+		refreshRestoredSystemPrompt:    opts.RefreshRestoredSystemPrompt,
 		secretPolicy:                   opts.SecretPolicy,
 		limits:                         opts.Limits,
 		subagentGate:                   opts.SubagentGate,

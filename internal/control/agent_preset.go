@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 
 	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/session"
 )
@@ -86,7 +88,9 @@ func (c *Controller) agentPresetAdoptionEvents(projection session.Projection) ([
 		events = append(events, preset)
 	}
 	if c.AgentPreset() == "" && len(events) == 0 {
-		return nil, model, nil
+		if !c.refreshRestoredSystemPrompt || len(model) == 0 || !builtInDefaultSystemPrompt(model[0].Content) || !builtInDefaultSystemPrompt(c.basePrompt()) {
+			return nil, model, nil
+		}
 	}
 	replaced := c.agentPresetModelContext(model)
 	if reflect.DeepEqual(model, replaced) {
@@ -150,6 +154,12 @@ func (c *Controller) RecordAgentPreset(ctx context.Context) error {
 	}
 	messages := c.agentPresetModelContext(projection.ModelMessages)
 	return c.replaceSessionModelContext(ctx, messages, "agent-preset")
+}
+
+func builtInDefaultSystemPrompt(content string) bool {
+	trimmed := strings.TrimSpace(content)
+	return strings.HasPrefix(trimmed, strings.TrimSpace(config.DefaultSystemPrompt)) ||
+		strings.HasPrefix(trimmed, strings.TrimSpace(config.GeneralSystemPrompt))
 }
 
 func (c *Controller) agentPresetModelContext(model []provider.Message) []provider.Message {

@@ -1602,6 +1602,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		VisionModelSelector:            visionModelSelector,
 		ModelCapabilityResolver:        modelCapabilities.Resolve,
 		SystemPrompt:                   sysPrompt,
+		RefreshRestoredSystemPrompt:    !moduleSelection.CodingEnabled() || opts.Modules != nil || opts.ModuleResolver != nil,
 		AgentPreset:                    presetID(preset),
 		CompleteSystemPrompt:           completePrompt,
 		DisableRuntimeContext:          !preset.IncludeRuntimeContext,
