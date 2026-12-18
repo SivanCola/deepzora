@@ -57,6 +57,21 @@ func BindSessionTemp(tl tool.Tool, m *sessiontemp.Manager) (tool.Tool, bool) {
 	}
 }
 
+// BindSecretPolicy attaches an instance-scoped secrets policy to a bash or
+// grep tool. ok is false for other tool types (and wrappers that do not unwrap).
+func BindSecretPolicy(tl tool.Tool, policy *secrets.Policy) (tool.Tool, bool) {
+	switch t := tl.(type) {
+	case bash:
+		t.secretPolicy = policy
+		return t, true
+	case grepTool:
+		t.secretPolicy = policy
+		return t, true
+	default:
+		return nil, false
+	}
+}
+
 // BindPersistentShell attaches a session-scoped PTY manager to a bash tool.
 // ok is false when tl is not a bash value (including wrappers that do not unwrap).
 func BindPersistentShell(tl tool.Tool, m *persistentshell.Manager) (tool.Tool, bool) {

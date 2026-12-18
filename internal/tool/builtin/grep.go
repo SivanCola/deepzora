@@ -81,6 +81,23 @@ type grepTool struct {
 	// read_file. Directory searches still use disk/ripgrep because FileOverlay
 	// intentionally has no directory-enumeration contract.
 	overlay FileOverlay
+	// secretPolicy scopes environment filtering and the sensitive-path denylist
+	// to this workspace instance; nil keeps the process-global policy.
+	secretPolicy *secrets.Policy
+}
+
+func (g grepTool) protectsSensitiveFiles() bool {
+	if g.secretPolicy != nil {
+		return g.secretPolicy.ProtectsSensitiveFiles()
+	}
+	return secrets.ProtectSensitiveFiles()
+}
+
+func (g grepTool) processEnv() []string {
+	if g.secretPolicy != nil {
+		return g.secretPolicy.ProcessEnv()
+	}
+	return secrets.ProcessEnv()
 }
 
 func (grepTool) Name() string { return "grep" }
@@ -311,7 +328,7 @@ func (g grepTool) runRipgrep(ctx context.Context, pattern, path string, to time.
 		g.rg,
 		"--no-heading", "--line-number", "--with-filename", "--color", "never",
 	}
-	if secrets.ProtectSensitiveFiles() {
+	if g.protectsSensitiveFiles() {
 		// Mirror sensitiveReadPath for the subprocess: ripgrep cannot call
 		// back into confineRead, so the denylist rides along as glob excludes.
 		args = append(args,
@@ -345,7 +362,7 @@ func (g grepTool) runRipgrep(ctx context.Context, pattern, path string, to time.
 	}
 
 	cmd := proc.CommandContext(ctx, argv[0], argv[1:]...)
-	cmd.Env = applyEnvOverrides(secrets.ProcessEnv(), prepared.EnvOverrides)
+	cmd.Env = applyEnvOverrides(g.processEnv(), prepared.EnvOverrides)
 	proc.HideWindow(cmd)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {

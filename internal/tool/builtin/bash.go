@@ -92,6 +92,9 @@ type bash struct {
 	// context-attached manager isolates sub-agents. Nil keeps one-shot processes.
 	persistent  *persistentshell.Manager
 	teamSecrets TeamSecretEnvironment
+	// secretPolicy, when non-nil, scopes environment filtering to this
+	// workspace instance instead of the process-global secrets toggles.
+	secretPolicy *secrets.Policy
 }
 
 type bashParams struct {
@@ -224,7 +227,7 @@ func (b bash) ExecuteDetailed(ctx context.Context, args json.RawMessage) (tool.D
 	// (the host terminal spawns with its own unfiltered environment, which
 	// would leak the credentials the user asked to strip), and never for
 	// background jobs. ok=false falls back to local execution unchanged.
-	if len(secretEnv) == 0 && b.terminal != nil && sh.Kind != sandbox.ShellPowerShell && !p.RunInBackground && !b.sb.Enforce() && !secrets.FilterSubprocessEnv() {
+	if len(secretEnv) == 0 && b.terminal != nil && sh.Kind != sandbox.ShellPowerShell && !p.RunInBackground && !b.sb.Enforce() && !b.filtersSubprocessEnv() {
 		envMap := sandbox.SessionTempEnvMap(prepared.SessionTemp, prepared.LinuxSandboxed)
 		if out, ok, termErr := b.terminal.RunCommand(ctx, p.Command, b.workDir, b.timeout, envMap); ok {
 			out = appendSessionDataHint(out, b.guard.CommandHint(b.workDir, p.Command))
@@ -235,7 +238,7 @@ func (b bash) ExecuteDetailed(ctx context.Context, args json.RawMessage) (tool.D
 	}
 
 	argv, wrapped := prepared.Argv, prepared.Wrapped
-	cmdEnv := applyEnvOverrides(bashCommandEnv(ctx), prepared.EnvOverrides)
+	cmdEnv := applyEnvOverrides(b.commandEnv(ctx), prepared.EnvOverrides)
 	if b.teamSecrets != nil {
 		cmdEnv = stripTeamSecretEnvironment(cmdEnv)
 	}
@@ -617,18 +620,96 @@ func commandPreview(cmd string) string {
 	return cmd
 }
 
+func (b bash) filtersSubprocessEnv() bool {
+	if b.secretPolicy != nil {
+		return b.secretPolicy.FiltersSubprocessEnv()
+	}
+	return secrets.FilterSubprocessEnv()
+}
+
+func (b bash) processEnv() []string {
+	if b.secretPolicy != nil {
+		return b.secretPolicy.ProcessEnv()
+	}
+	return secrets.ProcessEnv()
+}
+
+func (b bash) commandEnv(ctx context.Context) []string {
+	if b.secretPolicy == nil {
+		return bashCommandEnv(ctx)
+	}
+	policy := b.secretPolicy
+	return bashEnvFor(ctx, policy.ProcessEnv, func(ctx context.Context) string {
+		return cachedBashShellPATHWith(ctx, policy)
+	})
+}
+
 func bashCommandEnv(ctx context.Context) []string {
-	env := secrets.ProcessEnv()
+	return bashEnvFor(ctx, secrets.ProcessEnv, bashShellPATH)
+}
+
+func bashEnvFor(ctx context.Context, processEnv func() []string, shellPATH func(context.Context) string) []string {
+	env := processEnv()
 	if runtime.GOOS == "windows" {
 		return env
 	}
 	currentPath, _ := envValue(env, "PATH")
-	if shellPath := strings.TrimSpace(bashShellPATH(ctx)); shellPath != "" {
+	if shellPath := strings.TrimSpace(shellPATH(ctx)); shellPath != "" {
 		if merged := mergePathLists(shellPath, currentPath); merged != currentPath {
 			env = setEnvValue(env, "PATH", merged)
 		}
 	}
 	return env
+}
+
+func cachedBashShellPATHWith(ctx context.Context, policy *secrets.Policy) string {
+	key := loginShell()
+	bashPathMu.Lock()
+	if v, ok := bashPathCache[key]; ok {
+		bashPathMu.Unlock()
+		return v
+	}
+	bashPathMu.Unlock()
+	v := defaultBashShellPATHWith(ctx, policy)
+	bashPathMu.Lock()
+	bashPathCache[key] = v
+	bashPathMu.Unlock()
+	return v
+}
+
+func defaultBashShellPATHWith(ctx context.Context, policy *secrets.Policy) string {
+	if runtime.GOOS == "windows" {
+		return ""
+	}
+	shell := loginShell()
+	if shell == "" {
+		return ""
+	}
+	const marker = "__DEEPZORA_BASH_PATH__="
+	script := "printf '\\n" + marker + "%s\\n' \"$PATH\""
+	env := policy.ProcessEnv()
+	for _, args := range [][]string{
+		{"-l", "-i", "-c", script},
+		{"-l", "-c", script},
+		{"-c", script},
+	} {
+		out := runShellPATHCommandWithEnv(ctx, shell, args, env)
+		if path := parseShellPATH(out, marker); path != "" {
+			return path
+		}
+	}
+	return ""
+}
+
+func runShellPATHCommandWithEnv(parent context.Context, shell string, args []string, env []string) []byte {
+	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
+	defer cancel()
+	cmd := proc.CommandContext(ctx, shell, args...)
+	cmd.Env = env
+	proc.PrepareShellPATHProbe(cmd)
+	cmd.Stdin = strings.NewReader("")
+	out, _ := cmd.CombinedOutput()
+	return out
 }
 
 func defaultBashShellPATH(ctx context.Context) string {
@@ -673,16 +754,9 @@ func loginShell() string {
 }
 
 func runShellPATHCommand(parent context.Context, shell string, args []string) []byte {
-	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
-	defer cancel()
-	cmd := proc.CommandContext(ctx, shell, args...)
 	// Explicit env so the login-shell probe honors [secrets]
 	// filter_subprocess_env instead of inheriting the full environment.
-	cmd.Env = secrets.ProcessEnv()
-	proc.PrepareShellPATHProbe(cmd)
-	cmd.Stdin = strings.NewReader("")
-	out, _ := cmd.CombinedOutput()
-	return out
+	return runShellPATHCommandWithEnv(parent, shell, args, secrets.ProcessEnv())
 }
 
 func parseShellPATH(out []byte, marker string) string {

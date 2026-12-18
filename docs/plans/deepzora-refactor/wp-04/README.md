@@ -7,6 +7,16 @@
 - **附件派生缓存改为每控制器实例持有**：删除 `internal/control/attachment_service.go` 的包级 `hostVariantCache`，在 `controllerAttachmentState` 内以 `sync.Once` 惰性创建 `attachment.VariantCache`，由 `attachmentVariantCache()` 传给 `attachment.NewService`。同一进程中不同引擎实例不再共享或串用附件缩略图/派生缓存。
 - 验证：`go test ./internal/control -run 'Attachment|Variant' -count=1` 通过。
 
+## 已完成：工作区级 secrets 策略（bash/grep）
+
+- 新增 `internal/secrets/policy.go`：`Policy{FilterSubprocessEnv, ProtectSensitiveFiles, CredentialEnvKeys}` 与 `NewPolicy`、`ProcessEnv()`、`FiltersSubprocessEnv()`、`ProtectsSensitiveFiles()`。策略不读写包级开关/注册表；只移除本实例凭据键，只有本实例开启 `FilterSubprocessEnv` 时才按名称过滤凭据类变量，不同实例的凭据键互不干扰。
+- `internal/tool/builtin/workspace.go` 新增 `Workspace.Secrets *secrets.Policy`；`bash` 与 `grepTool` 增加 `secretPolicy` 字段，`bashCommandEnv`/登录 shell PATH 探测与 grep 的 ripgrep 子进程环境改用实例策略，`grep` 的敏感路径 denylist 也读取实例策略；新增 `BindSecretPolicy` 供非工作区分支绑定。
+- `internal/boot/boot.go` 在 `Build` 中按 `cfg.Secrets` 与 `cfg.CredentialEnvNames()` 构造实例策略并传入 `addBuiltins` 的工作区与非工作区两条装配路径。
+- 测试：
+  - `go test ./internal/secrets -run TestInstancePoliciesDoNotShareCredentialKeys -count=1` 通过。
+  - `go test ./internal/tool/builtin -run TestWorkspaceSecretPoliciesAreIndependentPerInstance -count=1` 通过：同一进程内策略 A（关闭过滤、只登记自定义键 A）与策略 B（开启过滤、只登记自定义键 B）启动的 bash 子进程环境互不串用。
+- 仍待迁移：`plugin`、`lsp`、`gitcmd`、`notify`、`config/ccswitch`、`cli` 等子进程启动点仍调用全局 `secrets.ProcessEnv()`；`confineRead` 等 in-process 读取器仍读取全局 `secrets.ProtectSensitiveFiles()`；`HostSecretPath(s)` 登记表仍是进程级。
+
 ## 基线盘点：仍存在的进程级状态（待收回）
 
 | 位置 | 现状 | 影响 |
