@@ -12,6 +12,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/billing"
 	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
@@ -1548,7 +1549,7 @@ func (a *App) tabMeta(tab *WorkspaceTab, active bool) TabMeta {
 		m.repo = repo
 	}
 	if tab.teamSeat != nil {
-		_, ref := tab.teamSeat.Team()
+		ref := teamSeatRef(tab.teamSeat)
 		m.TeamAgentID, m.TeamGroupID = ref.Agent, ref.Group
 	}
 	if strings.TrimSpace(tab.SessionID) != "" {
@@ -2727,7 +2728,7 @@ func (a *App) buildTabControllerWithContextCore(tab *WorkspaceTab, loadedSession
 		SessionService:       buildSessionService,
 		AgentPresetSource:    desktopAgentPresetSource(buildCtx, buildSessionService, tabSessionID),
 		EffortOverride:       cloneStringPtr(buildEffort),
-		SharedHost:           sharedHost, BrowserExecutor: a.browserExecutorForRuntime(tab.ID, buildSink),
+		SharedHost:           sharedHost, BrowserTools: browserhost.Provider(a.browserExecutorForRuntime(tab.ID, buildSink)),
 		PinnedContextLoader:   pinnedContextLoader(root),
 		BeforeInboxDispatch:   a.beforeInboxDispatch,
 		OnSessionTitleChanged: a.onSessionTitleChanged,

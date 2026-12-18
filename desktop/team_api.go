@@ -159,7 +159,7 @@ func (a *App) GetTeam() (TeamView, error) {
 		if tab.teamSeat == nil || tab.Ctrl == nil {
 			continue
 		}
-		_, ref := tab.teamSeat.Team()
+		ref := teamSeatRef(tab.teamSeat)
 		pending := false
 		if member, ok := r.Agent(ref.Agent); ok {
 			if applied, ok := tab.Ctrl.(interface{ TeamPresetFingerprint() string }); ok {

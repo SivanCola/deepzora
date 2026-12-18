@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/plugin"
 )
@@ -101,7 +102,7 @@ func (a *App) SetEffortForTab(tabID, level string) error {
 		SessionDir:           sessionDirForSnapshot(snap),
 		SessionService:       a.desktopSessionService(sessionDirForSnapshot(snap)),
 		EffortOverride:       &effort,
-		SharedHost:           sharedHost, BrowserExecutor: a.browserExecutorForRuntime(tab.ID, snap.sink),
+		SharedHost:           sharedHost, BrowserTools: browserhost.Provider(a.browserExecutorForRuntime(tab.ID, snap.sink)),
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		MCPHostProfile:          plugin.HostProfileDesktopApps,
 		PinnedContextLoader:     pinnedContextLoader(snap.workspaceRoot),

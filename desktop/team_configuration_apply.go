@@ -32,7 +32,7 @@ func (a *App) teamPresetPending(tab *WorkspaceTab, ctrl control.SessionAPI) (boo
 	if !ok {
 		return false, errors.New("team runtime has no applied configuration identity")
 	}
-	_, ref := seat.Team()
+	ref := teamSeatRef(seat)
 	r, err := desktopTeamStore().Load()
 	if err != nil {
 		return false, err

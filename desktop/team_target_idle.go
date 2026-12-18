@@ -43,7 +43,7 @@ func (a *App) requireTeamTargetIdle(agent, group string) error {
 		if tab.teamSeat == nil {
 			continue
 		}
-		_, ref := tab.teamSeat.Team()
+		ref := teamSeatRef(tab.teamSeat)
 		if !(agent != "" && ref.Agent == agent || group != "" && ref.Group == group) {
 			continue
 		}

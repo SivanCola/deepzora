@@ -1,9 +1,10 @@
 package service
 
 import (
-	"github.com/SivanCola/deepzora/internal/control"
-	"github.com/SivanCola/deepzora/internal/teamroster"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func controllerHasTeamSeat(ctrl control.SessionAPI) bool {
@@ -18,7 +19,7 @@ func teamPermissionForController(ctrl control.SessionAPI, fallback string) (stri
 	if !ok || bound.BoundTeamSeat() == nil {
 		return fallback, nil
 	}
-	_, ref := bound.BoundTeamSeat().Team()
+	ref := teamSeatRef(bound.BoundTeamSeat())
 	roster, err := desktopTeamStore().Load()
 	if err != nil {
 		return "", err
@@ -59,4 +60,14 @@ func (a *App) reconcileTeamPermissions() error {
 		tab.turnStartMu.Unlock()
 	}
 	return nil
+}
+
+// teamSeatRef projects a bound control.TeamSeat onto the roster identity the
+// desktop host uses for permission and UI lookups.
+func teamSeatRef(seat control.TeamSeat) team.SeatRef {
+	if seat == nil {
+		return team.SeatRef{}
+	}
+	agent, group := seat.TeamIdentity()
+	return team.SeatRef{Agent: agent, Group: group}
 }

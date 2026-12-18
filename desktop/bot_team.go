@@ -219,7 +219,7 @@ func (a *App) prepareBotMember(ctx context.Context, id string) (*botChannelRun, 
 	if tab == nil || tab.teamSeat == nil {
 		return nil, errBotSessionUnavailable
 	}
-	_, seat := tab.teamSeat.Team()
+	seat := teamSeatRef(tab.teamSeat)
 	if seat.Agent != id || seat.Group != "" {
 		return nil, errors.New("member seat identity mismatch")
 	}

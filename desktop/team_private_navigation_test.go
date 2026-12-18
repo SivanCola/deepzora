@@ -81,7 +81,7 @@ func TestTeamPrivateNavigationUsesMemberIdentityModelAndPermissions(t *testing.T
 			t.Fatalf("target identity inherited from wrong session: team=%v want=%v", ctrl.BoundTeamSeat() != nil, wantTeam)
 		}
 		if wantTeam {
-			_, seat := ctrl.BoundTeamSeat().Team()
+			seat := teamSeatRef(ctrl.BoundTeamSeat())
 			if seat.Agent != member.ID || ctrl.ToolApprovalMode() != "read-only" {
 				t.Fatalf("member identity/permission lost: %+v mode=%s", seat, ctrl.ToolApprovalMode())
 			}

@@ -14,6 +14,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/ablation"
 	"github.com/SivanCola/deepzora/internal/acp"
 	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/extension/providerext"
@@ -176,6 +177,7 @@ func (f *acpFactory) sessionBootOptions(p acp.SessionParams) (boot.Options, erro
 		MCPHostProfile:         plugin.HostProfileForInteractive(p.MCPInteractions),
 		FileOverlay:            p.FileOverlay,
 		TerminalRunner:         p.Terminal,
+		BrowserTools:           browserhost.Provider(nil),
 		Ablation:               f.ablationSet(),
 		SandboxNetworkOverride: f.networkOverride,
 		SandboxBashOverride:    bashOverride,

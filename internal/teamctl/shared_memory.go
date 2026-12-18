@@ -1,4 +1,4 @@
-package control
+package teamctl
 
 import (
 	"context"
@@ -6,14 +6,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/memory"
 	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/team"
 	"github.com/SivanCola/deepzora/internal/tool"
 )
-
-const TeamMemoryApprovalTool = "team_shared_memory"
 
 func (d teamDirectory) ReadSharedMemory(ctx context.Context, tier, group string, args json.RawMessage) (string, error) {
 	svc, caller, err := d.caller(ctx)
@@ -32,7 +30,7 @@ func (d teamDirectory) RememberShared(ctx context.Context, input tool.TeamShared
 	if err != nil {
 		return "", err
 	}
-	if d.c.PlanMode() || tool.ExecutionCeiling(ctx) == ToolApprovalReadOnly || d.c.currentTeamTurn().ceiling == ToolApprovalReadOnly {
+	if d.c.PlanMode() || tool.ExecutionCeiling(ctx) == control.ToolApprovalReadOnly || d.rt.currentTurn().ceiling == control.ToolApprovalReadOnly {
 		return "", tool.Refusal{Code: "team.memory_read_only", Message: "This work cannot change shared memory under its current execution restriction."}
 	}
 	if err := validateSharedMemoryRequest(input); err != nil {
@@ -76,11 +74,11 @@ func (d teamDirectory) approveSharedMemory(ctx context.Context, svc *team.Servic
 		RosterRevision uint64                       `json:"rosterRevision"`
 		Change         tool.TeamSharedMemoryRequest `json:"change"`
 	}{caller.Agent, revision, input})
-	decision, err := d.c.requestApprovalDecisionWithOptions(ctx, TeamMemoryApprovalTool, input.Tier+":"+group, args, "Apply this exact shared memory change?", approvalDecisionOptions{fresh: true, oneShotHuman: true})
+	allow, err := d.c.RequestTeamApproval(ctx, control.TeamMemoryApprovalTool, input.Tier+":"+group, args, "Apply this exact shared memory change?")
 	if err != nil {
 		return "", err
 	}
-	if !decision.allow {
+	if !allow {
 		return "", tool.Refusal{Code: "team.declined", Message: "The user declined this shared memory change."}
 	}
 	_, currentCaller, callerErr := d.caller(ctx)
@@ -88,9 +86,9 @@ func (d teamDirectory) approveSharedMemory(ctx context.Context, svc *team.Servic
 		return "", callerErr
 	}
 	if currentCaller.Agent != caller.Agent || currentCaller.Group != caller.Group || currentCaller.Turn != caller.Turn {
-		return "", errTeamUnbound
+		return "", control.ErrTeamUnbound
 	}
-	if d.c.PlanMode() || tool.ExecutionCeiling(ctx) == ToolApprovalReadOnly || d.c.currentTeamTurn().ceiling == ToolApprovalReadOnly {
+	if d.c.PlanMode() || tool.ExecutionCeiling(ctx) == control.ToolApprovalReadOnly || d.rt.currentTurn().ceiling == control.ToolApprovalReadOnly {
 		return "", tool.Refusal{Code: "team.memory_read_only", Message: "The current execution restriction changed; this shared memory approval is no longer valid."}
 	}
 	caller.ConfigurationApproved = true
@@ -111,15 +109,4 @@ func (d teamDirectory) approveSharedMemory(ctx context.Context, svc *team.Servic
 		return "Shared memory archived.", nil
 	}
 	return fmt.Sprintf("Saved shared memory %s at revision %d.", saved.ID, saved.Revision), nil
-}
-
-// NotifyTeamMemory reports a host-observed result without starting a turn,
-// approving a plan or arming a stopped Goal.
-func (c *Controller) NotifyTeamMemory(note string) {
-	c.mu.Lock()
-	sink := c.sink
-	c.mu.Unlock()
-	if sink != nil {
-		sink.Emit(event.Event{Kind: event.Notice, Text: note, Code: "team.memory_updated"})
-	}
 }

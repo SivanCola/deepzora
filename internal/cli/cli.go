@@ -27,6 +27,7 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/ablation"
 	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
@@ -265,6 +266,7 @@ func cliProfileBuildOptions(modelName string, maxStepsOverride int, requireKey b
 		Sink:                 sink,
 		SessionDir:           sessionDir,
 		SessionService:       cliSessionService(sessionDir),
+		BrowserTools:         browserhost.Provider(nil),
 		HistorySources:       cliHistorySources(),
 		WorkspaceRoot:        overrides.WorkspaceRoot,
 		AgentPreset:          overrides.AgentPreset,

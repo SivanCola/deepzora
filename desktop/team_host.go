@@ -18,6 +18,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/session"
 	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"github.com/SivanCola/deepzora/internal/team"
+	_ "github.com/SivanCola/deepzora/internal/teamctl"
 	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
@@ -58,7 +59,7 @@ func (a *App) teamSeatForCanonicalSession(id string) (control.TeamSeat, error) {
 	if err := h.Claim(a.bootContext()); err != nil {
 		return nil, err
 	}
-	_, ref := seat.Team()
+	ref := teamSeatRef(seat)
 	if _, err := h.Ensure(a.bootContext(), ref); err != nil {
 		return nil, err
 	}

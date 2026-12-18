@@ -94,7 +94,7 @@ func (a *App) BrowserTeamAgentForTab(tabID string) string {
 	if tab == nil || tab.teamSeat == nil {
 		return ""
 	}
-	_, ref := tab.teamSeat.Team()
+	ref := teamSeatRef(tab.teamSeat)
 	return ref.Agent
 }
 
@@ -134,7 +134,7 @@ func (a *App) hostBrowserExecutorForBinding(tabID string, sink *tabEventSink) *h
 	identity := tab.SessionID
 	teamAgentID := ""
 	if tab.teamSeat != nil {
-		_, seat := tab.teamSeat.Team()
+		seat := teamSeatRef(tab.teamSeat)
 		teamAgentID = seat.Agent
 	}
 	sessionKey := fmt.Sprintf("%s:%d", identity, tab.SessionGeneration)

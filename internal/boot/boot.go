@@ -26,8 +26,6 @@ import (
 	"github.com/SivanCola/deepzora/internal/ablation"
 	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/agentpreset"
-	"github.com/SivanCola/deepzora/internal/botcredentials"
-	"github.com/SivanCola/deepzora/internal/browser"
 	"github.com/SivanCola/deepzora/internal/capability"
 	"github.com/SivanCola/deepzora/internal/command"
 	"github.com/SivanCola/deepzora/internal/config"
@@ -207,10 +205,13 @@ type Options struct {
 	// schemas stay byte-identical, so the provider-visible surface is unchanged.
 	FileOverlay    builtin.FileOverlay
 	TerminalRunner builtin.TerminalRunner
-	// BrowserExecutor attaches the host's browser; nil registers nothing. Its
-	// tools are registry-only: use_capability reaches them while the provider-
-	// visible surface never changes, so the cached prompt prefix stays identical.
-	BrowserExecutor browser.Executor
+	// BrowserTools is supplied by hosts that include the optional browser
+	// module. It receives the effective browser config and write roots, and
+	// returns tools plus an optional cleanup for a backend it launched. Nil
+	// registers nothing. Its tools are registry-only: use_capability reaches
+	// them while the provider-visible surface never changes, so the cached
+	// prompt prefix stays identical.
+	BrowserTools func(cfg config.BrowserConfig, writeRoots []string) ([]tool.Tool, func())
 	// ProviderResolver routes every model role through a caller-owned provider
 	// catalog. Nil preserves local behavior.
 	ProviderResolver provider.Resolver
@@ -243,7 +244,7 @@ type Options struct {
 // (via Controller.Close) to release them.
 func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	secretPolicy := &secrets.Policy{}
-	releaseCredentials := botcredentials.InstallWithPolicy(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"), secretPolicy)
+	releaseCredentials := secrets.InstallBotChannelCredentials(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"), secretPolicy)
 	credentialsOwned := false
 	defer func() {
 		if !credentialsOwned {
@@ -301,12 +302,12 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	}
 	quoted = event.NewCostQuoteSink(quoted, quoteCtx)
 	if opts.TeamSeat != nil {
-		_, ref := opts.TeamSeat.Team()
+		agentID, groupID := opts.TeamSeat.TeamIdentity()
 		seatID := ""
 		if opts.SessionRuntime != nil {
 			seatID = opts.SessionRuntime.Ref().SessionID
 		}
-		quoted = event.NewTeamUsageSink(quoted, event.TeamUsageAttribution{AgentID: ref.Agent, GroupID: ref.Group, SeatID: seatID})
+		quoted = event.NewTeamUsageSink(quoted, event.TeamUsageAttribution{AgentID: agentID, GroupID: groupID, SeatID: seatID})
 	}
 	sink := event.Sync(event.NewSecretSink(quoted))
 
@@ -699,12 +700,11 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	bindTeamSecretEnvironment(reg, opts.TeamSeat)
 	bindPersistentShell(reg, persistentShell)
 	addWebSearch(reg, cfg, entry, proxySpec, sink)
-	browserExec, closeBrowser := browserBackend(opts.BrowserExecutor, cfg.Browser, writeRoots)
-	if browserExec != nil {
-		for _, t := range browser.Tools(browserExec) {
-			reg.Add(t)
-		}
-		for _, t := range browser.CapabilityTools(browserExec) {
+	var closeBrowser func()
+	if opts.BrowserTools != nil {
+		var browserTools []tool.Tool
+		browserTools, closeBrowser = opts.BrowserTools(cfg.Browser, writeRoots)
+		for _, t := range browserTools {
 			reg.Add(t)
 		}
 	}

@@ -9,6 +9,7 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/agent/testutil"
 	"github.com/SivanCola/deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/provider"
 )
@@ -69,7 +70,7 @@ func captureBrowserSurface(t *testing.T, exec browser.Executor) browserSurface {
 	t.Helper()
 	prov := testutil.NewMock("browser-surface", testutil.Turn{Text: "done"})
 	setBootTokenProfileTestProvider(t, prov)
-	ctrl, err := Build(context.Background(), withTestSession(t, Options{Sink: event.Discard, BrowserExecutor: exec}))
+	ctrl, err := Build(context.Background(), withTestSession(t, Options{Sink: event.Discard, BrowserTools: browserhost.Provider(exec)}))
 	if err != nil {
 		t.Fatalf("Build: %v", err)
 	}
@@ -141,7 +142,7 @@ func TestUseCapabilityListsAndCallsBrowserTools(t *testing.T) {
 	)
 	setBootTokenProfileTestProvider(t, prov)
 	exec := bootBrowserExecutor{tabs: []browser.Tab{{ID: "tab-1", URL: "https://example.test", Title: "Example"}}}
-	ctrl, err := Build(context.Background(), withTestSession(t, Options{Sink: event.Discard, BrowserExecutor: exec}))
+	ctrl, err := Build(context.Background(), withTestSession(t, Options{Sink: event.Discard, BrowserTools: browserhost.Provider(exec)}))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,10 +1,13 @@
-package control
+package teamctl
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 
 	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/team"
 	"github.com/SivanCola/deepzora/internal/teamroster"
 	"github.com/SivanCola/deepzora/internal/tool"
@@ -21,40 +24,28 @@ type teamTurn struct {
 	ceiling  string
 }
 
-func (c *Controller) currentTeamTurn() teamTurn {
-	c.team.mu.Lock()
-	defer c.team.mu.Unlock()
-	return c.team.turn
-}
-
 // teamDirectory is the controller as the team tools see it: it adds who is
 // calling, from which seat and turn, to what the model asked for.
-type teamDirectory struct{ c *Controller }
-
-var errTeamUnbound = tool.Refusal{Code: "team.disabled", Message: "this session is not an agent on the user's team"}
+type teamDirectory struct {
+	c  *control.Controller
+	rt *Runtime
+}
 
 func (d teamDirectory) caller(ctx context.Context) (*team.Service, team.Caller, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, team.Caller{}, err
 	}
-	d.c.mu.Lock()
-	closed := d.c.closed
-	d.c.mu.Unlock()
-	if closed {
-		return nil, team.Caller{}, errTeamUnbound
+	if d.c.IsClosed() {
+		return nil, team.Caller{}, control.ErrTeamUnbound
 	}
 	if agent.SubagentDepth(ctx) > 0 {
 		return nil, team.Caller{}, tool.Refusal{Code: "team.child", Message: "A task subagent cannot use its parent team identity."}
 	}
-	seat := d.c.team.bound()
-	if seat == nil {
-		return nil, team.Caller{}, errTeamUnbound
+	svc, ref, ok := seatService(d.rt.BoundSeat())
+	if !ok {
+		return nil, team.Caller{}, control.ErrTeamUnbound
 	}
-	svc, ref := seat.Team()
-	if svc == nil {
-		return nil, team.Caller{}, errTeamUnbound
-	}
-	t := d.c.currentTeamTurn()
+	t := d.rt.currentTurn()
 	if t.id == "" {
 		t.id = d.c.RuntimeStateSnapshot().TurnID
 	}
@@ -62,9 +53,9 @@ func (d teamDirectory) caller(ctx context.Context) (*team.Service, team.Caller, 
 	if len(t.steps) > 0 {
 		step = t.steps[len(t.steps)-1]
 	}
-	ceiling := stricterApproval(d.c.effectiveApprovalMode(), t.ceiling)
+	ceiling := control.StricterApproval(d.c.EffectiveApprovalMode(), t.ceiling)
 	if d.c.PlanMode() {
-		ceiling = ToolApprovalReadOnly
+		ceiling = control.ToolApprovalReadOnly
 	}
 	return svc, team.Caller{
 		Agent: ref.Agent, Group: ref.Group, Turn: t.id, Step: step, Serving: t.serving,
@@ -129,11 +120,11 @@ func (d teamDirectory) CreateAgent(ctx context.Context, s tool.TeamAgentSpec) (t
 
 // approveFolder holds a model-chosen working folder to the person's answer.
 // Returning an agent to its own folder narrows what it reaches and asks no one.
-func (d teamDirectory) approveFolder(ctx context.Context, agent string, folder *string) error {
+func (d teamDirectory) approveFolder(ctx context.Context, agentName string, folder *string) error {
 	if folder == nil || *folder == "" {
 		return nil
 	}
-	return d.c.confirmTeamChange(ctx, agent, *folder)
+	return d.confirmTeamChange(ctx, agentName, *folder)
 }
 
 func derefOr(s *string, fallback string) string {
@@ -154,7 +145,7 @@ func (d teamDirectory) UpdateAgent(ctx context.Context, target string, s tool.Te
 	}
 	change := agentChange(s)
 	if change.RequiresApproval(a) {
-		if err := d.c.confirmTeamConfiguration(ctx, a.ID, a.Name, s); err != nil {
+		if err := d.confirmTeamConfiguration(ctx, a.ID, a.Name, s); err != nil {
 			return tool.TeamAgentView{}, err
 		}
 		c.ConfigurationApproved = true
@@ -305,4 +296,28 @@ func teamRefusal(err error) error {
 		}
 	}
 	return err
+}
+
+func (d teamDirectory) confirmTeamChange(ctx context.Context, name, folder string) error {
+	args, _ := json.Marshal(map[string]string{"agent": name, "field": "folder", "to": folder})
+	return d.confirmTeamEdit(ctx, name, args, fmt.Sprintf("Allow %s to use %s? This does not grant workspace trust.", name, folder))
+}
+
+func (d teamDirectory) confirmTeamConfiguration(ctx context.Context, id, name string, spec tool.TeamAgentSpec) error {
+	args, _ := json.Marshal(struct {
+		Agent   string             `json:"agent"`
+		Changes tool.TeamAgentSpec `json:"changes"`
+	}{id, spec})
+	return d.confirmTeamEdit(ctx, id, args, "Apply these persistent role, instruction, model or folder changes to "+name+"?")
+}
+
+func (d teamDirectory) confirmTeamEdit(ctx context.Context, subject string, args json.RawMessage, reason string) error {
+	allow, err := d.c.RequestTeamApproval(ctx, control.TeamChangeApprovalTool, subject, args, reason)
+	if err != nil {
+		return err
+	}
+	if !allow {
+		return tool.Refusal{Code: "team.declined", Message: "The user declined the persistent team change."}
+	}
+	return nil
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/session"
 
 	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/secrets"
@@ -364,7 +365,7 @@ func (a *App) buildSettingReplacementController(tab *WorkspaceTab, snap tabRunti
 		SessionService:       a.desktopSessionService(sessionDirForSnapshot(snap)),
 		EffortOverride:       cloneStringPtr(snap.effort),
 		EffortModel:          snap.model,
-		SharedHost:           a.lookupSharedHost(snap.sharedHostKey), BrowserExecutor: a.browserExecutorForRuntime(tab.ID, snap.sink),
+		SharedHost:           a.lookupSharedHost(snap.sharedHostKey), BrowserTools: browserhost.Provider(a.browserExecutorForRuntime(tab.ID, snap.sink)),
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		PinnedContextLoader:     pinnedContextLoader(snap.workspaceRoot),
 		BeforeInboxDispatch:     a.beforeInboxDispatch,

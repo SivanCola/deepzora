@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/plugin"
@@ -55,7 +56,7 @@ func (a *App) sessionOpenBootOptions(
 		EffortOverride:          cloneStringPtr(snap.effort),
 		EffortModel:             snap.model,
 		SharedHost:              sharedHost,
-		BrowserExecutor:         a.browserExecutorForRuntime(tab.ID, snap.sink),
+		BrowserTools:            browserhost.Provider(a.browserExecutorForRuntime(tab.ID, snap.sink)),
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		MCPHostProfile:          plugin.HostProfileDesktopApps,
 		PinnedContextLoader:     pinnedContextLoader(root),

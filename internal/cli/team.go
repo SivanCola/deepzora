@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/config"
+	_ "github.com/SivanCola/deepzora/internal/teamctl"
 	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 

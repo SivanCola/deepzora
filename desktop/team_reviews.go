@@ -129,7 +129,7 @@ func (a *App) scheduleTeamMemoryReviewForTab(tabID string) {
 	var ref team.SeatRef
 	bound := tab != nil && tab.teamSeat != nil
 	if bound {
-		_, ref = tab.teamSeat.Team()
+		ref = teamSeatRef(tab.teamSeat)
 	}
 	a.mu.RUnlock()
 	if bound {

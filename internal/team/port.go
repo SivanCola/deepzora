@@ -118,6 +118,10 @@ func (s Seat) Projection() (Projection, error) { return s.Service.Projection(s.R
 // Team returns the service and the seat's reference.
 func (s Seat) Team() (*Service, SeatRef) { return s.Service, s.Ref }
 
+// TeamIdentity reports the seat's stable agent and group identity without
+// exposing the team service to callers that only need attribution.
+func (s Seat) TeamIdentity() (string, string) { return s.Ref.Agent, s.Ref.Group }
+
 // PrivateMemoryStore is shared by this member's seats, independently of
 // their workspaces. Standing workspace/user instructions keep normal authority.
 func (s Seat) PrivateMemoryStore(ctx context.Context) (memory.Store, error) {

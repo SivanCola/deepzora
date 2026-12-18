@@ -616,7 +616,7 @@ func (a *App) submitBotTurn(ctx context.Context, r *botChannelRun, text, id stri
 				return errors.New("bot session binding changed")
 			}
 			if seat := r.ctrl.BoundTeamSeat(); seat != nil {
-				_, ref := seat.Team()
+				ref := teamSeatRef(seat)
 				m, err := botTeamMember(ref.Agent)
 				if err != nil {
 					return err

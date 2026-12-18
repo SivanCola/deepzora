@@ -2,12 +2,12 @@ package service
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/team"
 	"github.com/SivanCola/deepzora/internal/teamroster"
-	"encoding/json"
-	"errors"
 	"slices"
 	"time"
 )
@@ -102,7 +102,7 @@ func (a *App) TeamSecretSeatForTab(tabID string) TeamSecretSeatView {
 	if tab == nil || tab.teamSeat == nil {
 		return TeamSecretSeatView{}
 	}
-	_, ref := tab.teamSeat.Team()
+	ref := teamSeatRef(tab.teamSeat)
 	return TeamSecretSeatView{AgentID: ref.Agent, GroupID: ref.Group}
 }
 
