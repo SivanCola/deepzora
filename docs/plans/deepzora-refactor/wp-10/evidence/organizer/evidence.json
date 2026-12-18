@@ -1,0 +1,118 @@
+{
+  "commit": "17451d2d3646eaac5b7c1b983de2b05f5f331a75",
+  "platform": {
+    "system": "Darwin",
+    "machine": "arm64"
+  },
+  "panel": {
+    "generation": 7,
+    "kind": "panel",
+    "payload": {
+      "title": "Organize documents",
+      "description": "Drag documents into buckets in the host panel, then apply or cancel.",
+      "items": [
+        {
+          "id": "api-reference.md",
+          "label": "api-reference.md",
+          "detail": "api-reference.md",
+          "bucket": "reference"
+        },
+        {
+          "id": "docs/intro.md",
+          "label": "intro.md",
+          "detail": "docs/intro.md",
+          "bucket": "guides"
+        },
+        {
+          "id": "notes.md",
+          "label": "notes.md",
+          "detail": "notes.md",
+          "bucket": "archive"
+        }
+      ],
+      "buckets": [
+        {
+          "id": "guides",
+          "label": "Guides"
+        },
+        {
+          "id": "reference",
+          "label": "Reference"
+        },
+        {
+          "id": "archive",
+          "label": "Archive"
+        }
+      ],
+      "draggable": true,
+      "actions": [
+        {
+          "actionId": "apply",
+          "label": "Apply"
+        },
+        {
+          "actionId": "cancel",
+          "label": "Cancel"
+        }
+      ]
+    },
+    "sessionId": "sess-1",
+    "surfaceId": "organizer-panel"
+  },
+  "checks": {
+    "build-sidecar": {
+      "ok": true,
+      "detail": ""
+    },
+    "manifest-ui-actions": {
+      "ok": true,
+      "detail": [
+        "apply",
+        "cancel",
+        "organize"
+      ]
+    },
+    "initialize": {
+      "ok": true,
+      "detail": {
+        "declared": [
+          "apply",
+          "cancel",
+          "organize"
+        ]
+      }
+    },
+    "cancel-writes-nothing": {
+      "ok": true,
+      "detail": {
+        "accepted": true,
+        "message": "Cancelled; no files written."
+      }
+    },
+    "organize-publishes-panel": {
+      "ok": true,
+      "detail": {
+        "items": [
+          "api-reference.md",
+          "docs/intro.md",
+          "notes.md"
+        ],
+        "surface": "organizer-panel"
+      }
+    },
+    "apply-writes-one-summary": {
+      "ok": true,
+      "detail": {
+        "message": "Summary written once to organize-summary.md."
+      }
+    },
+    "repeat-apply-does-not-duplicate": {
+      "ok": true,
+      "detail": {
+        "message": "Summary already exists; no duplicate write.",
+        "sha256": "844b84b8eef0505077893d5ccf4ed1e4543336b15010903aa1e038afbbc749d5"
+      }
+    }
+  },
+  "passed": true
+}

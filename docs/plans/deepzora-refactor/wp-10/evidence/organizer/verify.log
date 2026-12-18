@@ -1,0 +1,7 @@
+[PASS] build-sidecar: 
+[PASS] manifest-ui-actions: ['apply', 'cancel', 'organize']
+[PASS] initialize: {'declared': ['apply', 'cancel', 'organize']}
+[PASS] cancel-writes-nothing: {'accepted': True, 'message': 'Cancelled; no files written.'}
+[PASS] organize-publishes-panel: {'items': ['api-reference.md', 'docs/intro.md', 'notes.md'], 'surface': 'organizer-panel'}
+[PASS] apply-writes-one-summary: {'message': 'Summary written once to organize-summary.md.'}
+[PASS] repeat-apply-does-not-duplicate: {'message': 'Summary already exists; no duplicate write.', 'sha256': '844b84b8eef0505077893d5ccf4ed1e4543336b15010903aa1e038afbbc749d5'}

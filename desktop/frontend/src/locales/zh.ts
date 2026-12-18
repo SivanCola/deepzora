@@ -2725,6 +2725,7 @@ export const zh: Record<DictKey, string> = {
   "ext.form.submit": "提交",
   "ext.form.required": "必填：{label}",
   "ext.card.progress": "进度",
+  "ext.panel.unsorted": "未分类",
   "ext.action.done": "完成",
   "shortcuts.cheatsheetTitle": "键盘快捷键",
   "shortcuts.cheatsheetSummary": "这里显示当前设置后的有效快捷键。",

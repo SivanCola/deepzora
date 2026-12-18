@@ -1,0 +1,63 @@
+npm warn Unknown project config "confirm-modules-purge". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown project config "verify-deps-before-run". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+Extension surface reducer
+  PASS  accepts new/equal/newer generations
+  PASS  rejects an older generation
+  PASS  events without a generation always pass
+  PASS  extension_status upserts a status entry
+  PASS  accepted generation is recorded
+  PASS  statuses key on pluginId:surfaceId
+  PASS  same-key status replaces in place
+  PASS  extension_surface kind=status also updates the entry
+  PASS  card appends one transcript item
+  PASS  card re-publish replaces in place
+  PASS  stale card generation is dropped
+  PASS  equal generation replaces
+  PASS  different surface id appends a separate card
+  PASS  form surface arms the pending form with its host-issued instance identity
+  PASS  stale form generation is dropped
+  PASS  old completion cannot clear a replacement form instance
+  PASS  a new form replaces the pending one
+  PASS  clearExtensionForm dismisses the form
+  PASS  notifications queue for the toast drain
+  PASS  notification ids are unique
+  PASS  drain clears the notification queue
+  PASS  controller_rebuilt clears extension state and the generation fence
+  PASS  post-rebuild surfaces flow with fresh generations
+  PASS  optimistic user bubble pending
+  PASS  extension events never flush the optimistic user bubble
+  PASS  unknown surface kinds leave state untouched
+  PASS  events without an extension payload leave state untouched
+  PASS  panel reduces to a transcript extension item
+  PASS  republished panel replaces in place
+  PASS  stale panel generation is rejected
+  PASS  controller rebuild resets the panel generation fence
+
+ExtensionCard / ExtensionFormDialog components
+  PASS  card renders the title
+  PASS  card badges the plugin id
+  PASS  card renders the key-value grid
+  PASS  card renders progress as an accessible progressbar
+  PASS  card renders markdown through the shared renderer
+  PASS  action click invokes /<plugin>:<action> on the tab
+  PASS  action result message renders inline
+  PASS  successful result is not styled as an error
+  PASS  failed action still reached the bridge
+  PASS  action failure renders an inline error
+  PASS  form renders its title
+  PASS  form badges the plugin id
+  PASS  required fields keep submit disabled
+  PASS  still disabled while the required multiselect is empty
+  PASS  submit enables once required fields are filled
+  PASS  submit delivers typed values (bool / string / select default / multiselect)
+  PASS  Escape cancels the form
+  PASS  a replacement instance resets form field state
+  PASS  panel renders host-drawn title
+  PASS  panel renders declared buckets
+  PASS  draggable panel marks items draggable
+  PASS  panel apply uses declared controlled action
+  PASS  panel sends bucket assignments as action args
+  PASS  panel shows action result inline
+
+55 passed, 0 failed

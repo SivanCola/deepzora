@@ -19469,6 +19469,111 @@
         }
       ]
     },
+    "eventwire.ExtensionPanel": {
+      "fields": [
+        {
+          "name": "title",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "description",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "items",
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "eventwire.ExtensionPanelItem"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "buckets",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "eventwire.ExtensionPanelBucket"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "name": "draggable",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "name": "actions",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "eventwire.ExtensionActionRef"
+            },
+            "kind": "array"
+          }
+        }
+      ]
+    },
+    "eventwire.ExtensionPanelBucket": {
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
+    "eventwire.ExtensionPanelItem": {
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "detail",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "bucket",
+          "optional": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      ]
+    },
     "eventwire.ExtensionStatus": {
       "fields": [
         {
@@ -19584,6 +19689,17 @@
             "elem": {
               "kind": "object",
               "ref": "eventwire.ExtensionNotification"
+            },
+            "kind": "nullable"
+          }
+        },
+        {
+          "name": "panel",
+          "optional": true,
+          "type": {
+            "elem": {
+              "kind": "object",
+              "ref": "eventwire.ExtensionPanel"
             },
             "kind": "nullable"
           }

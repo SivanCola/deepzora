@@ -1,0 +1,41 @@
+{
+  "apiVersion": "deepzora.com/plugin/v2",
+  "name": "docs-organizer",
+  "version": "0.1.0",
+  "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
+  "provides": [
+    {
+      "namespace": "docs-organizer",
+      "kind": "uiaction",
+      "id": "organize",
+      "version": "0.1.0",
+      "schemaHash": "949934e3d85e86add8dd2f53abf6bb3d90b6835f876ca3720dd2daedc1a2e6e8"
+    },
+    {
+      "namespace": "docs-organizer",
+      "kind": "uiaction",
+      "id": "apply",
+      "version": "0.1.0",
+      "schemaHash": "949934e3d85e86add8dd2f53abf6bb3d90b6835f876ca3720dd2daedc1a2e6e8"
+    },
+    {
+      "namespace": "docs-organizer",
+      "kind": "uiaction",
+      "id": "cancel",
+      "version": "0.1.0",
+      "schemaHash": "949934e3d85e86add8dd2f53abf6bb3d90b6835f876ca3720dd2daedc1a2e6e8"
+    }
+  ],
+  "contributes": {
+    "skills": [
+      "skills"
+    ]
+  },
+  "runtime": {
+    "command": "${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer",
+    "required": true,
+    "capabilities": [
+      "ui"
+    ]
+  }
+}

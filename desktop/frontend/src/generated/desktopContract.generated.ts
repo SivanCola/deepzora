@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:8c616b161a4e487feb9736e7e52fa9b2f963e7b62cca029fccd4fb460a29e6e1";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -1361,6 +1361,27 @@ export interface ExtensionNotification {
   severity?: string;
 }
 
+export interface ExtensionPanel {
+  title?: string;
+  description?: string;
+  items: ExtensionPanelItem[];
+  buckets?: ExtensionPanelBucket[];
+  draggable?: boolean;
+  actions?: ExtensionActionRef[];
+}
+
+export interface ExtensionPanelBucket {
+  id: string;
+  label?: string;
+}
+
+export interface ExtensionPanelItem {
+  id: string;
+  label?: string;
+  detail?: string;
+  bucket?: string;
+}
+
 export interface ExtensionStatus {
   label: string;
   detail?: string;
@@ -1379,6 +1400,7 @@ export interface ExtensionSurface {
   card?: ExtensionCard | null;
   form?: ExtensionForm | null;
   notification?: ExtensionNotification | null;
+  panel?: ExtensionPanel | null;
 }
 
 export interface Guardian {

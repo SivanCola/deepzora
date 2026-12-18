@@ -325,17 +325,39 @@ export interface WireExtensionNotification {
   severity?: string; // "info" | "warn" | "error"
 }
 
+export interface WireExtensionPanelItem {
+  id: string;
+  label?: string;
+  detail?: string;
+  bucket?: string;
+}
+
+export interface WireExtensionPanelBucket {
+  id: string;
+  label?: string;
+}
+
+export interface WireExtensionPanel {
+  title?: string;
+  description?: string;
+  items: WireExtensionPanelItem[];
+  buckets?: WireExtensionPanelBucket[];
+  draggable?: boolean;
+  actions?: WireExtensionActionRef[];
+}
+
 export interface WireExtensionSurface {
   pluginId: string;
   surfaceId: string;
   sessionId?: string;
   generation?: number;
   formInstanceId?: string;
-  kind: string; // "status" | "card" | "form" | "notification"
+  kind: string; // "status" | "card" | "form" | "notification" | "panel"
   status?: WireExtensionStatus;
   card?: WireExtensionCard;
   form?: WireExtensionForm;
   notification?: WireExtensionNotification;
+  panel?: WireExtensionPanel;
 }
 
 // ExtensionActionView is one handshake-declared extension UI action, the JSON

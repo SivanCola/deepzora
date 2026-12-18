@@ -1,0 +1,4 @@
+=== RUN   TestPublicEventProjectsExtensionPanel
+--- PASS: TestPublicEventProjectsExtensionPanel (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/engine	0.355s

@@ -1,0 +1,4 @@
+=== RUN   TestPanelPublishRedactsAndRejectsStaleOrCrashedRequests
+--- PASS: TestPanelPublishRedactsAndRejectsStaleOrCrashedRequests (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/extension/uihub	0.206s

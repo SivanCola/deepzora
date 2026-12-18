@@ -30,6 +30,7 @@ import type { WireCompletionSummary } from "../lib/types";
 const ChatToolBody = lazy(() => import("./ChatToolBody"));
 const ToolPayload = lazy(() => import("./ChatToolBody").then(module => ({ default: module.ToolPayload })));
 const PresentedFiles = lazy(() => import("./PresentedFiles").then(module => ({ default: module.PresentedFiles })));
+const ExtensionPanel = lazy(() => import("./ExtensionPanel").then(module => ({ default: module.ExtensionPanel })));
 const ModifiedFiles = lazy(() => import("./PresentedFiles").then(module => ({ default: module.ModifiedFiles })));
 const TOOL_RELATION_PAGE_SIZE = RESOURCE_BUDGETS.toolRelationsPerPage;
 
@@ -136,8 +137,9 @@ const ChatNodeSeat = memo(function ChatNodeSeat({ source, nodeKey, loader, scrol
     case "phase": body = <ContextInjectionRow title={t("chat.activity")} summary={node.item.text} beforeToggle={scroll.beforeChange}>{node.item.text}</ContextInjectionRow>; break;
     case "notice": body = <ChatNotice node={node} actions={actions} scroll={scroll} />; break;
     case "compaction": body = <ChatCompaction node={node} loader={loader} />; break;
-    case "extension": body = node.item.card.actions?.length ? <ExtensionCard item={node.item} tabId={tabId} /> :
-      <ChatDisclosure label={node.item.card.title || node.item.pluginId}><ExtensionCard item={node.item} tabId={tabId} /></ChatDisclosure>; break;
+    case "extension": body = node.item.panel ? <Suspense fallback={null}><ExtensionPanel item={node.item} tabId={tabId} /></Suspense> :
+      node.item.card?.actions?.length ? <ExtensionCard item={node.item} tabId={tabId} /> :
+      <ChatDisclosure label={node.item.card?.title || node.item.pluginId}><ExtensionCard item={node.item} tabId={tabId} /></ChatDisclosure>; break;
     case "tail": body = <ChatTurnTail node={node} source={source} actions={actions} loader={loader} tabId={tabId} />; break;
   }
   return <div className="chat-node" data-chat-anchor-key={node.key} data-chat-turn={node.turnKey} data-chat-kind={node.kind}

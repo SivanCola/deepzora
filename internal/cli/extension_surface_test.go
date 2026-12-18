@@ -111,6 +111,33 @@ func TestExtensionCardLines(t *testing.T) {
 	}
 }
 
+func TestExtensionPanelLinesNumberedList(t *testing.T) {
+	lines := extensionPanelLines("organizer", &event.ExtensionPanelView{
+		Title:   "Organize docs",
+		Buckets: []event.ExtensionPanelBucket{{ID: "guide", Label: "Guides"}},
+		Items: []event.ExtensionPanelItem{
+			{ID: "a", Label: "intro.md", Detail: "Overview", Bucket: "guide"},
+			{ID: "b", Label: "notes.md"},
+		},
+		Actions: []event.ExtensionActionRef{{ActionID: "apply", Label: "Apply"}},
+	})
+	plain := make([]string, len(lines))
+	for i, line := range lines {
+		plain[i] = ansi.Strip(line)
+	}
+	joined := strings.Join(plain, "\n")
+	if !strings.Contains(joined, "1. intro.md — Overview [Guides]") || !strings.Contains(joined, "2. notes.md") {
+		t.Fatalf("numbered panel list = %q", joined)
+	}
+	if !strings.Contains(joined, "/organizer:apply") {
+		t.Fatalf("panel action hint missing: %q", joined)
+	}
+	p := &event.ExtensionSurfacePayload{PluginID: "organizer", Kind: event.ExtensionSurfacePanel, Panel: &event.ExtensionPanelView{Title: "P"}}
+	if got := extensionSurfaceLines(p, 80); len(got) == 0 {
+		t.Fatal("panel surface was not rendered")
+	}
+}
+
 func TestExtensionFormLines(t *testing.T) {
 	lines := extensionFormLines("alpha", &event.ExtensionFormView{Title: "Setup", Message: "pick options"})
 	joined := ansi.Strip(strings.Join(lines, "\n"))

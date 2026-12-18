@@ -2722,6 +2722,7 @@ export const en = {
   "ext.form.submit": "Submit",
   "ext.form.required": "Required: {label}",
   "ext.card.progress": "Progress",
+  "ext.panel.unsorted": "Unsorted",
   "ext.action.done": "Done",
   "shortcuts.cheatsheetTitle": "Keyboard shortcuts",
   "shortcuts.cheatsheetSummary": "Current bindings reflect your shortcut settings.",

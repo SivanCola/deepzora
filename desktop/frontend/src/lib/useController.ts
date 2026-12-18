@@ -394,7 +394,8 @@ export type Item = { turnId?: string; speaker?:{ id:string; name:string; glyph?:
       pluginId: string;
       surfaceId: string;
       generation?: number;
-      card: WireExtensionCard;
+      card?: WireExtensionCard;
+      panel?: import("./types").WireExtensionPanel;
     });
 
 type ToolItem = Extract<Item, { kind: "tool" }>;
@@ -988,6 +989,8 @@ function applyExtensionSurfaceEvent(s: State, surface: WireExtensionSurface | un
       return applyExtensionForm(s, surface);
     case "notification":
       return applyExtensionNotification(s, surface);
+    case "panel":
+      return applyExtensionPanel(s, surface);
     default:
       return s;
   }
@@ -1016,6 +1019,27 @@ function applyExtensionStatus(s: State, surface: WireExtensionSurface): State {
     generation: surface.generation,
   };
   return { ...s, extensionStatuses: { ...s.extensionStatuses, [extensionSurfaceKey(surface)]: entry } };
+}
+
+function applyExtensionPanel(s: State, surface: WireExtensionSurface): State {
+  const panel = surface.panel;
+  if (!panel) return s;
+  const key = extensionSurfaceKey(surface);
+  const idx = s.items.findIndex((it) => it.kind === "extension" && it.surfaceKey === key);
+  if (idx >= 0) {
+    const next = [...s.items];
+    const prev = next[idx];
+    if (prev.kind === "extension") next[idx] = { ...prev, generation: surface.generation, card: undefined, panel };
+    return { ...s, items: next };
+  }
+  return {
+    ...s,
+    seq: s.seq + 1,
+    items: [
+      ...s.items,
+      { kind: "extension", id: `x${s.seq}`, surfaceKey: key, pluginId: surface.pluginId, surfaceId: surface.surfaceId, generation: surface.generation, panel },
+    ],
+  };
 }
 
 function applyExtensionCard(s: State, surface: WireExtensionSurface): State {

@@ -304,12 +304,34 @@ func extensionSurfaceText(p *event.ExtensionSurfacePayload) string {
 	case p.Notification != nil:
 		write(p.Notification.Title)
 		write(p.Notification.Body)
+	case p.Panel != nil:
+		write(p.Panel.Title)
+		write(p.Panel.Description)
+		for i, item := range p.Panel.Items {
+			line := fmt.Sprintf("%d. %s", i+1, firstNonEmptyACP(item.Label, item.ID))
+			if item.Detail != "" {
+				line += " — " + item.Detail
+			}
+			if item.Bucket != "" {
+				line += " [" + item.Bucket + "]"
+			}
+			write(line)
+		}
 	}
 	return b.String()
 }
 
 // extensionSeverityWarns reports whether the payload carries a warn/error
 // severity, which earns the same "[warning] " prefix as event.Notice.
+func firstNonEmptyACP(values ...string) string {
+	for _, value := range values {
+		if strings.TrimSpace(value) != "" {
+			return value
+		}
+	}
+	return ""
+}
+
 func extensionSeverityWarns(p *event.ExtensionSurfacePayload) bool {
 	severity := ""
 	if p.Status != nil {

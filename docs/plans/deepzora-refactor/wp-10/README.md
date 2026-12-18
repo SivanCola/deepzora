@@ -1,0 +1,45 @@
+# WP-10 可移植插件示例（docs-organizer）
+
+状态：核心可移植示例、结构化 `panel` 界面、桌面拖拽面板、CLI 编号列表、ACP/SDK 结构化输出与协议验证已完成，macOS 测试通过；真实桌面 GUI 手工拖拽与独立自定义页面（非宿主绘制）尚未接入。
+
+## 交付
+
+- 扩展协议新增 `panel` 结构化界面类型（`UISurfacePanel` / `UIPanelPayload`）：
+  - 宿主绘制的标准组件，包含标题、描述、条目（id/label/detail/bucket）、分组桶、`draggable` 开关和声明动作引用 `actions`；协议继续保持 structured-only，不允许 HTML/CSS/JS/URL。
+  - 协议注册表/枚举/严格解码/JSON Schema/生成文档已更新（`go run ./cmd/extension-protocol-gen -root .`）。
+- 事件与宿主投影：
+  - `internal/event` 新增 `ExtensionPanelView` 与 `ExtensionSurfacePanel`；`internal/eventwire` 与桌面生成契约同步新增 `panel` 字段。
+  - `internal/extension/uihub` 对 panel 载荷严格执行未知字段拒绝、凭据脱敏、generation/session 过期丢弃与崩溃拒绝；切换代际、重载、崩溃后旧发布与旧请求无法覆盖/触发新状态。
+- 桌面宿主：
+  - 新增按需懒加载的 `ExtensionPanel` 组件，宿主绘制分组、拖拽条目和操作按钮；拖拽只修改本地分组呈现，所有写操作只能调用扩展在握手时声明的受控 action（`InvokeExtensionAction` 带 `surfaceId` 与分组 JSON），组件不执行扩展 HTML/JS。
+  - 面板生成代际变化会替换/拒绝旧面板；`controller_rebuilt` 重置代际栅栏；切换会话/卸载或停用插件时随所属会话界面卸载。
+  - 桌面契约重新生成（`desktop/frontend/src/generated`）。
+- 命令行与 ACP：
+  - CLI TUI 将 panel 渲染为编号列表（含分组与声明 action 的 `/<plugin>:<action>` 提示）。
+  - ACP 对未协商结构化界面的客户端提供编号文本回退，协商客户端收到含 panel 的 eventwire 结构化 DTO。
+- Go SDK：`engine.Event.Extension` 公开结构化 surface 投影（含 Panel/Status/Card/Form/Notification），独立应用可直接 JSON 输出结构化结果。
+- 可移植资料整理包 `examples/docs-organizer`：
+  - `deepzora-plugin.json`（v2 清单，声明 ui action 能力与 `runtime.capabilities=["ui"]`，带技能资源）与独立 Go 标准库 sidecar（仅 NDJSON JSON-RPC，不依赖 Deepzora internal 包）。
+  - 动作：`organize` 扫描工作区 Markdown 并发布可拖拽 panel；`cancel` 发布通知且不写任何文件；`apply` 只通过受控 action 参数写入唯一 `organize-summary.md`，重复 apply 返回“已存在”且不改写（校验哈希不变）。
+- 验证脚本：`scripts/verify-wp10-organizer.py`（真实启动 sidecar，模拟扩展协议宿主完成握手、cancel、organize、apply、重复 apply 与 shutdown）。
+
+## 验证结果（2026-12-18，macOS arm64）
+
+- `python3 scripts/verify-wp10-organizer.py` 全部检查通过（证据见 `evidence/organizer/`）：
+  - sidecar 构建成功；清单声明 `organize/apply/cancel` 三个 ui action 且运行时能力为 `["ui"]`；
+  - initialize 返回协议 v2 与三个动作；
+  - cancel 不生成 `organize-summary.md`；
+  - organize 发布 panel（surfaceId `organizer-panel`、draggable、三个桶、三条文档、apply/cancel 动作）；
+  - apply 按传入分组写入摘要一次（Guides/Reference/Archive 内容正确）；重复 apply 消息为 already exists 且摘要 SHA-256 不变。
+- `go test ./internal/extension/protocol ./internal/extension/uihub ./internal/event ./internal/eventwire ./engine ./examples/docs-organizer -count=1` 全部通过。
+- `go test ./desktop -run TestHostContractGeneratedFilesAreCurrent -count=1` 通过（生成契约最新）。
+- 桌面前端 `npx tsx src/__tests__/extension-surface.test.tsx`：55 passed, 0 failed（含 panel reducer 替换/过期代际拒绝、面板桶渲染、拖拽标记、受控 apply 参数与结果内联）；`npx tsc --noEmit` 通过；CSS 语法检查通过。
+- CLI panel 编号列表测试、uihub panel 脱敏/过期/崩溃拒绝测试、SDK panel 事件投影测试、organizer 清单解析与扫描/写一次测试均通过。
+- `go build ./...` 通过。
+
+## 未完成 / 限制
+
+- 未在真实桌面 Electron/Rust 窗口中进行人工拖拽操作验证；自动化覆盖组件渲染、拖拽属性和受控 action 调用。
+- 协议仍然只支持宿主绘制的结构化组件，未实现任意自定义 HTML 页面；自定义页面与完全信任运行时的独立授权模型尚未落地（当前 sidecar runtime 仍为完全信任，面板仅是声明式标准组件）。
+- organizer 示例通过 Python 协议宿主验证，尚未通过完整桌面安装链路做端到端 GUI 安装运行测试。
+- 仅在 macOS arm64 验证。

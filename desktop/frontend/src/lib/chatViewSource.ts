@@ -222,7 +222,7 @@ export class ChatSource implements ChatViewSource {
         ? [...(item !== answer ? [item.id] : []), `${item.id}:reasoning`]
         : item.kind === "notice" && (item.teamInput || item.level === "warn" || item.action === "recover_context" ||
             isTeamDecision(item.decisionReceipt) || item.code === "team.memory_updated" || item.code === "team.memory")
-          || item.kind === "extension" && item.card.actions?.length ? [] : [item.id]);
+          || item.kind === "extension" && (item.card?.actions?.length || item.panel?.actions?.length) ? [] : [item.id]);
       const processKey = `${turnKey}:process`;
       const old = this.nodes.get(processKey);
       const stableMembers = old?.kind === "process" && sameKeys(old.members, members) ? old.members : members;

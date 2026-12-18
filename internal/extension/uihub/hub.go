@@ -553,6 +553,29 @@ func decodePublishEvent(pluginID string, p protocol.UIPublishParams) (*event.Ext
 			Body:     secrets.RedactCredentials(payload.Body),
 			Severity: string(payload.Severity),
 		}
+	case protocol.UIPanelPayload:
+		panel := &event.ExtensionPanelView{
+			Title:       secrets.RedactCredentials(payload.Title),
+			Description: secrets.RedactCredentials(payload.Description),
+			Draggable:   payload.Draggable,
+		}
+		for _, item := range payload.Items {
+			panel.Items = append(panel.Items, event.ExtensionPanelItem{
+				ID: item.ID, Label: secrets.RedactCredentials(item.Label),
+				Detail: secrets.RedactCredentials(item.Detail), Bucket: item.Bucket,
+			})
+		}
+		for _, bucket := range payload.Buckets {
+			panel.Buckets = append(panel.Buckets, event.ExtensionPanelBucket{
+				ID: bucket.ID, Label: secrets.RedactCredentials(bucket.Label),
+			})
+		}
+		for _, action := range payload.Actions {
+			panel.Actions = append(panel.Actions, event.ExtensionActionRef{
+				ActionID: action.ActionID, Label: secrets.RedactCredentials(action.Label),
+			})
+		}
+		out.Panel = panel
 	}
 	return out, nil
 }
