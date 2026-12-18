@@ -33,10 +33,11 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 
 | 验证 | 命令 | 结果 |
 | --- | --- | --- |
-| 原生构建与单元测试 | `cd desktop-rust && cargo test -p deepzora-ui-probe` | **通过**：首次编译 2 分 34 秒；**8 个测试通过**——流式追加保留 Markdown 表格源码；发送按钮追加草稿并清空输入框；复制按钮把最后一条消息写入内存剪贴板；聚焦按钮后 Enter 触发流式追加（视图启用 `cx.press_on_return()`）；无障碍树包含中文按钮/角色标签与表格文本；连续 40 次流式追加全部保留在最后一条消息；中文 IME 预编辑不写入已提交文本，提交“会议”后发送得到该消息；真实 `Tab` 焦点顺序覆盖 `copy-last` → `stream-next` → `composer`，从 Tab 到达 `stream-next` 后 `Enter` 触发追加 |
+| 原生构建与单元测试 | `cd desktop-rust && cargo test -p deepzora-ui-probe` | **通过**：首次编译 2 分 34 秒；**9 个测试通过**——流式追加保留 Markdown 表格源码；发送按钮追加草稿并清空输入框；复制按钮把最后一条消息写入内存剪贴板；聚焦按钮后 Enter 触发流式追加（视图启用 `cx.press_on_return()`）；无障碍树包含中文按钮/角色标签与表格文本；连续 40 次流式追加全部保留在最后一条消息；中文 IME 预编辑不写入已提交文本，提交“会议”后发送得到该消息；真实 `Tab` 焦点顺序覆盖 `copy-last` → `stream-next` → `composer`，从 Tab 到达 `stream-next` 后 `Enter` 触发追加；82 条消息长会话中鼠标滚轮上滚使最后一条消息位置下移（滚动生效） |
 | 原生首屏渲染 | `cargo run -p deepzora-ui-probe -- --snap ../docs/plans/deepzora-refactor/wp-02/native-first-screen.png` | **通过**：headless 快照 [native-first-screen.png](native-first-screen.png)（1440×1520，2x，暗色主题）。可见中文标题/消息、Markdown 标题/列表/三列表格、输入框占位符与按钮。探针日志：gpu init 327.9 ms，首帧 358.42 ms（仅单帧探针数据，不作为性能验收） |
 | WASM 编译 | `cd desktop-rust && PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --dev --out ../docs/plans/deepzora-refactor/wp-02/web` | **通过**：`--dev` 构建耗时约 2 分 40 秒，产出静态目录（含 `index.html`、`app.js`、`app_bg.wasm`、字体、`snippets/`、`spell.*.wasm`） |
 | 浏览器加载 | 本地 `python3 -m http.server 8137` + Playwright 无头 Chromium（720×760，2x） | **通过（仅 Chromium 软件回退）**：HTTP 200；创建 `canvas[data-rune-canvas]` 与 CPU 画布；无 `pageerror`；控制台警告 WebGPU 适配器不可用后回退 CPU 渲染；无障碍镜像文本包含全部中文与表格内容。截图 [web-runtime.png](web-runtime.png)（浅色主题） |
+| 发布尺寸构建 | `PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --size --out target/wp-02-web-release` | **通过**：release 优化编译 2 分 00 秒；`app_bg.wasm` **18,705,852 字节原始 / 7,182,179 字节 gzip**，`app.js` 129,747 字节，整个输出目录约 20 MiB；无头 Chromium 再次加载 HTTP 200 并回退 CPU 渲染，截图 [web-runtime-release.png](web-runtime-release.png) |
 
 ### WASM 产物记录（dev profile，未提交）
 
@@ -48,7 +49,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 | `app.js` | 132,947 字节 | `844dcbca919493e45547832f8d4eccb1443586b94abfd36b8cc1843e1ff7bb95` |
 | 整个输出目录 | 约 46 MiB | — |
 
-`--dev` 为未优化调试构建，尺寸不代表发布体积；WP-02 验收前需补 `--size` / 发布构建与 gzip/Brotli 记录。
+`--dev` 为未优化调试构建，尺寸不代表发布体积。`--size` 发布构建记录见上表与下方发布产物表；`app_bg.wasm` SHA-256 `4ef7e552e66f91384d73ed183e736b7ca15388689fdd6855fb1a71a42fc120bf`。产物同样只保存在被忽略的 `desktop-rust/target/wp-02-web-release/`。
 
 ## 已补验的交互（更新于 2026-12-18 第二轮）
 
@@ -64,10 +65,10 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 1. **真实操作系统输入法（IME）**：组件层预编辑/提交流程已用 `Ime::Preedit`/`Ime::Commit` 验证；尚未在 macOS/Windows/Linux 用真实输入法验证候选词定位、光标区跟随与原生事件桥接。
 2. **跨块选区复制与系统剪贴板**：按钮复制与内存剪贴板已验证；Markdown 表格跨块拖选复制、浏览器/系统剪贴板权限与 HTML 复本未验证。
 3. **读屏器实测**：无障碍树文本、程序化聚焦 + Enter 激活、真实 `Tab` 焦点顺序（copy-last → stream-next → composer）已验证；尚未用 VoiceOver/NVDA 实测读屏播报与激活。
-4. **长会话滚动与性能**：40 次追加只验证数据保持与首屏布局；未测长会话滚动、边缘跟随、虚拟化、P95 输入/滚动延迟。
+4. **长会话性能**：已验证 82 条消息滚轮上滚移动内容；未测大量消息下的边缘跟随、虚拟化、P95 输入/滚动延迟与帧耗时。
 5. **独立窗口 / 自定义面板**：内嵌网页面板的焦点、崩溃回收与用户接管尚未验证；探针未覆盖。
 6. **跨平台**：仅在 macOS ARM64 上原生构建与截图；Windows、Linux 原生构建/运行未验证。Web 仅验证无头 Chromium；Safari、Firefox、Edge 与真实 GPU/WebGL2 路径未验证。
-7. **发布构建与许可证归档**：未跑 `--size` / `--dual-gpu` / 发布包体积；未整理 Rune 及其传递依赖的许可证清单。Rune 上游不接受 PR，仅 issue 驱动。
+7. **发布渠道与许可证归档**：已跑 `--size`（wasm 18.7 MB raw / 7.18 MB gzip）；未跑 `--dual-gpu` / WebGL2、Brotli 实测与许可证清单。Rune 上游不接受 PR，仅 issue 驱动。
 8. **原生窗口截图**：`native-first-screen.png` 为 Rune 官方 headless `--snap` 输出，不是实机窗口截屏；需在后续真实窗口中复核。
 
 ## 复现与产物

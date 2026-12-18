@@ -222,6 +222,22 @@ mod tests {
     }
 
     #[test]
+    fn long_conversation_wheel_scroll_moves_messages() {
+        let mut state = State::default();
+        for i in 0..80 {
+            state.messages.push(format!("第 {i} 条跟进消息：长会话滚动验证，保留中文与 Markdown **强调**。"));
+        }
+        let mut rt = runtime_with(state);
+        let (_, before_y) = rt.find("message-81").expect("last message is laid out");
+        for _ in 0..4 {
+            rt.wheel(360.0, 380.0, 120.0);
+            rt.frame(1.0 / 60.0);
+        }
+        let (_, after_y) = rt.find("message-81").expect("last message remains laid out");
+        assert!(after_y > before_y, "wheel up should move content down: {before_y} -> {after_y}");
+    }
+
+    #[test]
     fn tab_focus_order_reaches_copy_stream_and_composer() {
         let mut rt = runtime();
         let pressed = |rt: &mut Runtime<State>, key: Key| {
