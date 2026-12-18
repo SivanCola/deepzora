@@ -523,13 +523,21 @@ func (r *Registry) ResumePrefix(prefix string) {
 	delete(r.suspended, prefix)
 }
 
-// Get looks up a tool by name.
+func (r *Registry) admittedLocked(name string) bool {
+	return r.admit == nil || r.admit(name)
+}
+
+// Get looks up a tool by name. The admission filter is re-checked at lookup
+// time so a session preset can never regain a tool after registration.
 func (r *Registry) Get(name string) (Tool, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
 	t, ok := r.tools[name]
-	return t, ok
+	if !ok || !r.admittedLocked(name) {
+		return nil, false
+	}
+	return t, true
 }
 
 // MCPBindings returns live MCP capability bindings in canonical-name order.
@@ -554,11 +562,14 @@ func (r *Registry) ResolveCall(name string) (resolved Tool, canonical string, ca
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	if t, ok := r.tools[name]; ok {
+	if t, ok := r.tools[name]; ok && r.admittedLocked(name) {
 		return t, name, nil
 	}
 	matches := map[string]Tool{}
 	for canonicalName, t := range r.tools {
+		if !r.admittedLocked(canonicalName) {
+			continue
+		}
 		b, ok := mcpBinding(t)
 		if !ok {
 			continue

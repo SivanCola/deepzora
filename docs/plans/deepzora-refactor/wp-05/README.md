@@ -21,6 +21,11 @@
   - `go test ./internal/extension/dispatch -run TestPermission -count=1` 通过（含 `TestPermissionAllowCannotOverrideHostDeny`、`TestPermissionFirstRulingTerminal` 宿主允许下的终结语义、`TestPermissionDeny`、`TestPermissionBlock`）。
   - `go test ./internal/agent -run TestPermission -count=1` 通过（含 `TestPermissionDecisionExtensionAllowCannotOverrideHostDeny`：全信任扩展返回 allow 时工具执行 0 次、产生审计提示，通知计数仍为 1；`TestPermissionDecisionSlotOwnerFinalAfterChainAllow` 仍由策略所有者否决）。
 
+## 已完成：注册与执行两个时点的准入检查
+
+- `internal/tool/tool.go`：新增 `admittedLocked`；`Registry.Get` 与 `Registry.ResolveCall`（精确名与 MCP 别名两条路径）在执行查找时重新检查 `admit` 准入谓词。即使工具在准入通过时已注册、之后准入状态收紧，`Get`/`ResolveCall` 也不会再返回该工具；注册时仍由 `Add` 拒绝并丢弃既有未准入工具。
+- 回归测试：`go test ./internal/tool -run TestAdmissionIsRecheckedAtExecutionLookup -count=1` 通过（注册时允许 → 收紧后 `Get` 返回 false、`ResolveCall` 返回 nil）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 应用可用能力上限：安装/启用状态、插件授权、预设与会话权限只能继续收紧范围；应用上限/模块/预设/会话组合的多层取交逻辑尚未集中实现。
