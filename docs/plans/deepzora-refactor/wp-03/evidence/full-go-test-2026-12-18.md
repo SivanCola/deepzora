@@ -26,6 +26,15 @@ go test ./desktop -run 'TestReconnectMCPServerKeepsInvokingWorkspaceWhenActiveTa
 
 - `TestSeatbeltCoversSubmoduleGitDirsByPattern` 失败：`mavis-trash: failed to trash ... OSStatus -5000 (-2700)`；本机回收站辅助工具导致测试清理失败，与改动无关。重复定向运行时同样复现。
 
+## 交叉编译检查
+
+```sh
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...   # exit 0
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build ./... # exit 0
+```
+
+两平台全部包可交叉编译（仅编译检查，不是三平台打包或运行验收）。
+
 ## 其他观察
 
 - `go test ./internal/boot -count=1` 在全量运行之前曾单独通过（102s）；全量中 `internal/boot` 包亦无 FAIL 输出。
