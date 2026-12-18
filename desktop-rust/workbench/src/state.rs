@@ -26,6 +26,10 @@ pub struct Message {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApprovalView {
     pub id: String,
+    pub prompt_id: String,
+    pub turn_id: String,
+    pub runtime_epoch: String,
+    pub kind: String,
     pub tool: String,
     pub subject: String,
     pub reason: Option<String>,
@@ -36,6 +40,10 @@ impl From<&EventwireApproval> for ApprovalView {
     fn from(value: &EventwireApproval) -> Self {
         Self {
             id: value.id.clone(),
+            prompt_id: value.id.clone(),
+            turn_id: String::new(),
+            runtime_epoch: String::new(),
+            kind: "approval".to_string(),
             tool: value.tool.clone(),
             subject: value.subject.clone(),
             reason: value.reason.clone(),
@@ -305,7 +313,22 @@ impl WorkbenchState {
             }
             "approval_request" => {
                 if let Some(approval) = &event.approval {
-                    state.pending_approval = Some(ApprovalView::from(approval));
+                    let mut view = ApprovalView::from(approval);
+                    view.prompt_id = event
+                        .prompt_id
+                        .clone()
+                        .map(|id| id.trim().to_string())
+                        .filter(|id| !id.is_empty())
+                        .unwrap_or_else(|| view.id.clone());
+                    view.turn_id = event.turn_id.clone().unwrap_or_default();
+                    view.runtime_epoch = event.runtime_epoch.clone().unwrap_or_default();
+                    view.kind = event
+                        .prompt_kind
+                        .clone()
+                        .map(|kind| kind.trim().to_string())
+                        .filter(|kind| !kind.is_empty())
+                        .unwrap_or_else(|| "approval".to_string());
+                    state.pending_approval = Some(view);
                     state.running = true;
                 }
             }

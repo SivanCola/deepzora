@@ -98,6 +98,22 @@ export function webSubmitMessage(input) {
   } catch { return false; }
 }
 
+export function webResolvePrompt(promptId, turnId, runtimeEpoch, kind, allow, sessionWide) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return false;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "ResolvePromptForTab",
+      args: [activeTabId, String(promptId), String(turnId), String(runtimeEpoch), String(kind), {
+        allow: Boolean(allow),
+        session: Boolean(sessionWide),
+      }],
+    }));
+    return true;
+  } catch { return false; }
+}
+
 export function webClose() {
   if (socket) { try { socket.close(); } catch {} }
 }
@@ -119,6 +135,15 @@ extern "C" {
     fn js_set_active_tab(tab_id: &str);
     #[wasm_bindgen(js_name = webSubmitMessage)]
     fn js_submit_message(input: &str) -> bool;
+    #[wasm_bindgen(js_name = webResolvePrompt)]
+    fn js_resolve_prompt(
+        prompt_id: &str,
+        turn_id: &str,
+        runtime_epoch: &str,
+        kind: &str,
+        allow: bool,
+        session_wide: bool,
+    ) -> bool;
     #[wasm_bindgen(js_name = webClose)]
     fn js_close();
     #[wasm_bindgen(js_name = webReload)]
@@ -343,18 +368,23 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 let preferred = state.workbench.active_session().map(str::to_string);
                 match parse_runtime_target(&value, preferred.as_deref()) {
                     Ok(Some(target)) => {
+                        state.active_tab_id = target.tab_id.clone();
                         js_set_active_tab(&target.tab_id);
                         if preferred.is_none() && !target.session_id.is_empty() {
                             state.workbench.select_session(&target.session_id);
                         }
                     }
-                    Ok(None) => js_set_active_tab(""),
+                    Ok(None) => {
+                        state.active_tab_id.clear();
+                        js_set_active_tab("");
+                    }
                     Err(error) => {
                         state.workspace_summary = format!("Runtime target unavailable: {error}");
                     }
                 }
             }
             Err(error) => {
+                state.active_tab_id.clear();
                 js_set_active_tab("");
                 state.workspace_summary = format!("Runtime target unavailable: {}", error.message);
             }
@@ -377,6 +407,7 @@ pub fn start(handle: AppHandle<UiState>) {
     handle.update(|state, _tx| {
         state.service = ServiceConnection::Connecting;
         state.status = "Connecting to Deepzora service".to_string();
+        state.active_tab_id.clear();
     });
 
     let client = Arc::new(Mutex::new(WebClient::new()));
@@ -425,6 +456,20 @@ pub fn start(handle: AppHandle<UiState>) {
 
 pub fn submit_message(input: &str) -> bool {
     js_submit_message(input)
+}
+
+pub fn resolve_prompt(
+    prompt_id: &str,
+    turn_id: &str,
+    runtime_epoch: &str,
+    kind: &str,
+    allow: bool,
+    session_wide: bool,
+) -> bool {
+    if prompt_id.trim().is_empty() || turn_id.trim().is_empty() {
+        return false;
+    }
+    js_resolve_prompt(prompt_id, turn_id, runtime_epoch, kind, allow, session_wide)
 }
 
 pub fn reload_page() {

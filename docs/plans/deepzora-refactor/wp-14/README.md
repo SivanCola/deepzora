@@ -1,32 +1,32 @@
 # WP-14 编译共享组件并接入本机服务
 
-状态：**共享 Rust/WASM 工作台已接入真实本机 Web 服务的认证、握手、Version RPC、真实工作区/会话索引、选中会话历史、消息提交与 agent:event 流式回复、单页控制；工具审批/取消/工作区操作、WP-13 依赖、统一发布链路与跨浏览器验收尚未完成**。
+状态：**共享 Rust/WASM 工作台已接入真实本机 Web 服务的认证、握手、Version RPC、真实工作区/会话索引、选中会话历史、消息提交与 agent:event 流式回复、真实工具审批（Allow once）、单页控制；Allow session/Deny 浏览器路径、取消/工作区操作、WP-13 依赖、统一发布链路与跨浏览器验收尚未完成**。
 
 ## 已完成
 
 - 共享 `desktop-rust/workbench-ui`（`deepzora-workbench-ui`）已通过 Rune 官方 `web-build.sh` 发布尺寸构建为 `wasm32-unknown-unknown` 静态包（`--size --out target/wp-14-web-release`）。
-  - `app_bg.wasm`：19,163,779 字节原始，7,319,704 字节 gzip（本机无 `wasm-opt`，跳过 `-Oz`；产物仍在 `target/` 不入库）。
-  - `app.js` 131,509 字节，`index.html`、`assets.json`（26 个离线资源）、字体与 spell wasm 等齐全。
-- 新增仓库内可复现构建脚本 `scripts/build-workbench-web.sh`：`RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 scripts/build-workbench-web.sh`，自动选择 Python 3.11+、调用 Rune `web-build.sh --size`、校验产物存在与 WASM 魔数并输出 SHA-256；当前 `app_bg.wasm` 摘要 `86b2e606…`。
+  - `app_bg.wasm`：19,169,772 字节原始，7,321,610 字节 gzip（本机无 `wasm-opt`，跳过 `-Oz`；产物仍在 `target/` 不入库）。
+  - `app.js` 131,876 字节，`index.html`、`assets.json`（26 个离线资源）、字体与 spell wasm 等齐全。
+- 新增仓库内可复现构建脚本 `scripts/build-workbench-web.sh`：`RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 scripts/build-workbench-web.sh`，自动选择 Python 3.11+、调用 Rune `web-build.sh --size`、校验产物存在与 WASM 魔数并输出 SHA-256；当前 `app_bg.wasm` 摘要 `a6470342…`。
 - Makefile 已加入统一入口：`make workbench-web-build`、`make workbench-web-verify`、`make workbench-web`（支持覆盖 `RUNE_SOURCE`、`RUNE_WEB_PYTHON`），以及 `make workbench-web-service-verify`；GoReleaser、npm、候选构建脚本和 CI 尚未切换。
 - 协议层 `desktop-rust/host-client/src/web.rs`：解析真实 WebSocket ready/事件/响应帧，按生成的 `PROTOCOL_VERSION` / `CONTRACT_DIGEST` 校验 ready（错版或摘要不一致关闭连接），分配非零命令 ID 并保留错误码/数据；单元测试覆盖解析、错版拒绝、错误响应与命令形状。
 - WASM 桥接 `desktop-rust/workbench-ui/src/web_bridge.rs`：
   - 浏览器端复用原认证边界：读取并立即从地址栏移除 `#token=`，以 Bearer 调用 `POST /web/auth`，从响应取得 `socketKey` 仅存于本标签页 `sessionStorage`；socket 使用同源 HttpOnly cookie 与 `deepzora-web` / `deepzora-web-key.<key>` 子协议连接 `/web/socket`。
-  - Rust 端校验 ready 后调用真实 `Version` 命令，再调用 `GetWorkspaceSnapshot` 将演示会话替换为服务端工作区/会话 ID 并显示 `Workspace · <title> · <n> session(s)`，随后调用 `ListSessions` 回填真实会话标题/预览，并对当前会话发送 `ReadSessionHistory`（`SessionRef{hostId:"local",sessionId}` + 空 cursor + limit 60）把 `HistoryPage.messages` 映射进共享消息投影；再调用 `GetRuntimeStateSnapshot` 绑定当前会话的开放 `tabId`，界面 Send 通过真实 `SubmitToTabWithID` 提交输入并接收 `agent:event` 帧实时更新共享消息状态（含 `text` 流式追加与 `turn_done` 结算）；失配、拒绝、单页接管（含 1013 积压）与停服均显示可重载错误，浏览器不持有模型凭据、不执行本地命令。
+  - Rust 端校验 ready 后调用真实 `Version` 命令，再调用 `GetWorkspaceSnapshot` 将演示会话替换为服务端工作区/会话 ID 并显示 `Workspace · <title> · <n> session(s)`，随后调用 `ListSessions` 回填真实会话标题/预览，并对当前会话发送 `ReadSessionHistory`（`SessionRef{hostId:"local",sessionId}` + 空 cursor + limit 60）把 `HistoryPage.messages` 映射进共享消息投影；再调用 `GetRuntimeStateSnapshot` 绑定当前会话的开放 `tabId`，界面 Send 通过真实 `SubmitToTabWithID` 提交输入并接收 `agent:event` 帧实时更新共享消息状态（含 `text` 流式追加与 `turn_done` 结算）；`ApprovalView` 保存精确 `promptId`/`turnId`/`runtimeEpoch`/`promptKind`，审批按钮通过 `ResolvePromptForTab` 回传 `{allow, session}` 真实决议；失配、拒绝、单页接管（含 1013 积压）与停服均显示可重载错误，浏览器不持有模型凭据、不执行本地命令。
   - 新增 `deepzora web --ui-dir PATH` 作为本地验证/未来切换入口，可让真实 CLI 进程直接提供预构建共享 WASM 页面；默认安装仍使用内置 React 页面。
-- 新增 `scripts/verify-wp14-workbench-service.py`：使用真实 `deepzora web --ui-dir <共享 WASM 产物>`、临时 home、本地模型夹具与实例 `.env` 凭据，20 项断言全部通过：
+- 新增 `scripts/verify-wp14-workbench-service.py`：使用真实 `deepzora web --ui-dir <共享 WASM 产物>`、临时 home、本地模型夹具与实例 `.env` 凭据，21 项断言全部通过：
   - 真实 CLI 提供 Rust/WASM 页面、Rune 画布可见、无 `pageerror`、未加载旧 React `/assets/*`。
   - token 已从 URL 移除且不进入 HTML/存储；模型 API key 只在服务进程环境，浏览器页面/存储/请求均不可见；`deepzora_web` cookie 为 HttpOnly/SameSite Strict 且不同于 token、socketKey 与模型密钥；`socketKey` 仅存在 `sessionStorage`，localStorage 为空且 `document.cookie` 不可读。
-  - 收到符合契约的 ready 帧，客户端发送 `Version`，显示 `Connected · Deepzora <version>`；再通过 `GetWorkspaceSnapshot`/`ListSessions` 加载真实工作区标题、会话数量与会话条目（例如 `Workspace · workspace · 1 session(s)`、`Session 1`），并通过 `ReadSessionHistory` 加载当前会话历史页。验证先由本地 mock provider 通过原 Web UI 写入一轮 `SEEDED_PROMPT`/`SEEDED_REPLY`（使用实例 `.env` 的模型密钥），Rust/WASM 页面随后请求真实历史页并获得 3 条持久化消息，界面实际渲染 `SEEDED_PROMPT` 与 `SEEDED_REPLY`；旧 React 资源只在种子阶段使用，Rust 阶段未加载 `/assets/*`。随后浏览器通过 Rune 无障碍镜像在真实 composer 输入 `LIVE_PROMPT` 并点击 Send，服务端接收第二个授权 provider 请求，Rust 通过 `agent:event` 实时渲染 `LIVE_REPLY`；刷新页面后 `LIVE_PROMPT` 与 `LIVE_REPLY` 从持久化历史重新载入。
+  - 收到符合契约的 ready 帧，客户端发送 `Version`，显示 `Connected · Deepzora <version>`；再通过 `GetWorkspaceSnapshot`/`ListSessions` 加载真实工作区标题、会话数量与会话条目（例如 `Workspace · workspace · 1 session(s)`、`Session 1`），并通过 `ReadSessionHistory` 加载当前会话历史页。验证先由本地 mock provider 通过原 Web UI 写入一轮 `SEEDED_PROMPT`/`SEEDED_REPLY`（使用实例 `.env` 的模型密钥），Rust/WASM 页面随后请求真实历史页并获得 3 条持久化消息，界面实际渲染 `SEEDED_PROMPT` 与 `SEEDED_REPLY`；旧 React 资源只在种子阶段使用，Rust 阶段未加载 `/assets/*`。随后浏览器通过 Rune 无障碍镜像在真实 composer 输入 `LIVE_PROMPT` 并点击 Send，服务端接收第二个授权 provider 请求，Rust 通过 `agent:event` 实时渲染 `LIVE_REPLY`；刷新页面后 `LIVE_PROMPT` 与 `LIVE_REPLY` 从持久化历史重新载入。再发送 `APPROVAL_PROMPT` 触发 mock 的 `write_file` 工具调用，界面显示 Approval required；点击 Allow once 前审批文件不存在，点击后 `ResolvePromptForTab` 以精确 prompt 身份批准并写入 `rust-approval.txt`，随后实时渲染 `APPROVAL_DONE`。
   - 第二页面接管后控制台断开并提示单页控制；旧页面刷新从 cookie + sessionStorage 重连并反向接管第二页面；错误 token 在建立 socket 前被拒绝；停服显示可重载断线；同 home/工作区重启后重新认证并恢复连接，两次 CLI 均退出 0。
-  - 证据：[evidence/service-web/result.json](evidence/service-web/result.json)、[ws-frames.json](evidence/service-web/ws-frames.json)、[service.log](evidence/service-web/service.log)、截图 `connected.png` / `takeover.png` / `rejected-token.png` / `service-stopped.png` / `service-restarted.png`。
-- 说明：本轮 `connected.png` 等服务快照已包含真实工作区摘要、会话条目与种子轮次的 prompt/reply；`ws-frames.json` 记录 `Version`、`GetWorkspaceSnapshot`、`ListSessions`、`ReadSessionHistory` 请求与响应。
+  - 证据：[evidence/service-web/result.json](evidence/service-web/result.json)、[ws-frames.json](evidence/service-web/ws-frames.json)、[service.log](evidence/service-web/service.log)、截图 `connected.png` / `live-turn.png` / `approval.png` / `takeover.png` / `rejected-token.png` / `service-stopped.png` / `service-restarted.png`。
+- 说明：本轮 `connected.png` 等服务快照已包含真实工作区摘要、会话条目与种子轮次的 prompt/reply；`ws-frames.json` 记录 `Version`、`GetWorkspaceSnapshot`、`ListSessions`、`ReadSessionHistory`、`GetRuntimeStateSnapshot`、`SubmitToTabWithID`、`ResolvePromptForTab` 请求与响应/事件。
 - 静态 `scripts/verify-wp14-workbench-web.py` 保持 11 项断言通过：HTTP 200、`canvas[data-rune-canvas]` 可见、无 `pageerror`、标题 `Deepzora Workbench`、无障碍镜像文本包含主标签、`go list -deps` 证明 `engine`、`cmd/deepzora-engine`、`desktop/cmd/desktop` 均不包含 `desktop/frontend` 包（仅过渡期 `cmd/deepzora` 为 Web 入口携带旧 React 嵌入）、离线资源完整性（`assets.json` 26 个文件逐一校验大小/SHA-256，`index.html` 仅引用相对 `./app.js`/`./app_bg.wasm` 且无外部 URL）、MIME（`text/html`/`text/javascript`/`application/wasm`），以及禁用 WebGL/GPU 时仍完成 CPU 回退加载。测试静态服务器已提高 listen backlog 避免模块并发加载被 reset。
 - 证据：[evidence/web-build.json](evidence/web-build.json)、[evidence/web-smoke/result.json](evidence/web-smoke/result.json)、截图 [evidence/web-runtime.png](evidence/web-runtime.png)。
 
 ## 尚未完成（WP-14 验收前）
 
-- Rust 共享界面的工具审批回写、取消/错误恢复、工作区差异/终端/设置操作仍为静态演示状态；目前真实服务已接通认证、契约握手、`Version`、工作区/会话索引投影、历史读取与非空消息渲染、消息提交与 `agent:event` 流式更新和连接恢复，尚未接入完整桌面协议命令、工具审批动作、更多历史分页/工具卡片渲染。
+- Rust 共享界面的 Allow session/Deny 浏览器实测、取消/错误恢复、工作区差异/终端/设置操作仍待补齐；目前真实服务已接通认证、契约握手、`Version`、工作区/会话索引投影、历史读取与非空消息渲染、消息提交与 `agent:event` 流式更新、Allow once 真实工具审批和连接恢复；完整桌面协议命令、更多历史分页/工具卡片渲染仍待验证。
 - WP-13 原生桌面主流程验收完成后再正式展开最终切换。
 - WASM、加载器、字体与资源清单纳入 GoReleaser、npm、候选构建脚本和 CI，并校验 MIME/离线/能力探测/大文件加载。
 - 确保 SDK、精简引擎和桌面服务不因 Web 构建附带第二份界面（当前 Go 依赖门禁已验证，发布产物仍需验收）。

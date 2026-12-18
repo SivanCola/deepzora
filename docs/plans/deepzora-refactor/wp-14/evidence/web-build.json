@@ -1,26 +1,26 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "3f44aced0 (working tree live submit/event streaming)",
+  "commit": "ebaa17611 (working tree real approval prompt resolution)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
-  "buildResult": "exit 0, 11 s, wasm-opt unavailable (skipped -Oz pass)",
+  "buildResult": "exit 0, 10 s, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19163779,
-      "sha256": "86b2e6063f9b14df8c1e6d88cdd2b1ab3fd1654b233f867b034a13e348ee27a3",
-      "gzipBytes": 7319704
+      "bytes": 19169772,
+      "sha256": "a64703422bfda427dc74eb49c9601e54e8478076e7e1bbdb0902c6de70c17e57",
+      "gzipBytes": 7321610
     },
     "app.js": {
-      "bytes": 131509,
-      "sha256": "c1011dae3479aad830d4e554c00422201ec8e905757708896a9a8ff7e9336df2"
+      "bytes": 131876,
+      "sha256": "9fea230bd5e3ca9e9a6e0ed5362c0db9a6d88cccf7484d2d279ffe6abd67026c"
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "d26244e1513eeee9173897691bd55b06245b5442d75c419d920fc4224e000d4b"
+      "sha256": "71b7133df7fb58189221c99af653d0e69cb0dd28fc67acba229c7e6778520f90"
     },
     "assets.json": {
       "bytes": 5758,
-      "sha256": "328c882a039ca1f5a0fa7f75b27de5bb2afc3550ddcbae98e0ad3ab882bbdef0",
+      "sha256": "c99be0e025d58065f54ee777a9e93db3dc976fd6c0c41e673629662f13200c59",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -36,15 +36,15 @@
   "smokePassed": true,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 20,
+  "serviceChecks": 21,
   "notes": [
     "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads in headless Chromium with CPU fallback.",
     "The verifier seeds one real session turn through the existing Web UI against a local OpenAI-compatible mock using the instance .env key, then switches to the Rust/WASM bundle.",
     "The WASM UI exchanges the access token via POST /web/auth, keeps the socket key in tab sessionStorage, connects to /web/socket with the authenticated origin cookie, validates ready protocol/digest, and invokes the real Version command.",
     "After Version, the bridge calls GetWorkspaceSnapshot, ListSessions, ReadSessionHistory and GetRuntimeStateSnapshot; the loaded history renders SEEDED_PROMPT and SEEDED_REPLY.",
-    "The browser test then drives the real Rune composer via its accessibility mirror, types LIVE_PROMPT and clicks Send; SubmitToTabWithID triggers a second authorized provider request and streamed agent:event frames render LIVE_REPLY without reload.",
-    "Reloading the page restores LIVE_PROMPT and LIVE_REPLY from ReadSessionHistory; single-page control handoff, wrong-token rejection, service shutdown and restart recovery also pass.",
-    "Tool approvals, cancellation UI, workspace operations and remaining desktop protocol commands are still pending; WP-13, packaging/CI switch and cross-browser acceptance are still pending.",
+    "The browser test drives the Rune composer, submits LIVE_PROMPT through SubmitToTabWithID, and verifies streamed agent:event frames render LIVE_REPLY; reload restores it from history.",
+    "A second prompt makes the mock emit a write_file tool call; the Rust UI shows Approval required, clicking Allow once calls ResolvePromptForTab with exact prompt identity, the file stays absent before click and is written after approval, then APPROVAL_DONE streams back.",
+    "Allow-session and Deny share the same RPC path but only Allow once is browser-driven in this verifier; remaining desktop protocol commands, cancellation UI, workspace operations, WP-13, packaging/CI switch and cross-browser acceptance remain pending.",
     "The built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }

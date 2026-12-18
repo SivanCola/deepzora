@@ -267,6 +267,7 @@ pub struct UiState {
     pub status: String,
     pub service: ServiceConnection,
     pub workspace_summary: String,
+    pub active_tab_id: String,
     pub surface: Surface,
     pub diff: DiffState,
     pub terminal: TerminalState,
@@ -289,6 +290,7 @@ impl Default for UiState {
             status: "Ready".into(),
             service: ServiceConnection::Local,
             workspace_summary: String::new(),
+            active_tab_id: String::new(),
             surface: Surface::Chat,
             diff: DiffState::default(),
             terminal: TerminalState::default(),
@@ -329,14 +331,32 @@ fn approve(state: &mut UiState, decision: Decision, tx: &mut Tx) {
     let Some(session) = state.workbench.active_session().map(str::to_string) else {
         return;
     };
-    let Some(id) = state
+    let Some(approval) = state
         .workbench
         .session(&session)
-        .and_then(|s| s.pending_approval.as_ref().map(|a| a.id.clone()))
+        .and_then(|s| s.pending_approval.clone())
     else {
         return;
     };
-    if let Some(recorded) = state.workbench.decide_approval(&session, &id, decision) {
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let allow = decision != Decision::Deny;
+        let session_wide = decision == Decision::AllowSession;
+        if state.active_tab_id.trim().is_empty()
+            || !web_bridge::resolve_prompt(
+                &approval.prompt_id,
+                &approval.turn_id,
+                &approval.runtime_epoch,
+                &approval.kind,
+                allow,
+                session_wide,
+            )
+        {
+            state.status = "Approval not sent: Web service target unavailable".into();
+            return;
+        }
+    }
+    if let Some(recorded) = state.workbench.decide_approval(&session, &approval.id, decision) {
         state.decision = Some(recorded);
         state.status = match recorded {
             Decision::AllowOnce => "Approval queued: allow once".into(),

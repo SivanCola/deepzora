@@ -85,27 +85,60 @@ def main() -> int:
             except Exception:
                 payload = {}
             prompt = ""
+            has_tool_result = False
             messages = payload.get("messages") if isinstance(payload, dict) else None
             if isinstance(messages, list):
+                has_tool_result = any(
+                    isinstance(message, dict) and message.get("role") == "tool"
+                    for message in messages
+                )
                 for message in reversed(messages):
                     if isinstance(message, dict) and message.get("role") == "user":
                         content = message.get("content")
                         prompt = content if isinstance(content, str) else json.dumps(content)
                         break
-            reply = "LIVE_REPLY" if "LIVE_PROMPT" in prompt else "SEEDED_REPLY"
+            if "APPROVAL_PROMPT" in prompt:
+                kind = "approval_done" if has_tool_result else "approval_call"
+            elif "LIVE_PROMPT" in prompt:
+                kind = "live"
+            else:
+                kind = "seed"
             seed_requests.append(
                 {
                     "path": self.path,
                     "authorized": self.headers.get("Authorization") == f"Bearer {model_secret}",
                     "model": payload.get("model", "") if isinstance(payload, dict) else "",
-                    "kind": "live" if reply == "LIVE_REPLY" else "seed",
+                    "kind": kind,
                 }
             )
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()
-            delta = json.dumps({"choices": [{"index": 0, "delta": {"content": reply}, "finish_reason": None}]})
-            done = json.dumps({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]})
+            if kind == "approval_call":
+                approval_path = str(workspace / "rust-approval.txt")
+                delta_payload = {
+                    "tool_calls": [{
+                        "index": 0,
+                        "id": "rust-approval-write",
+                        "type": "function",
+                        "function": {
+                            "name": "write_file",
+                            "arguments": json.dumps(
+                                {"path": approval_path, "content": "APPROVED_WRITE\n"}
+                            ),
+                        },
+                    }]
+                }
+                finish = "tool_calls"
+            else:
+                content = {
+                    "live": "LIVE_REPLY",
+                    "approval_done": "APPROVAL_DONE",
+                }.get(kind, "SEEDED_REPLY")
+                delta_payload = {"content": content}
+                finish = "stop"
+            delta = json.dumps({"choices": [{"index": 0, "delta": delta_payload, "finish_reason": None}]})
+            done = json.dumps({"choices": [{"index": 0, "delta": {}, "finish_reason": finish}]})
             self.wfile.write(("data: " + delta + "\n\n").encode())
             self.wfile.write(("data: " + done + "\n\n").encode())
             self.wfile.write(b"data: [DONE]\n\n")
@@ -121,6 +154,9 @@ def main() -> int:
         "check_updates = false\n"
         "telemetry = false\n"
         "metrics = false\n"
+        'default_tool_approval_mode = "workspace-write"\n'
+        "[permissions]\n"
+        'ask = ["write_file"]\n'
         "[[providers]]\n"
         'name = "wp14"\n'
         'kind = "openai"\n'
@@ -470,6 +506,79 @@ def main() -> int:
                 "replyVisible": live_reply_visible,
                 "providerRequests": live_requests[:4],
             }
+
+            # Trigger a real write_file approval request, click Allow once in the
+            # Rune UI, and wait for the approved tool roundtrip to finish.
+            approval_path = workspace / "rust-approval.txt"
+            approval_absent_before_click = not approval_path.exists()
+            approval_submitted = False
+            approval_clicked = False
+            approval_done_visible = False
+            approval_box = page.get_by_role("textbox", name="Message").bounding_box()
+            if approval_box:
+                page.mouse.click(
+                    approval_box["x"] + approval_box["width"] / 2,
+                    approval_box["y"] + approval_box["height"] / 2,
+                )
+                page.keyboard.type("APPROVAL_PROMPT write approval file")
+                page.wait_for_function(
+                    "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Send'); return b && !b.disabled; }",
+                    timeout=10000,
+                )
+                send_box = page.get_by_role("button", name="Send").bounding_box()
+                if send_box:
+                    page.mouse.click(
+                        send_box["x"] + send_box["width"] / 2,
+                        send_box["y"] + send_box["height"] / 2,
+                    )
+                    approval_submitted = True
+                    try:
+                        wait_text(page, "Approval required", timeout=30000)
+                        approval_absent_before_click = not approval_path.exists()
+                        allow_button = page.get_by_role("button", name="Allow once")
+                        allow_box = allow_button.bounding_box()
+                        if allow_box:
+                            page.mouse.click(
+                                allow_box["x"] + allow_box["width"] / 2,
+                                allow_box["y"] + allow_box["height"] / 2,
+                            )
+                            approval_clicked = True
+                        wait_text(page, "APPROVAL_DONE", timeout=30000)
+                        approval_done_visible = True
+                    except Exception:
+                        approval_done_visible = False
+            approval_requests = [
+                request
+                for request in seed_requests[seed_request_count:]
+                if request.get("kind") in ("approval_call", "approval_done")
+            ]
+            checks["real_tool_approval_roundtrip"] = (
+                approval_submitted
+                and approval_clicked
+                and approval_done_visible
+                and approval_absent_before_click
+                and approval_path.exists()
+                and approval_path.read_text(encoding="utf-8") == "APPROVED_WRITE\n"
+                and any(
+                    request.get("kind") == "approval_call" and request.get("authorized")
+                    for request in approval_requests
+                )
+                and any(
+                    request.get("kind") == "approval_done" and request.get("authorized")
+                    for request in approval_requests
+                )
+            )
+            data["approvalTurn"] = {
+                "submitted": approval_submitted,
+                "allowOnceClicked": approval_clicked,
+                "doneVisible": approval_done_visible,
+                "absentBeforeClick": approval_absent_before_click,
+                "fileWritten": approval_path.exists()
+                and approval_path.read_text(encoding="utf-8") == "APPROVED_WRITE\n",
+                "providerRequests": approval_requests[:4],
+            }
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "approval.png"))
 
             # A second page takes over the single command socket; reloading the
             # first page reconnects from its existing cookie + session key.
