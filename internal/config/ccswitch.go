@@ -27,7 +27,13 @@ type MCPImportCandidate struct {
 }
 
 func LoadCCSwitchMCPCandidates() ([]MCPImportCandidate, error) {
-	entries, err := LoadCCSwitchMCP()
+	return LoadCCSwitchMCPCandidatesWithEnv(nil)
+}
+
+// LoadCCSwitchMCPCandidatesWithEnv is LoadCCSwitchMCPCandidates with an
+// instance-scoped subprocess environment (nil keeps secrets.ProcessEnv).
+func LoadCCSwitchMCPCandidatesWithEnv(processEnv func() []string) ([]MCPImportCandidate, error) {
+	entries, err := LoadCCSwitchMCPWithEnv(processEnv)
 	if err != nil {
 		return nil, err
 	}
@@ -40,6 +46,11 @@ func LoadCCSwitchMCPCandidates() ([]MCPImportCandidate, error) {
 
 // LoadCCSwitchMCP reads explicitly Deepzora-enabled MCP servers from CC Switch SQLite.
 func LoadCCSwitchMCP() ([]PluginEntry, error) {
+	return LoadCCSwitchMCPWithEnv(nil)
+}
+
+// LoadCCSwitchMCPWithEnv is LoadCCSwitchMCP with an instance-scoped environment.
+func LoadCCSwitchMCPWithEnv(processEnv func() []string) ([]PluginEntry, error) {
 	if IsolatedHomeDir() != "" {
 		return nil, nil
 	}
@@ -47,12 +58,16 @@ func LoadCCSwitchMCP() ([]PluginEntry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("cc-switch import: resolve home: %w", err)
 	}
-	return loadCCSwitchMCPFromRoot(filepath.Join(home, ccSwitchDir))
+	return loadCCSwitchMCPFromRootEnv(filepath.Join(home, ccSwitchDir), processEnv)
 }
 
 func loadCCSwitchMCPFromRoot(root string) ([]PluginEntry, error) {
+	return loadCCSwitchMCPFromRootEnv(root, nil)
+}
+
+func loadCCSwitchMCPFromRootEnv(root string, processEnv func() []string) ([]PluginEntry, error) {
 	dbPath := filepath.Join(root, "cc-switch.db")
-	return loadCCSwitchMCPDB(dbPath)
+	return loadCCSwitchMCPDBWithEnv(dbPath, processEnv)
 }
 
 func ImportCCSwitchMCPEntries(entries []PluginEntry) (total, added, updated int, err error) {
@@ -62,7 +77,12 @@ func ImportCCSwitchMCPEntries(entries []PluginEntry) (total, added, updated int,
 // ImportCCSwitchMCP upserts cc-switch's Deepzora-enabled MCP servers into the
 // user-global Deepzora config and saves it.
 func ImportCCSwitchMCP() (total, added, updated int, err error) {
-	entries, err := LoadCCSwitchMCP()
+	return ImportCCSwitchMCPWithEnv(nil)
+}
+
+// ImportCCSwitchMCPWithEnv is ImportCCSwitchMCP with an instance-scoped environment.
+func ImportCCSwitchMCPWithEnv(processEnv func() []string) (total, added, updated int, err error) {
+	entries, err := LoadCCSwitchMCPWithEnv(processEnv)
 	if err != nil {
 		return 0, 0, 0, err
 	}
@@ -100,6 +120,17 @@ func importMCPEntries(entries []PluginEntry) (total, added, updated int, err err
 }
 
 func loadCCSwitchMCPDB(path string) ([]PluginEntry, error) {
+	return loadCCSwitchMCPDBWithEnv(path, nil)
+}
+
+func ccSwitchProcessEnv(processEnv func() []string) []string {
+	if processEnv != nil {
+		return processEnv()
+	}
+	return secrets.ProcessEnv()
+}
+
+func loadCCSwitchMCPDBWithEnv(path string, processEnv func() []string) ([]PluginEntry, error) {
 	if _, err := os.Stat(path); err != nil {
 		return nil, err
 	}
@@ -107,7 +138,7 @@ func loadCCSwitchMCPDB(path string) ([]PluginEntry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("cc-switch import: sqlite3 not found to read %s", path)
 	}
-	hasDeepzora, err := ccSwitchDBHasDeepzoraColumn(sqlite, path)
+	hasDeepzora, err := ccSwitchDBHasDeepzoraColumnEnv(sqlite, path, processEnv)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +147,7 @@ func loadCCSwitchMCPDB(path string) ([]PluginEntry, error) {
 	}
 	const query = `SELECT id, name, server_config FROM mcp_servers WHERE enabled_deepzora = 1 ORDER BY name, id`
 	cmd := proc.Command(sqlite, "-readonly", "-json", path, query)
-	cmd.Env = secrets.ProcessEnv()
+	cmd.Env = ccSwitchProcessEnv(processEnv)
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, fmt.Errorf("cc-switch import: read %s: %w", path, err)
@@ -132,9 +163,13 @@ func loadCCSwitchMCPDB(path string) ([]PluginEntry, error) {
 }
 
 func ccSwitchDBHasDeepzoraColumn(sqlite, path string) (bool, error) {
+	return ccSwitchDBHasDeepzoraColumnEnv(sqlite, path, nil)
+}
+
+func ccSwitchDBHasDeepzoraColumnEnv(sqlite, path string, processEnv func() []string) (bool, error) {
 	const query = `SELECT COUNT(*) FROM pragma_table_info('mcp_servers') WHERE name = 'enabled_deepzora'`
 	cmd := proc.Command(sqlite, "-readonly", path, query)
-	cmd.Env = secrets.ProcessEnv()
+	cmd.Env = ccSwitchProcessEnv(processEnv)
 	out, err := cmd.Output()
 	if err != nil {
 		return false, fmt.Errorf("cc-switch import: inspect %s: %w", path, err)

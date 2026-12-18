@@ -24,7 +24,7 @@ func newMCPImportPicker(candidates []config.MCPImportCandidate) *mcpImportPicker
 }
 
 func (m *chatTUI) openMCPImportPicker() {
-	candidates, err := config.LoadCCSwitchMCPCandidates()
+	candidates, err := config.LoadCCSwitchMCPCandidatesWithEnv(ccSwitchImportEnv())
 	if err != nil {
 		m.notice("mcp import: " + err.Error())
 		return
