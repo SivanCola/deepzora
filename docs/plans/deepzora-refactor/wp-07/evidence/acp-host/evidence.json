@@ -1,0 +1,213 @@
+{
+  "commit": "7e16137ecbf688d5de7aaf1320031ac2cba342fa",
+  "platform": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64"
+  },
+  "python": "3.9.6",
+  "engine_binary": {
+    "path": "/private/tmp/wp07/deepzora-engine",
+    "sha256": "83ec78eb197cad68d92a880ffde134be0e940c1c667a9ed6e6fcc5486b4987af",
+    "bytes": 44462962
+  },
+  "checks": {
+    "initialize_advertises_new_capabilities": true,
+    "restricted_session_created": true,
+    "session_new_reports_applied_restrictions": true,
+    "permission_selector_capped": true,
+    "read_task_end_turn": true,
+    "read_task_streamed_answer": true,
+    "write_task_end_turn": true,
+    "summary_written_once": true,
+    "write_required_approval": true,
+    "deny_task_end_turn": true,
+    "denied_file_absent": true,
+    "deny_reported_declined": true,
+    "repeat_task_end_turn": true,
+    "repeat_file_unchanged": true,
+    "repeat_text_stable": true,
+    "cancel_saw_streamed_text": true,
+    "cancel_stop_reason_cancelled": true,
+    "session_usable_after_cancel": true,
+    "cannot_widen_permission_cap": true,
+    "restricted_session_reload_ok": true,
+    "reload_preserves_permission_cap": true,
+    "unknown_module_rejected": true,
+    "malformed_meta_rejected": true,
+    "provider_auth_from_isolated_home": true,
+    "provider_tools_restricted": true,
+    "preset_applied": true,
+    "old_editor_initialize": true,
+    "old_editor_new_session_defaults": true,
+    "old_editor_prompt_works": true,
+    "restricted_session_reopen_preserves_meta": true,
+    "restricted_session_reopen_keeps_cap": true,
+    "reopened_session_cannot_widen": true,
+    "reopen_conflicting_restrictions_rejected": true,
+    "reopened_session_still_works": true,
+    "reopened_session_replayed_history": true,
+    "unsupported_required_capability_failed_before_session": true,
+    "unsupported_required_capability_rejected": true,
+    "final_summary_matches_wp06": true,
+    "final_denied_absent": true
+  },
+  "details": {
+    "agentCapabilities": {
+      "mcpInteraction": {
+        "supported": true,
+        "schemaVersion": 1,
+        "method": "_deepzora.com/mcp/request_interaction"
+      },
+      "sessionSteer": {
+        "method": "_deepzora.com/session/steer"
+      },
+      "sessionInbox": {
+        "schemaVersion": 1,
+        "methods": {
+          "delete": "_deepzora.com/session/inbox/delete",
+          "enqueue": "_deepzora.com/session/inbox/enqueue",
+          "get": "_deepzora.com/session/inbox/get",
+          "list": "_deepzora.com/session/inbox/list",
+          "move": "_deepzora.com/session/inbox/move",
+          "refresh": "_deepzora.com/session/inbox/refresh",
+          "retry": "_deepzora.com/session/inbox/retry",
+          "setPaused": "_deepzora.com/session/inbox/setPaused",
+          "update": "_deepzora.com/session/inbox/update"
+        }
+      },
+      "sessionReloadExtensions": {
+        "method": "_deepzora.com/session/reloadExtensions"
+      },
+      "extensionSurface": {
+        "supported": true,
+        "schemaVersion": 1
+      },
+      "applicationConfig": {
+        "supported": true,
+        "schemaVersion": 1
+      },
+      "presets": {
+        "supported": true,
+        "schemaVersion": 1
+      },
+      "modules": {
+        "supported": true,
+        "schemaVersion": 1,
+        "known": [
+          "browser",
+          "team"
+        ]
+      },
+      "ui": {
+        "supported": true,
+        "schemaVersion": 1,
+        "surfaces": [
+          "text",
+          "tool_cards",
+          "plan",
+          "extension_surface"
+        ]
+      }
+    },
+    "sessionNewMeta": {
+      "deepzora.com": {
+        "applicationConfig": {
+          "applied": true,
+          "builtinTools": [
+            "read_file",
+            "write_file"
+          ],
+          "modules": {
+            "browser": false,
+            "team": false
+          },
+          "permissionMode": "workspace-write",
+          "preset": "docs-assistant",
+          "schemaVersion": 1,
+          "toolCeiling": [
+            "read_file",
+            "write_file"
+          ]
+        },
+        "ui": {
+          "surfaces": [
+            "text",
+            "tool_cards"
+          ]
+        }
+      }
+    },
+    "summaryContent": "# Summary\n\nOrganized docs.\n",
+    "summarySha256": "0bb9b120b6b68037f95fdeeead9bd309c0408745b10658ce8dffc16c53b9017a",
+    "providerToolsSeen": [
+      "read_file",
+      "write_file"
+    ],
+    "providerRequestCount": 10,
+    "permissionRequestCount": 3,
+    "permissionRequests": [
+      {
+        "title": "write_file summary.md",
+        "kind": "edit",
+        "options": [
+          "allow_once",
+          "allow_always",
+          "reject_once"
+        ]
+      },
+      {
+        "title": "write_file denied.md",
+        "kind": "edit",
+        "options": [
+          "allow_once",
+          "allow_always",
+          "reject_once"
+        ]
+      },
+      {
+        "title": "write_file summary.md",
+        "kind": "edit",
+        "options": [
+          "allow_once",
+          "allow_always",
+          "reject_once"
+        ]
+      }
+    ]
+  },
+  "permission_requests": [
+    {
+      "title": "write_file summary.md",
+      "kind": "edit",
+      "options": [
+        "allow_once",
+        "allow_always",
+        "reject_once"
+      ]
+    },
+    {
+      "title": "write_file denied.md",
+      "kind": "edit",
+      "options": [
+        "allow_once",
+        "allow_always",
+        "reject_once"
+      ]
+    },
+    {
+      "title": "write_file summary.md",
+      "kind": "edit",
+      "options": [
+        "allow_once",
+        "allow_always",
+        "reject_once"
+      ]
+    }
+  ],
+  "passed": true,
+  "known_limits": [
+    "Linux and Windows ACP host runs are not exercised by this macOS evidence.",
+    "The mock provider replays fixed SSE responses; no live vendor model endpoint is called."
+  ]
+}

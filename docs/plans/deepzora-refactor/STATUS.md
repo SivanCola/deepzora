@@ -10,7 +10,7 @@
 | 04 全局状态收回引擎实例 | 进行中（大部分完成） | 附件 variant cache 每控制器；`secrets.Policy` 实例策略 + 上下文携带；bash/grep/in-process readers/LSP/CLI+桌面 notify/plugin stdio（BaseEnv、shell PATH、launcher）/gitcmd/ccswitch/CLI paste/hook/environment probe/桌面终端/PDF 提取/剪贴板图像/botcredentials HostSecretPaths/boot forbid-read roots 均已实例化或支持实例路径；新增 `config.InstancePaths` 并接入 `boot/control` 的配置、会话、缓存、统计、记忆、归档、预设、写授权等路径，双引擎隔离测试通过 | `internal/sandbox` shell/可执行探测仍用全局 env；`RuntimeForbidReadRoots` 公共入口与桌面团队密钥路径注册仍写全局登记表；旧 `confineRead` 包装与部分旧入口保留全局回退；`projectMCPNoticesShown`/`startExtensionPackages` 等包级状态未收回；provider/tool 全局注册表未实例化；config 目录其余环境读取未全部注入 |
 | 05 统一权限与模块选择 | 进行中（核心机制完成一部分） | `BuiltinToolSelection`/显式空集语义；`ToolCeiling` 应用上限与预设准入取交（注册+执行重检）；宿主拒绝不可被扩展 allow 覆盖；`Registry.Admitted`/派生注册表继承；`use_capability` 代理不能绕过准入；终端/! 命令门禁；缺失预设回落仍受上限约束；重载保留实例上限 | 模块启用状态/插件授权/会话权限多层取交未完整实现；旧编程会话恢复关闭专用工具依赖 WP-09；应用上限中的模块与权限维度；更多子代理/工具代理边界审计 |
 | 06 进程内 Go SDK | 进行中（核心完成） | 公开 `engine` 包：Engine/Session/Task/Event API、审批/提问/取消/关闭、实例与任务标识事件、一次结算与状态查询、实例路径隔离；仓库外示例与 `scripts/verify-engine-sdk-external.py` 通过（空模块缓存、`GOWORK=off`、无 replace、deps 仅 `engine/control/boot`） | Windows 真实程序监听辅助进程复核；已发布正式版本复跑；SDK 配置文件加载与更多公开配置项 |
-| 07 跨语言进程与旧编辑器兼容 | 未开始 | — | 依赖 05；ACP 能力协商与独立精简引擎程序 |
+| 07 跨语言进程与旧编辑器兼容 | 进行中（核心完成） | ACP `initialize` 声明可选 `applicationConfig` / `presets` / `modules` / `ui` 能力并校验必要版本；`session/new|load|resume` 解析 `_meta` 限制并持久化，权限上限/工具上限/预设/浏览器模块实际生效且重载与重开不可放宽；`cmd/deepzora-engine` 与完整 CLI 共用 `internal/acpcommand.Run` 且不打包 Web（依赖列表干净）；Python 非 Go 宿主脚本 39 项检查通过（允许/拒绝/取消/重复请求/会话重开/旧编辑器兼容/冲突限制拒绝） | Linux/Windows 宿主验收；真实厂商端点；更多模块类型（依赖 WP-09） |
 | 08 统一插件中心 | 未开始 | — | 依赖 05；签名/依赖/原子启停/失败恢复 |
 | 09 预装编程与可选官方模块分离 | 未开始 | — | 依赖 08；模块化 team/bot/scheduler/browser/coding |
 | 10 可移植插件示例 | 未开始 | — | 依赖 07/08 |
@@ -28,3 +28,5 @@
 - WP-05：`15ed88d04`、`5caf0488e`、`ba040749a`、`b28bf74ae`、`c094f2c3d`、`37d82aa99`、`e5a9e2e66`、`77471372d`、`e83296db9`、`c7783594c`
 
 - WP-03/05 依赖解耦与 WP-06 SDK：`03ff38669`、`7df33bb82`
+
+- WP-07 ACP 协商与精简引擎：`7e16137ec`
