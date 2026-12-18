@@ -37,7 +37,10 @@ def build_proxy(repo: Path, out: Path) -> tuple[Path, str, str]:
     (vdir / f"{version}.mod").write_bytes(go_mod)
     zip_path = vdir / f"{version}.zip"
     prefix = f"{module_path}@{version}/"
-    skip_prefixes = ("docs/plans/deepzora-refactor/wp-06/example/",)
+    skip_prefixes = (
+        "docs/plans/deepzora-refactor/wp-06/example/",
+        "internal/lsp/testdata/lsp/golang/",
+    )
     with tarfile.open(fileobj=__import__("io").BytesIO(archive), mode="r:") as tf:
         members = []
         for member in tf.getmembers():

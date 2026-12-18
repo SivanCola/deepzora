@@ -1,0 +1,36 @@
+# WP-06 进程内 Go SDK
+
+状态：核心实现与 macOS 仓库外验收通过；Windows 外部宿主程序验证尚未执行。
+
+## 交付
+
+- 公开包 `github.com/SivanCola/deepzora/engine`：
+  - `New(ctx, Options)` 创建隔离引擎；`Workspace` 与 `DataDir` 必填，配置、会话、缓存、记忆、归档与凭据来源均绑定到实例目录。
+  - `Engine.NewSession` / `OpenSession` / `Sessions` / `Session` 覆盖创建、恢复、列举和查询打开会话。
+  - `Session.Submit` 返回 `*Task`；`Task.Wait`、`Status`、`Result`、`Cancel` 提供一次结算与丢失响应后的状态查询；`Session.Task` / `CurrentTask` / `Status` 提供会话侧查询。
+  - `Engine.Subscribe` / `Session.Subscribe` 订阅事件；事件携带 `InstanceID`、`SessionID`、`TaskID`、`TurnID`、单调 `Sequence`、工具/审批/提问/用量等载荷。
+  - `Session.Approve` 答复工具或写入权限审批（单次/会话），`Session.Answer` 答复结构化提问，`Cancel` 幂等取消，`Close` 与 `Engine.Close` 幂等释放资源。
+  - `Options` 支持公开的 Provider 配置、模型选择、权限模式与规则、`ToolCeiling`、`BuiltinTools`、`LookupEnv`、监听开关（默认关闭以避免 SDK 启动第二个可执行文件）。
+- 依赖边界：`internal/boot` 与 `internal/control` 已解除对可选模块（团队、浏览器、机器人凭据）的直接依赖；浏览器工具通过 `internal/browserhost` 注入，团队运行时通过 `internal/teamctl` 在宿主入口注册，机器人凭据掩码逻辑移入 `internal/secrets`。
+- 实例路径：新增 `internal/config.InstancePaths`；`boot/control` 的配置、会话、缓存、统计、记忆、归档、ManagedConfig、预设、写入授权持久化等路径支持实例覆盖，未启用实例路径时保持原有全局回退。
+- 仓库外示例：`docs/plans/deepzora-refactor/wp-06/example/`（独立 `go.mod`，导入 `github.com/SivanCola/deepzora/engine`，不含 `replace`），含离线 `--self-test` 资料整理流程（读取文档 → 人工审批 → 写摘要一次）。
+- 验收脚本：`scripts/verify-engine-sdk-external.py` 从当前 HEAD 构造临时 `file://` 模块代理，复制示例到仓库外临时目录，使用 `GOWORK=off`、空模块缓存、`GOSUMDB=off`、`GOFLAGS=-mod=mod`、`GOTOOLCHAIN=local` 执行 `go mod tidy`、`go list -deps` 和 `go run . --self-test`。
+
+## 验证结果（2026-12-18，macOS arm64）
+
+- 本地：`go test ./engine -count=1 -v` 通过：
+  - 资料助手读取 docs、事件身份/序号、审批允许后写入一次、审批拒绝不写文件；
+  - 取消只结算一次、重复取消幂等、状态与结果可重复查询、取消后可继续提交；
+  - 关闭后重开同一 DataDir 可列举并恢复会话与历史；
+  - 双引擎不同 DataDir/工作区/凭据并行运行互不污染，关闭一个不影响另一个，进程环境变量不变；
+  - `BuiltinTools`/`ToolCeiling` 显式空集不向 Provider 暴露工具。
+- 依赖门禁：`go test ./engine -run TestPublicDependenciesExcludeHostAndOptionalModules` 通过；`python3 docs/plans/deepzora-refactor/wp-03/check_engine_deps.py ./engine ./internal/boot ./internal/control ./internal/eventwire ./internal/config` 为 `packages=476 violations=0`。
+- 仓库外验收：`python3 scripts/verify-engine-sdk-external.py --evidence docs/plans/deepzora-refactor/wp-06/evidence/sdk-external` 通过（commit `7df33bb82`，模块 zip SHA-256 `c112f938...`，`go mod tidy` / `go list -deps` / `go run . --self-test` 均 exit 0，`SELF-TEST PASS`；deps 中仅出现 `engine`、`internal/boot`、`internal/control`，无 CLI/桌面/Web/可选模块）。
+- 证据目录：`evidence/sdk-external/`（命令日志、`deps.txt`、`go.mod` / `go.sum`、`evidence.json`）。
+
+## 未完成 / 限制
+
+- Windows 真实外部程序复核 SDK 不启动第二个宿主（监听辅助进程）尚未执行。
+- 临时模块代理验证的是当前 HEAD 的 `v0.0.0` 快照，不代表已发布公开版本；发布后再用正式版本复跑。
+- SDK 目前以公开 Provider 配置为主，未直接读取 DataDir 下的 `config.toml` / `.env` 配置文件；凭据只使用调用方提供的 `APIKey` 或 `LookupEnv` 解析。完整配置文件加载与更多公开配置项待后续工作包补齐。
+- 其他未跑：全仓 `go test ./...` 与三平台打包。
