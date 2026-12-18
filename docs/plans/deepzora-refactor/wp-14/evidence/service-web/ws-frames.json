@@ -1,0 +1,69 @@
+{
+  "frames": [
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"digest\":\"sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39\",\"protocolVersion\":11,\"ready\":true}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "sent",
+      "data": "{\"args\":[],\"id\":1,\"method\":\"Version\"}"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"id\":1,\"value\":\"dev\"}\n"
+    },
+    {
+      "page": "second",
+      "direction": "received",
+      "data": "{\"digest\":\"sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39\",\"protocolVersion\":11,\"ready\":true}\n"
+    },
+    {
+      "page": "second",
+      "direction": "sent",
+      "data": "{\"args\":[],\"id\":1,\"method\":\"Version\"}"
+    },
+    {
+      "page": "second",
+      "direction": "received",
+      "data": "{\"id\":1,\"value\":\"dev\"}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"digest\":\"sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39\",\"protocolVersion\":11,\"ready\":true}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "sent",
+      "data": "{\"args\":[],\"id\":1,\"method\":\"Version\"}"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"id\":1,\"value\":\"dev\"}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"digest\":\"sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39\",\"protocolVersion\":11,\"ready\":true}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "sent",
+      "data": "{\"args\":[],\"id\":1,\"method\":\"Version\"}"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"args\":[\"tab_4673c12227111e609433c76069dab9e0\"],\"event\":\"agent:ready\"}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"id\":1,\"value\":\"dev\"}\n"
+    }
+  ]
+}

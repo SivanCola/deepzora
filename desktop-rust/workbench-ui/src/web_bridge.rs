@@ -1,0 +1,232 @@
+use std::sync::{Arc, Mutex};
+
+use deepzora_host_client::web::{
+    WebClient, WebFrame, WebReady, parse_frame, validate_ready,
+};
+use rune::AppHandle;
+use serde_json::Value;
+use wasm_bindgen::JsCast;
+use wasm_bindgen::prelude::*;
+
+use crate::{ServiceConnection, UiState};
+
+#[wasm_bindgen(inline_js = r#"
+const keyName = "deepzora-web-socket-key";
+let socket = null;
+let failed = false;
+let timer = null;
+
+export function webStart(onFrame, onClose, onError) {
+  let token = null;
+  try {
+    token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    if (token) history.replaceState(null, "", window.location.pathname + window.location.search);
+  } catch {}
+  failed = false;
+  if (timer !== null) { clearTimeout(timer); timer = null; }
+
+  const finishError = (message) => {
+    if (failed) return;
+    failed = true;
+    if (timer !== null) { clearTimeout(timer); timer = null; }
+    if (socket) { try { socket.close(); } catch {} socket = null; }
+    onError(String(message));
+  };
+  const finishClose = (code) => {
+    if (failed) return;
+    failed = true;
+    if (timer !== null) { clearTimeout(timer); timer = null; }
+    socket = null;
+    onClose(Number(code) || 0);
+  };
+
+  (async () => {
+    let key = null;
+    if (token) {
+      const response = await fetch("/web/auth", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: "same-origin",
+      });
+      if (!response.ok) throw new Error("Access URL rejected. Open the current URL from the terminal.");
+      const body = await response.json();
+      key = body && typeof body.socketKey === "string" ? body.socketKey : null;
+      if (!key) throw new Error("Access URL rejected. Open the current URL from the terminal.");
+      try { window.sessionStorage.setItem(keyName, key); }
+      catch { throw new Error("Deepzora Web needs session storage. Allow it for this page and reopen the access URL."); }
+    } else {
+      try { key = window.sessionStorage.getItem(keyName); } catch {}
+      if (!key) throw new Error("Open the access URL printed in the terminal.");
+    }
+    const scheme = window.location.protocol === "https:" ? "wss:" : "ws:";
+    socket = new WebSocket(`${scheme}//${window.location.host}/web/socket`, ["deepzora-web", `deepzora-web-key.${key}`]);
+    timer = setTimeout(() => finishError("Web connection timed out. Reload this page."), 15000);
+    socket.onmessage = (event) => {
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      onFrame(String(event.data));
+    };
+    socket.onclose = (event) => finishClose(event.code);
+    socket.onerror = () => finishError("Cannot connect to Deepzora Web. Keep deepzora web running and open the access URL printed in the terminal.");
+  })().catch((error) => finishError(error instanceof Error ? error.message : error));
+}
+
+export function webSend(payload) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+  try { socket.send(payload); return true; } catch { return false; }
+}
+
+export function webClose() {
+  if (socket) { try { socket.close(); } catch {} }
+}
+
+export function webReload() {
+  window.location.reload();
+}
+"#)]
+extern "C" {
+    #[wasm_bindgen(js_name = webStart)]
+    fn js_start(
+        on_frame: &js_sys::Function,
+        on_close: &js_sys::Function,
+        on_error: &js_sys::Function,
+    );
+    #[wasm_bindgen(js_name = webSend)]
+    fn js_send(payload: &str) -> bool;
+    #[wasm_bindgen(js_name = webClose)]
+    fn js_close();
+    #[wasm_bindgen(js_name = webReload)]
+    fn js_reload();
+}
+
+fn close_message(code: i32) -> String {
+    if code == 1013 {
+        "This page fell behind the live event stream. Tasks remain on the server. Reload this page to catch up.".to_string()
+    } else {
+        "Web connection closed. Tasks remain on the server. Reload this page to reconnect; only one page can control this workspace.".to_string()
+    }
+}
+
+fn fail(state: &mut UiState, message: String) {
+    state.status = "Web connection error".to_string();
+    state.service = ServiceConnection::Failed(message);
+}
+
+fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) {
+    let frame = match parse_frame(raw) {
+        Ok(frame) => frame,
+        Err(_) => {
+            fail(state, "Invalid Web service response. Reload this page.".to_string());
+            js_close();
+            return;
+        }
+    };
+    match frame {
+        WebFrame::Ready {
+            protocol_version,
+            digest,
+        } => {
+            let ready = WebReady {
+                protocol_version,
+                digest,
+            };
+            if validate_ready(&ready).is_err() {
+                fail(
+                    state,
+                    "Web UI and service versions differ. Restart deepzora web and reload.".to_string(),
+                );
+                js_close();
+                return;
+            }
+            state.service = ServiceConnection::Ready { version: None };
+            state.status = "Connected to Deepzora service".to_string();
+            let payload = client
+                .lock()
+                .ok()
+                .and_then(|mut client| client.command_text("Version", &[]).ok());
+            if let Some(payload) = payload {
+                let _ = js_send(&payload);
+            } else {
+                fail(state, "Could not encode Web command.".to_string());
+                js_close();
+            }
+        }
+        WebFrame::Reply { id: 1, result } => match result {
+            Ok(Value::String(version)) => {
+                state.status = format!("Connected · Deepzora {version}");
+                state.service = ServiceConnection::Ready {
+                    version: Some(version),
+                };
+            }
+            Ok(_) => {
+                fail(
+                    state,
+                    "Invalid Version response from the Web service.".to_string(),
+                );
+                js_close();
+            }
+            Err(error) => {
+                fail(state, format!("Web service error: {}", error.message));
+                js_close();
+            }
+        },
+        WebFrame::Reply { result: Err(error), .. } => {
+            fail(state, format!("Web service error: {}", error.message));
+            js_close();
+        }
+        WebFrame::Event { .. } | WebFrame::Reply { .. } | WebFrame::Other => {}
+    }
+}
+
+pub fn start(handle: AppHandle<UiState>) {
+    handle.update(|state, _tx| {
+        state.service = ServiceConnection::Connecting;
+        state.status = "Connecting to Deepzora service".to_string();
+    });
+
+    let client = Arc::new(Mutex::new(WebClient::new()));
+
+    let frame_handle = handle.clone();
+    let frame_client = Arc::clone(&client);
+    let on_frame = Closure::<dyn FnMut(String)>::new(move |raw: String| {
+        let handle = frame_handle.clone();
+        let client = Arc::clone(&frame_client);
+        handle.update_if(move |state, _tx| {
+            handle_frame(state, &raw, &client);
+            true
+        });
+    });
+
+    let close_handle = handle.clone();
+    let on_close = Closure::<dyn FnMut(i32)>::new(move |code: i32| {
+        let handle = close_handle.clone();
+        handle.update_if(move |state, _tx| {
+            if matches!(state.service, ServiceConnection::Failed(_)) {
+                return false;
+            }
+            fail(state, close_message(code));
+            true
+        });
+    });
+
+    let error_handle = handle.clone();
+    let on_error = Closure::<dyn FnMut(String)>::new(move |message: String| {
+        let handle = error_handle.clone();
+        handle.update_if(move |state, _tx| {
+            fail(state, message.clone());
+            true
+        });
+    });
+
+    js_start(
+        on_frame.as_ref().unchecked_ref(),
+        on_close.as_ref().unchecked_ref(),
+        on_error.as_ref().unchecked_ref(),
+    );
+    on_frame.forget();
+    on_close.forget();
+    on_error.forget();
+}
+
+pub fn reload_page() {
+    js_reload();
+}

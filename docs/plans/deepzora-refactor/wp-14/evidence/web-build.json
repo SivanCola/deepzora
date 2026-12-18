@@ -1,26 +1,27 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "fbef9885b",
+  "commit": "e5c6b3cac (working tree WP-14 service integration)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
-  "buildCommand": "cd desktop-rust && PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-workbench-ui --size --out target/wp-14-web-release",
-  "buildResult": "exit 0, 20 s, wasm-opt unavailable (skipped -Oz pass)",
+  "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
+  "buildResult": "exit 0, 9 s, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 18754543,
-      "sha256": "a2de04215e48a8e48720a464ddd3fd52a092a6549a5730b52000a54f716ee421",
-      "gzipBytes": 7194803
+      "bytes": 18811508,
+      "sha256": "9c31857e51a6a737ee68b35ff38cfcbedf775a23c5427744e398f48b8f17ca1a",
+      "gzipBytes": 7217085
     },
     "app.js": {
-      "bytes": 129747,
-      "sha256": "e2a00598506b1557c3250c61ea666ab4d8b571f3435897f8c728822a343feae6"
+      "bytes": 131150,
+      "sha256": "a9e05893be8570a6061b81477e39ba0fa7f8d78f343983f99615ee8b7b238e26"
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "01eb1512e6f9d497e43c61349c6b48aba9a84747bb21acaba2abea773d512fab"
+      "sha256": "6e1e4d0e62863ce5f0e18e8024ce181f671f7ea97dfa56cc583f70fe950c20ef"
     },
     "assets.json": {
-      "bytes": 5540,
-      "sha256": "72f0df46ece42e5312cbb9ff1fd6960118d0c1847f7fffbaebbe2fce941287a6"
+      "bytes": 5758,
+      "sha256": "d9eb9aa642fc3d7c7914f4df3ed94cfc7988ebff0ac392671284d76155b5efa9",
+      "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
       "bytes": 201919,
@@ -28,14 +29,19 @@
     },
     "screenshot": {
       "path": "docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
-      "bytes": 59403
+      "bytes": 74113
     }
   },
   "smokeCommand": "python3 scripts/verify-wp14-workbench-web.py --evidence docs/plans/deepzora-refactor/wp-14/evidence/web-smoke --screenshot docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
   "smokePassed": true,
+  "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
+  "servicePassed": true,
+  "serviceChecks": 15,
   "notes": [
     "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads in headless Chromium with CPU fallback.",
-    "This is WP-14 groundwork only; WP-13 has not completed and local WebSocket service/auth/single-page control integration is not implemented.",
+    "The WASM UI now exchanges the access token via POST /web/auth, keeps the socket key in tab sessionStorage, connects to /web/socket with the authenticated origin cookie, validates ready protocol/digest, and invokes the real Version command.",
+    "Single-page control handoff, wrong-token rejection, service shutdown and restart recovery were verified against a real deepzora web process using --ui-dir.",
+    "Full session streaming, tool approval and workspace operations remain in the existing React Web UI; WP-13, packaging/CI switch and cross-browser acceptance are still pending.",
     "The built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }

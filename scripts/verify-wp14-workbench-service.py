@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""Verify the shared Rust/WASM workbench against the real Go Web service.
+
+Uses a real deepzora web process with --ui-dir pointing at the shared Rune
+bundle, a local fixture config and an ephemeral API key that must never reach
+the browser. No model requests are made: the WebSocket protocol Version command
+proves authenticated service dispatch while Go retains all execution authority.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import queue
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.parse
+from pathlib import Path
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--binary", type=Path, default=Path("bin/deepzora"))
+    parser.add_argument("--dist", type=Path, default=Path("desktop-rust/target/wp-14-web-release"))
+    parser.add_argument("--evidence", type=Path, default=Path("docs/plans/deepzora-refactor/wp-14/evidence/service-web"))
+    args = parser.parse_args()
+
+    repo = Path(__file__).resolve().parent.parent
+    binary = args.binary if args.binary.is_absolute() else (repo / args.binary)
+    binary = binary.resolve()
+    dist = args.dist if args.dist.is_absolute() else (repo / args.dist)
+    dist = dist.resolve()
+    evidence = args.evidence if args.evidence.is_absolute() else (repo / args.evidence)
+    evidence = evidence.resolve()
+    evidence.mkdir(parents=True, exist_ok=True)
+    if not binary.exists():
+        print(f"missing CLI binary {binary}; build it first, for example: go build -o bin/deepzora ./cmd/deepzora", file=sys.stderr)
+        return 2
+    for name in ("index.html", "app.js", "app_bg.wasm", "assets.json"):
+        if not (dist / name).exists():
+            print(f"missing Rust Web UI asset {dist / name}; run make workbench-web-build", file=sys.stderr)
+            return 2
+
+    root = Path(tempfile.mkdtemp(prefix="deepzora-wp14-service-"))
+    home = root / "home"
+    home.mkdir()
+    workspace = root / "workspace"
+    workspace.mkdir()
+    model_secret = "wp14-secret-must-not-reach-browser"
+    (home / "config.toml").write_text(
+        'default_model = "wp14/model"\n'
+        "[desktop]\n"
+        'language = "en"\n'
+        "check_updates = false\n"
+        "telemetry = false\n"
+        "metrics = false\n"
+        "[[providers]]\n"
+        'name = "wp14"\n'
+        'kind = "openai"\n'
+        'base_url = "http://127.0.0.1:9/v1"\n'
+        'models = ["model"]\n'
+        'api_key_env = "DEEPZORA_WP14_KEY"\n',
+        encoding="utf-8",
+    )
+    env = {
+        **os.environ,
+        "DEEPZORA_HOME": str(home),
+        "DEEPZORA_WP14_KEY": model_secret,
+        "XDG_CACHE_HOME": str(root / "cache"),
+        "XDG_STATE_HOME": str(root / "state"),
+        "XDG_CONFIG_HOME": str(root / "config"),
+    }
+    command = [
+        str(binary),
+        "web",
+        "--no-open",
+        "--dir",
+        str(workspace),
+        "--ui-dir",
+        str(dist),
+    ]
+
+    active: dict[str, object] = {}
+
+    def start_service():
+        process = subprocess.Popen(
+            command,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        lines: queue.Queue[str] = queue.Queue()
+        logs: list[str] = []
+
+        def read_logs():
+            assert process.stdout is not None
+            for line in process.stdout:
+                logs.append(line)
+                lines.put(line)
+
+        threading.Thread(target=read_logs, daemon=True).start()
+        deadline = time.monotonic() + 45
+        access_url = None
+        while time.monotonic() < deadline:
+            if process.poll() is not None:
+                raise RuntimeError("CLI exited before startup: " + "".join(logs))
+            try:
+                line = lines.get(timeout=0.5)
+            except queue.Empty:
+                continue
+            match = re.search(r"Deepzora Web: (http://127\.0\.0\.1:\d+/#token=[a-f0-9]+)", line)
+            if match:
+                access_url = match.group(1)
+                break
+        if not access_url:
+            process.terminate()
+            raise RuntimeError("CLI did not print an authenticated access URL: " + "".join(logs))
+        token = urllib.parse.parse_qs(urllib.parse.urlparse(access_url).fragment)["token"][0]
+        active.update(process=process, logs=logs, url=access_url, token=token)
+        return access_url, token, process, logs
+
+    def stop_service():
+        process = active.get("process")
+        if isinstance(process, subprocess.Popen) and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+        return process.returncode if isinstance(process, subprocess.Popen) else None
+
+    errors: list[str] = []
+    console: list[str] = []
+    ws_frames: list[dict[str, object]] = []
+    requests_seen: list[str] = []
+    checks: dict[str, bool] = {}
+    data: dict[str, object] = {}
+    screenshot_dir = evidence
+    old_assets: list[str] = []
+    provider_requests: list[str] = []
+
+    try:
+        access_url, token, process, logs = start_service()
+        base_origin = access_url.split("/#", 1)[0]
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            context = browser.new_context(viewport={"width": 960, "height": 760}, device_scale_factor=2)
+            page = context.new_page()
+
+            def wire(page_obj, label):
+                page_obj.on("pageerror", lambda error: errors.append(f"{label}: {error}"))
+                page_obj.on("console", lambda message: console.append(f"{label} {message.type}: {message.text}"))
+
+                def on_request(request):
+                    requests_seen.append(request.url)
+                    parsed = urllib.parse.urlparse(request.url)
+                    if parsed.path.startswith("/assets/"):
+                        old_assets.append(request.url)
+                    if parsed.port == 9 or parsed.hostname == "127.0.0.1" and request.url.startswith("http://127.0.0.1:9"):
+                        provider_requests.append(request.url)
+
+                page_obj.on("request", on_request)
+
+                def on_socket(socket):
+                    socket.on("framesent", lambda payload, s=label: ws_frames.append({"page": s, "direction": "sent", "data": str(payload)}))
+                    socket.on("framereceived", lambda payload, s=label: ws_frames.append({"page": s, "direction": "received", "data": str(payload)}))
+
+                page_obj.on("websocket", on_socket)
+
+            def wait_text(page_obj, text, timeout=30000):
+                page_obj.wait_for_function(
+                    "(value) => document.body.innerText.includes(value)",
+                    arg=text,
+                    timeout=timeout,
+                )
+
+            wire(page, "primary")
+            response = page.goto(access_url, wait_until="load", timeout=60000)
+            wait_text(page, "Connected · Deepzora")
+            page.wait_for_timeout(300)
+            page.screenshot(path=str(screenshot_dir / "connected.png"))
+            body = page.locator("body").inner_text()
+            html = page.content()
+            storage = page.evaluate(
+                "() => ({session: {...sessionStorage}, local: {...localStorage}, cookie: document.cookie})"
+            )
+            cookies = context.cookies(base_origin)
+            auth_cookie = next((cookie for cookie in cookies if cookie["name"] == "deepzora_web"), None)
+            socket_key = storage["session"].get("deepzora-web-socket-key", "")
+
+            def parse_frames(selected):
+                parsed_frames = []
+                for frame in selected:
+                    try:
+                        parsed_frames.append(json.loads(frame["data"]))
+                    except Exception:
+                        parsed_frames.append(frame["data"])
+                return parsed_frames
+
+            ready_frames = [
+                frame for frame in parse_frames(ws_frames)
+                if isinstance(frame, dict) and frame.get("ready") is True
+            ]
+            sent_commands = [
+                frame for frame in parse_frames(ws_frames)
+                if isinstance(frame, dict) and "method" in frame and frame.get("id") not in (None, 0)
+            ]
+            version_replies = [
+                frame for frame in parse_frames(ws_frames)
+                if isinstance(frame, dict) and frame.get("id") == 1 and isinstance(frame.get("value"), str)
+            ]
+            version_value = version_replies[0]["value"] if version_replies else ""
+            if version_value:
+                wait_text(page, f"Connected · Deepzora {version_value}")
+
+            data.update(
+                {
+                    "httpStatus": response.status if response else None,
+                    "canvasCount": page.locator("canvas[data-rune-canvas]").count(),
+                    "connectedText": f"Connected · Deepzora {version_value}".strip(),
+                    "readyFrames": ready_frames[:2],
+                    "sentCommands": sent_commands[:4],
+                    "versionReplies": version_replies[:2],
+                    "oldReactAssetsRequested": old_assets,
+                    "providerRequests": provider_requests,
+                    "urlAfterAuth": urllib.parse.urlparse(page.url)._replace(fragment="").geturl(),
+                    "sessionStorageKeys": sorted(storage["session"].keys()),
+                    "localStorageKeys": sorted(storage["local"].keys()),
+                    "documentCookieVisibleToScript": bool(storage["cookie"]),
+                    "authCookie": {
+                        "present": auth_cookie is not None,
+                        "httpOnly": bool(auth_cookie and auth_cookie.get("httpOnly")),
+                        "sameSite": auth_cookie.get("sameSite") if auth_cookie else None,
+                        "distinctFromToken": bool(auth_cookie and auth_cookie["value"] != token),
+                        "distinctFromSocketKey": bool(auth_cookie and auth_cookie["value"] != socket_key),
+                        "distinctFromModelSecret": bool(auth_cookie and auth_cookie["value"] != model_secret),
+                    },
+                    "tokenInUrl": "#token=" in page.url,
+                    "tokenInHtml": token in html or token in body,
+                    "tokenInStorage": token in json.dumps(storage),
+                    "modelSecretInHtml": model_secret in html or model_secret in body,
+                    "modelSecretInStorage": model_secret in json.dumps(storage),
+                    "socketKeyPresent": bool(socket_key),
+                    "socketKeyDistinctFromToken": bool(socket_key and socket_key != token),
+                    "socketKeyDistinctFromModelSecret": bool(socket_key and socket_key != model_secret),
+                    "pageUrlRedacted": page.url,
+                }
+            )
+            checks.update(
+                {
+                    "real_cli_serves_rust_web_bundle": response is not None and response.status == 200 and "./app.js" in html and "./app_bg.wasm" in html and not old_assets,
+                    "rune_canvas_visible": data["canvasCount"] == 1,
+                    "no_page_errors": not errors,
+                    "token_removed_from_url": "#token=" not in page.url,
+                    "token_not_leaked_to_page_or_storage": not data["tokenInHtml"] and not data["tokenInStorage"],
+                    "model_credentials_stay_on_server": not data["modelSecretInHtml"] and not data["modelSecretInStorage"] and not provider_requests,
+                    "auth_cookie_is_httponly_and_distinct": data["authCookie"]["present"] and data["authCookie"]["httpOnly"] and data["authCookie"]["distinctFromToken"] and data["authCookie"]["distinctFromSocketKey"] and data["authCookie"]["distinctFromModelSecret"],
+                    "socket_key_scoped_to_session_storage": data["socketKeyPresent"] and data["socketKeyDistinctFromToken"] and data["socketKeyDistinctFromModelSecret"] and not storage["local"] and not data["documentCookieVisibleToScript"],
+                    "ready_frame_validated": bool(ready_frames) and all(frame.get("protocolVersion") == 11 and str(frame.get("digest", "")).startswith("sha256:") for frame in ready_frames),
+                    "authenticated_version_rpc_replied": any(frame.get("method") == "Version" and frame.get("args") == [] for frame in sent_commands) and bool(version_value),
+                }
+            )
+
+            # A second page takes over the single command socket; reloading the
+            # first page reconnects from its existing cookie + session key.
+            page2 = context.new_page()
+            wire(page2, "second")
+            page2.goto(access_url, wait_until="load", timeout=60000)
+            wait_text(page2, "Connected · Deepzora")
+            wait_text(page, "only one page can control this workspace", timeout=20000)
+            page.screenshot(path=str(screenshot_dir / "takeover.png"))
+            first_after_takeover = page.locator("body").inner_text()
+            second_body = page2.locator("body").inner_text()
+            page.reload(wait_until="load", timeout=60000)
+            wait_text(page, "Connected · Deepzora")
+            wait_text(page2, "only one page can control this workspace", timeout=20000)
+            first_after_reload = page.locator("body").inner_text()
+            checks["single_page_control_handover"] = (
+                "Connected · Deepzora" in second_body
+                and "only one page can control this workspace" in first_after_takeover
+                and "Connected · Deepzora" in first_after_reload
+            )
+            data["singlePageControl"] = {
+                "secondConnectedFirstDisconnected": "only one page can control this workspace" in first_after_takeover,
+                "firstReloadReconnectedFromSession": "Connected · Deepzora" in first_after_reload,
+            }
+            page2.close()
+
+            # A wrong access token fails closed before opening the socket.
+            bad_context = browser.new_context(viewport={"width": 960, "height": 760})
+            bad_page = bad_context.new_page()
+            bad_errors: list[str] = []
+            bad_page.on("pageerror", lambda error: bad_errors.append(str(error)))
+            bad_url = base_origin + "/#token=" + "0" * 64
+            bad_page.goto(bad_url, wait_until="load", timeout=60000)
+            wait_text(bad_page, "Access URL rejected. Open the current URL from the terminal.", timeout=20000)
+            bad_body = bad_page.locator("body").inner_text()
+            bad_page.screenshot(path=str(screenshot_dir / "rejected-token.png"))
+            checks["wrong_access_token_rejected"] = (
+                "Access URL rejected. Open the current URL from the terminal." in bad_body
+                and "#token=" not in bad_page.url
+                and not bad_errors
+            )
+            data["wrongToken"] = {
+                "rejectedMessageVisible": "Access URL rejected. Open the current URL from the terminal." in bad_body,
+                "hashRemoved": "#token=" not in bad_page.url,
+                "pageErrors": bad_errors,
+            }
+            bad_context.close()
+
+            # Stopping the service surfaces a reloadable connection error.
+            first_exit = stop_service()
+            wait_text(page, "Web connection closed", timeout=20000)
+            disconnected_body = page.locator("body").inner_text()
+            page.screenshot(path=str(screenshot_dir / "service-stopped.png"))
+            checks["service_shutdown_surfaces_disconnect"] = (
+                first_exit == 0 and "Web connection closed" in disconnected_body and "Tasks remain on the server" in disconnected_body
+            )
+            data["firstShutdownExit"] = first_exit
+
+            # Restart with the same home/workspace and reconnect with a fresh URL.
+            restarted_url, restarted_token, _, _ = start_service()
+            page.goto(restarted_url, wait_until="load", timeout=60000)
+            wait_text(page, "Connected · Deepzora", timeout=30000)
+            page.wait_for_timeout(300)
+            page.screenshot(path=str(screenshot_dir / "service-restarted.png"))
+            restarted_body = page.locator("body").inner_text()
+            restarted_storage = page.evaluate(
+                "() => ({session: {...sessionStorage}, local: {...localStorage}})"
+            )
+            checks["service_restart_reconnects_without_leaking_token"] = (
+                "Connected · Deepzora" in restarted_body
+                and "#token=" not in page.url
+                and restarted_token not in json.dumps(restarted_storage)
+                and restarted_token not in page.content()
+            )
+            data["restarted"] = {
+                "connected": "Connected · Deepzora" in restarted_body,
+                "tokenInUrl": "#token=" in page.url,
+                "tokenInStorage": restarted_token in json.dumps(restarted_storage),
+            }
+            second_exit = stop_service()
+            checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0
+            data["secondShutdownExit"] = second_exit
+            browser.close()
+
+        # Redact ephemeral credentials from persisted service logs.
+        all_logs = "".join(active.get("logs", []))
+        for secret in (token, model_secret, active.get("token", "")):
+            if isinstance(secret, str) and secret:
+                all_logs = all_logs.replace(secret, "[redacted]")
+        (evidence / "service.log").write_text(all_logs, encoding="utf-8")
+        (evidence / "ws-frames.json").write_text(
+            json.dumps({"frames": ws_frames}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        safe_requests = []
+        for url in requests_seen:
+            parsed = urllib.parse.urlparse(url)
+            safe_requests.append(urllib.parse.urlunparse(parsed._replace(fragment="")))
+        data["requests"] = safe_requests[:80]
+        data["consoleWarnings"] = [line for line in console if line.split(" ", 1)[-1].startswith(("warning", "error"))][:20]
+        data["binarySha256"] = sha256_file(binary)
+        data["wasmSha256"] = sha256_file(dist / "app_bg.wasm")
+    except Exception as error:
+        errors.append(str(error))
+        checks.setdefault("no_uncaught_driver_error", False)
+        try:
+            stop_service()
+        except Exception:
+            pass
+        data["driverError"] = str(error)
+    finally:
+        try:
+            stop_service()
+        except Exception:
+            pass
+
+    passed = bool(checks) and all(checks.values())
+    result = {
+        "scenario": "WP-14-workbench-real-service",
+        "checks": checks,
+        "passed": passed,
+        "data": data,
+        "pageErrors": errors,
+    }
+    (evidence / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

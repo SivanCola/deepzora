@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/signal"
 	"syscall"
@@ -25,10 +26,16 @@ func webCommand(args []string, version string) int {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	assets, err := webassets.Dist()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "deepzora web:", err)
-		return 1
+	var assets fs.FS
+	if options.UIDir != "" {
+		assets = os.DirFS(options.UIDir)
+	} else {
+		var err error
+		assets, err = webassets.Dist()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "deepzora web:", err)
+			return 1
+		}
 	}
 	service.ConfigureBuildIdentity(version, "stable", "false")
 	err = service.RunWeb(ctx, options, assets)

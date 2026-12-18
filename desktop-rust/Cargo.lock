@@ -58,8 +58,10 @@ dependencies = [
 name = "deepzora-workbench-ui"
 version = "0.0.0"
 dependencies = [
+ "deepzora-host-client",
  "deepzora-host-contract",
  "deepzora-workbench-state",
+ "js-sys",
  "rune",
  "rune-kit",
  "serde_json",

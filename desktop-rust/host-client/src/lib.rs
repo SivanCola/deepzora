@@ -4,6 +4,8 @@
 //! generated contract constants.
 #![forbid(unsafe_code)]
 
+pub mod web;
+
 use deepzora_host_contract::{CONTRACT_DIGEST, PROTOCOL_VERSION};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

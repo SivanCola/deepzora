@@ -3,6 +3,9 @@
 //! credentials, approval decisions, writes and processes remain owned by Go.
 #![forbid(unsafe_code)]
 
+#[cfg(target_arch = "wasm32")]
+mod web_bridge;
+
 use deepzora_workbench_state::{Decision, MessageRole, WorkbenchState};
 use rune::tok::{self, type_};
 use rune::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, col, el, row, text, text_input};
@@ -17,6 +20,35 @@ pub enum Surface {
     Plugins,
     Updater,
     Notifications,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub enum ServiceConnection {
+    #[default]
+    Local,
+    Connecting,
+    Ready {
+        version: Option<String>,
+    },
+    Failed(String),
+}
+
+impl ServiceConnection {
+    pub fn label(&self) -> String {
+        match self {
+            Self::Local => "Local service".to_string(),
+            Self::Connecting => "Connecting to Deepzora service".to_string(),
+            Self::Ready { version: None } => "Connected to Deepzora service".to_string(),
+            Self::Ready {
+                version: Some(version),
+            } => format!("Connected · Deepzora {version}"),
+            Self::Failed(message) => format!("Web connection error: {message}"),
+        }
+    }
+
+    pub fn failed(&self) -> bool {
+        matches!(self, Self::Failed(_))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -233,6 +265,7 @@ pub struct UiState {
     pub panel_assignment: Option<String>,
     pub submitted: Vec<String>,
     pub status: String,
+    pub service: ServiceConnection,
     pub surface: Surface,
     pub diff: DiffState,
     pub terminal: TerminalState,
@@ -253,6 +286,7 @@ impl Default for UiState {
             panel_assignment: None,
             submitted: Vec::new(),
             status: "Ready".into(),
+            service: ServiceConnection::Local,
             surface: Surface::Chat,
             diff: DiffState::default(),
             terminal: TerminalState::default(),
@@ -422,6 +456,46 @@ fn navigation(state: &UiState, t: tok::Theme) -> El {
             Surface::Notifications,
             t,
         ))
+}
+
+fn service_banner(state: &UiState, t: tok::Theme) -> El {
+    let label = state.service.label();
+    let mut banner = row()
+        .key("service-connection")
+        .role("status")
+        .label(label.clone())
+        .w_full()
+        .gap(8.0)
+        .padding(10.0)
+        .radius(8.0)
+        .fill(t.card)
+        .child(
+            text(label)
+                .key("service-connection-label")
+                .font(type_::LABEL)
+                .color(t.text)
+                .grow(1.0),
+        );
+    if state.service.failed() {
+        banner = banner.child(
+            el().key("service-reload")
+                .role("button")
+                .label("Reload")
+                .focusable(true)
+                .h(28.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text("Reload").font(type_::LABEL).color(t.text))
+                .on_press(|state: &mut UiState, _tx: &mut Tx| {
+                    state.status = "Reloading Web page".into();
+                    #[cfg(target_arch = "wasm32")]
+                    web_bridge::reload_page();
+                }),
+        );
+    }
+    banner
 }
 
 fn diff_view(state: &UiState, t: tok::Theme) -> El {
@@ -1128,6 +1202,7 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
         .fill(t.bg)
         .child(header(state, t))
         .child(navigation(state, t))
+        .child(service_banner(state, t))
         .child(crash_banner(state, t))
         .child(content)
         .child(row().w_full().gap(8.0).child(composer).child(send))
@@ -1139,7 +1214,15 @@ pub fn spec() -> AppSpec<UiState> {
 
 pub fn start() {
     #[cfg(target_arch = "wasm32")]
-    rune::App::new(spec()).run();
+    {
+        let app = rune::App::new(spec());
+        let handle = app.handle();
+        app.on_ready(move |_| {
+            let handle = handle.clone();
+            web_bridge::start(handle);
+        })
+        .run();
+    }
     #[cfg(not(target_arch = "wasm32"))]
     rune::run(spec());
 }

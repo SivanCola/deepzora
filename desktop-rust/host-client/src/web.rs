@@ -1,0 +1,256 @@
+//! Browser WebSocket protocol used by the shared Rust workbench.
+//!
+//! The Go service keeps execution, credentials, writes and approval decisions.
+//! This module only validates the transport handshake and frames the UI sends.
+#![forbid(unsafe_code)]
+
+use deepzora_host_contract::{CONTRACT_DIGEST, PROTOCOL_VERSION};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::RpcError;
+
+pub const AUTH_PATH: &str = "/web/auth";
+pub const SOCKET_PATH: &str = "/web/socket";
+pub const SOCKET_PROTOCOL: &str = "deepzora-web";
+pub const SOCKET_KEY_PREFIX: &str = "deepzora-web-key.";
+pub const SESSION_STORAGE_KEY: &str = "deepzora-web-socket-key";
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum WebFrame {
+    Ready {
+        protocol_version: i64,
+        digest: String,
+    },
+    Event {
+        event: String,
+        args: Vec<Value>,
+    },
+    Reply {
+        id: u64,
+        result: Result<Value, RpcError>,
+    },
+    Other,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WebReady {
+    #[serde(rename = "protocolVersion")]
+    pub protocol_version: i64,
+    pub digest: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WebReadyError {
+    ProtocolMismatch { expected: i64, got: i64 },
+    ContractMismatch,
+}
+
+impl std::fmt::Display for WebReadyError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ProtocolMismatch { expected, got } => {
+                write!(f, "Web protocol {got} does not match expected {expected}")
+            }
+            Self::ContractMismatch => f.write_str("Web contract digest does not match the UI"),
+        }
+    }
+}
+
+impl std::error::Error for WebReadyError {}
+
+/// Validate the service's ready frame against the generated desktop contract.
+///
+/// The browser bundle and the Go service are versioned together; a mismatch
+/// must fail closed instead of dispatching commands against a different schema.
+pub fn validate_ready(ready: &WebReady) -> Result<(), WebReadyError> {
+    if ready.protocol_version != PROTOCOL_VERSION {
+        return Err(WebReadyError::ProtocolMismatch {
+            expected: PROTOCOL_VERSION,
+            got: ready.protocol_version,
+        });
+    }
+    if ready.digest != CONTRACT_DIGEST {
+        return Err(WebReadyError::ContractMismatch);
+    }
+    Ok(())
+}
+
+pub fn parse_frame(raw: &str) -> Result<WebFrame, String> {
+    let value: Value = serde_json::from_str(raw).map_err(|e| format!("invalid Web frame: {e}"))?;
+    if value.get("ready").and_then(Value::as_bool) == Some(true) {
+        let ready: WebReady = serde_json::from_value(value)
+            .map_err(|e| format!("invalid Web ready frame: {e}"))?;
+        return Ok(WebFrame::Ready {
+            protocol_version: ready.protocol_version,
+            digest: ready.digest,
+        });
+    }
+    if let Some(event) = value.get("event").and_then(Value::as_str) {
+        let args = value
+            .get("args")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        return Ok(WebFrame::Event {
+            event: event.to_string(),
+            args,
+        });
+    }
+    if let Some(id) = value.get("id").and_then(Value::as_u64) {
+        if let Some(error) = value.get("error") {
+            let error: RpcError = serde_json::from_value(error.clone())
+                .map_err(|e| format!("invalid Web RPC error: {e}"))?;
+            return Ok(WebFrame::Reply {
+                id,
+                result: Err(error),
+            });
+        }
+        return Ok(WebFrame::Reply {
+            id,
+            result: Ok(value.get("value").cloned().unwrap_or(Value::Null)),
+        });
+    }
+    Ok(WebFrame::Other)
+}
+
+#[derive(Debug, Default, Clone)]
+pub struct WebClient {
+    next_id: u64,
+}
+
+impl WebClient {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn command(&mut self, method: &str, args: &[Value]) -> Result<Value, String> {
+        if method.is_empty() {
+            return Err("Web command method is empty".to_string());
+        }
+        self.next_id = self.next_id.wrapping_add(1);
+        if self.next_id == 0 {
+            // The Go socket treats id 0 as unaddressable and never replies.
+            self.next_id = 1;
+        }
+        Ok(json!({"id": self.next_id, "method": method, "args": args}))
+    }
+
+    pub fn command_text(&mut self, method: &str, args: &[Value]) -> Result<String, String> {
+        let frame = self.command(method, args)?;
+        serde_json::to_string(&frame).map_err(|e| format!("encode Web command: {e}"))
+    }
+
+    pub fn last_id(&self) -> u64 {
+        self.next_id
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ready_matches_generated_contract() {
+        let ready = WebReady {
+            protocol_version: PROTOCOL_VERSION,
+            digest: CONTRACT_DIGEST.to_string(),
+        };
+        assert_eq!(validate_ready(&ready), Ok(()));
+    }
+
+    #[test]
+    fn ready_rejects_protocol_and_digest_mismatch() {
+        let wrong_protocol = WebReady {
+            protocol_version: PROTOCOL_VERSION + 1,
+            digest: CONTRACT_DIGEST.to_string(),
+        };
+        assert_eq!(
+            validate_ready(&wrong_protocol),
+            Err(WebReadyError::ProtocolMismatch {
+                expected: PROTOCOL_VERSION,
+                got: PROTOCOL_VERSION + 1,
+            })
+        );
+        let wrong_digest = WebReady {
+            protocol_version: PROTOCOL_VERSION,
+            digest: "sha256:0000".to_string(),
+        };
+        assert_eq!(
+            validate_ready(&wrong_digest),
+            Err(WebReadyError::ContractMismatch)
+        );
+    }
+
+    #[test]
+    fn parses_ready_event_and_reply_frames() {
+        let ready = parse_frame(
+            &json!({
+                "ready": true,
+                "protocolVersion": PROTOCOL_VERSION,
+                "digest": CONTRACT_DIGEST,
+            })
+            .to_string(),
+        )
+        .unwrap();
+        assert_eq!(
+            ready,
+            WebFrame::Ready {
+                protocol_version: PROTOCOL_VERSION,
+                digest: CONTRACT_DIGEST.to_string(),
+            }
+        );
+
+        let event = parse_frame(
+            &json!({"event": "agent:event", "args": [{"kind": "text"}]}).to_string(),
+        )
+        .unwrap();
+        assert_eq!(
+            event,
+            WebFrame::Event {
+                event: "agent:event".to_string(),
+                args: vec![json!({"kind": "text"})],
+            }
+        );
+
+        let reply = parse_frame(&json!({"id": 7, "value": "1.2.3"}).to_string()).unwrap();
+        assert_eq!(
+            reply,
+            WebFrame::Reply {
+                id: 7,
+                result: Ok(json!("1.2.3")),
+            }
+        );
+
+        let failed = parse_frame(
+            &json!({"id": 8, "error": {"code": -32601, "message": "unknown"}}).to_string(),
+        )
+        .unwrap();
+        assert_eq!(
+            failed,
+            WebFrame::Reply {
+                id: 8,
+                result: Err(RpcError {
+                    code: -32601,
+                    message: "unknown".to_string(),
+                    data: None,
+                }),
+            }
+        );
+        assert_eq!(parse_frame(r#"{"unexpected":true}"#).unwrap(), WebFrame::Other);
+        assert!(parse_frame("{").is_err());
+    }
+
+    #[test]
+    fn commands_use_positive_ids_and_keep_argument_shapes() {
+        let mut client = WebClient::new();
+        let frame = client.command("Version", &[]).unwrap();
+        assert_eq!(frame, json!({"id": 1, "method": "Version", "args": []}));
+        let text = client
+            .command_text("desktop/invoke", &[json!("Version"), json!([])])
+            .unwrap();
+        assert!(text.contains(r#""id":2"#));
+        assert_eq!(client.last_id(), 2);
+        assert!(client.command("", &[]).is_err());
+    }
+}

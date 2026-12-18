@@ -50,7 +50,12 @@ def main() -> int:
         def log_message(self, *_args):
             pass
 
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(dist)))
+    class Server(http.server.ThreadingHTTPServer):
+        # The module loader opens more parallel connections than the stdlib's
+        # default backlog of 5; a reset leaves the Rune canvas unmounted.
+        request_queue_size = 128
+
+    server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(dist)))
     port = server.server_address[1]
     threading.Thread(target=server.serve_forever, daemon=True).start()
     errors: list[str] = []

@@ -20,6 +20,8 @@ deepzora web --no-open
 
 Starts on a free port at `127.0.0.1` and opens your browser. `--port` selects a
 port, `--dir` selects the initial project, and `--no-open` only prints the URL.
+`--ui-dir` serves a prebuilt local Web UI directory for verification instead of
+the embedded UI.
 Open the complete printed URL to authenticate. Closing the page leaves tasks
 running; reload to reconstruct the view. A new tab or browser needs the complete
 printed URL again. Ctrl-C shuts down the service. One page
