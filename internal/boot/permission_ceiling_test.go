@@ -22,6 +22,51 @@ func (t ceilingStubTool) Schema() json.RawMessage                               
 func (t ceilingStubTool) Execute(context.Context, json.RawMessage) (string, error) { return "ok", nil }
 func (t ceilingStubTool) ReadOnly() bool                                           { return true }
 
+func TestPresetCeilingAndModuleLayersIntersect(t *testing.T) {
+	preset := agentpreset.Preset{ID: "layers", Tools: []string{"read_*", "write_file", "code_index", "mcp:docs"}}
+	reg := tool.NewRegistry()
+	applyAgentPresetTools(preset, reg)
+	reg.RestrictAdmission(agentpreset.ToolCeilingAdmission([]string{"read_*", "bash", "code_index", "mcp:docs", "mcp:other"}, plugin.ToolPrefix))
+	for _, name := range []string{
+		"read_file", "write_file", "bash", "code_index",
+		"mcp__docs__search", "mcp__docs__delete", "mcp__other__fetch",
+	} {
+		reg.Add(ceilingStubTool{name: name})
+	}
+	// A disabled coding module removes its dedicated tool after admission.
+	reg.Remove("code_index")
+	for name, want := range map[string]bool{
+		"read_file":         true,
+		"write_file":        false, // outside application ceiling
+		"bash":              false, // outside session preset
+		"code_index":        false, // removed by disabled coding module
+		"mcp__docs__search": true,  // allowed by preset and ceiling
+		"mcp__docs__delete": true,
+		"mcp__other__fetch": false, // outside session preset
+	} {
+		if _, ok := reg.Get(name); ok != want {
+			t.Errorf("Get(%q) admitted=%v, want %v", name, ok, want)
+		}
+	}
+	// Admission reflects preset ∩ ceiling; module removal is an additional
+	// registration layer that suppresses code_index without widening admission.
+	for name, want := range map[string]bool{
+		"read_file":         true,
+		"write_file":        false,
+		"bash":              false,
+		"code_index":        true,
+		"mcp__docs__search": true,
+		"mcp__other__fetch": false,
+	} {
+		if reg.Admitted(name) != want {
+			t.Errorf("Admitted(%q)=%v, want %v", name, reg.Admitted(name), want)
+		}
+	}
+	if !preset.AdmitsMCPServer("docs") || preset.AdmitsMCPServer("other") {
+		t.Fatal("MCP server admission did not follow the intersect")
+	}
+}
+
 func TestApplicationCeilingSurvivesMissingPresetFallback(t *testing.T) {
 	reg := tool.NewRegistry()
 	// A recorded preset whose definition disappeared resolves to the default
