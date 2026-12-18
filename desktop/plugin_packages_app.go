@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/hook"
 	"github.com/SivanCola/deepzora/internal/installsource"
 	"github.com/SivanCola/deepzora/internal/plugincatalog"
+	"github.com/SivanCola/deepzora/internal/plugincenter"
 	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
@@ -276,13 +278,25 @@ func (a *App) RemovePlugin(name string) error {
 	}
 	defer releaseGates()
 	tab := a.activeTab()
-	raw, _ := json.Marshal(map[string]any{"op": "uninstall", "kind": "plugin", "name": strings.TrimSpace(name), "scope": "global"})
-	tl := installsource.NewTool(installsource.Options{
-		ProjectRoot:  a.activeWorkspaceRoot(),
-		OnDisconnect: a.disconnectMCPServerAllRuntimes,
-	})
-	if _, err := tl.Execute(context.Background(), raw); err != nil {
-		return err
+	if installed, ok, findErr := desktopInstalledPlugin(strings.TrimSpace(name)); findErr != nil {
+		return findErr
+	} else if ok && strings.HasPrefix(installed.Source, "plugincenter:") {
+		center, err := desktopPluginCenter()
+		if err != nil {
+			return err
+		}
+		if _, err := center.Uninstall(context.Background(), plugincenter.UninstallRequest{ID: strings.TrimPrefix(installed.Source, "plugincenter:")}); err != nil {
+			return err
+		}
+	} else {
+		raw, _ := json.Marshal(map[string]any{"op": "uninstall", "kind": "plugin", "name": strings.TrimSpace(name), "scope": "global"})
+		tl := installsource.NewTool(installsource.Options{
+			ProjectRoot:  a.activeWorkspaceRoot(),
+			OnDisconnect: a.disconnectMCPServerAllRuntimes,
+		})
+		if _, err := tl.Execute(context.Background(), raw); err != nil {
+			return err
+		}
 	}
 	a.bumpExtensionGeneration()
 	a.invalidateSkillRootsCache()
@@ -302,7 +316,18 @@ func (a *App) SetPluginEnabled(name string, enabled bool) error {
 	if err := a.ensureActiveTabRebuildAllowed("plugins"); err != nil {
 		return err
 	}
-	if err := pluginpkg.SetEnabled(config.DeepzoraHomeDir(), strings.TrimSpace(name), enabled); err != nil {
+	name = strings.TrimSpace(name)
+	if installed, ok, findErr := desktopInstalledPlugin(name); findErr != nil {
+		return findErr
+	} else if ok && strings.HasPrefix(installed.Source, "plugincenter:") {
+		center, err := desktopPluginCenter()
+		if err != nil {
+			return err
+		}
+		if err := center.SetEnabled(context.Background(), strings.TrimPrefix(installed.Source, "plugincenter:"), enabled); err != nil {
+			return err
+		}
+	} else if err := pluginpkg.SetEnabled(config.DeepzoraHomeDir(), name, enabled); err != nil {
 		return err
 	}
 	a.bumpExtensionGeneration()
@@ -389,4 +414,25 @@ func (a *App) runPluginInstallSource(source string, opts PluginInstallOptions, a
 	raw, _ := json.Marshal(body)
 	tl := installsource.NewTool(installsource.Options{ProjectRoot: a.activeWorkspaceRoot()})
 	return tl.Execute(context.Background(), raw)
+}
+
+func desktopInstalledPlugin(name string) (pluginpkg.InstalledPlugin, bool, error) {
+	st, err := pluginpkg.LoadState(config.DeepzoraHomeDir())
+	if err != nil {
+		return pluginpkg.InstalledPlugin{}, false, err
+	}
+	for _, p := range st.Plugins {
+		if p.Name == name {
+			return p, true, nil
+		}
+	}
+	return pluginpkg.InstalledPlugin{}, false, nil
+}
+
+func desktopPluginCenter() (*plugincenter.Center, error) {
+	keys, err := plugincenter.ParsePublicKeys(os.Getenv("DEEPZORA_PLUGIN_PUBLIC_KEYS"))
+	if err != nil && !errors.Is(err, plugincenter.ErrUntrustedKey) {
+		return nil, err
+	}
+	return plugincenter.New(plugincenter.Options{Home: config.DeepzoraHomeDir(), Keys: keys, Host: plugincenter.DefaultHostEnvironment()})
 }

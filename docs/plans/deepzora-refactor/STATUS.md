@@ -11,7 +11,7 @@
 | 05 统一权限与模块选择 | 进行中（核心机制完成一部分） | `BuiltinToolSelection`/显式空集语义；`ToolCeiling` 应用上限与预设准入取交（注册+执行重检）；宿主拒绝不可被扩展 allow 覆盖；`Registry.Admitted`/派生注册表继承；`use_capability` 代理不能绕过准入；终端/! 命令门禁；缺失预设回落仍受上限约束；重载保留实例上限 | 模块启用状态/插件授权/会话权限多层取交未完整实现；旧编程会话恢复关闭专用工具依赖 WP-09；应用上限中的模块与权限维度；更多子代理/工具代理边界审计 |
 | 06 进程内 Go SDK | 进行中（核心完成） | 公开 `engine` 包：Engine/Session/Task/Event API、审批/提问/取消/关闭、实例与任务标识事件、一次结算与状态查询、实例路径隔离；仓库外示例与 `scripts/verify-engine-sdk-external.py` 通过（空模块缓存、`GOWORK=off`、无 replace、deps 仅 `engine/control/boot`） | Windows 真实程序监听辅助进程复核；已发布正式版本复跑；SDK 配置文件加载与更多公开配置项 |
 | 07 跨语言进程与旧编辑器兼容 | 进行中（核心完成） | ACP `initialize` 声明可选 `applicationConfig` / `presets` / `modules` / `ui` 能力并校验必要版本；`session/new|load|resume` 解析 `_meta` 限制并持久化，权限上限/工具上限/预设/浏览器模块实际生效且重载与重开不可放宽；`cmd/deepzora-engine` 与完整 CLI 共用 `internal/acpcommand.Run` 且不打包 Web（依赖列表干净）；Python 非 Go 宿主脚本 39 项检查通过（允许/拒绝/取消/重复请求/会话重开/旧编辑器兼容/冲突限制拒绝） | Linux/Windows 宿主验收；真实厂商端点；更多模块类型（依赖 WP-09） |
-| 08 统一插件中心 | 未开始 | — | 依赖 05；签名/依赖/原子启停/失败恢复 |
+| 08 统一插件中心 | 进行中（核心完成） | 新增 `internal/plugincenter`：官方制品 signed descriptor（平台/架构/引擎/宿主协议/摘要/minisign 签名/依赖）、HTTP/离线/单文件仓库、semver 依赖解析与版本锁定、planId 预览、暂存+日志+回滚/恢复的原子安装与卸载、原子启停、同名来源冲突阻止授权接管；CLI 增加 official/import/recover 集成与 cascade 卸载；桌面官方插件启停/卸载接入中心；plugincenter/CLI/pluginpkg 测试通过 | 正式生产签名公钥与发布索引；桌面前端官方插件中心页面；Linux/Windows 验收；官方模块包拆分依赖 WP-09 |
 | 09 预装编程与可选官方模块分离 | 未开始 | — | 依赖 08；模块化 team/bot/scheduler/browser/coding |
 | 10 可移植插件示例 | 未开始 | — | 依赖 07/08 |
 | 11 Rust 桌面工作台迁移 | 未开始（仅有 Rune 探针） | WP-02 探针可复用 | 依赖 02/06–10；宿主协议生成、Rust 类型、事件回放、滚动契约、面板/托盘/更新/内嵌浏览器 |
@@ -30,3 +30,5 @@
 - WP-03/05 依赖解耦与 WP-06 SDK：`03ff38669`、`7df33bb82`
 
 - WP-07 ACP 协商与精简引擎：`7e16137ec`
+
+- WP-08 插件中心：详见 `docs/plans/deepzora-refactor/wp-08/README.md`

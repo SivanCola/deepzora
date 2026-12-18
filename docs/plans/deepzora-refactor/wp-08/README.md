@@ -1,0 +1,46 @@
+# WP-08 统一插件中心
+
+状态：核心安装/签名/依赖/事务/卸载能力与 CLI/桌面接线完成，macOS 测试通过；正式官方签名密钥、线上制品发布和桌面插件中心发现页面尚未接入。
+
+## 交付
+
+- 新增 `internal/plugincenter`：
+  - 官方制品描述符 `Descriptor`：`schemaVersion`、`id`、`name`、`version`、`platform`、`arch`、`engineVersion`（semver 范围）、`hostProtocol`、`digest`（`sha256:<hex>`）、`signature`（对规范化描述符的 minisign 签名）、`bundleUrl`、`dependencies`。
+  - 制品包为 tar.gz，内部仍是标准 `deepzora.com/plugin/v2` 清单 + 声明资源 + 可选独立程序（`runtime`），普通社区 v2 格式未改动。
+  - `VerifyDescriptor` 使用受信任 minisign 公钥验签；`SignDescriptor` 规范化并签名；`extractBundle` 拒绝路径穿越、链接/设备、重复条目与超限展开，并在提取后校验摘要、v2 清单名称/版本与描述符一致。
+  - 仓库来源：`HTTPRepository`（HTTPS，本机回环 HTTP 供本地镜像/测试）、`OfflineRepository`（目录内描述符+相对路径 bundle，无 Git/无网络）、`SingleFileRepository`（离线描述符+bundle 对）以及内存仓库。
+  - 依赖解析与版本锁定：semver 约束（=、>=、>、<=、<、^、`、多条件 AND 与 ||）、传递依赖、已安装版本优先复用、版本冲突 `ErrVersionConflict`、依赖环 `ErrDependencyCycle`、缺失依赖 `ErrMissingDependency`、宿主不兼容 `ErrIncompatible`；锁定文件 `<home>/plugin-center.lock.json` 记录精确签名描述符与启用状态。
+  - 安装预览 `Plan`：解析依赖闭包、验签、校验平台/架构/引擎/宿主协议、拉取校验摘要并解析包清单，输出依赖优先顺序、操作类型（install/update/reinstall/repair/keep）、执行摘要（hook/MCP/runtime）与绑定请求/主机/锁定描述符的 `planId`；预览不写入 home。
+  - 原子安装 `Apply`：要求匹配 `planId`；暂存到事务目录并写日志；旧目录备份后原子替换；最后原子提交 lock 与 pluginpkg 状态；任何失败回滚，进程中断后 `Recover`/`RecoverAt` 幂等恢复目录与状态。
+  - 卸载：`PlanUninstall` 列出直接依赖者、影响目标与 `configPreserved`；存在依赖者且未指定 `Cascade` 时拒绝；级联卸载原子移除；不删除用户配置与数据。
+  - 原子启停 `SetEnabled`：启用时重新验签并校验已安装清单，失败不改状态；更新保留原禁用状态。
+  - 同名保护：不同制品 ID 复用已安装名称、社区插件同名、制品 ID 改名均返回 `ErrNameConflict`；即使 `Replace` 也不能接管旧授权；修改已有制品需显式 `Replace` 并经过新计划审批。
+- CLI（`internal/cli/plugin.go`）：
+  - `deepzora plugin official <index-url-or-dir> <artifact-id>`：预览/安装官方制品（`--dry-run` / `--yes --plan-id`、`--version`、`--replace`、`--disabled`、`--engine-version`、`--public-key`）。
+  - `deepzora plugin import <descriptor.json> <bundle.tar.gz>`：离线单包导入。
+  - `deepzora plugin recover` 同时恢复社区目录事务与官方制品事务；`plugin enable/disable/remove` 对官方制品走插件中心，`remove` 支持 `--cascade`。
+  - 受信任公钥来自 `--public-key`（文本或文件）或环境变量 `DEEPZORA_PLUGIN_PUBLIC_KEYS`。
+- 桌面（`desktop/plugin_packages_app.go`）：官方制品的启停/卸载改为调用插件中心（社区插件仍走原 installsource）。
+- 证据目录：`docs/plans/deepzora-refactor/wp-08/evidence/`（`plugincenter-test.txt`、`plugin-cli-test.txt`、`pluginpkg-test.txt`）。
+
+## 验证结果（2026-12-18，macOS arm64）
+
+- `go test ./internal/plugincenter -count=1 -v` 全部通过：
+  - 签名/摘要：合法描述符通过；缺密钥、错误密钥、篡改字段拒绝；摘要不匹配拒绝；恶意路径穿越包拒绝。
+  - 兼容性：platform / arch / hostProtocol / engineVersion 范围与未知宿主版本均按不兼容拒绝。
+  - 依赖：兄弟版本冲突、根范围冲突、缺失依赖、依赖环均返回对应错误；依赖优先顺序正确。
+  - 安装：预览不写盘；错误 planId 拒绝；安装后两个包目录与插件状态、锁文件一致；后续新根安装保留已锁定依赖版本（不升级到仓库新版本）；已安装根需 `Replace`。
+  - 无 Git：离线目录导入与 HTTP 仓库安装均通过；离线单包仓库已提供。
+  - 同名授权：不同 ID 同名即使 `Replace` 也拒绝；社区插件同名拒绝。
+  - 更新保留禁用状态；禁用/启用持久化；损坏安装树启用失败。
+  - 更新中断与卸载中断通过故障注入验证：`Recover` 恢复旧目录与旧状态；无日志残留事务目录被清理。
+  - 卸载：依赖者拒绝与级联卸载、配置保留、未知包错误均通过。
+- `go test ./internal/cli -run TestPluginOfficialCLIPlanInstallDisableRemove -count=1 -v` 通过：官方离线预览、planId 强制、安装、禁用后不再加载、启用、依赖卸载拒绝、级联卸载、中心锁清空。
+- `go test ./internal/pluginpkg -count=1` 通过，普通社区 v2 清单与安装格式保持兼容。
+
+## 未完成 / 限制
+
+- 尚未内置正式官方插件的生产公钥、签名发布流程与线上制品索引；当前通过 `--public-key` / 环境变量提供受信任公钥。
+- 桌面前端尚未增加官方插件中心的发现/预览/依赖展示页面；现有桌面插件列表会显示已安装官方制品并可启停/卸载。
+- Linux/Windows 平台与真实离线包安装尚未验收；本轮仅在 macOS arm64 运行。
+- 官方模块的具体资源/独立程序拆分与预装编程模块迁移由 WP-09 继续。

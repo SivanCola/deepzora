@@ -63,6 +63,7 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 	// crash; sweep it in the background so no tool output waits on icacls.
 	info = info.withDefaults()
 	version := info.Version
+	cliRuntimeVersion = version
 	// Usage recording is asynchronous so provider/UI paths never wait on disk.
 	// Drain accepted records and fence the projection worker before returning.
 	// An embedded Run may outlive one invocation and remove its CacheDir.
