@@ -39,6 +39,11 @@
 - `internal/boot/boot.go` 将 `ToolAdmission` 绑定到该实例工具注册表（`_, ok := reg.Get(name)`），因此应用 `ToolCeiling`、预设准入、工具白名单与 `[permissions] deny` 同时约束模型工具、桌面终端（`RunShellForTab`）和 `!` 命令。
 - 测试：`go test ./internal/control -run TestRunShell -count=1` 通过，新增 `TestRunShellDeniedByPermissionPolicy` 与 `TestRunShellDeniedByToolAdmission`（被拒时无 `ToolDispatch`，并产生拒绝提示）。
 
+## 已完成：缺失预设回落时应用上限仍生效
+
+- 新增测试 `TestApplicationCeilingSurvivesMissingPresetFallback`（`internal/boot/permission_ceiling_test.go`）：已记录预设的 `agentpreset.Missing` 回落到默认（工具不受限）后，应用 `ToolCeiling` 仍只放行清单内工具，`bash`/`pwsh` 无法恢复。
+- 验证：`go test ./internal/boot -run TestApplicationCeilingSurvivesMissingPresetFallback -count=1` 通过。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 应用可用能力上限仍需覆盖模块启用状态、插件授权、会话权限的组合；当前已落地工具准入维度的应用上限与预设取交。
