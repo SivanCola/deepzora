@@ -1,6 +1,7 @@
 package secrets
 
 import (
+	"context"
 	"os"
 	"strings"
 
@@ -12,17 +13,17 @@ import (
 // does not mutate process state, so engines with different configuration can
 // coexist in one process.
 type Policy struct {
-	FilterSubprocessEnv  bool
+	FilterSubprocessEnv   bool
 	ProtectSensitiveFiles bool
-	CredentialEnvKeys    []string
+	CredentialEnvKeys     []string
 }
 
 // NewPolicy builds an instance policy from one engine's resolved configuration.
 func NewPolicy(filterSubprocessEnv, protectSensitiveFiles bool, credentialEnvKeys []string) *Policy {
 	return &Policy{
-		FilterSubprocessEnv:  filterSubprocessEnv,
+		FilterSubprocessEnv:   filterSubprocessEnv,
 		ProtectSensitiveFiles: protectSensitiveFiles,
-		CredentialEnvKeys:    append([]string(nil), credentialEnvKeys...),
+		CredentialEnvKeys:     append([]string(nil), credentialEnvKeys...),
 	}
 }
 
@@ -65,4 +66,24 @@ func (p *Policy) ProcessEnv() []string {
 		out = append(out, item)
 	}
 	return out
+}
+
+type policyContextKey struct{}
+
+// WithPolicy attaches an instance policy to ctx for subprocess helpers that
+// only receive a context (for example gitcmd).
+func WithPolicy(ctx context.Context, policy *Policy) context.Context {
+	if policy == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, policyContextKey{}, policy)
+}
+
+// PolicyFromContext returns the instance policy attached to ctx, or nil.
+func PolicyFromContext(ctx context.Context) *Policy {
+	if ctx == nil {
+		return nil
+	}
+	policy, _ := ctx.Value(policyContextKey{}).(*Policy)
+	return policy
 }

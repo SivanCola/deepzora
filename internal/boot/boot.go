@@ -1519,6 +1519,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		Executor:                  executor,
 		Sink:                      sink,
 		Policy:                    policy,
+		SecretPolicy:              secretPolicy,
 		ToolAdmission:             func(name string) bool { _, ok := reg.Get(name); return ok },
 		Limits: control.RuntimeLimits{
 			ToolCeiling:     append([]string(nil), opts.ToolCeiling...),

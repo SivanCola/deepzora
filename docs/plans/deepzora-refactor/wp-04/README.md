@@ -19,7 +19,9 @@
 - LSP 子进程已迁移：`internal/lsp/manager.go` 新增 `NewManagerWithEnv(..., processEnv func() []string)` 与 `clientEnv()`；`startClientWithEnv` 接收实例环境；`boot.Build` 以 `secretPolicy.ProcessEnv` 构造 LSP 管理器。测试 `TestManagerUsesInjectedProcessEnv` 通过（注入环境不含继承 token，旧 `NewManager` 仍走进程环境）。
 - 通知（CLI 与桌面）已迁移：`internal/notify` 的 darwin/linux/other/windows 均新增 `NewPlatformSenderWithEnv(processEnv func() []string)`，darwin/linux 子进程环境优先使用注入函数；`internal/cli/cli.go` 的 `newNotificationSender(cfg)` 与桌面新增的 `desktopControllerSinkForConfig(inner, cfg)` 均由 `cfg.Secrets` 与 `cfg.CredentialEnvNames()` 构造实例策略，并已替换桌面两个生产调用点；注入 `a.notificationSender` 的测试缝仍保留。
 - 插件/MCP 子进程已迁移：`plugin.Spec` 新增仅宿主使用的 `BaseEnv []string`；`transport_stdio.go` 新增 `specProcessEnv(s)`，`newStdioTransport`、`security.go` 项目身份校验、`launcher_lock.go` 的 npm/git 解析改用 `BaseEnv`（nil 保持旧全局环境）。`boot.Build` 将 `secretPolicy.ProcessEnv()` 快照写入配置插件 specs。
-- 仍待迁移：`plugin` 的登录 shell PATH 探测（`stdioShell`/`runShellPATHCommand`）仍走全局 env；`gitcmd`、桌面通知、`config/ccswitch`、`cli` 其余子进程启动点仍调用全局 `secrets.ProcessEnv()`；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
+- 引擎上下文携带策略：`internal/secrets/policy.go` 新增 `WithPolicy(ctx, policy)`/`PolicyFromContext(ctx)`；`control.Options` 新增 `SecretPolicy`，`Controller` 在 `turn_loop.startTurnLocked` 与 `runReady` 中把实例策略写入轮次上下文；`boot.Build` 传入 `secretPolicy`。
+- `gitcmd` 已迁移：`newCommand` 使用 `envFromContext(ctx)`，上下文携带策略时用实例 `ProcessEnv()`，否则保留进程环境；`Env()` 保留为旧入口。测试 `TestCommandUsesInstancePolicyFromContext` 通过（开启过滤的上下文不继承凭据类变量，旧上下文保留，GIT 安全变量仍在）。
+- 仍待迁移：`plugin` 的登录 shell PATH 探测（`stdioShell`/`runShellPATHCommand`）、`plugin/launcher_lock.go` 直接调用 `gitcmd.Env()` 的 PATH 处理、`config/ccswitch`、`cli` 其余子进程启动点；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
 
 ## 已完成：环境读取注入（SHELL）
 

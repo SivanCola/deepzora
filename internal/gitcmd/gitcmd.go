@@ -178,23 +178,28 @@ func Detached(cmd *exec.Cmd) (cleanup func(), err error) {
 
 func newCommand(ctx context.Context, args, repoEnv []string) *exec.Cmd {
 	cmd := proc.CommandContext(ctx, "git", args...)
-	cmd.Env = append(Env(), repoEnv...)
+	cmd.Env = append(envFromContext(ctx), repoEnv...)
 	proc.HideWindow(cmd)
 	return cmd
+}
+
+// envFromContext uses the instance secrets policy attached to ctx when present;
+// callers outside an engine turn context keep the legacy process environment.
+func envFromContext(ctx context.Context) []string {
+	base := secrets.ProcessEnv()
+	if policy := secrets.PolicyFromContext(ctx); policy != nil {
+		base = policy.ProcessEnv()
+	}
+	return append(base,
+		"GIT_OPTIONAL_LOCKS=0",
+		"GIT_TERMINAL_PROMPT=0",
+		"GIT_NO_LAZY_FETCH=1",
+	)
 }
 
 // Env is the environment a git subprocess runs with. GIT_EXTERNAL_DIFF and
 // GIT_SSH_COMMAND are the user's own and stay: --no-ext-diff outranks the
 // former, and the latter reaches only network commands, which run Detached.
 func Env() []string {
-	return append(secrets.ProcessEnv(),
-		// Read-only probes must not take the index lock.
-		"GIT_OPTIONAL_LOCKS=0",
-		// Fail fast instead of blocking on a credential prompt for a terminal
-		// the TUI owns and the desktop app does not have.
-		"GIT_TERMINAL_PROMPT=0",
-		// A missing object is an error, never a fetch through the
-		// repository's remote configuration (git 2.44 and later).
-		"GIT_NO_LAZY_FETCH=1",
-	)
+	return envFromContext(context.Background())
 }

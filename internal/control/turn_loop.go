@@ -10,6 +10,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/extension"
 	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/session"
 )
 
@@ -314,6 +315,7 @@ func (c *Controller) startTurnLocked(parent context.Context, next queuedTurn) (c
 		return nil, nil, false
 	}
 	ctx, cancel = context.WithCancel(extension.ContextWithRuntimeOwner(c.withAuthentication(parent), c.runtimeOwner))
+	ctx = secrets.WithPolicy(ctx, c.secretPolicy)
 	c.turns.cancel = cancel
 	c.turns.done = make(chan struct{})
 	c.turns.finishingBound.beginIdle()

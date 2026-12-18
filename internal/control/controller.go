@@ -48,6 +48,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/plugin"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/session"
 	"github.com/SivanCola/deepzora/internal/sessioncontext"
 	"github.com/SivanCola/deepzora/internal/sessiontemp"
@@ -109,6 +110,7 @@ type Controller struct {
 	// shellAdmission, when non-nil, gates non-model shell entry points (the
 	// desktop terminal and "!" commands) with the instance's tool admission.
 	shellAdmission func(string) bool
+	secretPolicy   *secrets.Policy
 	limits         RuntimeLimits
 	// subagentGate is the shared gate every headless-only sub-agent surface
 	// reads from (see Options.SubagentGate). Nil when the caller didn't build
@@ -438,7 +440,10 @@ type RuntimeLimits struct {
 type Options struct {
 	// Limits records instance-scoped ceilings enforced for the controller's
 	// lifetime; rebuilds inherit them from the previous controller.
-	Limits           RuntimeLimits
+	Limits RuntimeLimits
+	// SecretPolicy scopes subprocess environments for tools launched under this
+	// controller (for example gitcmd calls receiving its turn context).
+	SecretPolicy     *secrets.Policy
 	Team             TeamOptions
 	ImageRouteConfig *config.Config
 	Runner           agent.Runner
@@ -698,6 +703,7 @@ func New(opts Options) *Controller {
 		sink:                           sink,
 		policy:                         opts.Policy,
 		shellAdmission:                 opts.ToolAdmission,
+		secretPolicy:                   opts.SecretPolicy,
 		limits:                         opts.Limits,
 		subagentGate:                   opts.SubagentGate,
 		label:                          opts.Label,
@@ -1826,6 +1832,7 @@ func (c *Controller) noticeDetail(text, detail string) {
 // just needs the exit status — no TurnDone event, no cancel bookkeeping.
 func (c *Controller) runReady(ctx context.Context, input string) (err error) {
 	ctx = extension.ContextWithRuntimeOwner(ctx, c.RuntimeOwner())
+	ctx = secrets.WithPolicy(ctx, c.secretPolicy)
 	if c.RuntimePhase() == RuntimePhaseDraining {
 		c.emitDrainingNotice()
 		return ErrRuntimeDraining
