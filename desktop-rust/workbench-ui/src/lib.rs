@@ -1,13 +1,119 @@
-//! Native/WASM Rune workbench shell for the first WP-11 migration path:
-//! sessions, drafts and approvals. Host credentials, approval decisions and
-//! writes remain owned by Go; this view renders replayed display state and
-//! records shell intent for the host transport.
+//! Native/WASM Rune workbench shell for WP-11 migration paths: sessions,
+//! drafts, approvals, Markdown, diffs, terminal output and settings. Host
+//! credentials, approval decisions, writes and processes remain owned by Go.
 #![forbid(unsafe_code)]
 
 use deepzora_workbench_state::{Decision, MessageRole, WorkbenchState};
 use rune::tok::{self, type_};
 use rune::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, col, el, row, text, text_input};
 use rune_kit::{Kit, Markdown};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Surface {
+    Chat,
+    Diff,
+    Terminal,
+    Settings,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DiffKind {
+    Context,
+    Added,
+    Removed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DiffLine {
+    pub kind: DiffKind,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DiffFile {
+    pub path: String,
+    pub status: String,
+    pub lines: Vec<DiffLine>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DiffState {
+    pub files: Vec<DiffFile>,
+    pub selected: usize,
+}
+
+impl Default for DiffState {
+    fn default() -> Self {
+        Self {
+            files: vec![DiffFile {
+                path: "docs/summary.md".into(),
+                status: "modified".into(),
+                lines: vec![
+                    DiffLine {
+                        kind: DiffKind::Context,
+                        text: "# Summary".into(),
+                    },
+                    DiffLine {
+                        kind: DiffKind::Removed,
+                        text: "-Old line".into(),
+                    },
+                    DiffLine {
+                        kind: DiffKind::Added,
+                        text: "+New line".into(),
+                    },
+                ],
+            }],
+            selected: 0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TerminalTab {
+    pub id: String,
+    pub title: String,
+    pub lines: Vec<String>,
+    pub running: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TerminalState {
+    pub tabs: Vec<TerminalTab>,
+    pub active: usize,
+}
+
+impl Default for TerminalState {
+    fn default() -> Self {
+        Self {
+            tabs: vec![TerminalTab {
+                id: "shell-1".into(),
+                title: "bash".into(),
+                lines: vec!["$ printf 'ready'".into(), "ready".into()],
+                running: false,
+            }],
+            active: 0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SettingsState {
+    pub model: String,
+    pub approval_mode: String,
+    pub theme: String,
+    pub saved_revision: i64,
+}
+
+impl Default for SettingsState {
+    fn default() -> Self {
+        Self {
+            model: "deepseek-flash".into(),
+            approval_mode: "workspace-write".into(),
+            theme: "system".into(),
+            saved_revision: 0,
+        }
+    }
+}
 
 pub struct UiState {
     pub workbench: WorkbenchState,
@@ -16,6 +122,10 @@ pub struct UiState {
     pub panel_assignment: Option<String>,
     pub submitted: Vec<String>,
     pub status: String,
+    pub surface: Surface,
+    pub diff: DiffState,
+    pub terminal: TerminalState,
+    pub settings: SettingsState,
 }
 
 impl Default for UiState {
@@ -26,7 +136,11 @@ impl Default for UiState {
             decision: None,
             panel_assignment: None,
             submitted: Vec::new(),
-            status: "Ready".to_string(),
+            status: "Ready".into(),
+            surface: Surface::Chat,
+            diff: DiffState::default(),
+            terminal: TerminalState::default(),
+            settings: SettingsState::default(),
         }
     }
 }
@@ -60,16 +174,15 @@ fn approve(state: &mut UiState, decision: Decision, tx: &mut Tx) {
     if let Some(recorded) = state.workbench.decide_approval(&session, &id, decision) {
         state.decision = Some(recorded);
         state.status = match recorded {
-            Decision::AllowOnce => "Approval queued: allow once".to_string(),
-            Decision::AllowSession => "Approval queued: allow session".to_string(),
-            Decision::Deny => "Approval queued: deny".to_string(),
+            Decision::AllowOnce => "Approval queued: allow once".into(),
+            Decision::AllowSession => "Approval queued: allow session".into(),
+            Decision::Deny => "Approval queued: deny".into(),
         };
         tx.scroll_to_bottom("messages");
     }
 }
 
-fn header(state: &UiState, t: tok::Theme, dark: bool) -> El {
-    let _ = dark;
+fn header(state: &UiState, t: tok::Theme) -> El {
     row()
         .key("header")
         .role("toolbar")
@@ -90,12 +203,293 @@ fn header(state: &UiState, t: tok::Theme, dark: bool) -> El {
         )
 }
 
-pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
-    cx.press_on_return();
-    let dark = cx.system_dark();
-    let t = tok::theme(dark);
-    let k = Kit::neutral(dark);
+fn nav_button(key: &str, label: &str, active: bool, surface: Surface, t: tok::Theme) -> El {
+    el().key(key)
+        .role("button")
+        .label(label)
+        .focusable(true)
+        .h(32.0)
+        .px(10.0)
+        .center()
+        .radius(8.0)
+        .fill(if active { t.control_off } else { t.card })
+        .child(text(label).font(type_::LABEL).color(t.text))
+        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+            s.surface = surface;
+        })
+}
 
+fn navigation(state: &UiState, t: tok::Theme) -> El {
+    row()
+        .key("nav")
+        .w_full()
+        .gap(8.0)
+        .child(nav_button(
+            "nav-chat",
+            "Chat",
+            state.surface == Surface::Chat,
+            Surface::Chat,
+            t,
+        ))
+        .child(nav_button(
+            "nav-diff",
+            "Diff",
+            state.surface == Surface::Diff,
+            Surface::Diff,
+            t,
+        ))
+        .child(nav_button(
+            "nav-terminal",
+            "Terminal",
+            state.surface == Surface::Terminal,
+            Surface::Terminal,
+            t,
+        ))
+        .child(nav_button(
+            "nav-settings",
+            "Settings",
+            state.surface == Surface::Settings,
+            Surface::Settings,
+            t,
+        ))
+}
+
+fn diff_view(state: &UiState, t: tok::Theme) -> El {
+    let mut files = row().key("diff-files").w_full().gap(8.0);
+    for (index, file) in state.diff.files.iter().enumerate() {
+        let target = index;
+        let label = file.path.clone();
+        let active = state.diff.selected == index;
+        files = files.child(
+            el().key(format!("diff-file-{index}"))
+                .role("button")
+                .label(label.clone())
+                .focusable(true)
+                .h(32.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(if active { t.control_off } else { t.card })
+                .child(text(label).font(type_::LABEL).color(t.text))
+                .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                    if target < s.diff.files.len() {
+                        s.diff.selected = target;
+                    }
+                }),
+        );
+    }
+    let mut body = col()
+        .key("diff-body")
+        .w_full()
+        .gap(4.0)
+        .padding(12.0)
+        .radius(10.0)
+        .fill(t.card);
+    if let Some(file) = state.diff.files.get(state.diff.selected) {
+        body = body.child(
+            text(format!("{} · {}", file.path, file.status))
+                .font(type_::SECTION)
+                .color(t.text),
+        );
+        for (index, line) in file.lines.iter().enumerate() {
+            let color = match line.kind {
+                DiffKind::Added => t.text,
+                _ => t.text_secondary,
+            };
+            body = body.child(
+                text(line.text.clone())
+                    .key(format!("diff-line-{index}"))
+                    .font(type_::BODY)
+                    .color(color),
+            );
+        }
+    }
+    col()
+        .key("diff-surface")
+        .w_full()
+        .gap(8.0)
+        .child(files)
+        .child(body)
+}
+
+fn terminal_view(state: &UiState, t: tok::Theme) -> El {
+    let mut tabs = row().key("terminal-tabs").w_full().gap(8.0);
+    for (index, tab) in state.terminal.tabs.iter().enumerate() {
+        let target = index;
+        let label = tab.title.clone();
+        let active = state.terminal.active == index;
+        tabs = tabs.child(
+            el().key(format!("terminal-tab-{index}"))
+                .role("button")
+                .label(label.clone())
+                .focusable(true)
+                .h(32.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(if active { t.control_off } else { t.card })
+                .child(text(label).font(type_::LABEL).color(t.text))
+                .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                    if target < s.terminal.tabs.len() {
+                        s.terminal.active = target;
+                    }
+                }),
+        );
+    }
+    let mut lines = col()
+        .key("terminal-lines")
+        .w_full()
+        .gap(2.0)
+        .padding(12.0)
+        .radius(10.0)
+        .fill(t.card);
+    if let Some(tab) = state.terminal.tabs.get(state.terminal.active) {
+        lines = lines.child(
+            text(format!(
+                "{} {}",
+                tab.title,
+                if tab.running { "(running)" } else { "(idle)" }
+            ))
+            .font(type_::SECTION)
+            .color(t.text),
+        );
+        for (index, line) in tab.lines.iter().enumerate() {
+            lines = lines.child(
+                text(line.clone())
+                    .key(format!("terminal-line-{index}"))
+                    .font(type_::BODY)
+                    .color(t.text_secondary),
+            );
+        }
+    }
+    let clear = el()
+        .key("terminal-clear")
+        .role("button")
+        .label("Clear terminal output")
+        .focusable(true)
+        .h(32.0)
+        .px(10.0)
+        .center()
+        .radius(8.0)
+        .fill(t.card)
+        .child(text("Clear").font(type_::LABEL).color(t.text))
+        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+            if let Some(tab) = s.terminal.tabs.get_mut(s.terminal.active) {
+                tab.lines.clear();
+            }
+            s.status = "Terminal output cleared".into();
+        });
+    col()
+        .key("terminal-surface")
+        .w_full()
+        .gap(8.0)
+        .child(tabs)
+        .child(lines)
+        .child(row().w_full().child(clear))
+}
+
+fn settings_view(state: &UiState, t: tok::Theme) -> El {
+    col()
+        .key("settings-surface")
+        .w_full()
+        .gap(10.0)
+        .padding(14.0)
+        .radius(10.0)
+        .fill(t.card)
+        .child(
+            text(format!("Model: {}", state.settings.model))
+                .key("settings-model")
+                .font(type_::BODY)
+                .color(t.text),
+        )
+        .child(
+            text(format!("Approval mode: {}", state.settings.approval_mode))
+                .key("settings-approval")
+                .font(type_::BODY)
+                .color(t.text),
+        )
+        .child(
+            text(format!("Theme: {}", state.settings.theme))
+                .key("settings-theme")
+                .font(type_::BODY)
+                .color(t.text),
+        )
+        .child(
+            row()
+                .w_full()
+                .gap(8.0)
+                .child(
+                    el().key("settings-model-next")
+                        .role("button")
+                        .label("Next model")
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text("Next model").font(type_::LABEL).color(t.text))
+                        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                            s.settings.model = match s.settings.model.as_str() {
+                                "deepseek-flash" => "deepseek-pro".into(),
+                                _ => "deepseek-flash".into(),
+                            };
+                            s.settings.saved_revision += 1;
+                            s.status = "Settings draft updated".into();
+                        }),
+                )
+                .child(
+                    el().key("settings-approval-cycle")
+                        .role("button")
+                        .label("Cycle approval")
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text("Cycle approval").font(type_::LABEL).color(t.text))
+                        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                            s.settings.approval_mode = match s.settings.approval_mode.as_str() {
+                                "read-only" => "workspace-write".into(),
+                                "workspace-write" => "danger-full-access".into(),
+                                _ => "read-only".into(),
+                            };
+                            s.settings.saved_revision += 1;
+                            s.status = "Settings draft updated".into();
+                        }),
+                )
+                .child(
+                    el().key("settings-theme-cycle")
+                        .role("button")
+                        .label("Cycle theme")
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text("Cycle theme").font(type_::LABEL).color(t.text))
+                        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                            s.settings.theme = match s.settings.theme.as_str() {
+                                "system" => "dark".into(),
+                                "dark" => "light".into(),
+                                _ => "system".into(),
+                            };
+                            s.settings.saved_revision += 1;
+                            s.status = "Settings draft updated".into();
+                        }),
+                ),
+        )
+        .child(
+            text(format!("Revision: {}", state.settings.saved_revision))
+                .key("settings-revision")
+                .font(type_::LABEL)
+                .color(t.text_secondary),
+        )
+}
+
+fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
     let mut session_row = row().key("sessions").w_full().gap(8.0);
     for id in state.workbench.session_order() {
         let target = id.clone();
@@ -122,7 +516,6 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
                 }),
         );
     }
-
     let active_id = state.workbench.active_session().map(str::to_string);
     let active = active_id
         .as_deref()
@@ -155,9 +548,6 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
             );
         }
         if let Some(approval) = &session.pending_approval {
-            let once = approval.id.clone();
-            let always = approval.id.clone();
-            let deny = approval.id.clone();
             messages = messages.child(
                 col()
                     .key("approval")
@@ -187,9 +577,8 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
                                     .radius(8.0)
                                     .fill(t.card)
                                     .child(text("Allow once").font(type_::LABEL).color(t.text))
-                                    .on_press(move |s: &mut UiState, tx: &mut Tx| {
-                                        let _ = &once;
-                                        approve(s, Decision::AllowOnce, tx);
+                                    .on_press(|s: &mut UiState, tx: &mut Tx| {
+                                        approve(s, Decision::AllowOnce, tx)
                                     }),
                             )
                             .child(
@@ -203,9 +592,8 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
                                     .radius(8.0)
                                     .fill(t.card)
                                     .child(text("Allow session").font(type_::LABEL).color(t.text))
-                                    .on_press(move |s: &mut UiState, tx: &mut Tx| {
-                                        let _ = &always;
-                                        approve(s, Decision::AllowSession, tx);
+                                    .on_press(|s: &mut UiState, tx: &mut Tx| {
+                                        approve(s, Decision::AllowSession, tx)
                                     }),
                             )
                             .child(
@@ -219,9 +607,8 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
                                     .radius(8.0)
                                     .fill(t.card)
                                     .child(text("Deny").font(type_::LABEL).color(t.text))
-                                    .on_press(move |s: &mut UiState, tx: &mut Tx| {
-                                        let _ = &deny;
-                                        approve(s, Decision::Deny, tx);
+                                    .on_press(|s: &mut UiState, tx: &mut Tx| {
+                                        approve(s, Decision::Deny, tx)
                                     }),
                             ),
                     ),
@@ -251,7 +638,7 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
                 .actions
                 .as_ref()
                 .and_then(|a| a.first().map(|x| x.action_id.clone()))
-                .unwrap_or_else(|| "apply".to_string());
+                .unwrap_or_else(|| "apply".into());
             messages = messages.child(
                 col()
                     .key(format!("panel-card-{}", panel.surface_id))
@@ -286,7 +673,35 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
                 .color(t.text_secondary),
         );
     }
+    col()
+        .key("chat-body")
+        .w_full()
+        .grow(1.0)
+        .shrink()
+        .gap(8.0)
+        .child(session_row)
+        .child(
+            col()
+                .key("messages")
+                .w_full()
+                .grow(1.0)
+                .shrink()
+                .scroll(ScrollSpec { stick_bottom: true })
+                .child(messages),
+        )
+}
 
+pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
+    cx.press_on_return();
+    let dark = cx.system_dark();
+    let t = tok::theme(dark);
+    let k = Kit::neutral(dark);
+    let content = match state.surface {
+        Surface::Chat => chat_view(state, t, k),
+        Surface::Diff => diff_view(state, t),
+        Surface::Terminal => terminal_view(state, t),
+        Surface::Settings => settings_view(state, t),
+    };
     let composer = text_input(&state.composer, type_::BODY)
         .key("composer")
         .label("Message")
@@ -312,24 +727,15 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
         .fill(t.card)
         .child(text("Send").font(type_::LABEL).color(t.text))
         .on_press(UiState::send);
-
     col()
         .w_full()
         .h_full()
         .padding(16.0)
         .gap(8.0)
         .fill(t.bg)
-        .child(header(state, t, dark))
-        .child(session_row)
-        .child(
-            col()
-                .key("messages")
-                .w_full()
-                .grow(1.0)
-                .shrink()
-                .scroll(ScrollSpec { stick_bottom: true })
-                .child(messages),
-        )
+        .child(header(state, t))
+        .child(navigation(state, t))
+        .child(content)
         .child(row().w_full().gap(8.0).child(composer).child(send))
 }
 
@@ -427,11 +833,11 @@ mod tests {
     #[test]
     fn session_switch_preserves_per_session_drafts() {
         let mut rt = runtime(seeded());
-        rt.update(|s, _tx| s.composer.text = "draft a".to_string());
+        rt.update(|s, _tx| s.composer.text = "draft a".into());
         rt.frame(1.0 / 60.0);
         click(&mut rt, "session-s-b");
         assert_eq!(rt.state.workbench.active_session(), Some("s-b"));
-        rt.update(|s, _tx| s.composer.text = "draft b".to_string());
+        rt.update(|s, _tx| s.composer.text = "draft b".into());
         rt.frame(1.0 / 60.0);
         click(&mut rt, "session-s-a");
         assert_eq!(rt.state.composer.text, "draft a");
@@ -442,7 +848,7 @@ mod tests {
     #[test]
     fn send_clears_composer_and_queues_draft() {
         let mut rt = runtime(seeded());
-        rt.update(|s, _tx| s.composer.text = "hello from rust".to_string());
+        rt.update(|s, _tx| s.composer.text = "hello from rust".into());
         rt.frame(1.0 / 60.0);
         click(&mut rt, "send");
         assert_eq!(rt.state.submitted, vec!["hello from rust".to_string()]);
@@ -461,5 +867,35 @@ mod tests {
         assert!(rt.find("panel-card-organizer-panel").is_some());
         click(&mut rt, "panel-apply");
         assert_eq!(rt.state.panel_assignment.as_deref(), Some("apply"));
+    }
+
+    #[test]
+    fn diff_terminal_and_settings_paths_are_interactive() {
+        let mut rt = runtime(seeded());
+        click(&mut rt, "nav-diff");
+        assert_eq!(rt.state.surface, Surface::Diff);
+        assert!(rt.find("diff-surface").is_some());
+        assert_eq!(
+            rt.state.diff.files[rt.state.diff.selected].path,
+            "docs/summary.md"
+        );
+        click(&mut rt, "nav-terminal");
+        assert_eq!(rt.state.surface, Surface::Terminal);
+        assert!(rt.find("terminal-line-0").is_some());
+        click(&mut rt, "terminal-clear");
+        assert!(
+            rt.state.terminal.tabs[rt.state.terminal.active]
+                .lines
+                .is_empty()
+        );
+        click(&mut rt, "nav-settings");
+        assert_eq!(rt.state.surface, Surface::Settings);
+        click(&mut rt, "settings-model-next");
+        assert_eq!(rt.state.settings.model, "deepseek-pro");
+        click(&mut rt, "settings-approval-cycle");
+        assert_eq!(rt.state.settings.approval_mode, "danger-full-access");
+        click(&mut rt, "settings-theme-cycle");
+        assert_eq!(rt.state.settings.theme, "dark");
+        assert_eq!(rt.state.settings.saved_revision, 3);
     }
 }

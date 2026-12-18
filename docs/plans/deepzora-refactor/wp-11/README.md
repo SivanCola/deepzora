@@ -26,7 +26,8 @@
 
 - 新增 `desktop-rust/workbench-ui` Rune 界面 crate（`deepzora-workbench-ui`）：
   - 第一条使用路径（会话、草稿、审批）已落地：会话栏切换与每会话草稿保持、消息/Markdown 渲染、审批 Allow once/Allow session/Deny 按钮记录主机意图并清理挂起提示、扩展面板编号列表与声明 action 触发、发送队列化。
-  - 4 项 Rune Runtime 交互测试通过（`cargo test -p deepzora-workbench-ui`）：审批三分支、会话切换草稿隔离、发送清空草稿、面板 Apply 使用声明动作。
+  - 差异、终端、设置路径已接入同一 Rune 工作台：文件差异选择与增删行展示、终端标签/输出/清空、模型/审批模式/主题设置切换并记录草稿修订号。
+- 5 项 Rune Runtime 交互测试通过（`cargo test -p deepzora-workbench-ui`）：审批三分支、会话切换草稿隔离、发送清空草稿、面板 Apply 使用声明动作、差异/终端/设置路径交互。
 
 ## 未完成（WP-11 验收前必须补齐）
 
