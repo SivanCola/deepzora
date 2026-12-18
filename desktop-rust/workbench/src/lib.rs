@@ -8,5 +8,6 @@ pub mod state;
 
 pub use history::{HistoryWindow, PAGE_SIZE, PagingResult, RESIDENT_PAGES};
 pub use state::{
-    ApprovalView, Decision, ExtensionPanelState, Message, MessageRole, SessionState, WorkbenchState,
+    ApprovalView, Decision, ExtensionPanelState, Message, MessageRole, SessionState, ToolCard,
+    WorkbenchState,
 };

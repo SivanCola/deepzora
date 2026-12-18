@@ -6,7 +6,7 @@
 #[cfg(target_arch = "wasm32")]
 mod web_bridge;
 
-use deepzora_workbench_state::{Decision, MessageRole, WorkbenchState};
+use deepzora_workbench_state::{Decision, MessageRole, ToolCard, WorkbenchState};
 use rune::tok::{self, type_};
 use rune::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, col, el, row, text, text_input};
 use rune_kit::{Kit, Markdown};
@@ -360,6 +360,8 @@ impl Default for UiState {
 
 impl UiState {
     pub fn run_terminal_command(&mut self, tx: &mut Tx) {
+        #[cfg(not(target_arch = "wasm32"))]
+        let _ = tx;
         let command = self.terminal_command.text.trim().to_string();
         if command.is_empty() {
             return;
@@ -1251,6 +1253,52 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
     let mut messages = col().w_full().gap(12.0).py(12.0);
     if let Some(session) = active {
         for (index, message) in session.messages.iter().enumerate() {
+            if let Some(tool) = &message.tool {
+                let status = if tool.status.is_empty() {
+                    "pending"
+                } else {
+                    tool.status.as_str()
+                };
+                let mut card = col()
+                    .key(format!("tool-card-{index}"))
+                    .w_full()
+                    .gap(6.0)
+                    .padding(14.0)
+                    .radius(12.0)
+                    .fill(t.card)
+                    .child(
+                        text(format!("Tool {} · {}", tool.name, status))
+                            .key(format!("tool-card-title-{index}"))
+                            .font(type_::SECTION)
+                            .color(t.text),
+                    );
+                if !tool.args.is_empty() {
+                    card = card.child(
+                        text(format!("Args: {}", tool.args))
+                            .key(format!("tool-card-args-{index}"))
+                            .font(type_::LABEL)
+                            .color(t.text_secondary),
+                    );
+                }
+                if !tool.output.is_empty() {
+                    card = card.child(
+                        text(tool.output.clone())
+                            .key(format!("tool-card-output-{index}"))
+                            .font(type_::BODY)
+                            .color(t.text),
+                    );
+                }
+                if !tool.error.is_empty() {
+                    card = card.child(
+                        text(format!("Error: {}", tool.error))
+                            .key(format!("tool-card-error-{index}"))
+                            .font(type_::LABEL)
+                            .color(t.text),
+                    );
+                }
+                messages = messages.child(card);
+                continue;
+            }
             let title = match message.role {
                 MessageRole::User => "You",
                 MessageRole::Assistant => "Deepzora",
@@ -1955,6 +2003,40 @@ mod tests {
         assert!(rt.find("stop-turn").is_none());
         assert!(session.messages.iter().any(|m| m.text == "Turn stopped"));
         assert_eq!(rt.state.status, "Stopped");
+    }
+
+    #[test]
+    fn tool_cards_render_arguments_output_and_blocked_state() {
+        let mut state = UiState::default();
+        state.workbench.select_session("s-a");
+        for raw in [
+            r#"{"kind":"tool_dispatch","sessionId":"s-a","seq":1,"tool":{"id":"call-1","name":"write_file","args":"{\"path\":\"a.txt\"}","todos":[],"readOnly":false,"runState":"pending"}}"#,
+            r#"{"kind":"tool_started","sessionId":"s-a","seq":2,"tool":{"id":"call-1","name":"write_file","todos":[],"readOnly":false,"runState":"started"}}"#,
+            r#"{"kind":"tool_result","sessionId":"s-a","seq":3,"tool":{"id":"call-1","name":"write_file","args":"{\"path\":\"a.txt\"}","todos":[],"readOnly":false,"runState":"completed","output":"wrote 5 bytes","durationMs":12}}"#,
+            r#"{"kind":"tool_result","sessionId":"s-a","seq":4,"tool":{"id":"call-2","name":"write_file","args":"{\"path\":\"b.txt\"}","todos":[],"readOnly":false,"runState":"not_started","output":"blocked: declined","err":"blocked by permission policy"}}"#,
+        ] {
+            let event: EventwireEvent = serde_json::from_str(raw).unwrap();
+            state.workbench.apply_event(&event);
+        }
+        let cards: Vec<ToolCard> = state
+            .workbench
+            .session("s-a")
+            .unwrap()
+            .messages
+            .iter()
+            .filter_map(|message| message.tool.clone())
+            .collect();
+        assert_eq!(cards.len(), 2);
+        assert_eq!(cards[0].status, "completed");
+        assert_eq!(cards[0].output, "wrote 5 bytes");
+        assert!(cards[0].args.contains("a.txt"));
+        assert_eq!(cards[0].duration_ms, Some(12));
+        assert_eq!(cards[1].status, "blocked");
+        assert_eq!(cards[1].error, "blocked by permission policy");
+        let mut rt = runtime(state);
+        assert!(rt.find("tool-card-0").is_some());
+        assert!(rt.find("tool-card-output-0").is_some());
+        assert!(rt.find("tool-card-error-1").is_some());
     }
 
     #[test]

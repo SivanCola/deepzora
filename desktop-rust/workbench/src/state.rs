@@ -14,12 +14,41 @@ pub enum MessageRole {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ToolCard {
+    pub id: String,
+    pub name: String,
+    pub status: String,
+    pub args: String,
+    pub output: String,
+    pub error: String,
+    pub duration_ms: Option<i64>,
+}
+
+impl ToolCard {
+    fn new(id: &str, name: &str) -> Self {
+        Self {
+            id: id.to_string(),
+            name: name.to_string(),
+            status: "pending".to_string(),
+            args: String::new(),
+            output: String::new(),
+            error: String::new(),
+            duration_ms: None,
+        }
+    }
+
+    fn active(&self) -> bool {
+        self.status == "pending" || self.status == "running"
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Message {
     pub id: String,
     pub role: MessageRole,
     pub text: String,
     pub reasoning: String,
-    pub tool: Option<String>,
+    pub tool: Option<ToolCard>,
     pub streaming: bool,
 }
 
@@ -347,17 +376,8 @@ impl WorkbenchState {
                     }
                 }
             }
-            "tool_started" | "tool_result" => {
-                if let Some(tool) = &event.tool {
-                    state.messages.push(Message {
-                        id: format!("t-{}", tool.id.clone().unwrap_or_else(|| tool.name.clone())),
-                        role: MessageRole::Notice,
-                        text: format!("tool {}", tool.name),
-                        reasoning: String::new(),
-                        tool: Some(tool.name.clone()),
-                        streaming: false,
-                    });
-                }
+            "tool_dispatch" | "tool_started" | "tool_progress" | "tool_result" => {
+                apply_tool_event(state, event);
             }
             "approval_request" => {
                 if let Some(approval) = &event.approval {
@@ -440,6 +460,121 @@ impl WorkbenchState {
             _ => {}
         }
     }
+}
+
+fn apply_tool_event(state: &mut SessionState, event: &EventwireEvent) {
+    let Some(tool) = event.tool.as_ref() else {
+        return;
+    };
+    let name = tool.name.trim();
+    if name.is_empty() {
+        return;
+    }
+    let tool_id = tool.id.as_deref().map(str::trim).unwrap_or("");
+    let message_id = if tool_id.is_empty() {
+        state
+            .messages
+            .iter()
+            .rev()
+            .find(|message| {
+                message
+                    .tool
+                    .as_ref()
+                    .is_some_and(|card| card.name == name && card.active())
+            })
+            .map(|message| message.id.clone())
+    } else {
+        Some(format!("t-{tool_id}"))
+    };
+    let index = match message_id
+        .as_deref()
+        .and_then(|id| state.messages.iter().position(|message| message.id == id))
+    {
+        Some(index) => index,
+        None => {
+            let id =
+                message_id.unwrap_or_else(|| format!("t-{}-{}", name, state.messages.len()));
+            state.messages.push(Message {
+                id,
+                role: MessageRole::Notice,
+                text: String::new(),
+                reasoning: String::new(),
+                tool: Some(ToolCard::new(tool_id, name)),
+                streaming: true,
+            });
+            state.messages.len() - 1
+        }
+    };
+    let active = {
+        let card = state.messages[index]
+            .tool
+            .get_or_insert_with(|| ToolCard::new(tool_id, name));
+        if card.name.is_empty() {
+            card.name = name.to_string();
+        }
+        if card.id.is_empty() && !tool_id.is_empty() {
+            card.id = tool_id.to_string();
+        }
+        if let Some(args) = tool
+            .args
+            .as_deref()
+            .map(str::trim)
+            .filter(|args| !args.is_empty())
+        {
+            card.args = args.to_string();
+        }
+        let run_state = tool.run_state.as_deref().map(str::trim).unwrap_or("");
+        match event.kind.as_str() {
+            "tool_dispatch" => {
+                if card.status.is_empty() {
+                    card.status = "pending".to_string();
+                }
+                if !run_state.is_empty() && run_state != "pending" {
+                    card.status = run_state.to_string();
+                }
+            }
+            "tool_started" => {
+                card.status = "running".to_string();
+            }
+            "tool_progress" => {
+                if card.status == "pending" {
+                    card.status = "running".to_string();
+                }
+                if let Some(chunk) = tool.output.as_deref() {
+                    card.output.push_str(chunk);
+                }
+            }
+            "tool_result" => {
+                card.duration_ms = tool.duration_ms;
+                if let Some(output) = tool.output.as_deref() {
+                    card.output = output.to_string();
+                }
+                if let Some(error) = tool
+                    .err
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|error| !error.is_empty())
+                {
+                    card.error = error.to_string();
+                }
+                let blocked = run_state == "not_started"
+                    || card.output.starts_with("blocked:")
+                    || card.error.to_lowercase().contains("blocked");
+                card.status = if blocked {
+                    "blocked".to_string()
+                } else if !card.error.is_empty() || run_state == "failed" {
+                    "failed".to_string()
+                } else if run_state.is_empty() || run_state == "completed" {
+                    "completed".to_string()
+                } else {
+                    run_state.to_string()
+                };
+            }
+            _ => {}
+        }
+        card.active()
+    };
+    state.messages[index].streaming = active;
 }
 
 fn apply_extension_surface(state: &mut SessionState, surface: &EventwireExtensionSurface) {

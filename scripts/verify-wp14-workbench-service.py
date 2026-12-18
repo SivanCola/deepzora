@@ -830,6 +830,7 @@ def main() -> int:
             }
             page.wait_for_timeout(200)
             page.screenshot(path=str(screenshot_dir / "approval.png"))
+            body_after_approval = page.locator("body").inner_text()
 
             def sent_resolve_commands():
                 sent = [
@@ -913,6 +914,7 @@ def main() -> int:
             }
             page.wait_for_timeout(200)
             page.screenshot(path=str(screenshot_dir / "deny.png"))
+            body_after_deny = page.locator("body").inner_text()
 
             # Allow-session grants the shared Edit scope: the second write_file
             # in the same turn must run without another approval prompt.
@@ -1004,6 +1006,33 @@ def main() -> int:
             }
             page.wait_for_timeout(200)
             page.screenshot(path=str(screenshot_dir / "session-approval.png"))
+            body_after_session = page.locator("body").inner_text()
+            approval_tool_cards = body_after_approval.count("Tool write_file · completed")
+            deny_blocked_cards = body_after_deny.count("Tool write_file · blocked")
+            session_tool_cards = body_after_session.count("Tool write_file · completed")
+            checks["real_tool_cards_render_arguments_results_and_blocked_state"] = (
+                approval_tool_cards == 1
+                and "Args:" in body_after_approval
+                and "rust-approval.txt" in body_after_approval
+                and "wrote " in body_after_approval
+                and deny_blocked_cards == 1
+                and "Error: blocked by permission policy" in body_after_deny
+                and "the user declined" in body_after_deny
+                and session_tool_cards == 3
+                and "session-one.txt" in body_after_session
+                and "session-two.txt" in body_after_session
+            )
+            data["toolCards"] = {
+                "approvalCompletedCards": approval_tool_cards,
+                "approvalHasArgs": "Args:" in body_after_approval,
+                "approvalHasOutput": "wrote " in body_after_approval,
+                "denyBlockedCards": deny_blocked_cards,
+                "denyHasError": "Error: blocked by permission policy" in body_after_deny,
+                "denyHasBlockedOutput": "the user declined" in body_after_deny,
+                "sessionCompletedCards": session_tool_cards,
+                "sessionHasOne": "session-one.txt" in body_after_session,
+                "sessionHasTwo": "session-two.txt" in body_after_session,
+            }
 
             def sent_commands_now():
                 sent = [
