@@ -152,6 +152,8 @@ def main() -> int:
                 kind = "recover"
             elif "RETRY_PROMPT" in prompt:
                 kind = "retry"
+            elif "KEYBOARD_PROMPT" in prompt:
+                kind = "keyboard"
             elif "LIVE_PROMPT" in prompt:
                 kind = "live"
             else:
@@ -244,6 +246,7 @@ def main() -> int:
                     "session_done": "SESSION_DONE",
                     "recover": "RECOVER_REPLY",
                     "retry": "RETRY_REPLY",
+                    "keyboard": "KEYBOARD_REPLY",
                 }.get(kind, "SEEDED_REPLY")
                 delta_payload = {"content": content}
                 finish = "stop"
@@ -1452,6 +1455,68 @@ def main() -> int:
                 "providerErrorMessageVisible": "mock provider failure" in body_after_failure,
                 "retryReplyVisible": retry_reply_visible,
                 "providerRequests": failure_provider_requests[:6],
+            }
+
+            keyboard_prompt = "KEYBOARD_PROMPT submit with enter"
+            keyboard_box = page.get_by_role("textbox", name="Message").bounding_box()
+            keyboard_typed = False
+            keyboard_submitted = False
+            keyboard_reply_visible = False
+            if keyboard_box:
+                page.mouse.click(
+                    keyboard_box["x"] + keyboard_box["width"] / 2,
+                    keyboard_box["y"] + keyboard_box["height"] / 2,
+                )
+                page.keyboard.type(keyboard_prompt)
+                try:
+                    page.wait_for_function(
+                        "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Send'); return b && !b.disabled; }",
+                        timeout=10000,
+                        polling=100,
+                    )
+                    keyboard_typed = True
+                    page.keyboard.press("Enter")
+                    keyboard_submitted = True
+                    wait_text(page, "KEYBOARD_REPLY", timeout=30000)
+                    keyboard_reply_visible = True
+                except Exception:
+                    keyboard_reply_visible = False
+            body_after_keyboard = page.locator("body").inner_text()
+            keyboard_provider_requests = [
+                request
+                for request in seed_requests[seed_request_count:]
+                if request.get("kind") == "keyboard"
+            ]
+            keyboard_submit_commands = [
+                frame
+                for frame in sent_commands_now()
+                if frame.get("method") == "SubmitToTabWithID"
+                and isinstance(frame.get("args"), list)
+                and len(frame["args"]) >= 2
+                and keyboard_prompt in str(frame["args"][1])
+            ]
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "keyboard-submit.png"))
+            checks["keyboard_enter_submits_message"] = (
+                keyboard_box is not None
+                and keyboard_typed
+                and keyboard_submitted
+                and keyboard_reply_visible
+                and keyboard_prompt in body_after_keyboard
+                and "KEYBOARD_REPLY" in body_after_keyboard
+                and any(
+                    request.get("authorized") and request.get("kind") == "keyboard"
+                    for request in keyboard_provider_requests
+                )
+                and bool(keyboard_submit_commands)
+            )
+            data["keyboardSubmit"] = {
+                "typed": keyboard_typed,
+                "submitted": keyboard_submitted,
+                "replyVisible": keyboard_reply_visible,
+                "promptVisible": keyboard_prompt in body_after_keyboard,
+                "submitCommands": keyboard_submit_commands[:2],
+                "providerRequests": keyboard_provider_requests[:2],
             }
 
             notification_events = received_agent_events()
