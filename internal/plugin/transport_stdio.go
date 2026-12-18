@@ -242,7 +242,11 @@ func resolveStdioExecutable(ctx context.Context, s Spec, env []string) (string, 
 	// Unconditionally enrich PATH with the user's shell PATH so every
 	// subprocess—including wrapper scripts that invoke npx, uvx, etc.—
 	// inherits the expected tool locations even under a GUI launch.
-	env = enrichStdioShellPATH(ctx, env)
+	if s.BaseEnv != nil {
+		env = enrichStdioShellPATHFor(ctx, env)
+	} else {
+		env = enrichStdioShellPATH(ctx, env)
+	}
 
 	if hasPathSeparator(s.Command) {
 		exe := s.Command
@@ -304,6 +308,81 @@ func enrichStdioShellPATH(ctx context.Context, env []string) []string {
 		}
 	}
 	return env
+}
+
+// enrichStdioShellPATHFor is the per-spec variant of enrichStdioShellPATH: it
+// reads SHELL/PATH from the already-resolved instance environment instead of
+// the process environment and runs the login-shell probe with that environment.
+func enrichStdioShellPATHFor(ctx context.Context, env []string) []string {
+	currentPath, _ := envValue(env, "PATH")
+	shell, _ := envValue(env, "SHELL")
+	shell = strings.TrimSpace(shell)
+	if shell == "" {
+		shell = fallbackStdioShell()
+	} else if !hasPathSeparator(shell) {
+		if exe, ok := lookPathInEnv(shell, env); ok {
+			shell = exe
+		}
+	} else if !isExecutableFile(shell) {
+		shell = fallbackStdioShell()
+	}
+	if shell == "" || runtime.GOOS == "windows" {
+		return env
+	}
+	key := shell + "\x00" + currentPath
+	if cached, ok := stdioShellPATHForCache.Load(key); ok {
+		if shellPath := cached.(string); shellPath != "" {
+			if merged := mergePathLists(shellPath, currentPath); merged != currentPath {
+				env = setEnvValue(env, "PATH", merged)
+			}
+		}
+		return env
+	}
+	const marker = "__DEEPZORA_PATH__="
+	script := "printf '\\n" + marker + "%s\\n' \"$PATH\""
+	shellPath := ""
+	for _, args := range [][]string{
+		{"-l", "-i", "-c", script},
+		{"-l", "-c", script},
+		{"-c", script},
+	} {
+		out := runShellPATHCommandWithEnv(ctx, shell, args, env)
+		if path := parseShellPATH(out, marker); path != "" {
+			shellPath = path
+			break
+		}
+	}
+	if ctx.Err() == nil {
+		stdioShellPATHForCache.Store(key, shellPath)
+	}
+	if shellPath != "" {
+		if merged := mergePathLists(shellPath, currentPath); merged != currentPath {
+			env = setEnvValue(env, "PATH", merged)
+		}
+	}
+	return env
+}
+
+func fallbackStdioShell() string {
+	for _, shell := range []string{"/bin/zsh", "/bin/bash", "/bin/sh"} {
+		if isExecutableFile(shell) {
+			return shell
+		}
+	}
+	return ""
+}
+
+var stdioShellPATHForCache sync.Map
+
+func runShellPATHCommandWithEnv(parent context.Context, shell string, args, env []string) []byte {
+	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
+	defer cancel()
+	cmd := proc.CommandContext(ctx, shell, args...)
+	cmd.Env = append([]string(nil), env...)
+	prepareStdioShellPATHProbe(cmd)
+	cmd.Stdin = strings.NewReader("")
+	out, _ := cmd.CombinedOutput()
+	return out
 }
 
 func hasPathSeparator(s string) bool {

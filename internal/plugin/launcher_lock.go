@@ -212,7 +212,11 @@ func resolveNPMPackage(ctx context.Context, spec Spec, locator string) (string, 
 		return "", "", fmt.Errorf("unsupported npm package locator %q", locator)
 	}
 	env := mergeEnv(specProcessEnv(spec), spec.Env)
-	env = enrichStdioShellPATH(ctx, env)
+	if spec.BaseEnv != nil {
+		env = enrichStdioShellPATHFor(ctx, env)
+	} else {
+		env = enrichStdioShellPATH(ctx, env)
+	}
 	npm, ok := lookPathInEnv("npm", env)
 	if !ok {
 		return "", "", fmt.Errorf("npm is required to lock %q", locator)
@@ -332,7 +336,11 @@ func resolveGitLocator(ctx context.Context, spec Spec, locator string) (string, 
 		return commit, digestText(commit), nil
 	}
 	env := mergeEnv(specProcessEnv(spec), spec.Env)
-	env = enrichStdioShellPATH(ctx, env)
+	if spec.BaseEnv != nil {
+		env = enrichStdioShellPATHFor(ctx, env)
+	} else {
+		env = enrichStdioShellPATH(ctx, env)
+	}
 	git, ok := lookPathInEnv("git", env)
 	if !ok {
 		return "", "", fmt.Errorf("git is required to resolve %q", locator)
