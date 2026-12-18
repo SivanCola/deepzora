@@ -47,8 +47,27 @@ python3 scripts/refactor-baseline-web.py bin/deepzora --evidence docs/plans/deep
 
 复现脚本：[scripts/refactor-baseline-web.py](../../../../../scripts/refactor-baseline-web.py)（仅本地测试服务与占位凭据）。
 
+## 第三轮记录：S1 无 Git 资料目录（CLI 预设近似）
+
+记录时间：2026-12-18。命令：
+
+```sh
+python3 scripts/refactor-baseline-cli.py bin/deepzora --evidence docs/plans/deepzora-refactor/wp-01/evidence/cli-s1-docs
+```
+
+临时无 Git 资料目录含两份中文会议记录；用户预设 `docs-organizer`（`complete: true`，`tools: [ls, glob, grep, read_file, write_file]`）；本地流式模型夹具按固定序列调用 `read_file`×2 → `write_file` → 结束，CLI 以 `run --preset docs-organizer --events-jsonl` 执行（1.44 秒）。11 项断言全部通过：
+
+- 进程退出 0；`run_done.ok == true`，共 34 条 JSONL 事件、4 次模型请求、3 条 `tool_result`。
+- 模型收到的工具仅为 `read_file`、`write_file` 与元工具 `use_capability`，未暴露 bash/Git/终端等工具。
+- 实际工具调用为 `read_file`、`read_file`、`write_file`；生成的 `summary.md` 内容与预期一致（SHA-256 `92a32c0e…`）。
+- 两份源会议记录哈希不变，未创建 `.git`。
+
+产物在 `cli-s1-docs/`：`result.json`、`events.jsonl`、`model-requests.json`、`stdout.txt`、`stderr.txt`、`summary.md`。
+
+**限定说明**：这是用 CLI 预设限制可见工具的基线验证，不是 WP-05/09 的“安装并禁用编程模块”最终验收；模块级禁用、后台进程不启动、恢复旧编程会话关闭专用工具仍需在 WP-05/09 落地后重跑。
+
 ## 覆盖与缺口
 
-- 覆盖：S4 在 Web 面的允许、拒绝、取消三条路径——待审批时文件不变且重载不绕过；批准后真实改写；拒绝后文件保持原样且回合结束；取消后迟到输出不显示且会话可继续。另覆盖流式中途重载/服务重启后的会话恢复且不重放提交。
-- 未覆盖：S1 无 Git 资料目录/关闭编程模块；S2 长会话分页；S3 大差异；S5–S8；CLI/ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
+- 覆盖：S4 在 Web 面的允许、拒绝、取消三条路径——待审批时文件不变且重载不绕过；批准后真实改写；拒绝后文件保持原样且回合结束；取消后迟到输出不显示且会话可继续。另覆盖流式中途重载/服务重启后的会话恢复且不重放提交。S1 以 CLI 预设限制工具的方式覆盖无 Git 资料目录的读取→生成摘要流程（模块禁用验收待 WP-05/09）。
+- 未覆盖：S1 真正“安装并禁用编程模块”与旧会话恢复；S2 长会话分页；S3 大差异；S5–S8；ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
 - 证据为本地夹具输出；脚本创建的临时工作区不在本目录内。
