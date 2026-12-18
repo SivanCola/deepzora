@@ -222,6 +222,42 @@ mod tests {
     }
 
     #[test]
+    fn tab_focus_order_reaches_copy_stream_and_composer() {
+        let mut rt = runtime();
+        let pressed = |rt: &mut Runtime<State>, key: Key| {
+            rt.key(KeyEvent { key, mods: Mods::default() });
+            rt.frame(1.0 / 60.0);
+        };
+        let mut order: Vec<String> = Vec::new();
+        for _ in 0..12 {
+            pressed(&mut rt, Key::Tab);
+            if let Some(key) = rt.elements().into_iter().find(|e| e.focused).and_then(|e| e.key) {
+                if order.last().map(String::as_str) != Some(key.as_str()) {
+                    order.push(key);
+                }
+            }
+        }
+        let pos = |name: &str| order.iter().position(|key| key == name);
+        let copy = pos("copy-last").unwrap_or_else(|| panic!("copy-last missing from Tab order {order:?}"));
+        let stream = pos("stream-next").unwrap_or_else(|| panic!("stream-next missing from Tab order {order:?}"));
+        let composer = pos("composer").unwrap_or_else(|| panic!("composer missing from Tab order {order:?}"));
+        assert!(copy < stream && stream < composer, "unexpected Tab order {order:?}");
+
+        // Reach stream-next again through Tab and activate it with Enter.
+        for _ in 0..12 {
+            pressed(&mut rt, Key::Tab);
+            let focused = rt.elements().into_iter().find(|e| e.focused).and_then(|e| e.key);
+            if focused.as_deref() == Some("stream-next") {
+                break;
+            }
+        }
+        let focused = rt.elements().into_iter().find(|e| e.focused).and_then(|e| e.key);
+        assert_eq!(focused.as_deref(), Some("stream-next"));
+        pressed(&mut rt, Key::Enter);
+        assert_eq!(rt.state.streamed, 1);
+    }
+
+    #[test]
     fn chinese_ime_composition_commits_into_composer() {
         let mut rt = runtime();
         let (x, y) = rt.find("composer").expect("composer is present");

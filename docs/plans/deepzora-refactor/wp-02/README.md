@@ -33,7 +33,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 
 | 验证 | 命令 | 结果 |
 | --- | --- | --- |
-| 原生构建与单元测试 | `cd desktop-rust && cargo test -p deepzora-ui-probe` | **通过**：首次编译 2 分 34 秒；**7 个测试通过**——流式追加保留 Markdown 表格源码；发送按钮追加草稿并清空输入框；复制按钮把最后一条消息写入内存剪贴板；聚焦按钮后 Enter 触发流式追加（视图启用 `cx.press_on_return()`）；无障碍树包含中文按钮/角色标签与表格文本；连续 40 次流式追加全部保留在最后一条消息；中文 IME 预编辑不写入已提交文本，提交“会议”后发送得到该消息 |
+| 原生构建与单元测试 | `cd desktop-rust && cargo test -p deepzora-ui-probe` | **通过**：首次编译 2 分 34 秒；**8 个测试通过**——流式追加保留 Markdown 表格源码；发送按钮追加草稿并清空输入框；复制按钮把最后一条消息写入内存剪贴板；聚焦按钮后 Enter 触发流式追加（视图启用 `cx.press_on_return()`）；无障碍树包含中文按钮/角色标签与表格文本；连续 40 次流式追加全部保留在最后一条消息；中文 IME 预编辑不写入已提交文本，提交“会议”后发送得到该消息；真实 `Tab` 焦点顺序覆盖 `copy-last` → `stream-next` → `composer`，从 Tab 到达 `stream-next` 后 `Enter` 触发追加 |
 | 原生首屏渲染 | `cargo run -p deepzora-ui-probe -- --snap ../docs/plans/deepzora-refactor/wp-02/native-first-screen.png` | **通过**：headless 快照 [native-first-screen.png](native-first-screen.png)（1440×1520，2x，暗色主题）。可见中文标题/消息、Markdown 标题/列表/三列表格、输入框占位符与按钮。探针日志：gpu init 327.9 ms，首帧 358.42 ms（仅单帧探针数据，不作为性能验收） |
 | WASM 编译 | `cd desktop-rust && PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --dev --out ../docs/plans/deepzora-refactor/wp-02/web` | **通过**：`--dev` 构建耗时约 2 分 40 秒，产出静态目录（含 `index.html`、`app.js`、`app_bg.wasm`、字体、`snippets/`、`spell.*.wasm`） |
 | 浏览器加载 | 本地 `python3 -m http.server 8137` + Playwright 无头 Chromium（720×760，2x） | **通过（仅 Chromium 软件回退）**：HTTP 200；创建 `canvas[data-rune-canvas]` 与 CPU 画布；无 `pageerror`；控制台警告 WebGPU 适配器不可用后回退 CPU 渲染；无障碍镜像文本包含全部中文与表格内容。截图 [web-runtime.png](web-runtime.png)（浅色主题） |
@@ -57,12 +57,13 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 - 无障碍树：`Runtime::accessibility_json()` 包含“Deepzora · 通用助手”“复制最后一条”“追加流式片段”“项目”“状态”“说明”“两份会议记录”等中文标签与表格文本。
 - 连续追加：40 次流式追加均落入最后一条消息且保留原始 Markdown 表头；WASM 重建后在无头 Chromium 中再次加载通过（6 秒增量构建）。
 - 中文 IME：在原生 Runtime 中点击输入框聚焦，发送 `Ime::Preedit("hui yi")` 时已提交草稿仍为空，发送 `Ime::Commit("会议")` 后草稿为“会议”，点击发送得到消息“会议”。这是组件/运行层级验证，不是真实操作系统输入法。
+- Tab 焦点顺序：连续发送 `Key::Tab`，读取 `Runtime::elements()` 的 `focused` 元素，断言焦点顺序包含 `copy-last` → `stream-next` → `composer`；再次 Tab 到 `stream-next` 后按 Enter 使流式计数加 1。
 
 ## 未验证 / 尚未完成（WP-02 验收前必须补齐）
 
 1. **真实操作系统输入法（IME）**：组件层预编辑/提交流程已用 `Ime::Preedit`/`Ime::Commit` 验证；尚未在 macOS/Windows/Linux 用真实输入法验证候选词定位、光标区跟随与原生事件桥接。
 2. **跨块选区复制与系统剪贴板**：按钮复制与内存剪贴板已验证；Markdown 表格跨块拖选复制、浏览器/系统剪贴板权限与 HTML 复本未验证。
-3. **真实焦点顺序与读屏**：无障碍树文本与程序化聚焦 + Enter 激活已验证；未用真实 Tab 键遍历焦点顺序，也未用 VoiceOver/NVDA 实测读屏。
+3. **读屏器实测**：无障碍树文本、程序化聚焦 + Enter 激活、真实 `Tab` 焦点顺序（copy-last → stream-next → composer）已验证；尚未用 VoiceOver/NVDA 实测读屏播报与激活。
 4. **长会话滚动与性能**：40 次追加只验证数据保持与首屏布局；未测长会话滚动、边缘跟随、虚拟化、P95 输入/滚动延迟。
 5. **独立窗口 / 自定义面板**：内嵌网页面板的焦点、崩溃回收与用户接管尚未验证；探针未覆盖。
 6. **跨平台**：仅在 macOS ARM64 上原生构建与截图；Windows、Linux 原生构建/运行未验证。Web 仅验证无头 Chromium；Safari、Firefox、Edge 与真实 GPU/WebGL2 路径未验证。
