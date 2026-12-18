@@ -1,0 +1,5 @@
+{"jsonrpc":"2.0","id":"shell-1","result":{"protocolVersion":11,"contractDigest":"sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa","runtimeGeneration":"g1","runId":"","incidentId":"","diagnosticsEnabled":false}}
+{"jsonrpc":"2.0","method":"desktop/event","params":{"seq":1,"generation":"g1","name":"agent:event","args":[{"kind":"text","sessionId":"s1","text":"hello"}]}}
+{"jsonrpc":"2.0","id":"host-7","method":"host/window.show","params":{"reason":"user-open"}}
+{"jsonrpc":"2.0","id":"host-8","method":"host/dialog.openFile","params":{"title":"Pick docs","defaultDirectory":"/tmp","filters":[],"multiple":true}}
+{"jsonrpc":"2.0","id":"host-9","method":"host/tray.ensure","params":{"openTitle":"Open","openTooltip":"Open Deepzora","quitTitle":"Quit","quitTooltip":"Quit Deepzora","tooltip":"Deepzora"}}

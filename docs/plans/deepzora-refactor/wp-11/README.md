@@ -30,6 +30,11 @@
 - 插件页、通知中心、更新器、托盘与崩溃恢复入口已接入 Rune 工作台：插件权限/启停请求、更新检查/安装请求、通知未读计数/单条忽略/全部已读、托盘显隐、崩溃恢复提示与恢复/丢弃动作。
 - 6 项 Rune Runtime 交互测试通过（`cargo test -p deepzora-workbench-ui`）：审批三分支、会话切换草稿隔离、发送清空草稿、面板 Apply 使用声明动作、差异/终端/设置路径交互、插件/更新/通知/托盘/崩溃恢复路径交互。
 
+- 新增 `desktop-rust/host-client` crate（`deepzora-host-client`）：
+  - 生成契约驱动的 hello 请求参数、握手结果校验（protocolVersion/contractDigest 不一致拒绝）。
+  - NDJSON 宿主帧解析：`desktop/event` 顺序校验与事件录制、`host/*` 反向请求排队（保留 id/method/params）、响应/错误帧记录。
+  - 录制帧回放 fixture `tests/fixtures/host_frames.jsonl` 覆盖 hello 结果、desktop/event、host/window.show、host/dialog.openFile、host/tray.ensure；2 项测试通过。
+
 ## 未完成（WP-11 验收前必须补齐）
 
 - Rune 桌面工作台 UI 尚未按使用路径迁移：会话/草稿/审批、Markdown/差异/终端/设置、插件页/托盘/通知/更新/崩溃恢复/内嵌浏览器。

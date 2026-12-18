@@ -21,6 +21,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "deepzora-host-client"
+version = "0.0.0"
+dependencies = [
+ "deepzora-host-contract",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "deepzora-host-contract"
 version = "0.0.0"
 dependencies = [
