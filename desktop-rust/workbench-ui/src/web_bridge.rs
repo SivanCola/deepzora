@@ -1,9 +1,10 @@
 use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
-    WebClient, WebFrame, WebReady, parse_frame, parse_session_history, parse_session_list,
-    parse_workspace_snapshot, validate_ready,
+    WebClient, WebFrame, WebReady, parse_frame, parse_runtime_target, parse_session_history,
+    parse_session_list, parse_workspace_snapshot, validate_ready,
 };
+use deepzora_host_contract::EventwireEvent;
 use deepzora_workbench_state::{Message, MessageRole};
 use rune::AppHandle;
 use serde_json::{Value, json};
@@ -17,6 +18,8 @@ const keyName = "deepzora-web-socket-key";
 let socket = null;
 let failed = false;
 let timer = null;
+let activeTabId = null;
+let nextTurnRequestId = 1000;
 
 export function webStart(onFrame, onClose, onError) {
   let token = null;
@@ -25,6 +28,7 @@ export function webStart(onFrame, onClose, onError) {
     if (token) history.replaceState(null, "", window.location.pathname + window.location.search);
   } catch {}
   failed = false;
+  activeTabId = null;
   if (timer !== null) { clearTimeout(timer); timer = null; }
 
   const finishError = (message) => {
@@ -77,6 +81,23 @@ export function webSend(payload) {
   try { socket.send(payload); return true; } catch { return false; }
 }
 
+export function webSetActiveTab(tabId) {
+  activeTabId = typeof tabId === "string" && tabId ? tabId : null;
+}
+
+export function webSubmitMessage(input) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return false;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "SubmitToTabWithID",
+      args: [activeTabId, String(input), `rust-web-${id}`],
+    }));
+    return true;
+  } catch { return false; }
+}
+
 export function webClose() {
   if (socket) { try { socket.close(); } catch {} }
 }
@@ -94,6 +115,10 @@ extern "C" {
     );
     #[wasm_bindgen(js_name = webSend)]
     fn js_send(payload: &str) -> bool;
+    #[wasm_bindgen(js_name = webSetActiveTab)]
+    fn js_set_active_tab(tab_id: &str);
+    #[wasm_bindgen(js_name = webSubmitMessage)]
+    fn js_submit_message(input: &str) -> bool;
     #[wasm_bindgen(js_name = webClose)]
     fn js_close();
     #[wasm_bindgen(js_name = webReload)]
@@ -111,6 +136,26 @@ fn close_message(code: i32) -> String {
 fn fail(state: &mut UiState, message: String) {
     state.status = "Web connection error".to_string();
     state.service = ServiceConnection::Failed(message);
+}
+
+fn apply_agent_event(state: &mut UiState, payload: &Value) {
+    let mut value = payload.clone();
+    let missing_session = value
+        .get("sessionId")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .unwrap_or("")
+        .is_empty();
+    if missing_session {
+        if let Some(active) = state.workbench.active_session().map(str::to_string) {
+            if let Some(object) = value.as_object_mut() {
+                object.insert("sessionId".to_string(), Value::String(active));
+            }
+        }
+    }
+    if let Ok(event) = serde_json::from_value::<EventwireEvent>(value) {
+        state.workbench.apply_event(&event);
+    }
 }
 
 fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) {
@@ -248,46 +293,83 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
-        WebFrame::Reply { id: 4, result } => match result {
-            Ok(value) => match parse_session_history(&value) {
-                Ok(entries) => {
-                    if let Some(session_id) = state.workbench.active_session().map(str::to_string) {
-                        let messages = entries
-                            .into_iter()
-                            .enumerate()
-                            .filter_map(|(index, entry)| {
-                                let text = entry.content.trim().to_string();
-                                if text.is_empty() {
-                                    return None;
-                                }
-                                let role = match entry.role.as_str() {
-                                    "user" => MessageRole::User,
-                                    "assistant" => MessageRole::Assistant,
-                                    _ => MessageRole::Notice,
-                                };
-                                Some(Message {
-                                    id: format!("h-{index}"),
-                                    role,
-                                    text,
-                                    reasoning: entry.reasoning,
-                                    tool: None,
-                                    streaming: false,
+        WebFrame::Reply { id: 4, result } => {
+            match result {
+                Ok(value) => match parse_session_history(&value) {
+                    Ok(entries) => {
+                        if let Some(session_id) = state.workbench.active_session().map(str::to_string) {
+                            let messages = entries
+                                .into_iter()
+                                .enumerate()
+                                .filter_map(|(index, entry)| {
+                                    let text = entry.content.trim().to_string();
+                                    if text.is_empty() {
+                                        return None;
+                                    }
+                                    let role = match entry.role.as_str() {
+                                        "user" => MessageRole::User,
+                                        "assistant" => MessageRole::Assistant,
+                                        _ => MessageRole::Notice,
+                                    };
+                                    Some(Message {
+                                        id: format!("h-{index}"),
+                                        role,
+                                        text,
+                                        reasoning: entry.reasoning,
+                                        tool: None,
+                                        streaming: false,
+                                    })
                                 })
-                            })
-                            .collect();
-                        state.workbench.replace_messages(&session_id, messages);
+                                .collect();
+                            state.workbench.replace_messages(&session_id, messages);
+                        }
+                    }
+                    Err(error) => state.workspace_summary = format!("History unavailable: {error}"),
+                },
+                Err(error) => {
+                    state.workspace_summary = format!("History unavailable: {}", error.message);
+                }
+            }
+            let next = client
+                .lock()
+                .ok()
+                .and_then(|mut client| client.command_text("GetRuntimeStateSnapshot", &[]).ok());
+            if let Some(payload) = next {
+                let _ = js_send(&payload);
+            }
+        }
+        WebFrame::Reply { id: 5, result } => match result {
+            Ok(value) => {
+                let preferred = state.workbench.active_session().map(str::to_string);
+                match parse_runtime_target(&value, preferred.as_deref()) {
+                    Ok(Some(target)) => {
+                        js_set_active_tab(&target.tab_id);
+                        if preferred.is_none() && !target.session_id.is_empty() {
+                            state.workbench.select_session(&target.session_id);
+                        }
+                    }
+                    Ok(None) => js_set_active_tab(""),
+                    Err(error) => {
+                        state.workspace_summary = format!("Runtime target unavailable: {error}");
                     }
                 }
-                Err(error) => state.workspace_summary = format!("History unavailable: {error}"),
-            },
+            }
             Err(error) => {
-                state.workspace_summary = format!("History unavailable: {}", error.message);
+                js_set_active_tab("");
+                state.workspace_summary = format!("Runtime target unavailable: {}", error.message);
             }
         },
         WebFrame::Reply { result: Err(error), .. } => {
             state.workspace_summary = format!("Service data unavailable: {}", error.message);
         }
-        WebFrame::Event { .. } | WebFrame::Reply { .. } | WebFrame::Other => {}
+        WebFrame::Event { event, args } => {
+            if event == "agent:event" {
+                if let Some(payload) = args.first() {
+                    apply_agent_event(state, payload);
+                }
+            }
+        }
+        WebFrame::Reply { .. } | WebFrame::Other => {}
     }
 }
 
@@ -339,6 +421,10 @@ pub fn start(handle: AppHandle<UiState>) {
     on_frame.forget();
     on_close.forget();
     on_error.forget();
+}
+
+pub fn submit_message(input: &str) -> bool {
+    js_submit_message(input)
 }
 
 pub fn reload_page() {

@@ -246,6 +246,58 @@ pub fn parse_session_history(value: &Value) -> Result<Vec<HistoryEntry>, String>
     Ok(entries)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuntimeTarget {
+    pub tab_id: String,
+    pub session_id: String,
+}
+
+/// Select the open runtime tab for a preferred session, falling back to the
+/// first open tab when the preferred session is not bound.
+pub fn parse_runtime_target(
+    value: &Value,
+    preferred_session: Option<&str>,
+) -> Result<Option<RuntimeTarget>, String> {
+    let sessions = value
+        .get("sessions")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "runtime state missing sessions".to_string())?;
+    let preferred = preferred_session.map(str::trim).unwrap_or("");
+    let mut fallback = None;
+    for session in sessions {
+        if session.get("open").and_then(Value::as_bool) != Some(true) {
+            continue;
+        }
+        let Some(tab_id) = session
+            .get("tabId")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|tab_id| !tab_id.is_empty())
+        else {
+            continue;
+        };
+        let session_id = session
+            .get("sessionId")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string();
+        if !preferred.is_empty() && session_id == preferred {
+            return Ok(Some(RuntimeTarget {
+                tab_id: tab_id.to_string(),
+                session_id,
+            }));
+        }
+        if fallback.is_none() {
+            fallback = Some(RuntimeTarget {
+                tab_id: tab_id.to_string(),
+                session_id,
+            });
+        }
+    }
+    Ok(fallback)
+}
+
 #[derive(Debug, Default, Clone)]
 pub struct WebClient {
     next_id: u64,
@@ -450,6 +502,36 @@ mod tests {
         );
         assert!(parse_workspace_snapshot(&json!({})).is_err());
         assert!(parse_session_list(&json!({})).is_err());
+    }
+
+    #[test]
+    fn parses_open_runtime_target_by_preferred_session_or_fallback() {
+        let value = json!({
+            "sessions": [
+                {"tabId": "tab-closed", "sessionId": "s-closed", "open": false},
+                {"tabId": "tab-1", "sessionId": "s-1", "open": true},
+                {"tabId": "tab-2", "sessionId": "s-2", "open": true}
+            ]
+        });
+        assert_eq!(
+            parse_runtime_target(&value, Some("s-2")).unwrap(),
+            Some(RuntimeTarget {
+                tab_id: "tab-2".to_string(),
+                session_id: "s-2".to_string(),
+            })
+        );
+        assert_eq!(
+            parse_runtime_target(&value, Some("missing")).unwrap(),
+            Some(RuntimeTarget {
+                tab_id: "tab-1".to_string(),
+                session_id: "s-1".to_string(),
+            })
+        );
+        assert_eq!(
+            parse_runtime_target(&json!({"sessions": []}), None).unwrap(),
+            None
+        );
+        assert!(parse_runtime_target(&json!({}), None).is_err());
     }
 
     #[test]

@@ -309,6 +309,14 @@ impl UiState {
         };
         self.workbench.set_draft(&session, &self.composer.text);
         if let Some(text) = self.workbench.submit_draft(&session) {
+            #[cfg(target_arch = "wasm32")]
+            if !matches!(self.service, ServiceConnection::Local)
+                && !web_bridge::submit_message(&text)
+            {
+                self.workbench.restore_draft(&session, &text);
+                self.status = "Message not sent: Web service target unavailable".into();
+                return;
+            }
             self.composer.clear();
             self.status = format!("Queued for {session}");
             self.submitted.push(text);

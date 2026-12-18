@@ -84,17 +84,27 @@ def main() -> int:
                 payload = json.loads(raw or b"{}")
             except Exception:
                 payload = {}
+            prompt = ""
+            messages = payload.get("messages") if isinstance(payload, dict) else None
+            if isinstance(messages, list):
+                for message in reversed(messages):
+                    if isinstance(message, dict) and message.get("role") == "user":
+                        content = message.get("content")
+                        prompt = content if isinstance(content, str) else json.dumps(content)
+                        break
+            reply = "LIVE_REPLY" if "LIVE_PROMPT" in prompt else "SEEDED_REPLY"
             seed_requests.append(
                 {
                     "path": self.path,
                     "authorized": self.headers.get("Authorization") == f"Bearer {model_secret}",
-                    "model": payload.get("model", ""),
+                    "model": payload.get("model", "") if isinstance(payload, dict) else "",
+                    "kind": "live" if reply == "LIVE_REPLY" else "seed",
                 }
             )
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()
-            delta = json.dumps({"choices": [{"index": 0, "delta": {"content": "SEEDED_REPLY"}, "finish_reason": None}]})
+            delta = json.dumps({"choices": [{"index": 0, "delta": {"content": reply}, "finish_reason": None}]})
             done = json.dumps({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]})
             self.wfile.write(("data: " + delta + "\n\n").encode())
             self.wfile.write(("data: " + done + "\n\n").encode())
@@ -204,6 +214,7 @@ def main() -> int:
         from playwright.sync_api import sync_playwright
         seed_turn_ok = False
         seed_exit = None
+        seed_request_count = 0
         seed_url, _, _, _ = start_service(
             [str(binary), "web", "--no-open", "--dir", str(workspace)]
         )
@@ -235,6 +246,7 @@ def main() -> int:
             )
             seed_browser.close()
         seed_exit = stop_service()
+        seed_request_count = len(seed_requests)
         access_url, token, process, logs = start_service()
         base_origin = access_url.split("/#", 1)[0]
 
@@ -367,8 +379,8 @@ def main() -> int:
                     "seedTurn": {
                         "created": seed_turn_ok,
                         "serviceExit": seed_exit,
-                        "providerRequestCount": len(seed_requests),
-                        "providerRequests": seed_requests[:4],
+                        "providerRequestCount": seed_request_count,
+                        "providerRequests": seed_requests[:seed_request_count][:4],
                     },
                     "historyMessageCount": (
                         len(history_replies[0]["value"].get("messages", []))
@@ -413,6 +425,52 @@ def main() -> int:
                 }
             )
 
+            # Drive the real Rune composer through its accessibility mirror:
+            # submit a new turn and wait for the streamed agent:event reply.
+            live_box = page.get_by_role("textbox", name="Message").bounding_box()
+            live_submitted = False
+            live_reply_visible = False
+            if live_box:
+                page.mouse.click(
+                    live_box["x"] + live_box["width"] / 2,
+                    live_box["y"] + live_box["height"] / 2,
+                )
+                page.keyboard.type("LIVE_PROMPT hello live streaming")
+                page.wait_for_function(
+                    "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Send'); return b && !b.disabled; }",
+                    timeout=10000,
+                )
+                send_box = page.get_by_role("button", name="Send").bounding_box()
+                if send_box:
+                    page.mouse.click(
+                        send_box["x"] + send_box["width"] / 2,
+                        send_box["y"] + send_box["height"] / 2,
+                    )
+                    live_submitted = True
+                    try:
+                        wait_text(page, "LIVE_REPLY", timeout=30000)
+                        live_reply_visible = True
+                    except Exception:
+                        live_reply_visible = False
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "live-turn.png"))
+            body_after_live = page.locator("body").inner_text()
+            live_requests = seed_requests[seed_request_count:]
+            checks["real_message_submit_streams_reply"] = (
+                live_submitted
+                and live_reply_visible
+                and any(
+                    request.get("kind") == "live" and request.get("authorized")
+                    for request in live_requests
+                )
+                and "LIVE_REPLY" in body_after_live
+            )
+            data["liveTurn"] = {
+                "submitted": live_submitted,
+                "replyVisible": live_reply_visible,
+                "providerRequests": live_requests[:4],
+            }
+
             # A second page takes over the single command socket; reloading the
             # first page reconnects from its existing cookie + session key.
             page2 = context.new_page()
@@ -431,6 +489,9 @@ def main() -> int:
                 "Connected · Deepzora" in second_body
                 and "only one page can control this workspace" in first_after_takeover
                 and "Connected · Deepzora" in first_after_reload
+            )
+            checks["live_turn_persisted_after_reload"] = (
+                "LIVE_PROMPT" in first_after_reload and "LIVE_REPLY" in first_after_reload
             )
             data["singlePageControl"] = {
                 "secondConnectedFirstDisconnected": "only one page can control this workspace" in first_after_takeover,
