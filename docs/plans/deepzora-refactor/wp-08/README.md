@@ -47,7 +47,7 @@
   - `InstallOfficialPlugin(source, id, planId, version, replace, disabled)`：按 preview planId 应用，更新 extension generation/skill cache 并触发现有 rebuild/deferred rebuild warning 流程。
   - `desktopPluginCenter` 在非 dev 版本时把构建版本写入 `HostEnvironment.EngineVersion`。
 - 前端 `PluginMarket` 新增官方插件中心面板：索引/离线目录发现列表、平台/摘要/依赖展示、制品 ID/版本约束/替换/停用表单，预览计划动作与安装按钮；安装成功后刷新插件列表。同步 `bridgeBindings`、mock capabilities 与中英文 i18n 键。
-- 验证：`TestCenterDiscoverListsVerifiedDescriptors`、`TestOpenRepositoryAndHTTPDiscovery` 通过；`go test ./desktop -run 'TestHostContractGeneratedFilesAreCurrent|TestHostCommandOwners'` 通过；`cd desktop/frontend && npx tsc --noEmit` 通过；`npx tsx src/__tests__/plugin-settings-actions.test.tsx` 通过。
+- 验证：`TestCenterDiscoverListsVerifiedDescriptors`、`TestOpenRepositoryAndHTTPDiscovery` 通过；`TestDesktopOfficialPluginDiscoverPlanInstall` 覆盖桌面 App 端到端离线签名仓库发现→预览（不写盘）→按 planId 安装→pluginpkg 状态与错误 planId 拒绝；`go test ./desktop -run 'TestHostContractGeneratedFilesAreCurrent|TestHostCommandOwners|TestDesktopOfficialPluginDiscoverPlanInstall'` 通过；`cd desktop/frontend && npx tsc --noEmit` 通过；`npx tsx src/__tests__/plugin-settings-actions.test.tsx` 通过。
 
 ## 未完成 / 限制
 
