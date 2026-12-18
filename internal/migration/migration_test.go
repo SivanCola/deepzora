@@ -254,6 +254,44 @@ func TestDiskFullDuringStagingRemovesStagingAndResumes(t *testing.T) {
 	}
 }
 
+func TestConcurrentMigrationFailsWhileWorkLockHeld(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(work, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	release, err := filelock.Acquire(context.Background(), filepath.Join(work, "migration.lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lockedCtx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
+	defer cancel()
+	if _, err := m.Run(lockedCtx); err == nil {
+		release()
+		t.Fatal("concurrent migration ignored the held work lock")
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		release()
+		t.Fatal("blocked migration created target data")
+	}
+	if _, err := os.Stat(filepath.Join(work, "manifest.json")); !os.IsNotExist(err) {
+		release()
+		t.Fatal("blocked migration wrote manifest")
+	}
+	release()
+	manifest, err := m.Run(context.Background())
+	if err != nil {
+		t.Fatalf("migration after lock release: %v", err)
+	}
+	if manifest.Stage != StageCompleted {
+		t.Fatalf("stage after lock release = %q", manifest.Stage)
+	}
+}
+
 func TestRollbackPreservesNewDataAndWritesLegacyCompatibleCopy(t *testing.T) {
 	source := seedLegacySource(t)
 	target, work := migrationDirs(t, source)

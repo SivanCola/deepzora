@@ -16,7 +16,7 @@
 
 ## 验证结果（2026-12-18，macOS arm64）
 
-- `go test ./internal/migration -count=1 -v` 7 项测试通过：plan/run 与原样复制、旧写者锁拒绝、不可读凭据失败关闭、rename 后中断恢复、takeover 前中断恢复、staging 复制期间磁盘满注入后清理并可重试完成、回退保存新数据与兼容副本。
+- `go test ./internal/migration -count=1 -v` 8 项测试通过：plan/run 与原样复制、旧写者锁拒绝、不可读凭据失败关闭、rename 后中断恢复、takeover 前中断恢复、staging 复制期间磁盘满注入后清理并可重试完成、工作目录迁移锁被占用时拒绝并发写且无目标/manifest 副作用、回退保存新数据与兼容副本。
 - `python3 scripts/verify-wp12-migration.py` 7 项检查全部通过（证据见 `evidence/migration/`）：
   - plan 不写工作目录且识别团队/渠道/定时任务/浏览器/插件/待审批；
   - after-rename 注入故障后 resume 到 completed；
@@ -28,6 +28,6 @@
 ## 未完成 / 限制
 
 - 尚未接入真实旧 Electron 版/发布版数据目录的升级流程，也未接入桌面启动时的无感升级编排；当前验证以样例数据根和 CLI 演练为主。
-- 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过锁、故障注入与 staging 复制期间磁盘满模拟覆盖关键步骤（模拟失败不产生目标/manifest/staging、源不变且重试完成）。
+- 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging 复制期间磁盘满模拟覆盖关键步骤（模拟失败不产生目标/manifest/staging、源不变且重试完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。
