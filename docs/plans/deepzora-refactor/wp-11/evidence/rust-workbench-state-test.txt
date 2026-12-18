@@ -1,0 +1,28 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (target/debug/deps/deepzora_workbench_state-e57b9e1e86bab070)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/history.rs (target/debug/deps/history-d470a62922634f1c)
+
+running 2 tests
+test baseline_window_keeps_three_pages_of_32_and_stops_following_on_small_scroll ... ok
+test bidirectional_paging_loads_newer_page_and_recycles_older_pages ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/deps/replay-1576c51b168a14e0)
+
+running 1 test
+test event_replay_keeps_sessions_drafts_approvals_and_panels_isolated ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests deepzora_workbench_state
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

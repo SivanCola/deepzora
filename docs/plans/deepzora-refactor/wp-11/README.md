@@ -19,6 +19,11 @@
 - `cd desktop-rust && CARGO_NET_OFFLINE=true cargo test -p deepzora-host-contract` 通过（3 passed）。
 - 证据：`evidence/desktop-contract-test.txt`、`evidence/rust-contract-test.txt`。
 
+- 新增 `desktop-rust/workbench` crate（`deepzora-workbench-state`）：
+  - 以生成的 Rust 契约类型回放 `EventwireEvent`：按会话隔离消息、流式文本合并、审批请求与 `Decision` 意图、扩展面板代际拒绝与分组状态、草稿保存/提交/恢复、选中项与过期序号事件丢弃。
+  - 实现 3 页×32 条驻留上限的 `HistoryWindow`：小幅上滑停止跟随、向前翻页保持阅读锚点、向后翻页回收旧页、回到尾部恢复跟随。
+  - `cargo test -p deepzora-workbench-state` 通过 3 项集成测试（`tests/replay.rs`、`tests/history.rs`）。
+
 ## 未完成（WP-11 验收前必须补齐）
 
 - Rune 桌面工作台 UI 尚未按使用路径迁移：会话/草稿/审批、Markdown/差异/终端/设置、插件页/托盘/通知/更新/崩溃恢复/内嵌浏览器。

@@ -1,0 +1,329 @@
+//! Pure Rust display state reduced from recorded host events. Go remains the
+//! owner of credentials, approval decisions and write results; this layer only
+//! keeps input drafts, selection and re-playable presentation state.
+use deepzora_host_contract::{
+    EventwireApproval, EventwireEvent, EventwireExtensionPanel, EventwireExtensionSurface,
+};
+use std::collections::BTreeMap;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MessageRole {
+    User,
+    Assistant,
+    Notice,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Message {
+    pub id: String,
+    pub role: MessageRole,
+    pub text: String,
+    pub reasoning: String,
+    pub tool: Option<String>,
+    pub streaming: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ApprovalView {
+    pub id: String,
+    pub tool: String,
+    pub subject: String,
+    pub reason: Option<String>,
+    pub fresh: bool,
+}
+
+impl From<&EventwireApproval> for ApprovalView {
+    fn from(value: &EventwireApproval) -> Self {
+        Self {
+            id: value.id.clone(),
+            tool: value.tool.clone(),
+            subject: value.subject.clone(),
+            reason: value.reason.clone(),
+            fresh: value.fresh.unwrap_or(false),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Decision {
+    AllowOnce,
+    AllowSession,
+    Deny,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ExtensionPanelState {
+    pub plugin_id: String,
+    pub surface_id: String,
+    pub generation: i64,
+    pub panel: EventwireExtensionPanel,
+    pub assignments: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct SessionState {
+    pub id: String,
+    pub title: String,
+    pub messages: Vec<Message>,
+    pub pending_approval: Option<ApprovalView>,
+    pub panels: BTreeMap<String, ExtensionPanelState>,
+    pub running: bool,
+    pub last_sequence: i64,
+}
+
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct WorkbenchState {
+    sessions: Vec<String>,
+    by_id: BTreeMap<String, SessionState>,
+    drafts: BTreeMap<String, String>,
+    active: Option<String>,
+    pub selected_items: BTreeMap<String, Vec<String>>,
+}
+
+impl WorkbenchState {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn session_order(&self) -> &[String] {
+        &self.sessions
+    }
+
+    pub fn ensure_session(&mut self, id: &str) -> &mut SessionState {
+        if !self.by_id.contains_key(id) {
+            self.sessions.push(id.to_string());
+            self.by_id.insert(
+                id.to_string(),
+                SessionState {
+                    id: id.to_string(),
+                    ..SessionState::default()
+                },
+            );
+            if self.active.is_none() {
+                self.active = Some(id.to_string());
+            }
+        }
+        self.by_id.get_mut(id).expect("session inserted")
+    }
+
+    pub fn select_session(&mut self, id: &str) {
+        self.ensure_session(id);
+        self.active = Some(id.to_string());
+    }
+
+    pub fn active_session(&self) -> Option<&str> {
+        self.active.as_deref()
+    }
+
+    pub fn session(&self, id: &str) -> Option<&SessionState> {
+        self.by_id.get(id)
+    }
+
+    pub fn session_mut(&mut self, id: &str) -> Option<&mut SessionState> {
+        self.by_id.get_mut(id)
+    }
+
+    pub fn draft(&self, id: &str) -> &str {
+        self.drafts.get(id).map(String::as_str).unwrap_or("")
+    }
+
+    pub fn set_draft(&mut self, id: &str, text: &str) {
+        self.ensure_session(id);
+        self.drafts.insert(id.to_string(), text.to_string());
+    }
+
+    /// Submit only clears the shell draft; the host remains the write/accept
+    /// authority and a rejection/recovery event can restore the draft.
+    pub fn submit_draft(&mut self, id: &str) -> Option<String> {
+        let draft = self.drafts.remove(id)?;
+        if draft.trim().is_empty() {
+            return None;
+        }
+        self.ensure_session(id);
+        Some(draft)
+    }
+
+    pub fn restore_draft(&mut self, id: &str, text: &str) {
+        self.ensure_session(id);
+        self.drafts.insert(id.to_string(), text.to_string());
+    }
+
+    pub fn set_selection(&mut self, session: &str, items: Vec<String>) {
+        self.selected_items.insert(session.to_string(), items);
+    }
+
+    pub fn selection(&self, session: &str) -> &[String] {
+        self.selected_items
+            .get(session)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    /// Record the shell's approval intent and clear the pending prompt. The
+    /// host's accepted/rejected result still arrives as an event.
+    pub fn decide_approval(
+        &mut self,
+        session: &str,
+        id: &str,
+        decision: Decision,
+    ) -> Option<Decision> {
+        let state = self.by_id.get_mut(session)?;
+        let pending = state.pending_approval.as_ref()?;
+        if pending.id != id {
+            return None;
+        }
+        state.pending_approval = None;
+        Some(decision)
+    }
+
+    pub fn apply_event(&mut self, event: &EventwireEvent) {
+        let session_id = event.session_id.clone().unwrap_or_default();
+        if session_id.is_empty() {
+            return;
+        }
+        let state = self.ensure_session(&session_id).clone();
+        // Ignore late/replayed events from an older sequence in the same session.
+        if let Some(seq) = event.seq {
+            if seq < state.last_sequence {
+                return;
+            }
+        }
+        let state = self.ensure_session(&session_id);
+        if let Some(seq) = event.seq {
+            state.last_sequence = state.last_sequence.max(seq);
+        }
+        match event.kind.as_str() {
+            "user_message" => {
+                if let Some(text) = &event.text {
+                    let id = event
+                        .message_id
+                        .clone()
+                        .unwrap_or_else(|| format!("u-{}", state.messages.len()));
+                    if !state.messages.iter().any(|m| m.id == id) {
+                        state.messages.push(Message {
+                            id,
+                            role: MessageRole::User,
+                            text: text.clone(),
+                            reasoning: String::new(),
+                            tool: None,
+                            streaming: false,
+                        });
+                    }
+                }
+            }
+            "text" => {
+                if let Some(text) = &event.text {
+                    match state.messages.last_mut() {
+                        Some(last) if last.role == MessageRole::Assistant && last.streaming => {
+                            last.text.push_str(text);
+                        }
+                        _ => state.messages.push(Message {
+                            id: format!("a-{}", state.messages.len()),
+                            role: MessageRole::Assistant,
+                            text: text.clone(),
+                            reasoning: String::new(),
+                            tool: None,
+                            streaming: true,
+                        }),
+                    }
+                }
+            }
+            "reasoning" => {
+                if let Some(reasoning) = &event.reasoning {
+                    if let Some(last) = state
+                        .messages
+                        .last_mut()
+                        .filter(|m| m.role == MessageRole::Assistant)
+                    {
+                        last.reasoning.push_str(reasoning);
+                    }
+                }
+            }
+            "tool_started" | "tool_result" => {
+                if let Some(tool) = &event.tool {
+                    state.messages.push(Message {
+                        id: format!("t-{}", tool.id.clone().unwrap_or_else(|| tool.name.clone())),
+                        role: MessageRole::Notice,
+                        text: format!("tool {}", tool.name),
+                        reasoning: String::new(),
+                        tool: Some(tool.name.clone()),
+                        streaming: false,
+                    });
+                }
+            }
+            "approval_request" => {
+                if let Some(approval) = &event.approval {
+                    state.pending_approval = Some(ApprovalView::from(approval));
+                    state.running = true;
+                }
+            }
+            "prompt_answered" => {
+                if let Some(id) = &event.prompt_id {
+                    if state.pending_approval.as_ref().is_some_and(|a| &a.id == id) {
+                        state.pending_approval = None;
+                    }
+                }
+            }
+            "notice" => {
+                if let Some(text) = &event.text {
+                    state.messages.push(Message {
+                        id: format!("n-{}", state.messages.len()),
+                        role: MessageRole::Notice,
+                        text: text.clone(),
+                        reasoning: String::new(),
+                        tool: None,
+                        streaming: false,
+                    });
+                }
+            }
+            "extension_surface" | "extension_status" => {
+                if let Some(extension) = &event.extension {
+                    apply_extension_surface(state, extension);
+                }
+            }
+            "turn_done" => {
+                state.running = false;
+                for message in state.messages.iter_mut().rev() {
+                    if message.role == MessageRole::Assistant && message.streaming {
+                        message.streaming = false;
+                        break;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn apply_extension_surface(state: &mut SessionState, surface: &EventwireExtensionSurface) {
+    let key = format!("{}:{}", surface.plugin_id, surface.surface_id);
+    if let Some(generation) = surface.generation {
+        if state
+            .panels
+            .get(&key)
+            .is_some_and(|existing| generation < existing.generation)
+        {
+            return;
+        }
+    }
+    if let Some(panel) = &surface.panel {
+        let generation = surface.generation.unwrap_or(0);
+        let assignments = panel
+            .items
+            .iter()
+            .map(|item| (item.id.clone(), item.bucket.clone().unwrap_or_default()))
+            .collect();
+        state.panels.insert(
+            key,
+            ExtensionPanelState {
+                plugin_id: surface.plugin_id.clone(),
+                surface_id: surface.surface_id.clone(),
+                generation,
+                panel: panel.clone(),
+                assignments,
+            },
+        );
+    } else {
+        state.panels.remove(&key);
+    }
+}

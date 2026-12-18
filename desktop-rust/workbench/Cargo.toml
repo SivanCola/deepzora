@@ -1,0 +1,9 @@
+[package]
+name = "deepzora-workbench-state"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+deepzora-host-contract = { path = "../contract" }
+serde_json = "1"
