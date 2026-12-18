@@ -1,5 +1,4 @@
-   Compiling deepzora-host-contract v0.0.0 (/Users/work/Desktop/deepzora/desktop-rust/contract)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.62s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
      Running unittests src/lib.rs (target/debug/deps/deepzora_host_contract-234aaf41b56c92fb)
 
 running 3 tests

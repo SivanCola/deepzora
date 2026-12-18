@@ -22,18 +22,19 @@
 - 新增 `desktop-rust/workbench` crate（`deepzora-workbench-state`）：
   - 以生成的 Rust 契约类型回放 `EventwireEvent`：按会话隔离消息、流式文本合并、审批请求与 `Decision` 意图、扩展面板代际拒绝与分组状态、草稿保存/提交/恢复、选中项与过期序号事件丢弃。
   - 实现 3 页×32 条驻留上限的 `HistoryWindow`：小幅上滑停止跟随、向前翻页保持阅读锚点、向后翻页回收旧页、回到尾部恢复跟随。
-  - `cargo test -p deepzora-workbench-state` 通过 3 项集成测试（`tests/replay.rs`、`tests/history.rs`）。
+  - `cargo test -p deepzora-workbench-state` 通过 5 项集成测试（`tests/history.rs` 2 项、`tests/replay.rs` 3 项）。
 
 - 新增 `desktop-rust/workbench-ui` Rune 界面 crate（`deepzora-workbench-ui`）：
   - 第一条使用路径（会话、草稿、审批）已落地：会话栏切换与每会话草稿保持、消息/Markdown 渲染、审批 Allow once/Allow session/Deny 按钮记录主机意图并清理挂起提示、扩展面板编号列表与声明 action 触发、发送队列化。
   - 差异、终端、设置路径已接入同一 Rune 工作台：文件差异选择与增删行展示、终端标签/输出/清空、模型/审批模式/主题设置切换并记录草稿修订号。
 - 插件页、通知中心、更新器、托盘与崩溃恢复入口已接入 Rune 工作台：插件权限/启停请求、更新检查/安装请求、通知未读计数/单条忽略/全部已读、托盘显隐、崩溃恢复提示与恢复/丢弃动作。
-- 6 项 Rune Runtime 交互测试通过（`cargo test -p deepzora-workbench-ui`）：审批三分支、会话切换草稿隔离、发送清空草稿、面板 Apply 使用声明动作、差异/终端/设置路径交互、插件/更新/通知/托盘/崩溃恢复路径交互。
+- 9 项 Rune Runtime 交互测试通过（`cargo test -p deepzora-workbench-ui`）：审批三分支、会话切换草稿隔离、发送清空草稿、面板 Apply 使用声明动作、差异/终端/设置路径交互、插件/更新/通知/托盘/崩溃恢复路径交互、停止运行中回合、工具卡片渲染、回合失败与取消通知。
 
 - 新增 `desktop-rust/host-client` crate（`deepzora-host-client`）：
   - 生成契约驱动的 hello 请求参数、握手结果校验（protocolVersion/contractDigest 不一致拒绝）。
   - NDJSON 宿主帧解析：`desktop/event` 顺序校验与事件录制、`host/*` 反向请求排队（保留 id/method/params）、响应/错误帧记录。
-  - 录制帧回放 fixture `tests/fixtures/host_frames.jsonl` 覆盖 hello 结果、desktop/event、host/window.show、host/dialog.openFile、host/tray.ensure；2 项测试通过。
+  - 录制帧回放 fixture `tests/fixtures/host_frames.jsonl` 覆盖 hello 结果、desktop/event、host/window.show、host/dialog.openFile、host/tray.ensure；回放 2 项通过。
+  - 新增 Web 协议解析单测 12 项：ready 版本/摘要校验、帧解析、工作区/会话/历史分页、差异/设置/终端/插件/更新响应形状与命令 ID 分配；host-client 共 14 项测试通过。
 - 新增 Rust `live_host` 示例与 `scripts/verify-wp11-live-host-rpc.py`：构建真实 Go `./desktop/cmd/desktop` 并以 `--host-rpc` 启动，Rust host-client 通过 stdio JSON-RPC 完成 `desktop/hello` 契约握手（protocol 11 / 生成摘要一致）、`desktop/invoke Version` 调用与 `desktop/shutdown user_quit` 完整退出；12 项检查通过，证据在 `evidence/live-host-rpc/`。
   - 同时修复 `Frame` 序列化省略空 `result`/`error` 字段（严格 JSON-RPC 要求请求帧不带响应字段）。
 
@@ -49,6 +50,7 @@
 - 新增 `scripts/verify-wp11-workbench-host.py`：真实 Go host 构建、Rust 示例构建、hello 协议版本/摘要、运行时代号、`Version == dev`、UI 状态含 `Connected · Deepzora dev`、shutdown completed、host exit 0、stderr 无 ERROR/panic、Rune 帧日志、环境未改动，以及 1920×1520（2x）PNG 快照全部 14 项断言通过。
 - 证据：[evidence/workbench-host/result.json](evidence/workbench-host/result.json)、[workbench-host.png](evidence/workbench-host/workbench-host.png)、[workbench-host-summary.json](evidence/workbench-host/workbench-host-summary.json)、`rust-example-stdout.txt` / `rust-example-stderr.txt` / `verify.log`。
 - 当前接通的是握手、`Version` 调用与渲染状态注入；完整宿主事件流、用户输入/审批回写、真实窗口交互、内嵌浏览器与模块安装能力协商仍待后续。
+- `cargo test --workspace --offline`（Makefile `workbench-rust-test`）通过 40 项：contract 3、host-client 14（12+2 replay）、workbench-state 5（2 history+3 replay）、workbench-ui 9、ui-probe 9；按 crate 证据已刷新至 `evidence/rust-*.txt`。
 
 ## 未完成（WP-11 验收前必须补齐）
 
