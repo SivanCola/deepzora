@@ -283,6 +283,18 @@ fn main() -> Result<(), String> {
     state.settings.models = settings_after.models.clone();
     state.settings.loaded_from_service = true;
     let rendered_status = state.status.clone();
+    let host_events: Vec<Value> = host
+        .session
+        .events()
+        .iter()
+        .map(|event| {
+            json!({
+                "seq": event.seq,
+                "generation": event.generation,
+                "name": event.name,
+            })
+        })
+        .collect();
     let ui_settings = json!({
         "model": state.settings.model,
         "approvalMode": state.settings.approval_mode,
@@ -331,6 +343,7 @@ fn main() -> Result<(), String> {
             "fingerprintPresent": !settings_after.fingerprint.is_empty(),
             "models": settings_after.models,
         },
+        "hostEvents": host_events,
         "ui": {
             "serviceStatus": rendered_status,
             "serviceLabel": ServiceConnection::Ready { version: Some(version) }.label(),

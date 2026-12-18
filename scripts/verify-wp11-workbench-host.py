@@ -286,6 +286,23 @@ def main() -> int:
             and "wp11/model" in (ui_settings.get("models") or []),
             ui_settings,
         )
+        host_events = summary.get("hostEvents") or []
+        record(
+            "host-events-observed",
+            len(host_events) >= 2
+            and all(
+                isinstance(event, dict)
+                and isinstance(event.get("seq"), int)
+                and event.get("seq") >= 1
+                and event.get("name")
+                == "history-index:changed-v1"
+                and event.get("generation") == hello.get("runtimeGeneration")
+                for event in host_events
+            )
+            and [event["seq"] for event in host_events]
+            == sorted({event["seq"] for event in host_events}),
+            host_events,
+        )
         record(
             "shutdown-completed",
             shutdown.get("requestId") == "workbench-host-1"
