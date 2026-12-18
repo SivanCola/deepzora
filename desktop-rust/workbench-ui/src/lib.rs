@@ -254,6 +254,9 @@ impl Default for NotificationState {
 pub struct UpdaterState {
     pub status: String,
     pub version: String,
+    pub latest: String,
+    pub channel: String,
+    pub available: bool,
     pub pending_action: Option<String>,
 }
 
@@ -261,7 +264,10 @@ impl Default for UpdaterState {
     fn default() -> Self {
         Self {
             status: "idle".into(),
-            version: "0.0.16".into(),
+            version: String::new(),
+            latest: String::new(),
+            channel: String::new(),
+            available: false,
             pending_action: None,
         }
     }
@@ -323,6 +329,7 @@ pub struct UiState {
     pub plugins_refresh_status: String,
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
+    pub updater_request_id: u64,
     pub terminal_workspace_request_id: u64,
     pub terminal_create_request_id: u64,
     pub terminal_write_request_id: u64,
@@ -376,6 +383,7 @@ impl Default for UiState {
             plugins_refresh_status: String::new(),
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
+            updater_request_id: 0,
             terminal_workspace_request_id: 0,
             terminal_create_request_id: 0,
             terminal_write_request_id: 0,
@@ -678,6 +686,35 @@ fn toggle_plugin(state: &mut UiState, id: &str) {
             "disable requested"
         }
     );
+}
+
+#[cfg(target_arch = "wasm32")]
+fn request_check_update(state: &mut UiState) {
+    let channel = if state.updater.channel.trim().is_empty() {
+        "stable"
+    } else {
+        state.updater.channel.trim()
+    };
+    let request_id = web_bridge::check_update(channel);
+    if request_id == 0 {
+        state.status = "Update check not sent: Web service target unavailable".into();
+        return;
+    }
+    state.updater_request_id = request_id;
+    state.updater.pending_action = Some("check".into());
+    state.updater.status = "checking".into();
+    state.status = "Update check requested".into();
+}
+
+fn check_update(state: &mut UiState) {
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        request_check_update(state);
+        return;
+    }
+    state.updater.pending_action = Some("check".into());
+    state.updater.status = "checking".into();
+    state.status = "Update check requested".into();
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -1714,7 +1751,12 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
 }
 
 fn updater_view(state: &UiState, t: tok::Theme) -> El {
-    col()
+    let version = if state.updater.version.trim().is_empty() {
+        "unknown"
+    } else {
+        state.updater.version.trim()
+    };
+    let mut surface = col()
         .key("updater-surface")
         .w_full()
         .gap(8.0)
@@ -1722,7 +1764,7 @@ fn updater_view(state: &UiState, t: tok::Theme) -> El {
         .radius(10.0)
         .fill(t.card)
         .child(
-            text(format!("Version: {}", state.updater.version))
+            text(format!("Version: {version}"))
                 .key("updater-version")
                 .font(type_::BODY)
                 .color(t.text),
@@ -1732,7 +1774,24 @@ fn updater_view(state: &UiState, t: tok::Theme) -> El {
                 .key("updater-status")
                 .font(type_::BODY)
                 .color(t.text),
-        )
+        );
+    if !state.updater.channel.trim().is_empty() {
+        surface = surface.child(
+            text(format!("Channel: {}", state.updater.channel.trim()))
+                .key("updater-channel")
+                .font(type_::BODY)
+                .color(t.text),
+        );
+    }
+    if !state.updater.latest.trim().is_empty() {
+        surface = surface.child(
+            text(format!("Latest: {}", state.updater.latest.trim()))
+                .key("updater-latest")
+                .font(type_::BODY)
+                .color(t.text),
+        );
+    }
+    surface
         .child(
             row()
                 .w_full()
@@ -1749,9 +1808,7 @@ fn updater_view(state: &UiState, t: tok::Theme) -> El {
                         .fill(t.control_off)
                         .child(text("Check for updates").font(type_::LABEL).color(t.text))
                         .on_press(|s: &mut UiState, _tx: &mut Tx| {
-                            s.updater.pending_action = Some("check".into());
-                            s.updater.status = "checking".into();
-                            s.status = "Update check requested".into();
+                            check_update(s);
                         }),
                 )
                 .child(

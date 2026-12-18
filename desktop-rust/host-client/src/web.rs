@@ -540,6 +540,44 @@ pub fn parse_plugins(value: &Value) -> Result<Vec<PluginSummary>, String> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct UpdateSummary {
+    pub available: bool,
+    pub current: String,
+    pub latest: String,
+    pub channel: String,
+    pub error: String,
+}
+
+/// Parse a CheckUpdate response into the shared updater state.
+pub fn parse_update_info(value: &Value) -> Result<UpdateSummary, String> {
+    if !value.is_object() {
+        return Err("update check response is not an object".to_string());
+    }
+    let text = |key: &str| {
+        value
+            .get(key)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string()
+    };
+    let summary = UpdateSummary {
+        available: value
+            .get("available")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        current: text("current"),
+        latest: text("latest"),
+        channel: text("channel"),
+        error: text("err"),
+    };
+    if summary.current.is_empty() && summary.latest.is_empty() && summary.channel.is_empty() && summary.error.is_empty() {
+        return Err("update check response missing fields".to_string());
+    }
+    Ok(summary)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct TerminalShell {
     pub id: String,
     pub label: String,
@@ -881,6 +919,37 @@ mod tests {
         assert_eq!(settings.fingerprint, "fp-1");
         assert_eq!(settings.models, vec!["wp14/model", "wp14/model2"]);
         assert!(parse_settings_summary(&json!({})).is_err());
+    }
+
+    #[test]
+    fn parses_update_check_response() {
+        let up_to_date = parse_update_info(&json!({
+            "current": "v0.0.16",
+            "channel": "stable"
+        }))
+        .unwrap();
+        assert!(!up_to_date.available);
+        assert_eq!(up_to_date.current, "v0.0.16");
+        assert_eq!(up_to_date.channel, "stable");
+        assert!(up_to_date.error.is_empty());
+        let update = parse_update_info(&json!({
+            "available": true,
+            "current": "v0.0.16",
+            "latest": "v0.0.17",
+            "channel": "stable",
+            "err": ""
+        }))
+        .unwrap();
+        assert!(update.available);
+        assert_eq!(update.latest, "v0.0.17");
+        assert_eq!(parse_update_info(&json!({})).unwrap_err(), "update check response missing fields");
+        assert!(parse_update_info(&json!([])).is_err());
+        assert_eq!(
+            parse_update_info(&json!({"current": "v1", "channel": "stable", "err": "offline"}))
+                .unwrap()
+                .error,
+            "offline"
+        );
     }
 
     #[test]

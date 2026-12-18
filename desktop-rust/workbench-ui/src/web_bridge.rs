@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use deepzora_host_client::web::{
     SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_plugins,
     parse_runtime_target, parse_session_history_page, parse_session_list,
-    parse_settings_summary, parse_terminal_session, parse_terminal_workspace,
+    parse_settings_summary, parse_terminal_session, parse_terminal_workspace, parse_update_info,
     parse_workspace_change_detail, parse_workspace_changes, parse_workspace_snapshot,
     validate_ready,
 };
@@ -170,6 +170,19 @@ export function webSettings() {
       id,
       method: "Settings",
       args: [],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webCheckUpdate(channel) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "CheckUpdate",
+      args: [String(channel)],
     }));
     return id;
   } catch { return 0; }
@@ -378,6 +391,8 @@ extern "C" {
     fn js_workspace_change_detail(path: &str) -> u32;
     #[wasm_bindgen(js_name = webSettings)]
     fn js_settings() -> u32;
+    #[wasm_bindgen(js_name = webCheckUpdate)]
+    fn js_check_update(channel: &str) -> u32;
     #[wasm_bindgen(js_name = webPlugins)]
     fn js_plugins() -> u32;
     #[wasm_bindgen(js_name = webSetPluginEnabled)]
@@ -649,6 +664,7 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
         WebFrame::Reply { id: 1, result } => match result {
             Ok(Value::String(version)) => {
                 state.status = format!("Connected · Deepzora {version}");
+                state.updater.version = version.clone();
                 state.service = ServiceConnection::Ready {
                     version: Some(version),
                 };
@@ -1052,6 +1068,48 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.updater_request_id => {
+            state.updater_request_id = 0;
+            state.updater.pending_action = None;
+            match result {
+                Ok(value) => match parse_update_info(&value) {
+                    Ok(summary) => {
+                        if !summary.current.is_empty() {
+                            state.updater.version = summary.current;
+                        }
+                        if !summary.channel.is_empty() {
+                            state.updater.channel = summary.channel;
+                        }
+                        if !summary.latest.is_empty() {
+                            state.updater.latest = summary.latest;
+                        }
+                        state.updater.available = summary.available;
+                        if !summary.error.is_empty() {
+                            state.updater.status = format!("error: {}", summary.error);
+                            state.status = "Update check failed".to_string();
+                            state.workspace_summary =
+                                format!("Update check failed: {}", summary.error);
+                        } else if summary.available {
+                            state.updater.status = "update available".to_string();
+                            state.status = "Update available".to_string();
+                        } else {
+                            state.updater.status = "up-to-date".to_string();
+                            state.status = "Up to date".to_string();
+                        }
+                    }
+                    Err(error) => {
+                        state.updater.status = "invalid response".to_string();
+                        state.status = "Update check failed".to_string();
+                        state.workspace_summary = format!("Update check failed: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.updater.status = format!("error: {}", error.message);
+                    state.status = "Update check failed".to_string();
+                    state.workspace_summary = format!("Update check failed: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.plugins_request_id => {
             state.plugins_request_id = 0;
             let preserved = std::mem::take(&mut state.plugins_refresh_status);
@@ -1390,6 +1448,7 @@ pub fn start(handle: AppHandle<UiState>) {
         state.plugins_refresh_status.clear();
         state.plugin_toggle_request_id = 0;
         state.plugin_toggle_name.clear();
+        state.updater_request_id = 0;
         state.terminal_workspace_request_id = 0;
         state.terminal_create_request_id = 0;
         state.terminal_write_request_id = 0;
@@ -1490,6 +1549,10 @@ pub fn set_default_tool_approval_mode(mode: &str) -> u64 {
 
 pub fn apply_model_default(reference: &str, fingerprint: &str) -> u64 {
     js_apply_model_default(reference, fingerprint) as u64
+}
+
+pub fn check_update(channel: &str) -> u64 {
+    js_check_update(channel) as u64
 }
 
 pub fn plugins() -> u64 {

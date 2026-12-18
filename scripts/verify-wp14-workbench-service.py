@@ -2093,13 +2093,26 @@ def main() -> int:
                         "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Run shell command'); return b && !b.disabled; }",
                         timeout=10000,
                     )
-                    pty_run_box = page.get_by_role("button", name="Run shell command").bounding_box()
-                    if pty_run_box:
+                    def pty_write_requests_now():
+                        return [
+                            frame
+                            for frame in sent_commands_now()
+                            if frame.get("method") == "WriteTerminalForTab"
+                        ][write_requests_before:]
+
+                    for _attempt in range(3):
+                        pty_run_box = page.locator("button").filter(
+                            has_text="Run shell command"
+                        ).first.bounding_box()
+                        if not pty_run_box:
+                            break
                         page.mouse.click(
                             pty_run_box["x"] + pty_run_box["width"] / 2,
                             pty_run_box["y"] + pty_run_box["height"] / 2,
                         )
                         pty_command_submitted = True
+                        if wait_until(lambda: bool(pty_write_requests_now()), timeout=3):
+                            break
                 for _ in range(15):
                     output_requests_now = [
                         frame for frame in sent_commands_now() if frame.get("method") == "TerminalOutputForTab"
@@ -2382,6 +2395,100 @@ def main() -> int:
                 "connected": "Connected · Deepzora" in restarted_body,
                 "tokenInUrl": "#token=" in page.url,
                 "tokenInStorage": restarted_token in json.dumps(restarted_storage),
+            }
+
+            service_version_replies = [
+                frame["value"]
+                for frame in received_frames_now()
+                if frame.get("id") == 1 and isinstance(frame.get("value"), str)
+            ]
+            expected_service_version = service_version_replies[-1] if service_version_replies else ""
+            updater_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "CheckUpdate"]
+            )
+            updater_button_box = page.get_by_role("button", name="Updates").bounding_box()
+            updater_clicked = False
+            updater_version_visible = False
+            if updater_button_box:
+                page.mouse.click(
+                    updater_button_box["x"] + updater_button_box["width"] / 2,
+                    updater_button_box["y"] + updater_button_box["height"] / 2,
+                )
+                updater_clicked = True
+                try:
+                    wait_text(page, f"Version: {expected_service_version}", timeout=20000)
+                    updater_version_visible = True
+                except Exception:
+                    updater_version_visible = False
+            body_before_updater_check = page.locator("body").inner_text()
+            updater_check_box = page.locator("button").filter(has_text="Check for updates").first.bounding_box()
+            updater_check_clicked = False
+            updater_settled = False
+            if updater_check_box:
+                page.mouse.click(
+                    updater_check_box["x"] + updater_check_box["width"] / 2,
+                    updater_check_box["y"] + updater_check_box["height"] / 2,
+                )
+                updater_check_clicked = True
+                try:
+                    wait_text(page, "Status: up-to-date", timeout=20000)
+                    wait_text(page, "Channel: stable", timeout=20000)
+                    updater_settled = True
+                except Exception:
+                    updater_settled = False
+            body_after_updater_check = page.locator("body").inner_text()
+            updater_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "CheckUpdate"
+            ][updater_requests_before:]
+            updater_replies = [
+                frame
+                for frame in received_frames_now()
+                if frame.get("id") in {request.get("id") for request in updater_requests}
+            ]
+            updater_reply_value = (
+                updater_replies[-1].get("value")
+                if updater_replies and isinstance(updater_replies[-1].get("value"), dict)
+                else {}
+            )
+            updater_error_replies = [
+                frame for frame in updater_replies if "error" in frame
+            ]
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "updater.png"))
+            checks["real_updater_check_from_service"] = (
+                updater_clicked
+                and updater_version_visible
+                and bool(expected_service_version)
+                and f"Version: {expected_service_version}" in body_before_updater_check
+                and "Version: 0.0.16" not in body_before_updater_check
+                and updater_check_clicked
+                and updater_settled
+                and "Status: up-to-date" in body_after_updater_check
+                and "Channel: stable" in body_after_updater_check
+                and any(
+                    isinstance(frame.get("args"), list) and frame["args"] == ["stable"]
+                    for frame in updater_requests
+                )
+                and bool(updater_replies)
+                and not updater_error_replies
+                and updater_reply_value.get("current") == expected_service_version
+                and updater_reply_value.get("channel") == "stable"
+                and updater_reply_value.get("available") is not True
+                and "Up to date" in body_after_updater_check
+            )
+            data["updater"] = {
+                "clicked": updater_clicked,
+                "versionVisible": updater_version_visible,
+                "expectedVersion": expected_service_version,
+                "checkClicked": updater_check_clicked,
+                "settled": updater_settled,
+                "requests": updater_requests[:2],
+                "reply": {
+                    "current": updater_reply_value.get("current"),
+                    "channel": updater_reply_value.get("channel"),
+                    "available": updater_reply_value.get("available"),
+                },
+                "statusText": "Status: up-to-date" in body_after_updater_check,
             }
 
             plugin_requests_before = len(

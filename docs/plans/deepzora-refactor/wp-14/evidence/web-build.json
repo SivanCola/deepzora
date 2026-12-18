@@ -1,26 +1,26 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "092b03254 + working tree (wrong handshake browser verification)",
+  "commit": "ff2aaa9dc + working tree (updater check browser verification)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19227277,
-      "sha256": "67d8de0b0da4adc67880c7ab08a3b847f6e7ce1b8a40dd51aac59363f6b969af",
-      "gzipBytes": 7340021
+      "bytes": 19230361,
+      "sha256": "0f531552ef9b110a597277d06d3bf0e68cdf58d94fc950ad62a1fd6be9836982",
+      "gzipBytes": 7340841
     },
     "app.js": {
-      "bytes": 135240,
-      "sha256": "dbb87dbeaa102fb04fff36f43b5d4a99808936e5d2012c7e6f76fe59862e92f4"
+      "bytes": 135433,
+      "sha256": "5a961b41cf7f218d4d05725b29bd9225e538b506cbd8f9feda56d56669d33e5f"
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "f4f59f584c6566699a57601c7abe004ad2be3423e49afbf228d75fdfd73e6338"
+      "sha256": "05d7f6413fd1ce62cd7a1fb7aa0895d5b210ef78ddeeff7e96d4c332a1591b50"
     },
     "assets.json": {
       "bytes": 5759,
-      "sha256": "99abacd7cc105ca250d22e0ca2be283a9d874723a44b7cc7508c7b2c8b03dea3",
+      "sha256": "cae30f550dd173d743bd9cc0bc305e5510a94019588ddf68f60675cfc1605a0e",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -37,32 +37,32 @@
   "smokeChecks": 12,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 37,
+  "serviceChecks": 38,
   "browsers": {
     "chromium": {
       "version": "148.0.7778.96",
       "passed": true,
-      "checks": 37,
+      "checks": 38,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json"
     },
     "chrome": {
       "version": "159.0.8154.108",
       "channel": "chrome",
       "passed": true,
-      "checks": 37,
+      "checks": 38,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json"
     },
     "msedge": {
       "version": "159.0.4402.55",
       "channel": "msedge",
       "passed": true,
-      "checks": 37,
+      "checks": 38,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
-      "checks": 37,
+      "checks": 38,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json"
     }
   },
@@ -72,7 +72,7 @@
     "The WASM UI exchanges the access token via POST /web/auth, keeps the socket key in tab sessionStorage, connects to /web/socket with the authenticated origin cookie, validates ready protocol/digest, and invokes the real Version command.",
     "After Version, the bridge calls GetWorkspaceSnapshot, ListSessions, ReadSessionHistory (limit 32) and GetRuntimeStateSnapshot; the initial page starts at turn 2 of 34 with hasOlder=true and renders 64 messages.",
     "Clicking Load older history sends a second ReadSessionHistory with cursor 2 and prepends the startTurn=0 page; the raw page includes one system message that the display mapping skips, leaving four older user/assistant messages and hiding the button.",
-    "Static smoke now has 12 checks including large_wasm_served_and_decoded: index.html, app.js and app_bg.wasm response bytes equal local files and Content-Length, app_bg.wasm is 19,227,277 bytes, and the browser resource timing decodedBodySize equals the full WASM size.",
+    "Static smoke now has 12 checks including large_wasm_served_and_decoded: index.html, app.js and app_bg.wasm response bytes equal local files and Content-Length, app_bg.wasm is 19,230,361 bytes, and the browser resource timing decodedBodySize equals the full WASM size.",
     "The browser test drives the Rune composer, submits LIVE_PROMPT through SubmitToTabWithID, and verifies streamed agent:event frames render LIVE_REPLY; reload restores persisted history.",
     "A write_file approval request is resolved three ways in the real UI: Allow once writes rust-approval.txt, Deny keeps rust-deny.txt absent while the turn completes, and Allow session (one ResolvePromptForTab with session:true) lets the second write in the same turn run without another prompt.",
     "Tool events merge by call id into Chat cards: approval shows Tool write_file completed with Args and wrote 15 bytes, deny shows Tool write_file blocked with Error blocked by permission policy and declined output, and Allow session ends with three completed write_file cards showing both session files.",
@@ -82,8 +82,9 @@
     "The Settings tab calls Settings() and displays the real wp14/model default, workspace-write approval mode, Theme auto and Source: service; Cycle theme calls SetDesktopAppearance('light', ''), Cycle approval calls SetDefaultToolApprovalMode('danger-full-access'), Next model calls ApplyModelSettings preference/default ref wp14/model2 with the settings fingerprint and refreshes Settings, and a second Next model uses the new fingerprint to write back wp14/model; the temp instance config.toml persists all writes with Revision 4.",
     "The Terminal tab calls TerminalWorkspaceForTab(tabId), runs printf 'TERM_%s\\n' OK through RunShellForTab, and projects streamed tool_progress/tool_result output into the terminal tab until Shell command finished; New terminal creates a PTY via CreateTerminalForTab, WriteTerminalForTab/TerminalOutputForTab show PTY_OK, and CloseTerminalForTab removes it.",
     "After service restart and reconnect, the Plugins tab calls Plugins() and renders the seeded wp14-demo v1.2.0 plugin with skills 1; Disable sends SetPluginEnabled('wp14-demo', false), plugin-packages.json persists enabled false, a refreshed Plugins reply renders disabled and the Enable button, and Enable sends SetPluginEnabled('wp14-demo', true) to restore enabled state in the file and UI.",
+    "After restart the Updates tab shows the Version reply version (never the old static 0.0.16) and Check for updates sends CheckUpdate('stable'); the dev build returns current/channel with available false and the UI renders Status: up-to-date and Channel: stable.",
     "A local handshake mock serves the real WASM bundle and returns ready frames with a wrong protocol version (12 vs 11) or a zero digest; in both cases the browser authenticates once, upgrades the socket once, shows Web UI and service versions differ, removes the URL token, and sends no business commands; this passes in all four browser engines.",
-    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 37 checks including takeover, wrong token, wrong handshake, plugin toggle, shutdown and restart.",
+    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 38 checks including takeover, wrong token, wrong handshake, plugin toggle, updater check, shutdown and restart.",
     "Firefox headless launch is blocked by the host macOS sandbox (plugin-container sandbox_extension and SWGL errors), real Safari UI automation was not enabled, and OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }
