@@ -54,3 +54,16 @@ func TestRestrictAdmissionIntersectsWithExistingAdmission(t *testing.T) {
 		t.Fatal("SetAdmission must not remove tools dropped by a ceiling")
 	}
 }
+
+func TestAdmissionRejectsToolsDiscoveredAfterCeiling(t *testing.T) {
+	reg := NewRegistry()
+	reg.RestrictAdmission(func(name string) bool { return name == "read_file" })
+	reg.Add(admissionStubTool{name: "read_file"})
+	reg.Add(admissionStubTool{name: "mcp__docs__search"})
+	if _, ok := reg.Get("read_file"); !ok {
+		t.Fatal("admitted tool registered after ceiling was dropped")
+	}
+	if _, ok := reg.Get("mcp__docs__search"); ok {
+		t.Fatal("tool discovered after ceiling was admitted")
+	}
+}
