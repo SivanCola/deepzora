@@ -269,7 +269,7 @@ def main() -> int:
         'name = "wp14"\n'
         'kind = "openai"\n'
         f'base_url = "http://127.0.0.1:{provider_port}/v1"\n'
-        'models = ["model"]\n'
+        'models = ["model", "model2"]\n'
         'api_key_env = "DEEPZORA_WP14_KEY"\n',
         encoding="utf-8",
     )
@@ -1578,6 +1578,84 @@ def main() -> int:
                 "replyCount": len(approval_mode_replies),
                 "errorReplies": approval_mode_error_replies[:1],
                 "configPersisted": approval_persisted,
+            }
+
+            model_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "ApplyModelSettings"]
+            )
+            cycle_model_box = page.get_by_role("button", name="Next model").bounding_box()
+            model_clicked = False
+            model_saved = False
+            if cycle_model_box:
+                page.mouse.click(
+                    cycle_model_box["x"] + cycle_model_box["width"] / 2,
+                    cycle_model_box["y"] + cycle_model_box["height"] / 2,
+                )
+                model_clicked = True
+                try:
+                    wait_text(page, "Model setting saved", timeout=30000)
+                    model_saved = True
+                except Exception:
+                    model_saved = False
+            body_after_model = page.locator("body").inner_text()
+            model_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "ApplyModelSettings"
+            ][model_requests_before:]
+            model_request_ids = {frame.get("id") for frame in model_requests}
+            model_replies = [
+                frame for frame in received_frames_now() if frame.get("id") in model_request_ids
+            ]
+            model_error_replies = [frame for frame in model_replies if "error" in frame]
+            model_reply_value = (
+                model_replies[-1].get("value")
+                if model_replies and isinstance(model_replies[-1].get("value"), dict)
+                else {}
+            )
+            config_text = config_path.read_text(encoding="utf-8") if config_path.exists() else ""
+            model_persisted = bool(
+                re.search(r'(?m)^\s*default_model\s*=\s*"wp14/model2"\s*(?:#.*)?$', config_text)
+            )
+            model_change = (
+                model_requests[0]["args"][0]
+                if model_requests and isinstance(model_requests[0].get("args"), list)
+                and len(model_requests[0]["args"]) >= 1
+                and isinstance(model_requests[0]["args"][0], dict)
+                else {}
+            )
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "settings-model.png"))
+            checks["real_settings_model_write_persists"] = (
+                model_clicked
+                and model_saved
+                and "Model: wp14/model2" in body_after_model
+                and "Revision: 3" in body_after_model
+                and "Source: service" in body_after_model
+                and len(model_requests) == 1
+                and model_change.get("kind") == "preference"
+                and model_change.get("field") == "default"
+                and model_change.get("ref") == "wp14/model2"
+                and isinstance(model_change.get("expectedFingerprint"), str)
+                and bool(model_change.get("expectedFingerprint"))
+                and isinstance(model_change.get("requestId"), str)
+                and model_change["requestId"].startswith("rust-web-model-")
+                and bool(model_replies)
+                and not model_error_replies
+                and model_reply_value.get("persisted") is True
+                and model_reply_value.get("issues") == []
+                and model_persisted
+            )
+            data["settingsModelWrite"] = {
+                "clicked": model_clicked,
+                "saved": model_saved,
+                "modelVisible": "Model: wp14/model2" in body_after_model,
+                "revisionVisible": "Revision: 3" in body_after_model,
+                "requests": model_requests[:2],
+                "reply": {
+                    "persisted": model_reply_value.get("persisted"),
+                    "issues": model_reply_value.get("issues"),
+                },
+                "errorReplies": model_error_replies[:1],
+                "configPersisted": model_persisted,
             }
 
             terminal_requests_before = len(

@@ -406,6 +406,8 @@ pub struct SettingsSummary {
     pub approval_mode: String,
     pub theme: String,
     pub theme_style: String,
+    pub fingerprint: String,
+    pub models: Vec<String>,
 }
 
 /// Project the real Settings panel payload into the shared settings state.
@@ -418,11 +420,49 @@ pub fn parse_settings_summary(value: &Value) -> Result<SettingsSummary, String> 
             .unwrap_or("")
             .to_string()
     };
+    let mut models = Vec::new();
+    for key in ["providers", "officialProviders"] {
+        let Some(providers) = value.get(key).and_then(Value::as_array) else {
+            continue;
+        };
+        for provider in providers {
+            let Some(name) = provider
+                .get("name")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|name| !name.is_empty())
+            else {
+                continue;
+            };
+            let Some(entries) = provider.get("models").and_then(Value::as_array) else {
+                continue;
+            };
+            for model in entries {
+                let Some(model) = model
+                    .as_str()
+                    .map(str::trim)
+                    .filter(|model| !model.is_empty())
+                else {
+                    continue;
+                };
+                let reference = format!("{name}/{model}");
+                if !models.contains(&reference) {
+                    models.push(reference);
+                }
+            }
+        }
+    }
+    let default_model = field("defaultModel");
+    if models.is_empty() && !default_model.is_empty() {
+        models.push(default_model.clone());
+    }
     let summary = SettingsSummary {
-        default_model: field("defaultModel"),
+        default_model,
         approval_mode: field("defaultToolApprovalMode"),
         theme: field("desktopTheme"),
         theme_style: field("desktopThemeStyle"),
+        fingerprint: field("modelSettingsFingerprint"),
+        models,
     };
     if summary.default_model.is_empty()
         && summary.approval_mode.is_empty()
@@ -763,13 +803,17 @@ mod tests {
             "defaultModel": "wp14/model",
             "defaultToolApprovalMode": "workspace-write",
             "desktopTheme": "system",
-            "desktopThemeStyle": "aurora"
+            "desktopThemeStyle": "aurora",
+            "modelSettingsFingerprint": "fp-1",
+            "providers": [{"name": "wp14", "models": ["model", "model2"]}]
         }))
         .unwrap();
         assert_eq!(settings.default_model, "wp14/model");
         assert_eq!(settings.approval_mode, "workspace-write");
         assert_eq!(settings.theme, "system");
         assert_eq!(settings.theme_style, "aurora");
+        assert_eq!(settings.fingerprint, "fp-1");
+        assert_eq!(settings.models, vec!["wp14/model", "wp14/model2"]);
         assert!(parse_settings_summary(&json!({})).is_err());
     }
 

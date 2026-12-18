@@ -151,6 +151,8 @@ pub struct SettingsState {
     pub approval_mode: String,
     pub theme: String,
     pub theme_style: String,
+    pub fingerprint: String,
+    pub models: Vec<String>,
     pub saved_revision: i64,
     pub loaded_from_service: bool,
 }
@@ -162,6 +164,8 @@ impl Default for SettingsState {
             approval_mode: "workspace-write".into(),
             theme: "system".into(),
             theme_style: String::new(),
+            fingerprint: String::new(),
+            models: Vec::new(),
             saved_revision: 0,
             loaded_from_service: false,
         }
@@ -299,6 +303,8 @@ pub struct UiState {
     pub settings_pending_theme: String,
     pub settings_approval_request_id: u64,
     pub settings_pending_approval: String,
+    pub settings_model_request_id: u64,
+    pub settings_pending_model: String,
     pub terminal_workspace_request_id: u64,
     pub terminal_create_request_id: u64,
     pub terminal_write_request_id: u64,
@@ -345,6 +351,8 @@ impl Default for UiState {
             settings_pending_theme: String::new(),
             settings_approval_request_id: 0,
             settings_pending_approval: String::new(),
+            settings_model_request_id: 0,
+            settings_pending_model: String::new(),
             terminal_workspace_request_id: 0,
             terminal_create_request_id: 0,
             terminal_write_request_id: 0,
@@ -604,6 +612,34 @@ fn request_settings(state: &mut UiState) {
     }
     state.settings_request_id = request_id;
     state.status = "Loading settings".into();
+}
+
+#[cfg(target_arch = "wasm32")]
+fn request_cycle_model(state: &mut UiState) {
+    if state.settings.models.is_empty() {
+        state.status = "No configured models available".into();
+        return;
+    }
+    if state.settings.fingerprint.is_empty() {
+        state.status = "Reload Settings before saving model configuration".into();
+        return;
+    }
+    let index = state
+        .settings
+        .models
+        .iter()
+        .position(|model| model == &state.settings.model)
+        .map(|index| (index + 1) % state.settings.models.len())
+        .unwrap_or(0);
+    let next = state.settings.models[index].clone();
+    let request_id = web_bridge::apply_model_default(&next, &state.settings.fingerprint);
+    if request_id == 0 {
+        state.status = "Model setting not sent: Web service target unavailable".into();
+        return;
+    }
+    state.settings_model_request_id = request_id;
+    state.settings_pending_model = next;
+    state.status = "Saving model setting".into();
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -1194,6 +1230,11 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                         .fill(t.control_off)
                         .child(text("Next model").font(type_::LABEL).color(t.text))
                         .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                            #[cfg(target_arch = "wasm32")]
+                            if !matches!(s.service, ServiceConnection::Local) {
+                                request_cycle_model(s);
+                                return;
+                            }
                             s.settings.model = match s.settings.model.as_str() {
                                 "deepseek-flash" => "deepseek-pro".into(),
                                 _ => "deepseek-flash".into(),

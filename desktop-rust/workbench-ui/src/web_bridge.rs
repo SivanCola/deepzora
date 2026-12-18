@@ -175,6 +175,25 @@ export function webSettings() {
   } catch { return 0; }
 }
 
+export function webApplyModelDefault(ref, fingerprint) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "ApplyModelSettings",
+      args: [{
+        kind: "preference",
+        requestId: "rust-web-model-" + id,
+        expectedFingerprint: String(fingerprint),
+        field: "default",
+        ref: String(ref),
+      }],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webSetDefaultToolApprovalMode(mode) {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
   const id = nextTurnRequestId++;
@@ -337,6 +356,8 @@ extern "C" {
     fn js_workspace_change_detail(path: &str) -> u32;
     #[wasm_bindgen(js_name = webSettings)]
     fn js_settings() -> u32;
+    #[wasm_bindgen(js_name = webApplyModelDefault)]
+    fn js_apply_model_default(reference: &str, fingerprint: &str) -> u32;
     #[wasm_bindgen(js_name = webSetDefaultToolApprovalMode)]
     fn js_set_default_tool_approval_mode(mode: &str) -> u32;
     #[wasm_bindgen(js_name = webSetDesktopAppearance)]
@@ -897,6 +918,8 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                             state.settings.theme = summary.theme;
                         }
                         state.settings.theme_style = summary.theme_style;
+                        state.settings.fingerprint = summary.fingerprint;
+                        state.settings.models = summary.models;
                         state.settings.loaded_from_service = true;
                         state.status = "Settings loaded from service".to_string();
                     }
@@ -926,6 +949,51 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 Err(error) => {
                     state.status = format!("Theme setting failed: {}", error.message);
                     state.workspace_summary = format!("Theme setting failed: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.settings_model_request_id => {
+            state.settings_model_request_id = 0;
+            let pending = std::mem::take(&mut state.settings_pending_model);
+            match result {
+                Ok(value) => {
+                    let persisted = value
+                        .get("persisted")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false);
+                    if persisted {
+                        if !pending.is_empty() {
+                            state.settings.model = pending;
+                        }
+                        state.settings.saved_revision += 1;
+                        state.settings.loaded_from_service = true;
+                        state.status = "Model setting saved".to_string();
+                    } else {
+                        let issues: Vec<String> = value
+                            .get("issues")
+                            .and_then(Value::as_array)
+                            .map(|items| {
+                                items
+                                    .iter()
+                                    .filter_map(|issue| {
+                                        issue.get("message").and_then(Value::as_str)
+                                    })
+                                    .map(str::trim)
+                                    .filter(|message| !message.is_empty())
+                                    .map(str::to_string)
+                                    .collect()
+                            })
+                            .unwrap_or_default();
+                        state.status = "Model setting failed".to_string();
+                        if !issues.is_empty() {
+                            state.workspace_summary =
+                                format!("Model setting failed: {}", issues.join("; "));
+                        }
+                    }
+                }
+                Err(error) => {
+                    state.status = format!("Model setting failed: {}", error.message);
+                    state.workspace_summary = format!("Model setting failed: {}", error.message);
                 }
             }
         }
@@ -1191,6 +1259,8 @@ pub fn start(handle: AppHandle<UiState>) {
         state.settings_pending_theme.clear();
         state.settings_approval_request_id = 0;
         state.settings_pending_approval.clear();
+        state.settings_model_request_id = 0;
+        state.settings_pending_model.clear();
         state.terminal_workspace_request_id = 0;
         state.terminal_create_request_id = 0;
         state.terminal_write_request_id = 0;
@@ -1287,6 +1357,10 @@ pub fn set_desktop_appearance(theme: &str, style: &str) -> u64 {
 
 pub fn set_default_tool_approval_mode(mode: &str) -> u64 {
     js_set_default_tool_approval_mode(mode) as u64
+}
+
+pub fn apply_model_default(reference: &str, fingerprint: &str) -> u64 {
+    js_apply_model_default(reference, fingerprint) as u64
 }
 
 pub fn terminal_workspace() -> u64 {
