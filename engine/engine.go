@@ -98,6 +98,10 @@ type Options struct {
 	Stderr io.Writer
 	// MaxSteps optionally bounds a turn's model rounds.
 	MaxSteps int
+	// DisabledModules names product modules disabled for this engine
+	// (coding, browser, team, scheduler, bots). Coding is preinstalled; optional
+	// modules are not loaded by the SDK unless a host wires them.
+	DisabledModules []string
 }
 
 type engineConfig struct {

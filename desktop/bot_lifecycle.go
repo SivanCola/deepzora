@@ -8,6 +8,7 @@ import (
 
 	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
 	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/modules"
 )
 
 var errBotSessionUnavailable = errors.New("open the bound local session in Desktop before connecting")
@@ -106,6 +107,9 @@ func (a *App) startSavedBotLocked(id string, restoring bool) error {
 }
 
 func (a *App) restoreEnabledBotChannels() {
+	if !a.desktopModuleEnabled(modules.Bots) {
+		return
+	}
 	select {
 	case <-a.bootContext().Done():
 		return

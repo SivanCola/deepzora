@@ -66,6 +66,7 @@ type Config struct {
 	LSP           LSPConfig           `toml:"lsp"`
 	Browser       BrowserConfig       `toml:"browser"`
 	Secrets       SecretsConfig       `toml:"secrets"`
+	Modules       ModulesConfig       `toml:"modules"`
 
 	systemPromptFileSource   promptFileSource
 	providerSources          map[string]providerSourceScope
@@ -1324,6 +1325,30 @@ type ShellConfig struct {
 // rule matches ("ask" | "allow" | "deny"; default "ask"); read-only tools always
 // fall back to allow. Allow/Ask/Deny are rule lists of the form "ToolName" or
 // "ToolName(glob)". Precedence: deny > ask > allow > fallback.
+// ModulesConfig controls product module enablement. Nil keeps the default
+// (coding preinstalled; optional official modules require installation).
+type ModulesConfig struct {
+	Coding    *bool `toml:"coding,omitempty"`
+	Browser   *bool `toml:"browser,omitempty"`
+	Team      *bool `toml:"team,omitempty"`
+	Scheduler *bool `toml:"scheduler,omitempty"`
+	Bots      *bool `toml:"bots,omitempty"`
+}
+
+// cloneModulesConfig deep-copies module switches. TOML decoding into an
+// existing pointer field writes through the pointer, so restoring a shallow
+// struct copy after project merge would not recover the user-global value.
+func cloneModulesConfig(m ModulesConfig) ModulesConfig {
+	clone := func(v *bool) *bool {
+		if v == nil {
+			return nil
+		}
+		cp := *v
+		return &cp
+	}
+	return ModulesConfig{Coding: clone(m.Coding), Browser: clone(m.Browser), Team: clone(m.Team), Scheduler: clone(m.Scheduler), Bots: clone(m.Bots)}
+}
+
 type PermissionsConfig struct {
 	Mode  string   `toml:"mode"`
 	Allow []string `toml:"allow"`
@@ -1395,6 +1420,12 @@ func (c *Config) EnabledPlugins(workspace string, activation *MCPActivationStore
 
 // DefaultSystemPrompt is used when config provides none.
 const DefaultSystemPrompt = `You are Deepzora, a coding agent.
+Use the available tools when they help you complete the user's request.
+Keep changes focused and responses concise.`
+
+// GeneralSystemPrompt replaces the default coding-agent prompt when the coding
+// module is disabled and the user has not configured a custom prompt.
+const GeneralSystemPrompt = `You are Deepzora, a general-purpose AI agent.
 Use the available tools when they help you complete the user's request.
 Keep changes focused and responses concise.`
 
@@ -1826,6 +1857,16 @@ func newSystemPromptFileError(configured string, candidates []string, readErrors
 		errors:     append([]error(nil), readErrors...),
 		allMissing: allMissing,
 	}
+}
+
+// UsesDefaultSystemPrompt reports whether no explicit inline or file system
+// prompt is configured, so module selection may choose the neutral default.
+func (c *Config) UsesDefaultSystemPrompt() bool {
+	if c == nil || strings.TrimSpace(c.Agent.SystemPromptFile) != "" {
+		return false
+	}
+	prompt := strings.TrimSpace(c.Agent.SystemPrompt)
+	return prompt == "" || prompt == strings.TrimSpace(DefaultSystemPrompt)
 }
 
 // InlineSystemPrompt returns the configured system_prompt, or DefaultSystemPrompt

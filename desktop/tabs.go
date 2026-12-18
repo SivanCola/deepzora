@@ -2720,6 +2720,7 @@ func (a *App) buildTabControllerWithContextCore(tab *WorkspaceTab, loadedSession
 		Model:                model,
 		RequireKey:           false,
 		StatsSource:          "desktop",
+		ModuleResolver:       a.moduleResolver(),
 		TaskStore:            a.taskStore(),
 		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
 		Sink:                 sink,

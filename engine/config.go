@@ -38,6 +38,20 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 	// SDK engines do not probe host tools/environment by default; hosts can
 	// still configure environment behavior through their own assembly later.
 	cfg.Environment.Enabled = boolPtr(false)
+	for _, id := range opts.DisabledModules {
+		switch strings.ToLower(strings.TrimSpace(id)) {
+		case "coding":
+			cfg.Modules.Coding = boolPtr(false)
+		case "browser":
+			cfg.Modules.Browser = boolPtr(false)
+		case "team":
+			cfg.Modules.Team = boolPtr(false)
+		case "scheduler":
+			cfg.Modules.Scheduler = boolPtr(false)
+		case "bots":
+			cfg.Modules.Bots = boolPtr(false)
+		}
+	}
 	if len(opts.PermissionAsk) > 0 {
 		cfg.Permissions.Ask = append([]string(nil), opts.PermissionAsk...)
 	}

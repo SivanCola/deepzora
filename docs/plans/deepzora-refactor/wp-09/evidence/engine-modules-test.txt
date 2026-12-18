@@ -1,0 +1,4 @@
+=== RUN   TestEngineDisabledCodingModuleRemovesCodeToolsAndUsesGeneralPrompt
+--- PASS: TestEngineDisabledCodingModuleRemovesCodeToolsAndUsesGeneralPrompt (0.47s)
+PASS
+ok  	github.com/SivanCola/deepzora/engine	0.823s

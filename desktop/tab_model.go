@@ -294,6 +294,7 @@ func (a *App) buildModelReplacement(tab *WorkspaceTab, oldCtrl control.SessionAP
 		Model:                name,
 		RequireKey:           false,
 		StatsSource:          "desktop",
+		ModuleResolver:       a.moduleResolver(),
 		TaskStore:            a.taskStore(),
 		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
 		Sink:                 snap.sink,

@@ -1,0 +1,54 @@
+# WP-09 分离预装编程与可选官方模块
+
+状态：核心模块解析、编码/浏览器/团队/定时任务/消息渠道运行时门禁、官方模块制品定义与离线安装验证已完成，macOS arm64 测试通过；正式签名密钥、独立进程模块分发与三平台桌面验收尚未完成。
+
+## 交付
+
+- 新增 `internal/modules`：
+  - 模块 ID：`coding`（预装）、`browser`、`team`、`scheduler`、`bots`。
+  - `ResolveAt(home, stateDir, cfg)` 从 `plugin-packages.json` 中 `source=plugincenter:` 的官方安装记录解析安装/启用状态；新 home 只预装启用 `coding`，可选模块默认未安装。
+  - 依赖关系：`bots` 与团队共用成员身份，因此依赖 `team` 已安装且启用；仅安装 `bots` 不会启用消息渠道，安装计划通过 `official/team` 依赖补齐。普通定时任务 `scheduler` 独立于团队。
+  - 配置只能收窄：[modules] 中 `false` 可禁用已安装模块，`true` 不能安装未安装模块，也不能重新启用被禁用插件；项目级 deepzora.toml 的 [modules] 被忽略（用户全局配置生效，合并时深拷贝避免 TOML 指针解码覆盖用户值）；`RenderTOML` 保留显式 [modules] 开关，项目增量渲染不输出该节。
+  - 旧用户升级识别：`team`（stateDir/team/roster.json）、`scheduler`（heartbeat-tasks.json）、`browser`（配置 `[browser] enabled=true` 或 stateDir/browser 目录）、`bots`（home/bot-channels/connections.json）自动保持可用，无需重新安装。
+  - 卸载墓碑：plugincenter 记录已卸载官方制品 ID（`plugin-center.lock.json` 的 `removed` 字段）；即使旧数据文件仍保留，也不会被旧用户识别逻辑重新启用。
+- 配置与提示词：`config.Config.Modules`、`ModulesConfig`、`GeneralSystemPrompt`、`UsesDefaultSystemPrompt()`；关闭编程且用户未定制提示词时使用通用 Agent 提示词，用户自定义提示词/预设不变。
+- `internal/boot` 运行时门禁：
+  - 关闭 `coding`：不注册 `code_index`、`delete_symbol`，不创建 LSP 管理器/LSP 工具，禁用内置编程技能 `init/review/security-review/test`；文件读写、命令、Web 与摘要写入保持可用。
+  - 关闭 `browser`：不调用 `BrowserTools` provider、不注册任何 `browser_*` 工具；即使配置 `[browser] enabled=true` 并设置 `chrome_path`，也不会启动外部 Chrome；`web_search` 与文件工具照常可用。
+  - 关闭 `team`：忽略宿主传入的 `TeamSeat`，不绑定团队座位、不注册团队工具。
+- 宿主接入：
+  - CLI、ACP 与公开 Go SDK 均通过 `ModuleResolver` 使用模块解析；SDK 新增 `Options.DisabledModules`（coding/browser/team/scheduler/bots），并支持实例路径状态目录。
+  - ACP `initialize` 声明的可用模块扩展为 `coding/browser/team/scheduler/bots`；`session/new|load|resume` 的模块限制在工厂构建前校验，且只能缩小安装/启用状态。
+  - 桌面端：所有 `boot.Options` 构建点注入 `ModuleResolver`；启动时仅在模块启用时启动心跳调度器、Team host、Team 密钥恢复与消息渠道恢复；未安装 `bots` 时 `ConnectBotChannel` 返回 `ErrDesktopModuleDisabled`；未安装 `scheduler` 时 `HeartbeatTriggerNow` 不执行。
+  - 修复桌面团队投递断言：控制面解耦后 `DeliverTeam` 使用 `control.TeamDelivery`，桌面团队运行时完成字段转换。
+- 官方模块制品：
+  - `official/modules/<id>/module.json` 声明模块 ID、名称、版本、描述、引擎版本范围与依赖；各模块带声明资源 `skills/<id>-guide/SKILL.md`。
+  - `cmd/build-official-modules` 将声明资源打包为确定性 tar.gz（内含标准 `deepzora.com/plugin/v2` 清单），计算摘要并用 minisign 私钥签名描述符，生成离线仓库（描述符 + bundle），支持临时测试密钥或指定私钥；`bots` 描述符声明 `official/team` 精确版本依赖。
+  - plugincenter 状态新增 `removed` 卸载墓碑，回滚/恢复日志继续按旧状态完整恢复。
+- 验证脚本：`scripts/verify-wp09-modules.py` 生成临时签名仓库并执行 CLI 离线预览/安装/启停/卸载、包内容/描述符检查与引擎编译依赖门禁。
+
+## 验证结果（2026-12-18，macOS arm64）
+
+- `go test ./internal/modules -count=1` 通过：新 home 仅 coding；配置只能收窄；bots 依赖共享团队成员身份；旧数据自动迁移；卸载墓碑阻止复活；`WithEnabled` 不安装缺失模块。
+- `go test ./internal/config -run 'TestModulesConfig|TestUsesDefaultSystemPrompt'` 通过：用户级 [modules] 生效且项目配置不能放宽/覆盖；默认提示词判定正确。
+- `go test ./internal/boot -count=1` 完整通过（包含新增模块门禁测试）：
+  - 关闭编程：默认提示切换为通用 Agent；`code_index/delete_symbol/LSP/编程技能` 不注册；`write_file` 实际写入摘要成功；文件/命令/Web 工具存在。
+  - 关闭浏览器：`BrowserTools` provider 调用次数为 0；`browser_*` 工具缺失；真实 `browserhost.Provider(nil)` + `[browser] enabled=true` + 假 Chrome 脚本场景下脚本未被触发，Chrome 启动标记不存在；`web_search/web_fetch/read_file/write_file` 存在；启用浏览器时 provider 被调用一次。
+  - 关闭团队：`TeamSeat` 不绑定，团队工具缺失。
+- `go test ./engine -run TestEngineDisabledCodingModule...` 通过：SDK 禁用 coding 后代码工具不暴露，默认提示为通用 Agent。
+- `go test ./internal/acp ./internal/acpcommand -count=1` 通过：ACP 模块协商与限制测试通过；安装的 `team`/`scheduler` 被解析，会话限制可缩小 `coding/team`，旧编辑器仍获得已安装模块。
+- `go test ./desktop -run 'TestDesktopModule|TestStartModuleBackgroundServices|TestDesktopTeamUsesCanonicalBackgroundRuntimeAndSettlesRealInbox' -count=1` 通过：新桌面 home 默认仅基础能力、旧标记迁移、仅 scheduler 启动心跳而不启动团队、团队启用后启动 host、配置可收窄、bots API 门禁；桌面团队真实 inbox 投递恢复通过。
+- `go test ./internal/cli -run TestPluginOfficialCLIPlanInstallDisableRemove -count=1` 通过：官方插件预览/planId/安装/禁用/启用/依赖卸载/级联卸载。
+- `python3 scripts/verify-wp09-modules.py` 通过（证据见 `evidence/official-modules/`）：
+  - 生成 5 个官方模块制品，包内均含 `deepzora-plugin.json` 与模块指南技能；`bots` 描述符依赖 `official/team =0.1.0`。
+  - 引擎依赖门禁 `packages=477 violations=0`（`./engine ./internal/boot ./internal/control ./internal/eventwire ./internal/config`）。
+  - CLI 离线预览 `official/bots` 拉取 `team+bots` 两个动作；无 `--plan-id` 安装被拒绝；应用后状态源为 `plugincenter:official/<name>`，包资源落盘；安装 browser/scheduler；禁用/启用 browser 切换 `enabled`；卸载 team 因 bots 依赖被拒绝；卸载 browser 后锁文件仅剩 team/scheduler/bots。
+- 证据文件：`evidence/modules-test.txt`、`config-modules-test.txt`、`boot-modules-test.txt`、`boot-full-test.txt`、`engine-modules-test.txt`、`acp-modules-test.txt`、`desktop-modules-test.txt`、`official-modules-test.txt`、`cli-plugin-test.txt`、`plugincenter-test.txt`、`core-packages-test.txt`。
+
+## 未完成 / 限制
+
+- 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。
+- 官方模块制品目前只包含声明资源与 v2 清单；v2 的可选 `runtime` 独立程序字段由插件中心支持，但模块包尚未内置运行时程序。
+- 未配置正式生产签名公钥与发布索引；本轮使用每次生成的临时测试密钥签名。
+- 仅在 macOS arm64 验证；Linux/Windows、真实桌面 GUI 模块管理页面与完整旧版数据到官方模块包的迁移（WP-12）尚未完成。
+- 旧用户升级目前依据本地使用标记保持模块可用，不移动旧数据文件；后续安装对应官方模块后由 plugincenter 接管安装状态。

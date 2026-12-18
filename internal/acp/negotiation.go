@@ -24,7 +24,7 @@ const (
 var agentUISurfaces = []string{"text", "tool_cards", "plan", "extension_surface"}
 
 // Agent-controllable module names. Unknown module restrictions fail negotiation.
-var agentModules = []string{"browser", "team"}
+var agentModules = []string{"coding", "browser", "team", "scheduler", "bots"}
 
 // ApplicationConfigCapability advertises optional per-session application
 // configuration support in initialize.

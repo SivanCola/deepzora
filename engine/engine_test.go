@@ -535,3 +535,33 @@ func TestEngineBuiltinSelectionAndToolCeiling(t *testing.T) {
 		t.Fatalf("explicit empty selection still exposed tools: %v", requests[0].Tools)
 	}
 }
+
+func TestEngineDisabledCodingModuleRemovesCodeToolsAndUsesGeneralPrompt(t *testing.T) {
+	mock := newMockProvider(t)
+	workspace := t.TempDir()
+	eng := newTestEngine(t, workspace, mock.url(), func(o *engine.Options) {
+		o.SystemPrompt = ""
+		o.PermissionMode = "danger-full-access"
+		o.BuiltinTools = []string{"read_file", "code_index", "delete_symbol"}
+		o.DisabledModules = []string{"coding"}
+	})
+	session, err := eng.NewSession(context.Background(), engine.SessionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.Run(context.Background(), "hello"); err != nil {
+		t.Fatal(err)
+	}
+	requests := mock.recorded()
+	if len(requests) != 1 {
+		t.Fatalf("requests = %d", len(requests))
+	}
+	for _, name := range requests[0].Tools {
+		if name == "code_index" || name == "delete_symbol" {
+			t.Fatalf("coding-disabled engine exposed %q: %v", name, requests[0].Tools)
+		}
+	}
+	if !strings.Contains(requests[0].Body["messages"].([]any)[0].(map[string]any)["content"].(string), "general-purpose AI agent") {
+		t.Fatal("coding-disabled engine did not use the general default system prompt")
+	}
+}

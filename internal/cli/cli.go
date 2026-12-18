@@ -33,6 +33,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/extension/providerext"
 	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/netclient"
 	"github.com/SivanCola/deepzora/internal/notify"
 	"github.com/SivanCola/deepzora/internal/plugin"
@@ -260,14 +261,18 @@ func setupProfileWithOverrides(ctx context.Context, modelName string, maxStepsOv
 func cliProfileBuildOptions(modelName string, maxStepsOverride int, requireKey bool, sink event.Sink, overrides cliBuildOverrides) boot.Options {
 	sessionDir := resolveCLISessionDir()
 	opts := boot.Options{
-		Model:                modelName,
-		MaxSteps:             maxStepsOverride,
-		MaxStepsKey:          "--max-steps",
-		RequireKey:           requireKey,
-		Sink:                 sink,
-		SessionDir:           sessionDir,
-		SessionService:       cliSessionService(sessionDir),
-		BrowserTools:         browserhost.Provider(nil),
+		Model:          modelName,
+		MaxSteps:       maxStepsOverride,
+		MaxStepsKey:    "--max-steps",
+		RequireKey:     requireKey,
+		Sink:           sink,
+		SessionDir:     sessionDir,
+		SessionService: cliSessionService(sessionDir),
+		BrowserTools:   browserhost.Provider(nil),
+		ModuleResolver: func(cfg *config.Config) *modules.Selection {
+			s := modules.Resolve(config.DeepzoraHomeDir(), cfg)
+			return &s
+		},
 		HistorySources:       cliHistorySources(),
 		WorkspaceRoot:        overrides.WorkspaceRoot,
 		AgentPreset:          overrides.AgentPreset,

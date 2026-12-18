@@ -7,6 +7,7 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/agentpreset"
 	"github.com/SivanCola/deepzora/internal/team"
+	_ "github.com/SivanCola/deepzora/internal/teamctl"
 	"github.com/SivanCola/deepzora/internal/teamroster"
 	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )

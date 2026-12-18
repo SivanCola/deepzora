@@ -1,0 +1,13 @@
+{
+  "id": "official/bots",
+  "name": "bots",
+  "version": "0.1.0",
+  "description": "Optional messaging channel bots sharing Team member identity.",
+  "engineVersion": ">=0.1.0",
+  "dependencies": [
+    {
+      "id": "official/team",
+      "version": "=0.1.0"
+    }
+  ]
+}

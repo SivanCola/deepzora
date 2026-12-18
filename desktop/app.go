@@ -320,8 +320,11 @@ func (a *App) Platform() string {
 // any bound call. It stores the service-lifetime context, then kicks off the
 // initialization in a background goroutine so the page loads immediately.
 func (a *App) startup(ctx context.Context) {
-	a.ensureTeamSecretMasking()
-	a.restoreTeamSecrets(ctx)
+	startupModules := a.desktopModuleSelection()
+	if startupModules.TeamEnabled() {
+		a.ensureTeamSecretMasking()
+		a.restoreTeamSecrets(ctx)
+	}
 	a.ctx = ctx
 	a.shuttingDown.Store(false)
 	a.initializeDesktopSessionRoot()
@@ -344,15 +347,9 @@ func (a *App) startup(ctx context.Context) {
 	a.recordPreviousRunDiagnostics()
 
 	a.heartbeat = newHeartbeatEngine(a)
-	if !a.localWeb {
-		a.heartbeat.Start()
-	}
 
 	go a.restoreOrBuildTabs()
-	if !a.localWeb {
-		a.startTeamHost()
-		a.goSafe("restoreBotChannels", a.restoreEnabledBotChannels)
-	}
+	a.startModuleBackgroundServices(startupModules)
 	a.startDesktopPersistenceReconciliation()
 	a.registerHistoryIndexEvents()
 	a.startSessionCatalog()

@@ -17,6 +17,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/modules"
 )
 
 type BotConnectionInput struct {
@@ -199,6 +200,9 @@ func (a *App) stopBotChannel(id string) error {
 	return nil
 }
 func (a *App) ConnectBotChannel(id string) error {
+	if !a.desktopModuleEnabled(modules.Bots) {
+		return ErrDesktopModuleDisabled
+	}
 	a.botChannels.op.Lock()
 	defer a.botChannels.op.Unlock()
 	if err := a.setBotEnabledLocked(id, true); err != nil {

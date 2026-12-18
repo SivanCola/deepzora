@@ -1,0 +1,24 @@
+=== RUN   TestACPSessionBootOptionsAppliesApplicationRestrictions
+--- PASS: TestACPSessionBootOptionsAppliesApplicationRestrictions (0.00s)
+=== RUN   TestACPModuleResolverAppliesInstalledStateAndSessionRestrictions
+--- PASS: TestACPModuleResolverAppliesInstalledStateAndSessionRestrictions (0.02s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/acpcommand	0.375s
+=== RUN   TestInitializeAdvertisesExtensionSurface
+--- PASS: TestInitializeAdvertisesExtensionSurface (0.00s)
+=== RUN   TestInitializeAdvertisesAndValidatesNegotiationCapabilities
+--- PASS: TestInitializeAdvertisesAndValidatesNegotiationCapabilities (0.00s)
+=== RUN   TestSessionNewNegotiatesRestrictionsAndNeverDowngrades
+=== RUN   TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/malformed
+=== RUN   TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/unknown-module
+=== RUN   TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/bad-schema
+=== RUN   TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/unsupported-ui
+=== RUN   TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/bad-permission
+--- PASS: TestSessionNewNegotiatesRestrictionsAndNeverDowngrades (0.38s)
+    --- PASS: TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/malformed (0.00s)
+    --- PASS: TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/unknown-module (0.00s)
+    --- PASS: TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/bad-schema (0.00s)
+    --- PASS: TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/unsupported-ui (0.00s)
+    --- PASS: TestSessionNewNegotiatesRestrictionsAndNeverDowngrades/bad-permission (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/acp	0.731s

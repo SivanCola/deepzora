@@ -48,6 +48,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/lsp"
 	"github.com/SivanCola/deepzora/internal/mcplaunch"
 	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/netclient"
 	"github.com/SivanCola/deepzora/internal/outputstyle"
 	"github.com/SivanCola/deepzora/internal/permission"
@@ -87,6 +88,12 @@ type BuiltinToolSelection struct {
 }
 
 type Options struct {
+	// Modules overrides module availability for this instance. Nil calls
+	// ModuleResolver (when provided) or keeps all modules enabled for direct
+	// legacy assembly callers.
+	Modules *modules.Selection
+	// ModuleResolver computes module availability after config resolution.
+	ModuleResolver func(*config.Config) *modules.Selection
 	// Paths isolates configuration, sessions, caches, memory and archives for
 	// one embedded engine instance. Nil keeps the legacy process-wide paths.
 	Paths *config.InstancePaths
@@ -273,6 +280,20 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	cfg, opts, err := resolveBuildSelection(root, opts)
 	if err != nil {
 		return nil, err
+	}
+	moduleSelection := modules.LegacySelection()
+	if opts.Modules != nil {
+		moduleSelection = *opts.Modules
+	} else if opts.ModuleResolver != nil {
+		if resolved := opts.ModuleResolver(cfg); resolved != nil {
+			moduleSelection = *resolved
+		}
+	}
+	if !moduleSelection.TeamEnabled() {
+		opts.TeamSeat = nil
+	}
+	if !moduleSelection.BrowserEnabled() {
+		opts.BrowserTools = nil
 	}
 	secretPolicy.FilterSubprocessEnv = cfg.Secrets.FilterSubprocessEnv
 	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
@@ -556,6 +577,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelWarn, Text: err.Error() + "; falling back to inline/default system prompt"})
 		sysPrompt = cfg.InlineSystemPrompt()
 	}
+	if !moduleSelection.CodingEnabled() && cfg.UsesDefaultSystemPrompt() {
+		sysPrompt = config.GeneralSystemPrompt
+	}
 	// Output style: fold the selected persona/tone block into the base prompt
 	// before language/memory/skills append, so a "replace" style (keep-coding
 	// false) still keeps those. Applied once, into the cache-stable prefix.
@@ -632,7 +656,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		skillStore = skill.New(skill.Options{
 			DeepzoraHomeDir: opts.homeDir(), ProjectRoot: root, CustomPaths: cfg.SkillCustomPaths(), PluginPaths: cfg.PluginPackageSkillOwners(),
 			PluginAgentPaths: cfg.PluginPackageAgentOwners(), ExcludedPaths: cfg.SkillExcludedPaths(),
-			DisabledNames: cfg.DisabledSkillNames(), MaxDepth: cfg.SkillMaxDepth(), Stderr: opts.Stderr, Watch: watchSkills,
+			DisabledNames: skillDisabledNames(cfg, moduleSelection), MaxDepth: cfg.SkillMaxDepth(), Stderr: opts.Stderr, Watch: watchSkills,
 			WatchService: skillWatchService,
 		})
 		skillStore.ConfigureInvocationPolicy("", nil)
@@ -708,6 +732,11 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// provider-visible surface is narrowed later via SetProviderVisibleTools.
 	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt, secretPolicy, opts.LookupEnv)
 	bindTeamSecretEnvironment(reg, opts.TeamSeat)
+	if !moduleSelection.CodingEnabled() {
+		for _, name := range []string{"code_index", "delete_symbol"} {
+			reg.Remove(name)
+		}
+	}
 	bindPersistentShell(reg, persistentShell)
 	addWebSearch(reg, cfg, entry, proxySpec, sink)
 	var closeBrowser func()
@@ -899,7 +928,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		lspToolsAdded = true
 		return addTools(reg, lsp.Tools(lspMgr))
 	}
-	if cfg.LSP.Enabled {
+	if cfg.LSP.Enabled && moduleSelection.CodingEnabled() {
 		lspMgr = lsp.NewManagerWithEnv(root, verifiedLSPSpecs(cfg), secretPolicy.ProcessEnv)
 		addLSPTools()
 		prev := cleanup
@@ -2465,4 +2494,14 @@ func providerNames(cfg *config.Config) string {
 		names[i] = p.Name
 	}
 	return strings.Join(names, "/")
+}
+
+// skillDisabledNames adds coding-module built-in skills when the coding module
+// is disabled, on top of user-configured disabled skills.
+func skillDisabledNames(cfg *config.Config, selection modules.Selection) []string {
+	names := append([]string(nil), cfg.DisabledSkillNames()...)
+	if !selection.CodingEnabled() {
+		names = append(names, "init", "review", "security-review", "test")
+	}
+	return names
 }

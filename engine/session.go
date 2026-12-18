@@ -9,8 +9,10 @@ import (
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/session"
 )
@@ -93,6 +95,10 @@ func (e *Engine) buildSessionController(ctx context.Context, sink event.Sink, pr
 		DisableSkillWatch:    !e.opts.EnableSkillWatch,
 		HeadlessApprovalMode: e.opts.PermissionMode,
 		AgentPresetSource:    presetSource,
+		ModuleResolver: func(cfg *config.Config) *modules.Selection {
+			s := modules.ResolveAt(e.paths.HomeDir, e.paths.MemoryDir, cfg)
+			return &s
+		},
 	}
 	if preset != "" {
 		opts.AgentPreset = preset

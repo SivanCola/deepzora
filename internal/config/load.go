@@ -124,6 +124,7 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 		cfg.systemPromptFileSource = promptFileSourceUser
 	}
 	globalSecrets := cfg.Secrets
+	globalModules := cloneModulesConfig(cfg.Modules)
 	held := holdUserScope(cfg)
 	globalTelemetry, globalStatusline := cfg.Telemetry, cfg.Statusline
 
@@ -146,6 +147,7 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	// deepzora.toml must not be able to flip on the workflow-breaking env/path
 	// protections.
 	cfg.Secrets = globalSecrets
+	cfg.Modules = globalModules
 	// Telemetry is a user-global privacy choice and the statusline a command the
 	// TUI runs unprompted: project config sets neither, even with no global value.
 	cfg.Telemetry, cfg.Statusline = globalTelemetry, globalStatusline

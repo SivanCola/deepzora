@@ -47,6 +47,7 @@ func (a *App) sessionOpenBootOptions(
 		Model:                   model,
 		RequireKey:              false,
 		StatsSource:             "desktop",
+		ModuleResolver:          a.moduleResolver(),
 		TaskStore:               a.taskStore(),
 		OnConfigLoadWarnings:    a.configLoadWarningsHandler(),
 		Sink:                    a.desktopControllerSinkForConfig(snap.sink, cfg),

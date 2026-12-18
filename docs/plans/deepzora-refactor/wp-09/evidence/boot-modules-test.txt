@@ -1,0 +1,24 @@
+=== RUN   TestEffectCodingModuleDisabledUsesGeneralPromptAndKeepsWriteTool
+--- PASS: TestEffectCodingModuleDisabledUsesGeneralPromptAndKeepsWriteTool (0.81s)
+=== RUN   TestEffectBrowserModuleDisabledNeverCallsProviderAndKeepsWebSearch
+--- PASS: TestEffectBrowserModuleDisabledNeverCallsProviderAndKeepsWebSearch (0.53s)
+=== RUN   TestEffectBrowserModuleEnabledInjectsProviderTools
+--- PASS: TestEffectBrowserModuleEnabledInjectsProviderTools (0.03s)
+=== RUN   TestEffectTeamModuleDisabledDropsSeatAndTeamTools
+--- PASS: TestEffectTeamModuleDisabledDropsSeatAndTeamTools (0.03s)
+=== RUN   TestEffectBrowserModuleDisabledNeverLaunchesConfiguredChrome
+--- PASS: TestEffectBrowserModuleDisabledNeverLaunchesConfiguredChrome (0.54s)
+=== RUN   TestRuntimeConfigClassificationCoversExportedFields
+--- PASS: TestRuntimeConfigClassificationCoversExportedFields (0.00s)
+=== RUN   TestRuntimeConfigClassificationRejectsAddedFields
+=== RUN   TestRuntimeConfigClassificationRejectsAddedFields/top_level
+=== RUN   TestRuntimeConfigClassificationRejectsAddedFields/nested_runtime
+=== RUN   TestRuntimeConfigClassificationRejectsAddedFields/nested_excluded
+=== RUN   TestRuntimeConfigClassificationRejectsAddedFields/slice_element
+--- PASS: TestRuntimeConfigClassificationRejectsAddedFields (0.00s)
+    --- PASS: TestRuntimeConfigClassificationRejectsAddedFields/top_level (0.00s)
+    --- PASS: TestRuntimeConfigClassificationRejectsAddedFields/nested_runtime (0.00s)
+    --- PASS: TestRuntimeConfigClassificationRejectsAddedFields/nested_excluded (0.00s)
+    --- PASS: TestRuntimeConfigClassificationRejectsAddedFields/slice_element (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/boot	2.362s

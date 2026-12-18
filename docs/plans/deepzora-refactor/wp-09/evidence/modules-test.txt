@@ -1,0 +1,12 @@
+=== RUN   TestResolveFreshHomeOnlyPreinstallsCoding
+--- PASS: TestResolveFreshHomeOnlyPreinstallsCoding (0.00s)
+=== RUN   TestResolveConfigCanOnlyNarrow
+--- PASS: TestResolveConfigCanOnlyNarrow (0.01s)
+=== RUN   TestResolveBotsRequiresSharedTeamIdentity
+--- PASS: TestResolveBotsRequiresSharedTeamIdentity (0.02s)
+=== RUN   TestResolveLegacyUpgradeKeepsUsedModules
+--- PASS: TestResolveLegacyUpgradeKeepsUsedModules (0.02s)
+=== RUN   TestWithEnabledNeverInstallsMissingModule
+--- PASS: TestWithEnabledNeverInstallsMissingModule (0.01s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/modules	0.214s

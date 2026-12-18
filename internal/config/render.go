@@ -370,6 +370,9 @@ func RenderTOMLForScope(c *Config, scope RenderScope) string {
 
 	renderLSPConfig(&b, c.LSP)
 	renderBrowserConfig(&b, c.Browser)
+	if scope != RenderScopeProject {
+		renderModulesConfig(&b, c.Modules)
+	}
 
 	b.WriteString("[skills]\n")
 	if len(c.Skills.Paths) > 0 {

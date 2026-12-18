@@ -95,6 +95,7 @@ func (a *App) SetEffortForTab(tabID, level string) error {
 		Model:                modelRef,
 		RequireKey:           false,
 		StatsSource:          "desktop",
+		ModuleResolver:       a.moduleResolver(),
 		TaskStore:            a.taskStore(),
 		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
 		Sink:                 snap.sink,

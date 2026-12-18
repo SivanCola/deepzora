@@ -546,6 +546,7 @@ func (c *Center) Uninstall(ctx context.Context, req UninstallRequest) (Uninstall
 	}
 	for _, id := range plan.Targets {
 		st.removeID(id)
+		st.markRemoved(id)
 	}
 	nextPlugin := prevPlugin
 	removedNames := map[string]bool{}

@@ -1,0 +1,8 @@
+{
+  "id": "official/scheduler",
+  "name": "scheduler",
+  "version": "0.1.0",
+  "description": "Optional ordinary scheduled tasks (heartbeat) independent of Team.",
+  "engineVersion": ">=0.1.0",
+  "dependencies": []
+}

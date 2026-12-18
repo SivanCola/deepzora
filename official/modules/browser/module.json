@@ -1,0 +1,8 @@
+{
+  "id": "official/browser",
+  "name": "browser",
+  "version": "0.1.0",
+  "description": "Optional built-in browser tools with host-managed tabs and user grants.",
+  "engineVersion": ">=0.1.0",
+  "dependencies": []
+}

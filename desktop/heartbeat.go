@@ -12,9 +12,9 @@ package service
 
 import (
 	"crypto/sha256"
-	"github.com/SivanCola/deepzora/internal/event"
 	"encoding/hex"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/event"
 	"log"
 	"math/rand"
 	"os"
@@ -24,6 +24,7 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/config"
 	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/permissionpreset"
 	"github.com/SivanCola/deepzora/internal/secrets"
 )
@@ -642,7 +643,7 @@ func (a *App) HeartbeatSaveConfig(update HeartbeatConfigUpdate) (HeartbeatConfig
 
 // HeartbeatTriggerNow immediately executes the task with the given ID.
 func (a *App) HeartbeatTriggerNow(id string) {
-	if a.heartbeat == nil {
+	if a.heartbeat == nil || !a.desktopModuleEnabled(modules.Scheduler) {
 		return
 	}
 	a.heartbeat.TriggerNow(id)

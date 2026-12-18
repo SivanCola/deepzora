@@ -1,0 +1,4 @@
+=== RUN   TestOfficialModuleArtifactsInstallAndToggleModules
+--- PASS: TestOfficialModuleArtifactsInstallAndToggleModules (0.38s)
+PASS
+ok  	github.com/SivanCola/deepzora/cmd/build-official-modules	0.542s

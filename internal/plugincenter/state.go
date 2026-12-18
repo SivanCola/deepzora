@@ -29,6 +29,9 @@ type LockEntry struct {
 type CenterState struct {
 	Version int         `json:"version"`
 	Entries []LockEntry `json:"entries"`
+	// Removed records artifact IDs uninstalled from this home so runtime module
+	// resolution does not resurrect a legacy module from leftover usage files.
+	Removed []string `json:"removed,omitempty"`
 }
 
 func centerStatePath(home string) string {
@@ -56,6 +59,7 @@ func loadCenterState(home string) (CenterState, error) {
 	sort.SliceStable(st.Entries, func(i, j int) bool {
 		return st.Entries[i].Descriptor.ID < st.Entries[j].Descriptor.ID
 	})
+	st.Removed = sortedUniqueStrings(st.Removed)
 	return st, nil
 }
 
@@ -68,6 +72,7 @@ func saveCenterState(home string, st CenterState) error {
 	sort.SliceStable(st.Entries, func(i, j int) bool {
 		return st.Entries[i].Descriptor.ID < st.Entries[j].Descriptor.ID
 	})
+	st.Removed = sortedUniqueStrings(st.Removed)
 	b, err := json.MarshalIndent(st, "", "  ")
 	if err != nil {
 		return err
@@ -98,6 +103,7 @@ func (st CenterState) entryByName(name string) (int, *LockEntry) {
 }
 
 func (st *CenterState) upsert(entry LockEntry) {
+	st.clearRemoved(entry.Descriptor.ID)
 	if i, _ := st.entryByID(entry.Descriptor.ID); i >= 0 {
 		st.Entries[i] = entry
 		return
@@ -106,6 +112,42 @@ func (st *CenterState) upsert(entry LockEntry) {
 	sort.SliceStable(st.Entries, func(i, j int) bool {
 		return st.Entries[i].Descriptor.ID < st.Entries[j].Descriptor.ID
 	})
+}
+
+func (st *CenterState) markRemoved(id string) {
+	for _, existing := range st.Removed {
+		if existing == id {
+			return
+		}
+	}
+	st.Removed = append(st.Removed, id)
+}
+
+func (st *CenterState) clearRemoved(id string) {
+	filtered := st.Removed[:0]
+	for _, existing := range st.Removed {
+		if existing != id {
+			filtered = append(filtered, existing)
+		}
+	}
+	st.Removed = filtered
+}
+
+func sortedUniqueStrings(in []string) []string {
+	if len(in) == 0 {
+		return nil
+	}
+	seen := make(map[string]bool, len(in))
+	out := make([]string, 0, len(in))
+	for _, value := range in {
+		if value == "" || seen[value] {
+			continue
+		}
+		seen[value] = true
+		out = append(out, value)
+	}
+	sort.Strings(out)
+	return out
 }
 
 func (st *CenterState) removeID(id string) {

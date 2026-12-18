@@ -1,0 +1,407 @@
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/repo official/bots --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/module.pub --engine-version 0.1.0 --dry-run
+{
+  "planId": "e06bcdbfdfcbd8054f4e09acd13e68a3e965a3d12435f86b82ce476377f70bcf",
+  "rootId": "official/bots",
+  "actions": [
+    {
+      "id": "official/team",
+      "name": "team",
+      "version": "0.1.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/team",
+        "name": "team",
+        "version": "0.1.0",
+        "description": "Optional team roster, shared member identity, group turns, and team schedules.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNWRm82L3VJMGRNY2lvN3Jvc0Z4RFlMUHBhMWRETlFma3l6Zld3bGN2N1JsMmxpVGRMRmsxa3FDQS9xSlFLYmVBZm56cm14eU9DajlZZzhvMlp5S2Z3RT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpqb29DUFZ4T2JXK2NucG4xN2wzVEtrajNHazBGemJTMXEzKzYveEdkTVEvd2VqcEpMemJobGV5ZWJnSWZ3ZDl6dlJoMlUyeXJwUXVWZGU3Z1lQNUFDQT09Cg==",
+        "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
+      }
+    },
+    {
+      "id": "official/bots",
+      "name": "bots",
+      "version": "0.1.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/bots",
+        "name": "bots",
+        "version": "0.1.0",
+        "description": "Optional messaging channel bots sharing Team member identity.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNVemUxR3o3T0NNUThzZDUvWGE4ZFAvV3laY3NZNnhMTldqL2VDeWpHM1RvaHBvUGJSNFZqSlhwWS9WWkNQVi9PSWFHblphU2FkWnIzQlNycXhCZFR3WT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQovZTFKc1BuVUNWNVpqU01ud3hrT3Y3TjYyT3RqVHBaNTB0c1g1UU9HcC95MnRpYmlXR0dtVndoSW41MHlXMXFxT3N4ZGpCd0pFVEcrMDIyTjZRMk9CZz09Cg==",
+        "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
+        "dependencies": [
+          {
+            "id": "official/team",
+            "version": "=0.1.0"
+          }
+        ]
+      }
+    }
+  ],
+  "locks": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/team",
+        "name": "team",
+        "version": "0.1.0",
+        "description": "Optional team roster, shared member identity, group turns, and team schedules.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNWRm82L3VJMGRNY2lvN3Jvc0Z4RFlMUHBhMWRETlFma3l6Zld3bGN2N1JsMmxpVGRMRmsxa3FDQS9xSlFLYmVBZm56cm14eU9DajlZZzhvMlp5S2Z3RT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpqb29DUFZ4T2JXK2NucG4xN2wzVEtrajNHazBGemJTMXEzKzYveEdkTVEvd2VqcEpMemJobGV5ZWJnSWZ3ZDl6dlJoMlUyeXJwUXVWZGU3Z1lQNUFDQT09Cg==",
+        "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    },
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/bots",
+        "name": "bots",
+        "version": "0.1.0",
+        "description": "Optional messaging channel bots sharing Team member identity.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNVemUxR3o3T0NNUThzZDUvWGE4ZFAvV3laY3NZNnhMTldqL2VDeWpHM1RvaHBvUGJSNFZqSlhwWS9WWkNQVi9PSWFHblphU2FkWnIzQlNycXhCZFR3WT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQovZTFKc1BuVUNWNVpqU01ud3hrT3Y3TjYyT3RqVHBaNTB0c1g1UU9HcC95MnRpYmlXR0dtVndoSW41MHlXMXFxT3N4ZGpCd0pFVEcrMDIyTjZRMk9CZz09Cg==",
+        "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
+        "dependencies": [
+          {
+            "id": "official/team",
+            "version": "=0.1.0"
+          }
+        ]
+      },
+      "enabled": true
+    }
+  ]
+}
+
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/repo official/bots --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/module.pub --engine-version 0.1.0 --yes
+official artifact install requires a preview and --plan-id
+
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/repo official/bots --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/module.pub --engine-version 0.1.0 --yes --plan-id e06bcdbfdfcbd8054f4e09acd13e68a3e965a3d12435f86b82ce476377f70bcf
+{
+  "planId": "e06bcdbfdfcbd8054f4e09acd13e68a3e965a3d12435f86b82ce476377f70bcf",
+  "actions": [
+    {
+      "id": "official/team",
+      "name": "team",
+      "version": "0.1.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/team",
+        "name": "team",
+        "version": "0.1.0",
+        "description": "Optional team roster, shared member identity, group turns, and team schedules.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNWRm82L3VJMGRNY2lvN3Jvc0Z4RFlMUHBhMWRETlFma3l6Zld3bGN2N1JsMmxpVGRMRmsxa3FDQS9xSlFLYmVBZm56cm14eU9DajlZZzhvMlp5S2Z3RT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpqb29DUFZ4T2JXK2NucG4xN2wzVEtrajNHazBGemJTMXEzKzYveEdkTVEvd2VqcEpMemJobGV5ZWJnSWZ3ZDl6dlJoMlUyeXJwUXVWZGU3Z1lQNUFDQT09Cg==",
+        "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
+      }
+    },
+    {
+      "id": "official/bots",
+      "name": "bots",
+      "version": "0.1.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/bots",
+        "name": "bots",
+        "version": "0.1.0",
+        "description": "Optional messaging channel bots sharing Team member identity.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNVemUxR3o3T0NNUThzZDUvWGE4ZFAvV3laY3NZNnhMTldqL2VDeWpHM1RvaHBvUGJSNFZqSlhwWS9WWkNQVi9PSWFHblphU2FkWnIzQlNycXhCZFR3WT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQovZTFKc1BuVUNWNVpqU01ud3hrT3Y3TjYyT3RqVHBaNTB0c1g1UU9HcC95MnRpYmlXR0dtVndoSW41MHlXMXFxT3N4ZGpCd0pFVEcrMDIyTjZRMk9CZz09Cg==",
+        "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
+        "dependencies": [
+          {
+            "id": "official/team",
+            "version": "=0.1.0"
+          }
+        ]
+      }
+    }
+  ],
+  "installed": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/team",
+        "name": "team",
+        "version": "0.1.0",
+        "description": "Optional team roster, shared member identity, group turns, and team schedules.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNWRm82L3VJMGRNY2lvN3Jvc0Z4RFlMUHBhMWRETlFma3l6Zld3bGN2N1JsMmxpVGRMRmsxa3FDQS9xSlFLYmVBZm56cm14eU9DajlZZzhvMlp5S2Z3RT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpqb29DUFZ4T2JXK2NucG4xN2wzVEtrajNHazBGemJTMXEzKzYveEdkTVEvd2VqcEpMemJobGV5ZWJnSWZ3ZDl6dlJoMlUyeXJwUXVWZGU3Z1lQNUFDQT09Cg==",
+        "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    },
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/bots",
+        "name": "bots",
+        "version": "0.1.0",
+        "description": "Optional messaging channel bots sharing Team member identity.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNVemUxR3o3T0NNUThzZDUvWGE4ZFAvV3laY3NZNnhMTldqL2VDeWpHM1RvaHBvUGJSNFZqSlhwWS9WWkNQVi9PSWFHblphU2FkWnIzQlNycXhCZFR3WT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQovZTFKc1BuVUNWNVpqU01ud3hrT3Y3TjYyT3RqVHBaNTB0c1g1UU9HcC95MnRpYmlXR0dtVndoSW41MHlXMXFxT3N4ZGpCd0pFVEcrMDIyTjZRMk9CZz09Cg==",
+        "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
+        "dependencies": [
+          {
+            "id": "official/team",
+            "version": "=0.1.0"
+          }
+        ]
+      },
+      "enabled": true
+    }
+  ]
+}
+
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/repo official/browser --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/module.pub --engine-version 0.1.0 --dry-run
+{
+  "planId": "4274631b36e266be9df631c53d9cd25f5b2ce495eb6ae4fa485d8d3f3ce0d7bf",
+  "rootId": "official/browser",
+  "actions": [
+    {
+      "id": "official/browser",
+      "name": "browser",
+      "version": "0.1.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/browser",
+        "name": "browser",
+        "version": "0.1.0",
+        "description": "Optional built-in browser tools with host-managed tabs and user grants.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNabytlbHU2cVh6UnZIWTYvUStuTXMwT1dYOWhaMlZOWElmZWdScjErc3Q4cWdUb1l5eUZCc09WRlV4eDVWSThhc3JIMnMzZU9PNjYxWUNjQ1EzaE9RYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpGSTFLOUQvdFltWUk0K0NkamlIWkF3OXRJd2RtcTBISGJHLzZ1a2xTcHZ1UVdUUGJrZTFySEQyaUdzbFIrSmhHdEZub21CWWNVRC9qTkcyWUFBYi9EQT09Cg==",
+        "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
+      }
+    }
+  ],
+  "locks": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/browser",
+        "name": "browser",
+        "version": "0.1.0",
+        "description": "Optional built-in browser tools with host-managed tabs and user grants.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNabytlbHU2cVh6UnZIWTYvUStuTXMwT1dYOWhaMlZOWElmZWdScjErc3Q4cWdUb1l5eUZCc09WRlV4eDVWSThhc3JIMnMzZU9PNjYxWUNjQ1EzaE9RYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpGSTFLOUQvdFltWUk0K0NkamlIWkF3OXRJd2RtcTBISGJHLzZ1a2xTcHZ1UVdUUGJrZTFySEQyaUdzbFIrSmhHdEZub21CWWNVRC9qTkcyWUFBYi9EQT09Cg==",
+        "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    }
+  ]
+}
+
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/repo official/browser --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/module.pub --engine-version 0.1.0 --yes --plan-id 4274631b36e266be9df631c53d9cd25f5b2ce495eb6ae4fa485d8d3f3ce0d7bf
+{
+  "planId": "4274631b36e266be9df631c53d9cd25f5b2ce495eb6ae4fa485d8d3f3ce0d7bf",
+  "actions": [
+    {
+      "id": "official/browser",
+      "name": "browser",
+      "version": "0.1.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/browser",
+        "name": "browser",
+        "version": "0.1.0",
+        "description": "Optional built-in browser tools with host-managed tabs and user grants.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNabytlbHU2cVh6UnZIWTYvUStuTXMwT1dYOWhaMlZOWElmZWdScjErc3Q4cWdUb1l5eUZCc09WRlV4eDVWSThhc3JIMnMzZU9PNjYxWUNjQ1EzaE9RYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpGSTFLOUQvdFltWUk0K0NkamlIWkF3OXRJd2RtcTBISGJHLzZ1a2xTcHZ1UVdUUGJrZTFySEQyaUdzbFIrSmhHdEZub21CWWNVRC9qTkcyWUFBYi9EQT09Cg==",
+        "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
+      }
+    }
+  ],
+  "installed": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/browser",
+        "name": "browser",
+        "version": "0.1.0",
+        "description": "Optional built-in browser tools with host-managed tabs and user grants.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNabytlbHU2cVh6UnZIWTYvUStuTXMwT1dYOWhaMlZOWElmZWdScjErc3Q4cWdUb1l5eUZCc09WRlV4eDVWSThhc3JIMnMzZU9PNjYxWUNjQ1EzaE9RYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpGSTFLOUQvdFltWUk0K0NkamlIWkF3OXRJd2RtcTBISGJHLzZ1a2xTcHZ1UVdUUGJrZTFySEQyaUdzbFIrSmhHdEZub21CWWNVRC9qTkcyWUFBYi9EQT09Cg==",
+        "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    }
+  ]
+}
+
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/repo official/scheduler --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/module.pub --engine-version 0.1.0 --dry-run
+{
+  "planId": "9db846256a52202cabf97ccdf39de828bc8ff7bdc2fd5cb49d112ada97a9226b",
+  "rootId": "official/scheduler",
+  "actions": [
+    {
+      "id": "official/scheduler",
+      "name": "scheduler",
+      "version": "0.1.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/scheduler",
+        "name": "scheduler",
+        "version": "0.1.0",
+        "description": "Optional ordinary scheduled tasks (heartbeat) independent of Team.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNRTHNRY3dTQVAyM2xYU2pENzYyUUNUSTBVVnVHOTlhWDhMS3FNSVppNmhRZ0VyWnJib0I3aHhRUTlBbWdkN2tGVC9hZ2dEWWpWYVhaK1FiVDlLc2N3RT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpsZzVHN0VoSW1XVm1SQ3BHRHpzT3RURzMyOWJmc0s3MGNxYktmTmZBSkZqZUZUdzFHTzBmTmFPclRZR2UybFlXQmJMSkxKbk96ekxIeVI0QlpZTHdBQT09Cg==",
+        "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
+      }
+    }
+  ],
+  "locks": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/scheduler",
+        "name": "scheduler",
+        "version": "0.1.0",
+        "description": "Optional ordinary scheduled tasks (heartbeat) independent of Team.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNRTHNRY3dTQVAyM2xYU2pENzYyUUNUSTBVVnVHOTlhWDhMS3FNSVppNmhRZ0VyWnJib0I3aHhRUTlBbWdkN2tGVC9hZ2dEWWpWYVhaK1FiVDlLc2N3RT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpsZzVHN0VoSW1XVm1SQ3BHRHpzT3RURzMyOWJmc0s3MGNxYktmTmZBSkZqZUZUdzFHTzBmTmFPclRZR2UybFlXQmJMSkxKbk96ekxIeVI0QlpZTHdBQT09Cg==",
+        "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    }
+  ]
+}
+
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/repo official/scheduler --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-8d85coma/module.pub --engine-version 0.1.0 --yes --plan-id 9db846256a52202cabf97ccdf39de828bc8ff7bdc2fd5cb49d112ada97a9226b
+{
+  "planId": "9db846256a52202cabf97ccdf39de828bc8ff7bdc2fd5cb49d112ada97a9226b",
+  "actions": [
+    {
+      "id": "official/scheduler",
+      "name": "scheduler",
+      "version": "0.1.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/scheduler",
+        "name": "scheduler",
+        "version": "0.1.0",
+        "description": "Optional ordinary scheduled tasks (heartbeat) independent of Team.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNRTHNRY3dTQVAyM2xYU2pENzYyUUNUSTBVVnVHOTlhWDhMS3FNSVppNmhRZ0VyWnJib0I3aHhRUTlBbWdkN2tGVC9hZ2dEWWpWYVhaK1FiVDlLc2N3RT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpsZzVHN0VoSW1XVm1SQ3BHRHpzT3RURzMyOWJmc0s3MGNxYktmTmZBSkZqZUZUdzFHTzBmTmFPclRZR2UybFlXQmJMSkxKbk96ekxIeVI0QlpZTHdBQT09Cg==",
+        "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
+      }
+    }
+  ],
+  "installed": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/scheduler",
+        "name": "scheduler",
+        "version": "0.1.0",
+        "description": "Optional ordinary scheduled tasks (heartbeat) independent of Team.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDEyQ0NFQkE3MTJCOThDClJXU011UktuNjh3UzNRTHNRY3dTQVAyM2xYU2pENzYyUUNUSTBVVnVHOTlhWDhMS3FNSVppNmhRZ0VyWnJib0I3aHhRUTlBbWdkN2tGVC9hZ2dEWWpWYVhaK1FiVDlLc2N3RT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzYwMDE0OQpsZzVHN0VoSW1XVm1SQ3BHRHpzT3RURzMyOWJmc0s3MGNxYktmTmZBSkZqZUZUdzFHTzBmTmFPclRZR2UybFlXQmJMSkxKbk96ekxIeVI0QlpZTHdBQT09Cg==",
+        "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    }
+  ]
+}
+
+$ deepzora plugin disable browser
+disabled browser
+
+$ deepzora plugin enable browser
+enabled browser
+
+$ deepzora plugin remove team --yes
+plugincenter: installed plugins depend on this artifact: official/bots
+
+$ deepzora plugin remove browser --yes
+{"removed":["official/browser"],"configPreserved":true}

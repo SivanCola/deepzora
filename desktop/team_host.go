@@ -488,11 +488,16 @@ func (r *desktopTeamRuntime) Deliver(d team.Delivery) error {
 	if tab == nil {
 		return errors.New("team runtime is unavailable")
 	}
-	c, ok := r.app.controllerForTab(tab).(interface{ DeliverTeam(team.Delivery) error })
+	c, ok := r.app.controllerForTab(tab).(interface {
+		DeliverTeam(control.TeamDelivery) error
+	})
 	if !ok {
 		return fmt.Errorf("team controller is unavailable")
 	}
-	return c.DeliverTeam(d)
+	return c.DeliverTeam(control.TeamDelivery{
+		Key: d.Key, Kind: string(d.Kind), From: d.From, Exchange: d.Exchange, Group: d.Group,
+		Step: d.Step, Display: d.Display, Text: d.Text, Serving: d.Serving, Steer: d.Steer, Ceiling: d.Ceiling,
+	})
 }
 func (r *desktopTeamRuntime) Cancel() {
 	if tab := r.owner(); tab != nil {

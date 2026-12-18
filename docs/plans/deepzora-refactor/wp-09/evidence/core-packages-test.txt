@@ -1,0 +1,6 @@
+ok  	github.com/SivanCola/deepzora/internal/config	25.086s
+ok  	github.com/SivanCola/deepzora/internal/modules	0.478s
+ok  	github.com/SivanCola/deepzora/cmd/build-official-modules	0.677s
+ok  	github.com/SivanCola/deepzora/engine	12.489s
+ok  	github.com/SivanCola/deepzora/internal/acp	31.212s
+ok  	github.com/SivanCola/deepzora/internal/acpcommand	3.793s

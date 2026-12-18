@@ -357,6 +357,7 @@ func (a *App) buildSettingReplacementController(tab *WorkspaceTab, snap tabRunti
 		Model: model, RequireKey: false,
 		RuntimeReload:        boot.RuntimeReload{ForceFullRebuild: reload},
 		StatsSource:          "desktop",
+		ModuleResolver:       a.moduleResolver(),
 		TaskStore:            a.taskStore(),
 		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
 		Sink:                 snap.sink,

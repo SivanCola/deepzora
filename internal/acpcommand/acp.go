@@ -19,6 +19,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/extension/providerext"
 	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/netclient"
 	"github.com/SivanCola/deepzora/internal/plugin"
 	"github.com/SivanCola/deepzora/internal/provider"
@@ -166,25 +167,36 @@ func (f *acpFactory) sessionBootOptions(p acp.SessionParams) (boot.Options, erro
 	sessionDir := f.SessionDir()
 	sessionService := cliSessionService(sessionDir)
 	opts := boot.Options{
-		Model:                  firstNonEmpty(p.Model, f.model),
-		RequireKey:             true,
-		Sink:                   p.Sink,
-		StatsSource:            "cli",
-		EffortOverride:         p.EffortOverride,
-		Stderr:                 os.Stderr,
-		WorkspaceRoot:          root,
-		SessionDir:             sessionDir,
-		SessionService:         sessionService,
-		HistorySources:         cliHistorySources(),
-		SessionRuntime:         p.SessionRuntime,
-		BackgroundScope:        p.BackgroundScope,
-		SessionTemp:            p.SessionTemp,
-		PersistentShell:        p.PersistentShell,
-		ExtraPlugins:           p.MCPServers,
-		MCPHostProfile:         plugin.HostProfileForInteractive(p.MCPInteractions),
-		FileOverlay:            p.FileOverlay,
-		TerminalRunner:         p.Terminal,
-		BrowserTools:           browserhost.Provider(nil),
+		Model:           firstNonEmpty(p.Model, f.model),
+		RequireKey:      true,
+		Sink:            p.Sink,
+		StatsSource:     "cli",
+		EffortOverride:  p.EffortOverride,
+		Stderr:          os.Stderr,
+		WorkspaceRoot:   root,
+		SessionDir:      sessionDir,
+		SessionService:  sessionService,
+		HistorySources:  cliHistorySources(),
+		SessionRuntime:  p.SessionRuntime,
+		BackgroundScope: p.BackgroundScope,
+		SessionTemp:     p.SessionTemp,
+		PersistentShell: p.PersistentShell,
+		ExtraPlugins:    p.MCPServers,
+		MCPHostProfile:  plugin.HostProfileForInteractive(p.MCPInteractions),
+		FileOverlay:     p.FileOverlay,
+		TerminalRunner:  p.Terminal,
+		BrowserTools:    browserhost.Provider(nil),
+		ModuleResolver: func(cfg *config.Config) *modules.Selection {
+			s := modules.Resolve(config.DeepzoraHomeDir(), cfg)
+			if p.Application != nil {
+				for id, enabled := range p.Application.Modules {
+					if !enabled {
+						s = s.WithEnabled(modules.ID(id), false)
+					}
+				}
+			}
+			return &s
+		},
 		Ablation:               f.ablationSet(),
 		SandboxNetworkOverride: f.networkOverride,
 		SandboxBashOverride:    bashOverride,
