@@ -200,7 +200,12 @@ func (a *App) CreateTerminalForTab(tabID, rel, shellID string) (TerminalSessionV
 	if a.terminals == nil {
 		return TerminalSessionView{}, errTerminalManagerOff
 	}
-	return a.terminals.create(target.tabID, target.workspaceKey, dir, command)
+	processEnv := func() []string { return secrets.ProcessEnv() }
+	if cfg, loadErr := config.LoadForRootReadOnly(target.workspaceRoot); loadErr == nil && cfg != nil {
+		policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+		processEnv = policy.ProcessEnv
+	}
+	return a.terminals.createWithEnv(target.tabID, target.workspaceKey, dir, command, processEnv)
 }
 
 func (a *App) ResizeTerminalForTab(tabID, sessionID string, cols, rows int) error {
@@ -477,6 +482,10 @@ func terminalEnvironment(base []string) []string {
 }
 
 func (m *terminalManager) create(tabID, workspaceKey, dir string, command terminalCommand) (TerminalSessionView, error) {
+	return m.createWithEnv(tabID, workspaceKey, dir, command, nil)
+}
+
+func (m *terminalManager) createWithEnv(tabID, workspaceKey, dir string, command terminalCommand, processEnv func() []string) (TerminalSessionView, error) {
 	tabID = strings.TrimSpace(tabID)
 	m.mu.Lock()
 	if m.closed {
@@ -512,10 +521,14 @@ func (m *terminalManager) create(tabID, workspaceKey, dir string, command termin
 	if err != nil {
 		return TerminalSessionView{}, err
 	}
+	baseEnv := secrets.ProcessEnv()
+	if processEnv != nil {
+		baseEnv = processEnv()
+	}
 	proc, err := m.start(terminalStartSpec{
 		command: command,
 		dir:     dir,
-		env:     terminalEnvironment(secrets.ProcessEnv()),
+		env:     terminalEnvironment(baseEnv),
 		cols:    defaultTerminalColumns,
 		rows:    defaultTerminalRows,
 	})
