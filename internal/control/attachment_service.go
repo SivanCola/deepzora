@@ -10,10 +10,10 @@ import (
 	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
-var hostVariantCache = attachment.NewVariantCache(attachment.DefaultCacheBytes, attachment.DefaultTransforms)
-
 type controllerAttachmentState struct {
 	attachments          atomic.Pointer[attachment.Service]
+	variantCacheOnce     sync.Once
+	variantCache         *attachment.VariantCache
 	attachmentOwnerMu    sync.Mutex
 	attachmentOwnerScope string
 	imageRoutesMu        sync.Mutex
@@ -38,6 +38,16 @@ func (c *Controller) attachmentContext() context.Context {
 		return c.goalDriverControl.ctx
 	}
 	return context.Background()
+}
+
+// attachmentVariantCache returns the cache owned by this controller. Keeping it
+// per instance prevents thumbnails/transforms from outliving or crossing between
+// engine instances in one process.
+func (c *Controller) attachmentVariantCache() *attachment.VariantCache {
+	c.variantCacheOnce.Do(func() {
+		c.variantCache = attachment.NewVariantCache(attachment.DefaultCacheBytes, attachment.DefaultTransforms)
+	})
+	return c.variantCache
 }
 
 func (c *Controller) attachmentService() *attachment.Service {
@@ -65,7 +75,7 @@ func (c *Controller) bindAttachmentService() {
 		current.Store().CloseStaging()
 	}
 	c.attachmentOwnerScope = scope
-	c.attachments.Store(attachment.NewService(content, hostVariantCache))
+	c.attachments.Store(attachment.NewService(content, c.attachmentVariantCache()))
 }
 
 func (c *Controller) sessionContentStore() *sessioncontent.Store {

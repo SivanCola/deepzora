@@ -1,0 +1,32 @@
+# WP-04 全局状态收回引擎实例（启动记录）
+
+状态：**已启动，未完成验收**。记录时间 2026-12-18。依赖 WP-03（统一模块已完成主体）。
+
+## 已完成的首批改造
+
+- **附件派生缓存改为每控制器实例持有**：删除 `internal/control/attachment_service.go` 的包级 `hostVariantCache`，在 `controllerAttachmentState` 内以 `sync.Once` 惰性创建 `attachment.VariantCache`，由 `attachmentVariantCache()` 传给 `attachment.NewService`。同一进程中不同引擎实例不再共享或串用附件缩略图/派生缓存。
+- 验证：`go test ./internal/control -run 'Attachment|Variant' -count=1` 通过。
+
+## 基线盘点：仍存在的进程级状态（待收回）
+
+| 位置 | 现状 | 影响 |
+| --- | --- | --- |
+| `internal/secrets/redact.go` | `filterSubprocessEnvEnabled`、`protectSensitiveFilesEnabled` 原子开关；`credentialEnvKeys` 全局并集；`host_paths.go` 的 `protectedHostPaths` 全局列表。`boot.Build`（boot.go:255-257、1964-1965）、`internal/cli/review.go`、`botcredentials`、桌面团队密钥路径会写入这些全局 | 两个实例若 `[secrets]` 配置不同会互相覆盖；子进程环境过滤由全局开关决定。消费方遍布 `tool/builtin/bash.go`、`plugin`、`lsp`、`gitcmd`、`notify`、`config/ccswitch`、`cli`，需要环境提供者注入 |
+| `internal/config/paths.go` | `DeepzoraHomeDir`/`UserConfigPath`/`UserCacheDir` 等每次调用直接读 `DEEPZORA_HOME`、`DEEPZORA_STATE_HOME`、`DEEPZORA_CACHE_HOME`、`os.UserHomeDir`；约 224 处调用点（cmd/internal/desktop） | 同一进程无法为两个引擎指定不同数据/配置目录；改环境变量违反“环境变量不变”验收 |
+| `internal/provider/provider.go:908` | 全局 `registry map[string]Factory`，`Register` 在包 `init` 中执行（`cmd/deepzora/main.go` 空导入 anthropic/openai/responses） | 模型提供方按进程注册，不能按实例选择；WP-06 SDK 需要按实例可选的注册表 |
+| `internal/tool` + `internal/tool/builtin` | `tool.RegisterBuiltin` 在各工具文件 `init()` 注册到全局注册表 | 同上，实例无法选择是否装配编程工具/模块工具；与 WP-05/09 模块化直接相关 |
+| `internal/boot/project_mcp_notice.go` | `projectMCPNoticesShown` 包级 `sync.Map`，按 home+root+server+code 去重，重建不重复 | 两个引擎实例共享去重状态（同 home/root 时一个实例的提示会抑制另一个实例） |
+| `internal/boot/runtime.go` | `runtimeGeneration` 进程级原子计数；`startExtensionPackages` 包级测试替身 | 计数用于唯一代号，风险低；测试替身属于启动缝，尚未改为 `Options` 注入 |
+| `internal/boot/rebuild_config.go` | `runtimeConfigKey` 进程级随机密钥 | 仅用于进程内配置指纹，可保留或移入实例 |
+| `internal/control/attachments.go` | `attachmentPathSeq` 进程级原子序号；`attachmentNow` 测试时钟 | 只影响临时文件名唯一性，不跨实例共享内容 |
+| `internal/control/permission_runtime.go` | `presetSandbox` 原子，仅测试通过 `SetPresetSandboxForTest` 固定 | 产品路径不写入；测试并行时存在互相覆盖风险 |
+| `internal/boot/boot.go:534` | 读取 `os.Getenv("SHELL")` 作为 shell 标签 | `boot`/`control` 中唯一直接环境读取；应改为 `Options` 注入的查找函数 |
+
+信号处理与退出：`internal/boot` 与 `internal/control` 中没有 `signal.Notify`/`os.Exit`；这些位于 CLI/桌面宿主，符合目标方向。
+
+## 尚未完成（WP-04 验收前）
+
+1. 为 boot/control 增加实例级配置目录与凭据来源注入，替换 224 处全局路径读取；验收需同一进程两个不同语言/凭据/数据目录的引擎互不泄漏。
+2. 将 secrets 的过滤开关、凭据键集合、受保护宿主路径改为实例作用域（或随实例传给工具/插件/LSP 子进程启动器）。
+3. 将 provider 与 builtin tool 的全局注册表改为可按实例选择的装配；保证 `go list -deps` 与实例隔离。
+4. 收回 `projectMCPNoticesShown`、`startExtensionPackages` 等剩余包级状态，补充双实例并发启动/关闭与无遗留子进程测试。
