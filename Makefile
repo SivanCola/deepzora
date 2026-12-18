@@ -8,13 +8,24 @@ LDFLAGS := -s -w \
 GOEXE := $(shell go env GOEXE)
 # One pin for the Makefile and the CI lint job; see .github/workflows/ci.yml.
 GOLANGCI_VERSION := $(shell cat .golangci-version)
+RUNE_SOURCE ?= /tmp/rune-ref
 
-.PHONY: build vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
+.PHONY: build workbench-web workbench-web-build workbench-web-verify vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
 
 build:
 	node scripts/build-web-ui.mjs
 	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/deepzora$(GOEXE) ./cmd/deepzora
 	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/deepzora-plugin-example$(GOEXE) ./cmd/deepzora-plugin-example
+
+# WP-14 shared Rune workbench web bundle; requires a Rune source checkout with
+# scripts/web-build.sh and Python 3.11+ (override RUNE_SOURCE/RUNE_WEB_PYTHON).
+workbench-web: workbench-web-build workbench-web-verify
+
+workbench-web-build:
+	RUNE_SOURCE=$(RUNE_SOURCE) ./scripts/build-workbench-web.sh
+
+workbench-web-verify:
+	python3 scripts/verify-wp14-workbench-web.py
 
 vet:
 	go vet ./...
