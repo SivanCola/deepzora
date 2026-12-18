@@ -1,0 +1,39 @@
+{
+  "scenario": "WP-15-local-cli-without-node-or-electron",
+  "browser": "chromium",
+  "checks": {
+    "node_and_electron_absent_from_service_path": true,
+    "service_starts_without_node_or_electron": true,
+    "wasm_workbench_loads_and_connects_without_node": true,
+    "service_stops_cleanly": true,
+    "no_uncaught_driver_error": true
+  },
+  "passed": true,
+  "data": {
+    "binarySha256": "f1a2292b38abf316338929349b2c5c001667f51b7175a4006953666628999393",
+    "wasmSha256": "e29bbd6e2a61bfe19cb9e243620f25f9de361c9be0bc87c0ff9fa078759dd4e4",
+    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-iv0t8dkj/empty-bin",
+    "nodeOnServicePath": false,
+    "electronOnServicePath": false,
+    "connected": true,
+    "canvasVisible": true,
+    "tokenStripped": true,
+    "pageErrors": [],
+    "externalRequests": [],
+    "oldReactAssets": [],
+    "consoleWarnings": [
+      "warning: No available adapters.",
+      "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
+      "warning: [.WebGL-0x104004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x104004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x104004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x104004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    ],
+    "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-15/evidence/no-node-runtime/connected.png",
+    "browserError": "",
+    "errors": [],
+    "exitCode": 0,
+    "releasePackageVerified": false,
+    "note": "Local go build binary; signed release packages remain pending."
+  }
+}

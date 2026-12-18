@@ -10,7 +10,7 @@ GOEXE := $(shell go env GOEXE)
 GOLANGCI_VERSION := $(shell cat .golangci-version)
 RUNE_SOURCE ?= /tmp/rune-ref
 
-.PHONY: build workbench-web workbench-web-build workbench-web-verify workbench-web-service-verify vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
+.PHONY: build workbench-web workbench-web-build workbench-web-verify workbench-web-service-verify workbench-web-no-node-verify vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
 
 build:
 	node scripts/build-web-ui.mjs
@@ -29,6 +29,9 @@ workbench-web-verify:
 
 workbench-web-service-verify:
 	python3 scripts/verify-wp14-workbench-service.py
+
+workbench-web-no-node-verify:
+	python3 scripts/verify-wp15-no-node-runtime.py
 
 vet:
 	go vet ./...

@@ -1,6 +1,6 @@
 # WP-15 切换 Web 并清理旧依赖
 
-状态：**进行中（Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎均通过同一真实 CLI 服务流程；Firefox 在本机沙箱未能启动、真实 Safari 应用与 OS 输入法/读屏/焦点/无硬件加速大文件加载、正式发布切换尚未完成）**。
+状态：**进行中（Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎均通过同一真实 CLI 服务流程；本地构建 CLI 在无 Node/Electron 的空 PATH 下启动并加载共享 WASM 页面；Firefox 在本机沙箱未能启动、真实 Safari 应用与 OS 输入法/读屏/焦点/无硬件加速大文件加载、正式发布切换尚未完成）**。
 
 ## 已完成
 
@@ -14,11 +14,12 @@
 - WebKit 兼容性修复：WebKit 在单页接管时先触发 `onerror` 再触发 `onclose`，桥接对错误增加 250ms 去抖以保留 `onclose` 的“only one page can control this workspace”提示，并保留 1s `WebSocket.readyState === CLOSED` 轮询兜底；验证脚本支持 `--browser chromium|chrome|msedge|webkit`。
 - 静态 smoke 升级为 13 项断言（证据 [`../wp-14/evidence/web-smoke/result.json`](../wp-14/evidence/web-smoke/result.json)）：新增 `large_wasm_served_and_decoded` 与 `offline_no_external_requests`，校验 `index.html`、`app.js`、`app_bg.wasm` 的 HTTP 响应字节与本地文件及 `Content-Length` 完全一致，WASM 为 19,231,483 字节，且浏览器 resource timing 的 `decodedBodySize` 等于完整 WASM 大小；26 个离线资源仍逐一校验大小/SHA-256；正常与 CPU 回退页面各 18 个请求全部同源且无失败请求。
 - Firefox 150.0.2 已通过 Playwright 下载，但在本机宿主沙箱下无头启动超时（`sandbox_extension_issue_file_to_process` 与 SWGL framebuffer 错误），Firefox 仍标记为未验证。
-- 复现：`python3 scripts/verify-wp14-workbench-service.py --binary <deepzora> --browser <chromium|chrome|msedge|webkit> --evidence <目录>`。
+- 无 Node/Electron 运行环境验证：新增 `scripts/verify-wp15-no-node-runtime.py`（Makefile `workbench-web-no-node-verify`），用本地 `go build` 的 CLI 启动真实 `deepzora web --ui-dir`，服务进程 `PATH` 指向仅含空目录的环境并移除 `NODE_OPTIONS`；Chromium 打开认证 URL 后 Rune 画布可见并显示 `Connected · Deepzora`，无 `pageerror`、旧 React `/assets/*` 或外部请求，服务退出 0。5 项检查通过，证据 [`evidence/no-node-runtime/result.json`](evidence/no-node-runtime/result.json)（含脱敏 `service.log` 与 `connected.png`）。注意这是本地构建二进制的部分证据，不代表签名正式发布包。
+- 复现：`python3 scripts/verify-wp14-workbench-service.py --binary <deepzora> --browser <chromium|chrome|msedge|webkit> --evidence <目录>`；`python3 scripts/verify-wp15-no-node-runtime.py --binary <deepzora>`。
 
 ## 尚未完成
 
 - Firefox 目标版本（本机沙箱无法启动）与真实 Safari 应用窗口的互操作/性能实测。
 - 真实 OS 输入法、读屏（VoiceOver/NVDA）、焦点顺序、系统剪贴板跨块复制、无硬件加速与错版握手浏览器实测（大文件 WASM 的 HTTP 传输与浏览器解码已由静态 smoke 13 项及四引擎真实服务运行覆盖）。
-- 用正式 CLI 发布包（无 Node/Electron）启动服务并验证页面可用；GoReleaser/npm/候选构建/CI 与共享 WASM 产物统一。
+- 正式签名 CLI 发布包（无 Node/Electron）的启动与页面可用仍待验收；GoReleaser/npm/候选构建/CI 与共享 WASM 产物统一尚未完成（本地构建 CLI 已通过空 PATH 验证）。
 - 通过验收后停止发布旧 React 工作台，更新官网、双语文档、SDK 示例、插件迁移指南与发布说明，并保留回退方案。
