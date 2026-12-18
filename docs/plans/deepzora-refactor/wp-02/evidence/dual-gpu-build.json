@@ -6,12 +6,14 @@
     "app_bg.wasm": {
       "bytes": 18705852,
       "sha256": "4ef7e552e66f91384d73ed183e736b7ca15388689fdd6855fb1a71a42fc120bf",
-      "gzipBytes": 7182179
+      "gzipBytes": 7182179,
+      "brotliBytesQuality4": 6741279
     },
     "app-webgl_bg.wasm": {
       "bytes": 18717943,
       "sha256": "48764618dbb6cdf672870db08fa658baddb9ffb294e18e5bfef120ef9e60ec51",
-      "gzipBytes": 7186670
+      "gzipBytes": 7186670,
+      "brotliBytesQuality4": 6746336
     },
     "app.js": {
       "bytes": 129747,
@@ -59,5 +61,6 @@
   "notes": [
     "Raw/gzip sizes measure WebGPU app_bg.wasm and WebGL app-webgl_bg.wasm release variants.",
     "Artifacts stay under ignored desktop-rust/target and are not committed."
-  ]
+  ],
+  "brotliNote": "Measured with Node zlib.brotliCompressSync quality=4 (quality 11 exceeded 30s timeout on this machine)."
 }

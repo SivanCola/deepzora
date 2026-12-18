@@ -38,7 +38,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 | WASM 编译 | `cd desktop-rust && PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --dev --out ../docs/plans/deepzora-refactor/wp-02/web` | **通过**：`--dev` 构建耗时约 2 分 40 秒，产出静态目录（含 `index.html`、`app.js`、`app_bg.wasm`、字体、`snippets/`、`spell.*.wasm`） |
 | 浏览器加载 | 本地 `python3 -m http.server 8137` + Playwright 无头 Chromium（720×760，2x） | **通过（仅 Chromium 软件回退）**：HTTP 200；创建 `canvas[data-rune-canvas]` 与 CPU 画布；无 `pageerror`；控制台警告 WebGPU 适配器不可用后回退 CPU 渲染；无障碍镜像文本包含全部中文与表格内容。截图 [web-runtime.png](web-runtime.png)（浅色主题） |
 | 发布尺寸构建 | `PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --size --out target/wp-02-web-release` | **通过**：release 优化编译 2 分 00 秒；`app_bg.wasm` **18,705,852 字节原始 / 7,182,179 字节 gzip**，`app.js` 129,747 字节，整个输出目录约 20 MiB；无头 Chromium 再次加载 HTTP 200 并回退 CPU 渲染，截图 [web-runtime-release.png](web-runtime-release.png) |
-| 双 GPU 变体构建 | `CARGO_NET_OFFLINE=true PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --size --dual-gpu --out target/wp-02-web-dual` | **通过**：76 秒；WebGPU `app_bg.wasm` 18,705,852 字节原始 / 7,182,179 gzip；WebGL `app-webgl_bg.wasm` 18,717,943 字节原始 / 7,186,670 gzip（+12,091 raw / +4,491 gzip）；`loader.js` 24,711 字节；无头 Chromium 在默认与 `--disable-webgl --disable-gpu` 两种情况均请求 `app-webgl.js/app-webgl_bg.wasm` 后回退 CPU 画布，HTTP 200、canvas 1、无 pageerror，中文摘要文本完整。证据 [evidence/dual-gpu-build.json](evidence/dual-gpu-build.json) |
+| 双 GPU 变体构建 | `CARGO_NET_OFFLINE=true PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --size --dual-gpu --out target/wp-02-web-dual` | **通过**：76 秒；WebGPU `app_bg.wasm` 18,705,852 字节原始 / 7,182,179 gzip / 6,741,279 brotli(q4)；WebGL `app-webgl_bg.wasm` 18,717,943 字节原始 / 7,186,670 gzip / 6,746,336 brotli(q4)（+12,091 raw / +4,491 gzip）；`loader.js` 24,711 字节；无头 Chromium 在默认与 `--disable-webgl --disable-gpu` 两种情况均请求 `app-webgl.js/app-webgl_bg.wasm` 后回退 CPU 画布，HTTP 200、canvas 1、无 pageerror，中文摘要文本完整。证据 [evidence/dual-gpu-build.json](evidence/dual-gpu-build.json) |
 | 许可证归档 | `python3 scripts/archive-wp02-licenses.py` | **通过**：归档 Rune MIT `LICENSE`、`THIRD_PARTY_NOTICES.md`、Deepzora `LICENSE` 与锁定 `cargo metadata` 96 个包的许可证清单（[evidence/licenses/](evidence/licenses/)，含 JSON/Markdown 清单与汇总） |
 
 ### WASM 产物记录（dev profile，未提交）
@@ -70,7 +70,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 4. **长会话性能**：已验证 82 条消息滚轮上滚移动内容；未测大量消息下的边缘跟随、虚拟化、P95 输入/滚动延迟与帧耗时。
 5. **独立窗口 / 自定义面板**：内嵌网页面板的焦点、崩溃回收与用户接管尚未验证；探针未覆盖。
 6. **跨平台**：仅在 macOS ARM64 上原生构建与截图；Windows、Linux 原生构建/运行未验证。Web 仅验证无头 Chromium；Safari、Firefox、Edge 与真实 GPU/WebGL2 路径未验证。
-7. **发布渠道与许可证归档**：已跑 `--size` 与 `--dual-gpu`（WebGPU 18.7 MB raw / 7.18 MB gzip；WebGL 变体 +12 KB raw/+4.5 KB gzip；无 GPU 时加载 WebGL 变体并回退 CPU），已归档 Rune/Deepzora 许可证与 96 个锁定 Rust 包许可证清单；Brotli 压缩实测仍缺（本机缺少 brotli 模块且 Node 压缩超时），真实 GPU/WebGL2 路径与正式发布渠道未验证。Rune 上游不接受 PR，仅 issue 驱动。
+7. **发布渠道与许可证归档**：已跑 `--size` 与 `--dual-gpu`（WebGPU 18.7 MB raw / 7.18 MB gzip / 6.74 MB brotli(q4)；WebGL 变体 +12 KB raw/+4.5 KB gzip，brotli 6.75 MB；无 GPU 时加载 WebGL 变体并回退 CPU），已归档 Rune/Deepzora 许可证与 96 个锁定 Rust 包许可证清单；真实 GPU/WebGL2 路径与正式发布渠道未验证。Rune 上游不接受 PR，仅 issue 驱动。
 8. **原生窗口截图**：`native-first-screen.png` 为 Rune 官方 headless `--snap` 输出，不是实机窗口截屏；需在后续真实窗口中复核。
 
 ## 复现与产物
