@@ -37,6 +37,12 @@
 - 新增 Rust `live_host` 示例与 `scripts/verify-wp11-live-host-rpc.py`：构建真实 Go `./desktop/cmd/desktop` 并以 `--host-rpc` 启动，Rust host-client 通过 stdio JSON-RPC 完成 `desktop/hello` 契约握手（protocol 11 / 生成摘要一致）、`desktop/invoke Version` 调用与 `desktop/shutdown user_quit` 完整退出；12 项检查通过，证据在 `evidence/live-host-rpc/`。
   - 同时修复 `Frame` 序列化省略空 `result`/`error` 字段（严格 JSON-RPC 要求请求帧不带响应字段）。
 
+## 原生 Rune 工作台 headless 快照
+
+- 新增 `desktop-rust/workbench-ui/examples/workbench_snap.rs` 与 `scripts/verify-wp11-workbench-native.py`：以锁定工具链离线运行 `cargo run -p deepzora-workbench-ui --example workbench_snap -- --snap <png>`，原生 Rune 输出 960×760 @2x 快照（PNG 1920×1520，65,229 字节）。
+- 画面包含 Deepzora Workbench 标题、Ready/Tray on、Chat/Diff/Terminal/Settings/Plugins/Updates/Inbox(2) 标签、恢复草稿横幅与 Recover/Discard、输入框与 Send；Rune 日志 `1 frames … gpu init 71.0 ms, first frame 69.91 ms, 168 instances`（单帧 headless 探针数据，不作为性能验收）。
+- 验证脚本 5 项断言通过（退出 0、PNG 生成且 >10KB、1920×1520、日志记录帧/gpu init、无错误/panic）；证据在 `evidence/workbench-native/`（`result.json`、`workbench-native.png`、`cargo-run.log`）。
+
 ## 未完成（WP-11 验收前必须补齐）
 
 - Rust host-client 已对真实 Go `--host-rpc` 进程完成 hello 契约握手、`desktop/invoke Version` 与 `desktop/shutdown`（`live_host` 示例）；尚未把该通信接入真实 Rune 窗口、真实输入/渲染事件，也未实现内嵌浏览器与模块安装能力协商。
