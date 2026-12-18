@@ -21,7 +21,7 @@
 - 插件/MCP 子进程已迁移：`plugin.Spec` 新增仅宿主使用的 `BaseEnv []string`；`transport_stdio.go` 新增 `specProcessEnv(s)`，`newStdioTransport`、`security.go` 项目身份校验、`launcher_lock.go` 的 npm/git 解析改用 `BaseEnv`（nil 保持旧全局环境）。`boot.Build` 将 `secretPolicy.ProcessEnv()` 快照写入配置插件 specs。
 - 引擎上下文携带策略：`internal/secrets/policy.go` 新增 `WithPolicy(ctx, policy)`/`PolicyFromContext(ctx)`；`control.Options` 新增 `SecretPolicy`，`Controller` 在 `turn_loop.startTurnLocked` 与 `runReady` 中把实例策略写入轮次上下文；`boot.Build` 传入 `secretPolicy`。
 - `gitcmd` 已迁移：`newCommand` 使用 `envFromContext(ctx)`，上下文携带策略时用实例 `ProcessEnv()`，否则保留进程环境；`Env()` 保留为旧入口。测试 `TestCommandUsesInstancePolicyFromContext` 通过（开启过滤的上下文不继承凭据类变量，旧上下文保留，GIT 安全变量仍在）。
-- 仍待迁移：`plugin` 的登录 shell PATH 探测（`stdioShell`/`runShellPATHCommand`）、`plugin/launcher_lock.go` 直接调用 `gitcmd.Env()` 的 PATH 处理、`config/ccswitch`、`cli` 其余子进程启动点；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
+- 仍待迁移：`plugin` 的登录 shell PATH 探测（`stdioShell`/`runShellPATHCommand`）、`plugin/launcher_lock.go` 的 git ls-remote 已改用 `gitcmd.EnvFrom(specProcessEnv(spec))` 叠加 PATH（保持不把 `spec.Env` 泄露给 git），`gitcmd.EnvFrom(base)` 公开为加固环境叠加函数、`config/ccswitch`、`cli` 其余子进程启动点；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
 
 ## 已完成：环境读取注入（SHELL）
 

@@ -190,9 +190,20 @@ func envFromContext(ctx context.Context) []string {
 	if policy := secrets.PolicyFromContext(ctx); policy != nil {
 		base = policy.ProcessEnv()
 	}
-	return append(base,
+	return EnvFrom(base)
+}
+
+// EnvFrom layers gitcmd's hardening variables on an already-resolved base
+// environment (for example an instance plugin environment).
+func EnvFrom(base []string) []string {
+	return append(append([]string(nil), base...),
+		// Read-only probes must not take the index lock.
 		"GIT_OPTIONAL_LOCKS=0",
+		// Fail fast instead of blocking on a credential prompt for a terminal
+		// the TUI owns and the desktop app does not have.
 		"GIT_TERMINAL_PROMPT=0",
+		// A missing object is an error, never a fetch through the
+		// repository's remote configuration (git 2.44 and later).
 		"GIT_NO_LAZY_FETCH=1",
 	)
 }

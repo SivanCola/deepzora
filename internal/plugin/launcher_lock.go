@@ -348,7 +348,9 @@ func resolveGitLocator(ctx context.Context, spec Spec, locator string) (string, 
 	// The launcher's own environment may carry GIT_* settings that name a
 	// program; ls-remote takes gitcmd's environment and only PATH from it.
 	path, _ := envValue(env, "PATH")
-	cmd.Env = setEnvValue(gitcmd.Env(), "PATH", path)
+	// ls-remote gets gitcmd's environment plus only PATH: spec.Env is for the
+	// plugin process and must not configure git itself.
+	cmd.Env = setEnvValue(gitcmd.EnvFrom(specProcessEnv(spec)), "PATH", path)
 	cleanup, err := gitcmd.Detached(cmd)
 	if err != nil {
 		return "", "", fmt.Errorf("resolve git ref %q: %w", locator, err)
