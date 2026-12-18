@@ -20,6 +20,12 @@ func NewPlatformSender() PlatformSender {
 	return PlatformSender{}
 }
 
+// NewPlatformSenderWithEnv returns the Windows toast sender; env injection is
+// not used because Push does not launch a subprocess.
+func NewPlatformSenderWithEnv(func() []string) PlatformSender {
+	return NewPlatformSender()
+}
+
 func (PlatformSender) Send(m Message) error {
 	notification := desktopNotification(m)
 	return notification.Push()

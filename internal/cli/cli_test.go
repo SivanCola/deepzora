@@ -703,7 +703,7 @@ func TestWithNotificationsWrapsCLISinkWithConfiguredSender(t *testing.T) {
 	sender := &cliRecordSender{}
 	calls := 0
 	prev := newNotificationSender
-	newNotificationSender = func() notify.Sender {
+	newNotificationSender = func(*config.Config) notify.Sender {
 		calls++
 		return sender
 	}

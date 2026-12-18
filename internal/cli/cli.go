@@ -7,11 +7,11 @@ import (
 	"bufio"
 	"context"
 	"crypto/sha1"
-	"github.com/SivanCola/deepzora/internal/session"
 	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/session"
 	"io"
 	"log/slog"
 	"math"
@@ -39,6 +39,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/telemetry"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/spf13/pflag"
 	"golang.org/x/term"
 )
@@ -379,14 +380,17 @@ func workspaceRootForDir(dir string) (string, error) {
 	return wd, nil
 }
 
-var newNotificationSender = func() notify.Sender { return notify.NewPlatformSender() }
+var newNotificationSender = func(cfg *config.Config) notify.Sender {
+	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	return notify.NewPlatformSenderWithEnv(policy.ProcessEnv)
+}
 
 // withNotifications adds system notifications to CLI event streams when configured.
 func withNotifications(sink event.Sink, cfg *config.Config) event.Sink {
 	if cfg == nil || !cfg.Notifications.Enabled {
 		return sink
 	}
-	return notify.NewSink(sink, newNotificationSender(), cfg.Notifications)
+	return notify.NewSink(sink, newNotificationSender(cfg), cfg.Notifications)
 }
 
 // registerContinueFlag registers --continue with its -c shorthand. The
@@ -590,7 +594,7 @@ func runAgent(args []string, version string) int {
 	runErr := ctrl.Run(ctx, prompt)
 	completion := classifyRunCompletion(runErr)
 	if cfg != nil {
-		notify.SendEvent(newNotificationSender(), cfg.Notifications, event.Event{
+		notify.SendEvent(newNotificationSender(cfg), cfg.Notifications, event.Event{
 			Kind:    event.TurnDone,
 			Err:     runErr,
 			Outcome: completion.outcome,
