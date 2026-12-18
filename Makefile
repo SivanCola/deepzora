@@ -10,7 +10,7 @@ GOEXE := $(shell go env GOEXE)
 GOLANGCI_VERSION := $(shell cat .golangci-version)
 RUNE_SOURCE ?= /tmp/rune-ref
 
-.PHONY: build workbench-web workbench-web-build workbench-web-verify workbench-web-service-verify workbench-web-no-node-verify workbench-rust-test verify-wp10-organizer verify-wp11-workbench-host verify-wp12-migration vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
+.PHONY: build workbench-web workbench-web-build workbench-web-verify workbench-web-service-verify workbench-web-no-node-verify workbench-rust-test verify-wp10-organizer verify-wp11-workbench-host verify-wp12-migration verify-engine-sdk-external vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
 
 build:
 	node scripts/build-web-ui.mjs
@@ -44,6 +44,9 @@ verify-wp11-workbench-host:
 
 verify-wp12-migration:
 	python3 scripts/verify-wp12-migration.py
+
+verify-engine-sdk-external:
+	python3 scripts/verify-engine-sdk-external.py
 
 vet:
 	go vet ./...
