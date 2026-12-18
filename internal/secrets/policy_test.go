@@ -1,6 +1,8 @@
 package secrets
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -29,5 +31,29 @@ func TestInstancePoliciesDoNotShareCredentialKeys(t *testing.T) {
 	}
 	if strings.Contains(envB, "DEEPZORA_POLICY_TEST_PLAIN_TOKEN=") {
 		t.Fatal("policy B did not filter credential-like keys while filter_subprocess_env is on")
+	}
+}
+
+func TestInstancePolicyHostSecretPathsAreScoped(t *testing.T) {
+	home := t.TempDir()
+	bot := filepath.Join(home, "instance-a", "bot-channels")
+	team := filepath.Join(home, "instance-b", "team")
+	for _, p := range []string{bot, team} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a := NewPolicy(false, false, nil)
+	a.AddHostSecretPaths(bot)
+	b := NewPolicy(false, false, nil)
+	b.AddHostSecretPaths(team)
+	if !a.HostSecretPath(filepath.Join(bot, "connections.json")) {
+		t.Fatal("policy A did not protect its own host secret path")
+	}
+	if b.HostSecretPath(filepath.Join(bot, "connections.json")) {
+		t.Fatal("policy B inherited policy A's host secret path")
+	}
+	if !b.HostSecretTree(team) {
+		t.Fatal("policy B did not protect its own host secret tree")
 	}
 }

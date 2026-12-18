@@ -86,6 +86,20 @@ type grepTool struct {
 	secretPolicy *secrets.Policy
 }
 
+func (g grepTool) hostSecretPath(path string) bool {
+	if g.secretPolicy != nil {
+		return g.secretPolicy.HostSecretPath(path)
+	}
+	return secrets.HostSecretPath(path)
+}
+
+func (g grepTool) hostSecretTree(path string) bool {
+	if g.secretPolicy != nil {
+		return g.secretPolicy.HostSecretTree(path)
+	}
+	return secrets.HostSecretTree(path)
+}
+
 func (g grepTool) protectsSensitiveFiles() bool {
 	if g.secretPolicy != nil {
 		return g.secretPolicy.ProtectsSensitiveFiles()
@@ -162,7 +176,7 @@ func (g grepTool) Execute(ctx context.Context, args json.RawMessage) (string, er
 		return "", fmt.Errorf("grep %s: %w", rp.DisplayPath, err)
 	}
 
-	if g.rg != "" && !secrets.HostSecretTree(p.Path) {
+	if g.rg != "" && !g.hostSecretTree(p.Path) {
 		out, wrapped, err := g.runRipgrep(ctx, p.Pattern, p.Path, to, rp)
 		if len(g.forbidRoots) == 0 || wrapped {
 			return out, err
@@ -295,7 +309,7 @@ func (g grepTool) runNative(ctx context.Context, pattern, path string, info os.F
 				return nil
 			}
 			if d.IsDir() {
-				if secrets.HostSecretPath(path) || ig.skip(path, d.Name(), true) {
+				if g.hostSecretPath(path) || ig.skip(path, d.Name(), true) {
 					return filepath.SkipDir
 				}
 				ig.enter(path)

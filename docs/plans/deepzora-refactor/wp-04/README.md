@@ -30,7 +30,8 @@
 - 桌面终端已迁移：`desktop/terminal.go` 新增 `createWithEnv(..., processEnv)`；`CreateTerminalForTab` 通过 `config.LoadForRootReadOnly(workspaceRoot)` 构造该工作区 `cfg.Secrets` 策略并以 `policy.ProcessEnv` 启动终端，加载失败时回退旧进程环境；旧 `create` 保留为 nil 回退。测试 `go test ./desktop -run TestTerminal` 通过。
 - PDF 提取子进程已迁移：`internal/control/refs.go` 新增 `readFileRefWithVisionEnv`/`readFileRefUnscopedEnv`/`readPDFRefEnv`/`extractPDFTextDefaultEnv`/`runPDFTextCommandEnv`；`ResolveRefs` 在控制器持有 `secretPolicy` 时传入 `policy.ProcessEnv` 运行 `pdftotext`/Python 提取。测试 `TestPDFTextCommandUsesInstanceEnv` 通过（实例环境不继承凭据类变量，旧 nil 路径仍读进程环境）。
 - 剪贴板图像子进程已迁移：`internal/control/attachments.go` 新增 `SaveClipboardImageInRootWithEnv(root, processEnv, commit...)` 与 `runClipboardToolWithEnv`；darwin `osascript`、windows `powershell`、linux `wl-paste`/`xclip` 在提供 processEnv 时使用实例环境，旧入口保留为 nil 回退。桌面端新增 `workspaceSecretsProcessEnv(root)` 供终端与四处剪贴板粘贴调用复用。测试 `TestClipboardToolUsesInstanceEnv` 与 desktop 相关定向测试通过。
-- 仍待迁移：`internal/sandbox` 的 shell/可执行探测子进程；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
+- 宿主秘密路径实例化（首批）：`secrets.Policy` 新增 `HostSecretPaths`、`AddHostSecretPaths`、`HostSecretPath`、`HostSecretTree`（先查实例路径，再回退全局登记表以保留桌面团队密钥路径）；`host_paths.go` 抽出无锁匹配辅助；`confineReadWithPolicy` 与 `grepTool` 的路径/树检查改为读取实例策略；`boot.Build` 将 `home/bot-channels` 加入实例策略。测试 `TestInstancePolicyHostSecretPathsAreScoped` 通过（策略 A 保护自身 bot 路径，策略 B 不继承）。
+- 仍待迁移：`botcredentials.Install` 与 `RuntimeForbidReadRoots` 仍向全局登记表写入 bot 路径（桌面团队密钥路径注册也仍为全局）；`internal/sandbox` 的 shell/可执行探测子进程仍走全局环境；`confineRead` 旧公共包装仍读全局开关。
 
 ## 已完成：环境读取注入（SHELL）
 

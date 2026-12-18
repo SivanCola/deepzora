@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/localeenv"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
+	"slices"
 )
 
 // Policy is an instance-scoped view of the subprocess-environment and
@@ -16,6 +18,9 @@ type Policy struct {
 	FilterSubprocessEnv   bool
 	ProtectSensitiveFiles bool
 	CredentialEnvKeys     []string
+	// HostSecretPaths are extra host-owned namespaces protected for this
+	// instance in addition to the process-wide host registry.
+	HostSecretPaths []string
 }
 
 // NewPolicy builds an instance policy from one engine's resolved configuration.
@@ -86,4 +91,40 @@ func PolicyFromContext(ctx context.Context) *Policy {
 	}
 	policy, _ := ctx.Value(policyContextKey{}).(*Policy)
 	return policy
+}
+
+// AddHostSecretPaths resolves and appends host-owned secret namespaces to this
+// instance policy. Existing process-wide registrations remain as a fallback.
+func (p *Policy) AddHostSecretPaths(paths ...string) {
+	if p == nil {
+		return
+	}
+	for _, path := range paths {
+		if path == "" {
+			continue
+		}
+		resolved, err := pathidentity.Resolve(path, pathidentity.Options{FollowLeaf: true})
+		if err != nil || slices.Contains(p.HostSecretPaths, resolved.PhysicalPath) {
+			continue
+		}
+		p.HostSecretPaths = append(p.HostSecretPaths, resolved.PhysicalPath)
+	}
+}
+
+// HostSecretPath reports whether path is inside one of this policy's protected
+// host namespaces or the process-wide host registry.
+func (p *Policy) HostSecretPath(path string) bool {
+	if p != nil && len(p.HostSecretPaths) > 0 && hostSecretPathIn(p.HostSecretPaths, path) {
+		return true
+	}
+	return HostSecretPath(path)
+}
+
+// HostSecretTree reports overlap with this policy's protected host namespaces
+// or the process-wide host registry.
+func (p *Policy) HostSecretTree(path string) bool {
+	if p != nil && len(p.HostSecretPaths) > 0 && hostSecretTreeIn(p.HostSecretPaths, path) {
+		return true
+	}
+	return HostSecretTree(path)
 }

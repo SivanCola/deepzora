@@ -198,7 +198,11 @@ func confineRead(forbidRoots []string, target string) bool {
 // confineReadWithPolicy applies confineRead using an instance-scoped secrets
 // policy when non-nil. A nil policy keeps the legacy process-global toggle.
 func confineReadWithPolicy(forbidRoots []string, target string, policy *secrets.Policy) bool {
-	if secrets.HostSecretPath(target) {
+	if policy != nil {
+		if policy.HostSecretPath(target) {
+			return true
+		}
+	} else if secrets.HostSecretPath(target) {
 		return true
 	}
 	protect := secrets.ProtectSensitiveFiles()

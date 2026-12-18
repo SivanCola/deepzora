@@ -687,6 +687,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		explicitEmptyBuiltins = len(enabledBuiltins) == 0
 	}
 	secretPolicy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	secretPolicy.AddHostSecretPaths(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
 	readPathResolver := builtin.NewPathResolver()
 	sessionTemp, persistentShell := sessionManagers(opts)
 	// Register the full built-in inventory for use_capability dispatch. The
