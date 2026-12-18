@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
-    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame,
+    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_plugins,
     parse_runtime_target, parse_session_history_page, parse_session_list,
     parse_settings_summary, parse_terminal_session, parse_terminal_workspace,
     parse_workspace_change_detail, parse_workspace_changes, parse_workspace_snapshot,
@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 
-use crate::{DiffFile, DiffKind, DiffLine, ServiceConnection, TerminalTab, UiState};
+use crate::{DiffFile, DiffKind, DiffLine, PluginItem, ServiceConnection, TerminalTab, UiState};
 
 #[wasm_bindgen(inline_js = r#"
 const keyName = "deepzora-web-socket-key";
@@ -170,6 +170,28 @@ export function webSettings() {
       id,
       method: "Settings",
       args: [],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webPlugins() {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({ id, method: "Plugins", args: [] }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webSetPluginEnabled(name, enabled) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "SetPluginEnabled",
+      args: [String(name), Boolean(enabled)],
     }));
     return id;
   } catch { return 0; }
@@ -356,6 +378,10 @@ extern "C" {
     fn js_workspace_change_detail(path: &str) -> u32;
     #[wasm_bindgen(js_name = webSettings)]
     fn js_settings() -> u32;
+    #[wasm_bindgen(js_name = webPlugins)]
+    fn js_plugins() -> u32;
+    #[wasm_bindgen(js_name = webSetPluginEnabled)]
+    fn js_set_plugin_enabled(name: &str, enabled: bool) -> u32;
     #[wasm_bindgen(js_name = webApplyModelDefault)]
     fn js_apply_model_default(reference: &str, fingerprint: &str) -> u32;
     #[wasm_bindgen(js_name = webSetDefaultToolApprovalMode)]
@@ -1026,6 +1052,94 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.plugins_request_id => {
+            state.plugins_request_id = 0;
+            let preserved = std::mem::take(&mut state.plugins_refresh_status);
+            match result {
+                Ok(value) => match parse_plugins(&value) {
+                    Ok(plugins) => {
+                        let count = plugins.len();
+                        state.plugins.items = plugins
+                            .into_iter()
+                            .map(|plugin| {
+                                let mut capabilities = Vec::new();
+                                if plugin.skills > 0 {
+                                    capabilities.push(format!("skills {}", plugin.skills));
+                                }
+                                if plugin.commands > 0 {
+                                    capabilities.push(format!("commands {}", plugin.commands));
+                                }
+                                if plugin.hooks > 0 {
+                                    capabilities.push(format!("hooks {}", plugin.hooks));
+                                }
+                                if plugin.mcp_servers > 0 {
+                                    capabilities.push(format!("MCP {}", plugin.mcp_servers));
+                                }
+                                if plugin.agents > 0 {
+                                    capabilities.push(format!("agents {}", plugin.agents));
+                                }
+                                if capabilities.is_empty() {
+                                    capabilities.push("no capabilities".to_string());
+                                }
+                                PluginItem {
+                                    id: plugin.name.clone(),
+                                    name: plugin.name,
+                                    version: plugin.version,
+                                    enabled: plugin.enabled,
+                                    trust: String::new(),
+                                    capabilities: capabilities.join(" · "),
+                                    error: plugin.error,
+                                }
+                            })
+                            .collect();
+                        state.plugins.service_loaded = true;
+                        state.plugins.pending_action = None;
+                        state.status = if preserved.is_empty() {
+                            format!("Plugins loaded: {count} plugin(s)")
+                        } else {
+                            preserved
+                        };
+                    }
+                    Err(error) => {
+                        state.plugins.service_loaded = true;
+                        state.plugins.items.clear();
+                        state.plugins.pending_action = None;
+                        state.status = "Plugins unavailable".to_string();
+                        state.workspace_summary = format!("Plugins unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = "Plugins unavailable".to_string();
+                    state.workspace_summary = format!("Plugins unavailable: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.plugin_toggle_request_id => {
+            state.plugin_toggle_request_id = 0;
+            let name = std::mem::take(&mut state.plugin_toggle_name);
+            match result {
+                Ok(_) => {
+                    let status = format!("Plugin {name} updated");
+                    let refresh_id = crate::web_bridge::plugins();
+                    if refresh_id != 0 {
+                        state.plugins_request_id = refresh_id;
+                        state.plugins_refresh_status = status.clone();
+                    }
+                    state.status = status;
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("Plugin update failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("Plugin update failed: {}", error.message);
+                    let refresh_id = crate::web_bridge::plugins();
+                    if refresh_id != 0 {
+                        state.plugins_request_id = refresh_id;
+                    }
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.terminal_workspace_request_id => {
             state.terminal_workspace_request_id = 0;
             match result {
@@ -1272,6 +1386,10 @@ pub fn start(handle: AppHandle<UiState>) {
         state.settings_model_request_id = 0;
         state.settings_pending_model.clear();
         state.settings_refresh_status.clear();
+        state.plugins_request_id = 0;
+        state.plugins_refresh_status.clear();
+        state.plugin_toggle_request_id = 0;
+        state.plugin_toggle_name.clear();
         state.terminal_workspace_request_id = 0;
         state.terminal_create_request_id = 0;
         state.terminal_write_request_id = 0;
@@ -1372,6 +1490,14 @@ pub fn set_default_tool_approval_mode(mode: &str) -> u64 {
 
 pub fn apply_model_default(reference: &str, fingerprint: &str) -> u64 {
     js_apply_model_default(reference, fingerprint) as u64
+}
+
+pub fn plugins() -> u64 {
+    js_plugins() as u64
+}
+
+pub fn set_plugin_enabled(name: &str, enabled: bool) -> u64 {
+    js_set_plugin_enabled(name, enabled) as u64
 }
 
 pub fn terminal_workspace() -> u64 {

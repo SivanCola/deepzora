@@ -471,6 +471,75 @@ pub fn parse_settings_summary(value: &Value) -> Result<SettingsSummary, String> 
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PluginSummary {
+    pub name: String,
+    pub version: String,
+    pub description: String,
+    pub enabled: bool,
+    pub skills: u64,
+    pub commands: u64,
+    pub hooks: u64,
+    pub mcp_servers: u64,
+    pub agents: u64,
+    pub error: String,
+}
+
+/// Parse the Plugins command response into renderer-safe plugin summaries.
+/// Entries without a name are skipped; an error-only placeholder fails closed.
+pub fn parse_plugins(value: &Value) -> Result<Vec<PluginSummary>, String> {
+    let items = value
+        .as_array()
+        .ok_or_else(|| "plugin list is not an array".to_string())?;
+    let mut out = Vec::with_capacity(items.len());
+    let mut placeholder_error = String::new();
+    for item in items {
+        let Some(name) = item
+            .get("name")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        else {
+            if let Some(error) = item
+                .get("error")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|error| !error.is_empty())
+            {
+                placeholder_error = error.to_string();
+            }
+            continue;
+        };
+        let text = |key: &str| {
+            item.get(key)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("")
+                .to_string()
+        };
+        let count = |key: &str| item.get(key).and_then(Value::as_u64).unwrap_or(0);
+        out.push(PluginSummary {
+            name: name.to_string(),
+            version: text("version"),
+            description: text("description"),
+            enabled: item
+                .get("enabled")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            skills: count("skills"),
+            commands: count("commands"),
+            hooks: count("hooks"),
+            mcp_servers: count("mcpServers"),
+            agents: count("agents"),
+            error: text("error"),
+        });
+    }
+    if out.is_empty() && !placeholder_error.is_empty() {
+        return Err(placeholder_error);
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct TerminalShell {
     pub id: String,
     pub label: String,
@@ -812,6 +881,42 @@ mod tests {
         assert_eq!(settings.fingerprint, "fp-1");
         assert_eq!(settings.models, vec!["wp14/model", "wp14/model2"]);
         assert!(parse_settings_summary(&json!({})).is_err());
+    }
+
+    #[test]
+    fn parses_plugin_list_and_error_placeholder() {
+        let plugins = parse_plugins(&json!([
+            {
+                "name": "wp14-demo",
+                "version": "1.2.0",
+                "description": "plugin fixture",
+                "enabled": true,
+                "skills": 2,
+                "commands": 1,
+                "hooks": 0,
+                "mcpServers": 1,
+                "agents": 3,
+                "root": "/tmp/plugins/wp14-demo"
+            },
+            {"error": "broken entry"},
+            {"name": " "}
+        ]))
+        .unwrap();
+        assert_eq!(plugins.len(), 1);
+        assert_eq!(plugins[0].name, "wp14-demo");
+        assert_eq!(plugins[0].version, "1.2.0");
+        assert_eq!(plugins[0].description, "plugin fixture");
+        assert!(plugins[0].enabled);
+        assert_eq!(plugins[0].skills, 2);
+        assert_eq!(plugins[0].commands, 1);
+        assert_eq!(plugins[0].mcp_servers, 1);
+        assert_eq!(plugins[0].agents, 3);
+        assert!(parse_plugins(&json!([])).unwrap().is_empty());
+        assert_eq!(
+            parse_plugins(&json!([{"error": "state unreadable"}])).unwrap_err(),
+            "state unreadable"
+        );
+        assert!(parse_plugins(&json!({})).is_err());
     }
 
     #[test]

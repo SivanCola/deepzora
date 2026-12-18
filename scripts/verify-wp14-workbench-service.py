@@ -275,6 +275,57 @@ def main() -> int:
     )
     (home / ".env").write_text(f"DEEPZORA_WP14_KEY={model_secret}\n", encoding="utf-8")
     os.chmod(home / ".env", 0o600)
+    plugin_root = home / "plugins" / "wp14-demo"
+    (plugin_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
+    (plugin_root / "skills" / "plan").mkdir(parents=True, exist_ok=True)
+    (plugin_root / "skills" / "plan" / "SKILL.md").write_text(
+        "---\ndescription: WP-14 plugin toggle fixture\n---\nbody\n",
+        encoding="utf-8",
+    )
+    (plugin_root / ".codex-plugin" / "plugin.json").write_text(
+        json.dumps(
+            {
+                "name": "wp14-demo",
+                "version": "1.2.0",
+                "description": "WP-14 plugin toggle fixture",
+                "skills": "./skills/",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    plugin_state_path = home / "plugin-packages.json"
+    plugin_state_path.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "plugins": [
+                    {
+                        "name": "wp14-demo",
+                        "root": "plugins/wp14-demo",
+                        "version": "1.2.0",
+                        "description": "WP-14 plugin toggle fixture",
+                        "manifestKind": "codex",
+                        "enabled": True,
+                    }
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    def plugin_fixture_enabled():
+        try:
+            state = json.loads(plugin_state_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        for plugin in state.get("plugins", []):
+            if plugin.get("name") == "wp14-demo":
+                return bool(plugin.get("enabled"))
+        return None
     env = {
         **os.environ,
         "DEEPZORA_HOME": str(home),
@@ -2165,6 +2216,194 @@ def main() -> int:
                 "connected": "Connected · Deepzora" in restarted_body,
                 "tokenInUrl": "#token=" in page.url,
                 "tokenInStorage": restarted_token in json.dumps(restarted_storage),
+            }
+
+            plugin_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "Plugins"]
+            )
+            plugin_toggle_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "SetPluginEnabled"]
+            )
+            plugins_button_box = page.get_by_role("button", name="Plugins").bounding_box()
+            plugins_clicked = False
+            plugins_loaded = False
+            if plugins_button_box:
+                page.mouse.click(
+                    plugins_button_box["x"] + plugins_button_box["width"] / 2,
+                    plugins_button_box["y"] + plugins_button_box["height"] / 2,
+                )
+                plugins_clicked = True
+                try:
+                    wait_text(page, "Plugins loaded: 1 plugin(s)", timeout=30000)
+                    wait_text(page, "wp14-demo v1.2.0 · enabled", timeout=30000)
+                    plugins_loaded = True
+                except Exception:
+                    plugins_loaded = False
+            body_after_plugins = page.locator("body").inner_text()
+            plugin_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "Plugins"
+            ][plugin_requests_before:]
+            plugin_list_replies = [
+                frame
+                for frame in received_frames_now()
+                if frame.get("id") in {request.get("id") for request in plugin_requests}
+                and isinstance(frame.get("value"), list)
+            ]
+            initial_plugin_list = plugin_list_replies[0]["value"] if plugin_list_replies else []
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "plugins.png"))
+
+            def plugin_toggle_roundtrip():
+                requests_now = [
+                    frame
+                    for frame in sent_commands_now()
+                    if frame.get("method") == "SetPluginEnabled"
+                ][plugin_toggle_before:]
+                ids = {frame.get("id") for frame in requests_now}
+                replies = [frame for frame in received_frames_now() if frame.get("id") in ids]
+                return requests_now, replies
+
+            disable_box = page.locator("button").filter(has_text="Disable").first.bounding_box()
+            disable_clicked = False
+            disable_roundtrip = False
+            disabled_ui = False
+            if disable_box:
+                page.mouse.click(
+                    disable_box["x"] + disable_box["width"] / 2,
+                    disable_box["y"] + disable_box["height"] / 2,
+                )
+                disable_clicked = True
+                disable_roundtrip = wait_until(
+                    lambda: len(plugin_toggle_roundtrip()[0]) >= 1
+                    and len(plugin_toggle_roundtrip()[1]) >= 1
+                    and plugin_fixture_enabled() is False,
+                    timeout=30,
+                )
+                try:
+                    wait_text(page, "wp14-demo v1.2.0 · disabled", timeout=20000)
+                    wait_text(page, "Plugin wp14-demo updated", timeout=20000)
+                    disabled_ui = True
+                except Exception:
+                    disabled_ui = False
+            body_after_disable = page.locator("body").inner_text()
+            disable_requests, disable_replies = plugin_toggle_roundtrip()
+            disable_reply_ok = bool(disable_replies) and not any(
+                "error" in frame for frame in disable_replies
+            )
+
+            enable_box = page.locator("button").filter(has_text="Enable").first.bounding_box()
+            enable_clicked = False
+            enable_roundtrip = False
+            enabled_ui = False
+            if enable_box:
+                page.mouse.click(
+                    enable_box["x"] + enable_box["width"] / 2,
+                    enable_box["y"] + enable_box["height"] / 2,
+                )
+                enable_clicked = True
+                enable_roundtrip = wait_until(
+                    lambda: len(plugin_toggle_roundtrip()[0]) >= 2
+                    and len(plugin_toggle_roundtrip()[1]) >= 2
+                    and plugin_fixture_enabled() is True,
+                    timeout=30,
+                )
+                try:
+                    wait_text(page, "wp14-demo v1.2.0 · enabled", timeout=20000)
+                    wait_text(page, "Plugin wp14-demo updated", timeout=20000)
+                    enabled_ui = True
+                except Exception:
+                    enabled_ui = False
+            body_after_plugins_enabled = page.locator("body").inner_text()
+            toggle_requests, toggle_replies = plugin_toggle_roundtrip()
+            plugin_requests_after = [
+                frame for frame in sent_commands_now() if frame.get("method") == "Plugins"
+            ][plugin_requests_before:]
+            plugin_refresh_replies = [
+                frame
+                for frame in received_frames_now()
+                if frame.get("id") in {request.get("id") for request in plugin_requests_after}
+                and isinstance(frame.get("value"), list)
+            ]
+            final_plugin_list = plugin_refresh_replies[-1]["value"] if plugin_refresh_replies else []
+            toggle_error_replies = [
+                frame
+                for frame in received_frames_now()
+                if frame.get("id") in {request.get("id") for request in toggle_requests}
+                and "error" in frame
+            ]
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "plugins-enabled.png"))
+            checks["real_plugins_loaded_and_toggled"] = (
+                plugins_clicked
+                and plugins_loaded
+                and "Plugins loaded: 1 plugin(s)" in body_after_plugins
+                and "wp14-demo v1.2.0 · enabled · skills 1" in body_after_plugins
+                and bool(plugin_requests)
+                and all(
+                    isinstance(frame.get("args"), list) and frame["args"] == []
+                    for frame in plugin_requests
+                )
+                and any(
+                    isinstance(plugin, dict)
+                    and plugin.get("name") == "wp14-demo"
+                    and plugin.get("version") == "1.2.0"
+                    and plugin.get("enabled") is True
+                    and plugin.get("skills") == 1
+                    for plugin in initial_plugin_list
+                )
+                and disable_clicked
+                and disable_roundtrip
+                and disable_reply_ok
+                and disabled_ui
+                and "wp14-demo v1.2.0 · disabled" in body_after_disable
+                and "Plugin wp14-demo updated" in body_after_disable
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == ["wp14-demo", False]
+                    for frame in disable_requests
+                )
+                and enable_clicked
+                and enable_roundtrip
+                and enabled_ui
+                and "wp14-demo v1.2.0 · enabled" in body_after_plugins_enabled
+                and "Plugin wp14-demo updated" in body_after_plugins_enabled
+                and len(toggle_requests) >= 2
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == ["wp14-demo", True]
+                    for frame in toggle_requests
+                )
+                and not toggle_error_replies
+                and plugin_fixture_enabled() is True
+                and len(plugin_refresh_replies) >= 3
+                and any(
+                    isinstance(plugin, dict)
+                    and plugin.get("name") == "wp14-demo"
+                    and plugin.get("enabled") is False
+                    for reply in plugin_refresh_replies
+                    for plugin in (reply.get("value") if isinstance(reply.get("value"), list) else [])
+                )
+                and any(
+                    isinstance(plugin, dict)
+                    and plugin.get("name") == "wp14-demo"
+                    and plugin.get("enabled") is True
+                    for plugin in final_plugin_list
+                )
+            )
+            data["plugins"] = {
+                "clicked": plugins_clicked,
+                "loaded": plugins_loaded,
+                "requests": plugin_requests[:4],
+                "initialList": initial_plugin_list,
+                "disableClicked": disable_clicked,
+                "disableRoundtrip": disable_roundtrip,
+                "disabledUi": disabled_ui,
+                "enabledClicked": enable_clicked,
+                "enableRoundtrip": enable_roundtrip,
+                "enabledUi": enabled_ui,
+                "toggleRequests": toggle_requests[:4],
+                "refreshReplyCount": len(plugin_refresh_replies),
+                "stateEnabled": plugin_fixture_enabled(),
             }
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0

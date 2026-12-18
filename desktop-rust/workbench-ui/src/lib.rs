@@ -177,13 +177,17 @@ impl Default for SettingsState {
 pub struct PluginItem {
     pub id: String,
     pub name: String,
+    pub version: String,
     pub enabled: bool,
     pub trust: String,
+    pub capabilities: String,
+    pub error: String,
 }
 
 pub struct PluginState {
     pub items: Vec<PluginItem>,
     pub pending_action: Option<String>,
+    pub service_loaded: bool,
 }
 
 impl Default for PluginState {
@@ -193,17 +197,24 @@ impl Default for PluginState {
                 PluginItem {
                     id: "docs-organizer".into(),
                     name: "Docs Organizer".into(),
+                    version: String::new(),
                     enabled: true,
                     trust: "restricted".into(),
+                    capabilities: String::new(),
+                    error: String::new(),
                 },
                 PluginItem {
                     id: "legacy-runtime".into(),
                     name: "Legacy Runtime".into(),
+                    version: String::new(),
                     enabled: false,
                     trust: "full".into(),
+                    capabilities: String::new(),
+                    error: String::new(),
                 },
             ],
             pending_action: None,
+            service_loaded: false,
         }
     }
 }
@@ -308,6 +319,10 @@ pub struct UiState {
     pub settings_model_request_id: u64,
     pub settings_pending_model: String,
     pub settings_refresh_status: String,
+    pub plugins_request_id: u64,
+    pub plugins_refresh_status: String,
+    pub plugin_toggle_request_id: u64,
+    pub plugin_toggle_name: String,
     pub terminal_workspace_request_id: u64,
     pub terminal_create_request_id: u64,
     pub terminal_write_request_id: u64,
@@ -357,6 +372,10 @@ impl Default for UiState {
             settings_model_request_id: 0,
             settings_pending_model: String::new(),
             settings_refresh_status: String::new(),
+            plugins_request_id: 0,
+            plugins_refresh_status: String::new(),
+            plugin_toggle_request_id: 0,
+            plugin_toggle_name: String::new(),
             terminal_workspace_request_id: 0,
             terminal_create_request_id: 0,
             terminal_write_request_id: 0,
@@ -619,6 +638,49 @@ fn request_settings(state: &mut UiState) {
 }
 
 #[cfg(target_arch = "wasm32")]
+fn request_plugins(state: &mut UiState) {
+    let request_id = web_bridge::plugins();
+    if request_id == 0 {
+        state.status = "Plugins not requested: Web service target unavailable".into();
+        return;
+    }
+    state.plugins_request_id = request_id;
+    state.status = "Loading plugins".into();
+}
+
+fn toggle_plugin(state: &mut UiState, id: &str) {
+    let Some(target) = state.plugins.items.iter().find(|item| item.id == id) else {
+        return;
+    };
+    let next = !target.enabled;
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::set_plugin_enabled(id, next);
+        if request_id == 0 {
+            state.status = "Plugin setting not sent: Web service target unavailable".into();
+            return;
+        }
+        state.plugin_toggle_request_id = request_id;
+        state.plugin_toggle_name = id.to_string();
+        state.plugins.pending_action = Some(format!("toggle:{id}:{next}"));
+        state.status = format!("Saving plugin {id}");
+        return;
+    }
+    if let Some(target) = state.plugins.items.iter_mut().find(|item| item.id == id) {
+        target.enabled = next;
+    }
+    state.plugins.pending_action = Some(format!("toggle:{id}:{next}"));
+    state.status = format!(
+        "Plugin {id} {}",
+        if next {
+            "enable requested"
+        } else {
+            "disable requested"
+        }
+    );
+}
+
+#[cfg(target_arch = "wasm32")]
 fn request_cycle_model(state: &mut UiState) {
     if state.settings.models.is_empty() {
         state.status = "No configured models available".into();
@@ -795,6 +857,7 @@ fn nav_button(key: &str, label: &str, active: bool, surface: Surface, t: tok::Th
                 Surface::Diff => request_workspace_changes(s),
                 Surface::Terminal => request_terminal_workspace(s),
                 Surface::Settings => request_settings(s),
+                Surface::Plugins => request_plugins(s),
                 _ => {}
             }
         })
@@ -1596,10 +1659,31 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
 
 fn plugins_view(state: &UiState, t: tok::Theme) -> El {
     let mut list = col().key("plugins-surface").w_full().gap(8.0);
+    if state.plugins.items.is_empty() {
+        list = list.child(
+            text("No installed plugins")
+                .font(type_::BODY)
+                .color(t.text_secondary),
+        );
+    }
     for item in &state.plugins.items {
         let id = item.id.clone();
-        let enabled = item.enabled;
         let label = if item.enabled { "Disable" } else { "Enable" };
+        let status = if item.enabled { "enabled" } else { "disabled" };
+        let version = if item.version.trim().is_empty() {
+            String::new()
+        } else {
+            format!(" v{}", item.version.trim())
+        };
+        let detail = if item.capabilities.trim().is_empty() {
+            item.trust.clone()
+        } else {
+            item.capabilities.clone()
+        };
+        let mut line = format!("{}{} · {} · {}", item.name, version, status, detail);
+        if !item.error.trim().is_empty() {
+            line.push_str(&format!(" · Error: {}", item.error.trim()));
+        }
         list = list.child(
             row()
                 .key(format!("plugin-row-{}", item.id))
@@ -1608,12 +1692,7 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                 .padding(10.0)
                 .radius(8.0)
                 .fill(t.card)
-                .child(
-                    text(format!("{} · {} · {}", item.name, item.id, item.trust))
-                        .font(type_::BODY)
-                        .color(t.text)
-                        .grow(1.0),
-                )
+                .child(text(line).font(type_::BODY).color(t.text).grow(1.0))
                 .child(
                     el().key(format!("plugin-toggle-{}", item.id))
                         .role("button")
@@ -1626,21 +1705,7 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                         .fill(t.control_off)
                         .child(text(label).font(type_::LABEL).color(t.text))
                         .on_press(move |s: &mut UiState, _tx: &mut Tx| {
-                            if let Some(target) = s.plugins.items.iter_mut().find(|p| p.id == id) {
-                                target.enabled = !target.enabled;
-                                s.plugins.pending_action =
-                                    Some(format!("toggle:{}:{}", id, target.enabled));
-                                s.status = format!(
-                                    "Plugin {} {}",
-                                    id,
-                                    if target.enabled {
-                                        "enable requested"
-                                    } else {
-                                        "disable requested"
-                                    }
-                                );
-                            }
-                            let _ = enabled;
+                            toggle_plugin(s, &id);
                         }),
                 ),
         );
