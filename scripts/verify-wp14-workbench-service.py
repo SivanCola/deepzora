@@ -85,20 +85,60 @@ def main() -> int:
             except Exception:
                 payload = {}
             prompt = ""
-            has_tool_result = False
+            tool_results = 0
             messages = payload.get("messages") if isinstance(payload, dict) else None
             if isinstance(messages, list):
-                has_tool_result = any(
-                    isinstance(message, dict) and message.get("role") == "tool"
-                    for message in messages
-                )
-                for message in reversed(messages):
+                last_user = -1
+                for index, message in enumerate(messages):
                     if isinstance(message, dict) and message.get("role") == "user":
-                        content = message.get("content")
-                        prompt = content if isinstance(content, str) else json.dumps(content)
-                        break
+                        last_user = index
+                if last_user >= 0:
+                    turn_messages = messages[last_user:]
+                    content = turn_messages[0].get("content")
+                    prompt = content if isinstance(content, str) else json.dumps(content)
+                    tool_results = sum(
+                        1
+                        for message in turn_messages[1:]
+                        if isinstance(message, dict) and message.get("role") == "tool"
+                    )
+            tool_call = None
             if "APPROVAL_PROMPT" in prompt:
-                kind = "approval_done" if has_tool_result else "approval_call"
+                if tool_results == 0:
+                    kind = "approval_call"
+                    tool_call = (
+                        "rust-approval-write",
+                        workspace / "rust-approval.txt",
+                        "APPROVED_WRITE\n",
+                    )
+                else:
+                    kind = "approval_done"
+            elif "DENY_PROMPT" in prompt:
+                if tool_results == 0:
+                    kind = "deny_call"
+                    tool_call = (
+                        "rust-deny-write",
+                        workspace / "rust-deny.txt",
+                        "DENIED_WRITE\n",
+                    )
+                else:
+                    kind = "deny_done"
+            elif "SESSION_PROMPT" in prompt:
+                if tool_results == 0:
+                    kind = "session_call_one"
+                    tool_call = (
+                        "rust-session-one",
+                        workspace / "session-one.txt",
+                        "SESSION_ONE\n",
+                    )
+                elif tool_results == 1:
+                    kind = "session_call_two"
+                    tool_call = (
+                        "rust-session-two",
+                        workspace / "session-two.txt",
+                        "SESSION_TWO\n",
+                    )
+                else:
+                    kind = "session_done"
             elif "LIVE_PROMPT" in prompt:
                 kind = "live"
             else:
@@ -109,23 +149,22 @@ def main() -> int:
                     "authorized": self.headers.get("Authorization") == f"Bearer {model_secret}",
                     "model": payload.get("model", "") if isinstance(payload, dict) else "",
                     "kind": kind,
+                    "toolResults": tool_results,
                 }
             )
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()
-            if kind == "approval_call":
-                approval_path = str(workspace / "rust-approval.txt")
+            if tool_call is not None:
+                call_id, path, content = tool_call
                 delta_payload = {
                     "tool_calls": [{
                         "index": 0,
-                        "id": "rust-approval-write",
+                        "id": call_id,
                         "type": "function",
                         "function": {
                             "name": "write_file",
-                            "arguments": json.dumps(
-                                {"path": approval_path, "content": "APPROVED_WRITE\n"}
-                            ),
+                            "arguments": json.dumps({"path": str(path), "content": content}),
                         },
                     }]
                 }
@@ -134,6 +173,8 @@ def main() -> int:
                 content = {
                     "live": "LIVE_REPLY",
                     "approval_done": "APPROVAL_DONE",
+                    "deny_done": "DENY_DONE",
+                    "session_done": "SESSION_DONE",
                 }.get(kind, "SEEDED_REPLY")
                 delta_payload = {"content": content}
                 finish = "stop"
@@ -579,6 +620,180 @@ def main() -> int:
             }
             page.wait_for_timeout(200)
             page.screenshot(path=str(screenshot_dir / "approval.png"))
+
+            def sent_resolve_commands():
+                sent = [
+                    entry for entry in ws_frames
+                    if entry.get("direction") == "sent"
+                ]
+                return [
+                    frame for frame in parse_frames(sent)
+                    if isinstance(frame, dict)
+                    and frame.get("method") == "ResolvePromptForTab"
+                    and frame.get("id") not in (None, 0)
+                ]
+
+            # Deny a real write_file request: the tool must not run, and the
+            # engine should continue the turn after receiving the denial.
+            deny_path = workspace / "rust-deny.txt"
+            deny_absent_before = not deny_path.exists()
+            deny_submitted = False
+            deny_clicked = False
+            deny_done_visible = False
+            deny_box = page.get_by_role("textbox", name="Message").bounding_box()
+            if deny_box:
+                page.mouse.click(
+                    deny_box["x"] + deny_box["width"] / 2,
+                    deny_box["y"] + deny_box["height"] / 2,
+                )
+                page.keyboard.type("DENY_PROMPT deny approval file")
+                page.wait_for_function(
+                    "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Send'); return b && !b.disabled; }",
+                    timeout=10000,
+                )
+                deny_send_box = page.get_by_role("button", name="Send").bounding_box()
+                if deny_send_box:
+                    page.mouse.click(
+                        deny_send_box["x"] + deny_send_box["width"] / 2,
+                        deny_send_box["y"] + deny_send_box["height"] / 2,
+                    )
+                    deny_submitted = True
+                    try:
+                        wait_text(page, "Approval required", timeout=30000)
+                        deny_absent_before = not deny_path.exists()
+                        deny_button = page.get_by_role("button", name="Deny")
+                        deny_button_box = deny_button.bounding_box()
+                        if deny_button_box:
+                            page.mouse.click(
+                                deny_button_box["x"] + deny_button_box["width"] / 2,
+                                deny_button_box["y"] + deny_button_box["height"] / 2,
+                            )
+                            deny_clicked = True
+                        wait_text(page, "DENY_DONE", timeout=30000)
+                        deny_done_visible = True
+                    except Exception:
+                        deny_done_visible = False
+            deny_requests = [
+                request
+                for request in seed_requests[seed_request_count:]
+                if request.get("kind") in ("deny_call", "deny_done")
+            ]
+            checks["real_tool_approval_deny_blocks_write"] = (
+                deny_submitted
+                and deny_clicked
+                and deny_done_visible
+                and deny_absent_before
+                and not deny_path.exists()
+                and any(
+                    request.get("kind") == "deny_call" and request.get("authorized")
+                    for request in deny_requests
+                )
+                and any(
+                    request.get("kind") == "deny_done" and request.get("authorized")
+                    for request in deny_requests
+                )
+            )
+            data["denyTurn"] = {
+                "submitted": deny_submitted,
+                "denyClicked": deny_clicked,
+                "doneVisible": deny_done_visible,
+                "absentBeforeClick": deny_absent_before,
+                "fileWritten": deny_path.exists(),
+                "providerRequests": deny_requests[:4],
+            }
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "deny.png"))
+
+            # Allow-session grants the shared Edit scope: the second write_file
+            # in the same turn must run without another approval prompt.
+            session_one = workspace / "session-one.txt"
+            session_two = workspace / "session-two.txt"
+            session_one_absent = not session_one.exists()
+            session_two_absent = not session_two.exists()
+            session_submitted = False
+            session_clicked = False
+            session_done_visible = False
+            resolves_before_session = len(sent_resolve_commands())
+            session_box = page.get_by_role("textbox", name="Message").bounding_box()
+            if session_box:
+                page.mouse.click(
+                    session_box["x"] + session_box["width"] / 2,
+                    session_box["y"] + session_box["height"] / 2,
+                )
+                page.keyboard.type("SESSION_PROMPT write two session files")
+                page.wait_for_function(
+                    "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Send'); return b && !b.disabled; }",
+                    timeout=10000,
+                )
+                session_send_box = page.get_by_role("button", name="Send").bounding_box()
+                if session_send_box:
+                    page.mouse.click(
+                        session_send_box["x"] + session_send_box["width"] / 2,
+                        session_send_box["y"] + session_send_box["height"] / 2,
+                    )
+                    session_submitted = True
+                    try:
+                        wait_text(page, "Approval required", timeout=30000)
+                        session_one_absent = not session_one.exists()
+                        session_two_absent = not session_two.exists()
+                        session_button = page.get_by_role("button", name="Allow session")
+                        session_button_box = session_button.bounding_box()
+                        if session_button_box:
+                            page.mouse.click(
+                                session_button_box["x"] + session_button_box["width"] / 2,
+                                session_button_box["y"] + session_button_box["height"] / 2,
+                            )
+                            session_clicked = True
+                        wait_text(page, "SESSION_DONE", timeout=30000)
+                        session_done_visible = True
+                    except Exception:
+                        session_done_visible = False
+            session_resolves = sent_resolve_commands()[resolves_before_session:]
+            session_requests = [
+                request
+                for request in seed_requests[seed_request_count:]
+                if request.get("kind") in ("session_call_one", "session_call_two", "session_done")
+            ]
+            checks["real_tool_approval_allow_session_runs_next_write"] = (
+                session_submitted
+                and session_clicked
+                and session_done_visible
+                and session_one_absent
+                and session_two_absent
+                and session_one.exists()
+                and session_one.read_text(encoding="utf-8") == "SESSION_ONE\n"
+                and session_two.exists()
+                and session_two.read_text(encoding="utf-8") == "SESSION_TWO\n"
+                and len(session_resolves) == 1
+                and isinstance(session_resolves[0].get("args"), list)
+                and session_resolves[0]["args"][-1] == {"allow": True, "session": True}
+                and any(
+                    request.get("kind") == "session_call_one" and request.get("authorized")
+                    for request in session_requests
+                )
+                and any(
+                    request.get("kind") == "session_call_two" and request.get("authorized")
+                    for request in session_requests
+                )
+                and any(
+                    request.get("kind") == "session_done" and request.get("authorized")
+                    for request in session_requests
+                )
+            )
+            data["sessionTurn"] = {
+                "submitted": session_submitted,
+                "allowSessionClicked": session_clicked,
+                "doneVisible": session_done_visible,
+                "absentBeforeClick": session_one_absent and session_two_absent,
+                "firstFileWritten": session_one.exists()
+                and session_one.read_text(encoding="utf-8") == "SESSION_ONE\n",
+                "secondFileWritten": session_two.exists()
+                and session_two.read_text(encoding="utf-8") == "SESSION_TWO\n",
+                "resolveCommands": session_resolves[:3],
+                "providerRequests": session_requests[:5],
+            }
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "session-approval.png"))
 
             # A second page takes over the single command socket; reloading the
             # first page reconnects from its existing cookie + session key.

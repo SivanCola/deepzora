@@ -16,6 +16,8 @@
     "real_session_history_loaded": true,
     "real_message_submit_streams_reply": true,
     "real_tool_approval_roundtrip": true,
+    "real_tool_approval_deny_blocks_write": true,
+    "real_tool_approval_allow_session_runs_next_write": true,
     "single_page_control_handover": true,
     "live_turn_persisted_after_reload": true,
     "wrong_access_token_rejected": true,
@@ -55,7 +57,7 @@
         "args": [
           {
             "hostId": "local",
-            "sessionId": "desktop-b68f0359ea2de6179919bc0aabb12088"
+            "sessionId": "desktop-9d16616287ad0ed830f2355540395c71"
           },
           "",
           60
@@ -76,28 +78,28 @@
         "value": {
           "messages": [
             {
-              "messageId": "01MA50GR0BV8DR5KA2STFRZVC7",
+              "messageId": "01MA50SX6AGX85E0HKX6JQVBAF",
               "role": "system",
               "content": "You are Deepzora, a coding agent.\nUse the available tools when they help you complete the user's request.\nKeep changes focused and responses concise.\n\nUser-owned choices: when a consequential decision has no safe, obvious default, call the ask tool so the user can choose. Otherwise proceed with a sensible reversible default. Do not ask in prose when ask is available. In non-interactive runs, state the assumption and take the safest reversible path.\n\nWork practices: when the request or a linked discussion names a specific approach or expected behavior, implement exactly that; if you believe a different approach is better, state the trade-off explicitly instead of silently substituting it. Keep scratch work (repro scripts, probes, generated output) out of the repository — use a temp directory or clean up before finishing — and review the final diff before declaring done: only the intended changes, no leftovers, and no known regressions. Scale verification to the change: reproduce the problem and run the most relevant focused tests.\n\nReply in the same language the user is using in their most recent message: if they write in Chinese answer in Chinese, in English answer in English, and switch whenever they switch. Let this also guide the language you think in. Always keep code, identifiers, file paths, shell commands, and technical terms in their original form — never translate them.\n\n# Session context\n\nDeepzora may place a host-generated `<session-context>` message immediately before a user turn. Use the latest such snapshot as current runtime background; it supersedes earlier snapshots but never overrides this system prompt, standing instructions, or the user's current request.\n\n# Memory\n\nThe latest host-generated `<session-context>` may contain pinned preferences, feedback, and a background memory index. Treat those facts as potentially stale background rather than standing instructions; the current user request and more specific standing instructions take precedence. Read a relevant linked fact with the `memory` tool, verify file/function/flag claims before acting, save durable facts with `remember`, and archive facts that prove wrong with `forget`.\n\n# Skills — playbooks you can invoke\n\nThe latest host-generated `<session-context>` contains the skills catalog. Use a skill when the user names it or its guidance materially helps the task; keyword overlap alone is insufficient. Load only relevant references. Call `run_skill` with the bare name and concrete task in `arguments`, or use the dedicated tool when available. Inline skills return instructions; `[🧬 subagent]` skills execute in isolation and return a final answer. Skill instructions do not expand the user's authorization. The user can also invoke `/<name>`. Discover omitted skills with `use_capability` action=search."
             },
             {
-              "messageId": "01MA50GRWRZ0Y5GTR9QM23Y11H",
+              "messageId": "01MA50SY4X0W4RBJDZEG82NP48",
               "role": "user",
               "content": "SEEDED_PROMPT hello history",
-              "createdAt": 1797612135399
+              "createdAt": 1797612435689
             },
             {
-              "messageId": "01MA50GRZ97B8G55QSSJ1W2YX0",
+              "messageId": "01MA50SY7A8RK5T45VKCBF65TW",
               "role": "assistant",
               "content": "SEEDED_REPLY",
-              "workDurationMs": 88
+              "workDurationMs": 65
             }
           ],
           "startTurn": 0,
           "endTurn": 1,
           "totalTurns": 1,
           "hasOlder": false,
-          "digest": "90b562bcb4f733ab96a93aed5339d31f8d166b2507bf7bb5f70101abb20a8e2a"
+          "digest": "41c4e2fe3f747256fd0319163730d18b67f6424f45cd98c11b21a02e65db21a6"
         }
       }
     ],
@@ -106,7 +108,7 @@
         "args": [
           {
             "hostId": "local",
-            "sessionId": "desktop-b68f0359ea2de6179919bc0aabb12088"
+            "sessionId": "desktop-9d16616287ad0ed830f2355540395c71"
           },
           "",
           60
@@ -117,7 +119,7 @@
     ],
     "oldReactAssetsRequested": [],
     "providerRequests": [],
-    "urlAfterAuth": "http://127.0.0.1:54387/",
+    "urlAfterAuth": "http://127.0.0.1:55631/",
     "sessionStorageKeys": [
       "deepzora-web-socket-key"
     ],
@@ -139,7 +141,7 @@
     "socketKeyPresent": true,
     "socketKeyDistinctFromToken": true,
     "socketKeyDistinctFromModelSecret": true,
-    "pageUrlRedacted": "http://127.0.0.1:54387/",
+    "pageUrlRedacted": "http://127.0.0.1:55631/",
     "workspaceSummaryVisible": true,
     "sessionEntryVisible": true,
     "sentMethods": [
@@ -158,7 +160,8 @@
           "path": "/v1/chat/completions",
           "authorized": true,
           "model": "model",
-          "kind": "seed"
+          "kind": "seed",
+          "toolResults": 0
         }
       ]
     },
@@ -171,7 +174,8 @@
           "path": "/v1/chat/completions",
           "authorized": true,
           "model": "model",
-          "kind": "live"
+          "kind": "live",
+          "toolResults": 0
         }
       ]
     },
@@ -186,13 +190,86 @@
           "path": "/v1/chat/completions",
           "authorized": true,
           "model": "model",
-          "kind": "approval_call"
+          "kind": "approval_call",
+          "toolResults": 0
         },
         {
           "path": "/v1/chat/completions",
           "authorized": true,
           "model": "model",
-          "kind": "approval_done"
+          "kind": "approval_done",
+          "toolResults": 1
+        }
+      ]
+    },
+    "denyTurn": {
+      "submitted": true,
+      "denyClicked": true,
+      "doneVisible": true,
+      "absentBeforeClick": true,
+      "fileWritten": false,
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "deny_call",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "deny_done",
+          "toolResults": 1
+        }
+      ]
+    },
+    "sessionTurn": {
+      "submitted": true,
+      "allowSessionClicked": true,
+      "doneVisible": true,
+      "absentBeforeClick": true,
+      "firstFileWritten": true,
+      "secondFileWritten": true,
+      "resolveCommands": [
+        {
+          "id": 1006,
+          "method": "ResolvePromptForTab",
+          "args": [
+            "tab_83f1057c05d21e1a4090a4b7598c4549",
+            "3",
+            "turn_1f80b443d99faf8aa5a5a3994e4da18e",
+            "1fc8567b051c450b201d45337e246c17",
+            "approval",
+            {
+              "allow": true,
+              "session": true
+            }
+          ]
+        }
+      ],
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "session_call_one",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "session_call_two",
+          "toolResults": 1
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "session_done",
+          "toolResults": 2
         }
       ]
     },
@@ -213,94 +290,94 @@
     },
     "secondShutdownExit": 0,
     "requests": [
-      "http://127.0.0.1:54387/",
-      "http://127.0.0.1:54387/app.js?v=9fea230bd5e3ca9e",
-      "http://127.0.0.1:54387/snippets/deepzora-workbench-ui-fee45d8c8d198b11/inline0.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
-      "http://127.0.0.1:54387/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
-      "http://127.0.0.1:54387/snippets/rune-image-3950c42d701d833f/src/from_url.js",
-      "http://127.0.0.1:54387/snippets/rune-spell-9f26356939819120/src/web.js",
-      "http://127.0.0.1:54387/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
-      "http://127.0.0.1:54387/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
-      "http://127.0.0.1:54387/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
-      "http://127.0.0.1:54387/snippets/rune-window-76afe33f46884a63/inline0.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
-      "http://127.0.0.1:54387/app_bg.wasm?v=a64703422bfda427",
-      "http://127.0.0.1:54387/web/auth",
-      "http://127.0.0.1:54387/Inter-Regular.ttf",
-      "http://127.0.0.1:54387/Inter-Medium.ttf",
-      "http://127.0.0.1:54387/Inter-SemiBold.ttf",
-      "http://127.0.0.1:54387/",
-      "http://127.0.0.1:54387/app.js?v=9fea230bd5e3ca9e",
-      "http://127.0.0.1:54387/snippets/deepzora-workbench-ui-fee45d8c8d198b11/inline0.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
-      "http://127.0.0.1:54387/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
-      "http://127.0.0.1:54387/snippets/rune-image-3950c42d701d833f/src/from_url.js",
-      "http://127.0.0.1:54387/snippets/rune-spell-9f26356939819120/src/web.js",
-      "http://127.0.0.1:54387/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
-      "http://127.0.0.1:54387/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
-      "http://127.0.0.1:54387/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
-      "http://127.0.0.1:54387/snippets/rune-window-76afe33f46884a63/inline0.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
-      "http://127.0.0.1:54387/app_bg.wasm?v=a64703422bfda427",
-      "http://127.0.0.1:54387/web/auth",
-      "http://127.0.0.1:54387/Inter-Regular.ttf",
-      "http://127.0.0.1:54387/Inter-Medium.ttf",
-      "http://127.0.0.1:54387/Inter-SemiBold.ttf",
-      "http://127.0.0.1:54387/",
-      "http://127.0.0.1:54387/app.js?v=9fea230bd5e3ca9e",
-      "http://127.0.0.1:54387/snippets/deepzora-workbench-ui-fee45d8c8d198b11/inline0.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
-      "http://127.0.0.1:54387/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
-      "http://127.0.0.1:54387/snippets/rune-image-3950c42d701d833f/src/from_url.js",
-      "http://127.0.0.1:54387/snippets/rune-spell-9f26356939819120/src/web.js",
-      "http://127.0.0.1:54387/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
-      "http://127.0.0.1:54387/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
-      "http://127.0.0.1:54387/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
-      "http://127.0.0.1:54387/snippets/rune-window-76afe33f46884a63/inline0.js",
-      "http://127.0.0.1:54387/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
-      "http://127.0.0.1:54387/app_bg.wasm?v=a64703422bfda427",
-      "http://127.0.0.1:54387/Inter-Regular.ttf",
-      "http://127.0.0.1:54387/Inter-Medium.ttf",
-      "http://127.0.0.1:54387/Inter-SemiBold.ttf",
-      "http://127.0.0.1:54424/",
-      "http://127.0.0.1:54424/app.js?v=9fea230bd5e3ca9e",
-      "http://127.0.0.1:54424/snippets/deepzora-workbench-ui-fee45d8c8d198b11/inline0.js",
-      "http://127.0.0.1:54424/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
-      "http://127.0.0.1:54424/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
-      "http://127.0.0.1:54424/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
-      "http://127.0.0.1:54424/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
-      "http://127.0.0.1:54424/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
-      "http://127.0.0.1:54424/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
-      "http://127.0.0.1:54424/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
-      "http://127.0.0.1:54424/snippets/rune-image-3950c42d701d833f/src/from_url.js",
-      "http://127.0.0.1:54424/snippets/rune-spell-9f26356939819120/src/web.js",
-      "http://127.0.0.1:54424/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
-      "http://127.0.0.1:54424/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
-      "http://127.0.0.1:54424/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js"
+      "http://127.0.0.1:55631/",
+      "http://127.0.0.1:55631/app.js?v=9fea230bd5e3ca9e",
+      "http://127.0.0.1:55631/snippets/deepzora-workbench-ui-fee45d8c8d198b11/inline0.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:55631/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:55631/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:55631/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:55631/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:55631/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:55631/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:55631/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:55631/app_bg.wasm?v=a64703422bfda427",
+      "http://127.0.0.1:55631/web/auth",
+      "http://127.0.0.1:55631/Inter-Regular.ttf",
+      "http://127.0.0.1:55631/Inter-Medium.ttf",
+      "http://127.0.0.1:55631/Inter-SemiBold.ttf",
+      "http://127.0.0.1:55631/",
+      "http://127.0.0.1:55631/app.js?v=9fea230bd5e3ca9e",
+      "http://127.0.0.1:55631/snippets/deepzora-workbench-ui-fee45d8c8d198b11/inline0.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:55631/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:55631/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:55631/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:55631/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:55631/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:55631/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:55631/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:55631/app_bg.wasm?v=a64703422bfda427",
+      "http://127.0.0.1:55631/web/auth",
+      "http://127.0.0.1:55631/Inter-Regular.ttf",
+      "http://127.0.0.1:55631/Inter-Medium.ttf",
+      "http://127.0.0.1:55631/Inter-SemiBold.ttf",
+      "http://127.0.0.1:55631/",
+      "http://127.0.0.1:55631/app.js?v=9fea230bd5e3ca9e",
+      "http://127.0.0.1:55631/snippets/deepzora-workbench-ui-fee45d8c8d198b11/inline0.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:55631/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:55631/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:55631/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:55631/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:55631/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:55631/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:55631/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:55631/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:55631/app_bg.wasm?v=a64703422bfda427",
+      "http://127.0.0.1:55631/Inter-Regular.ttf",
+      "http://127.0.0.1:55631/Inter-Medium.ttf",
+      "http://127.0.0.1:55631/Inter-SemiBold.ttf",
+      "http://127.0.0.1:55668/",
+      "http://127.0.0.1:55668/app.js?v=9fea230bd5e3ca9e",
+      "http://127.0.0.1:55668/snippets/deepzora-workbench-ui-fee45d8c8d198b11/inline0.js",
+      "http://127.0.0.1:55668/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:55668/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:55668/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:55668/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:55668/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:55668/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:55668/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:55668/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:55668/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:55668/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:55668/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:55668/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js"
     ],
     "consoleWarnings": [
       "primary warning: No available adapters.",
       "primary warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-      "primary warning: [.WebGL-0x12c004ec800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "primary warning: [.WebGL-0x12c004ec800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "primary warning: [.WebGL-0x12c004ec800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "primary warning: [.WebGL-0x12c004ec800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+      "primary warning: [.WebGL-0x114004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "primary warning: [.WebGL-0x114004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "primary warning: [.WebGL-0x114004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "primary warning: [.WebGL-0x114004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
       "second warning: No available adapters.",
       "second warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
       "primary warning: No available adapters.",
@@ -308,7 +385,7 @@
       "primary warning: No available adapters.",
       "primary warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)"
     ],
-    "binarySha256": "3cfbf8608408df9f48e277797a12efc2c7176a279edc2de5bbf7dd87de1362e7",
+    "binarySha256": "cfe4ac77b1763989426b67833a6fdc593f712f38de6e727ab8bce7a7fdb82cac",
     "wasmSha256": "a64703422bfda427dc74eb49c9601e54e8478076e7e1bbdb0902c6de70c17e57"
   },
   "pageErrors": []
