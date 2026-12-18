@@ -602,13 +602,16 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// Execution modes no longer exist. Host obligations are fact-driven and
 	// never rewrite the cache-stable system prefix or tool schemas.
 	if cfg.EnvironmentEnabled() {
-		shellEnv := os.Getenv("SHELL")
+		shellEnv := ""
 		if opts.LookupEnv != nil {
 			shellEnv = opts.LookupEnv("SHELL")
+		} else {
+			shellEnv = os.Getenv("SHELL")
 		}
 		shellLabel := resolvedShellLabel(shell, cfg.Tools.Shell.Path, shellEnv)
+		probeCtx := secrets.WithPolicy(ctx, secretPolicy)
 		envSection := environment.FormatSection(
-			environment.RunProbesWithOptions(ctx, environment.DefaultProbes(), environment.ProbeOptions{
+			environment.RunProbesWithOptions(probeCtx, environment.DefaultProbes(), environment.ProbeOptions{
 				Overrides: cfg.Environment.Tools,
 				DenyRoots: []string{root},
 				// Persist probe results across restarts so transient probe flaps do
