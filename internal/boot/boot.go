@@ -234,6 +234,10 @@ type Options struct {
 	// ProviderResolver routes every model role through a caller-owned provider
 	// catalog. Nil preserves local behavior.
 	ProviderResolver provider.Resolver
+	// ProviderRegistry is the instance-scoped provider kind registry used by the
+	// local config-backed resolver and auxiliary model factories. Nil uses the
+	// process-wide default registry (populated by adapter init functions).
+	ProviderRegistry *provider.Registry
 	// Ablation switches subsystems off for a benchmark arm, and is also the
 	// process-local hard override supervised ACP workers use to force the planner
 	// off. It wins over user/project configuration without mutating config or
@@ -439,7 +443,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	modelCapabilities := config.NewModelCapabilityResolver()
 	baseResolver := opts.ProviderResolver
 	if baseResolver == nil {
-		baseResolver = NewLocalProviderResolverWithCapabilities(cfg, proxySpec, modelCapabilities)
+		baseResolver = NewLocalProviderResolverWithCapabilitiesAndRegistry(cfg, proxySpec, modelCapabilities, opts.ProviderRegistry)
 	}
 	effectiveResolver := opts.ProviderResolver
 	if effectiveResolver == nil {
@@ -743,7 +747,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		}
 	}
 	bindPersistentShell(reg, persistentShell)
-	addWebSearch(reg, cfg, entry, proxySpec, sink)
+	addWebSearchWithRegistry(reg, cfg, entry, proxySpec, sink, opts.ProviderRegistry)
 	var closeBrowser func()
 	if opts.BrowserTools != nil {
 		var browserTools []tool.Tool

@@ -17,6 +17,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"syscall"
 	"unicode"
 
@@ -905,23 +906,65 @@ type Config struct {
 // Factory builds a Provider from a resolved Config.
 type Factory func(cfg Config) (Provider, error)
 
-var registry = map[string]Factory{}
+// Registry is an instance-scoped mapping from provider kind to factory. Hosts
+// can build independent catalogs so one engine's custom adapters never appear
+// in another engine. The package-level Register/New helpers delegate to
+// DefaultRegistry for source compatibility with existing init() wiring.
+type Registry struct {
+	mu        sync.RWMutex
+	factories map[string]Factory
+}
+
+// NewRegistry returns an empty instance-scoped provider factory registry.
+func NewRegistry() *Registry {
+	return &Registry{factories: map[string]Factory{}}
+}
+
+// DefaultRegistry returns the process-wide compatibility registry populated by
+// adapter init functions. Call Clone to derive an independent copy.
+func DefaultRegistry() *Registry { return defaultRegistry }
+
+// Clone returns an independent copy of the registry's current factories.
+func (r *Registry) Clone() *Registry {
+	out := NewRegistry()
+	if r == nil {
+		return out
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	for kind, f := range r.factories {
+		out.factories[kind] = f
+	}
+	return out
+}
 
 // Register adds a factory under a kind (e.g. "openai"). Intended for init().
 // It panics on a duplicate kind, since that is a compile-time wiring mistake.
-func Register(kind string, f Factory) {
-	if _, dup := registry[kind]; dup {
+func (r *Registry) Register(kind string, f Factory) {
+	if r == nil {
+		panic("provider: nil registry")
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, dup := r.factories[kind]; dup {
 		panic("provider: duplicate kind " + kind)
 	}
-	registry[kind] = f
+	r.factories[kind] = f
 }
 
-// New instantiates the provider of the given kind.
-func New(kind string, cfg Config) (Provider, error) {
-	f, ok := registry[kind]
-	if !ok {
-		return nil, fmt.Errorf("provider: unknown kind %q (registered: %v)", kind, Kinds())
+// New instantiates the provider of the given kind from this registry.
+func (r *Registry) New(kind string, cfg Config) (Provider, error) {
+	if r == nil {
+		return defaultRegistry.New(kind, cfg)
 	}
+	r.mu.RLock()
+	f, ok := r.factories[kind]
+	if !ok {
+		kinds := r.kindsLocked()
+		r.mu.RUnlock()
+		return nil, fmt.Errorf("provider: unknown kind %q (registered: %v)", kind, kinds)
+	}
+	r.mu.RUnlock()
 	p, err := f(cfg)
 	if err != nil {
 		return nil, err
@@ -932,12 +975,32 @@ func New(kind string, cfg Config) (Provider, error) {
 	return p, nil
 }
 
-// Kinds returns the registered kinds, sorted.
-func Kinds() []string {
-	out := make([]string, 0, len(registry))
-	for k := range registry {
+func (r *Registry) kindsLocked() []string {
+	out := make([]string, 0, len(r.factories))
+	for k := range r.factories {
 		out = append(out, k)
 	}
 	sort.Strings(out)
 	return out
 }
+
+// Kinds returns the registered kinds, sorted.
+func (r *Registry) Kinds() []string {
+	if r == nil {
+		return defaultRegistry.Kinds()
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.kindsLocked()
+}
+
+var defaultRegistry = NewRegistry()
+
+// Register adds a factory to the process-wide compatibility registry.
+func Register(kind string, f Factory) { defaultRegistry.Register(kind, f) }
+
+// New instantiates the provider of the given kind from the default registry.
+func New(kind string, cfg Config) (Provider, error) { return defaultRegistry.New(kind, cfg) }
+
+// Kinds returns the registered kinds in the default registry, sorted.
+func Kinds() []string { return defaultRegistry.Kinds() }

@@ -17,6 +17,7 @@ type LocalProviderResolver struct {
 	cfg          *config.Config
 	proxy        netclient.ProxySpec
 	capabilities *config.ModelCapabilityResolver
+	registry     *provider.Registry
 }
 
 func NewLocalProviderResolver(cfg *config.Config, proxy netclient.ProxySpec) *LocalProviderResolver {
@@ -24,10 +25,17 @@ func NewLocalProviderResolver(cfg *config.Config, proxy netclient.ProxySpec) *Lo
 }
 
 func NewLocalProviderResolverWithCapabilities(cfg *config.Config, proxy netclient.ProxySpec, capabilities *config.ModelCapabilityResolver) *LocalProviderResolver {
+	return NewLocalProviderResolverWithCapabilitiesAndRegistry(cfg, proxy, capabilities, nil)
+}
+
+// NewLocalProviderResolverWithCapabilitiesAndRegistry builds a resolver that
+// instantiates provider kinds from the instance registry (nil keeps the legacy
+// process-wide registry).
+func NewLocalProviderResolverWithCapabilitiesAndRegistry(cfg *config.Config, proxy netclient.ProxySpec, capabilities *config.ModelCapabilityResolver, registry *provider.Registry) *LocalProviderResolver {
 	if capabilities == nil {
 		capabilities = config.NewModelCapabilityResolver()
 	}
-	return &LocalProviderResolver{cfg: cfg, proxy: proxy, capabilities: capabilities}
+	return &LocalProviderResolver{cfg: cfg, proxy: proxy, capabilities: capabilities, registry: registry}
 }
 
 func (r *LocalProviderResolver) Catalog() []provider.Descriptor {
@@ -121,7 +129,7 @@ func (r *LocalProviderResolver) Resolve(selection provider.Selection) (provider.
 		}
 		entry.Effort = *selection.Effort
 	}
-	return NewProviderWithProxyAndModelInfo(entry, r.proxy, modelInfo)
+	return newProviderWithSearchModeAndRegistry(entry, r.proxy, modelInfo, true, r.registry)
 }
 
 func resolveProvider(resolver provider.Resolver, cfg *config.Config, proxy netclient.ProxySpec, selection provider.Selection) (provider.Provider, error) {

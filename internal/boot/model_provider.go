@@ -28,6 +28,10 @@ func NewProviderWithProxyAndModelInfo(e *config.ProviderEntry, proxy netclient.P
 // clientSearch suppresses new native searches while retaining the adapter's
 // ability to read and replay existing native search history.
 func newProviderWithSearchMode(e *config.ProviderEntry, proxy netclient.ProxySpec, modelInfo *provider.ModelInfo, clientSearch bool) (provider.Provider, error) {
+	return newProviderWithSearchModeAndRegistry(e, proxy, modelInfo, clientSearch, nil)
+}
+
+func newProviderWithSearchModeAndRegistry(e *config.ProviderEntry, proxy netclient.ProxySpec, modelInfo *provider.ModelInfo, clientSearch bool, registry *provider.Registry) (provider.Provider, error) {
 	// Runtime callers may share the resolved config entry across role/provider
 	// factories. Repair a private copy so construction cannot race or mutate the
 	// caller while still honoring exact catalog routes.
@@ -45,7 +49,13 @@ func newProviderWithSearchMode(e *config.ProviderEntry, proxy netclient.ProxySpe
 	if err := reasoning.Validate(e.Model, config.EffectiveEffort(e)); err != nil {
 		return nil, err
 	}
-	return provider.New(e.Kind, provider.Config{
+	var newProvider func(string, provider.Config) (provider.Provider, error)
+	if registry != nil {
+		newProvider = registry.New
+	} else {
+		newProvider = provider.New
+	}
+	return newProvider(e.Kind, provider.Config{
 		Name: e.Name, DisplayName: e.DisplayName, Protocol: e.Kind,
 		BaseURL: e.BaseURL, Model: e.Model, APIKey: e.APIKey(), ModelInfo: modelInfo,
 		// Pass the key's env var so auth failures can name where to fix it, plus

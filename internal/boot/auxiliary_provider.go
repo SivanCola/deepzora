@@ -22,6 +22,9 @@ type AuxiliaryProviderRequest struct {
 	WorkspaceRoot string
 	ModelRef      string
 	OnWarning     func(string)
+	// Registry overrides the provider kind registry for this auxiliary request.
+	// Nil keeps the process-wide default registry.
+	Registry *provider.Registry
 }
 
 // AuxiliaryProviderHandle owns the resolver and any provider sidecars started
@@ -61,10 +64,11 @@ func AcquireAuxiliaryProvider(ctx context.Context, request AuxiliaryProviderRequ
 		return nil, fmt.Errorf("auxiliary provider target identity is required")
 	}
 	generation := nextRuntimeGeneration()
-	base := NewLocalProviderResolverWithCapabilities(
+	base := NewLocalProviderResolverWithCapabilitiesAndRegistry(
 		request.Config,
 		request.Config.NetworkProxySpec(),
 		config.NewModelCapabilityResolver(),
+		request.Registry,
 	)
 	modelRef := strings.TrimSpace(request.ModelRef)
 	if modelRef == "" {

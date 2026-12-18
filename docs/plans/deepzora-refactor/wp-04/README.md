@@ -67,6 +67,13 @@
 
 信号处理与退出：`internal/boot` 与 `internal/control` 中没有 `signal.Notify`/`os.Exit`；这些位于 CLI/桌面宿主，符合目标方向。
 
+## 已完成：模型提供方工厂注册表实例化
+
+- `internal/provider` 新增 `Registry` 类型（并发安全 `Register`/`New`/`Kinds`/`Clone`）与 `DefaultRegistry()`；包级 `Register`/`New`/`Kinds` 委托默认注册表保持兼容。
+- `boot.Options.ProviderRegistry` 注入实例注册表；`LocalProviderResolver`、`addWebSearch` 与 `AuxiliaryProviderRequest.Registry` 均通过实例注册表创建 provider，缺省保持默认注册表。
+- 测试：`TestInstanceRegistriesAreIsolated`（provider）与 `TestLocalProviderResolverUsesInstanceFactoryRegistry`（boot，同一 kind 在两个实例分别解析为 A/B 且不泄漏到默认注册表）通过。
+- 工具内置 `tool.Builtins` 仍是静态默认目录，但实际工具实例与准入注册表已按控制器实例独立创建；尚未为工具默认目录增加按实例注入接口。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 为 boot/control 增加实例级配置目录与凭据来源注入，替换 224 处全局路径读取；验收需同一进程两个不同语言/凭据/数据目录的引擎互不泄漏。
