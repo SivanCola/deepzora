@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import http.server
 import json
 import subprocess
@@ -24,6 +25,25 @@ def main() -> int:
     evidence.mkdir(parents=True, exist_ok=True)
     if not (dist / "index.html").exists() or not (dist / "app_bg.wasm").exists():
         raise SystemExit(f"missing web build in {dist}")
+    assets = json.loads((dist / "assets.json").read_text(encoding="utf-8"))
+    bad_assets: list[str] = []
+    for entry in assets.get("files", []):
+        path = dist / entry["path"]
+        if not path.exists():
+            bad_assets.append(f"missing:{entry['path']}")
+            continue
+        raw = path.read_bytes()
+        if entry.get("bytes") is not None and len(raw) != entry["bytes"]:
+            bad_assets.append(f"size:{entry['path']}")
+        if entry.get("sha256") and hashlib.sha256(raw).hexdigest() != entry["sha256"]:
+            bad_assets.append(f"sha256:{entry['path']}")
+    index_text = (dist / "index.html").read_text(encoding="utf-8")
+    offline_refs_ok = (
+        "./app.js" in index_text
+        and "./app_bg.wasm" in index_text
+        and "http://" not in index_text
+        and "https://" not in index_text
+    )
     from playwright.sync_api import sync_playwright
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -59,7 +79,29 @@ def main() -> int:
                 shot.parent.mkdir(parents=True, exist_ok=True)
                 page.screenshot(path=str(shot))
                 data["screenshot"] = str(shot)
+            asset_headers = {}
+            for name in ("index.html", "app.js", "app_bg.wasm"):
+                res = page.request.get(f"http://127.0.0.1:{port}/{name}")
+                asset_headers[name] = {
+                    "status": res.status,
+                    "contentType": res.headers.get("content-type", ""),
+                }
+            data["assetHeaders"] = asset_headers
+            data["offlineResources"] = {"files": len(assets.get("files", [])), "bad": bad_assets, "relativeRefsOk": offline_refs_ok}
             browser.close()
+            fallback_errors: list[str] = []
+            fallback_browser = p.chromium.launch(headless=True, args=["--disable-webgl", "--disable-gpu"])
+            fallback_page = fallback_browser.new_page(viewport={"width": 960, "height": 760}, device_scale_factor=2)
+            fallback_page.on("pageerror", lambda e: fallback_errors.append(str(e)))
+            fallback_response = fallback_page.goto(f"http://127.0.0.1:{port}/", wait_until="load", timeout=120000)
+            fallback_page.wait_for_selector("canvas[data-rune-canvas]", timeout=120000)
+            time.sleep(0.5)
+            data["softwareFallback"] = {
+                "httpStatus": fallback_response.status if fallback_response else None,
+                "canvasCount": fallback_page.locator("canvas[data-rune-canvas]").count(),
+                "pageErrors": fallback_errors,
+            }
+            fallback_browser.close()
     finally:
         server.shutdown()
     def deps(pkg: str) -> list[str]:
@@ -97,6 +139,18 @@ def main() -> int:
         "sdk_and_desktop_do_not_embed_frontend": all(isolation_checks.values()),
         "slim_engine_has_no_frontend": isolation_checks["slim_engine"],
         "desktop_service_has_no_frontend": isolation_checks["desktop_service"],
+        "offline_assets_intact": not bad_assets and offline_refs_ok,
+        "mime_types_correct": (
+            data["assetHeaders"]["index.html"]["status"] == 200
+            and "text/html" in data["assetHeaders"]["index.html"]["contentType"]
+            and "javascript" in data["assetHeaders"]["app.js"]["contentType"]
+            and "application/wasm" in data["assetHeaders"]["app_bg.wasm"]["contentType"]
+        ),
+        "software_fallback_canvas_visible": (
+            data["softwareFallback"]["httpStatus"] == 200
+            and data["softwareFallback"]["canvasCount"] == 1
+            and not data["softwareFallback"]["pageErrors"]
+        ),
     }
     result = {"scenario": "WP-14-workbench-web-smoke", "checks": checks, "passed": all(checks.values()), "data": data}
     (evidence / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

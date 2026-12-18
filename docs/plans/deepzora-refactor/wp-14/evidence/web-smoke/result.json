@@ -8,7 +8,10 @@
     "ui_accessible_text": true,
     "sdk_and_desktop_do_not_embed_frontend": true,
     "slim_engine_has_no_frontend": true,
-    "desktop_service_has_no_frontend": true
+    "desktop_service_has_no_frontend": true,
+    "offline_assets_intact": true,
+    "mime_types_correct": true,
+    "software_fallback_canvas_visible": true
   },
   "passed": true,
   "data": {
@@ -19,11 +22,35 @@
     "consoleWarnings": [
       "warning: No available adapters.",
       "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-      "warning: [.WebGL-0x12c004ea400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "warning: [.WebGL-0x12c004ea400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "warning: [.WebGL-0x10c004eb000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x10c004eb000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     ],
     "bodyText": "Deepzora Workbench\n\nReady\n\nToggle tray\nChat\nDiff\nTerminal\nSettings\nPlugins\nUpdates\nInbox (2)\n\nRecovered unsent draft for session s-a\n\nRecover\nDiscard\n\nNo session selected\n\nSend",
     "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
+    "assetHeaders": {
+      "index.html": {
+        "status": 200,
+        "contentType": "text/html"
+      },
+      "app.js": {
+        "status": 200,
+        "contentType": "text/javascript"
+      },
+      "app_bg.wasm": {
+        "status": 200,
+        "contentType": "application/wasm"
+      }
+    },
+    "offlineResources": {
+      "files": 25,
+      "bad": [],
+      "relativeRefsOk": true
+    },
+    "softwareFallback": {
+      "httpStatus": 200,
+      "canvasCount": 1,
+      "pageErrors": []
+    },
     "frontendDependencyIsolation": {
       "engine": false,
       "slim_engine": false,
