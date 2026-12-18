@@ -32,3 +32,5 @@
 - WP-07 ACP 协商与精简引擎：`7e16137ec`
 
 - WP-08 插件中心：详见 `docs/plans/deepzora-refactor/wp-08/README.md`
+- WP-08：`b20783e13`
+- WP-09 预装编程与可选官方模块：`c2ecb04d4`（详见 `docs/plans/deepzora-refactor/wp-09/README.md`）
