@@ -5,7 +5,7 @@
 ## 交付
 
 - ACP 能力协商（`internal/acp/negotiation.go`、`protocol.go`、`service.go`）：
-  - `initialize` 的 `agentCapabilities._meta["deepzora.com"]` 新增可选能力声明：`applicationConfig`、`presets`、`modules`（已知模块 `browser`、`team`）、`ui`（界面表面 `text`、`tool_cards`、`plan`、`extension_surface`）。
+  - `initialize` 的 `agentCapabilities._meta["deepzora.com"]` 新增可选能力声明：`applicationConfig`、`presets`、`modules`（已知模块 `coding`、`browser`、`team`、`scheduler`、`bots`）、`ui`（界面表面 `text`、`tool_cards`、`plan`、`extension_surface`）。
   - 客户端可在 `clientCapabilities._meta["deepzora.com"]` 声明 `required` 能力与版本；不支持的必要能力（例如 `applicationConfig schemaVersion 2`）会在 `initialize` 直接失败，不创建不受限会话。
   - `session/new|load|resume` 支持可选 `_meta["deepzora.com"]`：`applicationConfig`（`schemaVersion`、`preset`、`toolCeiling`、`builtinTools`、`modules`、`permissionMode`）与 `ui.surfaces`。畸形元数据、未知模块、未知界面表面、非法权限模式在工厂构建前返回 `-32602`。
   - 生效限制写入会话元数据并在 `session/load|resume`、配置切换、模型/effort 切换和扩展重载时保留；旧客户端不发送新字段时完全沿用原行为。
@@ -36,5 +36,5 @@
 
 - Linux 与 Windows 的非 Go 宿主/精简程序验收尚未执行。
 - mock provider 只回放固定 SSE，未调用真实厂商模型端点。
-- 当前协商的模块限制覆盖 `browser`（关闭浏览器工具注入）与 `team`（不绑定团队席位）；完整编程/定时任务/渠道等模块拆分依赖 WP-09。
+- 当前协商的模块限制覆盖 `coding`、`browser`、`team`、`scheduler`、`bots` 五个模块；与 WP-09 的 `[modules]` 门禁共用运行时解析（关闭编程移除编程工具/技能并切换通用提示、关闭浏览器不调用 provider/不启动外部 Chrome、关闭团队不绑定团队席位、关闭渠道不启动渠道后台服务、关闭普通定时任务不注册调度器）。
 - 未执行真实旧编辑器 GUI 集成；旧客户端兼容通过原生 ACP JSON-RPC 请求验证。

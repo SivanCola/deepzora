@@ -80,7 +80,6 @@
 
 ## 尚未完成（WP-04 验收前）
 
-1. 为 boot/control 增加实例级配置目录与凭据来源注入，替换 224 处全局路径读取；验收需同一进程两个不同语言/凭据/数据目录的引擎互不泄漏。
-2. 将 secrets 的过滤开关、凭据键集合、受保护宿主路径改为实例作用域（或随实例传给工具/插件/LSP 子进程启动器）。
-3. 将 provider 与 builtin tool 的全局注册表改为可按实例选择的装配；保证 `go list -deps` 与实例隔离。
-4. 收回 `projectMCPNoticesShown`、`startExtensionPackages` 等剩余包级状态，补充双实例并发启动/关闭与无遗留子进程测试。
+1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
+2. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
+3. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。

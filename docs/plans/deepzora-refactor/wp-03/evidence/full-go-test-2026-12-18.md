@@ -39,3 +39,19 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build ./... # exit 0
 
 - `go test ./internal/boot -count=1` 在全量运行之前曾单独通过（102s）；全量中 `internal/boot` 包亦无 FAIL 输出。
 - 所有其余包输出 `ok` 或 `[no test files]`；详见本地 `/tmp/wp03-go-test-all.log`（未纳入仓库）。
+
+## 最终树重跑（commit `786a7e25a`）
+
+命令：
+
+```sh
+go test -p 2 -timeout=30m -count=1 ./... > /tmp/wp03-go-test-all-3.log 2>&1
+```
+
+结果（日志 186 行，退出码 1）：
+
+- 161 个包含测试的包 `ok`，18 个包无测试文件，仅 `internal/sandbox` 失败。
+- `desktop` **通过**（783.122s）：首轮的 `TestReconnectMCPServerKeepsInvokingWorkspaceWhenActiveTabChanges` 并发失败未复现；提高测试超时到 30m 后桌面全套完成。
+- 关键包耗时：`internal/boot` 163.753s、`internal/control` 253.652s、`internal/cli` 95.956s、`internal/weboptions` 0.333s，全部通过。
+- 唯一失败仍为本机回收站环境问题：`TestSeatbeltCoversSubmoduleGitDirsByPattern` 报 `mavis-trash: failed to trash ... OSStatus -5000 (-2700)`，与代码改动无关，需在有正常回收站辅助工具的环境复核。
+- 该次重跑启动于提交 `786a7e25a`；之后工作树只追加了不改变 Go 代码的文档与证据记录。

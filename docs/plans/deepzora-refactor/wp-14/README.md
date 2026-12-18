@@ -30,3 +30,13 @@
 - WASM、加载器、字体与资源清单纳入 GoReleaser、npm、候选构建脚本和 CI，并校验 MIME/离线/能力探测/大文件加载。
 - 确保 SDK、精简引擎和桌面服务不因 Web 构建附带第二份界面（当前 Go 依赖门禁已验证，发布产物仍需验收）。
 - 正式 CLI 无 Node/Electron 运行、Chrome/Edge/Firefox/Safari 目标版本、输入法/读屏/焦点/无硬件加速和错版握手浏览器实测。
+
+## 复现命令
+
+```sh
+cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh
+cd .. && python3 scripts/verify-wp14-workbench-web.py
+go build -o bin/deepzora ./cmd/deepzora
+python3 scripts/verify-wp14-workbench-service.py --binary bin/deepzora
+# 或 make workbench-web-build workbench-web-verify && make workbench-web-service-verify
+```

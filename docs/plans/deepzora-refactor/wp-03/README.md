@@ -1,6 +1,6 @@
 # WP-03 模块与资源依赖整理
 
-状态：**模块路径统一、桌面模块合并、Web 资源嵌入迁移、公开包依赖门禁归零已完成；剩余最终提交上的全量测试重跑与三平台打包**。记录时间 2026-12-18。基线提交 `4cee6b178`。
+状态：**模块路径统一、桌面模块合并、Web 资源嵌入迁移、公开包依赖门禁归零、最终树全量测试重跑已完成（仅剩本机回收站环境测试待复核）；剩余三平台打包**。记录时间 2026-12-18。基线提交 `4cee6b178`。
 
 ## 改造前基线（实测）
 
@@ -35,4 +35,5 @@
 ## 尚未完成（WP-03 验收前）
 
 - 全量 `go test ./...` 首轮已运行（2026-12-18，被测提交 `e25bfecd0`）：除 `desktop` 包并发超时（两个失败测试单独复现均通过）与 `internal/sandbox` 一个 seatbelt 测试受本机 `mavis-trash` OSStatus 失败影响外，其余包全部通过；详见 [evidence/full-go-test-2026-12-18.md](evidence/full-go-test-2026-12-18.md)。最终提交前需以更高超时/更低并行度重跑确认。
+- 已在提交 `786a7e25a` 上以 `go test -p 2 -timeout=30m -count=1 ./...` 重跑最终树（2026-12-18）：161 个包 `ok`、18 个包无测试文件；`desktop` 783.122s 通过（首轮并发 MCP 失败未复现），`internal/boot` 163.753s、`internal/control` 253.652s、`internal/cli` 95.956s 均通过。唯一失败仍为 `internal/sandbox` 的 `TestSeatbeltCoversSubmoduleGitDirsByPattern`（本机 `mavis-trash` OSStatus -5000/-2700），详见 [evidence/full-go-test-2026-12-18.md](evidence/full-go-test-2026-12-18.md)。
 - 三平台打包未执行；已做 Linux amd64 与 Windows amd64 的 `CGO_ENABLED=0 go build ./...` 交叉编译检查（均 exit 0，仅编译）；桌面发布脚本（签名/打包）只做了文本更新与定向测试，未实际出包。
