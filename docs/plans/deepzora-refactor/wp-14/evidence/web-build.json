@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "a279ade9c (working tree selected-session history projection)",
+  "commit": "89cbd64b6 (seeded non-empty session history verification)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, 7 s, wasm-opt unavailable (skipped -Oz pass)",
@@ -36,12 +36,13 @@
   "smokePassed": true,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 17,
+  "serviceChecks": 18,
   "notes": [
     "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads in headless Chromium with CPU fallback.",
+    "The verifier first seeds one real session turn through the existing Web UI against a local OpenAI-compatible mock using the instance .env key, then switches to the Rust/WASM bundle.",
     "The WASM UI exchanges the access token via POST /web/auth, keeps the socket key in tab sessionStorage, connects to /web/socket with the authenticated origin cookie, validates ready protocol/digest, and invokes the real Version command.",
     "After Version, the bridge calls GetWorkspaceSnapshot to replace demo sessions with live workspace/session IDs and workspace summary, then ListSessions for real user titles/previews, then ReadSessionHistory for the active session.",
-    "Session history entries are parsed into the shared workbench message projection; the current fresh verification session has zero turns and returns a valid empty history page.",
+    "ReadSessionHistory returns 3 persisted history messages including the seeded user prompt and assistant reply; the Rust workbench renders SEEDED_PROMPT and SEEDED_REPLY.",
     "Single-page control handoff, wrong-token rejection, service shutdown and restart recovery were verified against a real deepzora web process using --ui-dir.",
     "Real message submit/streaming events, tool approvals and workspace operations remain in the existing React Web UI; WP-13, packaging/CI switch and cross-browser acceptance are still pending.",
     "The built dist stays under ignored desktop-rust/target and is not committed."

@@ -3,13 +3,16 @@
 
 Uses a real deepzora web process with --ui-dir pointing at the shared Rune
 bundle, a local fixture config and an ephemeral API key that must never reach
-the browser. No model requests are made: the WebSocket protocol Version command
-proves authenticated service dispatch while Go retains all execution authority.
+the browser. A local mock OpenAI-compatible endpoint seeds one real session
+turn through the existing Web UI first; the Rust/WASM workbench then loads
+the real workspace, session list and non-empty session history through the
+authenticated WebSocket while Go retains all execution authority.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import queue
@@ -60,6 +63,47 @@ def main() -> int:
     workspace = root / "workspace"
     workspace.mkdir()
     model_secret = "wp14-secret-must-not-reach-browser"
+    seed_requests: list[dict[str, object]] = []
+
+    class Provider(BaseHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
+
+        def do_GET(self):
+            body = json.dumps({"data": [{"id": "model", "object": "model"}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length)
+            try:
+                payload = json.loads(raw or b"{}")
+            except Exception:
+                payload = {}
+            seed_requests.append(
+                {
+                    "path": self.path,
+                    "authorized": self.headers.get("Authorization") == f"Bearer {model_secret}",
+                    "model": payload.get("model", ""),
+                }
+            )
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            delta = json.dumps({"choices": [{"index": 0, "delta": {"content": "SEEDED_REPLY"}, "finish_reason": None}]})
+            done = json.dumps({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]})
+            self.wfile.write(("data: " + delta + "\n\n").encode())
+            self.wfile.write(("data: " + done + "\n\n").encode())
+            self.wfile.write(b"data: [DONE]\n\n")
+            self.wfile.flush()
+
+    provider = ThreadingHTTPServer(("127.0.0.1", 0), Provider)
+    provider_port = provider.server_address[1]
+    threading.Thread(target=provider.serve_forever, daemon=True).start()
     (home / "config.toml").write_text(
         'default_model = "wp14/model"\n'
         "[desktop]\n"
@@ -70,11 +114,13 @@ def main() -> int:
         "[[providers]]\n"
         'name = "wp14"\n'
         'kind = "openai"\n'
-        'base_url = "http://127.0.0.1:9/v1"\n'
+        f'base_url = "http://127.0.0.1:{provider_port}/v1"\n'
         'models = ["model"]\n'
         'api_key_env = "DEEPZORA_WP14_KEY"\n',
         encoding="utf-8",
     )
+    (home / ".env").write_text(f"DEEPZORA_WP14_KEY={model_secret}\n", encoding="utf-8")
+    os.chmod(home / ".env", 0o600)
     env = {
         **os.environ,
         "DEEPZORA_HOME": str(home),
@@ -95,9 +141,9 @@ def main() -> int:
 
     active: dict[str, object] = {}
 
-    def start_service():
+    def start_service(cmd=None):
         process = subprocess.Popen(
-            command,
+            cmd or command,
             env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -155,9 +201,42 @@ def main() -> int:
     provider_requests: list[str] = []
 
     try:
+        from playwright.sync_api import sync_playwright
+        seed_turn_ok = False
+        seed_exit = None
+        seed_url, _, _, _ = start_service(
+            [str(binary), "web", "--no-open", "--dir", str(workspace)]
+        )
+        with sync_playwright() as seed_playwright:
+            seed_browser = seed_playwright.chromium.launch(headless=True)
+            seed_context = seed_browser.new_context(viewport={"width": 1440, "height": 1000})
+            seed_page = seed_context.new_page()
+            seed_errors: list[str] = []
+            seed_page.on("pageerror", lambda error: seed_errors.append(str(error)))
+            seed_page.goto(seed_url, wait_until="load", timeout=60000)
+            seed_composer = seed_page.locator("#composer-input")
+            seed_composer.wait_for(state="visible", timeout=60000)
+            seed_composer.fill("SEEDED_PROMPT hello history")
+            seed_page.wait_for_function(
+                "() => { const b = document.querySelector('.composer__btn--send'); return b && !b.disabled; }",
+                timeout=60000,
+            )
+            seed_composer.press("Enter")
+            seed_page.wait_for_function(
+                "(value) => document.body.innerText.includes(value)",
+                arg="SEEDED_REPLY",
+                timeout=60000,
+            )
+            seed_body = seed_page.locator("body").inner_text()
+            seed_turn_ok = (
+                "SEEDED_PROMPT" in seed_body
+                and "SEEDED_REPLY" in seed_body
+                and not seed_errors
+            )
+            seed_browser.close()
+        seed_exit = stop_service()
         access_url, token, process, logs = start_service()
         base_origin = access_url.split("/#", 1)[0]
-        from playwright.sync_api import sync_playwright
 
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
@@ -173,7 +252,7 @@ def main() -> int:
                     parsed = urllib.parse.urlparse(request.url)
                     if parsed.path.startswith("/assets/"):
                         old_assets.append(request.url)
-                    if parsed.port == 9 or parsed.hostname == "127.0.0.1" and request.url.startswith("http://127.0.0.1:9"):
+                    if parsed.port == provider_port:
                         provider_requests.append(request.url)
 
                 page_obj.on("request", on_request)
@@ -194,6 +273,7 @@ def main() -> int:
             wire(page, "primary")
             response = page.goto(access_url, wait_until="load", timeout=60000)
             wait_text(page, "Connected · Deepzora")
+            wait_text(page, "SEEDED_REPLY", timeout=30000)
             page.wait_for_timeout(300)
             page.screenshot(path=str(screenshot_dir / "connected.png"))
             body = page.locator("body").inner_text()
@@ -282,8 +362,18 @@ def main() -> int:
                     "socketKeyDistinctFromModelSecret": bool(socket_key and socket_key != model_secret),
                     "pageUrlRedacted": page.url,
                     "workspaceSummaryVisible": "Workspace · workspace" in body and "1 session(s)" in body,
-                    "sessionEntryVisible": "Session 1" in body,
+                    "sessionEntryVisible": "SEEDED_PROMPT" in body or "Session 1" in body,
                     "sentMethods": sent_methods,
+                    "seedTurn": {
+                        "created": seed_turn_ok,
+                        "serviceExit": seed_exit,
+                        "providerRequestCount": len(seed_requests),
+                        "providerRequests": seed_requests[:4],
+                    },
+                    "historyMessageCount": (
+                        len(history_replies[0]["value"].get("messages", []))
+                        if history_replies else 0
+                    ),
                 }
             )
             checks.update(
@@ -304,8 +394,21 @@ def main() -> int:
                         and data["workspaceSummaryVisible"]
                         and data["sessionEntryVisible"]
                     ),
+                    "seed_turn_created": (
+                        seed_turn_ok
+                        and seed_exit == 0
+                        and any(
+                            request.get("authorized")
+                            and str(request.get("path", "")).endswith("/chat/completions")
+                            for request in seed_requests
+                        )
+                    ),
                     "real_session_history_loaded": (
-                        bool(history_requests) and bool(history_replies)
+                        bool(history_requests)
+                        and bool(history_replies)
+                        and any(history_reply["value"].get("messages") for history_reply in history_replies)
+                        and "SEEDED_PROMPT" in body
+                        and "SEEDED_REPLY" in body
                     ),
                 }
             )
@@ -422,6 +525,11 @@ def main() -> int:
     finally:
         try:
             stop_service()
+        except Exception:
+            pass
+        try:
+            provider.shutdown()
+            provider.server_close()
         except Exception:
             pass
 
