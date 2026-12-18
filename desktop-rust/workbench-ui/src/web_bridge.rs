@@ -21,6 +21,8 @@ const keyName = "deepzora-web-socket-key";
 let socket = null;
 let failed = false;
 let timer = null;
+let readyTimer = null;
+let errorTimer = null;
 let activeTabId = null;
 let nextTurnRequestId = 1000;
 const historyPageLimit = 32;
@@ -34,11 +36,15 @@ export function webStart(onFrame, onClose, onError) {
   failed = false;
   activeTabId = null;
   if (timer !== null) { clearTimeout(timer); timer = null; }
+  if (readyTimer !== null) { clearInterval(readyTimer); readyTimer = null; }
+  if (errorTimer !== null) { clearTimeout(errorTimer); errorTimer = null; }
 
   const finishError = (message) => {
     if (failed) return;
     failed = true;
     if (timer !== null) { clearTimeout(timer); timer = null; }
+    if (readyTimer !== null) { clearInterval(readyTimer); readyTimer = null; }
+    if (errorTimer !== null) { clearTimeout(errorTimer); errorTimer = null; }
     if (socket) { try { socket.close(); } catch {} socket = null; }
     onError(String(message));
   };
@@ -46,6 +52,8 @@ export function webStart(onFrame, onClose, onError) {
     if (failed) return;
     failed = true;
     if (timer !== null) { clearTimeout(timer); timer = null; }
+    if (readyTimer !== null) { clearInterval(readyTimer); readyTimer = null; }
+    if (errorTimer !== null) { clearTimeout(errorTimer); errorTimer = null; }
     socket = null;
     onClose(Number(code) || 0);
   };
@@ -76,7 +84,20 @@ export function webStart(onFrame, onClose, onError) {
       onFrame(String(event.data));
     };
     socket.onclose = (event) => finishClose(event.code);
-    socket.onerror = () => finishError("Cannot connect to Deepzora Web. Keep deepzora web running and open the access URL printed in the terminal.");
+    socket.onerror = () => {
+      if (errorTimer !== null) return;
+      errorTimer = setTimeout(() => {
+        errorTimer = null;
+        finishError("Cannot connect to Deepzora Web. Keep deepzora web running and open the access URL printed in the terminal.");
+      }, 250);
+    };
+    if (readyTimer !== null) clearInterval(readyTimer);
+    readyTimer = setInterval(() => {
+      if (failed) return;
+      if (socket && socket.readyState === WebSocket.CLOSED) {
+        finishClose(1006);
+      }
+    }, 1000);
   })().catch((error) => finishError(error instanceof Error ? error.message : error));
 }
 

@@ -1,0 +1,19 @@
+# WP-15 切换 Web 并清理旧依赖
+
+状态：**进行中（共享工作台已在 Chromium 与 WebKit 26.4 引擎上通过同一真实 CLI 服务流程；Edge/Firefox、真实 Safari 应用、OS 输入法/读屏/焦点、无硬件加速大文件加载与正式发布切换尚未完成）**。
+
+## 已完成
+
+- 共享 Rust/WASM 工作台在真实本机 `deepzora web --ui-dir` 服务上，通过同一 `scripts/verify-wp14-workbench-service.py` 流程验证两种浏览器引擎：
+  - Chromium 148（macOS arm64 无头）：32 项断言全部通过，证据 [`../wp-14/evidence/service-web/result.json`](../wp-14/evidence/service-web/result.json)。
+  - Playwright WebKit 26.4（缓存 `webkit-2336/pw_run.sh`，macOS arm64 无头）：同一 32 项断言全部通过，证据 [`../wp-14/evidence/service-web-webkit/result.json`](../wp-14/evidence/service-web-webkit/result.json)、`ws-frames.json`、`service.log` 与截图。
+  - 每轮覆盖：真实认证/token 脱敏/cookie+sessionStorage 边界、ready 契约握手/Version、真实工作区与会话索引、34 轮历史与旧页分页、composer 真实输入与 `agent:event` 流式回复、Allow once/Deny/Allow session 审批、工具卡片、Stop 取消与失败恢复、Diff/Settings 读写（含 config.toml 持久化）、Terminal/RunShell 与交互式 PTY、单页接管、错 token 拒绝、停服与重启恢复。
+- WebKit 兼容性修复：WebKit 在单页接管时先触发 `onerror` 再触发 `onclose`，桥接对错误增加 250ms 去抖以保留 `onclose` 的“only one page can control this workspace”提示，并保留 1s `WebSocket.readyState === CLOSED` 轮询兜底；验证脚本使用定时轮询并在 WebKit 下避开 Playwright `page.close()` 挂起问题。
+- 复现：`python3 scripts/verify-wp14-workbench-service.py --binary <deepzora> --browser webkit --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit`。
+
+## 尚未完成
+
+- Edge、Firefox 目标版本与真实 Safari 应用窗口的互操作/性能实测。
+- 真实 OS 输入法、读屏（VoiceOver/NVDA）、焦点顺序、系统剪贴板跨块复制、无硬件加速/大文件加载与错版握手浏览器实测。
+- 用正式 CLI 发布包（无 Node/Electron）启动服务并验证页面可用；GoReleaser/npm/候选构建/CI 与共享 WASM 产物统一。
+- 通过验收后停止发布旧 React 工作台，更新官网、双语文档、SDK 示例、插件迁移指南与发布说明，并保留回退方案。

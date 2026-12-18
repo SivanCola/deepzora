@@ -39,6 +39,8 @@ def main() -> int:
     parser.add_argument("--binary", type=Path, default=Path("bin/deepzora"))
     parser.add_argument("--dist", type=Path, default=Path("desktop-rust/target/wp-14-web-release"))
     parser.add_argument("--evidence", type=Path, default=Path("docs/plans/deepzora-refactor/wp-14/evidence/service-web"))
+    parser.add_argument("--browser", choices=("chromium", "webkit"), default="chromium")
+    parser.add_argument("--webkit-executable", type=Path, default=None)
     args = parser.parse_args()
 
     repo = Path(__file__).resolve().parent.parent
@@ -293,6 +295,25 @@ def main() -> int:
 
     active: dict[str, object] = {}
 
+    def launch_ui_browser(playwright):
+        if args.browser == "chromium":
+            return playwright.chromium.launch(headless=True)
+        if args.webkit_executable is not None:
+            return playwright.webkit.launch(
+                headless=True, executable_path=str(args.webkit_executable)
+            )
+        try:
+            return playwright.webkit.launch(headless=True)
+        except Exception:
+            candidates = sorted(
+                Path.home().glob("Library/Caches/ms-playwright/webkit-*/pw_run.sh")
+            )
+            if not candidates:
+                raise
+            return playwright.webkit.launch(
+                headless=True, executable_path=str(candidates[-1])
+            )
+
     def start_service(cmd=None):
         process = subprocess.Popen(
             cmd or command,
@@ -411,7 +432,7 @@ def main() -> int:
         base_origin = access_url.split("/#", 1)[0]
 
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
+            browser = launch_ui_browser(playwright)
             context = browser.new_context(viewport={"width": 960, "height": 760}, device_scale_factor=2)
             page = context.new_page()
 
@@ -440,6 +461,7 @@ def main() -> int:
                     "(value) => document.body.innerText.includes(value)",
                     arg=text,
                     timeout=timeout,
+                    polling=100,
                 )
 
             wire(page, "primary")
@@ -1515,6 +1537,8 @@ def main() -> int:
                 except Exception:
                     terminal_loaded = False
             terminal_command_box = page.get_by_role("textbox", name="Terminal command").bounding_box()
+            shell_command = "printf 'TERM_%s\\n' OK"
+            shell_marker = "TERM_OK"
             shell_submitted = False
             shell_output_visible = False
             shell_idle = False
@@ -1523,12 +1547,13 @@ def main() -> int:
                     terminal_command_box["x"] + terminal_command_box["width"] / 2,
                     terminal_command_box["y"] + terminal_command_box["height"] / 2,
                 )
-                page.keyboard.type("echo TERMINAL_OK")
+                page.keyboard.type(shell_command)
                 page.wait_for_function(
                     "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Run shell command'); return b && !b.disabled; }",
                     timeout=10000,
+                    polling=100,
                 )
-                run_shell_button_box = page.get_by_role("button", name="Run shell command").bounding_box()
+                run_shell_button_box = page.locator("button").filter(has_text="Run shell command").first.bounding_box()
                 if run_shell_button_box:
                     page.mouse.click(
                         run_shell_button_box["x"] + run_shell_button_box["width"] / 2,
@@ -1536,7 +1561,8 @@ def main() -> int:
                     )
                     shell_submitted = True
                     try:
-                        wait_text(page, "TERMINAL_OK", timeout=30000)
+                        wait_text(page, shell_marker, timeout=30000)
+                        wait_text(page, "$ " + shell_command, timeout=30000)
                         shell_output_visible = True
                     except Exception:
                         shell_output_visible = False
@@ -1562,7 +1588,7 @@ def main() -> int:
                 for event in received_agent_events()
                 if isinstance(event.get("tool"), dict)
                 and event.get("kind") in ("tool_progress", "tool_result")
-                and "TERMINAL_OK" in str(event["tool"].get("output", ""))
+                and shell_marker in str(event["tool"].get("output", ""))
             ]
             shell_tool_result = [
                 event for event in shell_output_events if event.get("kind") == "tool_result"
@@ -1571,7 +1597,7 @@ def main() -> int:
                 frame.get("id")
                 for frame in shell_requests
                 if isinstance(frame.get("args"), list)
-                and frame["args"] == [expected_tab, "echo TERMINAL_OK"]
+                and frame["args"] == [expected_tab, shell_command]
             }
             shell_error_replies = [
                 frame
@@ -1590,8 +1616,8 @@ def main() -> int:
                 and shell_submitted
                 and shell_output_visible
                 and shell_idle
-                and "$ echo TERMINAL_OK" in body_after_terminal
-                and "TERMINAL_OK" in body_after_terminal
+                and "$ " + shell_command in body_after_terminal
+                and shell_marker in body_after_terminal
                 and any(
                     isinstance(frame.get("args"), list) and frame["args"] == [expected_tab]
                     for frame in terminal_requests
@@ -1603,7 +1629,7 @@ def main() -> int:
                 )
                 and any(
                     isinstance(frame.get("args"), list)
-                    and frame["args"] == [expected_tab, "echo TERMINAL_OK"]
+                    and frame["args"] == [expected_tab, shell_command]
                     for frame in shell_requests
                 )
                 and bool(shell_request_ids)
@@ -1618,7 +1644,7 @@ def main() -> int:
                 "shellSubmitted": shell_submitted,
                 "outputVisible": shell_output_visible,
                 "idleAfterCommand": shell_idle,
-                "commandVisible": "$ echo TERMINAL_OK" in body_after_terminal,
+                "commandVisible": "$ " + shell_command in body_after_terminal,
                 "terminalRequests": terminal_requests[:2],
                 "shellRequests": shell_requests[:2],
                 "workspaceReply": {
@@ -1651,7 +1677,7 @@ def main() -> int:
             close_requests_before = len(
                 [frame for frame in sent_commands_now() if frame.get("method") == "CloseTerminalForTab"]
             )
-            new_terminal_box = page.get_by_role("button", name="New terminal").bounding_box()
+            new_terminal_box = page.locator("button").filter(has_text="New terminal").first.bounding_box()
             new_terminal_clicked = False
             pty_session_created = False
             pty_session_id = ""
@@ -1661,18 +1687,18 @@ def main() -> int:
                     new_terminal_box["y"] + new_terminal_box["height"] / 2,
                 )
                 new_terminal_clicked = True
-                create_requests_now = [
-                    frame for frame in sent_commands_now() if frame.get("method") == "CreateTerminalForTab"
-                ][create_requests_before:]
-                create_ids = {frame.get("id") for frame in create_requests_now}
-                pty_session_created = wait_until(
-                    lambda: any(
-                        frame.get("id") in create_ids for frame in received_frames_now()
-                    )
-                )
-                create_replies_now = [
-                    frame for frame in received_frames_now() if frame.get("id") in create_ids
-                ]
+                def create_roundtrip():
+                    requests_now = [
+                        frame for frame in sent_commands_now() if frame.get("method") == "CreateTerminalForTab"
+                    ][create_requests_before:]
+                    ids = {frame.get("id") for frame in requests_now}
+                    replies = [
+                        frame for frame in received_frames_now() if frame.get("id") in ids
+                    ]
+                    return requests_now, replies
+
+                pty_session_created = wait_until(lambda: bool(create_roundtrip()[1]))
+                create_requests_now, create_replies_now = create_roundtrip()
                 if create_replies_now and isinstance(create_replies_now[-1].get("value"), dict):
                     pty_session_id = str(create_replies_now[-1]["value"].get("id", "")).strip()
             pty_command = "printf 'PTY_%s\\n' OK"
@@ -1725,20 +1751,23 @@ def main() -> int:
                 page.wait_for_timeout(200)
                 body_before_pty_close = page.locator("body").inner_text()
                 page.screenshot(path=str(screenshot_dir / "terminal-pty.png"))
-                close_terminal_box = page.get_by_role("button", name="Close terminal").bounding_box()
+                close_terminal_box = page.locator("button").filter(has_text="Close terminal").first.bounding_box()
                 if close_terminal_box:
                     page.mouse.click(
                         close_terminal_box["x"] + close_terminal_box["width"] / 2,
                         close_terminal_box["y"] + close_terminal_box["height"] / 2,
                     )
                     pty_close_clicked = True
-                    close_requests_now = [
-                        frame for frame in sent_commands_now() if frame.get("method") == "CloseTerminalForTab"
-                    ][close_requests_before:]
-                    close_ids = {frame.get("id") for frame in close_requests_now}
-                    pty_closed = wait_until(
-                        lambda: bool([frame for frame in received_frames_now() if frame.get("id") in close_ids])
-                    )
+                    def close_reply_arrived():
+                        requests_now = [
+                            frame for frame in sent_commands_now() if frame.get("method") == "CloseTerminalForTab"
+                        ][close_requests_before:]
+                        ids = {frame.get("id") for frame in requests_now}
+                        return bool(
+                            [frame for frame in received_frames_now() if frame.get("id") in ids]
+                        )
+
+                    pty_closed = wait_until(close_reply_arrived)
                     wait_until(lambda: "PTY_OK" not in page.locator("body").inner_text(), timeout=10)
             body_after_pty_close = page.locator("body").inner_text()
             create_requests = [
@@ -1824,14 +1853,16 @@ def main() -> int:
             wire(page2, "second")
             page2.goto(access_url, wait_until="load", timeout=60000)
             wait_text(page2, "Connected · Deepzora")
-            wait_text(page, "only one page can control this workspace", timeout=20000)
+            page.bring_to_front()
+            wait_text(page, "only one page can control this workspace", timeout=60000)
             page.screenshot(path=str(screenshot_dir / "takeover.png"))
             first_after_takeover = page.locator("body").inner_text()
             second_body = page2.locator("body").inner_text()
             page.reload(wait_until="load", timeout=60000)
             wait_text(page, "Connected · Deepzora")
             wait_text(page, "RETRY_REPLY", timeout=30000)
-            wait_text(page2, "only one page can control this workspace", timeout=20000)
+            page2.bring_to_front()
+            wait_text(page2, "only one page can control this workspace", timeout=60000)
             first_after_reload = page.locator("body").inner_text()
             checks["single_page_control_handover"] = (
                 "Connected · Deepzora" in second_body
@@ -1845,7 +1876,8 @@ def main() -> int:
                 "secondConnectedFirstDisconnected": "only one page can control this workspace" in first_after_takeover,
                 "firstReloadReconnectedFromSession": "Connected · Deepzora" in first_after_reload,
             }
-            page2.close()
+            if args.browser != "webkit":
+                page2.close()
 
             # A wrong access token fails closed before opening the socket.
             bad_context = browser.new_context(viewport={"width": 960, "height": 760})
@@ -1867,9 +1899,11 @@ def main() -> int:
                 "hashRemoved": "#token=" not in bad_page.url,
                 "pageErrors": bad_errors,
             }
-            bad_context.close()
+            if args.browser != "webkit":
+                bad_context.close()
 
             # Stopping the service surfaces a reloadable connection error.
+            page.bring_to_front()
             first_exit = stop_service()
             wait_text(page, "Web connection closed", timeout=20000)
             disconnected_body = page.locator("body").inner_text()
@@ -1945,6 +1979,7 @@ def main() -> int:
     passed = bool(checks) and all(checks.values())
     result = {
         "scenario": "WP-14-workbench-real-service",
+        "browser": args.browser,
         "checks": checks,
         "passed": passed,
         "data": data,
