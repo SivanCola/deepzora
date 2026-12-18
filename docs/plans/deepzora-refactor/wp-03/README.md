@@ -36,4 +36,5 @@
 
 - `internal/boot` / `internal/control` / `internal/config` 对 `internal/team`、`internal/teamroster`、`internal/browser`、`internal/botcredentials` 的直接依赖仍在，需要按模块注册/条件装配解耦（与 WP-05、WP-09 一起完成），使候选核心包门禁归零。
 - `engine` 目前只有占位文档与门禁测试，真实 SDK 接口按 WP-06 在 WP-04/05 之后实现。
-- 全量 `go test ./...` 与三平台构建未在本轮执行；桌面发布脚本（签名/打包）只做了文本更新与定向测试，未实际出包。
+- 全量 `go test ./...` 首轮已运行（2026-12-18，被测提交 `e25bfecd0`）：除 `desktop` 包并发超时（两个失败测试单独复现均通过）与 `internal/sandbox` 一个 seatbelt 测试受本机 `mavis-trash` OSStatus 失败影响外，其余包全部通过；详见 [evidence/full-go-test-2026-12-18.md](evidence/full-go-test-2026-12-18.md)。最终提交前需以更高超时/更低并行度重跑确认。
+- 三平台构建/打包未执行；桌面发布脚本（签名/打包）只做了文本更新与定向测试，未实际出包。
