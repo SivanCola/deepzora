@@ -66,6 +66,10 @@ def main() -> int:
             page = browser.new_page(viewport={"width": 960, "height": 760}, device_scale_factor=2)
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("console", lambda m: logs.append(f"{m.type}: {m.text}"))
+            page_requests: list[str] = []
+            page_failed_requests: list[str] = []
+            page.on("request", lambda request: page_requests.append(request.url))
+            page.on("requestfailed", lambda request: page_failed_requests.append(request.url))
             response = page.goto(f"http://127.0.0.1:{port}/", wait_until="load", timeout=120000)
             page.wait_for_selector("canvas[data-rune-canvas]", timeout=120000)
             time.sleep(1.0)
@@ -106,12 +110,24 @@ def main() -> int:
                     }))"""
             )
             data["wasmResources"] = wasm_resources
-            data["offlineResources"] = {"files": len(assets.get("files", [])), "bad": bad_assets, "relativeRefsOk": offline_refs_ok}
+            origin_prefix = f"http://127.0.0.1:{port}/"
+            data["offlineResources"] = {
+                "files": len(assets.get("files", [])),
+                "bad": bad_assets,
+                "relativeRefsOk": offline_refs_ok,
+                "requestCount": len(page_requests),
+                "externalRequests": [url for url in page_requests if not url.startswith(origin_prefix)],
+                "failedRequests": page_failed_requests,
+            }
             browser.close()
             fallback_errors: list[str] = []
+            fallback_requests: list[str] = []
+            fallback_failed_requests: list[str] = []
             fallback_browser = p.chromium.launch(headless=True, args=["--disable-webgl", "--disable-gpu"])
             fallback_page = fallback_browser.new_page(viewport={"width": 960, "height": 760}, device_scale_factor=2)
             fallback_page.on("pageerror", lambda e: fallback_errors.append(str(e)))
+            fallback_page.on("request", lambda request: fallback_requests.append(request.url))
+            fallback_page.on("requestfailed", lambda request: fallback_failed_requests.append(request.url))
             fallback_response = fallback_page.goto(f"http://127.0.0.1:{port}/", wait_until="load", timeout=120000)
             fallback_page.wait_for_selector("canvas[data-rune-canvas]", timeout=120000)
             time.sleep(0.5)
@@ -119,6 +135,11 @@ def main() -> int:
                 "httpStatus": fallback_response.status if fallback_response else None,
                 "canvasCount": fallback_page.locator("canvas[data-rune-canvas]").count(),
                 "pageErrors": fallback_errors,
+                "requestCount": len(fallback_requests),
+                "externalRequests": [
+                    url for url in fallback_requests if not url.startswith(origin_prefix)
+                ],
+                "failedRequests": fallback_failed_requests,
             }
             fallback_browser.close()
     finally:
@@ -159,6 +180,14 @@ def main() -> int:
         "slim_engine_has_no_frontend": isolation_checks["slim_engine"],
         "desktop_service_has_no_frontend": isolation_checks["desktop_service"],
         "offline_assets_intact": not bad_assets and offline_refs_ok,
+        "offline_no_external_requests": (
+            data["offlineResources"]["requestCount"] > 0
+            and not data["offlineResources"]["externalRequests"]
+            and not data["offlineResources"]["failedRequests"]
+            and data["softwareFallback"]["requestCount"] > 0
+            and not data["softwareFallback"]["externalRequests"]
+            and not data["softwareFallback"]["failedRequests"]
+        ),
         "mime_types_correct": (
             data["assetHeaders"]["index.html"]["status"] == 200
             and "text/html" in data["assetHeaders"]["index.html"]["contentType"]
