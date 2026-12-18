@@ -26,7 +26,7 @@
 
 ## 第一轮归属建议（全部为 proposed，未逐项核对）
 
-生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（668 行，每行带 `rule_basis` 与 `review_state=proposed`）。
+生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（668 行，每行带 `rule_basis` 与 `review_state=proposed`）。所有 `location` 均已在基线源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`；279 行映射到同源目录下已存在的 `*_test.go`，其余 389 行标注“待补充（无同名桌面测试）”。
 
 | proposed_scope | 全部条目 | 其中 command | proposed_target |
 | --- | ---: | ---: | --- |
@@ -47,8 +47,8 @@
 - 命令先按源文件映射（如 `team_*.go` → team、`heartbeat.go` → scheduler、`terminal.go`/`workspace_changes.go` → coding、`updater_app.go` → platform-adapter），再按名称正则兜底；事件、持久化文件、壳文件、制品、CI 条目按类型与文件名映射。
 - `browser` 仅 1 条命令（`BrowserTeamAgentForTab`）和 `operations-v1.json`。内置浏览器的自动化执行、标签持久化主要在引擎工具与宿主适配层，不在桌面 `App` 方法清单中；WP-09 拆分模块时需要按工具注册与后台进程再盘一次，不能只看本 CSV。
 - `legacy-migration` 目前仅 `RestoreGraphiteAppearance` 1 条，说明旧版迁移入口大多不是桌面命令，而体现在持久化文件、更新器与启动恢复路径（见 `persistence` / `artifact` 行和场景 S8）。
-- 所有行的 `failure_behavior`、`test_reference` 仍为“待补充”；`proposed_authorization` 只是粗粒度建议（engine-mediated / module-grant / host-native / one-shot-local），不等同于最终权限设计。
-- 每个条目的“负责人”尚未指定到人；CSV 保留了 `existing_owner`（盘点工具给出的调用边界）。
+- `failure_behavior` 是按归属类别填入的策略建议（如模块未安装不注册工具/不启动服务、宿主能力缺失不静默回退），尚未逐条核对真实错误路径；`proposed_authorization` 只是粗粒度建议（engine-mediated / module-grant / host-native / one-shot-local），不等同于最终权限设计。
+- `proposed_owner` 是目标包/角色（engine、module:*、host:*、ui:shared、migration），未指定到人；CSV 保留了 `existing_owner`（盘点工具给出的调用边界）与同源测试文件名，供人工签字复核。
 
 ## 代表性命令追踪
 
@@ -69,7 +69,7 @@ python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
 
 ## 尚未完成（进入验收前必须补齐）
 
-1. 人工复核 CSV 中全部 668 行的归属，填写 failure_behavior、test_reference、最终负责人，并处理规则误分（尤其 browser、legacy-migration、platform-adapter）。
+1. 人工复核 CSV 中全部 668 行的归属与失效策略，补齐 389 行缺失的测试引用/负责人，并处理规则误分（尤其 browser、legacy-migration、platform-adapter）。
 2. ~~核实正式版 0.0.16 与基线的实际差异~~（已完成：见上）。
 3. 继续实现场景夹具并补录 S4 拒绝/取消、S1、S2 分页、S3、S5–S8；对比 CLI / Web / ACP / Electron 的流式事件、文件结果、请求次数与会话恢复。
 4. 补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单（盘点 JSON 已列事件/持久化/壳文件，但反向请求与后台任务仍需细表）。

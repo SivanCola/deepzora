@@ -70,6 +70,28 @@ TARGET = {
     "legacy-migration": ("migration", "migration", "one-shot-local"),
 }
 
+FAILURE = {
+    "general": "引擎返回错误或空结果，不产生部分写入；调用方重试或恢复",
+    "coding": "模块未安装或已禁用时不注册专用工具/入口；通用命令权限仍可经命令行调用 Git",
+    "team": "模块未安装或已禁用时不启动后台服务、不注册工具，调用返回不可用；卸载保留配置",
+    "bot-channels": "模块未安装或已禁用时不启动渠道后台服务，调用返回不可用；卸载保留配置",
+    "scheduler": "模块未安装或已禁用时不调度任务，调用返回不可用；卸载保留配置",
+    "browser": "模块未安装或已禁用时禁用浏览器入口与后台进程，不静默回退外部 Chrome",
+    "platform-adapter": "宿主能力缺失时显式降级或禁用入口，不静默回退",
+    "legacy-migration": "只读保留历史或一次性转换；失败保留源数据，不覆盖",
+}
+
+OWNER = {
+    "general": "engine",
+    "coding": "module:coding",
+    "team": "module:team",
+    "bot-channels": "module:bot-channels",
+    "scheduler": "module:scheduler",
+    "browser": "module:browser",
+    "platform-adapter": "host:desktop-rust",
+    "legacy-migration": "migration",
+}
+
 PERSISTENCE = {
     "desktop-window.json": "platform-adapter", "desktop-zoom.json": "platform-adapter",
     "downloaded.json": "platform-adapter", "heartbeat-tasks.json": "scheduler",
@@ -114,9 +136,26 @@ def classify(entry: dict) -> tuple[str, str]:
     return "general", "unclassified-kind"
 
 
+def existing_tests(location: str) -> str:
+    """Return sibling Go test files for a source location, if any exist."""
+    rel = (location or "").split(":")[0]
+    if not rel.endswith(".go"):
+        return ""
+    path = ROOT / rel
+    if not path.exists():
+        return ""
+    stem = path.name[:-3]
+    tests = sorted(p.name for p in path.parent.glob(stem + "_*test.go"))
+    direct = path.with_name(stem + "_test.go")
+    if direct.exists():
+        tests.insert(0, direct.name)
+    return ";".join(dict.fromkeys(tests))
+
+
 def main() -> int:
     inventory = json.loads(INVENTORY.read_text(encoding="utf-8"))
     rows = []
+    missing_sources = []
     for entry in inventory["entries"]:
         scope, basis = classify(entry)
         module, target, authorization = TARGET[scope]
@@ -126,18 +165,31 @@ def main() -> int:
             target = "ui:shared"
         if basis == "host-shell-file":
             target = "host:desktop-shell"
+        owner = OWNER[scope]
+        if target == "host:release":
+            owner = "host:release"
+        if target == "ui:shared":
+            owner = "ui:shared"
+        if target == "host:desktop-shell":
+            owner = "host:desktop-shell"
+        location = entry.get("location") or ""
+        if location:
+            src = ROOT / location.split(":")[0]
+            if not src.exists():
+                missing_sources.append((entry["kind"], entry.get("name") or "", location))
         rows.append({
             "kind": entry["kind"],
             "name": entry.get("name") or "",
             "existing_class": entry.get("class", ""),
-            "location": entry.get("location") or "",
+            "location": location,
             "existing_owner": entry.get("owner", ""),
             "proposed_scope": scope,
             "proposed_module": module,
             "proposed_target": target,
+            "proposed_owner": owner,
             "proposed_authorization": authorization,
-            "failure_behavior": "待补充（WP-01 人工核对）",
-            "test_reference": "待补充（WP-01 人工核对）",
+            "failure_behavior": FAILURE[scope],
+            "test_reference": existing_tests(location) or "待补充（无同名桌面测试）",
             "rule_basis": basis,
             "review_state": "proposed",
         })
@@ -152,6 +204,8 @@ def main() -> int:
         print(field, dict(sorted(Counter(r[field] for r in rows).items(), key=lambda x: -x[1])))
     print("commands by scope", dict(sorted(Counter(r["proposed_scope"] for r in rows if r["kind"] == "command").items())))
     print("by kind", dict(Counter(r["kind"] for r in rows)))
+    print("rows with existing sibling test", sum(1 for r in rows if r["test_reference"].startswith("" ) and not r["test_reference"].startswith("待补充")))
+    print("missing source locations", len(missing_sources), missing_sources[:5])
     if "--list-review" in sys.argv:
         want = sys.argv[sys.argv.index("--list-review") + 1]
         for r in rows:
