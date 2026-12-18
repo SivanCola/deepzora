@@ -76,6 +76,46 @@ def main() -> int:
         xdg_cache = tmp_path / "xdg-cache"
         for directory in (home, state, cache, user, xdg_config, xdg_cache):
             directory.mkdir(parents=True, exist_ok=True)
+        plugin_root = home / "plugins" / "wp11-native-plugin"
+        (plugin_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
+        (plugin_root / "skills" / "plan").mkdir(parents=True, exist_ok=True)
+        (plugin_root / "skills" / "plan" / "SKILL.md").write_text(
+            "---\ndescription: WP-11 native host plugin fixture\n---\nbody\n",
+            encoding="utf-8",
+        )
+        (plugin_root / ".codex-plugin" / "plugin.json").write_text(
+            json.dumps(
+                {
+                    "name": "wp11-native-plugin",
+                    "version": "2.0.0",
+                    "description": "WP-11 native host plugin fixture",
+                    "skills": "./skills/",
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (home / "plugin-packages.json").write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "plugins": [
+                        {
+                            "name": "wp11-native-plugin",
+                            "root": "plugins/wp11-native-plugin",
+                            "version": "2.0.0",
+                            "description": "WP-11 native host plugin fixture",
+                            "manifestKind": "codex",
+                            "enabled": True,
+                        }
+                    ],
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         env = {key: value for key, value in os.environ.items() if not key.startswith("DEEPZORA_")}
         env.update(
             {
@@ -143,6 +183,39 @@ def main() -> int:
             ui.get("serviceStatus") == f"Connected · Deepzora {version}"
             and ui.get("serviceLabel") == f"Connected · Deepzora {version}",
             ui,
+        )
+        plugins_invoke = summary.get("pluginsInvoke") or []
+        ui_plugins = ui.get("plugins") or []
+        plugin = next(
+            (
+                entry
+                for entry in plugins_invoke
+                if isinstance(entry, dict) and entry.get("name") == "wp11-native-plugin"
+            ),
+            None,
+        )
+        record(
+            "plugins-invoke-live-host",
+            isinstance(plugin, dict)
+            and plugin.get("version") == "2.0.0"
+            and plugin.get("enabled") is True
+            and plugin.get("skills") == 1,
+            plugin,
+        )
+        record(
+            "ui-plugins-live-state",
+            ui.get("surface") == "Plugins"
+            and ui.get("pluginCount") == 1
+            and ui.get("pluginNames") == ["wp11-native-plugin"]
+            and any(
+                isinstance(entry, dict)
+                and entry.get("name") == "wp11-native-plugin"
+                and entry.get("version") == "2.0.0"
+                and entry.get("enabled") is True
+                and entry.get("capabilities") == "skills 1"
+                for entry in ui_plugins
+            ),
+            {"surface": ui.get("surface"), "plugins": ui_plugins},
         )
         record(
             "shutdown-completed",

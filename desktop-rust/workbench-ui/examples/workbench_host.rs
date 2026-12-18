@@ -8,7 +8,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
 use deepzora_host_client::{Frame, HelloParams, HelloResult, HostSession, Inbound};
-use deepzora_workbench_ui::{ServiceConnection, UiState, view};
+use deepzora_workbench_ui::{PluginItem, ServiceConnection, Surface, UiState, view};
 use serde_json::{json, Value};
 
 struct LiveHost {
@@ -164,12 +164,86 @@ fn main() -> Result<(), String> {
         .as_str()
         .ok_or_else(|| format!("Version did not return a string: {version_result}"))?
         .to_string();
+    host.invoke("workbench-host-2a", "desktop/start", json!({}))?;
+    let plugins_result = host.invoke(
+        "workbench-host-2b",
+        "desktop/invoke",
+        json!({"method": "Plugins", "args": []}),
+    )?;
+    let plugins_list = plugins_result.as_array().cloned().unwrap_or_default();
+    let mut plugin_items = Vec::new();
+    let mut plugin_state = Vec::new();
+    for plugin in &plugins_list {
+        let Some(name) = plugin
+            .get("name")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        else {
+            continue;
+        };
+        let text = |key: &str| {
+            plugin
+                .get(key)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("")
+                .to_string()
+        };
+        let count = |key: &str| plugin.get(key).and_then(Value::as_u64).unwrap_or(0);
+        let enabled = plugin
+            .get("enabled")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        let version = text("version");
+        let error = text("error");
+        let mut capabilities = Vec::new();
+        for (label, value) in [
+            ("skills", count("skills")),
+            ("commands", count("commands")),
+            ("hooks", count("hooks")),
+            ("MCP", count("mcpServers")),
+            ("agents", count("agents")),
+        ] {
+            if value > 0 {
+                capabilities.push(format!("{label} {value}"));
+            }
+        }
+        if capabilities.is_empty() {
+            capabilities.push("no capabilities".to_string());
+        }
+        let capabilities_text = capabilities.join(" · ");
+        plugin_state.push(json!({
+            "name": name,
+            "version": version,
+            "enabled": enabled,
+            "capabilities": capabilities_text,
+            "error": error,
+        }));
+        plugin_items.push(PluginItem {
+            id: name.to_string(),
+            name: name.to_string(),
+            version,
+            enabled,
+            trust: String::new(),
+            capabilities: capabilities_text,
+            error,
+        });
+    }
+    let plugin_count = plugin_items.len();
+    let plugin_names: Vec<String> = plugin_items
+        .iter()
+        .map(|item| item.name.clone())
+        .collect();
 
     let mut state = UiState::default();
     state.status = format!("Connected · Deepzora {version}");
     state.service = ServiceConnection::Ready {
         version: Some(version.clone()),
     };
+    state.surface = Surface::Plugins;
+    state.plugins.items = plugin_items;
+    state.plugins.service_loaded = true;
     let rendered_status = state.status.clone();
     let spec = rune::AppSpec::new(
         "Deepzora Workbench",
@@ -188,9 +262,14 @@ fn main() -> Result<(), String> {
             "diagnosticsEnabled": accepted.diagnostics_enabled,
         },
         "versionInvoke": version,
+        "pluginsInvoke": plugins_result,
         "ui": {
             "serviceStatus": rendered_status,
             "serviceLabel": ServiceConnection::Ready { version: Some(version) }.label(),
+            "surface": "Plugins",
+            "pluginCount": plugin_count,
+            "pluginNames": plugin_names,
+            "plugins": plugin_state,
         },
         "shutdown": shutdown,
         "hostExitCode": exit_code,
