@@ -14,6 +14,30 @@ import (
 // effective tool set. Coding tools removed by the module stay absent even when
 // both the preset and ceiling list them, and web_search stays absent when the
 // ceiling excludes it.
+// TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools verifies an
+// explicit empty BuiltinToolSelection combined with an empty application
+// ToolCeiling reaches the provider and controller tool surfaces as zero tools,
+// never falling back to the legacy empty-means-all semantics.
+func TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools(t *testing.T) {
+	opts, rec := moduleEffectSetup(t, "module-empty-ceiling")
+	opts.BuiltinTools = &BuiltinToolSelection{Enabled: []string{}}
+	opts.ToolCeiling = []string{}
+	result := buildPresetEffect(t, opts)
+	if err := result.Controller.Run(t.Context(), "hello"); err != nil {
+		t.Fatal(err)
+	}
+	reqs := rec.requests()
+	if len(reqs) == 0 {
+		t.Fatal("no provider request")
+	}
+	if names := toolNames(reqs[0]); len(names) != 0 {
+		t.Fatalf("provider tools = %v, want none", names)
+	}
+	if entries := result.Controller.AllToolContractEntries(); len(entries) != 0 {
+		t.Fatalf("registered tool entries = %v, want none", entries)
+	}
+}
+
 func TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary(t *testing.T) {
 	opts, rec := moduleEffectSetup(t, "module-layers-ceiling")
 	if _, err := agentpreset.Write(

@@ -86,6 +86,11 @@
 - 验证结果：provider 工具仅含 `read_file/write_file/bash/use_capability`；`code_index/delete_symbol/review/security_review/web_search` 与全部 `lsp_*` 均未出现在 provider 工具或 `AllToolContractEntries` 中；`web_search` 因应用上限被拒绝，coding 工具因模块关闭被移除。
 - 验证：`go test ./internal/boot -run TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary -count=1 -v` 通过。
 
+## 已完成：Provider 边界验证显式空内置工具与空上限
+
+- 新增 `TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools`（`internal/boot/permission_layers_effect_test.go`）：真实 Boot 同时传入 `BuiltinTools: &BuiltinToolSelection{Enabled: []string{}}` 与 `ToolCeiling: []string{}`，执行真实回合后验证 provider 可见工具为 0，`AllToolContractEntries` 也为空，不会回落到旧“空清单=全部”语义。
+- 验证：`go test ./internal/boot -run TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools -count=1 -v` 通过。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入、缺失预设回落、工具代理/子代理派生注册表与重载保留。
