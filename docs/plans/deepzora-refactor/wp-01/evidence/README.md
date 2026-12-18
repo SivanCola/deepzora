@@ -83,9 +83,22 @@ python3 scripts/refactor-baseline-s3.py bin/deepzora --evidence docs/plans/deepz
 
 产物在 `web-s3-large-diff/`：`result.json`、`pending.png`、`diff-preview.png`、`protocol.json`、`model-requests.json`、`service.log` 等。
 
+
+## 第五轮记录：S1 真正禁用编程模块（CLI）
+
+记录时间：2026-12-18。命令：
+
+```sh
+go build -o /tmp/wp01bin/deepzora ./cmd/deepzora
+python3 scripts/refactor-baseline-cli-module-disabled.py /tmp/wp01bin/deepzora --evidence docs/plans/deepzora-refactor/wp-01/evidence/cli-s1-module-disabled
+```
+
+在用户配置中写入 `[modules] coding = false`，无预设、无 Git 资料目录、本地流式模型夹具执行读取两份会议记录并写 `summary.md`。12 项断言全部通过：退出 0、摘要内容与哈希正确（`92a32c0e…`）、源文件不变、未创建 `.git`、provider 可见工具不含 `code_index/delete_symbol/review/security_review/lsp_*`、通用提示词为 general-purpose AI agent（非 coding agent）、实际工具调用为 `read_file/read_file/write_file`、3 条 tool_result、4 次模型请求、`run_done.ok=true`、环境变量不变。产物在 `cli-s1-module-disabled/`。
+
 ## 覆盖与缺口
 
 - 覆盖：S4 在 Web 面的允许、拒绝、取消三条路径——待审批时文件不变且重载不绕过；批准后真实改写；拒绝后文件保持原样且回合结束；取消后迟到输出不显示且会话可继续。另覆盖流式中途重载/服务重启后的会话恢复且不重放提交。S1 以 CLI 预设限制工具的方式覆盖无 Git 资料目录的读取→生成摘要流程（模块禁用验收待 WP-05/09）。
 - 覆盖：S3 在 Web 面的 150→300 行大差异预览（审批前后文件校验、首尾差异文本、协议/请求载荷大小与差异区域尺寸）。
-- 未覆盖：S1 真正“安装并禁用编程模块”与旧会话恢复；S2 长会话分页；S5–S8；ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
+- 覆盖：S1 真正禁用编程模块的正式 CLI 场景（12 项断言通过，见上）；旧编程会话恢复后的工具关闭由 WP-09 boot 测试覆盖。
+- 未覆盖：S2 长会话分页；S5–S8；ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
 - 证据为本地夹具输出；脚本创建的临时工作区不在本目录内。
