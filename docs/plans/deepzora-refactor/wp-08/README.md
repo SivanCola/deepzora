@@ -38,9 +38,20 @@
 - `go test ./internal/cli -run TestPluginOfficialCLIPlanInstallDisableRemove -count=1 -v` 通过：官方离线预览、planId 强制、安装、禁用后不再加载、启用、依赖卸载拒绝、级联卸载、中心锁清空。
 - `go test ./internal/pluginpkg -count=1` 通过，普通社区 v2 清单与安装格式保持兼容。
 
+## 桌面前端官方插件中心页面（2026-12-18）
+
+- `internal/plugincenter` 新增只读发现能力：`Lister` 接口与 `ListDescriptors`、`OpenRepository`（HTTP(S) 索引或离线目录），以及 `Center.Discover`（对每个描述符用受信任密钥验签，失败关闭、不写安装状态）；全部仓库实现 `List`。
+- 桌面 App 新增并重新生成宿主契约/命令清单（671 entries）：
+  - `DiscoverOfficialPlugins(source)`：列出签名描述符（含平台/架构/引擎/协议/摘要/依赖）。
+  - `PlanOfficialPlugin(source, id, version, replace, disabled)`：仅预览依赖闭包与 planId，不写入 home。
+  - `InstallOfficialPlugin(source, id, planId, version, replace, disabled)`：按 preview planId 应用，更新 extension generation/skill cache 并触发现有 rebuild/deferred rebuild warning 流程。
+  - `desktopPluginCenter` 在非 dev 版本时把构建版本写入 `HostEnvironment.EngineVersion`。
+- 前端 `PluginMarket` 新增官方插件中心面板：索引/离线目录发现列表、平台/摘要/依赖展示、制品 ID/版本约束/替换/停用表单，预览计划动作与安装按钮；安装成功后刷新插件列表。同步 `bridgeBindings`、mock capabilities 与中英文 i18n 键。
+- 验证：`TestCenterDiscoverListsVerifiedDescriptors`、`TestOpenRepositoryAndHTTPDiscovery` 通过；`go test ./desktop -run 'TestHostContractGeneratedFilesAreCurrent|TestHostCommandOwners'` 通过；`cd desktop/frontend && npx tsc --noEmit` 通过；`npx tsx src/__tests__/plugin-settings-actions.test.tsx` 通过。
+
 ## 未完成 / 限制
 
 - 尚未内置正式官方插件的生产公钥、签名发布流程与线上制品索引；当前通过 `--public-key` / 环境变量提供受信任公钥。
-- 桌面前端尚未增加官方插件中心的发现/预览/依赖展示页面；现有桌面插件列表会显示已安装官方制品并可启停/卸载。
+- 桌面官方插件中心页面已接入发现/预览/依赖展示/安装 API，但尚未在真实 Electron/打包候选上做端到端 GUI 操作验收。
 - Linux/Windows 平台与真实离线包安装尚未验收；本轮仅在 macOS arm64 运行。
 - 官方模块的具体资源/独立程序拆分与预装编程模块迁移由 WP-09 继续。

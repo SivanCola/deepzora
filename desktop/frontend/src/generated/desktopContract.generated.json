@@ -2903,6 +2903,31 @@
     },
     {
       "cancellation": "before-dispatch",
+      "domain": "desktop/plugin_packages_app.go",
+      "name": "DiscoverOfficialPlugins",
+      "owner": "App.DiscoverOfficialPlugins",
+      "params": [
+        {
+          "kind": "string"
+        }
+      ],
+      "result": {
+        "kind": "string"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "source"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.DiscoverOfficialPlugins"
+      },
+      "sources": [
+        "desktop/plugin_packages_app.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
       "domain": "desktop/goal_app.go",
       "name": "EditGoalForTab",
       "owner": "App.EditGoalForTab",
@@ -4819,6 +4844,51 @@
       },
       "sources": [
         "desktop/mcp_configuration.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
+      "domain": "desktop/plugin_packages_app.go",
+      "name": "InstallOfficialPlugin",
+      "owner": "App.InstallOfficialPlugin",
+      "params": [
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "boolean"
+        },
+        {
+          "kind": "boolean"
+        }
+      ],
+      "result": {
+        "kind": "string"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "source",
+          "id",
+          "planID",
+          "version",
+          "replace",
+          "disabled"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.InstallOfficialPlugin"
+      },
+      "sources": [
+        "desktop/plugin_packages_app.go"
       ]
     },
     {
@@ -7181,6 +7251,47 @@
       },
       "sources": [
         "desktop/pinned_files.go"
+      ]
+    },
+    {
+      "cancellation": "before-dispatch",
+      "domain": "desktop/plugin_packages_app.go",
+      "name": "PlanOfficialPlugin",
+      "owner": "App.PlanOfficialPlugin",
+      "params": [
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "string"
+        },
+        {
+          "kind": "boolean"
+        },
+        {
+          "kind": "boolean"
+        }
+      ],
+      "result": {
+        "kind": "string"
+      },
+      "returnsError": true,
+      "scope": {
+        "inputs": [
+          "source",
+          "id",
+          "version",
+          "replace",
+          "disabled"
+        ],
+        "kind": "owner-inputs",
+        "resolver": "App.PlanOfficialPlugin"
+      },
+      "sources": [
+        "desktop/plugin_packages_app.go"
       ]
     },
     {

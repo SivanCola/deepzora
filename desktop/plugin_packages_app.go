@@ -97,6 +97,99 @@ type PluginMCPServerView struct {
 	AutoStart   bool   `json:"autoStart,omitempty"`
 }
 
+// DiscoverOfficialPlugins lists signed official descriptors from an HTTP(S)
+// index URL or an offline repository directory. It only reads metadata.
+func (a *App) DiscoverOfficialPlugins(source string) (string, error) {
+	repo, err := plugincenter.OpenRepository(source)
+	if err != nil {
+		return "", err
+	}
+	center, err := desktopPluginCenter()
+	if err != nil {
+		return "", err
+	}
+	descriptors, err := center.Discover(context.Background(), repo)
+	if err != nil {
+		return "", err
+	}
+	raw, err := json.Marshal(descriptors)
+	if err != nil {
+		return "", err
+	}
+	return string(raw), nil
+}
+
+// PlanOfficialPlugin previews an official artifact install (including
+// dependency closure) without writing to the home directory.
+func (a *App) PlanOfficialPlugin(source, id, version string, replace, disabled bool) (string, error) {
+	repo, err := plugincenter.OpenRepository(source)
+	if err != nil {
+		return "", err
+	}
+	center, err := desktopPluginCenter()
+	if err != nil {
+		return "", err
+	}
+	req := plugincenter.InstallRequest{ID: id, Version: version, Replace: replace}
+	if disabled {
+		enabled := false
+		req.Enabled = &enabled
+	}
+	plan, err := center.Plan(context.Background(), repo, req)
+	if err != nil {
+		return "", err
+	}
+	raw, err := json.Marshal(plan)
+	if err != nil {
+		return "", err
+	}
+	return string(raw), nil
+}
+
+// InstallOfficialPlugin applies a previously previewed official plan.
+func (a *App) InstallOfficialPlugin(source, id, planID, version string, replace, disabled bool) (string, error) {
+	if err := a.ensureActiveTabRebuildAllowed("plugins"); err != nil {
+		return "", err
+	}
+	repo, err := plugincenter.OpenRepository(source)
+	if err != nil {
+		return "", err
+	}
+	center, err := desktopPluginCenter()
+	if err != nil {
+		return "", err
+	}
+	req := plugincenter.InstallRequest{ID: id, Version: version, PlanID: planID, Replace: replace}
+	if disabled {
+		enabled := false
+		req.Enabled = &enabled
+	}
+	result, err := center.Apply(context.Background(), repo, req)
+	if err != nil {
+		return "", err
+	}
+	out, err := json.Marshal(result)
+	if err != nil {
+		return "", err
+	}
+	a.bumpExtensionGeneration()
+	a.invalidateSkillRootsCache()
+	if rebuildErr := a.rebuild(); rebuildErr != nil {
+		if warning, ok := a.deferredRebuildWarning("plugins", rebuildErr); ok {
+			outcome := map[string]any{}
+			_ = json.Unmarshal(out, &outcome)
+			outcome["activationWarning"] = warning
+			raw, marshalErr := json.Marshal(outcome)
+			if marshalErr != nil {
+				return string(out), marshalErr
+			}
+			return string(raw), nil
+		}
+		return string(out), fmt.Errorf("official plugin installed; activation failed (inspect plugin diagnostics): %w", rebuildErr)
+	}
+	return string(out), nil
+}
+
 func (a *App) SearchPluginCatalog(query string, topics bool) (string, error) {
 	result, err := plugincatalog.Search(context.Background(), config.DeepzoraHomeDir(), query, topics)
 	if err != nil {
@@ -434,5 +527,9 @@ func desktopPluginCenter() (*plugincenter.Center, error) {
 	if err != nil && !errors.Is(err, plugincenter.ErrUntrustedKey) {
 		return nil, err
 	}
-	return plugincenter.New(plugincenter.Options{Home: config.DeepzoraHomeDir(), Keys: keys, Host: plugincenter.DefaultHostEnvironment()})
+	host := plugincenter.DefaultHostEnvironment()
+	if v := strings.TrimPrefix(strings.TrimSpace(version), "v"); v != "" && v != "dev" {
+		host.EngineVersion = v
+	}
+	return plugincenter.New(plugincenter.Options{Home: config.DeepzoraHomeDir(), Keys: keys, Host: host})
 }

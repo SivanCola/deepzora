@@ -377,6 +377,9 @@ export interface AppBindings extends
   RuntimeDoctor(): Promise<RuntimeDoctorReport>;
   Plugins(): Promise<PluginView[]>;
   SearchPluginCatalog(query: string, topics: boolean): Promise<string>;
+  DiscoverOfficialPlugins(source: string): Promise<string>;
+  PlanOfficialPlugin(source: string, id: string, version: string, replace: boolean, disabled: boolean): Promise<string>;
+  InstallOfficialPlugin(source: string, id: string, planId: string, version: string, replace: boolean, disabled: boolean): Promise<string>;
   PlanPluginInstall(source: string, options: PluginInstallOptions): Promise<string>;
   InstallPlugin(source: string, options: PluginInstallOptions): Promise<string>;
   RemovePlugin(name: string): Promise<void>;

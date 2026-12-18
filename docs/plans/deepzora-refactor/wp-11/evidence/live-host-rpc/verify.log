@@ -1,12 +1,12 @@
 [PASS] build-go-host: 
-[PASS] build-rust-live-example: Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+[PASS] build-rust-live-example: Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
 [PASS] example-exit-zero: {'returncode': 0, 'stderr': ''}
-[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa', 'hello': {'contractDigest': 'sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa', 'diagnosticsEnabled': False, 'protocolVersion': 11, 'runtimeGeneration': 'g-22afda8e74620ade'}}
-[PASS] hello-runtime-generation: g-22afda8e74620ade
-[PASS] service-build-and-pid: {'channel': 'stable', 'commit': 'a264aad3f3bfd4675fe16b2f78bdab7f6b3deaf5', 'pid': 56118, 'version': 'dev'}
-[PASS] resource-origin-token: {'origin': 'http://127.0.0.1:65461', 'token': '30ca6cb623461a942e3eb4e9bf51c5f7d9a687c3a56ba9a1bd5e93d5dd9cd069'}
+[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39', 'hello': {'contractDigest': 'sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39', 'diagnosticsEnabled': False, 'protocolVersion': 11, 'runtimeGeneration': 'g-a02e6d8851718e7f'}}
+[PASS] hello-runtime-generation: g-a02e6d8851718e7f
+[PASS] service-build-and-pid: {'channel': 'stable', 'commit': '654a899c1f7f8013c9d67880aeab61d2ca8b1d19', 'pid': 32201, 'version': 'dev'}
+[PASS] resource-origin-token: {'origin': 'http://127.0.0.1:64296', 'token': '13c2309192096363b5a0e5c189142aa4e5ff7b1da79cce253a61d38a6ce12620'}
 [PASS] version-invoke: dev
-[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'live-host-1', 'retryable': False, 'updatedAt': '2026-12-18T14:19:53.113917Z'}
+[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'live-host-1', 'retryable': False, 'updatedAt': '2026-12-18T15:17:24.178071Z'}
 [PASS] host-exit-zero: {'hostExitCode': 0, 'exampleExit': 0}
 [PASS] host-no-error-or-panic: 48
 [PASS] environment-unchanged: True

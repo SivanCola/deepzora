@@ -7,7 +7,7 @@
     },
     "build-rust-live-example": {
       "ok": true,
-      "detail": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s"
+      "detail": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s"
     },
     "example-exit-zero": {
       "ok": true,
@@ -20,33 +20,33 @@
       "ok": true,
       "detail": {
         "expectedProtocol": 11,
-        "expectedDigest": "sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa",
+        "expectedDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
         "hello": {
-          "contractDigest": "sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa",
+          "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
           "diagnosticsEnabled": false,
           "protocolVersion": 11,
-          "runtimeGeneration": "g-22afda8e74620ade"
+          "runtimeGeneration": "g-a02e6d8851718e7f"
         }
       }
     },
     "hello-runtime-generation": {
       "ok": true,
-      "detail": "g-22afda8e74620ade"
+      "detail": "g-a02e6d8851718e7f"
     },
     "service-build-and-pid": {
       "ok": true,
       "detail": {
         "channel": "stable",
-        "commit": "a264aad3f3bfd4675fe16b2f78bdab7f6b3deaf5",
-        "pid": 56118,
+        "commit": "654a899c1f7f8013c9d67880aeab61d2ca8b1d19",
+        "pid": 32201,
         "version": "dev"
       }
     },
     "resource-origin-token": {
       "ok": true,
       "detail": {
-        "origin": "http://127.0.0.1:65461",
-        "token": "30ca6cb623461a942e3eb4e9bf51c5f7d9a687c3a56ba9a1bd5e93d5dd9cd069"
+        "origin": "http://127.0.0.1:64296",
+        "token": "13c2309192096363b5a0e5c189142aa4e5ff7b1da79cce253a61d38a6ce12620"
       }
     },
     "version-invoke": {
@@ -62,7 +62,7 @@
         "reason": "user_quit",
         "requestId": "live-host-1",
         "retryable": false,
-        "updatedAt": "2026-12-18T14:19:53.113917Z"
+        "updatedAt": "2026-12-18T15:17:24.178071Z"
       }
     },
     "host-exit-zero": {

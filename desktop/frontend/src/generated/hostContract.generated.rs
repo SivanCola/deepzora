@@ -2,7 +2,7 @@
 // Regenerate with: cd desktop && go run ./cmd/desktop -emit-contract frontend/src/generated
 
 pub const PROTOCOL_VERSION: i64 = 11;
-pub const CONTRACT_DIGEST: &str = "sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa";
+pub const CONTRACT_DIGEST: &str = "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39";
 
 pub const EVENTS: &[&str] = &[
     "InboxChanged",
@@ -136,6 +136,7 @@ pub const COMMAND_NAMES: &[&str] = &[
     "DesktopStartupSettings",
     "DisableThemePack",
     "DisconnectBotChannel",
+    "DiscoverOfficialPlugins",
     "EditGoalForTab",
     "Effort",
     "EffortForTab",
@@ -211,6 +212,7 @@ pub const COMMAND_NAMES: &[&str] = &[
     "InspectTopicRemoval",
     "InspectWorktreeMerge",
     "InstallMCPServer",
+    "InstallOfficialPlugin",
     "InstallPlugin",
     "InstallShellSupport",
     "InterruptTurnForTab",
@@ -299,6 +301,7 @@ pub const COMMAND_NAMES: &[&str] = &[
     "PickThemeBackground",
     "PickWorkspace",
     "PinFileForTab",
+    "PlanOfficialPlugin",
     "PlanPluginInstall",
     "Platform",
     "PluginDoctor",

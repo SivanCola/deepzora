@@ -1774,7 +1774,7 @@ export function PluginsSettingsPage() {
               <div className="settings-toolbar__actions"><button className="btn btn--small" disabled={actionBusy} onClick={() => void reload()}>{t("caps.pluginRefresh")}</button>
               <button className="btn btn--primary" aria-expanded={installOpen} aria-controls="settings-plugin-install" disabled={actionBusy} onClick={() => installOpen ? requestLeave(() => setInstallOpen(false)) : setInstallOpen(true)}>{installOpen ? t("common.cancel") : t("caps.pluginInstall")}</button></div>
             </div>
-            {discover && <PluginMarket installed={plugins || []} choose={chooseMarket} />}
+            {discover && <PluginMarket installed={plugins || []} choose={chooseMarket} onInstalled={() => { void reload(); }} />}
             <div id="settings-plugin-install" hidden={!installOpen}>
             <div className="cap-plugin-installer">
 				<div className="cap-plugin-installer__head">

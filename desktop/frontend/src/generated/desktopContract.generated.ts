@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -116,6 +116,7 @@ export const DESKTOP_COMMANDS = [
   "DesktopStartupSettings",
   "DisableThemePack",
   "DisconnectBotChannel",
+  "DiscoverOfficialPlugins",
   "EditGoalForTab",
   "Effort",
   "EffortForTab",
@@ -191,6 +192,7 @@ export const DESKTOP_COMMANDS = [
   "InspectTopicRemoval",
   "InspectWorktreeMerge",
   "InstallMCPServer",
+  "InstallOfficialPlugin",
   "InstallPlugin",
   "InstallShellSupport",
   "InterruptTurnForTab",
@@ -279,6 +281,7 @@ export const DESKTOP_COMMANDS = [
   "PickThemeBackground",
   "PickWorkspace",
   "PinFileForTab",
+  "PlanOfficialPlugin",
   "PlanPluginInstall",
   "Platform",
   "PluginDoctor",
@@ -5445,6 +5448,7 @@ export interface GeneratedDesktopCommands {
   DesktopStartupSettings(): Promise<DesktopStartupSettingsView>;
   DisableThemePack(): Promise<void>;
   DisconnectBotChannel(arg0: string): Promise<void>;
+  DiscoverOfficialPlugins(arg0: string): Promise<string>;
   EditGoalForTab(arg0: string, arg1: string, arg2: number | null): Promise<void>;
   Effort(): Promise<EffortInfo>;
   EffortForTab(arg0: string): Promise<EffortInfo>;
@@ -5520,6 +5524,7 @@ export interface GeneratedDesktopCommands {
   InspectTopicRemoval(arg0: TopicRemovalTarget): Promise<TopicRemovalInspection>;
   InspectWorktreeMerge(arg0: string): Promise<MergeInspection>;
   InstallMCPServer(arg0: MCPServerInput): Promise<MCPInstallResult>;
+  InstallOfficialPlugin(arg0: string, arg1: string, arg2: string, arg3: string, arg4: boolean, arg5: boolean): Promise<string>;
   InstallPlugin(arg0: string, arg1: PluginInstallOptions): Promise<string>;
   InstallShellSupport(arg0: string): Promise<ShellInstallResult>;
   InterruptTurnForTab(arg0: string, arg1: string): Promise<void>;
@@ -5608,6 +5613,7 @@ export interface GeneratedDesktopCommands {
   PickThemeBackground(): Promise<string>;
   PickWorkspace(): Promise<string>;
   PinFileForTab(arg0: string, arg1: string): Promise<PinnedFileInfo>;
+  PlanOfficialPlugin(arg0: string, arg1: string, arg2: string, arg3: boolean, arg4: boolean): Promise<string>;
   PlanPluginInstall(arg0: string, arg1: PluginInstallOptions): Promise<string>;
   Platform(): Promise<string>;
   PluginDoctor(arg0: string): Promise<PluginView>;

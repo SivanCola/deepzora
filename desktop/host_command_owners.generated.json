@@ -1576,6 +1576,20 @@
       ]
     }
   },
+  "DiscoverOfficialPlugins": {
+    "domain": "desktop/plugin_packages_app.go",
+    "owner": "App.DiscoverOfficialPlugins",
+    "sources": [
+      "desktop/plugin_packages_app.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.DiscoverOfficialPlugins",
+      "inputs": [
+        "source"
+      ]
+    }
+  },
   "EditGoalForTab": {
     "domain": "desktop/goal_app.go",
     "owner": "App.EditGoalForTab",
@@ -2598,6 +2612,25 @@
       "resolver": "App.InstallMCPServer",
       "inputs": [
         "in"
+      ]
+    }
+  },
+  "InstallOfficialPlugin": {
+    "domain": "desktop/plugin_packages_app.go",
+    "owner": "App.InstallOfficialPlugin",
+    "sources": [
+      "desktop/plugin_packages_app.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.InstallOfficialPlugin",
+      "inputs": [
+        "source",
+        "id",
+        "planID",
+        "version",
+        "replace",
+        "disabled"
       ]
     }
   },
@@ -3846,6 +3879,24 @@
       "inputs": [
         "tabID",
         "relPath"
+      ]
+    }
+  },
+  "PlanOfficialPlugin": {
+    "domain": "desktop/plugin_packages_app.go",
+    "owner": "App.PlanOfficialPlugin",
+    "sources": [
+      "desktop/plugin_packages_app.go"
+    ],
+    "scope": {
+      "kind": "owner-inputs",
+      "resolver": "App.PlanOfficialPlugin",
+      "inputs": [
+        "source",
+        "id",
+        "version",
+        "replace",
+        "disabled"
       ]
     }
   },
