@@ -1,0 +1,207 @@
+//! Native Rune workbench fed by a real Go desktop --host-rpc process.
+//!
+//! Usage: workbench_host <host-binary> <home> [--snap out.png]
+#![forbid(unsafe_code)]
+
+use std::env;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+
+use deepzora_host_client::{Frame, HelloParams, HelloResult, HostSession, Inbound};
+use deepzora_workbench_ui::{ServiceConnection, UiState, view};
+use serde_json::{json, Value};
+
+struct LiveHost {
+    child: Child,
+    stdin: ChildStdin,
+    reader: BufReader<ChildStdout>,
+    session: HostSession,
+}
+
+fn write_frame(stdin: &mut impl Write, frame: &Frame) -> Result<(), String> {
+    let line = serde_json::to_string(frame).map_err(|e| e.to_string())?;
+    stdin
+        .write_all(line.as_bytes())
+        .and_then(|_| stdin.write_all(b"\n"))
+        .and_then(|_| stdin.flush())
+        .map_err(|e| e.to_string())
+}
+
+fn request(id: &str, method: &str, params: Value) -> Frame {
+    Frame {
+        jsonrpc: "2.0".to_string(),
+        id: Some(Value::String(id.to_string())),
+        method: Some(method.to_string()),
+        params: Some(params),
+        result: None,
+        error: None,
+    }
+}
+
+fn wait_response(
+    reader: &mut impl BufRead,
+    session: &mut HostSession,
+    id: &str,
+) -> Result<Value, String> {
+    let mut line = String::new();
+    loop {
+        line.clear();
+        let read = reader.read_line(&mut line).map_err(|e| e.to_string())?;
+        if read == 0 {
+            return Err("host closed stdout before response".to_string());
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let frame: Frame =
+            serde_json::from_str(trimmed).map_err(|e| format!("bad frame: {e}: {trimmed}"))?;
+        let inbound = session.ingest(frame)?;
+        match inbound {
+            Some(Inbound::Response {
+                id: got,
+                result,
+                error,
+            }) => {
+                if got.as_str() == Some(id) {
+                    if let Some(err) = error {
+                        return Err(format!("rpc error {}: {}", err.code, err.message));
+                    }
+                    return result.ok_or_else(|| "response missing result".to_string());
+                }
+            }
+            Some(Inbound::ReverseRequest {
+                id: req_id,
+                method,
+                ..
+            }) => {
+                return Err(format!("unexpected reverse request {method} id={req_id}"));
+            }
+            _ => {}
+        }
+    }
+}
+
+impl LiveHost {
+    fn start(binary: &str, home: &str) -> Result<(Self, HelloResult), String> {
+        let mut child = Command::new(binary)
+            .arg("--host-rpc")
+            .env("DEEPZORA_HOME", home)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| format!("spawn host: {e}"))?;
+        let stdin = child.stdin.take().ok_or("missing host stdin")?;
+        let stdout = child.stdout.take().ok_or("missing host stdout")?;
+        let mut live = Self {
+            child,
+            stdin,
+            reader: BufReader::new(stdout),
+            session: HostSession::new(),
+        };
+        let params = HelloParams::shell(
+            "dev",
+            "",
+            home,
+            env::consts::OS,
+            env::consts::ARCH,
+            true,
+        );
+        let hello = live.session.hello_request(&params);
+        let hello_id = hello
+            .id
+            .clone()
+            .ok_or("hello id missing")?;
+        write_frame(&mut live.stdin, &hello)?;
+        let hello_name = hello_id
+            .as_str()
+            .ok_or("hello id is not a string")?
+            .to_string();
+        let hello_result = wait_response(&mut live.reader, &mut live.session, &hello_name)?;
+        live.session
+            .accept_hello(&hello_id, &hello_result)
+            .map_err(|e| format!("hello rejected: {e:?}"))?;
+        let accepted = live.session.hello().cloned().ok_or("hello result missing")?;
+        Ok((live, accepted))
+    }
+
+    fn invoke(&mut self, id: &str, method: &str, params: Value) -> Result<Value, String> {
+        write_frame(&mut self.stdin, &request(id, method, params))?;
+        wait_response(&mut self.reader, &mut self.session, id)
+    }
+
+    fn shutdown(mut self, id: &str, request_id: &str) -> Result<(Value, Option<i32>, String), String> {
+        let result = self.invoke(
+            id,
+            "desktop/shutdown",
+            json!({"requestId": request_id, "reason": "user_quit"}),
+        )?;
+        drop(self.stdin);
+        let status = self.child.wait().map_err(|e| format!("wait host: {e}"))?;
+        let mut stderr = String::new();
+        if let Some(mut err) = self.child.stderr.take() {
+            let _ = err.read_to_string(&mut stderr);
+        }
+        Ok((result, status.code(), stderr))
+    }
+}
+
+fn main() -> Result<(), String> {
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 3 {
+        return Err("usage: workbench_host <host-binary> <home> [--snap out.png]".to_string());
+    }
+    let binary = &args[1];
+    let home = &args[2];
+    let (mut host, accepted) = LiveHost::start(binary, home)?;
+    let version_result = host.invoke(
+        "workbench-host-2",
+        "desktop/invoke",
+        json!({"method": "Version", "args": []}),
+    )?;
+    let version = version_result
+        .as_str()
+        .ok_or_else(|| format!("Version did not return a string: {version_result}"))?
+        .to_string();
+
+    let mut state = UiState::default();
+    state.status = format!("Connected · Deepzora {version}");
+    state.service = ServiceConnection::Ready {
+        version: Some(version.clone()),
+    };
+    let rendered_status = state.status.clone();
+    let spec = rune::AppSpec::new(
+        "Deepzora Workbench",
+        (960.0, 760.0),
+        UiState::default,
+        view,
+    );
+    rune::App::new(spec).init(move || state).run();
+
+    let (shutdown, exit_code, stderr) = host.shutdown("workbench-host-3", "workbench-host-1")?;
+    let summary = json!({
+        "hello": {
+            "protocolVersion": accepted.protocol_version,
+            "contractDigest": accepted.contract_digest,
+            "runtimeGeneration": accepted.runtime_generation,
+            "diagnosticsEnabled": accepted.diagnostics_enabled,
+        },
+        "versionInvoke": version,
+        "ui": {
+            "serviceStatus": rendered_status,
+            "serviceLabel": ServiceConnection::Ready { version: Some(version) }.label(),
+        },
+        "shutdown": shutdown,
+        "hostExitCode": exit_code,
+        "stderr": stderr,
+    });
+    println!(
+        "{}",
+        serde_json::to_string(&summary).map_err(|e| e.to_string())?
+    );
+    if exit_code != Some(0) {
+        return Err(format!("host exited with code {exit_code:?}"));
+    }
+    Ok(())
+}

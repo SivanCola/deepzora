@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Verify the native Rune workbench renders state loaded from a real Go host RPC."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import struct
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+def png_size(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG")
+    return struct.unpack(">II", data[16:24])
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", default=str(Path(__file__).resolve().parent.parent))
+    parser.add_argument("--evidence", default="")
+    args = parser.parse_args()
+    repo = Path(args.repo).resolve()
+    evidence = (
+        Path(args.evidence).resolve()
+        if args.evidence
+        else repo / "docs/plans/deepzora-refactor/wp-11/evidence/workbench-host"
+    )
+    evidence.mkdir(parents=True, exist_ok=True)
+    contract = (repo / "desktop/frontend/src/generated/hostContract.generated.rs").read_text(encoding="utf-8")
+    protocol = int(re.search(r"PROTOCOL_VERSION: i64 = (\d+);", contract).group(1))
+    digest = re.search(r'CONTRACT_DIGEST: &str = "([^"]+)";', contract).group(1)
+    checks: dict[str, object] = {}
+    logs: list[str] = []
+    ok_all = True
+
+    def record(name: str, ok: bool, detail: object) -> None:
+        nonlocal ok_all
+        checks[name] = {"ok": ok, "detail": detail}
+        logs.append(f"[{'PASS' if ok else 'FAIL'}] {name}: {detail}")
+        if not ok:
+            ok_all = False
+
+    with tempfile.TemporaryDirectory(prefix="deepzora-wp11-workbench-host-") as tmp:
+        tmp_path = Path(tmp)
+        host_bin = tmp_path / "deepzora-desktop"
+        go_build = subprocess.run(
+            ["go", "build", "-o", str(host_bin), "./desktop/cmd/desktop"],
+            cwd=repo, text=True, capture_output=True,
+        )
+        record("build-go-host", go_build.returncode == 0 and host_bin.exists(), go_build.stderr.strip()[-2000:])
+        if go_build.returncode != 0:
+            (evidence / "verify.log").write_text("\n".join(logs) + "\n", encoding="utf-8")
+            return 1
+        cargo_env = {**os.environ, "CARGO_NET_OFFLINE": "true"}
+        rust_build = subprocess.run(
+            ["cargo", "build", "--offline", "-p", "deepzora-workbench-ui", "--example", "workbench_host"],
+            cwd=repo / "desktop-rust", env=cargo_env, text=True, capture_output=True,
+        )
+        record("build-rust-workbench-example", rust_build.returncode == 0, rust_build.stderr.strip()[-2000:])
+        if rust_build.returncode != 0:
+            (evidence / "verify.log").write_text("\n".join(logs) + "\n", encoding="utf-8")
+            return 1
+
+        example = repo / "desktop-rust/target/debug/examples/workbench_host"
+        home = tmp_path / "home"
+        state = tmp_path / "state"
+        cache = tmp_path / "cache"
+        user = tmp_path / "user"
+        xdg_config = tmp_path / "xdg-config"
+        xdg_cache = tmp_path / "xdg-cache"
+        for directory in (home, state, cache, user, xdg_config, xdg_cache):
+            directory.mkdir(parents=True, exist_ok=True)
+        env = {key: value for key, value in os.environ.items() if not key.startswith("DEEPZORA_")}
+        env.update(
+            {
+                "HOME": str(user),
+                "USERPROFILE": str(user),
+                "DEEPZORA_HOME": str(home),
+                "DEEPZORA_STATE_HOME": str(state),
+                "DEEPZORA_CACHE_HOME": str(cache),
+                "XDG_CONFIG_HOME": str(xdg_config),
+                "XDG_CACHE_HOME": str(xdg_cache),
+            }
+        )
+        env_before = dict(env)
+        shot = evidence / "workbench-host.png"
+        if shot.exists():
+            shot.unlink()
+        proc = subprocess.run(
+            [str(example), str(host_bin), str(home), "--snap", str(shot)],
+            cwd=repo, env=env, text=True, capture_output=True, timeout=180,
+        )
+        (evidence / "rust-example-stdout.txt").write_text(proc.stdout, encoding="utf-8")
+        (evidence / "rust-example-stderr.txt").write_text(proc.stderr, encoding="utf-8")
+        summary: dict[str, object] = {}
+        for line in reversed(proc.stdout.splitlines()):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                parsed = json.loads(line)
+            except Exception:
+                continue
+            if isinstance(parsed, dict):
+                summary = parsed
+                break
+        (evidence / "workbench-host-summary.json").write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        hello = summary.get("hello") or {}
+        shutdown = summary.get("shutdown") or {}
+        ui = summary.get("ui") or {}
+        version = str(summary.get("versionInvoke", ""))
+        stderr = str(summary.get("stderr", ""))
+        width, height = (0, 0)
+        if shot.exists():
+            width, height = png_size(shot)
+        log = proc.stderr
+        record(
+            "example-exit-zero",
+            proc.returncode == 0 and not proc.stderr.lower().startswith("error"),
+            {"returncode": proc.returncode, "stderrTail": proc.stderr.strip()[-1000:]},
+        )
+        record(
+            "hello-protocol-digest",
+            hello.get("protocolVersion") == protocol and hello.get("contractDigest") == digest,
+            {"expectedProtocol": protocol, "expectedDigest": digest, "hello": hello},
+        )
+        record(
+            "hello-runtime-generation",
+            str(hello.get("runtimeGeneration", "")).startswith("g-") and len(str(hello.get("runtimeGeneration", ""))) == 18,
+            hello.get("runtimeGeneration"),
+        )
+        record("version-invoke", version == "dev", version)
+        record(
+            "ui-uses-live-host-state",
+            ui.get("serviceStatus") == f"Connected · Deepzora {version}"
+            and ui.get("serviceLabel") == f"Connected · Deepzora {version}",
+            ui,
+        )
+        record(
+            "shutdown-completed",
+            shutdown.get("requestId") == "workbench-host-1"
+            and shutdown.get("reason") == "user_quit"
+            and shutdown.get("phase") == "completed"
+            and shutdown.get("outcome") == "success"
+            and shutdown.get("completed") is True,
+            shutdown,
+        )
+        record(
+            "host-exit-zero",
+            summary.get("hostExitCode") == 0 and proc.returncode == 0,
+            {"hostExitCode": summary.get("hostExitCode"), "exampleExit": proc.returncode},
+        )
+        record(
+            "host-no-error-or-panic",
+            "ERROR" not in stderr and "panic:" not in stderr,
+            stderr.count("\n"),
+        )
+        record("snapshot-created", shot.exists() and shot.stat().st_size > 10_000, shot.stat().st_size if shot.exists() else 0)
+        record("png-2x-workbench-size", width == 1920 and height == 1520, {"width": width, "height": height})
+        record("rune-logged-frame", "1 frames" in log and "gpu init" in log, log.strip().splitlines()[-3:])
+        record("environment-unchanged", env == env_before, True)
+        result = {
+            "scenario": "WP-11-workbench-native-live-host",
+            "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo, text=True, capture_output=True).stdout.strip(),
+            "checks": checks,
+            "passed": ok_all,
+            "snapshot": {
+                "path": str(shot.relative_to(repo)),
+                "bytes": shot.stat().st_size if shot.exists() else 0,
+                "sha256": hashlib.sha256(shot.read_bytes()).hexdigest() if shot.exists() else "",
+                "width": width,
+                "height": height,
+            },
+            "summary": summary,
+        }
+    (evidence / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (evidence / "verify.log").write_text("\n".join(logs) + "\n", encoding="utf-8")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if ok_all else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

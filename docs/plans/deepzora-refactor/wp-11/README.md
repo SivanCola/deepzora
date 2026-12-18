@@ -43,6 +43,13 @@
 - 画面包含 Deepzora Workbench 标题、Ready/Tray on、Chat/Diff/Terminal/Settings/Plugins/Updates/Inbox(2) 标签、恢复草稿横幅与 Recover/Discard、输入框与 Send；Rune 日志 `1 frames … gpu init 71.0 ms, first frame 69.91 ms, 168 instances`（单帧 headless 探针数据，不作为性能验收）。
 - 验证脚本 5 项断言通过（退出 0、PNG 生成且 >10KB、1920×1520、日志记录帧/gpu init、无错误/panic）；证据在 `evidence/workbench-native/`（`result.json`、`workbench-native.png`、`cargo-run.log`）。
 
+## 原生工作台接入真实 host RPC
+
+- 新增 `desktop-rust/workbench-ui/examples/workbench_host.rs`：原生 Rune 工作台启动真实 Go `desktop --host-rpc`，完成 hello 契约握手与 `desktop/invoke Version`，把真实版本写入共享 `UiState` 后渲染 `--snap`，最后发起 `desktop/shutdown user_quit` 并等待进程退出。
+- 新增 `scripts/verify-wp11-workbench-host.py`：真实 Go host 构建、Rust 示例构建、hello 协议版本/摘要、运行时代号、`Version == dev`、UI 状态含 `Connected · Deepzora dev`、shutdown completed、host exit 0、stderr 无 ERROR/panic、Rune 帧日志、环境未改动，以及 1920×1520（2x）PNG 快照全部 14 项断言通过。
+- 证据：[evidence/workbench-host/result.json](evidence/workbench-host/result.json)、[workbench-host.png](evidence/workbench-host/workbench-host.png)、[workbench-host-summary.json](evidence/workbench-host/workbench-host-summary.json)、`rust-example-stdout.txt` / `rust-example-stderr.txt` / `verify.log`。
+- 当前接通的是握手、`Version` 调用与渲染状态注入；完整宿主事件流、用户输入/审批回写、真实窗口交互、内嵌浏览器与模块安装能力协商仍待后续。
+
 ## 未完成（WP-11 验收前必须补齐）
 
 - Rust host-client 已对真实 Go `--host-rpc` 进程完成 hello 契约握手、`desktop/invoke Version` 与 `desktop/shutdown`（`live_host` 示例）；尚未把该通信接入真实 Rune 窗口、真实输入/渲染事件，也未实现内嵌浏览器与模块安装能力协商。
