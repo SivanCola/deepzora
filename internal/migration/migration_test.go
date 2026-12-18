@@ -418,6 +418,51 @@ func TestDiskFullDuringRollbackLegacyCopyKeepsTargetAndRetries(t *testing.T) {
 	}
 }
 
+func TestVerifyCopyRejectsTamperedStaging(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Prepare(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.StopOld(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	staged := filepath.Join(work, "staging", "config.toml")
+	if err := os.WriteFile(staged, []byte("tampered staging data\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.VerifyCopy(context.Background()); !errors.Is(err, ErrVerification) {
+		t.Fatalf("VerifyCopy with tampered staging = %v, want ErrVerification", err)
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatal("tampered staging created target data")
+	}
+	manifest, err := m.loadManifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Stage != StageOldStopped {
+		t.Fatalf("tampered staging advanced manifest stage to %q", manifest.Stage)
+	}
+	if _, err := m.Prepare(context.Background()); err != nil {
+		t.Fatalf("re-prepare after tamper: %v", err)
+	}
+	manifest, err = m.Run(context.Background())
+	if err != nil {
+		t.Fatalf("run after re-prepare: %v", err)
+	}
+	if manifest.Stage != StageCompleted {
+		t.Fatalf("stage after re-prepare = %q", manifest.Stage)
+	}
+	if body, err := os.ReadFile(filepath.Join(target, "config.toml")); err != nil || string(body) != "default_model = \"x\"\n" {
+		t.Fatalf("target config after re-prepare = %q err=%v", body, err)
+	}
+}
+
 func TestRollbackPreservesNewDataAndWritesLegacyCompatibleCopy(t *testing.T) {
 	source := seedLegacySource(t)
 	target, work := migrationDirs(t, source)
