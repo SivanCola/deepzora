@@ -494,10 +494,18 @@ var (
 // path. tmux normally owns middle-click and pastes its current buffer, but forwards
 // the event when an application enables mouse reporting; honor that same contract
 // here instead of unexpectedly switching to the desktop PRIMARY selection.
-func pasteMiddleClick() tea.Cmd {
+func pasteMiddleClick() tea.Cmd { return pasteMiddleClickWithEnv(nil) }
+
+func pasteMiddleClickWithEnv(processEnv func() []string) tea.Cmd {
 	return func() tea.Msg {
 		if os.Getenv("TMUX") != "" {
-			text, err := readTmuxPasteBuffer()
+			var text string
+			var err error
+			if processEnv != nil {
+				text, err = readTmuxBufferWithEnv(processEnv)
+			} else {
+				text, err = readTmuxPasteBuffer()
+			}
 			if err != nil || text == "" {
 				return nil
 			}
@@ -506,7 +514,13 @@ func pasteMiddleClick() tea.Cmd {
 		if remoteClipboardSession() {
 			return clipboardTextPasteMsg{remote: true}
 		}
-		text, err := readPrimaryPasteSelection()
+		var text string
+		var err error
+		if processEnv != nil {
+			text, err = readPrimarySelectionWithEnv(processEnv)
+		} else {
+			text, err = readPrimaryPasteSelection()
+		}
 		if err != nil || text == "" {
 			return nil
 		}
@@ -517,9 +531,11 @@ func pasteMiddleClick() tea.Cmd {
 // readTmuxBuffer retrieves the current tmux buffer verbatim. The inherited TMUX
 // environment variable identifies the correct server socket, just as the tmux
 // client command does for an interactive shell inside the pane.
-func readTmuxBuffer() (string, error) {
+func readTmuxBuffer() (string, error) { return readTmuxBufferWithEnv(nil) }
+
+func readTmuxBufferWithEnv(processEnv func() []string) (string, error) {
 	cmd := newPasteCommand("tmux", "save-buffer", "-")
-	cmd.Env = secrets.ProcessEnv()
+	cmd.Env = pasteProcessEnv(processEnv)
 	out, err := cmd.Output()
 	if err != nil {
 		return "", fmt.Errorf("read tmux paste buffer: %w", err)
@@ -527,9 +543,18 @@ func readTmuxBuffer() (string, error) {
 	return string(out), nil
 }
 
+func pasteProcessEnv(processEnv func() []string) []string {
+	if processEnv != nil {
+		return processEnv()
+	}
+	return secrets.ProcessEnv()
+}
+
 // readPrimarySelection attempts to retrieve text from the PRIMARY selection by
 // trying wl-paste (Wayland), xclip (X11), and xsel (X11) in order.
-func readPrimarySelection() (string, error) {
+func readPrimarySelection() (string, error) { return readPrimarySelectionWithEnv(nil) }
+
+func readPrimarySelectionWithEnv(processEnv func() []string) (string, error) {
 	// Match the order used by SaveClipboardImage: Wayland tool first, then X11.
 	for _, args := range [][]string{
 		{"wl-paste", "--primary", "--type", "text", "--no-newline"},
@@ -537,7 +562,7 @@ func readPrimarySelection() (string, error) {
 		{"xsel", "--output", "--primary"},
 	} {
 		cmd := newPasteCommand(args[0], args[1:]...)
-		cmd.Env = secrets.ProcessEnv()
+		cmd.Env = pasteProcessEnv(processEnv)
 		out, err := cmd.Output()
 		if err == nil {
 			return string(out), nil

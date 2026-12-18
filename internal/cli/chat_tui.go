@@ -47,6 +47,7 @@ import (
 type chatTUI struct {
 	turnSettingsIntent *controllerTurnIntent
 	ctrl               control.SessionAPI
+	pasteEnv           func() []string
 	shutdownErr        error // final save's failure; reported after terminal release
 	label              string
 	missing            string // missing-key warning surfaced once in the banner, "" when ready
@@ -1093,7 +1094,7 @@ func (m chatTUI) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.hideComposer() {
 				return m, nil
 			}
-			cmds = append(cmds, pasteMiddleClick())
+			cmds = append(cmds, pasteMiddleClickWithEnv(m.pasteEnv))
 			return m, finalize(m, cmds)
 		}
 		if msg.Button == tea.MouseRight && m.validComposerSelection() && !m.composerSel.empty() {

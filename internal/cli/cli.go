@@ -811,6 +811,10 @@ func chatREPL(args []string, version string) int {
 	applyPermissionMode(ctrl, permissions)
 
 	m := newChatTUI(ctrl, missing, eventCh, termW)
+	if cfg != nil {
+		policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+		m.pasteEnv = policy.ProcessEnv
+	}
 	m.diagnostics = diagnostics
 	m.updateWatchdogStatusProvider()
 	m.planMode = permissions.plan

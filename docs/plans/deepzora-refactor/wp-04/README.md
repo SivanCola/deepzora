@@ -24,7 +24,8 @@
 - 插件登录 shell PATH 探测已迁移：`transport_stdio.go` 新增 `enrichStdioShellPATHFor(ctx, env)` 与 `runShellPATHCommandWithEnv`，从实例环境读取 `SHELL`/`PATH` 并以该环境运行登录 shell 探针（按 shell+PATH 缓存）；`spec.BaseEnv != nil` 时 `resolveStdioExecutable` 与 `launcher_lock.go` 的 npm/git 解析走该路径，旧 `stdioShellPATH` 测试缝保留。
 - `plugin/launcher_lock.go` 的 git ls-remote 使用 `gitcmd.EnvFrom(specProcessEnv(spec))` 叠加 PATH（不把 `spec.Env` 泄露给 git）；`gitcmd.EnvFrom(base)` 公开为加固环境叠加函数。
 - `config/ccswitch` 已迁移：新增 `LoadCCSwitchMCPCandidatesWithEnv`、`LoadCCSwitchMCPWithEnv`、`ImportCCSwitchMCPWithEnv` 与 `ccSwitchProcessEnv`；CLI 的 `mcpImportCLI` 与输入选择器通过 `ccSwitchImportEnv()`（读取用户配置构造实例策略）传入 sqlite3 子进程环境。旧无参函数保留为 nil 全局回退。
-- 仍待迁移：`cli/chat_tui_paste.go` 的 tmux/剪贴板辅助进程（无配置上下文）；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
+- CLI 粘贴辅助进程已迁移：新增 `readTmuxBufferWithEnv`、`readPrimarySelectionWithEnv`、`pasteMiddleClickWithEnv` 与 `pasteProcessEnv`；`chatTUI` 新增 `pasteEnv`，在 `cli.go` 创建 TUI 时由 `cfg.Secrets` 与 `cfg.CredentialEnvNames()` 构造策略写入；TUI 中键粘贴路径使用 `pasteMiddleClickWithEnv(m.pasteEnv)`，旧函数与测试缝保留为全局回退。测试 `TestPasteHelpersUseInstanceEnv` 通过。
+- 仍待迁移：`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
 
 ## 已完成：环境读取注入（SHELL）
 
