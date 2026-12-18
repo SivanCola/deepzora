@@ -14,6 +14,9 @@ pub enum Surface {
     Diff,
     Terminal,
     Settings,
+    Plugins,
+    Updater,
+    Notifications,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -115,6 +118,114 @@ impl Default for SettingsState {
     }
 }
 
+pub struct PluginItem {
+    pub id: String,
+    pub name: String,
+    pub enabled: bool,
+    pub trust: String,
+}
+
+pub struct PluginState {
+    pub items: Vec<PluginItem>,
+    pub pending_action: Option<String>,
+}
+
+impl Default for PluginState {
+    fn default() -> Self {
+        Self {
+            items: vec![
+                PluginItem {
+                    id: "docs-organizer".into(),
+                    name: "Docs Organizer".into(),
+                    enabled: true,
+                    trust: "restricted".into(),
+                },
+                PluginItem {
+                    id: "legacy-runtime".into(),
+                    name: "Legacy Runtime".into(),
+                    enabled: false,
+                    trust: "full".into(),
+                },
+            ],
+            pending_action: None,
+        }
+    }
+}
+
+pub struct NotificationItem {
+    pub id: String,
+    pub title: String,
+    pub body: String,
+    pub read: bool,
+}
+
+pub struct NotificationState {
+    pub items: Vec<NotificationItem>,
+}
+
+impl Default for NotificationState {
+    fn default() -> Self {
+        Self {
+            items: vec![
+                NotificationItem {
+                    id: "n1".into(),
+                    title: "Approval required".into(),
+                    body: "write summary.md".into(),
+                    read: false,
+                },
+                NotificationItem {
+                    id: "n2".into(),
+                    title: "Update available".into(),
+                    body: "v0.0.17".into(),
+                    read: false,
+                },
+            ],
+        }
+    }
+}
+
+pub struct UpdaterState {
+    pub status: String,
+    pub version: String,
+    pub pending_action: Option<String>,
+}
+
+impl Default for UpdaterState {
+    fn default() -> Self {
+        Self {
+            status: "idle".into(),
+            version: "0.0.16".into(),
+            pending_action: None,
+        }
+    }
+}
+
+pub struct TrayState {
+    pub visible: bool,
+    pub last_action: Option<String>,
+}
+
+impl Default for TrayState {
+    fn default() -> Self {
+        Self {
+            visible: true,
+            last_action: None,
+        }
+    }
+}
+
+pub struct CrashRecoveryState {
+    pub pending: Option<String>,
+}
+
+impl Default for CrashRecoveryState {
+    fn default() -> Self {
+        Self {
+            pending: Some("Recovered unsent draft for session s-a".into()),
+        }
+    }
+}
+
 pub struct UiState {
     pub workbench: WorkbenchState,
     pub composer: TextEdit,
@@ -126,6 +237,11 @@ pub struct UiState {
     pub diff: DiffState,
     pub terminal: TerminalState,
     pub settings: SettingsState,
+    pub plugins: PluginState,
+    pub notifications: NotificationState,
+    pub updater: UpdaterState,
+    pub tray: TrayState,
+    pub crash_recovery: CrashRecoveryState,
 }
 
 impl Default for UiState {
@@ -141,6 +257,11 @@ impl Default for UiState {
             diff: DiffState::default(),
             terminal: TerminalState::default(),
             settings: SettingsState::default(),
+            plugins: PluginState::default(),
+            notifications: NotificationState::default(),
+            updater: UpdaterState::default(),
+            tray: TrayState::default(),
+            crash_recovery: CrashRecoveryState::default(),
         }
     }
 }
@@ -201,6 +322,31 @@ fn header(state: &UiState, t: tok::Theme) -> El {
                 .font(type_::LABEL)
                 .color(t.text_secondary),
         )
+        .child(
+            el().key("tray-toggle")
+                .role("button")
+                .label("Toggle tray")
+                .focusable(true)
+                .h(28.0)
+                .px(8.0)
+                .center()
+                .radius(8.0)
+                .fill(t.card)
+                .child(
+                    text(if state.tray.visible {
+                        "Tray on"
+                    } else {
+                        "Tray off"
+                    })
+                    .font(type_::LABEL)
+                    .color(t.text),
+                )
+                .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                    s.tray.visible = !s.tray.visible;
+                    s.tray.last_action = Some(format!("tray:{}", s.tray.visible));
+                    s.status = "Tray visibility toggled".into();
+                }),
+        )
 }
 
 fn nav_button(key: &str, label: &str, active: bool, surface: Surface, t: tok::Theme) -> El {
@@ -250,6 +396,30 @@ fn navigation(state: &UiState, t: tok::Theme) -> El {
             "Settings",
             state.surface == Surface::Settings,
             Surface::Settings,
+            t,
+        ))
+        .child(nav_button(
+            "nav-plugins",
+            "Plugins",
+            state.surface == Surface::Plugins,
+            Surface::Plugins,
+            t,
+        ))
+        .child(nav_button(
+            "nav-updater",
+            "Updates",
+            state.surface == Surface::Updater,
+            Surface::Updater,
+            t,
+        ))
+        .child(nav_button(
+            "nav-notifications",
+            &format!(
+                "Inbox ({})",
+                state.notifications.items.iter().filter(|n| !n.read).count()
+            ),
+            state.surface == Surface::Notifications,
+            Surface::Notifications,
             t,
         ))
 }
@@ -691,6 +861,226 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
         )
 }
 
+fn plugins_view(state: &UiState, t: tok::Theme) -> El {
+    let mut list = col().key("plugins-surface").w_full().gap(8.0);
+    for item in &state.plugins.items {
+        let id = item.id.clone();
+        let enabled = item.enabled;
+        let label = if item.enabled { "Disable" } else { "Enable" };
+        list = list.child(
+            row()
+                .key(format!("plugin-row-{}", item.id))
+                .w_full()
+                .gap(8.0)
+                .padding(10.0)
+                .radius(8.0)
+                .fill(t.card)
+                .child(
+                    text(format!("{} · {} · {}", item.name, item.id, item.trust))
+                        .font(type_::BODY)
+                        .color(t.text)
+                        .grow(1.0),
+                )
+                .child(
+                    el().key(format!("plugin-toggle-{}", item.id))
+                        .role("button")
+                        .label(label)
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text(label).font(type_::LABEL).color(t.text))
+                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                            if let Some(target) = s.plugins.items.iter_mut().find(|p| p.id == id) {
+                                target.enabled = !target.enabled;
+                                s.plugins.pending_action =
+                                    Some(format!("toggle:{}:{}", id, target.enabled));
+                                s.status = format!(
+                                    "Plugin {} {}",
+                                    id,
+                                    if target.enabled {
+                                        "enable requested"
+                                    } else {
+                                        "disable requested"
+                                    }
+                                );
+                            }
+                            let _ = enabled;
+                        }),
+                ),
+        );
+    }
+    list
+}
+
+fn updater_view(state: &UiState, t: tok::Theme) -> El {
+    col()
+        .key("updater-surface")
+        .w_full()
+        .gap(8.0)
+        .padding(12.0)
+        .radius(10.0)
+        .fill(t.card)
+        .child(
+            text(format!("Version: {}", state.updater.version))
+                .key("updater-version")
+                .font(type_::BODY)
+                .color(t.text),
+        )
+        .child(
+            text(format!("Status: {}", state.updater.status))
+                .key("updater-status")
+                .font(type_::BODY)
+                .color(t.text),
+        )
+        .child(
+            row()
+                .w_full()
+                .gap(8.0)
+                .child(
+                    el().key("updater-check")
+                        .role("button")
+                        .label("Check for updates")
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text("Check for updates").font(type_::LABEL).color(t.text))
+                        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                            s.updater.pending_action = Some("check".into());
+                            s.updater.status = "checking".into();
+                            s.status = "Update check requested".into();
+                        }),
+                )
+                .child(
+                    el().key("updater-install")
+                        .role("button")
+                        .label("Install update")
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text("Install update").font(type_::LABEL).color(t.text))
+                        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                            s.updater.pending_action = Some("install".into());
+                            s.updater.status = "install-requested".into();
+                            s.status = "Update install requested".into();
+                        }),
+                ),
+        )
+}
+
+fn notifications_view(state: &UiState, t: tok::Theme) -> El {
+    let mut list = col().key("notifications-surface").w_full().gap(8.0);
+    for item in &state.notifications.items {
+        let id = item.id.clone();
+        let title = format!("{} — {}", item.title, item.body);
+        let label = if item.read { "Dismissed" } else { "Dismiss" };
+        list = list.child(
+            row()
+                .key(format!("notification-{}", item.id))
+                .w_full()
+                .gap(8.0)
+                .padding(10.0)
+                .radius(8.0)
+                .fill(t.card)
+                .child(text(title).font(type_::BODY).color(t.text).grow(1.0))
+                .child(
+                    el().key(format!("notification-dismiss-{}", item.id))
+                        .role("button")
+                        .label(label)
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text(label).font(type_::LABEL).color(t.text))
+                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                            if let Some(target) =
+                                s.notifications.items.iter_mut().find(|n| n.id == id)
+                            {
+                                target.read = true;
+                                s.status = "Notification dismissed".into();
+                            }
+                        }),
+                ),
+        );
+    }
+    list.child(
+        row().w_full().child(
+            el().key("notifications-clear")
+                .role("button")
+                .label("Mark all read")
+                .focusable(true)
+                .h(32.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text("Mark all read").font(type_::LABEL).color(t.text))
+                .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                    for item in &mut s.notifications.items {
+                        item.read = true;
+                    }
+                    s.status = "All notifications read".into();
+                }),
+        ),
+    )
+}
+
+fn crash_banner(state: &UiState, t: tok::Theme) -> El {
+    let Some(message) = state.crash_recovery.pending.clone() else {
+        return row().key("crash-banner-empty");
+    };
+    row()
+        .key("crash-banner")
+        .w_full()
+        .gap(8.0)
+        .padding(10.0)
+        .radius(8.0)
+        .fill(t.card)
+        .child(text(message).font(type_::BODY).color(t.text).grow(1.0))
+        .child(
+            el().key("crash-recover")
+                .role("button")
+                .label("Recover")
+                .focusable(true)
+                .h(32.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text("Recover").font(type_::LABEL).color(t.text))
+                .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                    s.crash_recovery.pending = None;
+                    s.status = "Crash recovery resumed".into();
+                }),
+        )
+        .child(
+            el().key("crash-discard")
+                .role("button")
+                .label("Discard")
+                .focusable(true)
+                .h(32.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text("Discard").font(type_::LABEL).color(t.text))
+                .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                    s.crash_recovery.pending = None;
+                    s.status = "Crash recovery discarded".into();
+                }),
+        )
+}
+
 pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
     cx.press_on_return();
     let dark = cx.system_dark();
@@ -701,6 +1091,9 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
         Surface::Diff => diff_view(state, t),
         Surface::Terminal => terminal_view(state, t),
         Surface::Settings => settings_view(state, t),
+        Surface::Plugins => plugins_view(state, t),
+        Surface::Updater => updater_view(state, t),
+        Surface::Notifications => notifications_view(state, t),
     };
     let composer = text_input(&state.composer, type_::BODY)
         .key("composer")
@@ -735,6 +1128,7 @@ pub fn view(state: &UiState, cx: &mut Cx<UiState>) -> El {
         .fill(t.bg)
         .child(header(state, t))
         .child(navigation(state, t))
+        .child(crash_banner(state, t))
         .child(content)
         .child(row().w_full().gap(8.0).child(composer).child(send))
 }
@@ -897,5 +1291,32 @@ mod tests {
         click(&mut rt, "settings-theme-cycle");
         assert_eq!(rt.state.settings.theme, "dark");
         assert_eq!(rt.state.settings.saved_revision, 3);
+    }
+
+    #[test]
+    fn plugin_updater_notifications_tray_and_crash_recovery_are_interactive() {
+        let mut rt = runtime(seeded());
+        assert!(rt.find("crash-banner").is_some());
+        click(&mut rt, "crash-recover");
+        assert!(rt.state.crash_recovery.pending.is_none());
+        click(&mut rt, "tray-toggle");
+        assert!(!rt.state.tray.visible);
+        assert_eq!(rt.state.tray.last_action.as_deref(), Some("tray:false"));
+        click(&mut rt, "nav-plugins");
+        assert_eq!(rt.state.surface, Surface::Plugins);
+        click(&mut rt, "plugin-toggle-docs-organizer");
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("toggle:docs-organizer:false")
+        );
+        click(&mut rt, "nav-updater");
+        click(&mut rt, "updater-check");
+        assert_eq!(rt.state.updater.pending_action.as_deref(), Some("check"));
+        assert_eq!(rt.state.updater.status, "checking");
+        click(&mut rt, "nav-notifications");
+        click(&mut rt, "notification-dismiss-n1");
+        assert!(rt.state.notifications.items[0].read);
+        click(&mut rt, "notifications-clear");
+        assert!(rt.state.notifications.items.iter().all(|n| n.read));
     }
 }
