@@ -39,6 +39,6 @@
 
 ## 未完成（WP-11 验收前必须补齐）
 
-- Rune 工作台各路径目前通过录制/fixture 验证；尚未接入真实窗口与真实 Go 宿主进程的 host-client 通信，也未实现内嵌浏览器与模块安装能力协商。
+- Rust host-client 已对真实 Go `--host-rpc` 进程完成 hello 契约握手、`desktop/invoke Version` 与 `desktop/shutdown`（`live_host` 示例）；尚未把该通信接入真实 Rune 窗口、真实输入/渲染事件，也未实现内嵌浏览器与模块安装能力协商。
 - 模块安装能力协商、真实 OS 输入法、长表格复制、VoiceOver/NVDA 等平台交互仍依赖 WP-02 的进一步验证；滚动与 3×32 历史窗口契约已由 `deepzora-workbench-state` 测试覆盖。
 - 尚未替换 Electron 或完成三平台构建/发布验收。
