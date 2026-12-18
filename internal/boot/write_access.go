@@ -39,9 +39,12 @@ func newHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shel
 	return hook.NewRunner(resolved, root, hook.NewDefaultSpawner(runtime), notify)
 }
 
-func projectWriteAccessPersister(root string) control.PersistWriteAccessFunc {
+func projectWriteAccessPersister(root, home string) control.PersistWriteAccessFunc {
 	return func(dirs []string, permRule string) error {
-		return config.PersistWorkspaceWriteAccess(config.DeepzoraHomeDir(), root, dirs, permRule)
+		if home == "" {
+			home = config.DeepzoraHomeDir()
+		}
+		return config.PersistWorkspaceWriteAccess(home, root, dirs, permRule)
 	}
 }
 

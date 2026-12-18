@@ -83,6 +83,7 @@ var (
 // Controller drives one chat session. Construct with New; drive with the command
 // methods; observe through the Sink passed in Options.
 type Controller struct {
+	paths                *config.InstancePaths
 	team                 teamBinding
 	lifecycleDiagnostics lifecycleDiagnosticBuffer
 	providerDiagnostics  providerDiagnosticBuffer
@@ -438,6 +439,9 @@ type RuntimeLimits struct {
 // lets the controller mint and rotate session files; Host/Commands are surfaced
 // to frontends that resolve MCP prompts and slash commands.
 type Options struct {
+	// Paths isolates configuration, state, caches and memory for an embedded engine.
+	// Nil keeps the legacy process-wide paths.
+	Paths *config.InstancePaths
 	// Limits records instance-scoped ceilings enforced for the controller's
 	// lifetime; rebuilds inherit them from the previous controller.
 	Limits RuntimeLimits
@@ -755,6 +759,7 @@ func New(opts Options) *Controller {
 		runtimeGeneration:      opts.RuntimeGeneration,
 		runtimeOwner:           runtimeOwner,
 		goalDriverControl:      goalDriverControl{ctx: goalDriverCtx, cancel: goalDriverCancel},
+		paths:                  opts.Paths,
 		approval:               newApprovalManager(opts.Policy, ToolApprovalReadOnly, opts.ApprovalTimeout),
 		turns:                  turnLoop{phase: session.RuntimeIdle},
 		closeFinalized:         make(chan struct{}),
@@ -3274,11 +3279,11 @@ func (c *Controller) SetSkillEnabled(name string, enabled bool) error {
 	// settings) don't drop this toggle or lose their own fields.
 	unlock := config.LockUserConfigEdits()
 	defer unlock()
-	cfg := config.LoadForEdit(config.UserConfigPath())
+	cfg := config.LoadForEdit(c.userConfigPath())
 	if err := cfg.SetSkillEnabled(name, enabled); err != nil {
 		return err
 	}
-	return cfg.SaveTo(config.UserConfigPath())
+	return cfg.SaveTo(c.userConfigPath())
 }
 
 // CreateSkill writes a new skill file at the given scope and returns its
@@ -3596,7 +3601,7 @@ func (c *Controller) RemoveMCPServer(name string) (disconnected bool, err error)
 		return false, fmt.Errorf("no removable MCP server named %q", name)
 	}
 	_ = config.DefaultMCPActivationStore().ClearServer(entry, c.workspaceRoot)
-	removedState := reconcileRemovedMCPState(c.workspaceRoot, name)
+	removedState := reconcileRemovedMCPState(c.workspaceRoot, name, c.homeDir())
 	if c.capabilityRuntime != nil {
 		// Revoke before touching the shared Host so an overlapping resolver cannot
 		// reuse a sibling tab's still-connected client.

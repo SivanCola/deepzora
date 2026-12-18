@@ -14,7 +14,7 @@ type removedMCPState struct {
 	cleanupErr    error
 }
 
-func reconcileRemovedMCPState(workspace, name string) removedMCPState {
+func reconcileRemovedMCPState(workspace, name, home string) removedMCPState {
 	state := removedMCPState{}
 	nextCfg, err := config.LoadForRoot(workspace)
 	if err != nil {
@@ -32,7 +32,7 @@ func reconcileRemovedMCPState(workspace, name string) removedMCPState {
 		remainingResource = mcpdiag.HTTPMCPOAuthResource(state.fallback.Type, state.fallback.URL, mcpdiag.HasAuthConfig(state.fallback.Headers, state.fallback.Env, state.fallback.URL))
 	}
 	if _, err := plugin.ReconcileHTTPMCPOAuthAfterRemoval(plugin.Spec{
-		Name: name, StateDir: plugin.MCPStateDir(config.DeepzoraHomeDir(), workspace, name),
+		Name: name, StateDir: plugin.MCPStateDir(home, workspace, name),
 	}, remainingResource); err != nil {
 		state.cleanupErr = fmt.Errorf("reconcile OAuth state after removing MCP server %q: %w", name, err)
 	}

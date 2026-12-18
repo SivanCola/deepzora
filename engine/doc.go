@@ -1,6 +1,6 @@
-// Package engine is the public entry point for embedding the Deepzora engine.
+// Package engine is the public in-process Go SDK for embedding Deepzora.
 //
-// The importable SDK surface is introduced by the engine extraction work
-// packages and must not pull CLI, desktop host, embedded Web assets, or
-// optional-module implementations into its dependency graph.
+// It exposes Engine, Session, Task and Event types built only from standard
+// library and public-module types. The dependency graph intentionally excludes
+// the CLI, desktop host, embedded Web assets and optional feature modules.
 package engine

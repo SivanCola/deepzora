@@ -21,6 +21,12 @@ func (c *Controller) Approve(id string, allow, session, persist bool) {
 	_ = c.approveChecked(id, allow, session, persist)
 }
 
+// ApproveChecked is the error-reporting form of Approve used by embedded
+// hosts that need to distinguish a rejected decision from an accepted one.
+func (c *Controller) ApproveChecked(id string, allow, session, persist bool) error {
+	return c.approveChecked(id, allow, session, persist)
+}
+
 func (c *Controller) approveChecked(id string, allow, session, persist bool) error {
 	if allow && persist {
 		return fmt.Errorf("permanent approval is no longer supported; allow once or for this session")

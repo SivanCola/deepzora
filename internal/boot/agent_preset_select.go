@@ -59,7 +59,7 @@ func resolveAgentPreset(ctx context.Context, root string, opts Options, sink eve
 		}
 		id, recorded = agentpreset.NormalizeID(*opts.AgentPresetOverride), false
 	}
-	preset, err := agentpreset.Resolve(AgentPresetDirs(root), id)
+	preset, err := agentpreset.Resolve(opts.agentPresetDirs(root), id)
 	switch {
 	case err == nil:
 		return preset, nil

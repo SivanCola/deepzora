@@ -21,11 +21,15 @@ type AgentPresetList struct {
 var _ AgentPresets = (*Controller)(nil)
 
 func agentPresetDirs(root string) agentpreset.Dirs {
+	return agentPresetDirsForHome(root, config.DeepzoraHomeDir())
+}
+
+func agentPresetDirsForHome(root, home string) agentpreset.Dirs {
 	dirs := agentpreset.Dirs{}
 	if root != "" {
 		dirs.Project = filepath.Join(root, ".deepzora", "presets")
 	}
-	if home := config.DeepzoraHomeDir(); home != "" {
+	if home != "" {
 		dirs.User = filepath.Join(home, "presets")
 	}
 	return dirs
@@ -47,13 +51,20 @@ func (c *Controller) ListAgentPresets() (AgentPresetList, error) {
 	if c == nil {
 		return AgentPresetList{}, errors.New("agent preset controller is unavailable")
 	}
-	out, err := ListAgentPresetsForRoot(c.WorkspaceRoot())
+	presets, problems := agentpreset.List(c.agentPresetDirs(c.WorkspaceRoot()))
+	out := AgentPresetList{Presets: presets, Problems: []string{}, Current: agentpreset.DefaultID}
+	for _, problem := range problems {
+		out.Problems = append(out.Problems, problem.Error())
+	}
 	out.Current, out.Locked = agentpreset.NormalizeID(c.AgentPreset()), c.AgentPresetLocked()
-	return out, err
+	return out, nil
 }
 
 func agentPresetAuthoringDir(root, scope string) (string, agentpreset.Scope, error) {
-	dirs := agentPresetDirs(root)
+	return agentPresetAuthoringDirIn(agentPresetDirs(root), scope)
+}
+
+func agentPresetAuthoringDirIn(dirs agentpreset.Dirs, scope string) (string, agentpreset.Scope, error) {
 	switch agentpreset.Scope(scope) {
 	case agentpreset.ScopeUser:
 		return dirs.User, agentpreset.ScopeUser, nil
@@ -84,7 +95,16 @@ func (c *Controller) SaveAgentPreset(scope, id, content string) (agentpreset.Pre
 	if c == nil {
 		return agentpreset.Preset{}, errors.New("agent preset controller is unavailable")
 	}
-	return SaveAgentPresetForRoot(c.WorkspaceRoot(), scope, id, content)
+	dir, resolvedScope, err := agentPresetAuthoringDirIn(c.agentPresetDirs(c.WorkspaceRoot()), scope)
+	if err != nil {
+		return agentpreset.Preset{}, err
+	}
+	preset, err := agentpreset.Write(dir, id, content)
+	if err != nil {
+		return agentpreset.Preset{}, err
+	}
+	preset.Scope = resolvedScope
+	return preset, nil
 }
 
 // DeleteAgentPresetForRoot removes only the named scope's definition.
@@ -101,5 +121,9 @@ func (c *Controller) DeleteAgentPreset(scope, id string) error {
 	if c == nil {
 		return errors.New("agent preset controller is unavailable")
 	}
-	return DeleteAgentPresetForRoot(c.WorkspaceRoot(), scope, id)
+	dir, _, err := agentPresetAuthoringDirIn(c.agentPresetDirs(c.WorkspaceRoot()), scope)
+	if err != nil {
+		return err
+	}
+	return agentpreset.Remove(dir, id)
 }

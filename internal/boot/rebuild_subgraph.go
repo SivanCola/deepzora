@@ -31,7 +31,7 @@ func tryRebuildSubgraph(ctx context.Context, old *control.Controller, previous *
 		from = previous.Plan.Graph
 	}
 	graphStart := time.Now()
-	to, gerr := buildRuntimeGraph(config.DeepzoraHomeDir(), nil)
+	to, gerr := buildRuntimeGraph(opts.homeDir(), nil)
 	extension.DefaultLifecycleMetrics.ObserveGraphBuild(time.Since(graphStart))
 	if gerr != nil {
 		return nil, false, nil

@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/agent"
-	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/permission"
 	"github.com/SivanCola/deepzora/internal/sandbox"
@@ -51,7 +50,7 @@ func (c *Controller) CheckWriteAccess(ctx context.Context, req agent.WriteAccess
 	}
 	workDir := strings.TrimSpace(c.workspaceRoot)
 	home, _ := os.UserHomeDir()
-	stateRoot := config.MemoryUserDir()
+	stateRoot := c.stateDir()
 	abs, display, broadHome, err := sandbox.NormalizeWriteDirs(req.Declaration.Directories, workDir, home, stateRoot)
 	if err != nil {
 		return agent.WriteAccessDecision{Allow: false, Reason: err.Error()}, nil
@@ -370,7 +369,7 @@ func (c *Controller) resolveWriteAccess(pending pendingApproval, allow bool, sco
 		dirs = append([]string{}, pending.writeAccess.Directories...)
 		merge = pending.writeAccess.OrdinaryPermissionNeeded
 	}
-	stateRoot := config.MemoryUserDir()
+	stateRoot := c.stateDir()
 	verifiedDirs := make([]string, 0, len(dirs))
 	for _, dir := range dirs {
 		verified, err := sandbox.EnsureWriteDir(dir, stateRoot)

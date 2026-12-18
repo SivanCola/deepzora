@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/agent"
-	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/extension"
 	"github.com/SivanCola/deepzora/internal/provider"
@@ -105,7 +104,7 @@ func rebuildWithPrevious(ctx context.Context, old *control.Controller, previous 
 		opts.WorkspaceRepo = old.WorkspaceRepo()
 	}
 
-	home := config.DeepzoraHomeDir()
+	home := opts.homeDir()
 	// fromGraph must be the PREVIOUS generation's graph when available.
 	// Building "current disk" for both from and to collapses every plan to no-op.
 	var fromGraph *extension.DependencyGraph

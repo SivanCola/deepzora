@@ -16,6 +16,15 @@ func watchSkillsEnabled() bool {
 	return !strings.HasSuffix(strings.TrimSuffix(os.Args[0], ".exe"), ".test")
 }
 
+// watchSkillsEnabled lets one instance opt out of spawning the shared watcher
+// helper while legacy callers keep the process-argument default.
+func (opts Options) watchSkillsEnabled() bool {
+	if opts.DisableSkillWatch {
+		return false
+	}
+	return watchSkillsEnabled()
+}
+
 func newSkillWatchService(enabled bool, stderr io.Writer) *skillwatch.Service {
 	if !enabled {
 		return nil

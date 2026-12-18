@@ -1,0 +1,46 @@
+package config
+
+import "path/filepath"
+
+// InstancePaths isolates one embedded engine's persistent storage from the
+// process-wide ~/.deepzora locations. Hosts that embed the engine supply an
+// explicit root; all fields are absolute, cleaned paths derived from it.
+type InstancePaths struct {
+	Root            string
+	HomeDir         string
+	StateDir        string
+	CacheDir        string
+	SessionDir      string
+	StatsDir        string
+	MemoryDir       string
+	ArchiveDir      string
+	ConfigPath      string
+	CredentialsPath string
+}
+
+// NewInstancePaths derives an isolated layout under root. Reusing the same
+// root shares sessions and config exactly like sharing DEEPZORA_HOME, while
+// distinct roots never share files, credentials, caches or sessions.
+func NewInstancePaths(root string) *InstancePaths {
+	root = filepath.Clean(root)
+	return &InstancePaths{
+		Root:            root,
+		HomeDir:         root,
+		StateDir:        root,
+		CacheDir:        filepath.Join(root, "cache"),
+		SessionDir:      filepath.Join(root, "sessions"),
+		StatsDir:        filepath.Join(root, "stats"),
+		MemoryDir:       root,
+		ArchiveDir:      filepath.Join(root, "archive"),
+		ConfigPath:      filepath.Join(root, "config.toml"),
+		CredentialsPath: filepath.Join(root, ".env"),
+	}
+}
+
+// MissingReasoningWarnStateDir mirrors the global state dir under this layout.
+func (p *InstancePaths) MissingReasoningWarnStateDir() string {
+	if p == nil {
+		return ""
+	}
+	return filepath.Join(p.StateDir, "state")
+}

@@ -15,7 +15,7 @@ var projectMCPNoticesShown sync.Map
 
 // emitProjectMCPDecisionNotice tells the user which project-declared servers are
 // off pending their decision, with what each would run.
-func emitProjectMCPDecisionNotice(sink event.Sink, cfg *config.Config, root string) {
+func emitProjectMCPDecisionNotice(sink event.Sink, cfg *config.Config, root, home string) {
 	if sink == nil || cfg == nil {
 		return
 	}
@@ -25,7 +25,10 @@ func emitProjectMCPDecisionNotice(sink event.Sink, cfg *config.Config, root stri
 		if !d.AwaitsUser() {
 			continue
 		}
-		key := strings.Join([]string{config.DeepzoraHomeDir(), root, p.Name, d.Code(), config.MCPLaunchLine(p)}, "\x00")
+		if home == "" {
+			home = config.DeepzoraHomeDir()
+		}
+		key := strings.Join([]string{home, root, p.Name, d.Code(), config.MCPLaunchLine(p)}, "\x00")
 		if _, seen := projectMCPNoticesShown.LoadOrStore(key, true); seen {
 			continue
 		}

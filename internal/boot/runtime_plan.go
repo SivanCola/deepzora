@@ -204,7 +204,7 @@ func planForPreflight(opts Options, toGen uint64) *extension.RuntimePlan {
 	if opts.Extensions == nil && opts.Graph == nil {
 		return nil
 	}
-	toGraph, err := buildRuntimeGraph(config.DeepzoraHomeDir(), nil)
+	toGraph, err := buildRuntimeGraph(opts.homeDir(), nil)
 	if err != nil {
 		return nil
 	}
@@ -220,11 +220,14 @@ func planForPreflight(opts Options, toGen uint64) *extension.RuntimePlan {
 
 // finalizeBuildResult attaches the cold-start RuntimePlan and status, then
 // publishes the generation so stale traffic from prior runtimes is dropped.
-func finalizeBuildResult(res *BuildResult, publish bool) *BuildResult {
+func finalizeBuildResult(res *BuildResult, publish bool, home string) *BuildResult {
 	if res == nil {
 		return nil
 	}
-	if graph, err := buildRuntimeGraph(config.DeepzoraHomeDir(), nil); err == nil {
+	if home == "" {
+		home = config.DeepzoraHomeDir()
+	}
+	if graph, err := buildRuntimeGraph(home, nil); err == nil {
 		attachPlanAndStatus(res, nil, graph, 0, nil)
 	}
 	if publish {

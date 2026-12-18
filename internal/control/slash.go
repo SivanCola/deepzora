@@ -464,7 +464,7 @@ func (c *Controller) managementNotice(trimmed string) bool {
 		}
 		switch sub {
 		case "", "list", "ls":
-			text, err := pluginpkg.InstalledListText(config.DeepzoraHomeDir())
+			text, err := pluginpkg.InstalledListText(c.homeDir())
 			if err != nil {
 				c.notice("plugins: " + err.Error())
 			} else {
@@ -475,7 +475,7 @@ func (c *Controller) managementNotice(trimmed string) bool {
 				c.notice("usage: /plugins show <name>")
 				return true
 			}
-			text, err := pluginpkg.InstalledShowText(config.DeepzoraHomeDir(), fields[2])
+			text, err := pluginpkg.InstalledShowText(c.homeDir(), fields[2])
 			if err != nil {
 				c.notice("plugins: " + err.Error())
 			} else {
