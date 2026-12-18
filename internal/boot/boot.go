@@ -115,6 +115,10 @@ type Options struct {
 	// engine instance. Non-nil with an empty Enabled list disables all built-in
 	// tools explicitly; non-built-in tools (MCP, plugins, modules) are separate.
 	BuiltinTools *BuiltinToolSelection
+	// ToolCatalog supplies the built-in tool templates for this engine instance.
+	// Nil uses the process-wide default catalog. Hosts can pass a cloned catalog
+	// with instance-specific tool removals/additions.
+	ToolCatalog *tool.Catalog
 	// TeamSeat is supplied only by the local Desktop Team host.
 	TeamSeat        control.TeamSeat
 	BackgroundScope *jobs.SessionBackgroundScope
@@ -742,7 +746,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	sessionTemp, persistentShell := sessionManagers(opts)
 	// Register the full built-in inventory for use_capability dispatch. The
 	// provider-visible surface is narrowed later via SetProviderVisibleTools.
-	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt, secretPolicy, opts.LookupEnv)
+	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt, secretPolicy, opts.LookupEnv, opts.ToolCatalog)
 	bindTeamSecretEnvironment(reg, opts.TeamSeat)
 	if !moduleSelection.CodingEnabled() {
 		for _, name := range []string{"code_index", "delete_symbol"} {
@@ -2255,12 +2259,15 @@ func subagentEffectiveIdentity(cfg *config.Config, resolver provider.Resolver, b
 // and makes bash warn when a command references them. managedConfig names the
 // Deepzora-owned config files writable outside writeRoots after a fresh
 // per-write human approval.
-func addBuiltins(reg *tool.Registry, enabled []string, explicitEmpty bool, writeRoots []string, writeRootSet *sandbox.WritableRootSet, bashSpec sandbox.Spec, bashTimeout time.Duration, searchSpec builtin.SearchSpec, stderr io.Writer, workDir string, proxySpec netclient.ProxySpec, forbidReadRoots []string, readPathResolver *builtin.PathResolver, sessionGuard builtin.SessionDataGuard, managedConfig builtin.ManagedConfigPaths, overlay builtin.FileOverlay, terminal builtin.TerminalRunner, sessionTemp *sessiontemp.Manager, fileWriteReceipt func(path string, hadPrior bool, prior []byte), secretPolicy *secrets.Policy, lookupEnv func(string) string) {
+func addBuiltins(reg *tool.Registry, enabled []string, explicitEmpty bool, writeRoots []string, writeRootSet *sandbox.WritableRootSet, bashSpec sandbox.Spec, bashTimeout time.Duration, searchSpec builtin.SearchSpec, stderr io.Writer, workDir string, proxySpec netclient.ProxySpec, forbidReadRoots []string, readPathResolver *builtin.PathResolver, sessionGuard builtin.SessionDataGuard, managedConfig builtin.ManagedConfigPaths, overlay builtin.FileOverlay, terminal builtin.TerminalRunner, sessionTemp *sessiontemp.Manager, fileWriteReceipt func(path string, hadPrior bool, prior []byte), secretPolicy *secrets.Policy, lookupEnv func(string) string, catalog *tool.Catalog) {
+	if catalog == nil {
+		catalog = tool.DefaultCatalog()
+	}
 	// If a workspace directory is set, use workspace-bound tools that resolve
 	// paths relative to that directory. Otherwise fall back to the process-cwd
 	// compile-time builtins.
 	if workDir != "" {
-		ws := builtin.Workspace{ExplicitEmpty: explicitEmpty && len(enabled) == 0, Dir: workDir, WriteRoots: writeRoots, WriteRootSet: writeRootSet, ForbidReadRoots: forbidReadRoots, Bash: bashSpec, BashTimeout: bashTimeout, Search: searchSpec, ProxySpec: proxySpec, ReadPaths: readPathResolver, SessionGuard: sessionGuard, ManagedConfig: managedConfig, FileOverlay: overlay, Terminal: terminal, SessionTemp: sessionTemp, FileWriteReceipt: fileWriteReceipt, Secrets: secretPolicy, LookupEnv: lookupEnv}
+		ws := builtin.Workspace{ExplicitEmpty: explicitEmpty && len(enabled) == 0, Dir: workDir, WriteRoots: writeRoots, WriteRootSet: writeRootSet, ForbidReadRoots: forbidReadRoots, Bash: bashSpec, BashTimeout: bashTimeout, Search: searchSpec, ProxySpec: proxySpec, ReadPaths: readPathResolver, SessionGuard: sessionGuard, ManagedConfig: managedConfig, FileOverlay: overlay, Terminal: terminal, SessionTemp: sessionTemp, FileWriteReceipt: fileWriteReceipt, Secrets: secretPolicy, LookupEnv: lookupEnv, Catalog: catalog}
 		for _, t := range ws.Tools(enabled...) {
 			reg.Add(t)
 		}
@@ -2268,13 +2275,13 @@ func addBuiltins(reg *tool.Registry, enabled []string, explicitEmpty bool, write
 	}
 
 	if len(enabled) == 0 && !explicitEmpty {
-		for _, t := range tool.Builtins() {
+		for _, t := range catalog.Builtins() {
 			reg.Add(t)
 		}
 	} else {
 		for _, name := range enabled {
 			name = canonicalBuiltinName(name)
-			if t, ok := tool.LookupBuiltin(name); ok {
+			if t, ok := catalog.Lookup(name); ok {
 				reg.Add(t)
 			} else {
 				fmt.Fprintf(stderr, "warning: unknown built-in tool %q\n", name)

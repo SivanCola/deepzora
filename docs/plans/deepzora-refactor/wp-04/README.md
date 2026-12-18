@@ -72,7 +72,7 @@
 - `internal/provider` 新增 `Registry` 类型（并发安全 `Register`/`New`/`Kinds`/`Clone`）与 `DefaultRegistry()`；包级 `Register`/`New`/`Kinds` 委托默认注册表保持兼容。
 - `boot.Options.ProviderRegistry` 注入实例注册表；`LocalProviderResolver`、`addWebSearch` 与 `AuxiliaryProviderRequest.Registry` 均通过实例注册表创建 provider，缺省保持默认注册表。
 - 测试：`TestInstanceRegistriesAreIsolated`（provider）与 `TestLocalProviderResolverUsesInstanceFactoryRegistry`（boot，同一 kind 在两个实例分别解析为 A/B 且不泄漏到默认注册表）通过。
-- 工具内置 `tool.Builtins` 仍是静态默认目录，但实际工具实例与准入注册表已按控制器实例独立创建；尚未为工具默认目录增加按实例注入接口。
+- 工具内置目录也已实例化：`internal/tool` 新增并发安全 `Catalog`（`Register`/`Remove`/`Lookup`/`Builtins`/`Clone`）与 `DefaultCatalog()`，包级 `RegisterBuiltin`/`Builtins`/`LookupBuiltin` 委托默认目录保持兼容；`builtin.Workspace.Catalog` 与 `boot.Options.ToolCatalog` 支持按实例传入克隆目录（可移除/新增模板而不影响其他实例）。测试：`TestCatalogCloneRemoveIsIsolated`（tool）与 `TestBuildToolCatalogIsInstanceScoped`（boot：实例目录移除 `read_file` 后 provider 请求不再包含它，默认目录仍保留）通过。
 
 ## 尚未完成（WP-04 验收前）
 

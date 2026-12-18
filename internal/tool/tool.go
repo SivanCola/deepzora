@@ -254,39 +254,107 @@ func HasNonDestructiveMCPExecutionIntent(ctx context.Context) bool {
 	return intent
 }
 
-// process-global built-in set (populated by builtin subpackage init)
-
-var builtins = map[string]Tool{}
-
-// RegisterBuiltin registers a compile-time built-in tool. Intended for init().
-// It panics on a duplicate name, which is a compile-time wiring mistake.
-func RegisterBuiltin(t Tool) {
-	name := t.Name()
-	if _, dup := builtins[name]; dup {
-		panic("tool: duplicate built-in " + name)
-	}
-	builtins[name] = t
+// Catalog is an instance-scoped built-in tool catalog. Hosts can clone the
+// default catalog to remove or add templates for one engine without changing
+// another engine's tool surface. The package-level helpers delegate to
+// DefaultCatalog for compatibility with builtin subpackage init() wiring.
+type Catalog struct {
+	mu    sync.RWMutex
+	tools map[string]Tool
 }
 
-// Builtins returns all registered built-in tools, sorted by name.
-func Builtins() []Tool {
-	names := make([]string, 0, len(builtins))
-	for n := range builtins {
+// NewCatalog returns an empty tool catalog.
+func NewCatalog() *Catalog { return &Catalog{tools: map[string]Tool{}} }
+
+// DefaultCatalog returns the process-wide compatibility catalog populated by
+// builtin subpackage init(). Call Clone to derive an independent instance.
+func DefaultCatalog() *Catalog { return defaultCatalog }
+
+// Clone returns an independent copy of this catalog.
+func (c *Catalog) Clone() *Catalog {
+	out := NewCatalog()
+	if c == nil {
+		return out
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	for name, t := range c.tools {
+		out.tools[name] = t
+	}
+	return out
+}
+
+// Register adds a tool template under its name. It panics on a duplicate,
+// which is a compile-time wiring mistake.
+func (c *Catalog) Register(t Tool) {
+	if c == nil {
+		panic("tool: nil catalog")
+	}
+	name := t.Name()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, dup := c.tools[name]; dup {
+		panic("tool: duplicate built-in " + name)
+	}
+	c.tools[name] = t
+}
+
+// Remove deletes a tool template from this catalog and reports whether it
+// existed. Cloned catalogs let one instance drop a built-in without touching
+// the default catalog.
+func (c *Catalog) Remove(name string) bool {
+	if c == nil {
+		return false
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, ok := c.tools[name]; !ok {
+		return false
+	}
+	delete(c.tools, name)
+	return true
+}
+
+// Builtins returns all registered tools, sorted by name.
+func (c *Catalog) Builtins() []Tool {
+	if c == nil {
+		return defaultCatalog.Builtins()
+	}
+	c.mu.RLock()
+	names := make([]string, 0, len(c.tools))
+	for n := range c.tools {
 		names = append(names, n)
 	}
 	sort.Strings(names)
 	out := make([]Tool, 0, len(names))
 	for _, n := range names {
-		out = append(out, builtins[n])
+		out = append(out, c.tools[n])
 	}
+	c.mu.RUnlock()
 	return out
 }
 
-// LookupBuiltin returns a registered built-in by name.
-func LookupBuiltin(name string) (Tool, bool) {
-	t, ok := builtins[name]
+// Lookup returns a registered tool by name.
+func (c *Catalog) Lookup(name string) (Tool, bool) {
+	if c == nil {
+		return defaultCatalog.Lookup(name)
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	t, ok := c.tools[name]
 	return t, ok
 }
+
+var defaultCatalog = NewCatalog()
+
+// RegisterBuiltin registers a compile-time built-in in the default catalog.
+func RegisterBuiltin(t Tool) { defaultCatalog.Register(t) }
+
+// Builtins returns all tools in the default catalog, sorted by name.
+func Builtins() []Tool { return defaultCatalog.Builtins() }
+
+// LookupBuiltin returns a tool from the default catalog by name.
+func LookupBuiltin(name string) (Tool, bool) { return defaultCatalog.Lookup(name) }
 
 // per-run registry instance
 

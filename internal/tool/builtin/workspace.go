@@ -68,6 +68,9 @@ type Workspace struct {
 	// LookupEnv overrides process environment reads (currently SHELL used by
 	// login-shell discovery). Nil reads the process environment.
 	LookupEnv func(string) string
+	// Catalog supplies the built-in tool templates for this workspace. Nil uses
+	// the process-wide default catalog; hosts can pass a cloned instance catalog.
+	Catalog *tool.Catalog
 }
 
 // Tools returns the built-in tools bound to the workspace, ready to Add to a
@@ -112,7 +115,11 @@ func (w Workspace) Tools(enabled ...string) []tool.Tool {
 		"grep":           grepTool{workDir: w.Dir, paths: w.ReadPaths, rg: w.Search.RgPath, forbidRoots: forbidRoots, sb: w.Bash, sessionTemp: w.SessionTemp, overlay: w.FileOverlay, secretPolicy: w.Secrets},
 		"web_fetch":      webFetch{proxySpec: w.ProxySpec},
 	}
-	all := tool.Builtins()
+	catalog := w.Catalog
+	if catalog == nil {
+		catalog = tool.DefaultCatalog()
+	}
+	all := catalog.Builtins()
 	if len(enabled) == 0 {
 		for i, t := range all {
 			if bound, ok := overrides[t.Name()]; ok {
