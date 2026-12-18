@@ -79,6 +79,8 @@ fn header(t: tok::Theme, dark: bool) -> El {
 }
 
 pub fn view(state: &State, cx: &mut Cx<State>) -> El {
+    // Make Enter activate a focused button (keyboard path alongside pointer presses).
+    cx.press_on_return();
     let dark = cx.system_dark();
     let t = tok::theme(dark);
     let k = Kit::neutral(dark);
@@ -162,7 +164,7 @@ pub fn wasm_start() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rune::{Env, Runtime};
+    use rune::{Env, Key, KeyEvent, Mods, Runtime};
 
     fn runtime_with(state: State) -> Runtime<State> {
         let mut rt = Runtime::new(
@@ -193,6 +195,55 @@ mod tests {
         assert!(after.len() > before);
         assert!(after.contains(STREAM_CHUNK));
         assert!(after.contains("| 项目 | 状态 | 说明 |"), "markdown table source stays intact");
+    }
+
+    #[test]
+    fn copy_button_writes_last_message_to_clipboard() {
+        let mut rt = runtime();
+        let board = rune::clipboard::memory();
+        rt.use_clipboard(&board);
+        let (x, y) = rt.find("copy-last").expect("copy button is present");
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 60.0);
+        let copied = board.content().expect("clipboard has content");
+        assert_eq!(copied.text(), rt.state.messages.last().unwrap().as_str());
+        assert!(copied.text().contains("| 项目 | 状态 | 说明 |"));
+    }
+
+    #[test]
+    fn focused_stream_button_activates_from_keyboard() {
+        let mut rt = runtime();
+        rt.update(|_, tx| tx.focus("stream-next", true));
+        rt.frame(1.0 / 60.0);
+        rt.key(KeyEvent { key: Key::Enter, mods: Mods::default() });
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.streamed, 1, "Enter activates the focused button");
+    }
+
+    #[test]
+    fn accessibility_tree_exposes_chinese_labels_and_table_text() {
+        let mut rt = runtime();
+        rt.frame(1.0 / 60.0);
+        let tree = rt.accessibility_json().to_string();
+        for needle in ["Deepzora · 通用助手", "复制最后一条", "追加流式片段", "项目", "状态", "说明", "两份会议记录"] {
+            assert!(tree.contains(needle), "a11y tree is missing {needle:?}: {tree:.400}");
+        }
+    }
+
+    #[test]
+    fn many_stream_chunks_keep_appending_to_last_message() {
+        let mut rt = runtime();
+        let before = rt.state.messages.last().unwrap().len();
+        for _ in 0..40 {
+            rt.update(append_stream_chunk);
+        }
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.streamed, 40);
+        let last = rt.state.messages.last().unwrap();
+        assert_eq!(last.matches(STREAM_CHUNK).count(), 40);
+        assert!(last.len() > before + STREAM_CHUNK.len() * 40);
+        assert!(last.starts_with("## 会议记录摘要"));
     }
 
     #[test]

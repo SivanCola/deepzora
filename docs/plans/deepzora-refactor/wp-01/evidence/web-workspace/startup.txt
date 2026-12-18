@@ -1,0 +1,42 @@
+Skip to composer
+New session
+Recent
+Pending
+PROJECTS
+workspace
+New session
+just now
+just now
+Team
+Manage team
+Command palette
+Trash
+Scheduled Tasks
+Bot Channels
+Settings
+New session
+workspace
+A coding agent
+Describe a task, or ask anything.
+/
+commands
+@
+reference files
+⏎
+send
+Explain this codebase's architecture
+Summarize the recent git changes
+Where is the agent run loop, and what does it do?
+Find and fix a bug in this project
+What shall we work on today?
+workspace
+main
+›
+Workspace access
+test
+main
+Session stats
+Deepzora
+Put your ideas in motion.
+Preparing your workspace
+Press Esc to skip

@@ -33,7 +33,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 
 | 验证 | 命令 | 结果 |
 | --- | --- | --- |
-| 原生构建与单元测试 | `cd desktop-rust && cargo test -p deepzora-ui-probe` | **通过**：首次编译 2 分 34 秒；2 个测试通过（流式追加片段后仍保留 Markdown 表格源码；发送按钮追加草稿并清空输入框） |
+| 原生构建与单元测试 | `cd desktop-rust && cargo test -p deepzora-ui-probe` | **通过**：首次编译 2 分 34 秒；**6 个测试通过**——流式追加保留 Markdown 表格源码；发送按钮追加草稿并清空输入框；复制按钮把最后一条消息写入内存剪贴板；聚焦按钮后 Enter 触发流式追加（视图启用 `cx.press_on_return()`）；无障碍树包含中文按钮/角色标签与表格文本；连续 40 次流式追加全部保留在最后一条消息 |
 | 原生首屏渲染 | `cargo run -p deepzora-ui-probe -- --snap ../docs/plans/deepzora-refactor/wp-02/native-first-screen.png` | **通过**：headless 快照 [native-first-screen.png](native-first-screen.png)（1440×1520，2x，暗色主题）。可见中文标题/消息、Markdown 标题/列表/三列表格、输入框占位符与按钮。探针日志：gpu init 327.9 ms，首帧 358.42 ms（仅单帧探针数据，不作为性能验收） |
 | WASM 编译 | `cd desktop-rust && PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --dev --out ../docs/plans/deepzora-refactor/wp-02/web` | **通过**：`--dev` 构建耗时约 2 分 40 秒，产出静态目录（含 `index.html`、`app.js`、`app_bg.wasm`、字体、`snippets/`、`spell.*.wasm`） |
 | 浏览器加载 | 本地 `python3 -m http.server 8137` + Playwright 无头 Chromium（720×760，2x） | **通过（仅 Chromium 软件回退）**：HTTP 200；创建 `canvas[data-rune-canvas]` 与 CPU 画布；无 `pageerror`；控制台警告 WebGPU 适配器不可用后回退 CPU 渲染；无障碍镜像文本包含全部中文与表格内容。截图 [web-runtime.png](web-runtime.png)（浅色主题） |
@@ -44,18 +44,25 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 
 | 文件 | 大小 | SHA-256 |
 | --- | ---: | --- |
-| `app_bg.wasm` | 46,115,777 字节 | `9d0e6b73d3ef2a7bba29448223a8574ddea9acae69f3fcc6740a2197fccc0e85` |
+| `app_bg.wasm` | 46,115,865 字节 | `fcbbf266eee5715096de67725194c1684e4b38899c609ce49bfcab709920315c` |
 | `app.js` | 132,947 字节 | `844dcbca919493e45547832f8d4eccb1443586b94abfd36b8cc1843e1ff7bb95` |
 | 整个输出目录 | 约 46 MiB | — |
 
 `--dev` 为未优化调试构建，尺寸不代表发布体积；WP-02 验收前需补 `--size` / 发布构建与 gzip/Brotli 记录。
 
+## 已补验的交互（更新于 2026-12-18 第二轮）
+
+- 复制按钮：`Runtime::use_clipboard(&rune::clipboard::memory())` 下点击 `copy-last`，断言剪贴板文本等于最后一条 Markdown 源（保留表格源码）。
+- 键盘激活：`tx.focus("stream-next")` 后发送 `Key::Enter` 触发流式追加；视图声明 `cx.press_on_return()`，否则普通 `on_press` 按钮不会响应 Enter（这是迁移时必须保留的交互约定）。
+- 无障碍树：`Runtime::accessibility_json()` 包含“Deepzora · 通用助手”“复制最后一条”“追加流式片段”“项目”“状态”“说明”“两份会议记录”等中文标签与表格文本。
+- 连续追加：40 次流式追加均落入最后一条消息且保留原始 Markdown 表头；WASM 重建后在无头 Chromium 中再次加载通过（6 秒增量构建）。
+
 ## 未验证 / 尚未完成（WP-02 验收前必须补齐）
 
 1. **中文输入法组合（IME）**：仅验证中文文本渲染与输入框存在，尚未用真实输入法验证组合过程、候选词定位与提交。
-2. **长文本复制**：Markdown 表格与跨块选区复制、剪贴板权限、复制按钮的 `tx.copy` 未实际触发断言。
-3. **键盘导航与无障碍读屏**：仅观察到浏览器无障碍镜像包含正确中文文本；未用 VoiceOver/NVDA 实测焦点顺序、读屏语义与激活操作。
-4. **连续流式追加与性能**：只验证一次片段追加与源码保持；未测长会话滚动、边缘跟随、虚拟化、P95 输入/滚动延迟。
+2. **跨块选区复制与系统剪贴板**：按钮复制与内存剪贴板已验证；Markdown 表格跨块拖选复制、浏览器/系统剪贴板权限与 HTML 复本未验证。
+3. **真实焦点顺序与读屏**：无障碍树文本与程序化聚焦 + Enter 激活已验证；未用真实 Tab 键遍历焦点顺序，也未用 VoiceOver/NVDA 实测读屏。
+4. **长会话滚动与性能**：40 次追加只验证数据保持与首屏布局；未测长会话滚动、边缘跟随、虚拟化、P95 输入/滚动延迟。
 5. **独立窗口 / 自定义面板**：内嵌网页面板的焦点、崩溃回收与用户接管尚未验证；探针未覆盖。
 6. **跨平台**：仅在 macOS ARM64 上原生构建与截图；Windows、Linux 原生构建/运行未验证。Web 仅验证无头 Chromium；Safari、Firefox、Edge 与真实 GPU/WebGL2 路径未验证。
 7. **发布构建与许可证归档**：未跑 `--size` / `--dual-gpu` / 发布包体积；未整理 Rune 及其传递依赖的许可证清单。Rune 上游不接受 PR，仅 issue 驱动。

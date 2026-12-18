@@ -5,7 +5,7 @@
 ## 基线与核对结果
 
 - 基线提交：`4cee6b17869e9744ac3f38335ef57391b702284d`（当前 `origin/main` 顶端，2026-12-15）。
-- 与正式版差异：本地最高发布标签为 `desktop-v0.0.15`（`1473f76e2`），基线在其后 12 个提交；`release-notes/releases.json` 已列出 0.0.16（日期 2026-12-15），但本地没有 `v0.0.16` 标签。正式版发布状态需用远端标签或发布记录再核实。
+- 与正式版差异（已核实）：`git ls-remote --tags origin` 显示 `v0.0.16` / `desktop-v0.0.16` / `npm-v0.0.16` 均指向 `6255cb938`，本地已补取标签。基线 `4cee6b178` 比正式版 0.0.16 多 1 个提交（`feat(website): showcase AI team reviews…`，#227），差异为 10 个文件、+633/−378，集中在 `website/`；运行时代码与桌面合同无差异。
 - 盘点工具校验：`go run ./tools/desktopinventory -check` 通过，输出 `desktop inventory current: 668 entries`。
 
 ### 盘点数量（与方案文字核对）
@@ -54,9 +54,9 @@
 
 见 [command-traces.md](command-traces.md)：7 条样例分别落在 general / coding / team / bot-channels / scheduler / platform-adapter，用于验证归属建议与真实调用链一致。
 
-## 场景集
+## 场景集与首轮证据
 
-见 [scenarios.md](scenarios.md)：8 个脱敏本地场景及统一记录格式。当前全部为“已定义、未录制”；WP-01 验收前需产出至少一轮 CLI / Web / ACP / Electron 的对照证据。
+见 [scenarios.md](scenarios.md)：8 个脱敏本地场景及统一记录格式。首轮已用正式 CLI + 本地流式模型夹具录制 Web 工作区场景，7 项断言全部通过（含流式中途重载、审批前不写入、批准后真实改文件、重启后恢复且不重放提交），证据在 [evidence/web-workspace](evidence/web-workspace)，说明见 [evidence/README.md](evidence/README.md)。S4 的拒绝/取消、S1、S2 分页、S3、S5–S8 及 CLI/ACP/Electron 对照仍待录制。
 
 ## 复现命令
 
@@ -70,6 +70,6 @@ python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
 ## 尚未完成（进入验收前必须补齐）
 
 1. 人工复核 CSV 中全部 668 行的归属，填写 failure_behavior、test_reference、最终负责人，并处理规则误分（尤其 browser、legacy-migration、platform-adapter）。
-2. 核实正式版 0.0.16 与基线的实际差异（标签/发布记录）。
-3. 实现场景夹具并录制第一轮证据；对比 CLI / Web / ACP / Electron 的流式事件、文件结果、请求次数与会话恢复。
+2. ~~核实正式版 0.0.16 与基线的实际差异~~（已完成：见上）。
+3. 继续实现场景夹具并补录 S4 拒绝/取消、S1、S2 分页、S3、S5–S8；对比 CLI / Web / ACP / Electron 的流式事件、文件结果、请求次数与会话恢复。
 4. 补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单（盘点 JSON 已列事件/持久化/壳文件，但反向请求与后台任务仍需细表）。
