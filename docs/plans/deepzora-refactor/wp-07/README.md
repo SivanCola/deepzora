@@ -20,7 +20,7 @@
 ## 验证结果（2026-12-18，macOS arm64）
 
 - Go：`go test ./internal/acp ./internal/acpcommand ./engine -count=1` 通过；`go test ./internal/cli -count=1` 通过；`go build ./...` 通过。
-- 非 Go 宿主：`python3 docs/plans/deepzora-refactor/wp-07/host_example/acp_host.py --binary /tmp/wp07/deepzora-engine --evidence docs/plans/deepzora-refactor/wp-07/evidence/acp-host` 通过，39 项检查全部为 true（commit `7e16137ec`）。
+- 非 Go 宿主：`python3 docs/plans/deepzora-refactor/wp-07/host_example/acp_host.py --binary /tmp/wp07/deepzora-engine --evidence docs/plans/deepzora-refactor/wp-07/evidence/acp-host` 通过，39 项检查全部为 true（commit `e093181c4`，Makefile `verify-wp07-acp-host`）。
   - 与 WP-06 相同任务：读取 `docs/guide.md`，审批允许后写入 `summary.md`，内容与 WP-06 一致（`# Summary\n\nOrganized docs.\n`，SHA-256 `0bb9b120...`）。
   - 审批：允许写入一次；拒绝请求不产生 `denied.md`；共观察 3 次 `session/request_permission`（允许摘要、拒绝、重复请求）。
   - 取消：流式输出后发送 `session/cancel`，`stopReason=cancelled`，取消后可继续提交并获得正常回答。
