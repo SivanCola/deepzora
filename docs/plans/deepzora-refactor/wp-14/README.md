@@ -21,9 +21,9 @@
   - 第二页面接管后控制台断开并提示单页控制；旧页面刷新从 cookie + sessionStorage 重连并反向接管第二页面；错误 token 在建立 socket 前被拒绝；停服显示可重载断线；同 home/工作区重启后重新认证并恢复连接，两次 CLI 均退出 0。
   - 证据：[evidence/service-web/result.json](evidence/service-web/result.json)、[ws-frames.json](evidence/service-web/ws-frames.json)、[service.log](evidence/service-web/service.log)、截图 `connected.png` / `history.png` / `live-turn.png` / `approval.png` / `deny.png` / `session-approval.png` / `stop.png` / `failure.png` / `diff.png` / `settings.png` / `settings-theme.png` / `settings-approval.png` / `settings-model.png` / `settings-model-cycle.png` / `terminal.png` / `terminal-pty.png` / `takeover.png` / `rejected-token.png` / `service-stopped.png` / `service-restarted.png`。
 - 说明：本轮 `connected.png` 等服务快照已包含真实工作区摘要、会话条目与种子轮次的 prompt/reply；`ws-frames.json` 记录 `Version`、`GetWorkspaceSnapshot`、`ListSessions`、`ReadSessionHistory`、`GetRuntimeStateSnapshot`、`SubmitToTabWithID`、`ResolvePromptForTab`、`CancelSessionForTab`、`WorkspaceChanges`、`WorkspaceChangeDetail`、`Settings`、`TerminalWorkspaceForTab`、`RunShellForTab`、`CreateTerminalForTab`、`WriteTerminalForTab`、`TerminalOutputForTab`、`CloseTerminalForTab` 请求与响应/事件。
-- 静态 `scripts/verify-wp14-workbench-web.py` 保持 11 项断言通过：HTTP 200、`canvas[data-rune-canvas]` 可见、无 `pageerror`、标题 `Deepzora Workbench`、无障碍镜像文本包含主标签、`go list -deps` 证明 `engine`、`cmd/deepzora-engine`、`desktop/cmd/desktop` 均不包含 `desktop/frontend` 包（仅过渡期 `cmd/deepzora` 为 Web 入口携带旧 React 嵌入）、离线资源完整性（`assets.json` 26 个文件逐一校验大小/SHA-256，`index.html` 仅引用相对 `./app.js`/`./app_bg.wasm` 且无外部 URL）、MIME（`text/html`/`text/javascript`/`application/wasm`），以及禁用 WebGL/GPU 时仍完成 CPU 回退加载。测试静态服务器已提高 listen backlog 避免模块并发加载被 reset。
+- 静态 `scripts/verify-wp14-workbench-web.py` 保持 12 项断言通过：HTTP 200、`canvas[data-rune-canvas]` 可见、无 `pageerror`、标题 `Deepzora Workbench`、无障碍镜像文本包含主标签、`go list -deps` 证明 `engine`、`cmd/deepzora-engine`、`desktop/cmd/desktop` 均不包含 `desktop/frontend` 包（仅过渡期 `cmd/deepzora` 为 Web 入口携带旧 React 嵌入）、离线资源完整性（`assets.json` 26 个文件逐一校验大小/SHA-256，`index.html` 仅引用相对 `./app.js`/`./app_bg.wasm` 且无外部 URL）、MIME（`text/html`/`text/javascript`/`application/wasm`）、大文件加载（`index.html`/`app.js`/`app_bg.wasm` 的 HTTP 响应字节与本地文件及 `Content-Length` 一致，WASM 19,221,322 字节，浏览器资源条目 `decodedBodySize` 等于完整 WASM 大小），以及禁用 WebGL/GPU 时仍完成 CPU 回退加载。测试静态服务器已提高 listen backlog 避免模块并发加载被 reset。
 - 证据：[evidence/web-build.json](evidence/web-build.json)、[evidence/web-smoke/result.json](evidence/web-smoke/result.json)、截图 [evidence/web-runtime.png](evidence/web-runtime.png)。
-- 跨引擎证据：Chromium 148 为 [evidence/service-web/result.json](evidence/service-web/result.json)，Google Chrome 159 为 [evidence/service-web-chrome/result.json](evidence/service-web-chrome/result.json)，Microsoft Edge 159 为 [evidence/service-web-edge/result.json](evidence/service-web-edge/result.json)，Playwright WebKit 26.4 为 [evidence/service-web-webkit/result.json](evidence/service-web-webkit/result.json)（各含 `ws-frames.json`、`service.log` 与截图）。同一脚本通过 `--browser chromium|chrome|msedge|webkit` 运行同一 32 项流程。
+- 跨引擎证据：Chromium 148 为 [evidence/service-web/result.json](evidence/service-web/result.json)，Google Chrome 159 为 [evidence/service-web-chrome/result.json](evidence/service-web-chrome/result.json)，Microsoft Edge 159 为 [evidence/service-web-edge/result.json](evidence/service-web-edge/result.json)，Playwright WebKit 26.4 为 [evidence/service-web-webkit/result.json](evidence/service-web-webkit/result.json)（各含 `ws-frames.json`、`service.log` 与截图）。同一脚本通过 `--browser chromium|chrome|msedge|webkit` 运行同一 35 项流程。
 
 ## 尚未完成（WP-14 验收前）
 
@@ -31,7 +31,7 @@
 - WP-13 原生桌面主流程验收完成后再正式展开最终切换。
 - WASM、加载器、字体与资源清单纳入 GoReleaser、npm、候选构建脚本和 CI，并校验 MIME/离线/能力探测/大文件加载。
 - 确保 SDK、精简引擎和桌面服务不因 Web 构建附带第二份界面（当前 Go 依赖门禁已验证，发布产物仍需验收）。
-- 正式 CLI 无 Node/Electron 运行、Firefox（本机沙箱启动受限未验证）与真实 Safari 应用、输入法/读屏/焦点/无硬件加速/大文件加载和错版握手浏览器实测（Chromium、Chrome 159、Edge 159 与 Playwright WebKit 26.4 引擎流程已通过）。
+- 正式 CLI 无 Node/Electron 运行、Firefox（本机沙箱启动受限未验证）与真实 Safari 应用、输入法/读屏/焦点/无硬件加速和错版握手浏览器实测（Chromium、Chrome 159、Edge 159 与 Playwright WebKit 26.4 引擎流程已通过；大文件 WASM 传输与解码由静态 smoke 12 项及四引擎真实服务运行覆盖）。
 
 ## 复现命令
 

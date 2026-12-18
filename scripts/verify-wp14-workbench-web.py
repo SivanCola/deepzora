@@ -87,11 +87,25 @@ def main() -> int:
             asset_headers = {}
             for name in ("index.html", "app.js", "app_bg.wasm"):
                 res = page.request.get(f"http://127.0.0.1:{port}/{name}")
+                body = res.body()
                 asset_headers[name] = {
                     "status": res.status,
                     "contentType": res.headers.get("content-type", ""),
+                    "bytes": len(body),
+                    "contentLength": res.headers.get("content-length", ""),
+                    "expectedBytes": (dist / name).stat().st_size,
                 }
             data["assetHeaders"] = asset_headers
+            wasm_resources = page.evaluate(
+                """() => performance.getEntriesByType('resource')
+                    .filter(entry => entry.name.includes('app_bg.wasm'))
+                    .map(entry => ({
+                        name: entry.name,
+                        transferSize: entry.transferSize,
+                        decodedBodySize: entry.decodedBodySize
+                    }))"""
+            )
+            data["wasmResources"] = wasm_resources
             data["offlineResources"] = {"files": len(assets.get("files", [])), "bad": bad_assets, "relativeRefsOk": offline_refs_ok}
             browser.close()
             fallback_errors: list[str] = []
@@ -150,6 +164,23 @@ def main() -> int:
             and "text/html" in data["assetHeaders"]["index.html"]["contentType"]
             and "javascript" in data["assetHeaders"]["app.js"]["contentType"]
             and "application/wasm" in data["assetHeaders"]["app_bg.wasm"]["contentType"]
+        ),
+        "large_wasm_served_and_decoded": (
+            data["assetHeaders"]["app_bg.wasm"]["status"] == 200
+            and data["assetHeaders"]["app_bg.wasm"]["bytes"]
+            == data["assetHeaders"]["app_bg.wasm"]["expectedBytes"]
+            and data["assetHeaders"]["app_bg.wasm"]["bytes"] > 10 * 1024 * 1024
+            and data["assetHeaders"]["app_bg.wasm"]["contentLength"]
+            == str(data["assetHeaders"]["app_bg.wasm"]["expectedBytes"])
+            and data["assetHeaders"]["app.js"]["bytes"]
+            == data["assetHeaders"]["app.js"]["expectedBytes"]
+            and data["assetHeaders"]["index.html"]["bytes"]
+            == data["assetHeaders"]["index.html"]["expectedBytes"]
+            and any(
+                entry.get("decodedBodySize", 0)
+                >= data["assetHeaders"]["app_bg.wasm"]["expectedBytes"]
+                for entry in data["wasmResources"]
+            )
         ),
         "software_fallback_canvas_visible": (
             data["softwareFallback"]["httpStatus"] == 200
