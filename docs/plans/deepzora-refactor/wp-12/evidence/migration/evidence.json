@@ -1,5 +1,5 @@
 {
-  "commit": "c6e5b00958942002d71aab81bfaa274b58b43123",
+  "commit": "6d5ded6049d06cf2cdc229a18ac6355d418bbe04",
   "checks": {
     "build": {
       "ok": true,
@@ -15,6 +15,10 @@
         "plugins": true,
         "pendingApprovals": true
       }
+    },
+    "disk-full-staging-cleans-and-resumes": {
+      "ok": true,
+      "detail": "injected fault at copy:.env"
     },
     "interrupt-after-rename": {
       "ok": true,
@@ -34,7 +38,7 @@
     },
     "unreadable-credential-fails-closed": {
       "ok": true,
-      "detail": "migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-nrup785l/bad-home/.env: permission denied"
+      "detail": "migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-ugvzpcky/bad-home/.env: permission denied"
     }
   },
   "passed": true

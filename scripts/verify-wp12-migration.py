@@ -77,6 +77,18 @@ def main() -> int:
             usage,
         )
 
+        disk_full = run("run-disk-full", ["-action", "run", "-fault-step", "copy:.env"])
+        record(
+            "disk-full-staging-cleans-and-resumes",
+            disk_full.returncode != 0
+            and "injected fault at copy:.env" in disk_full.stderr
+            and not target.exists()
+            and not (work / "manifest.json").exists()
+            and not (work / "staging").exists()
+            and (source / ".env").read_text() == "DEEPSEEK_API_KEY=secret\n",
+            disk_full.stderr.strip(),
+        )
+
         interrupted = run("run-fault", ["-action", "run", "-fault-step", "after-rename"])
         record("interrupt-after-rename", interrupted.returncode != 0 and target.exists(), interrupted.stderr.strip())
         resumed = run("resume", ["-action", "resume"])
