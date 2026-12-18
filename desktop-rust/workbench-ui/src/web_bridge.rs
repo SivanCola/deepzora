@@ -3,8 +3,9 @@ use std::sync::{Arc, Mutex};
 use deepzora_host_client::web::{
     SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame,
     parse_runtime_target, parse_session_history_page, parse_session_list,
-    parse_settings_summary, parse_terminal_workspace, parse_workspace_change_detail,
-    parse_workspace_changes, parse_workspace_snapshot, validate_ready,
+    parse_settings_summary, parse_terminal_session, parse_terminal_workspace,
+    parse_workspace_change_detail, parse_workspace_changes, parse_workspace_snapshot,
+    validate_ready,
 };
 use deepzora_host_contract::EventwireEvent;
 use deepzora_workbench_state::{Message, MessageRole};
@@ -166,6 +167,58 @@ export function webTerminalWorkspace() {
   } catch { return 0; }
 }
 
+export function webCreateTerminal(shellId) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "CreateTerminalForTab",
+      args: [activeTabId, ".", String(shellId)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webWriteTerminal(sessionId, data) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "WriteTerminalForTab",
+      args: [activeTabId, String(sessionId), String(data)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webTerminalOutput(sessionId) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "TerminalOutputForTab",
+      args: [activeTabId, String(sessionId)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webCloseTerminal(sessionId) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "CloseTerminalForTab",
+      args: [activeTabId, String(sessionId)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webRunShellCommand(command) {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
   const id = nextTurnRequestId++;
@@ -241,6 +294,14 @@ extern "C" {
     fn js_terminal_workspace() -> u32;
     #[wasm_bindgen(js_name = webRunShellCommand)]
     fn js_run_shell_command(command: &str) -> u32;
+    #[wasm_bindgen(js_name = webCreateTerminal)]
+    fn js_create_terminal(shell_id: &str) -> u32;
+    #[wasm_bindgen(js_name = webWriteTerminal)]
+    fn js_write_terminal(session_id: &str, data: &str) -> u32;
+    #[wasm_bindgen(js_name = webTerminalOutput)]
+    fn js_terminal_output(session_id: &str) -> u32;
+    #[wasm_bindgen(js_name = webCloseTerminal)]
+    fn js_close_terminal(session_id: &str) -> u32;
     #[wasm_bindgen(js_name = webCancelTurn)]
     fn js_cancel_turn() -> u32;
     #[wasm_bindgen(js_name = webResolvePrompt)]
@@ -298,6 +359,46 @@ fn history_messages(page: &SessionHistoryPage) -> Vec<Message> {
 fn fail(state: &mut UiState, message: String) {
     state.status = "Web connection error".to_string();
     state.service = ServiceConnection::Failed(message);
+}
+
+fn sanitize_terminal_output(raw: &str) -> String {
+    let mut out = String::new();
+    let mut chars = raw.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '\u{1b}' {
+            match chars.peek().copied() {
+                Some('[') => {
+                    chars.next();
+                    for next in chars.by_ref() {
+                        if ('@'..='~').contains(&next) {
+                            break;
+                        }
+                    }
+                }
+                Some(']') => {
+                    chars.next();
+                    for next in chars.by_ref() {
+                        if next == '\u{7}' || next == '\u{1b}' {
+                            break;
+                        }
+                    }
+                }
+                _ => {
+                    chars.next();
+                }
+            }
+            continue;
+        }
+        if ch == '\r' || ch == '\u{7}' || ch == '\0' {
+            continue;
+        }
+        if ch == '\u{8}' {
+            out.pop();
+            continue;
+        }
+        out.push(ch);
+    }
+    out
 }
 
 fn refresh_terminal_output(state: &mut UiState) {
@@ -772,6 +873,11 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                             .iter()
                             .map(|shell| shell.label.clone())
                             .collect();
+                        state.terminal.shell_ids = workspace
+                            .shells
+                            .iter()
+                            .map(|shell| shell.id.clone())
+                            .collect();
                         if !workspace.sessions.is_empty() {
                             state.terminal.tabs = workspace
                                 .sessions
@@ -781,6 +887,7 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                                     title: session.title.clone(),
                                     lines: Vec::new(),
                                     running: session.running,
+                                    service_session: true,
                                 })
                                 .collect();
                             state.terminal.active = 0;
@@ -800,6 +907,7 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                                 title,
                                 lines: Vec::new(),
                                 running: false,
+                                service_session: false,
                             }];
                             state.terminal.active = 0;
                         }
@@ -837,6 +945,131 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.terminal_create_request_id => {
+            state.terminal_create_request_id = 0;
+            match result {
+                Ok(value) => match parse_terminal_session(&value) {
+                    Ok(session) => {
+                        let title = if session.title.trim().is_empty() {
+                            if session.shell.trim().is_empty() {
+                                "shell".to_string()
+                            } else {
+                                session.shell.clone()
+                            }
+                        } else {
+                            session.title.clone()
+                        };
+                        let tab = TerminalTab {
+                            id: session.id.clone(),
+                            title,
+                            lines: Vec::new(),
+                            running: session.running,
+                            service_session: true,
+                        };
+                        if let Some(index) = state
+                            .terminal
+                            .tabs
+                            .iter()
+                            .position(|existing| existing.service_session && existing.id == session.id)
+                        {
+                            state.terminal.tabs[index] = tab;
+                            state.terminal.active = index;
+                        } else {
+                            state.terminal.tabs.push(tab);
+                            state.terminal.active = state.terminal.tabs.len() - 1;
+                        }
+                        crate::request_terminal_output(state);
+                        state.status = "Terminal session created".to_string();
+                    }
+                    Err(error) => {
+                        state.status = "Terminal session failed".to_string();
+                        state.workspace_summary = format!("Terminal session failed: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.status = "Terminal session failed".to_string();
+                    state.workspace_summary = format!("Terminal session failed: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.terminal_write_request_id => {
+            state.terminal_write_request_id = 0;
+            match result {
+                Ok(_) => {
+                    state.status = "Terminal command sent".to_string();
+                    crate::request_terminal_output(state);
+                }
+                Err(error) => {
+                    state.status = format!("Terminal write failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("Terminal write failed: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.terminal_output_request_id => {
+            state.terminal_output_request_id = 0;
+            match result {
+                Ok(Value::String(raw)) => {
+                    let output = sanitize_terminal_output(&raw);
+                    if let Some(tab) = state
+                        .terminal
+                        .tabs
+                        .get_mut(state.terminal.active)
+                        .filter(|tab| tab.service_session)
+                    {
+                        tab.lines = if output.is_empty() {
+                            Vec::new()
+                        } else {
+                            output.lines().map(str::to_string).collect()
+                        };
+                    }
+                    state.status = "Terminal output refreshed".to_string();
+                }
+                Ok(_) => {
+                    state.status = "Terminal output unavailable".to_string();
+                }
+                Err(error) => {
+                    state.status = format!("Terminal output unavailable: {}", error.message);
+                    state.workspace_summary =
+                        format!("Terminal output unavailable: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.terminal_close_request_id => {
+            state.terminal_close_request_id = 0;
+            let closing = std::mem::take(&mut state.terminal_closing_session_id);
+            match result {
+                Ok(_) => {
+                    if let Some(index) = state
+                        .terminal
+                        .tabs
+                        .iter()
+                        .position(|tab| tab.service_session && tab.id == closing)
+                    {
+                        state.terminal.tabs.remove(index);
+                        if state.terminal.tabs.is_empty() {
+                            state.terminal.tabs.push(TerminalTab {
+                                id: String::new(),
+                                title: "Default shell".to_string(),
+                                lines: Vec::new(),
+                                running: false,
+                                service_session: false,
+                            });
+                        }
+                        state.terminal.active = state
+                            .terminal
+                            .active
+                            .min(state.terminal.tabs.len().saturating_sub(1));
+                    }
+                    state.status = "Terminal session closed".to_string();
+                }
+                Err(error) => {
+                    state.status = format!("Terminal close failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("Terminal close failed: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { result: Err(error), .. } => {
             state.workspace_summary = format!("Service data unavailable: {}", error.message);
         }
@@ -866,6 +1099,11 @@ pub fn start(handle: AppHandle<UiState>) {
         state.change_detail_path.clear();
         state.settings_request_id = 0;
         state.terminal_workspace_request_id = 0;
+        state.terminal_create_request_id = 0;
+        state.terminal_write_request_id = 0;
+        state.terminal_output_request_id = 0;
+        state.terminal_close_request_id = 0;
+        state.terminal_closing_session_id.clear();
         state.shell_request_id = 0;
         state.shell_turn_active = false;
         state.terminal_output_buffer.clear();
@@ -956,6 +1194,22 @@ pub fn terminal_workspace() -> u64 {
 
 pub fn run_shell_command(command: &str) -> u64 {
     js_run_shell_command(command) as u64
+}
+
+pub fn create_terminal(shell_id: &str) -> u64 {
+    js_create_terminal(shell_id) as u64
+}
+
+pub fn write_terminal(session_id: &str, data: &str) -> u64 {
+    js_write_terminal(session_id, data) as u64
+}
+
+pub fn terminal_output(session_id: &str) -> u64 {
+    js_terminal_output(session_id) as u64
+}
+
+pub fn close_terminal(session_id: &str) -> u64 {
+    js_close_terminal(session_id) as u64
 }
 
 pub fn cancel_session() -> u64 {

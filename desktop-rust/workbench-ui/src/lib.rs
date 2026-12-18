@@ -109,6 +109,7 @@ pub struct TerminalTab {
     pub title: String,
     pub lines: Vec<String>,
     pub running: bool,
+    pub service_session: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -120,6 +121,7 @@ pub struct TerminalState {
     pub read_only: bool,
     pub reason: String,
     pub shells: Vec<String>,
+    pub shell_ids: Vec<String>,
 }
 
 impl Default for TerminalState {
@@ -130,6 +132,7 @@ impl Default for TerminalState {
                 title: "bash".into(),
                 lines: vec!["$ printf 'ready'".into(), "ready".into()],
                 running: false,
+                service_session: false,
             }],
             active: 0,
             service_loaded: false,
@@ -137,6 +140,7 @@ impl Default for TerminalState {
             read_only: false,
             reason: String::new(),
             shells: Vec::new(),
+            shell_ids: Vec::new(),
         }
     }
 }
@@ -290,6 +294,11 @@ pub struct UiState {
     pub change_detail_path: String,
     pub settings_request_id: u64,
     pub terminal_workspace_request_id: u64,
+    pub terminal_create_request_id: u64,
+    pub terminal_write_request_id: u64,
+    pub terminal_output_request_id: u64,
+    pub terminal_close_request_id: u64,
+    pub terminal_closing_session_id: String,
     pub terminal_command: TextEdit,
     pub terminal_output_buffer: String,
     pub shell_turn_active: bool,
@@ -327,6 +336,11 @@ impl Default for UiState {
             change_detail_path: String::new(),
             settings_request_id: 0,
             terminal_workspace_request_id: 0,
+            terminal_create_request_id: 0,
+            terminal_write_request_id: 0,
+            terminal_output_request_id: 0,
+            terminal_close_request_id: 0,
+            terminal_closing_session_id: String::new(),
             terminal_command: TextEdit::new(""),
             terminal_output_buffer: String::new(),
             shell_turn_active: false,
@@ -352,6 +366,30 @@ impl UiState {
         }
         #[cfg(target_arch = "wasm32")]
         if !matches!(self.service, ServiceConnection::Local) {
+            let interactive = self
+                .terminal
+                .tabs
+                .get(self.terminal.active)
+                .filter(|tab| tab.service_session && !tab.id.is_empty())
+                .map(|tab| tab.id.clone());
+            if let Some(session_id) = interactive {
+                let request_id = web_bridge::write_terminal(&session_id, &format!("{command}\n"));
+                if request_id == 0 {
+                    self.status = "Terminal input not sent: Web service target unavailable".into();
+                    return;
+                }
+                self.terminal_write_request_id = request_id;
+                if let Some(tab) = self.terminal.tabs.get_mut(self.terminal.active) {
+                    tab.lines.push(format!("$ {command}"));
+                }
+                self.terminal_command.clear();
+                self.status = "Terminal command sent".into();
+                tx.scroll_to_bottom("terminal-lines");
+                return;
+            }
+        }
+        #[cfg(target_arch = "wasm32")]
+        if !matches!(self.service, ServiceConnection::Local) {
             let request_id = web_bridge::run_shell_command(&command);
             if request_id == 0 {
                 self.status = "Shell command not sent: Web service target unavailable".into();
@@ -369,6 +407,7 @@ impl UiState {
                     title: "bash".into(),
                     lines: vec![format!("$ {command}")],
                     running: true,
+                    service_session: false,
                 });
                 self.terminal.active = self.terminal.tabs.len() - 1;
             }
@@ -482,6 +521,66 @@ fn request_terminal_workspace(state: &mut UiState) {
     }
     state.terminal_workspace_request_id = request_id;
     state.status = "Loading terminal workspace".into();
+}
+
+#[cfg(target_arch = "wasm32")]
+fn request_create_terminal(state: &mut UiState) {
+    let shell_id = state
+        .terminal
+        .shell_ids
+        .first()
+        .cloned()
+        .unwrap_or_else(|| "default".to_string());
+    let request_id = web_bridge::create_terminal(&shell_id);
+    if request_id == 0 {
+        state.status = "Terminal session not created: Web service target unavailable".into();
+        return;
+    }
+    state.terminal_create_request_id = request_id;
+    state.status = "Creating terminal session".into();
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn request_terminal_output(state: &mut UiState) {
+    let Some(session_id) = state
+        .terminal
+        .tabs
+        .get(state.terminal.active)
+        .filter(|tab| tab.service_session && !tab.id.is_empty())
+        .map(|tab| tab.id.clone())
+    else {
+        state.status = "No service terminal session selected".into();
+        return;
+    };
+    let request_id = web_bridge::terminal_output(&session_id);
+    if request_id == 0 {
+        state.status = "Terminal output not requested: Web service target unavailable".into();
+        return;
+    }
+    state.terminal_output_request_id = request_id;
+    state.status = "Refreshing terminal output".into();
+}
+
+#[cfg(target_arch = "wasm32")]
+fn request_close_terminal(state: &mut UiState) {
+    let Some(session_id) = state
+        .terminal
+        .tabs
+        .get(state.terminal.active)
+        .filter(|tab| tab.service_session && !tab.id.is_empty())
+        .map(|tab| tab.id.clone())
+    else {
+        state.status = "No service terminal session selected".into();
+        return;
+    };
+    let request_id = web_bridge::close_terminal(&session_id);
+    if request_id == 0 {
+        state.status = "Terminal session not closed: Web service target unavailable".into();
+        return;
+    }
+    state.terminal_close_request_id = request_id;
+    state.terminal_closing_session_id = session_id;
+    state.status = "Closing terminal session".into();
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -907,6 +1006,63 @@ fn terminal_view(state: &UiState, t: tok::Theme) -> El {
         .fill(t.card)
         .child(text("Run shell command").font(type_::LABEL).color(t.text))
         .on_press(|s: &mut UiState, tx: &mut Tx| s.run_terminal_command(tx));
+    let new_terminal = el()
+        .key("terminal-new")
+        .role("button")
+        .label("New terminal")
+        .focusable(true)
+        .h(32.0)
+        .px(10.0)
+        .center()
+        .radius(8.0)
+        .fill(t.card)
+        .child(text("New terminal").font(type_::LABEL).color(t.text))
+        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+            #[cfg(target_arch = "wasm32")]
+            if !matches!(s.service, ServiceConnection::Local) {
+                request_create_terminal(s);
+                return;
+            }
+            s.status = "Terminal sessions require the connected service".into();
+        });
+    let refresh_terminal = el()
+        .key("terminal-refresh")
+        .role("button")
+        .label("Refresh terminal output")
+        .focusable(true)
+        .h(32.0)
+        .px(10.0)
+        .center()
+        .radius(8.0)
+        .fill(t.card)
+        .child(text("Refresh terminal output").font(type_::LABEL).color(t.text))
+        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+            #[cfg(target_arch = "wasm32")]
+            if !matches!(s.service, ServiceConnection::Local) {
+                request_terminal_output(s);
+                return;
+            }
+            s.status = "Terminal sessions require the connected service".into();
+        });
+    let close_terminal = el()
+        .key("terminal-close")
+        .role("button")
+        .label("Close terminal")
+        .focusable(true)
+        .h(32.0)
+        .px(10.0)
+        .center()
+        .radius(8.0)
+        .fill(t.card)
+        .child(text("Close terminal").font(type_::LABEL).color(t.text))
+        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+            #[cfg(target_arch = "wasm32")]
+            if !matches!(s.service, ServiceConnection::Local) {
+                request_close_terminal(s);
+                return;
+            }
+            s.status = "Terminal sessions require the connected service".into();
+        });
     col()
         .key("terminal-surface")
         .w_full()
@@ -919,7 +1075,15 @@ fn terminal_view(state: &UiState, t: tok::Theme) -> El {
         )
         .child(tabs)
         .child(lines)
-        .child(row().w_full().child(clear))
+        .child(
+            row()
+                .w_full()
+                .gap(8.0)
+                .child(clear)
+                .child(new_terminal)
+                .child(refresh_terminal)
+                .child(close_terminal),
+        )
         .child(
             row()
                 .w_full()

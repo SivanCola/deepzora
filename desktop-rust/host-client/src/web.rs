@@ -446,6 +446,34 @@ pub struct TerminalSession {
     pub exit_code: Option<i64>,
 }
 
+/// Parse the TerminalSessionView returned by CreateTerminalForTab.
+pub fn parse_terminal_session(value: &Value) -> Result<TerminalSession, String> {
+    let id = value
+        .get("id")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| "terminal session response missing id".to_string())?;
+    Ok(TerminalSession {
+        id: id.to_string(),
+        title: value
+            .get("title")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string(),
+        shell: value
+            .get("shell")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string(),
+        running: value
+            .get("running")
+            .and_then(Value::as_bool)
+            .unwrap_or(true),
+        exit_code: value.get("exitCode").and_then(Value::as_i64),
+    })
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct TerminalWorkspace {
     pub available: bool,
@@ -766,6 +794,16 @@ mod tests {
         assert_eq!(workspace.sessions[0].id, "term-1");
         assert!(workspace.sessions[0].running);
         assert!(parse_terminal_workspace(&json!([])).is_err());
+        let session = parse_terminal_session(&json!({
+            "id": "term-2",
+            "title": "bash",
+            "shell": "bash",
+            "running": true
+        }))
+        .unwrap();
+        assert_eq!(session.id, "term-2");
+        assert!(session.running);
+        assert!(parse_terminal_session(&json!({})).is_err());
     }
 
     #[test]

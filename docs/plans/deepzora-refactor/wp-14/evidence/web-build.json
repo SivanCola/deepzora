@@ -1,26 +1,26 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "3f079fbd3 + working tree (terminal workspace & shell output)",
+  "commit": "788c8ebc1 + working tree (interactive PTY session)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19200884,
-      "sha256": "09df6d3976bf2a4c32a2f5dc3acff8a1e81a987667db6184e44336c7ffb3013b",
-      "gzipBytes": 7331354
+      "bytes": 19210140,
+      "sha256": "f449cc0f5352a07203a0de838e5b4a28269578d926dbad2dd20b125f940d0f52",
+      "gzipBytes": 7333830
     },
     "app.js": {
-      "bytes": 133240,
-      "sha256": "8cdccdc4b11432457d79f6032786619f0b2d9c8b9a1486bb58761d3d92304e04"
+      "bytes": 134086,
+      "sha256": "7745f0771765bfb17ee062ae955df39ca50e07f5f2d41378fe0c7ba53e9d6ab8"
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "9be621247013161ebaedad4766878deb43a86c0a3622ced56166dd3d9ce92fc6"
+      "sha256": "3811b1c2e5f56f711560d398cca6f3a881acfeed92021857e988070160bc6dbd"
     },
     "assets.json": {
       "bytes": 5758,
-      "sha256": "a439a60b9cc83548ff131e52b8460224d6e03b7d6c43692a22e67055dd6c4c6f",
+      "sha256": "fc3012c3f61d35bfa4a0a8d5e9d2e1273341fa2249819a87f1c59c1da52208f4",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -36,7 +36,7 @@
   "smokePassed": true,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 29,
+  "serviceChecks": 30,
   "notes": [
     "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads in headless Chromium with CPU fallback.",
     "The verifier seeds 34 real turns through the existing Web UI against a local OpenAI-compatible mock using the instance .env key, then switches to the Rust/WASM bundle.",
@@ -50,6 +50,7 @@
     "The Diff tab calls WorkspaceChanges(tabId) and shows the real checkpoint files (rust-approval.txt, session-one.txt, session-two.txt); clicking rust-approval.txt calls WorkspaceChangeDetail(tabId, path) and renders the session-sourced unified diff with +APPROVED_WRITE while hiding the old static demo.",
     "The Settings tab calls Settings() and displays the real wp14/model default, workspace-write approval mode, Theme auto and Source: service.",
     "The Terminal tab calls TerminalWorkspaceForTab(tabId), shows Terminal available with Default shell/zsh/bash/sh, runs echo TERMINAL_OK through RunShellForTab, and projects streamed tool_progress/tool_result output into the terminal tab until it returns to Default shell (idle) with Shell command finished.",
-    "Interactive PTY session create/write/close, full desktop protocol commands, unified packaging/CI switching and cross-browser acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
+    "New terminal calls CreateTerminalForTab(tabId, '.', default), writes printf 'PTY_%s\\n' OK through WriteTerminalForTab, polls TerminalOutputForTab until PTY_OK is sanitized and rendered, and Close terminal calls CloseTerminalForTab and removes the session tab output.",
+    "Tool-card rendering, full desktop protocol commands, unified packaging/CI switching and cross-browser acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }

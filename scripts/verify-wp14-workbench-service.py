@@ -1539,6 +1539,202 @@ def main() -> int:
                 ],
             }
 
+            def received_frames_now():
+                return [
+                    frame
+                    for frame in parse_frames(
+                        [entry for entry in ws_frames if entry.get("direction") == "received"]
+                    )
+                    if isinstance(frame, dict) and frame.get("id") not in (None, 0)
+                ]
+
+            def wait_until(predicate, timeout=30):
+                deadline = time.monotonic() + timeout
+                while time.monotonic() < deadline:
+                    if predicate():
+                        return True
+                    page.wait_for_timeout(100)
+                return False
+
+            create_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "CreateTerminalForTab"]
+            )
+            write_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "WriteTerminalForTab"]
+            )
+            output_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "TerminalOutputForTab"]
+            )
+            close_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "CloseTerminalForTab"]
+            )
+            new_terminal_box = page.get_by_role("button", name="New terminal").bounding_box()
+            new_terminal_clicked = False
+            pty_session_created = False
+            pty_session_id = ""
+            if new_terminal_box:
+                page.mouse.click(
+                    new_terminal_box["x"] + new_terminal_box["width"] / 2,
+                    new_terminal_box["y"] + new_terminal_box["height"] / 2,
+                )
+                new_terminal_clicked = True
+                create_requests_now = [
+                    frame for frame in sent_commands_now() if frame.get("method") == "CreateTerminalForTab"
+                ][create_requests_before:]
+                create_ids = {frame.get("id") for frame in create_requests_now}
+                pty_session_created = wait_until(
+                    lambda: any(
+                        frame.get("id") in create_ids for frame in received_frames_now()
+                    )
+                )
+                create_replies_now = [
+                    frame for frame in received_frames_now() if frame.get("id") in create_ids
+                ]
+                if create_replies_now and isinstance(create_replies_now[-1].get("value"), dict):
+                    pty_session_id = str(create_replies_now[-1]["value"].get("id", "")).strip()
+            pty_command = "printf 'PTY_%s\\n' OK"
+            pty_command_submitted = False
+            pty_output_visible = False
+            body_before_pty_close = ""
+            pty_close_clicked = False
+            pty_closed = False
+            if pty_session_created and pty_session_id:
+                pty_command_box = page.get_by_role("textbox", name="Terminal command").bounding_box()
+                if pty_command_box:
+                    page.mouse.click(
+                        pty_command_box["x"] + pty_command_box["width"] / 2,
+                        pty_command_box["y"] + pty_command_box["height"] / 2,
+                    )
+                    page.keyboard.type(pty_command)
+                    page.wait_for_function(
+                        "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Run shell command'); return b && !b.disabled; }",
+                        timeout=10000,
+                    )
+                    pty_run_box = page.get_by_role("button", name="Run shell command").bounding_box()
+                    if pty_run_box:
+                        page.mouse.click(
+                            pty_run_box["x"] + pty_run_box["width"] / 2,
+                            pty_run_box["y"] + pty_run_box["height"] / 2,
+                        )
+                        pty_command_submitted = True
+                for _ in range(15):
+                    output_requests_now = [
+                        frame for frame in sent_commands_now() if frame.get("method") == "TerminalOutputForTab"
+                    ][output_requests_before:]
+                    output_ids = {frame.get("id") for frame in output_requests_now}
+                    output_replies_now = [
+                        frame
+                        for frame in received_frames_now()
+                        if frame.get("id") in output_ids
+                        and isinstance(frame.get("value"), str)
+                        and "PTY_OK" in frame["value"]
+                    ]
+                    if output_replies_now or "PTY_OK" in page.locator("body").inner_text():
+                        pty_output_visible = True
+                        break
+                    refresh_box = page.locator("button").filter(has_text="Refresh terminal output").first.bounding_box()
+                    if refresh_box:
+                        page.mouse.click(
+                            refresh_box["x"] + refresh_box["width"] / 2,
+                            refresh_box["y"] + refresh_box["height"] / 2,
+                        )
+                    page.wait_for_timeout(300)
+                page.wait_for_timeout(200)
+                body_before_pty_close = page.locator("body").inner_text()
+                page.screenshot(path=str(screenshot_dir / "terminal-pty.png"))
+                close_terminal_box = page.get_by_role("button", name="Close terminal").bounding_box()
+                if close_terminal_box:
+                    page.mouse.click(
+                        close_terminal_box["x"] + close_terminal_box["width"] / 2,
+                        close_terminal_box["y"] + close_terminal_box["height"] / 2,
+                    )
+                    pty_close_clicked = True
+                    close_requests_now = [
+                        frame for frame in sent_commands_now() if frame.get("method") == "CloseTerminalForTab"
+                    ][close_requests_before:]
+                    close_ids = {frame.get("id") for frame in close_requests_now}
+                    pty_closed = wait_until(
+                        lambda: bool([frame for frame in received_frames_now() if frame.get("id") in close_ids])
+                    )
+                    wait_until(lambda: "PTY_OK" not in page.locator("body").inner_text(), timeout=10)
+            body_after_pty_close = page.locator("body").inner_text()
+            create_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "CreateTerminalForTab"
+            ][create_requests_before:]
+            write_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "WriteTerminalForTab"
+            ][write_requests_before:]
+            pty_output_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "TerminalOutputForTab"
+            ][output_requests_before:]
+            close_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "CloseTerminalForTab"
+            ][close_requests_before:]
+            pty_output_replies = [
+                frame
+                for frame in received_frames_now()
+                if frame.get("id") in {request.get("id") for request in pty_output_requests}
+                and isinstance(frame.get("value"), str)
+                and "PTY_OK" in frame["value"]
+            ]
+            close_error_replies = [
+                frame
+                for frame in parse_frames(
+                    [entry for entry in ws_frames if entry.get("direction") == "received"]
+                )
+                if isinstance(frame, dict)
+                and frame.get("id") in {request.get("id") for request in close_requests}
+                and "error" in frame
+            ]
+            checks["real_interactive_terminal_session_roundtrip"] = (
+                new_terminal_clicked
+                and pty_session_created
+                and bool(pty_session_id)
+                and pty_command_submitted
+                and pty_output_visible
+                and "PTY_OK" in body_before_pty_close
+                and pty_close_clicked
+                and pty_closed
+                and "PTY_OK" not in body_after_pty_close
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == [expected_tab, ".", "default"]
+                    for frame in create_requests
+                )
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"]
+                    == [expected_tab, pty_session_id, pty_command + "\n"]
+                    for frame in write_requests
+                )
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == [expected_tab, pty_session_id]
+                    for frame in pty_output_requests
+                )
+                and bool(pty_output_replies)
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == [expected_tab, pty_session_id]
+                    for frame in close_requests
+                )
+                and not close_error_replies
+            )
+            data["interactiveTerminal"] = {
+                "newTerminalClicked": new_terminal_clicked,
+                "sessionCreated": pty_session_created,
+                "sessionId": pty_session_id,
+                "commandSubmitted": pty_command_submitted,
+                "outputVisible": pty_output_visible,
+                "outputRoundtripped": bool(pty_output_replies),
+                "closed": pty_closed,
+                "outputRemovedAfterClose": "PTY_OK" not in body_after_pty_close,
+                "createRequests": create_requests[:2],
+                "writeRequests": write_requests[:2],
+                "outputRequests": pty_output_requests[:4],
+                "closeRequests": close_requests[:2],
+            }
+
             # A second page takes over the single command socket; reloading the
             # first page reconnects from its existing cookie + session key.
             page2 = context.new_page()
