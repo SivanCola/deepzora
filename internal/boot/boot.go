@@ -97,6 +97,11 @@ type Options struct {
 	// Paths isolates configuration, sessions, caches, memory and archives for
 	// one embedded engine instance. Nil keeps the legacy process-wide paths.
 	Paths *config.InstancePaths
+	// HostSecretPaths adds host-owned credential namespaces protected only for
+	// this engine instance. Hosts that keep secrets outside Deepzora's default
+	// home (for example Desktop team slots) pass them here instead of mutating
+	// the process-wide secrets registry.
+	HostSecretPaths []string
 	// ToolCeiling caps every tool this instance may register or execute. Nil
 	// means no application ceiling. Entries use agent-preset syntax (exact
 	// names, globs, mcp:<server>, mcp:*); presets and modules can only narrow
@@ -249,6 +254,8 @@ type Options struct {
 	// deferPublish keeps a replacement generation private until migration and
 	// commit succeed. Cold BuildRuntime leaves this false and publishes at boot.
 	deferPublish bool
+	// startExtensionPackages overrides the sidecar launch seam for this build.
+	startExtensionPackages extensionPackageStarter
 }
 
 // build is the assembly body behind BuildRuntime (and the Build compat
@@ -299,6 +306,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
 	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNames()...)
 	secretPolicy.AddHostSecretPaths(filepath.Join(opts.homeDir(), "bot-channels"))
+	secretPolicy.AddHostSecretPaths(opts.HostSecretPaths...)
 	if opts.Paths != nil {
 		secretPolicy.AddHostSecretPaths(opts.credentialsPath())
 	}
@@ -307,13 +315,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if err := preflightRoleReasoning(cfg, opts, opts.ProviderResolver, false); err != nil {
 		return nil, err
 	}
-	// Arm the credential-protection layers from the user-global [secrets]
-	// section before any tool, hook, or plugin subprocess can spawn. Package
-	// globals are correct here because [secrets] is user-global (project
-	// deepzora.toml cannot override it), so concurrent workspaces agree.
-	secrets.SetFilterSubprocessEnv(cfg.Secrets.FilterSubprocessEnv)
-	secrets.SetProtectSensitiveFiles(cfg.Secrets.ProtectSensitiveFiles)
-	secrets.RegisterCredentialEnvKeys(cfg.CredentialEnvNames())
+	// Credential protection stays on secretPolicy: every tool, hook, plugin,
+	// LSP and subprocess launched by this build reads the instance policy, so
+	// one engine's [secrets] configuration never rewrites another's state.
 
 	// Share one synchronized sink across turns, background jobs, and extension
 	// preflight so concurrent emissions use the same channel. Session-scoped
@@ -405,9 +409,10 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		},
 	})
 	extensionMgr, err := preflightExtensionRuntimes(ctx, opts.homeDir(), extensionBoot{
-		session:   protocol.SessionContext{SessionID: sessionID, WorkspaceRoot: root, Generation: generation},
-		ui:        extUIHub,
-		onWarning: extWarn,
+		session:       protocol.SessionContext{SessionID: sessionID, WorkspaceRoot: root, Generation: generation},
+		ui:            extUIHub,
+		onWarning:     extWarn,
+		startPackages: opts.startExtensionPackages,
 	}, opts.Extensions, planForPreflight(opts, generation))
 	if err != nil {
 		return nil, fmt.Errorf("boot: %w", err)
@@ -772,7 +777,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		OAuthHTTPClient:       balanceClient,
 	}
 	autoStartEntries := cfg.EnabledPlugins(root, config.DefaultMCPActivationStore())
-	emitProjectMCPDecisionNotice(sink, cfg, root, opts.homeDir())
+	emitProjectMCPDecisionNotice(sink, cfg, root, opts.homeDir(), owner)
 	enabledMCPNames := make(map[string]bool, len(autoStartEntries))
 	for _, enabled := range autoStartEntries {
 		if name := strings.TrimSpace(enabled.Name); name != "" {
@@ -805,10 +810,13 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		applyMCPIsolation(&extraSpecs[i], root, pluginSpecOptions)
 	}
 	configSpecs := PluginSpecsForRootWithOptions(autoStartEntries, root, pluginSpecOptions)
-	if len(configSpecs) > 0 {
+	if len(configSpecs) > 0 || len(extraSpecs) > 0 {
 		baseEnv := secretPolicy.ProcessEnv()
 		for i := range configSpecs {
 			configSpecs[i].BaseEnv = baseEnv
+		}
+		for i := range extraSpecs {
+			extraSpecs[i].BaseEnv = baseEnv
 		}
 	}
 	if opts.Stderr != nil {
@@ -2055,6 +2063,13 @@ func appendUniquePaths(base []string, extra ...string) []string {
 // existing behavior.
 func RuntimeForbidReadRoots(cfg *config.Config, root string) []string {
 	return runtimeForbidReadRootsForGOOS(cfg, root, runtime.GOOS)
+}
+
+// RuntimeForbidReadRootsWithPolicy is the instance-scoped variant of
+// RuntimeForbidReadRoots. When policy is non-nil it reads only that policy's
+// host secret paths and never mutates or consults the process-wide registry.
+func RuntimeForbidReadRootsWithPolicy(cfg *config.Config, root string, policy *secrets.Policy) []string {
+	return runtimeForbidReadRootsForInstance(cfg, root, runtime.GOOS, policy)
 }
 
 func runtimeForbidReadRootsForGOOS(cfg *config.Config, root, goos string) []string {

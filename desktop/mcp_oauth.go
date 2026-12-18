@@ -30,7 +30,7 @@ func (a *App) mcpLaunchSpecForEntryWithConfig(root string, entry config.PluginEn
 		DefaultCallTimeout: time.Duration(cfg.MCPCallTimeoutSeconds()) * time.Second,
 		LaunchManager:      mcplaunch.ForWorkspace(config.DeepzoraHomeDir(), root),
 		ConfigSource:       "workspace_config", StateHome: config.DeepzoraHomeDir(),
-		WriterRoots: cfg.WriteRootsForRoot(root), ForbidReadRoots: boot.RuntimeForbidReadRoots(cfg, root),
+		WriterRoots: cfg.WriteRootsForRoot(root), ForbidReadRoots: boot.RuntimeForbidReadRootsWithPolicy(cfg, root, desktopSecretPolicy(cfg)),
 		Network: cfg.Sandbox.Network, OAuthHTTPClient: oauthHTTPClient,
 	})
 	if len(specs) != 1 {

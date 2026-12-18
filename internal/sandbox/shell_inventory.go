@@ -203,8 +203,13 @@ func buildShellSnapshotWithEnv(goos, prefer, configPath string, processEnv func(
 	}
 	if goos == "windows" {
 		snap.bashCands, snap.sources = windowsBashCandidateSources(prefer, configPath, exec.LookPath, fileExists)
-		snap.lookPath = launchablePowerShellLookPath(exec.LookPath, powerShellLaunches)
-		snap.psCands = launchablePowerShells(windowsPowerShellCandidates(), powerShellLaunches)
+		launches := powerShellLaunches
+		if processEnv != nil {
+			probes := &launchProbes{seen: map[string]launchProbe{}, run: func(p string) bool { return probePowerShellWithEnv(p, processEnv) }}
+			launches = func(p string) bool { return powerShellLaunchesWith(p, probes) }
+		}
+		snap.lookPath = launchablePowerShellLookPath(exec.LookPath, launches)
+		snap.psCands = launchablePowerShells(windowsPowerShellCandidates(), launches)
 		snap.caps = windowsShellCapabilities(snap)
 	} else {
 		snap.caps = unixShellCapabilities(snap)

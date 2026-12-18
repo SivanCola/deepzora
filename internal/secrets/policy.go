@@ -112,19 +112,20 @@ func (p *Policy) AddHostSecretPaths(paths ...string) {
 }
 
 // HostSecretPath reports whether path is inside one of this policy's protected
-// host namespaces or the process-wide host registry.
+// host namespaces. A non-nil policy never consults the process-wide registry,
+// so independent engines keep separate protection boundaries.
 func (p *Policy) HostSecretPath(path string) bool {
-	if p != nil && len(p.HostSecretPaths) > 0 && hostSecretPathIn(p.HostSecretPaths, path) {
-		return true
+	if p == nil {
+		return HostSecretPath(path)
 	}
-	return HostSecretPath(path)
+	return hostSecretPathIn(p.HostSecretPaths, path)
 }
 
-// HostSecretTree reports overlap with this policy's protected host namespaces
-// or the process-wide host registry.
+// HostSecretTree reports overlap with this policy's protected host namespaces.
+// A non-nil policy never consults the process-wide registry.
 func (p *Policy) HostSecretTree(path string) bool {
-	if p != nil && len(p.HostSecretPaths) > 0 && hostSecretTreeIn(p.HostSecretPaths, path) {
-		return true
+	if p == nil {
+		return HostSecretTree(path)
 	}
-	return HostSecretTree(path)
+	return hostSecretTreeIn(p.HostSecretPaths, path)
 }

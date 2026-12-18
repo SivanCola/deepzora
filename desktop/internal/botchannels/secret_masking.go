@@ -14,4 +14,8 @@ func credentialValues(entries []Saved) []secrets.Labeled {
 }
 
 // InstallSecretValues shares the same source with CLI/ACP runtime startup.
-func (s Store) InstallSecretValues() func() { return botcredentials.Install(s.Dir) }
+// Desktop passes the Bot namespace through each engine's instance policy, so
+// this watches credential values without mutating the process-wide registry.
+func (s Store) InstallSecretValues() func() {
+	return botcredentials.InstallWithPolicy(s.Dir, &secrets.Policy{})
+}

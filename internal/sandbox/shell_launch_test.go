@@ -98,3 +98,14 @@ func TestPowerShellProbeRunsNothingOfTheUsers(t *testing.T) {
 		t.Fatalf("env/dir not scrubbed: dir=%q", cmd.Dir)
 	}
 }
+
+func TestPowerShellProbeUsesInstanceEnvironment(t *testing.T) {
+	instanceEnv := []string{"INSTANCE_ONLY=1", "PATH=/usr/bin"}
+	cmd := powerShellProbeCommandWithEnv(context.Background(), `C:\x\pwsh.exe`, func() []string { return instanceEnv })
+	if !slices.Equal(cmd.Env, instanceEnv) {
+		t.Fatalf("instance probe env = %q, want %q", cmd.Env, instanceEnv)
+	}
+	if cmd.Dir != os.TempDir() {
+		t.Fatalf("probe dir = %q, want temp dir outside workspace", cmd.Dir)
+	}
+}

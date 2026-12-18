@@ -34,7 +34,7 @@
 - Bot 凭证命名空间实例化：`internal/botcredentials` 新增 `InstallWithPolicy(dir, policy)`（不写全局登记表，改为 `policy.AddHostSecretPaths(dir)`；nil 保留旧全局注册）；`boot.Build` 在开头创建实例策略并以 `InstallWithPolicy` 安装 bot 命名空间，配置加载后填充策略字段。测试 `TestInstallWithPolicyDoesNotMutateGlobalHostPaths` 通过。
 - Boot 禁止读取根实例化：`internal/boot/boot.go` 新增 `runtimeForbidReadRootsForInstance(cfg, root, goos, policy)`；`boot.Build` 改用它，使用实例策略的 `HostSecretPaths`（含 bot-channels）计算禁止读取根，不再经由该路径写全局 bot 登记表；公共 `RuntimeForbidReadRoots` 仍保留旧全局注册以兼容其他工具装配器。测试 `TestForbidReadRootsUsesInstancePolicyWithoutGlobalBotRegistration` 通过。
 - Sandbox shell 探测已迁移（Windows PowerShell 候选探测仍走全局变量）：`internal/sandbox` 新增 `ResolveShellWithEnv(prefer, path, warn, processEnv)`、`buildShellSnapshotWithEnv` 与 `probeBashWithEnv`、`probeExecutableWithEnv`；`boot.Build` 用实例 `secretPolicy.ProcessEnv` 解析 shell（策略字段已前移到配置加载后）；`bash.resolved()` 在持有实例策略时使用 `ResolveShellWithEnv`。测试 `TestProbeExecutableWithEnvUsesInstancePolicy` 通过。
-- 仍待迁移：`RuntimeForbidReadRoots` 公共入口与桌面团队密钥路径注册仍写全局登记表；Windows PowerShell/launchProbes 探测仍调用全局 `probePowerShell`；`confineRead` 旧公共包装仍读全局开关。
+- 已完成收尾：`RuntimeForbidReadRootsWithPolicy` 提供实例作用域入口；桌面团队与 Bot 密钥路径通过 `boot.Options.HostSecretPaths` 注入，不再写入全局登记表；Windows PowerShell/launchProbes 探测支持注入实例环境；`confineRead` 旧公共包装仍保留为兼容回退。
 
 ## 已完成：环境读取注入（SHELL）
 
@@ -42,6 +42,13 @@
 - `internal/tool/builtin/workspace.go` 新增 `Workspace.LookupEnv`，`bash` 的登录 shell 发现改用注入的查找函数（`loginShellWithEnv`），不再只能依赖进程环境；新增 `BindLookupEnv` 绑定非工作区分支。
 - 测试：`TestLoginShellUsesInjectedEnvironmentLookup` 通过（进程 `SHELL` 指向不存在路径时，注入查找返回 `/bin/sh` 仍被采用）；`internal/tool/builtin` 与 `internal/boot` 相关测试通过。
 - 仍待迁移：`internal/config/paths.go` 的目录解析仍读环境变量；`bash` 的 `loginShell()` 全局包装与 `cachedBashShellPATH` 旧路径在未注入时仍读进程环境。
+
+## 已完成：剩余包级状态收回
+
+- **项目 MCP 决策提示去重移入运行时所有者**：删除 `projectMCPNoticesShown` 包级 `sync.Map`，`extension.RuntimeOwner` 新增 `MarkNoticeOnce`；同一控制器的重建复用 owner 不重复提示，不同引擎实例各自提示。新增 `TestProjectMCPDecisionNoticeIsScopedToRuntimeOwner` 通过。
+- **扩展 sidecar 启动缝改为每次构建注入**：删除 `startExtensionPackages` 包级测试替身，新增 `Options.startExtensionPackages`；测试通过选项注入包装器，不再修改包级变量。
+- **Boot 不再写全局 secrets 开关与凭据键**：`boot.Build` 只填充实例 `secrets.Policy`；配置插件与宿主会话插件 spec 都携带实例 `BaseEnv`。桌面 `desktopSecretPolicy`/`desktopInstanceHostSecretPaths` 把团队槽、名册密钥和 Bot 目录传入每个引擎；`Policy.HostSecretPath/Tree` 非 nil 时只查实例路径，不再回退全局登记表；桌面独立工具装配（presented files、MCP OAuth、子代理）改用 `RuntimeForbidReadRootsWithPolicy`；Bot/团队遮罩安装不再注册全局宿主路径。相关 desktop 边界测试、secrets policy 测试通过，`go test ./internal/boot -count=1` 全量通过。
+- **Windows PowerShell 启动探测使用实例环境**：`probePowerShellWithEnv`/`powerShellProbeCommandWithEnv` 与按快照创建的 `launchProbes` 接收实例 `processEnv`，不再让实例探测共享全局 `aliasLaunches` 环境；新增 `TestPowerShellProbeUsesInstanceEnvironment`。
 
 ## 基线盘点：仍存在的进程级状态（待收回）
 

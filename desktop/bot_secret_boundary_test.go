@@ -40,14 +40,17 @@ func TestBotCredentialsProtectFilesAndProjectProviderAndEventBoundaries(t *testi
 	// Simulate a cold boot: no Store.Edit has remembered either credential.
 	a.ensureTeamSecretMasking()
 	t.Cleanup(a.releaseTeamSecretMasking)
-	oldProtection := secrets.ProtectSensitiveFiles()
-	secrets.SetProtectSensitiveFiles(false)
-	t.Cleanup(func() { secrets.SetProtectSensitiveFiles(oldProtection) })
-	roots := boot.RuntimeForbidReadRoots(config.Default(), t.TempDir())
+	cfg := config.Default()
+	cfg.Secrets.ProtectSensitiveFiles = false
+	policy := desktopSecretPolicy(cfg)
+	roots := boot.RuntimeForbidReadRootsWithPolicy(cfg, t.TempDir(), policy)
 	for _, name := range []string{"connections.json", "connections.pre-members.json", ".connections-interrupted", ".connections-future"} {
 		path := filepath.Join(store.Dir, name)
-		if !secrets.HostSecretPath(path) {
+		if !policy.HostSecretPath(path) {
 			t.Fatalf("unprotected Bot credential path %s", name)
+		}
+		if secrets.HostSecretPath(path) {
+			t.Fatalf("Bot credential path %s was registered process-wide", name)
 		}
 		for _, reader := range builtin.ConfineReaders(roots) {
 			if reader.Name() != "read_file" {

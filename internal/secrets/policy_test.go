@@ -56,4 +56,15 @@ func TestInstancePolicyHostSecretPathsAreScoped(t *testing.T) {
 	if !b.HostSecretTree(team) {
 		t.Fatal("policy B did not protect its own host secret tree")
 	}
+	global := filepath.Join(home, "process-global")
+	if err := os.MkdirAll(global, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	RegisterHostSecretPath(global)
+	if a.HostSecretPath(filepath.Join(global, "slot")) {
+		t.Fatal("instance policy inherited the process-wide host secret registry")
+	}
+	if !HostSecretPath(filepath.Join(global, "slot")) {
+		t.Fatal("legacy nil-policy path lost the process-wide host secret registry")
+	}
 }

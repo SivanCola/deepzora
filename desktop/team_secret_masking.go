@@ -1,11 +1,35 @@
 package service
 
 import (
+	"path/filepath"
+
+	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/team"
 	"github.com/SivanCola/deepzora/internal/teamroster"
-	"path/filepath"
 )
+
+// desktopInstanceHostSecretPaths lists the host-owned credential namespaces a
+// desktop engine instance must protect. They are passed through boot.Options
+// so independent engines never share a process-wide secrets registry.
+func desktopInstanceHostSecretPaths() []string {
+	slots := config.DefaultTeamSecretSlots()
+	store := desktopTeamStore()
+	return []string{
+		slots.Dir,
+		filepath.Join(store.Dir, teamroster.SecretFile),
+		filepath.Join(config.DeepzoraHomeDir(), "bot-channels"),
+	}
+}
+
+func desktopSecretPolicy(cfg *config.Config) *secrets.Policy {
+	if cfg == nil {
+		return nil
+	}
+	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	policy.AddHostSecretPaths(desktopInstanceHostSecretPaths()...)
+	return policy
+}
 
 func (a *App) ensureTeamSecretMasking() {
 	a.teamState.mu.Lock()
@@ -15,8 +39,6 @@ func (a *App) ensureTeamSecretMasking() {
 	}
 	slots := a.teamSecretSlots()
 	store := desktopTeamStore()
-	secrets.RegisterHostSecretPath(slots.Dir)
-	secrets.RegisterHostSecretPath(filepath.Join(store.Dir, teamroster.SecretFile))
 	releaseTeam := team.InstallSecretValues(store, slots)
 	releaseBots := a.botStore().InstallSecretValues()
 	a.teamState.releaseMasking = func() { releaseTeam(); releaseBots() }

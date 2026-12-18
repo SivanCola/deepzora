@@ -3,6 +3,7 @@ package extension
 import (
 	"context"
 	"fmt"
+	"sync"
 	"sync/atomic"
 )
 
@@ -16,6 +17,8 @@ type RuntimeOwner struct {
 	Messages    *MessageSendGuard
 	HostStreams *HostStreamRegistry
 	receiptSeq  atomic.Uint64
+	noticeMu    sync.Mutex
+	notices     map[string]struct{}
 }
 
 // NewRuntimeOwner returns an isolated runtime lifecycle owner.
@@ -62,6 +65,25 @@ func RuntimeOwnerFromContext(ctx context.Context) *RuntimeOwner {
 }
 
 type runtimeOwnerContextKey struct{}
+
+// MarkNoticeOnce records a user-facing notice key for this runtime lineage and
+// reports whether it is newly marked. Independent owners never share notice
+// suppression, while rebuilds that reuse one owner do not repeat notices.
+func (o *RuntimeOwner) MarkNoticeOnce(key string) bool {
+	if o == nil {
+		return true
+	}
+	o.noticeMu.Lock()
+	defer o.noticeMu.Unlock()
+	if o.notices == nil {
+		o.notices = map[string]struct{}{}
+	}
+	if _, seen := o.notices[key]; seen {
+		return false
+	}
+	o.notices[key] = struct{}{}
+	return true
+}
 
 // RecordProviderSubmit records one irreversible provider request.
 func (o *RuntimeOwner) RecordProviderSubmit(generation uint64, streamID, owner string) {

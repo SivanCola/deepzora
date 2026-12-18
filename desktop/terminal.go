@@ -180,8 +180,7 @@ func workspaceSecretsProcessEnv(root string) func() []string {
 	if err != nil || cfg == nil {
 		return nil
 	}
-	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
-	return policy.ProcessEnv
+	return desktopSecretPolicy(cfg).ProcessEnv
 }
 
 func (a *App) CreateTerminalForTab(tabID, rel, shellID string) (TerminalSessionView, error) {

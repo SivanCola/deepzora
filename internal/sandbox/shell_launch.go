@@ -17,11 +17,18 @@ import (
 // os.Lstat) that stats fine yet can fail to start the packaged app for this
 // token. Only such a path pays a launch; a regular file is taken as found.
 func powerShellLaunches(p string) bool {
+	return powerShellLaunchesWith(p, aliasLaunches)
+}
+
+func powerShellLaunchesWith(p string, probes *launchProbes) bool {
 	fi, err := os.Lstat(p)
 	if err != nil || fi.Mode()&os.ModeIrregular == 0 {
 		return true
 	}
-	return aliasLaunches.check(p)
+	if probes == nil {
+		probes = aliasLaunches
+	}
+	return probes.check(p)
 }
 
 // launchablePowerShellLookPath hides a PowerShell on PATH that cannot start, so
@@ -90,16 +97,28 @@ func (l *launchProbes) reset() {
 }
 
 func probePowerShell(path string) bool {
+	return probePowerShellWithEnv(path, nil)
+}
+
+func probePowerShellWithEnv(path string, processEnv func() []string) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	return powerShellProbeCommand(ctx, path).Run() == nil
+	return powerShellProbeCommandWithEnv(ctx, path, processEnv).Run() == nil
 }
 
 // powerShellProbeCommand starts nothing of the user's: no profile, a scrubbed
 // environment, and a working directory outside the workspace.
 func powerShellProbeCommand(ctx context.Context, path string) *exec.Cmd {
+	return powerShellProbeCommandWithEnv(ctx, path, nil)
+}
+
+func powerShellProbeCommandWithEnv(ctx context.Context, path string, processEnv func() []string) *exec.Cmd {
 	cmd := proc.CommandContext(ctx, path, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "exit 0")
-	cmd.Env = secrets.ProcessEnv()
+	env := secrets.ProcessEnv()
+	if processEnv != nil {
+		env = processEnv()
+	}
+	cmd.Env = env
 	cmd.Dir = os.TempDir()
 	proc.HideWindow(cmd)
 	return cmd

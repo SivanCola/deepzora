@@ -427,7 +427,8 @@ func trySubagentToolRegistry(cfg *config.Config, root string, allowedTools []str
 
 func trySubagentWorkspaceToolRegistry(cfg *config.Config, root string) *tool.Registry {
 	writeRoots := cfg.WriteRootsForRoot(root)
-	forbidReadRoots := boot.RuntimeForbidReadRoots(cfg, root)
+	secretPolicy := desktopSecretPolicy(cfg)
+	forbidReadRoots := boot.RuntimeForbidReadRootsWithPolicy(cfg, root, secretPolicy)
 	bashSpec := sandbox.Spec{
 		Mode:            cfg.BashMode(),
 		WriteRoots:      writeRoots,
@@ -443,6 +444,7 @@ func trySubagentWorkspaceToolRegistry(cfg *config.Config, root string) *tool.Reg
 		Search:          builtin.ResolveSearch(cfg.Tools.Search.Engine, cfg.Tools.Search.RgPath, io.Discard),
 		ProxySpec:       cfg.NetworkProxySpec(),
 		ReadPaths:       builtin.NewPathResolver(),
+		Secrets:         secretPolicy,
 		SessionGuard:    builtin.NewSessionDataGuard(config.MemoryUserDir(), cfg.AllowWriteRoots()),
 		ManagedConfig:   builtin.NewManagedConfigPaths(config.DeepzoraManagedConfigPaths()),
 	}

@@ -54,7 +54,7 @@ func readPolicyAllowsPath(workspaceRoot, resolved string) bool {
 	if err != nil {
 		return false
 	}
-	return !builtin.ReadPathForbidden(boot.RuntimeForbidReadRoots(cfg, workspaceRoot), resolved)
+	return !builtin.ReadPathForbidden(boot.RuntimeForbidReadRootsWithPolicy(cfg, workspaceRoot, desktopSecretPolicy(cfg)), resolved)
 }
 
 func validatePresentedReadPath(path string) (string, error) {

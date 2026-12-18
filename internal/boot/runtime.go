@@ -154,6 +154,8 @@ type extensionBoot struct {
 	skipPromptStrategy bool
 	// previousDispatcher reuses an interceptor chain when the plan is no-op.
 	previousDispatcher *dispatch.Dispatcher
+	// startPackages launches sidecars for this build; nil uses the default.
+	startPackages extensionPackageStarter
 }
 
 func (p extensionBoot) warn(msg string) {
@@ -162,9 +164,10 @@ func (p extensionBoot) warn(msg string) {
 	}
 }
 
-// startExtensionPackages is the sidecar launch seam (tests override it).
+// extensionPackageStarter is the sidecar launch seam, supplied per build via
+// Options so tests and hosts never mutate a package-level variable.
 // previous+plan adopt Unchanged packages without respawn.
-var startExtensionPackages = sidecar.StartPackagesWithPlan
+type extensionPackageStarter func(ctx context.Context, home string, sessionCtx protocol.SessionContext, ui sidecar.UIHandler, previous *sidecar.Manager, plan *extension.RuntimePlan) (*sidecar.Manager, []string, error)
 
 // preflightExtensionRuntimes starts enabled runtime packages before model
 // resolution. Required failures are fatal; optional failures warn. With
@@ -190,7 +193,11 @@ func preflightExtensionRuntimes(ctx context.Context, home string, ext extensionB
 	if ext.ui != nil {
 		ui = ext.ui
 	}
-	mgr, warnings, err := startExtensionPackages(ctx, home, ext.session, ui, prev, plan)
+	starter := ext.startPackages
+	if starter == nil {
+		starter = sidecar.StartPackagesWithPlan
+	}
+	mgr, warnings, err := starter(ctx, home, ext.session, ui, prev, plan)
 	for _, warning := range warnings {
 		ext.warn(warning)
 	}
