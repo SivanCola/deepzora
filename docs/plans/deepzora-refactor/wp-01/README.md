@@ -56,7 +56,7 @@
 
 ## 场景集与首轮证据
 
-见 [scenarios.md](scenarios.md)：8 个脱敏本地场景及统一记录格式。已用正式 CLI + 本地流式模型夹具录制两轮 Web 场景：首轮 7 项断言通过（含流式中途重载、审批前不写入、批准后真实改文件、重启后恢复且不重放提交），证据在 [evidence/web-workspace](evidence/web-workspace)；第二轮 3 项断言通过，补齐 S4 拒绝（文件不变、回合结束）与取消（迟到输出不显示、会话可继续），证据在 [evidence/web-deny-cancel](evidence/web-deny-cancel)；第三轮用 CLI `run --preset` 录制 S1 无 Git 资料目录（仅暴露文件工具、生成摘要、源文件不变），11 项断言通过，证据在 [evidence/cli-s1-docs](evidence/cli-s1-docs)。说明见 [evidence/README.md](evidence/README.md)。S1 的模块禁用正式版、S2 分页、S5–S8 及 ACP/Electron 对照仍待录制。
+见 [scenarios.md](scenarios.md)：8 个脱敏本地场景及统一记录格式。已用正式 CLI + 本地流式模型夹具录制两轮 Web 场景：首轮 7 项断言通过（含流式中途重载、审批前不写入、批准后真实改文件、重启后恢复且不重放提交），证据在 [evidence/web-workspace](evidence/web-workspace)；第二轮 3 项断言通过，补齐 S4 拒绝（文件不变、回合结束）与取消（迟到输出不显示、会话可继续），证据在 [evidence/web-deny-cancel](evidence/web-deny-cancel)；第三轮用 CLI `run --preset` 录制 S1 无 Git 资料目录（仅暴露文件工具、生成摘要、源文件不变），11 项断言通过，证据在 [evidence/cli-s1-docs](evidence/cli-s1-docs)；第四轮录制 S3 大差异（150→300 行，审批前后文件校验、差异首尾渲染，证据在 [evidence/web-s3-large-diff](evidence/web-s3-large-diff)）。说明见 [evidence/README.md](evidence/README.md)。S1 的模块禁用正式版、S2 分页、S5–S8 及 ACP/Electron 对照仍待录制。
 
 ## 复现命令
 
@@ -71,5 +71,5 @@ python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
 
 1. 人工复核 CSV 中全部 668 行的归属与失效策略，补齐 389 行缺失的测试引用/负责人，并处理规则误分（尤其 browser、legacy-migration、platform-adapter）。
 2. ~~核实正式版 0.0.16 与基线的实际差异~~（已完成：见上）。
-3. 继续实现场景夹具并补录 S1、S2 分页、S3、S5–S8；对比 CLI / Web / ACP / Electron 的流式事件、文件结果、请求次数与会话恢复（S4 的 Web 允许/拒绝/取消已录）。
+3. 继续实现场景夹具并补录 S1 模块禁用、S2 分页、S5–S8；对比 CLI / Web / ACP / Electron 的流式事件、文件结果、请求次数与会话恢复（S4 的 Web 允许/拒绝/取消已录）。
 4. 补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单（盘点 JSON 已列事件/持久化/壳文件，但反向请求与后台任务仍需细表）。
