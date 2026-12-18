@@ -269,6 +269,10 @@ pub struct UiState {
     pub workspace_summary: String,
     pub active_tab_id: String,
     pub cancel_request_id: u64,
+    pub history_start_turn: i64,
+    pub history_has_older: bool,
+    pub history_loading: bool,
+    pub history_request_id: u64,
     pub surface: Surface,
     pub diff: DiffState,
     pub terminal: TerminalState,
@@ -293,6 +297,10 @@ impl Default for UiState {
             workspace_summary: String::new(),
             active_tab_id: String::new(),
             cancel_request_id: 0,
+            history_start_turn: 0,
+            history_has_older: false,
+            history_loading: false,
+            history_request_id: 0,
             surface: Surface::Chat,
             diff: DiffState::default(),
             terminal: TerminalState::default(),
@@ -367,6 +375,30 @@ fn approve(state: &mut UiState, decision: Decision, tx: &mut Tx) {
         };
         tx.scroll_to_bottom("messages");
     }
+}
+
+fn load_older_history(state: &mut UiState, tx: &mut Tx) {
+    if state.history_loading || !state.history_has_older {
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let Some(session) = state.workbench.active_session().map(str::to_string) else {
+            return;
+        };
+        let cursor = state.history_start_turn.to_string();
+        let request_id = web_bridge::load_older_history(&session, &cursor);
+        if request_id == 0 {
+            state.status = "Older history not requested: Web service target unavailable".into();
+            return;
+        }
+        state.history_request_id = request_id;
+        state.history_loading = true;
+        state.status = "Loading older history".into();
+        return;
+    }
+    state.status = "No older history".into();
+    tx.scroll_to_bottom("messages");
 }
 
 fn stop_active(state: &mut UiState, tx: &mut Tx) {
@@ -995,22 +1027,50 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
                 .color(t.text_secondary),
         );
     }
-    col()
+    let mut chat_body = col()
         .key("chat-body")
         .w_full()
         .grow(1.0)
         .shrink()
         .gap(8.0)
-        .child(session_row)
-        .child(
-            col()
-                .key("messages")
+        .child(session_row);
+    if state.history_has_older {
+        let load_label = if state.history_loading {
+            "Loading older history"
+        } else {
+            "Load older history"
+        };
+        chat_body = chat_body.child(
+            row()
+                .key("history-controls")
                 .w_full()
-                .grow(1.0)
-                .shrink()
-                .scroll(ScrollSpec { stick_bottom: true })
-                .child(messages),
-        )
+                .gap(8.0)
+                .child(
+                    el()
+                        .key("load-older")
+                        .role("button")
+                        .label(load_label)
+                        .disabled(state.history_loading)
+                        .focusable(true)
+                        .h(34.0)
+                        .px(12.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.card)
+                        .child(text(load_label).font(type_::LABEL).color(t.text))
+                        .on_press(|s: &mut UiState, tx: &mut Tx| load_older_history(s, tx)),
+                ),
+        );
+    }
+    chat_body.child(
+        col()
+            .key("messages")
+            .w_full()
+            .grow(1.0)
+            .shrink()
+            .scroll(ScrollSpec { stick_bottom: true })
+            .child(messages),
+    )
 }
 
 fn plugins_view(state: &UiState, t: tok::Theme) -> El {

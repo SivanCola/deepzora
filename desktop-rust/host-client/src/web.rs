@@ -212,6 +212,32 @@ pub struct HistoryEntry {
     pub reasoning: String,
 }
 
+/// Page metadata and display entries from a ReadSessionHistory response.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SessionHistoryPage {
+    pub entries: Vec<HistoryEntry>,
+    pub start_turn: i64,
+    pub end_turn: i64,
+    pub total_turns: i64,
+    pub has_older: bool,
+}
+
+/// Project a ReadSessionHistory page including its numeric turn cursor.
+pub fn parse_session_history_page(value: &Value) -> Result<SessionHistoryPage, String> {
+    let entries = parse_session_history(value)?;
+    let turn = |name: &str| value.get(name).and_then(Value::as_i64).unwrap_or(0);
+    Ok(SessionHistoryPage {
+        entries,
+        start_turn: turn("startTurn"),
+        end_turn: turn("endTurn"),
+        total_turns: turn("totalTurns"),
+        has_older: value
+            .get("hasOlder")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+    })
+}
+
 /// Project a ReadSessionHistory page into display messages. Additive fields
 /// such as tool cards or usage metadata are intentionally ignored here.
 pub fn parse_session_history(value: &Value) -> Result<Vec<HistoryEntry>, String> {
@@ -367,6 +393,33 @@ mod tests {
             ]
         );
         assert!(parse_session_history(&json!({})).is_err());
+    }
+
+    #[test]
+    fn parses_history_page_turn_window() {
+        let page = parse_session_history_page(&json!({
+            "messages": [{"role": "user", "content": "older"}],
+            "startTurn": 2,
+            "endTurn": 34,
+            "totalTurns": 34,
+            "hasOlder": true
+        }))
+        .unwrap();
+        assert_eq!(page.start_turn, 2);
+        assert_eq!(page.end_turn, 34);
+        assert_eq!(page.total_turns, 34);
+        assert!(page.has_older);
+        assert_eq!(page.entries.len(), 1);
+        let last = parse_session_history_page(&json!({
+            "messages": [],
+            "startTurn": 0,
+            "endTurn": 2,
+            "totalTurns": 34,
+            "hasOlder": false
+        }))
+        .unwrap();
+        assert_eq!(last.start_turn, 0);
+        assert!(!last.has_older);
     }
 
     #[test]

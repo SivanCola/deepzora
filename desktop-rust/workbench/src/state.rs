@@ -155,6 +155,25 @@ impl WorkbenchState {
         true
     }
 
+    /// Prepend an older history page, skipping messages already displayed.
+    pub fn prepend_messages(&mut self, id: &str, older: Vec<Message>) -> bool {
+        let Some(session) = self.by_id.get_mut(id) else {
+            return false;
+        };
+        let existing: std::collections::HashSet<&str> =
+            session.messages.iter().map(|m| m.id.as_str()).collect();
+        let mut prefix: Vec<Message> = older
+            .into_iter()
+            .filter(|m| !existing.contains(m.id.as_str()))
+            .collect();
+        if prefix.is_empty() {
+            return false;
+        }
+        prefix.append(&mut session.messages);
+        session.messages = prefix;
+        true
+    }
+
     pub fn set_session_title(&mut self, id: &str, title: &str) {
         let title = title.trim();
         if title.is_empty() {

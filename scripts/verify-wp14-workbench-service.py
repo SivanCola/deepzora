@@ -369,20 +369,38 @@ def main() -> int:
             seed_page.goto(seed_url, wait_until="load", timeout=60000)
             seed_composer = seed_page.locator("#composer-input")
             seed_composer.wait_for(state="visible", timeout=60000)
-            seed_composer.fill("SEEDED_PROMPT hello history")
-            seed_page.wait_for_function(
-                "() => { const b = document.querySelector('.composer__btn--send'); return b && !b.disabled; }",
-                timeout=60000,
-            )
-            seed_composer.press("Enter")
-            seed_page.wait_for_function(
-                "(value) => document.body.innerText.includes(value)",
-                arg="SEEDED_REPLY",
-                timeout=60000,
-            )
+            # Seed 34 turns so the 32-turn shared history page leaves two older
+            # turns behind a real hasOlder cursor.
+            seed_prompts = [
+                "SEEDED_PROMPT older one",
+                "SEEDED_PROMPT older two",
+            ] + [f"SEEDED_PROMPT filler {index:02d}" for index in range(32)]
+            for index, prompt in enumerate(seed_prompts):
+                seed_composer.fill(prompt)
+                seed_page.wait_for_function(
+                    "() => { const b = document.querySelector('.composer__btn--send'); return b && !b.disabled; }",
+                    timeout=30000,
+                )
+                seed_composer.press("Enter")
+                seed_page.wait_for_function(
+                    """(expected) => {
+                        const text = document.body.innerText;
+                        let count = 0;
+                        let at = 0;
+                        while ((at = text.indexOf('SEEDED_REPLY', at)) !== -1) {
+                            count += 1;
+                            at += 'SEEDED_REPLY'.length;
+                        }
+                        return count >= expected;
+                    }""",
+                    arg=index + 1,
+                    timeout=30000,
+                )
             seed_body = seed_page.locator("body").inner_text()
             seed_turn_ok = (
-                "SEEDED_PROMPT" in seed_body
+                "SEEDED_PROMPT older one" in seed_body
+                and "SEEDED_PROMPT older two" in seed_body
+                and "SEEDED_PROMPT filler 31" in seed_body
                 and "SEEDED_REPLY" in seed_body
                 and not seed_errors
             )
@@ -566,6 +584,133 @@ def main() -> int:
                     ),
                 }
             )
+
+            initial_history = history_replies[0]["value"] if history_replies else {}
+            initial_history_messages = initial_history.get("messages", [])
+            initial_history_text = "\n".join(
+                str(message.get("content", "")) for message in initial_history_messages
+            )
+            older_absent_before = (
+                "SEEDED_PROMPT older one" not in initial_history_text
+                and "SEEDED_PROMPT older two" not in initial_history_text
+                and "SEEDED_PROMPT older two" not in body
+            )
+            older_clicked = False
+            older_loaded = False
+            older_button_box = page.get_by_role("button", name="Load older history").bounding_box()
+            if older_button_box:
+                page.mouse.click(
+                    older_button_box["x"] + older_button_box["width"] / 2,
+                    older_button_box["y"] + older_button_box["height"] / 2,
+                )
+                older_clicked = True
+                try:
+                    wait_text(page, "SEEDED_PROMPT older two", timeout=30000)
+                    older_loaded = True
+                except Exception:
+                    older_loaded = False
+            body_after_history = page.locator("body").inner_text()
+            sent_after_pagination = [
+                frame
+                for frame in parse_frames(
+                    [entry for entry in ws_frames if entry.get("direction") == "sent"]
+                )
+                if isinstance(frame, dict)
+                and frame.get("method") == "ReadSessionHistory"
+                and frame.get("id") not in (None, 0, 4)
+            ]
+            replies_after_pagination = [
+                frame
+                for frame in parse_frames(
+                    [entry for entry in ws_frames if entry.get("direction") == "received"]
+                )
+                if isinstance(frame, dict)
+                and frame.get("id") not in (None, 0, 4)
+                and isinstance(frame.get("value"), dict)
+                and isinstance(frame["value"].get("messages"), list)
+            ]
+            older_requests = [
+                frame
+                for frame in sent_after_pagination
+                if isinstance(frame.get("args"), list)
+                and len(frame["args"]) >= 3
+                and isinstance(frame["args"][0], dict)
+                and frame["args"][0].get("hostId") == "local"
+                and isinstance(frame["args"][0].get("sessionId"), str)
+                and bool(frame["args"][0]["sessionId"])
+                and frame["args"][1] == "2"
+                and frame["args"][2] == 32
+            ]
+            older_replies = [
+                frame
+                for frame in replies_after_pagination
+                if frame["value"].get("startTurn") == 0
+                and frame["value"].get("hasOlder") is False
+                and isinstance(frame["value"].get("messages"), list)
+            ]
+            older_button_gone = False
+            try:
+                page.wait_for_function(
+                    "() => [...document.querySelectorAll('button')].every(e => e.innerText.trim() !== 'Load older history' && e.innerText.trim() !== 'Loading older history')",
+                    timeout=10000,
+                )
+                older_button_gone = True
+            except Exception:
+                older_button_gone = False
+            older_reply_messages = (
+                older_replies[0]["value"].get("messages", []) if older_replies else []
+            )
+            older_displayable = [
+                message
+                for message in older_reply_messages
+                if message.get("role") in ("user", "assistant")
+                and str(message.get("content", "")).strip()
+            ]
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "history.png"))
+            checks["real_session_history_paginates_older_page"] = (
+                initial_history.get("startTurn") == 2
+                and initial_history.get("endTurn") == 34
+                and initial_history.get("totalTurns") == 34
+                and initial_history.get("hasOlder") is True
+                and len(initial_history_messages) == 64
+                and older_absent_before
+                and older_clicked
+                and older_loaded
+                and older_button_gone
+                and "SEEDED_PROMPT older one" in body_after_history
+                and "SEEDED_PROMPT older two" in body_after_history
+                and "Older history loaded" in body_after_history
+                and "You are Deepzora" not in body_after_history
+                and len(older_requests) == 1
+                and bool(older_replies)
+                and len(older_displayable) == 4
+            )
+            data["historyPagination"] = {
+                "initialPage": {
+                    "startTurn": initial_history.get("startTurn"),
+                    "endTurn": initial_history.get("endTurn"),
+                    "totalTurns": initial_history.get("totalTurns"),
+                    "hasOlder": initial_history.get("hasOlder"),
+                    "messageCount": len(initial_history_messages),
+                },
+                "olderAbsentBeforeClick": older_absent_before,
+                "buttonVisible": older_button_box is not None,
+                "clicked": older_clicked,
+                "olderMessagesVisible": older_loaded,
+                "buttonGoneAfterLoad": older_button_gone,
+                "olderRequests": older_requests[:2],
+                "olderReply": {
+                    "startTurn": older_replies[0]["value"].get("startTurn") if older_replies else None,
+                    "endTurn": older_replies[0]["value"].get("endTurn") if older_replies else None,
+                    "totalTurns": older_replies[0]["value"].get("totalTurns") if older_replies else None,
+                    "hasOlder": older_replies[0]["value"].get("hasOlder") if older_replies else None,
+                    "messageCount": len(older_reply_messages),
+                    "displayableCount": len(older_displayable),
+                },
+                "statusVisible": "Older history loaded" in body_after_history,
+                "systemPromptHidden": "You are Deepzora" not in body_after_history,
+            }
 
             # Drive the real Rune composer through its accessibility mirror:
             # submit a new turn and wait for the streamed agent:event reply.
@@ -1102,6 +1247,7 @@ def main() -> int:
             second_body = page2.locator("body").inner_text()
             page.reload(wait_until="load", timeout=60000)
             wait_text(page, "Connected · Deepzora")
+            wait_text(page, "RETRY_REPLY", timeout=30000)
             wait_text(page2, "only one page can control this workspace", timeout=20000)
             first_after_reload = page.locator("body").inner_text()
             checks["single_page_control_handover"] = (

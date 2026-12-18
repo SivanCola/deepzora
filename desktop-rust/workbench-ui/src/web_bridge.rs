@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
-    WebClient, WebFrame, WebReady, parse_frame, parse_runtime_target, parse_session_history,
-    parse_session_list, parse_workspace_snapshot, validate_ready,
+    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_runtime_target,
+    parse_session_history_page, parse_session_list, parse_workspace_snapshot, validate_ready,
 };
 use deepzora_host_contract::EventwireEvent;
 use deepzora_workbench_state::{Message, MessageRole};
@@ -20,6 +20,7 @@ let failed = false;
 let timer = null;
 let activeTabId = null;
 let nextTurnRequestId = 1000;
+const historyPageLimit = 32;
 
 export function webStart(onFrame, onClose, onError) {
   let token = null;
@@ -98,6 +99,19 @@ export function webSubmitMessage(input) {
   } catch { return false; }
 }
 
+export function webLoadOlderHistory(sessionId, cursor) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !sessionId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "ReadSessionHistory",
+      args: [{ hostId: "local", sessionId: String(sessionId) }, String(cursor), historyPageLimit],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webCancelTurn() {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
   const id = nextTurnRequestId++;
@@ -148,6 +162,8 @@ extern "C" {
     fn js_set_active_tab(tab_id: &str);
     #[wasm_bindgen(js_name = webSubmitMessage)]
     fn js_submit_message(input: &str) -> bool;
+    #[wasm_bindgen(js_name = webLoadOlderHistory)]
+    fn js_load_older_history(session_id: &str, cursor: &str) -> u32;
     #[wasm_bindgen(js_name = webCancelTurn)]
     fn js_cancel_turn() -> u32;
     #[wasm_bindgen(js_name = webResolvePrompt)]
@@ -171,6 +187,35 @@ fn close_message(code: i32) -> String {
     } else {
         "Web connection closed. Tasks remain on the server. Reload this page to reconnect; only one page can control this workspace.".to_string()
     }
+}
+
+fn history_messages(page: &SessionHistoryPage) -> Vec<Message> {
+    page.entries
+        .iter()
+        .enumerate()
+        .filter_map(|(index, entry)| {
+            if entry.role == "system" {
+                return None;
+            }
+            let text = entry.content.trim().to_string();
+            if text.is_empty() {
+                return None;
+            }
+            let role = match entry.role.as_str() {
+                "user" => MessageRole::User,
+                "assistant" => MessageRole::Assistant,
+                _ => MessageRole::Notice,
+            };
+            Some(Message {
+                id: format!("h-{}-{index}", page.start_turn),
+                role,
+                text,
+                reasoning: entry.reasoning.clone(),
+                tool: None,
+                streaming: false,
+            })
+        })
+        .collect()
 }
 
 fn fail(state: &mut UiState, message: String) {
@@ -330,7 +375,7 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 let args = vec![
                     json!({"hostId": "local", "sessionId": session_id}),
                     Value::String(String::new()),
-                    json!(60),
+                    json!(32),
                 ];
                 let next = client
                     .lock()
@@ -345,39 +390,25 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
             }
         }
         WebFrame::Reply { id: 4, result } => {
+            state.history_request_id = 0;
+            state.history_loading = false;
             match result {
-                Ok(value) => match parse_session_history(&value) {
-                    Ok(entries) => {
+                Ok(value) => match parse_session_history_page(&value) {
+                    Ok(page) => {
                         if let Some(session_id) = state.workbench.active_session().map(str::to_string) {
-                            let messages = entries
-                                .into_iter()
-                                .enumerate()
-                                .filter_map(|(index, entry)| {
-                                    let text = entry.content.trim().to_string();
-                                    if text.is_empty() {
-                                        return None;
-                                    }
-                                    let role = match entry.role.as_str() {
-                                        "user" => MessageRole::User,
-                                        "assistant" => MessageRole::Assistant,
-                                        _ => MessageRole::Notice,
-                                    };
-                                    Some(Message {
-                                        id: format!("h-{index}"),
-                                        role,
-                                        text,
-                                        reasoning: entry.reasoning,
-                                        tool: None,
-                                        streaming: false,
-                                    })
-                                })
-                                .collect();
+                            let messages = history_messages(&page);
                             state.workbench.replace_messages(&session_id, messages);
                         }
+                        state.history_start_turn = page.start_turn;
+                        state.history_has_older = page.has_older;
                     }
-                    Err(error) => state.workspace_summary = format!("History unavailable: {error}"),
+                    Err(error) => {
+                        state.history_has_older = false;
+                        state.workspace_summary = format!("History unavailable: {error}");
+                    }
                 },
                 Err(error) => {
+                    state.history_has_older = false;
                     state.workspace_summary = format!("History unavailable: {}", error.message);
                 }
             }
@@ -449,6 +480,35 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.history_request_id => {
+            state.history_request_id = 0;
+            state.history_loading = false;
+            match result {
+                Ok(value) => match parse_session_history_page(&value) {
+                    Ok(page) => {
+                        if let Some(session_id) = state.workbench.active_session().map(str::to_string) {
+                            let older = history_messages(&page);
+                            let added = state.workbench.prepend_messages(&session_id, older);
+                            state.history_start_turn = page.start_turn;
+                            state.history_has_older = page.has_older;
+                            state.status = if added {
+                                "Older history loaded".to_string()
+                            } else {
+                                "No older history".to_string()
+                            };
+                        }
+                    }
+                    Err(error) => {
+                        state.status = "Older history unavailable".to_string();
+                        state.workspace_summary = format!("History unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.status = "Older history unavailable".to_string();
+                    state.workspace_summary = format!("History unavailable: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { result: Err(error), .. } => {
             state.workspace_summary = format!("Service data unavailable: {}", error.message);
         }
@@ -469,6 +529,10 @@ pub fn start(handle: AppHandle<UiState>) {
         state.status = "Connecting to Deepzora service".to_string();
         state.active_tab_id.clear();
         state.cancel_request_id = 0;
+        state.history_start_turn = 0;
+        state.history_has_older = false;
+        state.history_loading = false;
+        state.history_request_id = 0;
     });
 
     let client = Arc::new(Mutex::new(WebClient::new()));
@@ -531,6 +595,10 @@ pub fn resolve_prompt(
         return false;
     }
     js_resolve_prompt(prompt_id, turn_id, runtime_epoch, kind, allow, session_wide)
+}
+
+pub fn load_older_history(session_id: &str, cursor: &str) -> u64 {
+    js_load_older_history(session_id, cursor) as u64
 }
 
 pub fn cancel_session() -> u64 {

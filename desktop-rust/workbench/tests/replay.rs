@@ -130,3 +130,38 @@ fn replace_sessions_preserves_matching_state_and_removes_stale_sessions() {
     assert_eq!(state.session("s-a").unwrap().messages, history);
     assert!(!state.replace_messages("missing", history));
 }
+
+#[test]
+fn prepend_messages_adds_older_page_without_duplicating_ids() {
+    let mut state = WorkbenchState::new();
+    let message = |id: &str, text: &str| Message {
+        id: id.to_string(),
+        role: MessageRole::User,
+        text: text.to_string(),
+        reasoning: String::new(),
+        tool: None,
+        streaming: false,
+    };
+    state.ensure_session("s-a");
+    assert!(state.replace_messages(
+        "s-a",
+        vec![message("h-2-0", "newer"), message("h-2-1", "latest")]
+    ));
+    assert!(state.prepend_messages(
+        "s-a",
+        vec![
+            message("h-0-0", "oldest"),
+            message("h-2-0", "newer"),
+        ]
+    ));
+    let texts: Vec<&str> = state
+        .session("s-a")
+        .unwrap()
+        .messages
+        .iter()
+        .map(|m| m.text.as_str())
+        .collect();
+    assert_eq!(texts, vec!["oldest", "newer", "latest"]);
+    assert!(!state.prepend_messages("s-a", vec![message("h-2-0", "newer")]));
+    assert!(!state.prepend_messages("missing", vec![message("h-0-0", "oldest")]));
+}
