@@ -34,3 +34,4 @@
 - WP-08 插件中心：详见 `docs/plans/deepzora-refactor/wp-08/README.md`
 - WP-08：`b20783e13`
 - WP-09 预装编程与可选官方模块：`c2ecb04d4`（详见 `docs/plans/deepzora-refactor/wp-09/README.md`）
+- WP-10 可移植插件示例：`c2d2ac1d7`（详见 `docs/plans/deepzora-refactor/wp-10/README.md`）
