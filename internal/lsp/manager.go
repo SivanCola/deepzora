@@ -3,6 +3,7 @@ package lsp
 import (
 	"context"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -39,12 +40,19 @@ type Manager struct {
 	specs    map[string]ServerSpec
 	extIndex map[string]string // file extension → language key, derived from specs
 
-	mu       sync.Mutex
-	clients  map[string]*client
-	starting map[string]chan struct{}
+	mu         sync.Mutex
+	clients    map[string]*client
+	starting   map[string]chan struct{}
+	processEnv func() []string
 }
 
 func NewManager(wsRoot string, specs map[string]ServerSpec) *Manager {
+	return NewManagerWithEnv(wsRoot, specs, nil)
+}
+
+// NewManagerWithEnv builds a manager whose LSP subprocesses use processEnv
+// instead of the process-global secrets.ProcessEnv when non-nil.
+func NewManagerWithEnv(wsRoot string, specs map[string]ServerSpec, processEnv func() []string) *Manager {
 	root, cancel := context.WithCancel(context.Background())
 	extIndex := map[string]string{}
 	for lang, spec := range specs {
@@ -53,14 +61,22 @@ func NewManager(wsRoot string, specs map[string]ServerSpec) *Manager {
 		}
 	}
 	return &Manager{
-		root:     root,
-		cancel:   cancel,
-		wsRoot:   wsRoot,
-		specs:    specs,
-		extIndex: extIndex,
-		clients:  map[string]*client{},
-		starting: map[string]chan struct{}{},
+		root:       root,
+		cancel:     cancel,
+		wsRoot:     wsRoot,
+		specs:      specs,
+		extIndex:   extIndex,
+		clients:    map[string]*client{},
+		starting:   map[string]chan struct{}{},
+		processEnv: processEnv,
 	}
+}
+
+func (m *Manager) clientEnv() []string {
+	if m != nil && m.processEnv != nil {
+		return m.processEnv()
+	}
+	return secrets.ProcessEnv()
 }
 
 func (m *Manager) Close() {
@@ -182,7 +198,7 @@ func (m *Manager) spawn(_ string, spec ServerSpec) (*client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return startClient(m.root, bin, spec.Args, spec.Env, spec.LanguageID, m.wsRoot)
+	return startClientWithEnv(m.root, bin, spec.Args, spec.Env, spec.LanguageID, m.wsRoot, m.clientEnv())
 }
 
 func (m *Manager) prepare(ctx context.Context, file string, line int, symbol string) (*client, string, Position, error) {

@@ -16,7 +16,8 @@
   - `go test ./internal/secrets -run TestInstancePoliciesDoNotShareCredentialKeys -count=1` 通过。
   - `go test ./internal/tool/builtin -run TestWorkspaceSecretPoliciesAreIndependentPerInstance -count=1` 通过：同一进程内策略 A（关闭过滤、只登记自定义键 A）与策略 B（开启过滤、只登记自定义键 B）启动的 bash 子进程环境互不串用。
 - 读取器同步完成实例化：新增 `confineReadWithPolicy`；`listDir`、`globTool`、`readFile`、`viewImage`、`codeIndex`、`present`、`grepTool` 与 `walkIgnorer` 增加实例 `secretPolicy`，`Workspace.Tools` 与 `BindSecretPolicy`（含非工作区分支的 `ConfineReaders`）统一绑定；旧 `confineRead`/`ReadPathForbidden` 签名保留为全局策略包装。测试 `TestWorkspaceSensitiveFileProtectionIsPerInstance` 通过：同一进程中开启 `protect_sensitive_files` 的实例拒绝读取 `secret.pem`，关闭的实例可读。
-- 仍待迁移：`plugin`、`lsp`、`gitcmd`、`notify`、`config/ccswitch`、`cli` 等子进程启动点仍调用全局 `secrets.ProcessEnv()`；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
+- LSP 子进程已迁移：`internal/lsp/manager.go` 新增 `NewManagerWithEnv(..., processEnv func() []string)` 与 `clientEnv()`；`startClientWithEnv` 接收实例环境；`boot.Build` 以 `secretPolicy.ProcessEnv` 构造 LSP 管理器。测试 `TestManagerUsesInjectedProcessEnv` 通过（注入环境不含继承 token，旧 `NewManager` 仍走进程环境）。
+- 仍待迁移：`plugin`、`gitcmd`、`notify`、`config/ccswitch`、`cli` 等子进程启动点仍调用全局 `secrets.ProcessEnv()`；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
 
 ## 已完成：环境读取注入（SHELL）
 

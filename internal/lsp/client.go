@@ -44,10 +44,14 @@ type Diagnostic struct {
 }
 
 func startClient(ctx context.Context, bin string, args []string, env map[string]string, langID, root string) (*client, error) {
+	return startClientWithEnv(ctx, bin, args, env, langID, root, secrets.ProcessEnv())
+}
+
+func startClientWithEnv(ctx context.Context, bin string, args []string, env map[string]string, langID, root string, baseEnv []string) (*client, error) {
 	cmd := proc.CommandContext(ctx, bin, args...)
 	proc.HideWindow(cmd)
 	cmd.Dir = root
-	cmd.Env = append(secrets.ProcessEnv(), envSlice(env)...)
+	cmd.Env = append(baseEnv, envSlice(env)...)
 	cmd.Stderr = io.Discard
 
 	stdin, err := cmd.StdinPipe()

@@ -880,7 +880,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		return addTools(reg, lsp.Tools(lspMgr))
 	}
 	if cfg.LSP.Enabled {
-		lspMgr = lsp.NewManager(root, verifiedLSPSpecs(cfg))
+		lspMgr = lsp.NewManagerWithEnv(root, verifiedLSPSpecs(cfg), secretPolicy.ProcessEnv)
 		addLSPTools()
 		prev := cleanup
 		cleanup = func() { prev(); lspMgr.Close() }
