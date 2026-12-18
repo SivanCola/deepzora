@@ -1,0 +1,63 @@
+{
+  "scenario": "WP-02-rune-probe-dual-gpu-build",
+  "command": "cd desktop-rust && CARGO_NET_OFFLINE=true PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --size --dual-gpu --out target/wp-02-web-dual",
+  "result": "exit 0, 76 s, wasm-opt unavailable (skipped -Oz pass)",
+  "artifacts": {
+    "app_bg.wasm": {
+      "bytes": 18705852,
+      "sha256": "4ef7e552e66f91384d73ed183e736b7ca15388689fdd6855fb1a71a42fc120bf",
+      "gzipBytes": 7182179
+    },
+    "app-webgl_bg.wasm": {
+      "bytes": 18717943,
+      "sha256": "48764618dbb6cdf672870db08fa658baddb9ffb294e18e5bfef120ef9e60ec51",
+      "gzipBytes": 7186670
+    },
+    "app.js": {
+      "bytes": 129747,
+      "sha256": "9b46f1a8dff0bf133dd2c3f52190a79b13d3e6820c8e4e135738059f49a6196c"
+    },
+    "app-webgl.js": {
+      "bytes": 129765,
+      "sha256": "fb0d385fa83cab5748385a45fde846a70fddf558d245ff9f9dfecbdbd74ddefb"
+    },
+    "loader.js": {
+      "bytes": 24711,
+      "sha256": "8786b3ddbfedb99c607b0551897a2c13a9fb14bbef9349de7d776c072261a447"
+    },
+    "index.html": {
+      "bytes": 881,
+      "sha256": "7e562ea3e92160cfab4754e1b72f03f1fc71565aeb6a89765a5a44e562de374c"
+    },
+    "assets.json": {
+      "bytes": 6060,
+      "sha256": "e7fcf8c8caf8c68b512848e1102c9c7050f507275de91aad7dbd0d939921169d"
+    }
+  },
+  "headlessChromiumSmoke": {
+    "defaultFlags": {
+      "httpStatus": 200,
+      "canvas": 1,
+      "pageErrors": [],
+      "selectedVariantRequests": [
+        "app-webgl.js",
+        "app-webgl_bg.wasm"
+      ],
+      "warning": "WebGPU navigator.gpu unavailable; WebGL2 backend retired; CPU canvas fallback; accessible Chinese summary text rendered"
+    },
+    "disableWebglAndGpu": {
+      "httpStatus": 200,
+      "canvas": 1,
+      "pageErrors": [],
+      "selectedVariantRequests": [
+        "app-webgl.js",
+        "app-webgl_bg.wasm"
+      ],
+      "warning": "CPU canvas fallback; accessible Chinese summary text rendered"
+    }
+  },
+  "notes": [
+    "Raw/gzip sizes measure WebGPU app_bg.wasm and WebGL app-webgl_bg.wasm release variants.",
+    "Artifacts stay under ignored desktop-rust/target and are not committed."
+  ]
+}

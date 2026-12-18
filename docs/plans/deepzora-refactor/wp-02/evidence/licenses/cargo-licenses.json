@@ -1,0 +1,688 @@
+{
+  "packages": [
+    {
+      "name": "bumpalo",
+      "version": "3.20.4",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bumpalo-3.20.4/Cargo.toml"
+    },
+    {
+      "name": "bytemuck",
+      "version": "1.25.2",
+      "license": "Zlib OR Apache-2.0 OR MIT",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bytemuck-1.25.2/Cargo.toml"
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cfg-if-1.0.5/Cargo.toml"
+    },
+    {
+      "name": "deepzora-host-client",
+      "version": "0.0.0",
+      "license": "Deepzora workspace crate (see deepzora-LICENSE.txt)",
+      "source": "workspace",
+      "manifestPath": "desktop-rust/host-client/Cargo.toml"
+    },
+    {
+      "name": "deepzora-host-contract",
+      "version": "0.0.0",
+      "license": "Deepzora workspace crate (see deepzora-LICENSE.txt)",
+      "source": "workspace",
+      "manifestPath": "desktop-rust/contract/Cargo.toml"
+    },
+    {
+      "name": "deepzora-ui-probe",
+      "version": "0.0.0",
+      "license": "Deepzora workspace crate (see deepzora-LICENSE.txt)",
+      "source": "workspace",
+      "manifestPath": "desktop-rust/probe/Cargo.toml"
+    },
+    {
+      "name": "deepzora-workbench-state",
+      "version": "0.0.0",
+      "license": "Deepzora workspace crate (see deepzora-LICENSE.txt)",
+      "source": "workspace",
+      "manifestPath": "desktop-rust/workbench/Cargo.toml"
+    },
+    {
+      "name": "deepzora-workbench-ui",
+      "version": "0.0.0",
+      "license": "Deepzora workspace crate (see deepzora-LICENSE.txt)",
+      "source": "workspace",
+      "manifestPath": "desktop-rust/workbench-ui/Cargo.toml"
+    },
+    {
+      "name": "futures-core",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-core-0.3.34/Cargo.toml"
+    },
+    {
+      "name": "futures-task",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-task-0.3.34/Cargo.toml"
+    },
+    {
+      "name": "futures-util",
+      "version": "0.3.34",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.34/Cargo.toml"
+    },
+    {
+      "name": "itoa",
+      "version": "1.0.18",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/itoa-1.0.18/Cargo.toml"
+    },
+    {
+      "name": "js-sys",
+      "version": "0.3.106",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/js-sys-0.3.106/Cargo.toml"
+    },
+    {
+      "name": "libc",
+      "version": "0.2.191",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libc-0.2.191/Cargo.toml"
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.3",
+      "license": "Unlicense OR MIT",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3/Cargo.toml"
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/once_cell-1.21.4/Cargo.toml"
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.19",
+      "license": "Apache-2.0 OR MIT",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pin-project-lite-0.2.19/Cargo.toml"
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.107/Cargo.toml"
+    },
+    {
+      "name": "procwatch",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/procwatch/Cargo.toml"
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47/Cargo.toml"
+    },
+    {
+      "name": "raw-window-handle",
+      "version": "0.6.2",
+      "license": "MIT OR Apache-2.0 OR Zlib",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/raw-window-handle-0.6.2/Cargo.toml"
+    },
+    {
+      "name": "rune",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune/Cargo.toml"
+    },
+    {
+      "name": "rune-a11y",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-a11y/Cargo.toml"
+    },
+    {
+      "name": "rune-alloc",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-alloc/Cargo.toml"
+    },
+    {
+      "name": "rune-brotli",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-brotli/Cargo.toml"
+    },
+    {
+      "name": "rune-codecs",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-codecs/Cargo.toml"
+    },
+    {
+      "name": "rune-core",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-core/Cargo.toml"
+    },
+    {
+      "name": "rune-cpu-boot",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-cpu-boot/Cargo.toml"
+    },
+    {
+      "name": "rune-dbus",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-dbus/Cargo.toml"
+    },
+    {
+      "name": "rune-deflate",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-deflate/Cargo.toml"
+    },
+    {
+      "name": "rune-devtools",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-devtools/Cargo.toml"
+    },
+    {
+      "name": "rune-edit",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-edit/Cargo.toml"
+    },
+    {
+      "name": "rune-el",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-el/Cargo.toml"
+    },
+    {
+      "name": "rune-font",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-font/Cargo.toml"
+    },
+    {
+      "name": "rune-gpu",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-gpu/Cargo.toml"
+    },
+    {
+      "name": "rune-headless",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-headless/Cargo.toml"
+    },
+    {
+      "name": "rune-host",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-host/Cargo.toml"
+    },
+    {
+      "name": "rune-hunspell",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-hunspell/Cargo.toml"
+    },
+    {
+      "name": "rune-image",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-image/Cargo.toml"
+    },
+    {
+      "name": "rune-jpeg",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-jpeg/Cargo.toml"
+    },
+    {
+      "name": "rune-json",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-json/Cargo.toml"
+    },
+    {
+      "name": "rune-justify",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-justify/Cargo.toml"
+    },
+    {
+      "name": "rune-kit",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-kit/Cargo.toml"
+    },
+    {
+      "name": "rune-kit-core",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-kit-core/Cargo.toml"
+    },
+    {
+      "name": "rune-layout",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-layout/Cargo.toml"
+    },
+    {
+      "name": "rune-markdown",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-markdown/Cargo.toml"
+    },
+    {
+      "name": "rune-media-av",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-media-av/Cargo.toml"
+    },
+    {
+      "name": "rune-media-surface",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-media-surface/Cargo.toml"
+    },
+    {
+      "name": "rune-motion",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-motion/Cargo.toml"
+    },
+    {
+      "name": "rune-objc",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-objc/Cargo.toml"
+    },
+    {
+      "name": "rune-paint",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-paint/Cargo.toml"
+    },
+    {
+      "name": "rune-present",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-present/Cargo.toml"
+    },
+    {
+      "name": "rune-preview",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-preview/Cargo.toml"
+    },
+    {
+      "name": "rune-render-core",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-render-core/Cargo.toml"
+    },
+    {
+      "name": "rune-render-fx",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-render-fx/Cargo.toml"
+    },
+    {
+      "name": "rune-runtime",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-runtime/Cargo.toml"
+    },
+    {
+      "name": "rune-runtime-a11y",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-runtime-a11y/Cargo.toml"
+    },
+    {
+      "name": "rune-runtime-paint",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-runtime-paint/Cargo.toml"
+    },
+    {
+      "name": "rune-shape",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-shape/Cargo.toml"
+    },
+    {
+      "name": "rune-shell",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-shell/Cargo.toml"
+    },
+    {
+      "name": "rune-spell",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-spell/Cargo.toml"
+    },
+    {
+      "name": "rune-staging",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-staging/Cargo.toml"
+    },
+    {
+      "name": "rune-svg",
+      "version": "0.0.1",
+      "license": "MIT AND BSD-3-Clause",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-svg/Cargo.toml"
+    },
+    {
+      "name": "rune-text",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-text/Cargo.toml"
+    },
+    {
+      "name": "rune-text-fonts",
+      "version": "0.0.1",
+      "license": "MIT AND OFL-1.1",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-text-fonts/Cargo.toml"
+    },
+    {
+      "name": "rune-text-raster",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-text-raster/Cargo.toml"
+    },
+    {
+      "name": "rune-text-types",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-text-types/Cargo.toml"
+    },
+    {
+      "name": "rune-time",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-time/Cargo.toml"
+    },
+    {
+      "name": "rune-transfer",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-transfer/Cargo.toml"
+    },
+    {
+      "name": "rune-unicode",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-unicode/Cargo.toml"
+    },
+    {
+      "name": "rune-unix",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-unix/Cargo.toml"
+    },
+    {
+      "name": "rune-vector",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-vector/Cargo.toml"
+    },
+    {
+      "name": "rune-vk-ffi",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-vk-ffi/Cargo.toml"
+    },
+    {
+      "name": "rune-wayland",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-wayland/Cargo.toml"
+    },
+    {
+      "name": "rune-webp",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-webp/Cargo.toml"
+    },
+    {
+      "name": "rune-wgsl",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-wgsl/Cargo.toml"
+    },
+    {
+      "name": "rune-win-com",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-win-com/Cargo.toml"
+    },
+    {
+      "name": "rune-win32",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-win32/Cargo.toml"
+    },
+    {
+      "name": "rune-window",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-window/Cargo.toml"
+    },
+    {
+      "name": "rune-x11",
+      "version": "0.0.1",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-x11/Cargo.toml"
+    },
+    {
+      "name": "rune-xkb",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e",
+      "manifestPath": "/Users/work/.cargo/git/checkouts/rune-c9b805e9ed8a3730/1a448ef/crates/rune-xkb/Cargo.toml"
+    },
+    {
+      "name": "rustversion",
+      "version": "1.0.23",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustversion-1.0.23/Cargo.toml"
+    },
+    {
+      "name": "serde",
+      "version": "1.0.228",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/Cargo.toml"
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.228",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.228/Cargo.toml"
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.228",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_derive-1.0.228/Cargo.toml"
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.151",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.151/Cargo.toml"
+    },
+    {
+      "name": "slab",
+      "version": "0.4.12",
+      "license": "MIT",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slab-0.4.12/Cargo.toml"
+    },
+    {
+      "name": "syn",
+      "version": "2.0.119",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/syn-2.0.119/Cargo.toml"
+    },
+    {
+      "name": "syn",
+      "version": "3.0.10",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/syn-3.0.10/Cargo.toml"
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/unicode-ident-1.0.27/Cargo.toml"
+    },
+    {
+      "name": "wasm-bindgen",
+      "version": "0.2.129",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-0.2.129/Cargo.toml"
+    },
+    {
+      "name": "wasm-bindgen-macro",
+      "version": "0.2.129",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-0.2.129/Cargo.toml"
+    },
+    {
+      "name": "wasm-bindgen-macro-support",
+      "version": "0.2.129",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-support-0.2.129/Cargo.toml"
+    },
+    {
+      "name": "wasm-bindgen-shared",
+      "version": "0.2.129",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-shared-0.2.129/Cargo.toml"
+    },
+    {
+      "name": "web-sys",
+      "version": "0.3.106",
+      "license": "MIT OR Apache-2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/web-sys-0.3.106/Cargo.toml"
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.23",
+      "license": "MIT",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifestPath": "/Users/work/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zmij-1.0.23/Cargo.toml"
+    }
+  ],
+  "summary": {
+    "MIT OR Apache-2.0": 23,
+    "Zlib OR Apache-2.0 OR MIT": 1,
+    "Deepzora workspace crate (see deepzora-LICENSE.txt)": 5,
+    "Unlicense OR MIT": 1,
+    "Apache-2.0 OR MIT": 1,
+    "MIT": 61,
+    "MIT OR Apache-2.0 OR Zlib": 1,
+    "MIT AND BSD-3-Clause": 1,
+    "MIT AND OFL-1.1": 1,
+    "(MIT OR Apache-2.0) AND Unicode-3.0": 1
+  }
+}
