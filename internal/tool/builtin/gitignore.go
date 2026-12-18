@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/SivanCola/deepzora/internal/secrets"
 	ignore "github.com/sabhiram/go-gitignore"
 )
 
@@ -30,16 +31,17 @@ type ignoreFrame struct {
 // Stateful across one WalkDir: enter pushes a directory's cumulative frame before
 // its children are visited; skip pops frames once the walk leaves them.
 type walkIgnorer struct {
-	root        string
-	repoRoot    string
-	disabled    bool
-	frames      []ignoreFrame // shallow→deep; the deepest is the active matcher
-	compiled    map[string]*ignore.GitIgnore
-	forbidRoots []string // directories the walk must never enter
+	root         string
+	repoRoot     string
+	disabled     bool
+	frames       []ignoreFrame // shallow→deep; the deepest is the active matcher
+	compiled     map[string]*ignore.GitIgnore
+	forbidRoots  []string // directories the walk must never enter
+	secretPolicy *secrets.Policy
 }
 
-func newWalkIgnorer(root string, forbidRoots []string) *walkIgnorer {
-	ig := &walkIgnorer{root: absClean(root), compiled: map[string]*ignore.GitIgnore{}, forbidRoots: forbidRoots}
+func newWalkIgnorer(root string, forbidRoots []string, policy *secrets.Policy) *walkIgnorer {
+	ig := &walkIgnorer{root: absClean(root), compiled: map[string]*ignore.GitIgnore{}, forbidRoots: forbidRoots, secretPolicy: policy}
 	rr := findRepoRoot(ig.root)
 	if rr == "" {
 		return ig
@@ -96,7 +98,7 @@ func (ig *walkIgnorer) skip(path, name string, isDir bool) bool {
 	if isDir && (vendorDirs[name] || isProtectedDir(abs)) {
 		return true
 	}
-	if isDir && skipForbidDir(abs, ig.forbidRoots) {
+	if isDir && skipForbidDir(abs, ig.forbidRoots, ig.secretPolicy) {
 		return true
 	}
 	return ig.ignored(abs, isDir)

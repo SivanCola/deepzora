@@ -14,6 +14,7 @@ import (
 	"github.com/bmatcuk/doublestar/v4"
 
 	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/tool"
 )
 
@@ -24,9 +25,10 @@ func init() { tool.RegisterBuiltin(globTool{}) }
 // session-scoped read aliases for external folder refs. forbidRoots lists
 // directories the tool may not search inside.
 type globTool struct {
-	workDir     string
-	paths       *PathResolver
-	forbidRoots []string
+	workDir      string
+	paths        *PathResolver
+	forbidRoots  []string
+	secretPolicy *secrets.Policy
 }
 
 func (globTool) Name() string { return "glob" }
@@ -102,7 +104,7 @@ func (g globTool) Execute(ctx context.Context, args json.RawMessage) (string, er
 		}
 		return "", fmt.Errorf("glob %q: %w", displayPattern, err)
 	}
-	matches = filterForbidMatches(matches, g.forbidRoots)
+	matches = filterForbidMatches(matches, g.forbidRoots, g.secretPolicy)
 	if len(matches) == 0 && !strings.ContainsAny(rawPattern, "/\\") {
 		fallback := filepath.Join(g.workDir, "**", rawPattern)
 		return g.globRecursive(ctx, fallback, fallback, ResolvedPath{}, to)
@@ -118,13 +120,13 @@ func (g globTool) Execute(ctx context.Context, args json.RawMessage) (string, er
 	return strings.Join(matches, "\n"), nil
 }
 
-func filterForbidMatches(matches, forbidRoots []string) []string {
+func filterForbidMatches(matches, forbidRoots []string, policy *secrets.Policy) []string {
 	if len(matches) == 0 {
 		return matches
 	}
 	out := matches[:0]
 	for _, match := range matches {
-		if !confineRead(forbidRoots, match) {
+		if !confineReadWithPolicy(forbidRoots, match, policy) {
 			out = append(out, match)
 		}
 	}
@@ -163,12 +165,12 @@ func (g globTool) globRecursive(ctx context.Context, pattern, displayPattern str
 			return nil // skip unreadable entries
 		}
 		if d.IsDir() {
-			if skipWalkDir(root, path, d.Name()) || skipForbidDir(path, g.forbidRoots) {
+			if skipWalkDir(root, path, d.Name()) || skipForbidDir(path, g.forbidRoots, g.secretPolicy) {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if confineRead(g.forbidRoots, path) {
+		if confineReadWithPolicy(g.forbidRoots, path, g.secretPolicy) {
 			return nil
 		}
 		rel, rerr := filepath.Rel(root, path)

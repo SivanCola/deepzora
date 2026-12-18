@@ -2185,7 +2185,10 @@ func addBuiltins(reg *tool.Registry, enabled []string, explicitEmpty bool, write
 		builtin.ConfineWebFetch(proxySpec))
 	confined = append(confined, builtin.ConfineReaders(forbidReadRoots)...)
 	for i, tl := range confined {
-		confined[i] = builtin.BindWriteRootSet(tl, writeRootSet)
+		if bound, ok := builtin.BindSecretPolicy(tl, secretPolicy); ok {
+			confined[i] = bound
+		}
+		confined[i] = builtin.BindWriteRootSet(confined[i], writeRootSet)
 	}
 	for _, t := range confined {
 		if _, ok := reg.Get(t.Name()); ok {

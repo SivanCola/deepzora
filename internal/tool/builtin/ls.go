@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/tool"
 )
 
@@ -18,9 +19,10 @@ func init() { tool.RegisterBuiltin(listDir{}) }
 // read aliases for external folder refs. forbidRoots lists directories the tool
 // may not list or recurse into.
 type listDir struct {
-	workDir     string
-	paths       *PathResolver
-	forbidRoots []string
+	workDir      string
+	paths        *PathResolver
+	forbidRoots  []string
+	secretPolicy *secrets.Policy
 }
 
 func (listDir) Name() string { return "ls" }
@@ -50,7 +52,7 @@ func (l listDir) Execute(ctx context.Context, args json.RawMessage) (string, err
 	}
 	rp := resolveReadablePath(l.workDir, p.Path, l.paths)
 	p.Path = rp.Path
-	if confineRead(l.forbidRoots, p.Path) {
+	if confineReadWithPolicy(l.forbidRoots, p.Path, l.secretPolicy) {
 		return "(empty directory)", nil
 	}
 
@@ -101,7 +103,7 @@ func (l listDir) listRecursive(root string, rp ResolvedPath) (string, error) {
 			case ".git", "node_modules", ".DS_Store", "__pycache__", ".idea", ".vscode":
 				return filepath.SkipDir
 			}
-			if skipForbidDir(p, l.forbidRoots) {
+			if skipForbidDir(p, l.forbidRoots, l.secretPolicy) {
 				return filepath.SkipDir
 			}
 		}

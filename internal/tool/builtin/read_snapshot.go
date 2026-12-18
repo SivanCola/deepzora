@@ -36,7 +36,7 @@ func (r readFile) ExecuteRead(ctx context.Context, args json.RawMessage) (string
 		return "", tool.ReadResultEnvelope{}, err
 	}
 	rp := resolveReadablePath(r.workDir, p.Path, r.paths)
-	if confineRead(r.forbidRoots, rp.Path) {
+	if confineReadWithPolicy(r.forbidRoots, rp.Path, r.secretPolicy) {
 		return "", tool.ReadResultEnvelope{}, &os.PathError{Op: "open", Path: rp.DisplayPath, Err: os.ErrNotExist}
 	}
 	source := tool.ReadResultSource{CanonicalPath: rp.Path}

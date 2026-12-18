@@ -2,8 +2,8 @@ package builtin
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/tool"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func teamSecretTool(link *tool.TeamLink) tool.Tool {

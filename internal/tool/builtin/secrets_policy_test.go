@@ -3,6 +3,8 @@ package builtin
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -39,5 +41,34 @@ func TestWorkspaceSecretPoliciesAreIndependentPerInstance(t *testing.T) {
 	}
 	if got := runBashOutput(t, secrets.NewPolicy(true, false, []string{"DEEPZORA_POLICY_CUSTOM_B"}), command); got != "missing|stored-a|missing" {
 		t.Fatalf("policy B env = %q, want missing|stored-a|missing", got)
+	}
+}
+
+func readFileOutput(t *testing.T, policy *secrets.Policy, dir, rel string) (string, error) {
+	t.Helper()
+	for _, item := range (Workspace{Dir: dir, Secrets: policy}).Tools("read_file") {
+		if item.Name() != "read_file" {
+			continue
+		}
+		args, err := json.Marshal(map[string]string{"path": rel})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return item.Execute(context.Background(), args)
+	}
+	t.Fatal("read_file tool was not assembled")
+	return "", nil
+}
+
+func TestWorkspaceSensitiveFileProtectionIsPerInstance(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "secret.pem"), []byte("private material"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := readFileOutput(t, secrets.NewPolicy(false, true, nil), dir, "secret.pem"); err == nil {
+		t.Fatalf("protect_sensitive_files instance read a sensitive file: %q", got)
+	}
+	if got, err := readFileOutput(t, secrets.NewPolicy(false, false, nil), dir, "secret.pem"); err != nil || !strings.Contains(got, "private material") {
+		t.Fatalf("unprotected instance read = %q, err = %v", got, err)
 	}
 }

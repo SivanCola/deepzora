@@ -92,9 +92,9 @@ func (w Workspace) Tools(enabled ...string) []tool.Tool {
 		shellTool.name = "pwsh"
 	}
 	overrides := map[string]tool.Tool{
-		"view_image":     viewImage{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots},
-		"present":        present{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots},
-		"read_file":      readFile{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, overlay: w.FileOverlay},
+		"view_image":     viewImage{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
+		"present":        present{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
+		"read_file":      readFile{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets, overlay: w.FileOverlay},
 		"write_file":     writeFile{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay, receipt: w.FileWriteReceipt},
 		"edit_file":      editFile{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
 		"multi_edit":     multiEdit{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
@@ -102,10 +102,10 @@ func (w Workspace) Tools(enabled ...string) []tool.Tool {
 		"notebook_edit":  notebookEdit{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
 		"delete_range":   deleteRange{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
 		"delete_symbol":  deleteSymbol{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
-		"code_index":     codeIndex{workDir: w.Dir, forbidRoots: forbidRoots},
+		"code_index":     codeIndex{workDir: w.Dir, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
 		shellTool.Name(): shellTool,
-		"ls":             listDir{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots},
-		"glob":           globTool{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots},
+		"ls":             listDir{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
+		"glob":           globTool{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
 		"grep":           grepTool{workDir: w.Dir, paths: w.ReadPaths, rg: w.Search.RgPath, forbidRoots: forbidRoots, sb: w.Bash, sessionTemp: w.SessionTemp, overlay: w.FileOverlay, secretPolicy: w.Secrets},
 		"web_fetch":      webFetch{proxySpec: w.ProxySpec},
 	}
@@ -328,6 +328,6 @@ func skipWalkDir(root, path, name string) bool {
 // skipForbidDir reports whether a directory should be pruned from a recursive
 // walk because it is within any forbid-read root. forbidRoots are pre-resolved
 // absolute paths; empty means unconfined.
-func skipForbidDir(path string, forbidRoots []string) bool {
-	return confineRead(forbidRoots, path)
+func skipForbidDir(path string, forbidRoots []string, policy *secrets.Policy) bool {
+	return confineReadWithPolicy(forbidRoots, path, policy)
 }

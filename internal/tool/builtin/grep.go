@@ -137,7 +137,7 @@ func (g grepTool) Execute(ctx context.Context, args json.RawMessage) (string, er
 	ctx, cancel := context.WithTimeout(ctx, to)
 	defer cancel()
 
-	if confineRead(g.forbidRoots, p.Path) {
+	if confineReadWithPolicy(g.forbidRoots, p.Path, g.secretPolicy) {
 		info, err := os.Stat(p.Path)
 		if err == nil && info.IsDir() {
 			return formatGrep(ctx, nil, false, to), nil
@@ -220,7 +220,7 @@ func (g grepTool) runNative(ctx context.Context, pattern, path string, info os.F
 
 	// searchFile returns io.EOF as a sentinel once the cap is reached.
 	searchFile := func(file string) error {
-		if confineRead(g.forbidRoots, file) {
+		if confineReadWithPolicy(g.forbidRoots, file, g.secretPolicy) {
 			return nil
 		}
 		f, err := os.Open(file)
@@ -286,7 +286,7 @@ func (g grepTool) runNative(ctx context.Context, pattern, path string, info os.F
 	}
 
 	if info.IsDir() {
-		ig := newWalkIgnorer(path, g.forbidRoots)
+		ig := newWalkIgnorer(path, g.forbidRoots, g.secretPolicy)
 		_ = filepath.WalkDir(path, func(path string, d os.DirEntry, err error) error {
 			if ctx.Err() != nil {
 				return ctx.Err() // abort promptly on cancel — a huge tree is interruptible

@@ -67,6 +67,24 @@ func BindSecretPolicy(tl tool.Tool, policy *secrets.Policy) (tool.Tool, bool) {
 	case grepTool:
 		t.secretPolicy = policy
 		return t, true
+	case listDir:
+		t.secretPolicy = policy
+		return t, true
+	case globTool:
+		t.secretPolicy = policy
+		return t, true
+	case readFile:
+		t.secretPolicy = policy
+		return t, true
+	case viewImage:
+		t.secretPolicy = policy
+		return t, true
+	case codeIndex:
+		t.secretPolicy = policy
+		return t, true
+	case present:
+		t.secretPolicy = policy
+		return t, true
 	default:
 		return nil, false
 	}
@@ -163,10 +181,19 @@ func ConfineReaders(forbidRoots []string) []tool.Tool {
 // case-insensitive platforms (see withinFold): a case-variant of a forbidden
 // path reaches the same bytes there.
 func confineRead(forbidRoots []string, target string) bool {
+	return confineReadWithPolicy(forbidRoots, target, nil)
+}
+
+// confineReadWithPolicy applies confineRead using an instance-scoped secrets
+// policy when non-nil. A nil policy keeps the legacy process-global toggle.
+func confineReadWithPolicy(forbidRoots []string, target string, policy *secrets.Policy) bool {
 	if secrets.HostSecretPath(target) {
 		return true
 	}
 	protect := secrets.ProtectSensitiveFiles()
+	if policy != nil {
+		protect = policy.ProtectsSensitiveFiles()
+	}
 	if len(forbidRoots) == 0 && !protect {
 		return false
 	}
