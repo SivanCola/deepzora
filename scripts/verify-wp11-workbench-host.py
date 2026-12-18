@@ -236,7 +236,14 @@ def main() -> int:
             {"surface": ui.get("surface"), "plugins": ui_plugins},
         )
         settings_data = summary.get("settings") or {}
+        settings_after = summary.get("settingsAfter") or {}
+        settings_write = summary.get("settingsWrite") or {}
         ui_settings = ui.get("settings") or {}
+        config_after = (
+            (home / "config.toml").read_text(encoding="utf-8")
+            if (home / "config.toml").exists()
+            else ""
+        )
         record(
             "settings-invoke-live-host",
             settings_data.get("defaultModel") == "wp11/model"
@@ -248,10 +255,32 @@ def main() -> int:
             settings_data,
         )
         record(
+            "settings-write-live-host",
+            "approval" in settings_write
+            and "appearance" in settings_write
+            and settings_after.get("defaultModel") == "wp11/model"
+            and settings_after.get("approvalMode") == "danger-full-access"
+            and settings_after.get("theme") == "light"
+            and settings_after.get("fingerprintPresent") is True
+            and bool(
+                re.search(
+                    r'(?m)^\s*default_tool_approval_mode\s*=\s*"danger-full-access"\s*(?:#.*)?$',
+                    config_after,
+                )
+            )
+            and bool(re.search(r'(?m)^\s*theme\s*=\s*"light"\s*(?:#.*)?$', config_after)),
+            {
+                "write": settings_write,
+                "after": settings_after,
+                "configHasApproval": "danger-full-access" in config_after,
+                "configHasTheme": 'theme = "light"' in config_after,
+            },
+        )
+        record(
             "ui-settings-live-state",
             ui_settings.get("model") == "wp11/model"
-            and ui_settings.get("approvalMode") == "workspace-write"
-            and ui_settings.get("theme") == "dark"
+            and ui_settings.get("approvalMode") == "danger-full-access"
+            and ui_settings.get("theme") == "light"
             and ui_settings.get("loadedFromService") is True
             and ui_settings.get("fingerprintPresent") is True
             and "wp11/model" in (ui_settings.get("models") or []),

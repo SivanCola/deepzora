@@ -67,7 +67,7 @@ fn wait_response(
                     if let Some(err) = error {
                         return Err(format!("rpc error {}: {}", err.code, err.message));
                     }
-                    return result.ok_or_else(|| "response missing result".to_string());
+                    return Ok(result.unwrap_or(Value::Null));
                 }
             }
             Some(Inbound::ReverseRequest {
@@ -242,6 +242,24 @@ fn main() -> Result<(), String> {
     )?;
     let settings = deepzora_host_client::web::parse_settings_summary(&settings_result)
         .map_err(|err| format!("Settings parse: {err}"))?;
+    let approval_write = host.invoke(
+        "workbench-host-2d",
+        "desktop/invoke",
+        json!({"method": "SetDefaultToolApprovalMode", "args": ["danger-full-access"]}),
+    )?;
+    let appearance_write = host.invoke(
+        "workbench-host-2e",
+        "desktop/invoke",
+        json!({"method": "SetDesktopAppearance", "args": ["light", ""]}),
+    )?;
+    let settings_after_result = host.invoke(
+        "workbench-host-2f",
+        "desktop/invoke",
+        json!({"method": "Settings", "args": []}),
+    )?;
+    let settings_after =
+        deepzora_host_client::web::parse_settings_summary(&settings_after_result)
+            .map_err(|err| format!("Settings after write parse: {err}"))?;
 
     let mut state = UiState::default();
     state.status = format!("Connected · Deepzora {version}");
@@ -251,18 +269,18 @@ fn main() -> Result<(), String> {
     state.surface = Surface::Plugins;
     state.plugins.items = plugin_items;
     state.plugins.service_loaded = true;
-    if !settings.default_model.is_empty() {
-        state.settings.model = settings.default_model.clone();
+    if !settings_after.default_model.is_empty() {
+        state.settings.model = settings_after.default_model.clone();
     }
-    if !settings.approval_mode.is_empty() {
-        state.settings.approval_mode = settings.approval_mode.clone();
+    if !settings_after.approval_mode.is_empty() {
+        state.settings.approval_mode = settings_after.approval_mode.clone();
     }
-    if !settings.theme.is_empty() {
-        state.settings.theme = settings.theme.clone();
+    if !settings_after.theme.is_empty() {
+        state.settings.theme = settings_after.theme.clone();
     }
-    state.settings.theme_style = settings.theme_style.clone();
-    state.settings.fingerprint = settings.fingerprint.clone();
-    state.settings.models = settings.models.clone();
+    state.settings.theme_style = settings_after.theme_style.clone();
+    state.settings.fingerprint = settings_after.fingerprint.clone();
+    state.settings.models = settings_after.models.clone();
     state.settings.loaded_from_service = true;
     let rendered_status = state.status.clone();
     let ui_settings = json!({
@@ -300,6 +318,18 @@ fn main() -> Result<(), String> {
             "themeStyle": settings.theme_style,
             "fingerprintPresent": !settings.fingerprint.is_empty(),
             "models": settings.models,
+        },
+        "settingsWrite": {
+            "approval": approval_write,
+            "appearance": appearance_write,
+        },
+        "settingsAfter": {
+            "defaultModel": settings_after.default_model,
+            "approvalMode": settings_after.approval_mode,
+            "theme": settings_after.theme,
+            "themeStyle": settings_after.theme_style,
+            "fingerprintPresent": !settings_after.fingerprint.is_empty(),
+            "models": settings_after.models,
         },
         "ui": {
             "serviceStatus": rendered_status,
