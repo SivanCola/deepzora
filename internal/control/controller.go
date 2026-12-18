@@ -1612,10 +1612,30 @@ func (c *Controller) RuntimeLimits() RuntimeLimits {
 }
 
 func (c *Controller) shellCommandAllowed(toolName, command string) bool {
+	if c == nil {
+		return true
+	}
 	if c.shellAdmission != nil && !c.shellAdmission(toolName) {
 		return false
 	}
 	return c.policy.DecideSubject(toolName, false, command) != permission.Deny
+}
+
+// ShellEntryAllowed reports whether a direct host shell entry (the desktop
+// interactive terminal) may open the given shell tool under this instance's
+// tool admission and permission policy. It closes the same bypass path as
+// RunShell / "!" commands so disabling bash/pwsh also disables terminals.
+func (c *Controller) ShellEntryAllowed(toolName string) bool {
+	if c == nil {
+		return true
+	}
+	if c.shellAdmission != nil && !c.shellAdmission(toolName) {
+		return false
+	}
+	if c.policy.DeniesTool(toolName) {
+		return false
+	}
+	return c.policy.DecideSubject(toolName, false, "") != permission.Deny
 }
 
 // RunShell executes a shell command directly (bypassing the model) and streams

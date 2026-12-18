@@ -33,9 +33,10 @@ const (
 )
 
 var (
-	errTerminalStaleTab   = errors.New("terminal request is no longer for the active tab")
-	errTerminalOutside    = errors.New("terminal directory is outside the workspace")
-	errTerminalManagerOff = errors.New("terminal manager is not available")
+	errTerminalStaleTab      = errors.New("terminal request is no longer for the active tab")
+	errTerminalOutside       = errors.New("terminal directory is outside the workspace")
+	errTerminalManagerOff    = errors.New("terminal manager is not available")
+	errTerminalShellDisabled = errors.New("shell command is disabled by permission policy")
 )
 
 // TerminalSessionView is the renderer-safe snapshot of an interactive shell.
@@ -148,6 +149,10 @@ func (a *App) TerminalWorkspaceForTab(tabID string) (TerminalWorkspaceView, erro
 	available, reason := terminalPlatformAvailable()
 	view.Available = available
 	view.Reason = reason
+	if view.Available && !a.terminalShellAllowed(tabID, "bash") && !a.terminalShellAllowed(tabID, "pwsh") {
+		view.Available = false
+		view.Reason = errTerminalShellDisabled.Error()
+	}
 	view.Shells = terminalShellOptions()
 	if a.terminals != nil {
 		view.Sessions = a.terminals.list(target.workspaceKey)
@@ -204,6 +209,9 @@ func (a *App) CreateTerminalForTab(tabID, rel, shellID string) (TerminalSessionV
 	command, err := resolveTerminalCommand(target.workspaceRoot, shellID)
 	if err != nil {
 		return TerminalSessionView{}, err
+	}
+	if !a.terminalShellAllowed(target.tabID, terminalShellToolName(shellID, command)) {
+		return TerminalSessionView{}, errTerminalShellDisabled
 	}
 	if err := a.revalidateTerminalTarget(target, true); err != nil {
 		return TerminalSessionView{}, err
@@ -631,6 +639,50 @@ func (m *terminalManager) sessionLocked(workspaceKey, sessionID string) (*termin
 		return nil, errors.New("terminal session not found in the active workspace")
 	}
 	return session, nil
+}
+
+// terminalShellToolName maps a terminal command to the engine shell tool name
+// so permission checks match the built-in bash/pwsh tools.
+func terminalShellToolName(shellID string, command terminalCommand) string {
+	switch strings.ToLower(strings.TrimSpace(shellID)) {
+	case "powershell", "windows-powershell", "pwsh":
+		return "pwsh"
+	}
+	base := strings.ToLower(strings.TrimSuffix(filepath.Base(command.path), filepath.Ext(command.path)))
+	if base == "pwsh" || base == "powershell" {
+		return "pwsh"
+	}
+	return "bash"
+}
+
+// terminalShellAllowed reads the active tab controller (when it exposes the
+// permission gate) and asks whether the shell tool is admitted.
+func (a *App) terminalShellAllowed(tabID, toolName string) bool {
+	a.mu.RLock()
+	tab := a.tabByIDLocked(tabID)
+	var gate interface{ ShellEntryAllowed(string) bool }
+	if tab != nil && tab.Ctrl != nil {
+		gate, _ = tab.Ctrl.(interface{ ShellEntryAllowed(string) bool })
+	}
+	a.mu.RUnlock()
+	if gate == nil {
+		return true
+	}
+	return gate.ShellEntryAllowed(toolName)
+}
+
+func (m *terminalManager) sessionShellTool(workspaceKey, sessionID string) string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	session, err := m.sessionLocked(workspaceKey, sessionID)
+	if err != nil || session == nil {
+		return ""
+	}
+	label := strings.ToLower(strings.TrimSpace(session.view.Shell))
+	if strings.Contains(label, "powershell") || label == "pwsh" {
+		return "pwsh"
+	}
+	return "bash"
 }
 
 func (m *terminalManager) write(workspaceKey, sessionID string, data []byte) error {

@@ -38,3 +38,21 @@ func TestRunShellDeniedByToolAdmission(t *testing.T) {
 		}
 	}
 }
+
+func TestShellEntryAllowedFollowsAdmissionAndPermission(t *testing.T) {
+	admitted := &Controller{shellAdmission: func(name string) bool { return name == "bash" }}
+	if !admitted.ShellEntryAllowed("bash") {
+		t.Fatal("admitted bash shell entry was rejected")
+	}
+	if admitted.ShellEntryAllowed("pwsh") {
+		t.Fatal("unadmitted pwsh shell entry was allowed")
+	}
+	denied := &Controller{policy: permission.New("allow", nil, nil, []string{"bash(*)"})}
+	if denied.ShellEntryAllowed("bash") {
+		t.Fatal("denied bash shell entry was allowed")
+	}
+	var nilCtrl *Controller
+	if !nilCtrl.ShellEntryAllowed("bash") {
+		t.Fatal("nil controller must not panic or deny legacy callers")
+	}
+}

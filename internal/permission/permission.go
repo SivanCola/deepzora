@@ -167,6 +167,20 @@ func (p Policy) Decide(toolName string, readOnly bool, args json.RawMessage) Dec
 	return p.DecideSubjects(toolName, readOnly, Subjects(args))
 }
 
+// DeniesTool reports whether any configured deny rule targets toolName
+// (including shell aliases). Host entry points that open an interactive shell
+// without a concrete command use it to fail closed when command permission was
+// revoked at the tool level.
+func (p Policy) DeniesTool(toolName string) bool {
+	canonical := canonicalRuleTool(toolName)
+	for _, rule := range p.Deny {
+		if canonicalRuleTool(rule.Tool) == canonical {
+			return true
+		}
+	}
+	return false
+}
+
 // ExplicitlyDenies reports only configured deny-rule matches. It deliberately
 // excludes the fallback Mode so installing or explicitly authorizing an MCP
 // server remains the final allow decision.
