@@ -25,6 +25,7 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/ablation"
 	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
 	"github.com/SivanCola/deepzora/internal/botcredentials"
 	"github.com/SivanCola/deepzora/internal/browser"
 	"github.com/SivanCola/deepzora/internal/capability"
@@ -88,6 +89,11 @@ type BuiltinToolSelection struct {
 }
 
 type Options struct {
+	// ToolCeiling caps every tool this instance may register or execute. Nil
+	// means no application ceiling. Entries use agent-preset syntax (exact
+	// names, globs, mcp:<server>, mcp:*); presets and modules can only narrow
+	// it further. An empty non-nil slice admits no tools at all.
+	ToolCeiling []string
 	// LookupEnv supplies environment reads used during assembly (currently the
 	// SHELL label). Nil keeps the process environment; hosts/SDKs can inject a
 	// private map so two engine instances do not depend on process env changes.
@@ -625,6 +631,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 
 	reg := tool.NewRegistry()
 	applyAgentPresetTools(preset, reg)
+	if opts.ToolCeiling != nil {
+		reg.RestrictAdmission(agentpreset.ToolCeilingAdmission(opts.ToolCeiling, plugin.ToolPrefix))
+	}
 	var teamLink *tool.TeamLink
 	var teamNames []string
 	if opts.TeamSeat != nil {

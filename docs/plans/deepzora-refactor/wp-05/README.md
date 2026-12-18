@@ -26,8 +26,15 @@
 - `internal/tool/tool.go`：新增 `admittedLocked`；`Registry.Get` 与 `Registry.ResolveCall`（精确名与 MCP 别名两条路径）在执行查找时重新检查 `admit` 准入谓词。即使工具在准入通过时已注册、之后准入状态收紧，`Get`/`ResolveCall` 也不会再返回该工具；注册时仍由 `Add` 拒绝并丢弃既有未准入工具。
 - 回归测试：`go test ./internal/tool -run TestAdmissionIsRecheckedAtExecutionLookup -count=1` 通过（注册时允许 → 收紧后 `Get` 返回 false、`ResolveCall` 返回 nil）。
 
+## 已完成：应用工具能力上限（ToolCeiling）
+
+- `internal/agentpreset/admission.go` 抽取 `toolAdmissionFor`，新增严格版 `ToolCeilingAdmission(entries, mcpPrefix)`：沿用预设语法（精确名、glob、`mcp:<server>`、`mcp:*`，含 bash/pwsh 别名），但不隐式放行 `use_capability` 等路由工具；空清单不放行任何工具。
+- `internal/tool/tool.go` 新增 `Registry.RestrictAdmission(admit)`：把新谓词与现有准入谓词做 AND，并移除不满足组合谓词的工具；`Add`、`Get`、`ResolveCall` 均使用组合后的谓词，后续预设或模块无法放宽应用上限。
+- `internal/boot/boot.go` 新增 `Options.ToolCeiling []string`：`Build` 在应用预设准入之后调用 `RestrictAdmission(agentpreset.ToolCeilingAdmission(opts.ToolCeiling, plugin.ToolPrefix))`，因此应用上限 ∩ 预设 ∩ 模块/插件准入只会收窄。
+- 测试：`go test ./internal/tool ./internal/agentpreset -count=1` 通过（含 `TestRestrictAdmissionIntersectsWithExistingAdmission` 与 `TestToolCeilingAdmissionIsStrict`）。
+
 ## 尚未完成（WP-05 验收前）
 
-1. 应用可用能力上限：安装/启用状态、插件授权、预设与会话权限只能继续收紧范围；应用上限/模块/预设/会话组合的多层取交逻辑尚未集中实现。
+1. 应用可用能力上限仍需覆盖模块启用状态、插件授权、会话权限的组合；当前已落地工具准入维度的应用上限与预设取交。
 3. 在注册与执行两个时点检查权限一致性；覆盖旧会话恢复、预设丢失、子代理、工具代理、后台发现、重载与直接宿主调用。
 4. 关闭编程模块后写摘要/运行获批命令，再关闭命令权限时内置命令与终端入口不可绕过——依赖 WP-09 模块化。

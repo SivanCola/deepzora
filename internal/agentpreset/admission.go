@@ -42,10 +42,22 @@ func (p Preset) ToolAdmission(mcpPrefix func(server string) string) func(string)
 	if p.Unrestricted() {
 		return nil
 	}
+	return toolAdmissionFor(p.Tools, mcpPrefix, alwaysAdmitted)
+}
+
+// ToolCeilingAdmission builds a strict host/application admission predicate
+// over the same entry syntax as presets (exact names, globs, mcp:<server>,
+// mcp:*). Unlike presets it grants no implicitly-always-admitted routing tools:
+// only the listed entries pass.
+func ToolCeilingAdmission(entries []string, mcpPrefix func(server string) string) func(string) bool {
+	return toolAdmissionFor(entries, mcpPrefix, nil)
+}
+
+func toolAdmissionFor(entries []string, mcpPrefix func(server string) string, always map[string]bool) func(string) bool {
 	exact := map[string]bool{}
 	var patterns, mcpPrefixes []string
 	allMCP := false
-	for _, entry := range p.Tools {
+	for _, entry := range entries {
 		switch {
 		case entry == "mcp:*":
 			allMCP = true
@@ -61,7 +73,7 @@ func (p Preset) ToolAdmission(mcpPrefix func(server string) string) func(string)
 		}
 	}
 	return func(name string) bool {
-		if exact[name] || alwaysAdmitted[name] {
+		if exact[name] || (always != nil && always[name]) {
 			return true
 		}
 		if strings.HasPrefix(name, "mcp__") {

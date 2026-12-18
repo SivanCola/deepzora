@@ -336,6 +336,37 @@ func (r *Registry) SetAdmission(admit func(name string) bool) {
 	r.schemaRev.Add(1)
 }
 
+// RestrictAdmission narrows the registry's existing admission predicate by
+// ANDing admit into it and dropping any registered tool the combined
+// predicate refuses. A nil admit is a no-op. Later registration and execution
+// lookups consult the combined predicate, so presets, modules, plugins or
+// callers can only narrow an application ceiling, never widen it.
+func (r *Registry) RestrictAdmission(admit func(name string) bool) {
+	if r == nil || admit == nil {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	prev := r.admit
+	if prev == nil {
+		r.admit = admit
+	} else {
+		r.admit = func(name string) bool { return prev(name) && admit(name) }
+	}
+	kept := r.order[:0]
+	for _, name := range r.order {
+		if r.admit(name) {
+			kept = append(kept, name)
+			continue
+		}
+		delete(r.tools, name)
+		delete(r.canon, name)
+		delete(r.providerVisible, name)
+	}
+	r.order = kept
+	r.schemaRev.Add(1)
+}
+
 // NewRegistry returns an empty registry.
 func NewRegistry() *Registry {
 	return &Registry{tools: map[string]Tool{}, canon: map[string]json.RawMessage{}, suspended: map[string]bool{}}
