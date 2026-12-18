@@ -120,13 +120,26 @@ python3 scripts/refactor-baseline-cli-fresh-install.py /tmp/wp01bin/deepzora --e
 
 **限定说明**：这是 CLI 空目录与模块门禁基线；真实安装包体积/桌面后台服务启动与三平台离线安装归 WP-09/13。
 
+## 第八轮记录：S1 ACP 同任务对照（关闭编程模块）
+
+记录时间：2026-12-18。命令：
+
+```sh
+python3 scripts/refactor-baseline-acp-module-disabled.py /tmp/wp01bin/deepzora --evidence docs/plans/deepzora-refactor/wp-01/evidence/acp-s1-module-disabled
+```
+
+复用 WP-07 的非 Go ACP 宿主客户端，经真实 `deepzora acp` stdio 会话在同一无 Git 资料目录执行与 CLI S1 相同的两份中文会议记录整理任务，用户配置 `[modules] coding=false`、`[permissions] ask=["write_file"]`。14 项断言全部通过：`initialize`/`session/new` 成功、`session/prompt` 结束原因为 `end_turn`、流式输出包含 `SUMMARY_DONE`、摘要写入内容与 CLI 完全一致（SHA-256 `92a32c0e…`）、源记录哈希不变且未创建 `.git`、provider 可见工具不含编码专用工具且包含 `read_file/write_file/bash/use_capability`、系统提示为 general-purpose AI agent、实际调用 `read_file/read_file/write_file`、4 次模型请求、写文件触发权限请求、进程环境变量与初始一致。产物在 `acp-s1-module-disabled/`：`result.json`、`model-requests.json`、`permission-requests.json`、`engine.stderr.log`。
+
+**限定说明**：这是 CLI 与 ACP 在同一任务上的对照；Web/Electron 的同一任务对照仍待录制。
+
 ## 覆盖与缺口
 
 - 覆盖：S4 在 Web 面的允许、拒绝、取消三条路径——待审批时文件不变且重载不绕过；批准后真实改写；拒绝后文件保持原样且回合结束；取消后迟到输出不显示且会话可继续。另覆盖流式中途重载/服务重启后的会话恢复且不重放提交。S1 以 CLI 预设限制工具的方式覆盖无 Git 资料目录的读取→生成摘要流程（模块禁用验收待 WP-05/09）。
 - 覆盖：S2 长会话在 CLI `--resume` 下的存储超过 3×32 页、历史完整、序号连续推进与旧笔记不被重写（9 项断言）。
 - 覆盖：S8 空用户目录断网启动、仅有 coding 预装、停用配置不能重新启用、卸载墓碑不因旧数据复活且不启动假 Chrome（10 项断言）。
+- 覆盖：S1 同一任务在 CLI 与 ACP（真实 stdio）均关闭编程模块、使用通用提示词、获批写入摘要且摘要哈希一致（ACP 14 项断言）。
 - 覆盖：S3 在 Web 面的 150→300 行大差异预览（审批前后文件校验、首尾差异文本、协议/请求载荷大小与差异区域尺寸）。
 - 覆盖：S1 真正禁用编程模块的正式 CLI 场景（12 项断言通过，见上）；旧编程会话恢复后的工具关闭由 WP-09 boot 测试覆盖。
 - 部分覆盖（非场景实录）：S5 团队密钥受保护槽/脱敏测试与迁移权限保留；S6 机器人旧配置识别、Bot 密钥边界与迁移识别；S7 定时任务旧配置识别、心跳持久化/跨引擎租约与迁移识别（详见 [scenarios.md](../scenarios.md)）。
-- 未覆盖：S2 的 Web/桌面 UI 翻页实录；S5–S7 完整用户场景实录；ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
+- 未覆盖：S2 的 Web/桌面 UI 翻页实录；S5–S7 完整用户场景实录；Web/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
 - 证据为本地夹具输出；脚本创建的临时工作区不在本目录内。

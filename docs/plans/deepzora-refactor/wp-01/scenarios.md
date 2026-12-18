@@ -28,6 +28,7 @@
 | --- | --- | --- | --- | --- | --- |
 | S1 | 无 Git 资料目录（关闭编程模块） | 临时目录含`会议记录-A.md`与`会议记录-2.md`，无 `.git`；配置禁用编程模块、保留文件读写与摘要 | 通用 Agent 不依赖编程模块；流式事件、请求次数、生成摘要文件 | 两份记录可读，摘要写入获批文件，未误用 Git/代码工具 | 05, 06, 07 |
 | S1 第五轮记录 | 无 Git 资料目录 + `[modules] coding = false` | `scripts/refactor-baseline-cli-module-disabled.py`：真实 CLI、无预设、本地模型夹具 | 禁用编程模块后的通用工具面、通用提示词、摘要写入与源文件不变 | **12 项断言通过**（证据 `evidence/cli-s1-module-disabled`） | 05, 06, 07, 09 |
+| S1 第八轮记录 | 同一任务经 ACP stdio（真实引擎） | `scripts/refactor-baseline-acp-module-disabled.py`：复用 WP-07 非 Go ACP 宿主客户端，关闭 coding 模块，本地模型夹具 | 同 CLI 任务对照：工具面/通用提示词/批准写入/摘要哈希/请求次数 | **14 项断言通过**（4 次请求、摘要 SHA-256 与 CLI 一致，证据 `evidence/acp-s1-module-disabled`） | 05, 07, 09 |
 | S2 | 长编程会话 | 本地 Git 仓库，多轮对话与工具调用，历史超过 1 页（每页 32 条基准） | 历史翻页、恢复、事件序号不重放 | 恢复后历史完整，无重复工具执行 | 11, 13 |
 | S2/S4 首轮记录 | Web 工作区（短会话，非完整 S2） | 见 [evidence/README.md](evidence/README.md)：本地夹具、4 次模型请求、无头 Chromium | 流式中途重载、审批前不写入、批准后写入、服务重启恢复且不重放提交 | **7 项断言通过**（S4 仅允许路径；拒绝/取消与分页未覆盖） | 05, 06, 07 |
 | S2 第六轮记录 | 长编程会话（CLI `--resume`） | `scripts/refactor-baseline-cli-long-session.py`：本地 Git 仓库、5 轮 × 5 次工具调用、本地流式模型 | 历史超过 3×32 页、恢复后历史完整、事件序号不重放、旧文件不重写 | **9 项断言通过**（恢复前 209 commits / 序号 234，恢复后 261 / 292；30 次请求；证据 `evidence/cli-s2-long-session`） | 11, 13 |
