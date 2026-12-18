@@ -18,6 +18,10 @@ def main() -> int:
     ap.add_argument("--dist", default="desktop-rust/target/wp-14-web-release")
     ap.add_argument("--evidence", default="docs/plans/deepzora-refactor/wp-14/evidence/web-smoke")
     ap.add_argument("--screenshot", default="")
+    ap.add_argument(
+        "--manifest",
+        default="docs/plans/deepzora-refactor/wp-14/evidence/web-build.json",
+    )
     args = ap.parse_args()
     repo = Path(__file__).resolve().parent.parent
     dist = (repo / args.dist).resolve() if not Path(args.dist).is_absolute() else Path(args.dist).resolve()
@@ -37,6 +41,29 @@ def main() -> int:
             bad_assets.append(f"size:{entry['path']}")
         if entry.get("sha256") and hashlib.sha256(raw).hexdigest() != entry["sha256"]:
             bad_assets.append(f"sha256:{entry['path']}")
+    manifest_path = Path(args.manifest)
+    manifest_path = (
+        (repo / manifest_path).resolve() if not manifest_path.is_absolute() else manifest_path.resolve()
+    )
+    manifest_mismatches: list[str] = []
+    manifest_entries = 0
+    if not manifest_path.exists():
+        manifest_mismatches.append(f"missing:{manifest_path}")
+    else:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for name, entry in manifest.get("artifacts", {}).items():
+            if name == "screenshot" or not isinstance(entry, dict):
+                continue
+            manifest_entries += 1
+            path = dist / name
+            if not path.exists():
+                manifest_mismatches.append(f"missing:{name}")
+                continue
+            raw = path.read_bytes()
+            if entry.get("bytes") is not None and len(raw) != entry["bytes"]:
+                manifest_mismatches.append(f"bytes:{name}")
+            if entry.get("sha256") and hashlib.sha256(raw).hexdigest() != entry["sha256"]:
+                manifest_mismatches.append(f"sha256:{name}")
     index_text = (dist / "index.html").read_text(encoding="utf-8")
     offline_refs_ok = (
         "./app.js" in index_text
@@ -167,6 +194,11 @@ def main() -> int:
     data["frontendDependencyIsolation"] = {
         name: frontend_pkg in deps_list for name, deps_list in isolation.items()
     }
+    data["buildManifest"] = {
+        "path": str(manifest_path),
+        "artifactsChecked": manifest_entries,
+        "mismatches": manifest_mismatches,
+    }
     checks = {
         "http_200": data["httpStatus"] == 200,
         "rune_canvas_visible": data["canvasCount"] == 1,
@@ -180,6 +212,7 @@ def main() -> int:
         "slim_engine_has_no_frontend": isolation_checks["slim_engine"],
         "desktop_service_has_no_frontend": isolation_checks["desktop_service"],
         "offline_assets_intact": not bad_assets and offline_refs_ok,
+        "build_manifest_matches_artifacts": manifest_entries > 0 and not manifest_mismatches,
         "offline_no_external_requests": (
             data["offlineResources"]["requestCount"] > 0
             and not data["offlineResources"]["externalRequests"]

@@ -10,6 +10,7 @@
     "slim_engine_has_no_frontend": true,
     "desktop_service_has_no_frontend": true,
     "offline_assets_intact": true,
+    "build_manifest_matches_artifacts": true,
     "offline_no_external_requests": true,
     "mime_types_correct": true,
     "large_wasm_served_and_decoded": true,
@@ -24,8 +25,8 @@
     "consoleWarnings": [
       "warning: No available adapters.",
       "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-      "warning: [.WebGL-0x124004bb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "warning: [.WebGL-0x124004bb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "warning: [.WebGL-0x114004bb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x114004bb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     ],
     "bodyText": "Deepzora Workbench\n\nWeb connection error\n\nToggle tray\nChat\nDiff\nTerminal\nSettings\nPlugins\nUpdates\nInbox (2)\n\nWeb connection error: Open the access URL printed in the terminal.\n\nReload\n\nRecovered unsent draft for session s-a\n\nRecover\nDiscard\n\nNo session selected\n\nSend",
     "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
@@ -54,7 +55,7 @@
     },
     "wasmResources": [
       {
-        "name": "http://127.0.0.1:52743/app_bg.wasm?v=e29bbd6e2a61bfe1",
+        "name": "http://127.0.0.1:55482/app_bg.wasm?v=e29bbd6e2a61bfe1",
         "transferSize": 19231783,
         "decodedBodySize": 19231483
       }
@@ -80,6 +81,11 @@
       "slim_engine": false,
       "desktop_service": false,
       "cli": true
+    },
+    "buildManifest": {
+      "path": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-14/evidence/web-build.json",
+      "artifactsChecked": 5,
+      "mismatches": []
     }
   }
 }
