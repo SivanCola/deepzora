@@ -11,12 +11,14 @@ authenticated WebSocket while Go retains all execution authority.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import queue
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -326,6 +328,95 @@ def main() -> int:
             if plugin.get("name") == "wp14-demo":
                 return bool(plugin.get("enabled"))
         return None
+
+    contract_text = (repo / "desktop/frontend/src/generated/hostContract.generated.rs").read_text(
+        encoding="utf-8"
+    )
+    protocol_version = int(
+        re.search(r"pub const PROTOCOL_VERSION:\s*i64\s*=\s*(\d+);", contract_text).group(1)
+    )
+    contract_digest = re.search(
+        r'pub const CONTRACT_DIGEST:\s*&str\s*=\s*"([^"]+)";', contract_text
+    ).group(1)
+
+    def start_handshake_mock(mode):
+        records = {
+            "auth": 0,
+            "socket": 0,
+            "protocolVersion": None,
+            "digest": None,
+            "protocols": [],
+        }
+
+        class Handler(SimpleHTTPRequestHandler):
+            def __init__(self, *handler_args, **handler_kwargs):
+                super().__init__(*handler_args, directory=str(dist), **handler_kwargs)
+
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                if urllib.parse.urlparse(self.path).path != "/web/auth":
+                    self.send_error(404)
+                    return
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                if length > 0:
+                    self.rfile.read(length)
+                records["auth"] += 1
+                body = b'{"socketKey":"handshake-mock-key"}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_GET(self):
+                if urllib.parse.urlparse(self.path).path != "/web/socket":
+                    super().do_GET()
+                    return
+                records["socket"] += 1
+                key = self.headers.get("Sec-WebSocket-Key", "")
+                records["protocols"].append(self.headers.get("Sec-WebSocket-Protocol", ""))
+                accept = base64.b64encode(
+                    hashlib.sha1(
+                        (key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode("ascii")
+                    ).digest()
+                ).decode("ascii")
+                self.wfile.write(
+                    (
+                        "HTTP/1.1 101 Switching Protocols\r\n"
+                        "Upgrade: websocket\r\n"
+                        "Connection: Upgrade\r\n"
+                        f"Sec-WebSocket-Accept: {accept}\r\n"
+                        "Sec-WebSocket-Protocol: deepzora-web\r\n"
+                        "\r\n"
+                    ).encode("ascii")
+                )
+                ready = {
+                    "ready": True,
+                    "protocolVersion": (
+                        protocol_version + 1 if mode == "version" else protocol_version
+                    ),
+                    "digest": contract_digest if mode == "version" else "sha256:" + "0" * 64,
+                }
+                records["protocolVersion"] = ready["protocolVersion"]
+                records["digest"] = ready["digest"]
+                payload = json.dumps(ready).encode("utf-8")
+                if len(payload) < 126:
+                    frame = bytes([0x81, len(payload)]) + payload
+                else:
+                    frame = bytes([0x81, 126]) + struct.pack(">H", len(payload)) + payload
+                self.wfile.write(frame)
+                self.wfile.flush()
+                time.sleep(0.4)
+                self.close_connection = True
+
+        class Server(ThreadingHTTPServer):
+            request_queue_size = 128
+
+        mock = Server(("127.0.0.1", 0), Handler)
+        threading.Thread(target=mock.serve_forever, daemon=True).start()
+        return mock, mock.server_address[1], records
     env = {
         **os.environ,
         "DEEPZORA_HOME": str(home),
@@ -2184,6 +2275,81 @@ def main() -> int:
             }
             if args.browser != "webkit":
                 bad_context.close()
+
+            # A mismatched protocol version or contract digest must fail closed
+            # in the browser before any command is sent to the service.
+            handshake_results = {}
+            for mode in ("version", "digest"):
+                mock_server, mock_port, mock_records = start_handshake_mock(mode)
+                mock_context = browser.new_context(viewport={"width": 960, "height": 760})
+                mock_page = mock_context.new_page()
+                mock_errors: list[str] = []
+                mock_page.on("pageerror", lambda error, bucket=mock_errors: bucket.append(str(error)))
+                mock_url = f"http://127.0.0.1:{mock_port}/#token=" + "0" * 64
+                mock_response = mock_page.goto(mock_url, wait_until="load", timeout=60000)
+                mock_error_visible = False
+                try:
+                    wait_text(
+                        mock_page,
+                        "Web UI and service versions differ. Restart deepzora web and reload.",
+                        timeout=30000,
+                    )
+                    mock_error_visible = True
+                except Exception:
+                    mock_error_visible = False
+                mock_body = mock_page.locator("body").inner_text()
+                mock_page.wait_for_timeout(200)
+                mock_page.screenshot(
+                    path=str(screenshot_dir / f"handshake-mismatch-{mode}.png")
+                )
+                handshake_results[mode] = {
+                    "httpStatus": mock_response.status if mock_response else None,
+                    "errorVisible": mock_error_visible,
+                    "message": "Web UI and service versions differ. Restart deepzora web and reload."
+                    in mock_body,
+                    "authRequests": mock_records["auth"],
+                    "socketRequests": mock_records["socket"],
+                    "protocolVersion": mock_records["protocolVersion"],
+                    "digest": mock_records["digest"],
+                    "offeredProtocol": mock_records["protocols"][0] if mock_records["protocols"] else "",
+                    "hashRemoved": "#token=" not in mock_page.url,
+                    "pageErrors": mock_errors,
+                }
+                if args.browser != "webkit":
+                    mock_context.close()
+                mock_server.shutdown()
+                mock_server.server_close()
+            expected_bad_version = protocol_version + 1
+            wrong_digest = "sha256:" + "0" * 64
+            version_mock = handshake_results.get("version", {})
+            digest_mock = handshake_results.get("digest", {})
+            checks["wrong_handshake_rejected"] = (
+                version_mock.get("httpStatus") == 200
+                and version_mock.get("errorVisible") is True
+                and version_mock.get("message") is True
+                and version_mock.get("authRequests") == 1
+                and version_mock.get("socketRequests") == 1
+                and version_mock.get("protocolVersion") == expected_bad_version
+                and version_mock.get("digest") == contract_digest
+                and "deepzora-web" in str(version_mock.get("offeredProtocol", ""))
+                and version_mock.get("hashRemoved") is True
+                and not version_mock.get("pageErrors")
+                and digest_mock.get("httpStatus") == 200
+                and digest_mock.get("errorVisible") is True
+                and digest_mock.get("message") is True
+                and digest_mock.get("authRequests") == 1
+                and digest_mock.get("socketRequests") == 1
+                and digest_mock.get("protocolVersion") == protocol_version
+                and digest_mock.get("digest") == wrong_digest
+                and digest_mock.get("hashRemoved") is True
+                and not digest_mock.get("pageErrors")
+            )
+            data["handshakeMismatch"] = {
+                "expectedProtocolVersion": protocol_version,
+                "expectedDigest": contract_digest,
+                "version": version_mock,
+                "digest": digest_mock,
+            }
 
             # Stopping the service surfaces a reloadable connection error.
             page.bring_to_front()

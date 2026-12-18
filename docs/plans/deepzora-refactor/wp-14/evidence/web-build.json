@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "5cdd2671b + working tree (plugin list and toggle)",
+  "commit": "092b03254 + working tree (wrong handshake browser verification)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
@@ -37,32 +37,32 @@
   "smokeChecks": 12,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 36,
+  "serviceChecks": 37,
   "browsers": {
     "chromium": {
       "version": "148.0.7778.96",
       "passed": true,
-      "checks": 36,
+      "checks": 37,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json"
     },
     "chrome": {
       "version": "159.0.8154.108",
       "channel": "chrome",
       "passed": true,
-      "checks": 36,
+      "checks": 37,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json"
     },
     "msedge": {
       "version": "159.0.4402.55",
       "channel": "msedge",
       "passed": true,
-      "checks": 36,
+      "checks": 37,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
-      "checks": 36,
+      "checks": 37,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json"
     }
   },
@@ -82,7 +82,8 @@
     "The Settings tab calls Settings() and displays the real wp14/model default, workspace-write approval mode, Theme auto and Source: service; Cycle theme calls SetDesktopAppearance('light', ''), Cycle approval calls SetDefaultToolApprovalMode('danger-full-access'), Next model calls ApplyModelSettings preference/default ref wp14/model2 with the settings fingerprint and refreshes Settings, and a second Next model uses the new fingerprint to write back wp14/model; the temp instance config.toml persists all writes with Revision 4.",
     "The Terminal tab calls TerminalWorkspaceForTab(tabId), runs printf 'TERM_%s\\n' OK through RunShellForTab, and projects streamed tool_progress/tool_result output into the terminal tab until Shell command finished; New terminal creates a PTY via CreateTerminalForTab, WriteTerminalForTab/TerminalOutputForTab show PTY_OK, and CloseTerminalForTab removes it.",
     "After service restart and reconnect, the Plugins tab calls Plugins() and renders the seeded wp14-demo v1.2.0 plugin with skills 1; Disable sends SetPluginEnabled('wp14-demo', false), plugin-packages.json persists enabled false, a refreshed Plugins reply renders disabled and the Enable button, and Enable sends SetPluginEnabled('wp14-demo', true) to restore enabled state in the file and UI.",
-    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 35 checks including takeover, wrong token, shutdown and restart.",
+    "A local handshake mock serves the real WASM bundle and returns ready frames with a wrong protocol version (12 vs 11) or a zero digest; in both cases the browser authenticates once, upgrades the socket once, shows Web UI and service versions differ, removes the URL token, and sends no business commands; this passes in all four browser engines.",
+    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 37 checks including takeover, wrong token, wrong handshake, plugin toggle, shutdown and restart.",
     "Firefox headless launch is blocked by the host macOS sandbox (plugin-container sandbox_extension and SWGL errors), real Safari UI automation was not enabled, and OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }
