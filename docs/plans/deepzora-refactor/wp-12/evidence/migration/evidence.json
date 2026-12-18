@@ -1,5 +1,5 @@
 {
-  "commit": "cfe983ad2f63018d5a1d9b5f912ef82315073f5a",
+  "commit": "492240a5d805014293ee47121911cb598dd61036",
   "checks": {
     "build": {
       "ok": true,
@@ -32,6 +32,31 @@
       "ok": true,
       "detail": "0o600"
     },
+    "protected-team-bot-scheduler-files-preserved": {
+      "ok": true,
+      "detail": {
+        ".env": {
+          "present": true,
+          "mode": "0o600",
+          "bytesEqual": true
+        },
+        "team/secrets.enc": {
+          "present": true,
+          "mode": "0o600",
+          "bytesEqual": true
+        },
+        "bot-channels/connections.json": {
+          "present": true,
+          "mode": "0o600",
+          "bytesEqual": true
+        },
+        "heartbeat-tasks.json": {
+          "present": true,
+          "mode": "0o644",
+          "bytesEqual": true
+        }
+      }
+    },
     "rollback-disk-full-keeps-target-and-retries": {
       "ok": true,
       "detail": "completed"
@@ -42,7 +67,7 @@
     },
     "unreadable-credential-fails-closed": {
       "ok": true,
-      "detail": "migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-qb97ii3_/bad-home/.env: permission denied"
+      "detail": "migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-nukx7qjq/bad-home/.env: permission denied"
     }
   },
   "passed": true
