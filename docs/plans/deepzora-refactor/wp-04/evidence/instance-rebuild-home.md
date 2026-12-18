@@ -17,3 +17,9 @@
   - 修复前：`go test ./internal/boot -run TestInstanceRebuildSubgraphUsesInstanceHomeForSidecars -count=1` 失败（`rebuild did not start replacement sidecar from instance home`）。
   - 修复后：同命令通过；定向 `TestInstanceRebuildSubgraphUsesInstanceHomeForSidecars|TestRebuild|TestExplicitReload|TestBootStartsExtensionSidecar|TestTwoInstancesCloseConcurrently` 通过（3.837s）。
   - 全量：`go test ./internal/boot -count=1 -timeout=15m` 通过（103.575s）。
+
+## 辅助 provider 实例 home
+
+- `AuxiliaryProviderRequest` 新增 `HomeDir`；为空时保留旧全局 home，非空时由 `AcquireAuxiliaryProvider` 传给 `sidecar.StartPackagesByName`，不再强制读取进程全局 home。
+- 新增 `TestAcquireAuxiliaryProviderUsesRequestHomeDir`：在临时实例 home 安装 fake provider 插件，以 `HomeDir` 请求解析 `plugin/auxplugin/fake/x`，sidecar 启动且 provider 可解析；全局 home 未安装插件。
+- 验证：`go test ./internal/boot -run 'TestAcquireAuxiliaryProvider' -count=1 -timeout=5m` 通过；全量 `go test ./internal/boot -count=1 -timeout=15m` 通过（103.812s）。

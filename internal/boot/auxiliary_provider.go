@@ -22,6 +22,9 @@ type AuxiliaryProviderRequest struct {
 	WorkspaceRoot string
 	ModelRef      string
 	OnWarning     func(string)
+	// HomeDir selects the plugin package root for an embedded instance. Empty
+	// keeps the legacy process-wide Deepzora home.
+	HomeDir string
 	// Registry overrides the provider kind registry for this auxiliary request.
 	// Nil keeps the process-wide default registry.
 	Registry *provider.Registry
@@ -84,7 +87,11 @@ func AcquireAuxiliaryProvider(ctx context.Context, request AuxiliaryProviderRequ
 	if pluginName == "" {
 		return nil, fmt.Errorf("auxiliary provider model %q is unavailable", modelRef)
 	}
-	manager, warnings, err := sidecar.StartPackagesByName(ctx, config.DeepzoraHomeDir(), protocol.SessionContext{
+	home := strings.TrimSpace(request.HomeDir)
+	if home == "" {
+		home = config.DeepzoraHomeDir()
+	}
+	manager, warnings, err := sidecar.StartPackagesByName(ctx, home, protocol.SessionContext{
 		SessionID: sessionID, WorkspaceRoot: root, Generation: generation,
 	}, nil, pluginName)
 	for _, warning := range warnings {
