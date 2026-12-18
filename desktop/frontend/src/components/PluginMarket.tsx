@@ -288,6 +288,7 @@ export function PluginMarket({
           aria-label={t("official.source")}
           placeholder={t("official.source")}
           value={officialSource}
+          onInput={(ev) => setOfficialSource(ev.currentTarget.value)}
           onChange={(ev) => setOfficialSource(ev.target.value)}
         />
         <button
@@ -337,6 +338,10 @@ export function PluginMarket({
           aria-label={t("official.artifact")}
           placeholder={t("official.artifact")}
           value={officialID}
+          onInput={(ev) => {
+            setOfficialID(ev.currentTarget.value);
+            setOfficialPlan(null);
+          }}
           onChange={(ev) => {
             setOfficialID(ev.target.value);
             setOfficialPlan(null);
@@ -347,6 +352,10 @@ export function PluginMarket({
           aria-label={t("official.version")}
           placeholder={t("official.version")}
           value={officialVersion}
+          onInput={(ev) => {
+            setOfficialVersion(ev.currentTarget.value);
+            setOfficialPlan(null);
+          }}
           onChange={(ev) => {
             setOfficialVersion(ev.target.value);
             setOfficialPlan(null);
