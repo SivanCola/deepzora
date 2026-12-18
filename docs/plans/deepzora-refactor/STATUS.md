@@ -36,3 +36,5 @@
 - WP-09 预装编程与可选官方模块：`c2ecb04d4`（详见 `docs/plans/deepzora-refactor/wp-09/README.md`）
 - WP-10 可移植插件示例：`c2d2ac1d7`（详见 `docs/plans/deepzora-refactor/wp-10/README.md`）
 - WP-11 起步：`3ab391fca`（Rust 宿主契约生成与事件回放种子，详见 `docs/plans/deepzora-refactor/wp-11/README.md`）
+- WP-11 状态与 Rune 界面：`2f8eb37a4`、`0d3542ec7`（工作台状态/历史窗口与 Rune 会话草稿审批界面，详见 `docs/plans/deepzora-refactor/wp-11/README.md`）
+- WP-12 迁移核心：`54be03545`（分阶段迁移/中断恢复/回退演练，详见 `docs/plans/deepzora-refactor/wp-12/README.md`）
