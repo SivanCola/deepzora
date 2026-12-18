@@ -1199,6 +1199,13 @@ func NewDefaultSpawner(options RuntimeOptions) Spawner {
 	}
 }
 
+func hookProcessEnv(ctx context.Context) []string {
+	if policy := secrets.PolicyFromContext(ctx); policy != nil {
+		return policy.ProcessEnv()
+	}
+	return secrets.ProcessEnv()
+}
+
 func defaultSpawner(ctx context.Context, in SpawnInput, options RuntimeOptions) SpawnResult {
 	in = normalizeWindowsHookSpawnInputForPlatform(in, runtime.GOOS)
 	cctx, cancel := context.WithTimeout(ctx, in.Timeout)
@@ -1210,7 +1217,7 @@ func defaultSpawner(ctx context.Context, in SpawnInput, options RuntimeOptions) 
 	}
 	proc.HideWindow(cmd)
 	cmd.Dir = in.Cwd
-	env := secrets.ProcessEnv()
+	env := hookProcessEnv(ctx)
 	if len(in.Env) > 0 {
 		keys := make([]string, 0, len(in.Env))
 		for k := range in.Env {
