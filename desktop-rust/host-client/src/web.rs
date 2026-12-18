@@ -431,6 +431,113 @@ pub fn parse_settings_summary(value: &Value) -> Result<SettingsSummary, String> 
     Ok(summary)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct TerminalShell {
+    pub id: String,
+    pub label: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct TerminalSession {
+    pub id: String,
+    pub title: String,
+    pub shell: String,
+    pub running: bool,
+    pub exit_code: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct TerminalWorkspace {
+    pub available: bool,
+    pub read_only: bool,
+    pub reason: String,
+    pub shells: Vec<TerminalShell>,
+    pub sessions: Vec<TerminalSession>,
+}
+
+/// Parse TerminalWorkspaceForTab into renderer-safe shells and sessions.
+pub fn parse_terminal_workspace(value: &Value) -> Result<TerminalWorkspace, String> {
+    if !value.is_object() {
+        return Err("terminal workspace response is not an object".to_string());
+    }
+    let shells = value
+        .get("shells")
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| {
+                    let id = item.get("id").and_then(Value::as_str)?.trim();
+                    if id.is_empty() {
+                        return None;
+                    }
+                    let label = item
+                        .get("label")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|label| !label.is_empty())
+                        .unwrap_or(id);
+                    Some(TerminalShell {
+                        id: id.to_string(),
+                        label: label.to_string(),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let sessions = value
+        .get("sessions")
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| {
+                    let id = item.get("id").and_then(Value::as_str)?.trim();
+                    if id.is_empty() {
+                        return None;
+                    }
+                    Some(TerminalSession {
+                        id: id.to_string(),
+                        title: item
+                            .get("title")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_string(),
+                        shell: item
+                            .get("shell")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_string(),
+                        running: item
+                            .get("running")
+                            .and_then(Value::as_bool)
+                            .unwrap_or(false),
+                        exit_code: item.get("exitCode").and_then(Value::as_i64),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(TerminalWorkspace {
+        available: value
+            .get("available")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        read_only: value
+            .get("readOnly")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        reason: value
+            .get("reason")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string(),
+        shells,
+        sessions,
+    })
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuntimeTarget {
     pub tab_id: String,
@@ -632,6 +739,33 @@ mod tests {
         assert_eq!(settings.approval_mode, "workspace-write");
         assert_eq!(settings.theme, "system");
         assert!(parse_settings_summary(&json!({})).is_err());
+    }
+
+    #[test]
+    fn parses_terminal_workspace_shape() {
+        let workspace = parse_terminal_workspace(&json!({
+            "available": true,
+            "readOnly": false,
+            "shells": [{"id": "bash", "label": "bash"}],
+            "sessions": [
+                {"id": "term-1", "title": "bash", "shell": "bash", "running": true},
+                {"id": " "}
+            ]
+        }))
+        .unwrap();
+        assert!(workspace.available);
+        assert!(!workspace.read_only);
+        assert_eq!(
+            workspace.shells,
+            vec![TerminalShell {
+                id: "bash".to_string(),
+                label: "bash".to_string(),
+            }]
+        );
+        assert_eq!(workspace.sessions.len(), 1);
+        assert_eq!(workspace.sessions[0].id, "term-1");
+        assert!(workspace.sessions[0].running);
+        assert!(parse_terminal_workspace(&json!([])).is_err());
     }
 
     #[test]

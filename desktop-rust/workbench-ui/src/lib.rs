@@ -115,6 +115,11 @@ pub struct TerminalTab {
 pub struct TerminalState {
     pub tabs: Vec<TerminalTab>,
     pub active: usize,
+    pub service_loaded: bool,
+    pub available: bool,
+    pub read_only: bool,
+    pub reason: String,
+    pub shells: Vec<String>,
 }
 
 impl Default for TerminalState {
@@ -127,6 +132,11 @@ impl Default for TerminalState {
                 running: false,
             }],
             active: 0,
+            service_loaded: false,
+            available: false,
+            read_only: false,
+            reason: String::new(),
+            shells: Vec::new(),
         }
     }
 }
@@ -279,6 +289,11 @@ pub struct UiState {
     pub change_detail_request_id: u64,
     pub change_detail_path: String,
     pub settings_request_id: u64,
+    pub terminal_workspace_request_id: u64,
+    pub terminal_command: TextEdit,
+    pub terminal_output_buffer: String,
+    pub shell_turn_active: bool,
+    pub shell_request_id: u64,
     pub surface: Surface,
     pub diff: DiffState,
     pub terminal: TerminalState,
@@ -311,6 +326,11 @@ impl Default for UiState {
             change_detail_request_id: 0,
             change_detail_path: String::new(),
             settings_request_id: 0,
+            terminal_workspace_request_id: 0,
+            terminal_command: TextEdit::new(""),
+            terminal_output_buffer: String::new(),
+            shell_turn_active: false,
+            shell_request_id: 0,
             surface: Surface::Chat,
             diff: DiffState::default(),
             terminal: TerminalState::default(),
@@ -325,6 +345,47 @@ impl Default for UiState {
 }
 
 impl UiState {
+    pub fn run_terminal_command(&mut self, tx: &mut Tx) {
+        let command = self.terminal_command.text.trim().to_string();
+        if command.is_empty() {
+            return;
+        }
+        #[cfg(target_arch = "wasm32")]
+        if !matches!(self.service, ServiceConnection::Local) {
+            let request_id = web_bridge::run_shell_command(&command);
+            if request_id == 0 {
+                self.status = "Shell command not sent: Web service target unavailable".into();
+                return;
+            }
+            self.shell_request_id = request_id;
+            self.shell_turn_active = true;
+            self.terminal_output_buffer.clear();
+            if let Some(tab) = self.terminal.tabs.get_mut(self.terminal.active) {
+                tab.lines = vec![format!("$ {command}")];
+                tab.running = true;
+            } else {
+                self.terminal.tabs.push(TerminalTab {
+                    id: "shell".into(),
+                    title: "bash".into(),
+                    lines: vec![format!("$ {command}")],
+                    running: true,
+                });
+                self.terminal.active = self.terminal.tabs.len() - 1;
+            }
+            self.terminal_command.clear();
+            self.status = "Running shell command".into();
+            tx.scroll_to_bottom("terminal-lines");
+            return;
+        }
+        self.terminal_command.clear();
+        if let Some(tab) = self.terminal.tabs.get_mut(self.terminal.active) {
+            tab.lines.push(format!("$ {command}"));
+            tab.lines
+                .push("Shell command is available from the connected service".into());
+        }
+        self.status = "Shell command requires the connected service".into();
+    }
+
     pub fn send(&mut self, tx: &mut Tx) {
         let Some(session) = self.workbench.active_session().map(str::to_string) else {
             return;
@@ -410,6 +471,17 @@ pub(crate) fn request_change_detail(state: &mut UiState, path: &str) {
     state.change_detail_request_id = request_id;
     state.change_detail_path = path.to_string();
     state.status = format!("Loading diff for {path}");
+}
+
+#[cfg(target_arch = "wasm32")]
+fn request_terminal_workspace(state: &mut UiState) {
+    let request_id = web_bridge::terminal_workspace();
+    if request_id == 0 {
+        state.status = "Terminal workspace not requested: Web service target unavailable".into();
+        return;
+    }
+    state.terminal_workspace_request_id = request_id;
+    state.status = "Loading terminal workspace".into();
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -536,6 +608,7 @@ fn nav_button(key: &str, label: &str, active: bool, surface: Surface, t: tok::Th
             #[cfg(target_arch = "wasm32")]
             match surface {
                 Surface::Diff => request_workspace_changes(s),
+                Surface::Terminal => request_terminal_workspace(s),
                 Surface::Settings => request_settings(s),
                 _ => {}
             }
@@ -724,6 +797,24 @@ fn diff_view(state: &UiState, t: tok::Theme) -> El {
 }
 
 fn terminal_view(state: &UiState, t: tok::Theme) -> El {
+    let terminal_status = if state.terminal.service_loaded {
+        if state.terminal.available {
+            if state.terminal.shells.is_empty() {
+                "Terminal: available".to_string()
+            } else {
+                format!(
+                    "Terminal: available · {}",
+                    state.terminal.shells.join(", ")
+                )
+            }
+        } else if state.terminal.reason.is_empty() {
+            "Terminal: unavailable".to_string()
+        } else {
+            format!("Terminal: unavailable · {}", state.terminal.reason)
+        }
+    } else {
+        "Terminal: local demo".to_string()
+    };
     let mut tabs = row().key("terminal-tabs").w_full().gap(8.0);
     for (index, tab) in state.terminal.tabs.iter().enumerate() {
         let target = index;
@@ -788,15 +879,54 @@ fn terminal_view(state: &UiState, t: tok::Theme) -> El {
             if let Some(tab) = s.terminal.tabs.get_mut(s.terminal.active) {
                 tab.lines.clear();
             }
+            s.terminal_output_buffer.clear();
             s.status = "Terminal output cleared".into();
         });
+    let command_input = text_input(&state.terminal_command, type_::BODY)
+        .key("terminal-command")
+        .label("Terminal command")
+        .placeholder("Run a shell command", t.text_secondary)
+        .color(t.text)
+        .grow(1.0)
+        .h(44.0)
+        .padding(10.0)
+        .radius(10.0)
+        .fill(t.card)
+        .on_edit(|s: &mut UiState| &mut s.terminal_command)
+        .on_submit(UiState::run_terminal_command);
+    let run_button = el()
+        .key("terminal-run")
+        .role("button")
+        .label("Run shell command")
+        .disabled(state.terminal_command.text.trim().is_empty())
+        .focusable(true)
+        .h(44.0)
+        .px(14.0)
+        .center()
+        .radius(10.0)
+        .fill(t.card)
+        .child(text("Run shell command").font(type_::LABEL).color(t.text))
+        .on_press(|s: &mut UiState, tx: &mut Tx| s.run_terminal_command(tx));
     col()
         .key("terminal-surface")
         .w_full()
         .gap(8.0)
+        .child(
+            text(terminal_status)
+                .key("terminal-status")
+                .font(type_::BODY)
+                .color(t.text),
+        )
         .child(tabs)
         .child(lines)
         .child(row().w_full().child(clear))
+        .child(
+            row()
+                .w_full()
+                .gap(8.0)
+                .child(command_input)
+                .child(run_button),
+        )
 }
 
 fn settings_view(state: &UiState, t: tok::Theme) -> El {

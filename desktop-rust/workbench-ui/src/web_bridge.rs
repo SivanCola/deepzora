@@ -3,8 +3,8 @@ use std::sync::{Arc, Mutex};
 use deepzora_host_client::web::{
     SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame,
     parse_runtime_target, parse_session_history_page, parse_session_list,
-    parse_settings_summary, parse_workspace_change_detail, parse_workspace_changes,
-    parse_workspace_snapshot, validate_ready,
+    parse_settings_summary, parse_terminal_workspace, parse_workspace_change_detail,
+    parse_workspace_changes, parse_workspace_snapshot, validate_ready,
 };
 use deepzora_host_contract::EventwireEvent;
 use deepzora_workbench_state::{Message, MessageRole};
@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 
-use crate::{DiffFile, DiffKind, DiffLine, ServiceConnection, UiState};
+use crate::{DiffFile, DiffKind, DiffLine, ServiceConnection, TerminalTab, UiState};
 
 #[wasm_bindgen(inline_js = r#"
 const keyName = "deepzora-web-socket-key";
@@ -153,6 +153,32 @@ export function webSettings() {
   } catch { return 0; }
 }
 
+export function webTerminalWorkspace() {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "TerminalWorkspaceForTab",
+      args: [activeTabId],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webRunShellCommand(command) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "RunShellForTab",
+      args: [activeTabId, String(command)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webCancelTurn() {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
   const id = nextTurnRequestId++;
@@ -211,6 +237,10 @@ extern "C" {
     fn js_workspace_change_detail(path: &str) -> u32;
     #[wasm_bindgen(js_name = webSettings)]
     fn js_settings() -> u32;
+    #[wasm_bindgen(js_name = webTerminalWorkspace)]
+    fn js_terminal_workspace() -> u32;
+    #[wasm_bindgen(js_name = webRunShellCommand)]
+    fn js_run_shell_command(command: &str) -> u32;
     #[wasm_bindgen(js_name = webCancelTurn)]
     fn js_cancel_turn() -> u32;
     #[wasm_bindgen(js_name = webResolvePrompt)]
@@ -270,6 +300,32 @@ fn fail(state: &mut UiState, message: String) {
     state.service = ServiceConnection::Failed(message);
 }
 
+fn refresh_terminal_output(state: &mut UiState) {
+    let Some(tab) = state.terminal.tabs.get_mut(state.terminal.active) else {
+        return;
+    };
+    let header = tab.lines.first().cloned().unwrap_or_default();
+    tab.lines.clear();
+    if !header.is_empty() {
+        tab.lines.push(header);
+    }
+    for line in state.terminal_output_buffer.lines() {
+        tab.lines.push(line.to_string());
+    }
+}
+
+fn append_terminal_output(state: &mut UiState, chunk: &str) {
+    state.terminal_output_buffer.push_str(chunk);
+    refresh_terminal_output(state);
+}
+
+fn finish_terminal_command(state: &mut UiState) {
+    state.shell_turn_active = false;
+    if let Some(tab) = state.terminal.tabs.get_mut(state.terminal.active) {
+        tab.running = false;
+    }
+}
+
 fn apply_agent_event(state: &mut UiState, payload: &Value) {
     let mut value = payload.clone();
     let missing_session = value
@@ -286,6 +342,50 @@ fn apply_agent_event(state: &mut UiState, payload: &Value) {
         }
     }
     if let Ok(event) = serde_json::from_value::<EventwireEvent>(value) {
+        if state.shell_turn_active {
+            match event.kind.as_str() {
+                "tool_dispatch" => {
+                    if let Some(tab) = state.terminal.tabs.get_mut(state.terminal.active) {
+                        tab.running = true;
+                    }
+                }
+                "tool_progress" => {
+                    if let Some(chunk) = event
+                        .tool
+                        .as_ref()
+                        .and_then(|tool| tool.output.as_deref())
+                    {
+                        append_terminal_output(state, chunk);
+                    }
+                }
+                "tool_result" => {
+                    if let Some(output) = event
+                        .tool
+                        .as_ref()
+                        .and_then(|tool| tool.output.as_deref())
+                    {
+                        state.terminal_output_buffer.clear();
+                        append_terminal_output(state, output);
+                    }
+                    finish_terminal_command(state);
+                    state.status = "Shell command finished".to_string();
+                }
+                "notice" => {
+                    if let Some(text) = event.text.as_deref() {
+                        let chunk = if text.ends_with('\n') {
+                            text.to_string()
+                        } else {
+                            format!("{text}\n")
+                        };
+                        append_terminal_output(state, &chunk);
+                    }
+                    finish_terminal_command(state);
+                    state.status = "Shell command ended without output".to_string();
+                }
+                "turn_done" => finish_terminal_command(state),
+                _ => {}
+            }
+        }
         if event.kind == "turn_done" {
             if event
                 .err
@@ -658,6 +758,85 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.terminal_workspace_request_id => {
+            state.terminal_workspace_request_id = 0;
+            match result {
+                Ok(value) => match parse_terminal_workspace(&value) {
+                    Ok(workspace) => {
+                        state.terminal.service_loaded = true;
+                        state.terminal.available = workspace.available;
+                        state.terminal.read_only = workspace.read_only;
+                        state.terminal.reason = workspace.reason.clone();
+                        state.terminal.shells = workspace
+                            .shells
+                            .iter()
+                            .map(|shell| shell.label.clone())
+                            .collect();
+                        if !workspace.sessions.is_empty() {
+                            state.terminal.tabs = workspace
+                                .sessions
+                                .iter()
+                                .map(|session| TerminalTab {
+                                    id: session.id.clone(),
+                                    title: session.title.clone(),
+                                    lines: Vec::new(),
+                                    running: session.running,
+                                })
+                                .collect();
+                            state.terminal.active = 0;
+                        } else if state
+                            .terminal
+                            .tabs
+                            .first()
+                            .is_some_and(|tab| tab.id == "shell-1")
+                        {
+                            let title = workspace
+                                .shells
+                                .first()
+                                .map(|shell| shell.label.clone())
+                                .unwrap_or_else(|| "shell".to_string());
+                            state.terminal.tabs = vec![TerminalTab {
+                                id: String::new(),
+                                title,
+                                lines: Vec::new(),
+                                running: false,
+                            }];
+                            state.terminal.active = 0;
+                        }
+                        state.status = if workspace.available {
+                            "Terminal workspace loaded".to_string()
+                        } else {
+                            "Terminal unavailable".to_string()
+                        };
+                    }
+                    Err(error) => {
+                        state.status = "Terminal workspace unavailable".to_string();
+                        state.workspace_summary =
+                            format!("Terminal workspace unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.status = "Terminal workspace unavailable".to_string();
+                    state.workspace_summary =
+                        format!("Terminal workspace unavailable: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.shell_request_id => {
+            state.shell_request_id = 0;
+            match result {
+                Ok(_) => {
+                    if !state.shell_turn_active {
+                        state.status = "Shell command finished".to_string();
+                    }
+                }
+                Err(error) => {
+                    state.status = format!("Shell command failed: {}", error.message);
+                    state.workspace_summary = format!("Shell command failed: {}", error.message);
+                    finish_terminal_command(state);
+                }
+            }
+        }
         WebFrame::Reply { result: Err(error), .. } => {
             state.workspace_summary = format!("Service data unavailable: {}", error.message);
         }
@@ -686,6 +865,11 @@ pub fn start(handle: AppHandle<UiState>) {
         state.change_detail_request_id = 0;
         state.change_detail_path.clear();
         state.settings_request_id = 0;
+        state.terminal_workspace_request_id = 0;
+        state.shell_request_id = 0;
+        state.shell_turn_active = false;
+        state.terminal_output_buffer.clear();
+        state.terminal.service_loaded = false;
     });
 
     let client = Arc::new(Mutex::new(WebClient::new()));
@@ -764,6 +948,14 @@ pub fn workspace_change_detail(path: &str) -> u64 {
 
 pub fn settings() -> u64 {
     js_settings() as u64
+}
+
+pub fn terminal_workspace() -> u64 {
+    js_terminal_workspace() as u64
+}
+
+pub fn run_shell_command(command: &str) -> u64 {
+    js_run_shell_command(command) as u64
 }
 
 pub fn cancel_session() -> u64 {

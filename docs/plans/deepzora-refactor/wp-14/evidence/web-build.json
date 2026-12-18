@@ -1,26 +1,26 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "e20c3a736 + working tree (workspace diff & settings)",
+  "commit": "3f079fbd3 + working tree (terminal workspace & shell output)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19191390,
-      "sha256": "3c2ff001adca709e947d1fd992827709b17800bf7b8eda6be32af3de7497e1a0",
-      "gzipBytes": 7327918
+      "bytes": 19200884,
+      "sha256": "09df6d3976bf2a4c32a2f5dc3acff8a1e81a987667db6184e44336c7ffb3013b",
+      "gzipBytes": 7331354
     },
     "app.js": {
-      "bytes": 132864,
-      "sha256": "4a6df96d4e36391c8be2b06428f0ad625dee6739dd6b42fbc3aeee596f60c4a0"
+      "bytes": 133240,
+      "sha256": "8cdccdc4b11432457d79f6032786619f0b2d9c8b9a1486bb58761d3d92304e04"
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "ec8c80d3fc10f4c26d5d7cb53b06b463cdfb11f2c509e9bd1d0ea4320c72ecfa"
+      "sha256": "9be621247013161ebaedad4766878deb43a86c0a3622ced56166dd3d9ce92fc6"
     },
     "assets.json": {
       "bytes": 5758,
-      "sha256": "36e16aea18c7c08915d6da95b86c6f75c9006981831c9221f6f6f1f477489d18",
+      "sha256": "a439a60b9cc83548ff131e52b8460224d6e03b7d6c43692a22e67055dd6c4c6f",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -36,7 +36,7 @@
   "smokePassed": true,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 28,
+  "serviceChecks": 29,
   "notes": [
     "Shared Rune workbench UI compiles to wasm32-unknown-unknown and loads in headless Chromium with CPU fallback.",
     "The verifier seeds 34 real turns through the existing Web UI against a local OpenAI-compatible mock using the instance .env key, then switches to the Rust/WASM bundle.",
@@ -49,6 +49,7 @@
     "A mock provider HTTP 400 surfaces Turn failed with the provider message, clears the running state, and a following RETRY_PROMPT streams RETRY_REPLY on the same session.",
     "The Diff tab calls WorkspaceChanges(tabId) and shows the real checkpoint files (rust-approval.txt, session-one.txt, session-two.txt); clicking rust-approval.txt calls WorkspaceChangeDetail(tabId, path) and renders the session-sourced unified diff with +APPROVED_WRITE while hiding the old static demo.",
     "The Settings tab calls Settings() and displays the real wp14/model default, workspace-write approval mode, Theme auto and Source: service.",
-    "Terminal operations, full desktop protocol commands, unified packaging/CI switching and cross-browser acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
+    "The Terminal tab calls TerminalWorkspaceForTab(tabId), shows Terminal available with Default shell/zsh/bash/sh, runs echo TERMINAL_OK through RunShellForTab, and projects streamed tool_progress/tool_result output into the terminal tab until it returns to Default shell (idle) with Shell command finished.",
+    "Interactive PTY session create/write/close, full desktop protocol commands, unified packaging/CI switching and cross-browser acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed."
   ]
 }

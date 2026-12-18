@@ -1402,6 +1402,143 @@ def main() -> int:
                 },
             }
 
+            terminal_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "TerminalWorkspaceForTab"]
+            )
+            shell_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "RunShellForTab"]
+            )
+            terminal_button_box = page.get_by_role("button", name="Terminal").bounding_box()
+            terminal_clicked = False
+            terminal_loaded = False
+            if terminal_button_box:
+                page.mouse.click(
+                    terminal_button_box["x"] + terminal_button_box["width"] / 2,
+                    terminal_button_box["y"] + terminal_button_box["height"] / 2,
+                )
+                terminal_clicked = True
+                try:
+                    wait_text(page, "Terminal: available", timeout=30000)
+                    terminal_loaded = True
+                except Exception:
+                    terminal_loaded = False
+            terminal_command_box = page.get_by_role("textbox", name="Terminal command").bounding_box()
+            shell_submitted = False
+            shell_output_visible = False
+            shell_idle = False
+            if terminal_command_box:
+                page.mouse.click(
+                    terminal_command_box["x"] + terminal_command_box["width"] / 2,
+                    terminal_command_box["y"] + terminal_command_box["height"] / 2,
+                )
+                page.keyboard.type("echo TERMINAL_OK")
+                page.wait_for_function(
+                    "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Run shell command'); return b && !b.disabled; }",
+                    timeout=10000,
+                )
+                run_shell_button_box = page.get_by_role("button", name="Run shell command").bounding_box()
+                if run_shell_button_box:
+                    page.mouse.click(
+                        run_shell_button_box["x"] + run_shell_button_box["width"] / 2,
+                        run_shell_button_box["y"] + run_shell_button_box["height"] / 2,
+                    )
+                    shell_submitted = True
+                    try:
+                        wait_text(page, "TERMINAL_OK", timeout=30000)
+                        shell_output_visible = True
+                    except Exception:
+                        shell_output_visible = False
+                    try:
+                        wait_text(page, "(idle)", timeout=30000)
+                        shell_idle = True
+                    except Exception:
+                        shell_idle = False
+            body_after_terminal = page.locator("body").inner_text()
+            terminal_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "TerminalWorkspaceForTab"
+            ][terminal_requests_before:]
+            shell_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "RunShellForTab"
+            ][shell_requests_before:]
+            terminal_replies = [
+                frame for frame in received_replies_now()
+                if isinstance(frame["value"].get("available"), bool)
+                and isinstance(frame["value"].get("shells"), list)
+            ]
+            shell_output_events = [
+                event
+                for event in received_agent_events()
+                if isinstance(event.get("tool"), dict)
+                and event.get("kind") in ("tool_progress", "tool_result")
+                and "TERMINAL_OK" in str(event["tool"].get("output", ""))
+            ]
+            shell_tool_result = [
+                event for event in shell_output_events if event.get("kind") == "tool_result"
+            ]
+            shell_request_ids = {
+                frame.get("id")
+                for frame in shell_requests
+                if isinstance(frame.get("args"), list)
+                and frame["args"] == [expected_tab, "echo TERMINAL_OK"]
+            }
+            shell_error_replies = [
+                frame
+                for frame in parse_frames(
+                    [entry for entry in ws_frames if entry.get("direction") == "received"]
+                )
+                if isinstance(frame, dict)
+                and frame.get("id") in shell_request_ids
+                and "error" in frame
+            ]
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "terminal.png"))
+            checks["real_terminal_workspace_and_shell_output"] = (
+                terminal_clicked
+                and terminal_loaded
+                and shell_submitted
+                and shell_output_visible
+                and shell_idle
+                and "$ echo TERMINAL_OK" in body_after_terminal
+                and "TERMINAL_OK" in body_after_terminal
+                and any(
+                    isinstance(frame.get("args"), list) and frame["args"] == [expected_tab]
+                    for frame in terminal_requests
+                )
+                and bool(terminal_replies)
+                and any(
+                    isinstance(shell, dict) and "bash" in str(shell.get("label", ""))
+                    for shell in terminal_replies[-1]["value"].get("shells", [])
+                )
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == [expected_tab, "echo TERMINAL_OK"]
+                    for frame in shell_requests
+                )
+                and bool(shell_request_ids)
+                and not shell_error_replies
+                and bool(shell_output_events)
+                and bool(shell_tool_result)
+            )
+            data["terminal"] = {
+                "clicked": terminal_clicked,
+                "workspaceLoaded": terminal_loaded,
+                "availableText": "Terminal: available" in body_after_terminal,
+                "shellSubmitted": shell_submitted,
+                "outputVisible": shell_output_visible,
+                "idleAfterCommand": shell_idle,
+                "commandVisible": "$ echo TERMINAL_OK" in body_after_terminal,
+                "terminalRequests": terminal_requests[:2],
+                "shellRequests": shell_requests[:2],
+                "workspaceReply": {
+                    "available": terminal_replies[-1]["value"].get("available") if terminal_replies else None,
+                    "shells": terminal_replies[-1]["value"].get("shells") if terminal_replies else [],
+                },
+                "shellOutputEvents": [
+                    {"kind": event.get("kind"), "output": event.get("tool", {}).get("output")}
+                    for event in shell_output_events[:3]
+                ],
+            }
+
             # A second page takes over the single command socket; reloading the
             # first page reconnects from its existing cookie + session key.
             page2 = context.new_page()
