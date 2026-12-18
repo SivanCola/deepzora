@@ -1,0 +1,75 @@
+# WP-01 功能与数据基线（启动记录）
+
+状态：**已启动，未完成验收**。记录时间 2026-12-18。本目录是启动阶段的可复现产物，不代表 WP-01 的验收结论。
+
+## 基线与核对结果
+
+- 基线提交：`4cee6b17869e9744ac3f38335ef57391b702284d`（当前 `origin/main` 顶端，2026-12-15）。
+- 与正式版差异：本地最高发布标签为 `desktop-v0.0.15`（`1473f76e2`），基线在其后 12 个提交；`release-notes/releases.json` 已列出 0.0.16（日期 2026-12-15），但本地没有 `v0.0.16` 标签。正式版发布状态需用远端标签或发布记录再核实。
+- 盘点工具校验：`go run ./tools/desktopinventory -check` 通过，输出 `desktop inventory current: 668 entries`。
+
+### 盘点数量（与方案文字核对）
+
+| 类型 | 数量 |
+| --- | ---: |
+| command | 563 |
+| event | 10 |
+| frontend-event | 11 |
+| css-marker | 11 |
+| persistence | 16 |
+| shell-file | 25 |
+| artifact | 11 |
+| ci-job | 21 |
+| **合计** | **668** |
+
+方案中“563 个命令”与基线 `docs/desktop-contract/inventory.json` 一致；早期本地工作树曾停在旧提交（554 个命令），已快进到基线，不构成差异。现有分类为 `keep-business` 630 条、`host-managed` 38 条。
+
+## 第一轮归属建议（全部为 proposed，未逐项核对）
+
+生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（668 行，每行带 `rule_basis` 与 `review_state=proposed`）。
+
+| proposed_scope | 全部条目 | 其中 command | proposed_target |
+| --- | ---: | ---: | --- |
+| general（通用能力） | 476 | 438 | engine / ui:shared |
+| platform-adapter（平台适配） | 93 | 33 | host:desktop、host:desktop-shell、host:release |
+| coding（预装编程模块） | 38 | 38 | module:coding |
+| team（官方模块） | 37 | 34 | module:team |
+| bot-channels（官方模块） | 12 | 11 | module:bot-channels |
+| scheduler（官方模块） | 9 | 7 | module:scheduler |
+| browser（官方模块） | 2 | 1 | module:browser |
+| legacy-migration（旧版迁移） | 1 | 1 | migration |
+| **合计** | **668** | **563** | |
+
+归为 `platform-adapter` 的 93 条中：33 条 App 命令（更新器、窗口/缩放、文件对话框、外部打开、崩溃上报、壳状态），25 条 Electron 壳文件，32 条发布制品/CI 条目，11 条前端事件中的 1 条 updater 事件归入。
+
+**规则说明与已知偏差**
+
+- 命令先按源文件映射（如 `team_*.go` → team、`heartbeat.go` → scheduler、`terminal.go`/`workspace_changes.go` → coding、`updater_app.go` → platform-adapter），再按名称正则兜底；事件、持久化文件、壳文件、制品、CI 条目按类型与文件名映射。
+- `browser` 仅 1 条命令（`BrowserTeamAgentForTab`）和 `operations-v1.json`。内置浏览器的自动化执行、标签持久化主要在引擎工具与宿主适配层，不在桌面 `App` 方法清单中；WP-09 拆分模块时需要按工具注册与后台进程再盘一次，不能只看本 CSV。
+- `legacy-migration` 目前仅 `RestoreGraphiteAppearance` 1 条，说明旧版迁移入口大多不是桌面命令，而体现在持久化文件、更新器与启动恢复路径（见 `persistence` / `artifact` 行和场景 S8）。
+- 所有行的 `failure_behavior`、`test_reference` 仍为“待补充”；`proposed_authorization` 只是粗粒度建议（engine-mediated / module-grant / host-native / one-shot-local），不等同于最终权限设计。
+- 每个条目的“负责人”尚未指定到人；CSV 保留了 `existing_owner`（盘点工具给出的调用边界）。
+
+## 代表性命令追踪
+
+见 [command-traces.md](command-traces.md)：7 条样例分别落在 general / coding / team / bot-channels / scheduler / platform-adapter，用于验证归属建议与真实调用链一致。
+
+## 场景集
+
+见 [scenarios.md](scenarios.md)：8 个脱敏本地场景及统一记录格式。当前全部为“已定义、未录制”；WP-01 验收前需产出至少一轮 CLI / Web / ACP / Electron 的对照证据。
+
+## 复现命令
+
+```sh
+cd /Users/work/Desktop/deepzora
+git rev-parse HEAD
+go run ./tools/desktopinventory -check
+python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
+```
+
+## 尚未完成（进入验收前必须补齐）
+
+1. 人工复核 CSV 中全部 668 行的归属，填写 failure_behavior、test_reference、最终负责人，并处理规则误分（尤其 browser、legacy-migration、platform-adapter）。
+2. 核实正式版 0.0.16 与基线的实际差异（标签/发布记录）。
+3. 实现场景夹具并录制第一轮证据；对比 CLI / Web / ACP / Electron 的流式事件、文件结果、请求次数与会话恢复。
+4. 补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单（盘点 JSON 已列事件/持久化/壳文件，但反向请求与后台任务仍需细表）。

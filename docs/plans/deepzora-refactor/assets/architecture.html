@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deepzora 共享边界</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px;background:#f5f6f6;color:#172e34;font:14px/1.55 system-ui,-apple-system,sans-serif}main{max-width:850px;margin:auto}h1{font-size:18px;margin:0 0 12px}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}article{border:1px solid #cddbdc;border-radius:10px;background:white;padding:11px;text-align:center}b{display:block;font-size:15px}small{display:block;color:#53646c;font-size:13px}aside{color:#256e66;text-align:center;font-size:13px;line-height:1.45;padding:6px 0}.ui{background:#e4efed;border-color:#afcfca}.ui b{color:#13625b}.go{background:#163d42;color:white;border:0;padding:14px}.go small{color:#e0f4f1}.below{grid-template-columns:repeat(3,minmax(0,1fr))}.below article{background:#fbf6eb;border-color:#e8dabb}.below b{color:#735122}footer{font-size:13px;color:#53646c;margin-top:10px} @media(max-width:475px){body{padding:10px}article{padding:8px 5px}b{font-size:14px}.below{grid-template-columns:1fr}.below b,.below small{display:inline}.below b{margin-right:8px}}</style>
+<main><h1>共享界面与引擎的职责</h1>
+<article class="ui"><b>共享 Rust 界面</b><small>会话、消息、输入、审批、差异和插件组件</small></article>
+<section><aside>↓ 原生编译</aside><aside>↓ 编译为 WASM</aside>
+<article><b>Rust 桌面端</b><small>窗口、托盘、原生输入</small></article><article><b>官方 Web 工作台</b><small>浏览器交互、剪贴板</small></article>
+<aside>↕ 私有标准输入输出协议</aside><aside>↕ 本机认证 WebSocket</aside></section>
+<article class="ui"><b>Go 应用服务</b><small>工作区、标签、宿主能力和状态同步</small></article>
+<aside>↕ 其他客户端可直接接入引擎</aside>
+<section class="below"><article><b>命令行</b><small>CLI 与脚本</small></article><article><b>ACP 独立进程</b><small>编辑器及跨语言应用</small></article><article><b>Go SDK</b><small>嵌入 Go 应用</small></article></section>
+<aside>↕ 同一套会话、事件和授权规则</aside>
+<article class="go"><b>Deepzora Engine · Go</b><small>模型调用、任务执行、上下文、事件、权限和恢复</small></article>
+<aside>↕ 按应用选择能力，每次执行检查授权</aside>
+<section class="below"><article><b>基础能力</b><small>文件、搜索、联网、命令、记忆</small></article><article><b>预装模块</b><small>编程，可关闭和替换</small></article><article><b>按需安装</b><small>团队、定时、消息、浏览器</small></article></section>
+<footer>桌面先交付，Web 后迁移。模型凭据和执行权限由 Go 管理。第三方完全信任进程可直接访问本机，需单独授权。</footer></main></html>

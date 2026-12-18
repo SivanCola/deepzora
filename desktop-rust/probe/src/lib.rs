@@ -1,0 +1,212 @@
+//! WP-02 probe: one Rune message component rendered on the desktop and compiled to WASM.
+//!
+//! It deliberately covers the capabilities WP-02 asks about first: Chinese text, a Markdown
+//! table, streaming append, a composer with IME input, and copying the last message.
+#![forbid(unsafe_code)]
+
+use rune::tok::{self, type_};
+use rune::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, col, el, row, text, text_input};
+use rune_kit::{Kit, Markdown};
+
+pub const STREAM_CHUNK: &str = "流式片段：追加的中文与 `inline code` 保持在同一行。";
+
+const ASSISTANT_MARKDOWN: &str = "## 会议记录摘要\n\n- 资料检索完成，未修改源文件。\n- 写入前会请求批准。\n\n| 项目 | 状态 | 说明 |\n| --- | --- | --- |\n| 检索 | 完成 | 两份会议记录 |\n| 写入 | 待批准 | 仅生成摘要 |\n| 复制 | 可验证 | 选中后可复制表格 |\n";
+
+pub struct State {
+    pub messages: Vec<String>,
+    pub draft: TextEdit,
+    pub streamed: u32,
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self {
+            messages: vec![
+                "你好，我是 Deepzora 通用助手。请选择要整理的会议记录。".to_string(),
+                ASSISTANT_MARKDOWN.to_string(),
+            ],
+            draft: TextEdit::new(""),
+            streamed: 0,
+        }
+    }
+}
+
+pub fn send(state: &mut State, tx: &mut Tx) {
+    if state.draft.text.trim().is_empty() {
+        return;
+    }
+    state.messages.push(state.draft.text.clone());
+    state.draft.clear();
+    tx.scroll_to_bottom("messages");
+}
+
+pub fn append_stream_chunk(state: &mut State, tx: &mut Tx) {
+    if let Some(last) = state.messages.last_mut() {
+        last.push('\n');
+        last.push_str(STREAM_CHUNK);
+        state.streamed += 1;
+        tx.scroll_to_bottom("messages");
+    }
+}
+
+fn header(t: tok::Theme, dark: bool) -> El {
+    let _ = dark;
+    row()
+        .key("header")
+        .role("toolbar")
+        .label("会话操作")
+        .w_full()
+        .center_y()
+        .gap(8.0)
+        .child(text("Deepzora · 通用助手").font(type_::TITLE).color(t.text).grow(1.0))
+        .child(
+            el().key("copy-last")
+                .role("button")
+                .label("复制最后一条")
+                .focusable(true)
+                .h(36.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.card)
+                .child(text("复制最后一条").font(type_::LABEL).color(t.text_secondary))
+                .on_press(|s: &mut State, tx: &mut Tx| {
+                    if let Some(message) = s.messages.last() {
+                        tx.copy(message.clone());
+                    }
+                }),
+        )
+}
+
+pub fn view(state: &State, cx: &mut Cx<State>) -> El {
+    let dark = cx.system_dark();
+    let t = tok::theme(dark);
+    let k = Kit::neutral(dark);
+
+    let mut messages = col().w_full().gap(12.0).py(12.0);
+    for (i, message) in state.messages.iter().enumerate() {
+        let body = Markdown::new(message.clone()).selectable(true).build(&k);
+        messages = messages.child(
+            col().key(format!("message-{i}")).w_full().gap(6.0).padding(14.0).radius(12.0).fill(t.card)
+                .child(text(format!("消息 {}", i + 1)).font(type_::SECTION).color(t.text_secondary))
+                .child(body),
+        );
+    }
+
+    let composer = text_input(&state.draft, type_::BODY)
+        .key("composer")
+        .label("消息")
+        .placeholder("给 Deepzora 发消息（支持中文输入法）", t.text_secondary)
+        .color(t.text)
+        .grow(1.0)
+        .h(48.0)
+        .padding(12.0)
+        .radius(12.0)
+        .fill(t.card)
+        .on_edit(|s: &mut State| &mut s.draft)
+        .on_submit(send);
+    let send_button = el().key("send")
+        .role("button")
+        .label("发送")
+        .disabled(state.draft.text.trim().is_empty())
+        .h(48.0)
+        .px(16.0)
+        .center()
+        .radius(12.0)
+        .fill(t.control_off)
+        .child(text("发送").font(type_::LABEL).color(t.text))
+        .on_press(send);
+    let stream_button = el().key("stream-next")
+        .role("button")
+        .label("追加流式片段")
+        .focusable(true)
+        .h(36.0)
+        .px(10.0)
+        .center()
+        .radius(8.0)
+        .fill(t.control_off)
+        .child(text("追加流式片段").font(type_::LABEL).color(t.text))
+        .on_press(append_stream_chunk);
+
+    col().w_full().h_full().padding(16.0).gap(8.0).fill(t.bg)
+        .child(header(t, dark))
+        .child(
+            col().key("messages")
+                .w_full()
+                .grow(1.0)
+                .shrink()
+                .scroll(ScrollSpec { stick_bottom: true })
+                .child(messages),
+        )
+        .child(row().w_full().gap(8.0).center_y().child(stream_button))
+        .child(row().w_full().gap(8.0).child(composer).child(send_button))
+}
+
+pub fn spec() -> AppSpec<State> {
+    AppSpec::new("Deepzora UI Probe", (720.0, 760.0), State::default, view)
+}
+
+pub fn start() {
+    #[cfg(target_arch = "wasm32")]
+    rune::App::new(spec()).run();
+    #[cfg(not(target_arch = "wasm32"))]
+    rune::run(spec());
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen(start)]
+pub fn wasm_start() {
+    start();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rune::{Env, Runtime};
+
+    fn runtime_with(state: State) -> Runtime<State> {
+        let mut rt = Runtime::new(
+            state,
+            view,
+            (720.0, 760.0),
+            Env { system_dark: true, scale: 1.0 },
+        );
+        rt.frame(0.0);
+        rt
+    }
+
+    fn runtime() -> Runtime<State> {
+        runtime_with(State::default())
+    }
+
+    #[test]
+    fn stream_button_appends_markdown_chunk_and_keeps_table() {
+        let mut rt = runtime();
+        assert_eq!(rt.state.messages.len(), 2);
+        let before = rt.state.messages.last().unwrap().len();
+        let (x, y) = rt.find("stream-next").expect("stream button is present");
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 60.0);
+        let after = rt.state.messages.last().unwrap();
+        assert_eq!(rt.state.streamed, 1);
+        assert!(after.len() > before);
+        assert!(after.contains(STREAM_CHUNK));
+        assert!(after.contains("| 项目 | 状态 | 说明 |"), "markdown table source stays intact");
+    }
+
+    #[test]
+    fn send_button_appends_draft_and_clears_composer() {
+        let mut rt = runtime_with(State {
+            draft: TextEdit::new("整理这两份会议记录"),
+            ..State::default()
+        });
+        let (x, y) = rt.find("send").expect("send button is present");
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.messages.len(), 3);
+        assert_eq!(rt.state.messages[2], "整理这两份会议记录");
+        assert!(rt.state.draft.text.is_empty());
+    }
+}
