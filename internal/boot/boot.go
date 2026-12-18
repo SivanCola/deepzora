@@ -657,7 +657,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if override := strings.TrimSpace(opts.SandboxBashOverride); override != "" {
 		bashMode = override
 	}
-	forbidReadRoots := RuntimeForbidReadRoots(cfg, root)
+	forbidReadRoots := runtimeForbidReadRootsForInstance(cfg, root, runtime.GOOS, secretPolicy)
 	// managedConfig names the Deepzora-owned config FILES (config.toml,
 	// compatibility TOMLs, legacy v0.x config.json) the file-writers gate behind
 	// a fresh per-write human approval wherever they sit, inside the roots too.
@@ -2011,12 +2011,21 @@ func RuntimeForbidReadRoots(cfg *config.Config, root string) []string {
 }
 
 func runtimeForbidReadRootsForGOOS(cfg *config.Config, root, goos string) []string {
+	return runtimeForbidReadRootsForInstance(cfg, root, goos, nil)
+}
+
+// runtimeForbidReadRootsForInstance is the boot/engine path: when policy is
+// non-nil it uses the instance's host secret paths instead of mutating and
+// reading the process-wide host registry.
+func runtimeForbidReadRootsForInstance(cfg *config.Config, root, goos string, policy *secrets.Policy) []string {
 	if cfg == nil {
 		return nil
 	}
-	// Direct CLI tool assemblers also use this entry without Desktop startup.
-	secrets.RegisterHostSecretPath(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
-	secrets.RegisterCredentialEnvKeys(cfg.CredentialEnvNames())
+	if policy == nil {
+		// Direct CLI tool assemblers also use this entry without Desktop startup.
+		secrets.RegisterHostSecretPath(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
+		secrets.RegisterCredentialEnvKeys(cfg.CredentialEnvNames())
+	}
 	base := cfg.ForbidReadRootsForRoot(root)
 	// WRITE_RESTRICTED constrains writes only. Keep filtering credential values
 	// on Windows without denying the caller SID, which would also lock out the
@@ -2024,7 +2033,11 @@ func runtimeForbidReadRootsForGOOS(cfg *config.Config, root, goos string) []stri
 	if goos == "windows" {
 		return append([]string(nil), base...)
 	}
-	for _, path := range secrets.HostSecretPaths() {
+	hostPaths := secrets.HostSecretPaths()
+	if policy != nil {
+		hostPaths = append([]string(nil), policy.HostSecretPaths...)
+	}
+	for _, path := range hostPaths {
 		if _, err := os.Stat(path); err == nil {
 			base = appendUniquePaths(base, path)
 		}

@@ -6,8 +6,12 @@ import (
 	"testing"
 
 	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/tool"
+	"os"
+	"path/filepath"
 )
 
 type ceilingStubTool struct{ name string }
@@ -37,5 +41,31 @@ func TestApplicationCeilingSurvivesMissingPresetFallback(t *testing.T) {
 		if _, ok := reg.Get(denied); ok {
 			t.Fatalf("missing preset regained %q outside the application ceiling", denied)
 		}
+	}
+}
+
+func TestForbidReadRootsUsesInstancePolicyWithoutGlobalBotRegistration(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", home)
+	cfg := config.Default()
+	policy := &secrets.Policy{}
+	botDir := filepath.Join(home, "bot-channels")
+	if err := os.MkdirAll(botDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	policy.AddHostSecretPaths(botDir)
+	roots := runtimeForbidReadRootsForInstance(cfg, home, "linux", policy)
+	realBot, err := filepath.EvalSymlinks(botDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, root := range roots {
+		if root == realBot {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("instance forbid roots %v do not include instance bot path %q", roots, botDir)
 	}
 }
