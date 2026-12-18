@@ -1,0 +1,123 @@
+{
+  "scenario": "S2-long-programming-session",
+  "surface": "cli-headless-resume",
+  "duration_s": 7.15,
+  "turns": 5,
+  "calls_per_turn": 5,
+  "session_id": "dae8c4b8c4d70bde86e872244f353807",
+  "commit_count_before_resume": 209,
+  "last_sequence_before_resume": 234,
+  "commit_count_after_resume": 261,
+  "last_sequence_after_resume": 292,
+  "provider_requests": 30,
+  "runs": [
+    {
+      "turn": 1,
+      "returncode": 0,
+      "events": 50,
+      "tool_results": 5,
+      "tool_dispatches": 10,
+      "stdout_bytes": 4068,
+      "stderr_bytes": 0
+    },
+    {
+      "turn": 2,
+      "returncode": 0,
+      "events": 50,
+      "tool_results": 5,
+      "tool_dispatches": 10,
+      "stdout_bytes": 4068,
+      "stderr_bytes": 0
+    },
+    {
+      "turn": 3,
+      "returncode": 0,
+      "events": 50,
+      "tool_results": 5,
+      "tool_dispatches": 10,
+      "stdout_bytes": 4068,
+      "stderr_bytes": 0
+    },
+    {
+      "turn": 4,
+      "returncode": 0,
+      "events": 50,
+      "tool_results": 5,
+      "tool_dispatches": 10,
+      "stdout_bytes": 4068,
+      "stderr_bytes": 0
+    },
+    {
+      "turn": 5,
+      "returncode": 0,
+      "events": 50,
+      "tool_results": 5,
+      "tool_dispatches": 10,
+      "stdout_bytes": 4068,
+      "stderr_bytes": 0
+    }
+  ],
+  "per_run_checks": [
+    {
+      "turn": 1,
+      "exit_zero": true,
+      "run_done_ok": true,
+      "tool_results": true,
+      "tool_dispatches": true,
+      "sequence_starts_one": true,
+      "sequence_monotonic": true,
+      "note_written": true
+    },
+    {
+      "turn": 2,
+      "exit_zero": true,
+      "run_done_ok": true,
+      "tool_results": true,
+      "tool_dispatches": true,
+      "sequence_starts_one": true,
+      "sequence_monotonic": true,
+      "note_written": true
+    },
+    {
+      "turn": 3,
+      "exit_zero": true,
+      "run_done_ok": true,
+      "tool_results": true,
+      "tool_dispatches": true,
+      "sequence_starts_one": true,
+      "sequence_monotonic": true,
+      "note_written": true
+    },
+    {
+      "turn": 4,
+      "exit_zero": true,
+      "run_done_ok": true,
+      "tool_results": true,
+      "tool_dispatches": true,
+      "sequence_starts_one": true,
+      "sequence_monotonic": true,
+      "note_written": true
+    },
+    {
+      "turn": 5,
+      "exit_zero": true,
+      "run_done_ok": true,
+      "tool_results": true,
+      "tool_dispatches": true,
+      "sequence_starts_one": true,
+      "sequence_monotonic": true,
+      "note_written": true
+    }
+  ],
+  "checks": {
+    "all_runs_exit_zero": true,
+    "all_run_checks_pass": true,
+    "session_persisted": true,
+    "session_over_three_pages": true,
+    "resume_sequence_advanced_without_reset": true,
+    "history_contains_prior_turns": true,
+    "old_notes_not_rewritten_on_resume": true,
+    "all_notes_present": true,
+    "provider_requests_expected": true
+  }
+}

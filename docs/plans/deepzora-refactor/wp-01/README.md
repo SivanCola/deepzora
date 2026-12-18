@@ -56,7 +56,7 @@
 
 ## 场景集与首轮证据
 
-见 [scenarios.md](scenarios.md)：8 个脱敏本地场景及统一记录格式。已用正式 CLI + 本地流式模型夹具录制两轮 Web 场景：首轮 7 项断言通过（含流式中途重载、审批前不写入、批准后真实改文件、重启后恢复且不重放提交），证据在 [evidence/web-workspace](evidence/web-workspace)；第二轮 3 项断言通过，补齐 S4 拒绝（文件不变、回合结束）与取消（迟到输出不显示、会话可继续），证据在 [evidence/web-deny-cancel](evidence/web-deny-cancel)；第三轮用 CLI `run --preset` 录制 S1 无 Git 资料目录（仅暴露文件工具、生成摘要、源文件不变），11 项断言通过，证据在 [evidence/cli-s1-docs](evidence/cli-s1-docs)；第四轮录制 S3 大差异（150→300 行，审批前后文件校验、差异首尾渲染，证据在 [evidence/web-s3-large-diff](evidence/web-s3-large-diff)）；第五轮录制 S1 真正禁用编程模块（`[modules] coding=false`，12 项断言通过，证据在 [evidence/cli-s1-module-disabled](evidence/cli-s1-module-disabled)）。说明见 [evidence/README.md](evidence/README.md)。S2 分页、S5–S8 及 ACP/Electron 对照仍待录制。
+见 [scenarios.md](scenarios.md)：8 个脱敏本地场景及统一记录格式。已用正式 CLI + 本地流式模型夹具录制两轮 Web 场景：首轮 7 项断言通过（含流式中途重载、审批前不写入、批准后真实改文件、重启后恢复且不重放提交），证据在 [evidence/web-workspace](evidence/web-workspace)；第二轮 3 项断言通过，补齐 S4 拒绝（文件不变、回合结束）与取消（迟到输出不显示、会话可继续），证据在 [evidence/web-deny-cancel](evidence/web-deny-cancel)；第三轮用 CLI `run --preset` 录制 S1 无 Git 资料目录（仅暴露文件工具、生成摘要、源文件不变），11 项断言通过，证据在 [evidence/cli-s1-docs](evidence/cli-s1-docs)；第四轮录制 S3 大差异（150→300 行，审批前后文件校验、差异首尾渲染，证据在 [evidence/web-s3-large-diff](evidence/web-s3-large-diff)）；第五轮录制 S1 真正禁用编程模块（`[modules] coding=false`，12 项断言通过，证据在 [evidence/cli-s1-module-disabled](evidence/cli-s1-module-disabled)）；第六轮录制 S2 长编程会话（5 轮 × 5 次工具调用，历史提交 209 条/最后序号 234，超过 3×32 页；`--resume` 后序号连续推进且旧笔记未被重写，9 项断言通过，证据在 [evidence/cli-s2-long-session](evidence/cli-s2-long-session)）。说明见 [evidence/README.md](evidence/README.md)。S2 的 Web/桌面 UI 翻页实录、S5–S8 及 ACP/Electron 对照仍待录制。
 
 ## 复现命令
 

@@ -95,10 +95,24 @@ python3 scripts/refactor-baseline-cli-module-disabled.py /tmp/wp01bin/deepzora -
 
 在用户配置中写入 `[modules] coding = false`，无预设、无 Git 资料目录、本地流式模型夹具执行读取两份会议记录并写 `summary.md`。12 项断言全部通过：退出 0、摘要内容与哈希正确（`92a32c0e…`）、源文件不变、未创建 `.git`、provider 可见工具不含 `code_index/delete_symbol/review/security_review/lsp_*`、通用提示词为 general-purpose AI agent（非 coding agent）、实际工具调用为 `read_file/read_file/write_file`、3 条 tool_result、4 次模型请求、`run_done.ok=true`、环境变量不变。产物在 `cli-s1-module-disabled/`。
 
+## 第六轮记录：S2 长编程会话（CLI `--resume`）
+
+记录时间：2026-12-18。命令：
+
+```sh
+go build -o /tmp/wp01bin/deepzora ./cmd/deepzora
+python3 scripts/refactor-baseline-cli-long-session.py /tmp/wp01bin/deepzora --evidence docs/plans/deepzora-refactor/wp-01/evidence/cli-s2-long-session
+```
+
+本地 Git 仓库与本地流式模型夹具，连续 5 轮会话（第 2–5 轮用 `--resume <sessionId>`），每轮 5 次工具调用（4 次 `read_file` + 1 次写 `notes/turn-N.md`）。9 项断言全部通过：5 轮均退出 0、`run_done.ok=true`、每轮 5 条 `tool_result`、5 个唯一 `tool_dispatch` 工具 ID、事件 `sequence` 从 1 单调递增、每轮笔记生成；恢复前会话存储 `commitCount=209` / `lastSequence=234`（超过 3×32 页阈值 96），恢复后 `commitCount=261` / `lastSequence=292` 且无重置；第 5 轮首个模型请求包含前 4 轮 user 历史；恢复后旧 4 份笔记的哈希与 mtime 均未变化；总模型请求数 30（5 轮 × 6）。产物在 `cli-s2-long-session/`：`result.json`、`events-turn-1..5.jsonl`、`stderr-turn-*.txt`、`offset-index-before/after.json`、`manifest-before.json`、`provider-request-counts.json`。
+
+**限定说明**：这是 CLI 长会话存储/恢复与事件序号基线，不等于 Web/桌面 UI 的 3×32 翻页驻留实录；UI 滚动与翻页契约由 WP-11 Rust 工作台状态测试覆盖。
+
 ## 覆盖与缺口
 
 - 覆盖：S4 在 Web 面的允许、拒绝、取消三条路径——待审批时文件不变且重载不绕过；批准后真实改写；拒绝后文件保持原样且回合结束；取消后迟到输出不显示且会话可继续。另覆盖流式中途重载/服务重启后的会话恢复且不重放提交。S1 以 CLI 预设限制工具的方式覆盖无 Git 资料目录的读取→生成摘要流程（模块禁用验收待 WP-05/09）。
+- 覆盖：S2 长会话在 CLI `--resume` 下的存储超过 3×32 页、历史完整、序号连续推进与旧笔记不被重写（9 项断言）。
 - 覆盖：S3 在 Web 面的 150→300 行大差异预览（审批前后文件校验、首尾差异文本、协议/请求载荷大小与差异区域尺寸）。
 - 覆盖：S1 真正禁用编程模块的正式 CLI 场景（12 项断言通过，见上）；旧编程会话恢复后的工具关闭由 WP-09 boot 测试覆盖。
-- 未覆盖：S2 长会话分页；S5–S8；ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
+- 未覆盖：S2 的 Web/桌面 UI 翻页实录；S5–S8；ACP/Electron 及后续 Rust 桌面的同任务对照。上述仍为待录制。
 - 证据为本地夹具输出；脚本创建的临时工作区不在本目录内。
