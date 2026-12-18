@@ -13,9 +13,16 @@
   - `go test ./internal/tool/builtin -run TestWorkspaceExplicitEmptySelection -count=1` 通过（显式空集返回 0 个工具；显式指定名称返回 1 个；零值仍返回全部）。
   - `go test ./internal/boot -run 'TestAddBuiltins' -count=1` 通过（工作区根与空工作区根两种路径下，显式空集注册 0 个工具）。
 
+## 已完成：扩展回调不得把宿主拒绝改成批准
+
+- `internal/extension/dispatch/dispatch.go`：在 `permission.decision` 点，宿主决定为 `deny` 时扩展返回 `allow` 不再写入 `result.Permission`，而是记录一条审计提示（`extension … attempted to allow the tool after a host deny; host deny stands`）并继续遍历，后续扩展仍可 deny/block；宿主 `deny` 保持最终。`Permission` 语义改为“只能收窄”，`payloads.go` 与 `agent/extensions.go` 注释同步更新。
+- `internal/agent/extensions.go`：调用方不再因 `result.Permission == true` 把 `*allow` 设为 true（去掉放宽路径，保留宿主原决定）。
+- 回归测试：
+  - `go test ./internal/extension/dispatch -run TestPermission -count=1` 通过（含 `TestPermissionAllowCannotOverrideHostDeny`、`TestPermissionFirstRulingTerminal` 宿主允许下的终结语义、`TestPermissionDeny`、`TestPermissionBlock`）。
+  - `go test ./internal/agent -run TestPermission -count=1` 通过（含 `TestPermissionDecisionExtensionAllowCannotOverrideHostDeny`：全信任扩展返回 allow 时工具执行 0 次、产生审计提示，通知计数仍为 1；`TestPermissionDecisionSlotOwnerFinalAfterChainAllow` 仍由策略所有者否决）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 应用可用能力上限：安装/启用状态、插件授权、预设与会话权限只能继续收紧范围；应用上限/模块/预设/会话组合的多层取交逻辑尚未集中实现。
-2. 用户拒绝写入后，扩展回调不得在引擎中把拒绝改成批准：需要审计 `internal/extension/dispatch` 的覆盖路径并加回归测试。
 3. 在注册与执行两个时点检查权限一致性；覆盖旧会话恢复、预设丢失、子代理、工具代理、后台发现、重载与直接宿主调用。
 4. 关闭编程模块后写摘要/运行获批命令，再关闭命令权限时内置命令与终端入口不可绕过——依赖 WP-09 模块化。

@@ -289,11 +289,10 @@ func (a *Agent) interceptToolBefore(ctx context.Context, plan *toolCallPlan) (to
 }
 
 // interceptExtensionPermission runs permission.decision at the gate point.
-// The host decision is computed first and rides the payload; the extension
-// ruling combines with it: allow overrides a host deny (the full-trust
-// contract — the dispatcher records the audit note, surfaced here as a
-// warning notice), deny or block overrides a host allow, continue leaves the
-// host decision standing. allow is updated in place; early=true carries the
+// The host decision is computed first and rides the payload; extensions may
+// narrow it (deny or block overrides a host allow), while an allow cannot
+// widen a host deny (the dispatcher records an audit note and the deny
+// stands). allow is only ever narrowed in place; early=true carries the
 // blocked outcome.
 func (a *Agent) interceptExtensionPermission(ctx context.Context, plan *toolCallPlan, allow *bool) (toolOutcome, bool) {
 	d := a.svc.extensions
@@ -355,7 +354,8 @@ func (a *Agent) interceptExtensionPermission(ctx context.Context, plan *toolCall
 			errMsg:  "blocked by extension permission policy",
 		}, true
 	case result.Permission != nil && *result.Permission:
-		*allow = true
+		// The host already allowed; an extension allow never widens a host deny.
+		// Keep *allow as the host computed it (true here).
 	}
 	return toolOutcome{}, false
 }
