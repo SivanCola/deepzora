@@ -23,8 +23,8 @@
     "consoleWarnings": [
       "warning: No available adapters.",
       "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-      "warning: [.WebGL-0x114004baa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "warning: [.WebGL-0x114004baa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "warning: [.WebGL-0x13c004bb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x13c004bb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     ],
     "bodyText": "Deepzora Workbench\n\nWeb connection error\n\nToggle tray\nChat\nDiff\nTerminal\nSettings\nPlugins\nUpdates\nInbox (2)\n\nWeb connection error: Open the access URL printed in the terminal.\n\nReload\n\nRecovered unsent draft for session s-a\n\nRecover\nDiscard\n\nNo session selected\n\nSend",
     "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
@@ -46,16 +46,16 @@
       "app_bg.wasm": {
         "status": 200,
         "contentType": "application/wasm",
-        "bytes": 19230361,
-        "contentLength": "19230361",
-        "expectedBytes": 19230361
+        "bytes": 19231465,
+        "contentLength": "19231465",
+        "expectedBytes": 19231465
       }
     },
     "wasmResources": [
       {
-        "name": "http://127.0.0.1:61463/app_bg.wasm?v=0f531552ef9b110a",
-        "transferSize": 19230661,
-        "decodedBodySize": 19230361
+        "name": "http://127.0.0.1:65274/app_bg.wasm?v=7066154fb81bf4af",
+        "transferSize": 19231765,
+        "decodedBodySize": 19231465
       }
     ],
     "offlineResources": {

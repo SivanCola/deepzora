@@ -1845,7 +1845,13 @@ fn notifications_view(state: &UiState, t: tok::Theme) -> El {
                 .padding(10.0)
                 .radius(8.0)
                 .fill(t.card)
-                .child(text(title).font(type_::BODY).color(t.text).grow(1.0))
+                .child(
+                    text(title)
+                        .font(type_::BODY)
+                        .color(t.text)
+                        .grow(1.0)
+                        .truncate(),
+                )
                 .child(
                     el().key(format!("notification-dismiss-{}", item.id))
                         .role("button")

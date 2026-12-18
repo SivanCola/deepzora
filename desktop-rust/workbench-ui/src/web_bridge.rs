@@ -469,6 +469,18 @@ fn history_messages(page: &SessionHistoryPage) -> Vec<Message> {
         .collect()
 }
 
+fn push_notification(state: &mut UiState, id: String, title: &str, body: String) {
+    if state.notifications.items.iter().any(|item| item.id == id) {
+        return;
+    }
+    state.notifications.items.push(crate::NotificationItem {
+        id,
+        title: title.to_string(),
+        body,
+        read: false,
+    });
+}
+
 fn fail(state: &mut UiState, message: String) {
     state.status = "Web connection error".to_string();
     state.service = ServiceConnection::Failed(message);
@@ -612,6 +624,48 @@ fn apply_agent_event(state: &mut UiState, payload: &Value) {
             }
         }
         state.workbench.apply_event(&event);
+        let seq = event.seq.unwrap_or_default();
+        match event.kind.as_str() {
+            "approval_request" => {
+                if let Some(approval) = &event.approval {
+                    let key = event
+                        .prompt_id
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|id| !id.is_empty())
+                        .unwrap_or(approval.id.as_str());
+                    push_notification(
+                        state,
+                        format!("approval-{key}"),
+                        "Approval required",
+                        format!("{} · {}", approval.tool, approval.subject),
+                    );
+                }
+            }
+            "turn_done" => {
+                if let Some(err) = event
+                    .err
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|err| !err.is_empty())
+                {
+                    push_notification(
+                        state,
+                        format!("turn-failed-{seq}"),
+                        "Turn failed",
+                        err.to_string(),
+                    );
+                } else if event.status.as_deref() == Some("interrupted") {
+                    push_notification(
+                        state,
+                        format!("turn-stopped-{seq}"),
+                        "Turn stopped",
+                        "Turn stopped".to_string(),
+                    );
+                }
+            }
+            _ => {}
+        }
     }
 }
 
@@ -664,6 +718,7 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
         WebFrame::Reply { id: 1, result } => match result {
             Ok(Value::String(version)) => {
                 state.status = format!("Connected · Deepzora {version}");
+                state.notifications.items.clear();
                 state.updater.version = version.clone();
                 state.service = ServiceConnection::Ready {
                     version: Some(version),

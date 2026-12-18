@@ -1449,6 +1449,122 @@ def main() -> int:
                 "providerRequests": failure_provider_requests[:6],
             }
 
+            notification_events = received_agent_events()
+            approval_notification_events = [
+                event for event in notification_events if event.get("kind") == "approval_request"
+            ]
+            interrupted_notification_events = [
+                event
+                for event in notification_events
+                if event.get("kind") == "turn_done" and event.get("status") == "interrupted"
+            ]
+            failed_notification_events = [
+                event
+                for event in notification_events
+                if event.get("kind") == "turn_done"
+                and isinstance(event.get("err"), str)
+                and bool(event.get("err").strip())
+            ]
+            expected_unread_notifications = (
+                len(approval_notification_events)
+                + len(interrupted_notification_events)
+                + len(failed_notification_events)
+            )
+            notifications_button_box = page.get_by_role(
+                "button", name=f"Inbox ({expected_unread_notifications})"
+            ).bounding_box()
+            notifications_clicked = False
+            notifications_surface_loaded = False
+            if notifications_button_box:
+                page.mouse.click(
+                    notifications_button_box["x"] + notifications_button_box["width"] / 2,
+                    notifications_button_box["y"] + notifications_button_box["height"] / 2,
+                )
+                notifications_clicked = True
+                try:
+                    wait_text(page, "Approval required — write_file", timeout=20000)
+                    wait_text(page, "Turn stopped — Turn stopped", timeout=20000)
+                    wait_text(page, "Turn failed — ", timeout=20000)
+                    notifications_surface_loaded = True
+                except Exception:
+                    notifications_surface_loaded = False
+            body_after_notifications = page.locator("body").inner_text()
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "notifications.png"))
+            dismiss_clicked = False
+            dismissed_count_visible = False
+            for _attempt in range(3):
+                dismiss_box = page.locator("button").filter(has_text="Dismiss").first.bounding_box()
+                if not dismiss_box:
+                    break
+                page.mouse.click(
+                    dismiss_box["x"] + dismiss_box["width"] / 2,
+                    dismiss_box["y"] + dismiss_box["height"] / 2,
+                )
+                dismiss_clicked = True
+                if wait_until(
+                    lambda: f"Inbox ({expected_unread_notifications - 1})"
+                    in page.locator("body").inner_text(),
+                    timeout=3,
+                ):
+                    dismissed_count_visible = True
+                    break
+                page.wait_for_timeout(300)
+            clear_notifications_clicked = False
+            notifications_cleared = False
+            for _attempt in range(3):
+                clear_notifications_box = page.locator("button").filter(
+                    has_text="Mark all read"
+                ).first.bounding_box()
+                if not clear_notifications_box:
+                    break
+                page.mouse.click(
+                    clear_notifications_box["x"] + clear_notifications_box["width"] / 2,
+                    clear_notifications_box["y"] + clear_notifications_box["height"] / 2,
+                )
+                clear_notifications_clicked = True
+                if wait_until(
+                    lambda: "Inbox (0)" in page.locator("body").inner_text()
+                    and "All notifications read" in page.locator("body").inner_text(),
+                    timeout=3,
+                ):
+                    notifications_cleared = True
+                    break
+                page.wait_for_timeout(300)
+            body_after_notifications_cleared = page.locator("body").inner_text()
+            checks["real_event_notifications_update_inbox"] = (
+                len(approval_notification_events) == 3
+                and len(interrupted_notification_events) == 1
+                and len(failed_notification_events) == 1
+                and expected_unread_notifications == 5
+                and notifications_clicked
+                and notifications_surface_loaded
+                and "Inbox (5)" in body_after_notifications
+                and "Approval required — write_file · " in body_after_notifications
+                and "Turn stopped — Turn stopped" in body_after_notifications
+                and "Turn failed — " in body_after_notifications
+                and "mock provider failure" in body_after_notifications
+                and "Update available — v0.0.17" not in body_after_notifications
+                and dismiss_clicked
+                and dismissed_count_visible
+                and clear_notifications_clicked
+                and notifications_cleared
+                and "Inbox (0)" in body_after_notifications_cleared
+                and "All notifications read" in body_after_notifications_cleared
+            )
+            data["notifications"] = {
+                "approvalEvents": len(approval_notification_events),
+                "interruptedEvents": len(interrupted_notification_events),
+                "failedEvents": len(failed_notification_events),
+                "expectedUnread": expected_unread_notifications,
+                "clicked": notifications_clicked,
+                "surfaceLoaded": notifications_surface_loaded,
+                "dismissClicked": dismiss_clicked,
+                "dismissedCountVisible": dismissed_count_visible,
+                "cleared": notifications_cleared,
+                "fakeUpdateRemoved": "Update available — v0.0.17" not in body_after_notifications,
+            }
+
             def mirror_button_visible(label):
                 try:
                     page.wait_for_function(
@@ -2135,6 +2251,9 @@ def main() -> int:
                             refresh_box["y"] + refresh_box["height"] / 2,
                         )
                     page.wait_for_timeout(300)
+                wait_until(
+                    lambda: "PTY_OK" in page.locator("body").inner_text(), timeout=10
+                )
                 page.wait_for_timeout(200)
                 body_before_pty_close = page.locator("body").inner_text()
                 page.screenshot(path=str(screenshot_dir / "terminal-pty.png"))
