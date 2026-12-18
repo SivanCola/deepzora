@@ -28,7 +28,8 @@
 - Hook 子进程已迁移：`internal/hook/hook.go` 新增 `hookProcessEnv(ctx)`，默认 spawner 在上下文携带 `secrets.Policy` 时使用实例 `ProcessEnv()`，否则保留全局环境；测试 `TestHookProcessEnvUsesInstancePolicyFromContext` 通过。
 - 环境探测子进程已迁移：`internal/environment/probe.go` 新增 `probeProcessEnv(ctx)`，探测命令在上下文携带实例策略时使用 `policy.ProcessEnv()`；测试 `TestProbeProcessEnvUsesInstancePolicyFromContext` 通过。
 - 桌面终端已迁移：`desktop/terminal.go` 新增 `createWithEnv(..., processEnv)`；`CreateTerminalForTab` 通过 `config.LoadForRootReadOnly(workspaceRoot)` 构造该工作区 `cfg.Secrets` 策略并以 `policy.ProcessEnv` 启动终端，加载失败时回退旧进程环境；旧 `create` 保留为 nil 回退。测试 `go test ./desktop -run TestTerminal` 通过。
-- 仍待迁移：`internal/sandbox` 的 shell/可执行探测子进程、`control/refs` 的 PDF 提取、`control/attachments` 的剪贴板命令；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
+- PDF 提取子进程已迁移：`internal/control/refs.go` 新增 `readFileRefWithVisionEnv`/`readFileRefUnscopedEnv`/`readPDFRefEnv`/`extractPDFTextDefaultEnv`/`runPDFTextCommandEnv`；`ResolveRefs` 在控制器持有 `secretPolicy` 时传入 `policy.ProcessEnv` 运行 `pdftotext`/Python 提取。测试 `TestPDFTextCommandUsesInstanceEnv` 通过（实例环境不继承凭据类变量，旧 nil 路径仍读进程环境）。
+- 仍待迁移：`internal/sandbox` 的 shell/可执行探测子进程、`control/attachments` 的剪贴板命令（缺少上下文参数）；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
 
 ## 已完成：环境读取注入（SHELL）
 

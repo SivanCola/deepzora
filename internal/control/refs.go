@@ -803,12 +803,16 @@ func readFileRef(path, baseDir string) (content string, isDir bool, err error) {
 }
 
 func readFileRefWithVision(path, baseDir string, vision bool) (content string, isDir bool, err error) {
+	return readFileRefWithVisionEnv(path, baseDir, vision, nil)
+}
+
+func readFileRefWithVisionEnv(path, baseDir string, vision bool, processEnv func() []string) (content string, isDir bool, err error) {
 	absPath, absBase, ok := resolveAbsRef(path, baseDir)
 	if !ok {
 		return "", false, os.ErrNotExist
 	}
 	if absBase == "" {
-		return readFileRefUnscoped(absPath, vision)
+		return readFileRefUnscopedEnv(absPath, vision, processEnv)
 	}
 
 	root, rerr := os.OpenRoot(absBase)
@@ -843,7 +847,7 @@ func readFileRefWithVision(path, baseDir string, vision bool) (content string, i
 	}
 
 	if strings.EqualFold(filepath.Ext(rel), ".pdf") {
-		return readPDFRef(absPath, info.Size()), false, nil
+		return readPDFRefEnv(absPath, info.Size(), processEnv), false, nil
 	}
 
 	f, err := root.Open(rel)
@@ -874,6 +878,10 @@ func readFileRefWithVision(path, baseDir string, vision bool) (content string, i
 // readFileRefUnscoped is the legacy readFileRef body kept for CLI single-workspace
 // compatibility, where no controller-scoped sandbox is in effect.
 func readFileRefUnscoped(path string, vision bool) (content string, isDir bool, err error) {
+	return readFileRefUnscopedEnv(path, vision, nil)
+}
+
+func readFileRefUnscopedEnv(path string, vision bool, processEnv func() []string) (content string, isDir bool, err error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return "", false, err
@@ -922,7 +930,7 @@ func readFileRefUnscoped(path string, vision bool) (content string, isDir bool, 
 	}
 
 	if strings.EqualFold(filepath.Ext(path), ".pdf") {
-		return readPDFRef(path, info.Size()), false, nil
+		return readPDFRefEnv(path, info.Size(), processEnv), false, nil
 	}
 
 	f, err := os.Open(path)
@@ -1029,8 +1037,16 @@ func resolveAbsRef(path, baseDir string) (absPath, absBase string, ok bool) {
 	return cleaned, absBase, true
 }
 
-func readPDFRef(path string, size int64) string {
-	result, err := extractPDFText(path)
+func readPDFRef(path string, size int64) string { return readPDFRefEnv(path, size, nil) }
+
+func readPDFRefEnv(path string, size int64, processEnv func() []string) string {
+	var result pdfExtractResult
+	var err error
+	if processEnv != nil {
+		result, err = extractPDFTextDefaultEnv(path, processEnv)
+	} else {
+		result, err = extractPDFText(path)
+	}
 	if err != nil {
 		return fmt.Sprintf("[PDF file %s, %d bytes — text extraction unavailable: %v. If this is a scanned/image-only PDF, use OCR or an available multimodal/vision tool with this path.]", path, size, err)
 	}
@@ -1049,9 +1065,13 @@ func readPDFRef(path string, size int64) string {
 }
 
 func extractPDFTextDefault(path string) (pdfExtractResult, error) {
+	return extractPDFTextDefaultEnv(path, nil)
+}
+
+func extractPDFTextDefaultEnv(path string, processEnv func() []string) (pdfExtractResult, error) {
 	var firstErr error
 	if pdftotext, err := exec.LookPath("pdftotext"); err == nil {
-		if text, truncated, err := runPDFTextCommand(pdftotext, []string{"-enc", "UTF-8", "-layout", path, "-"}); err == nil {
+		if text, truncated, err := runPDFTextCommandEnv(pdftotext, []string{"-enc", "UTF-8", "-layout", path, "-"}, processEnv); err == nil {
 			return pdfExtractResult{text: text, tool: "pdftotext", truncated: truncated}, nil
 		} else {
 			firstErr = err
@@ -1064,7 +1084,7 @@ func extractPDFTextDefault(path string) (pdfExtractResult, error) {
 		}
 		return pdfExtractResult{}, fmt.Errorf("pdftotext and Python PDF libraries are not available")
 	}
-	text, truncated, err := runPDFTextCommand(python, []string{"-c", pythonPDFExtractScript, path})
+	text, truncated, err := runPDFTextCommandEnv(python, []string{"-c", pythonPDFExtractScript, path}, processEnv)
 	if err != nil {
 		if firstErr != nil {
 			return pdfExtractResult{}, fmt.Errorf("pdftotext failed (%w), Python PDF extraction failed (%w)", firstErr, err)
@@ -1084,10 +1104,18 @@ func findPython() (string, error) {
 }
 
 func runPDFTextCommand(name string, args []string) (string, bool, error) {
+	return runPDFTextCommandEnv(name, args, nil)
+}
+
+func runPDFTextCommandEnv(name string, args []string, processEnv func() []string) (string, bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), pdfExtractTimeout)
 	defer cancel()
 	cmd := proc.CommandContext(ctx, name, args...)
-	cmd.Env = secrets.ProcessEnv()
+	baseEnv := secrets.ProcessEnv()
+	if processEnv != nil {
+		baseEnv = processEnv()
+	}
+	cmd.Env = baseEnv
 	setShellKillTree(cmd)
 	cmd.WaitDelay = pdfExtractWaitDelay
 	proc.HideWindow(cmd)
