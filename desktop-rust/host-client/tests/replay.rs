@@ -8,6 +8,9 @@ fn hello_request_uses_generated_contract_and_validates_result() {
     let params = HelloParams::shell("0.0.16", "abc123", "/tmp/home", "macos", "arm64", false);
     let frame = session.hello_request(&params);
     assert_eq!(frame.method.as_deref(), Some("desktop/hello"));
+    let wire = serde_json::to_value(&frame).unwrap();
+    assert!(wire.get("result").is_none(), "request frame must omit result: {wire}");
+    assert!(wire.get("error").is_none(), "request frame must omit error: {wire}");
     let encoded = serde_json::to_value(frame.params.expect("params")).unwrap();
     assert_eq!(encoded["protocolVersion"], json!(PROTOCOL_VERSION));
     assert_eq!(encoded["contractDigest"], json!(CONTRACT_DIGEST));

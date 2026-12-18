@@ -34,6 +34,8 @@
   - 生成契约驱动的 hello 请求参数、握手结果校验（protocolVersion/contractDigest 不一致拒绝）。
   - NDJSON 宿主帧解析：`desktop/event` 顺序校验与事件录制、`host/*` 反向请求排队（保留 id/method/params）、响应/错误帧记录。
   - 录制帧回放 fixture `tests/fixtures/host_frames.jsonl` 覆盖 hello 结果、desktop/event、host/window.show、host/dialog.openFile、host/tray.ensure；2 项测试通过。
+- 新增 Rust `live_host` 示例与 `scripts/verify-wp11-live-host-rpc.py`：构建真实 Go `./desktop/cmd/desktop` 并以 `--host-rpc` 启动，Rust host-client 通过 stdio JSON-RPC 完成 `desktop/hello` 契约握手（protocol 11 / 生成摘要一致）、`desktop/invoke Version` 调用与 `desktop/shutdown user_quit` 完整退出；12 项检查通过，证据在 `evidence/live-host-rpc/`。
+  - 同时修复 `Frame` 序列化省略空 `result`/`error` 字段（严格 JSON-RPC 要求请求帧不带响应字段）。
 
 ## 未完成（WP-11 验收前必须补齐）
 

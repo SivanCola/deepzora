@@ -1,0 +1,86 @@
+{
+  "scenario": "WP-11-live-go-host-rpc",
+  "checks": {
+    "build-go-host": {
+      "ok": true,
+      "detail": ""
+    },
+    "build-rust-live-example": {
+      "ok": true,
+      "detail": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s"
+    },
+    "example-exit-zero": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stderr": ""
+      }
+    },
+    "hello-protocol-digest": {
+      "ok": true,
+      "detail": {
+        "expectedProtocol": 11,
+        "expectedDigest": "sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa",
+        "hello": {
+          "contractDigest": "sha256:50aebd7c2060359829d33efb485ff216ed6145a51edf9233f7b99efd06d8edfa",
+          "diagnosticsEnabled": false,
+          "protocolVersion": 11,
+          "runtimeGeneration": "g-22afda8e74620ade"
+        }
+      }
+    },
+    "hello-runtime-generation": {
+      "ok": true,
+      "detail": "g-22afda8e74620ade"
+    },
+    "service-build-and-pid": {
+      "ok": true,
+      "detail": {
+        "channel": "stable",
+        "commit": "a264aad3f3bfd4675fe16b2f78bdab7f6b3deaf5",
+        "pid": 56118,
+        "version": "dev"
+      }
+    },
+    "resource-origin-token": {
+      "ok": true,
+      "detail": {
+        "origin": "http://127.0.0.1:65461",
+        "token": "30ca6cb623461a942e3eb4e9bf51c5f7d9a687c3a56ba9a1bd5e93d5dd9cd069"
+      }
+    },
+    "version-invoke": {
+      "ok": true,
+      "detail": "dev"
+    },
+    "shutdown-completed": {
+      "ok": true,
+      "detail": {
+        "completed": true,
+        "outcome": "success",
+        "phase": "completed",
+        "reason": "user_quit",
+        "requestId": "live-host-1",
+        "retryable": false,
+        "updatedAt": "2026-12-18T14:19:53.113917Z"
+      }
+    },
+    "host-exit-zero": {
+      "ok": true,
+      "detail": {
+        "hostExitCode": 0,
+        "exampleExit": 0
+      }
+    },
+    "host-no-error-or-panic": {
+      "ok": true,
+      "detail": 48
+    },
+    "environment-unchanged": {
+      "ok": true,
+      "detail": true
+    }
+  },
+  "passed": true,
+  "note": "Real Go desktop --host-rpc process driven by the Rust deepzora-host-client live_host example over stdio JSON-RPC (hello, desktop/invoke Version, desktop/shutdown)."
+}
