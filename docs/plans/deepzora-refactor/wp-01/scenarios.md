@@ -42,6 +42,12 @@
 | S8 | 全新安装 | 空用户目录 + 安装包 | 只预装编程模块、断网启动、停用/卸载后不复活 | 无其他模块后台进程；离线基础功能可用 | 09, 13 |
 | S8 第七轮记录 | 空用户目录 + 断网代理（CLI） | `scripts/refactor-baseline-cli-fresh-install.py`：空 home/state、本地模型夹具、`use_capability` 探测、假 Chrome 标记脚本 | 新装仅 coding；停用/卸载墓碑不复活；`[browser] enabled=true` 不触发外部 Chrome | **10 项断言通过**（3 案例各 3 次请求，证据 `evidence/cli-s8-fresh-install`） | 09, 13 |
 
+## S5–S7 的现有部分覆盖（尚未录制为完整场景）
+
+- **S5 团队密钥**：`internal/config/team_secret_slots_test.go`、`team_secret_vault_test.go` 覆盖受保护槽读写与解锁续期，`internal/team/secrets_test.go`/`secret_masking_test.go` 覆盖授权重载与脱敏；`scripts/verify-wp12-migration.py` 验证 `.env` 0600 与迁移后权限保留。尚未录制真实临时团队加密密钥落盘→升级→解密→日志/导出不泄露的完整场景。
+- **S6 已配置机器人**：`internal/modules` 的 legacy upgrade 测试覆盖 `bot-channels/connections.json` 识别且 `bots` 依赖 `team`；`desktop` Bot 密钥边界测试覆盖不落明文、脱敏与轮换；`scripts/verify-wp12-migration.py` plan 识别 `botChannels`。尚未录制真实渠道配置只在原请求方回复的端到端场景。
+- **S7 定时任务**：`internal/modules` legacy upgrade 覆盖 `heartbeat-tasks.json` 识别；`desktop/heartbeat_test.go`、`heartbeat_persistence_test.go` 覆盖调度恢复、跨引擎租约与运行历史；`scripts/verify-wp12-migration.py` plan 识别 `heartbeatTasks`。尚未录制普通任务与团队任务重启后不重复投递的完整场景。
+
 ## 录制顺序建议
 
 1. 先用现有 `scripts/test-web-workspace.py`（本机 Web 证据流）跑通本地模型夹具链路，确认可复用的请求计数与事件采集方式。
