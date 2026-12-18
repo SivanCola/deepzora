@@ -49,6 +49,10 @@ def build_proxy(repo: Path, out: Path) -> tuple[Path, str, str]:
             name = member.name.lstrip("./")
             if any(name.startswith(prefix) for prefix in skip_prefixes):
                 continue
+            if name.endswith("/go.mod") or name.endswith("/go.sum"):
+                # Go module zips reject any nested go.mod; evidence/examples in
+                # the repository may carry their own standalone module files.
+                continue
             members.append((name, member))
         members.sort(key=lambda item: (item[0] != "go.mod", item[0]))
         with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:

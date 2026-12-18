@@ -24,14 +24,20 @@ func normalizePermissionMode(mode string) (string, error) {
 
 func boolPtr(v bool) *bool { return &v }
 
-// buildEngineConfig converts public Options into an immutable internal config
-// snapshot. Each call returns a fresh value so concurrent sessions never share
-// mutable boot-time credential state.
+// buildEngineConfig converts public Options into an immutable config snapshot.
+// Each call returns a fresh value so concurrent sessions never share mutable
+// boot-time credential state.
 func buildEngineConfig(opts Options) (*config.Config, string, error) {
-	if len(opts.Providers) == 0 {
-		return nil, "", errors.New("engine: at least one Provider is required")
+	var cfg *config.Config
+	if strings.TrimSpace(opts.ConfigPath) != "" {
+		loaded, err := config.LoadConfigFileSnapshot(opts.ConfigPath)
+		if err != nil {
+			return nil, "", err
+		}
+		cfg = loaded
+	} else {
+		cfg = config.Default()
 	}
-	cfg := config.Default()
 	if strings.TrimSpace(opts.SystemPrompt) != "" {
 		cfg.Agent.SystemPrompt = opts.SystemPrompt
 	}
@@ -61,17 +67,38 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 	if len(opts.PermissionAllow) > 0 {
 		cfg.Permissions.Allow = append([]string(nil), opts.PermissionAllow...)
 	}
-	entries := make([]config.ProviderEntry, 0, len(opts.Providers))
-	seen := map[string]bool{}
+	lookup := opts.LookupEnv
+	if lookup == nil {
+		lookup = os.Getenv
+	}
+	entries := make([]config.ProviderEntry, 0, len(cfg.Providers)+len(opts.Providers))
+	index := map[string]int{}
+	fileProviders := cfg.Providers
+	if strings.TrimSpace(opts.ConfigPath) == "" {
+		fileProviders = nil
+	}
+	for _, existing := range fileProviders {
+		entry := pinEngineProviderCredential(existing, lookup)
+		name := strings.TrimSpace(entry.Name)
+		if name == "" {
+			return nil, "", errors.New("engine: config provider name is required")
+		}
+		if _, dup := index[name]; dup {
+			return nil, "", fmt.Errorf("engine: duplicate provider name %q in config file", name)
+		}
+		index[name] = len(entries)
+		entries = append(entries, entry)
+	}
+	seenExplicit := map[string]bool{}
 	for i, p := range opts.Providers {
 		name := strings.TrimSpace(p.Name)
 		if name == "" {
 			name = fmt.Sprintf("provider%d", i+1)
 		}
-		if seen[name] {
+		if seenExplicit[name] {
 			return nil, "", fmt.Errorf("engine: duplicate provider name %q", name)
 		}
-		seen[name] = true
+		seenExplicit[name] = true
 		kind := strings.TrimSpace(p.Kind)
 		if kind == "" {
 			kind = "openai"
@@ -86,10 +113,6 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 		}
 		key := strings.TrimSpace(p.APIKey)
 		if key == "" && strings.TrimSpace(p.APIKeyEnv) != "" {
-			lookup := opts.LookupEnv
-			if lookup == nil {
-				lookup = os.Getenv
-			}
 			key = strings.TrimSpace(lookup(p.APIKeyEnv))
 		}
 		entry := config.ProviderEntry{
@@ -107,12 +130,31 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 			// an SDK instance only uses credentials the host supplied.
 			entry.APIKeyEnv = ""
 		}
-		entries = append(entries, entry)
+		if at, exists := index[name]; exists {
+			entries[at] = entry
+		} else {
+			index[name] = len(entries)
+			entries = append(entries, entry)
+		}
+	}
+	if len(entries) == 0 {
+		return nil, "", errors.New("engine: at least one Provider or ConfigPath provider is required")
 	}
 	cfg.Providers = entries
 	ref := strings.TrimSpace(opts.Model)
+	if ref == "" && strings.TrimSpace(opts.ConfigPath) != "" {
+		ref = strings.TrimSpace(cfg.DefaultModel)
+	}
 	if ref == "" {
-		ref = entries[0].Name + "/" + entries[0].Models[0]
+		first := entries[0]
+		model := first.Model
+		if model == "" && len(first.Models) > 0 {
+			model = first.Default
+			if model == "" {
+				model = first.Models[0]
+			}
+		}
+		ref = first.Name + "/" + model
 	}
 	resolved, ok := cfg.ResolveModel(ref)
 	if !ok {
@@ -120,6 +162,20 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 	}
 	cfg.DefaultModel = resolved.Name + "/" + resolved.Model
 	return cfg, cfg.DefaultModel, nil
+}
+
+func pinEngineProviderCredential(entry config.ProviderEntry, lookup func(string) string) config.ProviderEntry {
+	key := ""
+	if env := strings.TrimSpace(entry.APIKeyEnv); env != "" {
+		key = strings.TrimSpace(lookup(env))
+	}
+	if key != "" {
+		return entry.WithAPIKeyForProbe(key)
+	}
+	// Never fall back to the process user's global ~/.deepzora/.env; an SDK
+	// instance only uses credentials the host supplied.
+	entry.APIKeyEnv = ""
+	return entry
 }
 
 func cloneHeaders(in map[string]string) map[string]string {

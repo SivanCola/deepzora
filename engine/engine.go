@@ -66,8 +66,16 @@ type Options struct {
 	Workspace string
 	// DataDir is the engine-owned persistence root.
 	DataDir string
-	// Providers declares the models available to this engine.
+	// Providers declares the models available to this engine. Optional when
+	// ConfigPath supplies providers.
 	Providers []Provider
+	// ConfigPath loads one explicit TOML configuration file (providers,
+	// default_model, agent/permission/tool/module settings) without reading
+	// global environment paths or the process-wide credential store. Explicit
+	// Options fields override or extend the file; credentials are resolved only
+	// through Provider.APIKey or Options.LookupEnv (or the process environment
+	// when LookupEnv is nil).
+	ConfigPath string
 	// Model selects a default model (provider, provider/model, or bare model).
 	// Empty selects the first Provider's default model.
 	Model string
@@ -165,6 +173,13 @@ func New(ctx context.Context, opts Options) (*Engine, error) {
 	}
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return nil, fmt.Errorf("engine: create data dir: %w", err)
+	}
+	if strings.TrimSpace(opts.ConfigPath) != "" {
+		configPath, err := filepath.Abs(opts.ConfigPath)
+		if err != nil {
+			return nil, fmt.Errorf("engine: config path: %w", err)
+		}
+		opts.ConfigPath = configPath
 	}
 	mode, err := normalizePermissionMode(opts.PermissionMode)
 	if err != nil {
