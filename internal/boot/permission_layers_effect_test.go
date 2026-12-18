@@ -1,0 +1,67 @@
+package boot
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/modules"
+)
+
+// TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary verifies
+// the combined gates at the provider-visible boundary: session preset tools,
+// application ToolCeiling and disabling the coding module only narrow the
+// effective tool set. Coding tools removed by the module stay absent even when
+// both the preset and ceiling list them, and web_search stays absent when the
+// ceiling excludes it.
+func TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary(t *testing.T) {
+	opts, rec := moduleEffectSetup(t, "module-layers-ceiling")
+	if _, err := agentpreset.Write(
+		AgentPresetDirs(opts.WorkspaceRoot).Project,
+		"layers",
+		"---\ntools: [read_file, write_file, code_index, bash]\n---\nLAYERS PERSONA",
+	); err != nil {
+		t.Fatal(err)
+	}
+	opts.AgentPreset = "layers"
+	opts.Modules = selectionWith(modules.Coding)
+	opts.ToolCeiling = []string{"read_file", "write_file", "bash", "code_index", "use_capability"}
+	result := buildPresetEffect(t, opts)
+	if err := result.Controller.Run(t.Context(), "hello"); err != nil {
+		t.Fatal(err)
+	}
+	reqs := rec.requests()
+	if len(reqs) == 0 {
+		t.Fatal("no provider request")
+	}
+	names := toolNames(reqs[0])
+	for _, want := range []string{"read_file", "write_file", "bash", "use_capability"} {
+		if !names[want] {
+			t.Errorf("provider tools missing %q: %v", want, names)
+		}
+	}
+	for _, banned := range []string{"code_index", "delete_symbol", "review", "security_review", "web_search"} {
+		if names[banned] {
+			t.Errorf("provider tools contain %q: %v", banned, names)
+		}
+	}
+	for name := range names {
+		if strings.HasPrefix(name, "lsp_") {
+			t.Errorf("provider tools contain disabled coding tool %q", name)
+		}
+	}
+	registered := map[string]bool{}
+	for _, entry := range result.Controller.AllToolContractEntries() {
+		registered[entry.Name] = true
+	}
+	for _, banned := range []string{"code_index", "delete_symbol", "review", "security_review", "web_search"} {
+		if registered[banned] {
+			t.Errorf("registered tools contain %q: %v", banned, registered)
+		}
+	}
+	for _, want := range []string{"read_file", "write_file", "bash"} {
+		if !registered[want] {
+			t.Errorf("registered tools missing %q: %v", want, registered)
+		}
+	}
+}

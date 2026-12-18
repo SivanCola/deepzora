@@ -80,8 +80,14 @@
 - 验证：`go test ./internal/control -count=1` 全量通过（144s）；`go test ./internal/boot -count=1` 全量通过（106s）。
 - 新增 `TestPresetCeilingAndModuleLayersIntersect` 固化多层取交：会话预设 `read_*/write_file/code_index/mcp:docs` ∩ 应用上限 `read_*/bash/code_index/mcp:docs/mcp:other` 后，`write_file` 因上限拒绝、`bash`/`mcp:other` 因预设拒绝、`mcp:docs` 通过；再叠加关闭 coding 模块移除 `code_index` 注册，验证准入谓词不被放宽。
 
+## 已完成：Provider 边界验证会话预设∩应用上限∩关闭 coding 模块
+
+- 新增 `TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary`（`internal/boot/permission_layers_effect_test.go`）：真实 Boot 构建时同时设置项目会话预设（允许 `read_file/write_file/code_index/bash`）、应用 `ToolCeiling`（含前述工具与 `use_capability`，不含 `web_search`）并关闭 coding 模块，然后执行真实回合检查 provider 可见工具与注册表。
+- 验证结果：provider 工具仅含 `read_file/write_file/bash/use_capability`；`code_index/delete_symbol/review/security_review/web_search` 与全部 `lsp_*` 均未出现在 provider 工具或 `AllToolContractEntries` 中；`web_search` 因应用上限被拒绝，coding 工具因模块关闭被移除。
+- 验证：`go test ./internal/boot -run TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary -count=1 -v` 通过。
+
 ## 尚未完成（WP-05 验收前）
 
-1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册、MCP 服务端准入、缺失预设回落、工具代理/子代理派生注册表与重载保留。
+1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入、缺失预设回落、工具代理/子代理派生注册表与重载保留。
 2. 更多直接宿主调用与后台动态发现的边界审计；关闭命令权限时的内置命令、`!` 命令与桌面交互终端已有门禁测试，仍需补全跨模块组合。
 3. Windows/Linux 上的运行验证；当前门禁与隔离测试在 macOS arm64 通过。
