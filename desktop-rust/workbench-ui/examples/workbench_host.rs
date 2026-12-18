@@ -235,6 +235,13 @@ fn main() -> Result<(), String> {
         .iter()
         .map(|item| item.name.clone())
         .collect();
+    let settings_result = host.invoke(
+        "workbench-host-2c",
+        "desktop/invoke",
+        json!({"method": "Settings", "args": []}),
+    )?;
+    let settings = deepzora_host_client::web::parse_settings_summary(&settings_result)
+        .map_err(|err| format!("Settings parse: {err}"))?;
 
     let mut state = UiState::default();
     state.status = format!("Connected · Deepzora {version}");
@@ -244,7 +251,29 @@ fn main() -> Result<(), String> {
     state.surface = Surface::Plugins;
     state.plugins.items = plugin_items;
     state.plugins.service_loaded = true;
+    if !settings.default_model.is_empty() {
+        state.settings.model = settings.default_model.clone();
+    }
+    if !settings.approval_mode.is_empty() {
+        state.settings.approval_mode = settings.approval_mode.clone();
+    }
+    if !settings.theme.is_empty() {
+        state.settings.theme = settings.theme.clone();
+    }
+    state.settings.theme_style = settings.theme_style.clone();
+    state.settings.fingerprint = settings.fingerprint.clone();
+    state.settings.models = settings.models.clone();
+    state.settings.loaded_from_service = true;
     let rendered_status = state.status.clone();
+    let ui_settings = json!({
+        "model": state.settings.model,
+        "approvalMode": state.settings.approval_mode,
+        "theme": state.settings.theme,
+        "themeStyle": state.settings.theme_style,
+        "fingerprintPresent": !state.settings.fingerprint.is_empty(),
+        "models": state.settings.models,
+        "loadedFromService": state.settings.loaded_from_service,
+    });
     let spec = rune::AppSpec::new(
         "Deepzora Workbench",
         (960.0, 760.0),
@@ -263,6 +292,15 @@ fn main() -> Result<(), String> {
         },
         "versionInvoke": version,
         "pluginsInvoke": plugins_result,
+        "settingsInvoke": settings_result,
+        "settings": {
+            "defaultModel": settings.default_model,
+            "approvalMode": settings.approval_mode,
+            "theme": settings.theme,
+            "themeStyle": settings.theme_style,
+            "fingerprintPresent": !settings.fingerprint.is_empty(),
+            "models": settings.models,
+        },
         "ui": {
             "serviceStatus": rendered_status,
             "serviceLabel": ServiceConnection::Ready { version: Some(version) }.label(),
@@ -270,6 +308,7 @@ fn main() -> Result<(), String> {
             "pluginCount": plugin_count,
             "pluginNames": plugin_names,
             "plugins": plugin_state,
+            "settings": ui_settings,
         },
         "shutdown": shutdown,
         "hostExitCode": exit_code,

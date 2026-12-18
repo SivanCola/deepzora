@@ -116,6 +116,23 @@ def main() -> int:
             + "\n",
             encoding="utf-8",
         )
+        (home / "config.toml").write_text(
+            'default_model = "wp11/model"\n'
+            "[desktop]\n"
+            'language = "en"\n'
+            "check_updates = false\n"
+            "telemetry = false\n"
+            "metrics = false\n"
+            'theme = "dark"\n'
+            'default_tool_approval_mode = "workspace-write"\n'
+            "[[providers]]\n"
+            'name = "wp11"\n'
+            'kind = "openai"\n'
+            'base_url = "http://127.0.0.1:9/v1"\n'
+            'models = ["model", "model2"]\n'
+            'api_key_env = "WP11_MODEL_KEY"\n',
+            encoding="utf-8",
+        )
         env = {key: value for key, value in os.environ.items() if not key.startswith("DEEPZORA_")}
         env.update(
             {
@@ -126,6 +143,7 @@ def main() -> int:
                 "DEEPZORA_CACHE_HOME": str(cache),
                 "XDG_CONFIG_HOME": str(xdg_config),
                 "XDG_CACHE_HOME": str(xdg_cache),
+                "WP11_MODEL_KEY": "wp11-local-test-key",
             }
         )
         env_before = dict(env)
@@ -216,6 +234,28 @@ def main() -> int:
                 for entry in ui_plugins
             ),
             {"surface": ui.get("surface"), "plugins": ui_plugins},
+        )
+        settings_data = summary.get("settings") or {}
+        ui_settings = ui.get("settings") or {}
+        record(
+            "settings-invoke-live-host",
+            settings_data.get("defaultModel") == "wp11/model"
+            and settings_data.get("approvalMode") == "workspace-write"
+            and settings_data.get("theme") == "dark"
+            and settings_data.get("fingerprintPresent") is True
+            and "wp11/model" in (settings_data.get("models") or [])
+            and "wp11/model2" in (settings_data.get("models") or []),
+            settings_data,
+        )
+        record(
+            "ui-settings-live-state",
+            ui_settings.get("model") == "wp11/model"
+            and ui_settings.get("approvalMode") == "workspace-write"
+            and ui_settings.get("theme") == "dark"
+            and ui_settings.get("loadedFromService") is True
+            and ui_settings.get("fingerprintPresent") is True
+            and "wp11/model" in (ui_settings.get("models") or []),
+            ui_settings,
         )
         record(
             "shutdown-completed",
