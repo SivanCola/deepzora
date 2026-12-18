@@ -636,8 +636,22 @@ func (t *SubagentRunner) nextSubagentDepth(ctx context.Context) (int, error) {
 // `task` to bar recursive nesting, or restricting to a skill's allowed-tools.
 // Direct MCP tools may be copied here; callers that need a stable MCP surface
 // should strip them and attach use_capability via attachSubagentCapabilityProxy.
-func FilterRegistry(parent *tool.Registry, names []string, exclude ...string) *tool.Registry {
+// derivedToolRegistry returns an empty child registry that inherits the
+// parent's admission predicate, so tools added to the child later (proxies,
+// hot-added MCP tools) can only stay inside the parent instance's ceiling and
+// preset filter.
+func derivedToolRegistry(parent *tool.Registry) *tool.Registry {
 	sub := tool.NewRegistry()
+	if parent != nil {
+		if admit := parent.Admission(); admit != nil {
+			sub.SetAdmission(admit)
+		}
+	}
+	return sub
+}
+
+func FilterRegistry(parent *tool.Registry, names []string, exclude ...string) *tool.Registry {
+	sub := derivedToolRegistry(parent)
 	if parent == nil {
 		return sub
 	}
@@ -968,7 +982,7 @@ func ReadOnlySubagentToolRegistryForDepthWithRuntime(parent *tool.Registry, name
 	for _, e := range exclude {
 		ex[e] = true
 	}
-	sub := tool.NewRegistry()
+	sub := derivedToolRegistry(parent)
 	if parent == nil {
 		return sub
 	}
@@ -1048,7 +1062,7 @@ func FilterReadOnlyRegistry(parent *tool.Registry, exclude ...string) *tool.Regi
 	for _, e := range exclude {
 		ex[e] = true
 	}
-	sub := tool.NewRegistry()
+	sub := derivedToolRegistry(parent)
 	if parent == nil {
 		return sub
 	}

@@ -44,6 +44,12 @@
 - 新增测试 `TestApplicationCeilingSurvivesMissingPresetFallback`（`internal/boot/permission_ceiling_test.go`）：已记录预设的 `agentpreset.Missing` 回落到默认（工具不受限）后，应用 `ToolCeiling` 仍只放行清单内工具，`bash`/`pwsh` 无法恢复。
 - 验证：`go test ./internal/boot -run TestApplicationCeilingSurvivesMissingPresetFallback -count=1` 通过。
 
+## 已完成：子代理派生注册表继承父准入
+
+- `internal/tool/tool.go` 新增 `Registry.Admission()` 返回组合后的准入谓词。
+- `internal/agent/task.go` 新增 `derivedToolRegistry(parent)`：`FilterRegistry`、`ReadOnlySubagentToolRegistryForDepthWithRuntime`、`FilterReadOnlyRegistry` 三个派生注册表在创建时继承父注册表的准入谓词，后续向子注册表添加的代理/工具同样受父实例的应用上限与预设过滤约束。
+- 回归测试：`TestDerivedSubagentRegistriesInheritParentAdmission`（`internal/agent/subagent_admission_test.go`）通过——父注册表只准入 `read_file` 时，派生注册表保留 `read_file`，添加 `bash` 被拒绝，`Admitted("write_file")` 为 false；`go test ./internal/agent -run 'TestDerivedSubagentRegistriesInheritParentAdmission|TestSubagent' -count=1` 通过。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 应用可用能力上限仍需覆盖模块启用状态、插件授权、会话权限的组合；当前已落地工具准入维度的应用上限与预设取交。

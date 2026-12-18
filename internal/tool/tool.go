@@ -336,6 +336,18 @@ func (r *Registry) SetAdmission(admit func(name string) bool) {
 	r.schemaRev.Add(1)
 }
 
+// Admission returns the current combined admission predicate (nil when no
+// restriction was installed). Derived registries use it to inherit the parent
+// instance's ceiling/preset filters for any tools they add later.
+func (r *Registry) Admission() func(string) bool {
+	if r == nil {
+		return nil
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.admit
+}
+
 // Admitted reports whether the current combined admission predicate admits
 // name. It does not require the tool to be registered.
 func (r *Registry) Admitted(name string) bool {
