@@ -33,6 +33,12 @@
 - `internal/boot/boot.go` 新增 `Options.ToolCeiling []string`：`Build` 在应用预设准入之后调用 `RestrictAdmission(agentpreset.ToolCeilingAdmission(opts.ToolCeiling, plugin.ToolPrefix))`，因此应用上限 ∩ 预设 ∩ 模块/插件准入只会收窄。
 - 测试：`go test ./internal/tool ./internal/agentpreset -count=1` 通过（含 `TestRestrictAdmissionIntersectsWithExistingAdmission` 与 `TestToolCeilingAdmissionIsStrict`）。
 
+## 已完成：终端/`!` 命令入口不能绕过命令权限
+
+- `internal/tool/tool.go` 新增 `Registry.Admitted(name)`；`internal/control/controller.go` 新增 `Options.ToolAdmission` 与 `Controller.shellCommandAllowed`，在 `runShell` 发出 `ToolDispatch` 之前检查：实例工具准入拒绝该 shell 工具（bash/pwsh）或权限策略 `DecideSubject` 为 `Deny` 时不执行命令，改为发出 `Notice`（`shell command denied by permission policy`）。
+- `internal/boot/boot.go` 将 `ToolAdmission` 绑定到该实例工具注册表（`_, ok := reg.Get(name)`），因此应用 `ToolCeiling`、预设准入、工具白名单与 `[permissions] deny` 同时约束模型工具、桌面终端（`RunShellForTab`）和 `!` 命令。
+- 测试：`go test ./internal/control -run TestRunShell -count=1` 通过，新增 `TestRunShellDeniedByPermissionPolicy` 与 `TestRunShellDeniedByToolAdmission`（被拒时无 `ToolDispatch`，并产生拒绝提示）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 应用可用能力上限仍需覆盖模块启用状态、插件授权、会话权限的组合；当前已落地工具准入维度的应用上限与预设取交。

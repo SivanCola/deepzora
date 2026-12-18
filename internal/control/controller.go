@@ -106,6 +106,9 @@ type Controller struct {
 	goalUsageTee *goalUsageTee
 	sink         event.Sink
 	policy       permission.Policy
+	// shellAdmission, when non-nil, gates non-model shell entry points (the
+	// desktop terminal and "!" commands) with the instance's tool admission.
+	shellAdmission func(string) bool
 	// subagentGate is the shared gate every headless-only sub-agent surface
 	// reads from (see Options.SubagentGate). Nil when the caller didn't build
 	// one — sub-agents then keep whatever gate they were constructed with.
@@ -438,6 +441,10 @@ type Options struct {
 
 	Sink   event.Sink
 	Policy permission.Policy
+	// ToolAdmission, when non-nil, reports whether a tool name is admitted for
+	// this instance. Shell entry points that bypass the model consult it so a
+	// disabled command tool cannot be reached through RunShell or "!".
+	ToolAdmission func(string) bool
 	// SubagentGate is the shared, mutable gate every headless-only sub-agent
 	// surface (task, writer-capable skill sub-agents, planner) reads from. Nil
 	// disables gating for those surfaces same as before this field existed.
@@ -676,6 +683,7 @@ func New(opts Options) *Controller {
 		goalUsageTee:                   usageTee,
 		sink:                           sink,
 		policy:                         opts.Policy,
+		shellAdmission:                 opts.ToolAdmission,
 		subagentGate:                   opts.SubagentGate,
 		label:                          opts.Label,
 		selection:                      modelSelection{ref: opts.ModelRef, identity: opts.ModelIdentity},
@@ -1564,6 +1572,13 @@ func shellCommandPreview(command string) string {
 	return command
 }
 
+func (c *Controller) shellCommandAllowed(toolName, command string) bool {
+	if c.shellAdmission != nil && !c.shellAdmission(toolName) {
+		return false
+	}
+	return c.policy.DecideSubject(toolName, false, command) != permission.Deny
+}
+
 // RunShell executes a shell command directly (bypassing the model) and streams
 // the output as ToolDispatch/ToolProgress/ToolResult events. It uses the same
 // bash-tool infrastructure (shell resolution, timeout) and shares the runGuarded
@@ -1596,6 +1611,10 @@ func (c *Controller) runShell(command string, admission turnAdmission) {
 		toolName := "bash"
 		if sh.Kind == sandbox.ShellPowerShell {
 			toolName = "pwsh"
+		}
+		if !c.shellCommandAllowed(toolName, command) {
+			c.sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelWarn, Text: "shell command denied by permission policy"})
+			return nil
 		}
 
 		if err := event.EmitChecked(c.sink, event.Event{

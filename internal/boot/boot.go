@@ -1513,6 +1513,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		Executor:                       executor,
 		Sink:                           sink,
 		Policy:                         policy,
+		ToolAdmission:                  func(name string) bool { _, ok := reg.Get(name); return ok },
 		SubagentGate:                   headlessGate,
 		Team:                           control.TeamOptions{Seat: opts.TeamSeat, Link: teamLink, PresetFingerprint: agentPresetFingerprint(preset)},
 		Label:                          label,

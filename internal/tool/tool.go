@@ -336,6 +336,17 @@ func (r *Registry) SetAdmission(admit func(name string) bool) {
 	r.schemaRev.Add(1)
 }
 
+// Admitted reports whether the current combined admission predicate admits
+// name. It does not require the tool to be registered.
+func (r *Registry) Admitted(name string) bool {
+	if r == nil {
+		return false
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.admittedLocked(name)
+}
+
 // RestrictAdmission narrows the registry's existing admission predicate by
 // ANDing admit into it and dropping any registered tool the combined
 // predicate refuses. A nil admit is a no-op. Later registration and execution
