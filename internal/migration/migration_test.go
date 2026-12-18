@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -203,6 +204,53 @@ func TestInterruptionBeforeTakeoverKeepsPreparedStagingAndResumes(t *testing.T) 
 	manifest, err := m.Resume(context.Background())
 	if err != nil || manifest.Stage != StageCompleted {
 		t.Fatalf("Resume = %+v, %v", manifest, err)
+	}
+}
+
+func TestDiskFullDuringStagingRemovesStagingAndResumes(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	faulted := false
+	m, err := New(Options{
+		SourceRoot: source, TargetRoot: target, WorkDir: work,
+		Fault: func(step string) error {
+			if step == "copy:.env" && !faulted {
+				faulted = true
+				return errors.New("no space left on device")
+			}
+			return nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Prepare(context.Background()); err == nil || !strings.Contains(err.Error(), "no space left on device") {
+		t.Fatalf("Prepare with disk full = %v", err)
+	}
+	if !faulted {
+		t.Fatal("disk-full fault was not injected")
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatal("disk-full staging failure created target data")
+	}
+	if _, err := os.Stat(filepath.Join(work, "manifest.json")); !os.IsNotExist(err) {
+		t.Fatal("disk-full staging failure persisted manifest")
+	}
+	if _, err := os.Stat(filepath.Join(work, "staging")); !os.IsNotExist(err) {
+		t.Fatal("disk-full staging failure left partial staging directory")
+	}
+	if body, err := os.ReadFile(filepath.Join(source, ".env")); err != nil || string(body) != "DEEPSEEK_API_KEY=secret-token\n" {
+		t.Fatalf("disk-full staging failure changed source credentials: %q err=%v", body, err)
+	}
+	manifest, err := m.Run(context.Background())
+	if err != nil {
+		t.Fatalf("resume after disk-full staging failure: %v", err)
+	}
+	if manifest.Stage != StageCompleted {
+		t.Fatalf("resumed stage = %q", manifest.Stage)
+	}
+	if body, err := os.ReadFile(filepath.Join(target, "config.toml")); err != nil || string(body) != "default_model = \"x\"\n" {
+		t.Fatalf("resumed target config = %q err=%v", body, err)
 	}
 }
 

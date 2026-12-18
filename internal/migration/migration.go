@@ -242,7 +242,7 @@ func (m *Migrator) Prepare(ctx context.Context) (*Manifest, error) {
 	if err := os.RemoveAll(staging); err != nil {
 		return nil, err
 	}
-	if err := copyTree(m.opts.SourceRoot, staging, manifest.Items); err != nil {
+	if err := m.copyTree(m.opts.SourceRoot, staging, manifest.Items); err != nil {
 		_ = os.RemoveAll(staging)
 		return nil, err
 	}
@@ -549,11 +549,14 @@ func verifyItems(root string, items []Item) error {
 	return nil
 }
 
-func copyTree(source, dest string, items []Item) error {
+func (m *Migrator) copyTree(source, dest string, items []Item) error {
 	if err := os.MkdirAll(dest, 0o700); err != nil {
 		return err
 	}
 	for _, item := range items {
+		if err := m.fault("copy:" + item.Path); err != nil {
+			return err
+		}
 		src := filepath.Join(source, filepath.FromSlash(item.Path))
 		dst := filepath.Join(dest, filepath.FromSlash(item.Path))
 		if err := copyFile(src, dst, os.FileMode(item.Mode)); err != nil {
