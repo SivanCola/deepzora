@@ -473,10 +473,10 @@ func (m *Migrator) Rollback(ctx context.Context) (*Manifest, error) {
 	legacyCopy := filepath.Join(rollbackRoot, "legacy-compatible")
 	_ = os.RemoveAll(newBackup)
 	_ = os.RemoveAll(legacyCopy)
-	if err := copyFullTree(m.opts.TargetRoot, newBackup); err != nil {
+	if err := m.copyFullTree(m.opts.TargetRoot, newBackup); err != nil {
 		return nil, err
 	}
-	if err := copyLegacyCompatible(newBackup, legacyCopy); err != nil {
+	if err := m.copyLegacyCompatible(newBackup, legacyCopy); err != nil {
 		return nil, err
 	}
 	if err := os.MkdirAll(legacyCopy, 0o700); err != nil {
@@ -566,7 +566,7 @@ func (m *Migrator) copyTree(source, dest string, items []Item) error {
 	return nil
 }
 
-func copyFullTree(source, dest string) error {
+func (m *Migrator) copyFullTree(source, dest string) error {
 	if err := os.MkdirAll(dest, 0o700); err != nil {
 		return err
 	}
@@ -588,6 +588,9 @@ func copyFullTree(source, dest string) error {
 		if !entry.Type().IsRegular() {
 			return nil
 		}
+		if err := m.fault("rollback-copy:" + filepath.ToSlash(rel)); err != nil {
+			return err
+		}
 		info, err := entry.Info()
 		if err != nil {
 			return err
@@ -596,7 +599,7 @@ func copyFullTree(source, dest string) error {
 	})
 }
 
-func copyLegacyCompatible(source, dest string) error {
+func (m *Migrator) copyLegacyCompatible(source, dest string) error {
 	return filepath.WalkDir(source, func(path string, entry os.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || !entry.Type().IsRegular() {
 			return err
@@ -607,6 +610,9 @@ func copyLegacyCompatible(source, dest string) error {
 		}
 		if !legacyCompatible(filepath.ToSlash(rel)) {
 			return nil
+		}
+		if err := m.fault("rollback-legacy-copy:" + filepath.ToSlash(rel)); err != nil {
+			return err
 		}
 		info, err := entry.Info()
 		if err != nil {

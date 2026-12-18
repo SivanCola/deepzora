@@ -10,13 +10,13 @@
   - 分阶段状态机：`prepared → old_stopped → verified → new_active → completed`；每步需要工作目录独占锁，且 `StopOld` 需要旧写者文件锁已释放（`ErrOldWriterActive`），确保任意时刻只有一个写入者/调度者。
   - `Prepare` 在 staging 目录复制并校验；`VerifyCopy` 重新校验大小与摘要；`Takeover` 先备份已有目标再原子 rename staging 到目标，重复执行可识别已移动目标；`Resume` 从最后确认阶段继续；重复 `Run` 幂等。
   - `Rollback` 要求处于 `new_active/completed`：先完整备份新版本数据到 `rollback/new-version`，再写出只包含旧版兼容文件的 `rollback/legacy-compatible`（排除 `rust-desktop/`、`.new-version-only/`、`module-center/`），原始旧数据根不被修改。
-  - 支持测试用故障注入（Fault step，含 `copy:<path>` 复制步骤），用于断电/磁盘满等失败演练。
+  - 支持测试用故障注入（Fault step，含 `copy:<path>`、`rollback-copy:<path>`、`rollback-legacy-copy:<path>` 复制步骤），用于断电/磁盘满等失败演练。
 - 新增 CLI `cmd/deepzora-migrate`：`-source/-target/-work/-action plan|run|resume|rollback`，支持 `-fault-step` 演练注入。
 - 新增 `scripts/verify-wp12-migration.py`：真实构建并执行 CLI 的 plan、after-rename 断电注入与 resume、凭据权限保留、新数据备份/旧版兼容副本回退、不可读凭据失败关闭。
 
 ## 验证结果（2026-12-18，macOS arm64）
 
-- `go test ./internal/migration -count=1 -v` 8 项测试通过：plan/run 与原样复制、旧写者锁拒绝、不可读凭据失败关闭、rename 后中断恢复、takeover 前中断恢复、staging 复制期间磁盘满注入后清理并可重试完成、工作目录迁移锁被占用时拒绝并发写且无目标/manifest 副作用、回退保存新数据与兼容副本。
+- `go test ./internal/migration -count=1 -v` 9 项测试通过：plan/run 与原样复制、旧写者锁拒绝、不可读凭据失败关闭、rename 后中断恢复、takeover 前中断恢复、staging 复制期间磁盘满注入后清理并可重试完成、工作目录迁移锁被占用时拒绝并发写且无目标/manifest 副作用、回退备份复制期间磁盘满注入后目标不变且重试完成、回退保存新数据与兼容副本。
 - `python3 scripts/verify-wp12-migration.py` 7 项检查全部通过（证据见 `evidence/migration/`）：
   - plan 不写工作目录且识别团队/渠道/定时任务/浏览器/插件/待审批；
   - after-rename 注入故障后 resume 到 completed；
@@ -28,6 +28,6 @@
 ## 未完成 / 限制
 
 - 尚未接入真实旧 Electron 版/发布版数据目录的升级流程，也未接入桌面启动时的无感升级编排；当前验证以样例数据根和 CLI 演练为主。
-- 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging 复制期间磁盘满模拟覆盖关键步骤（模拟失败不产生目标/manifest/staging、源不变且重试完成）。
+- 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退失败不标记 rolled_back 且目标不变；两者重试均可完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。

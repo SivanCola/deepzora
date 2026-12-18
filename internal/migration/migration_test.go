@@ -292,6 +292,68 @@ func TestConcurrentMigrationFailsWhileWorkLockHeld(t *testing.T) {
 	}
 }
 
+func TestDiskFullDuringRollbackCopyKeepsTargetAndRetries(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(target, "rust-desktop"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	newState := filepath.Join(target, "rust-desktop", "new-state.json")
+	if err := os.WriteFile(newState, []byte("new-only"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	faulted := false
+	m, err = New(Options{
+		SourceRoot: source, TargetRoot: target, WorkDir: work,
+		Fault: func(step string) error {
+			if step == "rollback-copy:rust-desktop/new-state.json" && !faulted {
+				faulted = true
+				return errors.New("no space left on device")
+			}
+			return nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Rollback(context.Background()); err == nil || !strings.Contains(err.Error(), "no space left on device") {
+		t.Fatalf("Rollback with disk full = %v", err)
+	}
+	if !faulted {
+		t.Fatal("rollback disk-full fault was not injected")
+	}
+	if body, err := os.ReadFile(newState); err != nil || string(body) != "new-only" {
+		t.Fatalf("failed rollback changed target data: %q err=%v", body, err)
+	}
+	manifest, err := m.loadManifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Stage == StageRolledBack || manifest.Rollback != nil {
+		t.Fatalf("failed rollback persisted rollback state: %+v", manifest)
+	}
+	manifest, err = m.Rollback(context.Background())
+	if err != nil {
+		t.Fatalf("retry rollback: %v", err)
+	}
+	if manifest.Stage != StageRolledBack || manifest.Rollback == nil {
+		t.Fatalf("retried rollback manifest = %+v", manifest)
+	}
+	if body, err := os.ReadFile(filepath.Join(manifest.Rollback.NewVersionBackup, "rust-desktop", "new-state.json")); err != nil || string(body) != "new-only" {
+		t.Fatalf("retried rollback backup = %q err=%v", body, err)
+	}
+	if _, err := os.Stat(filepath.Join(manifest.Rollback.LegacyCompatibleCopy, "rust-desktop", "new-state.json")); !os.IsNotExist(err) {
+		t.Fatal("retried rollback legacy copy included new-only data")
+	}
+}
+
 func TestRollbackPreservesNewDataAndWritesLegacyCompatibleCopy(t *testing.T) {
 	source := seedLegacySource(t)
 	target, work := migrationDirs(t, source)
