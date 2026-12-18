@@ -7,7 +7,8 @@
 - 共享 `desktop-rust/workbench-ui`（`deepzora-workbench-ui`）已通过 Rune 官方 `web-build.sh` 发布尺寸构建为 `wasm32-unknown-unknown` 静态包（`--size --out target/wp-14-web-release`）。
   - `app_bg.wasm`：18,754,543 字节原始，7,194,803 字节 gzip（本机无 `wasm-opt`，跳过 `-Oz`；产物仍在 `target/` 不入库）。
   - `app.js` 127K，`index.html`、`assets.json`、字体与 spell wasm 等静态资源齐全。
-- 新增 `scripts/verify-wp14-workbench-web.py`：本地静态服务 + Playwright 无头 Chromium（960×760，2x）加载，5 项断言通过：HTTP 200、`canvas[data-rune-canvas]` 可见、无 `pageerror`、标题 `Deepzora Workbench`、无障碍镜像文本包含主标签（Chat/Diff/Terminal/Settings/Plugins 等）；WebGPU 不可用时回退 CPU 渲染。
+- 新增仓库内可复现构建脚本 `scripts/build-workbench-web.sh`：`RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 scripts/build-workbench-web.sh`，自动选择 Python 3.11+、调用 Rune `web-build.sh --size`、校验产物存在与 WASM 魔数并输出 SHA-256；重复构建得到相同 `app_bg.wasm` 摘要 `a2de0421…`。
+- 新增 `scripts/verify-wp14-workbench-web.py`：本地静态服务 + Playwright 无头 Chromium（960×760，2x）加载，8 项断言通过：HTTP 200、`canvas[data-rune-canvas]` 可见、无 `pageerror`、标题 `Deepzora Workbench`、无障碍镜像文本包含主标签（Chat/Diff/Terminal/Settings/Plugins 等）、以及 `go list -deps` 证明 `engine`、`cmd/deepzora-engine`、`desktop/cmd/desktop` 均不包含 `desktop/frontend` 包（仅过渡期 `cmd/deepzora` 为 Web 入口携带旧 React 嵌入）；WebGPU 不可用时回退 CPU 渲染。
 - 证据：[evidence/web-build.json](evidence/web-build.json)、[evidence/web-smoke/result.json](evidence/web-smoke/result.json)、截图 [evidence/web-runtime.png](evidence/web-runtime.png)。
 
 ## 尚未完成（WP-14 验收前）

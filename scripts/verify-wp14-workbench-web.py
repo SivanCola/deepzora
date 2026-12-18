@@ -6,6 +6,7 @@ import argparse
 import functools
 import http.server
 import json
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -61,6 +62,29 @@ def main() -> int:
             browser.close()
     finally:
         server.shutdown()
+    def deps(pkg: str) -> list[str]:
+        proc = subprocess.run(
+            ["go", "list", "-deps", pkg], cwd=repo, text=True, capture_output=True, timeout=120,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(proc.stderr.strip())
+        return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+
+    isolation = {
+        "engine": deps("./engine"),
+        "slim_engine": deps("./cmd/deepzora-engine"),
+        "desktop_service": deps("./desktop/cmd/desktop"),
+        "cli": deps("./cmd/deepzora"),
+    }
+    frontend_pkg = "github.com/SivanCola/deepzora/desktop/frontend"
+    isolation_checks = {
+        name: frontend_pkg not in deps_list
+        for name, deps_list in isolation.items()
+        if name != "cli"
+    }
+    data["frontendDependencyIsolation"] = {
+        name: frontend_pkg in deps_list for name, deps_list in isolation.items()
+    }
     checks = {
         "http_200": data["httpStatus"] == 200,
         "rune_canvas_visible": data["canvasCount"] == 1,
@@ -70,6 +94,9 @@ def main() -> int:
             part in data["bodyText"]
             for part in ("Deepzora Workbench", "Chat", "Diff", "Terminal", "Settings", "Plugins")
         ),
+        "sdk_and_desktop_do_not_embed_frontend": all(isolation_checks.values()),
+        "slim_engine_has_no_frontend": isolation_checks["slim_engine"],
+        "desktop_service_has_no_frontend": isolation_checks["desktop_service"],
     }
     result = {"scenario": "WP-14-workbench-web-smoke", "checks": checks, "passed": all(checks.values()), "data": data}
     (evidence / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
