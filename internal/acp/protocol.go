@@ -168,8 +168,9 @@ type AuthenticateResult struct{}
 // SessionNewParams opens a session rooted at cwd, optionally with MCP servers
 // the agent should connect for the session's lifetime.
 type SessionNewParams struct {
-	Cwd        string          `json:"cwd,omitempty"`
-	MCPServers []MCPServerSpec `json:"mcpServers,omitempty"`
+	Cwd        string                     `json:"cwd,omitempty"`
+	MCPServers []MCPServerSpec            `json:"mcpServers,omitempty"`
+	Meta       map[string]json.RawMessage `json:"_meta,omitempty"`
 }
 
 // MCPServerSpec describes one MCP server the client asks the agent to connect.
@@ -242,6 +243,7 @@ type SessionNewResult struct {
 	SessionID     string                `json:"sessionId"`
 	Modes         *SessionModeState     `json:"modes,omitempty"`
 	ConfigOptions []SessionConfigOption `json:"configOptions,omitempty"`
+	Meta          map[string]any        `json:"_meta,omitempty"`
 }
 
 // session modes
@@ -275,9 +277,10 @@ type SessionSetModeResult struct{}
 // The agent replays the stored conversation as session/update notifications
 // before the request returns.
 type SessionLoadParams struct {
-	SessionID  string          `json:"sessionId"`
-	Cwd        string          `json:"cwd,omitempty"`
-	MCPServers []MCPServerSpec `json:"mcpServers,omitempty"`
+	SessionID  string                     `json:"sessionId"`
+	Cwd        string                     `json:"cwd,omitempty"`
+	MCPServers []MCPServerSpec            `json:"mcpServers,omitempty"`
+	Meta       map[string]json.RawMessage `json:"_meta,omitempty"`
 }
 
 // SessionLoadResult is the empty ack; the conversation has already arrived as a
@@ -285,21 +288,24 @@ type SessionLoadParams struct {
 type SessionLoadResult struct {
 	Modes         *SessionModeState     `json:"modes,omitempty"`
 	ConfigOptions []SessionConfigOption `json:"configOptions,omitempty"`
+	Meta          map[string]any        `json:"_meta,omitempty"`
 }
 
 // session/resume
 
 // SessionResumeParams resumes a session without replaying its transcript.
 type SessionResumeParams struct {
-	SessionID  string          `json:"sessionId"`
-	Cwd        string          `json:"cwd,omitempty"`
-	MCPServers []MCPServerSpec `json:"mcpServers,omitempty"`
+	SessionID  string                     `json:"sessionId"`
+	Cwd        string                     `json:"cwd,omitempty"`
+	MCPServers []MCPServerSpec            `json:"mcpServers,omitempty"`
+	Meta       map[string]json.RawMessage `json:"_meta,omitempty"`
 }
 
 // SessionResumeResult is the empty ack returned once the session is ready.
 type SessionResumeResult struct {
 	Modes         *SessionModeState     `json:"modes,omitempty"`
 	ConfigOptions []SessionConfigOption `json:"configOptions,omitempty"`
+	Meta          map[string]any        `json:"_meta,omitempty"`
 }
 
 // session/set_config_option

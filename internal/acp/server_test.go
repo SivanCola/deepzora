@@ -125,6 +125,9 @@ func (f *configurableFactory) NewSession(_ context.Context, p SessionParams) (*c
 		EffortOverride: cloneStringPtr(p.EffortOverride),
 		FileOverlay:    p.FileOverlay,
 		Terminal:       p.Terminal,
+		SessionID:      p.SessionID,
+		Application:    cloneApplicationConfig(p.Application),
+		UI:             cloneUIConfig(p.UI),
 	})
 	onBuild := f.onBuild
 	f.mu.Unlock()
