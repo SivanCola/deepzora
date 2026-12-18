@@ -1,11 +1,12 @@
 use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
-    WebClient, WebFrame, WebReady, parse_frame, parse_session_list, parse_workspace_snapshot,
-    validate_ready,
+    WebClient, WebFrame, WebReady, parse_frame, parse_session_history, parse_session_list,
+    parse_workspace_snapshot, validate_ready,
 };
+use deepzora_workbench_state::{Message, MessageRole};
 use rune::AppHandle;
-use serde_json::Value;
+use serde_json::{Value, json};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 
@@ -215,17 +216,72 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 state.workspace_summary = "Sessions unavailable: command encoding failed".to_string();
             }
         }
-        WebFrame::Reply { id: 3, result } => match result {
-            Ok(value) => match parse_session_list(&value) {
-                Ok(sessions) => {
-                    for (id, title) in sessions {
-                        state.workbench.set_session_title(&id, &title);
+        WebFrame::Reply { id: 3, result } => {
+            match result {
+                Ok(value) => match parse_session_list(&value) {
+                    Ok(sessions) => {
+                        for (id, title) in sessions {
+                            state.workbench.set_session_title(&id, &title);
+                        }
+                    }
+                    Err(error) => state.workspace_summary = format!("Sessions unavailable: {error}"),
+                },
+                Err(error) => {
+                    state.workspace_summary = format!("Sessions unavailable: {}", error.message);
+                }
+            }
+            if let Some(session_id) = state.workbench.active_session().map(str::to_string) {
+                let args = vec![
+                    json!({"hostId": "local", "sessionId": session_id}),
+                    Value::String(String::new()),
+                    json!(60),
+                ];
+                let next = client
+                    .lock()
+                    .ok()
+                    .and_then(|mut client| client.command_text("ReadSessionHistory", &args).ok());
+                if let Some(payload) = next {
+                    let _ = js_send(&payload);
+                } else {
+                    state.workspace_summary =
+                        "History unavailable: command encoding failed".to_string();
+                }
+            }
+        }
+        WebFrame::Reply { id: 4, result } => match result {
+            Ok(value) => match parse_session_history(&value) {
+                Ok(entries) => {
+                    if let Some(session_id) = state.workbench.active_session().map(str::to_string) {
+                        let messages = entries
+                            .into_iter()
+                            .enumerate()
+                            .filter_map(|(index, entry)| {
+                                let text = entry.content.trim().to_string();
+                                if text.is_empty() {
+                                    return None;
+                                }
+                                let role = match entry.role.as_str() {
+                                    "user" => MessageRole::User,
+                                    "assistant" => MessageRole::Assistant,
+                                    _ => MessageRole::Notice,
+                                };
+                                Some(Message {
+                                    id: format!("h-{index}"),
+                                    role,
+                                    text,
+                                    reasoning: entry.reasoning,
+                                    tool: None,
+                                    streaming: false,
+                                })
+                            })
+                            .collect();
+                        state.workbench.replace_messages(&session_id, messages);
                     }
                 }
-                Err(error) => state.workspace_summary = format!("Sessions unavailable: {error}"),
+                Err(error) => state.workspace_summary = format!("History unavailable: {error}"),
             },
             Err(error) => {
-                state.workspace_summary = format!("Sessions unavailable: {}", error.message);
+                state.workspace_summary = format!("History unavailable: {}", error.message);
             }
         },
         WebFrame::Reply { result: Err(error), .. } => {

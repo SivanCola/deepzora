@@ -205,6 +205,47 @@ pub fn parse_session_list(value: &Value) -> Result<Vec<(String, String)>, String
     Ok(entries)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HistoryEntry {
+    pub role: String,
+    pub content: String,
+    pub reasoning: String,
+}
+
+/// Project a ReadSessionHistory page into display messages. Additive fields
+/// such as tool cards or usage metadata are intentionally ignored here.
+pub fn parse_session_history(value: &Value) -> Result<Vec<HistoryEntry>, String> {
+    let messages = value
+        .get("messages")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "session history missing messages".to_string())?;
+    let mut entries = Vec::with_capacity(messages.len());
+    for message in messages {
+        let role = message
+            .get("role")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("notice")
+            .to_string();
+        let content = message
+            .get("content")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        let reasoning = message
+            .get("reasoning")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        entries.push(HistoryEntry {
+            role,
+            content,
+            reasoning,
+        });
+    }
+    Ok(entries)
+}
+
 #[derive(Debug, Default, Clone)]
 pub struct WebClient {
     next_id: u64,
@@ -240,6 +281,41 @@ impl WebClient {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parses_session_history_entries() {
+        let history = parse_session_history(&json!({
+            "messages": [
+                {"role": "user", "content": "hello"},
+                {"role": "assistant", "content": "hi there", "reasoning": "thought"},
+                {"role": "tool", "content": "", "toolName": "read_file"}
+            ],
+            "startTurn": 0,
+            "totalTurns": 1
+        }))
+        .unwrap();
+        assert_eq!(
+            history,
+            vec![
+                HistoryEntry {
+                    role: "user".to_string(),
+                    content: "hello".to_string(),
+                    reasoning: String::new(),
+                },
+                HistoryEntry {
+                    role: "assistant".to_string(),
+                    content: "hi there".to_string(),
+                    reasoning: "thought".to_string(),
+                },
+                HistoryEntry {
+                    role: "tool".to_string(),
+                    content: String::new(),
+                    reasoning: String::new(),
+                },
+            ]
+        );
+        assert!(parse_session_history(&json!({})).is_err());
+    }
 
     #[test]
     fn ready_matches_generated_contract() {

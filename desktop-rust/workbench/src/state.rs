@@ -138,6 +138,15 @@ impl WorkbenchState {
             .or_else(|| self.sessions.first().cloned());
     }
 
+/// Replace a session's displayed messages from a host history page.
+    pub fn replace_messages(&mut self, id: &str, messages: Vec<Message>) -> bool {
+        let Some(session) = self.by_id.get_mut(id) else {
+            return false;
+        };
+        session.messages = messages;
+        true
+    }
+
     pub fn set_session_title(&mut self, id: &str, title: &str) {
         let title = title.trim();
         if title.is_empty() {

@@ -226,6 +226,23 @@ def main() -> int:
                 frame for frame in parse_frames(ws_frames)
                 if isinstance(frame, dict) and frame.get("id") == 1 and isinstance(frame.get("value"), str)
             ]
+            history_replies = [
+                frame for frame in parse_frames(ws_frames)
+                if isinstance(frame, dict)
+                and frame.get("id") == 4
+                and isinstance(frame.get("value"), dict)
+                and isinstance(frame["value"].get("messages"), list)
+            ]
+            history_requests = [
+                frame for frame in sent_commands
+                if frame.get("method") == "ReadSessionHistory"
+                and isinstance(frame.get("args"), list)
+                and len(frame["args"]) >= 3
+                and isinstance(frame["args"][0], dict)
+                and frame["args"][0].get("hostId") == "local"
+                and isinstance(frame["args"][0].get("sessionId"), str)
+                and bool(frame["args"][0]["sessionId"])
+            ]
             version_value = version_replies[0]["value"] if version_replies else ""
             if version_value:
                 wait_text(page, f"Connected · Deepzora {version_value}")
@@ -239,6 +256,8 @@ def main() -> int:
                     "readyFrames": ready_frames[:2],
                     "sentCommands": sent_commands[:4],
                     "versionReplies": version_replies[:2],
+                    "historyReplies": history_replies[:2],
+                    "historyRequests": history_requests[:2],
                     "oldReactAssetsRequested": old_assets,
                     "providerRequests": provider_requests,
                     "urlAfterAuth": urllib.parse.urlparse(page.url)._replace(fragment="").geturl(),
@@ -284,6 +303,9 @@ def main() -> int:
                         and "ListSessions" in sent_methods
                         and data["workspaceSummaryVisible"]
                         and data["sessionEntryVisible"]
+                    ),
+                    "real_session_history_loaded": (
+                        bool(history_requests) and bool(history_replies)
                     ),
                 }
             )

@@ -23,7 +23,7 @@
     {
       "page": "primary",
       "direction": "received",
-      "data": "{\"id\":2,\"value\":{\"generation\":5,\"workspaces\":[{\"id\":\"project-3d3a74d9a5926b1c16a2d603\",\"root\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-be_ywffp/workspace\",\"title\":\"workspace\",\"sessionIds\":[\"desktop-e90f45cb8b51f2db5bdec8a680cf1833\"],\"visible\":true,\"createdAt\":1797610999714,\"updatedAt\":1797610999893}],\"archivedSessionIds\":[],\"pendingCreates\":[]}}\n"
+      "data": "{\"id\":2,\"value\":{\"generation\":5,\"workspaces\":[{\"id\":\"project-122465324c2a5fcbed74645d\",\"root\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-jiu6od37/workspace\",\"title\":\"workspace\",\"sessionIds\":[\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\"],\"visible\":true,\"createdAt\":1797611244425,\"updatedAt\":1797611244621}],\"archivedSessionIds\":[],\"pendingCreates\":[]}}\n"
     },
     {
       "page": "primary",
@@ -33,7 +33,17 @@
     {
       "page": "primary",
       "direction": "received",
-      "data": "{\"id\":3,\"value\":[{\"path\":\"session-id:desktop-e90f45cb8b51f2db5bdec8a680cf1833\",\"sessionId\":\"desktop-e90f45cb8b51f2db5bdec8a680cf1833\",\"hostId\":\"local\",\"codec\":\"deepzora.session.linear/v4\",\"preview\":\"\",\"turns\":0,\"turnsState\":\"valid\",\"createdAt\":1797610999763,\"lastActivityAt\":1797611000091,\"current\":true,\"open\":true}]}\n"
+      "data": "{\"id\":3,\"value\":[{\"path\":\"session-id:desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\",\"sessionId\":\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\",\"hostId\":\"local\",\"codec\":\"deepzora.session.linear/v4\",\"preview\":\"\",\"turns\":0,\"turnsState\":\"valid\",\"createdAt\":1797611244483,\"lastActivityAt\":1797611244875,\"current\":true,\"open\":true}]}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "sent",
+      "data": "{\"args\":[{\"hostId\":\"local\",\"sessionId\":\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\"},\"\",60],\"id\":4,\"method\":\"ReadSessionHistory\"}"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"id\":4,\"value\":{\"messages\":[],\"startTurn\":0,\"endTurn\":0,\"totalTurns\":0,\"hasOlder\":false,\"digest\":\"4ba56a1cc8000218deabe133176d86010fc2bf40bcb3868adee42c83abe3bef1\"}}\n"
     },
     {
       "page": "second",
@@ -53,7 +63,12 @@
     {
       "page": "second",
       "direction": "received",
-      "data": "{\"id\":2,\"value\":{\"generation\":5,\"workspaces\":[{\"id\":\"project-3d3a74d9a5926b1c16a2d603\",\"root\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-be_ywffp/workspace\",\"title\":\"workspace\",\"sessionIds\":[\"desktop-e90f45cb8b51f2db5bdec8a680cf1833\"],\"visible\":true,\"createdAt\":1797610999714,\"updatedAt\":1797610999893}],\"archivedSessionIds\":[],\"pendingCreates\":[]}}\n"
+      "data": "{\"id\":1,\"value\":\"dev\"}\n"
+    },
+    {
+      "page": "second",
+      "direction": "received",
+      "data": "{\"id\":2,\"value\":{\"generation\":5,\"workspaces\":[{\"id\":\"project-122465324c2a5fcbed74645d\",\"root\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-jiu6od37/workspace\",\"title\":\"workspace\",\"sessionIds\":[\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\"],\"visible\":true,\"createdAt\":1797611244425,\"updatedAt\":1797611244621}],\"archivedSessionIds\":[],\"pendingCreates\":[]}}\n"
     },
     {
       "page": "second",
@@ -63,47 +78,17 @@
     {
       "page": "second",
       "direction": "received",
-      "data": "{\"id\":1,\"value\":\"dev\"}\n"
+      "data": "{\"id\":3,\"value\":[{\"path\":\"session-id:desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\",\"sessionId\":\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\",\"hostId\":\"local\",\"codec\":\"deepzora.session.linear/v4\",\"preview\":\"\",\"turns\":0,\"turnsState\":\"valid\",\"createdAt\":1797611244483,\"lastActivityAt\":1797611244875,\"current\":true,\"open\":true}]}\n"
+    },
+    {
+      "page": "second",
+      "direction": "sent",
+      "data": "{\"args\":[{\"hostId\":\"local\",\"sessionId\":\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\"},\"\",60],\"id\":4,\"method\":\"ReadSessionHistory\"}"
     },
     {
       "page": "second",
       "direction": "received",
-      "data": "{\"id\":3,\"value\":[{\"path\":\"session-id:desktop-e90f45cb8b51f2db5bdec8a680cf1833\",\"sessionId\":\"desktop-e90f45cb8b51f2db5bdec8a680cf1833\",\"hostId\":\"local\",\"codec\":\"deepzora.session.linear/v4\",\"preview\":\"\",\"turns\":0,\"turnsState\":\"valid\",\"createdAt\":1797610999763,\"lastActivityAt\":1797611000091,\"current\":true,\"open\":true}]}\n"
-    },
-    {
-      "page": "primary",
-      "direction": "received",
-      "data": "{\"digest\":\"sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39\",\"protocolVersion\":11,\"ready\":true}\n"
-    },
-    {
-      "page": "primary",
-      "direction": "sent",
-      "data": "{\"args\":[],\"id\":1,\"method\":\"Version\"}"
-    },
-    {
-      "page": "primary",
-      "direction": "sent",
-      "data": "{\"args\":[],\"id\":2,\"method\":\"GetWorkspaceSnapshot\"}"
-    },
-    {
-      "page": "primary",
-      "direction": "received",
-      "data": "{\"id\":1,\"value\":\"dev\"}\n"
-    },
-    {
-      "page": "primary",
-      "direction": "received",
-      "data": "{\"id\":2,\"value\":{\"generation\":5,\"workspaces\":[{\"id\":\"project-3d3a74d9a5926b1c16a2d603\",\"root\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-be_ywffp/workspace\",\"title\":\"workspace\",\"sessionIds\":[\"desktop-e90f45cb8b51f2db5bdec8a680cf1833\"],\"visible\":true,\"createdAt\":1797610999714,\"updatedAt\":1797610999893}],\"archivedSessionIds\":[],\"pendingCreates\":[]}}\n"
-    },
-    {
-      "page": "primary",
-      "direction": "sent",
-      "data": "{\"args\":[],\"id\":3,\"method\":\"ListSessions\"}"
-    },
-    {
-      "page": "primary",
-      "direction": "received",
-      "data": "{\"id\":3,\"value\":[{\"path\":\"session-id:desktop-e90f45cb8b51f2db5bdec8a680cf1833\",\"sessionId\":\"desktop-e90f45cb8b51f2db5bdec8a680cf1833\",\"hostId\":\"local\",\"codec\":\"deepzora.session.linear/v4\",\"preview\":\"\",\"turns\":0,\"turnsState\":\"valid\",\"createdAt\":1797610999763,\"lastActivityAt\":1797611000091,\"current\":true,\"open\":true}]}\n"
+      "data": "{\"id\":4,\"value\":{\"messages\":[],\"startTurn\":0,\"endTurn\":0,\"totalTurns\":0,\"hasOlder\":false,\"digest\":\"4ba56a1cc8000218deabe133176d86010fc2bf40bcb3868adee42c83abe3bef1\"}}\n"
     },
     {
       "page": "primary",
@@ -128,7 +113,7 @@
     {
       "page": "primary",
       "direction": "received",
-      "data": "{\"id\":2,\"value\":{\"generation\":5,\"workspaces\":[{\"id\":\"project-3d3a74d9a5926b1c16a2d603\",\"root\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-be_ywffp/workspace\",\"title\":\"workspace\",\"sessionIds\":[\"desktop-e90f45cb8b51f2db5bdec8a680cf1833\"],\"visible\":true,\"createdAt\":1797610999714,\"updatedAt\":1797610999893}],\"archivedSessionIds\":[],\"pendingCreates\":[]}}\n"
+      "data": "{\"id\":2,\"value\":{\"generation\":5,\"workspaces\":[{\"id\":\"project-122465324c2a5fcbed74645d\",\"root\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-jiu6od37/workspace\",\"title\":\"workspace\",\"sessionIds\":[\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\"],\"visible\":true,\"createdAt\":1797611244425,\"updatedAt\":1797611244621}],\"archivedSessionIds\":[],\"pendingCreates\":[]}}\n"
     },
     {
       "page": "primary",
@@ -138,7 +123,62 @@
     {
       "page": "primary",
       "direction": "received",
-      "data": "{\"id\":3,\"value\":[{\"path\":\"session-id:desktop-e90f45cb8b51f2db5bdec8a680cf1833\",\"sessionId\":\"desktop-e90f45cb8b51f2db5bdec8a680cf1833\",\"hostId\":\"local\",\"codec\":\"deepzora.session.linear/v4\",\"preview\":\"\",\"turns\":0,\"turnsState\":\"valid\",\"createdAt\":1797610999763,\"lastActivityAt\":1797611000091,\"current\":true,\"open\":true}]}\n"
+      "data": "{\"id\":3,\"value\":[{\"path\":\"session-id:desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\",\"sessionId\":\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\",\"hostId\":\"local\",\"codec\":\"deepzora.session.linear/v4\",\"preview\":\"\",\"turns\":0,\"turnsState\":\"valid\",\"createdAt\":1797611244483,\"lastActivityAt\":1797611244875,\"current\":true,\"open\":true}]}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "sent",
+      "data": "{\"args\":[{\"hostId\":\"local\",\"sessionId\":\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\"},\"\",60],\"id\":4,\"method\":\"ReadSessionHistory\"}"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"id\":4,\"value\":{\"messages\":[],\"startTurn\":0,\"endTurn\":0,\"totalTurns\":0,\"hasOlder\":false,\"digest\":\"4ba56a1cc8000218deabe133176d86010fc2bf40bcb3868adee42c83abe3bef1\"}}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"digest\":\"sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39\",\"protocolVersion\":11,\"ready\":true}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "sent",
+      "data": "{\"args\":[],\"id\":1,\"method\":\"Version\"}"
+    },
+    {
+      "page": "primary",
+      "direction": "sent",
+      "data": "{\"args\":[],\"id\":2,\"method\":\"GetWorkspaceSnapshot\"}"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"id\":1,\"value\":\"dev\"}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"id\":2,\"value\":{\"generation\":5,\"workspaces\":[{\"id\":\"project-122465324c2a5fcbed74645d\",\"root\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-jiu6od37/workspace\",\"title\":\"workspace\",\"sessionIds\":[\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\"],\"visible\":true,\"createdAt\":1797611244425,\"updatedAt\":1797611244621}],\"archivedSessionIds\":[],\"pendingCreates\":[]}}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "sent",
+      "data": "{\"args\":[],\"id\":3,\"method\":\"ListSessions\"}"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"id\":3,\"value\":[{\"path\":\"session-id:desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\",\"sessionId\":\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\",\"hostId\":\"local\",\"codec\":\"deepzora.session.linear/v4\",\"preview\":\"\",\"turns\":0,\"turnsState\":\"valid\",\"createdAt\":1797611244483,\"lastActivityAt\":1797611244875,\"current\":true,\"open\":true}]}\n"
+    },
+    {
+      "page": "primary",
+      "direction": "sent",
+      "data": "{\"args\":[{\"hostId\":\"local\",\"sessionId\":\"desktop-31ea3dda4cbb1cc5e6d09b918bda55e9\"},\"\",60],\"id\":4,\"method\":\"ReadSessionHistory\"}"
+    },
+    {
+      "page": "primary",
+      "direction": "received",
+      "data": "{\"id\":4,\"value\":{\"messages\":[],\"startTurn\":0,\"endTurn\":0,\"totalTurns\":0,\"hasOlder\":false,\"digest\":\"4ba56a1cc8000218deabe133176d86010fc2bf40bcb3868adee42c83abe3bef1\"}}\n"
     }
   ]
 }

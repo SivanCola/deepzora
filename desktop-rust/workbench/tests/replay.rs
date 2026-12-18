@@ -1,5 +1,5 @@
 use deepzora_host_contract::EventwireEvent;
-use deepzora_workbench_state::{Decision, MessageRole, WorkbenchState};
+use deepzora_workbench_state::{Decision, Message, MessageRole, WorkbenchState};
 
 #[test]
 fn event_replay_keeps_sessions_drafts_approvals_and_panels_isolated() {
@@ -117,4 +117,16 @@ fn replace_sessions_preserves_matching_state_and_removes_stale_sessions() {
     assert_eq!(state.session("s-c").unwrap().title, "Service title");
     state.set_session_title("missing", "ignored");
     assert!(state.session("missing").is_none());
+
+    let history = vec![Message {
+        id: "h-0".to_string(),
+        role: MessageRole::Assistant,
+        text: "from host".to_string(),
+        reasoning: "why".to_string(),
+        tool: None,
+        streaming: false,
+    }];
+    assert!(state.replace_messages("s-a", history.clone()));
+    assert_eq!(state.session("s-a").unwrap().messages, history);
+    assert!(!state.replace_messages("missing", history));
 }
