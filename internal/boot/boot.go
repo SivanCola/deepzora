@@ -88,6 +88,10 @@ type BuiltinToolSelection struct {
 }
 
 type Options struct {
+	// LookupEnv supplies environment reads used during assembly (currently the
+	// SHELL label). Nil keeps the process environment; hosts/SDKs can inject a
+	// private map so two engine instances do not depend on process env changes.
+	LookupEnv func(string) string
 	// BuiltinTools replaces the configured built-in tool selection for this
 	// engine instance. Non-nil with an empty Enabled list disables all built-in
 	// tools explicitly; non-built-in tools (MCP, plugins, modules) are separate.
@@ -543,7 +547,11 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// Execution modes no longer exist. Host obligations are fact-driven and
 	// never rewrite the cache-stable system prefix or tool schemas.
 	if cfg.EnvironmentEnabled() {
-		shellLabel := resolvedShellLabel(shell, cfg.Tools.Shell.Path, os.Getenv("SHELL"))
+		shellEnv := os.Getenv("SHELL")
+		if opts.LookupEnv != nil {
+			shellEnv = opts.LookupEnv("SHELL")
+		}
+		shellLabel := resolvedShellLabel(shell, cfg.Tools.Shell.Path, shellEnv)
 		envSection := environment.FormatSection(
 			environment.RunProbesWithOptions(ctx, environment.DefaultProbes(), environment.ProbeOptions{
 				Overrides: cfg.Environment.Tools,
@@ -674,7 +682,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	sessionTemp, persistentShell := sessionManagers(opts)
 	// Register the full built-in inventory for use_capability dispatch. The
 	// provider-visible surface is narrowed later via SetProviderVisibleTools.
-	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt, secretPolicy)
+	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt, secretPolicy, opts.LookupEnv)
 	bindTeamSecretEnvironment(reg, opts.TeamSeat)
 	bindPersistentShell(reg, persistentShell)
 	addWebSearch(reg, cfg, entry, proxySpec, sink)
@@ -2133,12 +2141,12 @@ func subagentEffectiveIdentity(cfg *config.Config, resolver provider.Resolver, b
 // and makes bash warn when a command references them. managedConfig names the
 // Deepzora-owned config files writable outside writeRoots after a fresh
 // per-write human approval.
-func addBuiltins(reg *tool.Registry, enabled []string, explicitEmpty bool, writeRoots []string, writeRootSet *sandbox.WritableRootSet, bashSpec sandbox.Spec, bashTimeout time.Duration, searchSpec builtin.SearchSpec, stderr io.Writer, workDir string, proxySpec netclient.ProxySpec, forbidReadRoots []string, readPathResolver *builtin.PathResolver, sessionGuard builtin.SessionDataGuard, managedConfig builtin.ManagedConfigPaths, overlay builtin.FileOverlay, terminal builtin.TerminalRunner, sessionTemp *sessiontemp.Manager, fileWriteReceipt func(path string, hadPrior bool, prior []byte), secretPolicy *secrets.Policy) {
+func addBuiltins(reg *tool.Registry, enabled []string, explicitEmpty bool, writeRoots []string, writeRootSet *sandbox.WritableRootSet, bashSpec sandbox.Spec, bashTimeout time.Duration, searchSpec builtin.SearchSpec, stderr io.Writer, workDir string, proxySpec netclient.ProxySpec, forbidReadRoots []string, readPathResolver *builtin.PathResolver, sessionGuard builtin.SessionDataGuard, managedConfig builtin.ManagedConfigPaths, overlay builtin.FileOverlay, terminal builtin.TerminalRunner, sessionTemp *sessiontemp.Manager, fileWriteReceipt func(path string, hadPrior bool, prior []byte), secretPolicy *secrets.Policy, lookupEnv func(string) string) {
 	// If a workspace directory is set, use workspace-bound tools that resolve
 	// paths relative to that directory. Otherwise fall back to the process-cwd
 	// compile-time builtins.
 	if workDir != "" {
-		ws := builtin.Workspace{ExplicitEmpty: explicitEmpty && len(enabled) == 0, Dir: workDir, WriteRoots: writeRoots, WriteRootSet: writeRootSet, ForbidReadRoots: forbidReadRoots, Bash: bashSpec, BashTimeout: bashTimeout, Search: searchSpec, ProxySpec: proxySpec, ReadPaths: readPathResolver, SessionGuard: sessionGuard, ManagedConfig: managedConfig, FileOverlay: overlay, Terminal: terminal, SessionTemp: sessionTemp, FileWriteReceipt: fileWriteReceipt, Secrets: secretPolicy}
+		ws := builtin.Workspace{ExplicitEmpty: explicitEmpty && len(enabled) == 0, Dir: workDir, WriteRoots: writeRoots, WriteRootSet: writeRootSet, ForbidReadRoots: forbidReadRoots, Bash: bashSpec, BashTimeout: bashTimeout, Search: searchSpec, ProxySpec: proxySpec, ReadPaths: readPathResolver, SessionGuard: sessionGuard, ManagedConfig: managedConfig, FileOverlay: overlay, Terminal: terminal, SessionTemp: sessionTemp, FileWriteReceipt: fileWriteReceipt, Secrets: secretPolicy, LookupEnv: lookupEnv}
 		for _, t := range ws.Tools(enabled...) {
 			reg.Add(t)
 		}
@@ -2167,6 +2175,9 @@ func addBuiltins(reg *tool.Registry, enabled []string, explicitEmpty bool, write
 		bashTool = rebound
 	}
 	if bound, ok := builtin.BindSecretPolicy(bashTool, secretPolicy); ok {
+		bashTool = bound
+	}
+	if bound, ok := builtin.BindLookupEnv(bashTool, lookupEnv); ok {
 		bashTool = bound
 	}
 	searchTool := builtin.ConfineSearch(searchSpec, bashSpec, forbidReadRoots)

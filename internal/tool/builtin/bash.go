@@ -95,6 +95,8 @@ type bash struct {
 	// secretPolicy, when non-nil, scopes environment filtering to this
 	// workspace instance instead of the process-global secrets toggles.
 	secretPolicy *secrets.Policy
+	// lookupEnv overrides SHELL reads during login-shell discovery.
+	lookupEnv func(string) string
 }
 
 type bashParams struct {
@@ -635,12 +637,11 @@ func (b bash) processEnv() []string {
 }
 
 func (b bash) commandEnv(ctx context.Context) []string {
-	if b.secretPolicy == nil {
+	if b.secretPolicy == nil && b.lookupEnv == nil {
 		return bashCommandEnv(ctx)
 	}
-	policy := b.secretPolicy
-	return bashEnvFor(ctx, policy.ProcessEnv, func(ctx context.Context) string {
-		return cachedBashShellPATHWith(ctx, policy)
+	return bashEnvFor(ctx, b.processEnv, func(ctx context.Context) string {
+		return cachedBashShellPATHWith(ctx, b.secretPolicy, b.lookupEnv)
 	})
 }
 
@@ -662,32 +663,35 @@ func bashEnvFor(ctx context.Context, processEnv func() []string, shellPATH func(
 	return env
 }
 
-func cachedBashShellPATHWith(ctx context.Context, policy *secrets.Policy) string {
-	key := loginShell()
+func cachedBashShellPATHWith(ctx context.Context, policy *secrets.Policy, lookupEnv func(string) string) string {
+	key := loginShellWithEnv(lookupEnv)
 	bashPathMu.Lock()
 	if v, ok := bashPathCache[key]; ok {
 		bashPathMu.Unlock()
 		return v
 	}
 	bashPathMu.Unlock()
-	v := defaultBashShellPATHWith(ctx, policy)
+	v := defaultBashShellPATHWith(ctx, policy, lookupEnv)
 	bashPathMu.Lock()
 	bashPathCache[key] = v
 	bashPathMu.Unlock()
 	return v
 }
 
-func defaultBashShellPATHWith(ctx context.Context, policy *secrets.Policy) string {
+func defaultBashShellPATHWith(ctx context.Context, policy *secrets.Policy, lookupEnv func(string) string) string {
 	if runtime.GOOS == "windows" {
 		return ""
 	}
-	shell := loginShell()
+	shell := loginShellWithEnv(lookupEnv)
 	if shell == "" {
 		return ""
 	}
 	const marker = "__DEEPZORA_BASH_PATH__="
 	script := "printf '\\n" + marker + "%s\\n' \"$PATH\""
-	env := policy.ProcessEnv()
+	env := secrets.ProcessEnv()
+	if policy != nil {
+		env = policy.ProcessEnv()
+	}
 	for _, args := range [][]string{
 		{"-l", "-i", "-c", script},
 		{"-l", "-c", script},
@@ -735,8 +739,16 @@ func defaultBashShellPATH(ctx context.Context) string {
 	return ""
 }
 
-func loginShell() string {
-	if shell := strings.TrimSpace(os.Getenv("SHELL")); shell != "" {
+func loginShell() string { return loginShellWithEnv(nil) }
+
+func loginShellWithEnv(lookupEnv func(string) string) string {
+	shellValue := ""
+	if lookupEnv != nil {
+		shellValue = lookupEnv("SHELL")
+	} else {
+		shellValue = os.Getenv("SHELL")
+	}
+	if shell := strings.TrimSpace(shellValue); shell != "" {
 		if hasPathSeparator(shell) {
 			if isExecutableFile(shell) {
 				return shell

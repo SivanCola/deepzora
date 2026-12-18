@@ -65,6 +65,9 @@ type Workspace struct {
 	// Secrets scopes subprocess environment filtering and the sensitive-file
 	// denylist to this workspace. Nil keeps the legacy process-global policy.
 	Secrets *secrets.Policy
+	// LookupEnv overrides process environment reads (currently SHELL used by
+	// login-shell discovery). Nil reads the process environment.
+	LookupEnv func(string) string
 }
 
 // Tools returns the built-in tools bound to the workspace, ready to Add to a
@@ -87,7 +90,7 @@ func (w Workspace) Tools(enabled ...string) []tool.Tool {
 	if shell.Path == "" {
 		shell = sandbox.ResolveShell("", "", nil)
 	}
-	shellTool := bash{workDir: w.Dir, sb: w.Bash, shell: shell, timeout: w.BashTimeout, guard: w.SessionGuard, terminal: w.Terminal, sessionTemp: w.SessionTemp, secretPolicy: w.Secrets}
+	shellTool := bash{workDir: w.Dir, sb: w.Bash, shell: shell, timeout: w.BashTimeout, guard: w.SessionGuard, terminal: w.Terminal, sessionTemp: w.SessionTemp, secretPolicy: w.Secrets, lookupEnv: w.LookupEnv}
 	if shell.Kind == sandbox.ShellPowerShell {
 		shellTool.name = "pwsh"
 	}

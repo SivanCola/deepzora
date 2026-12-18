@@ -18,6 +18,13 @@
 - 读取器同步完成实例化：新增 `confineReadWithPolicy`；`listDir`、`globTool`、`readFile`、`viewImage`、`codeIndex`、`present`、`grepTool` 与 `walkIgnorer` 增加实例 `secretPolicy`，`Workspace.Tools` 与 `BindSecretPolicy`（含非工作区分支的 `ConfineReaders`）统一绑定；旧 `confineRead`/`ReadPathForbidden` 签名保留为全局策略包装。测试 `TestWorkspaceSensitiveFileProtectionIsPerInstance` 通过：同一进程中开启 `protect_sensitive_files` 的实例拒绝读取 `secret.pem`，关闭的实例可读。
 - 仍待迁移：`plugin`、`lsp`、`gitcmd`、`notify`、`config/ccswitch`、`cli` 等子进程启动点仍调用全局 `secrets.ProcessEnv()`；`HostSecretPath(s)` 登记表仍是进程级；`confineRead` 的旧公共包装仍读全局开关。
 
+## 已完成：环境读取注入（SHELL）
+
+- `internal/boot/boot.go` 新增 `Options.LookupEnv func(string) string`，用于装配期读取 `SHELL`（shell 标签）；nil 时退回 `os.Getenv`。
+- `internal/tool/builtin/workspace.go` 新增 `Workspace.LookupEnv`，`bash` 的登录 shell 发现改用注入的查找函数（`loginShellWithEnv`），不再只能依赖进程环境；新增 `BindLookupEnv` 绑定非工作区分支。
+- 测试：`TestLoginShellUsesInjectedEnvironmentLookup` 通过（进程 `SHELL` 指向不存在路径时，注入查找返回 `/bin/sh` 仍被采用）；`internal/tool/builtin` 与 `internal/boot` 相关测试通过。
+- 仍待迁移：`internal/config/paths.go` 的目录解析仍读环境变量；`bash` 的 `loginShell()` 全局包装与 `cachedBashShellPATH` 旧路径在未注入时仍读进程环境。
+
 ## 基线盘点：仍存在的进程级状态（待收回）
 
 | 位置 | 现状 | 影响 |

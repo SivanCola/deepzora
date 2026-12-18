@@ -90,6 +90,17 @@ func BindSecretPolicy(tl tool.Tool, policy *secrets.Policy) (tool.Tool, bool) {
 	}
 }
 
+// BindLookupEnv attaches an environment lookup used by login-shell discovery
+// (currently SHELL). ok is false for tools other than bash.
+func BindLookupEnv(tl tool.Tool, lookup func(string) string) (tool.Tool, bool) {
+	b, ok := tl.(bash)
+	if !ok {
+		return nil, false
+	}
+	b.lookupEnv = lookup
+	return b, true
+}
+
 // BindPersistentShell attaches a session-scoped PTY manager to a bash tool.
 // ok is false when tl is not a bash value (including wrappers that do not unwrap).
 func BindPersistentShell(tl tool.Tool, m *persistentshell.Manager) (tool.Tool, bool) {

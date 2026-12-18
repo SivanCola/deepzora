@@ -17,7 +17,7 @@ func TestAddBuiltinsExplicitEmptyRegistersNoBuiltins(t *testing.T) {
 		var stderr bytes.Buffer
 		addBuiltins(reg, nil, true, []string{t.TempDir()}, nil, sandbox.Spec{}, time.Second,
 			builtin.SearchSpec{}, &stderr, workDir, netclient.ProxySpec{}, nil, nil,
-			builtin.SessionDataGuard{}, builtin.ManagedConfigPaths{}, nil, nil, nil, nil, nil)
+			builtin.SessionDataGuard{}, builtin.ManagedConfigPaths{}, nil, nil, nil, nil, nil, nil)
 		if names := reg.Names(); len(names) != 0 {
 			t.Fatalf("explicit empty selection registered builtins with workDir=%q: %v", workDir, names)
 		}
