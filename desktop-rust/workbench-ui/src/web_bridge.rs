@@ -1,8 +1,10 @@
 use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
-    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_runtime_target,
-    parse_session_history_page, parse_session_list, parse_workspace_snapshot, validate_ready,
+    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame,
+    parse_runtime_target, parse_session_history_page, parse_session_list,
+    parse_settings_summary, parse_workspace_change_detail, parse_workspace_changes,
+    parse_workspace_snapshot, validate_ready,
 };
 use deepzora_host_contract::EventwireEvent;
 use deepzora_workbench_state::{Message, MessageRole};
@@ -11,7 +13,7 @@ use serde_json::{Value, json};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 
-use crate::{ServiceConnection, UiState};
+use crate::{DiffFile, DiffKind, DiffLine, ServiceConnection, UiState};
 
 #[wasm_bindgen(inline_js = r#"
 const keyName = "deepzora-web-socket-key";
@@ -112,6 +114,45 @@ export function webLoadOlderHistory(sessionId, cursor) {
   } catch { return 0; }
 }
 
+export function webWorkspaceChanges() {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "WorkspaceChanges",
+      args: [activeTabId],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webWorkspaceChangeDetail(path) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "WorkspaceChangeDetail",
+      args: [activeTabId, String(path)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webSettings() {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "Settings",
+      args: [],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webCancelTurn() {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
   const id = nextTurnRequestId++;
@@ -164,6 +205,12 @@ extern "C" {
     fn js_submit_message(input: &str) -> bool;
     #[wasm_bindgen(js_name = webLoadOlderHistory)]
     fn js_load_older_history(session_id: &str, cursor: &str) -> u32;
+    #[wasm_bindgen(js_name = webWorkspaceChanges)]
+    fn js_workspace_changes() -> u32;
+    #[wasm_bindgen(js_name = webWorkspaceChangeDetail)]
+    fn js_workspace_change_detail(path: &str) -> u32;
+    #[wasm_bindgen(js_name = webSettings)]
+    fn js_settings() -> u32;
     #[wasm_bindgen(js_name = webCancelTurn)]
     fn js_cancel_turn() -> u32;
     #[wasm_bindgen(js_name = webResolvePrompt)]
@@ -509,6 +556,108 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.workspace_changes_request_id => {
+            state.workspace_changes_request_id = 0;
+            match result {
+                Ok(value) => match parse_workspace_changes(&value) {
+                    Ok(files) => {
+                        state.diff.files = files
+                            .iter()
+                            .map(|file| DiffFile {
+                                path: file.path.clone(),
+                                status: file.status.clone(),
+                                lines: Vec::new(),
+                            })
+                            .collect();
+                        state.diff.selected = 0;
+                        if let Some(first) = files.first() {
+                            let path = first.path.clone();
+                            state.status = format!("Workspace changes: {} file(s)", files.len());
+                            crate::request_change_detail(state, &path);
+                        } else {
+                            state.status = "No workspace changes".to_string();
+                        }
+                    }
+                    Err(error) => {
+                        state.status = "Workspace changes unavailable".to_string();
+                        state.workspace_summary =
+                            format!("Workspace changes unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.status = "Workspace changes unavailable".to_string();
+                    state.workspace_summary =
+                        format!("Workspace changes unavailable: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.change_detail_request_id => {
+            state.change_detail_request_id = 0;
+            let path = std::mem::take(&mut state.change_detail_path);
+            match result {
+                Ok(value) => match parse_workspace_change_detail(&value) {
+                    Ok(detail) => {
+                        if let Some(file) =
+                            state.diff.files.iter_mut().find(|file| file.path == path)
+                        {
+                            file.lines = detail
+                                .lines
+                                .iter()
+                                .map(|line| DiffLine {
+                                    kind: match line.kind.as_str() {
+                                        "added" => DiffKind::Added,
+                                        "removed" => DiffKind::Removed,
+                                        _ => DiffKind::Context,
+                                    },
+                                    text: line.text.clone(),
+                                })
+                                .collect();
+                            if !detail.source.is_empty() {
+                                file.status = detail.source;
+                            }
+                        }
+                        state.status = format!("Diff loaded for {path}");
+                    }
+                    Err(error) => {
+                        state.status = "Change detail unavailable".to_string();
+                        state.workspace_summary = format!("Change detail unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.status = "Change detail unavailable".to_string();
+                    state.workspace_summary =
+                        format!("Change detail unavailable: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.settings_request_id => {
+            state.settings_request_id = 0;
+            match result {
+                Ok(value) => match parse_settings_summary(&value) {
+                    Ok(summary) => {
+                        if !summary.default_model.is_empty() {
+                            state.settings.model = summary.default_model;
+                        }
+                        if !summary.approval_mode.is_empty() {
+                            state.settings.approval_mode = summary.approval_mode;
+                        }
+                        if !summary.theme.is_empty() {
+                            state.settings.theme = summary.theme;
+                        }
+                        state.settings.loaded_from_service = true;
+                        state.status = "Settings loaded from service".to_string();
+                    }
+                    Err(error) => {
+                        state.status = "Settings unavailable".to_string();
+                        state.workspace_summary = format!("Settings unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.status = "Settings unavailable".to_string();
+                    state.workspace_summary = format!("Settings unavailable: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { result: Err(error), .. } => {
             state.workspace_summary = format!("Service data unavailable: {}", error.message);
         }
@@ -533,6 +682,10 @@ pub fn start(handle: AppHandle<UiState>) {
         state.history_has_older = false;
         state.history_loading = false;
         state.history_request_id = 0;
+        state.workspace_changes_request_id = 0;
+        state.change_detail_request_id = 0;
+        state.change_detail_path.clear();
+        state.settings_request_id = 0;
     });
 
     let client = Arc::new(Mutex::new(WebClient::new()));
@@ -599,6 +752,18 @@ pub fn resolve_prompt(
 
 pub fn load_older_history(session_id: &str, cursor: &str) -> u64 {
     js_load_older_history(session_id, cursor) as u64
+}
+
+pub fn workspace_changes() -> u64 {
+    js_workspace_changes() as u64
+}
+
+pub fn workspace_change_detail(path: &str) -> u64 {
+    js_workspace_change_detail(path) as u64
+}
+
+pub fn settings() -> u64 {
+    js_settings() as u64
 }
 
 pub fn cancel_session() -> u64 {

@@ -137,6 +137,7 @@ pub struct SettingsState {
     pub approval_mode: String,
     pub theme: String,
     pub saved_revision: i64,
+    pub loaded_from_service: bool,
 }
 
 impl Default for SettingsState {
@@ -146,6 +147,7 @@ impl Default for SettingsState {
             approval_mode: "workspace-write".into(),
             theme: "system".into(),
             saved_revision: 0,
+            loaded_from_service: false,
         }
     }
 }
@@ -273,6 +275,10 @@ pub struct UiState {
     pub history_has_older: bool,
     pub history_loading: bool,
     pub history_request_id: u64,
+    pub workspace_changes_request_id: u64,
+    pub change_detail_request_id: u64,
+    pub change_detail_path: String,
+    pub settings_request_id: u64,
     pub surface: Surface,
     pub diff: DiffState,
     pub terminal: TerminalState,
@@ -301,6 +307,10 @@ impl Default for UiState {
             history_has_older: false,
             history_loading: false,
             history_request_id: 0,
+            workspace_changes_request_id: 0,
+            change_detail_request_id: 0,
+            change_detail_path: String::new(),
+            settings_request_id: 0,
             surface: Surface::Chat,
             diff: DiffState::default(),
             terminal: TerminalState::default(),
@@ -375,6 +385,42 @@ fn approve(state: &mut UiState, decision: Decision, tx: &mut Tx) {
         };
         tx.scroll_to_bottom("messages");
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn request_workspace_changes(state: &mut UiState) {
+    let request_id = web_bridge::workspace_changes();
+    if request_id == 0 {
+        state.status = "Workspace changes not requested: Web service target unavailable".into();
+        return;
+    }
+    state.workspace_changes_request_id = request_id;
+    state.change_detail_request_id = 0;
+    state.change_detail_path.clear();
+    state.status = "Loading workspace changes".into();
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn request_change_detail(state: &mut UiState, path: &str) {
+    let request_id = web_bridge::workspace_change_detail(path);
+    if request_id == 0 {
+        state.status = "Change detail not requested: Web service target unavailable".into();
+        return;
+    }
+    state.change_detail_request_id = request_id;
+    state.change_detail_path = path.to_string();
+    state.status = format!("Loading diff for {path}");
+}
+
+#[cfg(target_arch = "wasm32")]
+fn request_settings(state: &mut UiState) {
+    let request_id = web_bridge::settings();
+    if request_id == 0 {
+        state.status = "Settings not requested: Web service target unavailable".into();
+        return;
+    }
+    state.settings_request_id = request_id;
+    state.status = "Loading settings".into();
 }
 
 fn load_older_history(state: &mut UiState, tx: &mut Tx) {
@@ -487,6 +533,12 @@ fn nav_button(key: &str, label: &str, active: bool, surface: Surface, t: tok::Th
         .child(text(label).font(type_::LABEL).color(t.text))
         .on_press(move |s: &mut UiState, _tx: &mut Tx| {
             s.surface = surface;
+            #[cfg(target_arch = "wasm32")]
+            match surface {
+                Surface::Diff => request_workspace_changes(s),
+                Surface::Settings => request_settings(s),
+                _ => {}
+            }
         })
 }
 
@@ -621,6 +673,11 @@ fn diff_view(state: &UiState, t: tok::Theme) -> El {
                 .on_press(move |s: &mut UiState, _tx: &mut Tx| {
                     if target < s.diff.files.len() {
                         s.diff.selected = target;
+                        #[cfg(target_arch = "wasm32")]
+                        if !matches!(s.service, ServiceConnection::Local) {
+                            let path = s.diff.files[target].path.clone();
+                            request_change_detail(s, &path);
+                        }
                     }
                 }),
         );
@@ -650,6 +707,13 @@ fn diff_view(state: &UiState, t: tok::Theme) -> El {
                     .color(color),
             );
         }
+    } else {
+        body = body.child(
+            text("No workspace changes")
+                .key("diff-empty")
+                .font(type_::BODY)
+                .color(t.text_secondary),
+        );
     }
     col()
         .key("diff-surface")
@@ -762,6 +826,19 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                 .color(t.text),
         )
         .child(
+            text(format!(
+                "Source: {}",
+                if state.settings.loaded_from_service {
+                    "service"
+                } else {
+                    "local"
+                }
+            ))
+            .key("settings-source")
+            .font(type_::LABEL)
+            .color(t.text_secondary),
+        )
+        .child(
             row()
                 .w_full()
                 .gap(8.0)
@@ -782,6 +859,7 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                                 _ => "deepseek-flash".into(),
                             };
                             s.settings.saved_revision += 1;
+                            s.settings.loaded_from_service = false;
                             s.status = "Settings draft updated".into();
                         }),
                 )
@@ -803,6 +881,7 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                                 _ => "read-only".into(),
                             };
                             s.settings.saved_revision += 1;
+                            s.settings.loaded_from_service = false;
                             s.status = "Settings draft updated".into();
                         }),
                 )
@@ -824,6 +903,7 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                                 _ => "system".into(),
                             };
                             s.settings.saved_revision += 1;
+                            s.settings.loaded_from_service = false;
                             s.status = "Settings draft updated".into();
                         }),
                 ),

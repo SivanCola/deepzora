@@ -1235,6 +1235,173 @@ def main() -> int:
                 "providerRequests": failure_provider_requests[:6],
             }
 
+            def mirror_button_visible(label):
+                try:
+                    page.wait_for_function(
+                        "(label) => [...document.querySelectorAll('button')].some(e => e.innerText.trim() === label)",
+                        arg=label,
+                        timeout=30000,
+                    )
+                    return True
+                except Exception:
+                    return False
+
+            def received_replies_now():
+                return [
+                    frame
+                    for frame in parse_frames(
+                        [entry for entry in ws_frames if entry.get("direction") == "received"]
+                    )
+                    if isinstance(frame, dict)
+                    and isinstance(frame.get("value"), dict)
+                    and frame.get("id") not in (None, 0)
+                ]
+
+            expected_tab = session_resolves[0]["args"][0] if session_resolves else ""
+            diff_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "WorkspaceChanges"]
+            )
+            detail_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "WorkspaceChangeDetail"]
+            )
+            diff_button_box = page.get_by_role("button", name="Diff").bounding_box()
+            diff_clicked = False
+            diff_files_visible = False
+            diff_detail_loaded = False
+            if diff_button_box:
+                page.mouse.click(
+                    diff_button_box["x"] + diff_button_box["width"] / 2,
+                    diff_button_box["y"] + diff_button_box["height"] / 2,
+                )
+                diff_clicked = True
+                diff_files_visible = (
+                    mirror_button_visible("rust-approval.txt")
+                    and mirror_button_visible("session-one.txt")
+                )
+                file_button_box = page.get_by_role("button", name="rust-approval.txt").bounding_box()
+                if file_button_box:
+                    page.mouse.click(
+                        file_button_box["x"] + file_button_box["width"] / 2,
+                        file_button_box["y"] + file_button_box["height"] / 2,
+                    )
+                    try:
+                        wait_text(page, "+APPROVED_WRITE", timeout=30000)
+                        diff_detail_loaded = True
+                    except Exception:
+                        diff_detail_loaded = False
+            body_after_diff = page.locator("body").inner_text()
+            workspace_changes_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "WorkspaceChanges"
+            ][diff_requests_before:]
+            detail_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "WorkspaceChangeDetail"
+            ][detail_requests_before:]
+            workspace_changes_replies = [
+                frame for frame in received_replies_now()
+                if isinstance(frame["value"].get("files"), list)
+                and any(
+                    isinstance(file, dict) and file.get("path") == "rust-approval.txt"
+                    for file in frame["value"]["files"]
+                )
+            ]
+            detail_replies = [
+                frame for frame in received_replies_now()
+                if isinstance(frame["value"].get("diff"), str)
+                and "APPROVED_WRITE" in frame["value"]["diff"]
+            ]
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "diff.png"))
+            latest_change_paths = set()
+            if workspace_changes_replies:
+                latest_change_paths = {
+                    file.get("path")
+                    for file in workspace_changes_replies[-1]["value"]["files"]
+                    if isinstance(file, dict)
+                }
+            checks["real_workspace_diff_loaded_from_service"] = (
+                diff_clicked
+                and diff_files_visible
+                and diff_detail_loaded
+                and "+APPROVED_WRITE" in body_after_diff
+                and "docs/summary.md" not in body_after_diff
+                and any(
+                    isinstance(frame.get("args"), list) and frame["args"] == [expected_tab]
+                    for frame in workspace_changes_requests
+                )
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == [expected_tab, "rust-approval.txt"]
+                    for frame in detail_requests
+                )
+                and bool(workspace_changes_replies)
+                and {"rust-approval.txt", "session-one.txt", "session-two.txt"} <= latest_change_paths
+                and bool(detail_replies)
+                and detail_replies[-1]["value"].get("source") == "session"
+            )
+            data["workspaceDiff"] = {
+                "clicked": diff_clicked,
+                "filesVisible": diff_files_visible,
+                "detailLoaded": diff_detail_loaded,
+                "approvedWriteVisible": "+APPROVED_WRITE" in body_after_diff,
+                "staticDemoHidden": "docs/summary.md" not in body_after_diff,
+                "changeRequests": workspace_changes_requests[:3],
+                "detailRequests": detail_requests[:4],
+                "filesReply": workspace_changes_replies[-1]["value"].get("files") if workspace_changes_replies else [],
+                "detailReply": {
+                    "source": detail_replies[-1]["value"].get("source") if detail_replies else None,
+                    "diffHasApprovedWrite": bool(detail_replies),
+                },
+            }
+
+            settings_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "Settings"]
+            )
+            settings_button_box = page.get_by_role("button", name="Settings").bounding_box()
+            settings_clicked = False
+            settings_loaded = False
+            if settings_button_box:
+                page.mouse.click(
+                    settings_button_box["x"] + settings_button_box["width"] / 2,
+                    settings_button_box["y"] + settings_button_box["height"] / 2,
+                )
+                settings_clicked = True
+                try:
+                    wait_text(page, "Settings loaded from service", timeout=30000)
+                    settings_loaded = True
+                except Exception:
+                    settings_loaded = False
+            body_after_settings = page.locator("body").inner_text()
+            settings_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "Settings"
+            ][settings_requests_before:]
+            settings_replies = [
+                frame for frame in received_replies_now()
+                if frame["value"].get("defaultModel") == "wp14/model"
+            ]
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "settings.png"))
+            checks["real_settings_loaded_from_service"] = (
+                settings_clicked
+                and settings_loaded
+                and "Model: wp14/model" in body_after_settings
+                and "Approval mode: workspace-write" in body_after_settings
+                and "Source: service" in body_after_settings
+                and any(frame.get("args") == [] for frame in settings_requests)
+                and bool(settings_replies)
+            )
+            data["settings"] = {
+                "clicked": settings_clicked,
+                "loaded": settings_loaded,
+                "modelVisible": "Model: wp14/model" in body_after_settings,
+                "approvalModeVisible": "Approval mode: workspace-write" in body_after_settings,
+                "sourceVisible": "Source: service" in body_after_settings,
+                "requests": settings_requests[:2],
+                "reply": {
+                    "defaultModel": settings_replies[-1]["value"].get("defaultModel") if settings_replies else None,
+                    "defaultToolApprovalMode": settings_replies[-1]["value"].get("defaultToolApprovalMode") if settings_replies else None,
+                },
+            }
+
             # A second page takes over the single command socket; reloading the
             # first page reconnects from its existing cookie + session key.
             page2 = context.new_page()

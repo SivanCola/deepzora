@@ -273,6 +273,165 @@ pub fn parse_session_history(value: &Value) -> Result<Vec<HistoryEntry>, String>
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorkspaceChangeFile {
+    pub path: String,
+    pub status: String,
+}
+
+/// Parse WorkspaceChanges files into path/status rows.
+pub fn parse_workspace_changes(value: &Value) -> Result<Vec<WorkspaceChangeFile>, String> {
+    let files = value
+        .get("files")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "workspace changes missing files".to_string())?;
+    let mut out = Vec::with_capacity(files.len());
+    for file in files {
+        let Some(path) = file
+            .get("path")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|path| !path.is_empty())
+        else {
+            continue;
+        };
+        let status = file
+            .get("gitStatus")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|status| !status.is_empty())
+            .map(str::to_string)
+            .or_else(|| {
+                let sources: Vec<&str> = file
+                    .get("sources")
+                    .and_then(Value::as_array)?
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::trim)
+                    .filter(|source| !source.is_empty())
+                    .collect();
+                if sources.is_empty() {
+                    None
+                } else {
+                    Some(sources.join(", "))
+                }
+            })
+            .unwrap_or_else(|| "changed".to_string());
+        out.push(WorkspaceChangeFile {
+            path: path.to_string(),
+            status,
+        });
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DiffLineEntry {
+    pub kind: String,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct WorkspaceChangeDetail {
+    pub lines: Vec<DiffLineEntry>,
+    pub source: String,
+    pub binary: bool,
+    pub truncated: bool,
+}
+
+/// Parse a WorkspaceChangeDetail unified diff into display rows.
+pub fn parse_workspace_change_detail(value: &Value) -> Result<WorkspaceChangeDetail, String> {
+    let binary = value
+        .get("binary")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let truncated = value
+        .get("truncated")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let source = value
+        .get("source")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .unwrap_or("")
+        .to_string();
+    let mut lines = Vec::new();
+    if truncated {
+        lines.push(DiffLineEntry {
+            kind: "context".to_string(),
+            text: "Diff truncated".to_string(),
+        });
+    } else if binary {
+        lines.push(DiffLineEntry {
+            kind: "context".to_string(),
+            text: "Binary file".to_string(),
+        });
+    } else if let Some(diff) = value.get("diff").and_then(Value::as_str) {
+        for raw in diff.lines() {
+            if raw.starts_with("diff --git ")
+                || raw.starts_with("index ")
+                || raw.starts_with("--- ")
+                || raw.starts_with("+++ ")
+                || raw.starts_with("new file mode")
+                || raw.starts_with("deleted file mode")
+                || raw.starts_with("similarity index")
+                || raw.starts_with("rename from")
+                || raw.starts_with("rename to")
+            {
+                continue;
+            }
+            let kind = if raw.starts_with('+') {
+                "added"
+            } else if raw.starts_with('-') {
+                "removed"
+            } else {
+                "context"
+            };
+            lines.push(DiffLineEntry {
+                kind: kind.to_string(),
+                text: raw.to_string(),
+            });
+        }
+    }
+    Ok(WorkspaceChangeDetail {
+        lines,
+        source,
+        binary,
+        truncated,
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SettingsSummary {
+    pub default_model: String,
+    pub approval_mode: String,
+    pub theme: String,
+}
+
+/// Project the real Settings panel payload into the shared settings state.
+pub fn parse_settings_summary(value: &Value) -> Result<SettingsSummary, String> {
+    let field = |name: &str| {
+        value
+            .get(name)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string()
+    };
+    let summary = SettingsSummary {
+        default_model: field("defaultModel"),
+        approval_mode: field("defaultToolApprovalMode"),
+        theme: field("desktopTheme"),
+    };
+    if summary.default_model.is_empty()
+        && summary.approval_mode.is_empty()
+        && summary.theme.is_empty()
+    {
+        return Err("settings response missing fields".to_string());
+    }
+    Ok(summary)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuntimeTarget {
     pub tab_id: String,
     pub session_id: String,
@@ -420,6 +579,59 @@ mod tests {
         .unwrap();
         assert_eq!(last.start_turn, 0);
         assert!(!last.has_older);
+    }
+
+    #[test]
+    fn parses_workspace_changes_detail_and_settings() {
+        let files = parse_workspace_changes(&json!({
+            "files": [
+                {"path": "rust-approval.txt", "sources": ["session"]},
+                {"path": "session-one.txt", "gitStatus": "??"},
+                {"path": " "}
+            ]
+        }))
+        .unwrap();
+        assert_eq!(
+            files,
+            vec![
+                WorkspaceChangeFile {
+                    path: "rust-approval.txt".to_string(),
+                    status: "session".to_string(),
+                },
+                WorkspaceChangeFile {
+                    path: "session-one.txt".to_string(),
+                    status: "??".to_string(),
+                },
+            ]
+        );
+        assert!(parse_workspace_changes(&json!({})).is_err());
+
+        let detail = parse_workspace_change_detail(&json!({
+            "diff": "diff --git a/x b/x\nnew file mode 100644\n--- /dev/null\n+++ b/x\n@@ -0,0 +1,2 @@\n+first\n+second\n",
+            "source": "session"
+        }))
+        .unwrap();
+        assert_eq!(detail.source, "session");
+        assert!(detail.lines.iter().any(|line| line.kind == "added" && line.text == "+first"));
+        assert!(detail.lines.iter().all(|line| !line.text.starts_with("+++")));
+        assert_eq!(
+            parse_workspace_change_detail(&json!({"binary": true}))
+                .unwrap()
+                .lines[0]
+                .text,
+            "Binary file"
+        );
+
+        let settings = parse_settings_summary(&json!({
+            "defaultModel": "wp14/model",
+            "defaultToolApprovalMode": "workspace-write",
+            "desktopTheme": "system"
+        }))
+        .unwrap();
+        assert_eq!(settings.default_model, "wp14/model");
+        assert_eq!(settings.approval_mode, "workspace-write");
+        assert_eq!(settings.theme, "system");
+        assert!(parse_settings_summary(&json!({})).is_err());
     }
 
     #[test]
