@@ -50,6 +50,11 @@
 - `internal/agent/task.go` 新增 `derivedToolRegistry(parent)`：`FilterRegistry`、`ReadOnlySubagentToolRegistryForDepthWithRuntime`、`FilterReadOnlyRegistry` 三个派生注册表在创建时继承父注册表的准入谓词，后续向子注册表添加的代理/工具同样受父实例的应用上限与预设过滤约束。
 - 回归测试：`TestDerivedSubagentRegistriesInheritParentAdmission`（`internal/agent/subagent_admission_test.go`）通过——父注册表只准入 `read_file` 时，派生注册表保留 `read_file`，添加 `bash` 被拒绝，`Admitted("write_file")` 为 false；`go test ./internal/agent -run 'TestDerivedSubagentRegistriesInheritParentAdmission|TestSubagent' -count=1` 通过。
 
+## 已完成：工具代理（use_capability）不得绕过准入
+
+- `internal/agent/usecapability.go`：解析 `mcp-tool:<server>/<tool>` 得到规范工具名后，先检查 `registry.Admitted(modelName)`；未准入时返回 `resolveUnavailable`（`capability unavailable: ... not admitted by this instance`），不再通过已连接宿主工具列表或延迟连接路径回退解析目标。
+- 回归测试：`TestCapabilityProxyRefusesUnadmittedMCPTool`（`internal/agent/usecapability_admission_test.go`）通过——注册表准入拒绝 `mcp__docs__search` 时，`use_capability` 调用 `mcp-tool:docs/search` 返回不可用且不设置可执行目标。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 应用可用能力上限仍需覆盖模块启用状态、插件授权、会话权限的组合；当前已落地工具准入维度的应用上限与预设取交。
