@@ -41,4 +41,25 @@ func TestHookShellResolutionUsesInjectedEnvironment(t *testing.T) {
 	if refused.SpawnErr == nil {
 		t.Fatalf("empty injected PATH should not fall back to host bash: %+v", refused)
 	}
+
+	toolDir := t.TempDir()
+	tool := "#!/bin/sh\nprintf 'EXEC:%s' \"$1\"\n"
+	if err := os.WriteFile(filepath.Join(toolDir, "instance-hook-tool"), []byte(tool), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	execSpawner := NewDefaultSpawner(RuntimeOptions{ProcessEnv: func() []string {
+		return []string{"PATH=" + toolDir}
+	}})
+	execResult := execSpawner(context.Background(), SpawnInput{
+		Mode: ExecutionExec, Command: "instance-hook-tool", Args: []string{"arg-one"}, Timeout: 5 * time.Second,
+	})
+	if execResult.SpawnErr != nil || execResult.ExitCode != 0 || strings.TrimSpace(execResult.Stdout) != "EXEC:arg-one" {
+		t.Fatalf("exec hook result = %+v, want injected tool output", execResult)
+	}
+	execEmpty := empty(context.Background(), SpawnInput{
+		Mode: ExecutionExec, Command: "instance-hook-tool", Args: []string{"arg-one"}, Timeout: 5 * time.Second,
+	})
+	if execEmpty.SpawnErr == nil {
+		t.Fatalf("empty injected PATH should not fall back to host exec PATH: %+v", execEmpty)
+	}
 }

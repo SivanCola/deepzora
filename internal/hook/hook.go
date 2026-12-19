@@ -1302,13 +1302,20 @@ func spawnExecCommand(ctx context.Context, command string, args []string, option
 			return cmd, nil
 		}
 		if resolvedShell, resolvedArgs, matched, err := windowsPOSIXShellArgvInvocationWith(command, args, func() (string, error) {
-			return resolveWindowsHookBash(options.BashPath)
+			return resolveWindowsHookBashWithEnv(options.BashPath, options.ProcessEnv)
 		}); matched {
 			if err != nil {
 				return nil, err
 			}
 			return proc.CommandContext(ctx, resolvedShell, resolvedArgs...), nil
 		}
+	}
+	if options.ProcessEnv != nil {
+		resolved, err := sandbox.LookPathWithEnv(command, options.ProcessEnv)
+		if err != nil {
+			return nil, fmt.Errorf("hook executable %q is not available in the instance environment", command)
+		}
+		command = resolved
 	}
 	return proc.CommandContext(ctx, command, args...), nil
 }

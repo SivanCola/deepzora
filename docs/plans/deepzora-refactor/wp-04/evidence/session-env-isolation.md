@@ -1236,6 +1236,21 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook ./internal/sand
 # compiled（仅编译，未在 Windows 运行）
 ```
 
+## 后续修复：hook exec 模式命令与 Windows 兼容分支使用实例环境
+
+`spawnExecCommand` 对 exec 模式裸命令此前直接 `proc.CommandContext`，`os/exec` 会按宿主 PATH 解析；Windows 的 POSIX-shell 兼容分支也调用全局 `resolveWindowsHookBash`。现实例 `ProcessEnv` 非 nil 时统一经 `sandbox.LookPathWithEnv`/`resolveWindowsHookBashWithEnv` 解析，空 PATH 失败关闭；扩展 `TestHookShellResolutionUsesInjectedEnvironment` 覆盖注入工具执行与空 PATH 拒绝。
+
+```sh
+go test ./internal/hook -count=1
+# ok github.com/SivanCola/deepzora/internal/hook 1.278s
+go test ./internal/hook ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/hook 0.862s
+# ok github.com/SivanCola/deepzora/internal/boot 130.921s
+# ok github.com/SivanCola/deepzora/engine 18.155s
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook
+# compiled（仅编译，未在 Windows 运行）
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
