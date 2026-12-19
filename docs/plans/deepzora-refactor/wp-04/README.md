@@ -766,6 +766,12 @@
 - 新增 `TestBoundaryErrorForInstancePolicyIgnoresOtherSources`（策略 A 被自身失败源阻塞、策略 B 不受影响、nil 仍阻塞）与 `TestStreamForModelBoundaryUsesInstanceSecretPolicy`（策略 A 在触达 provider 前被拒绝，策略 B 正常触达）。
 - 验证：`go test ./internal/secrets ./internal/provider ./internal/provider/openai ./internal/provider/anthropic ./internal/provider/responses ./internal/extension/providerext ./internal/team -count=1` 全部通过。
 
+## 空 words 项目程序不读取宿主缓存（2026-12-20）
+
+- `workspaceFilesNamedWithRoots` 先计算 `namedWords`，为空时直接返回，不再为了确定可写根调用 legacy `hostWritableDirs()`；同时移除未使用的 legacy `workspaceFilesNamed` 包装。
+- `NewProjectProgram`/`newSingleProgram` 的无 words 摘要路径不再触达进程 home 的缓存目录；带 words 的 legacy 包装与 `NewProjectProgramWithRoots` 行为保持不变。
+- 新增 `TestProjectProgramWithoutWordsHasNoFilesOrHostReads`（无 words 文件列表为空、显式空 roots 摘要一致）并通过 `go test ./internal/config -run 'TestProjectProgramWithoutWordsHasNoFilesOrHostReads|TestProjectProgramFilesUseInjectedHostCaches' -count=1`。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，尚未改为实例策略（failed source 阻塞判定已按实例策略过滤，见上）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

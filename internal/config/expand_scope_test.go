@@ -110,6 +110,18 @@ func TestWritableRootsUseInjectedHostHome(t *testing.T) {
 	}
 }
 
+func TestProjectProgramWithoutWordsHasNoFilesOrHostReads(t *testing.T) {
+	ws := t.TempDir()
+	program := NewProjectProgram(ProjectProgramShell, "shell", "shell", ws, ws, "decl", nil)
+	if len(program.Files) != 0 {
+		t.Fatalf("program without words files = %v, want none", program.Files)
+	}
+	withEmpty := NewProjectProgramWithRoots(ProjectProgramShell, "shell", "shell", ws, ws, "decl", []string{}, nil)
+	if program.Digest != withEmpty.Digest || len(withEmpty.Files) != 0 {
+		t.Fatalf("empty roots changed digest: %s vs %s", program.Digest, withEmpty.Digest)
+	}
+}
+
 func TestProjectProgramFilesUseInjectedHostCaches(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX cache root fixture")

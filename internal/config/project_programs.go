@@ -105,17 +105,17 @@ func (p ProjectProgram) currentDigest() string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-// workspaceFilesNamed lists the files words name that what runs in the
-// workspace could rewrite: any relative path, taken as the OS resolves it
+// workspaceFilesNamedWithRoots lists the files words name that what runs in
+// the workspace could rewrite: any relative path, taken as the OS resolves it
 // (a link, then ".."), and any absolute one in the workspace or a directory
 // the bash jail leaves writable. A path missing now is still listed, so
-// creating it later changes the digest.
-func workspaceFilesNamed(ws, base string, words []string) []string {
-	return workspaceFilesNamedWithRoots(ws, base, words, nil)
-}
-
+// creating it later changes the digest. Empty words never read host caches.
 func workspaceFilesNamedWithRoots(ws, base string, words []string, writableRoots []string) []string {
 	if ws == "" {
+		return nil
+	}
+	words = namedWords(words)
+	if len(words) == 0 {
 		return nil
 	}
 	if base == "" {
@@ -125,7 +125,7 @@ func workspaceFilesNamedWithRoots(ws, base string, words []string, writableRoots
 		writableRoots = append([]string{ws, os.TempDir()}, hostWritableDirs()...)
 	}
 	var out []string
-	for _, word := range namedWords(words) {
+	for _, word := range words {
 		path := word
 		if !filepath.IsAbs(path) {
 			path = base + string(filepath.Separator) + word
