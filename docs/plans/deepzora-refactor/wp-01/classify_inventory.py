@@ -57,7 +57,7 @@ RULES = [
     ("browser", re.compile(r"^Browser")),
     ("platform-adapter", re.compile(r"^(Pick|OpenLocalPath|OpenUserConfigPath|RestartApplication|ReportCrash|ReportDesktopWebViewReady|Platform|ConfirmAction|GetDesktopZoomFactor|SetDesktopZoomFactor|SaveWindowState|GetDesktopShellStatus|CheckUpdate|AbandonPendingUpdate|ApplyUpdateRequest|OpenDownloadPage|SaveLocalPathAs|RevealPath|SaveExport)")),
     ("coding", re.compile(r"(Git|Worktree|Terminal|Rewind|Checkpoint)")),
-    ("legacy-migration", re.compile(r"(RestoreGraphiteAppearance|Migrate|Legacy)")),
+    ("legacy-migration", re.compile(r"(Migrate|Legacy)")),
 ]
 
 TARGET = {

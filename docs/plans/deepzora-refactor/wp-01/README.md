@@ -30,14 +30,14 @@
 
 | proposed_scope | 全部条目 | 其中 command | proposed_target |
 | --- | ---: | ---: | --- |
-| general（通用能力） | 479 | 441 | engine / ui:shared |
+| general（通用能力） | 480 | 442 | engine / ui:shared |
 | platform-adapter（平台适配） | 93 | 33 | host:desktop、host:desktop-shell、host:release |
 | coding（预装编程模块） | 38 | 38 | module:coding |
 | team（官方模块） | 37 | 34 | module:team |
 | bot-channels（官方模块） | 12 | 11 | module:bot-channels |
 | scheduler（官方模块） | 9 | 7 | module:scheduler |
 | browser（官方模块） | 2 | 1 | module:browser |
-| legacy-migration（旧版迁移） | 1 | 1 | migration |
+| legacy-migration（旧版迁移） | 0 | 0 | migration |
 | **合计** | **671** | **566** | |
 
 归为 `platform-adapter` 的 93 条中：33 条 App 命令（更新器、窗口/缩放、文件对话框、外部打开、崩溃上报、壳状态），25 条 Electron 壳文件，32 条发布制品/CI 条目，11 条前端事件中的 1 条 updater 事件归入。
@@ -46,7 +46,7 @@
 
 - 命令先按源文件映射（如 `team_*.go` → team、`heartbeat.go` → scheduler、`terminal.go`/`workspace_changes.go` → coding、`updater_app.go` → platform-adapter），再按名称正则兜底；事件、持久化文件、壳文件、制品、CI 条目按类型与文件名映射。
 - `browser` 仅 1 条命令（`BrowserTeamAgentForTab`）和 `operations-v1.json`。内置浏览器的自动化执行、标签持久化主要在引擎工具与宿主适配层，不在桌面 `App` 方法清单中；WP-09 拆分模块时需要按工具注册与后台进程再盘一次，不能只看本 CSV。
-- `legacy-migration` 目前仅 `RestoreGraphiteAppearance` 1 条，说明旧版迁移入口大多不是桌面命令，而体现在持久化文件、更新器与启动恢复路径（见 `persistence` / `artifact` 行和场景 S8）。
+- 人工语义复核已把 `RestoreGraphiteAppearance` 从 `legacy-migration` 修正为 `general`/engine（`theme_app.go` 中它关闭主题包并恢复 Graphite 基线，由 `theme_experience_test.go` 验证，不是旧迁移）。当前盘点无 `legacy-migration` 桌面命令；旧版迁移入口体现在持久化文件、更新器、启动恢复路径与 WP-12（见 `persistence` / `artifact` 行和场景 S8）。
 - `failure_behavior` 是按归属类别填入的策略建议（如模块未安装不注册工具/不启动服务、宿主能力缺失不静默回退），尚未逐条核对真实错误路径；`proposed_authorization` 只是粗粒度建议（engine-mediated / module-grant / host-native / one-shot-local），不等同于最终权限设计。
 - `proposed_owner` 是目标包/角色（engine、module:*、host:*、ui:shared、migration），未指定到人；CSV 保留了 `existing_owner`（盘点工具给出的调用边界）与同源测试文件名，供人工签字复核。
 
@@ -76,11 +76,12 @@ python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
 - 2026-12-20：新增 `desktop/command_boundaries_test.go`，覆盖缺失 tab/非法输入失败关闭的记忆、团队消息、任务目录、目标、工具恢复、MCP App、权限撤销、presented 文件、回退与凭据诊断等 30 条命令，自动测试引用 617→647/671，缺失 54→24。
 - 2026-12-20：扩展 `desktop/command_boundaries_test.go`，覆盖缺失会话的搜索/窗口/消息字段读取以及缺失 tab 时的剪贴板/粘贴/草稿图像命令拒绝，自动测试引用 647→656/671，缺失 24→15。
 - 2026-12-20：扩展 `desktop/command_boundaries_test.go`，覆盖未知群组/成员的 `ContinueTeamGroup`/`StopTeamGroup`/`StopTeamSeat` 拒绝，自动测试引用 656→659/671，缺失 15→12。
+- 2026-12-20：人工语义复核修正 `RestoreGraphiteAppearance` 归属：`legacy-migration` → `general`/engine（主题重置，非旧版迁移），`general` 479→480、`legacy-migration` 1→0；`review_state` 仍为 proposed。
 - 2026-12-20：新增 9 个壳文件同级测试（`zoom_factor_test.go`、`desktop_shell_status_test.go`、`external_opener_icon_test.go`、`host_endpoint_other_test.go`、`host_endpoint_windows_test.go`、`app_identity_windows_test.go`、`superseded_relaunch_test.go`、`system_quit_test.go`、`tray_common_test.go`），自动测试引用 659→671/671，缺失 12→0；Windows 桌面测试包 `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c ./desktop` 编译通过（未在 Windows 运行）。
 
 ## 尚未完成（进入验收前必须补齐）
 
-1. 人工复核 CSV 中全部 671 行的归属与失效策略（自动映射已为 671 行给出测试引用，其中符号/前端/制品/工作流/跨包引用需人工确认覆盖语义），并处理规则误分（尤其 browser、legacy-migration、platform-adapter 与新增官方插件中心命令的 engine/host 归属）。
+1. 人工复核 CSV 中全部 671 行的归属与失效策略（自动映射已为 671 行给出测试引用，其中符号/前端/制品/工作流/跨包引用需人工确认覆盖语义），并处理规则误分（尤其 browser、platform-adapter 与新增官方插件中心命令的 engine/host 归属；`legacy-migration` 误分已清空）。
 2. ~~核实正式版 0.0.16 与基线的实际差异~~（已完成：见上）。
 3. 维护跨面同任务对照：S1 现覆盖 CLI（预设近似 + 模块禁用）、ACP（14 项）、Web（10 项）与 Electron（13 项），摘要 SHA-256 一致 `92a32c0e…`；S2 覆盖 CLI 长会话恢复（9 项）、Web 默认 React 工作台翻页（15 项）与 Electron 桌面翻页（20 项，含应用重启）。后续 WP-11/13 的真实 Rust 桌面与候选安装包 UI 需重跑同样场景；S5–S7 仍为测试驱动的迁移/渠道/租约场景，未在真实 Electron UI 中演练。
 4. ~~补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单~~（已完成首版：[supplementary-inventory.md](supplementary-inventory.md)，含 10 条 Go 事件与 11 条前端订阅、按能力族汇总的 `host/*` 反向调用与 `desktop/hostEvent`、11 类后台任务、16 条持久化文件格式及更新检查/应用/恢复路径；仍按盘点复核要求随 WP-05/09/11/13 更新）。
