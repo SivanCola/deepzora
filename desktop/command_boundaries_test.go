@@ -1,6 +1,7 @@
 package service
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -143,6 +144,42 @@ func TestAttachmentCommandsRejectMissingTabBeforeTouchingClipboard(t *testing.T)
 	}
 	if err := app.ReleaseDraftImageForTab("missing-tab", "draft-1"); err == nil {
 		t.Fatal("ReleaseDraftImageForTab(missing) unexpectedly succeeded")
+	}
+}
+
+func TestNativePickerCommandsFailClosedWithoutShellHost(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	if path, err := app.PickExportFile("session.md", "text/markdown"); err != nil || path != "" {
+		t.Fatalf("PickExportFile without host = %q, %v; want empty path", path, err)
+	}
+	if dataURL, err := app.PickThemeBackground(); err == nil || dataURL != "" {
+		t.Fatalf("PickThemeBackground without host = %q, %v; want unavailable error", dataURL, err)
+	}
+}
+
+func TestRecordUIPerfDropsUnknownAndEmptySignals(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	oldVersion := version
+	version = "v1.0.0"
+	t.Cleanup(func() { version = oldVersion })
+	app := NewApp()
+	metricsDir := t.TempDir()
+	app.metrics.Store(newMetricsAggregator(metricsDir))
+	app.RecordUIPerf(map[string]string{
+		"ui_frame_p95":   "16ms",
+		"unknown_signal": "must-not-persist",
+		"ui_dom_nodes":   "",
+	})
+	counters := readCounters(filepath.Join(metricsDir, metricsPendingFile))
+	if buckets := counters["ui_frame_p95"]; len(buckets) != 1 || buckets["16ms"] != 1 {
+		t.Fatalf("ui_frame_p95 counters = %v, want one 16ms count", buckets)
+	}
+	if _, ok := counters["unknown_signal"]; ok {
+		t.Fatalf("unknown UI perf signal was persisted: %v", counters["unknown_signal"])
+	}
+	if _, ok := counters["ui_dom_nodes"]; ok {
+		t.Fatalf("empty UI perf bucket was persisted: %v", counters["ui_dom_nodes"])
 	}
 }
 
