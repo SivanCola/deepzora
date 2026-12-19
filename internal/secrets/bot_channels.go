@@ -33,6 +33,20 @@ func botChannelValues(entries []botChannelCredential) []Labeled {
 // policy (or the process-wide registry when policy is nil). Read committed
 // snapshots on every masking boundary so another app process's edits are
 // observed too.
+func botChannelSourceKey(dir string) string { return "bot-channels:" + dir }
+
+// RememberBotChannelValues seals newly accepted credentials before a temporary
+// file exists, under the same source namespace InstallBotChannelCredentials
+// watches so only instance policies protecting this directory include them.
+func RememberBotChannelValues(dir string, values []Labeled) {
+	registered.Lock()
+	defer registered.Unlock()
+	key := botChannelSourceKey(dir)
+	for _, value := range values {
+		holdOwned(value, key)
+	}
+}
+
 func InstallBotChannelCredentials(dir string, policy *Policy) func() {
 	if policy != nil {
 		policy.AddHostSecretPaths(dir)
@@ -44,7 +58,7 @@ func InstallBotChannelCredentials(dir string, policy *Policy) func() {
 	if botChannelWatches.refs == nil {
 		botChannelWatches.refs = map[string]int{}
 	}
-	key := "bot-channels:" + dir
+	key := botChannelSourceKey(dir)
 	if botChannelWatches.refs[dir] == 0 {
 		WatchValuesChecked(key, func() ([]Labeled, error) {
 			var values []Labeled

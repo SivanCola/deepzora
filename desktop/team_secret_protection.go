@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/config"
-	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
@@ -101,7 +100,7 @@ func (a *App) CheckTeamSecretStorage() TeamSecretStorageView {
 			}
 			return view
 		}
-		_ = secrets.Masker()
+		_ = a.secretMask()
 		if !verifiedTeamSlots(a.teamSecretSlots(), book) {
 			view.Status = "damaged"
 			return view
@@ -144,7 +143,7 @@ func verifiedTeamSlots(slots config.TeamSecretSlots, book teamroster.TeamSecretB
 func (a *App) restoreTeamSecrets(ctx context.Context) {
 	if b, err := desktopTeamStore().TeamSecrets(); err == nil && usesTeamProtection(b) {
 		_ = a.unlockTeamSecrets(ctx, false)
-		_ = secrets.Masker()
+		_ = a.secretMask()
 	}
 }
 

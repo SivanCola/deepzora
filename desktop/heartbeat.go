@@ -26,7 +26,6 @@ import (
 	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/permissionpreset"
-	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // ── Data model ──────────────────────────────────────────────────────────────
@@ -403,7 +402,7 @@ func (e *HeartbeatEngine) executeTaskOwned(t HeartbeatTask) HeartbeatTask {
 		tabMeta, err = e.app.openGlobalTabInactive(topicID)
 	}
 	if err != nil {
-		log.Printf("[heartbeat] OpenTab(%q): %s", t.Title, secrets.RedactError(err))
+		log.Printf("[heartbeat] OpenTab(%q): %s", t.Title, e.app.redactError(err))
 		t.LastRunAt = time.Now().UnixMilli()
 		return t
 	}

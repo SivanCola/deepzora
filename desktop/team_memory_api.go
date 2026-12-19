@@ -109,7 +109,7 @@ func (a *App) SaveTeamMemory(req SaveTeamMemoryRequest) (TeamMemoryResult, error
 					return teamroster.ErrInvalid
 				}
 				text := fact.Name + "\n" + fact.Description + "\n" + fact.Body
-				if secrets.RedactCredentials(text) != text || secrets.Masker().String(text) != text {
+				if secrets.RedactCredentials(text) != text || a.secretMask().String(text) != text {
 					return errors.New("credentials cannot be stored in Team memory")
 				}
 				saved, err := store.ApplyUserChange(ctx, req.RequestID, teamMutationDigest(req), memory.BatchChange{Memory: fact, ExpectedRevision: req.Fact.Revision, Remove: req.Archive})
@@ -119,7 +119,7 @@ func (a *App) SaveTeamMemory(req SaveTeamMemoryRequest) (TeamMemoryResult, error
 		})
 	}
 	if err != nil {
-		result.Reason, result.Message = teamMutationReason(err), secrets.RedactError(err)
+		result.Reason, result.Message = teamMutationReason(err), a.redactError(err)
 		if errors.Is(err, memory.ErrRequestReused) {
 			result.Reason = "request_reused"
 		}

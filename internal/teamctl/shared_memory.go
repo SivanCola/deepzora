@@ -33,7 +33,7 @@ func (d teamDirectory) RememberShared(ctx context.Context, input tool.TeamShared
 	if d.c.PlanMode() || tool.ExecutionCeiling(ctx) == control.ToolApprovalReadOnly || d.rt.currentTurn().ceiling == control.ToolApprovalReadOnly {
 		return "", tool.Refusal{Code: "team.memory_read_only", Message: "This work cannot change shared memory under its current execution restriction."}
 	}
-	if err := validateSharedMemoryRequest(input); err != nil {
+	if err := validateSharedMemoryRequest(ctx, input); err != nil {
 		return "", err
 	}
 	store, group, revision, err := svc.SharedMemoryTarget(caller, team.SharedTier(input.Tier), input.Group, true)
@@ -49,7 +49,7 @@ func (d teamDirectory) RememberShared(ctx context.Context, input tool.TeamShared
 	return d.approveSharedMemory(ctx, svc, caller, input, group, revision)
 }
 
-func validateSharedMemoryRequest(input tool.TeamSharedMemoryRequest) error {
+func validateSharedMemoryRequest(ctx context.Context, input tool.TeamSharedMemoryRequest) error {
 	if input.Operation != "save" && input.Operation != "archive" {
 		return tool.Refusal{Code: "team.invalid", Message: "operation must be save or archive"}
 	}
@@ -59,8 +59,9 @@ func validateSharedMemoryRequest(input tool.TeamSharedMemoryRequest) error {
 	if input.Operation == "save" && (strings.TrimSpace(input.Description) == "" || strings.TrimSpace(input.Body) == "") {
 		return tool.Refusal{Code: "team.invalid", Message: "A memory description and body are required."}
 	}
+	mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	for _, text := range []string{input.Name, input.Description, input.Body} {
-		if secrets.RedactCredentials(text) != text || secrets.Masker().String(text) != text {
+		if secrets.RedactCredentials(text) != text || mask.String(text) != text {
 			return tool.Refusal{Code: "team.credential", Message: "Credentials cannot be stored in shared memory."}
 		}
 	}

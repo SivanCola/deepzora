@@ -1043,7 +1043,7 @@ func (s *tabEventSink) Emit(e event.Event) {
 			persistMetricsEvent(app, m, tabID, e)
 		}
 	}
-	s.emitRuntimeEvent(eventChannel, toWireTabWithSubmission(e, tabID, s.runtimeEpochSnapshot(), s.submissionIDSnapshot(), turnStartedAt, s.sessionGenerationSnapshot()))
+	s.emitRuntimeEvent(eventChannel, toWireTabWithSubmissionAndMask(e, tabID, s.runtimeEpochSnapshot(), s.submissionIDSnapshot(), turnStartedAt, eventMaskFor(app), s.sessionGenerationSnapshot()))
 	if app != nil {
 		if status, update := topicActivityStatusFromEvent(e); update {
 			changed := app.setTabActivityStatus(tabID, status)
@@ -1469,9 +1469,13 @@ func (s *tabEventSink) telemetryTab() (*WorkspaceTab, string) {
 // wire event with tab
 
 func toWireTab(e event.Event, tabID string, runtimeEpoch ...string) wireEventTab {
+	return toWireTabWithMask(e, tabID, eventMaskFor(nil), runtimeEpoch...)
+}
+
+func toWireTabWithMask(e event.Event, tabID string, mask *secrets.Mask, runtimeEpoch ...string) wireEventTab {
 	w := eventwire.ToWire(e)
 	if w.Approval != nil {
-		w.Approval.TeamReview = teamReviewFields(e.Approval)
+		w.Approval.TeamReview = teamReviewFieldsWithMask(e.Approval, mask)
 	}
 	epoch := ""
 	if len(runtimeEpoch) > 0 {

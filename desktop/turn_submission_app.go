@@ -1,10 +1,11 @@
 package service
 
 import (
+	"errors"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/session"
-	"errors"
 	"strings"
 )
 
@@ -178,7 +179,11 @@ type correlatedWireEventTab struct {
 }
 
 func toWireTabWithSubmission(e event.Event, tabID, runtimeEpoch, submissionID string, turnStartedAt int64, sessionGeneration ...uint64) any {
-	wire := toWireTab(e, tabID, runtimeEpoch)
+	return toWireTabWithSubmissionAndMask(e, tabID, runtimeEpoch, submissionID, turnStartedAt, eventMaskFor(nil), sessionGeneration...)
+}
+
+func toWireTabWithSubmissionAndMask(e event.Event, tabID, runtimeEpoch, submissionID string, turnStartedAt int64, mask *secrets.Mask, sessionGeneration ...uint64) any {
+	wire := toWireTabWithMask(e, tabID, mask, runtimeEpoch)
 	if len(sessionGeneration) > 0 {
 		wire.SessionGeneration = sessionGeneration[0]
 	}

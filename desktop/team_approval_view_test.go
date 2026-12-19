@@ -2,6 +2,8 @@ package service
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -9,6 +11,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
@@ -51,6 +54,39 @@ func TestDesktopTeamReviewUsesMatchingPendingIdentityOnly(t *testing.T) {
 	}
 	if reads != 1 || w.Approval.TeamReview != nil || snapshot.Runtime.PendingEvents[0].Approval.TeamReview != nil {
 		t.Fatal("changed a shared projection or sampled more than once")
+	}
+}
+
+func TestDesktopTeamReviewUsesInstancePolicyMask(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "instance-a", "bot-channels")
+	dirB := filepath.Join(root, "instance-b", "bot-channels")
+	for _, dir := range []string{dirA, dirB} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	own := secrets.Labeled{Label: "REVIEW_OWN", Value: "reviewownedsecretvalue"}
+	other := secrets.Labeled{Label: "REVIEW_OTHER", Value: "reviewothersecretvalue"}
+	t.Cleanup(func() { secrets.ForgetValues([]secrets.Labeled{own, other}) })
+	secrets.RememberBotChannelValues(dirA, []secrets.Labeled{own})
+	secrets.RememberBotChannelValues(dirB, []secrets.Labeled{other})
+	policy := secrets.NewPolicy(false, false, nil)
+	policy.AddHostSecretPaths(dirA)
+	mask := secrets.MaskerFor(policy)
+	raw, _ := json.Marshal(map[string]any{
+		"agent": "a-0000000000000001", "rosterRevision": 3,
+		"change": map[string]any{"operation": "save", "group": "g-0000000000000002", "description": own.Value, "body": other.Value},
+	})
+	a := event.Approval{Tool: control.TeamMemoryApprovalTool, Fresh: true, RawInput: raw}
+	fields := teamReviewFieldsWithMask(a, mask)
+	encoded, _ := json.Marshal(fields)
+	if strings.Contains(string(encoded), own.Value) || !strings.Contains(string(encoded), "[secret:REVIEW_OWN]") || !strings.Contains(string(encoded), other.Value) {
+		t.Fatalf("review fields = %s", encoded)
+	}
+	wire := toWireTabWithMask(event.Event{Kind: event.ApprovalRequest, Approval: a}, "team", mask)
+	if wire.Approval == nil || !slices.Equal(wire.Approval.TeamReview, fields) {
+		t.Fatalf("wire review = %+v", wire.Approval)
 	}
 }
 

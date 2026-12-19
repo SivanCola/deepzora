@@ -81,7 +81,7 @@ func (r *teamMemoryReviews) loop() {
 			r.mu.Unlock()
 			if job != nil {
 				if err := r.run(job.ref); err != nil && r.ctx.Err() == nil {
-					slog.Warn("desktop: Team memory review", "agent", job.ref.Agent, "group", job.ref.Group, "err", secrets.RedactError(err))
+					slog.Warn("desktop: Team memory review", "agent", job.ref.Agent, "group", job.ref.Group, "err", r.app.redactError(err))
 				}
 			}
 		}
@@ -176,6 +176,7 @@ func (r *teamMemoryReviews) run(ref team.SeatRef) error {
 }
 
 func (r *teamMemoryReviews) reviewWithWriter(ctx context.Context, svc *team.Service, roster teamroster.Roster, member teamroster.Agent, ref team.SeatRef) error {
+	ctx = secrets.WithPolicy(ctx, r.app.secretMaskPolicy())
 	state, err := loadTeamReviewState(roster.Prefs.MemoryReviewStartedAt)
 	if err != nil {
 		return err
@@ -229,7 +230,7 @@ func (r *teamMemoryReviews) reviewWithWriter(ctx context.Context, svc *team.Serv
 	status := TeamMemoryReviewStatus{AgentID: ref.Agent, GroupID: ref.Group, At: time.Now().UTC(), Outcome: "applied", Added: report.Added, Edited: report.Edited, Archived: report.Removed}
 	if err != nil {
 		status.Outcome = "failed"
-		status.Error = secrets.RedactError(err)
+		status.Error = r.app.redactError(err)
 	}
 	state.Status = append(state.Status, status)
 	if err != nil {

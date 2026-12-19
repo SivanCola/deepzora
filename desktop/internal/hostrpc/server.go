@@ -39,6 +39,9 @@ type ServerConfig struct {
 	Hooks      Hooks
 	Identity   Identity
 	Generation string
+	// Policy scopes event/result/error masking to this desktop instance's
+	// credential namespaces. Nil keeps the legacy process-wide masker.
+	Policy *secrets.Policy
 }
 
 // Event is the params object of a desktop/event notification.
@@ -100,7 +103,7 @@ func (s *Server) Serve(ctx context.Context) error {
 // Emit writes one desktop/event notification. Sequence numbers are assigned
 // and written under one lock, so the wire order equals the call order.
 func (s *Server) Emit(name string, args ...any) {
-	args = secrets.Project(args)
+	args = secrets.ProjectWithMask(args, secrets.MaskerFor(s.cfg.Policy))
 	if args == nil {
 		args = []any{}
 	}
@@ -282,6 +285,7 @@ func (s *Server) invoke(ctx context.Context, raw json.RawMessage) (any, error) {
 	if err := decodeParams(raw, &p); err != nil {
 		return nil, err
 	}
+	ctx = secrets.WithPolicy(ctx, s.cfg.Policy)
 	if s.cfg.Invoke != nil {
 		return s.cfg.Invoke(ctx, p.Method, p.Args)
 	}
@@ -291,28 +295,33 @@ func (s *Server) invoke(ctx context.Context, raw json.RawMessage) (any, error) {
 // InvokeProjected applies the same secret projection and structured errors to
 // every host transport, including the local Web workspace.
 func (r *Registry) InvokeProjected(ctx context.Context, method string, args []json.RawMessage) (any, error) {
+	policy := secrets.PolicyFromContext(ctx)
 	result, err := r.Invoke(ctx, method, args)
 	if err == nil {
-		return secrets.Project(result), nil
+		return secrets.ProjectWithMask(result, secrets.MaskerFor(policy)), nil
 	}
 	data := map[string]any{"method": method}
 	var detailed interface{ RPCErrorData() map[string]any }
 	if errors.As(err, &detailed) {
 		maps.Copy(data, detailed.RPCErrorData())
 	}
+	// Read the mask after invocation: a command may have sealed new values.
+	mask := secrets.MaskerFor(policy)
+	projected := secrets.ProjectWithMask(data, mask)
+	message := secrets.RedactErrorFor(policy, err)
 	var unknown *UnknownMethodError
 	var invalid *InvalidArgsError
 	var panicked *PanicError
 	switch {
 	case errors.As(err, &unknown):
-		return nil, &rpcwire.RPCError{Code: rpcwire.ErrMethodNotFound, Message: secrets.RedactError(err), Data: secrets.Project(data)}
+		return nil, &rpcwire.RPCError{Code: rpcwire.ErrMethodNotFound, Message: message, Data: projected}
 	case errors.As(err, &invalid):
-		return nil, &rpcwire.RPCError{Code: rpcwire.ErrInvalidParams, Message: secrets.RedactError(err), Data: secrets.Project(data)}
+		return nil, &rpcwire.RPCError{Code: rpcwire.ErrInvalidParams, Message: message, Data: projected}
 	case errors.As(err, &panicked):
-		slog.Error("desktop host: bound method panicked", "method", method, "panic", secrets.Masker().String(fmt.Sprint(panicked.Value)), "stack", secrets.Masker().String(string(panicked.Stack)))
-		return nil, &rpcwire.RPCError{Code: rpcwire.ErrInternal, Message: secrets.RedactError(err), Data: secrets.Project(data)}
+		slog.Error("desktop host: bound method panicked", "method", method, "panic", mask.String(fmt.Sprint(panicked.Value)), "stack", mask.String(string(panicked.Stack)))
+		return nil, &rpcwire.RPCError{Code: rpcwire.ErrInternal, Message: message, Data: projected}
 	}
-	return nil, &rpcwire.RPCError{Code: CodeBusiness, Message: secrets.RedactError(err), Data: secrets.Project(data)}
+	return nil, &rpcwire.RPCError{Code: CodeBusiness, Message: message, Data: projected}
 }
 
 func decodeParams(raw json.RawMessage, into any) error {

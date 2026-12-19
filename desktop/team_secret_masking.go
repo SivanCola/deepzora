@@ -2,6 +2,7 @@ package service
 
 import (
 	"path/filepath"
+	"sync"
 
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/secrets"
@@ -32,6 +33,49 @@ func desktopSecretPolicy(cfg *config.Config) *secrets.Policy {
 	return policy
 }
 
+// desktopInstanceMaskPolicy scopes value masking to this desktop instance's
+// host-owned credential namespaces. Process subprocess flags are irrelevant to
+// masking, so this works before any config file is loaded.
+func desktopInstanceMaskPolicy() *secrets.Policy {
+	policy := secrets.NewPolicy(false, false, nil)
+	policy.AddHostSecretPaths(desktopInstanceHostSecretPaths()...)
+	return policy
+}
+
+type appSecretMask struct {
+	once   sync.Once
+	policy *secrets.Policy
+}
+
+func (m *appSecretMask) get() *secrets.Policy {
+	m.once.Do(func() { m.policy = desktopInstanceMaskPolicy() })
+	return m.policy
+}
+
+func (a *App) secretMaskPolicy() *secrets.Policy {
+	if a == nil {
+		return desktopInstanceMaskPolicy()
+	}
+	return a.secretMaskState.get()
+}
+
+func (a *App) secretMask() *secrets.Mask {
+	return secrets.MaskerFor(a.secretMaskPolicy())
+}
+
+// eventMaskFor keeps legacy unit fixtures that construct no App on the
+// process-wide mask while production events use the desktop instance policy.
+func eventMaskFor(app *App) *secrets.Mask {
+	if app == nil {
+		return secrets.Masker()
+	}
+	return app.secretMask()
+}
+
+func (a *App) redactError(err error) string {
+	return secrets.RedactErrorFor(a.secretMaskPolicy(), err)
+}
+
 func (a *App) ensureTeamSecretMasking() {
 	a.teamState.mu.Lock()
 	defer a.teamState.mu.Unlock()
@@ -43,7 +87,7 @@ func (a *App) ensureTeamSecretMasking() {
 	releaseTeam := team.InstallSecretValues(store, slots)
 	releaseBots := a.botStore().InstallSecretValues()
 	a.teamState.releaseMasking = func() { releaseTeam(); releaseBots() }
-	_ = secrets.Masker()
+	_ = a.secretMask()
 }
 func (a *App) releaseTeamSecretMasking() {
 	a.teamState.mu.Lock()

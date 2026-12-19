@@ -69,7 +69,7 @@ func ReviewMemory(ctx context.Context, store memory.Store, lines []ReviewLine, a
 	if err != nil {
 		return ReviewReport{}, err
 	}
-	if err := validateReviewChanges(changes, facts); err != nil {
+	if err := validateReviewChanges(changes, facts, secrets.MaskerFor(secrets.PolicyFromContext(ctx))); err != nil {
 		return ReviewReport{}, err
 	}
 	if len(changes) > reviewMaxChanges {
@@ -165,9 +165,9 @@ func reviewPrompt(facts []memory.Memory, lines []ReviewLine) string {
 	return held.String() + heading + strings.Join(said, "\n")
 }
 
-func validateReviewChanges(changes []reviewChange, facts []memory.Memory) error {
+func validateReviewChanges(changes []reviewChange, facts []memory.Memory, mask *secrets.Mask) error {
 	for _, ch := range changes {
-		if secrets.RedactCredentials(ch.Body) != ch.Body || secrets.RedactCredentials(ch.Description) != ch.Description || secrets.Masker().String(ch.Body) != ch.Body || secrets.Masker().String(ch.Description) != ch.Description {
+		if secrets.RedactCredentials(ch.Body) != ch.Body || secrets.RedactCredentials(ch.Description) != ch.Description || mask.String(ch.Body) != ch.Body || mask.String(ch.Description) != ch.Description {
 			return ErrReviewReply
 		}
 		switch ch.Op {

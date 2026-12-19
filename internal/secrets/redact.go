@@ -210,6 +210,16 @@ func RedactError(err error) string {
 	return Masker().String(RedactCredentials(err.Error()))
 }
 
+// RedactErrorFor returns an error string safe for one instance's external
+// boundary, masking only values owned by that policy's namespaces (plus the
+// process-global RememberValues compatibility entries).
+func RedactErrorFor(policy *Policy, err error) string {
+	if err == nil {
+		return ""
+	}
+	return MaskerFor(policy).String(RedactCredentials(err.Error()))
+}
+
 func redactKeyValues(s string) string {
 	var out strings.Builder
 	last := 0

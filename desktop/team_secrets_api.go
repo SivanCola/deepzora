@@ -160,7 +160,7 @@ func (a *App) SaveTeamSecret(req SaveTeamSecretRequest) (TeamSecretResult, error
 				})
 				if err == nil {
 					secrets.ForgetValues(forgotten)
-					_ = secrets.Masker()
+					_ = a.secretMask()
 				}
 				// Re-read under the same lock even after an uncertain write error;
 				// deleting the returned slot blindly could destroy a committed value.

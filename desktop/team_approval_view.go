@@ -17,6 +17,10 @@ import (
 // omit its arguments. Only enrich a matching, still pending human decision.
 // Copy the shared projection nodes before attaching any desktop-only data.
 func attachTeamReviews(result *control.TranscriptFollowResponse, source func() control.Approvals) {
+	attachTeamReviewsWithMask(result, source, secrets.Masker())
+}
+
+func attachTeamReviewsWithMask(result *control.TranscriptFollowResponse, source func() control.Approvals, mask *secrets.Mask) {
 	var pending map[string]event.Approval
 	enrich := func(w *eventwire.Event) *eventwire.Event {
 		if w == nil || w.Approval == nil {
@@ -40,7 +44,7 @@ func attachTeamReviews(result *control.TranscriptFollowResponse, source func() c
 		if !ok || p.Tool != a.Tool || p.TurnID != a.TurnID || p.Generation != a.Generation || p.PermissionRevision != a.PermissionRevision || p.Subject != a.Subject {
 			return w
 		}
-		a.TeamReview = teamReviewFields(p)
+		a.TeamReview = teamReviewFieldsWithMask(p, mask)
 		copy := *w
 		copy.Approval = &a
 		return &copy
@@ -73,6 +77,10 @@ var teamReviewID = regexp.MustCompile(`^(?:[ag]-[0-9a-f]{16}|mem-[0-9a-f]{32})$`
 // Review the exact pending change, even after replay. The renderer receives
 // only the visible fields and has no way to modify the approved payload.
 func teamReviewFields(a event.Approval) []eventwire.TeamReviewField {
+	return teamReviewFieldsWithMask(a, secrets.Masker())
+}
+
+func teamReviewFieldsWithMask(a event.Approval, mask *secrets.Mask) []eventwire.TeamReviewField {
 	if !a.Fresh {
 		return nil
 	}
@@ -83,7 +91,7 @@ func teamReviewFields(a event.Approval) []eventwire.TeamReviewField {
 		if (key != "agent" && key != "scope" && key != "memoryID") || !teamReviewID.MatchString(value) {
 			value = secrets.RedactCredentials(value)
 		}
-		out = append(out, eventwire.TeamReviewField{Key: key, Value: secrets.Masker().String(value)})
+		out = append(out, eventwire.TeamReviewField{Key: key, Value: mask.String(value)})
 	}
 	switch a.Tool {
 	case control.TeamMemoryApprovalTool:

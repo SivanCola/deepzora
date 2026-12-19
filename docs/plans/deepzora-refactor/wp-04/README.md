@@ -801,9 +801,19 @@
 - `internal/teamroster` 群日志与 `internal/boot` 启动预热改用上下文/`MaskerFor`；`go test ./internal/event ./internal/jobs ./internal/extension/sidecar ./internal/plugin ./internal/teamroster ./engine -count=1`、`internal/agent`/`internal/session` 新增测试、`internal/control -run Transcript` 与 `internal/boot` 定向测试通过。
 - 仍存在：桌面宿主自身的全局 `secrets.Masker()` 调用（team/web/hostrpc/botchannels 等）与无归属 `RememberValues` 值仍共享，尚未按宿主实例策略化。
 
+## 桌面宿主遮罩与 Bot 落盘前登记按实例策略化（2026-12-20）
+
+- `secrets` 新增 `RememberBotChannelValues(dir, values)`（归属到 `bot-channels:<dir>` 源键）与 `RedactErrorFor(policy, err)`；`desktop/internal/botchannels.Store.Edit` 改为按渠道目录归属登记旧/新凭据，不再使用无归属 `RememberValues`。新增 `TestMaskerForPolicyScopesRememberedBotChannelValues` 验证仅对应目录策略脱敏、全局 `Masker()` 兼容包含、策略化错误脱敏不掩盖兄弟实例值。
+- 桌面 `App` 新增惰性实例遮罩策略/快照（`desktopInstanceMaskPolicy` 仅包含本机 Team 槽/密钥与 bot-channels 宿主路径）、`secretMask()` 与 `redactError()`；`ensureTeamSecretMasking`、团队密钥恢复/检查/变更、团队记忆校验、Team review、心跳与延迟重建日志均改用实例策略，不再调用全局 `secrets.Masker()`/`RedactError`。
+- `hostrpc.ServerConfig.Policy` 传入桌面实例策略：`Emit`、`InvokeProjected` 的结果/错误 data/错误消息/panic 日志全部使用 `ProjectWithMask`/`RedactErrorFor`/`MaskerFor`；`desktop/web_http.go` 的 Web 事件与命令上下文同样绑定实例策略；无 Policy 的旧测试夹具保留全局兼容。新增 `TestServerProjectionUsesConfiguredPolicy`（调用结果、业务错误、事件仅掩盖本实例值、保留兄弟实例值）。
+- 桌面事件与审批投影：`toWireTabWithMask`、`toWireTabWithSubmissionAndMask`、`teamReviewFieldsWithMask`、`attachTeamReviewsWithMask` 使用 App 实例 mask；`tabs.go`、`transcript_api.go` 生产路径传入实例 mask，旧无 mask 包装保留给兼容测试。新增 `TestDesktopTeamReviewUsesInstancePolicyMask` 并覆盖 `toWireTabWithMask`。
+- `internal/team.ReviewMemory` 与 `internal/teamctl.validateSharedMemoryRequest` 改为从上下文取实例策略；桌面 Team review 在 `reviewWithWriter` 绑定 `secrets.WithPolicy`。
+- 验证：`go build ./...`、`go test ./internal/secrets ./internal/team ./internal/teamctl ./desktop/internal/hostrpc ./desktop/internal/botchannels -count=1`、`go test ./desktop -run '(Team|Bot|Secret|Transcript|Wire|TabEvent|Review)' -count=1`（45.738s）全部通过。
+- 仍存在：进程级 `secrets.Masker()`/`registered` 快照与 held 值继续为 legacy 兼容包装与 CLI 宿主保留；部分非实例化边界（扩展 sidecar 日志、`internal/cli/review.go`、`internal/team/secrets.go` 预热等）仍使用全局 `RedactError`/`Masker`；桌面 `App` 策略按单机 home 环境构造并缓存，跨 home 同进程实例仍需后续实例化。
+
 ## 尚未完成（WP-04 验收前）
 
-1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，尚未改为实例策略（failed source 阻塞判定已按实例策略过滤，见上）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
+1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给 legacy 包装与 CLI/非宿主入口（桌面与引擎生产路径已改用 `MaskerFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
 2. `HostWritableDirs()` legacy 入口与公共 `NewProjectProgram`/`workspaceFilesNamed` 包装仍按进程 home；`Config.writableRoots` 与 `Config.newProjectProgram`（providers/browser/LSP 程序摘要）、builtin 的 `confine.sensitiveReadPath`/`protected_dirs_darwin` 与 sandbox `Spec` 宿主缓存目录已注入实例 home（见上），注入缓存目录已纳入首次路径钉扎（`injectedHostWritePins` 进程内只增不删）。
 3. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
 4. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。

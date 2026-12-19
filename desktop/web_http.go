@@ -6,7 +6,6 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io/fs"
 	"net/http"
 	"strings"
@@ -32,6 +31,7 @@ type localWeb struct {
 	// alone only reaches read-only media routes. The command socket also needs
 	// the key, which the page keeps in origin-scoped storage.
 	session, socketKey string
+	policy             *secrets.Policy
 	mu                 sync.Mutex
 	client             *webClient
 }
@@ -92,7 +92,7 @@ func newLocalWeb(service *Service, assets fs.FS, host, token string) (*localWeb,
 	if err != nil {
 		return nil, err
 	}
-	return &localWeb{app: service.app, service: service, contract: contract, assets: http.FileServerFS(assets), files: assets, index: index, host: host, token: token, session: session, socketKey: socketKey}, nil
+	return &localWeb{app: service.app, service: service, contract: contract, assets: http.FileServerFS(assets), files: assets, index: index, host: host, token: token, session: session, socketKey: socketKey, policy: service.app.secretMaskPolicy()}, nil
 }
 
 func (s *localWeb) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -189,7 +189,7 @@ func (s *localWeb) emit(_ context.Context, name string, args ...any) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.client != nil {
-		s.client.send(map[string]any{"event": name, "args": secrets.Project(args)})
+		s.client.send(map[string]any{"event": name, "args": secrets.ProjectWithMask(args, secrets.MaskerFor(s.policy))})
 	}
 }
 
@@ -257,10 +257,11 @@ func (s *localWeb) socket(w http.ResponseWriter, r *http.Request) {
 			defer func() { <-admission }()
 			// The service owns execution. Closing/reloading the page never cancels
 			// an accepted submission or releases a session's writer lease.
-			value, err := s.service.Invoke(s.app.bootContext(), request.Method, request.Args)
+			ctx := secrets.WithPolicy(s.app.bootContext(), s.policy)
+			value, err := s.service.Invoke(ctx, request.Method, request.Args)
 			reply := map[string]any{"id": request.ID, "value": value}
 			if err != nil {
-				rpcErr := &rpcwire.RPCError{Code: -32000, Message: fmt.Sprint(err)}
+				rpcErr := &rpcwire.RPCError{Code: -32000, Message: secrets.RedactErrorFor(s.policy, err)}
 				_ = errors.As(err, &rpcErr)
 				reply["error"] = rpcErr
 			}

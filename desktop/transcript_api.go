@@ -81,10 +81,10 @@ func (a *App) TranscriptFollowForTab(tabID string, req transcript.FollowRequest)
 	defer cancel()
 	result, err := follow.TranscriptFollow(ctx, req)
 	if err == nil {
-		attachTeamReviews(&result, func() control.Approvals {
+		attachTeamReviewsWithMask(&result, func() control.Approvals {
 			_, ctrl := a.tabAndCtrlByID(tabID)
 			return ctrl
-		})
+		}, a.secretMask())
 	}
 	if !current() {
 		if result.Subscription != "" {

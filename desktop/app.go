@@ -122,6 +122,7 @@ type App struct {
 	sessionServices        map[string]*session.Service
 	projectSessionServices map[string]*session.Service
 	teamState              desktopTeamState
+	secretMaskState        appSecretMask
 	// skillWatch is the one skill-watch service this host shares across every
 	// controller build, so the host owns a single watcher helper process
 	// instead of one per rebuild. Created on first use; closed, never cleared, at shutdown.

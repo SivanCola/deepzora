@@ -196,6 +196,7 @@ func runHostRPC(app *App, stdin io.Reader, stdout io.Writer) int {
 		Hooks:      hostRPCHooks(appCtx, service, bridge, hostrpc.Resources{Origin: origin, Token: token}),
 		Identity:   hostIdentity(),
 		Generation: "g-" + generation,
+		Policy:     app.secretMaskPolicy(),
 	})
 	bridge.server = server
 	app.hostShell = bridge

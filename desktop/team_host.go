@@ -14,7 +14,6 @@ import (
 	"github.com/SivanCola/deepzora/desktop/internal/teamhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
-	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/session"
 	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"github.com/SivanCola/deepzora/internal/team"
@@ -182,22 +181,22 @@ func (a *App) startTeamHost() {
 		defer ticker.Stop()
 		for {
 			if err := h.Tick(ctx); err != nil && ctx.Err() == nil {
-				slog.Warn("desktop: team tick", "err", secrets.RedactError(err))
+				slog.Warn("desktop: team tick", "err", a.redactError(err))
 			}
 			if h.Ready() {
 				if changed, err := a.cleanupTeamSecretSlots(ctx); err != nil && ctx.Err() == nil {
-					slog.Warn("desktop: retired Team secret cleanup", "err", secrets.RedactError(err))
+					slog.Warn("desktop: retired Team secret cleanup", "err", a.redactError(err))
 				} else if changed {
 					a.emitTeamChanged()
 				}
 				if err := a.recoverTeamSecretCreations(ctx); err != nil && ctx.Err() == nil {
-					slog.Warn("desktop: Team secret creation recovery", "err", secrets.RedactError(err))
+					slog.Warn("desktop: Team secret creation recovery", "err", a.redactError(err))
 				}
 				if err := a.tickTeamSchedules(ctx, time.Now()); err != nil && ctx.Err() == nil {
-					slog.Warn("desktop: Team schedule", "err", secrets.RedactError(err))
+					slog.Warn("desktop: Team schedule", "err", a.redactError(err))
 				}
 				if err := a.reconcileTeamPresets(ctx); err != nil && ctx.Err() == nil {
-					slog.Warn("desktop: apply team preset", "err", secrets.RedactError(err))
+					slog.Warn("desktop: apply team preset", "err", a.redactError(err))
 				}
 				a.notifyTeamInboxReady()
 			}

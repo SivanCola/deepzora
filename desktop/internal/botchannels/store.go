@@ -145,13 +145,13 @@ func (s Store) Edit(fn func([]Saved) ([]Saved, error)) error {
 	if err != nil {
 		return err
 	}
-	secrets.RememberValues(credentialValues(entries))
+	secrets.RememberBotChannelValues(s.Dir, credentialValues(entries))
 	entries, err = fn(entries)
 	if err != nil {
 		return err
 	}
 	// Mask both old and replacement credentials before a temporary file exists.
-	secrets.RememberValues(credentialValues(entries))
+	secrets.RememberBotChannelValues(s.Dir, credentialValues(entries))
 	b, err := json.MarshalIndent(entries, "", "  ")
 	if err != nil {
 		return err
