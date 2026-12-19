@@ -9,7 +9,7 @@
   - `ResolveAt(home, stateDir, cfg)` 从 `plugin-packages.json` 中 `source=plugincenter:` 的官方安装记录解析安装/启用状态；新 home 只预装启用 `coding`，可选模块默认未安装。
   - 依赖关系：`bots` 与团队共用成员身份，因此依赖 `team` 已安装且启用；仅安装 `bots` 不会启用消息渠道，安装计划通过 `official/team` 依赖补齐。普通定时任务 `scheduler` 独立于团队。
   - 配置只能收窄：[modules] 中 `false` 可禁用已安装模块，`true` 不能安装未安装模块，也不能重新启用被禁用插件；项目级 deepzora.toml 的 [modules] 被忽略（用户全局配置生效，合并时深拷贝避免 TOML 指针解码覆盖用户值）；`RenderTOML` 保留显式 [modules] 开关，项目增量渲染不输出该节。
-  - 旧用户升级识别：`team`（stateDir/team/roster.json）、`scheduler`（heartbeat-tasks.json）、`browser`（配置 `[browser] enabled=true` 或 stateDir/browser 目录）、`bots`（home/bot-channels/connections.json）自动保持可用，无需重新安装。
+  - 旧用户升级识别：`team`（stateDir/team/roster.json 的 `agents`/`groups` 非空）、`scheduler`（heartbeat-tasks.json 的 `tasks` 非空）、`browser`（配置 `[browser] enabled=true`、非空 `browser/operations-v1.json` 操作账本或持久浏览器 profile 文件）、`bots`（home/bot-channels/connections.json 非空连接）自动保持可用，无需重新安装；空数组/空对象占位文件不再触发模块安装。
   - 卸载墓碑：plugincenter 记录已卸载官方制品 ID（`plugin-center.lock.json` 的 `removed` 字段）；即使旧数据文件仍保留，也不会被旧用户识别逻辑重新启用。若 `plugin-center.lock.json` 或 `plugin-packages.json` 存在但不可读、解析失败或锁文件版本未知，旧用户自动迁移整体失败关闭（不会依据旧标记恢复任何可选模块；明确安装记录与预装 coding 不受影响），修复文件后恢复迁移。
 - 配置与提示词：`config.Config.Modules`、`ModulesConfig`、`GeneralSystemPrompt`、`UsesDefaultSystemPrompt()`；关闭编程且用户未定制提示词时使用通用 Agent 提示词，用户自定义提示词/预设不变。
 - `internal/boot` 运行时门禁：
@@ -29,7 +29,7 @@
 
 ## 验证结果（2026-12-18，macOS arm64）
 
-- `go test ./internal/modules -count=1` 通过：新 home 仅 coding；配置只能收窄；bots 依赖共享团队成员身份；旧数据自动迁移；卸载墓碑阻止复活；锁文件损坏/版本未知与插件状态损坏时失败关闭不复活旧模块；`WithEnabled` 不安装缺失模块。
+- `go test ./internal/modules -count=1` 通过：新 home 仅 coding；配置只能收窄；bots 依赖共享团队成员身份；旧数据按非空内容自动迁移；空 roster/任务/连接/操作账本不安装模块；持久浏览器 profile 识别为已使用；卸载墓碑阻止复活；锁文件损坏/版本未知与插件状态损坏时失败关闭不复活旧模块；`WithEnabled` 不安装缺失模块。
 - `go test ./internal/config -run 'TestModulesConfig|TestUsesDefaultSystemPrompt'` 通过：用户级 [modules] 生效且项目配置不能放宽/覆盖；默认提示词判定正确。
 - `go test ./internal/boot -count=1` 完整通过（包含新增模块门禁测试）：
   - 关闭编程：默认提示切换为通用 Agent；`code_index/delete_symbol/LSP/编程技能` 不注册；`write_file` 实际写入摘要成功；文件/命令/Web 工具存在。
@@ -51,4 +51,4 @@
 - 官方模块制品目前只包含声明资源与 v2 清单；v2 的可选 `runtime` 独立程序字段由插件中心支持，但模块包尚未内置运行时程序。
 - 未配置正式生产签名公钥与发布索引；本轮使用每次生成的临时测试密钥签名。
 - 仅在 macOS arm64 验证；Linux/Windows、真实桌面 GUI 模块管理页面与完整旧版数据到官方模块包的迁移（WP-12）尚未完成。
-- 旧用户升级目前依据本地使用标记保持模块可用，不移动旧数据文件；后续安装对应官方模块后由 plugincenter 接管安装状态。
+- 旧用户升级依据本地非空使用内容保持模块可用，不移动旧数据文件；后续安装对应官方模块后由 plugincenter 接管安装状态。旧版真实数据目录的格式/内容兼容仍需按 WP-12 的旧版数据演练复核。

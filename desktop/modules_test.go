@@ -44,10 +44,10 @@ func TestDesktopModuleSelectionMigratesLegacyMarkers(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("DEEPZORA_HOME", home)
 	state := config.MemoryUserDir()
-	writeDesktopModuleMarker(t, filepath.Join(state, "team", "roster.json"), `{"agents":[{"id":"a-1","name":"Chief"}]}`)
-	writeDesktopModuleMarker(t, filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[]}`)
-	writeDesktopModuleMarker(t, filepath.Join(state, "browser", "operations-v1.json"), "{}")
-	writeDesktopModuleMarker(t, filepath.Join(home, "bot-channels", "connections.json"), "[]")
+	writeDesktopModuleMarker(t, filepath.Join(state, "team", "roster.json"), `{"agents":[{"id":"a-1","name":"Chief"}],"groups":[]}`)
+	writeDesktopModuleMarker(t, filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[{"id":"task-1","enabled":true}]}`)
+	writeDesktopModuleMarker(t, filepath.Join(state, "browser", "operations-v1.json"), `{"version":1,"operations":{"op-1":{"id":"op-1","state":"executed"}}}`)
+	writeDesktopModuleMarker(t, filepath.Join(home, "bot-channels", "connections.json"), `[{"id":"bot-1","name":"Bot","provider":"telegram"}]`)
 	app := NewApp()
 	selection := app.desktopModuleSelection()
 	for _, id := range []modules.ID{modules.Coding, modules.Browser, modules.Team, modules.Scheduler, modules.Bots} {
@@ -85,7 +85,7 @@ func TestStartModuleBackgroundServicesOnlyStartsEnabledModules(t *testing.T) {
 
 	// Ordinary scheduled tasks do not require installing team.
 	state := config.MemoryUserDir()
-	writeDesktopModuleMarker(t, filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[]}`)
+	writeDesktopModuleMarker(t, filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[{"id":"task-1","enabled":true}]}`)
 	t.Cleanup(func() {
 		if app.heartbeat != nil {
 			app.heartbeat.Stop()
@@ -103,7 +103,7 @@ func TestStartModuleBackgroundServicesOnlyStartsEnabledModules(t *testing.T) {
 	}
 
 	// Team module starts its own host loop only when enabled.
-	writeDesktopModuleMarker(t, filepath.Join(state, "team", "roster.json"), `{"agents":[]}`)
+	writeDesktopModuleMarker(t, filepath.Join(state, "team", "roster.json"), `{"agents":[{"id":"a-1","name":"Chief"}],"groups":[]}`)
 	app.startModuleBackgroundServices(app.desktopModuleSelection())
 	app.teamState.mu.Lock()
 	teamDone = app.teamState.done
@@ -120,7 +120,7 @@ func TestDesktopModuleResolverHonorsNarrowingConfig(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("DEEPZORA_HOME", home)
 	state := config.MemoryUserDir()
-	writeDesktopModuleMarker(t, filepath.Join(state, "team", "roster.json"), `{"agents":[]}`)
+	writeDesktopModuleMarker(t, filepath.Join(state, "team", "roster.json"), `{"agents":[{"id":"a-1","name":"Chief"}],"groups":[]}`)
 	if err := os.WriteFile(filepath.Join(home, "config.toml"), []byte("[modules]\nteam = false\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

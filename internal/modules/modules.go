@@ -215,28 +215,90 @@ func legacyUsed(home, stateDir string, cfg *config.Config, id ID) bool {
 		if stateDir == "" {
 			return false
 		}
-		if info, err := os.Stat(filepath.Join(stateDir, "browser")); err == nil && info.IsDir() {
-			return true
-		}
+		return legacyBrowserUsed(stateDir)
 	case Team:
 		if stateDir == "" {
 			return false
 		}
-		if info, err := os.Stat(filepath.Join(stateDir, "team", "roster.json")); err == nil && info.Mode().IsRegular() {
-			return true
-		}
+		return legacyJSONCollectionNonEmpty(filepath.Join(stateDir, "team", "roster.json"), "agents", "groups")
 	case Scheduler:
 		if stateDir == "" {
 			return false
 		}
-		if info, err := os.Stat(filepath.Join(stateDir, "heartbeat-tasks.json")); err == nil && info.Mode().IsRegular() {
-			return true
-		}
+		return legacyJSONCollectionNonEmpty(filepath.Join(stateDir, "heartbeat-tasks.json"), "tasks")
 	case Bots:
 		if home == "" {
 			return false
 		}
-		if info, err := os.Stat(filepath.Join(home, "bot-channels", "connections.json")); err == nil && info.Mode().IsRegular() {
+		return legacyJSONCollectionNonEmpty(filepath.Join(home, "bot-channels", "connections.json"), "")
+	}
+	return false
+}
+
+func legacyBrowserUsed(stateDir string) bool {
+	browserDir := filepath.Join(stateDir, "browser")
+	if info, err := os.Stat(browserDir); err != nil || !info.IsDir() {
+		return false
+	}
+	if legacyJSONCollectionNonEmpty(filepath.Join(browserDir, "operations-v1.json"), "operations") {
+		return true
+	}
+	// A persisted browser profile contains real user browsing state (default
+	// browser control being enabled alone creates no profile data).
+	profile := filepath.Join(browserDir, "profile")
+	found := false
+	_ = filepath.WalkDir(profile, func(path string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return nil
+		}
+		if info, statErr := entry.Info(); statErr == nil && info.Mode().IsRegular() && info.Size() > 0 {
+			found = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found
+}
+
+// legacyJSONCollectionNonEmpty treats only non-empty arrays, named non-empty
+// array fields, or (for a single empty field selector) a non-empty top-level
+// array/object as evidence of prior module use. Empty placeholder files created
+// by defaults or earlier shells must not install optional modules.
+func legacyJSONCollectionNonEmpty(path string, fields ...string) bool {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	if len(fields) == 0 || (len(fields) == 1 && strings.TrimSpace(fields[0]) == "") {
+		var array []json.RawMessage
+		if json.Unmarshal(raw, &array) == nil {
+			return len(array) > 0
+		}
+		var object map[string]json.RawMessage
+		if json.Unmarshal(raw, &object) == nil {
+			return len(object) > 0
+		}
+		return false
+	}
+	var object map[string]json.RawMessage
+	if json.Unmarshal(raw, &object) != nil {
+		return false
+	}
+	for _, field := range fields {
+		field = strings.TrimSpace(field)
+		if field == "" {
+			continue
+		}
+		member, ok := object[field]
+		if !ok {
+			continue
+		}
+		var array []json.RawMessage
+		if json.Unmarshal(member, &array) == nil && len(array) > 0 {
+			return true
+		}
+		var nested map[string]json.RawMessage
+		if json.Unmarshal(member, &nested) == nil && len(nested) > 0 {
 			return true
 		}
 	}

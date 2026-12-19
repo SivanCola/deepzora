@@ -102,10 +102,10 @@ func TestResolveLegacyUpgradeKeepsUsedModules(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join(state, "team", "roster.json"), `{"agents":[{"id":"a-1","name":"Chief"}]}`)
-	write(filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[]}`)
-	write(filepath.Join(home, "bot-channels", "connections.json"), "[]")
-	write(filepath.Join(state, "browser", "operations-v1.json"), "{}")
+	write(filepath.Join(state, "team", "roster.json"), `{"agents":[{"id":"a-1","name":"Chief"}],"groups":[]}`)
+	write(filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[{"id":"task-1","enabled":true}]}`)
+	write(filepath.Join(home, "bot-channels", "connections.json"), `[{"id":"bot-1","name":"Bot","provider":"telegram"}]`)
+	write(filepath.Join(state, "browser", "operations-v1.json"), `{"version":1,"operations":{"op-1":{"id":"op-1","state":"executed"}}}`)
 	cfg := config.Default()
 	sel := ResolveAt(home, state, cfg)
 	for _, id := range []ID{Browser, Team, Scheduler, Bots} {
@@ -133,6 +133,42 @@ func TestResolveLegacyUpgradeKeepsUsedModules(t *testing.T) {
 	}
 }
 
+func TestResolveEmptyLegacyCollectionsDoNotInstallModules(t *testing.T) {
+	home := t.TempDir()
+	state := t.TempDir()
+	write := func(path string, body string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(filepath.Join(state, "team", "roster.json"), `{"schemaVersion":1,"agents":[],"groups":[]}`)
+	write(filepath.Join(state, "heartbeat-tasks.json"), `{"schemaVersion":2,"tasks":[]}`)
+	write(filepath.Join(state, "browser", "operations-v1.json"), `{"version":1,"operations":{}}`)
+	write(filepath.Join(home, "bot-channels", "connections.json"), "[]")
+	sel := ResolveAt(home, state, nil)
+	if !sel.CodingEnabled() {
+		t.Fatal("coding module must stay enabled")
+	}
+	for _, id := range []ID{Browser, Team, Scheduler, Bots} {
+		if sel.Enabled(id) || sel.State(id).Installed {
+			t.Fatalf("%s installed from empty legacy collections: %+v", id, sel.State(id))
+		}
+	}
+	// A real browser profile is durable usage even without an operations ledger.
+	if err := os.Remove(filepath.Join(state, "browser", "operations-v1.json")); err != nil {
+		t.Fatal(err)
+	}
+	write(filepath.Join(state, "browser", "profile", "Default", "Cookies"), "cookie-data")
+	sel = ResolveAt(home, state, nil)
+	if !sel.BrowserEnabled() || sel.State(Browser).Source != "legacy" {
+		t.Fatalf("persisted browser profile was not recognized: %+v", sel.State(Browser))
+	}
+}
+
 func TestWithEnabledNeverInstallsMissingModule(t *testing.T) {
 	sel := ResolveAt(t.TempDir(), t.TempDir(), nil).WithEnabled(Browser, true)
 	if sel.BrowserEnabled() {
@@ -156,10 +192,10 @@ func TestResolveCorruptStateFilesFailClosed(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join(state, "team", "roster.json"), `{"agents":[]}`)
-	write(filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[]}`)
-	write(filepath.Join(state, "browser", "operations-v1.json"), "{}")
-	write(filepath.Join(home, "bot-channels", "connections.json"), "[]")
+	write(filepath.Join(state, "team", "roster.json"), `{"agents":[{"id":"a-1","name":"Chief"}],"groups":[]}`)
+	write(filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[{"id":"task-1","enabled":true}]}`)
+	write(filepath.Join(state, "browser", "operations-v1.json"), `{"version":1,"operations":{"op-1":{"id":"op-1","state":"executed"}}}`)
+	write(filepath.Join(home, "bot-channels", "connections.json"), `[{"id":"bot-1","name":"Bot","provider":"telegram"}]`)
 
 	assertOnlyCoding := func(label string, sel Selection) {
 		t.Helper()
