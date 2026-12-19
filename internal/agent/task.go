@@ -1282,7 +1282,7 @@ func NewPlannerAgent(prov provider.Provider, reg *tool.Registry, sess *Session, 
 // use_capability and built-in research tools. Host-starting deferred MCP
 // targets are allowed at execution time under PlannerMCPExecution.
 func plannerExecutionRegistry(reg *tool.Registry) *tool.Registry {
-	filtered := tool.NewRegistry()
+	filtered := derivedToolRegistry(reg)
 	if reg == nil {
 		return filtered
 	}
@@ -1326,7 +1326,7 @@ func RunReadOnlySubAgentWithSession(ctx context.Context, prov provider.Provider,
 // site cannot expose writers, destructive MCP tools, readers from unauthorized
 // servers, or an unauthorized host-starting target to the model.
 func strictReadOnlyExecutionRegistry(reg *tool.Registry) *tool.Registry {
-	filtered := tool.NewRegistry()
+	filtered := derivedToolRegistry(reg)
 	if reg == nil {
 		return filtered
 	}

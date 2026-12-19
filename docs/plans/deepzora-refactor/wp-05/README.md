@@ -119,6 +119,12 @@
 - 新增 `TestMCPLifecycleAdmissionRefusesExcludedServerBeforeSideEffects`（`internal/control/mcp_lifecycle_admission_test.go`）：真实本地 HTTP MCP 夹具 + `CapabilityRuntime.SetServerAdmission` 排除 `blocked`，验证 `ConnectMCPServer`、`RegisterMCPServerOnDemand` 与 `AddMCPServer` 均返回含 preset/tool ceiling 的拒绝、stub 收到 0 个 HTTP 请求、`AddMCPServer` 不写入用户 `config.toml`；随后允许同一 stub 连接成功并返回工具，证明夹具可达且拒绝来自准入。
 - 验证：`go build ./...`、`go test ./internal/control -run TestMCPLifecycleAdmissionRefusesExcludedServerBeforeSideEffects -count=1 -v`、`go test ./internal/control -count=1`（143.796s）通过。
 
+## 已完成：规划器与只读子代理执行注册表继承父准入（2026-12-19）
+
+- `internal/agent/task.go` 的 `plannerExecutionRegistry` 与 `strictReadOnlyExecutionRegistry` 改用 `derivedToolRegistry(parent)` 创建过滤注册表，不再从无准入谓词的新注册表开始；父实例的应用 `ToolCeiling`/会话预设/模块准入在后续动态 `Add` 与 `Admitted` 查询中持续生效。
+- 扩展 `TestDerivedSubagentRegistriesInheritParentAdmission` 覆盖 `plannerExecutionRegistry` 与 `strictReadOnlyExecutionRegistry`：保留已准入的 `read_file`，拒绝重新添加父准入拒绝的 `bash`，`Admitted("write_file")` 为 false。
+- 验证：`go test ./internal/agent -run 'TestDerivedSubagentRegistriesInheritParentAdmission|TestAgentPresetCeiling|TestCapabilityProxy' -count=1`、`go test ./internal/agent ./internal/boot -run 'TestDerivedSubagentRegistriesInheritParentAdmission|TestEffectPresetCeiling|TestApplicationCeiling|TestPresetCeiling' -count=1` 与 `go test ./internal/agent -count=1`（30.754s）通过。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

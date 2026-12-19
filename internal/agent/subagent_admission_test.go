@@ -15,6 +15,8 @@ func TestDerivedSubagentRegistriesInheritParentAdmission(t *testing.T) {
 	for _, derived := range []*tool.Registry{
 		FilterRegistry(parent, nil),
 		FilterReadOnlyRegistry(parent),
+		plannerExecutionRegistry(parent),
+		strictReadOnlyExecutionRegistry(parent),
 	} {
 		if _, ok := derived.Get("read_file"); !ok {
 			t.Fatal("derived registry lost an admitted parent tool")
