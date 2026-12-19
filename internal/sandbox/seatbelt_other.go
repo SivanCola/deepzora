@@ -177,10 +177,14 @@ func gitMetadataRoots(spec Spec) []string { return linuxWritePlan(spec).callers 
 // host caches bwrap binds beside them.
 func linuxWritePlan(spec Spec) writeRootPlan {
 	var extras []string
+	var pinnedExtras []string
 	if !spec.MinimalWrites {
 		extras = hostWriteDirCandidatesForSpec(spec)
+		if spec.HostHomeInjected && strings.TrimSpace(spec.HostHomeDir) != "" {
+			pinnedExtras = linuxHostCacheDirs(spec.HostHomeDir)
+		}
 	}
-	return planWriteRoots(spec.WriteRoots, extras, spec.SessionTemp)
+	return planWriteRootsWithPinned(spec.WriteRoots, extras, spec.SessionTemp, pinnedExtras)
 }
 
 // bwrapWriteBinds are the outermost existing resolved directories: a nested
@@ -399,9 +403,19 @@ func hostWriteDirCandidatesForSpec(spec Spec) []string {
 		home = resolved
 	}
 	if home != "" {
-		for _, sub := range []string{".cache", ".cargo", ".npm", "go"} {
-			dirs = append(dirs, filepath.Join(home, sub))
-		}
+		dirs = append(dirs, linuxHostCacheDirs(home)...)
+	}
+	return dirs
+}
+
+func linuxHostCacheDirs(home string) []string {
+	home = strings.TrimSpace(home)
+	if home == "" {
+		return nil
+	}
+	dirs := make([]string, 0, 4)
+	for _, sub := range []string{".cache", ".cargo", ".npm", "go"} {
+		dirs = append(dirs, filepath.Join(home, sub))
 	}
 	return dirs
 }

@@ -747,11 +747,11 @@
 - `protected_dirs_darwin.go` 改为按 home 构造受保护目录表并新增 `isProtectedDirFor(abs, policy)`：注入 home 时按实例 home 的 Music/Pictures/Movies/Library 剪枝，注入空 home 不剪枝且不读进程 home；legacy 保留原映射。`glob` 与 `gitignore` walk 传入实例 `secretPolicy`，`workspace.skipWalkDir` 保留 legacy 包装并新增 `skipWalkDirFor`。
 - 验证：新增 `TestSensitiveReadPathsUseInjectedPolicyHome`（实例 home `.ssh` 拒绝、项目 `.ssh` 允许、注入空 home 失败关闭）与 `TestProtectedDirsUseInjectedPolicyHome`（实例 home 四个受保护目录剪枝、项目 Music 不误剪、空 home 不读进程 home、legacy 策略不采用任意注入 home）；`go build ./...`、`go test ./internal/secrets ./internal/tool/builtin -count=1`（12.746s / 11.233s）与 `go test ./engine -count=1`（9.527s）通过。
 - 继续注入 sandbox 宿主缓存目录（2026-12-20）：`sandbox.Spec` 新增 `HostHomeDir`/`HostHomeInjected`，`boot.Build` 的 `bashSpec` 使用 `opts.userHomeDir()` 注入；macOS `hostWriteDirsForSpec` 与 Linux `hostWriteDirCandidatesForSpec` 按注入 home 生成 `Library/Caches/.cache/.npm/.cargo/go`（Linux 不含 `Library/Caches`）等缓存允许目录，注入空 home 不读取进程 env 且不添加缓存目录，`MinimalWrites` 仍排除宿主缓存；legacy `Spec{}`/`HostWritableDirs()` 保持进程 home 行为。新增 `TestHostWriteDirsUseInjectedHome`（darwin 注入目录存在、空 home 不泄漏进程缓存、MinimalWrites 排除注入缓存）与 `TestLinuxHostWriteDirCandidatesUseInjectedHome`（Linux 源码交叉编译通过）。`go test ./internal/sandbox -run 'TestHostWriteDirsUseInjectedHome|TestWriteAllowDirs|TestMinimalWrites|TestSeatbeltProfile' -count=1`、`GOOS=linux GOARCH=arm64 go test -c ./internal/sandbox`、`go build ./...`、`go test ./engine -count=1` 通过。
-- 仍未完成：`hostWritePins` 仍为进程级（注入 home 的缓存目录未纳入 pin 集合）；宿主未注入 home 时实例的 macOS 受保护目录不剪枝（失败关闭为不读进程环境）；`HostWritableDirs()` legacy 入口仍按进程 home。
+- 注入缓存目录钉扎（2026-12-20）：新增 `planWriteRootsWithPinned` 与 `injectedHostWritePins`（按首次规划的解析路径记录，后续解析路径变化即拒绝），darwin/linux 在 `HostHomeInjected` 且 home 非空时把缓存目录标记为 pinned extras；legacy `hostWritePins` 保持原进程级映射。新增 `TestPlanRefusesInjectedHostCacheWhoseEntryBecameALink`：首次允许注入缓存，缓存目录被替换为指向 `Library/LaunchAgents` 的符号链接后下一次规划拒绝该缓存。仍在限制：注入 home 的钉扎表进程内只增不删（按不同注入 home 缓存路径数量增长）；宿主未注入 home 时 macOS 受保护目录不剪枝（失败关闭为不读进程环境）；`HostWritableDirs()` legacy 入口仍按进程 home。
 
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 仍为跨实例共享，尚未改为实例策略；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
-2. `hostWritePins` 仍为进程级，注入 home 的 sandbox 宿主缓存目录未纳入 pin 集合；legacy `HostWritableDirs()` 仍按进程 home。builtin 的 `confine.sensitiveReadPath`/`protected_dirs_darwin` 与 sandbox `Spec` 宿主缓存目录已注入实例 home（见上）。
+2. `HostWritableDirs()` legacy 入口仍按进程 home；注入 home 的 sandbox 宿主缓存目录已纳入首次路径钉扎（`injectedHostWritePins` 进程内只增不删）。builtin 的 `confine.sensitiveReadPath`/`protected_dirs_darwin` 与 sandbox `Spec` 宿主缓存目录已注入实例 home（见上）。
 3. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
 4. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。

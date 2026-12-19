@@ -233,10 +233,14 @@ func gitMetadataRoots(spec Spec) []string {
 // allows beside them; the session temp stays writable under MinimalWrites.
 func darwinWritePlan(spec Spec) writeRootPlan {
 	extras := []string{"/dev", spec.SessionTemp}
+	var pinnedExtras []string
 	if !spec.MinimalWrites {
 		extras = append(extras, hostWriteDirsForSpec(spec)...)
+		if spec.HostHomeInjected && strings.TrimSpace(spec.HostHomeDir) != "" {
+			pinnedExtras = darwinHostCacheDirs(spec.HostHomeDir)
+		}
 	}
-	return planWriteRoots(spec.WriteRoots, extras, spec.SessionTemp)
+	return planWriteRootsWithPinned(spec.WriteRoots, extras, spec.SessionTemp, pinnedExtras)
 }
 
 // hostWriteDirs are the temp and toolchain cache directories a non-minimal
@@ -253,9 +257,19 @@ func hostWriteDirsForSpec(spec Spec) []string {
 		home = resolved
 	}
 	if home != "" {
-		for _, sub := range []string{"Library/Caches", ".cache", ".npm", ".cargo", "go"} {
-			dirs = append(dirs, filepath.Join(home, sub))
-		}
+		dirs = append(dirs, darwinHostCacheDirs(home)...)
+	}
+	return dirs
+}
+
+func darwinHostCacheDirs(home string) []string {
+	home = strings.TrimSpace(home)
+	if home == "" {
+		return nil
+	}
+	dirs := make([]string, 0, 5)
+	for _, sub := range []string{"Library/Caches", ".cache", ".npm", ".cargo", "go"} {
+		dirs = append(dirs, filepath.Join(home, sub))
 	}
 	return dirs
 }

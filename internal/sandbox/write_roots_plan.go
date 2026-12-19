@@ -20,6 +20,7 @@ type writeCandidate struct {
 	resolved string
 	links    []string
 	caller   bool
+	pinned   bool
 }
 
 // writeRootPlan is the write surface one launch confines to: resolved paths
@@ -35,8 +36,21 @@ type writeRootPlan struct {
 // rewritten. A backend names the resolved paths, so a later swap cannot move
 // a granted root.
 func planWriteRoots(roots, extras []string, sessionTemp string) writeRootPlan {
+	return planWriteRootsWithPinned(roots, extras, sessionTemp, nil)
+}
+
+// planWriteRootsWithPinned is planWriteRoots plus first-seen pinning for
+// instance-injected host cache directories that are not in the process-wide
+// legacy hostWritePins map.
+func planWriteRootsWithPinned(roots, extras []string, sessionTemp string, pinnedExtras []string) writeRootPlan {
 	var cands []writeCandidate
 	seen := map[string]bool{}
+	pinned := map[string]bool{}
+	for _, p := range pinnedExtras {
+		if abs, err := filepath.Abs(strings.TrimSpace(p)); err == nil {
+			pinned[abs] = true
+		}
+	}
 	add := func(named string, caller bool) {
 		named = strings.TrimSpace(named)
 		if named == "" {
@@ -48,7 +62,7 @@ func planWriteRoots(roots, extras []string, sessionTemp string) writeRootPlan {
 		}
 		seen[abs] = true
 		resolved, links := resolveWithLinks(abs)
-		cands = append(cands, writeCandidate{key: abs, resolved: resolved, links: links, caller: caller})
+		cands = append(cands, writeCandidate{key: abs, resolved: resolved, links: links, caller: caller, pinned: !caller && pinned[abs]})
 	}
 	for _, r := range roots {
 		add(r, true)
@@ -101,7 +115,32 @@ func (c writeCandidate) redirected(regions []string) bool {
 			}
 		}
 	}
-	return hostWritePins().changed(c.key, c.resolved)
+	if hostWritePins().changed(c.key, c.resolved) {
+		return true
+	}
+	if c.pinned {
+		return pinnedInjectedHostWriteChanged(c.key, c.resolved)
+	}
+	return false
+}
+
+// Injected host cache directories arrive per instance; pin their resolved
+// path the first time a launch plans them, then refuse a later re-pointed
+// entry the same way the process-wide legacy pins do.
+var injectedHostWritePins = struct {
+	sync.Mutex
+	pins map[string]hostIdentity
+}{pins: map[string]hostIdentity{}}
+
+func pinnedInjectedHostWriteChanged(key, resolved string) bool {
+	injectedHostWritePins.Lock()
+	defer injectedHostWritePins.Unlock()
+	id, ok := injectedHostWritePins.pins[key]
+	if !ok {
+		injectedHostWritePins.pins[key] = hostIdentity{path: resolved}
+		return false
+	}
+	return foldPath(id.path) != foldPath(resolved)
 }
 
 // hostPins holds each host write directory's identity when first seen.
