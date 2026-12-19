@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/SivanCola/deepzora/internal/pluginpkg"
@@ -187,5 +188,45 @@ func TestCommandDirsWithoutPluginState(t *testing.T) {
 	t.Setenv("DEEPZORA_HOME", home)
 	if dirs := CommandDirsForRoot(t.TempDir()); len(dirs) == 0 {
 		t.Fatal("CommandDirsForRoot must still return the conventional dirs")
+	}
+}
+
+func TestCommandRootsForInstanceIsolateGlobalHome(t *testing.T) {
+	global := t.TempDir()
+	instance := t.TempDir()
+	workspace := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", global)
+	install := func(home, name string) string {
+		root := filepath.Join(home, "plugins", name)
+		writeConfigTestFile(t, filepath.Join(root, pluginpkg.ClaudeManifest), "{\"name\": \""+name+"\"}")
+		writeConfigTestFile(t, filepath.Join(root, "commands", "plan.md"), "---\ndescription: plan\n---\nPlan: $ARGUMENTS")
+		if err := pluginpkg.Upsert(home, pluginpkg.InstalledPlugin{
+			Name: name, Root: "plugins/" + name, ManifestKind: "claude", Enabled: true,
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return filepath.Join(root, "commands")
+	}
+	globalCommands := install(global, "global-plugin")
+	instanceCommands := install(instance, "instance-plugin")
+	paths := NewInstancePaths(instance)
+	roots := CommandRootsForRootWithPaths(workspace, paths)
+	var sawInstance, sawHome, sawProject bool
+	for _, root := range roots {
+		if root.Path == globalCommands || strings.HasPrefix(root.Path, global+string(filepath.Separator)) {
+			t.Fatalf("instance command roots leaked global path %q: %#v", root.Path, roots)
+		}
+		if root.Path == instanceCommands && root.Plugin == "instance-plugin" {
+			sawInstance = true
+		}
+		if root.Path == filepath.Join(instance, "commands") {
+			sawHome = true
+		}
+		if root.Path == filepath.Join(workspace, ".deepzora", "commands") {
+			sawProject = true
+		}
+	}
+	if !sawInstance || !sawHome || !sawProject {
+		t.Fatalf("instance command roots = %#v, want plugin=%v home=%v project=%v", roots, sawInstance, sawHome, sawProject)
 	}
 }

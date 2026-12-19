@@ -93,6 +93,19 @@ go test ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.353s
 ```
 
+## 后续修复：实例命令根目录隔离
+
+`config.CommandRootsForRootWithPaths` 支持按实例 `Paths` 解析命令根：实例 home 的插件包命令、`<HomeDir>/commands` 和工作区约定目录；不再读取全局 `DEEPZORA_HOME` 插件包/命令目录或 OS home 约定目录。`boot.Build` 与 `Controller.ReloadCommands` 已接入。`TestCommandRootsForInstanceIsolateGlobalHome` 验证全局哨兵插件命令不会进入实例命令根。
+
+```sh
+go test ./internal/config ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 16.808s
+# ok github.com/SivanCola/deepzora/engine 13.378s
+
+go test ./internal/boot -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 121.684s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

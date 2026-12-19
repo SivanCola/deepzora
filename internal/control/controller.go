@@ -3215,7 +3215,7 @@ func (c *Controller) ReloadCommands(ctx context.Context) error {
 		return ctx.Err()
 	default:
 	}
-	cmds, loadErr := command.LoadRoots(config.CommandRootsForRoot(c.workspaceRoot)...)
+	cmds, loadErr := command.LoadRoots(config.CommandRootsForRootWithPaths(c.workspaceRoot, c.paths)...)
 	var cmdSkills []skill.Skill
 	if !c.disableImplicitSkillInvocation {
 		cmdSkills = c.SlashSkills()

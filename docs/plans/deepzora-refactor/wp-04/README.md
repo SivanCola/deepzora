@@ -108,6 +108,11 @@
 - `boot.Build` 的 `hook.Load` 与 `newBootHookRunner` 的项目钩子待审批检查均传入 `opts.homeDir()`（`hook.LoadOptions.DeepzoraHomeDir`），嵌入引擎不再从全局 `DEEPZORA_HOME` 读取全局/插件钩子或项目钩子审批记录。
 - 新增 `TestInstanceBootLoadsHooksFromItsOwnHome`：全局 `DEEPZORA_HOME` 放置哨兵钩子、实例 home 放置实例钩子，断言真实构建的控制器 `HookRunner().Hooks()` 仅包含实例钩子、不包含全局哨兵，且进程 `DEEPZORA_HOME` 不变。`go test ./internal/boot ./engine -count=1` 通过（126.800s / 17.353s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例命令根目录隔离（2026-12-19）
+
+- 新增 `config.CommandRootsForRootWithPaths(root, paths)`：`paths` 非空时只读取实例 home 的已启用插件包命令、实例 `<HomeDir>/commands` 与工作区约定目录，不再扫描全局 `DEEPZORA_HOME` 插件包/全局命令目录或 OS home 约定目录。`boot.Build` 与 `Controller.ReloadCommands` 改用该入口。
+- 新增 `TestCommandRootsForInstanceIsolateGlobalHome`：全局 `DEEPZORA_HOME` 安装哨兵插件命令，实例 home 安装实例插件命令；断言实例解析只含实例插件、实例命令与工作区命令目录，不泄漏任何全局路径。`internal/config`/`engine`/`internal/boot` 全量测试通过（16.808s / 13.378s / 121.684s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

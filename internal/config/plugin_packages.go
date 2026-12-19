@@ -125,8 +125,12 @@ func (c *Config) PluginPackageAgentOwners() map[string][]string {
 // commands win exact canonical-name clashes; LoadInstalled filters to enabled
 // packages.
 func pluginPackageCommandRoots() []command.Root {
-	deepzoraHome := DeepzoraHomeDir()
-	if strings.TrimSpace(deepzoraHome) == "" {
+	return pluginPackageCommandRootsForHome(DeepzoraHomeDir())
+}
+
+func pluginPackageCommandRootsForHome(deepzoraHome string) []command.Root {
+	deepzoraHome = strings.TrimSpace(deepzoraHome)
+	if deepzoraHome == "" {
 		return nil
 	}
 	installed, _ := pluginpkg.LoadInstalled(deepzoraHome)

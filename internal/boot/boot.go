@@ -1240,7 +1240,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if opts.ReuseAssembly != nil && shouldReuseDiscovery(opts.PreviousPlan) {
 		cmds = opts.ReuseAssembly.Commands
 	} else {
-		cmds, _ = command.LoadRoots(config.CommandRootsForRoot(root)...)
+		cmds, _ = command.LoadRoots(config.CommandRootsForRootWithPaths(root, opts.Paths)...)
 	}
 	slashCommandAdded := false
 	slashCommandIncludesSkills := false
