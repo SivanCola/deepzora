@@ -1,0 +1,17 @@
+[
+  {
+    "index": 0,
+    "marker": "LEGACY_GUI_BEFORE",
+    "messageCount": 3
+  },
+  {
+    "index": 1,
+    "marker": "LEGACY_GUI_SECOND",
+    "messageCount": 5
+  },
+  {
+    "index": 2,
+    "marker": "MIGRATED_AFTER",
+    "messageCount": 8
+  }
+]
