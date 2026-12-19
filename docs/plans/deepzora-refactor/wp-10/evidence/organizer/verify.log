@@ -1,5 +1,5 @@
 [PASS] build-sidecar: 
-[PASS] organizer-go-tests: ok  	github.com/SivanCola/deepzora/examples/docs-organizer	0.126s
+[PASS] organizer-go-tests: ok  	github.com/SivanCola/deepzora/examples/docs-organizer	0.149s
 [PASS] manifest-ui-actions: ['apply', 'cancel', 'organize']
 [PASS] portable-no-internal-no-net: {'nonStandard': ['github.com/SivanCola/deepzora/examples/docs-organizer'], 'netDeps': []}
 [PASS] initialize: {'declared': ['apply', 'cancel', 'organize']}

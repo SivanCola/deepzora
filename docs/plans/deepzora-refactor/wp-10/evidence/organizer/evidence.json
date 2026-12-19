@@ -1,5 +1,5 @@
 {
-  "commit": "6c46db56240b44cb65690539f1d3ef539b52db99",
+  "commit": "871c2a775da8a2aceb9f74b35e2637d29c1deaab",
   "platform": {
     "system": "Darwin",
     "machine": "arm64"
@@ -66,7 +66,7 @@
     },
     "organizer-go-tests": {
       "ok": true,
-      "detail": "ok  \tgithub.com/SivanCola/deepzora/examples/docs-organizer\t0.126s"
+      "detail": "ok  \tgithub.com/SivanCola/deepzora/examples/docs-organizer\t0.149s"
     },
     "manifest-ui-actions": {
       "ok": true,

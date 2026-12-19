@@ -35,7 +35,7 @@
 - `go test ./internal/extension/protocol ./internal/extension/uihub ./internal/event ./internal/eventwire ./engine ./examples/docs-organizer -count=1` 全部通过（含 `TestOrganizerNoPanelHostStillAppliesDefaultBuckets`：宿主无面板时 organize 返回 `panel publish failed` 且不写文件，随后 apply 按默认分组写入唯一摘要）。
 - `go test ./desktop -run TestHostContractGeneratedFilesAreCurrent -count=1` 通过（生成契约最新）。
 - 桌面前端 `npx tsx src/__tests__/extension-surface.test.tsx`：55 passed, 0 failed（含 panel reducer 替换/过期代际拒绝、面板桶渲染、拖拽标记、受控 apply 参数与结果内联）；`npx tsc --noEmit` 通过；CSS 语法检查通过。
-- CLI panel 编号列表测试、uihub panel 脱敏/过期/崩溃拒绝测试、SDK panel 事件投影测试、organizer 清单解析与扫描/写一次测试均通过。
+- CLI panel 编号列表测试、uihub panel 脱敏/过期/崩溃拒绝测试、SDK panel 事件投影测试、organizer 清单解析与扫描/写一次测试均通过；`TestOrganizerConcurrentApplyWritesSummaryOnce` 验证 8 个并发 `writeSummary` 仅一次返回已写入且摘要内容正确；`writeSummary` 在写入/Sync/Close 失败时关闭并删除未完成摘要文件，避免残留半写文件导致后续 apply 误判“已存在”。
 - `go build ./...` 通过。
 
 ## 未完成 / 限制

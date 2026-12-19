@@ -384,11 +384,20 @@ func (o *organizer) writeSummary(assignments map[string]string) (string, bool, e
 		}
 		return "", false, err
 	}
-	if _, err := f.WriteString(b.String()); err != nil {
+	removePartial := func() {
 		_ = f.Close()
+		_ = os.Remove(path)
+	}
+	if _, err := f.WriteString(b.String()); err != nil {
+		removePartial()
+		return "", false, err
+	}
+	if err := f.Sync(); err != nil {
+		removePartial()
 		return "", false, err
 	}
 	if err := f.Close(); err != nil {
+		_ = os.Remove(path)
 		return "", false, err
 	}
 	return path, true, nil

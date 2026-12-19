@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/SivanCola/deepzora/internal/pluginpkg"
@@ -82,6 +84,48 @@ func TestOrganizerNoPanelHostStillAppliesDefaultBuckets(t *testing.T) {
 		!strings.Contains(string(body), "## Reference\n- api-reference.md") ||
 		!strings.Contains(string(body), "## Archive\n- misc/random-file.md") {
 		t.Fatalf("default summary = %q", body)
+	}
+}
+
+func TestOrganizerConcurrentApplyWritesSummaryOnce(t *testing.T) {
+	root := t.TempDir()
+	o := &organizer{workspaceRoot: root}
+	assignments := map[string]string{"docs/intro.md": "guides"}
+	const workers = 8
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	var wroteCount atomic.Int32
+	errs := make(chan error, workers)
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			_, wrote, err := o.writeSummary(assignments)
+			if err != nil {
+				errs <- err
+				return
+			}
+			if wrote {
+				wroteCount.Add(1)
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatalf("concurrent writeSummary: %v", err)
+	}
+	if wroteCount.Load() != 1 {
+		t.Fatalf("concurrent apply wrote %d times, want exactly one", wroteCount.Load())
+	}
+	body, err := os.ReadFile(filepath.Join(root, "organize-summary.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(body), "## Guides\n- docs/intro.md") {
+		t.Fatalf("summary = %q", body)
 	}
 }
 
