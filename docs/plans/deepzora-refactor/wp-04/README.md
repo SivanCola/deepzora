@@ -544,6 +544,12 @@
 - `internal/control/shell_kill_windows.go` 的 `setShellKillTree` 启动 `taskkill` 时设置 `kill.Env = cmd.Env`；父命令已绑定实例策略环境时，取消实例 PDF 提取等子进程不会再让 `taskkill` 继承宿主进程环境（legacy `cmd.Env == nil` 保持原行为）。
 - 验证：`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/control` 通过（仅编译）；`go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv' -count=1` 通过（0.658s）。Windows 实际取消行为未在本机运行验证。
 
+## 已完成：部分实例路径命令根失败关闭（2026-12-19）
+
+- `CommandRootsForRootWithPaths` 实例分支条件从 `paths != nil && HomeDir != ""` 改为任意 `paths != nil`；`HomeDir` 缺失时跳过插件包命令与 `<HomeDir>/commands`，只保留工作区约定目录，不再落入全局插件包/宿主配置/支持目录分支。
+- 扩展 `TestCommandRootsForInstanceIsolateGlobalHome`：`&InstancePaths{}` 返回根中无全局路径、无插件命令，仅含工作区 `.deepzora/commands`。
+- 验证：`go test ./internal/config -run 'TestCommandRootsForInstanceIsolateGlobalHome|TestCommandDirsWithoutPluginState' -count=1` 通过（0.422s）；`go test ./internal/config ./internal/boot ./internal/control ./engine -count=1` 通过（19.327s / 209.021s / 251.647s / 24.484s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

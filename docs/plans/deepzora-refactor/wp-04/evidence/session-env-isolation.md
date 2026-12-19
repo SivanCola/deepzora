@@ -1195,6 +1195,20 @@ go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv' -count
 # ok github.com/SivanCola/deepzora/internal/control 0.658s
 ```
 
+## 后续修复：部分实例路径命令根失败关闭
+
+`CommandRootsForRootWithPaths` 此前只在 `paths != nil && paths.HomeDir != ""` 时启用实例分支，部分实例路径（`InstancePaths{}`、缺 `HomeDir`）会落入 legacy 分支读取全局插件包命令、宿主 home 约定目录与用户配置/支持目录。现任意 `paths != nil` 都走实例分支：`HomeDir` 为空时只保留工作区约定命令目录；测试扩展断言无全局路径、无插件命令且保留工作区目录。
+
+```sh
+go test ./internal/config -run 'TestCommandRootsForInstanceIsolateGlobalHome|TestCommandDirsWithoutPluginState' -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.422s
+go test ./internal/config ./internal/boot ./internal/control ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 19.327s
+# ok github.com/SivanCola/deepzora/internal/boot 209.021s
+# ok github.com/SivanCola/deepzora/internal/control 251.647s
+# ok github.com/SivanCola/deepzora/engine 24.484s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

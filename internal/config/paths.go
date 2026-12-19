@@ -484,12 +484,16 @@ func CommandRootsForRootWithPaths(root string, paths *InstancePaths) []command.R
 		}
 		roots = append(roots, spec)
 	}
-	if paths != nil && strings.TrimSpace(paths.HomeDir) != "" {
-		home := strings.TrimSpace(paths.HomeDir)
-		for _, spec := range pluginPackageCommandRootsForHome(home) {
-			add(spec)
+	if paths != nil {
+		// Any embedded instance path layout is fail-closed: a partial layout
+		// with no HomeDir keeps only workspace conventions and never falls back
+		// to global plugin packages or host convention directories.
+		if home := strings.TrimSpace(paths.HomeDir); home != "" {
+			for _, spec := range pluginPackageCommandRootsForHome(home) {
+				add(spec)
+			}
+			add(command.Root{Path: filepath.Join(home, "commands")})
 		}
-		add(command.Root{Path: filepath.Join(home, "commands")})
 		for _, dir := range conventionSubdirsAsc(root, "commands") {
 			add(command.Root{Path: dir})
 		}

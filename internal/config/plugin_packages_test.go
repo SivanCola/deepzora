@@ -229,4 +229,18 @@ func TestCommandRootsForInstanceIsolateGlobalHome(t *testing.T) {
 	if !sawInstance || !sawHome || !sawProject {
 		t.Fatalf("instance command roots = %#v, want plugin=%v home=%v project=%v", roots, sawInstance, sawHome, sawProject)
 	}
+
+	partial := CommandRootsForRootWithPaths(workspace, &InstancePaths{})
+	sawProject = false
+	for _, root := range partial {
+		if root.Path == globalCommands || strings.HasPrefix(root.Path, global+string(filepath.Separator)) || root.Plugin != "" {
+			t.Fatalf("partial instance command roots leaked global/plugin path %q: %#v", root.Path, partial)
+		}
+		if root.Path == filepath.Join(workspace, ".deepzora", "commands") {
+			sawProject = true
+		}
+	}
+	if !sawProject {
+		t.Fatalf("partial instance command roots = %#v, want workspace convention only", partial)
+	}
 }
