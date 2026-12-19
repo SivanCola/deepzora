@@ -1,6 +1,6 @@
 # WP-01 脱敏本地场景集
 
-状态：8 个场景已定义。已录制 Web 工作区两轮证据：首轮 7 项断言通过（S2/S4 部分，[evidence/web-workspace](evidence/web-workspace)）；第二轮 3 项断言通过，补齐 S4 拒绝与取消路径（[evidence/web-deny-cancel](evidence/web-deny-cancel)）；S5–S7 已由 `scripts/refactor-baseline-s5-s7.py` 录制（[evidence/s5-s7-secrets-bots-scheduler](evidence/s5-s7-secrets-bots-scheduler)）。S2 的 Web/桌面 UI 翻页实录与 Electron/Rust 桌面同任务 UI 对照尚未录制。所有输入均为合成/脱敏数据，只在临时目录与本地测试服务中运行，不访问生产账号或真实模型。
+状态：8 个场景已定义。已录制 Web 工作区两轮证据：首轮 7 项断言通过（S2/S4 部分，[evidence/web-workspace](evidence/web-workspace)）；第二轮 3 项断言通过，补齐 S4 拒绝与取消路径（[evidence/web-deny-cancel](evidence/web-deny-cancel)）；S5–S7 已由 `scripts/refactor-baseline-s5-s7.py` 录制（[evidence/s5-s7-secrets-bots-scheduler](evidence/s5-s7-secrets-bots-scheduler)）；S2 的 Web 默认 React 工作台 100 轮历史翻页已由 `scripts/refactor-baseline-web-s2-pagination.py` 录制（15 项断言通过，[evidence/web-s2-pagination](evidence/web-s2-pagination)）。S2 的桌面 UI 翻页实录与 Electron/Rust 桌面同任务 UI 对照尚未录制。所有输入均为合成/脱敏数据，只在临时目录与本地测试服务中运行，不访问生产账号或真实模型。
 
 ## 统一记录格式
 
@@ -33,6 +33,7 @@
 | S2 | 长编程会话 | 本地 Git 仓库，多轮对话与工具调用，历史超过 1 页（每页 32 条基准） | 历史翻页、恢复、事件序号不重放 | 恢复后历史完整，无重复工具执行 | 11, 13 |
 | S2/S4 首轮记录 | Web 工作区（短会话，非完整 S2） | 见 [evidence/README.md](evidence/README.md)：本地夹具、4 次模型请求、无头 Chromium | 流式中途重载、审批前不写入、批准后写入、服务重启恢复且不重放提交 | **7 项断言通过**（S4 仅允许路径；拒绝/取消与分页未覆盖） | 05, 06, 07 |
 | S2 第六轮记录 | 长编程会话（CLI `--resume`） | `scripts/refactor-baseline-cli-long-session.py`：本地 Git 仓库、5 轮 × 5 次工具调用、本地流式模型 | 历史超过 3×32 页、恢复后历史完整、事件序号不重放、旧文件不重写 | **9 项断言通过**（恢复前 209 commits / 序号 234，恢复后 261 / 292；30 次请求；证据 `evidence/cli-s2-long-session`） | 11, 13 |
+| S2 第十三轮记录 | Web 默认 React 工作台历史翻页 | `scripts/refactor-baseline-web-s2-pagination.py`：真实 `deepzora web` + 100 轮本地流式模型夹具 + 无头 Chromium，每页 32 条目、3 页驻留上限 | 翻页窗口、3 页上限与最新页驱逐、最早页耗尽、Load newer、重载恢复、请求不重复 | **15 项断言通过**（100 次请求；范围 86–100→70–100→54–100→38–84→22–68→6–52→2–36，证据 `evidence/web-s2-pagination`） | 11, 13 |
 | S1 第三轮记录 | CLI 预设近似（无 Git 资料目录） | `scripts/refactor-baseline-cli.py`：两份中文会议记录、`docs-organizer` 预设、本地模型夹具 | 工具白名单、读取两份记录并写 `summary.md`、源文件不变、无 `.git` | **11 项断言通过**（预设限制，非模块禁用最终验收） | 05, 06, 07 |
 | S3 | 大差异 | 约 300 行新增/修改的单文件差异 | 差异预览、滚动与复制、事件载荷大小 | 差异完整展示，滚动/复制无截断 | 02, 11 |
 | S3 第四轮记录 | Web 大差异 | `scripts/refactor-baseline-s3.py`：150 行改 300 行、先建立会话基线 | 审批前后文件校验、差异首尾渲染、协议帧与请求大小、差异区域尺寸 | **通过**（4 次模型请求、655 帧；差异容器无内部滚动，整段展开） | 02, 11 |
@@ -52,6 +53,14 @@
 - **S5 团队密钥**（第十轮已录制）：`scripts/refactor-baseline-s5-s7.py` 运行迁移/配置/团队测试并写入 `evidence/s5-s7-secrets-bots-scheduler/s5-team-secrets/result.json`（6/6）；测试覆盖真实加密槽迁移、解密、0600 权限与 Masker/Redact 不泄露；仍无真实桌面 GUI 手工操作。`internal/config/team_secret_slots_test.go`、`team_secret_vault_test.go` 覆盖受保护槽读写与解锁续期，`internal/team/secrets_test.go`/`secret_masking_test.go` 覆盖授权重载与脱敏；`scripts/verify-wp12-migration.py` 验证 `.env` 0600 与迁移后权限保留。WP-12 迁移 CLI 演练已校验 `team/secrets.enc` 密文字节与 0600 权限原样复制；尚未录制真实临时团队加密密钥落盘→升级→解密→日志/导出不泄露的完整场景。
 - **S6 已配置机器人**（第十一轮已录制）：同一脚本运行 `desktop` Bot 测试并写入 `s6-bot-channels/result.json`（5/5）；覆盖配置不返回秘密、未授权/过期绑定拒绝、会话复用去重、旧命令不重放与重连意图，不连接真实外部渠道。`internal/modules` 的 legacy upgrade 测试覆盖 `bot-channels/connections.json` 识别且 `bots` 依赖 `team`；`desktop` Bot 密钥边界测试覆盖不落明文、脱敏与轮换；`scripts/verify-wp12-migration.py` plan 识别 `botChannels`。WP-12 迁移 CLI 演练已校验 `bot-channels/connections.json` 字节与 0600 权限原样复制；尚未录制真实渠道配置只在原请求方回复的端到端场景。
 - **S7 定时任务**（第十二轮已录制）：同一脚本运行 `desktop` heartbeat 与 `internal/team` 排程测试并写入 `s7-scheduler/result.json`（6/6）；覆盖跨引擎租约、持久化交接重校验、删除观察、主题持久化、团队重复准入与上限，不模拟真实系统睡眠/墙钟等待。`internal/modules` legacy upgrade 覆盖 `heartbeat-tasks.json` 识别；`desktop/heartbeat_test.go`、`heartbeat_persistence_test.go` 覆盖调度恢复、跨引擎租约与运行历史；`scripts/verify-wp12-migration.py` plan 识别 `heartbeatTasks`。WP-12 迁移 CLI 演练已校验 `heartbeat-tasks.json` 字节与 0644 权限原样复制；尚未录制普通任务与团队任务重启后不重复投递的完整场景。
+
+## S2 Web UI 翻页说明（第十三轮已录制）
+
+- `scripts/refactor-baseline-web-s2-pagination.py` 通过真实 `deepzora web --no-open --dir <临时工作区>` 驱动默认 React 工作台：先用本地 SSE 模型夹具在同一会话写入 100 轮，再刷新页面从持久化存储恢复，进入 reader 模式后点击 6 次 “Load earlier messages” 走完所有页，随后点击 1 次 “Load newer messages”，最后再次刷新验证恢复到最新页。
+- React 历史窗口每页读取 32 条目（简单 user+assistant 轮次约 16 轮），驻留上限 `historyWindowPages = 3`（96 条目、最多 48 轮）。实录音次范围为 `Turns 86–100 of 100` → `70–100` → `54–100` → `38–84`（第 3 次点击触发上限并驱逐最新页）→ `22–68` → `6–52` → `2–36`（无更早按钮、最早回复 `PAGE_REPLY_000` 已加载）→ newer 一次 `22–68` → reload 恢复 `86–100`。
+- 15 项断言全部通过：初始页受 32 条目约束、更早按钮可见、初始无更新控件、reader 模式、前两次更早加载扩展窗口、第 3 次保持 3 页上限并驱逐最新页、最早页耗尽、更早分页全程保持上限、更新分页向最新方向移动、重载恢复最新页、100 次模型请求无重复、无 pageerror。
+- 产物在 `evidence/web-s2-pagination/`：`result.json`、`model-requests.json`（每次请求的标记/消息数/载荷字节摘要）、`history-protocol.json`（146 条历史窗口相关 WebSocket 帧）、`protocol-summary.json`（全部 13,361 帧的发送/接收与按方法计数）、8 张状态截图、`service.log`、`browser-errors.json`、`console.txt`。
+- **限定说明**：这是默认 React Web 工作台在无头 Chromium 下的本地实录，不是 Electron 或 Rust 桌面端 UI，也不覆盖 Firefox/Safari/Edge 与真实 OS 交互；完整原始模型请求与全部协议帧体积较大（约 17 MB），脚本现仅落盘请求摘要与历史窗口协议子集。
 
 ## 录制顺序建议
 

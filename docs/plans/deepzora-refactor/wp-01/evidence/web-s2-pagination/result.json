@@ -1,0 +1,78 @@
+{
+  "scenario": "S2-web-history-pagination",
+  "surface": "web (default React UI, real CLI service, headless Chromium)",
+  "turns": 100,
+  "pageEntries": 32,
+  "windowMaxPages": 3,
+  "maxRetainedTurns": 48,
+  "ranges": [
+    "Turns 86–100 of 100",
+    "Turns 70–100 of 100",
+    "Turns 54–100 of 100",
+    "Turns 38–84 of 100",
+    "Turns 22–68 of 100",
+    "Turns 6–52 of 100",
+    "Turns 2–36 of 100",
+    "Turns 22–68 of 100",
+    "Turns 86–100 of 100"
+  ],
+  "steps": [
+    {
+      "step": "initial",
+      "range": "Turns 86–100 of 100"
+    },
+    {
+      "step": "older-click-1",
+      "range": "Turns 70–100 of 100"
+    },
+    {
+      "step": "older-click-2",
+      "range": "Turns 54–100 of 100"
+    },
+    {
+      "step": "older-click-3",
+      "range": "Turns 38–84 of 100"
+    },
+    {
+      "step": "older-click-4",
+      "range": "Turns 22–68 of 100"
+    },
+    {
+      "step": "older-click-5",
+      "range": "Turns 6–52 of 100"
+    },
+    {
+      "step": "older-click-6",
+      "range": "Turns 2–36 of 100"
+    },
+    {
+      "step": "newer-click-1",
+      "range": "Turns 22–68 of 100"
+    },
+    {
+      "step": "reload",
+      "range": "Turns 86–100 of 100"
+    }
+  ],
+  "providerRequestCount": 100,
+  "checks": {
+    "initial_page_is_entry_bounded_newest": true,
+    "older_button_visible": true,
+    "no_newer_controls_initially": true,
+    "transcript_in_reader_mode": true,
+    "first_older_page_extends_window": true,
+    "second_older_page_extends_window": true,
+    "third_page_retains_3_page_cap": true,
+    "newest_page_evicted_from_window": true,
+    "older_exhaustion_reaches_turn_one": true,
+    "older_paging_keeps_3_page_cap": true,
+    "newer_page_moves_toward_latest": true,
+    "reload_restores_newest_page": true,
+    "no_duplicate_provider_requests": true,
+    "no_page_errors": true,
+    "history_has_no_older_after_reload_latest": true
+  },
+  "passed": true,
+  "evidence": "docs/plans/deepzora-refactor/wp-01/evidence/web-s2-pagination",
+  "olderClicks": 6
+}
