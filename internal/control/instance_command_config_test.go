@@ -3,6 +3,7 @@ package control
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -23,6 +24,7 @@ func TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig(t *testing.T) {
 		Name: "global-sentinel", Kind: "openai", Model: "g", Models: []string{"g"},
 		BaseURL: "http://127.0.0.1:2/v1", APIKeyEnv: secretKey,
 	}}
+	globalCfg.Plugins = []config.PluginEntry{{Name: "global-mcp", Type: "http", URL: "http://127.0.0.1:4/mcp"}}
 	if err := globalCfg.SaveTo(filepath.Join(globalHome, "config.toml")); err != nil {
 		t.Fatalf("write global config: %v", err)
 	}
@@ -36,6 +38,7 @@ func TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig(t *testing.T) {
 		Name: "instance", Kind: "openai", Model: "instance-model", Models: []string{"instance-model"},
 		BaseURL: "http://127.0.0.1:3/v1",
 	}}
+	instanceCfg.Plugins = []config.PluginEntry{{Name: "instance-mcp", Type: "http", URL: "http://127.0.0.1:5/mcp"}}
 	if err := instanceCfg.SaveTo(paths.ConfigPath); err != nil {
 		t.Fatalf("write instance config: %v", err)
 	}
@@ -51,6 +54,21 @@ func TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig(t *testing.T) {
 	}
 	if _, err := c.imageRequestRoute("instance/instance-model"); err == nil {
 		t.Fatal("instance image route fallback succeeded without a boot snapshot")
+	}
+	if names := c.ConfiguredMCPNames(); !reflect.DeepEqual(names, []string{"instance-mcp"}) {
+		t.Fatalf("ConfiguredMCPNames = %v, want instance-mcp from instance config", names)
+	}
+	if names := c.DisconnectedMCPNames(); !reflect.DeepEqual(names, []string{"instance-mcp"}) {
+		t.Fatalf("DisconnectedMCPNames = %v, want instance-mcp from instance config", names)
+	}
+	if _, err := c.AddMCPServer(config.PluginEntry{Name: "new", Type: "http", URL: "http://127.0.0.1:6"}); err == nil {
+		t.Fatal("AddMCPServer succeeded on an embedded instance")
+	}
+	if _, err := c.RemoveMCPServer("instance-mcp"); err == nil {
+		t.Fatal("RemoveMCPServer succeeded on an embedded instance")
+	}
+	if _, _, _, _, _, _, err := c.ImportMCPEntries(nil); err == nil {
+		t.Fatal("ImportMCPEntries succeeded on an embedded instance")
 	}
 	if _, leaked := os.LookupEnv(secretKey); leaked {
 		t.Fatalf("instance command path loaded global credential %s into process env", secretKey)

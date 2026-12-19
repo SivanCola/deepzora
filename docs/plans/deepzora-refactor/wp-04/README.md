@@ -141,6 +141,12 @@
 - `imageRequestRoute` 在实例控制器缺少构造时图像路由快照时返回错误（fail closed），不再回退调用会读取全局配置与凭据的 `config.LoadForRootReadOnly`；CLI/桌面与 boot 注入快照的旧路径保持不变。
 - 新增 `TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig`：全局 home 放置哨兵 provider 与 `.env` 凭据，实例使用自己的 `Paths.ConfigPath`，断言模型列表只包含实例模型、图像路由回退失败、全局凭据未进入进程环境。`go test ./internal/control ./engine -count=1` 通过（193.710s / 15.732s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例控制器 MCP 配置读取与写操作隔离（2026-12-19）
+
+- 控制器新增 `rootConfig()`（实例模式复用无凭据只读实例配置，旧宿主保持 `config.LoadForRoot(workspaceRoot)`）与 `mcpActivationStore()`（实例使用 `NewMCPActivationStore(c.homeDir())`）；`ConfiguredMCPNames`、`DisconnectedMCPNames`、`configuredMCPServer`、`syncCapabilityRuntimeFromConfig`、`ConnectConfiguredMCPServer` 与移除清理均改用实例配置/实例激活存储。
+- 新增 `config.RecordExplicitStartWithStore`；实例控制器上的 `AddMCPServer`、`RemoveMCPServer`、`ImportMCPEntries` 明确失败关闭，不再修改或读取宿主全局配置。
+- 扩展 `TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig`：全局配置放置哨兵 MCP，实例配置放置实例 MCP，断言 `ConfiguredMCPNames`/`DisconnectedMCPNames` 仅返回实例服务器、三类写操作返回错误、全局凭据仍未进入进程环境。`go test ./internal/control ./internal/config ./engine -count=1` 通过（196.995s / 24.343s / 18.043s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

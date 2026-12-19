@@ -3296,6 +3296,30 @@ func (c *Controller) commandConfig() (*config.Config, error) {
 	return config.Load()
 }
 
+// rootConfig loads configuration for controller-owned MCP reads. Embedded
+// instances use only their own config file; host controllers keep the
+// workspace-aware legacy loader.
+func (c *Controller) rootConfig() (*config.Config, error) {
+	if c != nil && c.paths != nil {
+		return c.commandConfig()
+	}
+	return config.LoadForRoot(c.workspaceRoot)
+}
+
+func (c *Controller) mcpActivationStore() *config.MCPActivationStore {
+	if c != nil && c.paths != nil {
+		return config.NewMCPActivationStore(c.homeDir())
+	}
+	return config.DefaultMCPActivationStore()
+}
+
+func (c *Controller) rejectInstanceMCPMutation(action string) error {
+	if c != nil && c.paths != nil {
+		return fmt.Errorf("MCP server %s is unavailable on embedded instances; configure servers through the engine host session", action)
+	}
+	return nil
+}
+
 // DisabledSkills returns all discoverable skills that are disabled in config.
 func (c *Controller) skillPreferenceConfig() (*config.Config, error) {
 	if c != nil && c.paths != nil {
@@ -3405,6 +3429,9 @@ func (c *Controller) HookRunner() *hook.Runner { return c.hooks }
 // or activation failure removes the just-connected client so the live registry
 // never claims an install that will disappear after restart.
 func (c *Controller) AddMCPServer(e config.PluginEntry) (int, error) {
+	if err := c.rejectInstanceMCPMutation("install"); err != nil {
+		return 0, err
+	}
 	// AddMCPServer is an explicit user action. Mark the live entry with the same
 	// provenance it will receive when the saved user config is loaded next time,
 	// so /mcp add is add-and-use in the current session too.
@@ -3510,7 +3537,7 @@ func (c *Controller) syncCapabilityRuntimeFromConfig(name string, enabledOverrid
 		return
 	}
 	name = strings.TrimSpace(name)
-	cfg, err := config.LoadForRoot(c.workspaceRoot)
+	cfg, err := c.rootConfig()
 	if err != nil {
 		// The caller revokes first. A config read failure must not re-enable a
 		// potentially stale spec or shared-Host client.
@@ -3523,7 +3550,7 @@ func (c *Controller) syncCapabilityRuntimeFromConfig(name string, enabledOverrid
 		enabled := config.DeclaredDefaultOn(entry)
 		if enabledOverride != nil {
 			enabled = *enabledOverride
-		} else if resolved, resolveErr := config.DefaultMCPActivationStore().IsEnabled(entry, c.workspaceRoot); resolveErr == nil {
+		} else if resolved, resolveErr := c.mcpActivationStore().IsEnabled(entry, c.workspaceRoot); resolveErr == nil {
 			enabled = resolved
 		}
 		c.capabilityRuntime.UpsertServer(entry, c.mcpSpec(entry), enabled)
@@ -3559,6 +3586,9 @@ func controllerMCPToolTimeouts(values map[string]int) map[string]time.Duration {
 // live. A connection failure does not roll back the config import: the user can
 // fix local dependencies and reconnect in a later session.
 func (c *Controller) ImportMCPEntries(entries []config.PluginEntry) (total, added, updated, connected, failed, skipped int, err error) {
+	if err := c.rejectInstanceMCPMutation("import"); err != nil {
+		return 0, 0, 0, 0, 0, 0, err
+	}
 	total, added, updated, err = config.ImportCCSwitchMCPEntries(entries)
 	if err != nil {
 		return 0, 0, 0, 0, 0, 0, err
@@ -3598,7 +3628,7 @@ func (c *Controller) ImportMCPEntries(entries []config.PluginEntry) (total, adde
 }
 
 func (c *Controller) ConfiguredMCPNames() []string {
-	cfg, err := config.LoadForRootReadOnly(c.workspaceRoot)
+	cfg, err := c.rootConfig()
 	if err != nil {
 		return nil
 	}
@@ -3610,7 +3640,7 @@ func (c *Controller) ConfiguredMCPNames() []string {
 }
 
 func (c *Controller) DisconnectedMCPNames() []string {
-	cfg, err := config.LoadForRootReadOnly(c.workspaceRoot)
+	cfg, err := c.rootConfig()
 	if err != nil {
 		return nil
 	}
@@ -3637,14 +3667,14 @@ func (c *Controller) ConnectConfiguredMCPServer(name string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := config.RecordExplicitStart(p, c.workspaceRoot); err != nil {
+	if err := config.RecordExplicitStartWithStore(p, c.workspaceRoot, c.mcpActivationStore()); err != nil {
 		return 0, err
 	}
 	return c.connectMCPServer(p)
 }
 
 func (c *Controller) configuredMCPServer(name string) (config.PluginEntry, error) {
-	cfg, err := config.LoadForRoot(c.workspaceRoot)
+	cfg, err := c.rootConfig()
 	if err != nil {
 		return config.PluginEntry{}, err
 	}
@@ -3660,6 +3690,9 @@ func (c *Controller) configuredMCPServer(name string) (config.PluginEntry, error
 // A persistence failure must not produce a false-successful session-only removal.
 // MCPs contributed by installed plugin packages cannot be removed independently.
 func (c *Controller) RemoveMCPServer(name string) (disconnected bool, err error) {
+	if err := c.rejectInstanceMCPMutation("remove"); err != nil {
+		return false, err
+	}
 	cfg, lerr := config.LoadForRoot(c.workspaceRoot)
 	if lerr != nil {
 		return false, lerr
@@ -3674,7 +3707,7 @@ func (c *Controller) RemoveMCPServer(name string) (disconnected bool, err error)
 	if !removed {
 		return false, fmt.Errorf("no removable MCP server named %q", name)
 	}
-	_ = config.DefaultMCPActivationStore().ClearServer(entry, c.workspaceRoot)
+	_ = c.mcpActivationStore().ClearServer(entry, c.workspaceRoot)
 	removedState := reconcileRemovedMCPState(c.workspaceRoot, name, c.homeDir())
 	if c.capabilityRuntime != nil {
 		// Revoke before touching the shared Host so an overlapping resolver cannot

@@ -186,6 +186,22 @@ go test ./internal/control ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 15.732s
 ```
 
+## 后续修复：实例控制器 MCP 配置读取与写操作隔离
+
+控制器 `ConfiguredMCPNames`/`DisconnectedMCPNames`/`configuredMCPServer`/`syncCapabilityRuntimeFromConfig` 原先读取全局 `config.LoadForRoot(workspaceRoot)`，`ConnectConfiguredMCPServer` 与移除清理使用全局激活存储，`AddMCPServer`/`RemoveMCPServer`/`ImportMCPEntries` 会读写全局配置。现实例模式通过 `rootConfig()` 只读实例 `Paths.ConfigPath`、通过 `mcpActivationStore()` 使用实例 home 激活存储，并让三类写操作在实例模式明确返回错误；旧 CLI/桌面路径保持不变。
+
+`TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig` 扩展断言：`ConfiguredMCPNames` 与 `DisconnectedMCPNames` 只列出实例配置中的 `instance-mcp`（全局 `global-mcp` 不出现），`AddMCPServer`/`RemoveMCPServer`/`ImportMCPEntries` 全部返回错误，全局 `.env` 哨兵未进入进程环境。
+
+```sh
+go test ./internal/control -run TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig -count=1
+# ok github.com/SivanCola/deepzora/internal/control 0.715s
+
+go test ./internal/control ./internal/config ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 196.995s
+# ok github.com/SivanCola/deepzora/internal/config 24.343s
+# ok github.com/SivanCola/deepzora/engine 18.043s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
