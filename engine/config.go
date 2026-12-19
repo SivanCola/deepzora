@@ -72,7 +72,10 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	lookup := func(name string) string {
+	// Provider credentials keep the documented process-environment fallback,
+	// while general ${VAR} expansion is scoped to Options.LookupEnv and this
+	// instance's DataDir/.env so host secrets never leak into plugin/skill paths.
+	credentialLookup := func(name string) string {
 		if opts.LookupEnv != nil {
 			if value := strings.TrimSpace(opts.LookupEnv(name)); value != "" {
 				return value
@@ -84,6 +87,14 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 		}
 		return strings.TrimSpace(os.Getenv(name))
 	}
+	expansionLookup := func(name string) string {
+		if opts.LookupEnv != nil {
+			if value := strings.TrimSpace(opts.LookupEnv(name)); value != "" {
+				return value
+			}
+		}
+		return strings.TrimSpace(dotEnv[name])
+	}
 	entries := make([]config.ProviderEntry, 0, len(cfg.Providers)+len(opts.Providers))
 	index := map[string]int{}
 	fileProviders := cfg.Providers
@@ -91,7 +102,7 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 		fileProviders = nil
 	}
 	for _, existing := range fileProviders {
-		entry := pinEngineProviderCredential(existing, lookup)
+		entry := pinEngineProviderCredential(existing, credentialLookup)
 		name := strings.TrimSpace(entry.Name)
 		if name == "" {
 			return nil, "", errors.New("engine: config provider name is required")
@@ -126,7 +137,7 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 		}
 		key := strings.TrimSpace(p.APIKey)
 		if key == "" && strings.TrimSpace(p.APIKeyEnv) != "" {
-			key = strings.TrimSpace(lookup(p.APIKeyEnv))
+			key = strings.TrimSpace(credentialLookup(p.APIKeyEnv))
 		}
 		entry := config.ProviderEntry{
 			Name: name, Kind: kind, BaseURL: baseURL, RequestURL: strings.TrimSpace(p.RequestURL),
@@ -174,7 +185,7 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 		return nil, "", fmt.Errorf("engine: model %q is not configured", ref)
 	}
 	cfg.DefaultModel = resolved.Name + "/" + resolved.Model
-	cfg.SetExpansionLookup(lookup)
+	cfg.SetExpansionLookup(expansionLookup)
 	return cfg, cfg.DefaultModel, nil
 }
 

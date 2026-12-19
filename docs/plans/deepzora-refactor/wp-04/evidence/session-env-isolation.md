@@ -1350,6 +1350,18 @@ go test ./internal/control ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 22.280s
 ```
 
+## 后续修复：引擎 SDK 通用展开不回落宿主进程环境
+
+`engine.buildEngineConfig` 此前用同一个 `lookup` 解析 `Provider.APIKeyEnv` 和 `${VAR}` 展开，二者都在未注入 `LookupEnv` 且无 `.env` 值或值缺失时回退 `os.Getenv`。现拆分为 `credentialLookup`（仅 `Provider.APIKeyEnv` 保留文档化的宿主进程 env 回退）与 `expansionLookup`（只读 `Options.LookupEnv` 与实例 `DataDir/.env`，绑定到 `Config.SetExpansionLookup`），宿主 env 不再泄漏到插件 URL/Headers 或技能路径。新增 `TestEngineConfigExpansionNeverFallsBackToHostProcessEnv` 同时覆盖两条语义。
+
+```sh
+go test ./engine -run 'TestEngineConfigExpansion|TestEngineLoadsExplicitConfigFile|TestEngineAutoLoadsDataDirConfig' -count=1
+# ok github.com/SivanCola/deepzora/engine 2.635s
+go test ./engine ./internal/boot -count=1
+# ok github.com/SivanCola/deepzora/engine 17.041s
+# ok github.com/SivanCola/deepzora/internal/boot 157.243s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

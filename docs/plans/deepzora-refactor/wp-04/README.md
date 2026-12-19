@@ -613,6 +613,12 @@
 - 扩展 `TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig`：实例配置 URL `${WP04_CONTROL_EXPAND_URL}` 按注入查找展开而非宿主哨兵。
 - 验证：`go test ./internal/control -run 'TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig' -count=1` 通过（0.797s）；`go test ./internal/control ./internal/boot ./engine -count=1` 通过（224.301s / 193.187s / 22.280s）。
 
+## 已完成：引擎 SDK 通用展开不回落宿主进程环境（2026-12-19）
+
+- `engine.buildEngineConfig` 拆分两条查找：`credentialLookup` 保留 `Provider.APIKeyEnv` 的文档化回退（`Options.LookupEnv` → `DataDir/.env` → 宿主进程 env）；`expansionLookup` 只读取 `Options.LookupEnv` 与实例 `DataDir/.env`，绑定到 `Config.SetExpansionLookup`，避免未注入查找时插件 URL/Headers 与技能路径从宿主 env 展开。
+- 新增 `TestEngineConfigExpansionNeverFallsBackToHostProcessEnv`：宿主哨兵不进入插件 URL/Authorization/技能路径，同时验证 Provider 凭据仍按文档从宿主 env 解析。
+- 验证：`go test ./engine -run 'TestEngineConfigExpansion|TestEngineLoadsExplicitConfigFile|TestEngineAutoLoadsDataDirConfig' -count=1` 通过（2.635s）；`go test ./engine ./internal/boot -count=1` 通过（17.041s / 157.243s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
