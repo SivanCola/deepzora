@@ -34,6 +34,7 @@ function ok(value: unknown, message: string) {
   }];
   let moduleCalls = 0;
   const toggleCalls: Array<[string, boolean]> = [];
+  const removeCalls: string[] = [];
   let moduleRows = [
     { id: "coding", installed: true, enabled: true, source: "builtin" },
     { id: "browser", installed: false, enabled: false, source: "missing" },
@@ -53,6 +54,10 @@ function ok(value: unknown, message: string) {
     SetPluginEnabled: async (name: string, enabled: boolean) => {
       toggleCalls.push([name, enabled]);
       moduleRows = moduleRows.map((row) => row.id === name ? { ...row, enabled } : row);
+    },
+    RemovePlugin: async (name: string) => {
+      removeCalls.push(name);
+      moduleRows = moduleRows.map((row) => row.id === name ? { ...row, installed: false, enabled: false, source: "missing" } : row);
     },
   } as Partial<AppBindings> as AppBindings);
 
@@ -87,7 +92,24 @@ function ok(value: unknown, message: string) {
   });
   await waitFor("scheduler disabled summary", () => document.body.textContent?.includes("1 of 3 installed modules enabled") ?? false);
   ok(toggleCalls.length === 1 && toggleCalls[0][0] === "scheduler" && toggleCalls[0][1] === false, "module toggle disables the installed official plugin package");
+  const removeButton = findButton("Remove plugin");
+  if (!removeButton) throw new Error("missing module remove action");
+  await act(async () => {
+    removeButton.click();
+    await flush();
+  });
+  const confirmRemove = findButton("Confirm remove");
+  if (!confirmRemove) throw new Error("missing module remove confirmation");
+  ok(removeCalls.length === 0, "removing an official module requires inline confirmation");
+  await act(async () => {
+    confirmRemove.click();
+    await flush();
+  });
+  await waitFor("scheduler removed summary", () => document.body.textContent?.includes("1 of 2 installed modules enabled") ?? false);
+  ok(removeCalls.length === 1 && removeCalls[0] === "scheduler", "module remove invokes RemovePlugin for the official package");
+  const afterRemove = Array.from(document.querySelectorAll(".cap-row")).map((row) => row.textContent ?? "").find((row) => row.includes("scheduler")) ?? "";
+  ok(afterRemove.includes("Not installed") && afterRemove.includes("Source: missing"), "removed module is reported missing after reload");
   await act(async () => root.unmount());
   dom.window.close();
-  console.log("module settings page: installed/enabled/source rows, summary and official toggle passed");
+  console.log("module settings page: installed/enabled/source rows, summary, official toggle and remove passed");
 }

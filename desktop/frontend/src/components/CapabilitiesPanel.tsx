@@ -1831,6 +1831,17 @@ export function PluginsSettingsPage() {
                                   <span className="cap-switch__track" />
                                 </label>
                               </Tooltip>
+                              <InlineConfirmButton
+                                label={t("caps.pluginRemove")}
+                                confirmLabel={t("caps.pluginConfirmRemove")}
+                                cancelLabel={t("common.cancel")}
+                                disabled={busy}
+                                danger
+                                onConfirm={() => void run(async () => {
+                                  await app.RemovePlugin(module.id);
+                                  await reloadModules();
+                                }, false)}
+                              />
                             </div>
                           )}
                         </div>

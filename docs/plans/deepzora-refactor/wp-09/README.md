@@ -22,7 +22,7 @@
   - 桌面端：所有 `boot.Options` 构建点注入 `ModuleResolver`；启动时仅在模块启用时启动心跳调度器、Team host、Team 密钥恢复与消息渠道恢复；未安装 `bots` 时 `ConnectBotChannel` 返回 `ErrDesktopModuleDisabled`；未安装 `scheduler` 时 `HeartbeatTriggerNow` 不执行。
   - 修复桌面团队投递断言：控制面解耦后 `DeliverTeam` 使用 `control.TeamDelivery`，桌面团队运行时完成字段转换。
   - 桌面契约新增只读命令 `Modules`（`ModuleView{id,installed,enabled,source}`，按 `modules.All` 顺序返回预装 coding 与可选模块解析结果，不安装/不启用）；`desktop/frontend` 绑定与浏览器预览 mock 同步更新，`TestDesktopModulesViewReportsResolvedStates` 覆盖预装、旧数据迁移、配置收窄与缺失状态。
-  - 前端设置页 `PluginsSettingsPage` 新增 `Modules` 标签：按需调用 `app.Modules()` 显示五个模块的 installed/enabled/source 状态与启用汇总，旧宿主缺少命令时显示错误横幅；对 `plugincenter:` 来源的已安装官方模块提供启停开关并调用 `SetPluginEnabled` 后重读 `Modules`，legacy 与预装 coding 不显示开关，安装/卸载仍走插件中心；前端测试 `module-settings-page.test.tsx` 已验证分类状态、汇总、官方模块停用写回与插件设置回归。
+  - 前端设置页 `PluginsSettingsPage` 新增 `Modules` 标签：按需调用 `app.Modules()` 显示五个模块的 installed/enabled/source 状态与启用汇总，旧宿主缺少命令时显示错误横幅；对 `plugincenter:` 来源的已安装官方模块提供启停开关并调用 `SetPluginEnabled` 后重读 `Modules`，以及内联确认的 `Remove plugin` → `RemovePlugin` 卸载动作后重读模块状态；legacy 与预装 coding 不显示开关/卸载，安装仍走插件中心；前端测试 `module-settings-page.test.tsx` 已验证分类状态、汇总、官方模块停用与卸载写回及插件设置回归。
 - 官方模块制品：
   - `official/modules/<id>/module.json` 声明模块 ID、名称、版本、描述、引擎版本范围与依赖；各模块带声明资源 `skills/<id>-guide/SKILL.md`。
   - `cmd/build-official-modules` 将声明资源打包为确定性 tar.gz（内含标准 `deepzora.com/plugin/v2` 清单），计算摘要并用 minisign 私钥签名描述符，生成离线仓库（描述符 + bundle），支持临时测试密钥或指定私钥；`bots` 描述符声明 `official/team` 精确版本依赖。
@@ -52,5 +52,5 @@
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。
 - 官方模块制品目前只包含声明资源与 v2 清单；v2 的可选 `runtime` 独立程序字段由插件中心支持，但模块包尚未内置运行时程序。
 - 未配置正式生产签名公钥与发布索引；本轮使用每次生成的临时测试密钥签名。
-- 仅在 macOS arm64 验证；Linux/Windows、桌面模块页的直接安装/卸载动作与完整旧版数据到官方模块包的迁移（WP-12）尚未完成（只读 `Modules` 状态页与官方插件包启停开关已落地）。
+- 仅在 macOS arm64 验证；Linux/Windows、桌面模块页的直接安装动作与完整旧版数据到官方模块包的迁移（WP-12）尚未完成（只读 `Modules` 状态页、官方插件包启停与卸载已落地）。
 - 旧用户升级依据本地非空使用内容保持模块可用，不移动旧数据文件；后续安装对应官方模块后由 plugincenter 接管安装状态。旧版真实数据目录的格式/内容兼容仍需按 WP-12 的旧版数据演练复核。
