@@ -61,7 +61,7 @@ func (t *installSourceTool) apply(ctx context.Context, req request, act *action)
 // re-builds the Store to confirm the listed skills are discoverable.
 func (t *installSourceTool) applySkillRoot(req request, act *action) error {
 	var cfg *config.Config
-	if err := config.EditConfigFile(act.ConfigPath, func(fresh *config.Config) error {
+	if err := t.editConfigFile(act.ConfigPath, func(fresh *config.Config) error {
 		if err := fresh.AddSkillPath(act.Source); err != nil {
 			return err
 		}
@@ -203,11 +203,39 @@ func isLinkTargetSafe(source, home, projectRoot string) bool {
 // then SaveTo (so a persistence failure is detectable). If SaveTo fails, we
 // roll back the connection and any tools the caller already registered, so
 // the live session is not out of sync with the on-disk config.
+func (t *installSourceTool) editConfigFile(path string, edit func(*config.Config) error) error {
+	if t.instance {
+		return config.EditConfigFileScopeWithoutCredentials(path, config.RenderScopeUser, edit)
+	}
+	return config.EditConfigFile(path, edit)
+}
+
+func (t *installSourceTool) loadConfigForEdit(path string) *config.Config {
+	if t.instance {
+		return config.LoadForEditWithoutCredentials(path)
+	}
+	return config.LoadForEdit(path)
+}
+
+func (t *installSourceTool) loadConfigForEditStrict(path string) (*config.Config, error) {
+	if t.instance {
+		return config.LoadForEditWithoutCredentialsReadOnlyStrict(path)
+	}
+	return config.LoadForEditReadOnlyStrict(path)
+}
+
+func (t *installSourceTool) saveConfigFile(cfg *config.Config, path string) error {
+	if t.instance {
+		return cfg.SaveToScope(path, config.RenderScopeUser)
+	}
+	return cfg.SaveTo(path)
+}
+
 func (t *installSourceTool) applyInstallMCP(ctx context.Context, req request, act *action) error {
 	if act.entry.Name == "" {
 		return newErr(ErrInvalidManifest, "MCP action has no server entry")
 	}
-	cfg, err := config.LoadForEditReadOnlyStrict(act.ConfigPath)
+	cfg, err := t.loadConfigForEditStrict(act.ConfigPath)
 	if err != nil {
 		return err
 	}
@@ -259,7 +287,7 @@ func (t *installSourceTool) applyInstallMCP(ctx context.Context, req request, ac
 		}
 		return err
 	}
-	if err := config.EditConfigFile(act.ConfigPath, func(fresh *config.Config) error {
+	if err := t.editConfigFile(act.ConfigPath, func(fresh *config.Config) error {
 		current, currentFound := pluginEntryNamed(fresh.Plugins, act.entry.Name, act.Scope)
 		switch {
 		case !req.Replace && currentFound:
@@ -345,7 +373,7 @@ func (t *installSourceTool) applyRemoveSkillRoot(_ request, act *action) error {
 		return err
 	}
 	defer unlock()
-	cfg, err := config.LoadForEditReadOnlyStrict(act.ConfigPath)
+	cfg, err := t.loadConfigForEditStrict(act.ConfigPath)
 	if err != nil {
 		return err
 	}
@@ -356,7 +384,7 @@ func (t *installSourceTool) applyRemoveSkillRoot(_ request, act *action) error {
 	if !removed {
 		return nil
 	}
-	if err := cfg.SaveTo(act.ConfigPath); err != nil {
+	if err := t.saveConfigFile(cfg, act.ConfigPath); err != nil {
 		return err
 	}
 	return nil
@@ -370,14 +398,14 @@ func (t *installSourceTool) applyRemoveMCP(_ request, act *action) error {
 		return err
 	}
 	defer unlock()
-	cfg, err := config.LoadForEditReadOnlyStrict(act.ConfigPath)
+	cfg, err := t.loadConfigForEditStrict(act.ConfigPath)
 	if err != nil {
 		return err
 	}
 	if !cfg.RemovePlugin(act.Name) {
 		return nil
 	}
-	if err := cfg.SaveTo(act.ConfigPath); err != nil {
+	if err := t.saveConfigFile(cfg, act.ConfigPath); err != nil {
 		return err
 	}
 	if t.onDisconnect != nil {

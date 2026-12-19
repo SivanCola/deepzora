@@ -707,7 +707,7 @@ func (t *installSourceTool) applyRemovePluginPackage(_ request, act *action) err
 	if err != nil || !ok {
 		return err
 	}
-	if err := repairPluginModelRefs(act.Name); err != nil {
+	if err := t.repairPluginModelRefs(act.Name); err != nil {
 		return err
 	}
 	root := pluginpkg.ResolveRoot(t.deepzoraHome, installed.Root)
@@ -735,8 +735,8 @@ func (t *installSourceTool) applyRemovePluginPackage(_ request, act *action) err
 // repairPluginModelRefs moves user-config model refs off a removed plugin,
 // since boot rejects an unknown default_model. Project configs are left alone:
 // a project naming a plugin model made that choice itself.
-func repairPluginModelRefs(pluginID string) error {
-	path := config.UserConfigPath()
+func (t *installSourceTool) repairPluginModelRefs(pluginID string) error {
+	path := t.configPath("global")
 	if strings.TrimSpace(path) == "" {
 		return nil
 	}
@@ -745,11 +745,11 @@ func repairPluginModelRefs(pluginID string) error {
 	}
 	// A strict read-only probe leaves an unaffected or malformed file untouched;
 	// credentials load so the fallback is a provider the user can reach.
-	probe, err := config.LoadForEditReadOnlyStrict(path)
+	probe, err := t.loadConfigForEditStrict(path)
 	if err != nil || probe == nil || !probe.RemovePluginModelRefs(pluginID) {
 		return nil
 	}
-	if err := config.EditConfigFile(path, func(fresh *config.Config) error {
+	if err := t.editConfigFile(path, func(fresh *config.Config) error {
 		fresh.RemovePluginModelRefs(pluginID)
 		return nil
 	}); err != nil {

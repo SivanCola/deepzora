@@ -380,6 +380,14 @@
 - 新增 `TestFailClosedGlobalHomeSkipsProcessGlobalHooks`：验证 fail-closed 加载/检查不读取全局 settings，legacy 调用保持原全局回退。
 - 验证：`go test ./internal/hook ./internal/boot ./engine ./internal/control -count=1` 通过（0.652s / 210.146s / 22.651s / 251.181s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例 install_source 路径与配置写入绑定实例（2026-12-19）
+
+- `installsource.Options` 新增 `Instance`、`DeepzoraHomeDir`、`GlobalConfigPath`：实例模式下不再回退 `os.Getwd`/`os.UserHomeDir`/`config.DeepzoraHomeDir()`/`config.UserConfigPath()`（空值失败关闭），`configPath("global")` 使用显式实例配置路径，`repairPluginModelRefs` 改用同一路径。boot 为 `opts.Paths != nil` 的实例传入 `HomeDir`/`DeepzoraHomeDir`/`GlobalConfigPath`。
+- 新增 `config.EditConfigFileScope` 与 `EditConfigFileScopeWithoutCredentials`：实例自定义配置路径按 `RenderScopeUser` 写入，避免被当作 project delta 丢弃用户配置项；实例 `install_source` 的读取/编辑改用无凭据变体，不加载宿主 `.env` 到进程环境。
+- 控制器 `SetSkillEnabled` 实例分支改为 `SaveToScope(..., RenderScopeUser)`。
+- 新增 `TestInstanceInstallScopesGlobalSkillAndConfigToInstancePaths`、`TestInstanceInstallWritesGlobalMCPToInstanceConfig`、`TestPartialInstanceInstallDoesNotFallBackToGlobalConfig`。
+- 验证：`go test ./internal/installsource ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（2.522s / 24.461s / 215.752s / 25.021s / 256.842s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -47,24 +47,31 @@ type ApprovalFunc func(actions []action) error
 type OnDisconnectFunc func(serverName string) bool
 
 // Options configure the install_source tool. ProjectRoot "" and HomeDir
-// "" fall back to os.Getwd / os.UserHomeDir at construction time.
+// "" fall back to os.Getwd / os.UserHomeDir at construction time. Instance
+// callers must set Instance and pass explicit DeepzoraHomeDir/GlobalConfigPath
+// (possibly empty, which fails closed) so no host-level path is resolved.
 type Options struct {
-	ProjectRoot  string
-	HomeDir      string
-	HTTPClient   *http.Client
-	ConnectMCP   MCPConnector
-	OnDisconnect OnDisconnectFunc
-	Approval     ApprovalFunc
+	ProjectRoot      string
+	HomeDir          string
+	DeepzoraHomeDir  string
+	GlobalConfigPath string
+	Instance         bool
+	HTTPClient       *http.Client
+	ConnectMCP       MCPConnector
+	OnDisconnect     OnDisconnectFunc
+	Approval         ApprovalFunc
 }
 
 type installSourceTool struct {
-	root         string
-	home         string
-	deepzoraHome string
-	httpClient   *http.Client
-	connectMCP   MCPConnector
-	onDisconnect OnDisconnectFunc
-	approval     ApprovalFunc
+	root             string
+	home             string
+	deepzoraHome     string
+	globalConfigPath string
+	instance         bool
+	httpClient       *http.Client
+	connectMCP       MCPConnector
+	onDisconnect     OnDisconnectFunc
+	approval         ApprovalFunc
 	// preparePlugin overrides plugin source preparation in tests. nil uses
 	// preparePluginSource. Plan and apply both resolve the source through the
 	// same function, and git sources additionally report the resolved commit,
@@ -78,22 +85,26 @@ type installSourceTool struct {
 // underlying config/config.SaveTo paths do their own per-file locking.
 func NewTool(opts Options) tool.Tool {
 	root := opts.ProjectRoot
-	if root == "" {
+	if root == "" && !opts.Instance {
 		if wd, err := currentDir(); err == nil {
 			root = wd
 		}
 	}
-	if abs, err := filepath.Abs(root); err == nil {
-		root = abs
+	if root != "" {
+		if abs, err := filepath.Abs(root); err == nil {
+			root = abs
+		}
 	}
 	home := opts.HomeDir
-	if home == "" {
+	if home == "" && !opts.Instance {
 		if h, err := userHomeDir(); err == nil {
 			home = h
 		}
 	}
 	deepzoraHome := ""
-	if opts.HomeDir != "" {
+	if opts.Instance {
+		deepzoraHome = strings.TrimSpace(opts.DeepzoraHomeDir)
+	} else if opts.HomeDir != "" {
 		deepzoraHome = filepath.Join(home, ".deepzora")
 	} else if dir := config.DeepzoraHomeDir(); dir != "" {
 		deepzoraHome = dir
@@ -109,13 +120,15 @@ func NewTool(opts Options) tool.Tool {
 	// prompt-injected source can't reach cloud metadata / internal services.
 	client = ssrfGuardClient(client)
 	return &installSourceTool{
-		root:         root,
-		home:         home,
-		deepzoraHome: deepzoraHome,
-		httpClient:   client,
-		connectMCP:   opts.ConnectMCP,
-		onDisconnect: opts.OnDisconnect,
-		approval:     opts.Approval,
+		root:             root,
+		home:             home,
+		deepzoraHome:     deepzoraHome,
+		globalConfigPath: strings.TrimSpace(opts.GlobalConfigPath),
+		instance:         opts.Instance,
+		httpClient:       client,
+		connectMCP:       opts.ConnectMCP,
+		onDisconnect:     opts.OnDisconnect,
+		approval:         opts.Approval,
 	}
 }
 
@@ -413,7 +426,7 @@ func (t *installSourceTool) uninstallSearchScopes(req request) []string {
 func (t *installSourceTool) uninstallActionsForScope(name, scope string) []action {
 	var actions []action
 	cfgPath := t.configPath(scope)
-	cfg := config.LoadForEdit(cfgPath)
+	cfg := t.loadConfigForEdit(cfgPath)
 
 	// Skills: try the flat file, then the directory layout, in the chosen
 	// scope. We don't require a kind — "name" disambiguates.
@@ -548,9 +561,15 @@ func (t *installSourceTool) resolveRegisteredSkillRoot(name, scope, cfgPath stri
 
 func (t *installSourceTool) configPath(scope string) string {
 	if scope == "global" {
+		if t.instance {
+			return t.globalConfigPath
+		}
 		if p := config.UserConfigPath(); p != "" {
 			return p
 		}
+	}
+	if t.root == "" {
+		return ""
 	}
 	return filepath.Join(t.root, "deepzora.toml")
 }

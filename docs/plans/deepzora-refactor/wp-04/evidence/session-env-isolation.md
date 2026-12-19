@@ -881,6 +881,21 @@ go test ./internal/hook ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 251.181s
 ```
 
+## 后续修复：实例 install_source 路径与配置写入绑定实例
+
+`install_source` 在 boot 中无条件注册，但此前只传 `ProjectRoot`，NewTool 会按进程环境解析 `os.UserHomeDir`/`config.DeepzoraHomeDir()`/`config.UserConfigPath()`，导致嵌入实例可通过工具安装技能/插件或写入宿主全局 `config.toml`；且实例自定义配置路径不在 `isUserConfigPath` 候选列表，`SaveTo` 会按 project delta 渲染并丢弃 user-source 插件。现实例选项显式绑定实例 Deepzora home 与配置路径（空值失败关闭），全局 MCP/技能/插件写入落到实例目录，配置编辑使用 `RenderScopeUser` 的无凭据变体，不把宿主 `.env` 凭据加载进进程环境；控制器技能偏好实例写入同样按用户作用域保存。
+
+`TestInstanceInstallScopesGlobalSkillAndConfigToInstancePaths`、`TestInstanceInstallWritesGlobalMCPToInstanceConfig`、`TestPartialInstanceInstallDoesNotFallBackToGlobalConfig` 覆盖上述行为。
+
+```sh
+go test ./internal/installsource ./internal/config ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/installsource 2.522s
+# ok github.com/SivanCola/deepzora/internal/config 24.461s
+# ok github.com/SivanCola/deepzora/internal/boot 215.752s
+# ok github.com/SivanCola/deepzora/engine 25.021s
+# ok github.com/SivanCola/deepzora/internal/control 256.842s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

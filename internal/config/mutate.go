@@ -97,6 +97,40 @@ func EditConfigFile(path string, edit func(*Config) error) error {
 	return editConfigFile(path, true, edit)
 }
 
+// EditConfigFileScope runs a strict read-modify-write transaction for one TOML
+// config and persists it with an explicit render scope. Embedded instances use
+// RenderScopeUser for their own config path, which is not the process user
+// config path and would otherwise be rendered as a project delta.
+func EditConfigFileScope(path string, scope RenderScope, edit func(*Config) error) error {
+	return editConfigFileWithScope(path, scope, true, edit)
+}
+
+// EditConfigFileScopeWithoutCredentials is EditConfigFileScope without loading
+// the process credential store or .env files. Embedded instances use it so a
+// config edit never mutates the host process environment.
+func EditConfigFileScopeWithoutCredentials(path string, scope RenderScope, edit func(*Config) error) error {
+	return editConfigFileWithScope(path, scope, false, edit)
+}
+
+func editConfigFileWithScope(path string, scope RenderScope, loadCredentials bool, edit func(*Config) error) error {
+	if edit == nil {
+		return fmt.Errorf("edit config: nil callback")
+	}
+	unlock, err := LockConfigFileEdits(path)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	cfg, err := loadForEditStrict(path, loadCredentials)
+	if err != nil {
+		return err
+	}
+	if err := edit(cfg); err != nil {
+		return err
+	}
+	return cfg.SaveToScope(path, scope)
+}
+
 func editConfigFile(path string, loadCredentials bool, edit func(*Config) error) error {
 	if edit == nil {
 		return fmt.Errorf("edit config: nil callback")

@@ -3405,6 +3405,9 @@ func (c *Controller) SetSkillEnabled(name string, enabled bool) error {
 	if err := cfg.SetSkillEnabled(name, enabled); err != nil {
 		return err
 	}
+	if c.paths != nil {
+		return cfg.SaveToScope(c.userConfigPath(), config.RenderScopeUser)
+	}
 	return cfg.SaveTo(c.userConfigPath())
 }
 

@@ -1320,7 +1320,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			return "install_source is already enabled."
 		}
 		installSourceAdded = true
-		reg.Add(installsource.NewTool(installsource.Options{
+		installOpts := installsource.Options{
 			ProjectRoot: root,
 			HTTPClient:  balanceClient,
 			ConnectMCP: func(e config.PluginEntry) (installsource.MCPConnectResult, error) {
@@ -1375,7 +1375,14 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 				}
 				return false
 			},
-		}))
+		}
+		if opts.Paths != nil {
+			installOpts.Instance = true
+			installOpts.HomeDir = opts.userHomeDir()
+			installOpts.DeepzoraHomeDir = opts.homeDir()
+			installOpts.GlobalConfigPath = opts.userConfigPath()
+		}
+		reg.Add(installsource.NewTool(installOpts))
 		return "enabled install_source."
 	}
 	readOnlySkillToolsAdded := false
