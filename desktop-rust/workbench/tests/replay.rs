@@ -165,3 +165,27 @@ fn prepend_messages_adds_older_page_without_duplicating_ids() {
     assert!(!state.prepend_messages("s-a", vec![message("h-2-0", "newer")]));
     assert!(!state.prepend_messages("missing", vec![message("h-0-0", "oldest")]));
 }
+
+#[test]
+fn reset_session_clears_state_for_fresh_tab_session() {
+    let mut state = WorkbenchState::new();
+    state.select_session("s-a");
+    state.ensure_session("s-b");
+    state.select_session("s-a");
+    state.set_session_title("s-a", "Old title");
+    state.set_draft("s-a", "old draft");
+    state.set_selection("s-a", vec!["item-1".to_string()]);
+    state.reset_session("s-new");
+    assert_eq!(state.active_session(), Some("s-new"));
+    assert!(state.session("s-new").unwrap().messages.is_empty());
+    assert_eq!(state.draft("s-new"), "");
+    assert_eq!(state.session("s-a").unwrap().title, "Old title");
+    assert!(state.session("s-b").is_some());
+    state.reset_session("s-a");
+    assert_eq!(state.active_session(), Some("s-a"));
+    let reset = state.session("s-a").unwrap();
+    assert_eq!(reset.title, "");
+    assert!(reset.messages.is_empty());
+    assert_eq!(state.draft("s-a"), "");
+    assert!(state.selection("s-a").is_empty());
+}

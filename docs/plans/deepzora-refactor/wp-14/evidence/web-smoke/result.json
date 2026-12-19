@@ -25,10 +25,10 @@
     "consoleWarnings": [
       "warning: No available adapters.",
       "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-      "warning: [.WebGL-0x134004ed400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "warning: [.WebGL-0x134004ed400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "warning: [.WebGL-0x104004bb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x104004bb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     ],
-    "bodyText": "Deepzora Workbench\n\nWeb connection error\n\nToggle tray\nChat\nDiff\nTerminal\nSettings\nPlugins\nUpdates\nInbox (2)\n\nWeb connection error: Open the access URL printed in the terminal.\n\nReload\n\nRecovered unsent draft for session s-a\n\nRecover\nDiscard\n\nNo session selected\n\nSend",
+    "bodyText": "Deepzora Workbench\n\nWeb connection error\n\nToggle tray\nChat\nDiff\nTerminal\nSettings\nPlugins\nUpdates\nInbox (2)\n\nWeb connection error: Open the access URL printed in the terminal.\n\nReload\n\nRecovered unsent draft for session s-a\n\nRecover\nDiscard\nNew session\n\nNo session selected\n\nSend",
     "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
     "assetHeaders": {
       "index.html": {
@@ -41,23 +41,23 @@
       "app.js": {
         "status": 200,
         "contentType": "text/javascript",
-        "bytes": 135803,
-        "contentLength": "135803",
-        "expectedBytes": 135803
+        "bytes": 135993,
+        "contentLength": "135993",
+        "expectedBytes": 135993
       },
       "app_bg.wasm": {
         "status": 200,
         "contentType": "application/wasm",
-        "bytes": 19234055,
-        "contentLength": "19234055",
-        "expectedBytes": 19234055
+        "bytes": 19238721,
+        "contentLength": "19238721",
+        "expectedBytes": 19238721
       }
     },
     "wasmResources": [
       {
-        "name": "http://127.0.0.1:50615/app_bg.wasm?v=82033c9b55f7f084",
-        "transferSize": 19234355,
-        "decodedBodySize": 19234055
+        "name": "http://127.0.0.1:61430/app_bg.wasm?v=3ec6c4996096326a",
+        "transferSize": 19239021,
+        "decodedBodySize": 19238721
       }
     ],
     "offlineResources": {

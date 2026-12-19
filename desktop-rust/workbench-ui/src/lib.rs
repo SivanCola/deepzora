@@ -317,6 +317,9 @@ pub struct UiState {
     pub session_select_request_id: u64,
     pub session_select_target: String,
     pub runtime_target_request_id: u64,
+    pub new_session_request_id: u64,
+    pub new_session_runtime_request_id: u64,
+    pub new_session_tab_id: String,
     pub workspace_changes_request_id: u64,
     pub change_detail_request_id: u64,
     pub change_detail_path: String,
@@ -374,6 +377,9 @@ impl Default for UiState {
             session_select_request_id: 0,
             session_select_target: String::new(),
             runtime_target_request_id: 0,
+            new_session_request_id: 0,
+            new_session_runtime_request_id: 0,
+            new_session_tab_id: String::new(),
             workspace_changes_request_id: 0,
             change_detail_request_id: 0,
             change_detail_path: String::new(),
@@ -440,6 +446,34 @@ impl UiState {
         }
         self.status = format!("Session {target}");
         tx.scroll_to_bottom("messages");
+    }
+
+    pub fn start_new_session(&mut self, _tx: &mut Tx) {
+        #[cfg(target_arch = "wasm32")]
+        if !matches!(self.service, ServiceConnection::Local) {
+            if self.new_session_request_id != 0 || self.new_session_runtime_request_id != 0 {
+                self.status = "New session already in progress".into();
+                return;
+            }
+            let tab_id = self.active_tab_id.trim().to_string();
+            if tab_id.is_empty() {
+                self.status = "New session not requested: Web service target unavailable".into();
+                return;
+            }
+            if let Some(current) = self.workbench.active_session().map(str::to_string) {
+                self.workbench.set_draft(&current, &self.composer.text);
+            }
+            let request_id = web_bridge::new_session(&tab_id);
+            if request_id == 0 {
+                self.status = "New session not requested: Web service target unavailable".into();
+                return;
+            }
+            self.new_session_request_id = request_id;
+            self.new_session_tab_id = tab_id;
+            self.status = "Creating new session".into();
+            return;
+        }
+        self.status = "New session requires the connected service".into();
     }
 
     pub fn run_terminal_command(&mut self, tx: &mut Tx) {
@@ -1473,6 +1507,21 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
                 }),
         );
     }
+    session_row = session_row.child(
+        el().key("new-session")
+            .role("button")
+            .label("New session")
+            .focusable(true)
+            .h(36.0)
+            .px(10.0)
+            .center()
+            .radius(8.0)
+            .fill(t.card)
+            .child(text("New session").font(type_::LABEL).color(t.text))
+            .on_press(|s: &mut UiState, tx: &mut Tx| {
+                s.start_new_session(tx);
+            }),
+    );
     let active_id = state.workbench.active_session().map(str::to_string);
     let active = active_id
         .as_deref()
@@ -2289,6 +2338,16 @@ mod tests {
         assert!(rt.find("tool-card-0").is_some());
         assert!(rt.find("tool-card-output-0").is_some());
         assert!(rt.find("tool-card-error-1").is_some());
+    }
+
+    #[test]
+    fn new_session_button_requires_connected_service_locally() {
+        let state = seeded();
+        let mut rt = runtime(state);
+        assert!(rt.find("new-session").is_some());
+        click(&mut rt, "new-session");
+        assert_eq!(rt.state.status, "New session requires the connected service");
+        assert_eq!(rt.state.workbench.active_session(), Some("s-a"));
     }
 
     #[test]

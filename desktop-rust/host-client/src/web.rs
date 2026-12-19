@@ -764,6 +764,46 @@ pub fn parse_runtime_target(
     Ok(fallback)
 }
 
+/// Select the open runtime tab with an exact tab id. Used after host commands
+/// that rotate a tab to a new session id the client did not know in advance.
+pub fn parse_runtime_target_for_tab(
+    value: &Value,
+    tab_id: &str,
+) -> Result<Option<RuntimeTarget>, String> {
+    let sessions = value
+        .get("sessions")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "runtime state missing sessions".to_string())?;
+    let tab = tab_id.trim();
+    if tab.is_empty() {
+        return Ok(None);
+    }
+    for session in sessions {
+        if session.get("open").and_then(Value::as_bool) != Some(true) {
+            continue;
+        }
+        if session
+            .get("tabId")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            != Some(tab)
+        {
+            continue;
+        }
+        let session_id = session
+            .get("sessionId")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string();
+        return Ok(Some(RuntimeTarget {
+            tab_id: tab.to_string(),
+            session_id,
+        }));
+    }
+    Ok(None)
+}
+
 #[derive(Debug, Default, Clone)]
 pub struct WebClient {
     next_id: u64,
@@ -1188,6 +1228,19 @@ mod tests {
             None
         );
         assert!(parse_runtime_target(&json!({}), None).is_err());
+        assert_eq!(
+            parse_runtime_target_for_tab(&value, "tab-2").unwrap(),
+            Some(RuntimeTarget {
+                tab_id: "tab-2".to_string(),
+                session_id: "s-2".to_string(),
+            })
+        );
+        assert_eq!(
+            parse_runtime_target_for_tab(&value, "tab-closed").unwrap(),
+            None
+        );
+        assert_eq!(parse_runtime_target_for_tab(&value, " ").unwrap(), None);
+        assert!(parse_runtime_target_for_tab(&json!({}), "tab-1").is_err());
     }
 
     #[test]

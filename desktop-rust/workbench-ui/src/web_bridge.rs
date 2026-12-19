@@ -2,7 +2,8 @@ use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
     SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_plugins,
-    parse_runtime_target, parse_session_history_page, parse_session_list,
+    parse_runtime_target, parse_runtime_target_for_tab, parse_session_history_page,
+    parse_session_list,
     parse_settings_summary, parse_terminal_session, parse_terminal_workspace, parse_update_info,
     parse_workspace_change_detail, parse_workspace_changes, parse_workspace_snapshot,
     validate_ready,
@@ -375,6 +376,19 @@ export function webSelectSession(sessionId) {
   } catch { return 0; }
 }
 
+export function webNewSession(tabId) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !tabId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "NewSessionForTab",
+      args: [String(tabId)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webRuntimeState() {
   if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
   const id = nextTurnRequestId++;
@@ -409,6 +423,8 @@ extern "C" {
     fn js_load_older_history(session_id: &str, cursor: &str) -> u32;
     #[wasm_bindgen(js_name = webSelectSession)]
     fn js_select_session(session_id: &str) -> u32;
+    #[wasm_bindgen(js_name = webNewSession)]
+    fn js_new_session(tab_id: &str) -> u32;
     #[wasm_bindgen(js_name = webRuntimeState)]
     fn js_runtime_state() -> u32;
     #[wasm_bindgen(js_name = webWorkspaceChanges)]
@@ -955,6 +971,69 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                     state.active_tab_id.clear();
                     js_set_active_tab("");
                     state.workspace_summary = format!("Runtime target unavailable: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.new_session_request_id => {
+            state.new_session_request_id = 0;
+            match result {
+                Ok(_) => {
+                    let request_id = runtime_state();
+                    if request_id == 0 {
+                        state.new_session_tab_id.clear();
+                        state.active_tab_id.clear();
+                        js_set_active_tab("");
+                        state.status = "New session created: runtime target unavailable".to_string();
+                    } else {
+                        state.new_session_runtime_request_id = request_id;
+                        state.status = "Binding new session".to_string();
+                    }
+                }
+                Err(error) => {
+                    state.new_session_tab_id.clear();
+                    state.status = format!("New session failed: {}", error.message);
+                    state.workspace_summary = format!("New session failed: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.new_session_runtime_request_id => {
+            state.new_session_runtime_request_id = 0;
+            let tab_id = std::mem::take(&mut state.new_session_tab_id);
+            match result {
+                Ok(value) => match parse_runtime_target_for_tab(&value, &tab_id) {
+                    Ok(Some(target)) if !target.session_id.is_empty() => {
+                        state.workbench.reset_session(&target.session_id);
+                        state.composer.clear();
+                        state.history_has_older = false;
+                        state.history_start_turn = 0;
+                        state.history_loading = false;
+                        state.active_tab_id = target.tab_id.clone();
+                        js_set_active_tab(&target.tab_id);
+                        let request_id = select_session(&target.session_id);
+                        if request_id != 0 {
+                            state.session_select_request_id = request_id;
+                            state.session_select_target = target.session_id.clone();
+                            state.status = "Loading new session history".to_string();
+                        } else {
+                            state.status = format!("New session {}", target.session_id);
+                        }
+                    }
+                    Ok(_) => {
+                        state.active_tab_id.clear();
+                        js_set_active_tab("");
+                        state.status = "New session created: open runtime tab unavailable".to_string();
+                    }
+                    Err(error) => {
+                        state.active_tab_id.clear();
+                        js_set_active_tab("");
+                        state.workspace_summary = format!("Runtime target unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.active_tab_id.clear();
+                    js_set_active_tab("");
+                    state.workspace_summary =
+                        format!("Runtime target unavailable: {}", error.message);
                 }
             }
         }
@@ -1586,6 +1665,9 @@ pub fn start(handle: AppHandle<UiState>) {
         state.session_select_request_id = 0;
         state.session_select_target.clear();
         state.runtime_target_request_id = 0;
+        state.new_session_request_id = 0;
+        state.new_session_runtime_request_id = 0;
+        state.new_session_tab_id.clear();
         state.workspace_changes_request_id = 0;
         state.change_detail_request_id = 0;
         state.change_detail_path.clear();
@@ -1682,6 +1764,10 @@ pub fn load_older_history(session_id: &str, cursor: &str) -> u64 {
 
 pub fn select_session(session_id: &str) -> u64 {
     js_select_session(session_id) as u64
+}
+
+pub fn new_session(tab_id: &str) -> u64 {
+    js_new_session(tab_id) as u64
 }
 
 pub fn runtime_state() -> u64 {

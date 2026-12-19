@@ -28,7 +28,7 @@
   - 第一条使用路径（会话、草稿、审批）已落地：会话栏切换与每会话草稿保持、消息/Markdown 渲染、审批 Allow once/Allow session/Deny 按钮记录主机意图并清理挂起提示、扩展面板编号列表与声明 action 触发、发送队列化。
   - 差异、终端、设置路径已接入同一 Rune 工作台：文件差异选择与增删行展示、终端标签/输出/清空、模型/审批模式/主题设置切换并记录草稿修订号。
 - 插件页、通知中心、更新器、托盘与崩溃恢复入口已接入 Rune 工作台：插件权限/启停请求、更新检查/安装请求、通知未读计数/单条忽略/全部已读、托盘显隐、崩溃恢复提示与恢复/丢弃动作。
-- 9 项 Rune Runtime 交互测试通过（`cargo test -p deepzora-workbench-ui`）：审批三分支、会话切换草稿隔离、发送清空草稿、面板 Apply 使用声明动作、差异/终端/设置路径交互、插件/更新/通知/托盘/崩溃恢复路径交互、停止运行中回合、工具卡片渲染、回合失败与取消通知。
+- 10 项 Rune Runtime 交互测试通过（`cargo test -p deepzora-workbench-ui`）：审批三分支、会话切换草稿隔离、发送清空草稿、面板 Apply 使用声明动作、差异/终端/设置路径交互、插件/更新/通知/托盘/崩溃恢复路径交互、停止运行中回合、工具卡片渲染、回合失败与取消通知、本地 New session 按钮要求连接服务。状态层新增 `reset_session`（清空转录/草稿/选择并激活新会话）与 Web 客户端 `parse_runtime_target_for_tab`（按精确 tabId 选开放运行时）单测。
 
 - 新增 `desktop-rust/host-client` crate（`deepzora-host-client`）：
   - 生成契约驱动的 hello 请求参数、握手结果校验（protocolVersion/contractDigest 不一致拒绝）。
@@ -50,7 +50,7 @@
 - 新增 `scripts/verify-wp11-workbench-host.py`：真实 Go host 构建、Rust 示例构建、hello 协议版本/摘要、运行时代号、`Version == dev`、`GetWorkspaceSnapshot` 返回 `workspaces` 数组且 `ListSessions` 返回空数组、解析后 `Workspace · 0 session(s)` 与 Rune UI 工作区摘要一致、`CheckUpdate` 返回 `current=dev`/`channel=stable`/`available=false` 且 Rune UI 更新器状态为 `up-to-date`、`Plugins` 返回预置插件 `wp11-native-plugin` 2.0.0 / skills 1 / enabled、`Settings` 返回预置模型/审批模式/主题/指纹/模型候选、写回后 `Settings` 返回 `danger-full-access`/`light` 且 `config.toml` 持久化这两项、至少收到 2 条序号递增且 generation 匹配的 `history-index:changed-v1` 宿主事件、UI 状态含 `Connected · Deepzora dev` 且注入插件、工作区摘要与更新后的设置状态（Plugins 页、1 个插件、capabilities `skills 1`、`wp11/model`、`danger-full-access`、`light`、`loadedFromService`）、shutdown completed、host exit 0、stderr 无 ERROR/panic、Rune 帧日志、环境未改动，以及 1920×1520（2x）PNG 快照全部 23 项断言通过。
 - 证据：[evidence/workbench-host/result.json](evidence/workbench-host/result.json)、[workbench-host.png](evidence/workbench-host/workbench-host.png)、[workbench-host-summary.json](evidence/workbench-host/workbench-host-summary.json)、`rust-example-stdout.txt` / `rust-example-stderr.txt` / `verify.log`。
 - 当前接通的是握手、`Version` 调用与渲染状态注入；完整宿主事件流、用户输入/审批回写、真实窗口交互、内嵌浏览器与模块安装能力协商仍待后续。
-- `cargo test --workspace --offline`（Makefile `workbench-rust-test`）通过 40 项：contract 3、host-client 14（12+2 replay）、workbench-state 5（2 history+3 replay）、workbench-ui 9、ui-probe 9；按 crate 证据已刷新至 `evidence/rust-*.txt`。
+- `cargo test --workspace --offline`（Makefile `workbench-rust-test`）通过 42 项：contract 3、host-client 14（12+2 replay）、workbench-state 6（2 history+4 replay）、workbench-ui 10、ui-probe 9；按 crate 证据已刷新至 `evidence/rust-*.txt`。
 
 ## 未完成（WP-11 验收前必须补齐）
 

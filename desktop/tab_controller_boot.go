@@ -24,9 +24,7 @@ func (a *App) buildTabControllerBoot(ctx context.Context, opts boot.Options) (co
 	if opts.SessionCreateService == nil {
 		opts.SessionCreateService = a.desktopSessionService(opts.SessionDir)
 	}
-	if opts.OnSessionRotation == nil {
-		opts.OnSessionRotation = a.prepareDesktopSessionRotation
-	}
+	a.applyDesktopSessionRotationDefault(&opts)
 	// Desktop team slots and bot credentials are host-owned namespaces; scope
 	// them to this engine instance instead of the process-wide registry.
 	opts.HostSecretPaths = append(append([]string(nil), opts.HostSecretPaths...), desktopInstanceHostSecretPaths()...)
@@ -107,6 +105,14 @@ func (a *App) desktopSessionService(sessionDir string) *session.Service {
 	service.UseIdlePool(&a.historyIdlePool)
 	service.ConfigureHistoryMaintenance(&a.historyMaintenance)
 	return service
+}
+
+// applyDesktopSessionRotationDefault keeps every desktop controller (initial
+// boot or hot rebuild) on the shared workspace-aware rotation hook.
+func (a *App) applyDesktopSessionRotationDefault(opts *boot.Options) {
+	if opts != nil && opts.OnSessionRotation == nil {
+		opts.OnSessionRotation = a.prepareDesktopSessionRotation
+	}
 }
 
 // buildTabControllerBootFenced keeps optimistic builds concurrent with each

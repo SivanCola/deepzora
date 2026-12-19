@@ -219,6 +219,21 @@ impl WorkbenchState {
         self.active = Some(id.to_string());
     }
 
+    /// Reset one session to an empty transcript and make it active. Used when
+    /// the host rotates a tab onto a fresh (possibly reused) session id.
+    pub fn reset_session(&mut self, id: &str) {
+        self.ensure_session(id);
+        if let Some(session) = self.by_id.get_mut(id) {
+            *session = SessionState {
+                id: id.to_string(),
+                ..SessionState::default()
+            };
+        }
+        self.drafts.remove(id);
+        self.selected_items.remove(id);
+        self.active = Some(id.to_string());
+    }
+
     pub fn active_session(&self) -> Option<&str> {
         self.active.as_deref()
     }

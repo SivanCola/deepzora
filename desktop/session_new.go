@@ -133,6 +133,11 @@ func (a *App) syncTabSessionIdentity(tab *WorkspaceTab, ctrl control.SessionAPI)
 	}
 	a.mu.Unlock()
 	if rebound {
+		// The controller rotated to a new session runtime with its own epoch.
+		// Bind that exact epoch to the tab sink and transcript before any turn
+		// admission stamps routing metadata, otherwise the first submission is
+		// rejected by the transcript projection identity check.
+		a.advanceSessionRuntimeEpochLocked(tab)
 		a.adoptSessionPreset(tab, ctrl, ref.SessionID)
 	}
 	a.saveTabs()

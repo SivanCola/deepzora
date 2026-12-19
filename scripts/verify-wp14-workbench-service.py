@@ -127,6 +127,8 @@ def main() -> int:
                     )
                 else:
                     kind = "deny_done"
+            elif "NEWSESSION_PROMPT" in prompt:
+                kind = "newsession"
             elif "SESSION_PROMPT" in prompt:
                 if tool_results == 0:
                     kind = "session_call_one"
@@ -247,6 +249,7 @@ def main() -> int:
                     "recover": "RECOVER_REPLY",
                     "retry": "RETRY_REPLY",
                     "keyboard": "KEYBOARD_REPLY",
+                    "newsession": "NEWSESSION_REPLY",
                 }.get(kind, "SEEDED_REPLY")
                 delta_payload = {"content": content}
                 finish = "stop"
@@ -3097,6 +3100,254 @@ def main() -> int:
                 "toggleRequests": toggle_requests[:4],
                 "refreshReplyCount": len(plugin_refresh_replies),
                 "stateEnabled": plugin_fixture_enabled(),
+            }
+            chat_button_box = page.get_by_role("button", name="Chat", exact=True).bounding_box()
+            new_session_chat_clicked = False
+            new_session_old_visible = False
+            if chat_button_box:
+                page.mouse.click(
+                    chat_button_box["x"] + chat_button_box["width"] / 2,
+                    chat_button_box["y"] + chat_button_box["height"] / 2,
+                )
+                new_session_chat_clicked = True
+                try:
+                    wait_text(page, "KEYBOARD_PROMPT", timeout=20000)
+                    new_session_old_visible = True
+                except Exception:
+                    new_session_old_visible = False
+            old_session_id = ""
+            old_tab_id = ""
+            for frame in reversed(sent_commands_now()):
+                if (
+                    not old_session_id
+                    and frame.get("method") == "ReadSessionHistory"
+                    and isinstance(frame.get("args"), list)
+                    and frame["args"]
+                    and isinstance(frame["args"][0], dict)
+                    and frame["args"][0].get("sessionId")
+                ):
+                    old_session_id = str(frame["args"][0]["sessionId"])
+                if (
+                    not old_tab_id
+                    and frame.get("method") == "SubmitToTabWithID"
+                    and isinstance(frame.get("args"), list)
+                    and frame["args"]
+                ):
+                    old_tab_id = str(frame["args"][0])
+                if old_session_id and old_tab_id:
+                    break
+            new_session_frame_start = len(ws_frames)
+            new_session_provider_before = len(seed_requests)
+            new_session_box = page.get_by_role("button", name="New session", exact=True).bounding_box()
+            new_session_clicked = False
+            if new_session_box:
+                page.mouse.click(
+                    new_session_box["x"] + new_session_box["width"] / 2,
+                    new_session_box["y"] + new_session_box["height"] / 2,
+                )
+                new_session_clicked = True
+            new_session_tab_arg = ""
+            new_session_command_id = None
+            new_session_reply_ok = False
+            new_session_reply_error = ""
+            new_session_runtime_reply = {}
+            new_session_target_id = ""
+            new_session_history_request = {}
+            new_session_history_reply = {}
+
+            def new_session_roundtrip():
+                nonlocal new_session_tab_arg, new_session_command_id, new_session_reply_ok
+                nonlocal new_session_reply_error, new_session_runtime_reply
+                nonlocal new_session_target_id, new_session_history_request, new_session_history_reply
+                sent_slice = parse_frames([
+                    entry for entry in ws_frames[new_session_frame_start:]
+                    if entry.get("direction") == "sent"
+                ])
+                recv_slice = parse_frames([
+                    entry for entry in ws_frames[new_session_frame_start:]
+                    if entry.get("direction") == "received"
+                ])
+                command = next((
+                    frame for frame in sent_slice
+                    if isinstance(frame, dict) and frame.get("method") == "NewSessionForTab"
+                ), None)
+                if command is None:
+                    return False
+                args = command.get("args")
+                new_session_tab_arg = str(args[0]) if isinstance(args, list) and args else ""
+                new_session_command_id = command.get("id")
+                reply = next((
+                    frame for frame in recv_slice
+                    if isinstance(frame, dict)
+                    and frame.get("id") == new_session_command_id
+                    and ("value" in frame or "error" in frame)
+                ), None)
+                if reply is None:
+                    return False
+                if "error" in reply:
+                    error = reply.get("error")
+                    new_session_reply_error = str(error.get("message", "")) if isinstance(error, dict) else str(error)
+                    return True
+                new_session_reply_ok = True
+                runtime_candidates = [
+                    frame for frame in recv_slice
+                    if isinstance(frame, dict)
+                    and isinstance(frame.get("value"), dict)
+                    and isinstance(frame["value"].get("sessions"), list)
+                ]
+                for candidate in reversed(runtime_candidates):
+                    for session in candidate["value"]["sessions"]:
+                        if (
+                            isinstance(session, dict)
+                            and session.get("open") is True
+                            and session.get("tabId") == new_session_tab_arg
+                            and session.get("sessionId")
+                            and str(session["sessionId"]) != old_session_id
+                        ):
+                            new_session_runtime_reply = candidate["value"]
+                            new_session_target_id = str(session["sessionId"])
+                            break
+                    if new_session_target_id:
+                        break
+                if not new_session_target_id:
+                    return False
+                histories = [
+                    frame for frame in sent_slice
+                    if isinstance(frame, dict)
+                    and frame.get("method") == "ReadSessionHistory"
+                    and isinstance(frame.get("args"), list)
+                    and frame["args"]
+                    and isinstance(frame["args"][0], dict)
+                    and frame["args"][0].get("sessionId") == new_session_target_id
+                ]
+                if not histories:
+                    return False
+                new_session_history_request = histories[-1]
+                history_reply = next((
+                    frame for frame in recv_slice
+                    if isinstance(frame, dict)
+                    and frame.get("id") == new_session_history_request.get("id")
+                    and isinstance(frame.get("value"), dict)
+                ), None)
+                if history_reply is None:
+                    return False
+                new_session_history_reply = history_reply["value"]
+                return True
+
+            if new_session_clicked:
+                wait_until(new_session_roundtrip, timeout=30)
+            new_session_status_visible = False
+            if new_session_target_id:
+                try:
+                    wait_text(page, f"Session {new_session_target_id}", timeout=10000)
+                    new_session_status_visible = True
+                except Exception:
+                    new_session_status_visible = False
+            page.wait_for_timeout(200)
+            body_after_new_session = page.locator("body").inner_text()
+            new_session_old_messages_hidden = (
+                "KEYBOARD_REPLY" not in body_after_new_session
+                and "SEEDED_REPLY" not in body_after_new_session
+                and "LIVE_PROMPT" not in body_after_new_session
+            )
+            page.screenshot(path=str(screenshot_dir / "new-session.png"))
+            new_session_prompt = "NEWSESSION_PROMPT fresh conversation"
+            new_session_prompt_submitted = False
+            new_session_prompt_reply_visible = False
+            if new_session_target_id:
+                new_session_prompt_submitted, new_session_prompt_reply_visible = submit_prompt(
+                    new_session_prompt, "NEWSESSION_REPLY", timeout=30000
+                )
+            page.wait_for_timeout(200)
+            body_after_new_session_reply = page.locator("body").inner_text()
+            page.screenshot(path=str(screenshot_dir / "new-session-reply.png"))
+            new_session_sent = parse_frames([
+                entry for entry in ws_frames[new_session_frame_start:]
+                if entry.get("direction") == "sent"
+            ])
+            new_session_received = parse_frames([
+                entry for entry in ws_frames[new_session_frame_start:]
+                if entry.get("direction") == "received"
+            ])
+            new_session_command = next((
+                frame for frame in new_session_sent
+                if isinstance(frame, dict) and frame.get("method") == "NewSessionForTab"
+            ), {})
+            new_session_command_error = next((
+                frame for frame in new_session_received
+                if isinstance(frame, dict)
+                and frame.get("id") == new_session_command_id
+                and "error" in frame
+            ), None)
+            new_session_submit_commands = [
+                frame for frame in new_session_sent
+                if isinstance(frame, dict)
+                and frame.get("method") == "SubmitToTabWithID"
+                and isinstance(frame.get("args"), list)
+                and len(frame["args"]) >= 2
+                and frame["args"][0] == new_session_tab_arg
+                and new_session_prompt in str(frame["args"][1])
+            ]
+            new_session_provider_requests = [
+                request for request in seed_requests[new_session_provider_before:]
+                if request.get("kind") == "newsession"
+            ]
+            checks["new_session_rotates_tab_clears_history_and_accepts_prompt"] = (
+                new_session_chat_clicked
+                and new_session_old_visible
+                and new_session_clicked
+                and new_session_reply_ok
+                and not new_session_reply_error
+                and new_session_command_error is None
+                and bool(old_tab_id)
+                and bool(old_session_id)
+                and new_session_tab_arg == old_tab_id
+                and bool(new_session_command)
+                and new_session_command.get("args") == [old_tab_id]
+                and bool(new_session_target_id)
+                and new_session_target_id != old_session_id
+                and new_session_status_visible
+                and new_session_old_messages_hidden
+                and "KEYBOARD_PROMPT" not in body_after_new_session
+                and bool(new_session_history_request)
+                and isinstance(new_session_history_request.get("args"), list)
+                and new_session_history_request["args"][0].get("sessionId") == new_session_target_id
+                and new_session_prompt_submitted
+                and new_session_prompt_reply_visible
+                and new_session_prompt in body_after_new_session_reply
+                and "NEWSESSION_REPLY" in body_after_new_session_reply
+                and bool(new_session_submit_commands)
+                and any(
+                    request.get("authorized") and request.get("kind") == "newsession"
+                    for request in new_session_provider_requests
+                )
+            )
+            data["newSession"] = {
+                "clicked": new_session_clicked,
+                "chatClicked": new_session_chat_clicked,
+                "oldVisible": new_session_old_visible,
+                "oldTabId": old_tab_id,
+                "oldSessionId": old_session_id,
+                "tabArg": new_session_tab_arg,
+                "command": new_session_command,
+                "replyOk": new_session_reply_ok,
+                "replyError": new_session_reply_error,
+                "runtimeSessions": new_session_runtime_reply.get("sessions", [])[:4],
+                "newSessionId": new_session_target_id,
+                "statusVisible": new_session_status_visible,
+                "oldMessagesHidden": new_session_old_messages_hidden,
+                "historyRequest": new_session_history_request,
+                "historyReply": {
+                    "startTurn": new_session_history_reply.get("startTurn"),
+                    "totalTurns": new_session_history_reply.get("totalTurns"),
+                    "messageCount": len(new_session_history_reply.get("messages", []))
+                    if isinstance(new_session_history_reply.get("messages"), list)
+                    else 0,
+                },
+                "promptSubmitted": new_session_prompt_submitted,
+                "promptReplyVisible": new_session_prompt_reply_visible,
+                "submitCommands": new_session_submit_commands[:2],
+                "providerRequests": new_session_provider_requests[:2],
             }
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0
