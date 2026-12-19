@@ -539,6 +539,11 @@
 - 新增 `TestRunShellUsesInstanceSecretPolicyEnv`（Unix）：宿主与实例哨兵变量在实例策略下均被过滤，输出为空。
 - 验证：`go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv|TestRunShell_EmitsEvents|TestSubmit_BangPrefix' -count=1` 通过（0.712s）；`go test ./internal/control ./internal/boot ./engine -count=1` 通过（252.887s / 210.996s / 23.669s）。
 
+## 已完成：Windows 树杀子进程复用实例环境（2026-12-19）
+
+- `internal/control/shell_kill_windows.go` 的 `setShellKillTree` 启动 `taskkill` 时设置 `kill.Env = cmd.Env`；父命令已绑定实例策略环境时，取消实例 PDF 提取等子进程不会再让 `taskkill` 继承宿主进程环境（legacy `cmd.Env == nil` 保持原行为）。
+- 验证：`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/control` 通过（仅编译）；`go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv' -count=1` 通过（0.658s）。Windows 实际取消行为未在本机运行验证。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

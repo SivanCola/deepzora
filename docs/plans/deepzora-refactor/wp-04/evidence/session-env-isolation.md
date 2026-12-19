@@ -1184,6 +1184,17 @@ go test ./internal/control ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 23.669s
 ```
 
+## 后续修复：Windows 树杀子进程复用实例环境
+
+`setShellKillTree` 在 Windows 启动 `taskkill /F /T` 时未设置 `Env`，取消实例 PDF 子进程时 `taskkill` 会继承宿主完整环境。现复用父命令环境 `kill.Env = cmd.Env`（父命令已绑定实例 `secrets.Policy` 环境时同样过滤凭据）。本机仅做交叉编译：
+
+```sh
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/control
+# compiled（仅编译，未在 Windows 运行）
+go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv' -count=1
+# ok github.com/SivanCola/deepzora/internal/control 0.658s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

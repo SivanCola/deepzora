@@ -21,6 +21,9 @@ func setShellKillTree(cmd *exec.Cmd) {
 		}
 		kill := proc.Command("taskkill", "/F", "/T", "/PID", strconv.Itoa(cmd.Process.Pid))
 		proc.HideWindow(kill)
+		// Reuse the cancelled command's environment so the tree killer never
+		// inherits the host process environment for an embedded instance.
+		kill.Env = cmd.Env
 		_ = kill.Run()
 		return cmd.Process.Kill()
 	}
