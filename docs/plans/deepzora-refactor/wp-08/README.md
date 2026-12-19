@@ -36,7 +36,7 @@
   - 更新保留禁用状态；禁用/启用持久化；损坏安装树启用失败。
   - 更新中断与卸载中断通过故障注入验证：`Recover` 恢复旧目录与旧状态；无日志残留事务目录被清理。
   - 卸载：依赖者拒绝与级联卸载、配置保留、未知包错误均通过。
-- `go test ./internal/cli -run TestPluginOfficialCLIPlanInstallDisableRemove -count=1 -v` 通过：官方离线预览、planId 强制、安装、禁用后不再加载、启用、依赖卸载拒绝、级联卸载、中心锁清空。
+- `go test ./internal/cli -run TestPluginOfficialCLI -count=1 -v` 通过：官方离线预览、planId 强制、安装、禁用后不再加载、启用、依赖卸载拒绝、级联卸载、中心锁清空；新增 `TestPluginOfficialCLIRejectsInvalidSignatureAndMissingKey` 验证不可信公钥（`signature verification failed`）、缺失受信任公钥（`no trusted signing key`）、篡改描述符（`signature verification failed`）与 bundle 摘要不匹配（`artifact digest mismatch`）四种情况离线 official/import 均非零退出，且不创建安装目录、不加载任何插件（`make verify-wp08-plugincenter` 已改为运行 `TestPluginOfficialCLI`）。
 - `go test ./internal/pluginpkg -count=1` 通过，普通社区 v2 清单与安装格式保持兼容。
 
 ## 桌面前端官方插件中心页面（2026-12-18）

@@ -60,6 +60,97 @@ func cliDescriptor(t *testing.T, priv minisign.PrivateKey, id, name, version str
 	return desc, bundle
 }
 
+func TestPluginOfficialCLIRejectsInvalidSignatureAndMissingKey(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", home)
+	pubA, privA, err := minisign.GenerateEdDSAKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pubB, _, err := minisign.GenerateEdDSAKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pubAText, _ := pubA.MarshalText()
+	pubBText, _ := pubB.MarshalText()
+	desc, bundle := cliDescriptor(t, privA, "official/secure", "secure", "1.0.0", nil)
+	descPath := filepath.Join(t.TempDir(), "secure.json")
+	bundlePath := filepath.Join(t.TempDir(), "secure.tar.gz")
+	raw, _ := json.Marshal(desc)
+	if err := os.WriteFile(descPath, raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bundlePath, bundle, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(filepath.Dir(descPath), desc.BundleURL), bundle, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	assertNotInstalled := func() {
+		t.Helper()
+		if _, err := os.Stat(pluginpkg.InstallRoot(home, "secure")); !os.IsNotExist(err) {
+			t.Fatalf("failed CLI verification created install dir: %v", err)
+		}
+		if installed, err := pluginpkg.LoadInstalled(home); err != nil || len(installed) != 0 {
+			t.Fatalf("failed CLI verification loaded plugins: %+v, %v", installed, err)
+		}
+	}
+
+	t.Run("untrusted public key", func(t *testing.T) {
+		t.Setenv("DEEPZORA_PLUGIN_PUBLIC_KEYS", string(pubBText))
+		_ = captureStdout(t, func() {
+			if rc := pluginCommand([]string{"official", filepath.Dir(descPath), desc.ID}); rc == 0 {
+				t.Fatal("official preview succeeded with an untrusted public key")
+			}
+		})
+		assertNotInstalled()
+	})
+
+	t.Run("missing public key", func(t *testing.T) {
+		t.Setenv("DEEPZORA_PLUGIN_PUBLIC_KEYS", "")
+		_ = captureStdout(t, func() {
+			if rc := pluginCommand([]string{"import", descPath, bundlePath}); rc == 0 {
+				t.Fatal("offline import succeeded without a trusted public key")
+			}
+		})
+		assertNotInstalled()
+	})
+
+	t.Run("tampered descriptor", func(t *testing.T) {
+		t.Setenv("DEEPZORA_PLUGIN_PUBLIC_KEYS", string(pubAText))
+		tamperedDir := t.TempDir()
+		tampered := desc
+		tampered.Version = "9.9.9"
+		tamperedRaw, _ := json.Marshal(tampered)
+		if err := os.WriteFile(filepath.Join(tamperedDir, "secure.json"), tamperedRaw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(tamperedDir, desc.BundleURL), bundle, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_ = captureStdout(t, func() {
+			if rc := pluginCommand([]string{"official", tamperedDir, desc.ID}); rc == 0 {
+				t.Fatal("official preview succeeded with a tampered descriptor")
+			}
+		})
+		assertNotInstalled()
+	})
+
+	t.Run("bundle digest mismatch", func(t *testing.T) {
+		t.Setenv("DEEPZORA_PLUGIN_PUBLIC_KEYS", string(pubAText))
+		badBundle := filepath.Join(t.TempDir(), "secure.tar.gz")
+		if err := os.WriteFile(badBundle, append(append([]byte(nil), bundle...), 'x'), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_ = captureStdout(t, func() {
+			if rc := pluginCommand([]string{"import", descPath, badBundle}); rc == 0 {
+				t.Fatal("offline import succeeded with a mismatched bundle digest")
+			}
+		})
+		assertNotInstalled()
+	})
+}
+
 func TestPluginOfficialCLIPlanInstallDisableRemove(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("DEEPZORA_HOME", home)

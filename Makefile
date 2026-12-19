@@ -60,7 +60,7 @@ verify-wp09-modules:
 
 verify-wp08-plugincenter:
 	go test ./internal/plugincenter -count=1
-	go test ./internal/cli -run TestPluginOfficialCLIPlanInstallDisableRemove -count=1
+	go test ./internal/cli -run TestPluginOfficialCLI -count=1
 	go test ./internal/pluginpkg -count=1
 
 vet:
