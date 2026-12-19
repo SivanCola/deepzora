@@ -991,9 +991,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if opts.ReuseAssembly != nil && shouldReuseDiscovery(opts.PreviousPlan) {
 		resolvedHooks = opts.ReuseAssembly.Hooks
 	} else {
-		resolvedHooks = hook.Load(hook.LoadOptions{ProjectRoot: root})
+		resolvedHooks = hook.Load(hook.LoadOptions{ProjectRoot: root, DeepzoraHomeDir: opts.homeDir()})
 	}
-	hookRunner := newBootHookRunner(resolvedHooks, root, shell, sink)
+	hookRunner := newBootHookRunner(resolvedHooks, root, shell, sink, opts.homeDir())
 	// The `task` tool spawns sub-agents that reuse the parent's provider and
 	// tool registry. Wired here after the built-ins / plugins are loaded so
 	// sub-agents inherit the full tool set (minus `task` itself, to keep

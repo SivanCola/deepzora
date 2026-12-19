@@ -81,6 +81,18 @@ go test ./internal/plugin ./internal/capability ./internal/agent ./engine -count
 # ok github.com/SivanCola/deepzora/engine 15.479s
 ```
 
+## 后续修复：嵌入实例钩子加载绑定实例 home
+
+`boot.Build` 的 `hook.Load` 与 `newBootHookRunner` 的项目钩子待审批检查传入实例 `opts.homeDir()`，避免嵌入引擎从全局 `DEEPZORA_HOME` 读取全局/插件钩子或审批记录。`TestInstanceBootLoadsHooksFromItsOwnHome` 验证全局哨兵钩子不进入实例控制器且进程环境不变。
+
+```sh
+go test ./internal/boot -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 126.800s
+
+go test ./engine -count=1
+# ok github.com/SivanCola/deepzora/engine 17.353s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

@@ -103,6 +103,11 @@
 - `boot`、`control`、`capability` 与 `agent` 的 MCP 缓存读取和写入均传入实例 `Paths.CacheDir`（或 Host 的 `CacheDir`）；控制器懒创建的 MCP Host 同样绑定实例缓存目录，避免嵌入引擎读写 `~/.deepzora/cache/mcp`。
 - 新增 `TestSchemaCacheAndStartupStatsUseInjectedCacheDir`（插件缓存/统计/默认全局不落盘）与 `TestLoadCachedToolsForSpecsUsesExplicitCacheDir`（能力目录按显式缓存目录读取）。验证：`go test ./internal/plugin ./internal/capability ./internal/agent ./engine -count=1` 全部通过（20.875s / 0.207s / 35.243s / 15.479s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：嵌入实例的钩子加载绑定实例 home（2026-12-19）
+
+- `boot.Build` 的 `hook.Load` 与 `newBootHookRunner` 的项目钩子待审批检查均传入 `opts.homeDir()`（`hook.LoadOptions.DeepzoraHomeDir`），嵌入引擎不再从全局 `DEEPZORA_HOME` 读取全局/插件钩子或项目钩子审批记录。
+- 新增 `TestInstanceBootLoadsHooksFromItsOwnHome`：全局 `DEEPZORA_HOME` 放置哨兵钩子、实例 home 放置实例钩子，断言真实构建的控制器 `HookRunner().Hooks()` 仅包含实例钩子、不包含全局哨兵，且进程 `DEEPZORA_HOME` 不变。`go test ./internal/boot ./engine -count=1` 通过（126.800s / 17.353s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

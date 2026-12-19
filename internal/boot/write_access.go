@@ -13,8 +13,12 @@ import (
 	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
-func newBootHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, sink event.Sink) *hook.Runner {
-	if held, pending := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root}); pending {
+func newBootHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, sink event.Sink, home ...string) *hook.Runner {
+	instanceHome := ""
+	if len(home) > 0 {
+		instanceHome = home[0]
+	}
+	if held, pending := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root, DeepzoraHomeDir: instanceHome}); pending {
 		sink.Emit(projectHooksHeldEvent(held))
 	}
 	return newHookRunner(resolved, root, shell,
