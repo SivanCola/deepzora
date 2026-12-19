@@ -371,6 +371,18 @@ go test ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 11.456s
 ```
 
+## 后续修复：能力目录缓存读取不再无条件读取全局 CacheDir
+
+`capability.LoadCachedToolsForSpecs` 原实现先调用 `config.CacheDir()` 再按显式 `cacheDir` 覆盖，导致嵌入式实例每次读取 MCP 缓存时都读取进程缓存环境。现先取显式参数，仅其为空时才回退 `config.CacheDir()`。
+
+```sh
+go test ./internal/capability ./internal/agent ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/capability 0.217s
+# ok github.com/SivanCola/deepzora/internal/agent 50.697s
+# ok github.com/SivanCola/deepzora/internal/boot 140.375s
+# ok github.com/SivanCola/deepzora/engine 21.246s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

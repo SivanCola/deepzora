@@ -200,6 +200,11 @@
 - `internal/skill/skill.go` 的 OS home 约定目录条件改为先判断 `skipHomeConventions` 再调用 `config.IsolatedHomeDir()`，嵌入实例（`SkipUserHomeConventions=true`）不再读取进程 `DEEPZORA_HOME` 环境变量；旧 CLI/桌面路径行为不变。
 - 验证：`go test ./internal/skill -count=1`（2.104s）与 `go test ./engine -count=1`（11.456s）通过。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：能力目录缓存读取不再无条件读取全局 CacheDir（2026-12-19）
+
+- `capability.LoadCachedToolsForSpecs` 原先先调用 `config.CacheDir()` 再在显式 `cacheDir` 存在时覆盖，导致实例路径每次都读取进程缓存环境；现仅在未提供显式目录时才回调全局 `config.CacheDir()`。
+- 验证：`go test ./internal/capability ./internal/agent ./internal/boot ./engine -count=1` 通过（0.217s / 50.697s / 140.375s / 21.246s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

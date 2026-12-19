@@ -49,9 +49,12 @@ type CatalogOptions struct {
 // session start and reuse — the cache lives on disk. The profile selects the
 // cache identity, isolating catalogs negotiated with different capabilities.
 func LoadCachedToolsForSpecs(specs []plugin.Spec, profile plugin.HostProfile, cacheDir ...string) (map[string][]plugin.CachedTool, map[string]bool) {
-	base := config.CacheDir()
-	if len(cacheDir) > 0 && strings.TrimSpace(cacheDir[0]) != "" {
+	var base string
+	if len(cacheDir) > 0 {
 		base = strings.TrimSpace(cacheDir[0])
+	}
+	if base == "" {
+		base = config.CacheDir()
 	}
 	cached := map[string][]plugin.CachedTool{}
 	keyOK := map[string]bool{}
