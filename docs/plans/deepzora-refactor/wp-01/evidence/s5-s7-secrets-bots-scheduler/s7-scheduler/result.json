@@ -1,0 +1,75 @@
+{
+  "scenario": "S7-scheduler",
+  "baseline": "4cee6b17869e9744ac3f38335ef57391b702284d",
+  "surface": "desktop Go service + team scheduler (temporary home/state)",
+  "started_at": "2026-12-19T15:41:37.207152+00:00",
+  "inputs": {
+    "fixture": "temporary heartbeat-tasks.json and team schedule fixtures with fake execution/lease hooks",
+    "model": "mock desktop model fixture",
+    "secrets": "none"
+  },
+  "stream_events": "not a streaming UI scenario; raw go test JSON logs capture the executed behavior",
+  "provider_requests": {
+    "count": 0,
+    "tool_names": []
+  },
+  "approvals": [],
+  "files": [],
+  "recovery": {
+    "restart": true,
+    "reopened": true,
+    "duplicate_writes": 0,
+    "result": "pass"
+  },
+  "checks": {
+    "TestHeartbeatTaskLeaseIsCrossEngine": true,
+    "TestHeartbeatTaskLeaseCoversRunStatePersistence": true,
+    "TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff": true,
+    "TestHeartbeatRunCompletionObservesDeletionBeforeNextTick": true,
+    "TestHeartbeatExecuteTaskPersistsFreshConversationTopicID": true,
+    "TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission": true
+  },
+  "go_test_runs": [
+    {
+      "package": "./desktop",
+      "pattern": "TestHeartbeatTaskLeaseIsCrossEngine|TestHeartbeatTaskLeaseCoversRunStatePersistence|TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff|TestHeartbeatRunCompletionObservesDeletionBeforeNextTick|TestHeartbeatExecuteTaskPersistsFreshConversationTopicID",
+      "command": "go test ./desktop -run TestHeartbeatTaskLeaseIsCrossEngine|TestHeartbeatTaskLeaseCoversRunStatePersistence|TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff|TestHeartbeatRunCompletionObservesDeletionBeforeNextTick|TestHeartbeatExecuteTaskPersistsFreshConversationTopicID -count=1 -json",
+      "exitCode": 0,
+      "expected": [
+        "TestHeartbeatTaskLeaseIsCrossEngine",
+        "TestHeartbeatTaskLeaseCoversRunStatePersistence",
+        "TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff",
+        "TestHeartbeatRunCompletionObservesDeletionBeforeNextTick",
+        "TestHeartbeatExecuteTaskPersistsFreshConversationTopicID"
+      ],
+      "testStatuses": {
+        "TestHeartbeatTaskLeaseIsCrossEngine": "pass",
+        "TestHeartbeatTaskLeaseCoversRunStatePersistence": "pass",
+        "TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff": "pass",
+        "TestHeartbeatRunCompletionObservesDeletionBeforeNextTick": "pass",
+        "TestHeartbeatExecuteTaskPersistsFreshConversationTopicID": "pass"
+      },
+      "packageFailures": [],
+      "log": "go-test-1.jsonl"
+    },
+    {
+      "package": "./internal/team",
+      "pattern": "TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission",
+      "command": "go test ./internal/team -run TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission -count=1 -json",
+      "exitCode": 0,
+      "expected": [
+        "TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission"
+      ],
+      "testStatuses": {
+        "TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission": "pass"
+      },
+      "packageFailures": [],
+      "log": "go-test-2.jsonl"
+    }
+  ],
+  "result": "pass",
+  "notes": [
+    "Heartbeat tests cover cross-engine task leases, persisted run state/handoff revalidation, deletion observation before the next tick, and fresh conversation topic persistence; team schedule test covers duplicate admission and origin ceiling for scheduled group input.",
+    "System sleep/wake and real wall-clock scheduling wait are not simulated beyond fake clocks/leases; real Electron GUI scheduling remains a platform UI limit."
+  ]
+}

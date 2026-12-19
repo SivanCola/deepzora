@@ -1,6 +1,6 @@
 # WP-01 脱敏本地场景集
 
-状态：8 个场景已定义。已录制 Web 工作区两轮证据：首轮 7 项断言通过（S2/S4 部分，[evidence/web-workspace](evidence/web-workspace)）；第二轮 3 项断言通过，补齐 S4 拒绝与取消路径（[evidence/web-deny-cancel](evidence/web-deny-cancel)）。其余场景与 CLI/ACP/Electron/Rust 对照面尚未录制。所有输入均为合成/脱敏数据，只在临时目录与本地测试服务中运行，不访问生产账号或真实模型。
+状态：8 个场景已定义。已录制 Web 工作区两轮证据：首轮 7 项断言通过（S2/S4 部分，[evidence/web-workspace](evidence/web-workspace)）；第二轮 3 项断言通过，补齐 S4 拒绝与取消路径（[evidence/web-deny-cancel](evidence/web-deny-cancel)）；S5–S7 已由 `scripts/refactor-baseline-s5-s7.py` 录制（[evidence/s5-s7-secrets-bots-scheduler](evidence/s5-s7-secrets-bots-scheduler)）。S2 的 Web/桌面 UI 翻页实录与 Electron/Rust 桌面同任务 UI 对照尚未录制。所有输入均为合成/脱敏数据，只在临时目录与本地测试服务中运行，不访问生产账号或真实模型。
 
 ## 统一记录格式
 
@@ -39,16 +39,19 @@
 | S4 | 待审批写入 | 现有文件`summary.md`；工具请求写入，等待人工决定 | 允许/拒绝两条路径、取消后落盘状态 | 拒绝不写入；允许只写一次；取消不写 | 05, 06, 07, 10 |
 | S4 第二轮记录 | Web 拒绝与取消 | 见 [evidence/README.md](evidence/README.md)：`refactor-baseline-web.py` | 选择 Deny 确认；流式中点击停止后提供方继续发送迟到块 | **3 项断言通过**（拒绝后文件不变且回合结束；迟到输出不显示；取消后可发新回合） | 05, 06, 07 |
 | S5 | 团队密钥 | 临时团队数据与测试加密密钥（非真实密钥） | 密钥保护、不落明文、升级后仍可解密 | 密钥仅在受保护存储中；日志/导出不泄露 | 09, 12 |
+| S5 第十轮记录 | 团队密钥迁移与脱敏（真实迁移测试） | `scripts/refactor-baseline-s5-s7.py`：真实 AES-GCM 槽 + 迁移引擎复制到新 home + 新 vault 解锁 | 加密槽/元数据/密钥不明文、迁移后解密、0600 权限、Masker/RedactError 不泄露 | **6 项测试通过**（迁移解密、配置槽保护、无导出、团队脱敏/授权重载） | 09, 12 |
 | S6 | 已配置机器人 | 测试渠道连接配置（占位凭据、假 endpoint） | 模块识别、启用状态、消息只回复原请求方 | 仅识别为已使用模块；未使用默认值不触发下载 | 09, 12 |
+| S6 第十一轮记录 | 已配置机器人会话边界（桌面 Go 服务 + fake transport） | `scripts/refactor-baseline-s5-s7.py`：临时 home、测试渠道连接与 mock 模型 | 配置不返回秘密、拒绝未授权/过期绑定、复用会话并去重、不重放旧命令、重连意图 | **5 项测试通过**（不连接真实外部渠道） | 09, 12 |
 | S7 | 定时任务 | 心跳任务 JSON（普通任务与团队任务各一条） | 调度恢复、团队依赖、交接不重复投递 | 重启后规则不变，团队任务不重发 | 08, 09, 12 |
+| S7 第十二轮记录 | 定时任务租约与团队排程（真实 Go 服务测试） | `scripts/refactor-baseline-s5-s7.py`：临时心跳 JSON、跨引擎租约、团队排程夹具 | 跨引擎租约、持久化交接重校验、删除不复活、会话主题持久化、团队重复准入与上限 | **6 项测试通过** | 08, 09, 12 |
 | S8 | 全新安装 | 空用户目录 + 安装包 | 只预装编程模块、断网启动、停用/卸载后不复活 | 无其他模块后台进程；离线基础功能可用 | 09, 13 |
 | S8 第七轮记录 | 空用户目录 + 断网代理（CLI） | `scripts/refactor-baseline-cli-fresh-install.py`：空 home/state、本地模型夹具、`use_capability` 探测、假 Chrome 标记脚本 | 新装仅 coding；停用/卸载墓碑不复活；`[browser] enabled=true` 不触发外部 Chrome | **10 项断言通过**（3 案例各 3 次请求，证据 `evidence/cli-s8-fresh-install`） | 09, 13 |
 
-## S5–S7 的现有部分覆盖（尚未录制为完整场景）
+## S5–S7 的覆盖与录制说明（第十二轮已录制测试驱动场景）
 
-- **S5 团队密钥**：`internal/config/team_secret_slots_test.go`、`team_secret_vault_test.go` 覆盖受保护槽读写与解锁续期，`internal/team/secrets_test.go`/`secret_masking_test.go` 覆盖授权重载与脱敏；`scripts/verify-wp12-migration.py` 验证 `.env` 0600 与迁移后权限保留。WP-12 迁移 CLI 演练已校验 `team/secrets.enc` 密文字节与 0600 权限原样复制；尚未录制真实临时团队加密密钥落盘→升级→解密→日志/导出不泄露的完整场景。
-- **S6 已配置机器人**：`internal/modules` 的 legacy upgrade 测试覆盖 `bot-channels/connections.json` 识别且 `bots` 依赖 `team`；`desktop` Bot 密钥边界测试覆盖不落明文、脱敏与轮换；`scripts/verify-wp12-migration.py` plan 识别 `botChannels`。WP-12 迁移 CLI 演练已校验 `bot-channels/connections.json` 字节与 0600 权限原样复制；尚未录制真实渠道配置只在原请求方回复的端到端场景。
-- **S7 定时任务**：`internal/modules` legacy upgrade 覆盖 `heartbeat-tasks.json` 识别；`desktop/heartbeat_test.go`、`heartbeat_persistence_test.go` 覆盖调度恢复、跨引擎租约与运行历史；`scripts/verify-wp12-migration.py` plan 识别 `heartbeatTasks`。WP-12 迁移 CLI 演练已校验 `heartbeat-tasks.json` 字节与 0644 权限原样复制；尚未录制普通任务与团队任务重启后不重复投递的完整场景。
+- **S5 团队密钥**（第十轮已录制）：`scripts/refactor-baseline-s5-s7.py` 运行迁移/配置/团队测试并写入 `evidence/s5-s7-secrets-bots-scheduler/s5-team-secrets/result.json`（6/6）；测试覆盖真实加密槽迁移、解密、0600 权限与 Masker/Redact 不泄露；仍无真实桌面 GUI 手工操作。`internal/config/team_secret_slots_test.go`、`team_secret_vault_test.go` 覆盖受保护槽读写与解锁续期，`internal/team/secrets_test.go`/`secret_masking_test.go` 覆盖授权重载与脱敏；`scripts/verify-wp12-migration.py` 验证 `.env` 0600 与迁移后权限保留。WP-12 迁移 CLI 演练已校验 `team/secrets.enc` 密文字节与 0600 权限原样复制；尚未录制真实临时团队加密密钥落盘→升级→解密→日志/导出不泄露的完整场景。
+- **S6 已配置机器人**（第十一轮已录制）：同一脚本运行 `desktop` Bot 测试并写入 `s6-bot-channels/result.json`（5/5）；覆盖配置不返回秘密、未授权/过期绑定拒绝、会话复用去重、旧命令不重放与重连意图，不连接真实外部渠道。`internal/modules` 的 legacy upgrade 测试覆盖 `bot-channels/connections.json` 识别且 `bots` 依赖 `team`；`desktop` Bot 密钥边界测试覆盖不落明文、脱敏与轮换；`scripts/verify-wp12-migration.py` plan 识别 `botChannels`。WP-12 迁移 CLI 演练已校验 `bot-channels/connections.json` 字节与 0600 权限原样复制；尚未录制真实渠道配置只在原请求方回复的端到端场景。
+- **S7 定时任务**（第十二轮已录制）：同一脚本运行 `desktop` heartbeat 与 `internal/team` 排程测试并写入 `s7-scheduler/result.json`（6/6）；覆盖跨引擎租约、持久化交接重校验、删除观察、主题持久化、团队重复准入与上限，不模拟真实系统睡眠/墙钟等待。`internal/modules` legacy upgrade 覆盖 `heartbeat-tasks.json` 识别；`desktop/heartbeat_test.go`、`heartbeat_persistence_test.go` 覆盖调度恢复、跨引擎租约与运行历史；`scripts/verify-wp12-migration.py` plan 识别 `heartbeatTasks`。WP-12 迁移 CLI 演练已校验 `heartbeat-tasks.json` 字节与 0644 权限原样复制；尚未录制普通任务与团队任务重启后不重复投递的完整场景。
 
 ## 录制顺序建议
 

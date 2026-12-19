@@ -1,0 +1,60 @@
+{
+  "scenario": "S6-bot-channels",
+  "baseline": "4cee6b17869e9744ac3f38335ef57391b702284d",
+  "surface": "desktop Go service (temporary home + fake channel transport)",
+  "started_at": "2026-12-19T15:41:30.670458+00:00",
+  "inputs": {
+    "fixture": "temporary desktop home with configured fake bot channel connections.json and in-memory channel transport",
+    "model": "mock desktop model fixture",
+    "secrets": "placeholder credentials only"
+  },
+  "stream_events": "not a streaming UI scenario; raw go test JSON logs capture the executed behavior",
+  "provider_requests": {
+    "count": 0,
+    "tool_names": []
+  },
+  "approvals": [],
+  "files": [],
+  "recovery": {
+    "restart": true,
+    "reopened": true,
+    "duplicate_writes": 0,
+    "result": "pass"
+  },
+  "checks": {
+    "TestBotConfigurationNeverReturnsSecrets": true,
+    "TestBotRejectsUnauthorizedMessagesAndStaleBinding": true,
+    "TestBotTextUsesExistingSessionAndDeduplicates": true,
+    "TestBotOldCommandsNotReplayedAndEventsStayScoped": true,
+    "TestBotSaveEnableReconnectAndRestartIntent": true
+  },
+  "go_test_runs": [
+    {
+      "package": "./desktop",
+      "pattern": "TestBotConfigurationNeverReturnsSecrets|TestBotRejectsUnauthorizedMessagesAndStaleBinding|TestBotTextUsesExistingSessionAndDeduplicates|TestBotOldCommandsNotReplayedAndEventsStayScoped|TestBotSaveEnableReconnectAndRestartIntent",
+      "command": "go test ./desktop -run TestBotConfigurationNeverReturnsSecrets|TestBotRejectsUnauthorizedMessagesAndStaleBinding|TestBotTextUsesExistingSessionAndDeduplicates|TestBotOldCommandsNotReplayedAndEventsStayScoped|TestBotSaveEnableReconnectAndRestartIntent -count=1 -json",
+      "exitCode": 0,
+      "expected": [
+        "TestBotConfigurationNeverReturnsSecrets",
+        "TestBotRejectsUnauthorizedMessagesAndStaleBinding",
+        "TestBotTextUsesExistingSessionAndDeduplicates",
+        "TestBotOldCommandsNotReplayedAndEventsStayScoped",
+        "TestBotSaveEnableReconnectAndRestartIntent"
+      ],
+      "testStatuses": {
+        "TestBotConfigurationNeverReturnsSecrets": "pass",
+        "TestBotRejectsUnauthorizedMessagesAndStaleBinding": "pass",
+        "TestBotTextUsesExistingSessionAndDeduplicates": "pass",
+        "TestBotOldCommandsNotReplayedAndEventsStayScoped": "pass",
+        "TestBotSaveEnableReconnectAndRestartIntent": "pass"
+      },
+      "packageFailures": [],
+      "log": "go-test-1.jsonl"
+    }
+  ],
+  "result": "pass",
+  "notes": [
+    "Desktop bot tests exercise real configuration persistence/reconnect intent, secret boundaries, unauthorized/stale sender rejection, session reuse and deduplication, old command filtering, and event scoping.",
+    "A live external bot provider is intentionally not contacted; fake transport covers reply routing to the original request/session."
+  ]
+}
