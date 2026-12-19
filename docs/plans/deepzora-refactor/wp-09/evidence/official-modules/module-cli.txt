@@ -1,6 +1,6 @@
-$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/repo official/bots --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/module.pub --engine-version 0.1.0 --dry-run
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/repo official/bots --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/module.pub --engine-version 0.1.0 --dry-run
 {
-  "planId": "c78a0e37b2ad2d4f47987d6e28376ab5d60d9fdad9fadbfa3a7b2549fcf3aa01",
+  "planId": "94bb16a15f27b3abadcf7a5fabd7d589cc1402ec7395ae0ba37e752d13b3863c",
   "rootId": "official/bots",
   "actions": [
     {
@@ -21,7 +21,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk2eTh5U2gzdnlPb1B5R3RsWjBvM2JxUURVYkowV2YwMENOMVJPVzlxVEtLcjlKM3VBZVVlMGR2eUxiQ0VaSlBCaEJ3NXgySXUwZ0JkLzRVQ1J6M1pRTT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwprV2ZybVRrbDNKbVFtZFM1Qys0alVuUzZ6WDdZUVNsLys2WUV3bUg5c1VML3NIOHRqRGEyV2IrSUQxY0g3N2c1S3RIODRCR1ZxY3BrUkJtWndvTktEUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRGxpdTRoWXQ5TkYxYVJ1RUhmUnYyaXdPVitmTFZnNzh2WWxYYXZ1L29GVmlaaUoxSFVCOWpRMDQ5ajhFaVUvanI1NDdac29BdHkwZXQzVFBNbC9ub1FFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCkhKS0ExdDVVU2tyMjZXem11Vng4MmREaG1SL2tHUThJVzFqYmVRbXdCVGIrUDRZSnJtY3hLdWZYNTBzR3huck9EeGlMbHBrcmF0SWVOaWxBU2o3bkFRPT0K",
         "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
       }
     },
@@ -43,7 +43,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk5U01abTZUeXMxVElTRFhKK2U2Z3QvSE9ETE81T1VWeTN3VWJXb2YrQlZUS3k2S0xEOEw0cEFnNjVtdU4xc1JSMzFod0o5SCs5ZmxIb28rb0RNbkZRUT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwpDbHdISmlhVmp3eWVRcm9NTGg1T0R4NERrK0wxRGVGenVvdGtNVlZZdHdGMTcxa2JOL2hacmlDaWhXMy9oNDdrWk9TbC9PanRuUTdPRnMra0JnRjNDdz09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRGdMVGoraWtSY3JTVXhHcVM5R3pHTnNLM3lBa24rMXF1Z3ZDTEViL3ZJUzM1a2JJQjk1TE5sb0ljdUdWMlZpU0hvS1gxK3dEOFVReWFjMStMRUdpWEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCnc3L05KZm1UUGEyMXdxT2p1ako0RDdpUlJnZTlsVGFOSGFFU1Y0c2pHeEVyVWVyK3EzN05TQWxqdm51ZmYxRi94L1JBTkhIQjZaYmV2L3ZiTW40SkJnPT0K",
         "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
         "dependencies": [
           {
@@ -67,7 +67,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk2eTh5U2gzdnlPb1B5R3RsWjBvM2JxUURVYkowV2YwMENOMVJPVzlxVEtLcjlKM3VBZVVlMGR2eUxiQ0VaSlBCaEJ3NXgySXUwZ0JkLzRVQ1J6M1pRTT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwprV2ZybVRrbDNKbVFtZFM1Qys0alVuUzZ6WDdZUVNsLys2WUV3bUg5c1VML3NIOHRqRGEyV2IrSUQxY0g3N2c1S3RIODRCR1ZxY3BrUkJtWndvTktEUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRGxpdTRoWXQ5TkYxYVJ1RUhmUnYyaXdPVitmTFZnNzh2WWxYYXZ1L29GVmlaaUoxSFVCOWpRMDQ5ajhFaVUvanI1NDdac29BdHkwZXQzVFBNbC9ub1FFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCkhKS0ExdDVVU2tyMjZXem11Vng4MmREaG1SL2tHUThJVzFqYmVRbXdCVGIrUDRZSnJtY3hLdWZYNTBzR3huck9EeGlMbHBrcmF0SWVOaWxBU2o3bkFRPT0K",
         "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -84,7 +84,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk5U01abTZUeXMxVElTRFhKK2U2Z3QvSE9ETE81T1VWeTN3VWJXb2YrQlZUS3k2S0xEOEw0cEFnNjVtdU4xc1JSMzFod0o5SCs5ZmxIb28rb0RNbkZRUT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwpDbHdISmlhVmp3eWVRcm9NTGg1T0R4NERrK0wxRGVGenVvdGtNVlZZdHdGMTcxa2JOL2hacmlDaWhXMy9oNDdrWk9TbC9PanRuUTdPRnMra0JnRjNDdz09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRGdMVGoraWtSY3JTVXhHcVM5R3pHTnNLM3lBa24rMXF1Z3ZDTEViL3ZJUzM1a2JJQjk1TE5sb0ljdUdWMlZpU0hvS1gxK3dEOFVReWFjMStMRUdpWEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCnc3L05KZm1UUGEyMXdxT2p1ako0RDdpUlJnZTlsVGFOSGFFU1Y0c2pHeEVyVWVyK3EzN05TQWxqdm51ZmYxRi94L1JBTkhIQjZaYmV2L3ZiTW40SkJnPT0K",
         "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
         "dependencies": [
           {
@@ -98,12 +98,12 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
   ]
 }
 
-$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/repo official/bots --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/module.pub --engine-version 0.1.0 --yes
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/repo official/bots --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/module.pub --engine-version 0.1.0 --yes
 official artifact install requires a preview and --plan-id
 
-$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/repo official/bots --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/module.pub --engine-version 0.1.0 --yes --plan-id c78a0e37b2ad2d4f47987d6e28376ab5d60d9fdad9fadbfa3a7b2549fcf3aa01
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/repo official/bots --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/module.pub --engine-version 0.1.0 --yes --plan-id 94bb16a15f27b3abadcf7a5fabd7d589cc1402ec7395ae0ba37e752d13b3863c
 {
-  "planId": "c78a0e37b2ad2d4f47987d6e28376ab5d60d9fdad9fadbfa3a7b2549fcf3aa01",
+  "planId": "94bb16a15f27b3abadcf7a5fabd7d589cc1402ec7395ae0ba37e752d13b3863c",
   "actions": [
     {
       "id": "official/team",
@@ -123,7 +123,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk2eTh5U2gzdnlPb1B5R3RsWjBvM2JxUURVYkowV2YwMENOMVJPVzlxVEtLcjlKM3VBZVVlMGR2eUxiQ0VaSlBCaEJ3NXgySXUwZ0JkLzRVQ1J6M1pRTT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwprV2ZybVRrbDNKbVFtZFM1Qys0alVuUzZ6WDdZUVNsLys2WUV3bUg5c1VML3NIOHRqRGEyV2IrSUQxY0g3N2c1S3RIODRCR1ZxY3BrUkJtWndvTktEUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRGxpdTRoWXQ5TkYxYVJ1RUhmUnYyaXdPVitmTFZnNzh2WWxYYXZ1L29GVmlaaUoxSFVCOWpRMDQ5ajhFaVUvanI1NDdac29BdHkwZXQzVFBNbC9ub1FFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCkhKS0ExdDVVU2tyMjZXem11Vng4MmREaG1SL2tHUThJVzFqYmVRbXdCVGIrUDRZSnJtY3hLdWZYNTBzR3huck9EeGlMbHBrcmF0SWVOaWxBU2o3bkFRPT0K",
         "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
       }
     },
@@ -145,7 +145,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk5U01abTZUeXMxVElTRFhKK2U2Z3QvSE9ETE81T1VWeTN3VWJXb2YrQlZUS3k2S0xEOEw0cEFnNjVtdU4xc1JSMzFod0o5SCs5ZmxIb28rb0RNbkZRUT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwpDbHdISmlhVmp3eWVRcm9NTGg1T0R4NERrK0wxRGVGenVvdGtNVlZZdHdGMTcxa2JOL2hacmlDaWhXMy9oNDdrWk9TbC9PanRuUTdPRnMra0JnRjNDdz09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRGdMVGoraWtSY3JTVXhHcVM5R3pHTnNLM3lBa24rMXF1Z3ZDTEViL3ZJUzM1a2JJQjk1TE5sb0ljdUdWMlZpU0hvS1gxK3dEOFVReWFjMStMRUdpWEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCnc3L05KZm1UUGEyMXdxT2p1ako0RDdpUlJnZTlsVGFOSGFFU1Y0c2pHeEVyVWVyK3EzN05TQWxqdm51ZmYxRi94L1JBTkhIQjZaYmV2L3ZiTW40SkJnPT0K",
         "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
         "dependencies": [
           {
@@ -169,7 +169,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk2eTh5U2gzdnlPb1B5R3RsWjBvM2JxUURVYkowV2YwMENOMVJPVzlxVEtLcjlKM3VBZVVlMGR2eUxiQ0VaSlBCaEJ3NXgySXUwZ0JkLzRVQ1J6M1pRTT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwprV2ZybVRrbDNKbVFtZFM1Qys0alVuUzZ6WDdZUVNsLys2WUV3bUg5c1VML3NIOHRqRGEyV2IrSUQxY0g3N2c1S3RIODRCR1ZxY3BrUkJtWndvTktEUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRGxpdTRoWXQ5TkYxYVJ1RUhmUnYyaXdPVitmTFZnNzh2WWxYYXZ1L29GVmlaaUoxSFVCOWpRMDQ5ajhFaVUvanI1NDdac29BdHkwZXQzVFBNbC9ub1FFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCkhKS0ExdDVVU2tyMjZXem11Vng4MmREaG1SL2tHUThJVzFqYmVRbXdCVGIrUDRZSnJtY3hLdWZYNTBzR3huck9EeGlMbHBrcmF0SWVOaWxBU2o3bkFRPT0K",
         "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -186,7 +186,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk5U01abTZUeXMxVElTRFhKK2U2Z3QvSE9ETE81T1VWeTN3VWJXb2YrQlZUS3k2S0xEOEw0cEFnNjVtdU4xc1JSMzFod0o5SCs5ZmxIb28rb0RNbkZRUT0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwpDbHdISmlhVmp3eWVRcm9NTGg1T0R4NERrK0wxRGVGenVvdGtNVlZZdHdGMTcxa2JOL2hacmlDaWhXMy9oNDdrWk9TbC9PanRuUTdPRnMra0JnRjNDdz09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRGdMVGoraWtSY3JTVXhHcVM5R3pHTnNLM3lBa24rMXF1Z3ZDTEViL3ZJUzM1a2JJQjk1TE5sb0ljdUdWMlZpU0hvS1gxK3dEOFVReWFjMStMRUdpWEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCnc3L05KZm1UUGEyMXdxT2p1ako0RDdpUlJnZTlsVGFOSGFFU1Y0c2pHeEVyVWVyK3EzN05TQWxqdm51ZmYxRi94L1JBTkhIQjZaYmV2L3ZiTW40SkJnPT0K",
         "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
         "dependencies": [
           {
@@ -200,9 +200,9 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
   ]
 }
 
-$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/repo official/browser --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/module.pub --engine-version 0.1.0 --dry-run
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/repo official/browser --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/module.pub --engine-version 0.1.0 --dry-run
 {
-  "planId": "ea7f401150daf61de5a5222f7d276850daa127c613a3c43f3ce1efab0a0a40fb",
+  "planId": "f1982f1a4ba4fa62521b5649d2ded9b874b1470686695b2d6c9e102bbec084c2",
   "rootId": "official/browser",
   "actions": [
     {
@@ -223,7 +223,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk2RFBxQXUxT2hpZ2Y5dUFDdzRwZUlJNnBBZWR5cy9UNHQ2QmdIaTJxczZkeEsyQnlMblBjbUxMdmxNYmVEaUVoVGthZmNzY1BoMFgvRDdGbGdlWXVBdz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwoyYm0xRy9sS0ZJK0cyMHNWUVBMa2Y1RWRsaUJLZVUwdTFLMkdHdkQ4MkRYU0g5NGVSV2Y5MkxzSXNkanVpLzFnSE90U1lva3J5ekJXUnE3dHg1TlpEUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRHNVdytCc1hUNm9sMWViRHdPeS95UlRxRjJCMU1PaW9JVVk3VDhQcVAwUmEwcXNvUlNIVG83VEtrVE1Rc2wvMnJib3RpdnRLWEVlaVRYL1Y4YkxwRUF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCkFVdDh3M2dzK1JXenhObXIzR1JBTVRQc2NlVUlRekR6ZGRRU3Z0Y09aUitZL2trYjZsS1pZVForR0lmRG5FSHk3Q3VjVWlkVHFFdndtNmpqdDJKUUNRPT0K",
         "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
       }
     }
@@ -241,7 +241,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk2RFBxQXUxT2hpZ2Y5dUFDdzRwZUlJNnBBZWR5cy9UNHQ2QmdIaTJxczZkeEsyQnlMblBjbUxMdmxNYmVEaUVoVGthZmNzY1BoMFgvRDdGbGdlWXVBdz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwoyYm0xRy9sS0ZJK0cyMHNWUVBMa2Y1RWRsaUJLZVUwdTFLMkdHdkQ4MkRYU0g5NGVSV2Y5MkxzSXNkanVpLzFnSE90U1lva3J5ekJXUnE3dHg1TlpEUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRHNVdytCc1hUNm9sMWViRHdPeS95UlRxRjJCMU1PaW9JVVk3VDhQcVAwUmEwcXNvUlNIVG83VEtrVE1Rc2wvMnJib3RpdnRLWEVlaVRYL1Y4YkxwRUF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCkFVdDh3M2dzK1JXenhObXIzR1JBTVRQc2NlVUlRekR6ZGRRU3Z0Y09aUitZL2trYjZsS1pZVForR0lmRG5FSHk3Q3VjVWlkVHFFdndtNmpqdDJKUUNRPT0K",
         "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -249,9 +249,9 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
   ]
 }
 
-$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/repo official/browser --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/module.pub --engine-version 0.1.0 --yes --plan-id ea7f401150daf61de5a5222f7d276850daa127c613a3c43f3ce1efab0a0a40fb
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/repo official/browser --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/module.pub --engine-version 0.1.0 --yes --plan-id f1982f1a4ba4fa62521b5649d2ded9b874b1470686695b2d6c9e102bbec084c2
 {
-  "planId": "ea7f401150daf61de5a5222f7d276850daa127c613a3c43f3ce1efab0a0a40fb",
+  "planId": "f1982f1a4ba4fa62521b5649d2ded9b874b1470686695b2d6c9e102bbec084c2",
   "actions": [
     {
       "id": "official/browser",
@@ -271,7 +271,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk2RFBxQXUxT2hpZ2Y5dUFDdzRwZUlJNnBBZWR5cy9UNHQ2QmdIaTJxczZkeEsyQnlMblBjbUxMdmxNYmVEaUVoVGthZmNzY1BoMFgvRDdGbGdlWXVBdz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwoyYm0xRy9sS0ZJK0cyMHNWUVBMa2Y1RWRsaUJLZVUwdTFLMkdHdkQ4MkRYU0g5NGVSV2Y5MkxzSXNkanVpLzFnSE90U1lva3J5ekJXUnE3dHg1TlpEUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRHNVdytCc1hUNm9sMWViRHdPeS95UlRxRjJCMU1PaW9JVVk3VDhQcVAwUmEwcXNvUlNIVG83VEtrVE1Rc2wvMnJib3RpdnRLWEVlaVRYL1Y4YkxwRUF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCkFVdDh3M2dzK1JXenhObXIzR1JBTVRQc2NlVUlRekR6ZGRRU3Z0Y09aUitZL2trYjZsS1pZVForR0lmRG5FSHk3Q3VjVWlkVHFFdndtNmpqdDJKUUNRPT0K",
         "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
       }
     }
@@ -289,7 +289,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTk2RFBxQXUxT2hpZ2Y5dUFDdzRwZUlJNnBBZWR5cy9UNHQ2QmdIaTJxczZkeEsyQnlMblBjbUxMdmxNYmVEaUVoVGthZmNzY1BoMFgvRDdGbGdlWXVBdz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwoyYm0xRy9sS0ZJK0cyMHNWUVBMa2Y1RWRsaUJLZVUwdTFLMkdHdkQ4MkRYU0g5NGVSV2Y5MkxzSXNkanVpLzFnSE90U1lva3J5ekJXUnE3dHg1TlpEUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRHNVdytCc1hUNm9sMWViRHdPeS95UlRxRjJCMU1PaW9JVVk3VDhQcVAwUmEwcXNvUlNIVG83VEtrVE1Rc2wvMnJib3RpdnRLWEVlaVRYL1Y4YkxwRUF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCkFVdDh3M2dzK1JXenhObXIzR1JBTVRQc2NlVUlRekR6ZGRRU3Z0Y09aUitZL2trYjZsS1pZVForR0lmRG5FSHk3Q3VjVWlkVHFFdndtNmpqdDJKUUNRPT0K",
         "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -297,9 +297,9 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
   ]
 }
 
-$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/repo official/scheduler --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/module.pub --engine-version 0.1.0 --dry-run
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/repo official/scheduler --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/module.pub --engine-version 0.1.0 --dry-run
 {
-  "planId": "6125f591346beb7a34fafecee3affc154f067284a4ba3ae65b33e36cc64e6eba",
+  "planId": "6b58be1c0a69ceb21212467eee9ad0c758b6f4a1cfbf591be1c2522292bd4c07",
   "rootId": "official/scheduler",
   "actions": [
     {
@@ -320,7 +320,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTkyZUpSd2pPUVdrOE9PbzQ3Z0dXVGlrVCtocUJkTzhiU1FIUWZZWVF4MDlCb2FheGpBVklPbDlQc3pxMmdITElBS1dlSFMvbU05Q00wQkJIQ0VVYllnND0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwo2S1k1aExKV1FyUTVnUk9KV2xYTkthRG96VHBQdERxei9nMTkydUZmWGthdjdKWWdZSWt2V0NpQ0ZOVmhtbkdYZS80K3hrY3NRS3FDYWdHS0FZdFdCUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRHJZdGRTRHBVamtGaG04VklvNVZMK3pYMXVjeUhyd3hlZ1ptZDVsYkR6eU9lVENkZU1lamw1a21xaGhzM1JqVTZmNHg3U296RnlZY3F3bkZ6NmQxQlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCnVCeUtFSUlXSmZPZVZGNEF5Tlp4dkdJMUVFeTNTbUhUenJqbjI0Q3ExSy8xeFVPVDhGMjl3S0tVRlFyVFdhN1VNN3ZuMXBhMTFwWmpPL0VWQmhhUkFBPT0K",
         "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
       }
     }
@@ -338,7 +338,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTkyZUpSd2pPUVdrOE9PbzQ3Z0dXVGlrVCtocUJkTzhiU1FIUWZZWVF4MDlCb2FheGpBVklPbDlQc3pxMmdITElBS1dlSFMvbU05Q00wQkJIQ0VVYllnND0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwo2S1k1aExKV1FyUTVnUk9KV2xYTkthRG96VHBQdERxei9nMTkydUZmWGthdjdKWWdZSWt2V0NpQ0ZOVmhtbkdYZS80K3hrY3NRS3FDYWdHS0FZdFdCUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRHJZdGRTRHBVamtGaG04VklvNVZMK3pYMXVjeUhyd3hlZ1ptZDVsYkR6eU9lVENkZU1lamw1a21xaGhzM1JqVTZmNHg3U296RnlZY3F3bkZ6NmQxQlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCnVCeUtFSUlXSmZPZVZGNEF5Tlp4dkdJMUVFeTNTbUhUenJqbjI0Q3ExSy8xeFVPVDhGMjl3S0tVRlFyVFdhN1VNN3ZuMXBhMTFwWmpPL0VWQmhhUkFBPT0K",
         "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -346,9 +346,9 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
   ]
 }
 
-$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/repo official/scheduler --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-s832ueo3/module.pub --engine-version 0.1.0 --yes --plan-id 6125f591346beb7a34fafecee3affc154f067284a4ba3ae65b33e36cc64e6eba
+$ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/repo official/scheduler --public-key /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-v8rh9udd/module.pub --engine-version 0.1.0 --yes --plan-id 6b58be1c0a69ceb21212467eee9ad0c758b6f4a1cfbf591be1c2522292bd4c07
 {
-  "planId": "6125f591346beb7a34fafecee3affc154f067284a4ba3ae65b33e36cc64e6eba",
+  "planId": "6b58be1c0a69ceb21212467eee9ad0c758b6f4a1cfbf591be1c2522292bd4c07",
   "actions": [
     {
       "id": "official/scheduler",
@@ -368,7 +368,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTkyZUpSd2pPUVdrOE9PbzQ3Z0dXVGlrVCtocUJkTzhiU1FIUWZZWVF4MDlCb2FheGpBVklPbDlQc3pxMmdITElBS1dlSFMvbU05Q00wQkJIQ0VVYllnND0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwo2S1k1aExKV1FyUTVnUk9KV2xYTkthRG96VHBQdERxei9nMTkydUZmWGthdjdKWWdZSWt2V0NpQ0ZOVmhtbkdYZS80K3hrY3NRS3FDYWdHS0FZdFdCUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRHJZdGRTRHBVamtGaG04VklvNVZMK3pYMXVjeUhyd3hlZ1ptZDVsYkR6eU9lVENkZU1lamw1a21xaGhzM1JqVTZmNHg3U296RnlZY3F3bkZ6NmQxQlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCnVCeUtFSUlXSmZPZVZGNEF5Tlp4dkdJMUVFeTNTbUhUenJqbjI0Q3ExSy8xeFVPVDhGMjl3S0tVRlFyVFdhN1VNN3ZuMXBhMTFwWmpPL0VWQmhhUkFBPT0K",
         "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
       }
     }
@@ -386,7 +386,7 @@ $ deepzora plugin official /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deep
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGN0VBRTFGQzUyNkU3MDIxClJXUWhjRzVTL09IcTkyZUpSd2pPUVdrOE9PbzQ3Z0dXVGlrVCtocUJkTzhiU1FIUWZZWVF4MDlCb2FheGpBVklPbDlQc3pxMmdITElBS1dlSFMvbU05Q00wQkJIQ0VVYllnND0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyMDgxMwo2S1k1aExKV1FyUTVnUk9KV2xYTkthRG96VHBQdERxei9nMTkydUZmWGthdjdKWWdZSWt2V0NpQ0ZOVmhtbkdYZS80K3hrY3NRS3FDYWdHS0FZdFdCUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBFNkFGMTRDODk2NThDNzMKUldSempHV0pUUEZxRHJZdGRTRHBVamtGaG04VklvNVZMK3pYMXVjeUhyd3hlZ1ptZDVsYkR6eU9lVENkZU1lamw1a21xaGhzM1JqVTZmNHg3U296RnlZY3F3bkZ6NmQxQlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzIwOTcyCnVCeUtFSUlXSmZPZVZGNEF5Tlp4dkdJMUVFeTNTbUhUenJqbjI0Q3ExSy8xeFVPVDhGMjl3S0tVRlFyVFdhN1VNN3ZuMXBhMTFwWmpPL0VWQmhhUkFBPT0K",
         "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
