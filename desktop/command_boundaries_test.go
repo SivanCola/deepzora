@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestMemoryCommandsForMissingTabFailClosed(t *testing.T) {
@@ -104,6 +105,44 @@ func TestPresentedFileAndRevertCommandsRejectMissingTab(t *testing.T) {
 	}
 	if view := app.CommitWorkspaceFileRevertForTab("missing-tab", "plan-1", "keep_current"); view.OK || view.Error == "" {
 		t.Fatalf("CommitWorkspaceFileRevertForTab(missing) = %+v, want error", view)
+	}
+}
+
+func TestSessionHistoryTargetCommandsRejectMissingSession(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	selector := SessionSelector{Ref: &session.SessionRef{HostID: "local", SessionID: "missing-session-id"}}
+	if _, err := app.SearchSessionHistoryForTarget(selector, "query", "", 10); err == nil {
+		t.Fatal("SearchSessionHistoryForTarget(missing) unexpectedly succeeded")
+	}
+	if _, err := app.SessionHistoryWindowForTarget(selector, session.HistoryWindowRequest{}); err == nil {
+		t.Fatal("SessionHistoryWindowForTarget(missing) unexpectedly succeeded")
+	}
+	if _, err := app.SessionMessageFieldForTab("missing-tab", "message-1", 1, "content", 0, 16); err == nil {
+		t.Fatal("SessionMessageFieldForTab(missing) unexpectedly succeeded")
+	}
+	if _, err := app.SessionMessageFieldForTarget(selector, "message-1", 1, "content", 0, 16); err == nil {
+		t.Fatal("SessionMessageFieldForTarget(missing) unexpectedly succeeded")
+	}
+}
+
+func TestAttachmentCommandsRejectMissingTabBeforeTouchingClipboard(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	if _, err := app.SaveClipboardImage(); err == nil {
+		t.Fatal("SaveClipboardImage without a tab unexpectedly succeeded")
+	}
+	if _, err := app.SaveClipboardImageForTab("missing-tab"); err == nil {
+		t.Fatal("SaveClipboardImageForTab(missing) unexpectedly succeeded")
+	}
+	if _, err := app.SavePastedFile("note.txt", "data:text/plain;base64,aGk="); err == nil {
+		t.Fatal("SavePastedFile without a tab unexpectedly succeeded")
+	}
+	if _, err := app.SavePastedFileForTab("missing-tab", "note.txt", "data:text/plain;base64,aGk="); err == nil {
+		t.Fatal("SavePastedFileForTab(missing) unexpectedly succeeded")
+	}
+	if err := app.ReleaseDraftImageForTab("missing-tab", "draft-1"); err == nil {
+		t.Fatal("ReleaseDraftImageForTab(missing) unexpectedly succeeded")
 	}
 }
 
