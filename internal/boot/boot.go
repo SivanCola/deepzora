@@ -1208,7 +1208,10 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		sources = append(sources, opts.HistorySources...)
 		historyOpts := history.Options{Sources: sources}
 		if opts.Paths != nil {
-			historyOpts.CatalogPath = filepath.Join(opts.cacheDir(), "history-search", "v1.sqlite")
+			historyOpts.RequirePrivateCatalog = true
+			if cacheDir := strings.TrimSpace(opts.cacheDir()); cacheDir != "" {
+				historyOpts.CatalogPath = filepath.Join(cacheDir, "history-search", "v1.sqlite")
+			}
 		}
 		historyTool := history.NewIndexedTool(historyOpts)
 		reg.Add(historyTool)

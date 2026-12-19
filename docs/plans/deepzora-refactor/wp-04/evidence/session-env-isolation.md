@@ -908,6 +908,18 @@ go test ./internal/skill ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 251.775s
 ```
 
+## 后续修复：实例历史搜索缺少缓存目录时失败关闭
+
+boot 在实例模式使用 `filepath.Join(opts.cacheDir(), "history-search", "v1.sqlite")` 作为私有历史索引路径；部分实例缓存目录为空时会得到 cwd 相对路径，空目录回退还可能使用进程共享索引。现 `history.Options.RequirePrivateCatalog` 禁止空目录回退 `processHistoryCatalog`，`NewIndexedSearcher` 返回 initErr 实例，`Search`/`Around` 失败、`IndexStatus` 为 `unavailable`，`Close` 不触碰共享索引；boot 实例接线并仅在缓存目录非空时设置私有路径。
+
+```sh
+go test ./internal/history ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/history 66.889s
+# ok github.com/SivanCola/deepzora/internal/boot 227.604s
+# ok github.com/SivanCola/deepzora/engine 32.290s
+# ok github.com/SivanCola/deepzora/internal/control 272.306s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

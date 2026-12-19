@@ -54,6 +54,10 @@ type Options struct {
 	// CatalogPath selects a private on-disk history projection for this
 	// searcher. Empty keeps the process-wide shared catalog and default path.
 	CatalogPath string
+	// RequirePrivateCatalog makes an empty CatalogPath fail closed instead of
+	// falling back to the process-wide shared catalog. Embedded instances set
+	// it so a missing instance cache directory never shares host history state.
+	RequirePrivateCatalog bool
 }
 
 // SearchRequest describes a history search.

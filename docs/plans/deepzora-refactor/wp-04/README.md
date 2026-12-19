@@ -395,6 +395,13 @@
 - 扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome`：实例 store 的 `${WP04_SKILL_PLUGIN_ENV}` 插件根不被宿主环境展开，legacy store 仍正常展开。
 - 验证：`go test ./internal/skill ./internal/boot ./engine ./internal/control -count=1` 通过（2.341s / 211.489s / 23.232s / 251.775s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例历史搜索缺少缓存目录时失败关闭（2026-12-19）
+
+- `history.Options` 新增 `RequirePrivateCatalog`：当其为 true 且 `CatalogPath` 为空时，`NewIndexedSearcher` 返回带初始化错误的实例，不再回退到 `processHistoryCatalog`；`Search`/`Around` 返回错误，`IndexStatus` 为 `unavailable`，`Close` 安全返回。
+- boot 在 `opts.Paths != nil` 时启用该标记；实例缓存目录为空时不再构造 cwd 相对的 `history-search/v1.sqlite`，而是失败关闭。
+- 新增 `TestIndexedSearcherRequiresPrivateCatalogWithoutPath`。
+- 验证：`go test ./internal/history ./internal/boot ./engine ./internal/control -count=1` 通过（66.889s / 227.604s / 32.290s / 272.306s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

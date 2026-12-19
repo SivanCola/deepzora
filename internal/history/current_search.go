@@ -3,6 +3,7 @@ package history
 import (
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -27,9 +28,16 @@ func catalogID(query *session.Query) string {
 }
 
 func NewIndexedSearcher(opts Options) *IndexedSearcher {
+	if opts.RequirePrivateCatalog && strings.TrimSpace(opts.CatalogPath) == "" {
+		return &IndexedSearcher{
+			sources:        append([]Source(nil), opts.Sources...),
+			catalogManager: &indexedCatalogManager{},
+			initErr:        errors.New("history: private catalog path is required for this instance"),
+		}
+	}
 	manager := &processHistoryCatalog
-	if strings.TrimSpace(opts.CatalogPath) != "" {
-		manager = newPrivateIndexedCatalogManager(strings.TrimSpace(opts.CatalogPath))
+	if path := strings.TrimSpace(opts.CatalogPath); path != "" {
+		manager = newPrivateIndexedCatalogManager(path)
 	}
 	s := &IndexedSearcher{sources: append([]Source(nil), opts.Sources...), catalogManager: manager}
 	for _, parent := range opts.Sources {
@@ -63,7 +71,7 @@ func (s *IndexedSearcher) catalog() *indexedCatalogManager {
 // Close stops a private history projection owned by this searcher. The shared
 // process catalog is left untouched.
 func (s *IndexedSearcher) Close(ctx context.Context) error {
-	if s == nil || s.catalogManager == nil || s.catalogManager == &processHistoryCatalog {
+	if s == nil || s.initErr != nil || s.catalogManager == nil || s.catalogManager == &processHistoryCatalog {
 		return nil
 	}
 	return s.catalogManager.close(ctx)
@@ -290,6 +298,9 @@ func ContextIndices(messages []provider.Message, index, before, after int) []int
 }
 
 func (s *IndexedSearcher) IndexStatus() historycatalog.Status {
+	if s != nil && s.initErr != nil {
+		return historycatalog.Status{State: "unavailable", LastError: s.initErr.Error()}
+	}
 	if catalog := s.catalog().get(); catalog != nil {
 		status := catalog.Status()
 		if s.partial.Load() {
