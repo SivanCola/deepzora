@@ -632,6 +632,12 @@
 - 新增 `TestInstanceBootResolvesProviderCredentialsFromInstanceEnvOnly`：仅宿主全局 `.env` 有密钥时实例认证保持缺失（不读全局）；写入实例 `.env` 后认证就绪。
 - 验证：`go test ./internal/boot -run 'TestInstanceBootResolvesProviderCredentialsFromInstanceEnvOnly|TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed|TestInstanceConfigSnapshotBindsInstanceExpansionLookup' -count=1` 通过（3.192s）；`go test ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（46.353s / 338.667s / 42.305s / 357.560s）。
 
+## 已完成：冻结 Provider 凭据源标签不回查全局凭据库（2026-12-19）
+
+- `ProviderEntry.APIKeySourceLabel` 在 `credentialsFrozen` 时直接返回冻结结果：缺失凭据返回空标签，已解析凭据返回冻结来源标签；不再调用 `ResolveCredentialForRootGlobalFirst` 读取宿主全局 `.env`。
+- 新增 `TestFrozenProviderAPIKeySourceLabelIgnoresGlobalCredentialStore`：全局 `.env` 存在哨兵密钥时，实例冻结缺失条目标签为空且不泄漏全局来源；按实例查找解析的条目标签非空且非全局来源。
+- 验证：`go test ./internal/config -run 'TestFrozenProviderAPIKeySourceLabelIgnoresGlobalCredentialStore' -count=1` 通过（0.573s）；`go test ./internal/boot -run 'TestInstanceBootResolvesProviderCredentialsFromInstanceEnvOnly' -count=1` 通过（0.740s）；`go test ./internal/config ./internal/boot ./engine -count=1` 通过（26.864s / 124.268s / 20.923s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

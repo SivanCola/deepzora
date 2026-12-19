@@ -1712,7 +1712,16 @@ func (e *ProviderEntry) ResolveAPIKeyFromProcessEnvForProbe() {
 }
 
 func (e *ProviderEntry) APIKeySourceLabel() string {
-	if e == nil || strings.TrimSpace(e.APIKeyEnv) == "" {
+	if e == nil {
+		return ""
+	}
+	if e.credentialsFrozen {
+		if e.resolvedAPIKey == "" {
+			return ""
+		}
+		return credentialSourceLabel(e.resolvedSource)
+	}
+	if strings.TrimSpace(e.APIKeyEnv) == "" {
 		return ""
 	}
 	if e.resolvedAPIKey != "" {

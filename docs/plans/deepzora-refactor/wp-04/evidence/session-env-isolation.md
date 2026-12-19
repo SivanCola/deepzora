@@ -1389,6 +1389,21 @@ go test ./internal/config ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 357.560s
 ```
 
+## 后续修复：冻结 Provider 凭据源标签不回查全局凭据库
+
+`ProviderEntry.APIKeySourceLabel` 在 `APIKeyEnv` 非空且已解析 key 为空时会调用 `ResolveCredentialForRootGlobalFirst`；实例 Provider 冻结缺失凭据后，模型工厂仍会因此读取宿主全局 `.env` 获取来源标签。现冻结条目直接按 `resolvedAPIKey`/`resolvedSource` 返回（缺失返回空），并新增 `TestFrozenProviderAPIKeySourceLabelIgnoresGlobalCredentialStore` 验证全局哨兵文件不被读取、实例来源标签正确。
+
+```sh
+go test ./internal/config -run 'TestFrozenProviderAPIKeySourceLabelIgnoresGlobalCredentialStore' -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.573s
+go test ./internal/boot -run 'TestInstanceBootResolvesProviderCredentialsFromInstanceEnvOnly' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.740s
+go test ./internal/config ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 26.864s
+# ok github.com/SivanCola/deepzora/internal/boot 124.268s
+# ok github.com/SivanCola/deepzora/engine 20.923s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
