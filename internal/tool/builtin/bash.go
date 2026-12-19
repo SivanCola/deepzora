@@ -753,6 +753,50 @@ func defaultBashShellPATH(ctx context.Context) string {
 	return ""
 }
 
+func lookPathWithEnvLookup(file string, lookupEnv func(string) string) (string, error) {
+	if lookupEnv == nil {
+		return exec.LookPath(file)
+	}
+	if strings.ContainsAny(file, "/\\") {
+		if isExecutableFile(file) {
+			return file, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := strings.TrimSpace(lookupEnv("PATH"))
+	if pathEnv == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" {
+		pathext := strings.TrimSpace(lookupEnv("PATHEXT"))
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for _, ext := range strings.Split(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			if candidate := filepath.Join(dir, file+ext); isExecutableFile(candidate) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
+}
+
 func loginShell() string { return loginShellWithEnv(nil) }
 
 func loginShellWithEnv(lookupEnv func(string) string) string {
@@ -767,7 +811,7 @@ func loginShellWithEnv(lookupEnv func(string) string) string {
 			if isExecutableFile(shell) {
 				return shell
 			}
-		} else if p, err := exec.LookPath(shell); err == nil {
+		} else if p, err := lookPathWithEnvLookup(shell, lookupEnv); err == nil {
 			return p
 		}
 	}

@@ -1047,6 +1047,18 @@ go test ./internal/tool/builtin ./internal/boot ./engine ./internal/control -cou
 # ok github.com/SivanCola/deepzora/internal/control 249.746s
 ```
 
+## 后续修复：bash 登录 shell 解析使用注入 PATH
+
+`loginShellWithEnv` 在注入 `lookupEnv` 时仍对裸 `SHELL` 值调用 `exec.LookPath`，实例查找覆盖只影响环境变量读取而不影响宿主 PATH 解析。现在新增 `lookPathWithEnvLookup`，按注入的 `PATH`/`PATHEXT` 查找 `SHELL`，为空时落入标准 shell 兜底；legacy `lookupEnv == nil` 保持原行为。
+
+```sh
+go test ./internal/tool/builtin ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/tool/builtin 14.441s
+# ok github.com/SivanCola/deepzora/internal/boot 210.488s
+# ok github.com/SivanCola/deepzora/engine 23.298s
+# ok github.com/SivanCola/deepzora/internal/control 252.624s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
