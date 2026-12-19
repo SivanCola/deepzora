@@ -431,6 +431,13 @@
 - boot 在填充实例 `secretPolicy` 后立即将策略写入装配上下文（`secrets.WithPolicy(ctx, secretPolicy)`），随后执行 `workspaceRepo`；实例启动期 `gitcmd.Open` 等 git 探测子进程因此使用实例过滤环境，而不再依赖进程级 legacy 策略。
 - 验证：`go test ./internal/boot ./engine ./internal/control -count=1` 通过（209.237s / 23.393s / 252.121s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：boot 钩子运行器绑定实例 secrets 策略（2026-12-19）
+
+- `hook.RuntimeOptions` 新增 `ProcessEnv func() []string`；`hookRuntimeEnv` 优先使用绑定环境，缺省回退上下文策略或 legacy 进程环境。
+- boot 的 `newBootHookRunner`/`newHookRunner` 将实例 `secretPolicy.ProcessEnv` 写入运行器，`SessionStart`/`SessionEnd`/`StopResult` 等以 `context.Background()` 触发的钩子子进程同样使用实例过滤环境；legacy `NewCommandHookRunner` 保持原行为。
+- 扩展 `TestHookProcessEnvUsesInstancePolicyFromContext` 覆盖绑定环境与 legacy 回退。
+- 验证：`go test ./internal/hook ./internal/boot ./engine ./internal/control -count=1` 通过（0.656s / 206.900s / 22.237s / 248.165s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

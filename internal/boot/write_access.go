@@ -10,14 +10,15 @@ import (
 	"github.com/SivanCola/deepzora/internal/hook"
 	"github.com/SivanCola/deepzora/internal/lsp"
 	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
-func newBootHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, sink event.Sink, home string, failClosedGlobalHome bool) *hook.Runner {
+func newBootHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, sink event.Sink, home string, failClosedGlobalHome bool, policy *secrets.Policy) *hook.Runner {
 	if held, pending := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root, DeepzoraHomeDir: home, FailClosedGlobalHome: failClosedGlobalHome}); pending {
 		sink.Emit(projectHooksHeldEvent(held))
 	}
 	return newHookRunner(resolved, root, shell,
-		func(msg string) { sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelWarn, Text: msg}) })
+		func(msg string) { sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelWarn, Text: msg}) }, policy)
 }
 
 // NewCommandHookRunner resolves hooks for a command that drives an agent
@@ -30,8 +31,11 @@ func NewCommandHookRunner(shellCfg config.ShellConfig, load hook.LoadOptions, wa
 		func(msg string) { _, _ = fmt.Fprintln(warn, msg) })
 }
 
-func newHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, notify func(string)) *hook.Runner {
+func newHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, notify func(string), policy ...*secrets.Policy) *hook.Runner {
 	runtime := hook.RuntimeOptions{}
+	if len(policy) > 0 && policy[0] != nil {
+		runtime.ProcessEnv = policy[0].ProcessEnv
+	}
 	if shell.Kind == sandbox.ShellBash {
 		runtime.BashPath = shell.Path
 	}

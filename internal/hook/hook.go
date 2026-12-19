@@ -984,6 +984,10 @@ type SpawnInput struct {
 // It is runtime-only and never changes persisted Hook configuration.
 type RuntimeOptions struct {
 	BashPath string
+	// ProcessEnv optionally binds a hook runner to an instance-scoped
+	// subprocess environment even when callers invoke hooks with a bare
+	// context.Background (session events, lifecycle teardown).
+	ProcessEnv func() []string
 }
 
 // RuntimeOptionsForShell carries an explicitly configured Bash path into Hook
@@ -1214,6 +1218,13 @@ func hookProcessEnv(ctx context.Context) []string {
 	return secrets.ProcessEnv()
 }
 
+func hookRuntimeEnv(ctx context.Context, options RuntimeOptions) []string {
+	if options.ProcessEnv != nil {
+		return options.ProcessEnv()
+	}
+	return hookProcessEnv(ctx)
+}
+
 func defaultSpawner(ctx context.Context, in SpawnInput, options RuntimeOptions) SpawnResult {
 	in = normalizeWindowsHookSpawnInputForPlatform(in, runtime.GOOS)
 	cctx, cancel := context.WithTimeout(ctx, in.Timeout)
@@ -1225,7 +1236,7 @@ func defaultSpawner(ctx context.Context, in SpawnInput, options RuntimeOptions) 
 	}
 	proc.HideWindow(cmd)
 	cmd.Dir = in.Cwd
-	env := hookProcessEnv(ctx)
+	env := hookRuntimeEnv(ctx, options)
 	if len(in.Env) > 0 {
 		keys := make([]string, 0, len(in.Env))
 		for k := range in.Env {

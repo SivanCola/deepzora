@@ -979,6 +979,18 @@ go test ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 252.121s
 ```
 
+## 后续修复：boot 钩子运行器绑定实例 secrets 策略
+
+控制器部分钩子调用（`SessionStart`、`SessionEnd`、`StopResult` 等）使用 `context.Background()`，`hookProcessEnv` 未发现上下文策略时会回退进程级 legacy 策略。现 `hook.RuntimeOptions.ProcessEnv` 允许 boot 在创建钩子运行器时绑定实例 `secretPolicy.ProcessEnv`，默认 spawner 通过 `hookRuntimeEnv` 优先使用绑定环境；legacy 命令钩子运行器不绑定，保持原行为。
+
+```sh
+go test ./internal/hook ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/hook 0.656s
+# ok github.com/SivanCola/deepzora/internal/boot 206.900s
+# ok github.com/SivanCola/deepzora/engine 22.237s
+# ok github.com/SivanCola/deepzora/internal/control 248.165s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
