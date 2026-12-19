@@ -180,6 +180,13 @@ fn main() -> Result<(), String> {
     )?;
     let sessions_list = deepzora_host_client::web::parse_session_list(&sessions_result)
         .map_err(|err| format!("ListSessions parse: {err}"))?;
+    let update_result = host.invoke(
+        "workbench-host-2a3",
+        "desktop/invoke",
+        json!({"method": "CheckUpdate", "args": ["stable"]}),
+    )?;
+    let update = deepzora_host_client::web::parse_update_info(&update_result)
+        .map_err(|err| format!("CheckUpdate parse: {err}"))?;
     let workspace_summary = if workspace_index.title.is_empty() {
         format!(
             "Workspace · {} session(s)",
@@ -310,6 +317,23 @@ fn main() -> Result<(), String> {
     state.settings.fingerprint = settings_after.fingerprint.clone();
     state.settings.models = settings_after.models.clone();
     state.settings.loaded_from_service = true;
+    if !update.current.is_empty() {
+        state.updater.version = update.current.clone();
+    }
+    if !update.channel.is_empty() {
+        state.updater.channel = update.channel.clone();
+    }
+    if !update.latest.is_empty() {
+        state.updater.latest = update.latest.clone();
+    }
+    state.updater.available = update.available;
+    state.updater.status = if !update.error.is_empty() {
+        format!("error: {}", update.error)
+    } else if update.available {
+        "update available".to_string()
+    } else {
+        "up-to-date".to_string()
+    };
     let rendered_status = state.status.clone();
     let host_events: Vec<Value> = host
         .session
@@ -333,6 +357,13 @@ fn main() -> Result<(), String> {
         "loadedFromService": state.settings.loaded_from_service,
     });
     let ui_workspace_summary = state.workspace_summary.clone();
+    let ui_updater = json!({
+        "version": state.updater.version,
+        "channel": state.updater.channel,
+        "latest": state.updater.latest,
+        "available": state.updater.available,
+        "status": state.updater.status,
+    });
     let spec = rune::AppSpec::new(
         "Deepzora Workbench",
         (960.0, 760.0),
@@ -352,6 +383,14 @@ fn main() -> Result<(), String> {
         "versionInvoke": version,
         "workspaceInvoke": workspace_result,
         "sessionsInvoke": sessions_result,
+        "updateInvoke": update_result,
+        "update": {
+            "available": update.available,
+            "current": update.current,
+            "latest": update.latest,
+            "channel": update.channel,
+            "error": update.error,
+        },
         "workspace": {
             "title": workspace_index.title,
             "sessionIds": workspace_index.session_ids,
@@ -390,6 +429,7 @@ fn main() -> Result<(), String> {
             "serviceLabel": ServiceConnection::Ready { version: Some(version) }.label(),
             "surface": "Plugins",
             "workspaceSummary": ui_workspace_summary,
+            "updater": ui_updater,
             "pluginCount": plugin_count,
             "pluginNames": plugin_names,
             "plugins": plugin_state,

@@ -3,16 +3,16 @@
     "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
     "diagnosticsEnabled": false,
     "protocolVersion": 11,
-    "runtimeGeneration": "g-a357f1db3d42d8d0"
+    "runtimeGeneration": "g-bfc8e4e7256159a0"
   },
   "hostEvents": [
     {
-      "generation": "g-a357f1db3d42d8d0",
+      "generation": "g-bfc8e4e7256159a0",
       "name": "history-index:changed-v1",
       "seq": 1
     },
     {
-      "generation": "g-a357f1db3d42d8d0",
+      "generation": "g-bfc8e4e7256159a0",
       "name": "history-index:changed-v1",
       "seq": 2
     }
@@ -31,13 +31,13 @@
       ],
       "mcpServers": 0,
       "name": "wp11-native-plugin",
-      "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-x9102q5o/home/plugins/wp11-native-plugin",
+      "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-0qznz7mr/home/plugins/wp11-native-plugin",
       "skillDetails": [
         {
           "description": "WP-11 native host plugin fixture",
           "invocation": "/wp11-native-plugin:plan",
           "name": "plan",
-          "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-x9102q5o/home/plugins/wp11-native-plugin/skills/plan/SKILL.md",
+          "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-0qznz7mr/home/plugins/wp11-native-plugin/skills/plan/SKILL.md",
           "runAs": "inline"
         }
       ],
@@ -82,7 +82,7 @@
     "autoApproveTools": false,
     "checkUpdates": false,
     "closeBehavior": "background",
-    "configPath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-x9102q5o/home/config.toml",
+    "configPath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-0qznz7mr/home/config.toml",
     "conversationWidth": "standard",
     "defaultModel": "wp11/model",
     "defaultToolApprovalMode": "workspace-write",
@@ -94,7 +94,7 @@
     "desktopThemeStyle": "",
     "effectiveWebSearchModel": "",
     "metrics": false,
-    "modelSettingsFingerprint": "8c54e3661f910b1d9ed6fe821a95c256695500d9fabe6d58035f03a155a3f5ed",
+    "modelSettingsFingerprint": "3effcd14d7438aa5ee3c4288ade7b50240e82660f30e21a83725a9513e93eec4",
     "network": {
       "noProxy": "",
       "proxy": {
@@ -204,7 +204,7 @@
             "state": "unsupported"
           }
         ],
-        "modelCatalogFingerprint": "0f179795490f8ca430dc2f7f5f3992f18e00ff3fc8d756364a8f620dd7951dec",
+        "modelCatalogFingerprint": "604dc6b496f9ef822d056580cd23bd27729c172a8462c3eb1273bb3cab75e823",
         "modelOverrides": [
           {
             "defaultEffort": "high",
@@ -3699,7 +3699,7 @@
             "state": "unknown"
           }
         ],
-        "modelCatalogFingerprint": "6c02faeab795d4f9a91d0c9ca4ffb859470c4b352d14295862feb67a206b95c8",
+        "modelCatalogFingerprint": "4c00aa9f863d3866bba4918043f3d7e176e02aa0831d5fe41a58df120cc48b79",
         "modelOverrides": [],
         "models": [
           "model",
@@ -3795,9 +3795,9 @@
     "reason": "user_quit",
     "requestId": "workbench-host-1",
     "retryable": false,
-    "updatedAt": "2026-12-19T01:42:50.881229Z"
+    "updatedAt": "2026-12-19T01:49:39.862883Z"
   },
-  "stderr": "2026/12/19 09:42:50 INFO desktop: shutdown step step=creation-admission outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=creation-admission outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=cancel-session-navigation outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=cancel-session-navigation outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=cancel-tab-builds outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=cancel-tab-builds outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=manual-session-creation outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=manual-session-creation outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=cancel-session-exports outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=cancel-session-exports outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=runtime-projections outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=runtime-projections outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=tab-layout outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=tab-layout outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=session-catalog outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=session-catalog outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=bot-channels outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=bot-channels outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=team-host outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=team-host outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=session-ui outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=session-ui outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=workspace-preview outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=workspace-preview outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=shell-coordinator outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=shell-coordinator outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=workspace-hub outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=workspace-hub outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=deferred-rebuild outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=deferred-rebuild outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=heartbeat outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=heartbeat outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=tray outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=tray outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=terminals outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=terminals outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=window-state outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=window-state outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=controller-finalization outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=controller-finalization outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=update-health outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=shared-hosts outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=derived-state outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=1\n2026/12/19 09:42:50 INFO desktop: shutdown step step=session-services outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/19 09:42:50 INFO desktop: shutdown step step=skill-watch-service outcome=started\n2026/12/19 09:42:50 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\n",
+  "stderr": "2026/12/19 09:49:39 INFO desktop: shutdown step step=creation-admission outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=creation-admission outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=cancel-session-navigation outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=cancel-session-navigation outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=cancel-tab-builds outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=cancel-tab-builds outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=manual-session-creation outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=manual-session-creation outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=cancel-session-exports outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=cancel-session-exports outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=runtime-projections outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=runtime-projections outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=tab-layout outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=tab-layout outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=session-catalog outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=session-catalog outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=bot-channels outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=bot-channels outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=team-host outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=team-host outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=session-ui outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=session-ui outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=workspace-preview outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=workspace-preview outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=shell-coordinator outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=shell-coordinator outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=workspace-hub outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=workspace-hub outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=deferred-rebuild outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=deferred-rebuild outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=heartbeat outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=heartbeat outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=tray outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=tray outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=terminals outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=terminals outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=window-state outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=window-state outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=controller-finalization outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=controller-finalization outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=update-health outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=shared-hosts outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=derived-state outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=1\n2026/12/19 09:49:39 INFO desktop: shutdown step step=session-services outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/19 09:49:39 INFO desktop: shutdown step step=skill-watch-service outcome=started\n2026/12/19 09:49:39 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\n",
   "ui": {
     "pluginCount": 1,
     "pluginNames": [
@@ -3827,7 +3827,33 @@
       "themeStyle": ""
     },
     "surface": "Plugins",
+    "updater": {
+      "available": false,
+      "channel": "stable",
+      "latest": "",
+      "status": "up-to-date",
+      "version": "dev"
+    },
     "workspaceSummary": "Workspace · 0 session(s)"
+  },
+  "update": {
+    "available": false,
+    "channel": "stable",
+    "current": "dev",
+    "error": "",
+    "latest": ""
+  },
+  "updateInvoke": {
+    "assetSize": 0,
+    "available": false,
+    "canSelfUpdate": false,
+    "channel": "stable",
+    "current": "dev",
+    "downloadUrl": "",
+    "downloaded": false,
+    "installMode": "",
+    "latest": "",
+    "notes": ""
   },
   "versionInvoke": "dev",
   "workspace": {

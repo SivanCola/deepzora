@@ -226,6 +226,25 @@ def main() -> int:
             and workspace_data.get("uiSummary") == "Workspace · 0 session(s)",
             ui.get("workspaceSummary"),
         )
+        update_invoke = summary.get("updateInvoke") or {}
+        update_data = summary.get("update") or {}
+        ui_updater = ui.get("updater") or {}
+        record(
+            "update-check-live-host",
+            isinstance(update_invoke, dict)
+            and update_data.get("available") is False
+            and update_data.get("channel") == "stable"
+            and not update_data.get("error")
+            and ui_updater.get("available") is False
+            and ui_updater.get("channel") == "stable"
+            and ui_updater.get("version") == update_data.get("current")
+            and ui_updater.get("status") == "up-to-date",
+            {
+                "updateInvoke": update_invoke,
+                "update": update_data,
+                "uiUpdater": ui_updater,
+            },
+        )
         plugins_invoke = summary.get("pluginsInvoke") or []
         ui_plugins = ui.get("plugins") or []
         plugin = next(
