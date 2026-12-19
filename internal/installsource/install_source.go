@@ -56,6 +56,7 @@ type Options struct {
 	DeepzoraHomeDir  string
 	GlobalConfigPath string
 	Instance         bool
+	LookupEnv        func(string) string
 	HTTPClient       *http.Client
 	ConnectMCP       MCPConnector
 	OnDisconnect     OnDisconnectFunc
@@ -68,6 +69,7 @@ type installSourceTool struct {
 	deepzoraHome     string
 	globalConfigPath string
 	instance         bool
+	lookupEnv        func(string) string
 	httpClient       *http.Client
 	connectMCP       MCPConnector
 	onDisconnect     OnDisconnectFunc
@@ -125,6 +127,7 @@ func NewTool(opts Options) tool.Tool {
 		deepzoraHome:     deepzoraHome,
 		globalConfigPath: strings.TrimSpace(opts.GlobalConfigPath),
 		instance:         opts.Instance,
+		lookupEnv:        opts.LookupEnv,
 		httpClient:       client,
 		connectMCP:       opts.ConnectMCP,
 		onDisconnect:     opts.OnDisconnect,
@@ -524,7 +527,7 @@ func (t *installSourceTool) resolveRegisteredSkillRoot(name, scope, cfgPath stri
 		return action{}, false
 	}
 	for _, rawPath := range cfg.Skills.Paths {
-		path := t.resolvePath(config.ExpandVars(rawPath))
+		path := t.resolvePath(cfg.ExpandVars(rawPath))
 		cands, err := scanSkillRoot(path, false)
 		if err != nil {
 			continue
@@ -557,6 +560,17 @@ func (t *installSourceTool) resolveRegisteredSkillRoot(name, scope, cfgPath stri
 		}, true
 	}
 	return action{}, false
+}
+
+func (t *installSourceTool) bindConfigExpansion(cfg *config.Config) *config.Config {
+	if t.instance && cfg != nil {
+		lookup := t.lookupEnv
+		if lookup == nil {
+			lookup = func(string) string { return "" }
+		}
+		cfg.SetExpansionLookup(lookup)
+	}
+	return cfg
 }
 
 func (t *installSourceTool) configPath(scope string) string {

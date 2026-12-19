@@ -386,6 +386,7 @@
 - 新增 `config.EditConfigFileScope` 与 `EditConfigFileScopeWithoutCredentials`：实例自定义配置路径按 `RenderScopeUser` 写入，避免被当作 project delta 丢弃用户配置项；实例 `install_source` 的读取/编辑改用无凭据变体，不加载宿主 `.env` 到进程环境。
 - 控制器 `SetSkillEnabled` 实例分支改为 `SaveToScope(..., RenderScopeUser)`。
 - 新增 `TestInstanceInstallScopesGlobalSkillAndConfigToInstancePaths`、`TestInstanceInstallWritesGlobalMCPToInstanceConfig`、`TestPartialInstanceInstallDoesNotFallBackToGlobalConfig`。
+- `Config.ExpandVars` 导出为配置绑定查找展开方法；`install_source` 实例模式加载配置后绑定 `Options.LookupEnv`（boot 传入 `opts.expansionLookup()`），解析已注册技能根时不再调用进程级 `config.ExpandVars`。
 - 验证：`go test ./internal/installsource ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（2.522s / 24.461s / 215.752s / 25.021s / 256.842s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
 ## 尚未完成（WP-04 验收前）

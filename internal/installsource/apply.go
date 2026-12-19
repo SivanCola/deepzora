@@ -212,14 +212,15 @@ func (t *installSourceTool) editConfigFile(path string, edit func(*config.Config
 
 func (t *installSourceTool) loadConfigForEdit(path string) *config.Config {
 	if t.instance {
-		return config.LoadForEditWithoutCredentials(path)
+		return t.bindConfigExpansion(config.LoadForEditWithoutCredentials(path))
 	}
 	return config.LoadForEdit(path)
 }
 
 func (t *installSourceTool) loadConfigForEditStrict(path string) (*config.Config, error) {
 	if t.instance {
-		return config.LoadForEditWithoutCredentialsReadOnlyStrict(path)
+		cfg, err := config.LoadForEditWithoutCredentialsReadOnlyStrict(path)
+		return t.bindConfigExpansion(cfg), err
 	}
 	return config.LoadForEditReadOnlyStrict(path)
 }

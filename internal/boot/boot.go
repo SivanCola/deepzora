@@ -1381,6 +1381,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			installOpts.HomeDir = opts.userHomeDir()
 			installOpts.DeepzoraHomeDir = opts.homeDir()
 			installOpts.GlobalConfigPath = opts.userConfigPath()
+			if lookup, err := opts.expansionLookup(); err == nil {
+				installOpts.LookupEnv = lookup
+			}
 		}
 		reg.Add(installsource.NewTool(installOpts))
 		return "enabled install_source."

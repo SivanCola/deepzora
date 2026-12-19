@@ -107,6 +107,13 @@ func (c *Config) expandVars(s string) string {
 	return expandVarsWithLookup(s, c.variableLookup())
 }
 
+// ExpandVars expands ${VAR} references using this config's bound lookup.
+// Legacy configs keep process-environment expansion; instance configs bound via
+// SetExpansionLookup never consult the process environment.
+func (c *Config) ExpandVars(s string) string {
+	return c.expandVars(s)
+}
+
 // expandHostVars expands ${VAR} for host-owned settings (sandbox paths, proxy
 // credentials, writable-root checks). An injected instance lookup wins; legacy
 // configs keep process-environment expansion and never consult workspace .env.
