@@ -113,6 +113,12 @@
   - `TestInteractiveTerminalEntryHonorsControllerAdmission`、`TestRunShell*` 与 `TestShellEntryAllowedFollowsAdmissionAndPermission` 继续通过，验证 shell 入口注册检查未放开未注册命令工具。
 - 验证：`go build ./...`、`go test ./internal/boot ./internal/control -count=1` 通过（boot 177.828s、control 211.805s）、`go test ./desktop -run 'TestMCPApp|TestInteractiveTerminalEntryHonorsControllerAdmission' -count=1` 通过。
 
+## 已完成：直接 MCP 生命周期入口受实例服务端准入约束
+
+- 固化直接宿主 MCP 生命周期入口的准入：`ConnectMCPServer`、`RegisterMCPServerOnDemand`、`AddMCPServer` 与 `ConnectConfiguredMCPServer` 均先经 `checkAgentPresetMCPServer` 调用能力运行时 `AdmitsServer`（会话预设∩应用 `ToolCeiling`），在连接客户端/启动进程、写用户全局配置或记录显式启动之前拒绝；错误信息明确包含 `agent preset` 与 `instance tool ceiling`。
+- 新增 `TestMCPLifecycleAdmissionRefusesExcludedServerBeforeSideEffects`（`internal/control/mcp_lifecycle_admission_test.go`）：真实本地 HTTP MCP 夹具 + `CapabilityRuntime.SetServerAdmission` 排除 `blocked`，验证 `ConnectMCPServer`、`RegisterMCPServerOnDemand` 与 `AddMCPServer` 均返回含 preset/tool ceiling 的拒绝、stub 收到 0 个 HTTP 请求、`AddMCPServer` 不写入用户 `config.toml`；随后允许同一 stub 连接成功并返回工具，证明夹具可达且拒绝来自准入。
+- 验证：`go build ./...`、`go test ./internal/control -run TestMCPLifecycleAdmissionRefusesExcludedServerBeforeSideEffects -count=1 -v`、`go test ./internal/control -count=1`（143.796s）通过。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

@@ -45,7 +45,7 @@ func (c *Controller) AgentPresetLocked() bool {
 
 func (c *Controller) checkAgentPresetMCPServer(server string) error {
 	if !c.capabilityRuntime.AdmitsServer(server) {
-		return fmt.Errorf("MCP server %q is excluded by agent preset %q", server, presetLabel(c.AgentPreset()))
+		return fmt.Errorf("MCP server %q is excluded by agent preset %q or the instance tool ceiling", server, presetLabel(c.AgentPreset()))
 	}
 	return nil
 }
