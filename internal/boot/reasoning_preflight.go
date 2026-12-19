@@ -54,11 +54,17 @@ func resolveBuildSelection(root string, opts Options) (*config.Config, Options, 
 	// An instance snapshot supplied by the host must use the instance lookup
 	// for ${VAR} expansion just like a snapshot loaded here. Caller-bound
 	// lookups are preserved; an unbound snapshot never falls back to host env.
-	if opts.Paths != nil && opts.ConfigSnapshot != nil && opts.ConfigSnapshot.ExpansionLookup() == nil {
-		lookup, lookupErr := opts.expansionLookup()
-		if lookupErr != nil {
-			return nil, opts, fmt.Errorf("instance dotenv: %w", lookupErr)
+	if opts.Paths != nil && opts.ConfigSnapshot != nil {
+		lookup := opts.ConfigSnapshot.ExpansionLookup()
+		if lookup == nil {
+			var lookupErr error
+			lookup, lookupErr = opts.expansionLookup()
+			if lookupErr != nil {
+				return nil, opts, fmt.Errorf("instance dotenv: %w", lookupErr)
+			}
 		}
+		// Re-apply even an existing lookup so plugin entries appended after the
+		// caller bound it are synchronized and never fall back to host env.
 		opts.ConfigSnapshot.SetExpansionLookup(lookup)
 	}
 	cfg, err := resolveBuildConfiguration(root, opts.Model, opts.ConfigSnapshot)

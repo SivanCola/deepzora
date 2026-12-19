@@ -601,6 +601,12 @@
 - `boot.build` 不再无条件调用 `outputstyle.Dirs()`（会读宿主 `DEEPZORA_HOME`/OS home）；`opts.Paths != nil` 时直接调用 `DirsForRoot(root, opts.homeDir())`，legacy 才调用 `Dirs()`。
 - 验证：`go test ./internal/boot -run 'TestInstanceBootScopesPromptStyleAndMCPActivation|TestDirsForRootUsesExplicitInstanceAndWorkspace|TestPartialInstance' -count=1` 通过（0.766s）；`go test ./internal/boot ./engine -count=1` 通过（128.378s / 16.694s）。
 
+## 已完成：实例 ConfigSnapshot 晚追加插件同步展开查找（2026-12-19）
+
+- `resolveBuildSelection` 在 `Paths != nil` 且已有 `ExpansionLookup` 时也重新调用 `SetExpansionLookup(lookup)`，确保调用方绑定查找后追加的 `PluginEntry` 同样同步实例查找，不回落宿主 env。
+- 扩展 `TestInstanceConfigSnapshotBindsInstanceExpansionLookup`：已绑定查找后追加的插件按调用方查找展开。
+- 验证：`go test ./internal/boot -run 'TestInstanceConfigSnapshotBindsInstanceExpansionLookup|TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed' -count=1` 通过（0.818s）；`go test ./internal/boot ./engine -count=1` 通过（134.335s / 17.938s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

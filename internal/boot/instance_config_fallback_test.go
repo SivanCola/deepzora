@@ -136,16 +136,18 @@ func TestInstanceConfigSnapshotBindsInstanceExpansionLookup(t *testing.T) {
 	}
 
 	bound := config.Default()
-	bound.Plugins = []config.PluginEntry{{
-		Name: "snapshot-env", Type: "stdio", Command: "echo",
-		Env: map[string]string{"TOKEN": "${WP04_SNAPSHOT_TOKEN}"},
-	}}
 	bound.SetExpansionLookup(func(name string) string {
 		if name == "WP04_SNAPSHOT_TOKEN" {
 			return "caller-token"
 		}
 		return ""
 	})
+	// Append the entry after the lookup was bound: resolveBuildSelection must
+	// resync it so the late entry cannot read host process env.
+	bound.Plugins = []config.PluginEntry{{
+		Name: "snapshot-env", Type: "stdio", Command: "echo",
+		Env: map[string]string{"TOKEN": "${WP04_SNAPSHOT_TOKEN}"},
+	}}
 	resolvedBound, _, err := resolveBuildSelection(t.TempDir(), Options{
 		Paths: paths, ConfigSnapshot: bound, LookupEnv: lookup,
 	})

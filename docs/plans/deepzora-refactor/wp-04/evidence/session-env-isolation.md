@@ -1325,6 +1325,18 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 16.694s
 ```
 
+## 后续修复：实例 ConfigSnapshot 晚追加插件同步展开查找
+
+调用方先 `SetExpansionLookup` 再追加 `PluginEntry` 时，追加条目未绑定实例查找，`ExpandedPlugin` 会读取宿主 env；`resolveBuildSelection` 早先仅在快照未绑定时设置。现对已有 lookup 也重新 `SetExpansionLookup` 同步插件，扩展测试验证 late plugin 使用调用方查找。
+
+```sh
+go test ./internal/boot -run 'TestInstanceConfigSnapshotBindsInstanceExpansionLookup|TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.818s
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 134.335s
+# ok github.com/SivanCola/deepzora/engine 17.938s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
