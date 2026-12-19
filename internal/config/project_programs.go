@@ -61,6 +61,14 @@ type ProjectProgram struct {
 // NewProjectProgram digests decl together with every word in words that names
 // a regular file inside ws (relative words resolve against base).
 func NewProjectProgram(kind ProjectProgramKind, name, detail, ws, base string, decl any, words []string) ProjectProgram {
+	return newProjectProgramWithRoots(kind, name, detail, ws, base, decl, words, nil)
+}
+
+func (c *Config) newProjectProgram(kind ProjectProgramKind, name, detail, ws, base string, decl any, words []string) ProjectProgram {
+	return newProjectProgramWithRoots(kind, name, detail, ws, base, decl, words, c.writableRoots(ws))
+}
+
+func newProjectProgramWithRoots(kind ProjectProgramKind, name, detail, ws, base string, decl any, words []string, writableRoots []string) ProjectProgram {
 	body, _ := json.Marshal(struct {
 		Kind ProjectProgramKind
 		Name string
@@ -69,7 +77,7 @@ func NewProjectProgram(kind ProjectProgramKind, name, detail, ws, base string, d
 	if strings.TrimSpace(detail) == "" {
 		detail = name
 	}
-	p := ProjectProgram{Kind: kind, Name: name, Detail: detail, Declaration: string(body), Files: workspaceFilesNamed(ws, base, words)}
+	p := ProjectProgram{Kind: kind, Name: name, Detail: detail, Declaration: string(body), Files: workspaceFilesNamedWithRoots(ws, base, words, writableRoots)}
 	p.Digest = p.currentDigest()
 	return p
 }
@@ -97,18 +105,25 @@ func (p ProjectProgram) currentDigest() string {
 // the bash jail leaves writable. A path missing now is still listed, so
 // creating it later changes the digest.
 func workspaceFilesNamed(ws, base string, words []string) []string {
+	return workspaceFilesNamedWithRoots(ws, base, words, nil)
+}
+
+func workspaceFilesNamedWithRoots(ws, base string, words []string, writableRoots []string) []string {
 	if ws == "" {
 		return nil
 	}
 	if base == "" {
 		base = ws
 	}
+	if writableRoots == nil {
+		writableRoots = append([]string{ws, os.TempDir()}, hostWritableDirs()...)
+	}
 	var out []string
 	for _, word := range namedWords(words) {
 		path := word
 		if !filepath.IsAbs(path) {
 			path = base + string(filepath.Separator) + word
-		} else if !strings.Contains(word, "..") && !inRoots(path, append([]string{ws, os.TempDir()}, hostWritableDirs()...)) {
+		} else if !strings.Contains(word, "..") && !inRoots(path, writableRoots) {
 			continue
 		}
 		info, err := os.Stat(path)
@@ -307,7 +322,7 @@ func (h heldScope) gatePrograms(c *Config, store *ProjectProgramStore, ws string
 		}
 	}
 	if launch, held := browserLaunch(c.Browser), browserLaunch(h.browser); !reflect.DeepEqual(launch, held) {
-		p := NewProjectProgram(ProjectProgramBrowser, "browser", c.Browser.ChromePath, ws, ws, launch, c.Browser.ChromeArgs)
+		p := c.newProjectProgram(ProjectProgramBrowser, "browser", c.Browser.ChromePath, ws, ws, launch, c.Browser.ChromeArgs)
 		if !c.admit(store, ws, "browser", p) {
 			c.Browser.Endpoint, c.Browser.AllowRemoteEndpoint = h.browser.Endpoint, h.browser.AllowRemoteEndpoint
 			c.Browser.ChromeArgs, c.Browser.UserDataDir = h.browser.ChromeArgs, h.browser.UserDataDir
@@ -320,7 +335,7 @@ func (h heldScope) gatePrograms(c *Config, store *ProjectProgramStore, ws string
 			continue
 		}
 		detail := strings.TrimSpace(strings.Join(append([]string{srv.Command}, srv.Args...), " ") + EnvSummary(srv.Env))
-		p := NewProjectProgram(ProjectProgramLSP, lang, detail, ws, ws, srv, append([]string{srv.Command}, srv.Args...))
+		p := c.newProjectProgram(ProjectProgramLSP, lang, detail, ws, ws, srv, append([]string{srv.Command}, srv.Args...))
 		if c.admit(store, ws, "lsp.servers."+lang, p) {
 			if servers == nil {
 				servers = map[string]LSPServer{}

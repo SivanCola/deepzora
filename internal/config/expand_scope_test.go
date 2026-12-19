@@ -1,7 +1,10 @@
 package config
 
 import (
+	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -104,5 +107,58 @@ func TestWritableRootsUseInjectedHostHome(t *testing.T) {
 	}
 	if strings.Contains(emptyWritable, filepath.Join(hostHome, ".cache")) || strings.Contains(emptyWritable, filepath.Join(hostHome, "Library", "Caches")) {
 		t.Fatalf("empty injected lookup added host caches: %s", emptyWritable)
+	}
+}
+
+func TestProjectProgramFilesUseInjectedHostCaches(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX cache root fixture")
+	}
+	rootBase := "/var/tmp"
+	if runtime.GOOS == "darwin" {
+		rootBase = "/private/var/tmp"
+	}
+	root, err := os.MkdirTemp(rootBase, "deepzora-config-home-")
+	if err != nil {
+		t.Skipf("no non-temporary host root: %v", err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(root) })
+	hostHome := filepath.Join(root, "host-home")
+	injectedHome := filepath.Join(root, "injected-home")
+	t.Setenv("HOME", hostHome)
+	t.Setenv("USERPROFILE", hostHome)
+	t.Setenv("HOMEDRIVE", "")
+	t.Setenv("HOMEPATH", "")
+	makeProgram := func(home string) string {
+		dir := filepath.Join(home, ".cache", "tool")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		file := filepath.Join(dir, "tool.exe")
+		if err := os.WriteFile(file, []byte("binary"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return file
+	}
+	injectedFile := makeProgram(injectedHome)
+	hostFile := makeProgram(hostHome)
+	cfg := Default()
+	cfg.SetExpansionLookup(func(name string) string {
+		if name == "HOME" || name == "USERPROFILE" {
+			return injectedHome
+		}
+		return ""
+	})
+	ws := t.TempDir()
+	program := cfg.newProjectProgram(ProjectProgramShell, "shell", "shell", ws, ws, "decl", []string{injectedFile, hostFile})
+	if !slices.Contains(program.Files, injectedFile) {
+		t.Fatalf("injected host cache file %q not included: %v", injectedFile, program.Files)
+	}
+	if slices.Contains(program.Files, hostFile) {
+		t.Fatalf("process host cache file %q leaked into program files: %v", hostFile, program.Files)
+	}
+	legacy := NewProjectProgram(ProjectProgramShell, "shell", "shell", ws, ws, "decl", []string{injectedFile, hostFile})
+	if !slices.Contains(legacy.Files, hostFile) || slices.Contains(legacy.Files, injectedFile) {
+		t.Fatalf("legacy program files = %v, want only process host cache %q", legacy.Files, hostFile)
 	}
 }

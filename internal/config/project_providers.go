@@ -38,7 +38,7 @@ func (h heldEndpoints) gateEndpoints(c *Config, store *ProjectProgramStore, ws s
 			continue
 		}
 		detail := strings.TrimSpace(p.Name + " " + p.BaseURL + " " + p.RequestURL + " key=" + p.APIKeyEnv)
-		prog := NewProjectProgram(ProjectProgramProvider, p.Name, detail, ws, ws, p, nil)
+		prog := c.newProjectProgram(ProjectProgramProvider, p.Name, detail, ws, ws, p, nil)
 		if c.admit(store, ws, "providers."+p.Name, prog) {
 			approved = append(approved, p)
 		} else {
