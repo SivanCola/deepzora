@@ -25,6 +25,7 @@
 
 ## 验证结果（2026-12-18，macOS arm64）
 
+- `make verify-wp08-plugincenter`（`internal/plugincenter`、官方插件 CLI 与 `internal/pluginpkg`）重跑通过。
 - `go test ./internal/plugincenter -count=1 -v` 全部通过：
   - 签名/摘要：合法描述符通过；缺密钥、错误密钥、篡改字段拒绝；摘要不匹配拒绝；恶意路径穿越包拒绝。
   - 兼容性：platform / arch / hostProtocol / engineVersion 范围与未知宿主版本均按不兼容拒绝。
