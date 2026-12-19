@@ -1717,17 +1717,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		PluginCtx:             ctx,
 		MCPDefaultCallTimeout: pluginSpecOptions.DefaultCallTimeout,
 		MCPConfigureSpec: func(spec *plugin.Spec) {
-			if spec == nil {
-				return
-			}
-			spec.LaunchManager = pluginSpecOptions.LaunchManager
-			if strings.TrimSpace(spec.ConfigSource) == "" {
-				spec.ConfigSource = pluginSpecOptions.ConfigSource
-			}
-			if spec.DefaultStartupTimeout <= 0 {
-				spec.DefaultStartupTimeout = pluginSpecOptions.DefaultStartupTimeout
-			}
-			applyMCPIsolation(spec, root, pluginSpecOptions)
+			configureControllerMCPSpec(spec, root, pluginSpecOptions)
 		},
 		CapabilityRuntime:      capRuntime,
 		WorkspaceRoot:          root,

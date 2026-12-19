@@ -957,6 +957,17 @@ go test ./internal/installsource ./internal/config ./internal/boot ./engine ./in
 # ok github.com/SivanCola/deepzora/internal/control 253.109s
 ```
 
+## 后续修复：控制器直接 MCP spec 携带实例 BaseEnv
+
+`control.mcpSpec` 构造的 spec 经 boot `MCPConfigureSpec` 补充了 LaunchManager、ConfigSource、超时与隔离策略，但未设置 `BaseEnv`；`ConnectConfiguredMCPServer` 等实例控制器动态路径启动 stdio MCP 时会回退 legacy 进程环境。现抽出 `configureControllerMCPSpec` 统一应用这些字段并复制实例 `BaseEnv`，boot 回调使用该函数。
+
+```sh
+go test ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 209.067s
+# ok github.com/SivanCola/deepzora/engine 23.591s
+# ok github.com/SivanCola/deepzora/internal/control 251.710s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

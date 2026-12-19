@@ -420,6 +420,12 @@
 - 扩展 `TestInstanceInstallWritesGlobalMCPToInstanceConfig`：宿主环境与实例查找值不同时，连接回调展开为实例值，保存的配置保留 `${WP04_INSTALL_TOKEN}` 原始占位。
 - 验证：`go test ./internal/installsource ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（1.971s / 23.004s / 210.569s / 24.470s / 253.109s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：控制器直接 MCP spec 携带实例 BaseEnv（2026-12-19）
+
+- 抽出 `configureControllerMCPSpec` 统一应用控制器直接连接/重连 spec 的 LaunchManager、ConfigSource、默认超时、`BaseEnv` 与 MCP 隔离策略；boot 的 `MCPConfigureSpec` 回调调用该函数。`ConnectConfiguredMCPServer`、`RegisterMCPServerOnDemand` 等控制器动态路径不再以空 `BaseEnv` 回退宿主进程环境或全局 stdio shell PATH 探测。
+- 新增 `TestControllerMCPSpecCarriesBaseEnv`，验证 BaseEnv 复制与切片隔离。
+- 验证：`go test ./internal/boot ./engine ./internal/control -count=1` 通过（209.067s / 23.591s / 251.710s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

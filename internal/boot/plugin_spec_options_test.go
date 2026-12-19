@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 func TestPluginSpecsCarryOAuthHTTPClient(t *testing.T) {
@@ -29,5 +30,18 @@ func TestPluginSpecsCarryBaseEnv(t *testing.T) {
 	specs[0].BaseEnv[0] = "PATH=/mutated"
 	if baseEnv[0] != "PATH=/instance/bin" {
 		t.Fatalf("plugin.Spec BaseEnv aliased PluginSpecOptions slice: %v", baseEnv)
+	}
+}
+
+func TestControllerMCPSpecCarriesBaseEnv(t *testing.T) {
+	baseEnv := []string{"PATH=/instance/bin", "HOME=/instance/home"}
+	spec := plugin.Spec{Name: "configured", Type: "stdio", Command: "echo"}
+	configureControllerMCPSpec(&spec, t.TempDir(), PluginSpecOptions{ConfigSource: "workspace_config", BaseEnv: baseEnv})
+	if !slices.Equal(spec.BaseEnv, baseEnv) {
+		t.Fatalf("controller spec BaseEnv = %v, want %v", spec.BaseEnv, baseEnv)
+	}
+	spec.BaseEnv[0] = "PATH=/mutated"
+	if baseEnv[0] != "PATH=/instance/bin" {
+		t.Fatalf("controller spec BaseEnv aliased options slice: %v", baseEnv)
 	}
 }
