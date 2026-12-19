@@ -727,6 +727,12 @@
 - 新增 `TestMCPConfigPathForEntryAtUsesExplicitHomeFallback`：全局与显式 home 配置存在同名 MCP 条目时返回显式 home 配置路径。
 - 验证：`go test ./internal/config -run 'TestMCPConfigPathForEntryAtUsesExplicitHomeFallback|TestMCPConfig|TestConfig' -count=1` 通过（0.577s）；`go test ./internal/config ./internal/capdiag -count=1` 通过（15.341s / 0.766s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.890s）。
 
+## 已完成：显式 home 诊断不读取宿主 OS home（2026-12-19）
+
+- `capdiag.Collect` 与 `displayPath` 仅在 legacy（`HomeDir`、`DeepzoraHomeDir` 均为空）时回退 `os.UserHomeDir()`；显式 `DeepzoraHomeDir` 且未传 `HomeDir` 时保持 home 为空，技能自定义 `~/...` 路径按实例跳过约定规则失败关闭，不在显式 home 报告中泄露宿主 home 展开结果。
+- 新增 `TestCollectExplicitDeepzoraHomeDoesNotReadHostHome`。
+- 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeDoesNotReadHostHome|TestCollectExplicit' -count=1` 通过（0.615s）；`go test ./internal/capdiag -count=1` 通过（0.398s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.793s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

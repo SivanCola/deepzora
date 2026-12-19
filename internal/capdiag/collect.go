@@ -32,8 +32,8 @@ func Collect(opts Options) Report {
 		root = abs
 	}
 
-	home := opts.HomeDir
-	if home == "" {
+	home := strings.TrimSpace(opts.HomeDir)
+	if home == "" && strings.TrimSpace(opts.DeepzoraHomeDir) == "" {
 		if h, err := os.UserHomeDir(); err == nil {
 			home = h
 		}

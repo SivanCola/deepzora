@@ -49,7 +49,7 @@ func displayPath(p, workspace, home, deepzoraHome string) string {
 			return "<deepzora-home>/" + filepath.ToSlash(rel)
 		}
 	}
-	if home == "" {
+	if home == "" && strings.TrimSpace(deepzoraHome) == "" {
 		if h, err := os.UserHomeDir(); err == nil {
 			home = h
 		}

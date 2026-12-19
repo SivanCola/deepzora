@@ -1604,6 +1604,19 @@ go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
 # ok github.com/SivanCola/deepzora/desktop 0.890s
 ```
 
+## 后续修复：显式 home 诊断不读取宿主 OS home
+
+`capdiag.Collect` 与 `displayPath` 在 `home` 为空时总会调用 `os.UserHomeDir()`，显式 `DeepzoraHomeDir` 诊断仍读取宿主 OS home 并可能把配置中的 `~/...` 技能根展开到宿主 home。现在仅在 legacy（`HomeDir`/`DeepzoraHomeDir` 均为空）时回退 OS home，显式 home 保持为空并失败关闭。新增 `TestCollectExplicitDeepzoraHomeDoesNotReadHostHome` 验证宿主 home 下的技能文件不进入根列表。
+
+```sh
+go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeDoesNotReadHostHome|TestCollectExplicit' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.615s
+go test ./internal/capdiag -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.398s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 0.793s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

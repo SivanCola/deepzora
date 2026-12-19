@@ -567,6 +567,24 @@ func TestCollectExplicitDeepzoraHomeScopesConfigExpansion(t *testing.T) {
 	}
 }
 
+func TestCollectExplicitDeepzoraHomeDoesNotReadHostHome(t *testing.T) {
+	hostHome := t.TempDir()
+	t.Setenv("HOME", hostHome)
+	t.Setenv("USERPROFILE", hostHome)
+	write(t, filepath.Join(hostHome, "host-skill", "SKILL.md"), "---\nname: host-skill\ndescription: host sentinel\n---\nbody\n")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "config.toml"), "[skills]\npaths = [\"~/host-skill\"]\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	for _, root := range report.Skills.Roots {
+		if strings.Contains(root.Path, hostHome) || strings.Contains(root.Path, "host-skill") {
+			t.Fatalf("explicit-home diagnostics expanded host home skill root: %+v", root)
+		}
+	}
+}
+
 func write(t *testing.T, path, body string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
