@@ -17,7 +17,8 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const shellRoot = resolve(repo, "desktop/electron");
 const requireElectron = createRequire(resolve(shellRoot, "package.json"));
 const { _electron: electron } = requireElectron("playwright");
-const executablePath = process.env.DEEPZORA_TEST_ELECTRON || requireElectron("electron");
+let packagedApp = process.env.DEEPZORA_PACKAGED_APP ? resolve(process.env.DEEPZORA_PACKAGED_APP) : "";
+let executablePath = process.env.DEEPZORA_TEST_ELECTRON || requireElectron("electron");
 const service = process.env.DEEPZORA_DESKTOP_SERVICE
   || resolve(repo, "desktop/build/bin", process.platform === "win32" ? "deepzora-desktop-service.exe" : "deepzora-desktop-service");
 
@@ -31,14 +32,21 @@ function parseArgs() {
   let evidence = resolve(repo, "docs/plans/deepzora-refactor/wp-01/evidence/electron-s1-module-disabled");
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === "--evidence") evidence = resolve(args[i + 1]);
+    else if (args[i] === "--packaged-app") packagedApp = resolve(args[i + 1]);
     else if (args[i] === "--shell-dir") throw new Error("--shell-dir is not supported; the shell is resolved from the repository");
   }
   return { evidence };
 }
 
 const { evidence } = parseArgs();
-if (!existsSync(service)) throw new Error("desktop service binary not found: " + service);
-if (!existsSync(resolve(shellRoot, "dist/main.cjs"))) throw new Error("shell not built: " + shellRoot);
+const packaged = Boolean(packagedApp);
+if (packaged) {
+  executablePath = packagedApp;
+  if (!existsSync(packagedApp)) throw new Error("packaged app executable not found: " + packagedApp);
+} else {
+  if (!existsSync(service)) throw new Error("desktop service binary not found: " + service);
+  if (!existsSync(resolve(shellRoot, "dist/main.cjs"))) throw new Error("shell not built: " + shellRoot);
+}
 mkdirSync(evidence, { recursive: true });
 
 const sha = (data) => createHash("sha256").update(data).digest("hex");
@@ -149,15 +157,14 @@ function alive(pid) { try { process.kill(pid, 0); return true; } catch { return 
 async function launch() {
   shell = await electron.launch({
     executablePath,
-    args: [shellRoot, `--user-data-dir=${join(root, "electron")}`],
+    args: packaged ? [`--user-data-dir=${join(root, "electron")}`] : [shellRoot, `--user-data-dir=${join(root, "electron")}`],
     env: {
       ...process.env,
       DEEPZORA_HOME: home,
       DEEPZORA_STATE_HOME: home,
       DEEPZORA_CACHE_HOME: join(root, "cache"),
       DEEPZORA_REFACTOR_SMOKE_KEY: "fixture-only",
-      DEEPZORA_DEV: "1",
-      DEEPZORA_DESKTOP_SERVICE: service,
+      ...(packaged ? {} : { DEEPZORA_DEV: "1", DEEPZORA_DESKTOP_SERVICE: service }),
     },
     timeout: 60000,
   });
@@ -181,6 +188,7 @@ try {
     protocolVersion: window.deepzoraDesktop.contract.protocolVersion,
     hasNodeGlobals: typeof window.require !== "undefined" || typeof window.process !== "undefined",
   }));
+  shellInfo = { ...shellInfo, packaged };
   checks["electron_shell_window"] = shellInfo.url.startsWith("deepzora://app/index.html")
     && shellInfo.contractDigest.startsWith("sha256:") && shellInfo.commands > 500;
   checks["no_renderer_node_globals"] = shellInfo.hasNodeGlobals === false;
