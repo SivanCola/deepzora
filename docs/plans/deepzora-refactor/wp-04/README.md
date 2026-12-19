@@ -438,6 +438,12 @@
 - 扩展 `TestHookProcessEnvUsesInstancePolicyFromContext` 覆盖绑定环境与 legacy 回退。
 - 验证：`go test ./internal/hook ./internal/boot ./engine ./internal/control -count=1` 通过（0.656s / 206.900s / 22.237s / 248.165s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：控制器直接入口附加实例 secrets 策略（2026-12-19）
+
+- `RunTurnWithRaw` 与 `RunSubagentProfile` 入口统一执行 `ctx = secrets.WithPolicy(ctx, c.secretPolicy)`，使 headless 同步回合和直接子代理调用的工具、钩子、MCP/git 子进程使用实例过滤环境，而不再依赖调用方上下文。
+- 新增 `TestRunSubagentProfileAttachesSecretPolicy` 验证子代理 runner 上下文携带实例策略。
+- 验证：`go test ./internal/control ./engine -count=1` 通过（195.814s / 17.528s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

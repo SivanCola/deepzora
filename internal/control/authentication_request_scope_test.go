@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/skill"
 	"testing"
 )
@@ -35,5 +36,25 @@ func TestSubagentRejectionMustNotBlockPrimary(t *testing.T) {
 	}
 	if !c.AuthenticationState().Ready() {
 		t.Fatalf("other model's rejection blocked main/chat: %+v", c.AuthenticationState())
+	}
+}
+
+func TestRunSubagentProfileAttachesSecretPolicy(t *testing.T) {
+	policy := secrets.NewPolicy(true, false, nil)
+	var got *secrets.Policy
+	c := newOwnedTestController(t, Options{
+		SecretPolicy: policy,
+		Skills:       []skill.Skill{{Name: "helper", Body: "help", RunAs: skill.RunSubagent, Scope: skill.ScopeGlobal}},
+		SkillRunner: func(ctx context.Context, _ skill.Skill, _ string, _ skill.SubagentRunOptions) (string, error) {
+			got = secrets.PolicyFromContext(ctx)
+			return "done", nil
+		},
+	})
+	defer c.Close()
+	if _, err := c.RunSubagentProfile(context.Background(), "helper", "task", false); err != nil {
+		t.Fatalf("RunSubagentProfile: %v", err)
+	}
+	if got != policy {
+		t.Fatalf("subagent runner context policy = %p, want %p", got, policy)
 	}
 }

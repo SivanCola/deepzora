@@ -991,6 +991,16 @@ go test ./internal/hook ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 248.165s
 ```
 
+## 后续修复：控制器直接入口附加实例 secrets 策略
+
+`RunTurnWithRaw` 和 `RunSubagentProfile` 是绕过 `startTurnLocked` 的直接入口，之前未将控制器持有的 `secretPolicy` 写入上下文；直接调用的同步回合与 headless 子代理工具子进程会回退进程级 legacy 策略。现两个入口都执行 `secrets.WithPolicy(ctx, c.secretPolicy)`。
+
+```sh
+go test ./internal/control ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 195.814s
+# ok github.com/SivanCola/deepzora/engine 17.528s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

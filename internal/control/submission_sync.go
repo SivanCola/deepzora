@@ -7,6 +7,7 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/skill"
 	"github.com/SivanCola/deepzora/internal/tool"
 )
@@ -21,6 +22,7 @@ func (c *Controller) RunTurn(ctx context.Context, input string) error {
 
 // RunTurnWithRaw runs a blocking turn with the user's text separate from the composed input.
 func (c *Controller) RunTurnWithRaw(ctx context.Context, input, raw, invokedSkill string) error {
+	ctx = secrets.WithPolicy(ctx, c.secretPolicy)
 	prepared, failures := c.prepareSubmissionImagesContext(ctx, SubmissionRequest{Input: raw})
 	if len(failures) > 0 {
 		return ImageReferenceFailures(failures)
@@ -44,6 +46,7 @@ func (c *Controller) RunTurnWithRaw(ctx context.Context, input, raw, invokedSkil
 // stdout rendering and exit status. readOnly selects the preview-safe runner
 // used by `deepzora subagent try`.
 func (c *Controller) RunSubagentProfile(ctx context.Context, name, task string, readOnly bool) (string, error) {
+	ctx = secrets.WithPolicy(ctx, c.secretPolicy)
 	ctx = c.withAuthentication(ctx)
 	if err := c.authentication.admissionError(); err != nil {
 		return "", err
