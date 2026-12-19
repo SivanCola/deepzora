@@ -71,18 +71,7 @@ func main() {
 		os.Exit(1)
 	}
 	if officialRepo != "" && (action == "run" || action == "resume") && manifest.Stage == migration.StageCompleted {
-		keyText := strings.TrimSpace(officialKeys)
-		if keyText == "" {
-			keyText = strings.TrimSpace(os.Getenv("DEEPZORA_PLUGIN_PUBLIC_KEYS"))
-		}
-		if keyText != "" {
-			if info, statErr := os.Stat(keyText); statErr == nil && info.Mode().IsRegular() {
-				if data, readErr := os.ReadFile(keyText); readErr == nil {
-					keyText = string(data)
-				}
-			}
-		}
-		keys, keyErr := plugincenter.ParsePublicKeys(keyText)
+		keys, keyErr := plugincenter.TrustedPublicKeys(officialKeys)
 		if keyErr != nil {
 			fmt.Fprintln(os.Stderr, keyErr)
 			os.Exit(1)

@@ -523,7 +523,7 @@ func desktopInstalledPlugin(name string) (pluginpkg.InstalledPlugin, bool, error
 }
 
 func desktopPluginCenter() (*plugincenter.Center, error) {
-	keys, err := plugincenter.ParsePublicKeys(os.Getenv("DEEPZORA_PLUGIN_PUBLIC_KEYS"))
+	keys, err := plugincenter.TrustedPublicKeys()
 	if err != nil && !errors.Is(err, plugincenter.ErrUntrustedKey) {
 		return nil, err
 	}

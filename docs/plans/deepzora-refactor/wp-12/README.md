@@ -85,7 +85,7 @@
 
 - 新增 `internal/migration/official_modules.go`：`OfficialModuleIDsForUsage` 将迁移识别的模块使用标记映射为 `official/browser`、`official/team`、`official/scheduler`、`official/bots`；`InstallUsedOfficialModules` 通过 plugincenter 为已完成的迁移目标安装缺失模块并自动解析依赖（`bots` 依赖 `team`），跳过任何已安装 ID（包括被手动停用的模块，重复升级不会复活停用状态），返回最终 lock entries。
 - 新增 `internal/migration/official_modules_test.go`：覆盖安装实际使用模块及依赖、不安装未使用模块、重复执行保留手动停用状态、缺失制品报错。
-- `cmd/deepzora-migrate` 新增 `-official-repo`、`-official-public-keys`（也读取 `DEEPZORA_PLUGIN_PUBLIC_KEYS` 或公钥文件路径）、`-official-result`（0600 输出最终 lock entries JSON）与 `-official-engine-version`（默认取构建注入版本）；仅在 `action=run|resume` 且 manifest `stage=completed` 且提供 `-official-repo` 时执行，失败非零退出。
+- `cmd/deepzora-migrate` 新增 `-official-repo`、`-official-public-keys`（通过 `plugincenter.TrustedPublicKeys` 合并构建期 `BuiltinPublicKey`、`DEEPZORA_PLUGIN_PUBLIC_KEYS` 与显式值，支持公钥文本或文件路径）、`-official-result`（0600 输出最终 lock entries JSON）与 `-official-engine-version`（默认取构建注入版本）；仅在 `action=run|resume` 且 manifest `stage=completed` 且提供 `-official-repo` 时执行，失败非零退出。
 - 新增 `scripts/verify-wp12-official-modules.py`：现场构建 `deepzora-migrate`、`deepzora` 与 `build-official-modules` 临时签名仓库，对含 browser/team/bots/scheduler 使用标记的旧数据执行迁移，验证自动安装 `official/{bots,browser,scheduler,team}` 且不安装未使用的 `coding`、`plugin-packages.json` 来源与资源落盘、`-official-result` 0600、手动停用 browser 后重复迁移保持停用、缺失公钥失败关闭；8 项断言通过，证据 `evidence/official-modules/`。
 - 回归：`go test ./internal/migration ./cmd/deepzora-migrate -count=1` 与 `python3 scripts/verify-wp12-migration.py` 全部通过。
 - **限定说明**：模块仓库使用临时测试密钥签名，未接入正式生产签名公钥/发布索引；桌面启动时无感升级编排、真实断网下载/升级回滚与三平台仍未验证。

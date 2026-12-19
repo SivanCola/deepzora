@@ -728,26 +728,7 @@ func parsePluginArtifactFlags(args []string) (pluginArtifactFlags, []string, err
 }
 
 func parsePluginPublicKeys(values []string) ([]minisign.PublicKey, error) {
-	raw := append([]string(nil), values...)
-	if env := strings.TrimSpace(os.Getenv("DEEPZORA_PLUGIN_PUBLIC_KEYS")); env != "" {
-		raw = append(raw, env)
-	}
-	var texts []string
-	for _, value := range raw {
-		value = strings.TrimSpace(value)
-		if value == "" {
-			continue
-		}
-		if info, err := os.Stat(value); err == nil && !info.IsDir() {
-			data, readErr := os.ReadFile(value)
-			if readErr != nil {
-				return nil, readErr
-			}
-			value = string(data)
-		}
-		texts = append(texts, value)
-	}
-	return plugincenter.ParsePublicKeys(texts...)
+	return plugincenter.TrustedPublicKeys(values...)
 }
 
 func newPluginCenterWithFlags(flags pluginArtifactFlags) (*plugincenter.Center, error) {
