@@ -93,6 +93,13 @@ OWNER = {
     "legacy-migration": "migration",
 }
 
+PLATFORM_EVENT_TARGETS = {
+    "desktop:shell-status": "host:desktop",
+    "updater:progress": "host:desktop",
+    "app:open-settings": "host:desktop-shell",
+    "desktop:resync": "host:desktop-shell",
+}
+
 PERSISTENCE = {
     "desktop-window.json": "platform-adapter", "desktop-zoom.json": "platform-adapter",
     "downloaded.json": "platform-adapter", "heartbeat-tasks.json": "scheduler",
@@ -123,6 +130,8 @@ def classify(entry: dict) -> tuple[str, str]:
                 return scope, "name:" + pattern.pattern[:40]
         return "general", "default:engine"
     if kind in ("event", "frontend-event"):
+        if name in PLATFORM_EVENT_TARGETS:
+            return "platform-adapter", "platform-event"
         return classify({"kind": "command", "name": name, "location": ""})
     if kind == "css-marker":
         return "general", "ui:theme-css"
@@ -301,6 +310,8 @@ def main() -> int:
         module, target, authorization = TARGET[scope]
         if basis == "release-artifact" or basis == "release-ci-job":
             target = "host:release"
+        if basis == "platform-event":
+            target = PLATFORM_EVENT_TARGETS.get(entry.get("name") or "", "host:desktop")
         if basis == "ui:theme-css":
             target = "ui:shared"
         if basis == "host-shell-file":
