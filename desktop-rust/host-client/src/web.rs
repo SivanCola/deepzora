@@ -540,6 +540,50 @@ pub fn parse_plugins(value: &Value) -> Result<Vec<PluginSummary>, String> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ModuleSummary {
+    pub id: String,
+    pub installed: bool,
+    pub enabled: bool,
+    pub source: String,
+}
+
+/// Parse the read-only Modules command response into renderer-safe module rows.
+pub fn parse_modules(value: &Value) -> Result<Vec<ModuleSummary>, String> {
+    let items = value
+        .as_array()
+        .ok_or_else(|| "module list is not an array".to_string())?;
+    let mut out = Vec::with_capacity(items.len());
+    for item in items {
+        let Some(id) = item
+            .get("id")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+        else {
+            continue;
+        };
+        out.push(ModuleSummary {
+            id: id.to_string(),
+            installed: item
+                .get("installed")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            enabled: item
+                .get("enabled")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            source: item
+                .get("source")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("")
+                .to_string(),
+        });
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct UpdateSummary {
     pub available: bool,
     pub current: String,
@@ -1026,6 +1070,24 @@ mod tests {
             "state unreadable"
         );
         assert!(parse_plugins(&json!({})).is_err());
+    }
+
+    #[test]
+    fn parses_modules_shape() {
+        let modules = parse_modules(&json!([
+            {"id": "coding", "installed": true, "enabled": true, "source": "builtin"},
+            {"id": "browser", "installed": false, "enabled": false, "source": "missing"},
+            {"id": " "},
+            {"source": "missing"}
+        ]))
+        .unwrap();
+        assert_eq!(modules.len(), 2);
+        assert_eq!(modules[0].id, "coding");
+        assert!(modules[0].installed && modules[0].enabled);
+        assert_eq!(modules[0].source, "builtin");
+        assert!(!modules[1].installed && !modules[1].enabled);
+        assert!(parse_modules(&json!([])).unwrap().is_empty());
+        assert!(parse_modules(&json!({})).is_err());
     }
 
     #[test]

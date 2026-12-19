@@ -2917,12 +2917,16 @@ def main() -> int:
             plugin_requests_before = len(
                 [frame for frame in sent_commands_now() if frame.get("method") == "Plugins"]
             )
+            modules_requests_before = len(
+                [frame for frame in sent_commands_now() if frame.get("method") == "Modules"]
+            )
             plugin_toggle_before = len(
                 [frame for frame in sent_commands_now() if frame.get("method") == "SetPluginEnabled"]
             )
             plugins_button_box = page.get_by_role("button", name="Plugins").bounding_box()
             plugins_clicked = False
             plugins_loaded = False
+            modules_loaded = False
             if plugins_button_box:
                 page.mouse.click(
                     plugins_button_box["x"] + plugins_button_box["width"] / 2,
@@ -2932,6 +2936,13 @@ def main() -> int:
                 try:
                     wait_text(page, "Plugins loaded: 1 plugin(s)", timeout=30000)
                     wait_text(page, "wp14-demo v1.2.0 · enabled", timeout=30000)
+                    modules_loaded = wait_until(
+                        lambda: "coding · installed · enabled · builtin"
+                        in page.locator("body").inner_text()
+                        and "browser · not installed · disabled · missing"
+                        in page.locator("body").inner_text(),
+                        timeout=30,
+                    )
                     plugins_loaded = True
                 except Exception:
                     plugins_loaded = False
@@ -2946,6 +2957,16 @@ def main() -> int:
                 and isinstance(frame.get("value"), list)
             ]
             initial_plugin_list = plugin_list_replies[0]["value"] if plugin_list_replies else []
+            module_requests = [
+                frame for frame in sent_commands_now() if frame.get("method") == "Modules"
+            ][modules_requests_before:]
+            module_list_replies = [
+                frame
+                for frame in received_frames_now()
+                if frame.get("id") in {request.get("id") for request in module_requests}
+                and isinstance(frame.get("value"), list)
+            ]
+            initial_module_list = module_list_replies[0]["value"] if module_list_replies else []
             page.wait_for_timeout(200)
             page.screenshot(path=str(screenshot_dir / "plugins.png"))
 
@@ -3021,6 +3042,16 @@ def main() -> int:
                 and isinstance(frame.get("value"), list)
             ]
             final_plugin_list = plugin_refresh_replies[-1]["value"] if plugin_refresh_replies else []
+            module_requests_after = [
+                frame for frame in sent_commands_now() if frame.get("method") == "Modules"
+            ][modules_requests_before:]
+            module_refresh_replies = [
+                frame
+                for frame in received_frames_now()
+                if frame.get("id") in {request.get("id") for request in module_requests_after}
+                and isinstance(frame.get("value"), list)
+            ]
+            final_module_list = module_refresh_replies[-1]["value"] if module_refresh_replies else []
             toggle_error_replies = [
                 frame
                 for frame in received_frames_now()
@@ -3034,6 +3065,37 @@ def main() -> int:
                 and plugins_loaded
                 and "Plugins loaded: 1 plugin(s)" in body_after_plugins
                 and "wp14-demo v1.2.0 · enabled · skills 1" in body_after_plugins
+                and modules_loaded
+                and "coding · installed · enabled · builtin" in body_after_plugins
+                and "browser · not installed · disabled · missing" in body_after_plugins
+                and bool(module_requests)
+                and all(
+                    isinstance(frame.get("args"), list) and frame["args"] == []
+                    for frame in module_requests
+                )
+                and any(
+                    isinstance(module, dict)
+                    and module.get("id") == "coding"
+                    and module.get("installed") is True
+                    and module.get("enabled") is True
+                    and module.get("source") == "builtin"
+                    for module in initial_module_list
+                )
+                and any(
+                    isinstance(module, dict)
+                    and module.get("id") == "browser"
+                    and module.get("installed") is False
+                    and module.get("enabled") is False
+                    and module.get("source") == "missing"
+                    for module in initial_module_list
+                )
+                and len(module_refresh_replies) >= 3
+                and any(
+                    isinstance(module, dict)
+                    and module.get("id") == "coding"
+                    and module.get("enabled") is True
+                    for module in final_module_list
+                )
                 and bool(plugin_requests)
                 and all(
                     isinstance(frame.get("args"), list) and frame["args"] == []
@@ -3091,6 +3153,11 @@ def main() -> int:
                 "loaded": plugins_loaded,
                 "requests": plugin_requests[:4],
                 "initialList": initial_plugin_list,
+                "modulesLoaded": modules_loaded,
+                "moduleRequests": module_requests[:4],
+                "initialModules": initial_module_list,
+                "moduleRefreshReplyCount": len(module_refresh_replies),
+                "finalModules": final_module_list,
                 "disableClicked": disable_clicked,
                 "disableRoundtrip": disable_roundtrip,
                 "disabledUi": disabled_ui,

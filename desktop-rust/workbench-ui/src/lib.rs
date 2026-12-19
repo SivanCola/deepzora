@@ -342,6 +342,7 @@ pub struct UiState {
     pub settings_pending_model: String,
     pub settings_refresh_status: String,
     pub plugins_request_id: u64,
+    pub modules_request_id: u64,
     pub plugins_refresh_status: String,
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
@@ -403,6 +404,7 @@ impl Default for UiState {
             settings_pending_model: String::new(),
             settings_refresh_status: String::new(),
             plugins_request_id: 0,
+            modules_request_id: 0,
             plugins_refresh_status: String::new(),
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
@@ -732,6 +734,10 @@ fn request_plugins(state: &mut UiState) {
         return;
     }
     state.plugins_request_id = request_id;
+    let modules_id = web_bridge::modules();
+    if modules_id != 0 {
+        state.modules_request_id = modules_id;
+    }
     state.status = "Loading plugins".into();
 }
 

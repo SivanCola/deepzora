@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
-    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_plugins,
+    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_modules, parse_plugins,
     parse_runtime_target, parse_runtime_target_for_tab, parse_session_history_page,
     parse_session_list,
     parse_settings_summary, parse_terminal_session, parse_terminal_workspace, parse_update_info,
@@ -15,7 +15,9 @@ use serde_json::{Value, json};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 
-use crate::{DiffFile, DiffKind, DiffLine, PluginItem, ServiceConnection, TerminalTab, UiState};
+use crate::{
+    DiffFile, DiffKind, DiffLine, ModuleItem, PluginItem, ServiceConnection, TerminalTab, UiState,
+};
 
 #[wasm_bindgen(inline_js = r#"
 const keyName = "deepzora-web-socket-key";
@@ -194,6 +196,15 @@ export function webPlugins() {
   const id = nextTurnRequestId++;
   try {
     socket.send(JSON.stringify({ id, method: "Plugins", args: [] }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webModules() {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({ id, method: "Modules", args: [] }));
     return id;
   } catch { return 0; }
 }
@@ -448,6 +459,8 @@ extern "C" {
     fn js_check_update(channel: &str) -> u32;
     #[wasm_bindgen(js_name = webPlugins)]
     fn js_plugins() -> u32;
+    #[wasm_bindgen(js_name = webModules)]
+    fn js_modules() -> u32;
     #[wasm_bindgen(js_name = webSetPluginEnabled)]
     fn js_set_plugin_enabled(name: &str, enabled: bool) -> u32;
     #[wasm_bindgen(js_name = webApplyModelDefault)]
@@ -1385,6 +1398,33 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.modules_request_id => {
+            state.modules_request_id = 0;
+            match result {
+                Ok(value) => match parse_modules(&value) {
+                    Ok(modules) => {
+                        state.plugins.modules = modules
+                            .into_iter()
+                            .map(|module| ModuleItem {
+                                id: module.id,
+                                installed: module.installed,
+                                enabled: module.enabled,
+                                source: module.source,
+                            })
+                            .collect();
+                    }
+                    Err(error) => {
+                        state.plugins.modules.clear();
+                        state.workspace_summary = format!("Modules unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.plugins.modules.clear();
+                    state.workspace_summary =
+                        format!("Modules unavailable: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.plugins_request_id => {
             state.plugins_request_id = 0;
             let preserved = std::mem::take(&mut state.plugins_refresh_status);
@@ -1459,6 +1499,10 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                         state.plugins_request_id = refresh_id;
                         state.plugins_refresh_status = status.clone();
                     }
+                    let modules_id = crate::web_bridge::modules();
+                    if modules_id != 0 {
+                        state.modules_request_id = modules_id;
+                    }
                     state.status = status;
                 }
                 Err(error) => {
@@ -1469,6 +1513,10 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                     let refresh_id = crate::web_bridge::plugins();
                     if refresh_id != 0 {
                         state.plugins_request_id = refresh_id;
+                    }
+                    let modules_id = crate::web_bridge::modules();
+                    if modules_id != 0 {
+                        state.modules_request_id = modules_id;
                     }
                 }
             }
@@ -1727,6 +1775,7 @@ pub fn start(handle: AppHandle<UiState>) {
         state.settings_pending_model.clear();
         state.settings_refresh_status.clear();
         state.plugins_request_id = 0;
+        state.modules_request_id = 0;
         state.plugins_refresh_status.clear();
         state.plugin_toggle_request_id = 0;
         state.plugin_toggle_name.clear();
@@ -1859,6 +1908,10 @@ pub fn check_update(channel: &str) -> u64 {
 
 pub fn plugins() -> u64 {
     js_plugins() as u64
+}
+
+pub fn modules() -> u64 {
+    js_modules() as u64
 }
 
 pub fn set_plugin_enabled(name: &str, enabled: bool) -> u64 {
