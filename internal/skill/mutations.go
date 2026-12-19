@@ -32,6 +32,9 @@ func (s *Store) CreateWithContent(name string, scope Scope, content string) (str
 	default:
 		root = s.globalSkillsRoot()
 	}
+	if strings.TrimSpace(root) == "" {
+		return "", fmt.Errorf("global skill scope requires an explicit Deepzora home")
+	}
 	folder := filepath.Join(root, name, SkillFile)
 
 	if _, err := os.Stat(folder); err == nil {
@@ -179,10 +182,13 @@ func (s *Store) Delete(name string, scope Scope) error {
 }
 
 func (s *Store) globalSkillsRoot() string {
-	if s.deepzoraHomeDir != "" {
+	if strings.TrimSpace(s.deepzoraHomeDir) != "" {
 		return filepath.Join(s.deepzoraHomeDir, SkillsDirname)
 	}
-	return filepath.Join(s.homeDir, ".deepzora", SkillsDirname)
+	if strings.TrimSpace(s.homeDir) != "" {
+		return filepath.Join(s.homeDir, ".deepzora", SkillsDirname)
+	}
+	return ""
 }
 
 // loadBodyWithReferences appends a directory-layout skill's sibling

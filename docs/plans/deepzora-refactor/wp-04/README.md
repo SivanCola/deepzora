@@ -402,6 +402,12 @@
 - 新增 `TestIndexedSearcherRequiresPrivateCatalogWithoutPath`。
 - 验证：`go test ./internal/history ./internal/boot ./engine ./internal/control -count=1` 通过（66.889s / 227.604s / 32.290s / 272.306s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：无 home 实例创建全局技能失败关闭（2026-12-19）
+
+- `skill.Store.globalSkillsRoot` 在 `DeepzoraHomeDir` 与 `HomeDir` 均为空时返回空串；`CreateWithContent` 返回明确错误，不再写入相对 cwd 的 `.deepzora/skills`。显式实例 home 仍写入 `<DeepzoraHomeDir>/skills`。
+- 扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome` 覆盖 bare 实例拒绝与显式实例 home 正确创建。
+- 验证：`go test ./internal/skill ./internal/boot ./engine ./internal/control -count=1` 通过（2.313s / 207.191s / 22.660s / 248.931s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -920,6 +920,18 @@ go test ./internal/history ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 272.306s
 ```
 
+## 后续修复：无 home 实例创建全局技能失败关闭
+
+`skill.Store.globalSkillsRoot` 在两个 home 均为空时通过 `filepath.Join("", ".deepzora", "skills")` 得到 cwd 相对路径，bare 实例创建技能会写进当前工作目录。现空 home 返回空串并由 `CreateWithContent` 报错失败关闭；显式 `DeepzoraHomeDir` 或 `HomeDir` 保持原路径。
+
+```sh
+go test ./internal/skill ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 2.313s
+# ok github.com/SivanCola/deepzora/internal/boot 207.191s
+# ok github.com/SivanCola/deepzora/engine 22.660s
+# ok github.com/SivanCola/deepzora/internal/control 248.931s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
