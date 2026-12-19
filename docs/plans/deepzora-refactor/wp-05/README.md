@@ -183,6 +183,11 @@
 - `Host.FailuresFor`、`ConnectingServersFor` 与 `CapabilityViewsFor` 的 `snapshotClientsFor` 先在锁内复制快照，解锁后再执行控制器 `allowed` 谓词，避免与能力运行时锁产生锁顺序反转；nil 过滤保持原行为。
 - 验证：`go test ./internal/plugin -count=1` 通过（16.718s）；`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission' -count=1` 通过（0.585s）。
 
+## 已完成：ACP 可用命令使用过滤后的 MCP prompts（2026-12-19）
+
+- `availableCommandsFor` 的 MCP prompt 枚举改为 `availableMCPPrompts(ctrl)`：控制器实现 `MCPPrompts() []plugin.Prompt` 时优先使用过滤视图（准入 ∩ 本会话启用），旧 `acpController` 假实现回落 `Host().Prompts()`。
+- 验证：`go test ./internal/acp -count=1` 通过（12.456s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

@@ -2240,6 +2240,20 @@ func (s *service) sendAvailableCommands(sess *acpSession) {
 	})
 }
 
+func availableMCPPrompts(ctrl acpController) []plugin.Prompt {
+	if ctrl == nil {
+		return nil
+	}
+	if scoped, ok := ctrl.(interface{ MCPPrompts() []plugin.Prompt }); ok {
+		return scoped.MCPPrompts()
+	}
+	host := ctrl.Host()
+	if host == nil {
+		return nil
+	}
+	return host.Prompts()
+}
+
 func availableCommandsFor(ctrl acpController) []AvailableCommand {
 	if ctrl == nil {
 		return nil
@@ -2279,22 +2293,20 @@ func availableCommandsFor(ctrl acpController) []AvailableCommand {
 			Input:       &AvailableCommandInput{Hint: "instructions"},
 		}
 	}
-	if host := ctrl.Host(); host != nil {
-		for _, prompt := range host.Prompts() {
-			name := strings.TrimSpace(prompt.Name)
-			if name == "" {
-				continue
-			}
-			desc := strings.TrimSpace(prompt.Description)
-			if desc == "" {
-				desc = "Run the " + name + " MCP prompt"
-			}
-			ac := AvailableCommand{Name: name, Description: desc}
-			if len(prompt.Args) > 0 {
-				ac.Input = &AvailableCommandInput{Hint: "arguments"}
-			}
-			byName[name] = ac
+	for _, prompt := range availableMCPPrompts(ctrl) {
+		name := strings.TrimSpace(prompt.Name)
+		if name == "" {
+			continue
 		}
+		desc := strings.TrimSpace(prompt.Description)
+		if desc == "" {
+			desc = "Run the " + name + " MCP prompt"
+		}
+		ac := AvailableCommand{Name: name, Description: desc}
+		if len(prompt.Args) > 0 {
+			ac.Input = &AvailableCommandInput{Hint: "arguments"}
+		}
+		byName[name] = ac
 	}
 	// Extension actions surface as "<plugin>:<action>" commands so ACP clients
 	// can discover them in the slash menu alongside commands/skills/prompts.
