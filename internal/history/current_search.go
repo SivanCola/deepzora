@@ -16,9 +16,10 @@ import (
 )
 
 type IndexedSearcher struct {
-	sources []Source
-	partial atomic.Bool
-	initErr error
+	sources        []Source
+	catalogManager *indexedCatalogManager
+	partial        atomic.Bool
+	initErr        error
 }
 
 func catalogID(query *session.Query) string {
@@ -26,7 +27,11 @@ func catalogID(query *session.Query) string {
 }
 
 func NewIndexedSearcher(opts Options) *IndexedSearcher {
-	s := &IndexedSearcher{sources: append([]Source(nil), opts.Sources...)}
+	manager := &processHistoryCatalog
+	if strings.TrimSpace(opts.CatalogPath) != "" {
+		manager = newPrivateIndexedCatalogManager(strings.TrimSpace(opts.CatalogPath))
+	}
+	s := &IndexedSearcher{sources: append([]Source(nil), opts.Sources...), catalogManager: manager}
 	for _, parent := range opts.Sources {
 		if parent.Query == nil {
 			continue
@@ -44,8 +49,24 @@ func NewIndexedSearcher(opts Options) *IndexedSearcher {
 			roots = append(roots, historycatalog.CurrentRoot(source.Query))
 		}
 	}
-	processHistoryCatalog.register(roots)
+	s.catalog().register(roots)
 	return s
+}
+
+func (s *IndexedSearcher) catalog() *indexedCatalogManager {
+	if s != nil && s.catalogManager != nil {
+		return s.catalogManager
+	}
+	return &processHistoryCatalog
+}
+
+// Close stops a private history projection owned by this searcher. The shared
+// process catalog is left untouched.
+func (s *IndexedSearcher) Close(ctx context.Context) error {
+	if s == nil || s.catalogManager == nil || s.catalogManager == &processHistoryCatalog {
+		return nil
+	}
+	return s.catalogManager.close(ctx)
 }
 
 type currentEntry struct {
@@ -133,7 +154,7 @@ func (s *IndexedSearcher) Search(ctx context.Context, req SearchRequest) ([]Hit,
 	if err != nil {
 		return nil, err
 	}
-	catalog := processHistoryCatalog.get()
+	catalog := s.catalog().get()
 	if catalog == nil {
 		return []Hit{}, nil
 	}
@@ -269,7 +290,7 @@ func ContextIndices(messages []provider.Message, index, before, after int) []int
 }
 
 func (s *IndexedSearcher) IndexStatus() historycatalog.Status {
-	if catalog := processHistoryCatalog.get(); catalog != nil {
+	if catalog := s.catalog().get(); catalog != nil {
 		status := catalog.Status()
 		if s.partial.Load() {
 			status.State = "building"

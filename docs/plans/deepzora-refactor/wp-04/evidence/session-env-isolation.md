@@ -383,6 +383,30 @@ go test ./internal/capability ./internal/agent ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 21.246s
 ```
 
+## 后续修复：嵌入实例使用独立历史搜索索引
+
+`history.NewIndexedSearcher` 构造时即向进程级 `processHistoryCatalog` 注册根并异步打开 `historycatalog.Open`，默认路径来自全局 `config.CacheDir()`；嵌入实例启动 `history` 工具会打开/写入宿主全局历史索引并与其它实例共享。
+
+现 `history.Options.CatalogPath` 非空时创建私有 `indexedCatalogManager`（显式路径、独立生命周期），`IndexedSearcher.Close`/`historyTool.Close` 在控制器清理时关闭；`boot.Build` 实例模式传入 `<CacheDir>/history-search/v1.sqlite`。`processHistoryCatalog` 仅服务未指定路径的 CLI/桌面。
+
+回归测试：
+
+- `TestIndexedSearcherUsesExplicitCatalogPath`：设置全局 `DEEPZORA_CACHE_HOME` 哨兵，显式 `CatalogPath` 在目标目录创建数据库，全局缓存不创建 `history-search/v1.sqlite`。
+- `TestInstanceBootUsesPrivateHistoryCatalog`：全局 home 哨兵下真实实例 `BuildRuntime` 在实例缓存创建历史索引，全局 home 缓存无历史索引。
+
+```sh
+go test ./internal/history -run TestIndexedSearcherUsesExplicitCatalogPath -count=1
+# ok github.com/SivanCola/deepzora/internal/history 0.581s
+
+go test ./internal/boot -run TestInstanceBootUsesPrivateHistoryCatalog -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.628s
+
+go test ./internal/history ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/history 53.881s
+# ok github.com/SivanCola/deepzora/internal/boot 148.414s
+# ok github.com/SivanCola/deepzora/engine 26.791s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

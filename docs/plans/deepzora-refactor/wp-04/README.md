@@ -205,6 +205,12 @@
 - `capability.LoadCachedToolsForSpecs` 原先先调用 `config.CacheDir()` 再在显式 `cacheDir` 存在时覆盖，导致实例路径每次都读取进程缓存环境；现仅在未提供显式目录时才回调全局 `config.CacheDir()`。
 - 验证：`go test ./internal/capability ./internal/agent ./internal/boot ./engine -count=1` 通过（0.217s / 50.697s / 140.375s / 21.246s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：嵌入实例使用独立历史搜索索引（2026-12-19）
+
+- `history.Options` 新增 `CatalogPath`；`NewIndexedSearcher` 在显式路径非空时创建私有 `indexedCatalogManager`，不再注册/复用进程全局 `processHistoryCatalog` 或读取全局 `config.CacheDir()`。新增 `IndexedSearcher.Close` 与 `historyTool.Close`，`boot.Build` 在实例模式使用 `<实例 CacheDir>/history-search/v1.sqlite` 并在控制器清理链关闭私有管理器；CLI/桌面旧路径保持共享目录。
+- 新增 `TestIndexedSearcherUsesExplicitCatalogPath`（显式路径创建数据库且不在全局缓存建库）与 `TestInstanceBootUsesPrivateHistoryCatalog`（实例构建在实例缓存创建历史索引、全局 home 缓存无历史索引）。
+- 验证：`go test ./internal/history ./internal/boot ./engine -count=1` 通过（53.881s / 148.414s / 26.791s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

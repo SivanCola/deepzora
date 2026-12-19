@@ -26,6 +26,14 @@ func NewIndexedTool(opts Options) tool.Tool {
 	return historyTool{searcher: NewIndexedSearcher(opts)}
 }
 
+// Close releases a private history projection when this tool owns one.
+func (t historyTool) Close(ctx context.Context) error {
+	if closer, ok := t.searcher.(interface{ Close(context.Context) error }); ok {
+		return closer.Close(ctx)
+	}
+	return nil
+}
+
 func (historyTool) Name() string { return tool.HostHistory }
 
 func (historyTool) Description() string {

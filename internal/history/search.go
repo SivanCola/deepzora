@@ -49,7 +49,12 @@ type Source struct {
 	Membership sessiontool.Scope
 }
 
-type Options struct{ Sources []Source }
+type Options struct {
+	Sources []Source
+	// CatalogPath selects a private on-disk history projection for this
+	// searcher. Empty keeps the process-wide shared catalog and default path.
+	CatalogPath string
+}
 
 // SearchRequest describes a history search.
 type SearchRequest struct {

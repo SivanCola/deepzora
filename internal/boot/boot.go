@@ -1189,7 +1189,19 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		}
 		sources := []history.Source{{Query: sessionService.Query(), Scope: "project", Membership: opts.SessionToolScope}}
 		sources = append(sources, opts.HistorySources...)
-		reg.Add(history.NewIndexedTool(history.Options{Sources: sources}))
+		historyOpts := history.Options{Sources: sources}
+		if opts.Paths != nil {
+			historyOpts.CatalogPath = filepath.Join(opts.cacheDir(), "history-search", "v1.sqlite")
+		}
+		historyTool := history.NewIndexedTool(historyOpts)
+		reg.Add(historyTool)
+		if closer, ok := historyTool.(interface{ Close(context.Context) error }); ok {
+			previousCleanup := cleanup
+			cleanup = func() {
+				previousCleanup()
+				_ = closer.Close(context.Background())
+			}
+		}
 		return "enabled history, list_sessions, read_session."
 	}
 	memoryToolsAdded := false
