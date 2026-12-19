@@ -59,6 +59,7 @@ func (c *Controller) WriteSessionDiagnostics(ctx context.Context, dst io.Writer,
 	if c == nil {
 		return session.ErrSessionNotRunning
 	}
+	ctx = c.secretContext(ctx)
 	_, runtime, exclusive := c.v3Binding()
 	if !exclusive || runtime == nil {
 		return errors.New("goal diagnostics require a canonical session")
@@ -91,7 +92,7 @@ func (c *Controller) WriteSessionDiagnostics(ctx context.Context, dst io.Writer,
 		"activation transitions are inferred from recorded Goal events; process-local activation history before export is unavailable",
 	}
 	if flushErr != nil {
-		unavailable = append(unavailable, "durability checkpoint failed: "+secrets.RedactError(flushErr))
+		unavailable = append(unavailable, "durability checkpoint failed: "+secrets.RedactErrorFor(secrets.PolicyFromContext(ctx), flushErr))
 	}
 	if _, err := io.WriteString(dst, "{\n"); err != nil {
 		return err
@@ -180,7 +181,7 @@ func writeSessionDiagnosticCommits(ctx context.Context, dst io.Writer, store *se
 		return ctx.Err()
 	}
 	if err != nil {
-		unavailable = append(unavailable, "accepted event traversal failed: "+secrets.RedactError(err))
+		unavailable = append(unavailable, "accepted event traversal failed: "+secrets.RedactErrorFor(secrets.PolicyFromContext(ctx), err))
 	}
 	if !first {
 		if _, err := io.WriteString(dst, "\n  "); err != nil {

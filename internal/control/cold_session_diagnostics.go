@@ -72,7 +72,7 @@ func WriteColdSessionDiagnostics(ctx context.Context, dst io.Writer, query *sess
 		return err
 	}
 	if traversalErr != nil {
-		unavailable = append(unavailable, "durable event traversal failed: "+secrets.RedactError(traversalErr))
+		unavailable = append(unavailable, "durable event traversal failed: "+secrets.RedactErrorFor(secrets.PolicyFromContext(ctx), traversalErr))
 	}
 	if err = writeGoalDiagnosticField(dst, "activationChanges", []goalDiagnosticTransition{}, true); err != nil {
 		return err

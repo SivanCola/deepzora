@@ -165,7 +165,7 @@ func startLoadedPackages(ctx context.Context, packages []pluginpkg.InstalledPack
 			Session:   sessionCtx,
 			UI:        clientUI,
 			OnCrash: func(err error) {
-				slog.Warn("extension sidecar crashed", "plugin", pluginID, "err", secrets.RedactError(err))
+				slog.Warn("extension sidecar crashed", "plugin", pluginID, "err", secrets.RedactErrorFor(secrets.PolicyFromContext(ctx), err))
 				if binder != nil {
 					binder.ClientCrashed(pluginID)
 				}

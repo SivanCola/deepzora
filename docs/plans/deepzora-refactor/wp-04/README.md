@@ -809,7 +809,8 @@
 - 桌面事件与审批投影：`toWireTabWithMask`、`toWireTabWithSubmissionAndMask`、`teamReviewFieldsWithMask`、`attachTeamReviewsWithMask` 使用 App 实例 mask；`tabs.go`、`transcript_api.go` 生产路径传入实例 mask，旧无 mask 包装保留给兼容测试。新增 `TestDesktopTeamReviewUsesInstancePolicyMask` 并覆盖 `toWireTabWithMask`。
 - `internal/team.ReviewMemory` 与 `internal/teamctl.validateSharedMemoryRequest` 改为从上下文取实例策略；桌面 Team review 在 `reviewWithWriter` 绑定 `secrets.WithPolicy`。
 - 验证：`go build ./...`、`go test ./internal/secrets ./internal/team ./internal/teamctl ./desktop/internal/hostrpc ./desktop/internal/botchannels -count=1`、`go test ./desktop -run '(Team|Bot|Secret|Transcript|Wire|TabEvent|Review)' -count=1`（45.738s）全部通过。
-- 仍存在：进程级 `secrets.Masker()`/`registered` 快照与 held 值继续为 legacy 兼容包装与 CLI 宿主保留；部分非实例化边界（扩展 sidecar 日志、`internal/cli/review.go`、`internal/team/secrets.go` 预热等）仍使用全局 `RedactError`/`Masker`；桌面 `App` 策略按单机 home 环境构造并缓存，跨 home 同进程实例仍需后续实例化。
+- 追加策略化：控制器 `WriteSessionDiagnostics`/`WriteColdSessionDiagnostics` 诊断错误使用 `RedactErrorFor(ctx policy)`，`team.Seat.CommandSecretEnvironment` 预热使用 `MaskerFor(ctx policy)`，扩展 sidecar `OnCrash` 日志使用上下文 `RedactErrorFor`；`go build ./...`、`go test ./internal/team ./internal/extension/sidecar -count=1` 与 `internal/control` 诊断定向测试通过。
+- 仍存在：进程级 `secrets.Masker()`/`registered` 快照与 held 值继续为 legacy 兼容包装与 CLI 宿主保留；剩余非实例化边界（`internal/cli/review.go` 单次 CLI 预热、sidecar `startupFailure` 构造等）仍使用全局 `RedactError`/`Masker`；桌面 `App` 策略按单机 home 环境构造并缓存，跨 home 同进程实例仍需后续实例化。
 
 ## 尚未完成（WP-04 验收前）
 

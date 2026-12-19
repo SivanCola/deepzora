@@ -29,7 +29,7 @@ func (s Seat) CommandSecretEnvironment(ctx context.Context, kind, executable, co
 	if !s.Service.SecretsAvailable() {
 		return nil, ErrSecretsUnavailable
 	}
-	_ = secrets.Masker()
+	_ = secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	if err := secrets.BoundaryErrorFor(secrets.PolicyFromContext(ctx)); err != nil {
 		return nil, err
 	}
