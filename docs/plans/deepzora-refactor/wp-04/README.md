@@ -778,7 +778,15 @@
 - `provider` 新增 `MaskOutboundContext`/`MaskOutboundWithPolicy`，OpenAI/Anthropic/Responses/`providerext` 的 `Stream` 使用上下文实例策略；`ServerSearch` 投影改用同一快照 `secrets.ProjectWithMask`；`StreamForModel`/`CheckSecretSignedReplayContext` 刷新策略快照后再做边界检查。
 - 新增 `TestMaskerForPolicyScopesSourceValues` 与 `TestMaskOutboundContextUsesInstanceSecretPolicy`：策略 A/B 只脱敏各自 bot-channels 来源，互不掩盖对方值，nil 策略仍掩盖全部。
 - 验证：`go test ./internal/secrets ./internal/provider ./internal/provider/openai ./internal/provider/anthropic ./internal/provider/responses ./internal/extension/providerext -count=1`、`go test ./engine -count=1` 与 `go test ./internal/boot -run 'Secret|Credential|BotCredential|InjectedHome|TwoInstances' -count=1` 通过。
-- 仍存在：`RememberValues` 无归属 botchannels 值仍全局共享，事件/会话投影仍多使用全局 `Masker()`；进程级 mask 快照缓存仍保留 legacy 入口。
+- 仍存在：`RememberValues` 无归属 botchannels 值仍全局共享，会话/宿主投影仍多使用全局 `Masker()`；进程级 mask 快照缓存仍保留 legacy 入口。
+
+## 事件 sink 脱敏使用实例策略快照（2026-12-20）
+
+- `event.SecretSink` 新增 `policy *secrets.Policy` 与 `NewSecretSinkForPolicy(inner, policy)`；旧 `NewSecretSink` 委托 nil 策略保留进程级兼容。`EmitChecked` 改用 `secrets.MaskerFor(s.policy)`。
+- `maskEvent`/`maskStreamEvent` 改用 `secrets.ProjectWithMask`、`mask.JSONStrings` 与新增的 `provider.MaskMessagesWithMask` 处理 `CommittedMessage`，不再在事件投影中回退全局 `secrets.Masker()`/`provider.MaskOutbound`。
+- `internal/boot/boot.go` 使用 `event.NewSecretSinkForPolicy(quoted, secretPolicy)` 为实例事件流装配策略化脱敏 sink。
+- 新增 `TestSecretSinkPolicyScopesEventMasking`：策略 A/B 分别只脱敏自身来源值并保留对方值，nil 策略仍全局脱敏；`go test ./internal/secrets ./internal/provider/... ./internal/event ./engine ./internal/boot -count=1` 全部通过。
+- 仍存在：会话投影/宿主投影等其他 `secrets.Masker()` 调用点与无归属 `RememberValues` 值尚未全部策略化。
 
 ## 尚未完成（WP-04 验收前）
 

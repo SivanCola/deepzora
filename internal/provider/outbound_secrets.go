@@ -66,6 +66,14 @@ func MaskOutboundWithPolicy(req Request, keep SignedProjection, policy *secrets.
 func MaskMessages(messages []Message, keep SignedProjection) []Message {
 	return maskOutboundMessages(secrets.Masker(), messages, keep)
 }
+
+func MaskMessagesWithPolicy(messages []Message, keep SignedProjection, policy *secrets.Policy) []Message {
+	return maskOutboundMessages(secrets.MaskerFor(policy), messages, keep)
+}
+
+func MaskMessagesWithMask(messages []Message, keep SignedProjection, mask *secrets.Mask) []Message {
+	return maskOutboundMessages(mask, messages, keep)
+}
 func maskOutboundMessages(m *secrets.Mask, messages []Message, keep SignedProjection) []Message {
 	if m == nil {
 		return messages

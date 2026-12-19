@@ -375,7 +375,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		}
 		quoted = event.NewTeamUsageSink(quoted, event.TeamUsageAttribution{AgentID: agentID, GroupID: groupID, SeatID: seatID})
 	}
-	sink := event.Sync(event.NewSecretSink(quoted))
+	sink := event.Sync(event.NewSecretSinkForPolicy(quoted, secretPolicy))
 
 	// Both sink wraps must complete BEFORE the extension UI hub closes over the
 	// sink variable: a sidecar publish during preflight lands on this closure

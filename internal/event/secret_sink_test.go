@@ -3,6 +3,8 @@ package event
 import (
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/secrets"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -62,6 +64,53 @@ func TestSecretSinkFlushPreservesShortValueWordBoundary(t *testing.T) {
 	sink.Emit(Event{Kind: TurnDone})
 	if text.String() != "order-x4496" {
 		t.Fatalf("standalone projection changed ordinary order text: %q", text.String())
+	}
+}
+
+func TestSecretSinkPolicyScopesEventMasking(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "instance-a", "bot-channels")
+	dirB := filepath.Join(root, "instance-b", "team")
+	for _, p := range []string{dirA, dirB} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	keyB := "team:" + dirB
+	valueA := secrets.Labeled{Label: "EVENT_A", Value: "event-a-private-value-0001"}
+	valueB := secrets.Labeled{Label: "EVENT_B", Value: "event-b-private-value-0002"}
+	t.Cleanup(func() {
+		secrets.UnwatchValues(keyA)
+		secrets.UnwatchValues(keyB)
+		secrets.ForgetValues([]secrets.Labeled{valueA, valueB})
+	})
+	secrets.WatchValuesChecked(keyA, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueA}, nil })
+	secrets.WatchValuesChecked(keyB, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueB}, nil })
+	policyA := secrets.NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	policyB := secrets.NewPolicy(false, false, nil)
+	policyB.AddHostSecretPaths(dirB)
+
+	run := func(policy *secrets.Policy, text string) Event {
+		var received Event
+		var inner Sink = FuncSink(func(e Event) { received = e })
+		sink := NewSecretSinkForPolicy(inner, policy)
+		sink.Emit(Event{Kind: Notice, Text: text})
+		return received
+	}
+	text := valueA.Value + " " + valueB.Value
+	gotA := run(policyA, text)
+	if strings.Contains(gotA.Text, valueA.Value) || !strings.Contains(gotA.Text, valueB.Value) {
+		t.Fatalf("policy A event masking = %q", gotA.Text)
+	}
+	gotB := run(policyB, text)
+	if strings.Contains(gotB.Text, valueB.Value) || !strings.Contains(gotB.Text, valueA.Value) {
+		t.Fatalf("policy B event masking = %q", gotB.Text)
+	}
+	legacy := run(nil, text)
+	if strings.Contains(legacy.Text, valueA.Value) || strings.Contains(legacy.Text, valueB.Value) {
+		t.Fatalf("legacy event masking = %q", legacy.Text)
 	}
 }
 
