@@ -93,6 +93,7 @@ func (c *Controller) applyGoalMutation(
 	if appendCtx == nil || appendCtx.Err() != nil {
 		appendCtx = context.Background()
 	}
+	appendCtx = c.secretContext(appendCtx)
 	if _, err := runtime.Session().Append(appendCtx, session.Batch{
 		OperationID: operationID,
 		TurnID:      runtime.Session().ExecutionSnapshot().Projection.TurnID,

@@ -185,7 +185,7 @@ func runtimeEnv(rt *pluginpkg.RuntimeSpec, pkg pluginpkg.Package, installed plug
 
 // startProcess spawns the sidecar process. It never goes through a shell:
 // exec.Command takes the resolved executable and the argv vector directly.
-func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin) (*process, error) {
+func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin, policy *secrets.Policy) (*process, error) {
 	started := time.Now()
 	rt := pkg.Manifest.Runtime
 	if rt == nil {
@@ -208,7 +208,7 @@ func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin) (*
 		return nil, newStartupFailure("pipes", started, "", err)
 	}
 	stderr := &tailBuffer{limit: stderrTailBytes}
-	stderrMask := secrets.NewStream(stderr)
+	stderrMask := secrets.NewStreamForPolicy(stderr, policy)
 	cmd.Stderr = stderrMask
 
 	job, err := proc.StartTracked(cmd)

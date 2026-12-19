@@ -223,6 +223,7 @@ func (c *Controller) seedRuntimeSession(ctx context.Context, runtime *session.Ru
 	if runtime == nil {
 		return nil
 	}
+	ctx = c.secretContext(ctx)
 	modelRef, modelIdentity := c.ModelRef(), c.ModelSelectionIdentity()
 	events := make([]session.Event, 0, len(messages)+2)
 	for _, message := range messages {

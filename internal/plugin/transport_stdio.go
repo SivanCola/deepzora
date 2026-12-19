@@ -107,7 +107,7 @@ func newStdioTransport(ctx context.Context, s Spec) (*stdioTransport, error) {
 	if s.Stderr != nil {
 		cmd.Stderr = io.MultiWriter(stderr, s.Stderr)
 	}
-	stderrMask := secrets.NewStream(cmd.Stderr)
+	stderrMask := secrets.NewStreamForPolicy(cmd.Stderr, s.SecretPolicy)
 	cmd.Stderr = stderrMask
 
 	stdin, err := cmd.StdinPipe()

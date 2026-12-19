@@ -45,7 +45,7 @@ func (s *SecretSink) EmitChecked(e Event) error {
 		delta := s.deltas[key]
 		if delta == nil {
 			delta = &secretDelta{template: e}
-			delta.stream = secrets.NewStream(&delta.buffer)
+			delta.stream = secrets.NewStreamForPolicy(&delta.buffer, s.policy)
 			s.deltas[key] = delta
 		}
 		delta.template = e

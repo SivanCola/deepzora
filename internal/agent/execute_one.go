@@ -28,8 +28,9 @@ func (a *Agent) executeOne(ctx context.Context, turn *turnRuntime, call provider
 	if secrets.ContainsPlaceholderJSON(json.RawMessage(call.Arguments)) {
 		return toolOutcome{blocked: true, output: "A masked secret placeholder cannot be executed or written. Use its authorized direct environment variable instead.", errMsg: "secret.placeholder"}
 	}
+	secretPolicy := secrets.PolicyFromContext(ctx)
 	defer func() {
-		mask := secrets.Masker()
+		mask := secrets.MaskerFor(secretPolicy)
 		out.output = mask.String(out.output)
 		out.rawOutput = mask.String(out.rawOutput)
 		out.errMsg = mask.String(out.errMsg)
@@ -114,7 +115,7 @@ func (a *Agent) resolveToolPolicy(ctx context.Context, turn *turnRuntime, plan *
 			return blocked, true
 		}
 	}
-	if blocked, early := a.commitResolvedSkip(plan); early {
+	if blocked, early := a.commitResolvedSkip(ctx, plan); early {
 		return blocked, true
 	}
 	if blocked, early := a.applyContextualToolGate(ctx, plan); early {
@@ -256,7 +257,7 @@ func (a *Agent) applyPlanModeAndProxy(ctx context.Context, plan *toolCallPlan) (
 // commitResolvedSkip applies deferred proxy bookkeeping only after the
 // validated call has passed tool.before. Discovery and decline actions then
 // finish locally without entering permission, hook, lease, or Execute paths.
-func (a *Agent) commitResolvedSkip(plan *toolCallPlan) (toolOutcome, bool) {
+func (a *Agent) commitResolvedSkip(ctx context.Context, plan *toolCallPlan) (toolOutcome, bool) {
 	if plan == nil || plan.resolvedMeta == nil {
 		return toolOutcome{}, false
 	}
@@ -267,7 +268,7 @@ func (a *Agent) commitResolvedSkip(plan *toolCallPlan) (toolOutcome, bool) {
 		}
 	}
 	if resolved.SkipExecute {
-		return a.resolvedSkipOutcome(plan, resolved), true
+		return a.resolvedSkipOutcomeForContext(ctx, plan, resolved), true
 	}
 	return toolOutcome{}, false
 }
@@ -495,7 +496,7 @@ func (a *Agent) finishToolExecution(ctx context.Context, plan *toolCallPlan) too
 			detail = strings.TrimRight(detail, "\n") + "\nThe arguments were not valid JSON. Re-emit them exactly per this schema:\n" + string(t.Schema())
 		}
 		rawErr := fmt.Sprintf("error: %v\n%s", err, detail)
-		body, truncMsg, original := a.boundProviderVisibleResult(rawErr, call.Name, call.ID)
+		body, truncMsg, original := a.boundProviderVisibleResultForContext(ctx, rawErr, call.Name, call.ID)
 		out := toolOutcome{
 			runState: recoveryFailureState(err),
 			output:   body, errMsg: firstLine(err.Error()), truncated: truncMsg != "" || original != "", truncMsg: truncMsg,
@@ -522,7 +523,7 @@ func (a *Agent) finishToolExecution(ctx context.Context, plan *toolCallPlan) too
 		processed := a.processToolImages(cctx, result, images)
 		result, visionSummary = processed.text, processed.summary
 	}
-	body, truncMsg, original := a.boundProviderVisibleResult(result, call.Name, call.ID)
+	body, truncMsg, original := a.boundProviderVisibleResultForContext(ctx, result, call.Name, call.ID)
 	out := toolOutcome{
 		runState: runState, output: body, images: images, visionSummary: visionSummary, truncated: truncMsg != "" || original != "", truncMsg: truncMsg,
 		execution: execution, mcpApp: toProviderMCPApp(plan.mcpApp),

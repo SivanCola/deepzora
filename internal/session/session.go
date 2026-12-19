@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/sessioncontent"
 	"github.com/SivanCola/deepzora/internal/transcript"
 )
@@ -207,8 +208,9 @@ func (s *Session) PrepareBatchContext(ctx context.Context, operationID string, b
 	if err != nil {
 		return PreparedBatch{}, err
 	}
+	mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	for i := range events {
-		events[i].Payload = maskSessionEvent(events[i])
+		events[i].Payload = maskSessionEventWithMask(events[i], mask)
 	}
 	prior, found, err := s.lookupOperation(operationID)
 	if err != nil {

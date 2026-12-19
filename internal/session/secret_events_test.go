@@ -1,12 +1,16 @@
 package session
 
 import (
-	"github.com/SivanCola/deepzora/internal/provider"
-	"github.com/SivanCola/deepzora/internal/secrets"
+	"context"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func TestPersistedSignedMessageMarksInvalidatedProofRatherThanReplayingChangedBytes(t *testing.T) {
@@ -48,6 +52,47 @@ func TestPersistedUnsignedNumericArgumentsRemainValidJSONAfterMasking(t *testing
 		if !json.Valid([]byte(args)) || args != `{"pin":"[secret:ARGUMENT_PIN]","pin":"safe"}` {
 			t.Fatalf("%s corrupted nested arguments: %s", kind, args)
 		}
+	}
+}
+
+func TestSessionEventMaskingUsesInstanceSecretPolicy(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "session-a", "bot-channels")
+	dirB := filepath.Join(root, "session-b", "team")
+	for _, p := range []string{dirA, dirB} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	keyB := "team:" + dirB
+	valueA := secrets.Labeled{Label: "SESS_A", Value: "session-a-private-value-0001"}
+	valueB := secrets.Labeled{Label: "SESS_B", Value: "session-b-private-value-0002"}
+	t.Cleanup(func() {
+		secrets.UnwatchValues(keyA)
+		secrets.UnwatchValues(keyB)
+		secrets.ForgetValues([]secrets.Labeled{valueA, valueB})
+	})
+	secrets.WatchValuesChecked(keyA, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueA}, nil })
+	secrets.WatchValuesChecked(keyB, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueB}, nil })
+	policyA := secrets.NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	policyB := secrets.NewPolicy(false, false, nil)
+	policyB.AddHostSecretPaths(dirB)
+
+	raw, _ := json.Marshal(map[string]any{"message": provider.Message{Role: provider.RoleAssistant, Content: valueA.Value + " " + valueB.Value}})
+	event := Event{Kind: "message/complete", Payload: raw}
+	gotA := string(maskSessionEventForContext(secrets.WithPolicy(context.Background(), policyA), event))
+	if strings.Contains(gotA, valueA.Value) || !strings.Contains(gotA, valueB.Value) {
+		t.Fatalf("policy A session event = %s", gotA)
+	}
+	gotB := string(maskSessionEventForContext(secrets.WithPolicy(context.Background(), policyB), event))
+	if strings.Contains(gotB, valueB.Value) || !strings.Contains(gotB, valueA.Value) {
+		t.Fatalf("policy B session event = %s", gotB)
+	}
+	legacy := string(maskSessionEvent(event))
+	if strings.Contains(legacy, valueA.Value) || strings.Contains(legacy, valueB.Value) {
+		t.Fatalf("legacy session event = %s", legacy)
 	}
 }
 

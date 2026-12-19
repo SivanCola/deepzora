@@ -342,6 +342,7 @@ func (q *Query) readHistoryWindowPage(ctx context.Context, db *sql.DB, filesyste
 	encodedBytes := 0
 	storageGeneration := q.storageGeneration(ref.SessionID)
 	scanned := 0
+	mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	for rows.Next() {
 		var message PersistentMessage
 		var inline []byte
@@ -354,8 +355,8 @@ func (q *Query) readHistoryWindowPage(ctx context.Context, db *sql.DB, filesyste
 		if len(page.Messages) == limit {
 			break
 		}
-		message.Preview = secrets.Masker().String(message.Preview)
-		message.Inline = secrets.Masker().JSONStrings(append(json.RawMessage(nil), inline...))
+		message.Preview = mask.String(message.Preview)
+		message.Inline = mask.JSONStrings(append(json.RawMessage(nil), inline...))
 		if digest != "" {
 			contentRef := sessioncontent.Ref{Digest: digest, Bytes: contentBytes, IndexDigest: indexDigest, IntegrityBlock: sessioncontent.IntegrityBlockBytes, MediaType: "application/json"}
 			contentRef, err = projectHistoryContent(ctx, filepath.Join(filesystem.Root, ref.SessionID), contentRef)

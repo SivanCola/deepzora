@@ -75,8 +75,11 @@ type Spec struct {
 	// (normally a per-instance secrets policy snapshot). Nil uses the
 	// process-global environment. It is host-only and excluded from fingerprints.
 	BaseEnv []string
-	URL     string
-	Headers map[string]string
+	// SecretPolicy scopes stderr masking for this stdio server. Nil keeps the
+	// legacy process-wide masker. It is host-only and excluded from fingerprints.
+	SecretPolicy *secrets.Policy
+	URL          string
+	Headers      map[string]string
 	// DefaultStartupTimeout is the background initialize + tools/list safety cap
 	// for this server. Zero keeps Deepzora's built-in default.
 	DefaultStartupTimeout time.Duration

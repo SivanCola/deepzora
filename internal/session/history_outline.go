@@ -103,12 +103,12 @@ func (q *Query) ReadHistoryOutline(ctx context.Context, ref SessionRef, req Hist
 		return page, err
 	}
 	defer rows.Close()
+	mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	for rows.Next() {
 		var entry HistoryOutlineEntry
 		if err := rows.Scan(&entry.MessageID, &entry.Turn, &entry.Position, &entry.Prompt, &entry.Answer); err != nil {
 			return page, err
 		}
-		mask := secrets.Masker()
 		entry.Prompt = textutil.ClipGraphemes(strings.Join(strings.Fields(mask.String(entry.Prompt)), " "), 50, "…")
 		entry.Answer = textutil.ClipGraphemes(strings.Join(strings.Fields(mask.String(entry.Answer)), " "), 120, "…")
 		page.Entries = append(page.Entries, entry)

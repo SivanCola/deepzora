@@ -116,6 +116,10 @@ type ClientOptions struct {
 	// connection fails and the process is killed. Zero uses 10s. Without it a
 	// wedged reader would hang intercepts, provider/UI calls, and shutdown.
 	WriteStallBound time.Duration
+	// SecretPolicy scopes outbound masking for this sidecar connection. Nil
+	// falls back to the policy attached to the StartClient context, then the
+	// legacy process-wide masker.
+	SecretPolicy *secrets.Policy
 }
 
 func (o *ClientOptions) validate() error {
@@ -181,7 +185,10 @@ func StartClient(ctx context.Context, opts ClientOptions) (*Client, error) {
 	if err := opts.validate(); err != nil {
 		return nil, err
 	}
-	p, err := startProcess(opts.Package, opts.Installed)
+	if opts.SecretPolicy == nil {
+		opts.SecretPolicy = secrets.PolicyFromContext(ctx)
+	}
+	p, err := startProcess(opts.Package, opts.Installed, opts.SecretPolicy)
 	if err != nil {
 		return nil, err
 	}
@@ -243,7 +250,9 @@ func newClient(p *process, opts ClientOptions) *Client {
 		serveExited:      make(chan struct{}),
 	}
 	c.conn = rpcwire.NewConn(p.stdout, p.stdin, rpcwire.Options{
-		ProjectOutbound:        func(raw json.RawMessage) json.RawMessage { return secrets.Masker().JSONStrings(raw) },
+		ProjectOutbound: func(raw json.RawMessage) json.RawMessage {
+			return secrets.MaskerFor(opts.SecretPolicy).JSONStrings(raw)
+		},
 		Name:                   "extension:" + p.pluginID,
 		MaxInboundBytes:        protocol.FrameBytes,
 		MaxOutboundBytes:       protocol.FrameBytes,

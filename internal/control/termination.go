@@ -278,6 +278,7 @@ func (c *Controller) replaceSessionAfterCancelFromScoped(before, after []provide
 // appendTerminationLocked runs under snapshotMu -> commitMu. The runtime gate
 // revalidates ownership and turn identity at acceptance, after preparation.
 func (c *Controller) appendTerminationLocked(ctx context.Context, e event.Event, store *session.Session, terminal []session.Event) error {
+	ctx = c.secretContext(ctx)
 	if c.turnEvents.finalizedTurn == e.TurnID {
 		_, err := store.Flush(ctx)
 		if err != nil {

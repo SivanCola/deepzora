@@ -3,16 +3,24 @@ package control
 import (
 	"context"
 
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/session"
 )
+
+// secretContext attaches this controller's instance secret policy for session
+// event masking. A nil context falls back to Background, never panics.
+func (c *Controller) secretContext(ctx context.Context) context.Context {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return secrets.WithPolicy(ctx, c.secretPolicy)
+}
 
 func (c *Controller) appendSessionBatch(ctx context.Context, store *session.Session, batch session.Batch) (session.Commit, error) {
 	if store == nil {
 		return session.Commit{}, session.ErrSessionNotRunning
 	}
-	if ctx == nil {
-		ctx = context.Background()
-	}
+	ctx = c.secretContext(ctx)
 	if err := ctx.Err(); err != nil {
 		return session.Commit{}, err
 	}

@@ -290,7 +290,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			releaseCredentials()
 		}
 	}()
-	_ = secrets.Masker()
+	_ = secrets.MaskerFor(secretPolicy)
 	ctx, opts, owner, fileWriteReceipt := bindRuntimeOwner(ctx, opts)
 	stderr := opts.Stderr
 	if stderr == nil {
@@ -556,7 +556,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			sink.Emit(event.Event{Kind: event.Notice, Text: "Selected model is missing its API key.", Detail: fmt.Sprintf("model %q is selected but its API key %s is not set — requests will fail until you set it", modelName, entry.APIKeyEnv)})
 		}
 	}
-	backgroundScope, err := acquireBackgroundScope(opts.BackgroundScope, root, sink, cfg.BackgroundJobStalledWarningSeconds())
+	backgroundScope, err := acquireBackgroundScope(opts.BackgroundScope, root, sink, cfg.BackgroundJobStalledWarningSeconds(), secretPolicy)
 	if err != nil {
 		return nil, err
 	}
@@ -833,6 +833,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		PackageOwners:         pluginPackageOwners(cfg),
 		OAuthHTTPClient:       balanceClient,
 		BaseEnv:               secretPolicy.ProcessEnv(),
+		SecretPolicy:          secretPolicy,
 	}
 	activationStore := config.NewMCPActivationStore(opts.homeDir())
 	autoStartEntries := cfg.EnabledPlugins(root, activationStore)
@@ -873,9 +874,11 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		baseEnv := secretPolicy.ProcessEnv()
 		for i := range configSpecs {
 			configSpecs[i].BaseEnv = baseEnv
+			configSpecs[i].SecretPolicy = secretPolicy
 		}
 		for i := range extraSpecs {
 			extraSpecs[i].BaseEnv = baseEnv
+			extraSpecs[i].SecretPolicy = secretPolicy
 		}
 	}
 	if opts.Stderr != nil {
@@ -2511,6 +2514,9 @@ func pluginSpecFromEntryWithOptions(e config.PluginEntry, workspaceRoot string, 
 	}, workspaceRoot)
 	if opts.BaseEnv != nil {
 		spec.BaseEnv = append([]string(nil), opts.BaseEnv...)
+	}
+	if opts.SecretPolicy != nil {
+		spec.SecretPolicy = opts.SecretPolicy
 	}
 	if e.Source.ProjectScoped() && strings.TrimSpace(spec.Dir) == "" {
 		spec.Dir = workspaceRoot

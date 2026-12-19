@@ -2,9 +2,9 @@ package teamroster
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/secrets"
 	"encoding/json"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"path/filepath"
 	"regexp"
 	"time"
@@ -129,7 +129,7 @@ func (s Store) AppendLine(ctx context.Context, group string, l GroupLine) (Group
 // AppendLineOnce adds l unless its request ID already exists, reporting
 // whether this call created the stored line. A conflicting digest is rejected.
 func (s Store) AppendLineOnce(ctx context.Context, group string, l GroupLine) (GroupLine, bool, error) {
-	l.Text = secrets.Masker().String(l.Text)
+	l.Text = secrets.MaskerFor(secrets.PolicyFromContext(ctx)).String(l.Text)
 	if err := l.check(); err != nil {
 		return GroupLine{}, false, err
 	}

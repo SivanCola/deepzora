@@ -2,14 +2,23 @@ package session
 
 import (
 	"bytes"
-	"github.com/SivanCola/deepzora/internal/provider"
-	"github.com/SivanCola/deepzora/internal/secrets"
+	"context"
 	"encoding/json"
 	"strings"
+
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func maskSessionEvent(event Event) json.RawMessage {
-	mask := secrets.Masker()
+	return maskSessionEventWithMask(event, secrets.Masker())
+}
+
+func maskSessionEventForContext(ctx context.Context, event Event) json.RawMessage {
+	return maskSessionEventWithMask(event, secrets.MaskerFor(secrets.PolicyFromContext(ctx)))
+}
+
+func maskSessionEventWithMask(event Event, mask *secrets.Mask) json.RawMessage {
 	if mask == nil {
 		return event.Payload
 	}
@@ -23,7 +32,7 @@ func maskSessionEvent(event Event) json.RawMessage {
 	if json.Unmarshal(event.Payload, &payload) != nil {
 		return projected
 	}
-	messages := provider.MaskMessages([]provider.Message{payload.Message}, provider.SignedProjection{})
+	messages := provider.MaskMessagesWithMask([]provider.Message{payload.Message}, provider.SignedProjection{}, mask)
 	if payload.Message.SecretReplayInvalidated || !messages[0].SecretReplayInvalidated {
 		return projected
 	}

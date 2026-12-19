@@ -144,6 +144,7 @@ func (c *Controller) agentPresetAdoptionEvents(projection session.Projection) ([
 }
 
 func (c *Controller) prepareAgentPresetPublication(ctx context.Context, runtime *session.Runtime, projection session.Projection, prepared *agent.Session) (*session.PreparedBatch, error) {
+	ctx = c.secretContext(ctx)
 	events, model, err := c.agentPresetAdoptionEvents(projection)
 	if err != nil || len(events) == 0 {
 		return nil, err

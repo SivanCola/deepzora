@@ -4,9 +4,9 @@ import (
 	"context"
 	"crypto/sha256"
 	"database/sql"
-	"github.com/SivanCola/deepzora/internal/secrets"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"os"
 	"path/filepath"
 	"strings"
@@ -125,6 +125,7 @@ func (q *Query) SearchHistory(ctx context.Context, ref SessionRef, textQuery, cu
 	}
 	defer rows.Close()
 	page := SearchHistoryPage{Hits: []SearchHistoryHit{}, SnapshotSequence: snapshot, CoverageSequence: metadata.durableSequence, Status: "ready"}
+	mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	for rows.Next() {
 		var hit SearchHistoryHit
 		if err := rows.Scan(&hit.MessageID, &hit.Position, &hit.Role, &hit.Preview, &hit.EventSequence); err != nil {
@@ -134,7 +135,7 @@ func (q *Query) SearchHistory(ctx context.Context, ref SessionRef, textQuery, cu
 			page.HasMore = true
 			break
 		}
-		hit.Preview = secrets.Masker().String(hit.Preview)
+		hit.Preview = mask.String(hit.Preview)
 		page.Hits = append(page.Hits, hit)
 	}
 	if err := rows.Err(); err != nil {

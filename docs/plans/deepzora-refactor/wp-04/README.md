@@ -788,6 +788,19 @@
 - 新增 `TestSecretSinkPolicyScopesEventMasking`：策略 A/B 分别只脱敏自身来源值并保留对方值，nil 策略仍全局脱敏；`go test ./internal/secrets ./internal/provider/... ./internal/event ./engine ./internal/boot -count=1` 全部通过。
 - 仍存在：会话投影/宿主投影等其他 `secrets.Masker()` 调用点与无归属 `RememberValues` 值尚未全部策略化。
 
+## 事件审计、流式输出与会话/后台/扩展投影策略化（2026-12-20）
+
+- `secrets.Stream` 新增 `NewStreamForPolicy(out, policy)`（旧 `NewStream` 委托 nil）；`SecretSink` 的增量 delta 流改用实例策略，避免流缓冲仍按全局 `Masker()` 切割/脱敏。
+- `event.SecretSink` 的审计投影（`RuntimeStateChanged`、`Record*Audit`、`RecordWorkspaceMutation`、`RecordRunBudget`、`RecordSubagentLifecycle`）改用 `ProjectWithMask(..., MaskerFor(s.policy))`；新增 `TestSecretSinkAuditProjectionUsesInstancePolicy` 并扩展 `TestSecretSinkPolicyScopesEventMasking` 覆盖增量流。
+- `internal/agent`：`executeOne`、`boundProviderVisibleResult` 与 `resolvedSkipOutcome` 使用 `secrets.PolicyFromContext(ctx)` 的 mask 快照；保留无 ctx 的 legacy 包装。新增 `TestToolResultMaskingUsesInstanceSecretPolicy`。
+- `internal/jobs`：`Manager` 新增 `WithSecretPolicy`/`SetSecretPolicy`，作业上下文携带实例策略，流式输出与结果脱敏改用 `NewStreamForPolicy`/`MaskerFor`；`boot.acquireBackgroundScope` 传入实例策略。新增 `TestJobOutputMaskingUsesInstanceSecretPolicy`。
+- `internal/session`：`maskSessionEventForContext`/`maskSessionEventWithMask`、`PrepareBatchContext`、`StreamExportCommits`、`projectHistoryContent`、历史窗口/大纲/搜索预览均按上下文策略脱敏；`provider.MaskMessagesWithMask` 处理提交消息。新增 `TestSessionEventMaskingUsesInstanceSecretPolicy`。
+- `internal/control`：新增 `Controller.secretContext`，用于 `appendSessionBatch`、`replaceSessionModelContext`、`appendTerminationLocked`、`seedRuntimeSession`、`prepareAgentPresetPublication`、fork 标题、Goal 状态写入与 `TranscriptFollow`，确保实例策略进入会话持久化/读取脱敏。
+- `internal/extension/sidecar`：`ClientOptions.SecretPolicy`（未设置时读取 `StartClient` 上下文策略），`newClient` 出站 `ProjectOutbound` 与子进程 `stderrMask` 使用实例策略；新增 `TestNewClientOutboundProjectionUsesSecretPolicy`。
+- `internal/plugin`/`internal/boot`：`plugin.Spec.SecretPolicy` 与 `PluginSpecOptions.SecretPolicy` 传播到 stdio MCP，`stderrMask` 改用实例策略；扩展 `TestPluginSpecsCarryBaseEnv`/`TestControllerMCPSpecCarriesBaseEnv`，新增 `TestStdioTransportStderrMaskingUsesSpecSecretPolicy`。
+- `internal/teamroster` 群日志与 `internal/boot` 启动预热改用上下文/`MaskerFor`；`go test ./internal/event ./internal/jobs ./internal/extension/sidecar ./internal/plugin ./internal/teamroster ./engine -count=1`、`internal/agent`/`internal/session` 新增测试、`internal/control -run Transcript` 与 `internal/boot` 定向测试通过。
+- 仍存在：桌面宿主自身的全局 `secrets.Masker()` 调用（team/web/hostrpc/botchannels 等）与无归属 `RememberValues` 值仍共享，尚未按宿主实例策略化。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，尚未改为实例策略（failed source 阻塞判定已按实例策略过滤，见上）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

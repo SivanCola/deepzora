@@ -112,6 +112,80 @@ func TestSecretSinkPolicyScopesEventMasking(t *testing.T) {
 	if strings.Contains(legacy.Text, valueA.Value) || strings.Contains(legacy.Text, valueB.Value) {
 		t.Fatalf("legacy event masking = %q", legacy.Text)
 	}
+
+	// Delta streams must use the same policy snapshot as whole events.
+	streamRun := func(policy *secrets.Policy) string {
+		var received strings.Builder
+		sink := NewSecretSinkForPolicy(FuncSink(func(e Event) {
+			if e.Kind == Text {
+				received.WriteString(e.Text)
+			}
+		}), policy)
+		sink.Emit(Event{Kind: Text, MessageID: "m1", Text: "before " + valueA.Value[:8]})
+		sink.Emit(Event{Kind: Text, MessageID: "m1", Text: valueA.Value[8:] + " " + valueB.Value})
+		sink.Emit(Event{Kind: TurnDone})
+		return received.String()
+	}
+	streamA := streamRun(policyA)
+	if strings.Contains(streamA, valueA.Value) || !strings.Contains(streamA, valueB.Value) || !strings.Contains(streamA, "[secret:EVENT_A]") {
+		t.Fatalf("policy A stream masking = %q", streamA)
+	}
+	streamB := streamRun(policyB)
+	if strings.Contains(streamB, valueB.Value) || !strings.Contains(streamB, valueA.Value) || !strings.Contains(streamB, "[secret:EVENT_B]") {
+		t.Fatalf("policy B stream masking = %q", streamB)
+	}
+}
+
+type mutationCaptureSink struct {
+	FuncSink
+	mutation WorkspaceMutation
+}
+
+func (s *mutationCaptureSink) RecordWorkspaceMutation(m WorkspaceMutation) { s.mutation = m }
+
+func TestSecretSinkAuditProjectionUsesInstancePolicy(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "audit-a", "bot-channels")
+	dirB := filepath.Join(root, "audit-b", "team")
+	for _, p := range []string{dirA, dirB} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	keyB := "team:" + dirB
+	valueA := secrets.Labeled{Label: "AUDIT_A", Value: "audit-a-private-value-0001"}
+	valueB := secrets.Labeled{Label: "AUDIT_B", Value: "audit-b-private-value-0002"}
+	t.Cleanup(func() {
+		secrets.UnwatchValues(keyA)
+		secrets.UnwatchValues(keyB)
+		secrets.ForgetValues([]secrets.Labeled{valueA, valueB})
+	})
+	secrets.WatchValuesChecked(keyA, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueA}, nil })
+	secrets.WatchValuesChecked(keyB, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueB}, nil })
+	policyA := secrets.NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	policyB := secrets.NewPolicy(false, false, nil)
+	policyB.AddHostSecretPaths(dirB)
+
+	paths := []string{valueA.Value + "/file", valueB.Value + "/file"}
+	run := func(policy *secrets.Policy) WorkspaceMutation {
+		inner := &mutationCaptureSink{}
+		NewSecretSinkForPolicy(inner, policy).RecordWorkspaceMutation(WorkspaceMutation{ToolName: "write_file", Paths: paths})
+		return inner.mutation
+	}
+	gotA := run(policyA)
+	if len(gotA.Paths) != 2 || strings.Contains(gotA.Paths[0], valueA.Value) || !strings.Contains(gotA.Paths[1], valueB.Value) {
+		t.Fatalf("policy A audit projection = %v", gotA.Paths)
+	}
+	gotB := run(policyB)
+	if len(gotB.Paths) != 2 || !strings.Contains(gotB.Paths[0], valueA.Value) || strings.Contains(gotB.Paths[1], valueB.Value) {
+		t.Fatalf("policy B audit projection = %v", gotB.Paths)
+	}
+	legacy := run(nil)
+	if len(legacy.Paths) != 2 || strings.Contains(legacy.Paths[0], valueA.Value) || strings.Contains(legacy.Paths[1], valueB.Value) {
+		t.Fatalf("legacy audit projection = %v", legacy.Paths)
+	}
 }
 
 func TestMaskingPreservesHostEventKindAndDomainCounters(t *testing.T) {

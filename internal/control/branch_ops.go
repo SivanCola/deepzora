@@ -116,7 +116,7 @@ func (c *Controller) finishSessionFork(service *session.Service, child *session.
 		if marshalErr != nil {
 			return "", marshalErr
 		}
-		if _, appendErr := child.Session().AppendBatch(context.Background(), "fork-title:"+child.Ref().SessionID, []session.Event{{Kind: "session/title", Payload: payload}}); appendErr != nil {
+		if _, appendErr := child.Session().AppendBatch(c.secretContext(context.Background()), "fork-title:"+child.Ref().SessionID, []session.Event{{Kind: "session/title", Payload: payload}}); appendErr != nil {
 			return "", appendErr
 		}
 	}

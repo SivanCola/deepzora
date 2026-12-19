@@ -448,7 +448,7 @@ func (c *Controller) applyHostGoalMutationForRuntime(ctx context.Context, reason
 	}
 	execution := runtime.ExecutionSnapshot()
 	op := fmt.Sprintf("goal-control:%s:%d:%s", reason, execution.Session.EventSequence+1, snapshot.Epoch)
-	if _, err := runtime.Session().Append(context.Background(), session.Batch{OperationID: op, TurnID: execution.Session.Projection.TurnID,
+	if _, err := runtime.Session().Append(c.secretContext(context.Background()), session.Batch{OperationID: op, TurnID: execution.Session.Projection.TurnID,
 		Events: []session.Event{{Kind: "goal/state", Payload: payload}}}); err != nil {
 		return nil, err
 	}
