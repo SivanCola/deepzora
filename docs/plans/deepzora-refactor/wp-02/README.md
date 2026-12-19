@@ -77,7 +77,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 
 ```sh
 cd /Users/work/Desktop/deepzora/desktop-rust
-cargo test -p deepzora-ui-probe
+cargo test -p deepzora-ui-probe   # 或 make verify-wp02-probe
 cargo run -p deepzora-ui-probe -- --snap ../docs/plans/deepzora-refactor/wp-02/native-first-screen.png
 # WASM 需 Python 3.11+ 与 wasm-bindgen 0.2.129：
 # PATH=<python3.11+ bin>:$PATH <rune 源码>/scripts/web-build.sh deepzora-ui-probe --dev --out target/wp-02-web

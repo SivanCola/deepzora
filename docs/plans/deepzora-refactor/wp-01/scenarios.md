@@ -47,8 +47,8 @@
 ## S5–S7 的现有部分覆盖（尚未录制为完整场景）
 
 - **S5 团队密钥**：`internal/config/team_secret_slots_test.go`、`team_secret_vault_test.go` 覆盖受保护槽读写与解锁续期，`internal/team/secrets_test.go`/`secret_masking_test.go` 覆盖授权重载与脱敏；`scripts/verify-wp12-migration.py` 验证 `.env` 0600 与迁移后权限保留。WP-12 迁移 CLI 演练已校验 `team/secrets.enc` 密文字节与 0600 权限原样复制；尚未录制真实临时团队加密密钥落盘→升级→解密→日志/导出不泄露的完整场景。
-- **S6 已配置机器人**：`internal/modules` 的 legacy upgrade 测试覆盖 `bot-channels/connections.json` 识别且 `bots` 依赖 `team`；`desktop` Bot 密钥边界测试覆盖不落明文、脱敏与轮换；`scripts/verify-wp12-migration.py` plan 识别 `botChannels`。尚未录制真实渠道配置只在原请求方回复的端到端场景。
-- **S7 定时任务**：`internal/modules` legacy upgrade 覆盖 `heartbeat-tasks.json` 识别；`desktop/heartbeat_test.go`、`heartbeat_persistence_test.go` 覆盖调度恢复、跨引擎租约与运行历史；`scripts/verify-wp12-migration.py` plan 识别 `heartbeatTasks`。尚未录制普通任务与团队任务重启后不重复投递的完整场景。
+- **S6 已配置机器人**：`internal/modules` 的 legacy upgrade 测试覆盖 `bot-channels/connections.json` 识别且 `bots` 依赖 `team`；`desktop` Bot 密钥边界测试覆盖不落明文、脱敏与轮换；`scripts/verify-wp12-migration.py` plan 识别 `botChannels`。WP-12 迁移 CLI 演练已校验 `bot-channels/connections.json` 字节与 0600 权限原样复制；尚未录制真实渠道配置只在原请求方回复的端到端场景。
+- **S7 定时任务**：`internal/modules` legacy upgrade 覆盖 `heartbeat-tasks.json` 识别；`desktop/heartbeat_test.go`、`heartbeat_persistence_test.go` 覆盖调度恢复、跨引擎租约与运行历史；`scripts/verify-wp12-migration.py` plan 识别 `heartbeatTasks`。WP-12 迁移 CLI 演练已校验 `heartbeat-tasks.json` 字节与 0644 权限原样复制；尚未录制普通任务与团队任务重启后不重复投递的完整场景。
 
 ## 录制顺序建议
 
