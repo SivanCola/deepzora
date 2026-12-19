@@ -704,6 +704,12 @@
 - 新增 `TestCollectExplicitHomeRejectsTildeInstructionImports`，验证显式 home 诊断返回 `instruction.import_outside_source` 且未导入宿主 `secret.md`。
 - 验证：`go test ./internal/capdiag -run 'TestCollectExplicitHomeRejectsTildeInstructionImports|TestCollectExplicit|TestCollect' -count=1` 通过（0.695s）；`go test ./internal/capdiag -count=1` 通过（0.429s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.838s）。
 
+## 已完成：显式 home 的 MCP 配置来源路径隔离（2026-12-19）
+
+- `config` 新增 `MCPConfigPathForEntryAt(root, deepzoraHome, entry)`：显式 Deepzora home 下 `user_config` 与默认回退来源均解析到 `<deepzoraHome>/config.toml`，不遍历全局 `userConfigCandidatePaths()`、不调用 `UserConfigPath()`；旧 `MCPConfigPathForEntry` 委托该函数保持原行为。
+- `capdiag.collectMCP` 使用新函数传入 `deepzoraHome`；扩展 `TestCollectExplicitDeepzoraHomeScopesConfigLoading` 断言显式 home MCP 来源路径不含宿主全局 home。
+- 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfigLoading' -count=1` 通过（0.581s）；`go test ./internal/config -run 'TestMCPConfig|TestConfig' -count=1` 通过（0.455s）；`go test ./internal/config ./internal/capdiag -count=1` 通过（15.121s / 0.703s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.810s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

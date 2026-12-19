@@ -458,6 +458,9 @@ func TestCollectExplicitDeepzoraHomeScopesConfigLoading(t *testing.T) {
 			t.Fatalf("explicit-home diagnostics read global config server: %+v", server)
 		case "instance-sentinel":
 			found = true
+			if strings.Contains(server.SourcePath, globalHome) {
+				t.Fatalf("explicit-home diagnostics leaked global source path: %+v", server)
+			}
 		}
 	}
 	if !found {

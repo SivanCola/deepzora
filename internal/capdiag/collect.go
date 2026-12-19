@@ -503,7 +503,7 @@ func collectMCP(cfg *config.Config, root, home, deepzoraHome string, disp func(s
 			if info.Source == "" {
 				info.Source = guessMCPSource(root, p.Name)
 			}
-			if sourcePath := config.MCPConfigPathForEntry(root, p); strings.TrimSpace(sourcePath) != "" {
+			if sourcePath := config.MCPConfigPathForEntryAt(root, deepzoraHome, p); strings.TrimSpace(sourcePath) != "" {
 				info.SourcePath = disp(sourcePath)
 			}
 		}

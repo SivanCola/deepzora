@@ -1552,6 +1552,21 @@ go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
 # ok github.com/SivanCola/deepzora/desktop 0.838s
 ```
 
+## 后续修复：显式 home 的 MCP 配置来源路径隔离
+
+`capdiag.collectMCP` 调用 `MCPConfigPathForEntry` 时，`MCPSourceUserConfig` 条目会遍历进程全局 `userConfigCandidatePaths()` 并回退 `UserConfigPath()`，显式 home 诊断仍探测宿主全局配置路径。现新增 `MCPConfigPathForEntryAt(root, deepzoraHome, entry)`，显式 home 下直接返回 `<deepzoraHome>/config.toml`；`capdiag` 传入 `deepzoraHome`，并扩展 `TestCollectExplicitDeepzoraHomeScopesConfigLoading` 断言来源路径不泄漏全局 home。
+
+```sh
+go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfigLoading' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.581s
+go test ./internal/config -run 'TestMCPConfig|TestConfig' -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.455s
+go test ./internal/config ./internal/capdiag -count=1
+# ok config 15.121s / capdiag 0.703s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 0.810s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

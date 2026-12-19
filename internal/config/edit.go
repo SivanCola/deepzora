@@ -959,7 +959,15 @@ func pluginTOMLSourcePathForRoot(root, name string) string {
 // instead of saving the merged Config back to whichever file happens to have
 // the highest priority.
 func MCPConfigPathForEntry(root string, entry PluginEntry) string {
+	return MCPConfigPathForEntryAt(root, "", entry)
+}
+
+// MCPConfigPathForEntryAt is MCPConfigPathForEntry with an explicit Deepzora
+// home for user-scoped provenance, so explicit-home diagnostics never resolve
+// the process-global user config path.
+func MCPConfigPathForEntryAt(root, deepzoraHome string, entry PluginEntry) string {
 	resolvedRoot := resolveRoot(root)
+	home := strings.TrimSpace(deepzoraHome)
 	projectTOML := "deepzora.toml"
 	projectMCPJSON := mcpJSONFile
 	if resolvedRoot != "." {
@@ -972,6 +980,9 @@ func MCPConfigPathForEntry(root string, entry PluginEntry) string {
 	case MCPSourceProjectMCPJSON:
 		return projectMCPJSON
 	case MCPSourceUserConfig:
+		if home != "" {
+			return filepath.Join(home, "config.toml")
+		}
 		for _, path := range userConfigCandidatePaths() {
 			cfg := LoadForEditWithoutCredentials(path)
 			if _, ok := pluginEntryByName(cfg.Plugins, entry.Name); ok {
@@ -987,6 +998,9 @@ func MCPConfigPathForEntry(root string, entry PluginEntry) string {
 	}
 	if _, found, err := LoadMCPJSONPlugin(projectMCPJSON, entry.Name); err == nil && found {
 		return projectMCPJSON
+	}
+	if home != "" {
+		return filepath.Join(home, "config.toml")
 	}
 	return UserConfigPath()
 }
