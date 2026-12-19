@@ -26,7 +26,7 @@
 
 ## 第一轮归属建议（全部为 proposed，未逐项核对）
 
-生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（当前 main 671 行，每行带 `rule_basis`、`test_reference_source` 与 `review_state=proposed`）。所有 `location` 均已在当前源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`。测试引用分三类自动映射：298 行为同源同名 `*_test.go`（`sibling-file`，其中 2026-12-20 补齐 16 条壳文件条目按 `name` 路径解析到的同名测试），217 行为同目录测试中对命令/条目符号的引用（`symbol-reference`），45 行为前端测试引用（`frontend-reference`：15 条前端事件/标记条目，30 条 Go 桌面命令在前端 `__tests__`/组件测试中以命令名被调用）；合计 560/671 有自动测试引用，其余 111 行（较基线 159 减少 48；主要为发布制品、CI 作业、Electron 壳文件及无符号引用的命令）标注“待补充（无同名或符号引用测试）”，仍需人工补测或签字。新增 3 个官方插件中心命令均已引用 `plugin_packages_app_test.go`，按现行规则归为 general/engine（与现有插件命令一致）。
+生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（当前 main 671 行，每行带 `rule_basis`、`test_reference_source` 与 `review_state=proposed`）。所有 `location` 均已在当前源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`。测试引用分三类自动映射：298 行为同源同名 `*_test.go`（`sibling-file`，其中 2026-12-20 补齐 16 条壳文件条目按 `name` 路径解析到的同名测试），217 行为同目录测试中对命令/条目符号的引用（`symbol-reference`），45 行为前端测试引用（`frontend-reference`：15 条前端事件/标记条目，29 条 Go 桌面命令与 1 条事件在前端 `__tests__`/组件测试中以名称被引用）；合计 560/671 有自动测试引用，其余 111 行（较基线 159 减少 48；主要为发布制品、CI 作业、Electron 壳文件及无符号引用的命令）标注“待补充（无同名或符号引用测试）”，仍需人工补测或签字。新增 3 个官方插件中心命令均已引用 `plugin_packages_app_test.go`，按现行规则归为 general/engine（与现有插件命令一致）。
 
 | proposed_scope | 全部条目 | 其中 command | proposed_target |
 | --- | ---: | ---: | --- |

@@ -145,7 +145,7 @@ assert.doesNotMatch(
 assert.match(desktopReadme, /npm i(?:nstall)? -g pnpm@10/);
 assert.match(readme, /go build -o deepzora \.\/cmd\/deepzora/);
 assert.match(desktopBuildScript, /go build [^\n]+-o "\$cli_out" \.\/cmd\/deepzora\)/);
-assert.match(desktopBuildScript, /cli_identity_ldflags="[^"]+-X deepzora\/internal\/cli\.cliDistribution=desktop /);
+assert.match(desktopBuildScript, /cli_identity_ldflags="[^"]+-X github\.com\/SivanCola\/deepzora\/internal\/cli\.cliDistribution=desktop /);
 assert.match(desktopReadme, /go build -o build\/bin\/deepzora-desktop-service \./);
 
 // The desktop build is the Electron packaging entrypoint: it must regenerate
