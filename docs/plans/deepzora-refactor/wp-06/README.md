@@ -49,6 +49,13 @@
 - 测试：`TestEngineAttachesApplicationLocalToolsThroughCapabilityProxy` 使用真实本地函数工具 `host_echo`，mock provider 经 `use_capability` 调用 `tool:host_echo`，验证执行 1 次、输出 `echo:sdk-tool-ping`，且 provider 请求中无 `host_echo`/直接 MCP 工具泄漏；`TestEngineExtraToolsHonorToolCeiling` 验证 `ToolCeiling` 排除后工具执行 0 次且无工具输出；`TestEngineRejectsInvalidExtraTools` 覆盖缺失名称、重名、保留 MCP 命名空间、capability 分隔符、非法字符、缺失 `Execute` 与非法 Schema 7 类拒绝；`TestEngineRejectsExtraToolNameConflictingWithBuiltin` 验证与 `read_file` 冲突时 `NewSession` 失败。
 - 验证：`go test ./engine -count=1 -v` 全部通过（9.257s，包含公共依赖门禁 `TestPublicDependenciesExcludeHostAndOptionalModules`）。
 
+## 仓库外示例扩展自检（2026-12-19）
+
+- `docs/plans/deepzora-refactor/wp-06/example/main.go` 的 `--self-test` 在原有文档助手审批写入流程后新增两个真实会话：
+  - `CALL_HOST_TOOL` 会话经 `use_capability` 调用公开 `Options.ExtraTools` 注册的本地 `host_echo`（`tool:host_echo`），断言事件工具输出包含 `external-host:outside` 且宿主函数恰好执行 1 次；
+  - `CALL_MCP_EXTENSION` 会话调用示例内本地 Streamable-HTTP MCP 服务 `docs-mcp` 的 `mcp-tool:docs-mcp/ping`，断言事件工具输出包含 `external-mcp-pong`；
+  - 自检 stdout 输出 `external host tool executed once through use_capability`、`external MCP server executed through use_capability` 与 `SELF-TEST PASS`，证明新增公开 API 可在仓库外独立模块中完成 `go mod tidy`、`go list -deps` 与真实运行。
+
 ## 未完成 / 限制
 
 - Windows 真实外部程序复核 SDK 不启动第二个宿主（监听辅助进程）尚未执行。

@@ -159,6 +159,43 @@ func runSelfTest() error {
 	}
 	server := httptest.NewServer(http.HandlerFunc(docsMockProvider))
 	defer server.Close()
+	mcpServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			ID     *json.RawMessage `json:"id"`
+			Method string           `json:"method"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, "bad request", http.StatusBadRequest)
+			return
+		}
+		if req.ID == nil {
+			w.WriteHeader(http.StatusAccepted)
+			return
+		}
+		var result any
+		switch req.Method {
+		case "initialize":
+			result = map[string]any{
+				"protocolVersion": "2026-07-28",
+				"serverInfo":      map[string]any{"name": "docs-mcp", "version": "1"},
+				"capabilities":    map[string]any{"tools": map[string]any{}},
+			}
+		case "tools/list":
+			result = map[string]any{"tools": []map[string]any{{
+				"name":        "ping",
+				"description": "external MCP extension probe",
+				"inputSchema": map[string]any{"type": "object"},
+			}}}
+		case "tools/call":
+			result = map[string]any{"content": []map[string]any{{"type": "text", "text": "external-mcp-pong"}}}
+		default:
+			result = map[string]any{}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"jsonrpc": "2.0", "id": *req.ID, "result": result})
+	}))
+	defer mcpServer.Close()
+	hostToolExecutions := 0
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	eng, err := engine.New(ctx, engine.Options{
@@ -172,6 +209,22 @@ func runSelfTest() error {
 		Providers: []engine.Provider{{
 			Name: "example", Kind: "openai", BaseURL: server.URL, Model: "mock-model", APIKey: "self-test-key",
 		}},
+		ExtraTools: []engine.Tool{{
+			Name:        "host_echo",
+			Description: "Echo text from the external embedding host.",
+			Schema:      json.RawMessage(`{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}`),
+			Execute: func(_ context.Context, args json.RawMessage) (string, error) {
+				hostToolExecutions++
+				var payload struct {
+					Text string `json:"text"`
+				}
+				if err := json.Unmarshal(args, &payload); err != nil {
+					return "", err
+				}
+				return "external-host:" + payload.Text, nil
+			},
+		}},
+		MCPServers: []engine.MCPServer{{Name: "docs-mcp", URL: mcpServer.URL}},
 	})
 	if err != nil {
 		return err
@@ -223,6 +276,76 @@ func runSelfTest() error {
 				return err
 			}
 			fmt.Println("docs assistant wrote summary.md after approval")
+			return runExtensionSelfTest(ctx, eng, &hostToolExecutions)
+		}
+	}
+}
+
+func runExtensionSelfTest(ctx context.Context, eng *engine.Engine, hostToolExecutions *int) error {
+	session, err := eng.NewSession(ctx, engine.SessionOptions{ID: "extension-self-test"})
+	if err != nil {
+		return err
+	}
+	events, unsubscribe := session.Subscribe(128)
+	defer unsubscribe()
+	task, err := session.Submit(ctx, "CALL_HOST_TOOL outside the repository")
+	if err != nil {
+		return err
+	}
+	sawHostTool := false
+	for {
+		select {
+		case ev := <-events:
+			if ev.Kind == engine.EventToolResult && ev.Tool != nil && strings.Contains(ev.Tool.Output, "external-host:outside") {
+				sawHostTool = true
+			}
+		case <-task.Done():
+			result, _ := task.Result()
+			if result.Status != engine.TaskCompleted {
+				return fmt.Errorf("host tool task status %s: %v", result.Status, result.Err)
+			}
+			if !sawHostTool || *hostToolExecutions != 1 {
+				return fmt.Errorf("host tool result missing or executed %d times", *hostToolExecutions)
+			}
+			if err := session.Close(ctx); err != nil {
+				return err
+			}
+			fmt.Println("external host tool executed once through use_capability")
+			return runMCPSelfTest(ctx, eng)
+		}
+	}
+}
+
+func runMCPSelfTest(ctx context.Context, eng *engine.Engine) error {
+	session, err := eng.NewSession(ctx, engine.SessionOptions{ID: "mcp-self-test"})
+	if err != nil {
+		return err
+	}
+	events, unsubscribe := session.Subscribe(128)
+	defer unsubscribe()
+	task, err := session.Submit(ctx, "CALL_MCP_EXTENSION outside the repository")
+	if err != nil {
+		return err
+	}
+	sawMCP := false
+	for {
+		select {
+		case ev := <-events:
+			if ev.Kind == engine.EventToolResult && ev.Tool != nil && strings.Contains(ev.Tool.Output, "external-mcp-pong") {
+				sawMCP = true
+			}
+		case <-task.Done():
+			result, _ := task.Result()
+			if result.Status != engine.TaskCompleted {
+				return fmt.Errorf("mcp task status %s: %v", result.Status, result.Err)
+			}
+			if !sawMCP {
+				return errors.New("MCP extension result missing from events")
+			}
+			if err := session.Close(ctx); err != nil {
+				return err
+			}
+			fmt.Println("external MCP server executed through use_capability")
 			return nil
 		}
 	}
@@ -286,7 +409,28 @@ func docsMockProvider(w http.ResponseWriter, r *http.Request) {
 		send(string(chunk))
 		send("[DONE]")
 	}
-	_ = lastUser
+	if strings.Contains(lastUser, "CALL_HOST_TOOL") {
+		if toolResults == 0 {
+			args, _ := json.Marshal(map[string]any{
+				"action": "call", "capability_id": "tool:host_echo", "arguments": map[string]any{"text": "outside"},
+			})
+			sendTool("use_capability", string(args))
+			return
+		}
+		sendText("Host tool completed.")
+		return
+	}
+	if strings.Contains(lastUser, "CALL_MCP_EXTENSION") {
+		if toolResults == 0 {
+			args, _ := json.Marshal(map[string]any{
+				"action": "call", "capability_id": "mcp-tool:docs-mcp/ping", "arguments": map[string]any{},
+			})
+			sendTool("use_capability", string(args))
+			return
+		}
+		sendText("MCP extension completed.")
+		return
+	}
 	switch toolResults {
 	case 0:
 		sendTool("read_file", `{"path":"docs/a.md"}`)
