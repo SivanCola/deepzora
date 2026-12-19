@@ -327,6 +327,12 @@
 - 新增 `TestProbeHomeUsesInjectedEnvironmentLookup`：验证旧格式把宿主 home 缩写为 `~`，实例空查找不脱敏也不把 `~` 展开为宿主路径，注入 home 后按注入值展开/脱敏。
 - 验证：`go test ./internal/environment -run TestProbeHomeUsesInjectedEnvironmentLookup -count=1 -v` 通过；`go test ./internal/environment -count=1` 通过（3.265s），`go test ./internal/boot ./engine -count=1` 通过（128.257s / 16.591s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：环境探测内存缓存按实例 SnapshotDir 隔离（2026-12-19）
+
+- `environment.RunProbesWithOptions` 保留持久化快照指纹不变，但进程内探测缓存/in-flight 请求的键新增 `SnapshotDir` 前缀（`probeCacheKey`）。两个实例配置不同缓存目录时不再共享进程级探测结果；未配置 SnapshotDir 的旧调用保持原键。
+- 新增 `TestProbeMemoryCacheIsScopedToSnapshotDir`：实例 A 在 TTL 内命中自身内存缓存（工具更新后仍返回旧结果），实例 B 使用不同 SnapshotDir 会重新探测并观察到新版本，不共享 A 的缓存。
+- 验证：`go test ./internal/environment -run TestProbeMemoryCacheIsScopedToSnapshotDir -count=1 -v` 通过；`go test ./internal/environment -count=1` 通过（3.183s），`go test ./internal/boot ./engine -count=1` 通过（129.453s / 17.973s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -105,7 +105,8 @@ func RunProbesWithOverrides(ctx context.Context, commands []string, overrides ma
 }
 
 func RunProbesWithOptions(ctx context.Context, commands []string, opts ProbeOptions) []ProbeResult {
-	key := probeFingerprint(commands, opts)
+	fingerprint := probeFingerprint(commands, opts)
+	key := probeCacheKey(opts, fingerprint)
 	now := probeNow()
 	if results, ok := cachedProbeResults(key, now); ok {
 		return results
@@ -117,7 +118,7 @@ func RunProbesWithOptions(ctx context.Context, commands []string, opts ProbeOpti
 	// A fresh persisted snapshot substitutes for a live run entirely: rebuilds
 	// and app relaunches within the TTL render the exact bytes the sessions on
 	// this machine were recorded with, so the provider prefix cache survives.
-	snapshot, hasSnapshot := loadProbeSnapshot(opts.SnapshotDir, key)
+	snapshot, hasSnapshot := loadProbeSnapshot(opts.SnapshotDir, fingerprint)
 	if hasSnapshot && now.Sub(snapshot.StoredAt) < probeSnapshotTTL {
 		finishProbe(key, snapshot.Results, now)
 		return cloneProbeResults(snapshot.Results)
@@ -129,9 +130,16 @@ func RunProbesWithOptions(ctx context.Context, commands []string, opts ProbeOpti
 		// a slow tool cannot rewrite the prompt prefix.
 		results = mergeProbeSnapshot(snapshot.Results, results)
 	}
-	saveProbeSnapshot(opts.SnapshotDir, key, results, now)
+	saveProbeSnapshot(opts.SnapshotDir, fingerprint, results, now)
 	finishProbe(key, results, probeNow())
 	return cloneProbeResults(results)
+}
+
+func probeCacheKey(opts ProbeOptions, fingerprint string) string {
+	if dir := strings.TrimSpace(opts.SnapshotDir); dir != "" {
+		return dir + "\x00" + fingerprint
+	}
+	return fingerprint
 }
 
 func runProbesUncached(ctx context.Context, commands []string, opts ProbeOptions) []ProbeResult {

@@ -749,6 +749,24 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 16.591s
 ```
 
+## 后续修复：环境探测内存缓存按实例 SnapshotDir 隔离
+
+`environment` 的进程级 `probeCache`/`probeInflightCalls` 键仅来自命令、覆盖项与禁止根，不同实例尽管各自有 `SnapshotDir` 仍会共享同一内存结果。现 `probeCacheKey` 在存在 `SnapshotDir` 时加入目录前缀用于内存缓存/in-flight，持久化快照仍使用原指纹，未配置目录的旧调用不变。
+
+`TestProbeMemoryCacheIsScopedToSnapshotDir`：实例 A 探测 `version one` 后工具改为 `version two`，A 在 TTL 内仍返回缓存值；不同 SnapshotDir 的实例 B 重新探测返回 `version two`。
+
+```sh
+go test ./internal/environment -run TestProbeMemoryCacheIsScopedToSnapshotDir -count=1 -v
+# ok github.com/SivanCola/deepzora/internal/environment 0.594s
+
+go test ./internal/environment -count=1
+# ok github.com/SivanCola/deepzora/internal/environment 3.183s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 129.453s
+# ok github.com/SivanCola/deepzora/engine 17.973s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
