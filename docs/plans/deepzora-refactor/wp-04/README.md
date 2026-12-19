@@ -585,6 +585,11 @@
 - 扩展 `TestNewInstancePathsBlankRootFailsClosed` 覆盖 `relative/instance`。
 - 验证：`go test ./internal/config -run 'TestNewInstancePathsBlankRootFailsClosed|TestPartialInstancePathsMissingWarnStateDirFailsClosed' -count=1` 通过（0.459s）；`go test ./internal/config ./internal/boot ./engine -count=1` 通过（18.459s / 129.770s / 18.679s）。
 
+## 已完成：RunShell 实例回退不使用全局 shell 缓存（2026-12-19）
+
+- `Controller.runShell` 在 `c.shell.Path == ""` 且控制器带实例路径时改用 `sandbox.ResolveShellWithEnv(..., c.secretPolicy.ProcessEnv)`，不再读取全局 shell inventory 缓存；legacy 控制器保持 `ResolveShell` 回退。
+- 验证：`go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv|TestRunShell_EmitsEvents' -count=1` 通过（0.782s）；`go test ./internal/control -count=1` 通过（189.288s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -1701,7 +1701,11 @@ func (c *Controller) runShell(command string, admission turnAdmission) {
 	c.runGuardedWithAdmission(func(ctx context.Context) error {
 		sh := c.shell
 		if sh.Path == "" {
-			sh = sandbox.ResolveShell("", "", nil)
+			if c.paths != nil {
+				sh = sandbox.ResolveShellWithEnv("", "", nil, c.secretPolicy.ProcessEnv)
+			} else {
+				sh = sandbox.ResolveShell("", "", nil)
+			}
 		}
 		argv, _ := sandbox.Command(sandbox.Spec{}, sh, command) // false = unsandboxed (user invoked)
 

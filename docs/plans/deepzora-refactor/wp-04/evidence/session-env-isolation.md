@@ -1290,6 +1290,17 @@ go test ./internal/config ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 18.679s
 ```
 
+## 后续修复：RunShell 实例回退不使用全局 shell 缓存
+
+`Controller.runShell` 在未持有预解析 shell 时此前无条件调用全局 `sandbox.ResolveShell`（读取进程级 inventory 缓存）。现实例控制器（`c.paths != nil`）改用 `ResolveShellWithEnv(..., c.secretPolicy.ProcessEnv)` 现场按实例策略环境解析；legacy 保持原回退。
+
+```sh
+go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv|TestRunShell_EmitsEvents' -count=1
+# ok github.com/SivanCola/deepzora/internal/control 0.782s
+go test ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/control 189.288s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
