@@ -644,6 +644,13 @@
 - 新增 `TestWindowsWSLClassificationUsesInjectedEnvironment`：注入 `SystemRoot` 时不把宿主 `SystemRoot` 下 `System32\bash.exe` 误判、能识别注入根下 WSL launcher 并继续排除 WindowsApps 别名。
 - 验证：`go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestWindowsWSLClassificationUsesInjectedEnvironment|TestShellLookPathUsesInjectedPath' -count=1` 通过（0.515s）；`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/sandbox` 通过（仅编译，未在 Windows 运行）；`go test ./internal/sandbox ./internal/hook ./internal/tool/builtin ./internal/boot ./engine -count=1` 中 `hook`/`tool/builtin`/`boot`/`engine` 通过（1.572s / 16.035s / 127.101s / 17.276s），`sandbox` 全量仅既有 `TestSeatbeltCoversSubmoduleGitDirsByPattern` 本机 `mavis-trash` OSStatus -5000/-2700 环境失败。
 
+## 已完成：实例 install_source 无注入 home 时 `~` 路径失败关闭（2026-12-19）
+
+- `installSourceTool.resolvePath` 在实例未注入用户 home 时对 `~` / `~/...` / `~\...` 返回空路径，不再经 `filepath.Join("", ...)` 落到工作区相对目录。
+- `preparePluginSource` 对空解析路径返回 `ErrSourceUnreadable`；`resolveRegisteredSkillRoot` 跳过空路径。
+- 新增 `TestInstanceInstallTildePathWithoutHomeFailsClosed`：工作区存在同名诱饵文件时，实例请求 `~/secret.md` 不会解析到工作区或安装技能。
+- 验证：`go test ./internal/installsource -run 'TestInstanceInstallTildePathWithoutHomeFailsClosed|TestInstanceInstall|TestPartialInstanceInstall' -count=1` 通过（0.551s）；`go test ./internal/installsource -count=1` 通过（1.558s）；`go test ./internal/boot -run 'TestInstance|TestPartialInstance|TestPluginSpecs' -count=1` 通过（0.913s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -157,3 +157,29 @@ func TestInstanceInstallWritesGlobalMCPToInstanceConfig(t *testing.T) {
 		t.Fatalf("instance MCP install modified global config: %q", raw)
 	}
 }
+func TestInstanceInstallTildePathWithoutHomeFailsClosed(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	project := t.TempDir()
+	writeFile(t, filepath.Join(project, "secret.md"), "---\nname: secret\ndescription: Workspace decoy\n---\nbody")
+	instanceHome := t.TempDir()
+	tl := NewTool(Options{
+		ProjectRoot:      project,
+		Instance:         true,
+		DeepzoraHomeDir:  instanceHome,
+		GlobalConfigPath: filepath.Join(instanceHome, "config.toml"),
+	})
+	raw, _ := json.Marshal(map[string]any{"source": "~/secret.md", "kind": "skill", "apply": true})
+	out, err := tl.Execute(t.Context(), raw)
+	if err == nil {
+		var resp response
+		if unmarshalErr := json.Unmarshal([]byte(out), &resp); unmarshalErr != nil {
+			t.Fatalf("response JSON %q: %v", out, unmarshalErr)
+		}
+		if resp.OK {
+			t.Fatalf("tilde path without instance home resolved relative to workspace: %+v", resp)
+		}
+	}
+	if _, statErr := os.Stat(filepath.Join(instanceHome, "skills", "secret")); !os.IsNotExist(statErr) {
+		t.Fatalf("tilde source installed a workspace decoy: %v", statErr)
+	}
+}

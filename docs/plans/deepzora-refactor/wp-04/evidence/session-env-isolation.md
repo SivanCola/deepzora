@@ -1418,6 +1418,19 @@ go test ./internal/sandbox ./internal/hook ./internal/tool/builtin ./internal/bo
 # sandbox full suite: known local mavis-trash OSStatus -5000/-2700 failure in TestSeatbeltCoversSubmoduleGitDirsByPattern
 ```
 
+## 后续修复：实例 install_source 无注入 home 时 `~` 路径失败关闭
+
+`installSourceTool.resolvePath` 此前在 `t.home == ""` 时把 `~/secret.md` 经 `filepath.Join("", "secret.md")` 变成相对路径，随后按工作区根拼接，静默读取工作区同名文件。现实例无 home 时 `resolvePath` 返回空，`preparePluginSource` 报 `ErrSourceUnreadable`，已注册技能根跳过空路径；legacy/非实例仍按原 HomeDir 回退解析。新增 `TestInstanceInstallTildePathWithoutHomeFailsClosed` 验证工作区诱饵文件不会被解析或安装。
+
+```sh
+go test ./internal/installsource -run 'TestInstanceInstallTildePathWithoutHomeFailsClosed|TestInstanceInstall|TestPartialInstanceInstall' -count=1
+# ok github.com/SivanCola/deepzora/internal/installsource 0.551s
+go test ./internal/installsource -count=1
+# ok github.com/SivanCola/deepzora/internal/installsource 1.558s
+go test ./internal/boot -run 'TestInstance|TestPartialInstance|TestPluginSpecs' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.913s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

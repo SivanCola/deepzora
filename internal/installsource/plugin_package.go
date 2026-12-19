@@ -552,6 +552,9 @@ func (t *installSourceTool) preparePluginSource(ctx context.Context, source, mod
 		return root, commit, func() { _ = os.RemoveAll(tmp) }, nil
 	}
 	path := t.resolvePath(source)
+	if path == "" {
+		return "", "", func() {}, newErr(ErrSourceUnreadable, "source %q is not a readable local path, URL, or supported package name", source)
+	}
 	if mode == "link" {
 		return path, "", func() {}, nil
 	}

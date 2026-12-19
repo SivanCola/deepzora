@@ -562,6 +562,9 @@ func (t *installSourceTool) resolveRegisteredSkillRoot(name, scope, cfgPath stri
 	}
 	for _, rawPath := range cfg.Skills.Paths {
 		path := t.resolvePath(cfg.ExpandVars(rawPath))
+		if path == "" {
+			continue
+		}
 		cands, err := scanSkillRoot(path, false)
 		if err != nil {
 			continue
@@ -684,10 +687,21 @@ func commonActionScope(actions []action) string {
 
 func (t *installSourceTool) resolvePath(p string) string {
 	p = strings.TrimSpace(p)
+	if p == "" {
+		return ""
+	}
 	if strings.HasPrefix(p, "~/") || strings.HasPrefix(p, `~\`) {
-		p = filepath.Join(t.home, p[2:])
+		home := strings.TrimSpace(t.home)
+		if home == "" {
+			return ""
+		}
+		p = filepath.Join(home, p[2:])
 	} else if p == "~" {
-		p = t.home
+		home := strings.TrimSpace(t.home)
+		if home == "" {
+			return ""
+		}
+		p = home
 	}
 	if !filepath.IsAbs(p) {
 		p = filepath.Join(t.root, p)
