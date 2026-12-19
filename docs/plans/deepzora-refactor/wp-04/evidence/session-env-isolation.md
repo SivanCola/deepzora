@@ -1580,6 +1580,17 @@ go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
 # ok github.com/SivanCola/deepzora/desktop 0.822s
 ```
 
+## 后续修复：显式 home 配置加载不预读全局凭据路径
+
+`loadForRoot` 先前无条件执行 `credentialsPath := UserCredentialsPath()` 后再在显式 `userConfigPath` 分支覆盖，显式 home 配置加载仍提前解析宿主全局 home 路径。现改为分支赋值，显式 home 仅由配置目录构造 `.env` 路径，legacy 分支保持 `UserCredentialsPath()`。
+
+```sh
+go test ./internal/config -run 'TestConfig|TestMCPConfig' -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.577s
+go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfig' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.471s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

@@ -94,9 +94,11 @@ type loadForRootOptions struct {
 
 func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	root = resolveRoot(root)
-	credentialsPath := UserCredentialsPath()
+	credentialsPath := ""
 	if opts.userConfigPath != "" {
 		credentialsPath = filepath.Join(filepath.Dir(opts.userConfigPath), ".env")
+	} else {
+		credentialsPath = UserCredentialsPath()
 	}
 	expansionEnv := loadProjectDotEnvForExpansionExcept(root, credentialsPath)
 	if opts.loadCredentials {

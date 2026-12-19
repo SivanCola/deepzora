@@ -716,6 +716,11 @@
 - 新增 `TestCollectExplicitDeepzoraHomeScopesConfigExpansion`：宿主 env 哨兵不进入显式 home 诊断的技能根展开，显式 home `.env` 值生效。
 - 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfigExpansion|TestCollectExplicitDeepzoraHomeScopesConfigLoading' -count=1` 通过（0.577s）；`go test ./internal/config ./internal/capdiag -count=1` 通过（15.180s / 0.427s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.822s）。
 
+## 已完成：显式 home 配置加载不预读全局凭据路径（2026-12-19）
+
+- `config.loadForRoot` 在 `userConfigPath` 显式分支直接由配置所在目录构造 `.env` 路径，只在 legacy 分支调用 `UserCredentialsPath()`；`LoadForRootReadOnlyAt` 不再通过进程全局 `DEEPZORA_HOME` 解析路径。
+- 验证：`go test ./internal/config -run 'TestConfig|TestMCPConfig' -count=1` 通过（0.577s）；`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfig' -count=1` 通过（0.471s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
