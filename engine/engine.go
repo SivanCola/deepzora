@@ -111,6 +111,31 @@ type Options struct {
 	// (coding, browser, team, scheduler, bots). Coding is preinstalled; optional
 	// modules are not loaded by the SDK unless a host wires them.
 	DisabledModules []string
+	// MCPServers declares MCP servers supplied by the embedding application.
+	// Each Session connects them explicitly as host-session servers (the same
+	// path used by desktop hosts and ACP session/new), so their tools are
+	// reached through use_capability without changing the stable provider tool
+	// surface and without installing a desktop application.
+	MCPServers []MCPServer
+}
+
+// MCPServer declares one application-supplied MCP server for an Engine.
+// Type selects the transport: "http"/"streamable-http" or "sse" connect to
+// URL with optional static Headers; "stdio" (the default when URL is empty)
+// runs Command/Args/Env as a subprocess. An empty Type infers "http" when URL
+// is set and "stdio" otherwise. Supplied servers are explicit host actions and
+// therefore authorized for this engine's sessions.
+type MCPServer struct {
+	Name    string
+	Type    string
+	URL     string
+	Command string
+	Args    []string
+	Env     map[string]string
+	Headers map[string]string
+	// Dir optionally sets the stdio subprocess working directory. Empty keeps
+	// the plugin layer's default inherited directory.
+	Dir string
 }
 
 type engineConfig struct {
@@ -172,6 +197,11 @@ func New(ctx context.Context, opts Options) (*Engine, error) {
 	if err != nil {
 		return nil, fmt.Errorf("engine: data dir: %w", err)
 	}
+	servers, err := normalizeMCPServers(opts.MCPServers)
+	if err != nil {
+		return nil, err
+	}
+	opts.MCPServers = servers
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return nil, fmt.Errorf("engine: create data dir: %w", err)
 	}

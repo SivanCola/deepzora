@@ -13,6 +13,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/modules"
+	"github.com/SivanCola/deepzora/internal/plugin"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/session"
 )
@@ -99,6 +100,23 @@ func (e *Engine) buildSessionController(ctx context.Context, sink event.Sink, pr
 			s := modules.ResolveAt(e.paths.HomeDir, e.paths.MemoryDir, cfg)
 			return &s
 		},
+	}
+	if len(e.opts.MCPServers) > 0 {
+		extra := make([]plugin.Spec, 0, len(e.opts.MCPServers))
+		for _, server := range e.opts.MCPServers {
+			extra = append(extra, plugin.Spec{
+				Name:       server.Name,
+				Type:       server.Type,
+				URL:        server.URL,
+				Command:    server.Command,
+				Args:       append([]string(nil), server.Args...),
+				Env:        cloneServerMap(server.Env),
+				Headers:    cloneServerMap(server.Headers),
+				Dir:        server.Dir,
+				Authorized: true,
+			})
+		}
+		opts.ExtraPlugins = extra
 	}
 	if preset != "" {
 		opts.AgentPreset = preset

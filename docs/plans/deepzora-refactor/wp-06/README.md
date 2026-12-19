@@ -35,9 +35,16 @@
 - 仓库外验收：`python3 scripts/verify-engine-sdk-external.py --evidence docs/plans/deepzora-refactor/wp-06/evidence/sdk-external` 通过（commit `66b09b451`，模块 zip SHA-256 `db46f452…`，`go mod tidy` / `go list -deps` / `go run . --self-test` 均 exit 0，`SELF-TEST PASS`；deps 中仅出现 `engine`、`internal/boot`、`internal/control`，无 CLI/桌面/Web/可选模块；验证脚本已修复跳过仓库内嵌套 `go.mod/go.sum`）。
 - 证据目录：`evidence/sdk-external/`（命令日志、`deps.txt`、`go.mod` / `go.sum`、`evidence.json`）。
 
+## 公开 MCP 扩展装配（2026-12-19）
+
+- `engine.Options` 新增 `MCPServers []engine.MCPServer`：独立应用可在 `engine.New` 时声明 Streamable HTTP/SSE 或 stdio MCP 服务（`Name`、`Type`、`URL`、`Command`、`Args`、`Env`、`Headers`、`Dir`）。`normalizeMCPServers` 校验名称必填、重复名称、传输类型与必填字段；空 `Type` 在设置 URL 时推断为 `http`，否则为 `stdio`；参数与环境映射被复制，调用方后续修改不影响已创建实例。
+- 每个 `Session` 构建时将 `MCPServers` 映射到 `boot.Options.ExtraPlugins` 的 host-session 路径（与桌面宿主及 ACP `session/new` 相同，显式授权并绑定工作区），因此扩展工具只通过稳定的 `use_capability` 代理可达，不改变 provider 可见工具 schema，也无需安装桌面应用。
+- 测试：`engine/mcp_extension_test.go` 的 `TestEngineAttachesApplicationMCPServersThroughCapabilityProxy` 使用真实本地 Streamable-HTTP MCP 夹具（`ping` → `sdk-mcp-pong`），Engine 仅配置 `MCPServers`，mock provider 经 `use_capability` 调用 `mcp-tool:sdk-docs/ping`，验证工具结果输出 `sdk-mcp-pong` 且所有 provider 请求中无直接 `mcp__*` schema 泄漏；`TestEngineRejectsInvalidMCPServerOptions` 覆盖缺失名称、stdio 缺 `Command`、http 缺 `URL`、未知传输类型与重复名称 5 类拒绝。
+- 验证：`go test ./engine -count=1 -v` 全部通过（8.124s，含公共依赖门禁 `TestPublicDependenciesExcludeHostAndOptionalModules`）；仓库外模块验证 `python3 scripts/verify-engine-sdk-external.py` 通过（`go mod tidy`、`go list -deps`、`go run . --self-test` 均 exit 0，无禁止依赖）。
+
 ## 未完成 / 限制
 
 - Windows 真实外部程序复核 SDK 不启动第二个宿主（监听辅助进程）尚未执行。
 - 临时模块代理验证的是当前 HEAD 的 `v0.0.0` 快照，不代表已发布公开版本；发布后再用正式版本复跑。
-- SDK 已支持显式 `ConfigPath` 与自动 `DataDir/config.toml`，并以只读方式加载 `DataDir/.env` 作为凭据回退（不写进程环境）；进程环境只在未注入 `LookupEnv` 时使用。更多公开配置项（例如自定义模块/扩展装配）待后续补齐。
+- SDK 已支持显式 `ConfigPath` 与自动 `DataDir/config.toml`，并以只读方式加载 `DataDir/.env` 作为凭据回退（不写进程环境）；进程环境只在未注入 `LookupEnv` 时使用。公开 MCP 扩展装配已提供（`Options.MCPServers`）；自定义本地工具/扩展模块装配等其他公开配置项待后续补齐。
 - 其他未跑：全仓 `go test ./...` 与三平台打包。

@@ -160,6 +160,13 @@ func (m *mockProvider) serve(w http.ResponseWriter, r *http.Request) {
 		toolCall("read_file", string(args))
 	case strings.Contains(lastUser, "READ_DOCS"):
 		textResponse("Read the guide.")
+	case strings.Contains(lastUser, "CALL_SDK_MCP") && !hasToolResult:
+		args, _ := json.Marshal(map[string]any{
+			"action": "call", "capability_id": "mcp-tool:sdk-docs/ping", "arguments": map[string]any{},
+		})
+		toolCall("use_capability", string(args))
+	case strings.Contains(lastUser, "CALL_SDK_MCP"):
+		textResponse("SDK MCP call done.")
 	default:
 		textResponse("Hello from mock: " + lastUser)
 	}
