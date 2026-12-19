@@ -657,6 +657,12 @@
 - 新增 `TestCollectExplicitDeepzoraHomeScopesUserInstructions`：宿主全局 `DEEPZORA_HOME` 与实例 home 各有 `DEEPZORA.md` 时，报告只包含实例指令文档且路径不含全局哨兵 home。
 - 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesUserInstructions|TestMergeRuntimeHostHonorsServerFilter' -count=1` 通过（1.142s）；`go test ./internal/capdiag -count=1` 通过（0.550s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（1.096s）。
 
+## 已完成：能力诊断显式 home 限定命令发现（2026-12-19）
+
+- `capdiag.Collect` 在显式提供 `DeepzoraHomeDir` 时通过 `config.CommandRootsForRootWithPaths(root, &InstancePaths{HomeDir: home})` 发现命令根，只包含显式 home 的命令与插件包命令以及工作区约定目录；未显式提供时保持 `CommandDirsForRoot` 旧行为。
+- 新增 `TestCollectExplicitDeepzoraHomeScopesCommands`：宿主全局 `DEEPZORA_HOME/commands` 与宿主 `~/.claude/commands` 存在哨兵命令时，显式 home 诊断只报告显式 home 下命令。
+- 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesCommands|TestCollectExplicitDeepzoraHomeScopesUserInstructions|TestPluginPackageCommandsAreReported|TestCollect' -count=1` 通过（0.630s）；`go test ./internal/capdiag -count=1` 通过（0.401s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.790s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

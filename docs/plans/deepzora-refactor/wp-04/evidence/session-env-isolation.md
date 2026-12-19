@@ -1444,6 +1444,19 @@ go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
 # ok github.com/SivanCola/deepzora/desktop 1.096s
 ```
 
+## 后续修复：能力诊断显式 home 限定命令发现
+
+`capdiag.collectCommands` 此前固定调用全局 `config.CommandDirsForRoot`，显式 `DeepzoraHomeDir` 诊断仍会扫描宿主 home 约定命令目录与全局插件包命令。现显式 home 分支使用 `CommandRootsForRootWithPaths(root, &InstancePaths{HomeDir: instanceHome})`，只读该 home 的 commands/插件包与工作区约定目录；未显式提供时保持旧行为。新增 `TestCollectExplicitDeepzoraHomeScopesCommands` 验证全局与宿主 `~/.claude/commands` 哨兵命令不进入显式 home 报告。
+
+```sh
+go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesCommands|TestCollectExplicitDeepzoraHomeScopesUserInstructions|TestPluginPackageCommandsAreReported|TestCollect' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.630s
+go test ./internal/capdiag -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.401s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 0.790s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

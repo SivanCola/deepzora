@@ -70,7 +70,11 @@ func Collect(opts Options) Report {
 	}
 	instr, instructionIssues := collectInstructions(root, home, instructionUserDir, disp)
 	skillsR, skillIssues, skillStore := collectSkills(root, home, deepzoraHome, cfg, disp)
-	cmdsR, cmdIssues := collectCommands(root, disp)
+	commandHome := ""
+	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" {
+		commandHome = deepzoraHome
+	}
+	cmdsR, cmdIssues := collectCommands(root, commandHome, disp)
 	hooksR, hookIssues := collectHooks(root, home, deepzoraHome, cfg, disp)
 	pluginsR, pluginIssues := collectPlugins(deepzoraHome, disp)
 	mcpR, mcpIssues := collectMCP(cfg, root, home, deepzoraHome, disp)
@@ -234,9 +238,16 @@ func collectSkills(root, home, deepzoraHome string, cfg *config.Config, disp fun
 	return rep, issues, store
 }
 
-func collectCommands(root string, disp func(string) string) (AssetReport, []Issue) {
+func collectCommands(root, instanceHome string, disp func(string) string) (AssetReport, []Issue) {
 	var issues []Issue
 	dirs := config.CommandDirsForRoot(root)
+	if instanceHome = strings.TrimSpace(instanceHome); instanceHome != "" {
+		roots := config.CommandRootsForRootWithPaths(root, &config.InstancePaths{HomeDir: instanceHome})
+		dirs = make([]string, 0, len(roots))
+		for _, spec := range roots {
+			dirs = append(dirs, spec.Path)
+		}
+	}
 	insp := command.Inspect(dirs...)
 	rep := AssetReport{Roots: []RootInfo{}, Entries: []AssetEntry{}}
 	for _, r := range insp.Roots {

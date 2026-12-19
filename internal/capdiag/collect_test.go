@@ -419,6 +419,26 @@ func TestCollectExplicitDeepzoraHomeScopesUserInstructions(t *testing.T) {
 	}
 }
 
+func TestCollectExplicitDeepzoraHomeScopesCommands(t *testing.T) {
+	globalHome := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", globalHome)
+	t.Setenv("DEEPZORA_STATE_HOME", globalHome)
+	write(t, filepath.Join(globalHome, "commands", "global-only.md"), "---\ndescription: global sentinel\n---\nG\n")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "commands", "instance-only.md"), "---\ndescription: instance command\n---\nI\n")
+	hostHome := t.TempDir()
+	t.Setenv("HOME", hostHome)
+	write(t, filepath.Join(hostHome, ".claude", "commands", "host-only.md"), "---\ndescription: host sentinel\n---\nH\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         hostHome,
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	if len(report.Commands.Entries) != 1 || report.Commands.Entries[0].Name != "instance-only" {
+		t.Fatalf("commands = %+v, want only instance command", report.Commands.Entries)
+	}
+}
+
 func write(t *testing.T, path, body string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
