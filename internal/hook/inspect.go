@@ -72,9 +72,14 @@ func Inspect(opts LoadOptions) Inspection {
 	deepzoraHomeDir := deepzoraHomeForOptions(opts)
 	appendPluginInspect(&out, deepzoraHomeDir, opts.ProjectRoot)
 
-	g := filepath.Join(deepzoraHomeDir, SettingsFilename)
-	if deepzoraHomeDir == "" {
+	g := ""
+	if deepzoraHomeDir != "" {
+		g = filepath.Join(deepzoraHomeDir, SettingsFilename)
+	} else if !opts.FailClosedGlobalHome {
 		g = GlobalSettingsPath(opts.HomeDir)
+	}
+	if g == "" {
+		return out
 	}
 	st := inspectSettingsFile(g, ScopeGlobal)
 

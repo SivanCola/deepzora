@@ -869,6 +869,18 @@ go test ./internal/plugin ./internal/capability ./internal/agent ./engine ./inte
 # ok github.com/SivanCola/deepzora/internal/control 260.586s
 ```
 
+## 后续修复：实例钩子加载空 home 失败关闭
+
+`hook.deepzoraHomeForOptions` 在 `DeepzoraHomeDir` 为空时回退全局 `config.DeepzoraHomeDir()` 或 OS home，部分实例可能加载宿主全局 settings.json 与全局插件钩子。现 `LoadOptions.FailClosedGlobalHome` 禁用该回退，`Load`/`Inspect` 在空 home 时不读取全局设置；boot 对实例传入该标记。legacy 调用保持原行为。
+
+```sh
+go test ./internal/hook ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/hook 0.652s
+# ok github.com/SivanCola/deepzora/internal/boot 210.146s
+# ok github.com/SivanCola/deepzora/engine 22.651s
+# ok github.com/SivanCola/deepzora/internal/control 251.181s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

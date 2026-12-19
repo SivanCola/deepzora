@@ -226,6 +226,10 @@ type LoadOptions struct {
 	// runs against a checkout it must not take commands from. Global settings
 	// and installed plugins still load; ProjectRoot still sets their workspace.
 	SkipProject bool
+	// FailClosedGlobalHome disables the legacy fallback to the process Deepzora
+	// home or OS user home when DeepzoraHomeDir is empty. Embedded instances set
+	// it so a partial instance with no home never reads host hooks.
+	FailClosedGlobalHome bool
 }
 
 // Load resolves hooks: project first, then global; within a scope,
@@ -241,12 +245,16 @@ func Load(opts LoadOptions) []ResolvedHook {
 	}
 	deepzoraHomeDir := deepzoraHomeForOptions(opts)
 	appendPluginHooks(&out, deepzoraHomeDir, opts.ProjectRoot)
-	g := filepath.Join(deepzoraHomeDir, SettingsFilename)
-	if deepzoraHomeDir == "" {
+	g := ""
+	if deepzoraHomeDir != "" {
+		g = filepath.Join(deepzoraHomeDir, SettingsFilename)
+	} else if !opts.FailClosedGlobalHome {
 		g = GlobalSettingsPath(opts.HomeDir)
 	}
-	if s := readSettings(g); s != nil {
-		appendResolved(&out, s, ScopeGlobal, g)
+	if g != "" {
+		if s := readSettings(g); s != nil {
+			appendResolved(&out, s, ScopeGlobal, g)
+		}
 	}
 	return out
 }
@@ -1429,6 +1437,9 @@ func deepzoraHome(override string) string {
 func deepzoraHomeForOptions(opts LoadOptions) string {
 	if dir := strings.TrimSpace(opts.DeepzoraHomeDir); dir != "" {
 		return filepath.Clean(dir)
+	}
+	if opts.FailClosedGlobalHome {
+		return ""
 	}
 	return deepzoraHome(opts.HomeDir)
 }

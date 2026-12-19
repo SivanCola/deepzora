@@ -373,6 +373,13 @@
 - 新增/扩展 `TestSchemaCacheAndStartupStatsUseInjectedCacheDir`、`TestLoadCachedToolsForSpecsUsesExplicitCacheDir`、`TestMCPCapabilityRuntimeUpsertServerUsesHostCacheDir`。
 - 验证：`go test ./internal/plugin ./internal/capability ./internal/agent ./engine ./internal/boot ./internal/control -count=1` 通过（26.009s / 0.243s / 63.686s / 27.562s / 220.725s / 260.586s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例钩子加载空 home 失败关闭（2026-12-19）
+
+- `hook.LoadOptions` 新增 `FailClosedGlobalHome`：`DeepzoraHomeDir` 为空时不再回退全局 `config.DeepzoraHomeDir()` 或 `os.UserHomeDir()`；`Load`、`Inspect` 跳过全局 settings/插件钩子，项目钩子审批经空路径 `ProjectProgramStore` 失败关闭。
+- boot 在 `hook.Load` 与 `newBootHookRunner` 的 `PendingProjectHooks` 均传入 `opts.Paths != nil`。
+- 新增 `TestFailClosedGlobalHomeSkipsProcessGlobalHooks`：验证 fail-closed 加载/检查不读取全局 settings，legacy 调用保持原全局回退。
+- 验证：`go test ./internal/hook ./internal/boot ./engine ./internal/control -count=1` 通过（0.652s / 210.146s / 22.651s / 251.181s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
