@@ -113,6 +113,11 @@
 - 新增 `config.CommandRootsForRootWithPaths(root, paths)`：`paths` 非空时只读取实例 home 的已启用插件包命令、实例 `<HomeDir>/commands` 与工作区约定目录，不再扫描全局 `DEEPZORA_HOME` 插件包/全局命令目录或 OS home 约定目录。`boot.Build` 与 `Controller.ReloadCommands` 改用该入口。
 - 新增 `TestCommandRootsForInstanceIsolateGlobalHome`：全局 `DEEPZORA_HOME` 安装哨兵插件命令，实例 home 安装实例插件命令；断言实例解析只含实例插件、实例命令与工作区命令目录，不泄漏任何全局路径。`internal/config`/`engine`/`internal/boot` 全量测试通过（16.808s / 13.378s / 121.684s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：嵌入实例跳过 OS home 技能约定目录（2026-12-19）
+
+- `skill.Options` 新增 `SkipUserHomeConventions`；`boot.Build` 在 `Paths` 非空（嵌入引擎）时为技能目录与全量技能目录启用，仅扫描实例 `DeepzoraHomeDir`、自定义/插件/项目目录，不再扫描宿主 OS home 下 `.claude/.agents/.agent/.deepzora` 的技能约定目录；CLI/桌面旧路径保持原行为。
+- 新增 `TestSkipUserHomeConventionsKeepsInstanceSkillsOnly`：OS home 放置哨兵技能、实例 home 与工作区放置实例/项目技能，断言隔离模式仅发现实例与项目技能、旧模式仍发现 OS home 技能。`go test ./internal/skill ./engine -count=1` 与 `go test ./internal/boot -count=1` 通过（2.140s / 11.262s / 120.698s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

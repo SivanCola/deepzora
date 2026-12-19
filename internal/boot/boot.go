@@ -669,7 +669,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if canReuseSkills {
 		skills = opts.ReuseAssembly.Skills
 		allSkills = skills
-		skillStore = skill.New(skill.Options{DeepzoraHomeDir: opts.homeDir(), ProjectRoot: root, Stderr: io.Discard, Watch: watchSkills, WatchService: skillWatchService})
+		skillStore = skill.New(skill.Options{DeepzoraHomeDir: opts.homeDir(), ProjectRoot: root, Stderr: io.Discard, Watch: watchSkills, WatchService: skillWatchService, SkipUserHomeConventions: opts.Paths != nil})
 		allSkillStore = skillStore
 		if s := strings.TrimSpace(opts.ReuseAssembly.SystemPrompt); s != "" {
 			sysPrompt = s
@@ -679,11 +679,11 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			DeepzoraHomeDir: opts.homeDir(), ProjectRoot: root, CustomPaths: cfg.SkillCustomPaths(), PluginPaths: cfg.PluginPackageSkillOwners(),
 			PluginAgentPaths: cfg.PluginPackageAgentOwners(), ExcludedPaths: cfg.SkillExcludedPaths(),
 			DisabledNames: skillDisabledNames(cfg, moduleSelection), MaxDepth: cfg.SkillMaxDepth(), Stderr: opts.Stderr, Watch: watchSkills,
-			WatchService: skillWatchService,
+			WatchService: skillWatchService, SkipUserHomeConventions: opts.Paths != nil,
 		})
 		skillStore.ConfigureInvocationPolicy("", nil)
 		skills = skillStore.List()
-		allSkillStore = skill.New(skill.Options{DeepzoraHomeDir: opts.homeDir(), ProjectRoot: root, CustomPaths: cfg.SkillCustomPaths(), PluginPaths: cfg.PluginPackageSkillOwners(), PluginAgentPaths: cfg.PluginPackageAgentOwners(), ExcludedPaths: cfg.SkillExcludedPaths(), MaxDepth: cfg.SkillMaxDepth(), Stderr: io.Discard, Watch: watchSkills, WatchService: skillWatchService})
+		allSkillStore = skill.New(skill.Options{DeepzoraHomeDir: opts.homeDir(), ProjectRoot: root, CustomPaths: cfg.SkillCustomPaths(), PluginPaths: cfg.PluginPackageSkillOwners(), PluginAgentPaths: cfg.PluginPackageAgentOwners(), ExcludedPaths: cfg.SkillExcludedPaths(), MaxDepth: cfg.SkillMaxDepth(), Stderr: io.Discard, Watch: watchSkills, WatchService: skillWatchService, SkipUserHomeConventions: opts.Paths != nil})
 		allSkills = allSkillStore.List()
 		if implicitSkillInvocation {
 			sysPrompt += "\n\n" + skill.InvocationPolicyBlock()

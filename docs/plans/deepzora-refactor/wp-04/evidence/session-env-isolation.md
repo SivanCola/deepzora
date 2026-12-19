@@ -106,6 +106,19 @@ go test ./internal/boot -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 121.684s
 ```
 
+## 后续修复：嵌入实例跳过 OS home 技能约定目录
+
+`skill.Options.SkipUserHomeConventions` 由 `boot.Build` 在 `opts.Paths != nil` 时启用，实例技能发现不再读取 OS home 的约定目录。`TestSkipUserHomeConventionsKeepsInstanceSkillsOnly` 验证隔离模式只发现实例/项目技能，旧模式仍发现 OS home 技能。
+
+```sh
+go test ./internal/skill ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 2.140s
+# ok github.com/SivanCola/deepzora/engine 11.262s
+
+go test ./internal/boot -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 120.698s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

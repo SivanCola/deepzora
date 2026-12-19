@@ -152,6 +152,11 @@ type Options struct {
 	Watch bool
 	// WatchService shares physical watches across stores when Watch is enabled.
 	WatchService *WatchService
+	// SkipUserHomeConventions omits the OS-home convention roots
+	// (~/.deepzora/skills, ~/.claude/skills, ...) while keeping the instance
+	// Deepzora home, custom, project and plugin roots. Embedded engines set this
+	// so one host's home-directory skills never leak into isolated instances.
+	SkipUserHomeConventions bool
 	// DisableDiscovery returns an empty store without probing project, custom,
 	// global, plugin, or built-in skill sources. It is a test-only isolation knob.
 	DisableDiscovery bool
@@ -163,34 +168,35 @@ type Options struct {
 
 // Store resolves skills across the configured roots.
 type Store struct {
-	homeDir           string
-	deepzoraHomeDir   string
-	projectRoot       string
-	customPaths       []string
-	pluginPaths       map[string][]string
-	pluginAgentPaths  map[string][]string
-	excludedPaths     map[string]bool
-	disabled          map[string]bool
-	maxDepth          int
-	disableBuiltins   bool
-	disableDiscovery  bool
-	autoWatch         bool
-	stderr            io.Writer
-	runtimeProfile    string
-	requiresReady     func([]string) []string
-	toolBindings      func(Skill) []tool.MCPBinding
-	catalogMu         sync.Mutex
-	catalogGen        uint64
-	catalog           *catalogSnapshot
-	catalogFlight     *catalogFlight
-	discoveryScans    uint64
-	hostWatch         hostWatchState
-	watcherMu         sync.Mutex
-	watcher           *fsnotify.Watcher
-	watcherDone       chan struct{}
-	watcherLifecycle  watcherLifecycle
-	watcherGeneration uint64
-	closed            bool
+	homeDir             string
+	deepzoraHomeDir     string
+	projectRoot         string
+	customPaths         []string
+	pluginPaths         map[string][]string
+	pluginAgentPaths    map[string][]string
+	excludedPaths       map[string]bool
+	disabled            map[string]bool
+	maxDepth            int
+	disableBuiltins     bool
+	disableDiscovery    bool
+	skipHomeConventions bool
+	autoWatch           bool
+	stderr              io.Writer
+	runtimeProfile      string
+	requiresReady       func([]string) []string
+	toolBindings        func(Skill) []tool.MCPBinding
+	catalogMu           sync.Mutex
+	catalogGen          uint64
+	catalog             *catalogSnapshot
+	catalogFlight       *catalogFlight
+	discoveryScans      uint64
+	hostWatch           hostWatchState
+	watcherMu           sync.Mutex
+	watcher             *fsnotify.Watcher
+	watcherDone         chan struct{}
+	watcherLifecycle    watcherLifecycle
+	watcherGeneration   uint64
+	closed              bool
 }
 
 // CatalogSnapshot is an immutable, stable-order view of one discovery
@@ -260,21 +266,22 @@ func New(opts Options) *Store {
 		stderr = os.Stderr
 	}
 	return &Store{
-		homeDir:          home,
-		deepzoraHomeDir:  deepzoraHome,
-		projectRoot:      root,
-		customPaths:      custom,
-		pluginPaths:      pluginPaths,
-		pluginAgentPaths: pluginAgentPaths,
-		excludedPaths:    excluded,
-		disabled:         disabledNameSet(opts.DisabledNames),
-		maxDepth:         normalizeMaxDepth(opts.MaxDepth),
-		disableBuiltins:  opts.DisableBuiltins,
-		disableDiscovery: opts.DisableDiscovery,
-		autoWatch:        opts.Watch,
-		hostWatch:        hostWatchState{service: opts.WatchService},
-		stderr:           stderr,
-		catalogGen:       1,
+		homeDir:             home,
+		deepzoraHomeDir:     deepzoraHome,
+		projectRoot:         root,
+		customPaths:         custom,
+		pluginPaths:         pluginPaths,
+		pluginAgentPaths:    pluginAgentPaths,
+		excludedPaths:       excluded,
+		disabled:            disabledNameSet(opts.DisabledNames),
+		maxDepth:            normalizeMaxDepth(opts.MaxDepth),
+		disableBuiltins:     opts.DisableBuiltins,
+		disableDiscovery:    opts.DisableDiscovery,
+		skipHomeConventions: opts.SkipUserHomeConventions,
+		autoWatch:           opts.Watch,
+		hostWatch:           hostWatchState{service: opts.WatchService},
+		stderr:              stderr,
+		catalogGen:          1,
 	}
 }
 
@@ -505,7 +512,7 @@ func (s *Store) roots() []discoveryRoot {
 	if s.deepzoraHomeDir != "" {
 		dirs = append(dirs, de{filepath.Join(s.deepzoraHomeDir, SkillsDirname), ScopeGlobal, false})
 	}
-	if config.IsolatedHomeDir() == "" {
+	if config.IsolatedHomeDir() == "" && !s.skipHomeConventions {
 		for _, c := range config.ConventionDirs {
 			dir := filepath.Join(s.homeDir, c, SkillsDirname)
 			if s.deepzoraHomeDir != "" && config.CanonicalSkillPath(filepath.Dir(dir)) == config.CanonicalSkillPath(s.deepzoraHomeDir) {
