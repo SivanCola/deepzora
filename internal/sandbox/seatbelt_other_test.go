@@ -214,6 +214,26 @@ func indexArgs(args []string, want ...string) int {
 	return -1
 }
 
+func TestLinuxHostWriteDirCandidatesUseInjectedHome(t *testing.T) {
+	injected := filepath.Join(t.TempDir(), "injected-home")
+	got := hostWriteDirCandidatesForSpec(Spec{HostHomeInjected: true, HostHomeDir: injected})
+	for _, sub := range []string{".cache", ".cargo", ".npm", "go"} {
+		if !slices.Contains(got, filepath.Join(injected, sub)) {
+			t.Errorf("hostWriteDirCandidatesForSpec missing %q in %v", filepath.Join(injected, sub), got)
+		}
+	}
+	legacyHome, err := os.UserHomeDir()
+	if err == nil && legacyHome != "" {
+		empty := hostWriteDirCandidatesForSpec(Spec{HostHomeInjected: true})
+		for _, sub := range []string{".cache", ".cargo", ".npm", "go"} {
+			legacy := filepath.Join(legacyHome, sub)
+			if slices.Contains(empty, legacy) {
+				t.Errorf("injected empty home leaked process cache %q", legacy)
+			}
+		}
+	}
+}
+
 func containsPath(paths []string, want string) bool {
 	absWant, err := filepath.Abs(want)
 	if err != nil {

@@ -51,6 +51,12 @@ type Spec struct {
 	// even when a broader WriteRoot such as the user's home directory would
 	// otherwise cover them.
 	ProtectedWriteRoots []string
+	// HostHomeDir is the host user's home injected for non-minimal toolchain
+	// cache allowances (Library/Caches, .cache, .npm, .cargo, go). Legacy
+	// callers leave HostHomeInjected false and keep os.UserHomeDir; an injected
+	// empty home adds no cache allowances instead of reading the process env.
+	HostHomeDir      string
+	HostHomeInjected bool
 }
 
 // Enforce reports whether the spec asks for confinement.

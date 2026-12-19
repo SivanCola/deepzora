@@ -762,7 +762,10 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// The bash OS-sandbox write roots stay unwidened: config repair goes through
 	// the approval-gated file tools, not raw shell writes.
 	managedConfig := builtin.NewManagedConfigPaths(opts.managedConfigPaths())
-	bashSpec := sandbox.Spec{Mode: bashMode, WriteRoots: writeRoots, ForbidReadRoots: forbidReadRoots, Network: networkEnabled}
+	bashSpec := sandbox.Spec{
+		Mode: bashMode, WriteRoots: writeRoots, ForbidReadRoots: forbidReadRoots, Network: networkEnabled,
+		HostHomeDir: opts.userHomeDir(), HostHomeInjected: true,
+	}
 	bashSpec.Shell = shell
 	// The session-data guard blocks agent writes into Deepzora's own session
 	// stores (they race the app's saves and surface as conflict-copy loops);

@@ -234,7 +234,7 @@ func gitMetadataRoots(spec Spec) []string {
 func darwinWritePlan(spec Spec) writeRootPlan {
 	extras := []string{"/dev", spec.SessionTemp}
 	if !spec.MinimalWrites {
-		extras = append(extras, hostWriteDirs()...)
+		extras = append(extras, hostWriteDirsForSpec(spec)...)
 	}
 	return planWriteRoots(spec.WriteRoots, extras, spec.SessionTemp)
 }
@@ -242,9 +242,17 @@ func darwinWritePlan(spec Spec) writeRootPlan {
 // hostWriteDirs are the temp and toolchain cache directories a non-minimal
 // launch may write: go build/test use Library/Caches and go, pip and others
 // .cache, and npm and cargo their own.
-func hostWriteDirs() []string {
+func hostWriteDirs() []string { return hostWriteDirsForSpec(Spec{}) }
+
+func hostWriteDirsForSpec(spec Spec) []string {
 	dirs := []string{"/tmp", "/private/tmp", "/private/var/folders", os.TempDir()}
-	if home, err := os.UserHomeDir(); err == nil {
+	home := ""
+	if spec.HostHomeInjected {
+		home = strings.TrimSpace(spec.HostHomeDir)
+	} else if resolved, err := os.UserHomeDir(); err == nil {
+		home = resolved
+	}
+	if home != "" {
 		for _, sub := range []string{"Library/Caches", ".cache", ".npm", ".cargo", "go"} {
 			dirs = append(dirs, filepath.Join(home, sub))
 		}

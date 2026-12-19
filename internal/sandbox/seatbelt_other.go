@@ -178,7 +178,7 @@ func gitMetadataRoots(spec Spec) []string { return linuxWritePlan(spec).callers 
 func linuxWritePlan(spec Spec) writeRootPlan {
 	var extras []string
 	if !spec.MinimalWrites {
-		extras = hostWriteDirCandidates()
+		extras = hostWriteDirCandidatesForSpec(spec)
 	}
 	return planWriteRoots(spec.WriteRoots, extras, spec.SessionTemp)
 }
@@ -385,12 +385,20 @@ func pathWithin(path, root string) bool {
 	return err == nil && rel != "." && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
-func hostWriteDirCandidates() []string {
+func hostWriteDirCandidates() []string { return hostWriteDirCandidatesForSpec(Spec{}) }
+
+func hostWriteDirCandidatesForSpec(spec Spec) []string {
 	dirs := []string{}
 	if td := os.TempDir(); td != "" && td != "/tmp" {
 		dirs = append(dirs, td)
 	}
-	if home, err := os.UserHomeDir(); err == nil {
+	home := ""
+	if spec.HostHomeInjected {
+		home = strings.TrimSpace(spec.HostHomeDir)
+	} else if resolved, err := os.UserHomeDir(); err == nil {
+		home = resolved
+	}
+	if home != "" {
 		for _, sub := range []string{".cache", ".cargo", ".npm", "go"} {
 			dirs = append(dirs, filepath.Join(home, sub))
 		}
