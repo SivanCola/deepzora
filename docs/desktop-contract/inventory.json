@@ -285,7 +285,7 @@
       "kind": "command",
       "name": "AvailableSubagentTools",
       "detail": "() []ToolView",
-      "location": "desktop/capability_views.go:368",
+      "location": "desktop/capability_views.go:366",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -477,7 +477,7 @@
       "kind": "command",
       "name": "CancelTrySubagentProfile",
       "detail": "()",
-      "location": "desktop/subagents_app.go:406",
+      "location": "desktop/subagents_app.go:404",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -485,7 +485,7 @@
       "kind": "command",
       "name": "Capabilities",
       "detail": "() CapabilitiesView",
-      "location": "desktop/capability_views.go:256",
+      "location": "desktop/capability_views.go:254",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -837,7 +837,7 @@
       "kind": "command",
       "name": "DeleteSubagentProfile",
       "detail": "(name string, scope string) error",
-      "location": "desktop/subagents_app.go:222",
+      "location": "desktop/subagents_app.go:220",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1757,7 +1757,7 @@
       "kind": "command",
       "name": "MCPAppCallToolForTab",
       "detail": "(tabID string, instanceToken string, toolName string, args json.RawMessage) (string, error)",
-      "location": "desktop/mcp_apps_app.go:147",
+      "location": "desktop/mcp_apps_app.go:150",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1765,7 +1765,7 @@
       "kind": "command",
       "name": "MCPAppResourceDigest",
       "detail": "(instanceToken string) (string, error)",
-      "location": "desktop/mcp_apps_app.go:93",
+      "location": "desktop/mcp_apps_app.go:96",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1773,7 +1773,7 @@
       "kind": "command",
       "name": "MCPAppResourceDigestForTab",
       "detail": "(tabID string, instanceToken string) (string, error)",
-      "location": "desktop/mcp_apps_app.go:105",
+      "location": "desktop/mcp_apps_app.go:108",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1789,7 +1789,7 @@
       "kind": "command",
       "name": "MCPCloseAppInstanceForTab",
       "detail": "(tabID string, instanceToken string) error",
-      "location": "desktop/mcp_apps_app.go:113",
+      "location": "desktop/mcp_apps_app.go:116",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1821,7 +1821,7 @@
       "kind": "command",
       "name": "MCPOpenAppLinkForTab",
       "detail": "(tabID string, instanceToken string, rawURL string) error",
-      "location": "desktop/mcp_apps_app.go:136",
+      "location": "desktop/mcp_apps_app.go:139",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1829,7 +1829,7 @@
       "kind": "command",
       "name": "MCPServers",
       "detail": "() []ServerView",
-      "location": "desktop/capability_views.go:268",
+      "location": "desktop/capability_views.go:266",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1926,6 +1926,14 @@
       "name": "ModelsForTab",
       "detail": "(tabID string) []ModelInfo",
       "location": "desktop/model_catalog.go:57",
+      "class": "keep-business",
+      "owner": "hostrpc desktop/invoke"
+    },
+    {
+      "kind": "command",
+      "name": "Modules",
+      "detail": "() []ModuleView",
+      "location": "desktop/modules.go:30",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3109,7 +3117,7 @@
       "kind": "command",
       "name": "RuntimeDoctor",
       "detail": "() RuntimeDoctorReport",
-      "location": "desktop/rebuild_runtime.go:72",
+      "location": "desktop/rebuild_runtime.go:73",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3957,7 +3965,7 @@
       "kind": "command",
       "name": "SetSkillImplicitInvocation",
       "detail": "(enabled bool) error",
-      "location": "desktop/capability_views.go:334",
+      "location": "desktop/capability_views.go:332",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4077,7 +4085,7 @@
       "kind": "command",
       "name": "SkillsSettings",
       "detail": "() SkillsSettingsView",
-      "location": "desktop/capability_views.go:273",
+      "location": "desktop/capability_views.go:271",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4373,7 +4381,7 @@
       "kind": "command",
       "name": "TrySubagentProfile",
       "detail": "(input SubagentProfileInput, task string) (string, error)",
-      "location": "desktop/subagents_app.go:287",
+      "location": "desktop/subagents_app.go:285",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4437,7 +4445,7 @@
       "kind": "command",
       "name": "UpdateSubagentProfile",
       "detail": "(name string, scope string, input SubagentProfileInput) error",
-      "location": "desktop/subagents_app.go:152",
+      "location": "desktop/subagents_app.go:150",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },

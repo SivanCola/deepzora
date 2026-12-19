@@ -2,7 +2,7 @@
 // Regenerate with: cd desktop && go run ./cmd/desktop -emit-contract frontend/src/generated
 
 pub const PROTOCOL_VERSION: i64 = 11;
-pub const CONTRACT_DIGEST: &str = "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39";
+pub const CONTRACT_DIGEST: &str = "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82";
 
 pub const EVENTS: &[&str] = &[
     "InboxChanged",
@@ -267,6 +267,7 @@ pub const COMMAND_NAMES: &[&str] = &[
     "MetaForTab",
     "Models",
     "ModelsForTab",
+    "Modules",
     "MoveInboxItem",
     "MoveSessionTarget",
     "MoveWorkspace",
@@ -4544,6 +4545,18 @@ pub struct MainModelSettingsTarget {
     pub applied_revision: String,
     #[serde(rename = "desiredRevision")]
     pub desired_revision: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MainModuleView {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "installed")]
+    pub installed: bool,
+    #[serde(rename = "enabled")]
+    pub enabled: bool,
+    #[serde(rename = "source")]
+    pub source: String,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]

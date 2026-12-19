@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -247,6 +247,7 @@ export const DESKTOP_COMMANDS = [
   "MetaForTab",
   "Models",
   "ModelsForTab",
+  "Modules",
   "MoveInboxItem",
   "MoveSessionTarget",
   "MoveWorkspace",
@@ -2782,6 +2783,13 @@ export interface ModelSettingsTarget {
   application: string;
   appliedRevision: string;
   desiredRevision: string;
+}
+
+export interface ModuleView {
+  id: string;
+  installed: boolean;
+  enabled: boolean;
+  source: string;
 }
 
 export interface NativeConfirmRequest {
@@ -5579,6 +5587,7 @@ export interface GeneratedDesktopCommands {
   MetaForTab(arg0: string): Promise<Meta>;
   Models(): Promise<ModelInfo[]>;
   ModelsForTab(arg0: string): Promise<ModelInfo[]>;
+  Modules(): Promise<ModuleView[]>;
   MoveInboxItem(arg0: string, arg1: string, arg2: number): Promise<void>;
   MoveSessionTarget(arg0: SessionSelector, arg1: string, arg2: string): Promise<SessionMutationResult>;
   MoveWorkspace(arg0: string, arg1: string): Promise<void>;

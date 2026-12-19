@@ -15,6 +15,32 @@ func desktopConfigModules(cfg *config.Config) modules.Selection {
 	return modules.Resolve(config.DeepzoraHomeDir(), cfg)
 }
 
+// ModuleView is one module's resolved availability for the active home. It is
+// the read-only capability surface for the desktop shell and Rust workbench:
+// installed modules are advertised separately from the static host contract.
+type ModuleView struct {
+	ID        string `json:"id"`
+	Installed bool   `json:"installed"`
+	Enabled   bool   `json:"enabled"`
+	Source    string `json:"source"`
+}
+
+// Modules reports the preinstalled coding module and optional official module
+// availability in stable module order. It never installs or enables a module.
+func (a *App) Modules() []ModuleView {
+	states := a.desktopModuleSelection().States()
+	out := make([]ModuleView, 0, len(states))
+	for _, state := range states {
+		out = append(out, ModuleView{
+			ID:        string(state.ID),
+			Installed: state.Installed,
+			Enabled:   state.Enabled,
+			Source:    state.Source,
+		})
+	}
+	return out
+}
+
 // desktopModuleSelection resolves module availability from the current home.
 // Configuration read failures fall back to installed state plus legacy markers
 // so the host never enables an uninstalled module.

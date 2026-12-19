@@ -21,6 +21,7 @@
   - ACP `initialize` 声明的可用模块扩展为 `coding/browser/team/scheduler/bots`；`session/new|load|resume` 的模块限制在工厂构建前校验，且只能缩小安装/启用状态。
   - 桌面端：所有 `boot.Options` 构建点注入 `ModuleResolver`；启动时仅在模块启用时启动心跳调度器、Team host、Team 密钥恢复与消息渠道恢复；未安装 `bots` 时 `ConnectBotChannel` 返回 `ErrDesktopModuleDisabled`；未安装 `scheduler` 时 `HeartbeatTriggerNow` 不执行。
   - 修复桌面团队投递断言：控制面解耦后 `DeliverTeam` 使用 `control.TeamDelivery`，桌面团队运行时完成字段转换。
+  - 桌面契约新增只读命令 `Modules`（`ModuleView{id,installed,enabled,source}`，按 `modules.All` 顺序返回预装 coding 与可选模块解析结果，不安装/不启用）；`desktop/frontend` 绑定与浏览器预览 mock 同步更新，`TestDesktopModulesViewReportsResolvedStates` 覆盖预装、旧数据迁移、配置收窄与缺失状态。
 - 官方模块制品：
   - `official/modules/<id>/module.json` 声明模块 ID、名称、版本、描述、引擎版本范围与依赖；各模块带声明资源 `skills/<id>-guide/SKILL.md`。
   - `cmd/build-official-modules` 将声明资源打包为确定性 tar.gz（内含标准 `deepzora.com/plugin/v2` 清单），计算摘要并用 minisign 私钥签名描述符，生成离线仓库（描述符 + bundle），支持临时测试密钥或指定私钥；`bots` 描述符声明 `official/team` 精确版本依赖。

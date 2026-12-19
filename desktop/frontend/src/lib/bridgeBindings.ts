@@ -376,6 +376,7 @@ export interface AppBindings extends
   RetryAuthenticationForTab(tabId: string): Promise<NonNullable<TabMeta["authentication"]>>;
   RuntimeDoctor(): Promise<RuntimeDoctorReport>;
   Plugins(): Promise<PluginView[]>;
+  Modules(): Promise<import("../generated/desktopContract.generated").ModuleView[]>;
   SearchPluginCatalog(query: string, topics: boolean): Promise<string>;
   DiscoverOfficialPlugins(source: string): Promise<string>;
   PlanOfficialPlugin(source: string, id: string, version: string, replace: boolean, disabled: boolean): Promise<string>;

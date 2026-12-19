@@ -115,6 +115,37 @@ func TestStartModuleBackgroundServicesOnlyStartsEnabledModules(t *testing.T) {
 	_ = app.stopTeamHostContext(context.Background())
 }
 
+func TestDesktopModulesViewReportsResolvedStates(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	home := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", home)
+	state := config.MemoryUserDir()
+	writeDesktopModuleMarker(t, filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[{"id":"task-1","enabled":true}]}`)
+	if err := os.WriteFile(filepath.Join(home, "config.toml"), []byte("[modules]\nscheduler = false\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	app := NewApp()
+	views := app.Modules()
+	if len(views) != len(modules.All) {
+		t.Fatalf("Modules() returned %d entries, want %d", len(views), len(modules.All))
+	}
+	byID := map[string]ModuleView{}
+	for _, view := range views {
+		byID[view.ID] = view
+	}
+	if coding := byID["coding"]; !coding.Installed || !coding.Enabled || coding.Source != "builtin" {
+		t.Fatalf("coding module view = %+v", coding)
+	}
+	if scheduler := byID["scheduler"]; !scheduler.Installed || scheduler.Enabled || scheduler.Source != "legacy" {
+		t.Fatalf("narrowed scheduler view = %+v, want installed legacy but disabled", scheduler)
+	}
+	for _, id := range []string{"browser", "team", "bots"} {
+		if view := byID[id]; view.Installed || view.Enabled || view.Source != "missing" {
+			t.Fatalf("unused %s module view = %+v, want missing", id, view)
+		}
+	}
+}
+
 func TestDesktopModuleResolverHonorsNarrowingConfig(t *testing.T) {
 	isolateDesktopUserDirs(t)
 	home := t.TempDir()

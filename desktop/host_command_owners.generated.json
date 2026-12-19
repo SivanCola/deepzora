@@ -3404,6 +3404,18 @@
       ]
     }
   },
+  "Modules": {
+    "domain": "desktop/modules.go",
+    "owner": "App.Modules",
+    "sources": [
+      "desktop/modules.go"
+    ],
+    "scope": {
+      "kind": "owner-state",
+      "resolver": "App.Modules",
+      "inputs": []
+    }
+  },
   "MoveInboxItem": {
     "domain": "desktop/inbox_app.go",
     "owner": "App.MoveInboxItem",
