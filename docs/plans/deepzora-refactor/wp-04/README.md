@@ -426,6 +426,11 @@
 - 新增 `TestControllerMCPSpecCarriesBaseEnv`，验证 BaseEnv 复制与切片隔离。
 - 验证：`go test ./internal/boot ./engine ./internal/control -count=1` 通过（209.067s / 23.591s / 251.710s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：boot 装配期 git 子进程使用实例 secrets 策略（2026-12-19）
+
+- boot 在填充实例 `secretPolicy` 后立即将策略写入装配上下文（`secrets.WithPolicy(ctx, secretPolicy)`），随后执行 `workspaceRepo`；实例启动期 `gitcmd.Open` 等 git 探测子进程因此使用实例过滤环境，而不再依赖进程级 legacy 策略。
+- 验证：`go test ./internal/boot ./engine ./internal/control -count=1` 通过（209.237s / 23.393s / 252.121s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -293,7 +293,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		stderr = os.Stderr
 	}
 	root := ResolveWorkspaceRoot(opts.WorkspaceRoot)
-	repo := workspaceRepo(ctx, opts.WorkspaceRepo, root)
 	additionalDirs, err := normalizeAdditionalDirs(root, opts.AdditionalDirs)
 	if err != nil {
 		return nil, err
@@ -328,6 +327,8 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if opts.Paths != nil {
 		secretPolicy.AddHostSecretPaths(opts.credentialsPath())
 	}
+	ctx = secrets.WithPolicy(ctx, secretPolicy)
+	repo := workspaceRepo(ctx, opts.WorkspaceRepo, root)
 	liveSettings := newLiveRuntimeSettings(cfg.Agent.CompactRatio)
 	handleConfigLoadWarnings(opts, cfg)
 	if err := preflightRoleReasoning(cfg, opts, opts.ProviderResolver, false); err != nil {

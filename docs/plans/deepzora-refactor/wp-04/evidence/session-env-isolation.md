@@ -968,6 +968,17 @@ go test ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 251.710s
 ```
 
+## 后续修复：boot 装配期 git 子进程使用实例 secrets 策略
+
+boot 的 `workspaceRepo` 在配置加载与 `secretPolicy` 填充之前执行，装配上下文没有携带实例策略，`gitcmd.envFromContext` 回退到进程级 legacy 策略。现把 `workspaceRepo` 移到策略填充之后，并在执行前 `ctx = secrets.WithPolicy(ctx, secretPolicy)`；后续装配期子进程同样继承该上下文策略。
+
+```sh
+go test ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 209.237s
+# ok github.com/SivanCola/deepzora/engine 23.393s
+# ok github.com/SivanCola/deepzora/internal/control 252.121s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
