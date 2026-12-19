@@ -72,4 +72,4 @@ python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
 1. 人工复核 CSV 中全部 671 行的归属与失效策略（自动映射已为 560 行给出测试引用，其中符号/前端引用需人工确认覆盖语义），补齐 111 行缺失的测试引用，并处理规则误分（尤其 browser、legacy-migration、platform-adapter 与新增官方插件中心命令的 engine/host 归属）。
 2. ~~核实正式版 0.0.16 与基线的实际差异~~（已完成：见上）。
 3. 维护跨面同任务对照：S1 现覆盖 CLI（预设近似 + 模块禁用）、ACP（14 项）、Web（10 项）与 Electron（13 项），摘要 SHA-256 一致 `92a32c0e…`；S2 覆盖 CLI 长会话恢复（9 项）、Web 默认 React 工作台翻页（15 项）与 Electron 桌面翻页（20 项，含应用重启）。后续 WP-11/13 的真实 Rust 桌面与候选安装包 UI 需重跑同样场景；S5–S7 仍为测试驱动的迁移/渠道/租约场景，未在真实 Electron UI 中演练。
-4. 补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单（盘点 JSON 已列事件/持久化/壳文件，但反向请求与后台任务仍需细表）。
+4. ~~补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单~~（已完成首版：[supplementary-inventory.md](supplementary-inventory.md)，含 10 条 Go 事件与 11 条前端订阅、按能力族汇总的 `host/*` 反向调用与 `desktop/hostEvent`、11 类后台任务、16 条持久化文件格式及更新检查/应用/恢复路径；仍按盘点复核要求随 WP-05/09/11/13 更新）。
