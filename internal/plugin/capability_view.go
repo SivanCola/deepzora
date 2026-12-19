@@ -38,10 +38,18 @@ type CapabilityView struct {
 // CapabilityViews computes the host's four-layer capability matrix from the
 // profile and the live sessions' negotiation results.
 func (h *Host) CapabilityViews() []CapabilityView {
+	return h.CapabilityViewsFor(nil)
+}
+
+// CapabilityViewsFor is CapabilityViews restricted to live clients whose server
+// name satisfies allowed. A nil predicate keeps every client. Controllers on a
+// shared host pass their admission/enabled filter so sibling sessions do not
+// change this instance's capability matrix.
+func (h *Host) CapabilityViewsFor(allowed func(string) bool) []CapabilityView {
 	profile := h.Profile()
 	profileCaps := profile.Capabilities()
 
-	clients := h.snapshotClients()
+	clients := h.snapshotClientsFor(allowed)
 	anyConnected := false
 	newestProtocol := ""
 	elicitationLive := false
@@ -134,10 +142,19 @@ func fillServerNegotiation(s *ServerStatus, profile HostProfile, c *Client) {
 
 // snapshotClients copies the host's client list under its lock.
 func (h *Host) snapshotClients() []*Client {
+	return h.snapshotClientsFor(nil)
+}
+
+func (h *Host) snapshotClientsFor(allowed func(string) bool) []*Client {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
-	out := make([]*Client, len(h.clients))
-	copy(out, h.clients)
+	out := make([]*Client, 0, len(h.clients))
+	for _, c := range h.clients {
+		if allowed != nil && !allowed(c.name) {
+			continue
+		}
+		out = append(out, c)
+	}
 	return out
 }
 

@@ -161,4 +161,21 @@ func TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission(t *testing.T)
 	if len(notEnabledConnected) != 0 {
 		t.Fatalf("not-enabled capability state = %v, want empty", notEnabledConnected)
 	}
+	negotiated := func(views []plugin.CapabilityView) bool {
+		for _, view := range views {
+			if view.ID == plugin.CapabilityIDProtocol {
+				return view.Negotiated
+			}
+		}
+		return false
+	}
+	if !negotiated(allowed.MCPCapabilityViews()) {
+		t.Fatalf("allowed capability views = %+v, want negotiated", allowed.MCPCapabilityViews())
+	}
+	if negotiated(excluded.MCPCapabilityViews()) {
+		t.Fatalf("excluded capability views leaked sibling connection: %+v", excluded.MCPCapabilityViews())
+	}
+	if negotiated(notEnabled.MCPCapabilityViews()) {
+		t.Fatalf("not-enabled capability views leaked sibling connection: %+v", notEnabled.MCPCapabilityViews())
+	}
 }

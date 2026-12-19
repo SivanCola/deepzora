@@ -151,6 +151,13 @@
 - 新增 `TestApplyMCPRefusedByAdmissionBeforeSideEffects`：被排除服务器 apply 返回 failed 动作、`ConnectMCP` 0 次调用、项目配置未生成。
 - 验证：`go test ./internal/installsource ./internal/boot ./engine ./internal/control -count=1` 通过（1.670s / 209.679s / 23.335s / 252.860s）。
 
+## 已完成：共享 Host 的 MCP 能力矩阵按控制器准入过滤（2026-12-19）
+
+- `plugin.Host.CapabilityViewsFor(allowed)` 新增按服务器名过滤的协商矩阵；`CapabilityViews()` 保持 nil 过滤兼容。
+- `Controller.MCPCapabilityViews()` 在共享 Host 场景传入 `mcpManager.allowsServer`（准入 ∩ 本会话启用），被准入排除或本会话未启用服务器的兄弟会话连接不再影响当前实例视图。
+- 扩展 `TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission`：允许控制器协议层为 negotiated，被排除与未启用控制器均为未协商。
+- 验证：`go test ./internal/plugin ./internal/control ./internal/boot ./engine -count=1` 通过（25.343s / 261.019s / 216.512s / 23.928s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

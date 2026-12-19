@@ -63,7 +63,7 @@ func (m *mcpManager) hostProfileOf() plugin.HostProfile {
 // status surfaces.
 func (c *Controller) MCPCapabilityViews() []plugin.CapabilityView {
 	if host := c.mcp.hostRef(); host != nil {
-		return host.CapabilityViews()
+		return host.CapabilityViewsFor(c.mcp.allowsServer)
 	}
 	return plugin.NewHostWithProfileAndCacheDir(c.mcp.hostProfileOf(), c.mcp.cacheDir).CapabilityViews()
 }
