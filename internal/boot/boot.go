@@ -683,7 +683,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	var skills []skill.Skill
 	var allSkillStore *skill.Store
 	var allSkills []skill.Skill
-	skillWatchService, hostOwnedWatch := buildSkillWatchService(opts.SharedSkillWatchService, watchSkills, opts.Stderr)
+	skillWatchService, hostOwnedWatch := buildSkillWatchService(opts.SharedSkillWatchService, watchSkills, opts.Stderr, secretPolicy.ProcessEnv)
 	skillCleanup := func() { closeSkillsWithWatcher(skillStore, allSkillStore, &skillWatchService, hostOwnedWatch) }
 	skillsOwned := false
 	defer closeUnownedSkills(&skillsOwned, skillCleanup)

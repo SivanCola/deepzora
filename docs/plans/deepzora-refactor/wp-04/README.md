@@ -486,6 +486,13 @@
 - `saveLinuxClipboardImageInRoot` 在 `processEnv` 非 nil 时通过 `lookPathInProcessEnv` 按实例环境 `PATH` 解析 `wl-paste`/`xclip`，不再调用宿主 `lookClipboardTool`；`processEnv` 为 nil 的 legacy/测试路径保持原行为。
 - 验证：`go test ./internal/control -run 'TestClipboardToolUsesInstanceEnv|TestSaveClipboard' -count=1 -v` 通过；`go test ./internal/control ./engine -count=1` 通过（195.149s / 17.655s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：技能监听 helper 子进程绑定实例环境（2026-12-19）
+
+- `skillwatch.Options` 新增 `ProcessEnv func() []string`；`helperStarter` 在未注入 `HelperCommand` 时通过 `defaultHelperCommandWithEnv` 使用绑定环境（`helperProcessEnv` 复制实例环境并追加 helper 标记），nil 保持 `os.Environ()` legacy 行为。Windows/强制 helper 后端均使用同一 starter。
+- boot `buildSkillWatchService` 将实例 `secretPolicy.ProcessEnv` 传入创建选项；共享宿主服务仍由调用方负责。
+- 新增 `TestHelperProcessEnvUsesInjectedEnvironment`。
+- 验证：`go test ./internal/skill/... ./internal/boot ./engine ./internal/control -count=1` 通过（7.607s / 7.201s / 205.702s / 22.000s / 247.850s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

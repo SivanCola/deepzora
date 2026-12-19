@@ -25,21 +25,25 @@ func (opts Options) watchSkillsEnabled() bool {
 	return watchSkillsEnabled()
 }
 
-func newSkillWatchService(enabled bool, stderr io.Writer) *skillwatch.Service {
+func newSkillWatchService(enabled bool, stderr io.Writer, processEnv ...func() []string) *skillwatch.Service {
 	if !enabled {
 		return nil
 	}
-	return skillwatch.NewService(skillwatch.Options{Stderr: stderr})
+	opts := skillwatch.Options{Stderr: stderr}
+	if len(processEnv) > 0 && processEnv[0] != nil {
+		opts.ProcessEnv = processEnv[0]
+	}
+	return skillwatch.NewService(opts)
 }
 
 // buildSkillWatchService picks the one watch service a build's enabled and
 // all-skill stores share: the caller's host-lifetime service when supplied
 // (hostOwned), otherwise one this build owns and closes.
-func buildSkillWatchService(shared *skillwatch.Service, enabled bool, stderr io.Writer) (svc *skillwatch.Service, hostOwned bool) {
+func buildSkillWatchService(shared *skillwatch.Service, enabled bool, stderr io.Writer, processEnv ...func() []string) (svc *skillwatch.Service, hostOwned bool) {
 	if shared != nil {
 		return shared, true
 	}
-	return newSkillWatchService(enabled, stderr), false
+	return newSkillWatchService(enabled, stderr, processEnv...), false
 }
 
 // NewHostSkillWatchService returns a caller-owned watcher that every controller

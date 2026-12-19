@@ -1079,6 +1079,19 @@ go test ./internal/control ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.655s
 ```
 
+## 后续修复：技能监听 helper 子进程绑定实例环境
+
+技能监听 helper（Windows 默认与 ForceHelper 测试路径）以 `append(os.Environ(), watchHelperEnv+"=1")` 启动，嵌入式实例的 helper 进程会继承完整宿主环境。现 `skillwatch.Options.ProcessEnv` 可绑定实例环境，`helperProcessEnv` 复制后追加标记，`helperStarter` 统一供原生/Windows 后端使用；boot 自建服务传入 `secretPolicy.ProcessEnv`，legacy 与宿主共享服务保持原行为。
+
+```sh
+go test ./internal/skill/... ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 7.607s
+# ok github.com/SivanCola/deepzora/internal/skill/skillwatch 7.201s
+# ok github.com/SivanCola/deepzora/internal/boot 205.702s
+# ok github.com/SivanCola/deepzora/engine 22.000s
+# ok github.com/SivanCola/deepzora/internal/control 247.850s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

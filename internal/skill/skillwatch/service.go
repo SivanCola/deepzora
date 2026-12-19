@@ -59,6 +59,9 @@ type Options struct {
 	// helper. Test-only: it lets a caller hold a real, closable service without
 	// spawning a child (which in a test binary is the test binary itself).
 	ScanOnly bool
+	// ProcessEnv optionally binds the watcher helper subprocess to an instance
+	// environment instead of inheriting os.Environ.
+	ProcessEnv func() []string
 }
 
 // Diagnostics snapshots the resource counters. Healthy idle state keeps scans
