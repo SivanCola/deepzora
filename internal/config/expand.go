@@ -124,6 +124,14 @@ func (c *Config) expandHostVars(s string) string {
 	return ExpandVars(s)
 }
 
+// WithExpansionLookup returns a copy of e bound to an explicit variable lookup
+// for ExpandedPlugin. Embedded instances use it so entries built outside a
+// loaded Config (for example install_source connectors) never read host env.
+func (e PluginEntry) WithExpansionLookup(lookup func(string) string) PluginEntry {
+	e.expansionLookup = lookup
+	return e
+}
+
 // ExpandedPlugin returns a copy of e with ${VAR} references expanded across the
 // command, args, env values, url, and header values — the fields Claude Code
 // also expands. The entry itself is left untouched.

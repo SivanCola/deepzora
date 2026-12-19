@@ -414,6 +414,12 @@
 - 新增 `TestPluginSpecsCarryBaseEnv`，验证 BaseEnv 传递与切片拷贝隔离。
 - 验证：`go test ./internal/boot ./engine ./internal/control ./internal/installsource -count=1` 通过（210.586s / 23.356s / 253.170s / 8.032s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：install_source 实例 MCP 条目绑定实例变量展开（2026-12-19）
+
+- `config.PluginEntry.WithExpansionLookup` 返回绑定显式变量查找的副本；`install_source` 的 `mcpEntryAction` 在实例模式下把条目绑定到 `Options.LookupEnv`（空时返回空值），因此 `ConnectMCP` 动态连接展开 `${VAR}` 时使用实例查找而非宿主进程环境，落盘配置仍保留原始占位。
+- 扩展 `TestInstanceInstallWritesGlobalMCPToInstanceConfig`：宿主环境与实例查找值不同时，连接回调展开为实例值，保存的配置保留 `${WP04_INSTALL_TOKEN}` 原始占位。
+- 验证：`go test ./internal/installsource ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（1.971s / 23.004s / 210.569s / 24.470s / 253.109s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

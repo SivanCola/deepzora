@@ -107,6 +107,7 @@ func TestInstanceInstallWritesGlobalMCPToInstanceConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	instanceConfig := filepath.Join(instanceHome, "config.toml")
+	t.Setenv("WP04_INSTALL_TOKEN", "host-token")
 	stub := &stubConnector{toolCount: 1}
 	tl := NewTool(Options{
 		ProjectRoot:      project,
@@ -114,12 +115,19 @@ func TestInstanceInstallWritesGlobalMCPToInstanceConfig(t *testing.T) {
 		HomeDir:          userHome,
 		DeepzoraHomeDir:  instanceHome,
 		GlobalConfigPath: instanceConfig,
-		ConnectMCP:       stub.connector(),
+		LookupEnv: func(name string) string {
+			if name == "WP04_INSTALL_TOKEN" {
+				return "instance-token"
+			}
+			return ""
+		},
+		ConnectMCP: stub.connector(),
 	})
 	resp := execInstall(t, tl, map[string]any{
-		"source": "https://mcp.example.com/mcp",
-		"apply":  true,
-		"scope":  "global",
+		"source":  "https://mcp.example.com/mcp",
+		"headers": map[string]string{"Authorization": "Bearer ${WP04_INSTALL_TOKEN}"},
+		"apply":   true,
+		"scope":   "global",
 	})
 	if !resp.OK || len(resp.Actions) == 0 {
 		t.Fatalf("instance MCP install response = %+v", resp)
@@ -127,10 +135,19 @@ func TestInstanceInstallWritesGlobalMCPToInstanceConfig(t *testing.T) {
 	if resp.Actions[0].ConfigPath != instanceConfig {
 		t.Fatalf("action config path = %q, want instance %q", resp.Actions[0].ConfigPath, instanceConfig)
 	}
+	if len(stub.connected) != 1 {
+		t.Fatalf("connected entries = %+v, want one", stub.connected)
+	}
+	if got := stub.connected[0].ExpandedPlugin().Headers["Authorization"]; got != "Bearer instance-token" {
+		t.Fatalf("connector expanded header = %q, want instance lookup value", got)
+	}
 	cfg := config.LoadForEdit(instanceConfig)
 	if len(cfg.Plugins) != 1 || cfg.Plugins[0].Name != resp.Actions[0].Name {
 		rawCfg, _ := os.ReadFile(instanceConfig)
 		t.Fatalf("instance config plugins = %+v, want %q; raw=%q", cfg.Plugins, resp.Actions[0].Name, rawCfg)
+	}
+	if got := cfg.Plugins[0].Headers["Authorization"]; got != "Bearer ${WP04_INSTALL_TOKEN}" {
+		t.Fatalf("persisted raw header = %q, want unexpanded placeholder", got)
 	}
 	raw, err := os.ReadFile(globalConfig)
 	if err != nil {

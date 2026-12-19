@@ -944,6 +944,19 @@ go test ./internal/boot ./engine ./internal/control ./internal/installsource -co
 # ok github.com/SivanCola/deepzora/internal/installsource 8.032s
 ```
 
+## 后续修复：install_source 实例 MCP 条目绑定实例变量展开
+
+`install_source` 在实例模式构造的 MCP `PluginEntry` 没有绑定实例展开查找，`ConnectMCP` 回调中的 `pluginSpecFromEntryWithOptions` 调用 `ExpandedPlugin()` 时会读取宿主进程环境变量。现新增 `PluginEntry.WithExpansionLookup`，`mcpEntryAction` 在实例模式绑定工具的 `LookupEnv`（缺省空查找），连接时按实例值展开、落盘保留原始 `${VAR}` 占位；legacy 条目保持原行为。
+
+```sh
+go test ./internal/installsource ./internal/config ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/installsource 1.971s
+# ok github.com/SivanCola/deepzora/internal/config 23.004s
+# ok github.com/SivanCola/deepzora/internal/boot 210.569s
+# ok github.com/SivanCola/deepzora/engine 24.470s
+# ok github.com/SivanCola/deepzora/internal/control 253.109s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

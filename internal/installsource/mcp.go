@@ -25,6 +25,13 @@ func (t *installSourceTool) mcpEntryAction(req request, e config.PluginEntry, so
 	} else {
 		e.Source = config.MCPSourceUserConfig
 	}
+	if t.instance {
+		lookup := t.lookupEnv
+		if lookup == nil {
+			lookup = func(string) string { return "" }
+		}
+		e = e.WithExpansionLookup(lookup)
+	}
 	var normalizedCommand bool
 	e, normalizedCommand = config.NormalizePluginCommandLine(e)
 	a := action{
