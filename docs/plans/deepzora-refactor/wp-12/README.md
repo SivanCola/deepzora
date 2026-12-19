@@ -90,9 +90,16 @@
 - 回归：`go test ./internal/migration ./cmd/deepzora-migrate -count=1` 与 `python3 scripts/verify-wp12-migration.py` 全部通过。
 - **限定说明**：模块仓库使用临时测试密钥签名，未接入正式生产签名公钥/发布索引；桌面启动时无感升级编排、真实断网下载/升级回滚与三平台仍未验证。
 
+## 真实旧 GUI 数据上的自动模块补齐端到端（2026-12-20）
+
+- 扩展 `scripts/verify-wp12-legacy-electron-gui-v0016.mjs` 支持 `--official-modules`：在真实 v0.0.16 Electron GUI 生成的两轮会话旧 home 上加入合成的非空 `team/roster.json`、`bot-channels/connections.json`(0600)、`heartbeat-tasks.json`、`browser/profile/Default/Cookies` 使用标记，计划阶段识别四项可选模块；现场构建 `build-official-modules` 临时签名仓库并带 `-official-repo/-official-public-keys/-official-engine-version 0.1.0/-official-result` 执行迁移。
+- 迁移 `stage=completed` 并自动安装 `official/{bots,browser,scheduler,team}`（不安装未使用的 `coding`）：`plugin-center.lock.json`/`plugin-packages.json` 来源为 `plugincenter:official/<name>`、资源落盘、`-official-result` 正确；当前 Electron 启动后恢复旧会话历史并继续新回合，同时真实 `Modules` 命令返回 coding builtin 启用与四个官方模块 installed/enabled、来源 `plugincenter:official/<name>`。
+- 结果：18/18 断言通过，证据 `evidence/legacy-electron-gui-v0016-official-modules/`（`result.json`、`legacy-plan.json`、`manifest.json`、`modules.json`、`migration-stdout.json`、`migration-stderr.txt` 为空、前后截图等）。
+- **限定说明**：模块使用标记为合成文件（叠加在真实旧 GUI 旧 home 上）；本场景由迁移 CLI 显式编排，不是桌面启动自动检测；未运行打包候选版本或三平台。
+
 ## 未完成 / 限制
 
-- 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后按 usage 自动安装官方模块的库/CLI 路径已落地；尚未接入桌面启动时无感升级编排、最终 Rust 桌面恢复与旧写者锁协议。
+- 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后按 usage 自动安装官方模块的库/CLI 路径已落地；尚未接入桌面启动时无感升级编排、最终 Rust 桌面恢复与旧写者锁协议。
 - 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退备份与兼容副本失败均不标记 rolled_back 且目标不变；两者重试均可完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。

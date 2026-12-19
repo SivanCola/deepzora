@@ -25,10 +25,12 @@ const legacyElectronExecutable = process.env.DEEPZORA_LEGACY_ELECTRON || require
 const args = process.argv.slice(2);
 let evidence = resolve(repo, "docs/plans/deepzora-refactor/wp-12/evidence/legacy-electron-gui-v0016");
 let legacyTag = "desktop-v0.0.16";
+let officialModules = false;
 for (let i = 0; i < args.length; i += 1) {
   if (args[i] === "--evidence") evidence = resolve(args[i + 1]);
   else if (args[i] === "--packaged-app") packagedApp = resolve(args[i + 1]);
   else if (args[i] === "--legacy-tag") legacyTag = args[i + 1];
+  else if (args[i] === "--official-modules") officialModules = true;
 }
 const packaged = Boolean(packagedApp);
 if (packaged) {
@@ -293,6 +295,21 @@ chmodSync(join(oldHome, ".env"), 0o600);
   ];
   checks["legacy_gui_wrote_real_v016_layout"] = legacyLayoutFiles.every((rel) => existsSync(join(oldHome, rel)));
 
+  // Synthetic durable usage markers make the migration exercise automatic
+  // official-module installation on top of the genuine legacy GUI home.
+  if (officialModules) {
+    const marker = (rel, body, mode = 0o644) => {
+      const path = join(oldHome, rel);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, body);
+      chmodSync(path, mode);
+    };
+    marker("team/roster.json", '{"agents":[{"id":"a-1","name":"Chief"}],"groups":[]}\n');
+    marker("bot-channels/connections.json", '[{"id":"bot-1","name":"Bot","provider":"telegram"}]\n', 0o600);
+    marker("heartbeat-tasks.json", '{"tasks":[{"id":"task-1","enabled":true}]}\n');
+    marker("browser/profile/Default/Cookies", "cookie-data");
+  }
+
   // 3. Migrate the genuine old home with the current migrator.
   oldHomeSnapshot = snapshotTree(oldHome);
   oldHomeFiles = oldHomeSnapshot;
@@ -317,11 +334,29 @@ chmodSync(join(oldHome, ".env"), 0o600);
   const realLegacyUsage = Object.fromEntries(optionalUsage.map((key) => [key, Boolean(usage[key])]));
   checks["migration_plan_classifies_real_gui_layout"] = planProc.status === 0 && !existsSync(migWork)
     && Object.entries(expectedKinds).every(([rel, kind]) => planKinds[rel] === kind);
-  checks["migration_plan_unused_modules_not_flagged"] = optionalUsage.every((key) => !realLegacyUsage[key]);
+  const usedModuleKeys = ["teamRoster", "botChannels", "heartbeatTasks", "browserProfile"];
+  if (officialModules) {
+    checks["migration_plan_flags_used_modules"] = usedModuleKeys.every((key) => realLegacyUsage[key])
+      && !realLegacyUsage.plugins && !realLegacyUsage.pendingApprovals;
+  } else {
+    checks["migration_plan_unused_modules_not_flagged"] = optionalUsage.every((key) => !realLegacyUsage[key]);
+  }
   writeFileSync(join(evidence, "legacy-plan.json"), JSON.stringify(planDoc, null, 2) + "\n");
   writeFileSync(join(evidence, "old-home-files.json"), JSON.stringify(oldHomeFiles, null, 2) + "\n");
 
-  const migration = spawnSync(baseArgs[0], [...baseArgs.slice(1), "-action", "run"], { encoding: "utf8" });
+  let officialRepo = "";
+  let officialPublicKey = "";
+  const officialResultPath = join(root, "official-result.json");
+  const migrationArgs = [...baseArgs.slice(1), "-action", "run"];
+  if (officialModules) {
+    officialRepo = join(root, "official-repo");
+    officialPublicKey = join(root, "official.pub");
+    execFileSync("go", ["run", "./cmd/build-official-modules", "--out", officialRepo, "--public-key-out", officialPublicKey, "--index-out", join(officialRepo, "official-index.json")], {
+      cwd: repo, stdio: "pipe", env: { ...process.env, GOWORK: "off" }, timeout: 180000,
+    });
+    migrationArgs.push("-official-repo", officialRepo, "-official-public-keys", officialPublicKey, "-official-engine-version", "0.1.0", "-official-result", officialResultPath);
+  }
+  const migration = spawnSync(baseArgs[0], migrationArgs, { encoding: "utf8" });
   migrationStdout = migration.stdout || "";
   migrationStderr = migration.stderr || "";
   let migrationDoc = {};
@@ -345,6 +380,26 @@ chmodSync(join(oldHome, ".env"), 0o600);
   const afterSource = snapshotTree(oldHome, new Set([".migration-legacy-writer.lock"]));
   checks["legacy_source_untouched_except_expected_writer_lock"] = JSON.stringify(afterSource) === JSON.stringify(oldHomeSnapshot)
     && existsSync(join(oldHome, ".migration-legacy-writer.lock"));
+  let installedOfficial = [];
+  if (officialModules) {
+    const officialEntries = existsSync(officialResultPath) ? JSON.parse(readFileSync(officialResultPath, "utf8")) : [];
+    installedOfficial = officialEntries.map((entry) => entry.descriptor?.id).filter(Boolean).sort();
+    const expected = ["official/bots", "official/browser", "official/scheduler", "official/team"];
+    const lockPath = join(newHome, "plugin-center.lock.json");
+    const packagesPath = join(newHome, "plugin-packages.json");
+    const lock = existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, "utf8")) : {};
+    const lockIds = (lock.entries || []).map((entry) => entry.descriptor?.id).filter(Boolean).sort();
+    const packages = existsSync(packagesPath) ? JSON.parse(readFileSync(packagesPath, "utf8")) : {};
+    const plugins = Object.fromEntries((packages.plugins || []).map((plugin) => [plugin.name, plugin]));
+    const sources = ["browser", "team", "scheduler", "bots"].every((name) => plugins[name]?.source === `plugincenter:official/${name}` && plugins[name]?.enabled === true);
+    const resources = ["browser", "team", "scheduler", "bots"].every((name) => existsSync(join(newHome, "plugins", name, "skills", `${name}-guide`, "SKILL.md")));
+    checks["official_modules_installed_after_migration"] = migration.status === 0
+      && JSON.stringify(installedOfficial) === JSON.stringify(expected)
+      && JSON.stringify(lockIds) === JSON.stringify(expected)
+      && officialEntries.every((entry) => entry.enabled === true)
+      && sources && resources
+      && !("coding" in plugins) && !existsSync(join(newHome, "plugins", "coding"));
+  }
 
   // 4. Launch the current Electron shell on the migrated home and verify restore + new turn.
   let currentService = "";
@@ -396,6 +451,14 @@ chmodSync(join(oldHome, ".env"), 0o600);
   await page.getByText("LEGACY_GUI_AFTER_REPLY", { exact: true }).waitFor({ timeout: 60000 });
   await until(async () => !(await invoke("ListTabs")).find((tab) => tab.id === restoredTabId)?.running, "post-migration turn finished");
   checks["migrated_legacy_gui_session_accepts_new_turn"] = await page.getByText("LEGACY_GUI_AFTER_REPLY", { exact: true }).isVisible();
+  if (officialModules) {
+    const modules = await invoke("Modules");
+    const byId = Object.fromEntries(modules.map((module) => [module.id, module]));
+    checks["current_shell_reports_official_modules"] = ["browser", "team", "scheduler", "bots"].every((id) =>
+      byId[id]?.installed === true && byId[id]?.enabled === true && byId[id]?.source === `plugincenter:official/${id}`)
+      && byId.coding?.installed === true && byId.coding?.enabled === true && byId.coding?.source === "builtin";
+    writeFileSync(join(evidence, "modules.json"), JSON.stringify(modules, null, 2) + "\n");
+  }
   checks["requests_expected"] = requests.length === 3;
   checks["no_page_errors"] = errors.length === 0 && oldErrors.length === 0;
   await sleep(300);
@@ -424,13 +487,14 @@ chmodSync(join(oldHome, ".env"), 0o600);
     migration: {
       stage: manifest.stage || migrationDoc.stage || "", copiedFiles: copiedFiles.length,
       skippedLocks: oldLockFiles, sourceFiles: Object.keys(oldHomeFiles).length, planUsage: realLegacyUsage,
+      officialModules, installedOfficial,
     },
     requests: requests.length,
     shell: currentShellInfo,
   };
   writeFileSync(join(evidence, "result.json"), JSON.stringify(result, null, 2) + "\n");
   if (migrationStdout) writeFileSync(join(evidence, "migration-stdout.json"), migrationStdout);
-  if (migrationStderr) writeFileSync(join(evidence, "migration-stderr.txt"), migrationStderr);
+  writeFileSync(join(evidence, "migration-stderr.txt"), migrationStderr);
   if (existsSync(manifestPath)) cpSync(manifestPath, join(evidence, "manifest.json"));
   writeFileSync(join(evidence, "model-requests.json"), JSON.stringify(requests, null, 2) + "\n");
   writeFileSync(join(evidence, "browser-errors.json"), JSON.stringify({ old: oldErrors, current: errors }, null, 2) + "\n");
