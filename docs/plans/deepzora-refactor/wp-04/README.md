@@ -246,6 +246,12 @@
 - 新增 `TestBashShellPATHCacheKeyIncludesPolicyEnvironment`：不同凭据过滤策略生成不同键，legacy 键不变。
 - 验证：`go test ./internal/tool/builtin ./internal/boot -count=1` 通过（10.500s / 121.144s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：控制器技能偏好写入绑定实例配置锁（2026-12-19）
+
+- `Controller.SetSkillEnabled` 在实例模式（`Paths != nil`）改用 `config.LockConfigFileEdits(c.userConfigPath())`，只序列化实例配置路径的编辑事务并在锁失败时返回错误；旧 CLI/桌面路径保持 `config.LockUserConfigEdits()`。实例模式不再通过 `LockUserConfigEdits` 解析全局 `UserConfigPath()` 锁目标。
+- 新增 `TestSetSkillEnabledInstanceLockDoesNotUseGlobalConfigLock`：由独立测试辅助进程持有全局配置编辑锁，断言实例 `SetSkillEnabled` 在 2 秒内完成且实例配置持久化，不等待全局锁；扩展 `skill_instance_config_test.go`。
+- 验证：`go test ./internal/control -count=1` 通过（227.993s），`go test ./engine -count=1` 通过（11.678s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -495,6 +495,23 @@ go test ./internal/tool/builtin ./internal/boot -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 121.144s
 ```
 
+## 后续修复：控制器技能偏好写入绑定实例配置锁
+
+`Controller.SetSkillEnabled` 原先在实例模式仍先调用 `config.LockUserConfigEdits()`，该函数解析全局 `UserConfigPath()` 并锁定全局配置编辑路径。现实例模式改用 `config.LockConfigFileEdits(c.userConfigPath())`（失败返回错误），只读写并按实例配置路径加锁；旧 CLI/桌面路径保持 `LockUserConfigEdits()`。
+
+`TestSetSkillEnabledInstanceLockDoesNotUseGlobalConfigLock`：启动独立测试进程持有全局配置编辑锁并输出 `locked`，随后调用实例控制器的 `SetSkillEnabled`，断言 2 秒内成功且实例配置文件被更新。
+
+```sh
+go test ./internal/control -run 'TestSkillPreferencesUseInstanceConfigWithoutEnvMutation|TestSetSkillEnabledInstanceLockDoesNotUseGlobalConfigLock|TestInstanceControllerReadsBootConfigSnapshot' -count=1 -v
+# ok github.com/SivanCola/deepzora/internal/control 0.802s
+
+go test ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/control 227.993s
+
+go test ./engine -count=1
+# ok github.com/SivanCola/deepzora/engine 11.678s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

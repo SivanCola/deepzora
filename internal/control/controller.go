@@ -3376,15 +3376,22 @@ func (c *Controller) SetSkillEnabled(name string, enabled bool) error {
 	}
 	// Serialize the load-modify-save against other in-process user-config
 	// editors so concurrent writers (bot mapping persistence, desktop
-	// settings) don't drop this toggle or lose their own fields.
-	unlock := config.LockUserConfigEdits()
-	defer unlock()
+	// settings) don't drop this toggle or lose their own fields. Embedded
+	// instances lock only their own config path and never resolve the global
+	// user-config edit target.
 	var cfg *config.Config
 	if c.paths != nil {
+		unlock, err := config.LockConfigFileEdits(c.userConfigPath())
+		if err != nil {
+			return err
+		}
+		defer unlock()
 		// Embedded instances read only their own config and never load a .env
 		// into the host process environment for a skill preference write.
 		cfg = config.LoadForEditWithoutCredentials(c.userConfigPath())
 	} else {
+		unlock := config.LockUserConfigEdits()
+		defer unlock()
 		cfg = config.LoadForEdit(c.userConfigPath())
 	}
 	if err := cfg.SetSkillEnabled(name, enabled); err != nil {

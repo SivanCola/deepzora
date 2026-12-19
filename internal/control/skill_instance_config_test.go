@@ -1,9 +1,13 @@
 package control
 
 import (
+	"bufio"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/event"
@@ -63,4 +67,92 @@ func TestSkillPreferencesUseInstanceConfigWithoutEnvMutation(t *testing.T) {
 	if !globalCfg.IsSkillDisabled("global-skill") {
 		t.Fatal("global sentinel config changed")
 	}
+}
+
+func TestSetSkillEnabledInstanceLockDoesNotUseGlobalConfigLock(t *testing.T) {
+	globalHome := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", globalHome)
+	paths := config.NewInstancePaths(t.TempDir())
+	paths.ConfigPath = filepath.Join(t.TempDir(), "instance.toml")
+	instanceCfg := config.Default()
+	if err := instanceCfg.SaveTo(paths.ConfigPath); err != nil {
+		t.Fatal(err)
+	}
+	ctrl := New(Options{
+		Paths:  paths,
+		Sink:   event.Discard,
+		Skills: []skill.Skill{{Name: "instance-skill"}},
+	})
+	defer ctrl.Close()
+
+	cmd := exec.Command(os.Args[0], "-test.run=^TestSetSkillEnabledGlobalConfigLockHelperProcess$")
+	cmd.Env = append(os.Environ(), "GO_WANT_SKILL_LOCK_HELPER=1")
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	line, err := bufio.NewReader(stdout).ReadString('\n')
+	if err != nil || strings.TrimSpace(line) != "locked" {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		t.Fatalf("global config lock helper did not lock: line=%q err=%v", line, err)
+	}
+
+	done := make(chan error, 1)
+	start := time.Now()
+	go func() { done <- ctrl.SetSkillEnabled("instance-skill", false) }()
+	select {
+	case err := <-done:
+		if err != nil {
+			_ = stdin.Close()
+			_ = cmd.Wait()
+			t.Fatalf("SetSkillEnabled failed: %v", err)
+		}
+		if elapsed := time.Since(start); elapsed >= 2*time.Second {
+			_ = stdin.Close()
+			_ = cmd.Wait()
+			t.Fatalf("SetSkillEnabled waited on the global user-config edit lock (%v)", elapsed)
+		}
+	case <-time.After(2 * time.Second):
+		_ = stdin.Close()
+		select {
+		case <-done:
+		case <-time.After(6 * time.Second):
+		}
+		_ = cmd.Wait()
+		t.Fatal("SetSkillEnabled blocked on the global user-config edit lock")
+	}
+	_ = stdin.Close()
+	if err := cmd.Wait(); err != nil {
+		t.Fatalf("global config lock helper failed: %v", err)
+	}
+	reloaded, err := config.LoadForEditWithoutCredentialsReadOnlyStrict(paths.ConfigPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reloaded.IsSkillDisabled("instance-skill") {
+		t.Fatal("instance config was not updated while the global config lock was held")
+	}
+}
+
+func TestSetSkillEnabledGlobalConfigLockHelperProcess(t *testing.T) {
+	if os.Getenv("GO_WANT_SKILL_LOCK_HELPER") != "1" {
+		t.Skip("helper process")
+	}
+	unlock, err := config.LockConfigFileEdits(config.UserConfigPath())
+	if err != nil {
+		t.Fatalf("lock global config: %v", err)
+	}
+	defer unlock()
+	if _, err := os.Stdout.WriteString("locked\n"); err != nil {
+		t.Fatal(err)
+	}
+	_, _ = bufio.NewReader(os.Stdin).ReadString('\n')
 }
