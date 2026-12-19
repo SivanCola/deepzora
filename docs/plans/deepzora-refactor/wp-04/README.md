@@ -118,6 +118,11 @@
 - `skill.Options` 新增 `SkipUserHomeConventions`；`boot.Build` 在 `Paths` 非空（嵌入引擎）时为技能目录与全量技能目录启用，仅扫描实例 `DeepzoraHomeDir`、自定义/插件/项目目录，不再扫描宿主 OS home 下 `.claude/.agents/.agent/.deepzora` 的技能约定目录；CLI/桌面旧路径保持原行为。
 - 新增 `TestSkipUserHomeConventionsKeepsInstanceSkillsOnly`：OS home 放置哨兵技能、实例 home 与工作区放置实例/项目技能，断言隔离模式仅发现实例与项目技能、旧模式仍发现 OS home 技能。`go test ./internal/skill ./engine -count=1` 与 `go test ./internal/boot -count=1` 通过（2.140s / 11.262s / 120.698s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：控制器技能偏好读写绑定实例配置（2026-12-19）
+
+- 控制器的 `DisabledSkills`/`SkillEnabled` 在 `Paths` 非空时通过 `skillPreferenceConfig` 读取实例 `Paths.ConfigPath`（无凭据、只读严格加载），不再用全局 `config.Load()`；`SetSkillEnabled` 在实例模式下使用 `LoadForEditWithoutCredentials`，写入实例配置且不会把实例 `.env` 加载进宿主进程环境；旧 CLI/桌面路径保持原行为。
+- 新增 `TestSkillPreferencesUseInstanceConfigWithoutEnvMutation`：全局/实例配置分别禁用不同技能并放置实例 `.env` 哨兵，断言实例读写互不串扰、`.env` 哨兵不进入进程环境、实例配置被正确更新；`go test ./internal/control -count=1` 通过（189.129s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

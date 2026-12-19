@@ -3288,8 +3288,15 @@ func (c *Controller) LoadSkill(name string) (skill.Skill, bool) {
 }
 
 // DisabledSkills returns all discoverable skills that are disabled in config.
+func (c *Controller) skillPreferenceConfig() (*config.Config, error) {
+	if c != nil && c.paths != nil {
+		return config.LoadForEditWithoutCredentialsReadOnlyStrict(c.userConfigPath())
+	}
+	return config.Load()
+}
+
 func (c *Controller) DisabledSkills() []skill.Skill {
-	cfg, err := config.Load()
+	cfg, err := c.skillPreferenceConfig()
 	if err != nil {
 		return nil
 	}
@@ -3304,7 +3311,7 @@ func (c *Controller) DisabledSkills() []skill.Skill {
 
 // SkillEnabled reports whether a discoverable skill is enabled.
 func (c *Controller) SkillEnabled(name string) bool {
-	cfg, err := config.Load()
+	cfg, err := c.skillPreferenceConfig()
 	if err != nil {
 		return true
 	}
@@ -3330,7 +3337,14 @@ func (c *Controller) SetSkillEnabled(name string, enabled bool) error {
 	// settings) don't drop this toggle or lose their own fields.
 	unlock := config.LockUserConfigEdits()
 	defer unlock()
-	cfg := config.LoadForEdit(c.userConfigPath())
+	var cfg *config.Config
+	if c.paths != nil {
+		// Embedded instances read only their own config and never load a .env
+		// into the host process environment for a skill preference write.
+		cfg = config.LoadForEditWithoutCredentials(c.userConfigPath())
+	} else {
+		cfg = config.LoadForEdit(c.userConfigPath())
+	}
 	if err := cfg.SetSkillEnabled(name, enabled); err != nil {
 		return err
 	}

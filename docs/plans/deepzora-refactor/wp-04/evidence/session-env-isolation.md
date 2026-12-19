@@ -119,6 +119,15 @@ go test ./internal/boot -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 120.698s
 ```
 
+## 后续修复：控制器技能偏好读写绑定实例配置
+
+控制器 `DisabledSkills`/`SkillEnabled` 在实例 `Paths` 非空时使用 `LoadForEditWithoutCredentialsReadOnlyStrict(Paths.ConfigPath)`；`SetSkillEnabled` 实例模式使用 `LoadForEditWithoutCredentials`，不读取全局配置、不将实例 `.env` 写入进程环境。`TestSkillPreferencesUseInstanceConfigWithoutEnvMutation` 验证实例/全局禁用状态隔离、哨兵环境变量缺失及实例配置持久化。
+
+```sh
+go test ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/control 189.129s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
