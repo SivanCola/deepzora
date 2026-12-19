@@ -172,6 +172,12 @@
 - 扩展 `TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission` 断言允许控制器可见 shared prompt/name，排除与未启用控制器为空。
 - 验证：`go test ./internal/control ./internal/plugin -count=1` 通过（188.546s / 18.713s）；`go test ./desktop -run 'TestResolveTerminalCommandTrustsOnlyUserConfigPath|TestTerminalCommandFromConfig|TestSlashArgs' -count=1` 通过（0.869s）。
 
+## 已完成：install_source 计划阶段过滤被排除 MCP（2026-12-19）
+
+- `Execute` 在 `plan` 之后、审批/planId 之前剔除 `AdmitMCP` 拒绝的 `install_mcp_server` 动作并追加 warning；若全部动作被排除则直接返回 `blocked` 响应，调用方看不到可批准的排除服务器计划。
+- 扩展 `TestApplyMCPRefusedByAdmissionBeforeSideEffects` 同时验证 `apply=false` 计划与 `apply=true` 均为 blocked、无 `ConnectMCP` 调用、无配置文件生成。
+- 验证：`go test ./internal/installsource -count=1` 通过（1.838s）；`go test ./internal/boot -run 'TestPluginSpecsCarryBaseEnv|TestPartialInstance' -count=1` 通过（0.653s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

@@ -220,6 +220,33 @@ func (t *installSourceTool) Execute(ctx context.Context, raw json.RawMessage) (s
 		}
 		return "", err
 	}
+	// Drop MCP servers excluded by this instance's preset/tool ceiling before
+	// approval. They must never appear in a plan the user can approve, and an
+	// all-refused plan returns blocked without touching config or connections.
+	if t.admitMCP != nil {
+		admitted := make([]action, 0, len(actions))
+		var refused []string
+		for _, act := range actions {
+			if act.Kind == "mcp" && act.Action == "install_mcp_server" && !t.admitMCP(act.entry.Name) {
+				refused = append(refused, act.entry.Name)
+				continue
+			}
+			admitted = append(admitted, act)
+		}
+		actions = admitted
+		if len(refused) > 0 {
+			warnings = append(warnings, "MCP server(s) excluded by the current agent preset or instance tool ceiling were omitted: "+strings.Join(refused, ", "))
+		}
+		if len(actions) == 0 && len(refused) > 0 {
+			return marshalJSON(response{
+				OK: false, Status: "blocked", Op: req.Op, Applied: false,
+				Source: req.Source, Kind: "mcp", Scope: req.Scope, Mode: req.Mode,
+				Warnings: warnings,
+				Error:    "MCP server is not admitted by this instance's tool ceiling or agent preset",
+				Next:     "Choose a server allowed by the current agent preset and application tool ceiling.",
+			}), nil
+		}
+	}
 	// Marketplace planning may keep one temporary clone alive so apply can
 	// reuse the exact approved snapshot. Clean it on every exit path, including
 	// plan-ID mismatch or host approval denial before executeApply runs.

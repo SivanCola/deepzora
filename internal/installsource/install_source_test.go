@@ -757,6 +757,16 @@ func TestApplyMCPRefusedByAdmissionBeforeSideEffects(t *testing.T) {
 		ConnectMCP:  stub.connector(),
 		AdmitMCP:    func(name string) bool { return name != "blocked" },
 	})
+	plan := execInstall(t, tl, map[string]any{
+		"source": "https://blocked.example.com/mcp",
+		"kind":   "mcp",
+		"apply":  false,
+		"scope":  "project",
+		"name":   "blocked",
+	})
+	if plan.OK || plan.Status != "blocked" || len(plan.Actions) != 0 || !strings.Contains(plan.Error, "not admitted") {
+		t.Fatalf("plan response = %+v, want blocked admission refusal", plan)
+	}
 	resp := execInstall(t, tl, map[string]any{
 		"source": "https://blocked.example.com/mcp",
 		"kind":   "mcp",
@@ -764,8 +774,8 @@ func TestApplyMCPRefusedByAdmissionBeforeSideEffects(t *testing.T) {
 		"scope":  "project",
 		"name":   "blocked",
 	})
-	if resp.OK || len(resp.Actions) != 1 || resp.Actions[0].Status != "failed" || !strings.Contains(resp.Actions[0].Error, "not admitted") {
-		t.Fatalf("response = %+v, want admission refusal action", resp)
+	if resp.OK || resp.Status != "blocked" || len(resp.Actions) != 0 || !strings.Contains(resp.Error, "not admitted") {
+		t.Fatalf("response = %+v, want blocked admission refusal", resp)
 	}
 	if len(stub.connected) != 0 {
 		t.Fatalf("excluded MCP server connected: %+v", stub.connected)
