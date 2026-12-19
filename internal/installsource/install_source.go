@@ -59,8 +59,13 @@ type Options struct {
 	LookupEnv        func(string) string
 	HTTPClient       *http.Client
 	ConnectMCP       MCPConnector
-	OnDisconnect     OnDisconnectFunc
-	Approval         ApprovalFunc
+	// AdmitMCP reports whether this instance's preset/tool ceiling admits an
+	// MCP server. Nil admits every server for legacy callers. Embedded boot
+	// passes its effective server admission so install_source cannot connect
+	// or persist a server excluded by the host.
+	AdmitMCP     func(string) bool
+	OnDisconnect OnDisconnectFunc
+	Approval     ApprovalFunc
 }
 
 type installSourceTool struct {
@@ -72,6 +77,7 @@ type installSourceTool struct {
 	lookupEnv        func(string) string
 	httpClient       *http.Client
 	connectMCP       MCPConnector
+	admitMCP         func(string) bool
 	onDisconnect     OnDisconnectFunc
 	approval         ApprovalFunc
 	// preparePlugin overrides plugin source preparation in tests. nil uses
@@ -130,6 +136,7 @@ func NewTool(opts Options) tool.Tool {
 		lookupEnv:        opts.LookupEnv,
 		httpClient:       client,
 		connectMCP:       opts.ConnectMCP,
+		admitMCP:         opts.AdmitMCP,
 		onDisconnect:     opts.OnDisconnect,
 		approval:         opts.Approval,
 	}

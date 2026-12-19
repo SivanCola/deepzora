@@ -236,6 +236,9 @@ func (t *installSourceTool) applyInstallMCP(ctx context.Context, req request, ac
 	if act.entry.Name == "" {
 		return newErr(ErrInvalidManifest, "MCP action has no server entry")
 	}
+	if t.admitMCP != nil && !t.admitMCP(act.entry.Name) {
+		return fmt.Errorf("MCP server %q is not admitted by this instance's tool ceiling or agent preset", act.entry.Name)
+	}
 	cfg, err := t.loadConfigForEditStrict(act.ConfigPath)
 	if err != nil {
 		return err

@@ -144,6 +144,13 @@
 - 扩展 `TestMCPLifecycleAdmissionRefusesExcludedServerBeforeSideEffects`：被排除条目调用 `ImportMCPEntries` 返回准入错误、MCP 探针 0 次请求、`UserConfigPath()` 不存在。
 - 验证：`go test ./internal/control -run TestMCPLifecycleAdmissionRefusesExcludedServerBeforeSideEffects -count=1 -v` 通过；`go test ./internal/control ./engine -count=1` 通过（196.653s / 18.059s）。
 
+## 已完成：install_source 连接 MCP 前校验服务端准入（2026-12-19）
+
+- `installsource.Options` 新增 `AdmitMCP func(string) bool`；`applyInstallMCP` 在加载配置、断开旧服务、连接与落盘前检查准入，被排除时返回错误且无副作用。
+- `boot` 在构造 `install_source` 时传入实例 `admitMCPServer`（会话预设 ∩ 应用 `ToolCeiling`）；`ConnectMCP` 闭包自身也先检查准入，防止任何调用路径绕过。
+- 新增 `TestApplyMCPRefusedByAdmissionBeforeSideEffects`：被排除服务器 apply 返回 failed 动作、`ConnectMCP` 0 次调用、项目配置未生成。
+- 验证：`go test ./internal/installsource ./internal/boot ./engine ./internal/control -count=1` 通过（1.670s / 209.679s / 23.335s / 252.860s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

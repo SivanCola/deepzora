@@ -1329,6 +1329,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			ProjectRoot: root,
 			HTTPClient:  balanceClient,
 			ConnectMCP: func(e config.PluginEntry) (installsource.MCPConnectResult, error) {
+				if name := strings.TrimSpace(e.Name); !admitMCPServer(name) {
+					return installsource.MCPConnectResult{}, fmt.Errorf("MCP server %q is not admitted by this instance's tool ceiling or agent preset", name)
+				}
 				spec := pluginSpecFromEntryWithOptions(e, root, pluginSpecOptions)
 				if opts.Stderr != nil {
 					spec.Stderr = opts.Stderr
@@ -1373,6 +1376,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 					Disconnect: disconnect,
 				}, nil
 			},
+			AdmitMCP: admitMCPServer,
 			OnDisconnect: func(serverName string) bool {
 				if prefix, ok := pluginHost.Remove(serverName); ok {
 					reg.RemovePrefix(prefix)

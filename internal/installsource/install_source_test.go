@@ -747,6 +747,34 @@ func TestPlanMCPJSONRejectsInvalid(t *testing.T) {
 	}
 }
 
+func TestApplyMCPRefusedByAdmissionBeforeSideEffects(t *testing.T) {
+	project := t.TempDir()
+	home := t.TempDir()
+	stub := &stubConnector{toolCount: 2}
+	tl := NewTool(Options{
+		ProjectRoot: project,
+		HomeDir:     home,
+		ConnectMCP:  stub.connector(),
+		AdmitMCP:    func(name string) bool { return name != "blocked" },
+	})
+	resp := execInstall(t, tl, map[string]any{
+		"source": "https://blocked.example.com/mcp",
+		"kind":   "mcp",
+		"apply":  true,
+		"scope":  "project",
+		"name":   "blocked",
+	})
+	if resp.OK || len(resp.Actions) != 1 || resp.Actions[0].Status != "failed" || !strings.Contains(resp.Actions[0].Error, "not admitted") {
+		t.Fatalf("response = %+v, want admission refusal action", resp)
+	}
+	if len(stub.connected) != 0 {
+		t.Fatalf("excluded MCP server connected: %+v", stub.connected)
+	}
+	if _, statErr := os.Stat(filepath.Join(project, "deepzora.toml")); !os.IsNotExist(statErr) {
+		t.Fatalf("excluded MCP server persisted config: stat err = %v", statErr)
+	}
+}
+
 func TestApplyRemoteMCPURLConnectsAndPersists(t *testing.T) {
 	project := t.TempDir()
 	home := t.TempDir()
