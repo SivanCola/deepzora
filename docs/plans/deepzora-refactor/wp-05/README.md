@@ -138,6 +138,12 @@
 - 能力路由连接状态改用控制器过滤视图：`Controller.mcpConnectionState()` 复用 `mcpManager.serverNames()`/`failures()`，`routeCapabilities` 不再直接读取共享 Host 的全量 `ServerNames()`/`Failures()`；共享 Host 中被排除或未启用的兄弟服务器不会被标记为 Connected/Failed。扩展同一测试断言允许控制器看到 `shared` 连接，被排除与未启用控制器状态为空。
 - 验证：`go test ./internal/control -run TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission -count=1 -v` 通过；`go test ./internal/control -count=1` 通过（189.707s），`go test ./internal/boot ./engine -count=1` 通过（129.972s / 18.072s）。
 
+## 已完成：MCP 导入入口在落盘前校验服务端准入（2026-12-19）
+
+- `Controller.ImportMCPEntries` 在调用 `config.ImportCCSwitchMCPEntries` 写入用户配置之前遍历待导入条目，逐个调用 `checkAgentPresetMCPServer` 校验会话预设 ∩ 应用 `ToolCeiling` 的服务端准入；任一被排除时返回包含 `excluded by agent preset`/`tool ceiling` 的错误，不落盘配置、不连接服务端。
+- 扩展 `TestMCPLifecycleAdmissionRefusesExcludedServerBeforeSideEffects`：被排除条目调用 `ImportMCPEntries` 返回准入错误、MCP 探针 0 次请求、`UserConfigPath()` 不存在。
+- 验证：`go test ./internal/control -run TestMCPLifecycleAdmissionRefusesExcludedServerBeforeSideEffects -count=1 -v` 通过；`go test ./internal/control ./engine -count=1` 通过（196.653s / 18.059s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

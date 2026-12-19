@@ -105,6 +105,16 @@ func TestMCPLifecycleAdmissionRefusesExcludedServerBeforeSideEffects(t *testing.
 	if _, err := os.Stat(config.UserConfigPath()); !os.IsNotExist(err) {
 		t.Fatalf("AddMCPServer persisted config for an excluded server: %v", err)
 	}
+	importCtrl := newLifecycleMCPController(t, workspace, denyBlocked)
+	if _, _, _, _, _, _, err := importCtrl.ImportMCPEntries([]config.PluginEntry{entry}); err == nil || !strings.Contains(err.Error(), "excluded by agent preset") {
+		t.Fatalf("ImportMCPEntries error = %v, want admission refusal", err)
+	}
+	if hits.Load() != 0 {
+		t.Fatalf("excluded MCP import received %d HTTP requests", hits.Load())
+	}
+	if _, err := os.Stat(config.UserConfigPath()); !os.IsNotExist(err) {
+		t.Fatalf("ImportMCPEntries persisted config for an excluded server: %v", err)
+	}
 
 	allowed := newLifecycleMCPController(t, workspace, func(string) bool { return true })
 	if n, err := allowed.ConnectMCPServer(config.PluginEntry{Name: "allowed", Type: "http", URL: srv.URL}); err != nil || n < 1 {

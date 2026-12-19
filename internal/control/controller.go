@@ -3616,6 +3616,11 @@ func (c *Controller) ImportMCPEntries(entries []config.PluginEntry) (total, adde
 	if err := c.rejectInstanceMCPMutation("import"); err != nil {
 		return 0, 0, 0, 0, 0, 0, err
 	}
+	for _, entry := range entries {
+		if admitErr := c.checkAgentPresetMCPServer(entry.Name); admitErr != nil {
+			return 0, 0, 0, 0, 0, 0, fmt.Errorf("import MCP server %q: %w", entry.Name, admitErr)
+		}
+	}
 	total, added, updated, err = config.ImportCCSwitchMCPEntries(entries)
 	if err != nil {
 		return 0, 0, 0, 0, 0, 0, err
