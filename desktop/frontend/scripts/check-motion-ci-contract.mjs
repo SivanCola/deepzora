@@ -31,7 +31,7 @@ assert.match(entry, /needs: \[changes, website, codeql, checks\]/);
 assert.match(entry, /uses: \.\/\.github\/workflows\/ci-checks\.yml/);
 assert.match(entry, /run: node scripts\/ci-plan\.mjs/);
 assert.ok(workflow.includes("value: ${{ toJSON(jobs) }}"), "motion-ci-contract: the gate needs all renderer results");
-const frontendJobs = ["desktop-frontend", "desktop-tests", "desktop-browser"];
+const frontendJobs = ["desktop-frontend", "workbench-web", "desktop-tests", "desktop-browser"];
 const planned = desktopPlan({ desktop: true, native: false });
 const results = { "desktop-go": { result: "skipped" } };
 for (const name of frontendJobs) {

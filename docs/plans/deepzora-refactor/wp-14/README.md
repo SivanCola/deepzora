@@ -34,7 +34,7 @@
 
 - 其余完整桌面协议命令与默认切换仍待补齐；目前真实服务已接通认证、契约握手、`Version`、工作区/会话索引投影、历史读取与非空消息渲染、真实工作区差异与设置读取、真实插件列表与启停、真实更新检查、真实事件通知、终端能力探测、RunShell 流式输出与交互式 PTY 新建/写入/刷新/关闭、消息提交与 `agent:event` 流式更新与真实工具卡片、具有设置写回的真实 Settings、Allow once / Allow session / Deny 真实工具审批、Stop 取消流式回合与 provider 失败恢复、连接恢复。
 - WP-13 原生桌面主流程验收完成后再正式展开最终切换。
-- 共享 Rune WASM 产物的 CI 构建作业尚未加入：当前 CI `desktop-frontend` 作业在构建后校验默认 React Web 产物清单，并运行 `node --test scripts/prepare-web-ui.test.mjs`（2026-12-20 补充，覆盖共享 WASM 校验/暂存与 React 校验契约）；Rune/Rust 工具链与预构建共享产物流水线仍需在正式切换前接入。GoReleaser、npm 与候选构建脚本已统一走 `prepare-web-ui.mjs`，设置 `DEEPZORA_WEB_UI=shared-wasm` 并使用经校验的 `DEEPZORA_SHARED_WEB_DIST` 即可使所有发行入口使用同一份共享 WASM 产物。
+- 共享 Rune WASM 产物的 CI 构建作业已加入 `.github/workflows/ci-checks.yml` 的 `workbench-web`（2026-12-20）：检出固定 Rune rev `1a448ef30f12dd184af88e7b753473687bc35b0e`、安装 Rust 1.99.1 与 `wasm32-unknown-unknown`、按 `desktop-rust/Cargo.lock` 安装匹配 `wasm-bindgen-cli`、构建共享 Rune WASM、以 `prepare-web-ui.mjs --mode shared-wasm` 校验/暂存、运行 `prepare-web-ui.test.mjs` 并上传产物；`ci-plan.mjs` 已把该作业纳入 `desktop.build` 门禁。本地 34 项 CI/产物契约测试、motion 契约、actionlint 与按 CI 步骤实测均通过；尚未在 GitHub 托管 runner 上实跑。GoReleaser、npm 与候选构建脚本已统一走 `prepare-web-ui.mjs`，设置 `DEEPZORA_WEB_UI=shared-wasm` 并使用经校验的 `DEEPZORA_SHARED_WEB_DIST` 即可使所有发行入口使用同一份共享 WASM 产物。
 - 确保 SDK、精简引擎和桌面服务不因 Web 构建附带第二份界面（当前 Go 依赖门禁与静态 smoke 已验证；正式发布产物仍需 WP-13 切换后验收）。
 - 正式 CLI 无 Node/Electron 运行、Firefox（本机沙箱启动受限未验证）与真实 Safari 应用、输入法/读屏/焦点/无硬件加速浏览器实测（Chromium、Chrome 159、Edge 159 与 Playwright WebKit 26.4 引擎流程已通过；大文件 WASM 传输与解码由静态 smoke 14 项及四引擎真实服务运行覆盖，错版握手与错误摘要拒绝对话由四引擎浏览器验证）。
 

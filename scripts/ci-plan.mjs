@@ -20,7 +20,7 @@ export function validateDesktopPlan(plan) {
 
 export function verifyDesktopResults(plan, needs) {
   validateDesktopPlan(plan);
-  const owners = { "desktop-frontend": "build", "desktop-tests": "tests", "desktop-browser": "browser", "desktop-go": "native" };
+  const owners = { "desktop-frontend": "build", "workbench-web": "build", "desktop-tests": "tests", "desktop-browser": "browser", "desktop-go": "native" };
   for (const [job, flag] of Object.entries(owners)) {
     assert.equal(needs[job]?.result, plan[flag] ? "success" : "skipped", `${job}: missing, failed, cancelled or unexpectedly skipped check`);
   }

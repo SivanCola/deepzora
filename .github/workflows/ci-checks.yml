@@ -369,6 +369,52 @@ jobs:
           pnpm --dir electron build
           node --test packaging/*.test.mjs
 
+  workbench-web:
+    if: ${{ fromJSON(inputs.plan).desktop.build }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Checkout pinned Rune web build source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: anomalyco/rune
+          ref: 1a448ef30f12dd184af88e7b753473687bc35b0e
+          path: .rune-source
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+      - name: Install pinned Rust toolchain and wasm target
+        working-directory: desktop-rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component clippy --component rustfmt --target wasm32-unknown-unknown
+          cargo --version
+          rustc --version
+      - name: Install matching wasm-bindgen CLI
+        run: |
+          version=$(node -e 'const lines=require("fs").readFileSync("desktop-rust/Cargo.lock","utf8").split("\n"); for(let i=0;i<lines.length;i++){ if(lines[i]==="name = \"wasm-bindgen\""){ const m=/version = "([^"]+)"/.exec(lines[i+1]); if(!m) process.exit(1); console.log(m[1]); break; }}')
+          if ! command -v wasm-bindgen >/dev/null || [[ $(wasm-bindgen --version) != "wasm-bindgen $version" ]]; then
+            cargo +1.99.1 install wasm-bindgen-cli --version "$version" --locked
+          fi
+          wasm-bindgen --version
+      - name: Build shared Rune Web UI bundle
+        run: RUNE_SOURCE="$GITHUB_WORKSPACE/.rune-source" ./scripts/build-workbench-web.sh
+      - name: Validate and stage shared WASM Web UI artifact
+        run: node scripts/prepare-web-ui.mjs --mode shared-wasm --dist desktop/frontend/dist --manifest desktop/frontend/.deepzora-web-ui-artifact.json
+      - name: Test Web UI preparation contracts
+        run: node --test scripts/prepare-web-ui.test.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: workbench-web-${{ github.run_id }}
+          path: |
+            desktop-rust/target/wp-14-web-release
+            desktop/frontend/.deepzora-web-ui-artifact.json
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
   desktop-browser:
     needs: desktop-frontend
     if: ${{ fromJSON(inputs.plan).desktop.browser }}

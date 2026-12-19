@@ -7,7 +7,7 @@ test("desktop gate requires each planned desktop job", () => {
   for (const [desktop, native] of [[false, false], [true, false], [true, true]]) {
     const plan = desktopPlan({ desktop, native });
     const needs = {};
-    for (const name of ["desktop-frontend", "desktop-tests", "desktop-browser"]) needs[name] = { result: desktop ? "success" : "skipped" };
+    for (const name of ["desktop-frontend", "workbench-web", "desktop-tests", "desktop-browser"]) needs[name] = { result: desktop ? "success" : "skipped" };
     needs["desktop-go"] = { result: native ? "success" : "skipped" };
     assert.doesNotThrow(() => verifyDesktopResults(plan, needs));
     for (const name of Object.keys(needs)) {
@@ -40,14 +40,14 @@ test("a planned skip is the only acceptable skip, at both workflow and job level
   for (const [file, selected, full] of [
     ["README.md", [], false],
     ["website/public/app.js", [], false],
-    ["desktop/frontend/src/styles.css", ["desktop-frontend", "desktop-tests", "desktop-browser"], false],
+    ["desktop/frontend/src/styles.css", ["desktop-frontend", "workbench-web", "desktop-tests", "desktop-browser"], false],
     ["scripts/release-candidate.mjs", ["root"], false],
-    ["desktop/electron/src/main.ts", ["lint", "desktop-frontend", "desktop-tests", "desktop-browser", "desktop-go"], false],
-    ["internal/agent/main.go", ["test", "windows-root", "root", "race", "lint", "desktop-frontend", "desktop-tests", "desktop-browser", "desktop-go"], true],
+    ["desktop/electron/src/main.ts", ["lint", "desktop-frontend", "workbench-web", "desktop-tests", "desktop-browser", "desktop-go"], false],
+    ["internal/agent/main.go", ["test", "windows-root", "root", "race", "lint", "desktop-frontend", "workbench-web", "desktop-tests", "desktop-browser", "desktop-go"], true],
   ]) {
     const { validation: plan } = classifyEvent([file]);
     const status = run => ({ result: run ? "success" : "skipped" });
-    const jobs = Object.fromEntries(["test", "windows-root", "root", "race", "lint", "desktop-frontend", "desktop-tests", "desktop-browser", "desktop-go"]
+    const jobs = Object.fromEntries(["test", "windows-root", "root", "race", "lint", "desktop-frontend", "workbench-web", "desktop-tests", "desktop-browser", "desktop-go"]
       .map(name => [name, status(selected.includes(name))]));
     const needs = {
       changes: status(true), website: status(plan.website), codeql: status(plan.languages.length),

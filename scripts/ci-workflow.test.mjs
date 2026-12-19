@@ -73,7 +73,7 @@ test("actual workflow jobs follow the shared PR and main plan without starting e
       assert.equal(condition(job(entry, "codeql"), context), !!validation.languages.length, file);
       const expected = {
         test: code, "windows-root": code, race: code, root: contracts, lint,
-        "desktop-frontend": frontend, "desktop-tests": frontend, "desktop-browser": frontend, "desktop-go": native,
+        "desktop-frontend": frontend, "workbench-web": frontend, "desktop-tests": frontend, "desktop-browser": frontend, "desktop-go": native,
       };
       for (const [name, selected] of Object.entries(expected)) {
         assert.equal(condition(job(ci, name), context), selected, `${mode}: ${file}: ${name}`);
@@ -341,10 +341,25 @@ test("one required gate covers every workflow branch except telemetry", () => {
   assert.match(job(entry, "checks"), /uses: \.\/\.github\/workflows\/ci-checks\.yml/);
   assert.deepEqual(names(ci).sort(), [
     "team-native-acceptance", "test", "windows-root", "race", "root", "lint",
-    "desktop-frontend", "desktop-tests", "desktop-browser", "desktop-go",
+    "desktop-frontend", "workbench-web", "desktop-tests", "desktop-browser", "desktop-go",
   ].sort());
   assert.match(job(ci, "team-native-acceptance"), /github\.event_name == 'workflow_dispatch' && inputs\.team_acceptance/);
   assert.doesNotMatch(ci, /continue-on-error|env.RUN_STEPS/);
+});
+
+test("shared WASM workbench CI builds the pinned Rune bundle and validates shared staging", () => {
+  const body = job(ci, "workbench-web");
+  assert.match(body, /if: \$\{\{ fromJSON\(inputs\.plan\)\.desktop\.build \}\}/);
+  assert.match(body, /repository: anomalyco\/rune/);
+  assert.match(body, /ref: 1a448ef30f12dd184af88e7b753473687bc35b0e/);
+  assert.match(body, /rustup toolchain install 1\.99\.1[^\n]*wasm32-unknown-unknown/);
+  assert.match(body, /cargo \+1\.99\.1 install wasm-bindgen-cli --version "\$version" --locked/);
+  assert.match(body, /RUNE_SOURCE="\$GITHUB_WORKSPACE\/\.rune-source" \.\/scripts\/build-workbench-web\.sh/);
+  assert.match(body, /node scripts\/prepare-web-ui\.mjs --mode shared-wasm/);
+  assert.match(body, /node --test scripts\/prepare-web-ui\.test\.mjs/);
+  assert.match(body, /node-version-file: \.node-version/);
+  assert.doesNotMatch(body, /setup-go|go-build-cache|run: go /);
+  assert.match(body, /name: workbench-web-\$\{\{ github\.run_id \}\}/);
 });
 
 test("Windows package evidence excludes running payloads and cache files on every publisher", () => {
