@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -48,6 +49,86 @@ def main() -> int:
             unit_tests.returncode == 0 and "ok" in unit_tests.stdout,
             unit_tests.stdout.strip()[-500:],
         )
+        cli_bin = tmp_path / "bin" / "deepzora"
+        cli_build = subprocess.run(
+            ["go", "build", "-o", str(cli_bin), "./cmd/deepzora"],
+            cwd=repo, text=True, capture_output=True,
+        )
+        record("build-cli-install", cli_build.returncode == 0 and cli_bin.exists(), cli_build.stderr.strip()[-500:])
+        installed_bin = tmp_path / "install-home" / "plugins" / "docs-organizer" / "bin" / "docs-organizer"
+        if cli_build.returncode == 0:
+            stage = tmp_path / "packages" / "docs-organizer"
+            shutil.copytree(repo / "examples/docs-organizer/skills", stage / "skills")
+            shutil.copy2(repo / "examples/docs-organizer/deepzora-plugin.json", stage / "deepzora-plugin.json")
+            (stage / "bin").mkdir(parents=True)
+            shutil.copy2(binary, stage / "bin" / "docs-organizer")
+            install_home = tmp_path / "install-home"
+            install_home.mkdir()
+            install_env = {**os.environ, "DEEPZORA_HOME": str(install_home)}
+            dry = subprocess.run(
+                [str(cli_bin), "plugin", "install", str(stage), "--dry-run"],
+                cwd=repo, env=install_env, text=True, capture_output=True,
+            )
+            try:
+                dry_json = json.loads(dry.stdout or "{}")
+            except json.JSONDecodeError:
+                dry_json = {}
+            plan_id = str(dry_json.get("planId", ""))
+            dry_action = next((a for a in dry_json.get("actions", []) if isinstance(a, dict) and a.get("name") == "docs-organizer"), {})
+            dry_ok = (
+                dry.returncode == 0
+                and dry_json.get("ok") is True
+                and dry_json.get("applied") is False
+                and bool(plan_id)
+                and dry_action.get("kind") == "plugin"
+                and dry_action.get("manifestKind") == "deepzora"
+                and dry_action.get("compatibility") == "full"
+                and (dry_action.get("runtime") or {}).get("capabilities") == ["ui"]
+                and not (install_home / "plugins" / "docs-organizer").exists()
+            )
+            apply = subprocess.run(
+                [str(cli_bin), "plugin", "install", str(stage), "--yes", "--plan-id", plan_id],
+                cwd=repo, env=install_env, text=True, capture_output=True,
+            )
+            try:
+                apply_json = json.loads(apply.stdout or "{}")
+            except json.JSONDecodeError:
+                apply_json = {}
+            state_path = install_home / "plugin-packages.json"
+            state = json.loads(state_path.read_text()) if state_path.exists() else {}
+            recorded = next((p for p in state.get("plugins", []) if isinstance(p, dict) and p.get("name") == "docs-organizer"), {})
+            listed = subprocess.run(
+                [str(cli_bin), "plugin", "list"],
+                cwd=repo, env=install_env, text=True, capture_output=True,
+            )
+            apply_ok = (
+                apply.returncode == 0
+                and apply_json.get("ok") is True
+                and apply_json.get("applied") is True
+                and installed_bin.exists()
+                and os.access(installed_bin, os.X_OK)
+                and recorded.get("enabled") is True
+                and recorded.get("version") == "0.1.0"
+                and recorded.get("manifestKind") == "deepzora"
+                and "docs-organizer\tenabled\t0.1.0" in listed.stdout
+                and (install_home / "plugins" / "docs-organizer" / "deepzora-plugin.json").exists()
+                and (install_home / "plugins" / "docs-organizer" / "skills").is_dir()
+            )
+            record(
+                "plugin-install-dry-run-apply",
+                dry_ok and apply_ok,
+                {
+                    "planId": plan_id,
+                    "dryApplied": dry_json.get("applied"),
+                    "dryAction": dry_action,
+                    "applyOk": apply_json.get("ok"),
+                    "applyApplied": apply_json.get("applied"),
+                    "installedBinary": installed_bin.exists(),
+                    "installedExecutable": installed_bin.exists() and os.access(installed_bin, os.X_OK),
+                    "recorded": recorded,
+                    "list": listed.stdout.strip(),
+                },
+            )
         manifest = json.loads((repo / "examples/docs-organizer/deepzora-plugin.json").read_text())
         actions = sorted(p["id"] for p in manifest.get("provides", []) if p.get("kind") == "uiaction")
         record("manifest-ui-actions", actions == ["apply", "cancel", "organize"] and manifest.get("runtime", {}).get("capabilities") == ["ui"], actions)
@@ -179,6 +260,63 @@ def main() -> int:
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 proc.kill()
+
+        installed_ok = False
+        installed_detail: dict[str, object] = {}
+        if installed_bin.exists() and os.access(installed_bin, os.X_OK):
+            install_ws = tmp_path / "install-workspace"
+            install_ws.mkdir()
+            installed_proc = subprocess.Popen(
+                [str(installed_bin)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True, bufsize=1,
+            )
+            try:
+                assert installed_proc.stdin is not None and installed_proc.stdout is not None
+                init_payload = {
+                    "jsonrpc": "2.0", "id": "installed-1", "method": "extension/initialize",
+                    "params": {
+                        "protocolVersion": "2",
+                        "protocolId": "deepzora.extension.v2",
+                        "manifest": {"uiActions": ["organize", "apply", "cancel"], "capabilities": ["ui"]},
+                        "session": {"sessionId": "installed-sess", "workspaceRoot": str(install_ws), "generation": 1},
+                        "capabilities": {"contentRefs": True, "uiHost": "desktop", "protocolVersion": "2"},
+                        "dependencySchemaVersion": 1,
+                    },
+                }
+                installed_proc.stdin.write(json.dumps(init_payload) + "\n")
+                installed_proc.stdin.flush()
+                init_result: dict = {}
+                while True:
+                    line = installed_proc.stdout.readline()
+                    if not line:
+                        break
+                    msg = json.loads(line)
+                    if str(msg.get("id")) == "installed-1":
+                        if "error" in msg:
+                            raise RuntimeError(f"installed sidecar initialize error: {msg['error']}")
+                        init_result = msg.get("result", {})
+                        break
+                    if msg.get("method") == "host/ui/publish":
+                        installed_proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"accepted": True}}) + "\n")
+                        installed_proc.stdin.flush()
+                installed_proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": "installed-2", "method": "extension/shutdown", "params": {"timeoutMillis": 1000}}) + "\n")
+                installed_proc.stdin.flush()
+                installed_declared = sorted(a["actionId"] for a in init_result.get("uiActions", []))
+                installed_ok = (
+                    init_result.get("protocolVersion") == "2"
+                    and init_result.get("name") == "docs-organizer"
+                    and installed_declared == ["apply", "cancel", "organize"]
+                )
+                installed_detail = {"protocolVersion": init_result.get("protocolVersion"), "name": init_result.get("name"), "uiActions": installed_declared}
+            except Exception as error:
+                installed_detail = {"error": str(error)}
+            finally:
+                installed_proc.terminate()
+                try:
+                    installed_proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    installed_proc.kill()
+        record("installed-runtime-initialize", installed_ok, installed_detail)
 
         summary_doc = {
             "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, text=True, capture_output=True).stdout.strip(),

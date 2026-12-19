@@ -21,12 +21,14 @@
 - 可移植资料整理包 `examples/docs-organizer`：
   - `deepzora-plugin.json`（v2 清单，声明 ui action 能力与 `runtime.capabilities=["ui"]`，带技能资源）与独立 Go 标准库 sidecar（仅 NDJSON JSON-RPC，不依赖 Deepzora internal 包）。
   - 动作：`organize` 扫描工作区 Markdown 并发布可拖拽 panel；`cancel` 发布通知且不写任何文件；`apply` 只通过受控 action 参数写入唯一 `organize-summary.md`，重复 apply 返回“已存在”且不改写（校验哈希不变）。
-- 验证脚本：`scripts/verify-wp10-organizer.py`（真实启动 sidecar，模拟扩展协议宿主完成握手、cancel、organize、apply、重复 apply 与 shutdown，并检查 sidecar 仅依赖标准库且无 `net`/Deepzora internal 包）。
+- 验证脚本：`scripts/verify-wp10-organizer.py`（真实启动 sidecar，模拟扩展协议宿主完成握手、cancel、organize、apply、重复 apply 与 shutdown，检查 sidecar 仅依赖标准库且无 `net`/Deepzora internal 包；并通过真实 CLI `plugin install` 将打包后的 organizer 安装到临时 home 后启动已安装 runtime 完成 initialize）。
 
 ## 验证结果（2026-12-18，macOS arm64）
 
-- `python3 scripts/verify-wp10-organizer.py` 9 项检查全部通过（证据见 `evidence/organizer/`）：
+- `python3 scripts/verify-wp10-organizer.py` 12 项检查全部通过（证据见 `evidence/organizer/`）：
   - sidecar 构建成功；`go test ./examples/docs-organizer`（含无面板宿主场景）通过；清单声明 `organize/apply/cancel` 三个 ui action 且运行时能力为 `["ui"]`；
+  - 真实 CLI 构建成功；`plugin install <打包目录> --dry-run` 返回 `ok=true`、`applied=false`、`planId`、`compatibility=full` 与 `runtime.capabilities=["ui"]` 且未创建安装目录；带 `--yes --plan-id` 应用后返回 `applied=true`，`plugins/docs-organizer/bin/docs-organizer` 存在且可执行，`deepzora-plugin.json` 与 `skills/` 已复制，`plugin-packages.json` 记录 `enabled=true/version=0.1.0/manifestKind=deepzora`，`plugin list` 输出 `docs-organizer\tenabled\t0.1.0`；
+  - 启动已安装的 `plugins/docs-organizer/bin/docs-organizer` 完成 `extension/initialize`，返回协议 v2、名称 `docs-organizer` 与 `apply/cancel/organize` 三个动作；
   - `go list -deps` 证明 sidecar 仅包含 Go 标准库与自身示例包，不含 `net`/`net/*`、Deepzora engine/internal 或浏览器模块依赖；
   - initialize 返回协议 v2 与三个动作；
   - cancel 不生成 `organize-summary.md`；
@@ -42,5 +44,5 @@
 
 - 未在真实桌面 Electron/Rust 窗口中进行人工拖拽操作验证；自动化覆盖组件渲染、拖拽属性和受控 action 调用。
 - 协议仍然只支持宿主绘制的结构化组件，未实现任意自定义 HTML 页面；自定义页面与完全信任运行时的独立授权模型尚未落地（当前 sidecar runtime 仍为完全信任，面板仅是声明式标准组件）。
-- organizer 示例通过 Python 协议宿主验证，尚未通过完整桌面安装链路做端到端 GUI 安装运行测试。
+- organizer 示例已通过 Python 协议宿主与 CLI 插件安装链路（dry-run/planId/复制安装/已安装 runtime initialize）验证，尚未通过完整桌面 GUI 安装运行测试。
 - 仅在 macOS arm64 验证。
