@@ -185,13 +185,19 @@ func buildShellSnapshot(goos, prefer, configPath string) *shellSnapshot {
 }
 
 func buildShellSnapshotWithEnv(goos, prefer, configPath string, processEnv func() []string) *shellSnapshot {
+	lookPath := exec.LookPath
+	if processEnv != nil {
+		lookPath = func(name string) (string, error) {
+			return lookPathInProcessEnv(goos, name, processEnv)
+		}
+	}
 	snap := &shellSnapshot{
 		key:          shellInventoryKey(goos, prefer, configPath),
 		builtAt:      time.Now(),
 		goos:         goos,
 		prefer:       prefer,
 		configPath:   configPath,
-		lookPath:     exec.LookPath,
+		lookPath:     lookPath,
 		exists:       fileExists,
 		isWSL:        isWindowsWSLBash,
 		gitPreflight: gitCandidatePreflight,
@@ -201,13 +207,13 @@ func buildShellSnapshotWithEnv(goos, prefer, configPath string, processEnv func(
 		probeCache:   map[string]bool{},
 	}
 	if goos == "windows" {
-		snap.bashCands, snap.sources = windowsBashCandidateSourcesWithEnv(prefer, configPath, exec.LookPath, fileExists, processEnv)
+		snap.bashCands, snap.sources = windowsBashCandidateSourcesWithEnv(prefer, configPath, lookPath, fileExists, processEnv)
 		launches := powerShellLaunches
 		if processEnv != nil {
 			probes := &launchProbes{seen: map[string]launchProbe{}, run: func(p string) bool { return probePowerShellWithEnv(p, processEnv) }}
 			launches = func(p string) bool { return powerShellLaunchesWith(p, probes) }
 		}
-		snap.lookPath = launchablePowerShellLookPath(exec.LookPath, launches)
+		snap.lookPath = launchablePowerShellLookPath(lookPath, launches)
 		snap.psCands = launchablePowerShells(windowsPowerShellCandidatesWithEnv(processEnv), launches)
 		snap.caps = windowsShellCapabilities(snap)
 	} else {

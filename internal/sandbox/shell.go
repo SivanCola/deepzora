@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	pathpkg "path"
 	"path/filepath"
 	"runtime"
@@ -441,6 +442,61 @@ func windowsPowerShellCandidatesWithEnv(processEnv func() []string) []string {
 		out = append(out, filepath.Join(v, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"))
 	}
 	return out
+}
+
+// lookPathInProcessEnv resolves a bare executable name using the injected
+// environment's PATH/PATHEXT instead of the host process PATH. Embedded
+// instances must not discover or execute host-only interpreters.
+func lookPathInProcessEnv(goos, file string, processEnv func() []string) (string, error) {
+	if strings.ContainsAny(file, "/\\") {
+		if shellExecutableFile(file, goos) {
+			return file, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := strings.TrimSpace(windowsEnvValue(processEnv, "PATH"))
+	if pathEnv == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if goos == "windows" {
+		pathext := strings.TrimSpace(windowsEnvValue(processEnv, "PATHEXT"))
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for _, ext := range strings.Split(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			if candidate := filepath.Join(dir, file+ext); shellExecutableFile(candidate, goos) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
+}
+
+func shellExecutableFile(path, goos string) bool {
+	info, err := os.Stat(path)
+	if err != nil || info.IsDir() {
+		return false
+	}
+	if goos == "windows" {
+		return true
+	}
+	return info.Mode().Perm()&0o111 != 0
 }
 
 func windowsEnvValue(processEnv func() []string, key string) string {

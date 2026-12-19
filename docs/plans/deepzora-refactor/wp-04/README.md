@@ -526,6 +526,13 @@
 - 验证：`go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestShell|TestWindows' -count=1` 通过（0.429s）；`go test ./internal/boot ./engine -count=1` 通过（127.938s / 17.259s）；`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/sandbox` 通过（仅编译证明）。
 - 记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例 shell 查找使用注入 PATH（2026-12-19）
+
+- 新增 `lookPathInProcessEnv(goos, file, processEnv)` 与 `shellExecutableFile`：按注入环境的 `PATH`（Windows 另按 `PATHEXT`）解析可执行文件，不调用宿主 `exec.LookPath`。
+- `buildShellSnapshotWithEnv` 在 `processEnv != nil` 时把 `snap.lookPath` 替换为注入查找，并传入 Windows bash/git 候选发现与 PowerShell 候选；空注入 `PATH` 直接返回 `ErrNotFound`，不再命中宿主 PATH。
+- 新增 `TestShellLookPathUsesInjectedPath`：注入目录中的 `pwsh.exe`/`bash` 可解析，空注入 PATH 不回退宿主 PATH。
+- 验证：`go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestShellLookPathUsesInjectedPath|TestShell|TestWindows' -count=1` 通过（0.328s）；`go test ./internal/boot ./engine -count=1` 通过（129.534s / 17.398s）；Windows 交叉编译通过（仅编译证明）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

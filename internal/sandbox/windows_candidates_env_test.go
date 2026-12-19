@@ -1,6 +1,7 @@
 package sandbox
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -53,5 +54,35 @@ func TestWindowsShellCandidatesUseInjectedEnvironment(t *testing.T) {
 	}
 	if strings.Contains(gitRoots, hostRoot) {
 		t.Fatalf("Git roots read host environment: %s", gitRoots)
+	}
+}
+
+func TestShellLookPathUsesInjectedPath(t *testing.T) {
+	hostDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(hostDir, "bash"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", hostDir)
+	t.Setenv("PATHEXT", ".exe")
+
+	instanceDir := t.TempDir()
+	for _, name := range []string{"bash", "pwsh.exe"} {
+		if err := os.WriteFile(filepath.Join(instanceDir, name), []byte("#!/bin/sh\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	injected := func() []string {
+		return []string{"PATH=" + instanceDir, "PATHEXT=.exe"}
+	}
+	got, err := lookPathInProcessEnv("windows", "pwsh", injected)
+	if err != nil || got != filepath.Join(instanceDir, "pwsh.exe") {
+		t.Fatalf("windows lookPath = (%q, %v), want injected pwsh.exe", got, err)
+	}
+	got, err = lookPathInProcessEnv("linux", "bash", injected)
+	if err != nil || got != filepath.Join(instanceDir, "bash") {
+		t.Fatalf("linux lookPath = (%q, %v), want injected bash", got, err)
+	}
+	if _, err := lookPathInProcessEnv("linux", "bash", func() []string { return nil }); err == nil {
+		t.Fatal("empty injected PATH fell back to host PATH")
 	}
 }

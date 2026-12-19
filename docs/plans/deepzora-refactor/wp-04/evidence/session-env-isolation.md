@@ -1157,6 +1157,20 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/sandbox
 # compiled（仅编译，未在 Windows 运行）
 ```
 
+## 后续修复：实例 shell 查找使用注入 PATH
+
+`buildShellSnapshotWithEnv` 之前无论是否注入 `processEnv` 都使用宿主 `exec.LookPath`（并传给 Windows bash/git 候选发现与 PowerShell 查找），实例可能命中宿主 PATH。现新增 `lookPathInProcessEnv` 按注入 `PATH`/`PATHEXT` 解析（带可执行位检查），在 `processEnv` 非 nil 时替换 `snap.lookPath` 与候选查找；空注入 PATH 返回 `exec.ErrNotFound`，不回退宿主。`TestShellLookPathUsesInjectedPath` 覆盖 Windows/Linux 模拟查找与空 PATH 失败关闭。
+
+```sh
+go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestShellLookPathUsesInjectedPath|TestShell|TestWindows' -count=1
+# ok github.com/SivanCola/deepzora/internal/sandbox 0.328s
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 129.534s
+# ok github.com/SivanCola/deepzora/engine 17.398s
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/sandbox
+# compiled（仅编译，未在 Windows 运行）
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
