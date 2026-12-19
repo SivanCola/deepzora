@@ -136,7 +136,17 @@ func LoadCachedSchema(name, expectedKey string) (*CachedSchema, bool) {
 }
 
 func LoadCachedSchemaForSpec(s Spec) (*CachedSchema, bool) {
-	return LoadCachedSchema(s.Name, SchemaCacheKey(s))
+	return LoadCachedSchemaForSpecAt(config.CacheDir(), s)
+}
+
+// LoadCachedSchemaForSpecAt reads the core-profile cache under an explicit
+// cache base so embedded instances never inherit the process user cache.
+func LoadCachedSchemaForSpecAt(cacheDir string, s Spec) (*CachedSchema, bool) {
+	cs, ok, keyOK := LoadCachedSchemaAnyAt(cacheDir, s.Name, SchemaCacheKey(s))
+	if !ok || !keyOK {
+		return nil, false
+	}
+	return cs, true
 }
 
 // LoadCachedSchemaAny returns the cached schema regardless of cache-key match,
@@ -144,7 +154,12 @@ func LoadCachedSchemaForSpec(s Spec) (*CachedSchema, bool) {
 // mismatched cache can still surface tools as stale candidates;
 // execution paths must keep using LoadCachedSchema, which refuses mismatches.
 func LoadCachedSchemaAny(name, expectedKey string) (cs *CachedSchema, ok bool, keyOK bool) {
-	p := cachePath(name)
+	return LoadCachedSchemaAnyAt(config.CacheDir(), name, expectedKey)
+}
+
+// LoadCachedSchemaAnyAt is LoadCachedSchemaAny under an explicit cache base.
+func LoadCachedSchemaAnyAt(cacheDir, name, expectedKey string) (cs *CachedSchema, ok bool, keyOK bool) {
+	p := cachePathForProfileAt(cacheDir, name, HostProfileCore)
 	if p == "" {
 		return nil, false, false
 	}
@@ -180,7 +195,12 @@ func filterValidCachedTools(tools []CachedTool) []CachedTool {
 // logged at debug level and returned. The shared replacement helper preserves
 // overwrite semantics on Windows as well as crash safety on Unix.
 func SaveCachedSchema(name string, cs CachedSchema) error {
-	p := cachePath(name)
+	return SaveCachedSchemaAt(config.CacheDir(), name, cs)
+}
+
+// SaveCachedSchemaAt is SaveCachedSchema under an explicit cache base.
+func SaveCachedSchemaAt(cacheDir, name string, cs CachedSchema) error {
+	p := cachePathForProfileAt(cacheDir, name, HostProfileCore)
 	if p == "" {
 		return nil
 	}
@@ -201,12 +221,15 @@ func SaveCachedSchema(name string, cs CachedSchema) error {
 	return nil
 }
 
-func cachePath(name string) string { return cachePathForProfile(name, HostProfileCore) }
-
 // SaveCachedSchemaForProfile writes an isolated snapshot for negotiated capabilities.
 func SaveCachedSchemaForProfile(profile HostProfile, name string, cs CachedSchema) error {
+	return SaveCachedSchemaForProfileAt(config.CacheDir(), profile, name, cs)
+}
+
+// SaveCachedSchemaForProfileAt writes a profile-isolated snapshot under cacheDir.
+func SaveCachedSchemaForProfileAt(cacheDir string, profile HostProfile, name string, cs CachedSchema) error {
 	profile = profile.Normalize()
-	p := cachePathForProfile(name, profile)
+	p := cachePathForProfileAt(cacheDir, name, profile)
 	if p == "" {
 		return nil
 	}
@@ -227,20 +250,42 @@ func SaveCachedSchemaForProfile(profile HostProfile, name string, cs CachedSchem
 	return nil
 }
 
+// CacheDir returns the host's instance cache base, or the legacy process-wide
+// user cache when the host was created without one.
+func (h *Host) CacheDir() string {
+	if h != nil {
+		if dir := strings.TrimSpace(h.cacheDir); dir != "" {
+			return dir
+		}
+	}
+	return config.CacheDir()
+}
+
 // cachePathForProfile separates catalogs negotiated with different host capabilities.
+func cachePath(name string) string { return cachePathForProfile(name, HostProfileCore) }
+
 func cachePathForProfile(name string, profile HostProfile) string {
-	base := config.CacheDir()
+	return cachePathForProfileAt(config.CacheDir(), name, profile)
+}
+
+func cachePathForProfileAt(base, name string, profile HostProfile) string {
+	base = strings.TrimSpace(base)
 	if base == "" {
 		return ""
 	}
-	return filepath.Join(base, "mcp", slug(name)+".host-"+profile.ProfileCacheHash()+".json")
+	return filepath.Join(base, "mcp", slug(name)+".host-"+profile.Normalize().ProfileCacheHash()+".json")
 }
 
 // LoadCachedSchemaForSpecProfile accepts only the current version, profile and spec identity.
 func LoadCachedSchemaForSpecProfile(s Spec, profile HostProfile) (*CachedSchema, bool) {
+	return LoadCachedSchemaForSpecProfileAt(config.CacheDir(), s, profile)
+}
+
+// LoadCachedSchemaForSpecProfileAt reads the profile-isolated cache under cacheDir.
+func LoadCachedSchemaForSpecProfileAt(cacheDir string, s Spec, profile HostProfile) (*CachedSchema, bool) {
 	profile = profile.Normalize()
 	current := SchemaCacheKey(s)
-	p := cachePathForProfile(s.Name, profile)
+	p := cachePathForProfileAt(cacheDir, s.Name, profile)
 	if p == "" {
 		return nil, false
 	}

@@ -31,10 +31,16 @@ type mcpManager struct {
 	// hostProfile is the fallback surface for lazily created hosts (controllers
 	// built without an injected one). An injected host's own profile wins.
 	hostProfile plugin.HostProfile
+	// cacheDir scopes lazily created MCP hosts to this engine instance's cache.
+	cacheDir string
 }
 
-func newMcpManager(host *plugin.Host, reg *tool.Registry, pluginCtx context.Context, profile plugin.HostProfile) mcpManager {
-	return mcpManager{host: host, reg: reg, pluginCtx: pluginCtx, hostProfile: profile.Normalize()}
+func newMcpManager(host *plugin.Host, reg *tool.Registry, pluginCtx context.Context, profile plugin.HostProfile, cacheDir ...string) mcpManager {
+	base := ""
+	if len(cacheDir) > 0 {
+		base = cacheDir[0]
+	}
+	return mcpManager{host: host, reg: reg, pluginCtx: pluginCtx, hostProfile: profile.Normalize(), cacheDir: base}
 }
 
 // hostProfileOf returns the live host's profile, or the configured fallback
@@ -56,7 +62,7 @@ func (c *Controller) MCPCapabilityViews() []plugin.CapabilityView {
 	if host := c.mcp.hostRef(); host != nil {
 		return host.CapabilityViews()
 	}
-	return plugin.NewHostWithProfile(c.mcp.hostProfileOf()).CapabilityViews()
+	return plugin.NewHostWithProfileAndCacheDir(c.mcp.hostProfileOf(), c.mcp.cacheDir).CapabilityViews()
 }
 
 // mcpHostProfile reports the session's MCP capability profile for cache
@@ -77,7 +83,7 @@ func (m *mcpManager) hostRef() *plugin.Host {
 func (m *mcpManager) connectSpec(s plugin.Spec) (int, error) {
 	m.mu.Lock()
 	if m.host == nil {
-		m.host = plugin.NewHostWithProfile(m.hostProfile)
+		m.host = plugin.NewHostWithProfileAndCacheDir(m.hostProfile, m.cacheDir)
 	}
 	host, ctx, reg := m.host, m.pluginCtx, m.reg
 	m.mu.Unlock()
@@ -111,7 +117,7 @@ func (m *mcpManager) connectSpec(s plugin.Spec) (int, error) {
 func (m *mcpManager) registerSpecOnDemand(s plugin.Spec) (int, error) {
 	m.mu.Lock()
 	if m.host == nil {
-		m.host = plugin.NewHostWithProfile(m.hostProfile)
+		m.host = plugin.NewHostWithProfileAndCacheDir(m.hostProfile, m.cacheDir)
 	}
 	host, ctx, reg := m.host, m.pluginCtx, m.reg
 	m.mu.Unlock()
@@ -126,7 +132,7 @@ func (m *mcpManager) registerSpecOnDemand(s plugin.Spec) (int, error) {
 			return 0, err
 		}
 	} else {
-		cached, _ := plugin.LoadCachedSchemaForSpecProfile(s, host.Profile())
+		cached, _ := plugin.LoadCachedSchemaForSpecProfileAt(host.CacheDir(), s, host.Profile())
 		tools = plugin.LazyToolset(s, cached, host, reg, ctx, false)
 	}
 	if reg != nil {

@@ -48,7 +48,11 @@ type CatalogOptions struct {
 // hiding them; servers without a usable cache are simply absent. Call once at
 // session start and reuse — the cache lives on disk. The profile selects the
 // cache identity, isolating catalogs negotiated with different capabilities.
-func LoadCachedToolsForSpecs(specs []plugin.Spec, profile plugin.HostProfile) (map[string][]plugin.CachedTool, map[string]bool) {
+func LoadCachedToolsForSpecs(specs []plugin.Spec, profile plugin.HostProfile, cacheDir ...string) (map[string][]plugin.CachedTool, map[string]bool) {
+	base := config.CacheDir()
+	if len(cacheDir) > 0 && strings.TrimSpace(cacheDir[0]) != "" {
+		base = strings.TrimSpace(cacheDir[0])
+	}
 	cached := map[string][]plugin.CachedTool{}
 	keyOK := map[string]bool{}
 	if profile.Normalize() != plugin.HostProfileCore {
@@ -57,7 +61,7 @@ func LoadCachedToolsForSpecs(specs []plugin.Spec, profile plugin.HostProfile) (m
 			if name == "" {
 				continue
 			}
-			if cs, ok := plugin.LoadCachedSchemaForSpecProfile(s, profile); ok && len(cs.Tools) > 0 {
+			if cs, ok := plugin.LoadCachedSchemaForSpecProfileAt(base, s, profile); ok && len(cs.Tools) > 0 {
 				cached[name] = cs.Tools
 				keyOK[name] = true
 			}
@@ -69,7 +73,7 @@ func LoadCachedToolsForSpecs(specs []plugin.Spec, profile plugin.HostProfile) (m
 		if name == "" {
 			continue
 		}
-		cs, ok, match := plugin.LoadCachedSchemaAny(name, plugin.SchemaCacheKey(s))
+		cs, ok, match := plugin.LoadCachedSchemaAnyAt(base, name, plugin.SchemaCacheKey(s))
 		if !ok || len(cs.Tools) == 0 {
 			continue
 		}

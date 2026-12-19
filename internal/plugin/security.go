@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/mcplaunch"
 	"github.com/SivanCola/deepzora/internal/tool"
 )
@@ -236,7 +237,12 @@ func ReconcileCachedToolSafety(server, rawName string, cached CachedToolSafety, 
 }
 
 func CachedToolSafetyForSpec(s Spec, rawName string) (CachedToolSafety, bool) {
-	cs, ok := LoadCachedSchemaForSpec(s)
+	return CachedToolSafetyForSpecAt(config.CacheDir(), s, rawName)
+}
+
+// CachedToolSafetyForSpecAt reads the cached safety classification under an explicit cache base.
+func CachedToolSafetyForSpecAt(cacheDir string, s Spec, rawName string) (CachedToolSafety, bool) {
+	cs, ok := LoadCachedSchemaForSpecAt(cacheDir, s)
 	if !ok {
 		return CachedToolSafety{}, false
 	}

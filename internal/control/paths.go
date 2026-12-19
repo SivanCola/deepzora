@@ -2,6 +2,7 @@ package control
 
 import (
 	"path/filepath"
+	"strings"
 
 	"github.com/SivanCola/deepzora/internal/agentpreset"
 	"github.com/SivanCola/deepzora/internal/config"
@@ -20,6 +21,20 @@ func (c *Controller) homeDir() string {
 		return c.paths.HomeDir
 	}
 	return config.DeepzoraHomeDir()
+}
+
+func controllerCacheDir(paths *config.InstancePaths) string {
+	if paths != nil && strings.TrimSpace(paths.CacheDir) != "" {
+		return strings.TrimSpace(paths.CacheDir)
+	}
+	return config.CacheDir()
+}
+
+func (c *Controller) cacheDir() string {
+	if c == nil {
+		return config.CacheDir()
+	}
+	return controllerCacheDir(c.paths)
 }
 
 func (c *Controller) stateDir() string {

@@ -768,7 +768,7 @@ func New(opts Options) *Controller {
 		background: controllerBackground{scope: opts.BackgroundScope, sink: opts.BackgroundSink,
 			candidate: opts.BackgroundScope != nil && opts.BackgroundScope.Manager.ReplacementInProgress()},
 		workspaceLease:         opts.WorkspaceLease,
-		mcp:                    newMcpManager(opts.Host, opts.Registry, pluginCtx, opts.MCPHostProfile),
+		mcp:                    newMcpManager(opts.Host, opts.Registry, pluginCtx, opts.MCPHostProfile, controllerCacheDir(opts.Paths)),
 		mcpDefaultCallTimeout:  opts.MCPDefaultCallTimeout,
 		mcpConfigureSpec:       opts.MCPConfigureSpec,
 		capabilityRuntime:      opts.CapabilityRuntime,

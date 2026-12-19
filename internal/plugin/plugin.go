@@ -199,6 +199,9 @@ type Host struct {
 	// profile is the host's semantic client-capability surface, fixed at
 	// creation; cache identity and the capability matrix derive from it.
 	profile HostProfile
+	// cacheDir scopes schema snapshots and startup stats to one engine instance;
+	// empty keeps the legacy process-wide user cache directory.
+	cacheDir string
 
 	// appInstances is the bounded MCP Apps instance registry, built with the
 	// Host and never nil.
@@ -255,6 +258,9 @@ type StartPolicy struct {
 	// Use for read-only live probes (capability diagnostics) that must not
 	// write MCP stats or schema cache files under Deepzora home.
 	SkipPersistence bool
+	// CacheDir overrides the cache base for schema snapshots and startup stats.
+	// Empty keeps the legacy process-wide user cache directory.
+	CacheDir string
 }
 
 // defaultStartConcurrency caps parallel handshakes for the batch-start wrappers.
@@ -349,7 +355,7 @@ func Start(ctx context.Context, specs []Spec, p StartPolicy) (*Host, []tool.Tool
 	ch := make(chan result, len(specs))
 
 	// Created before the fan-out so the detached cache writers can join bgWrites.
-	h := &Host{}
+	h := &Host{cacheDir: strings.TrimSpace(p.CacheDir)}
 
 	for i, s := range specs {
 		go func(idx int, spec Spec) {
@@ -381,7 +387,7 @@ func Start(ctx context.Context, specs []Spec, p StartPolicy) (*Host, []tool.Tool
 				phaseADur := recordedPhaseADur()
 				cancelStartup()
 				if !p.SkipPersistence {
-					h.bgWrites.Go(func() { ; _ = RecordStartup(spec.Name, phaseADur) })
+					h.bgWrites.Go(func() { ; _ = RecordStartupAt(h.CacheDir(), spec.Name, phaseADur) })
 				}
 				ch <- result{idx: idx, spec: spec, err: fmt.Errorf("start plugin %q: %w", spec.Name, err)}
 				return
@@ -392,7 +398,7 @@ func Start(ctx context.Context, specs []Spec, p StartPolicy) (*Host, []tool.Tool
 				phaseADur := recordedPhaseADur()
 				cancelStartup()
 				if !p.SkipPersistence {
-					h.bgWrites.Go(func() { ; _ = RecordStartup(spec.Name, phaseADur) })
+					h.bgWrites.Go(func() { ; _ = RecordStartupAt(h.CacheDir(), spec.Name, phaseADur) })
 				}
 				c.close()
 				err = newStartupFailure("tools/list", phaseAStart, c.startupStderr(), err)
@@ -406,8 +412,8 @@ func Start(ctx context.Context, specs []Spec, p StartPolicy) (*Host, []tool.Tool
 			cancelStartup()
 			if !p.SkipPersistence {
 				h.bgWrites.Go(func() {
-					_ = RecordStartup(spec.Name, phaseADur)
-					_ = SaveCachedSchemaForProfile(h.profile, spec.Name, CachedSchema{
+					_ = RecordStartupAt(h.CacheDir(), spec.Name, phaseADur)
+					_ = SaveCachedSchemaForProfileAt(h.CacheDir(), h.profile, spec.Name, CachedSchema{
 						CacheKey: SchemaCacheKey(spec),
 						Capabilities: map[string]bool{
 							"tools":     c.capabilities.tools,
@@ -860,7 +866,13 @@ func NewHost() *Host { return NewHostWithProfile(HostProfileCore) }
 // client capabilities. Immutable once set; a degraded frontend constructs
 // the Host with a lower profile instead of mutating a live one.
 func NewHostWithProfile(profile HostProfile) *Host {
-	return &Host{profile: profile.Normalize(), appInstances: newAppInstanceRegistry()}
+	return NewHostWithProfileAndCacheDir(profile, "")
+}
+
+// NewHostWithProfileAndCacheDir returns an empty Host bound to one engine's
+// cache base so schema snapshots and startup stats never touch the global cache.
+func NewHostWithProfileAndCacheDir(profile HostProfile, cacheDir string) *Host {
+	return &Host{profile: profile.Normalize(), cacheDir: strings.TrimSpace(cacheDir), appInstances: newAppInstanceRegistry()}
 }
 
 // Profile returns the host's semantic capability profile, fixed at creation.

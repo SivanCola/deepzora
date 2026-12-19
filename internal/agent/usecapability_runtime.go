@@ -129,7 +129,7 @@ func (r *MCPCapabilityRuntime) ConfigureServers(entries []config.PluginEntry, sp
 		if ok {
 			decision = serverDecision(entry, spec, isEnabled)
 		}
-		cached, keyOK := cachedToolsForSpec(spec, r.hostProfile())
+		cached, keyOK := cachedToolsForSpec(spec, r.hostProfile(), r.host.CacheDir())
 		next[name] = mcpRuntimeServer{
 			entry:      runtimePluginEntry(entry),
 			spec:       spec,
@@ -372,8 +372,8 @@ func (r *MCPCapabilityRuntime) ServerEnabled(server string) bool {
 	return r.serverEnabled(server)
 }
 
-func cachedToolsForSpec(spec plugin.Spec, profile plugin.HostProfile) ([]plugin.CachedTool, bool) {
-	cached, keyOK := capability.LoadCachedToolsForSpecs([]plugin.Spec{spec}, profile)
+func cachedToolsForSpec(spec plugin.Spec, profile plugin.HostProfile, cacheDir ...string) ([]plugin.CachedTool, bool) {
+	cached, keyOK := capability.LoadCachedToolsForSpecs([]plugin.Spec{spec}, profile, cacheDir...)
 	return cloneCachedTools(cached[spec.Name]), keyOK[spec.Name]
 }
 

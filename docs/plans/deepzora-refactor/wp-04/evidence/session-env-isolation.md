@@ -69,6 +69,18 @@ go test ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 11.384s
 ```
 
+## 后续修复：MCP schema 缓存与启动统计绑定实例缓存目录
+
+`internal/plugin` 的 schema 缓存与启动统计新增显式缓存目录函数，`plugin.Host` 支持 `NewHostWithProfileAndCacheDir`；`boot`、`control`、`capability`、`agent` 的 MCP 缓存读写均传入实例缓存目录。新增 `TestSchemaCacheAndStartupStatsUseInjectedCacheDir` 与 `TestLoadCachedToolsForSpecsUsesExplicitCacheDir`。
+
+```sh
+go test ./internal/plugin ./internal/capability ./internal/agent ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/plugin 20.875s
+# ok github.com/SivanCola/deepzora/internal/capability 0.207s
+# ok github.com/SivanCola/deepzora/internal/agent 35.243s
+# ok github.com/SivanCola/deepzora/engine 15.479s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

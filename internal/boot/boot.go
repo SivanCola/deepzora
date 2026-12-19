@@ -778,7 +778,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// instead of one per tab). Otherwise construct a private host per controller.
 	pluginHost := opts.SharedHost
 	if pluginHost == nil {
-		pluginHost = plugin.NewHostWithProfile(opts.MCPHostProfile)
+		pluginHost = plugin.NewHostWithProfileAndCacheDir(opts.MCPHostProfile, opts.cacheDir())
 	}
 
 	// Enabled MCP servers enter the tool catalog at boot. Cached schemas
@@ -879,7 +879,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 					}
 				}
 				// Leave a catalog entry for diagnostics; failures surface in /mcp.
-				cs, _ := plugin.LoadCachedSchemaForSpec(s)
+				cs, _ := plugin.LoadCachedSchemaForSpecAt(opts.cacheDir(), s)
 				for _, t := range plugin.LazyToolset(s, cs, pluginHost, reg, ctx, false) {
 					reg.Add(t)
 				}
@@ -909,7 +909,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 					continue
 				}
 			}
-			cs, _ := plugin.LoadCachedSchemaForSpec(s)
+			cs, _ := plugin.LoadCachedSchemaForSpecAt(opts.cacheDir(), s)
 			// Only kick a process for catalog discovery when no usable schema is
 			// cached. Cache-hit sessions stay process-idle until first tool call.
 			kick := cs == nil || len(cs.Tools) == 0
@@ -1386,7 +1386,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	var capLedger *capability.Ledger
 	var capAudit *capability.Audit
 	capEntries, capSpecs := capabilityServerInventory(cfg.Plugins, root, pluginSpecOptions, extraSpecs, enabledMCPNames)
-	cachedTools, cacheKeyOK := capability.LoadCachedToolsForSpecs(capSpecs, pluginHost.Profile())
+	cachedTools, cacheKeyOK := capability.LoadCachedToolsForSpecs(capSpecs, pluginHost.Profile(), opts.cacheDir())
 	skillStore.ConfigureToolBindings(func(sk skill.Skill) []tool.MCPBinding {
 		return skillMCPBindings(sk, reg, capSpecs, cachedTools, cacheKeyOK)
 	})

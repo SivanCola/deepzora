@@ -333,3 +333,28 @@ func TestCatalogDoesNotRouteProxyToolsAfterFailure(t *testing.T) {
 		t.Fatalf("failed server proxy tool = (%+v, %v), want failed catalog entry", entry, ok)
 	}
 }
+
+func TestLoadCachedToolsForSpecsUsesExplicitCacheDir(t *testing.T) {
+	t.Setenv("DEEPZORA_CACHE_HOME", t.TempDir())
+	dirA := t.TempDir()
+	dirB := t.TempDir()
+	spec := plugin.Spec{Name: "scoped", Type: "stdio", Command: "scoped-mcp"}
+	if err := plugin.SaveCachedSchemaForProfileAt(dirA, plugin.HostProfileCore, spec.Name, plugin.CachedSchema{
+		CacheKey: plugin.SchemaCacheKey(spec),
+		Tools:    []plugin.CachedTool{{Name: "ping", Description: "scoped ping"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	cached, keyOK := LoadCachedToolsForSpecs([]plugin.Spec{spec}, plugin.HostProfileCore, dirA)
+	if len(cached["scoped"]) != 1 || !keyOK["scoped"] {
+		t.Fatalf("explicit cache dir load = tools=%v keyOK=%v", cached["scoped"], keyOK["scoped"])
+	}
+	other, otherOK := LoadCachedToolsForSpecs([]plugin.Spec{spec}, plugin.HostProfileCore, dirB)
+	if len(other["scoped"]) != 0 || otherOK["scoped"] {
+		t.Fatalf("other cache dir load = tools=%v keyOK=%v, want miss", other["scoped"], otherOK["scoped"])
+	}
+	legacy, legacyOK := LoadCachedToolsForSpecs([]plugin.Spec{spec}, plugin.HostProfileCore)
+	if len(legacy["scoped"]) != 0 || legacyOK["scoped"] {
+		t.Fatalf("legacy global load = tools=%v keyOK=%v, want miss", legacy["scoped"], legacyOK["scoped"])
+	}
+}

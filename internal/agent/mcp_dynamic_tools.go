@@ -94,7 +94,7 @@ func (t *UseCapabilityTool) resolveUnconnectedMCPCall(id string, args json.RawMe
 		destructive = destructive || cached.Destructive
 		readOnly = cached.ReadOnly
 		schema = cached.Schema
-	} else if cached, found := plugin.CachedToolSafetyForSpec(spec, raw); found {
+	} else if cached, found := plugin.CachedToolSafetyForSpecAt(t.host.CacheDir(), spec, raw); found {
 		destructive = destructive || cached.Destructive
 		readOnly = cached.ReadOnly
 	}

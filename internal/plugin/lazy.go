@@ -148,12 +148,12 @@ func (s *lazySpawn) run() {
 	// Save cache outside the critical path of tool dispatch. Register the write
 	// before this deferred spawn ends so Host.Close observes and drains it.
 	s.host.queueBackgroundWrite(func() {
-		saveLazyCachedSchema(s.host.Profile(), s.spec, cacheTools)
+		saveLazyCachedSchema(s.host, s.spec, cacheTools)
 	})
 }
 
-func saveLazyCachedSchema(profile HostProfile, spec Spec, real []tool.Tool) {
-	_ = SaveCachedSchemaForProfile(profile, spec.Name, CachedSchema{
+func saveLazyCachedSchema(host *Host, spec Spec, real []tool.Tool) {
+	_ = SaveCachedSchemaForProfileAt(host.CacheDir(), host.Profile(), spec.Name, CachedSchema{
 		CacheKey:     SchemaCacheKey(spec),
 		Capabilities: map[string]bool{"tools": len(real) > 0},
 		Tools:        cacheableToolsOf(real),

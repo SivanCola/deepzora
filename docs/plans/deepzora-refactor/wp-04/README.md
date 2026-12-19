@@ -97,6 +97,12 @@
 - `engine.New` 在 `Options.ConfigPath` 非空时把已规范化为绝对路径的显式配置文件写入该实例的 `Paths.ConfigPath`，使控制器实例配置读写（如技能开关）与受保护配置路径都指向真实显式文件，而非 `DataDir/config.toml`；凭据路径仍按契约保持 `DataDir/.env`。
 - 新增 `TestNewBindsExplicitConfigPathToInstancePaths` 断言引擎与真实会话控制器的 `Paths().ConfigPath` 均为显式配置文件、`CredentialsPath` 为 `DataDir/.env`；`go test ./engine -count=1` 通过（11.384s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：MCP schema 缓存与启动统计按实例缓存目录隔离（2026-12-19）
+
+- `internal/plugin` 的 schema 缓存与启动统计新增显式缓存目录变体（`LoadCachedSchemaForSpecAt`、`LoadCachedSchemaAnyAt`、`LoadCachedSchemaForSpecProfileAt`、`SaveCachedSchemaAt`、`SaveCachedSchemaForProfileAt`、`RecordStartupAt`、`RecommendAt`、`CachedToolSafetyForSpecAt`），旧导出函数仍保留全局回退兼容。`plugin.Host` 新增实例 `CacheDir`（`NewHostWithProfileAndCacheDir`），启动统计与懒加载缓存写入使用该目录。
+- `boot`、`control`、`capability` 与 `agent` 的 MCP 缓存读取和写入均传入实例 `Paths.CacheDir`（或 Host 的 `CacheDir`）；控制器懒创建的 MCP Host 同样绑定实例缓存目录，避免嵌入引擎读写 `~/.deepzora/cache/mcp`。
+- 新增 `TestSchemaCacheAndStartupStatsUseInjectedCacheDir`（插件缓存/统计/默认全局不落盘）与 `TestLoadCachedToolsForSpecsUsesExplicitCacheDir`（能力目录按显式缓存目录读取）。验证：`go test ./internal/plugin ./internal/capability ./internal/agent ./engine -count=1` 全部通过（20.875s / 0.207s / 35.243s / 15.479s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
