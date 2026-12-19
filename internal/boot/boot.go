@@ -618,9 +618,11 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// Output style: fold the selected persona/tone block into the base prompt
 	// before language/memory/skills append, so a "replace" style (keep-coding
 	// false) still keeps those. Applied once, into the cache-stable prefix.
-	outputStyleDirs := outputstyle.Dirs()
+	var outputStyleDirs []string
 	if opts.Paths != nil {
 		outputStyleDirs = outputstyle.DirsForRoot(root, opts.homeDir())
+	} else {
+		outputStyleDirs = outputstyle.Dirs()
 	}
 	if st, ok := outputstyle.Resolve(cfg.Agent.OutputStyle, outputStyleDirs); ok {
 		sysPrompt = outputstyle.Apply(sysPrompt, st)

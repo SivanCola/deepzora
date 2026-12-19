@@ -1313,6 +1313,18 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.807s
 ```
 
+## 后续修复：实例启动不预热全局输出风格目录
+
+`boot.build` 先无条件调用 `outputstyle.Dirs()` 再在实例路径下覆盖为 `DirsForRoot`，导致实例启动仍读取宿主 `DEEPZORA_HOME`/OS home。现按 `opts.Paths` 分支直接选择 `DirsForRoot` 或 legacy `Dirs`。
+
+```sh
+go test ./internal/boot -run 'TestInstanceBootScopesPromptStyleAndMCPActivation|TestDirsForRootUsesExplicitInstanceAndWorkspace|TestPartialInstance' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.766s
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 128.378s
+# ok github.com/SivanCola/deepzora/engine 16.694s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

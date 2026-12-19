@@ -596,6 +596,11 @@
 - 新增 `TestPartialInstanceBotChannelsFailClosed`。
 - 验证：`go test ./internal/boot -run 'TestPartialInstanceBotChannelsFailClosed|TestPartialInstancePathsDoNotFallBackToGlobal|TestPartialInstanceHomeHelpersFailClosed' -count=1` 通过（0.730s）；`go test ./internal/boot ./engine -count=1` 通过（130.892s / 17.807s）。
 
+## 已完成：实例启动不预热全局输出风格目录（2026-12-19）
+
+- `boot.build` 不再无条件调用 `outputstyle.Dirs()`（会读宿主 `DEEPZORA_HOME`/OS home）；`opts.Paths != nil` 时直接调用 `DirsForRoot(root, opts.homeDir())`，legacy 才调用 `Dirs()`。
+- 验证：`go test ./internal/boot -run 'TestInstanceBootScopesPromptStyleAndMCPActivation|TestDirsForRootUsesExplicitInstanceAndWorkspace|TestPartialInstance' -count=1` 通过（0.766s）；`go test ./internal/boot ./engine -count=1` 通过（128.378s / 16.694s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
