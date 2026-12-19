@@ -166,6 +166,12 @@ type Options struct {
 	// (for example ACP session/new). They are connected eagerly for this
 	// controller but are not persisted to deepzora.toml.
 	ExtraPlugins []plugin.Spec
+	// ExtraTools are in-process tools supplied by the embedding host. They are
+	// registered under the instance's tool admission (application ToolCeiling
+	// and preset) and reached through use_capability as tool:<name>, leaving
+	// the provider-visible schema stable. Names must not shadow built-ins,
+	// host-control/team tools, or the mcp__ namespace.
+	ExtraTools []tool.Tool
 	// SessionDir overrides where persisted chat transcripts are written. When
 	// empty, the shared CLI/global session directory is used.
 	SessionDir string
@@ -1739,6 +1745,42 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	ctrl.WireCapabilityRouting(cfg.Plugins, capSpecs, router, capAudit)
 	ctrl.SetCapabilityProxyRouting(true)
 
+	if len(opts.ExtraTools) > 0 {
+		catalog := opts.ToolCatalog
+		if catalog == nil {
+			catalog = tool.DefaultCatalog()
+		}
+		reserved := map[string]bool{}
+		for _, entry := range catalog.Builtins() {
+			reserved[entry.Name()] = true
+		}
+		for _, name := range append(append([]string(nil), CoreProviderToolNames()...), HostControlToolNames()...) {
+			reserved[name] = true
+		}
+		for _, name := range teamNames {
+			reserved[name] = true
+		}
+		for _, entry := range opts.ExtraTools {
+			if entry == nil {
+				continue
+			}
+			name := strings.TrimSpace(entry.Name())
+			if name == "" {
+				return nil, fmt.Errorf("extra tool name is required")
+			}
+			if strings.HasPrefix(name, tool.MCPNamePrefix) || strings.Contains(name, ":") {
+				return nil, fmt.Errorf("extra tool %q must not use the MCP namespace or capability separators", name)
+			}
+			if reserved[name] {
+				return nil, fmt.Errorf("extra tool %q conflicts with an existing tool", name)
+			}
+			if _, exists := reg.Get(name); exists {
+				return nil, fmt.Errorf("extra tool %q conflicts with an existing tool", name)
+			}
+			reg.Add(entry)
+			reserved[name] = true
+		}
+	}
 	// Provider-visible tool surface is identical for every role setting before
 	// the extension snapshot freezes registry schemas for cache diagnostics.
 	applyUnifiedProviderToolSurface(reg, teamNames...)

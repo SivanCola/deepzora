@@ -10,6 +10,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -117,6 +118,28 @@ type Options struct {
 	// reached through use_capability without changing the stable provider tool
 	// surface and without installing a desktop application.
 	MCPServers []MCPServer
+	// ExtraTools declares in-process tools supplied by the embedding
+	// application. Every Session registers them under the instance's
+	// ToolCeiling and session preset; they are reached through the stable
+	// use_capability proxy as tool:<Name> and remain subject to ordinary
+	// permission gates. Names must not shadow built-in, host-control, team or
+	// MCP tools.
+	ExtraTools []Tool
+}
+
+// Tool describes one application-supplied in-process tool attached to an
+// Engine. Execute runs inside the embedding process with raw JSON arguments
+// and returns text output.
+type Tool struct {
+	Name        string
+	Description string
+	// Schema is a JSON Schema object describing the tool arguments. Empty
+	// defaults to {"type":"object"}.
+	Schema json.RawMessage
+	// ReadOnly marks the tool as safe for read-only modes.
+	ReadOnly bool
+	// Execute runs the tool call. It must be non-nil.
+	Execute func(ctx context.Context, args json.RawMessage) (string, error)
 }
 
 // MCPServer declares one application-supplied MCP server for an Engine.
@@ -202,6 +225,11 @@ func New(ctx context.Context, opts Options) (*Engine, error) {
 		return nil, err
 	}
 	opts.MCPServers = servers
+	extraTools, err := normalizeExtraTools(opts.ExtraTools)
+	if err != nil {
+		return nil, err
+	}
+	opts.ExtraTools = extraTools
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return nil, fmt.Errorf("engine: create data dir: %w", err)
 	}

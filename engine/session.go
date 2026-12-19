@@ -16,6 +16,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/plugin"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/session"
+	internaltool "github.com/SivanCola/deepzora/internal/tool"
 )
 
 // SessionOptions configures NewSession.
@@ -117,6 +118,13 @@ func (e *Engine) buildSessionController(ctx context.Context, sink event.Sink, pr
 			})
 		}
 		opts.ExtraPlugins = extra
+	}
+	if len(e.opts.ExtraTools) > 0 {
+		extras := make([]internaltool.Tool, 0, len(e.opts.ExtraTools))
+		for _, spec := range e.opts.ExtraTools {
+			extras = append(extras, localToolAdapter{spec: spec})
+		}
+		opts.ExtraTools = extras
 	}
 	if preset != "" {
 		opts.AgentPreset = preset

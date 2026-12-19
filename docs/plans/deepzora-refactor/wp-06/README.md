@@ -42,9 +42,16 @@
 - 测试：`engine/mcp_extension_test.go` 的 `TestEngineAttachesApplicationMCPServersThroughCapabilityProxy` 使用真实本地 Streamable-HTTP MCP 夹具（`ping` → `sdk-mcp-pong`），Engine 仅配置 `MCPServers`，mock provider 经 `use_capability` 调用 `mcp-tool:sdk-docs/ping`，验证工具结果输出 `sdk-mcp-pong` 且所有 provider 请求中无直接 `mcp__*` schema 泄漏；`TestEngineRejectsInvalidMCPServerOptions` 覆盖缺失名称、stdio 缺 `Command`、http 缺 `URL`、未知传输类型与重复名称 5 类拒绝。
 - 验证：`go test ./engine -count=1 -v` 全部通过（8.124s，含公共依赖门禁 `TestPublicDependenciesExcludeHostAndOptionalModules`）；仓库外模块验证 `python3 scripts/verify-engine-sdk-external.py` 通过（`go mod tidy`、`go list -deps`、`go run . --self-test` 均 exit 0，无禁止依赖）。
 
+## 公开本地工具装配（2026-12-19）
+
+- `engine.Options` 新增 `ExtraTools []engine.Tool`（`Name`、`Description`、`Schema`、`ReadOnly`、`Execute`）。`normalizeExtraTools` 校验名称必填、字符集（字母开头，仅字母/数字/`_`/`-`）、禁止 `mcp__` 命名空间与 capability 分隔符、拒绝重名、`Execute` 必填、`Schema` 必须为 JSON 对象（空值默认 `{"type":"object"}`），并复制 Schema 避免调用方后续修改。
+- 每个 `Session` 将公开 `Tool` 适配为内部工具契约并交给 `boot.Options.ExtraTools`。boot 在统一 provider 工具表面固化前注册这些工具，拒绝覆盖内置工具、host-control/team 工具、已注册工具或 MCP 命名空间（冲突使 `NewSession` 返回错误）；注册经过实例准入（应用 `ToolCeiling` 与会话预设），被上限排除的本地工具无法被调用。provider 可见工具 schema 保持稳定，工具经 `use_capability` 的 `tool:<Name>` 调用并继续经过普通权限门禁。
+- 测试：`TestEngineAttachesApplicationLocalToolsThroughCapabilityProxy` 使用真实本地函数工具 `host_echo`，mock provider 经 `use_capability` 调用 `tool:host_echo`，验证执行 1 次、输出 `echo:sdk-tool-ping`，且 provider 请求中无 `host_echo`/直接 MCP 工具泄漏；`TestEngineExtraToolsHonorToolCeiling` 验证 `ToolCeiling` 排除后工具执行 0 次且无工具输出；`TestEngineRejectsInvalidExtraTools` 覆盖缺失名称、重名、保留 MCP 命名空间、capability 分隔符、非法字符、缺失 `Execute` 与非法 Schema 7 类拒绝；`TestEngineRejectsExtraToolNameConflictingWithBuiltin` 验证与 `read_file` 冲突时 `NewSession` 失败。
+- 验证：`go test ./engine -count=1 -v` 全部通过（9.257s，包含公共依赖门禁 `TestPublicDependenciesExcludeHostAndOptionalModules`）。
+
 ## 未完成 / 限制
 
 - Windows 真实外部程序复核 SDK 不启动第二个宿主（监听辅助进程）尚未执行。
 - 临时模块代理验证的是当前 HEAD 的 `v0.0.0` 快照，不代表已发布公开版本；发布后再用正式版本复跑。
-- SDK 已支持显式 `ConfigPath` 与自动 `DataDir/config.toml`，并以只读方式加载 `DataDir/.env` 作为凭据回退（不写进程环境）；进程环境只在未注入 `LookupEnv` 时使用。公开 MCP 扩展装配已提供（`Options.MCPServers`）；自定义本地工具/扩展模块装配等其他公开配置项待后续补齐。
+- SDK 已支持显式 `ConfigPath` 与自动 `DataDir/config.toml`，并以只读方式加载 `DataDir/.env` 作为凭据回退（不写进程环境）；进程环境只在未注入 `LookupEnv` 时使用。公开 MCP 扩展装配（`Options.MCPServers`）与本地工具装配（`Options.ExtraTools`）已提供；可选模块装载等其他公开配置项待后续补齐。
 - 其他未跑：全仓 `go test ./...` 与三平台打包。
