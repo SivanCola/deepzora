@@ -64,6 +64,14 @@ func inheritRuntimeLimits(old *control.Controller, opts *Options) {
 	if opts.LookupEnv == nil && limits.LookupEnv != nil {
 		opts.LookupEnv = limits.LookupEnv
 	}
+	// Host-owned secret namespaces (for example team slots and bot credentials)
+	// stay protected across a partial rebuild. Duplicate entries are harmless:
+	// boot resolves and dedupes them when it builds the new secret policy.
+	if oldPaths := old.HostSecretPaths(); len(oldPaths) > 0 {
+		combined := append([]string(nil), opts.HostSecretPaths...)
+		combined = append(combined, oldPaths...)
+		opts.HostSecretPaths = combined
+	}
 }
 
 func rebuildWithPrevious(ctx context.Context, old *control.Controller, previous *BuildResult, opts Options) (*BuildResult, error) {

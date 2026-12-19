@@ -17,6 +17,16 @@ func (c *Controller) Paths() *config.InstancePaths {
 	return c.paths
 }
 
+// HostSecretPaths returns a copy of the instance policy's host-owned secret
+// namespaces so a rebuild preserves read protections even when the host only
+// supplies config-derived options.
+func (c *Controller) HostSecretPaths() []string {
+	if c == nil || c.secretPolicy == nil {
+		return nil
+	}
+	return append([]string(nil), c.secretPolicy.HostSecretPaths...)
+}
+
 func (c *Controller) homeDir() string {
 	if c != nil && c.paths != nil {
 		return c.paths.HomeDir

@@ -5,12 +5,14 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func TestInheritRuntimeLimitsPreservesExplicitEmptyAndLookup(t *testing.T) {
 	lookup := func(string) string { return "/bin/sh" }
 	ctrl := control.New(control.Options{
-		Sink: event.Discard,
+		Sink:         event.Discard,
+		SecretPolicy: &secrets.Policy{HostSecretPaths: []string{"/instance/team-secret-slots"}},
 		Limits: control.RuntimeLimits{
 			ToolCeiling:     []string{},
 			HasToolCeiling:  true,
@@ -31,6 +33,9 @@ func TestInheritRuntimeLimitsPreservesExplicitEmptyAndLookup(t *testing.T) {
 	}
 	if opts.LookupEnv == nil || opts.LookupEnv("SHELL") != "/bin/sh" {
 		t.Fatal("LookupEnv was not carried across rebuild")
+	}
+	if len(opts.HostSecretPaths) != 1 || opts.HostSecretPaths[0] != "/instance/team-secret-slots" {
+		t.Fatalf("HostSecretPaths were not carried across rebuild: %#v", opts.HostSecretPaths)
 	}
 
 	explicit := Options{ToolCeiling: []string{"read_file"}}

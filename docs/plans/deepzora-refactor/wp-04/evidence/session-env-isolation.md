@@ -1132,6 +1132,17 @@ go test ./internal/config ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 254.839s
 ```
 
+## 后续修复：重建保留宿主秘密路径保护
+
+`boot.Rebuild` 继承应用上限、内置工具选择与环境查找，但未携带旧控制器的宿主秘密命名空间（例如桌面团队槽与 Bot 凭据），宿主仅提供配置派生选项时会丢失实例读保护。现新增 `Controller.HostSecretPaths()` 并在 `inheritRuntimeLimits` 合并进 `opts.HostSecretPaths`，由 boot 构建实例策略时解析去重；扩展 `TestInheritRuntimeLimitsPreservesExplicitEmptyAndLookup` 覆盖继承断言。
+
+```sh
+go test ./internal/control ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 252.503s
+# ok github.com/SivanCola/deepzora/internal/boot 208.335s
+# ok github.com/SivanCola/deepzora/engine 22.253s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

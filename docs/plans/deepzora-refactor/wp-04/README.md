@@ -513,6 +513,12 @@
 - 新增 `TestInstanceConfigSnapshotBindsInstanceExpansionLookup`。
 - 验证：`go test ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（33.335s / 212.058s / 25.778s / 254.839s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：重建保留宿主秘密路径保护（2026-12-19）
+
+- 新增 `Controller.HostSecretPaths()` 返回实例 `secrets.Policy.HostSecretPaths` 副本；`boot.inheritRuntimeLimits` 在重建时把旧控制器的宿主秘密路径合并进 `opts.HostSecretPaths`（重复由 boot 建策略时去重），避免宿主只提供配置派生选项时丢失团队槽/Bot 凭据等读保护。
+- 扩展 `TestInheritRuntimeLimitsPreservesExplicitEmptyAndLookup` 断言 `HostSecretPaths` 被继承。
+- 验证：`go test ./internal/control ./internal/boot ./engine -count=1` 通过（252.503s / 208.335s / 22.253s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
