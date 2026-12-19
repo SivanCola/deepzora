@@ -111,6 +111,12 @@ func OpenOfflineRepository(dir string) (*OfflineRepository, error) {
 		if desc.SchemaVersion == 0 && desc.ID == "" {
 			continue
 		}
+		// A repository may also carry the HTTP descriptor index next to the
+		// individual descriptor files; it is not itself an artifact descriptor.
+		var index indexDocument
+		if json.Unmarshal(raw, &index) == nil && index.SchemaVersion == 1 && index.Artifacts != nil {
+			continue
+		}
 		if err := normalizeDescriptor(&desc); err != nil {
 			return nil, fmt.Errorf("plugincenter: %s: %w", name, err)
 		}

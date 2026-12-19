@@ -44,8 +44,9 @@ def main() -> int:
         tmp_path = Path(tmp)
         repo_dir = tmp_path / "repo"
         pub_path = tmp_path / "module.pub"
+        index_path = repo_dir / "official-index.json"
         build = run(
-            ["go", "run", "./cmd/build-official-modules", "--out", str(repo_dir), "--public-key-out", str(pub_path)],
+            ["go", "run", "./cmd/build-official-modules", "--out", str(repo_dir), "--public-key-out", str(pub_path), "--index-out", str(index_path)],
             repo,
             {**os.environ, "GOWORK": "off"},
         )
@@ -81,6 +82,16 @@ def main() -> int:
             "bots-depends-on-team",
             package_files["bots.descriptor"]["dependencies"] == [{"id": "official/team", "version": "=0.1.0"}],
             package_files["bots.descriptor"],
+        )
+        index_doc = json.loads(index_path.read_text()) if index_path.exists() else {}
+        index_artifacts = index_doc.get("artifacts", [])
+        index_ids = sorted(item.get("id", "") for item in index_artifacts)
+        record(
+            "repository-index",
+            index_doc.get("schemaVersion") == 1
+            and index_ids == ["official/bots", "official/browser", "official/coding", "official/scheduler", "official/team"]
+            and all((repo_dir / item.get("bundleUrl", "")).is_file() for item in index_artifacts),
+            {"schemaVersion": index_doc.get("schemaVersion"), "ids": index_ids},
         )
 
         # Compile dependency gate: public engine/boot/control never link optional modules.
@@ -181,7 +192,7 @@ def main() -> int:
             "checks": checks,
             "passed": all_ok,
             "known_limits": [
-                "Module artifacts are signed with a temporary test key generated for this run; production signing keys and published indexes are not configured.",
+                "Module artifacts are signed with a temporary test key generated for this run; production signing keys and public index hosting are not configured (the generated index is verified over loopback HTTP).",
                 "Verification ran on macOS arm64 only.",
                 "Optional module implementations remain compiled into the full desktop/CLI host and are gated at runtime by installed module state; the public engine/boot/control packages exclude them.",
             ],

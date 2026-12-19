@@ -6,6 +6,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -70,6 +72,77 @@ func buildTestRepository(t *testing.T) (string, minisign.PublicKey) {
 		}
 	}
 	return repo, pub
+}
+
+func TestOfficialRepositoryIndexServesHTTPDiscoveryAndInstall(t *testing.T) {
+	pub, priv, err := minisign.GenerateEdDSAKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	repoDir := t.TempDir()
+	descriptors, err := buildOfficialModules(filepath.Join("..", "..", "official", "modules"), repoDir, runtime.GOOS, runtime.GOARCH, priv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(descriptors) != 5 {
+		t.Fatalf("built %d descriptors, want 5", len(descriptors))
+	}
+	indexPath := filepath.Join(repoDir, "official-index.json")
+	if err := writeOfficialIndex(indexPath, descriptors); err != nil {
+		t.Fatal(err)
+	}
+
+	// The offline repository still lists only the five artifact descriptors.
+	offline, err := plugincenter.OpenOfflineRepository(repoDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	offlineDescriptors, err := plugincenter.ListDescriptors(context.Background(), offline)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(offlineDescriptors) != 5 {
+		t.Fatalf("offline list = %d descriptors, want 5", len(offlineDescriptors))
+	}
+
+	server := httptest.NewServer(http.FileServer(http.Dir(repoDir)))
+	t.Cleanup(server.Close)
+	repo, err := plugincenter.OpenRepository(server.URL + "/official-index.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	home := t.TempDir()
+	center, err := plugincenter.New(plugincenter.Options{
+		Home: home, Keys: []minisign.PublicKey{pub},
+		Host: plugincenter.HostEnvironment{Platform: runtime.GOOS, Arch: runtime.GOARCH, HostProtocol: plugincenter.DefaultHostProtocol, EngineVersion: "0.1.0"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	discovered, err := center.Discover(context.Background(), repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(discovered) != 5 {
+		t.Fatalf("HTTP discover = %d descriptors, want 5", len(discovered))
+	}
+	plan, err := center.Plan(context.Background(), repo, plugincenter.InstallRequest{ID: "official/browser"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := center.Apply(context.Background(), repo, plugincenter.InstallRequest{ID: "official/browser", PlanID: plan.PlanID}); err != nil {
+		t.Fatal(err)
+	}
+	state, err := center.Installed()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(state) != 1 || state[0].Descriptor.ID != "official/browser" || !state[0].Enabled {
+		t.Fatalf("HTTP installed state = %+v", state)
+	}
+	if _, err := os.Stat(filepath.Join(home, "plugins", "browser", "skills", "browser-guide", "SKILL.md")); err != nil {
+		t.Fatalf("HTTP installed module resource missing: %v", err)
+	}
 }
 
 func TestOfficialModuleArtifactsInstallAndToggleModules(t *testing.T) {

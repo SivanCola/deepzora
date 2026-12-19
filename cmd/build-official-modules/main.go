@@ -35,13 +35,14 @@ type moduleSpec struct {
 }
 
 func main() {
-	var source, out, platform, arch, privateKeyPath, publicKeyOut string
+	var source, out, platform, arch, privateKeyPath, publicKeyOut, indexOut string
 	flag.StringVar(&source, "source", "official/modules", "directory of module definitions")
 	flag.StringVar(&out, "out", "", "output repository directory")
 	flag.StringVar(&platform, "platform", runtime.GOOS, "descriptor platform")
 	flag.StringVar(&arch, "arch", runtime.GOARCH, "descriptor architecture")
 	flag.StringVar(&privateKeyPath, "private-key", "", "optional unencrypted minisign secret key file; ephemeral key is generated when empty")
 	flag.StringVar(&publicKeyOut, "public-key-out", "", "path to write the minisign public key text")
+	flag.StringVar(&indexOut, "index-out", "", "optional path to write the HTTP repository descriptor index JSON")
 	flag.Parse()
 	if strings.TrimSpace(out) == "" {
 		fmt.Fprintln(os.Stderr, "usage: build-official-modules --out <dir> [--source official/modules] [--platform os] [--arch arch] [--private-key key.file] [--public-key-out key.pub]")
@@ -66,13 +67,29 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	entries, err := os.ReadDir(source)
+	descriptors, err := buildOfficialModules(source, out, platform, arch, priv)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	for _, desc := range descriptors {
+		fmt.Printf("%s %s digest=%s bundle=%s\n", desc.ID, desc.Version, desc.Digest, desc.BundleURL)
+	}
+	if strings.TrimSpace(indexOut) != "" {
+		if err := writeOfficialIndex(indexOut, descriptors); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	}
+}
+
+func buildOfficialModules(source, out, platform, arch string, priv minisign.PrivateKey) ([]plugincenter.Descriptor, error) {
+	entries, err := os.ReadDir(source)
+	if err != nil {
+		return nil, err
+	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
-	built := 0
+	descriptors := make([]plugincenter.Descriptor, 0, len(entries))
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
@@ -83,24 +100,20 @@ func main() {
 			continue
 		}
 		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			return nil, err
 		}
 		var spec moduleSpec
 		if err := json.Unmarshal(specBytes, &spec); err != nil {
-			fmt.Fprintf(os.Stderr, "%s: %v\n", dir, err)
-			os.Exit(1)
+			return nil, fmt.Errorf("%s: %w", dir, err)
 		}
 		bundle, err := buildBundle(dir, spec)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "%s: %v\n", dir, err)
-			os.Exit(1)
+			return nil, fmt.Errorf("%s: %w", dir, err)
 		}
 		sum := sha256.Sum256(bundle)
 		bundleName := fmt.Sprintf("%s-%s-%s-%s.tar.gz", spec.Name, spec.Version, strings.ToLower(platform), strings.ToLower(arch))
 		if err := os.WriteFile(filepath.Join(out, bundleName), bundle, 0o644); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			return nil, err
 		}
 		desc := plugincenter.Descriptor{
 			SchemaVersion: plugincenter.DescriptorSchemaVersion,
@@ -117,13 +130,11 @@ func main() {
 			Dependencies:  spec.Dependencies,
 		}
 		if err := plugincenter.SignDescriptor(priv, &desc); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			return nil, err
 		}
 		descBytes, err := json.MarshalIndent(desc, "", "  ")
 		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			return nil, err
 		}
 		descBytes = append(descBytes, '\n')
 		descName := strings.ReplaceAll(spec.ID, "/", "_") + ".artifact.json"
@@ -131,16 +142,55 @@ func main() {
 			descName = spec.Name + ".artifact.json"
 		}
 		if err := os.WriteFile(filepath.Join(out, descName), descBytes, 0o644); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			return nil, err
 		}
-		fmt.Printf("%s %s digest=%s bundle=%s\n", desc.ID, desc.Version, desc.Digest, bundleName)
-		built++
+		descriptors = append(descriptors, desc)
 	}
-	if built == 0 {
-		fmt.Fprintln(os.Stderr, "no module definitions found")
-		os.Exit(1)
+	if len(descriptors) == 0 {
+		return nil, fmt.Errorf("no module definitions found")
 	}
+	return descriptors, nil
+}
+
+type officialRepositoryIndex struct {
+	SchemaVersion int                       `json:"schemaVersion"`
+	Artifacts     []plugincenter.Descriptor `json:"artifacts"`
+}
+
+// writeOfficialIndex writes the deterministic descriptor index consumed by
+// plugincenter.HTTPRepository. Bundle URLs stay relative to the index URL.
+func writeOfficialIndex(path string, descriptors []plugincenter.Descriptor) error {
+	index := officialRepositoryIndex{SchemaVersion: 1, Artifacts: append([]plugincenter.Descriptor(nil), descriptors...)}
+	sort.Slice(index.Artifacts, func(i, j int) bool {
+		a, b := index.Artifacts[i], index.Artifacts[j]
+		if a.ID != b.ID {
+			return a.ID < b.ID
+		}
+		if a.Version != b.Version {
+			return a.Version < b.Version
+		}
+		if a.Platform != b.Platform {
+			return a.Platform < b.Platform
+		}
+		return a.Arch < b.Arch
+	})
+	seen := map[string]bool{}
+	for _, desc := range index.Artifacts {
+		key := desc.ID + "\x00" + desc.Version + "\x00" + desc.Platform + "\x00" + desc.Arch
+		if seen[key] {
+			return fmt.Errorf("plugincenter: duplicate artifact %s@%s for %s/%s", desc.ID, desc.Version, desc.Platform, desc.Arch)
+		}
+		seen[key] = true
+	}
+	encoded, err := json.MarshalIndent(index, "", "  ")
+	if err != nil {
+		return err
+	}
+	encoded = append(encoded, '\n')
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, encoded, 0o644)
 }
 
 func loadOrGenerateKey(path string) (minisign.PublicKey, minisign.PrivateKey, error) {
