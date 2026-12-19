@@ -1298,7 +1298,7 @@ func spawnCommand(ctx context.Context, command string, mode ExecutionMode, shell
 
 func spawnExecCommand(ctx context.Context, command string, args []string, options RuntimeOptions) (*exec.Cmd, error) {
 	if runtime.GOOS == "windows" {
-		if cmd, matched := windowsBatchArgvCommand(ctx, command, args); matched {
+		if cmd, matched := windowsBatchArgvCommandWithEnv(ctx, command, args, options.ProcessEnv); matched {
 			return cmd, nil
 		}
 		if resolvedShell, resolvedArgs, matched, err := windowsPOSIXShellArgvInvocationWith(command, args, func() (string, error) {
@@ -1328,7 +1328,7 @@ func spawnShellCommand(ctx context.Context, command, preferred string, options R
 			// Retain the established #6668 compatibility path for the common
 			// quoted .cmd/.bat hook shape. More complex scripts continue to
 			// the selected shell without being parsed or re-rendered.
-			if cmd, matched := windowsBatchCommand(ctx, command); matched {
+			if cmd, matched := windowsBatchCommandWithEnv(ctx, command, options.ProcessEnv); matched {
 				return cmd, nil
 			}
 			sh, err := hookDefaultShell(options)
@@ -1363,7 +1363,7 @@ func spawnShellCommand(ctx context.Context, command, preferred string, options R
 		}
 		return powerShellCommand(ctx, path, command), nil
 	case "cmd":
-		if cmd, ok := windowsCmdShellCommand(ctx, command); ok {
+		if cmd, ok := windowsCmdShellCommandWithEnv(ctx, command, options.ProcessEnv); ok {
 			return cmd, nil
 		}
 		return nil, errors.New("hook shell \"cmd\" is only available on Windows")

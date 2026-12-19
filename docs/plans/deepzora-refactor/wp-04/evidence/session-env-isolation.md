@@ -1251,6 +1251,21 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook
 # compiled（仅编译，未在 Windows 运行）
 ```
 
+## 后续修复：Windows hook 批处理路径 cmd.exe 使用实例环境
+
+Windows hook 的批处理/argv 批处理与 `cmd` 兼容分支此前用 `proc.CommandContext(ctx, "cmd.exe")` 按宿主 PATH 解析。现新增 WithEnv 变体并在实例 `ProcessEnv` 非 nil 时经 `sandbox.LookPathWithEnv("cmd.exe", ...)` 解析；空环境返回未匹配/拒绝，legacy 包装保持 nil 行为。本机仅交叉编译：
+
+```sh
+go test ./internal/hook -count=1
+# ok github.com/SivanCola/deepzora/internal/hook 1.276s
+go test ./internal/hook ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/hook 0.782s
+# ok github.com/SivanCola/deepzora/internal/boot 127.769s
+# ok github.com/SivanCola/deepzora/engine 17.831s
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook
+# compiled（仅编译，未在 Windows 运行）
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
