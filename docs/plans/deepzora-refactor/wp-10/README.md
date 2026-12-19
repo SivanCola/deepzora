@@ -1,6 +1,6 @@
 # WP-10 可移植插件示例（docs-organizer）
 
-状态：核心可移植示例、结构化 `panel` 界面、桌面拖拽面板、CLI 编号列表、ACP/SDK 结构化输出与协议验证已完成，macOS 测试通过；真实桌面 GUI 手工拖拽与独立自定义页面（非宿主绘制）尚未接入。
+状态：核心可移植示例、结构化 `panel` 界面、桌面拖拽面板、CLI 编号列表、ACP/SDK 结构化输出与协议验证已完成，macOS 测试通过；真实 Electron 窗口内的 GUI 安装、命令面板触发、面板拖拽与受控 apply/cancel 自动化端到端已通过（10 项断言）；人工手工拖拽、Rust 窗口与独立自定义页面（非宿主绘制）尚未完成。
 
 ## 交付
 
@@ -40,9 +40,19 @@
 - CLI panel 编号列表测试、uihub panel 脱敏/过期/崩溃拒绝测试、SDK panel 事件投影测试、organizer 清单解析与扫描/写一次测试均通过；`TestOrganizerConcurrentApplyWritesSummaryOnce` 验证 8 个并发 `writeSummary` 仅一次返回已写入且摘要内容正确；`writeSummary` 在写入/Sync/Close 失败时关闭并删除未完成摘要文件，避免残留半写文件导致后续 apply 误判“已存在”。
 - `go build ./...` 通过。
 
+## 真实 Electron 窗口 organizer 端到端（2026-12-20）
+
+- 新增 `scripts/refactor-baseline-electron-organizer.mjs`：真实 Electron 45.6.2 壳 + Go 桌面服务 + 内置 React 渲染器，临时 home/workspace（含 `guides/intro.md`、`reference/api.md`、`misc/notes.md`）与测试 provider 配置。
+- 通过 Settings → Plugins → Install plugin 本地目录安装 `examples/docs-organizer` 打包目录（构建 `bin/docs-organizer`、复制 v2 清单与 skills）；原生目录选择对话框在 Electron 主进程替换为返回 staged 目录（`dialog.showOpenDialog`），安装抽屉走 Preview 计划预览后点击 Install，校验 `plugin-packages.json` 与安装目录。
+- 创建项目会话后从真实命令面板（Cmd+K，`/docs-organizer:organize`）触发 sidecar，宿主绘制面板发布 `Organize documents` 与三个桶/三个文档；通过真实 Electron 窗口的 `dragTo` 将 `notes.md` 从 Archive 拖入 Guides，摘要行与桶同步更新。
+- 点击 Apply 写入 `organize-summary.md`（0600，含 `guides/intro.md` 与 `misc/notes.md` 在 Guides、`reference/api.md` 在 Reference）；再次 Apply 返回 “Summary already exists; no duplicate write.” 且哈希不变；Cancel 返回 “Cancelled; no files written.” 且摘要不变。
+- 验证结果：10 项断言全部通过（约 14 秒）；壳关闭后 Go 服务与 organizer sidecar 子进程全部退出；无 pageerror（控制台含 Electron 开发模式 CSP 警告）。
+- 证据：`evidence/electron-organizer/`（`result.json`、`organize-summary.md`、`plugin-installed.png`、`organizer-panel.png`、`organizer-dragged.png`、`organizer-applied.png`、`browser-errors.json`、`console.txt`）。
+- **限定说明**：原生目录选择对话框由测试桩返回 staged 目录，未进行真实 OS 文件对话框点击；拖拽由 Playwright `dragTo` 驱动而非人工鼠标；未打包 Electron 开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选或 Rust 窗口验收，仍仅 macOS arm64。
+
 ## 未完成 / 限制
 
-- 未在真实桌面 Electron/Rust 窗口中进行人工拖拽操作验证；自动化覆盖组件渲染、拖拽属性和受控 action 调用。
+- 已在真实 Electron 窗口自动完成 GUI 安装、面板发布、拖拽与 Apply/Cancel 端到端（10 项断言，见上）；尚未进行人工鼠标拖拽，也未在 Rust 窗口验证。
 - 协议仍然只支持宿主绘制的结构化组件，未实现任意自定义 HTML 页面；自定义页面与完全信任运行时的独立授权模型尚未落地（当前 sidecar runtime 仍为完全信任，面板仅是声明式标准组件）。
-- organizer 示例已通过 Python 协议宿主与 CLI 插件安装链路（dry-run/planId/复制安装/已安装 runtime initialize）验证，尚未通过完整桌面 GUI 安装运行测试。
+- organizer 示例已通过 Python 协议宿主、CLI 插件安装链路（dry-run/planId/复制安装/已安装 runtime initialize）与真实 Electron GUI 安装运行自动化测试（本地目录选择对话框为测试桩，见上）；签名/打包候选与 Rust 窗口的完整 GUI 安装运行尚未验证。
 - 仅在 macOS arm64 验证。
