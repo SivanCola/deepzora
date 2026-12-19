@@ -74,6 +74,7 @@ func MergeInstalledPluginPackagesAt(cfg *Config, deepzoraHome, root string) []st
 			cfg.pluginPackageOwners[name] = item.Installed.Name
 		}
 	}
+	cfg.syncExpansionLookup()
 	return warnings
 }
 

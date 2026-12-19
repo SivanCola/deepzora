@@ -277,6 +277,13 @@
 - 新增 `TestPolicyForbidReadRootsUsesInstanceCredentialPath`：全局 home 与实例凭据文件同时存在时，策略禁读根只包含实例凭据路径且不包含全局路径；空 `CredentialPath` 的策略不读取全局凭据路径。
 - 验证：`go test ./internal/boot -run 'TestPolicyForbidReadRootsUsesInstanceCredentialPath|TestInstanceForbidReadRootsIgnoresGlobalHostSecretPaths|TestRuntimeForbidReadRoots' -count=1` 与 `go test ./internal/secrets -count=1` 通过（9.836s）；桌面秘密相关测试通过（4.077s）；`go test ./internal/boot ./engine -count=1` 通过（129.907s / 17.920s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例配置环境变量展开绑定实例查找函数（2026-12-19）
+
+- `config.Config` 新增 `SetExpansionLookup`/`ExpansionLookup`，`PluginEntry` 携带同一展开查找；`${VAR}` 展开（`Config.expandVars`、`PluginEntry.ExpandedPlugin`、MCP 决策与技能自定义路径）不再强制优先读取进程环境。`setExpansionEnv` 与插件包合并同步查找字段；未设置查找的 CLI/桌面旧配置保持 `scopedEnvLookup` 行为。
+- `engine.buildEngineConfig` 将实例查找（`Options.LookupEnv` → `DataDir/.env` → 兼容进程环境）写入配置快照；`boot.resolveBuildSelection` 实例模式加载显式配置时使用 `opts.LookupEnv`（缺省空查找）而不读取宿主环境。
+- 新增 `TestSetExpansionLookupScopesPluginAndSkillExpansion` 与 `TestEngineConfigExpansionUsesInjectedLookup`：进程设置宿主哨兵时，配置插件 URL/头和技能路径使用注入值；引擎无 `LookupEnv` 时优先使用实例 `.env` 值而非宿主进程值；旧配置仍读取进程环境。
+- 验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（26.324s / 132.245s / 21.027s），`go test ./internal/control -count=1` 通过（189.977s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

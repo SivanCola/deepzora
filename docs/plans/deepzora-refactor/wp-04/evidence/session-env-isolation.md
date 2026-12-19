@@ -601,6 +601,26 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.920s
 ```
 
+## 后续修复：实例配置环境变量展开绑定实例查找函数
+
+实例配置里的 `${VAR}` 展开原先经 `scopedEnvLookup` 总是先读取进程环境，引擎注入的 `LookupEnv`/实例 `.env` 不参与，且宿主环境会覆盖实例值。现 `Config.SetExpansionLookup` 为配置与插件条目绑定查找函数，`engine.buildEngineConfig` 写入引擎查找，`boot.resolveBuildSelection` 实例无快照路径使用注入查找（缺省空）；插件包合并与 `setExpansionEnv` 同步条目查找。未设置查找的旧路径保持原有行为。
+
+- `TestSetExpansionLookupScopesPluginAndSkillExpansion`：进程 `WP04_EXPAND_TOKEN=host-sentinel` 时，注入查找使插件 URL/Authorization 与技能自定义路径使用 `injected-token`；旧配置仍展开为宿主哨兵。
+- `TestEngineConfigExpansionUsesInjectedLookup`：通过 `buildEngineConfig` 验证显式 `LookupEnv` 与实例 `DataDir/.env` 均优先于宿主哨兵。
+
+```sh
+go test ./internal/config -run TestSetExpansionLookupScopesPluginAndSkillExpansion -count=1 -v
+go test ./engine -run TestEngineConfigExpansionUsesInjectedLookup -count=1 -v
+
+go test ./internal/config ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 26.324s
+# ok github.com/SivanCola/deepzora/internal/boot 132.245s
+# ok github.com/SivanCola/deepzora/engine 21.027s
+
+go test ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/control 189.977s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

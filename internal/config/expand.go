@@ -52,18 +52,72 @@ func scopedEnvLookup(scoped map[string]string) envLookup {
 	}
 }
 
-func (c *Config) expandVars(s string) string {
-	if c == nil {
-		return ExpandVars(s)
+func injectedEnvLookup(lookup func(string) string) envLookup {
+	if lookup == nil {
+		return nil
 	}
-	return expandVarsWithLookup(s, scopedEnvLookup(c.expansionEnv))
+	return func(name string) (string, bool) {
+		v := lookup(name)
+		return v, v != ""
+	}
+}
+
+// SetExpansionLookup replaces process environment reads for ${VAR} expansion
+// on this configuration with lookup. Embedded instances pass their own
+// host/instance lookup so config placeholders never consult process state.
+// Nil restores the legacy scopedEnvLookup behavior.
+func (c *Config) SetExpansionLookup(lookup func(string) string) {
+	if c == nil {
+		return
+	}
+	c.expansionLookup = lookup
+	c.syncExpansionLookup()
+}
+
+// ExpansionLookup returns the injected expansion lookup, or nil for legacy
+// process-environment expansion.
+func (c *Config) ExpansionLookup() func(string) string {
+	if c == nil {
+		return nil
+	}
+	return c.expansionLookup
+}
+
+func (c *Config) syncExpansionLookup() {
+	if c == nil {
+		return
+	}
+	for i := range c.Plugins {
+		c.Plugins[i].expansionLookup = c.expansionLookup
+	}
+}
+
+func (c *Config) variableLookup() envLookup {
+	if c != nil && c.expansionLookup != nil {
+		return injectedEnvLookup(c.expansionLookup)
+	}
+	var scoped map[string]string
+	if c != nil {
+		scoped = c.expansionEnv
+	}
+	return scopedEnvLookup(scoped)
+}
+
+func (c *Config) expandVars(s string) string {
+	return expandVarsWithLookup(s, c.variableLookup())
 }
 
 // ExpandedPlugin returns a copy of e with ${VAR} references expanded across the
 // command, args, env values, url, and header values — the fields Claude Code
 // also expands. The entry itself is left untouched.
 func (e PluginEntry) ExpandedPlugin() PluginEntry {
-	lookup := scopedEnvLookup(e.expansionEnv)
+	if e.expansionLookup != nil {
+		return e.expandedWithLookup(injectedEnvLookup(e.expansionLookup))
+	}
+	return e.expandedWithLookup(scopedEnvLookup(e.expansionEnv))
+}
+
+func (e PluginEntry) expandedWithLookup(lookup envLookup) PluginEntry {
 	out := e
 	out.Command = expandVarsWithLookup(e.Command, lookup)
 	out.URL = expandVarsWithLookup(e.URL, lookup)

@@ -49,6 +49,11 @@ func resolveBuildSelection(root string, opts Options) (*config.Config, Options, 
 		if err != nil {
 			return nil, opts, fmt.Errorf("instance config %s: %w", opts.userConfigPath(), err)
 		}
+		lookup := opts.LookupEnv
+		if lookup == nil {
+			lookup = func(string) string { return "" }
+		}
+		loaded.SetExpansionLookup(lookup)
 		opts.ConfigSnapshot = loaded
 	}
 	cfg, err := resolveBuildConfiguration(root, opts.Model, opts.ConfigSnapshot)

@@ -174,6 +174,7 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 		return nil, "", fmt.Errorf("engine: model %q is not configured", ref)
 	}
 	cfg.DefaultModel = resolved.Name + "/" + resolved.Model
+	cfg.SetExpansionLookup(lookup)
 	return cfg, cfg.DefaultModel, nil
 }
 

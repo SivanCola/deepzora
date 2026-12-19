@@ -72,6 +72,7 @@ type Config struct {
 	providerSources          map[string]providerSourceScope
 	shadowedProjectProviders []ProviderEntry
 	expansionEnv             map[string]string
+	expansionLookup          func(string) string
 	pluginPackageOwners      map[string]string
 	pluginPackageSkillOwners map[string][]string
 	pluginPackageAgentOwners map[string][]string

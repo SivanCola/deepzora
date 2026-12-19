@@ -230,6 +230,7 @@ func (c *Config) setExpansionEnv(env map[string]string) {
 		if RepositoryDeclared(c.Plugins[i]) {
 			c.Plugins[i].expansionEnv = c.expansionEnv
 		}
+		c.Plugins[i].expansionLookup = c.expansionLookup
 	}
 }
 
