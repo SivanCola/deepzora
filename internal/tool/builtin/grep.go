@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"time"
 
@@ -457,6 +458,13 @@ type SearchSpec struct {
 // "auto"/"" uses ripgrep when found, else native. rgPath overrides the PATH
 // lookup. warn (may be nil) receives the fall-back notice for engine="rg".
 func ResolveSearch(engine, rgPath string, warn io.Writer) SearchSpec {
+	return ResolveSearchWithEnv(engine, rgPath, warn, nil)
+}
+
+// ResolveSearchWithEnv is ResolveSearch with an injected environment lookup for
+// locating ripgrep. A non-nil lookup never reads the host process PATH; legacy
+// callers pass nil.
+func ResolveSearchWithEnv(engine, rgPath string, warn io.Writer, lookupEnv func(string) string) SearchSpec {
 	find := func() string {
 		if rgPath != "" {
 			if fi, err := os.Stat(rgPath); err == nil && !fi.IsDir() {
@@ -464,7 +472,7 @@ func ResolveSearch(engine, rgPath string, warn io.Writer) SearchSpec {
 			}
 			return ""
 		}
-		if p, err := exec.LookPath("rg"); err == nil {
+		if p, err := lookPathForSearch("rg", lookupEnv); err == nil {
 			return p
 		}
 		return ""
@@ -483,6 +491,51 @@ func ResolveSearch(engine, rgPath string, warn io.Writer) SearchSpec {
 	default: // "auto", ""
 		return SearchSpec{RgPath: find()}
 	}
+}
+
+func lookPathForSearch(file string, lookupEnv func(string) string) (string, error) {
+	if lookupEnv == nil {
+		return exec.LookPath(file)
+	}
+	if strings.ContainsAny(file, "/\\") {
+		if isExecutableFile(file) {
+			return file, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := strings.TrimSpace(lookupEnv("PATH"))
+	if pathEnv == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" {
+		pathext := strings.TrimSpace(lookupEnv("PATHEXT"))
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for _, ext := range strings.Split(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			candidate := filepath.Join(dir, file+ext)
+			if isExecutableFile(candidate) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
 }
 
 // ConfineSearch returns the grep built-in bound to a resolved search engine,

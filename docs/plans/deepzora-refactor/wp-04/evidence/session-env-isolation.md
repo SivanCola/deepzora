@@ -1035,6 +1035,18 @@ go test ./internal/lsp ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 250.574s
 ```
 
+## 后续修复：内置 grep 的 ripgrep 解析使用注入 PATH
+
+`builtin.ResolveSearch` 在未配置 `rg_path` 时通过 `exec.LookPath("rg")` 读取宿主 PATH，实例即使注入 `LookupEnv` 也会命中宿主 rg。现在新增 `ResolveSearchWithEnv`，boot 实例传入 `opts.toolLookupEnv()`；注入查找非 nil 且 PATH 为空时返回未找到并回退 native scanner，legacy 保持原行为。
+
+```sh
+go test ./internal/tool/builtin ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/tool/builtin 17.138s
+# ok github.com/SivanCola/deepzora/internal/boot 207.117s
+# ok github.com/SivanCola/deepzora/engine 22.803s
+# ok github.com/SivanCola/deepzora/internal/control 249.746s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

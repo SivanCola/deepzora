@@ -767,7 +767,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if bashSpec.Mode == "enforce" && !sandbox.Available() {
 		fmt.Fprintln(stderr, "warning: "+sandbox.UnavailableMessage())
 	}
-	searchSpec := builtin.ResolveSearch(cfg.Tools.Search.Engine, cfg.Tools.Search.RgPath, stderr)
+	searchSpec := builtin.ResolveSearchWithEnv(cfg.Tools.Search.Engine, cfg.Tools.Search.RgPath, stderr, opts.toolLookupEnv())
 	bashTimeout := time.Duration(cfg.BashTimeoutSeconds()) * time.Second
 	enabledBuiltins := cfg.Tools.Enabled
 	explicitEmptyBuiltins := false
