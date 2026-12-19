@@ -29,6 +29,7 @@
   - `cmd/build-official-modules` 将声明资源打包为确定性 tar.gz（内含标准 `deepzora.com/plugin/v2` 清单），计算摘要并用 minisign 私钥签名描述符，生成离线仓库（描述符 + bundle），支持临时测试密钥或指定私钥；`bots` 描述符声明 `official/team` 精确版本依赖。
   - plugincenter 状态新增 `removed` 卸载墓碑，回滚/恢复日志继续按旧状态完整恢复。
 - 验证脚本：`scripts/verify-wp09-modules.py` 生成临时签名仓库并执行 CLI 离线预览/安装/启停/卸载、包内容/描述符检查与引擎编译依赖门禁。
+- 升级自动补齐：`internal/migration/official_modules.go` 将迁移识别的使用标记映射为官方模块 ID 并通过 plugincenter 安装缺失模块及依赖（跳过已安装/手动停用项）；`deepzora-migrate` 支持 `-official-repo/-official-public-keys/-official-result/-official-engine-version`，`scripts/verify-wp12-official-modules.py` 以临时签名仓库验证 CLI 迁移后安装 browser/team/scheduler/bots、不安装未使用的 coding、手动停用不复活与缺失公钥失败关闭（8 项断言，证据 `wp-12/evidence/official-modules/`）。
 
 ## 验证结果（2026-12-18，macOS arm64）
 
@@ -53,5 +54,5 @@
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。
 - 官方模块制品目前只包含声明资源与 v2 清单；v2 的可选 `runtime` 独立程序字段由插件中心支持，但模块包尚未内置运行时程序。
 - 未配置正式生产签名公钥与发布索引；本轮使用每次生成的临时测试密钥签名。
-- 仅在 macOS arm64 验证；Linux/Windows、桌面模块页的直接安装动作与完整旧版数据到官方模块包的迁移（WP-12）尚未完成（只读 `Modules` 状态页、官方插件包启停与卸载已落地）。
+- 仅在 macOS arm64 验证；Linux/Windows、桌面模块页的直接安装动作与桌面启动时无感升级编排尚未完成（只读 `Modules` 状态页、官方插件包启停与卸载已落地；迁移后按 usage 自动安装官方模块及依赖的库/CLI 路径已通过临时签名仓库端到端验证）。
 - 旧用户升级依据本地非空使用内容保持模块可用，不移动旧数据文件；后续安装对应官方模块后由 plugincenter 接管安装状态。旧版真实数据目录的格式/内容兼容仍需按 WP-12 的旧版数据演练复核。

@@ -81,9 +81,18 @@
 - 验证：`go test ./internal/migration -count=1`（全部通过）与 `python3 scripts/verify-wp12-migration.py` 全部断言通过。
 - 真实 v0.0.16 桌面服务运行期间已现场验证：服务实际持有会话所有权/写者/团队锁文件，迁移器在 shutdown 前运行被拒绝且不创建目标（`legacy-desktop-v0016/running-legacy-guard.json`）。仍待：桌面启动无感升级编排与真实断电/磁盘满。
 
+## 迁移完成后自动安装已使用官方模块（2026-12-20）
+
+- 新增 `internal/migration/official_modules.go`：`OfficialModuleIDsForUsage` 将迁移识别的模块使用标记映射为 `official/browser`、`official/team`、`official/scheduler`、`official/bots`；`InstallUsedOfficialModules` 通过 plugincenter 为已完成的迁移目标安装缺失模块并自动解析依赖（`bots` 依赖 `team`），跳过任何已安装 ID（包括被手动停用的模块，重复升级不会复活停用状态），返回最终 lock entries。
+- 新增 `internal/migration/official_modules_test.go`：覆盖安装实际使用模块及依赖、不安装未使用模块、重复执行保留手动停用状态、缺失制品报错。
+- `cmd/deepzora-migrate` 新增 `-official-repo`、`-official-public-keys`（也读取 `DEEPZORA_PLUGIN_PUBLIC_KEYS` 或公钥文件路径）、`-official-result`（0600 输出最终 lock entries JSON）与 `-official-engine-version`（默认取构建注入版本）；仅在 `action=run|resume` 且 manifest `stage=completed` 且提供 `-official-repo` 时执行，失败非零退出。
+- 新增 `scripts/verify-wp12-official-modules.py`：现场构建 `deepzora-migrate`、`deepzora` 与 `build-official-modules` 临时签名仓库，对含 browser/team/bots/scheduler 使用标记的旧数据执行迁移，验证自动安装 `official/{bots,browser,scheduler,team}` 且不安装未使用的 `coding`、`plugin-packages.json` 来源与资源落盘、`-official-result` 0600、手动停用 browser 后重复迁移保持停用、缺失公钥失败关闭；8 项断言通过，证据 `evidence/official-modules/`。
+- 回归：`go test ./internal/migration ./cmd/deepzora-migrate -count=1` 与 `python3 scripts/verify-wp12-migration.py` 全部通过。
+- **限定说明**：模块仓库使用临时测试密钥签名，未接入正式生产签名公钥/发布索引；桌面启动时无感升级编排、真实断网下载/升级回滚与三平台仍未验证。
+
 ## 未完成 / 限制
 
-- 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。尚未接入桌面启动时无感升级编排、最终 Rust 桌面恢复与旧写者锁协议。
+- 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后按 usage 自动安装官方模块的库/CLI 路径已落地；尚未接入桌面启动时无感升级编排、最终 Rust 桌面恢复与旧写者锁协议。
 - 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退备份与兼容副本失败均不标记 rolled_back 且目标不变；两者重试均可完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。
