@@ -535,6 +535,33 @@ go test ./internal/agent -count=1
 # ok github.com/SivanCola/deepzora/internal/agent 31.737s
 ```
 
+## 后续修复：实例记忆文档导入与重载保持实例发现选项
+
+实例记忆加载 `memory.Load` 调用的 `instruction.Resolve` 会把宿主 OS home 的 `.deepzora/.agents/.agent/.claude` 加入用户指令导入边界，并在 `@~` 导入时读取进程 `$HOME`；同时控制器记忆写入后的 `applyWrite` 重载只传 `CWD`/`UserDir`，丢失了注入的 `LookupEnv` 与跳过选项。
+
+现 `instruction.ResolveOptions.SkipUserHomeConventions` 启用时只保留 `UserDir` 导入边界并拒绝 `~` 导入（不调用 `os.UserHomeDir()`）；`memory.Options` 与 `memory.Set` 保留 `SkipUserHomeConventions`/`LookupEnv`，`boot.Build` 实例模式启用，控制器记忆重载和引用指令解析沿用快照字段。
+
+- `TestSkipUserHomeConventionsRejectsHostHomeImports`：验证旧路径可导入宿主 `~/.deepzora/sentinel.md`，跳过模式拒绝相对与绝对宿主路径并产生 `import_outside_source`，实例文档正文仍加载。
+- `TestLoadInstanceSkipsHostHomeConventionImports`：验证实例记忆不导入宿主 `~/.claude` 哨兵且保留跳过标记。
+- `TestMemoryReloadPreservesInstanceDiscoveryOptions`：进程设置 `DEEPZORA_EXPERIMENT_NO_MEMORY=1` 且宿主放置哨兵，重载后仍保留实例 Store 与跳过标记且不导入哨兵。
+- `TestInstanceBootSkipsHostInstructionConventions`：真实实例 `BuildRuntime` 后控制器 `Memory()` 含实例工作区文档、不含宿主哨兵且启用跳过标记。
+
+```sh
+go test ./internal/instruction -run TestSkipUserHomeConventionsRejectsHostHomeImports -count=1 -v
+go test ./internal/memory -run TestLoadInstanceSkipsHostHomeConventionImports -count=1 -v
+go test ./internal/control -run TestMemoryReloadPreservesInstanceDiscoveryOptions -count=1 -v
+go test ./internal/boot -run TestInstanceBootSkipsHostInstructionConventions -count=1 -v
+
+go test ./internal/instruction ./internal/memory ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/instruction 0.113s
+# ok github.com/SivanCola/deepzora/internal/memory 4.807s
+# ok github.com/SivanCola/deepzora/internal/boot 129.233s
+# ok github.com/SivanCola/deepzora/engine 17.933s
+
+go test ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/control 188.233s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

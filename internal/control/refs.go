@@ -742,9 +742,10 @@ func (c *Controller) resolveReferencedInstructions(r ref, baseDir string, includ
 		targetDir = filepath.Dir(absPath)
 	}
 	resolved := instruction.Resolve(instruction.ResolveOptions{
-		WorkspaceRoot: c.workspaceRoot,
-		TargetDir:     targetDir,
-		UserDir:       mem.UserDir,
+		WorkspaceRoot:           c.workspaceRoot,
+		TargetDir:               targetDir,
+		UserDir:                 mem.UserDir,
+		SkipUserHomeConventions: mem.SkipUserHomeConventions,
 	})
 	var delta []instruction.Document
 	for _, doc := range resolved.Documents {

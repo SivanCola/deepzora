@@ -653,6 +653,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// the controller-owned session-context snapshot.
 	memoryOptions := memory.Options{CWD: root, UserDir: opts.memoryDir()}
 	if opts.Paths != nil {
+		memoryOptions.SkipUserHomeConventions = true
 		memoryOptions.LookupEnv = opts.LookupEnv
 		if memoryOptions.LookupEnv == nil {
 			memoryOptions.LookupEnv = func(string) string { return "" }

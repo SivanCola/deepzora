@@ -259,6 +259,12 @@
 - 新增 `config.PersistWorkspaceWriteAccessAt(deepzoraHome, userHome, ...)`，`boot.projectWriteAccessPersister` 传入注入的宿主用户目录，授权文件中的 `${HOME}` 相对路径不再由进程环境决定。
 - 新增 `TestInstanceUserHomeDirUsesInjectedLookup`、`TestControllerUserHomeDirScopesInstanceEnvironment`、`TestPersistWorkspaceWriteAccessAtUsesExplicitUserHome`。验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（24.536s / 130.781s / 19.647s），`go test ./internal/control -count=1` 通过（189.425s），`go test ./internal/agent -count=1` 通过（31.737s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例记忆文档导入与重载保持实例发现选项（2026-12-19）
+
+- `instruction.ResolveOptions` 新增 `SkipUserHomeConventions`：启用时用户级指令文档的导入边界只包含 `UserDir`，不再加入宿主 OS home 的 `.deepzora/.agents/.agent/.claude` 约定目录，且 `~` 导入直接拒绝而不调用 `os.UserHomeDir()`；CLI/桌面旧路径保持原行为。
+- `memory.Options`/`memory.Set` 新增并保留 `SkipUserHomeConventions` 与 `LookupEnv`；`boot.Build` 在实例模式启用跳过宿主指令约定目录；控制器 `applyWrite` 重载记忆时保留两项配置，`resolveReferencedInstructions` 使用快照中的跳过标记。
+- 新增 `TestSkipUserHomeConventionsRejectsHostHomeImports`、`TestLoadInstanceSkipsHostHomeConventionImports`、`TestMemoryReloadPreservesInstanceDiscoveryOptions`、`TestInstanceBootSkipsHostInstructionConventions`。验证：`go test ./internal/instruction ./internal/memory ./internal/boot ./engine -count=1` 通过（0.113s / 4.807s / 129.233s / 17.933s），`go test ./internal/control -count=1` 通过（188.233s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
