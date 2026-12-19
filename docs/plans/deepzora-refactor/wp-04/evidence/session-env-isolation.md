@@ -562,6 +562,24 @@ go test ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 188.233s
 ```
 
+## 后续修复：实例技能目录与配置指纹不再预读进程环境
+
+`skill.New` 原先即使启用 `SkipUserHomeConventions` 且未传 `HomeDir`，也在构造开头调用 `os.UserHomeDir()` 读取进程主目录；`boot.runtimeConfigFingerprintForOptions` 也先调用 `config.DeepzoraHomeDir()` 再在实例分支覆盖。现技能 store 在跳过模式且无显式 `HomeDir` 时保持空值，boot 三处构造传入 `opts.userHomeDir()`；配置指纹实例分支直接使用 `opts.homeDir()`。
+
+`TestSkipUserHomeConventionsDoesNotReadProcessHome` 设置进程 `HOME` 哨兵并验证实例 store `homeDir` 为空、显式注入优先。
+
+```sh
+go test ./internal/skill -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 2.195s
+
+go test ./internal/boot -run 'TestInstanceRuntimeConfigFingerprintUsesInstanceCredentialNames|TestSkipUserHomeConventions' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.590s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 128.864s
+# ok github.com/SivanCola/deepzora/engine 17.818s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

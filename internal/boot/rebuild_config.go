@@ -82,9 +82,9 @@ func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
 }
 
 func runtimeConfigFingerprintForOptions(cfg *config.Config, opts Options, roots ...string) string {
-	home := config.DeepzoraHomeDir()
-	if opts.Paths != nil {
-		home = opts.homeDir()
+	home := opts.homeDir()
+	if opts.Paths == nil {
+		home = config.DeepzoraHomeDir()
 	}
 	return runtimeConfigFingerprintWithPaths(cfg, home, opts.credentialsPath(), opts.credentialRevision(), roots...)
 }

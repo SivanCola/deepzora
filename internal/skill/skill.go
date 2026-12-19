@@ -229,7 +229,7 @@ type catalogFlight struct {
 // absolute; "~" in a custom path expands to the home dir.
 func New(opts Options) *Store {
 	home := opts.HomeDir
-	if home == "" {
+	if home == "" && !opts.SkipUserHomeConventions {
 		if h, err := os.UserHomeDir(); err == nil {
 			home = h
 		}

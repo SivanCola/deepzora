@@ -265,6 +265,12 @@
 - `memory.Options`/`memory.Set` 新增并保留 `SkipUserHomeConventions` 与 `LookupEnv`；`boot.Build` 在实例模式启用跳过宿主指令约定目录；控制器 `applyWrite` 重载记忆时保留两项配置，`resolveReferencedInstructions` 使用快照中的跳过标记。
 - 新增 `TestSkipUserHomeConventionsRejectsHostHomeImports`、`TestLoadInstanceSkipsHostHomeConventionImports`、`TestMemoryReloadPreservesInstanceDiscoveryOptions`、`TestInstanceBootSkipsHostInstructionConventions`。验证：`go test ./internal/instruction ./internal/memory ./internal/boot ./engine -count=1` 通过（0.113s / 4.807s / 129.233s / 17.933s），`go test ./internal/control -count=1` 通过（188.233s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例技能目录与配置指纹不再预读进程环境（2026-12-19）
+
+- `skill.New` 在 `SkipUserHomeConventions` 且未提供显式 `HomeDir` 时不再调用 `os.UserHomeDir()`；`boot.Build` 三处技能 store 构造传入 `opts.userHomeDir()`（实例默认空值或宿主注入值），旧路径保持同值回退。
+- `boot.runtimeConfigFingerprintForOptions` 在实例模式下直接使用 `opts.homeDir()`，不再先无条件调用全局 `config.DeepzoraHomeDir()` 后覆盖。
+- 新增 `TestSkipUserHomeConventionsDoesNotReadProcessHome`：设置进程 `HOME` 哨兵，断言实例技能 store 不读取进程主目录且显式注入值优先。验证：`go test ./internal/skill -count=1` 通过（2.195s），`go test ./internal/boot -run 'TestInstanceRuntimeConfigFingerprintUsesInstanceCredentialNames|TestSkipUserHomeConventions' -count=1` 通过（0.590s），`go test ./internal/boot ./engine -count=1` 通过（128.864s / 17.818s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
