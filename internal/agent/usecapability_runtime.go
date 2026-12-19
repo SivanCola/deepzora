@@ -39,6 +39,9 @@ type MCPCapabilityRuntime struct {
 	frontends   map[*UseCapabilityTool]int
 	// admitServer is the session preset's server allowlist; nil admits all.
 	admitServer func(string) bool
+	// activation resolves off-reason decisions from the instance's home; nil
+	// keeps the legacy process-wide activation store.
+	activation *config.MCPActivationStore
 }
 
 type mcpRuntimeServer struct {
@@ -127,7 +130,7 @@ func (r *MCPCapabilityRuntime) ConfigureServers(entries []config.PluginEntry, sp
 		}
 		decision := config.MCPDecisionOn
 		if ok {
-			decision = serverDecision(entry, spec, isEnabled)
+			decision = serverDecision(entry, spec, isEnabled, r.activation)
 		}
 		cached, keyOK := cachedToolsForSpec(spec, r.hostProfile(), r.host.CacheDir())
 		next[name] = mcpRuntimeServer{
@@ -144,6 +147,18 @@ func (r *MCPCapabilityRuntime) ConfigureServers(entries []config.PluginEntry, sp
 	r.servers = next
 	r.mu.Unlock()
 	r.syncRegistryInventory(previous, next)
+}
+
+// SetActivationStore binds off-reason decisions to an explicit activation
+// store so embedded instances never read the process Deepzora home. Call
+// before ConfigureServers or UpsertServer.
+func (r *MCPCapabilityRuntime) SetActivationStore(store *config.MCPActivationStore) {
+	if r == nil {
+		return
+	}
+	r.dispatchMu.Lock()
+	defer r.dispatchMu.Unlock()
+	r.activation = store
 }
 
 // SetServerAdmission installs the session preset's MCP server allowlist before
@@ -187,7 +202,7 @@ func (r *MCPCapabilityRuntime) UpsertServer(entry config.PluginEntry, raw plugin
 		return
 	}
 	enabled = enabled && r.admits(name)
-	decision := serverDecision(entry, spec, enabled)
+	decision := serverDecision(entry, spec, enabled, r.activation)
 	entry = runtimePluginEntry(entry)
 	if strings.TrimSpace(entry.Name) == "" {
 		entry.Name = name

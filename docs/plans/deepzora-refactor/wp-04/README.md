@@ -165,6 +165,12 @@
 - 新增 `TestCredentialEnvNamesAtUsesExplicitCredentialFile`（全局 `.env` 哨兵键只出现在旧入口，显式实例路径只返回 provider 与实例键）与 `TestInstanceRuntimeConfigFingerprintUsesInstanceCredentialNames`（修改全局 `.env` 不改变实例指纹，修改实例 `.env` 会改变实例指纹）。
 - 验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（25.744s / 135.123s / 19.933s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：运行期 MCP 可用性判断绑定实例激活存储（2026-12-19）
+
+- `agent.MCPCapabilityRuntime` 新增 `SetActivationStore`；`serverDecision` 改用 `config.MCPServerDecisionWithStore`，`ConfigureServers`/`UpsertServer` 的关闭原因不再读取全局 `mcp-activation.json`；`boot.Build` 将已按实例 home 创建的激活存储注入能力运行时。旧 standalone 路径 `store == nil` 仍回退默认存储保持测试兼容。
+- 新增 `TestMCPCapabilityRuntimeUsesInjectedActivationStore`：全局激活存储批准项目 MCP 时，注入实例存储的 `ConfigureServers` 与 `UpsertServer` 均返回 pending 而非读取全局批准。
+- 验证：`go test ./internal/agent ./internal/boot ./engine -count=1` 通过（48.451s / 139.015s / 21.426s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

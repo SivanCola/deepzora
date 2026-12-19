@@ -275,6 +275,22 @@ go test ./internal/config ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 19.933s
 ```
 
+## 后续修复：运行期 MCP 可用性判断绑定实例激活存储
+
+`internal/agent/mcp_availability.go` 的 `serverDecision` 原先调用 `config.MCPServerDecision`（默认全局 home），在嵌入实例检查被禁用 MCP 的声明状态时读取全局 `mcp-activation.json`。现 `MCPCapabilityRuntime` 支持注入 `config.MCPActivationStore`，`ConfigureServers` 与 `UpsertServer` 均通过该存储解析 pending/changed 决策；`boot.Build` 注入实例 home 的激活存储。
+
+`TestMCPCapabilityRuntimeUsesInjectedActivationStore`：全局 home 批准项目声明 MCP，注入实例 home 激活存储后 `ConfigureServers` 与 `UpsertServer` 决策均为 `pending`，证明未读取全局批准状态。
+
+```sh
+go test ./internal/agent -run TestMCPCapabilityRuntimeUsesInjectedActivationStore -count=1
+# ok github.com/SivanCola/deepzora/internal/agent 0.648s
+
+go test ./internal/agent ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/agent 48.451s
+# ok github.com/SivanCola/deepzora/internal/boot 139.015s
+# ok github.com/SivanCola/deepzora/engine 21.426s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
