@@ -2176,9 +2176,11 @@ func runtimeForbidReadRootsForInstanceWithCredential(cfg *config.Config, root, g
 	if goos == "windows" {
 		return append([]string(nil), base...)
 	}
-	hostPaths := secrets.HostSecretPaths()
+	var hostPaths []string
 	if policy != nil {
 		hostPaths = append([]string(nil), policy.HostSecretPaths...)
+	} else {
+		hostPaths = secrets.HostSecretPaths()
 	}
 	for _, path := range hostPaths {
 		if _, err := os.Stat(path); err == nil {

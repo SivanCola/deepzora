@@ -328,6 +328,21 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.163s
 ```
 
+## 后续修复：实例禁读根不再读取全局宿主秘密路径登记表
+
+`runtimeForbidReadRootsForInstanceWithCredential` 原先在 `policy != nil` 时仍先调用 `secrets.HostSecretPaths()` 再覆盖，虽然结果只用实例策略路径，但仍读取进程全局登记表。现仅 `policy == nil` 时读取全局登记表，实例策略路径完全独立。
+
+`TestInstanceForbidReadRootsIgnoresGlobalHostSecretPaths`：注册存在的全局哨兵宿主秘密目录后，实例策略生成的禁读根不含该路径。
+
+```sh
+go test ./internal/boot -run 'TestInstanceForbidReadRootsIgnoresGlobalHostSecretPaths|TestForbidReadRootsUsesInstancePolicyWithoutGlobalBotRegistration' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.715s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 125.927s
+# ok github.com/SivanCola/deepzora/engine 16.566s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

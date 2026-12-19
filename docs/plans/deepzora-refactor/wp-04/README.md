@@ -183,6 +183,12 @@
 - 新增 `TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed`：全局 home 存在哨兵模型配置时，实例缺失配置构建失败且错误指明 `instance config`；写入实例配置后构建成功且模型引用为实例模型。
 - 验证：`go test ./internal/boot ./engine -count=1` 通过（126.438s / 17.163s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例禁读根不再读取全局宿主秘密路径登记表（2026-12-19）
+
+- `runtimeForbidReadRootsForInstanceWithCredential` 在 `policy != nil` 时不再调用 `secrets.HostSecretPaths()`，只读取实例策略的 `HostSecretPaths`；仅 `policy == nil` 的兼容入口读取全局登记表。
+- 新增 `TestInstanceForbidReadRootsIgnoresGlobalHostSecretPaths`：全局登记哨兵宿主秘密路径后，实例策略生成的禁读根不包含该全局路径。
+- 验证：`go test ./internal/boot ./engine -count=1` 通过（125.927s / 16.566s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
