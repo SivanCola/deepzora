@@ -83,7 +83,7 @@ func Collect(opts Options) Report {
 		liveIssues := probeLiveMCP(&mcpR, cfg, root, home, deepzoraHome, opts.LiveTimeout)
 		issues = append(issues, liveIssues...)
 	} else if opts.RuntimeHost != nil {
-		mergeRuntimeHost(&mcpR, opts.RuntimeHost, root, home, deepzoraHome, &issues)
+		mergeRuntimeHost(&mcpR, opts.RuntimeHost, root, home, deepzoraHome, &issues, opts.RuntimeServerAllowed)
 	}
 
 	issues = append(issues, skillToolIssues(skillStore, cfg, mcpR, func(message string) string {
@@ -568,15 +568,19 @@ func commandExists(cmd string) bool {
 	return false
 }
 
-func mergeRuntimeHost(rep *MCPReport, host *plugin.Host, root, home, deepzoraHome string, issues *[]Issue) {
+func mergeRuntimeHost(rep *MCPReport, host *plugin.Host, root, home, deepzoraHome string, issues *[]Issue, allowed func(string) bool) {
 	if host == nil {
 		return
 	}
+	allow := func(name string) bool { return allowed == nil || allowed(name) }
 	byName := map[string]int{}
 	for i, s := range rep.Servers {
 		byName[s.Name] = i
 	}
 	for _, s := range host.Servers() {
+		if !allow(s.Name) {
+			continue
+		}
 		rep.bindings = append(rep.bindings, s.ToolBindings...)
 		tools := make([]MCPToolInfo, 0, len(s.ToolList))
 		for _, t := range s.ToolList {
@@ -603,6 +607,9 @@ func mergeRuntimeHost(rep *MCPReport, host *plugin.Host, root, home, deepzoraHom
 		}
 	}
 	for _, f := range host.Failures() {
+		if !allow(f.Name) {
+			continue
+		}
 		errText := sanitizeErrTextWithPaths(f.Error, root, home, deepzoraHome)
 		if i, ok := byName[f.Name]; ok {
 			rep.Servers[i].RuntimeStatus = "failed"
@@ -619,6 +626,9 @@ func mergeRuntimeHost(rep *MCPReport, host *plugin.Host, root, home, deepzoraHom
 		})
 	}
 	for _, name := range host.ConnectingServers() {
+		if !allow(name) {
+			continue
+		}
 		if i, ok := byName[name]; ok && rep.Servers[i].RuntimeStatus == "" {
 			rep.Servers[i].RuntimeStatus = "deferred"
 		}

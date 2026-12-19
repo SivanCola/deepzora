@@ -200,6 +200,13 @@
 - 新增 `TestMCPOpenAppInstanceForTabHonorsControllerServerAdmission`：能力运行时拒绝服务器时，打开 App 返回准入错误且不进入 Host。
 - 验证：`go test ./desktop -run 'TestMCPOpenAppInstanceForTabHonorsControllerServerAdmission|TestMCPApp' -count=1` 通过（0.890s）；`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission|TestMCPAppCallToolEnforcesControllerGates' -count=1` 通过（0.612s）。
 
+## 已完成：桌面能力诊断按控制器准入过滤运行状态（2026-12-19）
+
+- `capdiag.Options` 新增 `RuntimeServerAllowed func(string) bool`；`mergeRuntimeHost` 对 `Servers`、`Failures`、`ConnectingServers` 逐项过滤，nil 保持旧行为。
+- 桌面 `CapabilityDiagnostics` 的 `activeDiagSnapshot` 在同一锁内返回 Host 与 `Controller.MCPServerAvailable` 门禁并传给 `capdiag`，活跃标签中被预设/上限排除或本会话停用的服务器不再以 connected/failed/deferred 出现在诊断报告中。
+- 新增 `TestMergeRuntimeHostHonorsServerFilter` 与 `TestCapabilityDiagnosticsFiltersRuntimeFailuresByControllerAdmission` 分别验证过滤逻辑与桌面接线。
+- 验证：`go test ./internal/capdiag ./desktop -run 'TestMergeRuntimeHostHonorsServerFilter|TestCapabilityDiagnostics' -count=1` 通过（0.232s / 0.803s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

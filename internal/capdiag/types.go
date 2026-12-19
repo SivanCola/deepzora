@@ -25,6 +25,10 @@ type Options struct {
 	// existing Host (desktop active session). Collect never starts MCP when
 	// RuntimeHost is set unless Live is also true (desktop passes Live=false).
 	RuntimeHost *plugin.Host
+	// RuntimeServerAllowed narrows RuntimeHost status merging to servers the
+	// active session may access (controller admission ∩ enabled). Nil keeps
+	// every host server.
+	RuntimeServerAllowed func(string) bool
 	// HomeDir and DeepzoraHomeDir override discovery roots (tests).
 	HomeDir         string
 	DeepzoraHomeDir string

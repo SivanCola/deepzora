@@ -1,10 +1,13 @@
 package service
 
 import (
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/plugin"
 )
@@ -73,12 +76,43 @@ func TestCapabilityDiagnosticsAtomicSnapshot(t *testing.T) {
 	app.activeTabID = "t1"
 	app.mu.Unlock()
 
-	gotRoot, gotHost := app.activeDiagSnapshot(true)
+	gotRoot, gotHost, gotAllowed := app.activeDiagSnapshot(true)
 	if gotRoot != root {
 		t.Fatalf("root = %q, want %q", gotRoot, root)
 	}
 	if gotHost != host {
 		t.Fatal("host mismatch from atomic snapshot")
+	}
+	if gotAllowed == nil || !gotAllowed("srv") {
+		t.Fatal("active controller server admission gate was not captured")
+	}
+}
+
+func TestCapabilityDiagnosticsFiltersRuntimeFailuresByControllerAdmission(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	host := plugin.NewHost()
+	rt := agent.NewMCPCapabilityRuntime(context.Background(), host, nil, nil, nil)
+	rt.SetServerAdmission(func(string) bool { return false })
+	ctrl := control.New(control.Options{Host: host, CapabilityRuntime: rt})
+	root := t.TempDir()
+	app.mu.Lock()
+	app.tabs = map[string]*WorkspaceTab{
+		"t1": {
+			ID: "t1", Scope: "project", WorkspaceRoot: root, Ready: true,
+			Ctrl: ctrl, disabledMCP: map[string]ServerView{},
+		},
+	}
+	app.tabOrder = []string{"t1"}
+	app.activeTabID = "t1"
+	app.mu.Unlock()
+	host.RecordFailure(plugin.Spec{Name: "denied"}, errors.New("boom"))
+
+	report := app.CapabilityDiagnostics(true)
+	for _, issue := range report.Issues {
+		if issue.Name == "denied" {
+			t.Fatalf("denied server leaked into diagnostics: %+v", issue)
+		}
 	}
 }
 
