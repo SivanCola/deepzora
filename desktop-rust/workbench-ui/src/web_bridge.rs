@@ -398,6 +398,15 @@ export function webRuntimeState() {
   } catch { return 0; }
 }
 
+export function webWorkspaceSnapshot() {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({ id, method: "GetWorkspaceSnapshot", args: [] }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webClose() {
   if (socket) { try { socket.close(); } catch {} }
 }
@@ -427,6 +436,8 @@ extern "C" {
     fn js_new_session(tab_id: &str) -> u32;
     #[wasm_bindgen(js_name = webRuntimeState)]
     fn js_runtime_state() -> u32;
+    #[wasm_bindgen(js_name = webWorkspaceSnapshot)]
+    fn js_workspace_snapshot() -> u32;
     #[wasm_bindgen(js_name = webWorkspaceChanges)]
     fn js_workspace_changes() -> u32;
     #[wasm_bindgen(js_name = webWorkspaceChangeDetail)]
@@ -906,6 +917,37 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 state.workspace_summary = format!("Runtime target unavailable: {}", error.message);
             }
         },
+        WebFrame::Reply { id, result } if id != 0 && id == state.workspace_snapshot_request_id => {
+            state.workspace_snapshot_request_id = 0;
+            match result {
+                Ok(value) => match parse_workspace_snapshot(&value) {
+                    Ok(index) => {
+                        let mut entries: Vec<(String, String)> = index
+                            .session_ids
+                            .iter()
+                            .map(|id| (id.clone(), String::new()))
+                            .collect();
+                        if let Some(active) = state.workbench.active_session().map(str::to_string) {
+                            if !entries.iter().any(|(id, _)| id == &active) {
+                                entries.push((active, String::new()));
+                            }
+                        }
+                        state.workbench.replace_sessions(&entries);
+                        state.workspace_summary = if index.title.is_empty() {
+                            format!("Workspace · {} session(s)", entries.len())
+                        } else {
+                            format!("Workspace · {} · {} session(s)", index.title, entries.len())
+                        };
+                    }
+                    Err(error) => {
+                        state.workspace_summary = format!("Workspace unavailable: {error}")
+                    }
+                },
+                Err(error) => {
+                    state.workspace_summary = format!("Workspace unavailable: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.session_select_request_id => {
             state.session_select_request_id = 0;
             let target = std::mem::take(&mut state.session_select_target);
@@ -1009,6 +1051,10 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                         state.history_loading = false;
                         state.active_tab_id = target.tab_id.clone();
                         js_set_active_tab(&target.tab_id);
+                        let workspace_request = workspace_snapshot();
+                        if workspace_request != 0 {
+                            state.workspace_snapshot_request_id = workspace_request;
+                        }
                         let request_id = select_session(&target.session_id);
                         if request_id != 0 {
                             state.session_select_request_id = request_id;
@@ -1665,6 +1711,7 @@ pub fn start(handle: AppHandle<UiState>) {
         state.session_select_request_id = 0;
         state.session_select_target.clear();
         state.runtime_target_request_id = 0;
+        state.workspace_snapshot_request_id = 0;
         state.new_session_request_id = 0;
         state.new_session_runtime_request_id = 0;
         state.new_session_tab_id.clear();
@@ -1772,6 +1819,10 @@ pub fn new_session(tab_id: &str) -> u64 {
 
 pub fn runtime_state() -> u64 {
     js_runtime_state() as u64
+}
+
+pub fn workspace_snapshot() -> u64 {
+    js_workspace_snapshot() as u64
 }
 
 pub fn clear_active_tab() {

@@ -3154,11 +3154,16 @@ def main() -> int:
             new_session_target_id = ""
             new_session_history_request = {}
             new_session_history_reply = {}
+            new_session_workspace_request = {}
+            new_session_workspace_reply = {}
+            new_session_workspace_sessions: list[str] = []
 
             def new_session_roundtrip():
                 nonlocal new_session_tab_arg, new_session_command_id, new_session_reply_ok
                 nonlocal new_session_reply_error, new_session_runtime_reply
                 nonlocal new_session_target_id, new_session_history_request, new_session_history_reply
+                nonlocal new_session_workspace_request, new_session_workspace_reply
+                nonlocal new_session_workspace_sessions
                 sent_slice = parse_frames([
                     entry for entry in ws_frames[new_session_frame_start:]
                     if entry.get("direction") == "sent"
@@ -3211,6 +3216,28 @@ def main() -> int:
                         break
                 if not new_session_target_id:
                     return False
+                workspace_request = next((
+                    frame for frame in sent_slice
+                    if isinstance(frame, dict) and frame.get("method") == "GetWorkspaceSnapshot"
+                ), None)
+                if workspace_request is None:
+                    return False
+                workspace_reply = next((
+                    frame for frame in recv_slice
+                    if isinstance(frame, dict)
+                    and frame.get("id") == workspace_request.get("id")
+                    and isinstance(frame.get("value"), dict)
+                ), None)
+                if workspace_reply is None:
+                    return False
+                new_session_workspace_request = workspace_request
+                new_session_workspace_reply = workspace_reply["value"]
+                for workspace in new_session_workspace_reply.get("workspaces", []):
+                    if not isinstance(workspace, dict):
+                        continue
+                    for session_id in workspace.get("sessionIds", []) or []:
+                        if isinstance(session_id, str) and session_id and session_id not in new_session_workspace_sessions:
+                            new_session_workspace_sessions.append(session_id)
                 histories = [
                     frame for frame in sent_slice
                     if isinstance(frame, dict)
@@ -3309,6 +3336,10 @@ def main() -> int:
                 and new_session_status_visible
                 and new_session_old_messages_hidden
                 and "KEYBOARD_PROMPT" not in body_after_new_session
+                and "2 session(s)" in body_after_new_session
+                and old_session_id in new_session_workspace_sessions
+                and new_session_target_id in new_session_workspace_sessions
+                and bool(new_session_workspace_request)
                 and bool(new_session_history_request)
                 and isinstance(new_session_history_request.get("args"), list)
                 and new_session_history_request["args"][0].get("sessionId") == new_session_target_id
@@ -3336,6 +3367,10 @@ def main() -> int:
                 "newSessionId": new_session_target_id,
                 "statusVisible": new_session_status_visible,
                 "oldMessagesHidden": new_session_old_messages_hidden,
+                "workspaceRequest": new_session_workspace_request,
+                "workspaceSessions": new_session_workspace_sessions,
+                "workspaceSummary": "Workspace · workspace · 2 session(s)"
+                    if "2 session(s)" in body_after_new_session else "missing",
                 "historyRequest": new_session_history_request,
                 "historyReply": {
                     "startTurn": new_session_history_reply.get("startTurn"),
