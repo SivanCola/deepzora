@@ -493,6 +493,13 @@
 - 新增 `TestHelperProcessEnvUsesInjectedEnvironment`。
 - 验证：`go test ./internal/skill/... ./internal/boot ./engine ./internal/control -count=1` 通过（7.607s / 7.201s / 205.702s / 22.000s / 247.850s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：配置技能路径变更使用实例展开查找（2026-12-19）
+
+- 新增 `Config.canonicalSkillPath`：实例配置绑定 `expansionLookup` 时使用 `c.expandVars` 展开 `${VAR}`，对无法用宿主 home 解析的 `~` 路径返回空并跳过比较；legacy 配置保持 `CanonicalSkillPath`。
+- `AddSkillPath`、`RemoveSkillPath`、`RestoreSkillPath`、`ExcludeSkillPath`、`SetSkillPathEnabled`、`removeExcludedSkillPath` 与 `addPluginSkillRoot` 统一使用该方法，实例配置路径增删不再读取宿主环境或主目录。
+- 新增 `TestSkillPathMutationsUseInstanceExpansionLookup`。
+- 验证：`go test ./internal/config ./internal/installsource ./internal/skill ./internal/boot ./engine ./internal/control -count=1` 通过（21.543s / 3.038s / 4.618s / 209.761s / 23.564s / 252.797s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

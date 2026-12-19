@@ -1092,6 +1092,20 @@ go test ./internal/skill/... ./internal/boot ./engine ./internal/control -count=
 # ok github.com/SivanCola/deepzora/internal/control 247.850s
 ```
 
+## 后续修复：配置技能路径变更使用实例展开查找
+
+`Config.AddSkillPath` 等技能路径变更此前调用包级 `CanonicalSkillPath`，会通过 `ExpandVars` 与 `os.UserHomeDir` 读取宿主进程环境；实例配置（尤其 `install_source` 写入）在含 `${VAR}`/`~` 时可能展开宿主值或丢弃写入。现新增绑定 `Config.canonicalSkillPath`，使用实例 `c.expandVars` 并跳过无法解析的 `~` 路径，全部相关方法和插件技能根归属统一使用；legacy 配置保持原行为。
+
+```sh
+go test ./internal/config ./internal/installsource ./internal/skill ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/config 21.543s
+# ok github.com/SivanCola/deepzora/internal/installsource 3.038s
+# ok github.com/SivanCola/deepzora/internal/skill 4.618s
+# ok github.com/SivanCola/deepzora/internal/boot 209.761s
+# ok github.com/SivanCola/deepzora/engine 23.564s
+# ok github.com/SivanCola/deepzora/internal/control 252.797s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

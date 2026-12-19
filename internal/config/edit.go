@@ -633,6 +633,32 @@ func (c *Config) ruleList(list string) (*[]string, error) {
 	}
 }
 
+// canonicalSkillPath resolves a comparison key using the config's bound
+// expansion lookup when present. Instance configs never read host environment
+// or the OS home for "~"; unresolved tilde paths return "" (comparison skipped).
+func (c *Config) canonicalSkillPath(path string) string {
+	if c == nil || c.expansionLookup == nil {
+		return CanonicalSkillPath(path)
+	}
+	path = strings.TrimSpace(c.expandVars(path))
+	if path == "" || path == "~" || strings.HasPrefix(path, "~/") || strings.HasPrefix(path, `~\`) {
+		return ""
+	}
+	if !filepath.IsAbs(path) {
+		if abs, err := filepath.Abs(path); err == nil {
+			path = abs
+		}
+	}
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		path = resolved
+	}
+	path = filepath.Clean(path)
+	if runtime.GOOS == "windows" {
+		return strings.ToLower(path)
+	}
+	return path
+}
+
 // AddSkillPath appends a custom skill root, deduping by its expanded absolute
 // path while preserving the caller's original spelling in the config file.
 func (c *Config) AddSkillPath(path string) error {
@@ -640,10 +666,12 @@ func (c *Config) AddSkillPath(path string) error {
 	if path == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
-	c.removeExcludedSkillPath(want)
+	want := c.canonicalSkillPath(path)
+	if want != "" {
+		c.removeExcludedSkillPath(want)
+	}
 	for _, existing := range c.Skills.Paths {
-		if CanonicalSkillPath(existing) == want {
+		if (want != "" && c.canonicalSkillPath(existing) == want) || (want == "" && strings.TrimSpace(existing) == path) {
 			return nil
 		}
 	}
@@ -658,9 +686,9 @@ func (c *Config) RemoveSkillPath(path string) (bool, error) {
 	if path == "" {
 		return false, fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
+	want := c.canonicalSkillPath(path)
 	for i, existing := range c.Skills.Paths {
-		if CanonicalSkillPath(existing) == want {
+		if c.canonicalSkillPath(existing) == want {
 			c.Skills.Paths = append(c.Skills.Paths[:i], c.Skills.Paths[i+1:]...)
 			return true, nil
 		}
@@ -674,7 +702,7 @@ func (c *Config) RestoreSkillPath(path string) error {
 	if path == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
+	want := c.canonicalSkillPath(path)
 	if want == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
@@ -689,12 +717,12 @@ func (c *Config) ExcludeSkillPath(path string) error {
 	if path == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
+	want := c.canonicalSkillPath(path)
 	if want == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
 	for _, existing := range c.Skills.ExcludedPaths {
-		if CanonicalSkillPath(existing) == want {
+		if c.canonicalSkillPath(existing) == want {
 			return nil
 		}
 	}
@@ -710,7 +738,7 @@ func (c *Config) SetSkillPathEnabled(path string, enabled bool) error {
 	if path == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
+	want := c.canonicalSkillPath(path)
 	if want == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
@@ -724,7 +752,7 @@ func (c *Config) SetSkillPathEnabled(path string, enabled bool) error {
 func (c *Config) removeExcludedSkillPath(want string) {
 	next := c.Skills.ExcludedPaths[:0]
 	for _, existing := range c.Skills.ExcludedPaths {
-		if CanonicalSkillPath(existing) != want {
+		if c.canonicalSkillPath(existing) != want {
 			next = append(next, existing)
 		}
 	}

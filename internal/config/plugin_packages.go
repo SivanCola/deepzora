@@ -85,7 +85,7 @@ func (c *Config) addPluginSkillRoot(root, plugin string, agent bool) {
 	if c.pluginPackageSkillOwners == nil {
 		c.pluginPackageSkillOwners = map[string][]string{}
 	}
-	key := CanonicalSkillPath(root)
+	key := c.canonicalSkillPath(root)
 	if !containsString(c.pluginPackageSkillOwners[key], plugin) {
 		c.pluginPackageSkillOwners[key] = append(c.pluginPackageSkillOwners[key], plugin)
 	}
