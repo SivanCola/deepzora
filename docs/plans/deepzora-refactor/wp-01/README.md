@@ -6,13 +6,13 @@
 
 - 基线提交：`4cee6b17869e9744ac3f38335ef57391b702284d`（当前 `origin/main` 顶端，2026-12-15）。
 - 与正式版差异（已核实）：`git ls-remote --tags origin` 显示 `v0.0.16` / `desktop-v0.0.16` / `npm-v0.0.16` 均指向 `6255cb938`，本地已补取标签。基线 `4cee6b178` 比正式版 0.0.16 多 1 个提交（`feat(website): showcase AI team reviews…`，#227），差异为 10 个文件、+633/−378，集中在 `website/`；运行时代码与桌面合同无差异。
-- 盘点工具校验：`go run ./tools/desktopinventory -check` 通过，输出 `desktop inventory current: 668 entries`。
+- 盘点工具校验：`go run ./tools/desktopinventory -check` 通过，当前 main 输出 `desktop inventory current: 671 entries`；基线提交 `4cee6b178` 为 668 entries，当前 main 因提交 `934144589`（官方插件中心发现/预览/安装）新增 `DiscoverOfficialPlugins`、`PlanOfficialPlugin`、`InstallOfficialPlugin` 3 个命令，分类表已按当前盘点刷新并保留三者。
 
 ### 盘点数量（与方案文字核对）
 
 | 类型 | 数量 |
 | --- | ---: |
-| command | 563 |
+| command | 566（基线 563 + 3） |
 | event | 10 |
 | frontend-event | 11 |
 | css-marker | 11 |
@@ -20,17 +20,17 @@
 | shell-file | 25 |
 | artifact | 11 |
 | ci-job | 21 |
-| **合计** | **668** |
+| **合计** | **671（基线 668 + 3）** |
 
-方案中“563 个命令”与基线 `docs/desktop-contract/inventory.json` 一致；早期本地工作树曾停在旧提交（554 个命令），已快进到基线，不构成差异。现有分类为 `keep-business` 630 条、`host-managed` 38 条。
+方案中“563 个命令”与基线 `docs/desktop-contract/inventory.json` 一致；当前 main 的盘点为 566 个命令 / 671 条（+3 官方插件中心命令）。早期本地工作树曾停在旧提交（554 个命令），已快进到基线，不构成差异。按当前盘点重跑分类：`keep-business` 633 条、`host-managed` 38 条。
 
 ## 第一轮归属建议（全部为 proposed，未逐项核对）
 
-生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（668 行，每行带 `rule_basis`、`test_reference_source` 与 `review_state=proposed`）。所有 `location` 均已在基线源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`。测试引用分三档自动映射：279 行为同源同名 `*_test.go`（`sibling-file`），215 行为同目录测试中对命令/条目符号的引用（`symbol-reference`），15 行为前端测试对事件/标记的引用（`frontend-reference`）；其余 159 行（多为发布制品、CI 作业、Electron 壳文件及无符号引用的命令）标注“待补充（无同名或符号引用测试）”，仍需人工补测或签字。
+生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（当前 main 671 行，每行带 `rule_basis`、`test_reference_source` 与 `review_state=proposed`）。所有 `location` 均已在当前源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`。测试引用分三类自动映射：298 行为同源同名 `*_test.go`（`sibling-file`，其中 2026-12-20 补齐 16 条壳文件条目按 `name` 路径解析到的同名测试），217 行为同目录测试中对命令/条目符号的引用（`symbol-reference`），15 行为前端测试对事件/标记的引用（`frontend-reference`）；合计 530/671 有自动测试引用，其余 141 行（较基线 159 减少 18；主要为发布制品、CI 作业、Electron 壳文件及无符号引用的命令）标注“待补充（无同名或符号引用测试）”，仍需人工补测或签字。新增 3 个官方插件中心命令均已引用 `plugin_packages_app_test.go`，按现行规则归为 general/engine（与现有插件命令一致）。
 
 | proposed_scope | 全部条目 | 其中 command | proposed_target |
 | --- | ---: | ---: | --- |
-| general（通用能力） | 476 | 438 | engine / ui:shared |
+| general（通用能力） | 479 | 441 | engine / ui:shared |
 | platform-adapter（平台适配） | 93 | 33 | host:desktop、host:desktop-shell、host:release |
 | coding（预装编程模块） | 38 | 38 | module:coding |
 | team（官方模块） | 37 | 34 | module:team |
@@ -38,7 +38,7 @@
 | scheduler（官方模块） | 9 | 7 | module:scheduler |
 | browser（官方模块） | 2 | 1 | module:browser |
 | legacy-migration（旧版迁移） | 1 | 1 | migration |
-| **合计** | **668** | **563** | |
+| **合计** | **671** | **566** | |
 
 归为 `platform-adapter` 的 93 条中：33 条 App 命令（更新器、窗口/缩放、文件对话框、外部打开、崩溃上报、壳状态），25 条 Electron 壳文件，32 条发布制品/CI 条目，11 条前端事件中的 1 条 updater 事件归入。
 
@@ -69,7 +69,7 @@ python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
 
 ## 尚未完成（进入验收前必须补齐）
 
-1. 人工复核 CSV 中全部 668 行的归属与失效策略（自动映射已为 509 行给出测试引用，其中符号/前端引用需人工确认覆盖语义），补齐 159 行缺失的测试引用，并处理规则误分（尤其 browser、legacy-migration、platform-adapter）。
+1. 人工复核 CSV 中全部 671 行的归属与失效策略（自动映射已为 530 行给出测试引用，其中符号/前端引用需人工确认覆盖语义），补齐 141 行缺失的测试引用，并处理规则误分（尤其 browser、legacy-migration、platform-adapter 与新增官方插件中心命令的 engine/host 归属）。
 2. ~~核实正式版 0.0.16 与基线的实际差异~~（已完成：见上）。
 3. 维护跨面同任务对照：S1 现覆盖 CLI（预设近似 + 模块禁用）、ACP（14 项）、Web（10 项）与 Electron（13 项），摘要 SHA-256 一致 `92a32c0e…`；S2 覆盖 CLI 长会话恢复（9 项）、Web 默认 React 工作台翻页（15 项）与 Electron 桌面翻页（20 项，含应用重启）。后续 WP-11/13 的真实 Rust 桌面与候选安装包 UI 需重跑同样场景；S5–S7 仍为测试驱动的迁移/渠道/租约场景，未在真实 Electron UI 中演练。
 4. 补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单（盘点 JSON 已列事件/持久化/壳文件，但反向请求与后台任务仍需细表）。

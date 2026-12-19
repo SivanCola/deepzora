@@ -177,6 +177,13 @@ def related_test_reference(location: str, name: str) -> tuple[str, str]:
     sibling = existing_tests(location)
     if sibling:
         return sibling, "sibling-file"
+    # Shell-file inventory entries carry their repo-relative Go path in name
+    # rather than location; resolve sibling tests from that path.
+    if not location and name.endswith(".go"):
+        sibling = existing_tests(name)
+        if sibling:
+            return sibling, "sibling-file"
+        return "", "missing"
     rel = (location or "").split(":")[0]
     name = (name or "").strip()
     if not rel or not name:
