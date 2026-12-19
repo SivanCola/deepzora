@@ -11,7 +11,8 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use deepzora_host_client::{Frame, HelloParams, HelloResult, HostSession, Inbound};
+use deepzora_host_client::host_calls::{dispatch_host_call, HostCallError};
+use deepzora_host_client::{Frame, HelloParams, HelloResult, HostSession, Inbound, RpcError};
 use deepzora_host_contract::EventwireEvent;
 use deepzora_workbench_state::WorkbenchState;
 use deepzora_workbench_ui::{CrashRecoveryState, ServiceConnection, Surface, UiState, view};
@@ -24,7 +25,7 @@ struct LiveHost {
     stdin: ChildStdin,
     reader: BufReader<ChildStdout>,
     session: HostSession,
-    reverse_responses: Vec<String>,
+    reverse_responses: Vec<Value>,
 }
 
 fn write_frame(stdin: &mut impl Write, frame: &Frame) -> Result<(), String> {
@@ -58,11 +59,26 @@ fn response(id: Value, result: Value) -> Frame {
     }
 }
 
+fn error_response(id: Value, error: &HostCallError) -> Frame {
+    Frame {
+        jsonrpc: "2.0".to_string(),
+        id: Some(id),
+        method: None,
+        params: None,
+        result: None,
+        error: Some(RpcError {
+            code: error.code,
+            message: error.message.clone(),
+            data: None,
+        }),
+    }
+}
+
 fn wait_response(
     reader: &mut impl BufRead,
     stdin: &mut impl Write,
     session: &mut HostSession,
-    reverse_responses: &mut Vec<String>,
+    reverse_responses: &mut Vec<Value>,
     id: &str,
 ) -> Result<Value, String> {
     let mut line = String::new();
@@ -95,10 +111,27 @@ fn wait_response(
             Some(Inbound::ReverseRequest {
                 id: req_id,
                 method,
-                ..
+                params,
             }) => {
-                reverse_responses.push(method);
-                write_frame(stdin, &response(req_id, Value::Null))?;
+                match dispatch_host_call(&method, &params) {
+                    Ok(result) => {
+                        reverse_responses.push(json!({
+                            "method": method,
+                            "ok": true,
+                            "response": result,
+                        }));
+                        write_frame(stdin, &response(req_id, result))?;
+                    }
+                    Err(error) => {
+                        reverse_responses.push(json!({
+                            "method": method,
+                            "ok": false,
+                            "code": error.code,
+                            "message": error.message,
+                        }));
+                        write_frame(stdin, &error_response(req_id, &error))?;
+                    }
+                }
             }
             _ => {}
         }

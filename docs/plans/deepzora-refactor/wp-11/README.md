@@ -51,15 +51,15 @@
 - 证据：[evidence/workbench-host/result.json](evidence/workbench-host/result.json)、[workbench-host.png](evidence/workbench-host/workbench-host.png)、[workbench-host-summary.json](evidence/workbench-host/workbench-host-summary.json)、`rust-example-stdout.txt` / `rust-example-stderr.txt` / `verify.log`。
 - 2026-12-20 在包含 WP-04 实例 home denylist/sandbox 注入与 WP-05 组合测试的提交 `35913d338` 上复跑 `python3 scripts/verify-wp11-workbench-host.py`：真实 Go host 与 Rust 示例重新构建、23 项断言全部通过，Rune 帧日志 `gpu init 50.9 ms, first frame 76.76 ms, 259 instances`，证据已刷新。
 - 当前接通的是握手、`Version` 调用与渲染状态注入；完整宿主事件流、用户输入/审批回写、真实窗口交互、内嵌浏览器与模块安装能力协商仍待后续。
-- `cargo test --workspace --offline`（Makefile `workbench-rust-test`）通过 42 项：contract 3、host-client 14（12+2 replay）、workbench-state 6（2 history+4 replay）、workbench-ui 10、ui-probe 9；按 crate 证据已刷新至 `evidence/rust-*.txt`。
+- `cargo test --workspace --offline`（Makefile `workbench-rust-test`）通过 46 项：contract 3、host-client 18（12 Web+4 host_calls+2 replay）、workbench-state 6（2 history+4 replay）、workbench-ui 10、ui-probe 9；按 crate 证据已刷新至 `evidence/rust-*.txt`。
 
 ## 原生工作台真实回合与审批回写（2026-12-20）
 
 - 新增 Rust 示例 `desktop-rust/workbench-ui/examples/workbench_turn.rs`：对真实 Go `--host-rpc` 进程完成 hello/`desktop/start`/`desktop/domReady`、`BeginManualSessionCreation` 建会话、`SetActiveTab`，经 `SubmitToTabWithID` 提交两轮真实对话；每轮轮询 `PendingPromptIdentitiesForTab` 获取 `promptId`/`turnId`/`runtimeEpoch`/`kind` 并经 `ResolvePromptForTab` 回写审批（第一轮允许一次写入，第二轮拒绝写入），随后轮询 `ReadSessionHistory` 与 `ListTabs` 确认回复与回合结束。
 - 示例读取真实 `desktop/event` 的 `agent:event` 载荷，反序列化为契约 `EventwireEvent` 并投影进共享 `WorkbenchState`：真实事件覆盖 `turn_started`/`user_message`/`approval_request`/`prompt_answered`/`tool_dispatch`/`tool_result`/`turn_done` 与 `text`，无解析错误；生成的 Rune 快照展示真实会话消息、允许写入的 `write_file` 完成卡片和拒绝写入的 blocked 卡片，且已清除默认演示崩溃恢复横幅。
-- 新增 `scripts/verify-wp11-workbench-turn.py`：本地 SSE mock provider 对两轮分别发出 `write_file` 工具调用；验证 4 次模型请求、第一轮 `summary.md` 字节精确且源文件不动、第二轮 `denied.md` 不存在、两次审批身份与答案、真实事件投影、宿主事件流序号递增、shutdown 与 PNG 1920×1520，22 项断言全部通过。
+- 新增 `scripts/verify-wp11-workbench-turn.py`：本地 SSE mock provider 对两轮分别发出 `write_file` 工具调用；验证 4 次模型请求、第一轮 `summary.md` 字节精确且源文件不动、第二轮 `denied.md` 不存在、两次审批身份与答案、真实事件投影、宿主事件流序号递增、`host/*` 反向请求按契约响应、shutdown 与 PNG 1920×1520，23 项断言全部通过。
 - 证据：[evidence/workbench-turn/result.json](evidence/workbench-turn/result.json)、[workbench-turn.png](evidence/workbench-turn/workbench-turn.png)（152,248 字节，sha256 `fe31b0d4…`）、`workbench-turn-summary.json`、`model-requests.json`。
-- 当前示例对回合期间出现的 `host/window.show`、`host/window.unminimise` 反向请求返回 JSON-RPC `null` 占位，尚未接入真实平台窗口/对话框处理；真实 Rune 窗口的实时输入循环与内嵌浏览器、模块能力协商仍待。
+- `host-client` 新增 `host_calls` 分发器：按 Electron 响应表处理窗口显示/隐藏/最大化/最小化/还原、最大化状态查询、屏幕列表、对话框（无头 shell 视为取消）、外部 URL 协议白名单、应用退出/重启、托盘（返回 `ready:false` 与 `native_tray_unavailable`）及未知方法 JSON-RPC `-32601`；`workbench_turn` 已把 `host/window.show`/`host/window.unminimise` 等真实反向请求路由到该分发器并验证响应为 `{}`。当前不执行真实平台窗口、对话框、托盘副作用；真实 Rune 窗口的实时输入循环与内嵌浏览器、模块能力协商仍待。
 
 ## 未完成（WP-11 验收前必须补齐）
 

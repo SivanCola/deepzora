@@ -422,6 +422,30 @@ def main() -> int:
             and "agent:event" in names,
             {"count": len(host_events), "names": sorted(str(name) for name in names)},
         )
+        reverse_responses = summary.get("reverseResponses") or []
+        reverse_methods = [
+            entry.get("method")
+            for entry in reverse_responses
+            if isinstance(entry, dict)
+        ]
+        record(
+            "host-reverse-calls-dispatched",
+            bool(reverse_responses)
+            and all(
+                entry.get("ok") is True
+                for entry in reverse_responses
+                if isinstance(entry, dict)
+            )
+            and "host/window.show" in reverse_methods
+            and "host/window.unminimise" in reverse_methods
+            and all(
+                entry.get("response") == {}
+                for entry in reverse_responses
+                if isinstance(entry, dict)
+                and entry.get("method") in ("host/window.show", "host/window.unminimise")
+            ),
+            reverse_responses,
+        )
         record(
             "ui-uses-live-host-state",
             ui.get("serviceStatus") == f"Connected · Deepzora {summary.get('versionInvoke', '')}"

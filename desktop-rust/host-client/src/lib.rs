@@ -4,6 +4,7 @@
 //! generated contract constants.
 #![forbid(unsafe_code)]
 
+pub mod host_calls;
 pub mod web;
 
 use deepzora_host_contract::{CONTRACT_DIGEST, PROTOCOL_VERSION};
