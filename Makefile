@@ -10,7 +10,7 @@ GOEXE := $(shell go env GOEXE)
 GOLANGCI_VERSION := $(shell cat .golangci-version)
 RUNE_SOURCE ?= /tmp/rune-ref
 
-.PHONY: build workbench-web workbench-web-build workbench-web-verify workbench-web-service-verify workbench-web-no-node-verify workbench-rust-test verify-wp02-probe verify-wp10-organizer verify-wp11-workbench-host verify-wp12-migration verify-engine-sdk-external verify-wp07-acp-host verify-wp09-modules verify-wp08-plugincenter vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
+.PHONY: build workbench-web workbench-web-build workbench-web-verify workbench-web-service-verify workbench-web-no-node-verify workbench-rust-test verify-wp02-probe verify-wp10-organizer verify-wp11-workbench-host verify-wp12-migration verify-engine-sdk-external verify-wp07-acp-host verify-wp09-modules verify-wp08-plugincenter verify-cross-build vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
 
 build:
 	node scripts/build-web-ui.mjs
@@ -62,6 +62,9 @@ verify-wp08-plugincenter:
 	go test ./internal/plugincenter -count=1
 	go test ./internal/cli -run TestPluginOfficialCLI -count=1
 	go test ./internal/pluginpkg -count=1
+
+verify-cross-build:
+	python3 scripts/verify-cross-build.py
 
 vet:
 	go vet ./...
