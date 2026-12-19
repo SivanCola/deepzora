@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
 import sys
 from collections import Counter
@@ -172,8 +173,76 @@ def _frontend_test_texts() -> list[tuple[str, str]]:
     return _FRONTEND_TESTS
 
 
-def related_test_reference(location: str, name: str) -> tuple[str, str]:
+_REPO_TESTS: list[tuple[str, str]] | None = None
+
+
+def _repo_test_texts() -> list[tuple[str, str]]:
+    global _REPO_TESTS
+    if _REPO_TESTS is None:
+        _REPO_TESTS = []
+        skip = {"node_modules", ".git", "dist", "build", "target", ".worktrees", "testdata", ".pw-browsers"}
+        for root in ("internal", "desktop", "engine", "scripts", "cmd"):
+            base = ROOT / root
+            if not base.exists():
+                continue
+            for dirpath, dirnames, filenames in os.walk(base):
+                dirnames[:] = [d for d in dirnames if d not in skip]
+                for filename in filenames:
+                    if not (
+                        "_test.go" in filename
+                        or filename.endswith((".test.ts", ".test.tsx", ".test.mjs", ".test.sh"))
+                    ):
+                        continue
+                    path = Path(dirpath) / filename
+                    try:
+                        _REPO_TESTS.append((str(path.relative_to(ROOT)), path.read_text(encoding="utf-8", errors="ignore")))
+                    except OSError:
+                        continue
+    return _REPO_TESTS
+
+
+_SCRIPT_TESTS: list[tuple[str, str]] | None = None
+
+
+def _script_test_texts() -> list[tuple[str, str]]:
+    global _SCRIPT_TESTS
+    if _SCRIPT_TESTS is None:
+        _SCRIPT_TESTS = []
+        base = ROOT / "scripts"
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or not path.name.endswith((".test.mjs", ".test.sh")):
+                continue
+            try:
+                _SCRIPT_TESTS.append((str(path.relative_to(ROOT)), path.read_text(encoding="utf-8", errors="ignore")))
+            except OSError:
+                continue
+    return _SCRIPT_TESTS
+
+
+def related_test_reference(location: str, name: str, kind: str = "") -> tuple[str, str]:
     """Best-effort test reference: sibling test file, then symbol/marker search."""
+    if kind == "artifact":
+        suffix = name[len("Deepzora-VERSION-"):] if name.startswith("Deepzora-VERSION-") else name
+        hits = [
+            path
+            for path, text in _repo_test_texts()
+            if name in text or (suffix and suffix in text)
+        ]
+        if hits:
+            return ";".join(hits), "artifact-reference"
+        return "", "missing"
+    if kind == "ci-job" and "/" in name:
+        workflow, job = name.split("/", 1)
+        stem = workflow[:-4] if workflow.endswith(".yml") else workflow
+        quoted = re.compile(r'["\'\`]' + re.escape(job) + r'["\'\`]')
+        hits = [
+            path
+            for path, text in _script_test_texts()
+            if quoted.search(text) and (stem in text or workflow in text)
+        ]
+        if hits:
+            return ";".join(hits), "workflow-reference"
+        return "", "missing"
     sibling = existing_tests(location)
     if sibling:
         return sibling, "sibling-file"
@@ -239,7 +308,7 @@ def main() -> int:
             src = ROOT / location.split(":")[0]
             if not src.exists():
                 missing_sources.append((entry["kind"], entry.get("name") or "", location))
-        test_ref, test_source = related_test_reference(location, entry.get("name") or "")
+        test_ref, test_source = related_test_reference(location, entry.get("name") or "", entry["kind"])
         rows.append({
             "kind": entry["kind"],
             "name": entry.get("name") or "",
