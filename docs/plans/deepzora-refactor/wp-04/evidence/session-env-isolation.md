@@ -1591,6 +1591,19 @@ go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfig' -c
 # ok github.com/SivanCola/deepzora/internal/capdiag 0.471s
 ```
 
+## 后续修复：显式 home 的 MCP 来源 fallback 不扫描全局用户配置
+
+`MCPConfigPathForEntryAt` fallback 仍调用 `pluginTOMLSourcePathForRoot`，会遍历全局 `userConfigCandidatePaths()` 并用 `LoadForEdit` 加载全局配置。现新增 `pluginTOMLSourcePathForRootAt`：显式 home 时只扫描项目 `deepzora.toml` 与显式 home `config.toml`，且不加载凭据；legacy 保持原路径扫描。新增 `TestMCPConfigPathForEntryAtUsesExplicitHomeFallback` 验证同名条目优先返回显式 home 配置。
+
+```sh
+go test ./internal/config -run 'TestMCPConfigPathForEntryAtUsesExplicitHomeFallback|TestMCPConfig|TestConfig' -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.577s
+go test ./internal/config ./internal/capdiag -count=1
+# ok config 15.341s / capdiag 0.766s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 0.890s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

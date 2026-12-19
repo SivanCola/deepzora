@@ -935,16 +935,31 @@ func ClearPluginAuthenticationInSourceForRoot(root, name string) (PluginEntry, b
 }
 
 func pluginTOMLSourcePathForRoot(root, name string) string {
+	return pluginTOMLSourcePathForRootAt(root, "", name)
+}
+
+func pluginTOMLSourcePathForRootAt(root, deepzoraHome, name string) string {
 	projectTOML := "deepzora.toml"
 	if resolved := resolveRoot(root); resolved != "." {
 		projectTOML = filepath.Join(resolved, "deepzora.toml")
 	}
-	paths := append([]string{projectTOML}, userConfigCandidatePaths()...)
+	paths := []string{projectTOML}
+	home := strings.TrimSpace(deepzoraHome)
+	if home != "" {
+		paths = append(paths, filepath.Join(home, "config.toml"))
+	} else {
+		paths = append(paths, userConfigCandidatePaths()...)
+	}
 	for _, path := range paths {
 		if strings.TrimSpace(path) == "" {
 			continue
 		}
-		cfg := LoadForEdit(path)
+		var cfg *Config
+		if home != "" {
+			cfg = LoadForEditWithoutCredentials(path)
+		} else {
+			cfg = LoadForEdit(path)
+		}
 		for _, p := range cfg.Plugins {
 			if p.Name == name {
 				return path
@@ -993,7 +1008,7 @@ func MCPConfigPathForEntryAt(root, deepzoraHome string, entry PluginEntry) strin
 	case MCPSourcePluginPackage:
 		return ""
 	}
-	if path := pluginTOMLSourcePathForRoot(root, entry.Name); path != "" {
+	if path := pluginTOMLSourcePathForRootAt(root, home, entry.Name); path != "" {
 		return path
 	}
 	if _, found, err := LoadMCPJSONPlugin(projectMCPJSON, entry.Name); err == nil && found {
