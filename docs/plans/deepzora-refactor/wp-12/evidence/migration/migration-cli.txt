@@ -1,12 +1,12 @@
 $ deepzora-migrate -action plan
 {
   "version": 1,
-  "transactionId": "68697507e25c92069954ebe04597e7472c2fc2df7484ad601615ea58d0f94963",
-  "createdAt": "2026-12-19T21:57:41Z",
+  "transactionId": "caeae851d38209f32f288ecced64a0f3d9353f213f0a495c97dc88fa8a8808de",
+  "createdAt": "2026-12-19T22:35:46Z",
   "stage": "",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/migration-work",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/migration-work",
   "items": [
     {
       "path": ".env",
@@ -127,12 +127,12 @@ injected fault at after-rename
 $ deepzora-migrate -action resume
 {
   "version": 1,
-  "transactionId": "68697507e25c92069954ebe04597e7472c2fc2df7484ad601615ea58d0f94963",
-  "createdAt": "2026-12-19T21:57:41Z",
+  "transactionId": "caeae851d38209f32f288ecced64a0f3d9353f213f0a495c97dc88fa8a8808de",
+  "createdAt": "2026-12-19T22:35:46Z",
   "stage": "completed",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/migration-work",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/migration-work",
   "items": [
     {
       "path": ".env",
@@ -250,12 +250,12 @@ injected fault at rollback-copy:rust-desktop/new-state.json
 $ deepzora-migrate -action rollback
 {
   "version": 1,
-  "transactionId": "68697507e25c92069954ebe04597e7472c2fc2df7484ad601615ea58d0f94963",
-  "createdAt": "2026-12-19T21:57:41Z",
+  "transactionId": "caeae851d38209f32f288ecced64a0f3d9353f213f0a495c97dc88fa8a8808de",
+  "createdAt": "2026-12-19T22:35:46Z",
   "stage": "rolled_back",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/migration-work",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/migration-work",
   "items": [
     {
       "path": ".env",
@@ -366,8 +366,8 @@ $ deepzora-migrate -action rollback
     "pendingApprovals": true
   },
   "rollback": {
-    "completedAt": "2026-12-19T21:57:41Z",
-    "newVersionBackup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/migration-work/rollback/new-version",
-    "legacyCompatibleCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-jm_ca052/migration-work/rollback/legacy-compatible"
+    "completedAt": "2026-12-19T22:35:46Z",
+    "newVersionBackup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/migration-work/rollback/new-version",
+    "legacyCompatibleCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/migration-work/rollback/legacy-compatible"
   }
 }
