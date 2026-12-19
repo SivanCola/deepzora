@@ -1567,6 +1567,19 @@ go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
 # ok github.com/SivanCola/deepzora/desktop 0.810s
 ```
 
+## 后续修复：显式 home 配置 `${VAR}` 展开绑定实例 `.env`
+
+`LoadForRootReadOnlyAt` 原先虽不读凭据库，但配置仍走 legacy `SetExpansionEnv`/`scopedEnvLookup`，`skills.paths` 等字段的 `${VAR}` 会优先读取宿主进程环境。现该加载器读取显式 home `.env` 并通过 `SetExpansionLookup` 绑定，只使用实例 `.env` 值；legacy `LoadForRootReadOnly` 保持原查找。新增 `TestCollectExplicitDeepzoraHomeScopesConfigExpansion` 验证宿主哨兵不进入显式 home 诊断且实例 `.env` 值生效。
+
+```sh
+go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfigExpansion|TestCollectExplicitDeepzoraHomeScopesConfigLoading' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.577s
+go test ./internal/config ./internal/capdiag -count=1
+# ok config 15.180s / capdiag 0.427s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 0.822s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

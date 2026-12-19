@@ -53,9 +53,16 @@ func LoadForRootReadOnlyAt(root, deepzoraHome string) (*Config, error) {
 	if home == "" {
 		return LoadForRootReadOnly(root)
 	}
+	homeEnv := map[string]string{}
+	if file, ok := readDotEnvFile(filepath.Join(home, ".env")); ok {
+		homeEnv = file.Values
+	}
 	return loadForRoot(root, loadForRootOptions{
 		userConfigPath: filepath.Join(home, "config.toml"),
 		pluginHome:     home,
+		expansionLookup: func(name string) string {
+			return strings.TrimSpace(homeEnv[name])
+		},
 	})
 }
 
@@ -82,6 +89,7 @@ type loadForRootOptions struct {
 	loadCredentials bool
 	userConfigPath  string
 	pluginHome      string
+	expansionLookup func(string) string
 }
 
 func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
@@ -96,6 +104,9 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	}
 	cfg := Default()
 	cfg.setExpansionEnv(expansionEnv)
+	if opts.expansionLookup != nil {
+		cfg.SetExpansionLookup(opts.expansionLookup)
+	}
 
 	projectTOML := "deepzora.toml"
 	if root != "." {

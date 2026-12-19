@@ -710,6 +710,12 @@
 - `capdiag.collectMCP` 使用新函数传入 `deepzoraHome`；扩展 `TestCollectExplicitDeepzoraHomeScopesConfigLoading` 断言显式 home MCP 来源路径不含宿主全局 home。
 - 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfigLoading' -count=1` 通过（0.581s）；`go test ./internal/config -run 'TestMCPConfig|TestConfig' -count=1` 通过（0.455s）；`go test ./internal/config ./internal/capdiag -count=1` 通过（15.121s / 0.703s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.810s）。
 
+## 已完成：显式 home 配置 `${VAR}` 展开绑定实例 `.env`（2026-12-19）
+
+- `LoadForRootReadOnlyAt` 读取显式 home `.env` 并绑定 `Config.SetExpansionLookup`，不再使用 legacy `scopedEnvLookup` 读取宿主进程 env；其他配置字段、技能路径与插件条目的 `${VAR}` 展开均使用该显式 home `.env`，legacy `LoadForRootReadOnly` 保持原行为。
+- 新增 `TestCollectExplicitDeepzoraHomeScopesConfigExpansion`：宿主 env 哨兵不进入显式 home 诊断的技能根展开，显式 home `.env` 值生效。
+- 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfigExpansion|TestCollectExplicitDeepzoraHomeScopesConfigLoading' -count=1` 通过（0.577s）；`go test ./internal/config ./internal/capdiag -count=1` 通过（15.180s / 0.427s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.822s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

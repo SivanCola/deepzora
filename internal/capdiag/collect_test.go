@@ -536,6 +536,37 @@ func TestCollectExplicitHomeRejectsTildeInstructionImports(t *testing.T) {
 	}
 }
 
+func TestCollectExplicitDeepzoraHomeScopesConfigExpansion(t *testing.T) {
+	t.Setenv("WP04_DIAG_EXPAND", "host-sentinel")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "config.toml"), "[skills]\npaths = [\"/skills/${WP04_DIAG_EXPAND}\"]\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         t.TempDir(),
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	for _, root := range report.Skills.Roots {
+		if strings.Contains(root.Path, "host-sentinel") {
+			t.Fatalf("explicit-home diagnostics expanded host env into skill root: %+v", root)
+		}
+	}
+	write(t, filepath.Join(deepzoraHome, ".env"), "WP04_DIAG_EXPAND=instance-dir\n")
+	report = capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         t.TempDir(),
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	found := false
+	for _, root := range report.Skills.Roots {
+		if strings.Contains(root.Path, "instance-dir") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("explicit-home diagnostics did not use instance .env expansion: %+v", report.Skills.Roots)
+	}
+}
+
 func write(t *testing.T, path, body string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
