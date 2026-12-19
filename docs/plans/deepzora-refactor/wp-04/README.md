@@ -171,6 +171,12 @@
 - 新增 `TestMCPCapabilityRuntimeUsesInjectedActivationStore`：全局激活存储批准项目 MCP 时，注入实例存储的 `ConfigureServers` 与 `UpsertServer` 均返回 pending 而非读取全局批准。
 - 验证：`go test ./internal/agent ./internal/boot ./engine -count=1` 通过（48.451s / 139.015s / 21.426s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例 home 插件包合并绑定显式 home（2026-12-19）
+
+- `config` 新增 `MergeInstalledPluginPackagesAt(cfg, deepzoraHome, root)`，旧 `mergeInstalledPluginPackages` 委托全局 home；`boot.Build` 在 `opts.Paths != nil` 时把实例 home 中已启用的插件包（MCP 服务器、Skills/Agents 归属）合并进实例配置快照，不再只启动扩展 sidecar 而遗漏其配置能力，也绝不合并全局桌面插件包。
+- 新增 `TestMergeInstalledPluginPackagesAtUsesExplicitHome` 与 `TestInstanceBootMergesOnlyInstancePluginPackages`：全局与实例 home 各安装带 MCP 与 skill 的插件包，断言实例合并/真实 `BuildRuntime` 只出现实例插件与实例 skill，不出现全局条目。
+- 验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（24.986s / 129.230s / 19.394s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

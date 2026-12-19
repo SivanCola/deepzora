@@ -302,6 +302,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if err != nil {
 		return nil, err
 	}
+	if opts.Paths != nil {
+		_ = config.MergeInstalledPluginPackagesAt(cfg, opts.homeDir(), root)
+	}
 	moduleSelection := modules.LegacySelection()
 	if opts.Modules != nil {
 		moduleSelection = *opts.Modules

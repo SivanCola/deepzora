@@ -16,11 +16,18 @@ import (
 // in <Deepzora home>/plugin-packages.json so uninstall/disable can remove the
 // entire bundle without editing user-authored config.
 func mergeInstalledPluginPackages(cfg *Config, root string) []string {
+	return MergeInstalledPluginPackagesAt(cfg, DeepzoraHomeDir(), root)
+}
+
+// MergeInstalledPluginPackagesAt overlays enabled plugin packages from an
+// explicit Deepzora home onto the in-memory config. Embedded instances pass
+// their own home so globally installed desktop plugins are never merged.
+func MergeInstalledPluginPackagesAt(cfg *Config, deepzoraHome, root string) []string {
 	if cfg == nil {
 		return nil
 	}
-	deepzoraHome := DeepzoraHomeDir()
-	if strings.TrimSpace(deepzoraHome) == "" {
+	deepzoraHome = strings.TrimSpace(deepzoraHome)
+	if deepzoraHome == "" {
 		return nil
 	}
 	installed, warnings := pluginpkg.LoadInstalled(deepzoraHome)

@@ -291,6 +291,28 @@ go test ./internal/agent ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 21.426s
 ```
 
+## 后续修复：实例 home 插件包合并绑定显式 home
+
+此前嵌入实例只从实例 home 启动扩展 sidecar，却未把同一 home 下已启用插件包声明的 MCP/Skills/Agents 合并进实例配置快照。现 `config.MergeInstalledPluginPackagesAt(cfg, home, root)` 支持显式 home，`boot.Build` 在 `Paths != nil` 时调用；全局 home 插件包不会被合并。
+
+回归测试：
+
+- `TestMergeInstalledPluginPackagesAtUsesExplicitHome`：全局/实例 home 分别安装插件包，显式实例 home 合并只含实例 MCP、归属与 skill 根。
+- `TestInstanceBootMergesOnlyInstancePluginPackages`：真实 `BuildRuntime` 后实例配置仅含实例 MCP，控制器 `AllSkills()` 仅见实例插件 skill，不见全局插件条目。
+
+```sh
+go test ./internal/config -run TestMergeInstalledPluginPackagesAtUsesExplicitHome -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.560s
+
+go test ./internal/boot -run TestInstanceBootMergesOnlyInstancePluginPackages -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.684s
+
+go test ./internal/config ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 24.986s
+# ok github.com/SivanCola/deepzora/internal/boot 129.230s
+# ok github.com/SivanCola/deepzora/engine 19.394s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
