@@ -15,6 +15,7 @@ import { mcpServerLifecycleActions, mcpServerRetryableFromAvailableList } from "
 import { mcpSessionStateLabel, mcpSettingsSearchText } from "../lib/mcpSessionStatus";
 import { canUseNativeMCPOAuth } from "../lib/mcpOAuthEligibility";
 import type { CapabilitiesView, MCPMarketplaceEntry, MCPMarketplaceView, MCPServerInput, PluginAgentView, PluginCommandView, PluginHookView, PluginInstallOptions, PluginMCPServerView, PluginSkillView, PluginView, ServerView, SkillRootSkillView, SkillRootView, SkillsSettingsView, SkillView, TabMeta } from "../lib/types";
+import type { ModuleView } from "../generated/desktopContract.generated";
 import { InlineConfirmButton } from "./InlineConfirmButton";
 import { ResizableDrawer } from "./ResizableDrawer";
 import { Tooltip } from "./Tooltip";
@@ -1621,6 +1622,9 @@ type PluginInstallMode = "local" | "git";
 // rows below, and diagnostics/details only when a row is expanded.
 export function PluginsSettingsPage() {
 	const [discover, setDiscover] = useState(false);
+	const [modulesOpen, setModulesOpen] = useState(false);
+	const [modules, setModules] = useState<ModuleView[] | null>(null);
+	const [modulesError, setModulesError] = useState<string | null>(null);
 	const t = useT();
 	const { requestLeave, announce } = useSettingsExperience();
 	const [installOpen, setInstallOpen] = useState(false);
@@ -1659,6 +1663,17 @@ export function PluginsSettingsPage() {
 		} catch (cause) { setLoadError(String((cause as Error)?.message ?? cause)); }
 	}, []);
 	useEffect(() => { void reload(); }, [reload]);
+	const reloadModules = useCallback(async () => {
+		setModulesError(null);
+		try {
+			const read = app.Modules;
+			if (typeof read !== "function") throw new Error("module capabilities are unavailable; upgrade the desktop host");
+			setModules(await read());
+		} catch (cause) {
+			setModulesError(String((cause as Error)?.message ?? cause));
+			setModules([]);
+		}
+	}, []);
 
 	const run = async (fn: () => Promise<unknown>, reloadAfter = true) => {
 		setBusy(true);
@@ -1767,14 +1782,45 @@ export function PluginsSettingsPage() {
 			{notice && !err && <SettingsFeedback kind="success">{notice}</SettingsFeedback>}
 			<div className="settings-toolbar">
               <div className="cap-tabs">
-                <button className={"cap-tab" + (!discover ? " cap-tab--active" : "")} aria-pressed={!discover} onClick={() => setDiscover(false)}>{t("caps.installedPlugins")}</button>
-                <button className={"cap-tab" + (discover ? " cap-tab--active" : "")} aria-pressed={discover} onClick={() => requestLeave(() => { setInstallOpen(false); setDiscover(true); })}>{t("market.discover")}</button>
-                {!discover && summary && <span className="drawer__summary">{summary}</span>}
+                <button className={"cap-tab" + (!discover && !modulesOpen ? " cap-tab--active" : "")} aria-pressed={!discover && !modulesOpen} onClick={() => requestLeave(() => { setModulesOpen(false); setDiscover(false); })}>{t("caps.installedPlugins")}</button>
+                <button className={"cap-tab" + (discover ? " cap-tab--active" : "")} aria-pressed={discover} onClick={() => requestLeave(() => { setInstallOpen(false); setModulesOpen(false); setDiscover(true); })}>{t("market.discover")}</button>
+                <button className={"cap-tab" + (modulesOpen ? " cap-tab--active" : "")} aria-pressed={modulesOpen} onClick={() => requestLeave(() => { setInstallOpen(false); setDiscover(false); setModulesOpen(true); void reloadModules(); })}>{t("caps.modulesTab")}</button>
+                {!discover && !modulesOpen && summary && <span className="drawer__summary">{summary}</span>}
               </div>
               <div className="settings-toolbar__actions"><button className="btn btn--small" disabled={actionBusy} onClick={() => void reload()}>{t("caps.pluginRefresh")}</button>
               <button className="btn btn--primary" aria-expanded={installOpen} aria-controls="settings-plugin-install" disabled={actionBusy} onClick={() => installOpen ? requestLeave(() => setInstallOpen(false)) : setInstallOpen(true)}>{installOpen ? t("common.cancel") : t("caps.pluginInstall")}</button></div>
             </div>
             {discover && <PluginMarket installed={plugins || []} choose={chooseMarket} onInstalled={() => { void reload(); }} />}
+            {modulesOpen && (
+              <div className="cap-server-section cap-plugin-section">
+                <div className="cap-plugin-installer__hint">{t("caps.modulesHint")}</div>
+                {modulesError && <SettingsFeedback kind="error" onRetry={() => void reloadModules()}><ErrorMessage error={modulesError} /></SettingsFeedback>}
+                {!modules ? (
+                  <SettingsFeedback kind="loading" />
+                ) : (
+                  <div className="cap-server-group">
+                    {modules.map((module) => (
+                      <div key={module.id} className={`cap-server-entry${module.enabled ? "" : " cap-server-entry--disabled"}`}>
+                        <div className={`cap-row${module.enabled ? "" : " cap-row--disabled"}`}>
+                          <span className={`cap-dot cap-dot--${module.enabled ? "connected" : module.installed ? "disabled" : "failed"}`} />
+                          <div className="cap-row__text">
+                            <div className="cap-row__head">
+                              <span className="cap-row__name">{module.id}</span>
+                              <span className="cap-source-badge">{t(module.installed ? "caps.modulesInstalled" : "caps.modulesMissing")}</span>
+                              <span className="cap-source-badge">{t(module.enabled ? "caps.modulesEnabled" : "caps.modulesDisabled")}</span>
+                            </div>
+                            <div className="cap-row__sub">{t("caps.modulesSource", { source: module.source })}</div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {modules && modules.length > 0 && (
+                  <div className="drawer__summary">{t("caps.modulesSummary", { enabled: modules.filter((module) => module.enabled).length, installed: modules.filter((module) => module.installed).length })}</div>
+                )}
+              </div>
+            )}
             <div id="settings-plugin-install" hidden={!installOpen}>
             <div className="cap-plugin-installer">
 				<div className="cap-plugin-installer__head">
@@ -1867,7 +1913,7 @@ export function PluginsSettingsPage() {
 			</div>
 			{plan && <PluginPlanPreview plan={plan} />}
             </div>
-			<div className="cap-server-section cap-plugin-section" hidden={discover}>
+			<div className="cap-server-section cap-plugin-section" hidden={discover || modulesOpen}>
 
 				{!plugins ? (
 					!loadError && <SettingsFeedback kind="loading" />
