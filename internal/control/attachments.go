@@ -365,7 +365,13 @@ func saveLinuxClipboardImageInRoot(root string, processEnv func() []string, comm
 	confirmedNoImage := false
 	var probeFailures, readFailures []error
 	for _, tool := range tools {
-		path, err := lookClipboardTool(tool.name)
+		var path string
+		var err error
+		if processEnv != nil {
+			path, err = lookPathInProcessEnv(tool.name, processEnv)
+		} else {
+			path, err = lookClipboardTool(tool.name)
+		}
 		if err != nil {
 			continue
 		}

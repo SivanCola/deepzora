@@ -1069,6 +1069,16 @@ go test ./internal/control ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.399s
 ```
 
+## 后续修复：Linux 剪贴板工具解析使用实例环境 PATH
+
+Linux 剪贴板图像读取在传入实例 `processEnv` 时子进程环境已使用实例策略，但 `wl-paste`/`xclip` 仍由 `lookClipboardTool`（宿主 `exec.LookPath`）解析。现 `processEnv != nil` 时复用 `lookPathInProcessEnv` 按实例 `PATH`/`PATHEXT` 解析，legacy 与测试替身保持原路径。
+
+```sh
+go test ./internal/control ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 195.149s
+# ok github.com/SivanCola/deepzora/engine 17.655s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
