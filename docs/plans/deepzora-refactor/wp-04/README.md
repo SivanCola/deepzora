@@ -359,6 +359,12 @@
 - 新增 `TestPartialInstanceHomeHelpersFailClosed`、`TestProjectMCPDecisionNoticeIgnoresGlobalActivationOnPartialInstance` 与 `TestMCPActivationPathEmptyHomeFailsClosed`。
 - 验证：`go test ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（27.785s / 208.201s / 23.637s / 248.113s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：插件包状态存储空 home 失败关闭（2026-12-19）
+
+- `pluginpkg.StatePath` 在去掉空白后的 home 为空时返回空串，不再生成 cwd 相对路径 `plugin-packages.json`；`LoadState` 与 `SaveState` 空路径返回 `errPluginStateUnavailable`，`Upsert`/`SetEnabled`/`Remove`/`LoadInstalled` 随之失败关闭，部分实例不会读到工作目录中的同名文件或写全局状态。
+- 新增 `TestStatePathEmptyHomeFailsClosed`：验证空 home 的 `StatePath` 为空、读取/保存/更新/启停返回 unavailable、`LoadInstalled` 返回空列表与告警。
+- 验证：`go test ./internal/pluginpkg ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（1.361s / 23.776s / 211.235s / 24.607s / 253.072s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

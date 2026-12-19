@@ -838,6 +838,21 @@ go test ./internal/config ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 248.113s
 ```
 
+## 后续修复：插件包状态存储空 home 失败关闭
+
+`pluginpkg.StatePath("")` 原先通过 `filepath.Join` 生成 cwd 相对路径 `plugin-packages.json`，部分实例（`Paths != nil` 且 `HomeDir` 为空）在 `/plugins` 列表或插件读取时会读到工作目录中的同名文件。现空 home 返回空路径，`LoadState`/`SaveState` 返回 `errPluginStateUnavailable`，`LoadInstalled`/`Upsert`/`SetEnabled` 失败关闭；正常实例与 legacy 非空 home 行为不变。
+
+`TestStatePathEmptyHomeFailsClosed` 覆盖空 home 的 StatePath、LoadState、SaveState、Upsert、SetEnabled 与 LoadInstalled。
+
+```sh
+go test ./internal/pluginpkg ./internal/config ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/pluginpkg 1.361s
+# ok github.com/SivanCola/deepzora/internal/config 23.776s
+# ok github.com/SivanCola/deepzora/internal/boot 211.235s
+# ok github.com/SivanCola/deepzora/engine 24.607s
+# ok github.com/SivanCola/deepzora/internal/control 253.072s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

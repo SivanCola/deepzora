@@ -270,8 +270,18 @@ type InstalledPackage struct {
 
 func IsValidName(name string) bool { return validName.MatchString(strings.TrimSpace(name)) }
 
+// errPluginStateUnavailable reports plugin state access without a Deepzora home.
+var errPluginStateUnavailable = errors.New("plugin package state unavailable")
+
+// StatePath is the installed plugin state file under Deepzora home. An empty
+// home yields an empty path so embedded instances fail closed instead of
+// reading or writing a relative file in the working directory.
 func StatePath(deepzoraHome string) string {
-	return filepath.Join(deepzoraHome, StateFilename)
+	home := strings.TrimSpace(deepzoraHome)
+	if home == "" {
+		return ""
+	}
+	return filepath.Join(home, StateFilename)
 }
 
 func PluginsDir(deepzoraHome string) string {
@@ -285,8 +295,12 @@ func InstallRoot(deepzoraHome, name string) string {
 func LoadState(deepzoraHome string) (State, error) {
 	stateFileMu.RLock()
 	defer stateFileMu.RUnlock()
+	path := StatePath(deepzoraHome)
+	if path == "" {
+		return State{}, errPluginStateUnavailable
+	}
 	var st State
-	b, err := fileencoding.ReadFileUTF8(StatePath(deepzoraHome))
+	b, err := fileencoding.ReadFileUTF8(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return State{Version: 1}, nil
@@ -306,6 +320,10 @@ func LoadState(deepzoraHome string) (State, error) {
 func SaveState(deepzoraHome string, st State) error {
 	stateFileMu.Lock()
 	defer stateFileMu.Unlock()
+	path := StatePath(deepzoraHome)
+	if path == "" {
+		return errPluginStateUnavailable
+	}
 	if st.Version == 0 {
 		st.Version = 1
 	}
@@ -315,7 +333,7 @@ func SaveState(deepzoraHome string, st State) error {
 		return err
 	}
 	b = append(b, '\n')
-	return fileutil.AtomicWriteFile(StatePath(deepzoraHome), b, 0o644)
+	return fileutil.AtomicWriteFile(path, b, 0o644)
 }
 
 // stateMu serialises the read-modify-write of the state file within this

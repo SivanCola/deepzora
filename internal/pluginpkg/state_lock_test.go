@@ -9,6 +9,27 @@ import (
 	"testing"
 )
 
+func TestStatePathEmptyHomeFailsClosed(t *testing.T) {
+	if got := StatePath("   "); got != "" {
+		t.Fatalf("StatePath(blank) = %q, want empty", got)
+	}
+	if _, err := LoadState(""); !errors.Is(err, errPluginStateUnavailable) {
+		t.Fatalf("LoadState(empty) error = %v, want unavailable", err)
+	}
+	if err := SaveState("", State{}); !errors.Is(err, errPluginStateUnavailable) {
+		t.Fatalf("SaveState(empty) error = %v, want unavailable", err)
+	}
+	if err := Upsert("", InstalledPlugin{Name: "p", Root: "plugins/p"}); !errors.Is(err, errPluginStateUnavailable) {
+		t.Fatalf("Upsert(empty) error = %v, want unavailable", err)
+	}
+	if err := SetEnabled("", "p", true); !errors.Is(err, errPluginStateUnavailable) {
+		t.Fatalf("SetEnabled(empty) error = %v, want unavailable", err)
+	}
+	if installed, warnings := LoadInstalled(""); len(installed) != 0 || len(warnings) == 0 {
+		t.Fatalf("LoadInstalled(empty) = installed:%d warnings:%v, want fail-closed warning", len(installed), warnings)
+	}
+}
+
 // TestStateConcurrentUpsertAndSetEnabled pins that concurrent load-modify-save
 // cycles on the state file don't clobber each other: every plugin upserted by a
 // racing goroutine must survive, with the enabled flag it was last given.
