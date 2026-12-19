@@ -43,6 +43,7 @@ var (
 	ErrVerification         = errors.New("migration: verification failed")
 	ErrTargetConflict       = errors.New("migration: target contains data that does not match the verified manifest")
 	ErrManifestMissing      = errors.New("migration: manifest not found")
+	ErrSourceChanged        = errors.New("migration: source changed after preparation; refusing stale copy")
 )
 
 type Options struct {
@@ -201,7 +202,7 @@ func (m *Migrator) Plan() (*Manifest, error) {
 			Path: rel, Kind: kind, Size: info.Size(), Mode: uint32(info.Mode().Perm()),
 			SHA256: sum, LegacyCompatible: legacyCompatible(rel), Secret: secret,
 		})
-		updateUsage(&usage, rel, kind)
+		updateUsage(&usage, rel, kind, path)
 		return nil
 	})
 	if err != nil {
@@ -277,11 +278,13 @@ func (m *Migrator) StopOld(ctx context.Context) (*Manifest, error) {
 	if manifest.Stage != StagePrepared {
 		return nil, fmt.Errorf("%w: stop-old from %q", ErrInvalidState, manifest.Stage)
 	}
-	lockCtx, cancel := context.WithTimeout(ctx, 150*time.Millisecond)
-	defer cancel()
-	releaseOld, err := filelock.Acquire(lockCtx, m.opts.OldWriterLock)
+	releaseOld, err := m.acquireLegacyWriterLock(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrOldWriterActive, err)
+		return nil, err
+	}
+	if err := m.sourceMatchesManifest(manifest); err != nil {
+		releaseOld()
+		return nil, err
 	}
 	releaseOld()
 	if err := m.fault("old_stopped"); err != nil {
@@ -292,6 +295,29 @@ func (m *Migrator) StopOld(ctx context.Context) (*Manifest, error) {
 		return nil, err
 	}
 	return manifest, nil
+}
+
+func (m *Migrator) acquireLegacyWriterLock(ctx context.Context) (func(), error) {
+	lockCtx, cancel := context.WithTimeout(ctx, 150*time.Millisecond)
+	defer cancel()
+	releaseOld, err := filelock.Acquire(lockCtx, m.opts.OldWriterLock)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrOldWriterActive, err)
+	}
+	return releaseOld, nil
+}
+
+// sourceMatchesManifest detects legacy writes that happened after Prepare so
+// an older in-flight copy is never promoted over newer source data.
+func (m *Migrator) sourceMatchesManifest(manifest *Manifest) error {
+	current, err := m.Plan()
+	if err != nil {
+		return err
+	}
+	if current.TransactionID != manifest.TransactionID {
+		return ErrSourceChanged
+	}
+	return nil
 }
 
 // VerifyCopy re-checks the staged copy against the manifest.
@@ -358,6 +384,11 @@ func (m *Migrator) Takeover(ctx context.Context) (*Manifest, error) {
 	if err := os.MkdirAll(filepath.Dir(m.opts.TargetRoot), 0o755); err != nil {
 		return nil, err
 	}
+	releaseOld, err := m.acquireLegacyWriterLock(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer releaseOld()
 	if err := m.fault("before-takeover"); err != nil {
 		return nil, err
 	}
@@ -422,9 +453,29 @@ func (m *Migrator) Run(ctx context.Context) (*Manifest, error) {
 		}
 	} else if err != nil {
 		return nil, err
+	} else if manifest.Stage == StagePrepared {
+		if matchErr := m.sourceMatchesManifest(manifest); errors.Is(matchErr, ErrSourceChanged) {
+			manifest, err = m.Prepare(ctx)
+			if err != nil {
+				return nil, err
+			}
+		} else if matchErr != nil {
+			return nil, matchErr
+		}
+	}
+	manifest, err = m.StopOld(ctx)
+	if errors.Is(err, ErrSourceChanged) {
+		manifest, err = m.Prepare(ctx)
+		if err != nil {
+			return nil, err
+		}
+		manifest, err = m.StopOld(ctx)
+	}
+	if err != nil {
+		return manifest, err
 	}
 	for _, step := range []func(context.Context) (*Manifest, error){
-		m.StopOld, m.VerifyCopy, m.Takeover, m.Complete,
+		m.VerifyCopy, m.Takeover, m.Complete,
 	} {
 		manifest, err = step(ctx)
 		if err != nil {
@@ -721,26 +772,78 @@ func legacyCompatible(rel string) bool {
 	return !(strings.HasPrefix(rel, "rust-desktop/") || strings.HasPrefix(rel, ".new-version-only/") || strings.HasPrefix(rel, "module-center/"))
 }
 
-func updateUsage(usage *Usage, rel, kind string) {
+func updateUsage(usage *Usage, rel, kind, path string) {
 	switch kind {
 	case "team":
-		if strings.HasSuffix(rel, "team/roster.json") {
+		if strings.HasSuffix(rel, "team/roster.json") && jsonCollectionNonEmpty(path, "agents", "groups") {
 			usage.TeamRoster = true
 		}
 	case "channels":
-		if strings.HasSuffix(rel, "connections.json") {
+		if strings.HasSuffix(rel, "connections.json") && jsonCollectionNonEmpty(path, "") {
 			usage.BotChannels = true
 		}
 	case "scheduler":
-		usage.HeartbeatTasks = true
+		if jsonCollectionNonEmpty(path, "tasks") {
+			usage.HeartbeatTasks = true
+		}
 	case "browser":
 		usage.BrowserProfile = true
 	case "plugins":
 		usage.Plugins = true
 	case "sessions":
 		lower := strings.ToLower(rel)
-		if strings.Contains(lower, "approval") || strings.Contains(lower, "inbox") {
+		if strings.Contains(lower, "approval") {
 			usage.PendingApprovals = true
+		} else if strings.Contains(lower, "inbox") {
+			// Legacy session inbox manifests exist even when empty; only count
+			// listed items or non-manifest inbox artifacts as pending work.
+			if strings.HasSuffix(lower, "/manifest.json") || lower == "manifest.json" {
+				usage.PendingApprovals = jsonCollectionNonEmpty(path, "items")
+			} else {
+				usage.PendingApprovals = true
+			}
 		}
 	}
+}
+
+// jsonCollectionNonEmpty reports whether a JSON file is a non-empty array, or
+// (when field is empty) a non-empty top-level array/object, or has a non-empty
+// named array field. Missing, unreadable, malformed or empty collections do
+// not prove module usage.
+func jsonCollectionNonEmpty(path string, fields ...string) bool {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	var value json.RawMessage = raw
+	if len(fields) == 0 || (len(fields) == 1 && fields[0] == "") {
+		var array []json.RawMessage
+		if json.Unmarshal(value, &array) == nil {
+			return len(array) > 0
+		}
+		var object map[string]json.RawMessage
+		if json.Unmarshal(value, &object) == nil {
+			return len(object) > 0
+		}
+		return false
+	}
+	var object map[string]json.RawMessage
+	if json.Unmarshal(value, &object) != nil {
+		return false
+	}
+	for _, field := range fields {
+		field = strings.TrimSpace(field)
+		if field == "" {
+			continue
+		}
+		member, ok := object[field]
+		if !ok {
+			continue
+		}
+		var array []json.RawMessage
+		if json.Unmarshal(member, &array) == nil && len(array) > 0 {
+			return true
+		}
+	}
+	return false
 }

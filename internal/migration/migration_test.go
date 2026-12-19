@@ -23,9 +23,9 @@ func seedLegacySource(t *testing.T) string {
 		"memory/facts.json":                   "{\"facts\":[\"a\"]}\n",
 		"plugins/legacy/deepzora-plugin.json": "{\"name\":\"legacy\"}",
 		"plugin-packages.json":                "{\"plugins\":[]}",
-		"bot-channels/connections.json":       "[]\n",
-		"team/roster.json":                    "{\"agents\":[{\"id\":\"a-1\"}]}\n",
-		"heartbeat-tasks.json":                "{\"tasks\":[]}\n",
+		"bot-channels/connections.json":       "[{\"id\":\"bot-1\",\"name\":\"Bot\",\"provider\":\"telegram\"}]\n",
+		"team/roster.json":                    "{\"agents\":[{\"id\":\"a-1\"}],\"groups\":[]}\n",
+		"heartbeat-tasks.json":                "{\"tasks\":[{\"id\":\"task-1\",\"enabled\":true}]}\n",
 		"browser/profile/Default/Cookies":     "binary-cookie-data",
 	}
 	for rel, body := range files {
@@ -516,7 +516,7 @@ func TestPlanClassifiesLegacyV4AndDesktopSessionLayouts(t *testing.T) {
 	}{
 		"projects/@797ae702/sessions-v4/s1/events.frames":       {"frames", 0o600},
 		"projects/@797ae702/sessions-v4/s1/manifest.json":       {"{}", 0o600},
-		"projects/@797ae702/sessions-v4/s1/inbox/manifest.json": {"{\"items\":[]}", 0o600},
+		"projects/@797ae702/sessions-v4/s1/inbox/manifest.json": {"{\"items\":[{\"id\":\"pending-1\"}]}", 0o600},
 		"desktop-sessions-v5/by-id/s2/manifest.json":            {"{}", 0o600},
 		"desktop/workspace-state-v1.json":                       {"{\"workspaces\":[]}", 0o600},
 		"desktop/session-ui-v1.sqlite":                          {"sqlite", 0o600},
@@ -578,5 +578,104 @@ func TestPlanClassifiesLegacyV4AndDesktopSessionLayouts(t *testing.T) {
 		if err != nil || info.Mode().Perm() != file.mode {
 			t.Fatalf("mode %s = %v err=%v, want %v", rel, info.Mode().Perm(), err, file.mode)
 		}
+	}
+}
+
+func TestStopOldRefusesSourceChangedAfterPrepare(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Prepare(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(source, "config.toml"), []byte("default_model = \"y\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.StopOld(context.Background()); !errors.Is(err, ErrSourceChanged) {
+		t.Fatalf("StopOld after source mutation = %v, want ErrSourceChanged", err)
+	}
+	manifest, err := m.Run(context.Background())
+	if err != nil {
+		t.Fatalf("Run re-prepare after source mutation: %v", err)
+	}
+	if manifest.Stage != StageCompleted {
+		t.Fatalf("stage = %q", manifest.Stage)
+	}
+	if body, err := os.ReadFile(filepath.Join(target, "config.toml")); err != nil || string(body) != "default_model = \"y\"\n" {
+		t.Fatalf("target kept stale prepared content: %q err=%v", body, err)
+	}
+}
+
+func TestTakeoverRefusesRestartedLegacyWriter(t *testing.T) {
+	source := seedLegacySource(t)
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Prepare(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.StopOld(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.VerifyCopy(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	release, err := filelock.Acquire(context.Background(), m.opts.OldWriterLock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Takeover(context.Background()); !errors.Is(err, ErrOldWriterActive) {
+		release()
+		t.Fatalf("Takeover with restarted legacy writer = %v, want ErrOldWriterActive", err)
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		release()
+		t.Fatalf("blocked takeover mutated target: %v", err)
+	}
+	release()
+	manifest, err := m.Takeover(context.Background())
+	if err != nil || manifest.Stage != StageNewActive {
+		t.Fatalf("Takeover after writer stopped = %+v, %v", manifest, err)
+	}
+	if _, err := os.Stat(filepath.Join(target, "config.toml")); err != nil {
+		t.Fatalf("target missing after takeover: %v", err)
+	}
+}
+
+func TestEmptyLegacyUsageCollectionsDoNotMarkModulesUsed(t *testing.T) {
+	source := t.TempDir()
+	files := map[string]string{
+		"team/roster.json":                                  "{\"schemaVersion\":1,\"agents\":[],\"groups\":[]}\n",
+		"bot-channels/connections.json":                     "[]\n",
+		"heartbeat-tasks.json":                              "{\"schemaVersion\":2,\"tasks\":[]}\n",
+		"projects/@hash/sessions-v4/s1/inbox/manifest.json": "{\"schemaVersion\":1,\"items\":[]}\n",
+	}
+	for rel, body := range files {
+		path := filepath.Join(source, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m, err := New(Options{SourceRoot: source, TargetRoot: filepath.Join(t.TempDir(), "new"), WorkDir: filepath.Join(t.TempDir(), "work")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := m.Plan()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.Usage.TeamRoster || plan.Usage.BotChannels || plan.Usage.HeartbeatTasks || plan.Usage.PendingApprovals {
+		t.Fatalf("empty legacy collections were reported as module usage: %+v", plan.Usage)
+	}
+	if plan.Usage.BrowserProfile || plan.Usage.Plugins {
+		t.Fatalf("unrelated usage flags set: %+v", plan.Usage)
 	}
 }

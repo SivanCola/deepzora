@@ -48,10 +48,10 @@ def main() -> int:
             "memory/facts.json": b"{\"facts\":[]}\n",
             "plugins/legacy/deepzora-plugin.json": b"{\"name\":\"legacy\"}",
             "plugin-packages.json": b"{\"plugins\":[]}",
-            "bot-channels/connections.json": b"[]\n",
-            "team/roster.json": b"{\"agents\":[{\"id\":\"a-1\"}]}\n",
+            "bot-channels/connections.json": b'[{"id":"bot-1","name":"Bot","provider":"telegram"}]\n',
+            "team/roster.json": b"{\"agents\":[{\"id\":\"a-1\"}],\"groups\":[]}\n",
             "team/secrets.enc": b"ENCRYPTED_TEAM_KEY_V1",
-            "heartbeat-tasks.json": b"{\"tasks\":[]}\n",
+            "heartbeat-tasks.json": b"{\"tasks\":[{\"id\":\"task-1\",\"enabled\":true}]}\n",
             "browser/profile/Default/Cookies": b"cookie-data",
         }
         for rel, body in files.items():

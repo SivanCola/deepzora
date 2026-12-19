@@ -229,10 +229,10 @@ def main() -> int:
             "desktop/session-ui-v1.sqlite": ("legacy-session-ui-sqlite", 0o600),
             "desktop-sessions-v5/by-id/desktop-legacy/manifest.json": (json.dumps({"id": "desktop-legacy"}) + "\n", 0o600),
             "archive/2026-12-20.jsonl": (json.dumps({"archive": True}) + "\n", 0o644),
-            "team/roster.json": (json.dumps({"schemaVersion": 1, "revision": 0, "agents": [], "groups": []}) + "\n", 0o644),
+            "team/roster.json": (json.dumps({"schemaVersion": 2, "revision": 1, "agents": [{"id": "a-0000000000000000", "name": "Legacy", "main": True}], "groups": []}) + "\n", 0o644),
             "team/secrets.enc": ("ENCRYPTED_TEAM_KEY_V1", 0o600),
-            "bot-channels/connections.json": ("[]\n", 0o600),
-            "heartbeat-tasks.json": (json.dumps({"tasks": []}) + "\n", 0o644),
+            "bot-channels/connections.json": (json.dumps([{"id": "bot-legacy", "name": "Legacy", "provider": "telegram", "chatId": "1", "senderId": "1", "secret": "fixture-secret"}]) + "\n", 0o600),
+            "heartbeat-tasks.json": (json.dumps({"schemaVersion": 2, "tasks": [{"id": "legacy-task", "title": "Legacy", "prompt": "fixture", "interval": "1h", "enabled": True}]}) + "\n", 0o644),
             "browser/profile/Default/Cookies": ("cookie-data", 0o644),
         }
         for rel, (body, mode) in synthetic_files.items():

@@ -16,9 +16,9 @@
         "missing": [],
         "skippedLocks": [
           "machine-id.key.lock",
-          "projects/@8e16c977896b214d656f700fbc9c6aecc739c2f0db4a7fa4daf82fe4ebfc3abd/sessions-v4/.520e3c0bc6fff9ada1e61cf7225bf62d.ownership.lock",
-          "projects/@8e16c977896b214d656f700fbc9c6aecc739c2f0db4a7fa4daf82fe4ebfc3abd/sessions-v4/520e3c0bc6fff9ada1e61cf7225bf62d/inbox/transaction.lock",
-          "projects/@8e16c977896b214d656f700fbc9c6aecc739c2f0db4a7fa4daf82fe4ebfc3abd/sessions-v4/520e3c0bc6fff9ada1e61cf7225bf62d/writer.lock",
+          "projects/@277110e4a11af8c2c5739e10b2e503ea20d316e6b68b6b7dc3f0c71a7ef15969/sessions-v4/.bd72c842920983e91ca86c7a442fc00e.ownership.lock",
+          "projects/@277110e4a11af8c2c5739e10b2e503ea20d316e6b68b6b7dc3f0c71a7ef15969/sessions-v4/bd72c842920983e91ca86c7a442fc00e/inbox/transaction.lock",
+          "projects/@277110e4a11af8c2c5739e10b2e503ea20d316e6b68b6b7dc3f0c71a7ef15969/sessions-v4/bd72c842920983e91ca86c7a442fc00e/writer.lock",
           "stats/.append.lock"
         ]
       },
@@ -37,20 +37,20 @@
           "storageRevision",
           "writerGeneration"
         ],
-        "legacyPublicId": "session_2850690445d397ae3fd1ead69ac62ef3",
-        "sessionDirName": "520e3c0bc6fff9ada1e61cf7225bf62d",
+        "legacyPublicId": "session_a0f5a99fdfed8e781eacf38ff3bd4446",
+        "sessionDirName": "bd72c842920983e91ca86c7a442fc00e",
         "sessions": [
           {
-            "created_at": "2026-12-19T17:51:07.823019Z",
-            "id": "session_2850690445d397ae3fd1ead69ac62ef3",
+            "created_at": "2026-12-19T18:21:20.465073Z",
+            "id": "session_a0f5a99fdfed8e781eacf38ff3bd4446",
             "scope": "project",
             "state": "idle",
             "turns": 2,
-            "updated_at": "2026-12-19T17:51:08.745448593Z"
+            "updated_at": "2026-12-19T18:21:21.41726734Z"
           }
         ],
         "stderr": "",
-        "stdout": "{\"schema_version\":1,\"command\":\"session.list\",\"sessions\":[{\"id\":\"session_2850690445d397ae3fd1ead69ac62ef3\",\"created_at\":\"2026-12-19T17:51:07.823019Z\",\"updated_at\":\"2026-12-19T17:51:08.745448593Z\",\"scope\":\"project\",\"turns\":2,\"state\":\"idle\"}]}"
+        "stdout": "{\"schema_version\":1,\"command\":\"session.list\",\"sessions\":[{\"id\":\"session_a0f5a99fdfed8e781eacf38ff3bd4446\",\"created_at\":\"2026-12-19T18:21:20.465073Z\",\"updated_at\":\"2026-12-19T18:21:21.41726734Z\",\"scope\":\"project\",\"turns\":2,\"state\":\"idle\"}]}"
       },
       "ok": true
     },
@@ -77,12 +77,12 @@
         "exit": 0,
         "sessions": [
           {
-            "created_at": "2026-12-19T17:51:07.823019Z",
-            "id": "session_2850690445d397ae3fd1ead69ac62ef3",
+            "created_at": "2026-12-19T18:21:20.465073Z",
+            "id": "session_a0f5a99fdfed8e781eacf38ff3bd4446",
             "scope": "project",
             "state": "idle",
             "turns": 2,
-            "updated_at": "2026-12-19T17:51:08.431296699Z"
+            "updated_at": "2026-12-19T18:21:21.096187204Z"
           }
         ],
         "stderr": ""
@@ -92,11 +92,11 @@
     "legacy_cli_wrote_v016_layout": {
       "detail": {
         "eventFiles": [
-          "projects/@8e16c977896b214d656f700fbc9c6aecc739c2f0db4a7fa4daf82fe4ebfc3abd/sessions-v4/520e3c0bc6fff9ada1e61cf7225bf62d/events.frames"
+          "projects/@277110e4a11af8c2c5739e10b2e503ea20d316e6b68b6b7dc3f0c71a7ef15969/sessions-v4/bd72c842920983e91ca86c7a442fc00e/events.frames"
         ],
         "hasTopLevelSessionsV4": false,
         "sessionManifests": [
-          "projects/@8e16c977896b214d656f700fbc9c6aecc739c2f0db4a7fa4daf82fe4ebfc3abd/sessions-v4/520e3c0bc6fff9ada1e61cf7225bf62d/manifest.json"
+          "projects/@277110e4a11af8c2c5739e10b2e503ea20d316e6b68b6b7dc3f0c71a7ef15969/sessions-v4/bd72c842920983e91ca86c7a442fc00e/manifest.json"
         ],
         "statsFiles": [
           "stats/2026-12-20.jsonl"
@@ -111,7 +111,7 @@
           "desktop-sessions-v5/by-id/desktop-legacy/manifest.json": "sessions",
           "desktop/session-ui-v1.sqlite": "sessions",
           "desktop/workspace-state-v1.json": "sessions",
-          "projects/@8e16c977896b214d656f700fbc9c6aecc739c2f0db4a7fa4daf82fe4ebfc3abd/sessions-v4/520e3c0bc6fff9ada1e61cf7225bf62d/events.frames": "sessions",
+          "projects/@277110e4a11af8c2c5739e10b2e503ea20d316e6b68b6b7dc3f0c71a7ef15969/sessions-v4/bd72c842920983e91ca86c7a442fc00e/events.frames": "sessions",
           "stats/2026-12-20.jsonl": "stats"
         },
         "expectedKinds": {
@@ -119,7 +119,7 @@
           "desktop-sessions-v5/by-id/desktop-legacy/manifest.json": "sessions",
           "desktop/session-ui-v1.sqlite": "sessions",
           "desktop/workspace-state-v1.json": "sessions",
-          "projects/@8e16c977896b214d656f700fbc9c6aecc739c2f0db4a7fa4daf82fe4ebfc3abd/sessions-v4/520e3c0bc6fff9ada1e61cf7225bf62d/events.frames": "sessions",
+          "projects/@277110e4a11af8c2c5739e10b2e503ea20d316e6b68b6b7dc3f0c71a7ef15969/sessions-v4/bd72c842920983e91ca86c7a442fc00e/events.frames": "sessions",
           "stats/2026-12-20.jsonl": "stats"
         },
         "usage": {
@@ -135,9 +135,9 @@
       "detail": {
         "exit": 0,
         "rollback": {
-          "completedAt": "2026-12-19T17:51:09Z",
-          "legacyCompatibleCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-legacy-p_ggj1sg/migration-work/rollback/legacy-compatible",
-          "newVersionBackup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-legacy-p_ggj1sg/migration-work/rollback/new-version"
+          "completedAt": "2026-12-19T18:21:22Z",
+          "legacyCompatibleCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-legacy-eza3jbkb/migration-work/rollback/legacy-compatible",
+          "newVersionBackup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-legacy-eza3jbkb/migration-work/rollback/new-version"
         },
         "stage": "rolled_back"
       },
@@ -161,15 +161,15 @@
       "ok": true
     }
   },
-  "legacyBinary": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-legacy-p_ggj1sg/deepzora-v0.0.16",
+  "legacyBinary": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-legacy-eza3jbkb/deepzora-v0.0.16",
   "legacyCommit": "6255cb938201a430a8de36fe23229ab8b444f220",
   "legacyLayout": {
     "eventFiles": [
-      "projects/@8e16c977896b214d656f700fbc9c6aecc739c2f0db4a7fa4daf82fe4ebfc3abd/sessions-v4/520e3c0bc6fff9ada1e61cf7225bf62d/events.frames"
+      "projects/@277110e4a11af8c2c5739e10b2e503ea20d316e6b68b6b7dc3f0c71a7ef15969/sessions-v4/bd72c842920983e91ca86c7a442fc00e/events.frames"
     ],
     "hasTopLevelSessionsV4": false,
     "sessionManifests": [
-      "projects/@8e16c977896b214d656f700fbc9c6aecc739c2f0db4a7fa4daf82fe4ebfc3abd/sessions-v4/520e3c0bc6fff9ada1e61cf7225bf62d/manifest.json"
+      "projects/@277110e4a11af8c2c5739e10b2e503ea20d316e6b68b6b7dc3f0c71a7ef15969/sessions-v4/bd72c842920983e91ca86c7a442fc00e/manifest.json"
     ],
     "statsFiles": [
       "stats/2026-12-20.jsonl"
@@ -198,7 +198,7 @@
       "userHasMarker": true
     }
   ],
-  "sourceDigest": "303f08ffcc2450e25039dd1826a4452fea9d7fa8eb57f089362ee2c02ac9b808",
+  "sourceDigest": "15529d3d8ccda7758ea9a4656da3d86f8b87d942baad7888656fce55f5690cae",
   "sourceFileCount": 28,
   "syntheticFiles": [
     "archive/2026-12-20.jsonl",
