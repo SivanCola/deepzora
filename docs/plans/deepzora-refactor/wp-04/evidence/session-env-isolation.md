@@ -1511,6 +1511,19 @@ go test ./internal/control -run 'TestPDF|TestRunShell' -count=1
 # sandbox full suite: known local mavis-trash OSStatus -5000/-2700 failure in TestSeatbeltCoversSubmoduleGitDirsByPattern
 ```
 
+## 后续修复：技能监听辅助进程环境不预读宿主 os.Environ
+
+`skillwatch.helperProcessEnv` 此前始终先读取 `os.Environ()`，即使调用方注入了实例 `Options.ProcessEnv`。现改为条件分支：注入环境非 nil 时直接复制实例环境并追加 `DEEPZORA_SKILL_WATCH_HELPER=1`，legacy 路径保持宿主环境回退。
+
+```sh
+go test ./internal/skill/skillwatch -count=1
+# ok github.com/SivanCola/deepzora/internal/skill/skillwatch 7.533s
+go test ./internal/skill -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 5.403s
+go test ./internal/boot -run 'TestInstance' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 1.103s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

@@ -76,9 +76,11 @@ func helperStarter(opts Options) func(ctx context.Context) (helperProcess, error
 }
 
 func helperProcessEnv(processEnv func() []string) []string {
-	base := os.Environ()
+	var base []string
 	if processEnv != nil {
 		base = append([]string(nil), processEnv()...)
+	} else {
+		base = os.Environ()
 	}
 	return append(base, watchHelperEnv+"=1")
 }

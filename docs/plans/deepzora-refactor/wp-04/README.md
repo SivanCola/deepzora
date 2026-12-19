@@ -687,6 +687,11 @@
 - 修正 bash 登录 shell PATH 探针、PDF 文本提取、PowerShell/sandbox 探针、darwin/linux 通知与 `gitcmd.envFromContext` 中“先赋值 `secrets.ProcessEnv()` 再被实例策略覆盖”的模式；有实例 `processEnv`/策略/`RuntimeOptions.ProcessEnv` 时不再调用全局打包函数，legacy nil 路径保留原全局回退。
 - 验证：`go test ./internal/tool/builtin ./internal/notify ./internal/gitcmd -count=1` 通过（15.209s / 0.598s / 31.812s）；`go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestWindowsWSLClassificationUsesInjectedEnvironment|TestShellLookPathUsesInjectedPath' -count=1` 通过（0.102s）；`go test ./internal/control -run 'TestPDF|TestRunShell' -count=1` 通过（1.369s）；`sandbox` 全量仅既有 `TestSeatbeltCoversSubmoduleGitDirsByPattern` 本机 `mavis-trash` OSStatus -5000/-2700 环境失败。
 
+## 已完成：技能监听辅助进程环境不预读宿主 os.Environ（2026-12-19）
+
+- `skillwatch.helperProcessEnv` 在注入 `processEnv` 时直接复制实例环境并追加 helper 标记，不再先调用 `os.Environ()` 再覆盖；legacy nil 保持宿主环境回退。
+- 验证：`go test ./internal/skill/skillwatch -count=1` 通过（7.533s）；`go test ./internal/skill -count=1` 通过（5.403s）；`go test ./internal/boot -run 'TestInstance' -count=1` 通过（1.103s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
