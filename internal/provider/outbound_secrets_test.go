@@ -1,13 +1,56 @@
 package provider
 
 import (
-	"github.com/SivanCola/deepzora/internal/attachment"
-	"github.com/SivanCola/deepzora/internal/secrets"
+	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
+
+func TestMaskOutboundContextUsesInstanceSecretPolicy(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "instance-a", "bot-channels")
+	dirB := filepath.Join(root, "instance-b", "bot-channels")
+	for _, p := range []string{dirA, dirB} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	keyB := "bot-channels:" + dirB
+	valueA := secrets.Labeled{Label: "A_KEY", Value: "provider-a-private-value-0001"}
+	valueB := secrets.Labeled{Label: "B_KEY", Value: "provider-b-private-value-0002"}
+	t.Cleanup(func() {
+		secrets.UnwatchValues(keyA)
+		secrets.UnwatchValues(keyB)
+		secrets.ForgetValues([]secrets.Labeled{valueA, valueB})
+	})
+	secrets.WatchValuesChecked(keyA, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueA}, nil })
+	secrets.WatchValuesChecked(keyB, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueB}, nil })
+	policyA := secrets.NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	policyB := secrets.NewPolicy(false, false, nil)
+	policyB.AddHostSecretPaths(dirB)
+	req := Request{Messages: []Message{{Role: RoleUser, Content: valueA.Value + " " + valueB.Value}}}
+	maskedA := MaskOutboundContext(secrets.WithPolicy(context.Background(), policyA), req, SignedProjection{})
+	if strings.Contains(maskedA.Messages[0].Content, valueA.Value) || !strings.Contains(maskedA.Messages[0].Content, valueB.Value) {
+		t.Fatalf("policy A outbound masking = %q", maskedA.Messages[0].Content)
+	}
+	maskedB := MaskOutboundContext(secrets.WithPolicy(context.Background(), policyB), req, SignedProjection{})
+	if strings.Contains(maskedB.Messages[0].Content, valueB.Value) || !strings.Contains(maskedB.Messages[0].Content, valueA.Value) {
+		t.Fatalf("policy B outbound masking = %q", maskedB.Messages[0].Content)
+	}
+	global := MaskOutbound(req, SignedProjection{})
+	if strings.Contains(global.Messages[0].Content, valueA.Value) || strings.Contains(global.Messages[0].Content, valueB.Value) {
+		t.Fatalf("legacy outbound masking = %q", global.Messages[0].Content)
+	}
+}
 
 func TestImageLocatorsMaskSecretsWithoutMutatingHistoryOrBinaryPayload(t *testing.T) {
 	value := "image-private-credential"

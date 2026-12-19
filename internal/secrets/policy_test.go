@@ -70,6 +70,51 @@ func TestBoundaryErrorForInstancePolicyIgnoresOtherSources(t *testing.T) {
 	}
 }
 
+func TestMaskerForPolicyScopesSourceValues(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "instance-a", "bot-channels")
+	dirB := filepath.Join(root, "instance-b", "team")
+	for _, p := range []string{dirA, dirB} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	keyB := "team:" + dirB
+	valueA := Labeled{Label: "A_KEY", Value: "policy-a-private-value-0001"}
+	valueB := Labeled{Label: "B_KEY", Value: "policy-b-private-value-0002"}
+	t.Cleanup(func() {
+		UnwatchValues(keyA)
+		UnwatchValues(keyB)
+		ForgetValues([]Labeled{valueA, valueB})
+	})
+	WatchValuesChecked(keyA, func() ([]Labeled, error) { return []Labeled{valueA}, nil })
+	WatchValuesChecked(keyB, func() ([]Labeled, error) { return []Labeled{valueB}, nil })
+	policyA := NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	policyB := NewPolicy(false, false, nil)
+	policyB.AddHostSecretPaths(dirB)
+
+	maskA := MaskerFor(policyA)
+	if maskA == nil || maskA.String(valueA.Value) == valueA.Value {
+		t.Fatal("policy A did not mask its own source value")
+	}
+	if maskA.String(valueB.Value) != valueB.Value {
+		t.Fatal("policy A masked another instance's source value")
+	}
+	maskB := MaskerFor(policyB)
+	if maskB == nil || maskB.String(valueB.Value) == valueB.Value {
+		t.Fatal("policy B did not mask its own source value")
+	}
+	if maskB.String(valueA.Value) != valueA.Value {
+		t.Fatal("policy B masked another instance's source value")
+	}
+	global := Masker()
+	if global == nil || global.String(valueA.Value) == valueA.Value || global.String(valueB.Value) == valueB.Value {
+		t.Fatal("legacy process-wide masker lost a registered value")
+	}
+}
+
 func TestInstancePolicyHostSecretPathsAreScoped(t *testing.T) {
 	home := t.TempDir()
 	bot := filepath.Join(home, "instance-a", "bot-channels")

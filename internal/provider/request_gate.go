@@ -37,8 +37,9 @@ func requestModelRef(p Provider) string {
 // StreamForModel admits and observes each actual request, including stream
 // errors, before a caller can retry. It never changes the wire request.
 func StreamForModel(ctx context.Context, p Provider, req Request, ref string) (<-chan Chunk, error) {
-	_ = secrets.Masker()
-	if err := secrets.BoundaryErrorFor(secrets.PolicyFromContext(ctx)); err != nil {
+	policy := secrets.PolicyFromContext(ctx)
+	_ = secrets.MaskerFor(policy)
+	if err := secrets.BoundaryErrorFor(policy); err != nil {
 		return nil, err
 	}
 	gate, _ := ctx.Value(requestGateKey{}).(RequestGate)

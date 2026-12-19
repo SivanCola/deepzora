@@ -9,7 +9,12 @@ import (
 // Raw JSON is projected at scalar-token boundaries; binary payloads remain
 // opaque. Host schemas must not turn a numeric usage counter into a string.
 func Project[T any](value T) T {
-	mask := Masker()
+	return ProjectWithMask(value, Masker())
+}
+
+// ProjectWithMask applies one explicit snapshot, so callers using an
+// instance-scoped MaskerFor never fall back to the process-wide mask.
+func ProjectWithMask[T any](value T, mask *Mask) T {
 	if mask == nil {
 		return value
 	}

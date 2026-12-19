@@ -25,8 +25,9 @@ func CheckSecretSignedReplay(req Request) error {
 // CheckSecretSignedReplayContext checks the secret boundary for the instance
 // policy carried by ctx before rejecting an invalidated signed replay.
 func CheckSecretSignedReplayContext(ctx context.Context, req Request) error {
-	_ = secrets.Masker()
-	if err := secrets.BoundaryErrorFor(secrets.PolicyFromContext(ctx)); err != nil {
+	policy := secrets.PolicyFromContext(ctx)
+	_ = secrets.MaskerFor(policy)
+	if err := secrets.BoundaryErrorFor(policy); err != nil {
 		return err
 	}
 	for _, message := range req.Messages {
@@ -38,7 +39,17 @@ func CheckSecretSignedReplayContext(ctx context.Context, req Request) error {
 }
 
 func MaskOutbound(req Request, keep SignedProjection) Request {
-	m := secrets.Masker()
+	return MaskOutboundWithPolicy(req, keep, nil)
+}
+
+// MaskOutboundContext uses the instance secret policy carried by ctx, so a
+// sibling engine's secrets never leak into this instance's outbound mask.
+func MaskOutboundContext(ctx context.Context, req Request, keep SignedProjection) Request {
+	return MaskOutboundWithPolicy(req, keep, secrets.PolicyFromContext(ctx))
+}
+
+func MaskOutboundWithPolicy(req Request, keep SignedProjection, policy *secrets.Policy) Request {
+	m := secrets.MaskerFor(policy)
 	if m == nil {
 		return req
 	}
@@ -122,7 +133,7 @@ func maskOutboundMessages(m *secrets.Mask, messages []Message, keep SignedProjec
 			}
 		}
 		if len(msg.ServerSearch) > 0 {
-			msg.ServerSearch = secrets.Project(msg.ServerSearch)
+			msg.ServerSearch = secrets.ProjectWithMask(msg.ServerSearch, m)
 		}
 	}
 	return out

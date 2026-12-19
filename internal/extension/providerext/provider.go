@@ -98,7 +98,7 @@ func (p *Provider) ReasoningCapability() provider.ReasoningCapability {
 }
 
 func (p *Provider) Stream(ctx context.Context, request provider.Request) (<-chan provider.Chunk, error) {
-	request = provider.MaskOutbound(request, provider.SignedProjection{})
+	request = provider.MaskOutboundContext(ctx, request, provider.SignedProjection{})
 	if err := provider.CheckSecretSignedReplayContext(ctx, request); err != nil {
 		return nil, err
 	}

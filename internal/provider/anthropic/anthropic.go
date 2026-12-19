@@ -299,7 +299,7 @@ func (c *client) Stream(ctx context.Context, req provider.Request) (<-chan provi
 	if err := provider.CheckSecretSignedReplayContext(ctx, req); err != nil {
 		return nil, err
 	}
-	req = provider.MaskOutbound(req, provider.SignedProjection{Reasoning: !c.deepseek && c.replaysReceivedThinking()})
+	req = provider.MaskOutboundContext(ctx, req, provider.SignedProjection{Reasoning: !c.deepseek && c.replaysReceivedThinking()})
 	if err := provider.CheckSecretSignedReplayContext(ctx, req); err != nil {
 		return nil, err
 	}

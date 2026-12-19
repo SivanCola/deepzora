@@ -22,11 +22,13 @@ type Labeled struct{ Label, Value string }
 
 var registered struct {
 	sync.Mutex
-	held     map[Labeled]struct{}
-	sources  map[string]*valueSource
-	snapshot *Mask
-	epoch    uint64
-	scan     uint64
+	held            map[Labeled]struct{}
+	owners          map[Labeled]map[string]struct{}
+	sources         map[string]*valueSource
+	snapshot        *Mask
+	policySnapshots map[*Policy]*Mask
+	epoch           uint64
+	scan            uint64
 }
 
 // WatchValues adds a source read on every Masker call, so masking follows the
@@ -39,17 +41,38 @@ func WatchValues(key string, src func() []Labeled) {
 }
 
 func hold(l Labeled) {
+	holdOwned(l, "")
+}
+
+// holdOwned keeps the source key that produced a value so instance policies can
+// mask only their own stores. RememberValues uses an empty owner, which stays
+// process-global for compatibility.
+func holdOwned(l Labeled, owner string) {
 	if len(l.Value) < minValue || l.Label == "" {
 		return
 	}
 	if registered.held == nil {
 		registered.held = map[Labeled]struct{}{}
 	}
-	if _, exists := registered.held[l]; exists {
-		return
+	if registered.owners == nil {
+		registered.owners = map[Labeled]map[string]struct{}{}
 	}
-	registered.held[l] = struct{}{}
-	registered.snapshot = nil
+	changed := false
+	if _, exists := registered.held[l]; !exists {
+		registered.held[l] = struct{}{}
+		changed = true
+	}
+	if registered.owners[l] == nil {
+		registered.owners[l] = map[string]struct{}{}
+	}
+	if _, exists := registered.owners[l][owner]; !exists {
+		registered.owners[l][owner] = struct{}{}
+		changed = true
+	}
+	if changed {
+		registered.snapshot = nil
+		registered.policySnapshots = nil
+	}
 }
 
 // RememberValues seals newly accepted host credentials before they are written
@@ -80,32 +103,70 @@ type spelled struct {
 // nil when nothing is registered.
 func Masker() *Mask {
 	for {
-		mask, retry := readMask()
+		mask, retry := readMaskForPolicy(nil)
 		if !retry {
 			return mask
 		}
 	}
 }
 
-func readMask() (*Mask, bool) {
+// MaskerFor reads sources owned by policy and snapshots only values owned by
+// that instance plus process-global RememberValues compatibility entries. A nil
+// policy keeps the legacy process-wide snapshot.
+func MaskerFor(policy *Policy) *Mask {
+	if policy == nil {
+		return Masker()
+	}
+	for {
+		mask, retry := readMaskForPolicy(policy)
+		if !retry {
+			return mask
+		}
+	}
+}
+
+func sourceKeyPath(key string) (string, bool) {
+	_, path, ok := strings.Cut(key, ":")
+	return path, ok && path != ""
+}
+
+func readMaskForPolicy(policy *Policy) (*Mask, bool) {
 	type result struct {
+		key    string
 		source *valueSource
 		failed bool
+	}
+	type freshValue struct {
+		key string
+		l   Labeled
 	}
 	registered.Lock()
 	registered.scan++
 	scan := registered.scan
 	epoch := registered.epoch
 	reads := make([]result, 0, len(registered.sources))
-	for _, src := range registered.sources {
-		reads = append(reads, result{source: src})
+	keys := make([]string, 0, len(registered.sources))
+	for key := range registered.sources {
+		if policy != nil {
+			path, ok := sourceKeyPath(key)
+			if !ok || !policy.HostSecretTree(path) {
+				continue
+			}
+		}
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	for _, key := range keys {
+		reads = append(reads, result{key: key, source: registered.sources[key]})
 	}
 	registered.Unlock()
-	var fresh []Labeled
+	var fresh []freshValue
 	for i, r := range reads {
 		values, err := r.source.read()
 		reads[i].failed = err != nil
-		fresh = append(fresh, values...)
+		for _, l := range values {
+			fresh = append(fresh, freshValue{key: r.key, l: l})
+		}
 	}
 	registered.Lock()
 	defer registered.Unlock()
@@ -120,22 +181,61 @@ func readMask() (*Mask, bool) {
 			r.source.failed = false
 		}
 	}
-	for _, l := range fresh {
-		hold(l)
+	for _, f := range fresh {
+		holdOwned(f.l, f.key)
 	}
-	if len(registered.held) == 0 {
-		return nil, false
-	}
-	if registered.snapshot != nil {
+	if policy == nil {
+		if len(registered.held) == 0 {
+			return nil, false
+		}
+		if registered.snapshot != nil {
+			return registered.snapshot, false
+		}
+		registered.snapshot = buildMaskLocked(nil)
 		return registered.snapshot, false
 	}
+	if registered.policySnapshots != nil {
+		if m, ok := registered.policySnapshots[policy]; ok {
+			return m, false
+		}
+	}
+	include := func(l Labeled) bool {
+		owners := registered.owners[l]
+		if _, ok := owners[""]; ok {
+			return true
+		}
+		for owner := range owners {
+			if path, ok := sourceKeyPath(owner); ok && policy.HostSecretTree(path) {
+				return true
+			}
+		}
+		return false
+	}
+	m := buildMaskLocked(include)
+	if m == nil {
+		return nil, false
+	}
+	if registered.policySnapshots == nil {
+		registered.policySnapshots = map[*Policy]*Mask{}
+	}
+	registered.policySnapshots[policy] = m
+	return m, false
+}
+
+func buildMaskLocked(include func(Labeled) bool) *Mask {
 	byValue := map[string][]string{}
 	labels := map[string]bool{}
 	for l := range registered.held {
+		if include != nil && !include(l) {
+			continue
+		}
 		labels[l.Label] = true
 		if !slices.Contains(byValue[l.Value], l.Label) {
 			byValue[l.Value] = append(byValue[l.Value], l.Label)
 		}
+	}
+	if len(byValue) == 0 {
+		return nil
 	}
 	values := make([]string, 0, len(byValue))
 	for v := range byValue {
@@ -152,8 +252,7 @@ func readMask() (*Mask, bool) {
 		names := slices.Sorted(slices.Values(byValue[v]))
 		m.values = append(m.values, spelled{mark: Mark(strings.Join(names, ",")), labels: names, forms: forms(v), short: len(v) < shortValue})
 	}
-	registered.snapshot = m
-	return m, false
+	return m
 }
 
 // String replaces every registered value in s with [secret:LABEL]: the value

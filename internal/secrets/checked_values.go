@@ -71,7 +71,9 @@ func ForgetValues(values []Labeled) {
 	defer registered.Unlock()
 	for _, value := range values {
 		delete(registered.held, value)
+		delete(registered.owners, value)
 	}
 	registered.snapshot = nil
+	registered.policySnapshots = nil
 	registered.epoch++
 }
