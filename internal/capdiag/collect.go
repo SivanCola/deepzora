@@ -74,7 +74,8 @@ func Collect(opts Options) Report {
 	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" || strings.TrimSpace(opts.HomeDir) != "" {
 		instructionUserDir = deepzoraHome
 	}
-	instr, instructionIssues := collectInstructions(root, home, instructionUserDir, disp)
+	skipUserHome := strings.TrimSpace(opts.DeepzoraHomeDir) != "" || strings.TrimSpace(opts.HomeDir) != ""
+	instr, instructionIssues := collectInstructions(root, home, instructionUserDir, skipUserHome, disp)
 	skillsR, skillIssues, skillStore := collectSkills(root, home, deepzoraHome, strings.TrimSpace(opts.DeepzoraHomeDir) != "", cfg, disp)
 	commandHome := ""
 	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" {
@@ -159,11 +160,15 @@ func buildSummary(r Report) Summary {
 	return s
 }
 
-func collectInstructions(root, home, userDir string, disp func(string) string) (InstructionsReport, []Issue) {
+func collectInstructions(root, home, userDir string, skipUserHome bool, disp func(string) string) (InstructionsReport, []Issue) {
 	if userDir == "" && home != "" {
 		userDir = filepath.Join(home, ".deepzora")
 	}
-	set := memory.Load(memory.Options{CWD: root, UserDir: userDir})
+	memoryOpts := memory.Options{CWD: root, UserDir: userDir, SkipUserHomeConventions: skipUserHome}
+	if skipUserHome {
+		memoryOpts.LookupEnv = func(string) string { return "" }
+	}
+	set := memory.Load(memoryOpts)
 	out := InstructionsReport{Docs: []InstructionDoc{}}
 	if set == nil {
 		return out, nil

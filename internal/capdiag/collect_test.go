@@ -506,6 +506,33 @@ func TestCollectExplicitDeepzoraHomeScopesConventionSkills(t *testing.T) {
 	}
 }
 
+func TestCollectExplicitHomeRejectsTildeInstructionImports(t *testing.T) {
+	hostHome := t.TempDir()
+	t.Setenv("HOME", hostHome)
+	write(t, filepath.Join(hostHome, "secret.md"), "# host secret\n")
+	root := t.TempDir()
+	write(t, filepath.Join(root, "AGENTS.md"), "# Agents\n@~/secret.md\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            root,
+		HomeDir:         hostHome,
+		DeepzoraHomeDir: hostHome,
+	})
+	foundImportIssue := false
+	for _, issue := range report.Issues {
+		if issue.Code == "instruction.import_outside_source" {
+			foundImportIssue = true
+		}
+	}
+	if !foundImportIssue {
+		t.Fatalf("explicit-home diagnostics did not reject @~/ import: %+v", report.Issues)
+	}
+	for _, doc := range report.Instructions.Docs {
+		if strings.Contains(doc.Path, "secret.md") {
+			t.Fatalf("explicit-home diagnostics imported host tilde doc: %+v", doc)
+		}
+	}
+}
+
 func write(t *testing.T, path, body string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

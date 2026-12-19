@@ -698,6 +698,12 @@
 - 新增 `TestCollectExplicitDeepzoraHomeScopesConventionSkills`，验证宿主 `~/.claude/skills` 哨兵技能不进入显式 home 报告、显式 home `skills/` 中的技能被报告。
 - 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopes|TestCollectExplicitHomeScopes|TestCollect' -count=1` 通过（0.656s）；`go test ./internal/skill -run 'TestSkipUserHomeConventions|TestDiagnostic' -count=1` 通过（0.455s）；`go test ./internal/capdiag ./internal/skill -count=1` 通过（0.807s / 2.802s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.814s）。
 
+## 已完成：显式 home 指令导入拒绝宿主 `~` 展开（2026-12-19）
+
+- `capdiag.collectInstructions` 在显式 `DeepzoraHomeDir`/`HomeDir` 时向 `memory.Load` 传入 `SkipUserHomeConventions: true` 与空 `LookupEnv`，工作区指令中的 `@~/...` 不再按宿主 OS home 展开，也不读取进程 `DEEPZORA_EXPERIMENT_NO_MEMORY` 开关；默认 CLI 诊断保持旧行为。
+- 新增 `TestCollectExplicitHomeRejectsTildeInstructionImports`，验证显式 home 诊断返回 `instruction.import_outside_source` 且未导入宿主 `secret.md`。
+- 验证：`go test ./internal/capdiag -run 'TestCollectExplicitHomeRejectsTildeInstructionImports|TestCollectExplicit|TestCollect' -count=1` 通过（0.695s）；`go test ./internal/capdiag -count=1` 通过（0.429s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.838s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

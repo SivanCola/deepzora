@@ -1539,6 +1539,19 @@ go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
 # ok github.com/SivanCola/deepzora/desktop 0.814s
 ```
 
+## 后续修复：显式 home 指令导入拒绝宿主 `~` 展开
+
+`capdiag.collectInstructions` 先前以 `memory.Options{CWD, UserDir}` 加载指令，未启用 `SkipUserHomeConventions`，显式 home 诊断中工作区的 `@~/secret.md` 会按宿主 OS home 展开，且 `memory.Load` 会读取进程实验开关。现在显式 `DeepzoraHomeDir`/`HomeDir` 分支启用跳过宿主约定与空 `LookupEnv`。新增 `TestCollectExplicitHomeRejectsTildeInstructionImports` 验证返回 `instruction.import_outside_source` 且不导入宿主文档。
+
+```sh
+go test ./internal/capdiag -run 'TestCollectExplicitHomeRejectsTildeInstructionImports|TestCollectExplicit|TestCollect' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.695s
+go test ./internal/capdiag -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.429s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 0.838s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
