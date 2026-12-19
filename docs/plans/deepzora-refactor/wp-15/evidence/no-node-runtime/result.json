@@ -10,9 +10,9 @@
   },
   "passed": true,
   "data": {
-    "binarySha256": "f1a2292b38abf316338929349b2c5c001667f51b7175a4006953666628999393",
-    "wasmSha256": "e29bbd6e2a61bfe19cb9e243620f25f9de361c9be0bc87c0ff9fa078759dd4e4",
-    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-iv0t8dkj/empty-bin",
+    "binarySha256": "3a12b8c1737c205be00af4d1507a3894b07303b7b2cf7c5cd7852833d55fe475",
+    "wasmSha256": "82033c9b55f7f08465185b62fbe41c1096e62a2b85c924a75ff088310f63e879",
+    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-lna0a4bz/empty-bin",
     "nodeOnServicePath": false,
     "electronOnServicePath": false,
     "connected": true,
@@ -24,10 +24,9 @@
     "consoleWarnings": [
       "warning: No available adapters.",
       "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-      "warning: [.WebGL-0x104004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "warning: [.WebGL-0x104004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "warning: [.WebGL-0x104004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "warning: [.WebGL-0x104004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     ],
     "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-15/evidence/no-node-runtime/connected.png",
     "browserError": "",

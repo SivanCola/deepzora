@@ -314,6 +314,9 @@ pub struct UiState {
     pub history_has_older: bool,
     pub history_loading: bool,
     pub history_request_id: u64,
+    pub session_select_request_id: u64,
+    pub session_select_target: String,
+    pub runtime_target_request_id: u64,
     pub workspace_changes_request_id: u64,
     pub change_detail_request_id: u64,
     pub change_detail_path: String,
@@ -368,6 +371,9 @@ impl Default for UiState {
             history_has_older: false,
             history_loading: false,
             history_request_id: 0,
+            session_select_request_id: 0,
+            session_select_target: String::new(),
+            runtime_target_request_id: 0,
             workspace_changes_request_id: 0,
             change_detail_request_id: 0,
             change_detail_path: String::new(),
@@ -408,6 +414,34 @@ impl Default for UiState {
 }
 
 impl UiState {
+    pub fn select_workbench_session(&mut self, target: &str, tx: &mut Tx) {
+        if let Some(current) = self.workbench.active_session().map(str::to_string) {
+            self.workbench.set_draft(&current, &self.composer.text);
+        }
+        self.workbench.select_session(target);
+        self.composer.text = self.workbench.draft(target).to_string();
+        #[cfg(target_arch = "wasm32")]
+        if !matches!(self.service, ServiceConnection::Local) {
+            self.history_has_older = false;
+            self.history_start_turn = 0;
+            self.history_loading = false;
+            self.active_tab_id.clear();
+            web_bridge::clear_active_tab();
+            let request_id = web_bridge::select_session(target);
+            if request_id == 0 {
+                self.status = "Session history not requested: Web service target unavailable".into();
+                return;
+            }
+            self.session_select_request_id = request_id;
+            self.session_select_target = target.to_string();
+            self.status = "Loading session history".into();
+            tx.scroll_to_bottom("messages");
+            return;
+        }
+        self.status = format!("Session {target}");
+        tx.scroll_to_bottom("messages");
+    }
+
     pub fn run_terminal_command(&mut self, tx: &mut Tx) {
         #[cfg(not(target_arch = "wasm32"))]
         let _ = tx;
@@ -1435,13 +1469,7 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
                 .fill(if active { t.control_off } else { t.card })
                 .child(text(display).font(type_::LABEL).color(t.text))
                 .on_press(move |s: &mut UiState, tx: &mut Tx| {
-                    if let Some(current) = s.workbench.active_session().map(str::to_string) {
-                        s.workbench.set_draft(&current, &s.composer.text);
-                    }
-                    s.workbench.select_session(&target);
-                    s.composer.text = s.workbench.draft(&target).to_string();
-                    s.status = format!("Session {target}");
-                    tx.scroll_to_bottom("messages");
+                    s.select_workbench_session(&target, tx);
                 }),
         );
     }

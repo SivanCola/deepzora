@@ -771,6 +771,118 @@ def main() -> int:
                 and "SEEDED_PROMPT older two" not in initial_history_text
                 and "SEEDED_PROMPT older two" not in body
             )
+            initial_session_id = ""
+            if history_requests and isinstance(history_requests[0].get("args"), list) and history_requests[0]["args"]:
+                first_ref = history_requests[0]["args"][0]
+                if isinstance(first_ref, dict):
+                    initial_session_id = str(first_ref.get("sessionId", ""))
+            session_button_box = None
+            for candidate in page.get_by_role("button").all():
+                label = (candidate.get_attribute("aria-label") or candidate.inner_text() or "").strip()
+                if "Session 1" in label or "SEEDED_PROMPT" in label:
+                    box = candidate.bounding_box()
+                    if box:
+                        session_button_box = box
+                        break
+            session_clicked = False
+            history_ids_before: set[object] = set()
+            runtime_ids_before: set[object] = set()
+            if session_button_box:
+                sent_before = parse_frames([entry for entry in ws_frames if entry.get("direction") == "sent"])
+                history_ids_before = {
+                    frame.get("id")
+                    for frame in sent_before
+                    if isinstance(frame, dict) and frame.get("method") == "ReadSessionHistory"
+                }
+                runtime_ids_before = {
+                    frame.get("id")
+                    for frame in sent_before
+                    if isinstance(frame, dict) and frame.get("method") == "GetRuntimeStateSnapshot"
+                }
+                page.mouse.click(
+                    session_button_box["x"] + session_button_box["width"] / 2,
+                    session_button_box["y"] + session_button_box["height"] / 2,
+                )
+                session_clicked = True
+            new_history_requests: list[dict] = []
+            new_history_replies: list[dict] = []
+            new_runtime_requests: list[dict] = []
+            new_runtime_replies: list[dict] = []
+            if session_clicked:
+                for _ in range(120):
+                    page.wait_for_timeout(100)
+                    sent_now = parse_frames([entry for entry in ws_frames if entry.get("direction") == "sent"])
+                    recv_now = parse_frames([entry for entry in ws_frames if entry.get("direction") == "received"])
+                    new_history_requests = [
+                        frame
+                        for frame in sent_now
+                        if isinstance(frame, dict)
+                        and frame.get("method") == "ReadSessionHistory"
+                        and frame.get("id") not in history_ids_before
+                    ]
+                    history_ids = {frame.get("id") for frame in new_history_requests}
+                    new_runtime_requests = [
+                        frame
+                        for frame in sent_now
+                        if isinstance(frame, dict)
+                        and frame.get("method") == "GetRuntimeStateSnapshot"
+                        and frame.get("id") not in runtime_ids_before
+                    ]
+                    runtime_ids = {frame.get("id") for frame in new_runtime_requests}
+                    new_history_replies = [
+                        frame
+                        for frame in recv_now
+                        if isinstance(frame, dict)
+                        and frame.get("id") in history_ids
+                        and isinstance(frame.get("value"), dict)
+                    ]
+                    new_runtime_replies = [
+                        frame
+                        for frame in recv_now
+                        if isinstance(frame, dict)
+                        and frame.get("id") in runtime_ids
+                        and isinstance(frame.get("value"), dict)
+                    ]
+                    if new_history_replies and new_runtime_replies:
+                        break
+            reload_reply = new_history_replies[0]["value"] if new_history_replies else {}
+            runtime_reply = new_runtime_replies[0]["value"] if new_runtime_replies else {}
+            session_reload_ok = (
+                session_clicked
+                and bool(initial_session_id)
+                and len(new_history_requests) == 1
+                and isinstance(new_history_requests[0].get("args"), list)
+                and len(new_history_requests[0]["args"]) >= 3
+                and isinstance(new_history_requests[0]["args"][0], dict)
+                and new_history_requests[0]["args"][0].get("sessionId") == initial_session_id
+                and new_history_requests[0]["args"][1] == ""
+                and new_history_requests[0]["args"][2] == 32
+                and reload_reply.get("startTurn") == 2
+                and reload_reply.get("hasOlder") is True
+            )
+            session_runtime_ok = (
+                len(new_runtime_requests) == 1
+                and new_runtime_requests[0].get("args") == []
+                and any(
+                    isinstance(session, dict)
+                    and session.get("open") is True
+                    and session.get("sessionId") == initial_session_id
+                    and bool(session.get("tabId"))
+                    for session in runtime_reply.get("sessions", [])
+                )
+            )
+            checks["session_selection_reloads_history_and_rebinds_tab"] = session_reload_ok and session_runtime_ok
+            data["sessionSelection"] = {
+                "initialSessionId": initial_session_id,
+                "clicked": session_clicked,
+                "historyRequests": new_history_requests[:2],
+                "historyReply": {
+                    "startTurn": reload_reply.get("startTurn"),
+                    "hasOlder": reload_reply.get("hasOlder"),
+                } if reload_reply else {},
+                "runtimeRequests": new_runtime_requests[:2],
+                "runtimeSessions": runtime_reply.get("sessions", [])[:4],
+            }
             older_clicked = False
             older_loaded = False
             older_button_box = page.get_by_role("button", name="Load older history").bounding_box()

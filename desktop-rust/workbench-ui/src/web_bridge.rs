@@ -362,6 +362,28 @@ export function webResolvePrompt(promptId, turnId, runtimeEpoch, kind, allow, se
   } catch { return false; }
 }
 
+export function webSelectSession(sessionId) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !sessionId) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "ReadSessionHistory",
+      args: [{ hostId: "local", sessionId: String(sessionId) }, "", historyPageLimit],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webRuntimeState() {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({ id, method: "GetRuntimeStateSnapshot", args: [] }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webClose() {
   if (socket) { try { socket.close(); } catch {} }
 }
@@ -385,6 +407,10 @@ extern "C" {
     fn js_submit_message(input: &str) -> bool;
     #[wasm_bindgen(js_name = webLoadOlderHistory)]
     fn js_load_older_history(session_id: &str, cursor: &str) -> u32;
+    #[wasm_bindgen(js_name = webSelectSession)]
+    fn js_select_session(session_id: &str) -> u32;
+    #[wasm_bindgen(js_name = webRuntimeState)]
+    fn js_runtime_state() -> u32;
     #[wasm_bindgen(js_name = webWorkspaceChanges)]
     fn js_workspace_changes() -> u32;
     #[wasm_bindgen(js_name = webWorkspaceChangeDetail)]
@@ -864,6 +890,74 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 state.workspace_summary = format!("Runtime target unavailable: {}", error.message);
             }
         },
+        WebFrame::Reply { id, result } if id != 0 && id == state.session_select_request_id => {
+            state.session_select_request_id = 0;
+            let target = std::mem::take(&mut state.session_select_target);
+            let active = state.workbench.active_session() == Some(target.as_str());
+            match result {
+                Ok(value) => match parse_session_history_page(&value) {
+                    Ok(page) => {
+                        let messages = history_messages(&page);
+                        state.workbench.replace_messages(&target, messages);
+                        if active {
+                            state.history_start_turn = page.start_turn;
+                            state.history_has_older = page.has_older;
+                        }
+                        state.status = format!("Session {target}");
+                    }
+                    Err(error) => {
+                        state.status = "Session history unavailable".to_string();
+                        state.workspace_summary = format!("History unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.status = "Session history unavailable".to_string();
+                    state.workspace_summary = format!("History unavailable: {}", error.message);
+                }
+            }
+            let runtime_request = runtime_state();
+            if runtime_request != 0 {
+                state.runtime_target_request_id = runtime_request;
+            } else if active {
+                state.active_tab_id.clear();
+                js_set_active_tab("");
+                state.status = format!("Session {target}: runtime target unavailable");
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.runtime_target_request_id => {
+            state.runtime_target_request_id = 0;
+            let preferred = state.workbench.active_session().map(str::to_string);
+            match result {
+                Ok(value) => match parse_runtime_target(&value, preferred.as_deref()) {
+                    Ok(Some(target)) if preferred.as_deref() == Some(target.session_id.as_str()) => {
+                        state.active_tab_id = target.tab_id.clone();
+                        js_set_active_tab(&target.tab_id);
+                        state.status = format!("Session {}", target.session_id);
+                    }
+                    Ok(Some(_)) => {
+                        state.active_tab_id.clear();
+                        js_set_active_tab("");
+                        if let Some(session_id) = preferred {
+                            state.status = format!("Session {session_id} has no open runtime tab");
+                        }
+                    }
+                    Ok(None) => {
+                        state.active_tab_id.clear();
+                        js_set_active_tab("");
+                    }
+                    Err(error) => {
+                        state.active_tab_id.clear();
+                        js_set_active_tab("");
+                        state.workspace_summary = format!("Runtime target unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.active_tab_id.clear();
+                    js_set_active_tab("");
+                    state.workspace_summary = format!("Runtime target unavailable: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.cancel_request_id => {
             state.cancel_request_id = 0;
             match result {
@@ -1489,6 +1583,9 @@ pub fn start(handle: AppHandle<UiState>) {
         state.history_has_older = false;
         state.history_loading = false;
         state.history_request_id = 0;
+        state.session_select_request_id = 0;
+        state.session_select_target.clear();
+        state.runtime_target_request_id = 0;
         state.workspace_changes_request_id = 0;
         state.change_detail_request_id = 0;
         state.change_detail_path.clear();
@@ -1581,6 +1678,18 @@ pub fn resolve_prompt(
 
 pub fn load_older_history(session_id: &str, cursor: &str) -> u64 {
     js_load_older_history(session_id, cursor) as u64
+}
+
+pub fn select_session(session_id: &str) -> u64 {
+    js_select_session(session_id) as u64
+}
+
+pub fn runtime_state() -> u64 {
+    js_runtime_state() as u64
+}
+
+pub fn clear_active_tab() {
+    js_set_active_tab("");
 }
 
 pub fn workspace_changes() -> u64 {
