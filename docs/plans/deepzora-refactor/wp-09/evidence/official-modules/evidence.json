@@ -1,11 +1,11 @@
 {
-  "commit": "9e10c320e67111c0859a90dc02e05383f9349739",
+  "commit": "b04c0cd58b6a19ea521c1893871070db0fa12e47",
   "platform": {
     "system": "Darwin",
     "machine": "arm64"
   },
   "go_version": "go version go1.26.5 darwin/arm64",
-  "public_key_sha256": "89c5f4203af29a721f931e055e1907a378c03be47a128ea5ebfbd1317eb7ad47",
+  "public_key_sha256": "d43dae1a7ea998f06fd5969f3ba3da2146c5c143355a24dce6979f32142a087d",
   "artifacts": {
     "coding": [
       "deepzora-plugin.json",
@@ -159,6 +159,19 @@
         "signature_bytes": 392
       }
     },
+    "repository-index": {
+      "ok": true,
+      "detail": {
+        "schemaVersion": 1,
+        "ids": [
+          "official/bots",
+          "official/browser",
+          "official/coding",
+          "official/scheduler",
+          "official/team"
+        ]
+      }
+    },
     "engine-dependency-gate": {
       "ok": true,
       "detail": "packages=477 violations=0"
@@ -229,7 +242,7 @@
   },
   "passed": true,
   "known_limits": [
-    "Module artifacts are signed with a temporary test key generated for this run; production signing keys and published indexes are not configured.",
+    "Module artifacts are signed with a temporary test key generated for this run; production signing keys and public index hosting are not configured (the generated index is verified over loopback HTTP).",
     "Verification ran on macOS arm64 only.",
     "Optional module implementations remain compiled into the full desktop/CLI host and are gated at runtime by installed module state; the public engine/boot/control packages exclude them."
   ]
