@@ -18,14 +18,14 @@ func (c *Controller) Paths() *config.InstancePaths {
 }
 
 func (c *Controller) homeDir() string {
-	if c != nil && c.paths != nil && c.paths.HomeDir != "" {
+	if c != nil && c.paths != nil {
 		return c.paths.HomeDir
 	}
 	return config.DeepzoraHomeDir()
 }
 
 func controllerCacheDir(paths *config.InstancePaths) string {
-	if paths != nil && strings.TrimSpace(paths.CacheDir) != "" {
+	if paths != nil {
 		return strings.TrimSpace(paths.CacheDir)
 	}
 	return config.CacheDir()
@@ -50,14 +50,14 @@ func (c *Controller) userHomeDir() string {
 }
 
 func (c *Controller) stateDir() string {
-	if c != nil && c.paths != nil && c.paths.MemoryDir != "" {
+	if c != nil && c.paths != nil {
 		return c.paths.MemoryDir
 	}
 	return config.MemoryUserDir()
 }
 
 func (c *Controller) userConfigPath() string {
-	if c != nil && c.paths != nil && c.paths.ConfigPath != "" {
+	if c != nil && c.paths != nil {
 		return c.paths.ConfigPath
 	}
 	return config.UserConfigPath()

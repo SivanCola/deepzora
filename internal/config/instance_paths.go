@@ -1,6 +1,9 @@
 package config
 
-import "path/filepath"
+import (
+	"path/filepath"
+	"strings"
+)
 
 // InstancePaths isolates one embedded engine's persistent storage from the
 // process-wide ~/.deepzora locations. Hosts that embed the engine supply an
@@ -39,7 +42,7 @@ func NewInstancePaths(root string) *InstancePaths {
 
 // MissingReasoningWarnStateDir mirrors the global state dir under this layout.
 func (p *InstancePaths) MissingReasoningWarnStateDir() string {
-	if p == nil {
+	if p == nil || strings.TrimSpace(p.StateDir) == "" {
 		return ""
 	}
 	return filepath.Join(p.StateDir, "state")

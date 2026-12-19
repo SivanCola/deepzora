@@ -333,6 +333,12 @@
 - 新增 `TestProbeMemoryCacheIsScopedToSnapshotDir`：实例 A 在 TTL 内命中自身内存缓存（工具更新后仍返回旧结果），实例 B 使用不同 SnapshotDir 会重新探测并观察到新版本，不共享 A 的缓存。
 - 验证：`go test ./internal/environment -run TestProbeMemoryCacheIsScopedToSnapshotDir -count=1 -v` 通过；`go test ./internal/environment -count=1` 通过（3.183s），`go test ./internal/boot ./engine -count=1` 通过（129.453s / 17.973s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：部分 InstancePaths 不再回退全局目录（2026-12-19）
+
+- `boot.Options` 与 `control.Controller` 的路径辅助函数在 `Paths != nil` 时直接返回实例字段（即使为空），不再因为单个字段为空而回退到全局 `config.DeepzoraHomeDir()`/`CacheDir()`/`SessionDir()`/`StatsDir()`/`MemoryUserDir()`/`ArchiveDir()`/`UserCredentialsPath()`/`UserConfigPath()` 或 `DeepzoraManagedConfigPaths()`；`managedConfigPaths` 在实例缺少 `ConfigPath` 时返回空。`InstancePaths.MissingReasoningWarnStateDir` 在 `StateDir` 为空时返回空串。
+- 新增 `TestPartialInstancePathsDoNotFallBackToGlobal`（boot 与 control 各一）：在设置全局 `DEEPZORA_HOME` 哨兵时，空 `InstancePaths` 的所有路径辅助均返回空且 legacy `Paths == nil` 仍保持全局行为；新增 `TestPartialInstancePathsMissingWarnStateDirFailsClosed`。
+- 验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（25.027s / 133.972s / 20.351s），`go test ./internal/control -count=1` 通过（189.750s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

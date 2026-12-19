@@ -14,7 +14,7 @@ import (
 // while letting an embedded engine bind all storage to its own root.
 
 func (opts Options) homeDir() string {
-	if opts.Paths != nil && opts.Paths.HomeDir != "" {
+	if opts.Paths != nil {
 		return opts.Paths.HomeDir
 	}
 	return config.DeepzoraHomeDir()
@@ -54,49 +54,49 @@ func userHomeDirFromLookup(lookup func(string) string) string {
 }
 
 func (opts Options) stateDir() string {
-	if opts.Paths != nil && opts.Paths.StateDir != "" {
+	if opts.Paths != nil {
 		return opts.Paths.StateDir
 	}
 	return config.MemoryUserDir()
 }
 
 func (opts Options) cacheDir() string {
-	if opts.Paths != nil && opts.Paths.CacheDir != "" {
+	if opts.Paths != nil {
 		return opts.Paths.CacheDir
 	}
 	return config.CacheDir()
 }
 
 func (opts Options) sessionDir() string {
-	if opts.Paths != nil && opts.Paths.SessionDir != "" {
+	if opts.Paths != nil {
 		return opts.Paths.SessionDir
 	}
 	return config.SessionDir()
 }
 
 func (opts Options) statsDir() string {
-	if opts.Paths != nil && opts.Paths.StatsDir != "" {
+	if opts.Paths != nil {
 		return opts.Paths.StatsDir
 	}
 	return config.StatsDir()
 }
 
 func (opts Options) memoryDir() string {
-	if opts.Paths != nil && opts.Paths.MemoryDir != "" {
+	if opts.Paths != nil {
 		return opts.Paths.MemoryDir
 	}
 	return config.MemoryUserDir()
 }
 
 func (opts Options) archiveDir() string {
-	if opts.Paths != nil && opts.Paths.ArchiveDir != "" {
+	if opts.Paths != nil {
 		return opts.Paths.ArchiveDir
 	}
 	return config.ArchiveDir()
 }
 
 func (opts Options) credentialsPath() string {
-	if opts.Paths != nil && opts.Paths.CredentialsPath != "" {
+	if opts.Paths != nil {
 		return opts.Paths.CredentialsPath
 	}
 	return config.UserCredentialsPath()
@@ -110,14 +110,17 @@ func (opts Options) missingReasoningWarnStateDir() string {
 }
 
 func (opts Options) managedConfigPaths() []string {
-	if opts.Paths != nil && opts.Paths.ConfigPath != "" {
+	if opts.Paths != nil {
+		if opts.Paths.ConfigPath == "" {
+			return nil
+		}
 		return []string{opts.Paths.ConfigPath}
 	}
 	return config.DeepzoraManagedConfigPaths()
 }
 
 func (opts Options) userConfigPath() string {
-	if opts.Paths != nil && opts.Paths.ConfigPath != "" {
+	if opts.Paths != nil {
 		return opts.Paths.ConfigPath
 	}
 	return config.UserConfigPath()

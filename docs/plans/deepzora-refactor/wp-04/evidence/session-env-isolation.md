@@ -767,6 +767,27 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.973s
 ```
 
+## 后续修复：部分 InstancePaths 不再回退全局目录
+
+此前路径辅助在 `Paths != nil` 但字段为空时会回退全局 `config.*` 目录，可能把缺少配置的实例悄悄接到宿主全局状态。现 boot/control 的路径辅助对非 nil `Paths` 直接返回实例字段（空即空），`managedConfigPaths` 实例缺少 ConfigPath 时返回 nil，`MissingReasoningWarnStateDir` 在 StateDir 为空时返回空串；`Paths == nil` 旧行为不变。
+
+- `TestPartialInstancePathsDoNotFallBackToGlobal`（boot/control）在全局 home 哨兵存在时断言空 `InstancePaths` 的 home/state/cache/session/stats/memory/archive/credentials/config/warn 路径均为空，legacy 选项仍使用全局路径。
+- `TestPartialInstancePathsMissingWarnStateDirFailsClosed` 验证空 StateDir 不拼接相对 `state`。
+
+```sh
+go test ./internal/boot -run TestPartialInstancePathsDoNotFallBackToGlobal -count=1 -v
+go test ./internal/control -run TestPartialInstancePathsDoNotFallBackToGlobal -count=1 -v
+go test ./internal/config -run TestPartialInstancePathsMissingWarnStateDirFailsClosed -count=1 -v
+
+go test ./internal/config ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 25.027s
+# ok github.com/SivanCola/deepzora/internal/boot 133.972s
+# ok github.com/SivanCola/deepzora/engine 20.351s
+
+go test ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/control 189.750s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
