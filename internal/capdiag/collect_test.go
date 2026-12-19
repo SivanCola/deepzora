@@ -439,6 +439,32 @@ func TestCollectExplicitDeepzoraHomeScopesCommands(t *testing.T) {
 	}
 }
 
+func TestCollectExplicitDeepzoraHomeScopesConfigLoading(t *testing.T) {
+	globalHome := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", globalHome)
+	t.Setenv("DEEPZORA_STATE_HOME", globalHome)
+	write(t, filepath.Join(globalHome, "config.toml"), "[[plugins]]\nname = \"global-sentinel\"\ntype = \"stdio\"\ncommand = \"/bin/true\"\nauto_start = false\n")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "config.toml"), "[[plugins]]\nname = \"instance-sentinel\"\ntype = \"stdio\"\ncommand = \"/bin/true\"\nauto_start = false\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         t.TempDir(),
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	found := false
+	for _, server := range report.MCP.Servers {
+		switch server.Name {
+		case "global-sentinel":
+			t.Fatalf("explicit-home diagnostics read global config server: %+v", server)
+		case "instance-sentinel":
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("explicit-home diagnostics missed instance config server: %+v", report.MCP.Servers)
+	}
+}
+
 func write(t *testing.T, path, body string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

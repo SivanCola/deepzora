@@ -48,7 +48,13 @@ func Collect(opts Options) Report {
 	}
 
 	// Read-only load: never rewrite legacy tier lines or other config on disk.
-	cfg, cfgErr := config.LoadForRootReadOnly(root)
+	var cfg *config.Config
+	var cfgErr error
+	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" {
+		cfg, cfgErr = config.LoadForRootReadOnlyAt(root, opts.DeepzoraHomeDir)
+	} else {
+		cfg, cfgErr = config.LoadForRootReadOnly(root)
+	}
 	if cfg == nil {
 		cfg = config.Default()
 	}

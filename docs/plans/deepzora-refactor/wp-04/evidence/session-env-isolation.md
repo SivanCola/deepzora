@@ -1470,6 +1470,20 @@ go test ./internal/boot -run 'TestInstance|TestPartialInstance' -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 1.259s
 ```
 
+## 后续修复：显式 home 配置加载与能力诊断接线
+
+`capdiag.Collect` 此前固定调用 `LoadForRootReadOnly(root)`，显式 `DeepzoraHomeDir` 诊断仍读取进程全局用户配置、凭据与宿主插件包。现新增 `config.LoadForRootReadOnlyAt(root, deepzoraHome)`：使用显式 home 的 `config.toml`、项目配置和插件包，跳过全局凭据/凭据 `.env`/last-known-good，并通过 `loadProjectDotEnvForExpansionExcept` 避免比较全局凭据路径；`capdiag` 显式 home 分支接入该加载器。新增 `TestCollectExplicitDeepzoraHomeScopesConfigLoading` 验证全局配置中的 MCP 哨兵不进入报告、显式 home 配置中的 MCP 可见。
+
+```sh
+go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfigLoading|TestCollect' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.676s
+go test ./internal/config ./internal/capdiag -count=1
+# ok github.com/SivanCola/deepzora/internal/config 15.690s
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.486s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 1.112s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

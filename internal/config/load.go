@@ -45,6 +45,20 @@ func LoadForRootWithoutCredentialsReadOnly(root string) (*Config, error) {
 	return loadForRoot(root, loadForRootOptions{})
 }
 
+// LoadForRootReadOnlyAt loads an explicit Deepzora home's user config plus the
+// workspace project config without touching the process-global user config,
+// credential store, dotenv credentials or host plugin package state.
+func LoadForRootReadOnlyAt(root, deepzoraHome string) (*Config, error) {
+	home := strings.TrimSpace(deepzoraHome)
+	if home == "" {
+		return LoadForRootReadOnly(root)
+	}
+	return loadForRoot(root, loadForRootOptions{
+		userConfigPath: filepath.Join(home, "config.toml"),
+		pluginHome:     home,
+	})
+}
+
 // LoadUserConfigReadOnly loads only the trusted user-global config. It never
 // reads project deepzora.toml files and never performs on-disk migrations.
 // Host-owned features that may execute a configured binary should use this
@@ -66,11 +80,17 @@ func LoadUserConfigReadOnly() (*Config, error) {
 
 type loadForRootOptions struct {
 	loadCredentials bool
+	userConfigPath  string
+	pluginHome      string
 }
 
 func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	root = resolveRoot(root)
-	expansionEnv := loadProjectDotEnvForExpansion(root)
+	credentialsPath := UserCredentialsPath()
+	if opts.userConfigPath != "" {
+		credentialsPath = filepath.Join(filepath.Dir(opts.userConfigPath), ".env")
+	}
+	expansionEnv := loadProjectDotEnvForExpansionExcept(root, credentialsPath)
 	if opts.loadCredentials {
 		loadCredentialStoreForRoot(root)
 	}
@@ -81,7 +101,11 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	if root != "." {
 		projectTOML = filepath.Join(root, "deepzora.toml")
 	}
-	if primary := userConfigPath(); primary != "" {
+	primary := userConfigPath()
+	if opts.userConfigPath != "" {
+		primary = opts.userConfigPath
+	}
+	if primary != "" {
 		if _, err := resolveConfigAccessPath(primary, true); err != nil {
 			return nil, err
 		}
@@ -91,22 +115,31 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	}
 
 	var tomlSources []string
-	if uc := userConfigLoadPath(); uc != "" {
+	loadPath := userConfigLoadPath()
+	if opts.userConfigPath != "" {
+		loadPath = opts.userConfigPath
+	}
+	if uc := loadPath; uc != "" {
 		tomlSources = append(tomlSources, uc)
 		meta, err := mergeFileSnapshot(cfg, uc)
 		if err != nil {
 			// Never rewrite the broken original file. Prefer the last verified
 			// snapshot in memory, then built-in defaults, and keep loading so
 			// the rest of the app stays usable.
+			recovered := false
 			lkgCfg := Default()
 			lkgCfg.setExpansionEnv(expansionEnv)
-			if lkgErr := loadLastKnownGoodUserConfig(lkgCfg); lkgErr == nil {
-				*cfg = *lkgCfg
-				cfg.addLoadWarning(fmt.Sprintf(
-					"user config %s is invalid (%v); using last-known-good snapshot in memory without modifying the original file",
-					uc, err,
-				))
-			} else {
+			if opts.userConfigPath == "" {
+				if lkgErr := loadLastKnownGoodUserConfig(lkgCfg); lkgErr == nil {
+					*cfg = *lkgCfg
+					cfg.addLoadWarning(fmt.Sprintf(
+						"user config %s is invalid (%v); using last-known-good snapshot in memory without modifying the original file",
+						uc, err,
+					))
+					recovered = true
+				}
+			}
+			if !recovered {
 				cfg.addLoadWarning(fmt.Sprintf(
 					"user config %s is invalid (%v); using built-in defaults in memory without modifying the original file",
 					uc, err,
@@ -191,7 +224,11 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 		cfg.mergeMCPJSON(entries)
 	}
 
-	_ = mergeInstalledPluginPackages(cfg, root)
+	if opts.pluginHome != "" {
+		_ = MergeInstalledPluginPackagesAt(cfg, opts.pluginHome, root)
+	} else {
+		_ = mergeInstalledPluginPackages(cfg, root)
+	}
 	if err := normalizeLoadedConfig(cfg); err != nil {
 		return nil, err
 	}

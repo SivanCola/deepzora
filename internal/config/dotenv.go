@@ -37,12 +37,16 @@ func loadDotEnvForRoot(root string) map[string]string {
 }
 
 func loadProjectDotEnvForExpansion(root string) map[string]string {
+	return loadProjectDotEnvForExpansionExcept(root, UserCredentialsPath())
+}
+
+func loadProjectDotEnvForExpansionExcept(root, credentialsPath string) map[string]string {
 	root = resolveRoot(root)
 	path := ".env"
 	if root != "." {
 		path = filepath.Join(root, ".env")
 	}
-	if current := UserCredentialsPath(); current != "" && samePath(path, current) {
+	if current := credentialsPath; current != "" && samePath(path, current) {
 		return nil
 	}
 	file, ok := readDotEnvFile(path)

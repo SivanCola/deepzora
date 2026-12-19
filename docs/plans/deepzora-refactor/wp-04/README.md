@@ -669,6 +669,13 @@
 - 扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome`：实例 store 仅有注入 `HomeDir` 而无 `DeepzoraHomeDir` 时拒绝创建全局技能，且不产生 `partialHome/.deepzora/skills`。
 - 验证：`go test ./internal/skill -run 'TestSkipUserHomeConventions' -count=1` 通过（0.558s）；`go test ./internal/skill -count=1` 通过（3.239s）；`go test ./internal/boot -run 'TestInstance|TestPartialInstance' -count=1` 通过（1.259s）。
 
+## 已完成：显式 home 配置加载与能力诊断接线（2026-12-19）
+
+- `config` 新增 `LoadForRootReadOnlyAt(root, deepzoraHome)`：读取显式 home 的 `config.toml`、工作区 `deepzora.toml` 与显式 home 插件包，不加载进程凭据库、`.env` 凭据或宿主插件包，并跳过全局 last-known-good 回退；同时抽出 `loadProjectDotEnvForExpansionExcept` 以避免显式 home 分支比较全局凭据路径。
+- `capdiag.Collect` 在显式 `Options.DeepzoraHomeDir` 时使用该加载器；全局默认行为保持 `LoadForRootReadOnly`。
+- 新增 `TestCollectExplicitDeepzoraHomeScopesConfigLoading`：宿主全局配置中的 MCP 哨兵不进入显式 home 报告，显式 home 配置中的 MCP 被正确报告。
+- 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfigLoading|TestCollect' -count=1` 通过（0.676s）；`go test ./internal/config ./internal/capdiag -count=1` 通过（15.690s / 0.486s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（1.112s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
