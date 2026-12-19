@@ -86,3 +86,22 @@ func TestShellLookPathUsesInjectedPath(t *testing.T) {
 		t.Fatal("empty injected PATH fell back to host PATH")
 	}
 }
+
+func TestWindowsWSLClassificationUsesInjectedEnvironment(t *testing.T) {
+	hostWin := filepath.Join(t.TempDir(), "HostWindows")
+	t.Setenv("SystemRoot", hostWin)
+	t.Setenv("windir", hostWin)
+	instanceWin := filepath.Join(t.TempDir(), "InstanceWindows")
+	injected := func() []string { return []string{"SystemRoot=" + instanceWin} }
+	hostWSL := filepath.Join(hostWin, "System32", "bash.exe")
+	if isWindowsWSLBashWithEnv(hostWSL, "windows", injected) {
+		t.Fatalf("injected env classification read host SystemRoot for %q", hostWSL)
+	}
+	instanceWSL := filepath.Join(instanceWin, "System32", "bash.exe")
+	if !isWindowsWSLBashWithEnv(instanceWSL, "windows", injected) {
+		t.Fatalf("injected SystemRoot did not classify %q as WSL launcher", instanceWSL)
+	}
+	if !isWindowsWSLBashWithEnv(`C:\Users\u\AppData\Local\Microsoft\WindowsApps\bash.exe`, "windows", func() []string { return nil }) {
+		t.Fatal("WindowsApps bash alias was not excluded")
+	}
+}

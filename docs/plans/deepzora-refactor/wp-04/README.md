@@ -638,6 +638,12 @@
 - 新增 `TestFrozenProviderAPIKeySourceLabelIgnoresGlobalCredentialStore`：全局 `.env` 存在哨兵密钥时，实例冻结缺失条目标签为空且不泄漏全局来源；按实例查找解析的条目标签非空且非全局来源。
 - 验证：`go test ./internal/config -run 'TestFrozenProviderAPIKeySourceLabelIgnoresGlobalCredentialStore' -count=1` 通过（0.573s）；`go test ./internal/boot -run 'TestInstanceBootResolvesProviderCredentialsFromInstanceEnvOnly' -count=1` 通过（0.740s）；`go test ./internal/config ./internal/boot ./engine -count=1` 通过（26.864s / 124.268s / 20.923s）。
 
+## 已完成：Windows WSL 别名判断使用注入环境（2026-12-19）
+
+- `sandbox` 新增 `isWindowsWSLBashWithEnv(path, goos, processEnv)`；`buildShellSnapshotWithEnv` 与 Windows Bash 候选过滤在注入环境非 nil 时按注入 `SystemRoot`/`windir` 判定 WSL/WindowsApps 别名，不再读取宿主 env；legacy 包装 `isWindowsWSLBash` 保留原回退。
+- 新增 `TestWindowsWSLClassificationUsesInjectedEnvironment`：注入 `SystemRoot` 时不把宿主 `SystemRoot` 下 `System32\bash.exe` 误判、能识别注入根下 WSL launcher 并继续排除 WindowsApps 别名。
+- 验证：`go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestWindowsWSLClassificationUsesInjectedEnvironment|TestShellLookPathUsesInjectedPath' -count=1` 通过（0.515s）；`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/sandbox` 通过（仅编译，未在 Windows 运行）；`go test ./internal/sandbox ./internal/hook ./internal/tool/builtin ./internal/boot ./engine -count=1` 中 `hook`/`tool/builtin`/`boot`/`engine` 通过（1.572s / 16.035s / 127.101s / 17.276s），`sandbox` 全量仅既有 `TestSeatbeltCoversSubmoduleGitDirsByPattern` 本机 `mavis-trash` OSStatus -5000/-2700 环境失败。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -263,12 +263,24 @@ func warnMissingShell(warn io.Writer, prefer string) {
 // aliases. They can pass the health probe but run in a Linux distro, whose path
 // and environment contracts do not match a native Windows workspace.
 func isWindowsWSLBash(path string) bool {
-	if runtime.GOOS != "windows" || path == "" {
+	return isWindowsWSLBashWithEnv(path, runtime.GOOS, nil)
+}
+
+func isWindowsWSLBashWithEnv(path, goos string, processEnv func() []string) bool {
+	if goos != "windows" || path == "" {
 		return false
 	}
-	win := os.Getenv("SystemRoot")
-	if win == "" {
-		win = os.Getenv("windir")
+	win := ""
+	if processEnv != nil {
+		win = windowsEnvValue(processEnv, "SystemRoot")
+		if win == "" {
+			win = windowsEnvValue(processEnv, "windir")
+		}
+	} else {
+		win = os.Getenv("SystemRoot")
+		if win == "" {
+			win = os.Getenv("windir")
+		}
 	}
 	return isWindowsWSLBashPath(path, win)
 }

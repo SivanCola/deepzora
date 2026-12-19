@@ -191,6 +191,10 @@ func buildShellSnapshotWithEnv(goos, prefer, configPath string, processEnv func(
 			return lookPathInProcessEnv(goos, name, processEnv)
 		}
 	}
+	isWSL := isWindowsWSLBash
+	if processEnv != nil {
+		isWSL = func(path string) bool { return isWindowsWSLBashWithEnv(path, goos, processEnv) }
+	}
 	snap := &shellSnapshot{
 		key:          shellInventoryKey(goos, prefer, configPath),
 		builtAt:      time.Now(),
@@ -199,7 +203,7 @@ func buildShellSnapshotWithEnv(goos, prefer, configPath string, processEnv func(
 		configPath:   configPath,
 		lookPath:     lookPath,
 		exists:       fileExists,
-		isWSL:        isWindowsWSLBash,
+		isWSL:        isWSL,
 		gitPreflight: gitCandidatePreflight,
 		gitProbe:     probeGit,
 		probeFunc:    probeBashWithEnv(processEnv),
@@ -271,7 +275,7 @@ func windowsBashCandidateSourcesWithEnv(prefer, configPath string, lookPath func
 			return
 		}
 		path = filepath.Clean(path)
-		if isWindowsWSLBash(path) {
+		if isWindowsWSLBashWithEnv(path, "windows", processEnv) {
 			return
 		}
 		key := strings.ToLower(path)

@@ -1404,6 +1404,20 @@ go test ./internal/config ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 20.923s
 ```
 
+## 后续修复：Windows WSL 别名判断使用注入环境
+
+`isWindowsWSLBash` 此前始终读取宿主 `SystemRoot`/`windir`，即使 `buildShellSnapshotWithEnv` 与 `windowsBashCandidateSourcesWithEnv` 已在注入环境模式下运行。现新增 `isWindowsWSLBashWithEnv(path, goos, processEnv)`：非 nil 注入环境通过 `windowsEnvValue` 读取注入 `SystemRoot`/`windir`，legacy nil 保持宿主读取；snapshot 与候选过滤都改用注入版本。新增纯函数测试 `TestWindowsWSLClassificationUsesInjectedEnvironment` 验证不读宿主 root 且继续识别注入 WSL launcher/WindowsApps 别名。
+
+```sh
+go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestWindowsWSLClassificationUsesInjectedEnvironment|TestShellLookPathUsesInjectedPath' -count=1
+# ok github.com/SivanCola/deepzora/internal/sandbox 0.515s
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/sandbox
+# ok（仅交叉编译，未在 Windows 运行）
+go test ./internal/sandbox ./internal/hook ./internal/tool/builtin ./internal/boot ./engine -count=1
+# ok hook 1.572s / builtin 16.035s / boot 127.101s / engine 17.276s
+# sandbox full suite: known local mavis-trash OSStatus -5000/-2700 failure in TestSeatbeltCoversSubmoduleGitDirsByPattern
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
