@@ -620,7 +620,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		shellEnv := ""
 		if opts.LookupEnv != nil {
 			shellEnv = opts.LookupEnv("SHELL")
-		} else {
+		} else if opts.Paths == nil {
 			shellEnv = os.Getenv("SHELL")
 		}
 		shellLabel := resolvedShellLabel(shell, cfg.Tools.Shell.Path, shellEnv)

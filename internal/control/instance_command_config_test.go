@@ -42,8 +42,15 @@ func TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig(t *testing.T) {
 	if err := instanceCfg.SaveTo(paths.ConfigPath); err != nil {
 		t.Fatalf("write instance config: %v", err)
 	}
+	workspace := t.TempDir()
+	projectCfg := config.Default()
+	projectCfg.DefaultModel = "instance/instance-model"
+	projectCfg.Providers = instanceCfg.Providers
+	if err := projectCfg.SaveTo(filepath.Join(workspace, "deepzora.toml")); err != nil {
+		t.Fatalf("write project config: %v", err)
+	}
 	c := newOwnedTestController(t, Options{
-		Paths: paths, WorkspaceRoot: t.TempDir(), ModelRef: "instance/instance-model",
+		Paths: paths, WorkspaceRoot: workspace, ModelRef: "instance/instance-model",
 	})
 	listed := c.modelListText()
 	if !strings.Contains(listed, "instance/instance-model") {
@@ -54,6 +61,9 @@ func TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig(t *testing.T) {
 	}
 	if _, err := c.imageRequestRoute("instance/instance-model"); err == nil {
 		t.Fatal("instance image route fallback succeeded without a boot snapshot")
+	}
+	if c.ImageInputEnabled() {
+		t.Fatal("instance controller without a frozen image snapshot loaded workspace/global config")
 	}
 	if names := c.ConfiguredMCPNames(); !reflect.DeepEqual(names, []string{"instance-mcp"}) {
 		t.Fatalf("ConfiguredMCPNames = %v, want instance-mcp from instance config", names)

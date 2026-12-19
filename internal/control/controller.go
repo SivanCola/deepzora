@@ -3788,6 +3788,11 @@ func (c *Controller) imageInputEnabled() bool {
 	if c.frozenImageInput != nil {
 		return *c.frozenImageInput
 	}
+	if c.paths != nil {
+		// Embedded instances only use the boot-time frozen capability snapshot;
+		// never fall back to reloading workspace/global configuration.
+		return false
+	}
 	ref := c.selection.ref
 	cfg, err := config.LoadForRoot(c.workspaceRoot)
 	if err == nil && ref == "" {

@@ -153,6 +153,12 @@
 - `boot.Options` 新增 `credentialRevision()` 与 `modelCapabilityResolver()`：`Paths != nil` 时使用实例缓存/凭据修订，并将该 resolver 贯穿 `LocalProviderResolver`、provider 构造（`EffectiveVisionWithResolver`）、web_search 工厂与 auxiliary provider（`HomeDir` 非空时）；实例认证诊断与运行时配置指纹分别使用 `authenticationStateForModelEntryAt`/`authenticationReaderWithRevision` 与 `ResolveSystemPromptForRootWithHome`，不再读取全局 `model-capabilities-v2.json`、全局凭据修订号或全局提示词 home；CLI/桌面旧路径保持原行为。
 - 新增 `TestModelCapabilityResolverAtIsolatesCacheAndCredentialRevision` 与 `TestInstanceBootModelCapabilitiesIgnoreGlobalCache`（全局缓存写入 text-only 哨兵条目，实例构建仍按未知能力允许图像输入且全局缓存保留）。`go test ./internal/config ./internal/boot ./engine -count=1` 通过（24.967s / 130.080s / 19.517s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例图像能力与 SHELL 环境回退失败关闭（2026-12-19）
+
+- `Controller.imageInputEnabled` 在实例模式（`Paths != nil`）且缺少冻结快照时直接返回 `false`，不再回退 `config.LoadForRoot` 读取工作区/全局配置；boot 正常路径始终注入冻结快照，CLI/桌面旧路径不变。
+- `boot.Build` 在实例模式且未注入 `Options.LookupEnv` 时不再读取进程 `SHELL`（仅 CLI/桌面旧路径保留 `os.Getenv("SHELL")`）。
+- 扩展 `TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig`：工作区放置 `deepzora.toml` 声明图像能力模型，实例控制器无冻结快照时 `ImageInputEnabled()` 仍为 false。验证：`go test ./internal/control ./engine -count=1`（254.140s / 25.570s）、`go test ./internal/boot -count=1`（120.286s）通过；期间 `boot` 一次既有 `TestInstanceBootLoadsHooksFromItsOwnHome` 临时目录清理出现 `history-search` 后台写入竞争，单测重复 5 次与全量重跑均通过。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

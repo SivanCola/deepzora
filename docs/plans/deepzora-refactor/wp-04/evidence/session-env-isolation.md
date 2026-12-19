@@ -231,6 +231,28 @@ go test ./internal/config ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 19.517s
 ```
 
+## 后续修复：实例图像能力与 SHELL 环境回退失败关闭
+
+`Controller.imageInputEnabled` 原先在缺少冻结快照时调用 `config.LoadForRoot(c.workspaceRoot)`；实例模式现直接失败关闭为 `false`。`boot.Build` 的环境段在实例模式且 `LookupEnv == nil` 时不再读取进程 `SHELL`。
+
+`TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig` 增加工作区 `deepzora.toml` 与 `ImageInputEnabled()` 断言：实例控制器无冻结快照时不得加载工作区/全局配置。
+
+```sh
+go test ./internal/control -run TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig -count=1
+# ok github.com/SivanCola/deepzora/internal/control 0.629s
+
+go test ./internal/control ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 254.140s
+# ok github.com/SivanCola/deepzora/engine 25.570s
+# 首次 boot 运行时既有 TestInstanceBootLoadsHooksFromItsOwnHome 临时目录清理出现后台 history-search 写入竞争
+
+go test ./internal/boot -run TestInstanceBootLoadsHooksFromItsOwnHome -count=5
+# ok github.com/SivanCola/deepzora/internal/boot 0.572s
+
+go test ./internal/boot -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 120.286s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
