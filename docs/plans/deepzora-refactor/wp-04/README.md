@@ -444,6 +444,11 @@
 - 新增 `TestRunSubagentProfileAttachesSecretPolicy` 验证子代理 runner 上下文携带实例策略。
 - 验证：`go test ./internal/control ./engine -count=1` 通过（195.814s / 17.528s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：维护回合上下文附加实例 secrets 策略（2026-12-19）
+
+- `beginMaintenance` 在创建维护上下文前对父上下文执行 `secrets.WithPolicy(parent, c.secretPolicy)`，使 `Compact`、`SummarizeFrom/UpTo` 等直接维护入口及其触发的模型/扩展/子进程使用实例策略。
+- 验证：`go test ./internal/control ./engine -count=1` 通过（194.260s / 17.614s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

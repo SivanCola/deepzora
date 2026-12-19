@@ -11,6 +11,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/session"
 )
 
@@ -57,6 +58,7 @@ func (c *Controller) beginMaintenance(parent context.Context, kind string) (*con
 	if parent == nil {
 		parent = context.Background()
 	}
+	parent = secrets.WithPolicy(parent, c.secretPolicy)
 	if err := c.ensureWriteAuthorityReady(); err != nil {
 		return nil, nil, err
 	}

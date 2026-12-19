@@ -1001,6 +1001,16 @@ go test ./internal/control ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.528s
 ```
 
+## 后续修复：维护回合上下文附加实例 secrets 策略
+
+`beginMaintenance` 直接接收调用方上下文，未附加控制器 `secretPolicy`；直接调用 `Compact`/`SummarizeFrom` 等维护入口时子进程策略可能回退 legacy。现在入口统一执行 `parent = secrets.WithPolicy(parent, c.secretPolicy)`。
+
+```sh
+go test ./internal/control ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 194.260s
+# ok github.com/SivanCola/deepzora/engine 17.614s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
