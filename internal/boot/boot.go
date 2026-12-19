@@ -585,7 +585,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if preset.Complete {
 		completePrompt = preset.Body
 	}
-	sysPrompt, err := cfg.ResolveSystemPromptForRoot(root)
+	sysPrompt, err := cfg.ResolveSystemPromptForRootWithHome(root, opts.homeDir())
 	if err != nil {
 		if !config.IsMissingSystemPromptFile(err) {
 			return nil, err
@@ -602,7 +602,11 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// Output style: fold the selected persona/tone block into the base prompt
 	// before language/memory/skills append, so a "replace" style (keep-coding
 	// false) still keeps those. Applied once, into the cache-stable prefix.
-	if st, ok := outputstyle.Resolve(cfg.Agent.OutputStyle, outputstyle.Dirs()); ok {
+	outputStyleDirs := outputstyle.Dirs()
+	if opts.Paths != nil {
+		outputStyleDirs = outputstyle.DirsForRoot(root, opts.homeDir())
+	}
+	if st, ok := outputstyle.Resolve(cfg.Agent.OutputStyle, outputStyleDirs); ok {
 		sysPrompt = outputstyle.Apply(sysPrompt, st)
 	}
 	sysPrompt = preset.Apply(sysPrompt)
@@ -797,7 +801,8 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		PackageOwners:         pluginPackageOwners(cfg),
 		OAuthHTTPClient:       balanceClient,
 	}
-	autoStartEntries := cfg.EnabledPlugins(root, config.DefaultMCPActivationStore())
+	activationStore := config.NewMCPActivationStore(opts.homeDir())
+	autoStartEntries := cfg.EnabledPlugins(root, activationStore)
 	emitProjectMCPDecisionNotice(sink, cfg, root, opts.homeDir(), owner)
 	enabledMCPNames := make(map[string]bool, len(autoStartEntries))
 	for _, enabled := range autoStartEntries {

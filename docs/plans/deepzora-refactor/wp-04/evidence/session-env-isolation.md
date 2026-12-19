@@ -145,6 +145,32 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 16.482s
 ```
 
+## 后续修复：嵌入实例提示词、输出风格与 MCP 激活隔离
+
+- `Config.ResolveSystemPromptForRootWithHome(root, home)` 显式指定相对 `system_prompt_file` 的 home 回退；`boot.Build` 使用 `opts.homeDir()`。
+- `outputstyle.DirsForRoot(root, deepzoraHome)` 只返回实例 home 与工作区根约定目录；`boot.Build` 在 `opts.Paths != nil` 时使用，`outputstyle.Dirs()` 保留旧行为。
+- `boot.Build` 使用 `config.NewMCPActivationStore(opts.homeDir())` 读取自动启动状态，`emitProjectMCPDecisionNotice` 经 `config.MCPServerDecisionWithStore` 使用同一实例 home 的激活存储。
+
+回归测试：
+
+- `TestDirsForRootUsesExplicitInstanceAndWorkspace`：断言目录顺序仅为实例 home 与工作区根，不受 `DEEPZORA_HOME` 哨兵影响。
+- `TestInstanceBootScopesPromptStyleAndMCPActivation`：全局 home 写入 `prompts/system.md` 哨兵与项目 MCP 的 `mcp-activation.json` 批准；实例 home 写入 `INSTANCE PROMPT`，工作区写入 `.deepzora/output-styles/instance-style.md`；断言控制器系统提示包含实例提示词与工作区风格、不包含全局提示词；全局批准不抑制项目 MCP 待决策提示；实例构建不把激活状态写入实例 home。
+
+```sh
+go test ./internal/outputstyle ./internal/config -run 'TestDirsForRootUsesExplicitInstanceAndWorkspace|TestResolveSystemPromptForRoot' -count=1
+# ok github.com/SivanCola/deepzora/internal/outputstyle 0.442s
+# ok github.com/SivanCola/deepzora/internal/config 0.416s
+
+go test ./internal/boot -run TestInstanceBootScopesPromptStyleAndMCPActivation -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.657s
+
+go test ./internal/outputstyle ./internal/config ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/outputstyle 0.088s
+# ok github.com/SivanCola/deepzora/internal/config 25.269s
+# ok github.com/SivanCola/deepzora/internal/boot 130.263s
+# ok github.com/SivanCola/deepzora/engine 19.451s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

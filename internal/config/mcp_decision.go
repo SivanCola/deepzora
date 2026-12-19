@@ -103,7 +103,16 @@ func (s *MCPActivationStore) IsEnabled(entry PluginEntry, workspace string) (boo
 // MCPServerDecision resolves entry against the default store; an unreadable
 // store leaves a project-declared server awaiting the user.
 func MCPServerDecision(entry PluginEntry, workspace string) MCPDecision {
-	d, _ := DefaultMCPActivationStore().Decision(entry, workspace)
+	return MCPServerDecisionWithStore(entry, workspace, DefaultMCPActivationStore())
+}
+
+// MCPServerDecisionWithStore resolves entry against an explicit activation
+// store so embedded instances never consult the process Deepzora home.
+func MCPServerDecisionWithStore(entry PluginEntry, workspace string, store *MCPActivationStore) MCPDecision {
+	if store == nil {
+		store = DefaultMCPActivationStore()
+	}
+	d, _ := store.Decision(entry, workspace)
 	return d
 }
 

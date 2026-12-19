@@ -19,8 +19,12 @@ func emitProjectMCPDecisionNotice(sink event.Sink, cfg *config.Config, root, hom
 	}
 	var lines []string
 	local := map[string]struct{}{}
+	store := config.NewMCPActivationStore(home)
+	if strings.TrimSpace(home) == "" {
+		store = config.DefaultMCPActivationStore()
+	}
 	for _, p := range cfg.Plugins {
-		d := config.MCPServerDecision(p, root)
+		d := config.MCPServerDecisionWithStore(p, root, store)
 		if !d.AwaitsUser() {
 			continue
 		}

@@ -1778,6 +1778,13 @@ func (c *Config) ResolveSystemPrompt() (string, error) {
 // inherited from user config may fall back to Deepzora home, while a path chosen
 // by project config is confined to the workspace and never probes user files.
 func (c *Config) ResolveSystemPromptForRoot(root string) (string, error) {
+	return c.ResolveSystemPromptForRootWithHome(root, DeepzoraHomeDir())
+}
+
+// ResolveSystemPromptForRootWithHome resolves the configured prompt file using
+// an explicit Deepzora home fallback instead of the process-global home. An
+// empty home disables the fallback; embedded instances pass their own home.
+func (c *Config) ResolveSystemPromptForRootWithHome(root, deepzoraHome string) (string, error) {
 	path := c.Agent.SystemPromptFile
 	if path == "" {
 		return c.InlineSystemPrompt(), nil
@@ -1804,7 +1811,7 @@ func (c *Config) ResolveSystemPromptForRoot(root string) (string, error) {
 	}
 
 	candidates := []string{filepath.Join(resolveRoot(root), path)}
-	if home := DeepzoraHomeDir(); home != "" {
+	if home := deepzoraHome; home != "" {
 		homeCandidate := filepath.Join(home, path)
 		if filepath.Clean(homeCandidate) != filepath.Clean(candidates[0]) {
 			candidates = append(candidates, homeCandidate)

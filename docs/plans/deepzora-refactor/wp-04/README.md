@@ -128,6 +128,13 @@
 - `boot.Build` 在 `opts.Paths != nil`（嵌入引擎实例）时不再调用 `runtimeModelSettingsReader`、`runtimeModelContinuationReader`、`runtimeImageCapabilityReader` 读取全局配置：`ModelSettingsCurrent` 返回构造时的 `ModelRuntimeFingerprint`，`ModelSettingsContinuation` 固定成功，`ImageCapabilityChanged` 固定 false；CLI/桌面（`Paths == nil`）保持原有的实时配置比较。
 - 新增 `TestInstanceBootModelSettingsIgnoreGlobalConfig`：全局 `DEEPZORA_HOME/config.toml` 放置不同的哨兵模型配置，实例使用自己的 `Paths` 与 `ConfigSnapshot` 构建，断言 `ModelSettingsState` 的 applied 与 desired 一致、`ValidateModelContinuation` 无错误、`ImageCapabilityChanged` 为 false 且进程 `DEEPZORA_HOME` 不变。`go test ./internal/boot ./engine -count=1` 通过（126.896s / 16.482s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：嵌入实例提示词、输出风格与 MCP 激活隔离（2026-12-19）
+
+- 系统提示词解析新增 `Config.ResolveSystemPromptForRootWithHome(root, home)`，`boot.Build` 传入 `opts.homeDir()`，嵌入实例不再在相对 `system_prompt_file` 缺失时回退读取全局 `DEEPZORA_HOME`；旧入口保持全局回退。
+- 输出风格发现新增 `outputstyle.DirsForRoot(root, deepzoraHome)`，嵌入实例只扫描实例 `<home>/output-styles` 与工作区根约定目录，不再读取进程环境或 OS home；CLI/桌面旧路径保持 `Dirs()`。
+- `boot.Build` 的 MCP 自动启动与项目 MCP 决策提示改用 `config.NewMCPActivationStore(opts.homeDir())`，并新增 `config.MCPServerDecisionWithStore`；嵌入实例不再从全局 home 的 `mcp-activation.json` 继承项目服务器授权。
+- 新增 `TestDirsForRootUsesExplicitInstanceAndWorkspace` 与 `TestInstanceBootScopesPromptStyleAndMCPActivation`（全局 home 放置提示词哨兵和项目 MCP 激活批准，实例 home 放置实例提示词、工作区放置输出风格；断言提示词来自实例 home、风格来自工作区、MCP 提示未被全局批准抑制且不写实例激活文件）。`go test ./internal/outputstyle ./internal/config ./internal/boot ./engine -count=1` 通过（0.088s / 25.269s / 130.263s / 19.451s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
