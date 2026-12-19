@@ -751,7 +751,8 @@ func classify(rel string) string {
 
 // isSessionPath recognizes both the current session root and legacy v0.0.16
 // layouts: top-level sessions-v4/, per-project projects/<id>/sessions-v4/,
-// desktop-sessions-v5/by-id/, and the desktop workspace/UI state files.
+// desktop-sessions-v5/by-id/, desktop-tabs.json, and the desktop
+// workspace/UI state files.
 func isSessionPath(rel string) bool {
 	if strings.HasPrefix(rel, "sessions/") || strings.HasPrefix(rel, "sessions-v4/") || strings.HasPrefix(rel, "desktop-sessions-v5/by-id/") {
 		return true
@@ -759,7 +760,7 @@ func isSessionPath(rel string) bool {
 	if strings.Contains(rel, "/sessions/") || strings.Contains(rel, "/sessions-v4/") || strings.Contains(rel, "/desktop-sessions-v5/by-id/") {
 		return true
 	}
-	return rel == "desktop/workspace-state-v1.json" || rel == "desktop/session-ui-v1.sqlite"
+	return rel == "desktop/workspace-state-v1.json" || rel == "desktop/session-ui-v1.sqlite" || rel == "desktop-tabs.json"
 }
 
 func isSecretPath(rel string) bool {

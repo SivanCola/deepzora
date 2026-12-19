@@ -520,6 +520,7 @@ func TestPlanClassifiesLegacyV4AndDesktopSessionLayouts(t *testing.T) {
 		"desktop-sessions-v5/by-id/s2/manifest.json":            {"{}", 0o600},
 		"desktop/workspace-state-v1.json":                       {"{\"workspaces\":[]}", 0o600},
 		"desktop/session-ui-v1.sqlite":                          {"sqlite", 0o600},
+		"desktop-tabs.json":                                     {"{\"tabs\":[]}", 0o600},
 		"archive/old.jsonl":                                     {"archived", 0o644},
 		"stats/2026-12-20.jsonl":                                {"{\"source\":\"cli\"}\n", 0o644},
 	}
@@ -548,6 +549,7 @@ func TestPlanClassifiesLegacyV4AndDesktopSessionLayouts(t *testing.T) {
 		"desktop-sessions-v5/by-id/s2/manifest.json":            "sessions",
 		"desktop/workspace-state-v1.json":                       "sessions",
 		"desktop/session-ui-v1.sqlite":                          "sessions",
+		"desktop-tabs.json":                                     "sessions",
 		"archive/old.jsonl":                                     "archive",
 		"stats/2026-12-20.jsonl":                                "stats",
 	}

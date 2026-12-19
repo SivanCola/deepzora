@@ -50,9 +50,20 @@
 - `go test ./internal/migration -count=1` 通过（含新增 `TestPlanClassifiesLegacyV4AndDesktopSessionLayouts`、`TestEmptyLegacyUsageCollectionsDoNotMarkModulesUsed`、`TestStopOldRefusesSourceChangedAfterPrepare`、`TestTakeoverRefusesRestartedLegacyWriter`）。`verify-wp12-legacy-v0016.py` 11 项断言全部通过，证据 `evidence/legacy-v0016/`（`result.json`、`verify.log`、`legacy-cli.log`）。
 - **限定说明**：真实会话、stats、config/.env 由 v0.0.16 CLI 生成；桌面状态与模块状态文件为合成标记；未启动旧版 Electron GUI，未验证桌面启动时无感升级编排、真实断电与跨平台。旧版 v0.0.16 进程本身未实现 `.migration-legacy-writer.lock` 协议；当前旧写者锁拒绝/接管前复检由迁移器与测试驱动，真实旧版停写与桌面启动编排仍待接入。
 
+## 真实 v0.0.16 桌面服务数据迁移与 Electron 恢复（2026-12-20）
+
+- 新增 `scripts/verify-wp12-legacy-desktop-v0016.mjs`：从 tag `desktop-v0.0.16`（提交 `6255cb938201a430a8de36fe23229ab8b444f220`）创建临时 worktree 并构建真实旧版 `desktop/cmd/desktop`，运行 `-emit-contract` 导出旧契约（protocolVersion 11，digest `sha256:8c616b16…`），以该摘要通过旧版 `--host-rpc` 的 `desktop/hello`。
+- 用真实旧版桌面服务驱动流程：`desktop/start`、`desktop/domReady`、`SetDesktopLanguage`、`BeginManualSessionCreation`（project scope，临时 workspace）→ 轮询 `GetManualSessionCreation` 到 `phase=ready` → `ListTabs`/`SetActiveTab` → 两次 `SubmitToTabWithID`（经本地 SSE 夹具 provider 得到两轮回复，`ReadSessionHistory` 中可见两轮 prompt/reply）→ `desktop/shutdown` 完成并退出 0。
+- 旧服务真实写入旧版布局：`desktop-sessions-v5/by-id/<session>/events.frames` 与 `manifest.json`、`desktop/session-ui-v1.sqlite`、`desktop/workspace-state-v1.json`、`desktop-tabs.json`、`.env`、`config.toml`（无任何合成模块状态文件）。
+- 当前迁移器分类识别上述路径（并新增 `desktop-tabs.json` 归类为 sessions，回归测试同步）；`-action plan` 不创建工作目录，真实旧 home 的六个可选模块使用标记全部为 false（旧服务产生的 9 个锁文件被跳过，不误触发模块使用）。
+- `-action run` 到达 `completed`：复制 18 个文件逐字节/权限与源一致，跳过 9 个锁文件；源数据文件未变，源根仅新增隐藏写者锁 `.migration-legacy-writer.lock`。
+- 当前 Electron 壳在迁移后的新 home 上启动：自动恢复旧版桌面会话 tab（`sessionId=desktop-manual-…`），两轮旧历史 `LEGACY_DESKTOP_REPLY_1`/`_2` 在真实渲染器可见；继续提交 `MIGRATED_AFTER prompt` 得到回复 `LEGACY_DESKTOP_AFTER_REPLY`，总计 3 次模型请求、无 pageerror、壳关闭后 Go 子进程退出。17 项断言全部通过。
+- 证据：`evidence/legacy-desktop-v0016/`（`result.json`、`legacy-plan.json`、`manifest.json`、`migration-stdout.json`、`old-home-files.json`、`model-requests.json`、`migrated-history.png`、`migrated-new-turn.png` 等）。
+- **限定说明**：旧 home 由真实 v0.0.16 桌面服务通过 host RPC 生成（未启动旧版 Electron 渲染窗口）；恢复端是当前 Electron 壳而非 Rust 候选；真实旧版 Electron GUI 点击路径、桌面启动无感升级编排、旧写者真实参与锁协议与三平台仍未验证。
+
 ## 未完成 / 限制
 
-- 已验证真实 Electron 壳对迁移后 home 的会话历史恢复与继续对话（旧 home 由当前壳生成 + 合成模块状态文件，见上）；真实 v0.0.16 CLI 生成的两轮会话经迁移后当前 CLI 列出相同会话（见上）；尚未接入真实旧 Electron GUI 数据目录与桌面启动时的无感升级编排。
+- 已验证真实 Electron 壳对迁移后 home 的会话历史恢复与继续对话（旧 home 由当前壳生成 + 合成模块状态文件；以及真实 v0.0.16 桌面服务经 host RPC 生成的旧 home，见上）；真实 v0.0.16 CLI 生成的两轮会话经迁移后当前 CLI 列出相同会话（见上）；尚未启动真实旧 Electron GUI 窗口，也未接入桌面启动时无感升级编排。
 - 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退备份与兼容副本失败均不标记 rolled_back 且目标不变；两者重试均可完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。
