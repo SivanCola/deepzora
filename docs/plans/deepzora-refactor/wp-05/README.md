@@ -127,7 +127,7 @@
 
 ## 已完成：规划器工具注册表继承父准入（2026-12-19）
 
-- `internal/agent/planner_registry.go` 的 `PlannerToolRegistry` 改用 `derivedToolRegistry(parent)` 创建返回注册表，不再使用无准入谓词的新注册表；规划器在保留 `submit_plan` 与隔离 `use_capability` 代理的同时，后续动态添加与 `Admitted` 查询继续受父实例应用 `ToolCeiling`/会话预设约束。
+- `internal/agent/planner_registry.go` 的 `PlannerToolRegistry` 不再从无准入谓词的新注册表开始：它继承父注册表准入谓词并仅豁免 `submit_plan`（planner 唯一交付通道，受限预设只列研究工具时仍可提交计划）；后续动态添加与 `Admitted` 查询继续受父实例应用 `ToolCeiling`/会话预设约束，隔离 `use_capability` 代理保留。
 - `TestDerivedSubagentRegistriesInheritParentAdmission` 纳入 `PlannerToolRegistry(parent)`；规划器预设上限测试继续通过。
 - 验证：`go test ./internal/agent -run 'TestDerivedSubagentRegistriesInheritParentAdmission|TestAgentPresetCeilingSurvivesRegistryAndCapabilityChildren' -count=1` 与 `go test ./internal/agent -count=1`（30.184s）通过。
 
