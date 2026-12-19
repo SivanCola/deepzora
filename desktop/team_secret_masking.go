@@ -27,6 +27,7 @@ func desktopSecretPolicy(cfg *config.Config) *secrets.Policy {
 		return nil
 	}
 	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	policy.CredentialPath = config.UserCredentialsPath()
 	policy.AddHostSecretPaths(desktopInstanceHostSecretPaths()...)
 	return policy
 }

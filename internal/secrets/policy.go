@@ -21,6 +21,9 @@ type Policy struct {
 	// HostSecretPaths are extra host-owned namespaces protected for this
 	// instance in addition to the process-wide host registry.
 	HostSecretPaths []string
+	// CredentialPath is this instance's credential file path. Instance-scoped
+	// callers use it instead of resolving the process-wide user credential path.
+	CredentialPath string
 }
 
 // NewPolicy builds an instance policy from one engine's resolved configuration.

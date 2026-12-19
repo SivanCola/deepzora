@@ -322,6 +322,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	secretPolicy.FilterSubprocessEnv = cfg.Secrets.FilterSubprocessEnv
 	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
 	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNamesAt(opts.credentialsPath())...)
+	secretPolicy.CredentialPath = opts.credentialsPath()
 	secretPolicy.AddHostSecretPaths(filepath.Join(opts.homeDir(), "bot-channels"))
 	secretPolicy.AddHostSecretPaths(opts.HostSecretPaths...)
 	if opts.Paths != nil {
@@ -2182,7 +2183,13 @@ func runtimeForbidReadRootsForGOOS(cfg *config.Config, root, goos string) []stri
 // non-nil it uses the instance's host secret paths instead of mutating and
 // reading the process-wide host registry.
 func runtimeForbidReadRootsForInstance(cfg *config.Config, root, goos string, policy *secrets.Policy) []string {
-	return runtimeForbidReadRootsForInstanceWithCredential(cfg, root, goos, policy, config.UserCredentialsPath())
+	credentialPath := ""
+	if policy == nil {
+		credentialPath = config.UserCredentialsPath()
+	} else {
+		credentialPath = policy.CredentialPath
+	}
+	return runtimeForbidReadRootsForInstanceWithCredential(cfg, root, goos, policy, credentialPath)
 }
 
 func runtimeForbidReadRootsForInstanceWithCredential(cfg *config.Config, root, goos string, policy *secrets.Policy, credentialPath string) []string {

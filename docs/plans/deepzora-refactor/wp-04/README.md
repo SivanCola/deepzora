@@ -271,6 +271,12 @@
 - `boot.runtimeConfigFingerprintForOptions` 在实例模式下直接使用 `opts.homeDir()`，不再先无条件调用全局 `config.DeepzoraHomeDir()` 后覆盖。
 - 新增 `TestSkipUserHomeConventionsDoesNotReadProcessHome`：设置进程 `HOME` 哨兵，断言实例技能 store 不读取进程主目录且显式注入值优先。验证：`go test ./internal/skill -count=1` 通过（2.195s），`go test ./internal/boot -run 'TestInstanceRuntimeConfigFingerprintUsesInstanceCredentialNames|TestSkipUserHomeConventions' -count=1` 通过（0.590s），`go test ./internal/boot ./engine -count=1` 通过（128.864s / 17.818s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例策略禁读凭据路径不再回退全局（2026-12-19）
+
+- `secrets.Policy` 新增 `CredentialPath`；`boot.Build` 将实例/当前 `opts.credentialsPath()` 写入策略。`runtimeForbidReadRootsForInstance` 在策略非空时只使用 `Policy.CredentialPath`，不再调用 `config.UserCredentialsPath()`；策略未设置该字段时保持空（不读取全局凭据路径，也不把全局凭据加入禁读根）；`policy == nil` 的旧兼容路径保持原有全局解析。桌面 `desktopSecretPolicy` 显式设置全局 `config.UserCredentialsPath()` 以保留桌面行为。
+- 新增 `TestPolicyForbidReadRootsUsesInstanceCredentialPath`：全局 home 与实例凭据文件同时存在时，策略禁读根只包含实例凭据路径且不包含全局路径；空 `CredentialPath` 的策略不读取全局凭据路径。
+- 验证：`go test ./internal/boot -run 'TestPolicyForbidReadRootsUsesInstanceCredentialPath|TestInstanceForbidReadRootsIgnoresGlobalHostSecretPaths|TestRuntimeForbidReadRoots' -count=1` 与 `go test ./internal/secrets -count=1` 通过（9.836s）；桌面秘密相关测试通过（4.077s）；`go test ./internal/boot ./engine -count=1` 通过（129.907s / 17.920s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

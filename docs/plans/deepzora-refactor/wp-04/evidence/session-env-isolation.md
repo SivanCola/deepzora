@@ -580,6 +580,27 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.818s
 ```
 
+## 后续修复：实例策略禁读凭据路径不再回退全局
+
+`RuntimeForbidReadRootsWithPolicy`/实例禁读根原先无论策略来源都调用 `config.UserCredentialsPath()` 读取全局凭据文件路径。现 `secrets.Policy` 携带 `CredentialPath`，`boot.Build` 写入当前实例凭据路径，`runtimeForbidReadRootsForInstance` 在策略非空时只使用该字段（为空则不加全局凭据根）；`policy == nil` 旧路径保持原行为，桌面 `desktopSecretPolicy` 显式填入全局凭据路径。
+
+`TestPolicyForbidReadRootsUsesInstanceCredentialPath` 在全局 home `.env` 与实例 `.env` 同时存在时验证禁读根只包含实例路径、不含全局路径，并验证未设置 `CredentialPath` 的策略不会解析全局路径。
+
+```sh
+go test ./internal/boot -run 'TestPolicyForbidReadRootsUsesInstanceCredentialPath|TestInstanceForbidReadRootsIgnoresGlobalHostSecretPaths|TestRuntimeForbidReadRoots' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.725s
+
+go test ./internal/secrets -count=1
+# ok github.com/SivanCola/deepzora/internal/secrets 9.836s
+
+go test ./desktop -run 'Secret' -count=1
+# ok github.com/SivanCola/deepzora/desktop 4.077s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 129.907s
+# ok github.com/SivanCola/deepzora/engine 17.920s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
