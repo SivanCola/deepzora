@@ -275,11 +275,20 @@ def related_test_reference(location: str, name: str, kind: str = "") -> tuple[st
         frontend_hits = [path for path, text in _frontend_test_texts() if pattern.search(text)]
         if frontend_hits:
             return ";".join(frontend_hits), "frontend-reference"
+        if kind in ("command", "event", "frontend-event") and len(name) >= 8:
+            repo_hits = [path for path, text in _repo_test_texts() if pattern.search(text)]
+            if repo_hits:
+                return ";".join(repo_hits), "repo-reference"
         return "", "missing"
     if rel.startswith("desktop/frontend/src"):
         hits = [path for path, text in _frontend_test_texts() if name in text]
         if hits:
             return ";".join(hits), "frontend-reference"
+        if kind in ("command", "event", "frontend-event") and len(name) >= 8:
+            pattern = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(name) + r"(?![A-Za-z0-9_])")
+            repo_hits = [path for path, text in _repo_test_texts() if pattern.search(text)]
+            if repo_hits:
+                return ";".join(repo_hits), "repo-reference"
     return "", "missing"
 
 
