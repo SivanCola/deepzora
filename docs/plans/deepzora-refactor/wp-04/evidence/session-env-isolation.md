@@ -607,6 +607,7 @@ go test ./internal/boot ./engine -count=1
 
 - `TestSetExpansionLookupScopesPluginAndSkillExpansion`：进程 `WP04_EXPAND_TOKEN=host-sentinel` 时，注入查找使插件 URL/Authorization 与技能自定义路径使用 `injected-token`；旧配置仍展开为宿主哨兵。
 - `TestEngineConfigExpansionUsesInjectedLookup`：通过 `buildEngineConfig` 验证显式 `LookupEnv` 与实例 `DataDir/.env` 均优先于宿主哨兵。
+- `expandSandboxPath` 在 `Config.expansionLookup != nil` 时使用注入展开，沙箱 `allow_write`/`forbid_read` 同样不受宿主环境覆盖（扩展 `TestSetExpansionLookupScopesPluginAndSkillExpansion` 断言，旧配置保持进程环境展开）。
 
 ```sh
 go test ./internal/config -run TestSetExpansionLookupScopesPluginAndSkillExpansion -count=1 -v
@@ -619,6 +620,13 @@ go test ./internal/config ./internal/boot ./engine -count=1
 
 go test ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 189.977s
+
+go test ./internal/config -count=1
+# ok github.com/SivanCola/deepzora/internal/config 14.328s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 130.877s
+# ok github.com/SivanCola/deepzora/engine 18.426s
 ```
 
 ## 限制

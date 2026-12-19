@@ -32,9 +32,23 @@ func TestSetExpansionLookupScopesPluginAndSkillExpansion(t *testing.T) {
 	if len(paths) != 1 || !strings.Contains(paths[0], "injected-token") || strings.Contains(paths[0], "host-sentinel") {
 		t.Fatalf("skill custom paths = %v, want injected token", paths)
 	}
+	cfg.Sandbox.AllowWrite = []string{"/write/${WP04_EXPAND_TOKEN}"}
+	cfg.Sandbox.ForbidRead = []string{"/read/${WP04_EXPAND_TOKEN}"}
+	allow := cfg.AllowWriteRoots()
+	if len(allow) != 1 || !strings.Contains(allow[0], "injected-token") || strings.Contains(allow[0], "host-sentinel") {
+		t.Fatalf("sandbox allow_write = %v, want injected token", allow)
+	}
+	forbid := cfg.ForbidReadRootsForRoot("/workspace")
+	if len(forbid) != 1 || !strings.Contains(forbid[0], "injected-token") || strings.Contains(forbid[0], "host-sentinel") {
+		t.Fatalf("sandbox forbid_read = %v, want injected token", forbid)
+	}
 	legacy := Default()
 	legacy.Plugins = []PluginEntry{{Name: "svc", Type: "http", URL: "https://example.invalid/${WP04_EXPAND_TOKEN}"}}
 	if got := legacy.Plugins[0].ExpandedPlugin().URL; !strings.Contains(got, "host-sentinel") {
 		t.Fatalf("legacy expansion did not read process env: %q", got)
+	}
+	legacy.Sandbox.AllowWrite = []string{"/write/${WP04_EXPAND_TOKEN}"}
+	if got := legacy.AllowWriteRoots(); len(got) != 1 || !strings.Contains(got[0], "host-sentinel") {
+		t.Fatalf("legacy sandbox expansion = %v, want process env token", got)
 	}
 }

@@ -282,7 +282,8 @@
 - `config.Config` 新增 `SetExpansionLookup`/`ExpansionLookup`，`PluginEntry` 携带同一展开查找；`${VAR}` 展开（`Config.expandVars`、`PluginEntry.ExpandedPlugin`、MCP 决策与技能自定义路径）不再强制优先读取进程环境。`setExpansionEnv` 与插件包合并同步查找字段；未设置查找的 CLI/桌面旧配置保持 `scopedEnvLookup` 行为。
 - `engine.buildEngineConfig` 将实例查找（`Options.LookupEnv` → `DataDir/.env` → 兼容进程环境）写入配置快照；`boot.resolveBuildSelection` 实例模式加载显式配置时使用 `opts.LookupEnv`（缺省空查找）而不读取宿主环境。
 - 新增 `TestSetExpansionLookupScopesPluginAndSkillExpansion` 与 `TestEngineConfigExpansionUsesInjectedLookup`：进程设置宿主哨兵时，配置插件 URL/头和技能路径使用注入值；引擎无 `LookupEnv` 时优先使用实例 `.env` 值而非宿主进程值；旧配置仍读取进程环境。
-- 验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（26.324s / 132.245s / 21.027s），`go test ./internal/control -count=1` 通过（189.977s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+- `Config.expandSandboxPath` 在绑定实例查找时同样使用注入展开函数，沙箱 `workspace_root`/`allow_write`/`forbid_read` 中的 `${VAR}` 不再读取宿主进程环境；未设置查找的旧配置保持进程环境展开。扩展 `TestSetExpansionLookupScopesPluginAndSkillExpansion` 验证 `AllowWriteRoots` 与 `ForbidReadRootsForRoot` 使用注入值、旧配置使用进程值。
+- 验证：`go test ./internal/config -count=1` 通过（14.328s），`go test ./internal/boot ./engine -count=1` 通过（130.877s / 18.426s）；此前 `go test ./internal/config ./internal/boot ./engine -count=1`（26.324s / 132.245s / 21.027s）与 `go test ./internal/control -count=1`（189.977s）通过。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
 ## 尚未完成（WP-04 验收前）
 

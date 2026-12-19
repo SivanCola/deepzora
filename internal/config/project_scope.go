@@ -211,10 +211,14 @@ func (c *Config) workspacePath(ws, path string) (string, bool) {
 	return resolved, configDirectoryCovers(ws, resolved)
 }
 
-// expandSandboxPath expands ${VAR} from the process environment alone: a
-// workspace .env must not steer where writes land or which reads are refused,
-// and a project path still holding "${" is refused rather than expanded again.
+// expandSandboxPath expands ${VAR} from the instance-injected lookup when one
+// is bound, otherwise from the process environment alone: a workspace .env
+// must not steer where writes land or which reads are refused, and a project
+// path still holding "${" is refused rather than expanded again.
 func (c *Config) expandSandboxPath(path string) string {
+	if c != nil && c.expansionLookup != nil {
+		return expandVarsWithLookup(path, injectedEnvLookup(c.expansionLookup))
+	}
 	return ExpandVars(path)
 }
 
