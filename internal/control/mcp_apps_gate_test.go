@@ -106,9 +106,23 @@ func TestMCPAppCallToolEnforcesControllerGates(t *testing.T) {
 		}
 	})
 
+	t.Run("boot admission predicate allows unregistered app-only tool", func(t *testing.T) {
+		ctrl, token, calls := newMCPAppsGatedController(t, true, func(opts *Options) {
+			opts.Registry.RestrictAdmission(func(name string) bool { return name == "mcp__apps-probe__app_ping" })
+			// Boot exposes the registry admission predicate, not reg.Get: app-only
+			// tools are never model-visible registry entries.
+			opts.ToolAdmission = opts.Registry.Admitted
+		})
+		raw, err := ctrl.MCPAppCallTool(token, "app_ping", json.RawMessage(`{}`))
+		if err != nil || !strings.Contains(raw, "app-pong") || calls.Load() != 1 {
+			t.Fatalf("raw=%q err=%v calls=%d, want app-only tool to execute under admission", raw, err, calls.Load())
+		}
+	})
+
 	t.Run("tool admission refusal skips dispatch", func(t *testing.T) {
 		ctrl, token, calls := newMCPAppsGatedController(t, true, func(opts *Options) {
-			opts.ToolAdmission = func(name string) bool { return name == "read_file" }
+			opts.Registry.RestrictAdmission(func(name string) bool { return name == "read_file" })
+			opts.ToolAdmission = opts.Registry.Admitted
 		})
 		_, err := ctrl.MCPAppCallTool(token, "app_ping", json.RawMessage(`{}`))
 		if err == nil || !strings.Contains(err.Error(), "not admitted by this instance") {
@@ -128,6 +142,23 @@ func TestMCPAppCallToolEnforcesControllerGates(t *testing.T) {
 		_, err := ctrl.MCPAppCallTool(token, "app_ping", json.RawMessage(`{}`))
 		if err == nil || !strings.Contains(err.Error(), "MCP server") || !strings.Contains(err.Error(), "not admitted by this instance") {
 			t.Fatalf("err = %v, want server admission refusal", err)
+		}
+		if calls.Load() != 0 {
+			t.Fatalf("tools/call count = %d, want zero", calls.Load())
+		}
+	})
+
+	t.Run("disabled server refusal skips dispatch", func(t *testing.T) {
+		ctrl, token, calls := newMCPAppsGatedController(t, true, func(opts *Options) {
+			runtime := agent.NewMCPCapabilityRuntime(context.Background(), opts.Host, []plugin.Spec{{Name: "apps-probe"}}, opts.Registry, nil)
+			if !runtime.SetServerEnabled("apps-probe", false) {
+				t.Fatal("test runtime did not know apps-probe")
+			}
+			opts.CapabilityRuntime = runtime
+		})
+		_, err := ctrl.MCPAppCallTool(token, "app_ping", json.RawMessage(`{}`))
+		if err == nil || !strings.Contains(err.Error(), "not enabled in this session") {
+			t.Fatalf("err = %v, want server enabled refusal", err)
 		}
 		if calls.Load() != 0 {
 			t.Fatalf("tools/call count = %d, want zero", calls.Load())

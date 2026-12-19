@@ -466,9 +466,13 @@ type Options struct {
 
 	Sink   event.Sink
 	Policy permission.Policy
-	// ToolAdmission, when non-nil, reports whether a tool name is admitted for
-	// this instance. Shell entry points that bypass the model consult it so a
-	// disabled command tool cannot be reached through RunShell or "!".
+	// ToolAdmission, when non-nil, reports whether a tool name is admitted by
+	// this instance's admission layers (for example the application ToolCeiling,
+	// session preset, or tool whitelist) without requiring the tool to be a
+	// registered model-visible entry. Direct shell entry points that bypass the
+	// model additionally require the shell tool itself to be registered in the
+	// controller registry, so a disabled command tool cannot be reached through
+	// RunShell or "!".
 	ToolAdmission func(string) bool
 	// SubagentGate is the shared, mutable gate every headless-only sub-agent
 	// surface (task, writer-capable skill sub-agents, planner) reads from. Nil
@@ -1623,6 +1627,11 @@ func (c *Controller) shellCommandAllowed(toolName, command string) bool {
 	if c == nil {
 		return true
 	}
+	if reg := c.mcp.reg; reg != nil {
+		if _, ok := reg.Get(toolName); !ok {
+			return false
+		}
+	}
 	if c.shellAdmission != nil && !c.shellAdmission(toolName) {
 		return false
 	}
@@ -1636,6 +1645,11 @@ func (c *Controller) shellCommandAllowed(toolName, command string) bool {
 func (c *Controller) ShellEntryAllowed(toolName string) bool {
 	if c == nil {
 		return true
+	}
+	if reg := c.mcp.reg; reg != nil {
+		if _, ok := reg.Get(toolName); !ok {
+			return false
+		}
 	}
 	if c.shellAdmission != nil && !c.shellAdmission(toolName) {
 		return false

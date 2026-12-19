@@ -54,11 +54,22 @@ func (c *Controller) MCPAppCallTool(instanceToken, toolName string, args json.Ra
 	// Direct host entry points must never widen the model-call boundary: refuse
 	// before emitting ToolDispatch or running hooks/writes when any layer narrowed
 	// the tool, server, authorization or explicit deny rules out.
-	if c.shellAdmission != nil && !c.shellAdmission(target.Name()) {
+	admitted := c.shellAdmission == nil || c.shellAdmission(target.Name())
+	if admitted {
+		if reg := c.mcp.reg; reg != nil {
+			admitted = reg.Admitted(target.Name())
+		}
+	}
+	if !admitted {
 		return "", fmt.Errorf("app tool call refused: tool %q is not admitted by this instance", target.Name())
 	}
-	if c.capabilityRuntime != nil && !c.capabilityRuntime.AdmitsServer(inst.Server) {
-		return "", fmt.Errorf("app tool call refused: MCP server %q is not admitted by this instance", inst.Server)
+	if c.capabilityRuntime != nil {
+		if !c.capabilityRuntime.AdmitsServer(inst.Server) {
+			return "", fmt.Errorf("app tool call refused: MCP server %q is not admitted by this instance", inst.Server)
+		}
+		if !c.capabilityRuntime.ServerEnabled(inst.Server) {
+			return "", fmt.Errorf("app tool call refused: MCP server %q is not enabled in this session", inst.Server)
+		}
 	}
 	if !target.MCPServerAuthorized() {
 		return "", fmt.Errorf("app tool call refused: MCP server %q is not authorized", inst.Server)

@@ -362,6 +362,16 @@ func (r *MCPCapabilityRuntime) serverEnabled(server string) bool {
 	return ok && configured.enabled
 }
 
+// ServerEnabled reports whether server is enabled in this session's capability
+// runtime. Unknown servers report false. A nil runtime reports true so callers
+// without a runtime keep their own admission and authorization gates.
+func (r *MCPCapabilityRuntime) ServerEnabled(server string) bool {
+	if r == nil {
+		return true
+	}
+	return r.serverEnabled(server)
+}
+
 func cachedToolsForSpec(spec plugin.Spec, profile plugin.HostProfile) ([]plugin.CachedTool, bool) {
 	cached, keyOK := capability.LoadCachedToolsForSpecs([]plugin.Spec{spec}, profile)
 	return cloneCachedTools(cached[spec.Name]), keyOK[spec.Name]

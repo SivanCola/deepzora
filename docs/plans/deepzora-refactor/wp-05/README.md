@@ -105,11 +105,13 @@
 ## 已完成：直接宿主调用 MCP App tools/call 受统一门禁
 
 - 修复 desktop `mcpAppCallTool` 的接口断言使用未导出方法 `mcpAppCallTool`：跨包类型无法实现另一包的未导出方法，导致 `MCPAppCallToolForTab` 总是以 `runtime does not support app tool calls` 失败；改为断言导出的 `MCPAppCallTool` 并转发。
-- `internal/control/mcp_apps.go` 的 `MCPAppCallTool` 在 `plugin.AppInstanceTool` 的同服务端/应用可见性/catalog generation 校验之后，新增控制器层门禁：实例工具准入（`ToolAdmission`/注册表，含应用 `ToolCeiling`、会话预设、模块/插件准入与服务端挂起）、能力运行时 `AdmitsServer`（会话预设∩应用 `ToolCeiling` 的整台服务端准入）、`remoteTool.MCPServerAuthorized()` 实时服务器授权、`permission.Policy.ExplicitlyDenies` 显式 deny 规则。任一拒绝都在发出 `ToolDispatch`、运行 hooks 或调用 `tools/call` 之前返回错误；此前直接宿主调用只校验实例绑定与 hooks。
+- `internal/control/mcp_apps.go` 的 `MCPAppCallTool` 在 `plugin.AppInstanceTool` 的同服务端/应用可见性/catalog generation 校验之后，新增控制器层门禁：实例工具准入（`ToolAdmission` 回调与注册表 `Admitted` 谓词，含应用 `ToolCeiling`、会话预设、模块/插件准入）、能力运行时 `AdmitsServer`（会话预设∩应用 `ToolCeiling` 的整台服务端准入）与 `ServerEnabled`（服务端在当前会话启用）、`remoteTool.MCPServerAuthorized()` 实时服务器授权、`permission.Policy.ExplicitlyDenies` 显式 deny 规则。任一拒绝都在发出 `ToolDispatch`、运行 hooks 或调用 `tools/call` 之前返回错误；此前直接宿主调用只校验实例绑定与 hooks。
+- 修正准入谓词与注册的区别：app-only MCP 工具（`visibility: ["app"]`）不会进入模型可见工具注册表，不能用 `reg.Get` 作为准入判断。`internal/boot/boot.go` 传入的 `ToolAdmission` 改为纯准入谓词 `reg.Admitted`；`internal/control/controller.go` 的 `shellCommandAllowed` 与 `ShellEntryAllowed` 额外要求 shell 工具已在注册表中注册（`reg.Get`），因此 `RunShell`、`!` 与交互终端仍拒绝未注册或已挂起的命令工具，而 app-only MCP 工具按与模型工具相同的 `ToolCeiling`/预设准入判断。`internal/agent/usecapability_runtime.go` 导出 `ServerEnabled` 供直接宿主调用检查服务端启用状态。
 - 测试：
-  - `TestMCPAppCallToolEnforcesControllerGates`（`internal/control/mcp_apps_gate_test.go`）使用真实 `HostProfileDesktopApps` 插件宿主与协商 Apps 扩展的 Streamable-HTTP MCP 夹具：授权 `app_ping` 正常执行并产生 1 次 `tools/call`；工具准入拒绝、服务端准入拒绝、未授权服务器、显式 permission deny 四种情况均返回对应拒绝且 `tools/call` 为 0。
+  - `TestMCPAppCallToolEnforcesControllerGates`（`internal/control/mcp_apps_gate_test.go`）使用真实 `HostProfileDesktopApps` 插件宿主与协商 Apps 扩展的 Streamable-HTTP MCP 夹具，7 个子用例：授权 `app_ping` 正常执行并产生 1 次 `tools/call`；boot 准入谓词（`reg.Admitted`）下未注册的 app-only 工具仍可执行；工具准入拒绝、服务端准入拒绝、服务端被禁用、未授权服务器、显式 permission deny 五类情况均返回对应拒绝且 `tools/call` 为 0。
   - desktop `TestMCPAppBindingSurvivesActiveTabSwitchAndClosesOriginalHost` 新增断言：跨标签 App 工具调用被标签绑定拒绝，同标签调用确实到达控制器而不再报 `runtime does not support app tool calls`。
-- 验证：`go build ./...`、`go test ./internal/control -count=1`（145.607s）、`go test ./desktop -run 'TestMCPApp' -count=1`，以及 `TestRunShell*`/`TestShellEntryAllowedFollowsAdmissionAndPermission` 全部通过。
+  - `TestInteractiveTerminalEntryHonorsControllerAdmission`、`TestRunShell*` 与 `TestShellEntryAllowedFollowsAdmissionAndPermission` 继续通过，验证 shell 入口注册检查未放开未注册命令工具。
+- 验证：`go build ./...`、`go test ./internal/boot ./internal/control -count=1` 通过（boot 177.828s、control 211.805s）、`go test ./desktop -run 'TestMCPApp|TestInteractiveTerminalEntryHonorsControllerAdmission' -count=1` 通过。
 
 ## 尚未完成（WP-05 验收前）
 
