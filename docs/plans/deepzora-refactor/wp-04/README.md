@@ -759,9 +759,16 @@
 - 测试：新增 `TestProjectHooksProgramUsesInjectedWritableRoots`（legacy roots 跳过注入缓存脚本、注入 roots 纳入摘要、批准后可加载、legacy roots 不认可、修改脚本后拒绝）与真实 Boot 集成 `TestBootHookProgramUsesInstanceWritableRoots`（用户配置 `[sandbox] allow_write` 指向 fake 缓存，批准后 Boot 不报待审批，脚本修改后 Boot 重新发出待审批提示）。
 - 验证：`go test ./internal/hook -count=1`、`go test ./internal/boot -run TestBootHookProgramUsesInstanceWritableRoots -count=1`、`go test ./desktop -run 'TestHooks|TestTrustProjectHooks|TestHook|TestTrySubagent' -count=1`、`go test ./internal/cli -run 'TestTrust|TestPendingProjectPrograms' -count=1`、`go test ./internal/config -run 'TestProjectProgram|TestSetExpansionLookup|TestWritableRoots' -count=1` 通过。
 
+## 密钥边界错误按实例策略隔离（2026-12-20）
+
+- `secrets` 新增 `BoundaryErrorFor(policy)`：非 nil 策略仅检查 key 路径与 `policy.HostSecretPaths` 树重叠的 failed source，兄弟实例不可读的凭据源不再阻塞当前实例；`BoundaryError()` 保持 nil 的进程级兼容检查。
+- `provider.StreamForModel` 与新增 `CheckSecretSignedReplayContext`（OpenAI/Anthropic/Responses 客户端及 `providerext` 调用）改用 `PolicyFromContext(ctx)`；`team.Seat.CommandSecretEnvironment` 同样按上下文策略检查。
+- 新增 `TestBoundaryErrorForInstancePolicyIgnoresOtherSources`（策略 A 被自身失败源阻塞、策略 B 不受影响、nil 仍阻塞）与 `TestStreamForModelBoundaryUsesInstanceSecretPolicy`（策略 A 在触达 provider 前被拒绝，策略 B 正常触达）。
+- 验证：`go test ./internal/secrets ./internal/provider ./internal/provider/openai ./internal/provider/anthropic ./internal/provider/responses ./internal/extension/providerext ./internal/team -count=1` 全部通过。
+
 ## 尚未完成（WP-04 验收前）
 
-1. 进程级 `secrets.Masker()`/`secrets.registered` 仍为跨实例共享，尚未改为实例策略；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
+1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，尚未改为实例策略（failed source 阻塞判定已按实例策略过滤，见上）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
 2. `HostWritableDirs()` legacy 入口与公共 `NewProjectProgram`/`workspaceFilesNamed` 包装仍按进程 home；`Config.writableRoots` 与 `Config.newProjectProgram`（providers/browser/LSP 程序摘要）、builtin 的 `confine.sensitiveReadPath`/`protected_dirs_darwin` 与 sandbox `Spec` 宿主缓存目录已注入实例 home（见上），注入缓存目录已纳入首次路径钉扎（`injectedHostWritePins` 进程内只增不删）。
 3. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
 4. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。

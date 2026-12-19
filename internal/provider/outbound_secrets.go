@@ -2,9 +2,10 @@ package provider
 
 import (
 	"bytes"
-	"github.com/SivanCola/deepzora/internal/secrets"
+	"context"
 	"encoding/json"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"slices"
 )
 
@@ -18,8 +19,14 @@ type SignedProjection struct {
 var ErrSecretSignedReplay = errors.New("secret masking changed signed replay content; start a new conversation instead of replaying its invalid proof")
 
 func CheckSecretSignedReplay(req Request) error {
+	return CheckSecretSignedReplayContext(context.Background(), req)
+}
+
+// CheckSecretSignedReplayContext checks the secret boundary for the instance
+// policy carried by ctx before rejecting an invalidated signed replay.
+func CheckSecretSignedReplayContext(ctx context.Context, req Request) error {
 	_ = secrets.Masker()
-	if err := secrets.BoundaryError(); err != nil {
+	if err := secrets.BoundaryErrorFor(secrets.PolicyFromContext(ctx)); err != nil {
 		return err
 	}
 	for _, message := range req.Messages {

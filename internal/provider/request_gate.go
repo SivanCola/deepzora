@@ -2,8 +2,8 @@ package provider
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/secrets"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"strings"
 )
 
@@ -38,7 +38,7 @@ func requestModelRef(p Provider) string {
 // errors, before a caller can retry. It never changes the wire request.
 func StreamForModel(ctx context.Context, p Provider, req Request, ref string) (<-chan Chunk, error) {
 	_ = secrets.Masker()
-	if err := secrets.BoundaryError(); err != nil {
+	if err := secrets.BoundaryErrorFor(secrets.PolicyFromContext(ctx)); err != nil {
 		return nil, err
 	}
 	gate, _ := ctx.Value(requestGateKey{}).(RequestGate)

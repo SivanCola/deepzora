@@ -1,6 +1,7 @@
 package secrets
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,6 +32,41 @@ func TestInstancePoliciesDoNotShareCredentialKeys(t *testing.T) {
 	}
 	if strings.Contains(envB, "DEEPZORA_POLICY_TEST_PLAIN_TOKEN=") {
 		t.Fatal("policy B did not filter credential-like keys while filter_subprocess_env is on")
+	}
+}
+
+func TestBoundaryErrorForInstancePolicyIgnoresOtherSources(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "instance-a", "bot-channels")
+	dirB := filepath.Join(root, "instance-b", "team")
+	for _, p := range []string{dirA, dirB} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	keyB := "team:" + dirB
+	t.Cleanup(func() {
+		UnwatchValues(keyA)
+		UnwatchValues(keyB)
+	})
+	WatchValuesChecked(keyA, func() ([]Labeled, error) { return nil, errors.New("unavailable") })
+	WatchValuesChecked(keyB, func() ([]Labeled, error) { return nil, nil })
+	_ = Masker()
+
+	policyA := NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	policyB := NewPolicy(false, false, nil)
+	policyB.AddHostSecretPaths(dirB)
+
+	if err := BoundaryErrorFor(policyA); err == nil {
+		t.Fatal("policy A lost its own failed secret source")
+	}
+	if err := BoundaryErrorFor(policyB); err != nil {
+		t.Fatalf("another instance's failed source blocked policy B: %v", err)
+	}
+	if err := BoundaryError(); err == nil {
+		t.Fatal("legacy process-wide check stopped reporting failed sources")
 	}
 }
 

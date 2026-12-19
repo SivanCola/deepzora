@@ -30,7 +30,7 @@ func (s Seat) CommandSecretEnvironment(ctx context.Context, kind, executable, co
 		return nil, ErrSecretsUnavailable
 	}
 	_ = secrets.Masker()
-	if err := secrets.BoundaryError(); err != nil {
+	if err := secrets.BoundaryErrorFor(secrets.PolicyFromContext(ctx)); err != nil {
 		return nil, err
 	}
 	if agent.SubagentDepth(ctx) > 0 {

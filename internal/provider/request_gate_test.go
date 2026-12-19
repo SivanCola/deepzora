@@ -3,8 +3,12 @@ package provider
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
+
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 type requestGateFixture struct {
@@ -45,6 +49,41 @@ func (p *gatedProviderFixture) Stream(_ context.Context, req Request) (<-chan Ch
 	ch <- Chunk{Type: ChunkError, Err: err}
 	close(ch)
 	return ch, nil
+}
+
+func TestStreamForModelBoundaryUsesInstanceSecretPolicy(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "instance-a", "bot-channels")
+	dirB := filepath.Join(root, "instance-b", "bot-channels")
+	for _, p := range []string{dirA, dirB} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	t.Cleanup(func() { secrets.UnwatchValues(keyA) })
+	secrets.WatchValuesChecked(keyA, func() ([]secrets.Labeled, error) {
+		return nil, errors.New("unavailable")
+	})
+	_ = secrets.Masker()
+
+	policyA := secrets.NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	policyB := secrets.NewPolicy(false, false, nil)
+	policyB.AddHostSecretPaths(dirB)
+
+	p := &gatedProviderFixture{}
+	if _, err := StreamForModel(secrets.WithPolicy(context.Background(), policyA), p, Request{}, "connection/model"); err == nil {
+		t.Fatal("policy A was not blocked by its own failed secret source")
+	}
+	if p.calls != 0 {
+		t.Fatal("blocked boundary still reached the provider")
+	}
+	_, err := StreamForModel(secrets.WithPolicy(context.Background(), policyB), p, Request{}, "connection/model")
+	var auth *AuthError
+	if !errors.As(err, &auth) || p.calls != 1 {
+		t.Fatalf("policy B was blocked by another instance's failed source: err=%v calls=%d", err, p.calls)
+	}
 }
 
 func TestRequestGateObservesHTTPAndStreamRejectionsWithoutChangingRequest(t *testing.T) {
