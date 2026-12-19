@@ -32,8 +32,16 @@
 | CLI 构建与 Web 嵌入 | `make build` + `python3 scripts/test-web-workspace.py bin/deepzora --evidence /tmp/wp03-web-smoke` | **通过**：7 项 Web 工作台断言通过，证明迁移后的嵌入资源可正常服务 |
 | CI 脚本测试 | `node --test scripts/ci-windows-root.test.mjs scripts/ci-collect.test.mjs` | **通过** |
 
+## 本地 macOS arm64 未签名打包与打包应用启动（2026-12-20）
+
+- 执行 `bash scripts/desktop-build.sh darwin/arm64 v0.0.0`：通过 WP-14 统一 Web UI 产物校验、桌面合同漂移检查、Go 桌面服务/CLI sidecar 构建、Electron shell 打包、`verify.mjs` 候选校验与 DMG/ZIP 生成；产物在 ignored `dist/`：`Deepzora-0.0.0-macOS-arm64.dmg`（174,453,427 字节，SHA-256 `b5790938…`）与 `Deepzora-0.0.0-macOS-arm64.zip`（174,704,480 字节，SHA-256 `3c12ef33…`）。
+- 注意：版本参数必须是纯数字 `X.Y.Z`；使用 `v0.0.0-dev` 时最终下载命名步骤被 `scripts/desktop-downloads.mjs` 拒绝（`invalid Desktop download version`），改用 `v0.0.0` 成功。
+- 新增 `scripts/verify-wp03-desktop-package-darwin.mjs`：校验 `build.json`（version `v0.0.0`、channel `stable`、commit `1e6ed8a7f…`、electron 45.6.2、darwin/arm64）、DMG/ZIP 存在/体积/SHA-256；真实启动打包后的 `Deepzora.app/Contents/MacOS/Deepzora`（临时 home），验证 `deepzora://app/index.html`、合同摘要 `sha256:e6cdc048…`/566 commands/protocolVersion 11、`Version=v0.0.0`、`Platform=darwin`、无 Node 全局、无 pageerror、壳关闭后服务子进程退出。7 项断言全部通过（约 3 秒）。
+- 证据：`evidence/desktop-package-darwin/`（`result.json`、`build.json`、`packaged-app.png`、`browser-errors.json`、`console.txt`）。
+- **限定说明**：这是本地未签名开发包（ad-hoc 签名），不是 Developer ID 签名/公证/装订/Gatekeeper 隔离运行验收，也不是安装升级或 Windows/Linux 打包验收；打包对应提交 `1e6ed8a7f`，其后的脚本/文档提交不包含在该包内。
+
 ## 尚未完成（WP-03 验收前）
 
 - 全量 `go test ./...` 首轮已运行（2026-12-18，被测提交 `e25bfecd0`）：除 `desktop` 包并发超时（两个失败测试单独复现均通过）与 `internal/sandbox` 一个 seatbelt 测试受本机 `mavis-trash` OSStatus 失败影响外，其余包全部通过；详见 [evidence/full-go-test-2026-12-18.md](evidence/full-go-test-2026-12-18.md)。最终提交前需以更高超时/更低并行度重跑确认。
 - 已在提交 `786a7e25a` 上以 `go test -p 2 -timeout=30m -count=1 ./...` 重跑最终树（2026-12-18）：161 个包 `ok`、18 个包无测试文件；`desktop` 783.122s 通过（首轮并发 MCP 失败未复现），`internal/boot` 163.753s、`internal/control` 253.652s、`internal/cli` 95.956s 均通过。唯一失败仍为 `internal/sandbox` 的 `TestSeatbeltCoversSubmoduleGitDirsByPattern`（本机 `mavis-trash` OSStatus -5000/-2700），详见 [evidence/full-go-test-2026-12-18.md](evidence/full-go-test-2026-12-18.md)。
-- 三平台打包未执行；新增 `scripts/verify-cross-build.py` 与 `make verify-cross-build`，对 darwin/linux/windows × amd64/arm64 六个平台目标交叉编译 6 个主要 Go 入口（`deepzora`、`deepzora-engine`、`deepzora-migrate`、`deepzora-launcher`、`deepzora-plugin-example`、`desktop/cmd/desktop`），`CGO_ENABLED=0` 共 36 项全部 exit 0（仅编译，不代表非宿主平台运行验收或安装包），证据 [evidence/cross-build/result.json](evidence/cross-build/result.json)。2026-12-19 在 `4ccf32c1b` 重跑 36 项全部通过，覆盖 Windows shell 候选/PATH、hooks 实例环境解析（含 `cmd.exe`/batch）、bot-channels/输出风格实例分支、共享 Host MCP 过滤视图与锁顺序、ACP 命令过滤、`install_source` 计划过滤、实例 `ConfigSnapshot` 晚追加插件、控制器重载展开绑定与 `capdiag` 显式 home 隔离改动（仍仅编译，未在 Windows/Linux 运行）。桌面发布脚本（签名/打包）只做了文本更新与定向测试，未实际出包。
+- Windows/Linux 打包与签名/公证/安装升级未执行；macOS arm64 本地未签名打包与打包应用启动已验证（见上，7 项断言）；新增 `scripts/verify-cross-build.py` 与 `make verify-cross-build`，对 darwin/linux/windows × amd64/arm64 六个平台目标交叉编译 6 个主要 Go 入口（`deepzora`、`deepzora-engine`、`deepzora-migrate`、`deepzora-launcher`、`deepzora-plugin-example`、`desktop/cmd/desktop`），`CGO_ENABLED=0` 共 36 项全部 exit 0（仅编译，不代表非宿主平台运行验收或安装包），证据 [evidence/cross-build/result.json](evidence/cross-build/result.json)。2026-12-19 在 `4ccf32c1b` 重跑 36 项全部通过，覆盖 Windows shell 候选/PATH、hooks 实例环境解析（含 `cmd.exe`/batch）、bot-channels/输出风格实例分支、共享 Host MCP 过滤视图与锁顺序、ACP 命令过滤、`install_source` 计划过滤、实例 `ConfigSnapshot` 晚追加插件、控制器重载展开绑定与 `capdiag` 显式 home 隔离改动（仍仅编译，未在 Windows/Linux 运行）。桌面发布脚本（签名/打包）只做了文本更新与定向测试，未实际出包。

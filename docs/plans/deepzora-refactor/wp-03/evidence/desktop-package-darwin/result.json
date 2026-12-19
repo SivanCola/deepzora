@@ -1,0 +1,53 @@
+{
+  "scenario": "WP-03-local-darwin-package",
+  "surface": "packaged macOS Deepzora.app (unsigned local dev build)",
+  "duration_s": 2.96,
+  "checks": {
+    "build_metadata_matches": true,
+    "release_artifacts_exist": true,
+    "packaged_window_loaded": true,
+    "packaged_service_commands": true,
+    "no_renderer_node_globals": true,
+    "no_page_errors": true,
+    "packaged_service_child_exits_with_shell": true
+  },
+  "passed": true,
+  "build": {
+    "schemaVersion": 1,
+    "version": "v0.0.0",
+    "channel": "stable",
+    "commit": "1e6ed8a7f3b25e5bf1e2040d4f92f360f614c6f2",
+    "buildTime": "2026-12-19T16:41:51Z",
+    "electron": "45.6.2",
+    "platform": "darwin/arm64"
+  },
+  "artifacts": {
+    "dmg": {
+      "path": "dist/Deepzora-0.0.0-macOS-arm64.dmg",
+      "exists": true,
+      "bytes": 174453427,
+      "sha256": "b5790938d5c7d1b8d0cb58310ec96caa6daa6dafcedbc5d88b3a4a3f30b010ec"
+    },
+    "zip": {
+      "path": "dist/Deepzora-0.0.0-macOS-arm64.zip",
+      "exists": true,
+      "bytes": 174704480,
+      "sha256": "3c12ef3309566b2abc3e06c8283e95a5973056a9f8f26ce54eef65f1c9942439"
+    }
+  },
+  "app": {
+    "candidatePath": "desktop/build/candidate/darwin-arm64/Deepzora.app",
+    "version": "v0.0.0",
+    "platform": "darwin",
+    "url": "deepzora://app/index.html",
+    "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
+    "commands": 566,
+    "protocolVersion": 11,
+    "hasNodeGlobals": false,
+    "childProcesses": 4
+  },
+  "notes": [
+    "Unsigned local dev package from scripts/desktop-build.sh darwin/arm64 v0.0.0; no Developer ID signing, notarization, stapling or Gatekeeper quarantine test.",
+    "The version argument must be numeric X.Y.Z; v0.0.0-dev is rejected by scripts/desktop-downloads.mjs."
+  ]
+}
