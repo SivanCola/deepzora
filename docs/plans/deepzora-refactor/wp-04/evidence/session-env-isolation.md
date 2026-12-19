@@ -788,6 +788,24 @@ go test ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 189.750s
 ```
 
+## 后续修复：跳过宿主技能约定时不再回退全局 Deepzora home
+
+`skill.New` 在 `DeepzoraHomeDir == ""` 且 `HomeDir == ""` 时会调用 `config.DeepzoraHomeDir()`，即使 `SkipUserHomeConventions=true` 也读取全局 `DEEPZORA_HOME`。现跳过模式下缺少显式 home 时保持 `deepzoraHomeDir` 为空，旧模式不变。
+
+`TestSkipUserHomeConventionsDoesNotReadProcessHome` 追加断言：设置全局 `DEEPZORA_HOME` 哨兵后，未提供 home 的实例 store `deepzoraHomeDir` 为空且不等于全局 home。
+
+```sh
+go test ./internal/skill -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 2.262s
+
+go test ./internal/boot -run 'TestInstance|TestEffect' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 39.097s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 128.976s
+# ok github.com/SivanCola/deepzora/engine 17.732s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

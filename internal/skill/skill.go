@@ -235,7 +235,7 @@ func New(opts Options) *Store {
 		}
 	}
 	deepzoraHome := opts.DeepzoraHomeDir
-	if deepzoraHome == "" {
+	if deepzoraHome == "" && !opts.SkipUserHomeConventions {
 		if opts.HomeDir != "" {
 			deepzoraHome = filepath.Join(home, ".deepzora")
 		} else {

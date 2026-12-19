@@ -8,6 +8,8 @@ import (
 func TestSkipUserHomeConventionsDoesNotReadProcessHome(t *testing.T) {
 	t.Setenv("HOME", "/sentinel-host-home")
 	t.Setenv("USERPROFILE", "/sentinel-host-home")
+	globalHome := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", globalHome)
 	workspace := t.TempDir()
 	store := New(Options{
 		DeepzoraHomeDir:         t.TempDir(),
@@ -20,6 +22,13 @@ func TestSkipUserHomeConventionsDoesNotReadProcessHome(t *testing.T) {
 	}
 	if len(store.customPaths) != 1 || store.customPaths[0] != filepath.Join(workspace, "relative-skills") {
 		t.Fatalf("instance custom paths = %v, want only workspace-relative root", store.customPaths)
+	}
+	bare := New(Options{ProjectRoot: workspace, SkipUserHomeConventions: true})
+	if bare.deepzoraHomeDir != "" {
+		t.Fatalf("instance skill store without DeepzoraHomeDir read global DEEPZORA_HOME: %q", bare.deepzoraHomeDir)
+	}
+	if bare.deepzoraHomeDir == globalHome {
+		t.Fatalf("instance skill store leaked global home %q", globalHome)
 	}
 	injected := New(Options{
 		DeepzoraHomeDir:         t.TempDir(),

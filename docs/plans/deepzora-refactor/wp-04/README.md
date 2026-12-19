@@ -339,6 +339,12 @@
 - 新增 `TestPartialInstancePathsDoNotFallBackToGlobal`（boot 与 control 各一）：在设置全局 `DEEPZORA_HOME` 哨兵时，空 `InstancePaths` 的所有路径辅助均返回空且 legacy `Paths == nil` 仍保持全局行为；新增 `TestPartialInstancePathsMissingWarnStateDirFailsClosed`。
 - 验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（25.027s / 133.972s / 20.351s），`go test ./internal/control -count=1` 通过（189.750s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：跳过宿主技能约定时不再回退全局 Deepzora home（2026-12-19）
+
+- `skill.New` 在 `SkipUserHomeConventions` 为 true 且未提供 `DeepzoraHomeDir`/`HomeDir` 时保持 `deepzoraHomeDir` 为空，不再回退调用 `config.DeepzoraHomeDir()`；旧模式与显式 home 路径保持原行为。
+- 扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome`：设置 `DEEPZORA_HOME` 哨兵，验证实例 bare store 的 `deepzoraHomeDir` 为空且不等于全局 home。
+- 验证：`go test ./internal/skill -count=1` 通过（2.262s），`go test ./internal/boot -run 'TestInstance|TestEffect' -count=1` 通过（39.097s），`go test ./internal/boot ./engine -count=1` 通过（128.976s / 17.732s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
