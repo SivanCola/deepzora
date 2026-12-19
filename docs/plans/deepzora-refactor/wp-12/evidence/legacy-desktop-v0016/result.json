@@ -2,11 +2,12 @@
   "scenario": "WP-12-legacy-v016-desktop-migration",
   "surface": "legacy v0.0.16 desktop service (host RPC) + current deepzora-migrate CLI + current Electron shell + local SSE fixture",
   "packaged": false,
-  "duration_s": 31.36,
+  "duration_s": 29.16,
   "checks": {
     "legacy_service_built_and_contract_emitted": true,
     "legacy_host_rpc_hello": true,
     "legacy_desktop_created_two_turn_session": true,
+    "migration_refuses_running_legacy_desktop_lock": true,
     "legacy_desktop_shutdown_completed": true,
     "legacy_service_exited": true,
     "legacy_desktop_wrote_real_v016_layout": true,
@@ -29,7 +30,7 @@
     "protocolVersion": 11,
     "contractDigest": "sha256:8c616b161a4e487feb9736e7e52fa9b2f963e7b62cca029fccd4fb460a29e6e1",
     "sessionId": "desktop-manual-25ad41ccd640e0103412f822ddeb8f73",
-    "tabId": "tab_e6b1a29c7ffa4a7c2d002dea1d48455e",
+    "tabId": "tab_023cfeaa21b8c2f43ea2493759021f65",
     "layoutFiles": [
       "desktop-sessions-v5/by-id/desktop-manual-25ad41ccd640e0103412f822ddeb8f73/events.frames",
       "desktop-sessions-v5/by-id/desktop-manual-25ad41ccd640e0103412f822ddeb8f73/manifest.json",
@@ -46,18 +47,18 @@
       "outcome": "success",
       "completed": true,
       "retryable": false,
-      "updatedAt": "2026-12-19T18:29:37.494524Z"
+      "updatedAt": "2026-12-19T22:11:41.392484Z"
     },
     "exit": {
       "code": 0,
       "signal": null
     },
     "stderrTail": [
-      "2026/12/20 02:29:37 INFO desktop: shutdown step step=controller-finalization outcome=started\n",
-      "2026/12/20 02:29:37 INFO desktop: shutdown step step=controller-finalization outcome=completed duration_ms=0\n2026/12/20 02:29:37 INFO desktop: shutdown step step=update-health outcome=started\n2026/12/20 02:29:37 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0\n2026/12/20 02:29:37 INFO desktop: shutdown step step=shared-hosts outcome=started\n2026/12/20 02:29:37 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0\n2026/12/20 02:29:37 INFO desktop: shutdown step step=derived-state outcome=started\n",
-      "2026/12/20 02:29:37 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=2\n2026/12/20 02:29:37 INFO desktop: shutdown step step=session-services outcome=started\n",
-      "2026/12/20 02:29:37 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/20 02:29:37 INFO desktop: shutdown step step=skill-watch-service outcome=started\n",
-      "2026/12/20 02:29:37 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\n"
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0\n2026/12/20 06:11:41 INFO desktop: shutdown step step=shared-hosts outcome=started\n",
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0\n2026/12/20 06:11:41 INFO desktop: shutdown step step=derived-state outcome=started\n",
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=1\n2026/12/20 06:11:41 INFO desktop: shutdown step step=session-services outcome=started\n",
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/20 06:11:41 INFO desktop: shutdown step step=skill-watch-service outcome=started\n",
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\n"
     ]
   },
   "migration": {
@@ -87,8 +88,8 @@
   "requests": 3,
   "shell": {
     "url": "deepzora://app/index.html",
-    "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
-    "commands": 566,
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "commands": 567,
     "protocolVersion": 11,
     "hasNodeGlobals": false
   }

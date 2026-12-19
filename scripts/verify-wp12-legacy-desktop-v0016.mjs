@@ -355,6 +355,32 @@ chmodSync(join(oldHome, ".env"), 0o600);
   checks["legacy_desktop_created_two_turn_session"] = requests.length === 2 && legacySessionId.startsWith("desktop-manual-")
     && legacyHistoryText.includes("LEGACY_DESKTOP_REPLY_1") && legacyHistoryText.includes("LEGACY_DESKTOP_REPLY_2");
 
+  const migrateBin = join(root, "deepzora-migrate");
+  execFileSync("go", ["build", "-o", migrateBin, "./cmd/deepzora-migrate"], { cwd: repo, stdio: "pipe" });
+  const baseArgs = [migrateBin, "-source", oldHome, "-target", newHome, "-work", migWork];
+  const runningGuardWork = join(root, "mig-work-running-guard");
+  const runningGuard = spawnSync(
+    migrateBin,
+    ["-source", oldHome, "-target", newHome, "-work", runningGuardWork, "-action", "run"],
+    { encoding: "utf8" },
+  );
+  const runningGuardOutput = `${runningGuard.stdout || ""}\n${runningGuard.stderr || ""}`;
+  const runningGuardRejected = runningGuard.status !== 0
+    && /legacy writer is still active|legacy lock held/.test(runningGuardOutput)
+    && !existsSync(newHome)
+    && existsSync(oldHome);
+  checks["migration_refuses_running_legacy_desktop_lock"] = runningGuardRejected;
+  writeFileSync(
+    join(evidence, "running-legacy-guard.json"),
+    JSON.stringify({
+      status: runningGuard.status,
+      rejected: runningGuardRejected,
+      stdout: runningGuard.stdout || "",
+      stderr: runningGuard.stderr || "",
+      targetCreated: existsSync(newHome),
+    }, null, 2) + "\n",
+  );
+
   legacyShutdownResult = await legacy.shutdown();
   legacyInfo.legacyExit = legacy.exit;
   legacyInfo.legacyStderr = legacy.stderrLines.slice();
@@ -375,17 +401,14 @@ chmodSync(join(oldHome, ".env"), 0o600);
   checks["legacy_desktop_wrote_real_v016_layout"] = legacyLayoutFiles.every((rel) => existsSync(join(oldHome, rel)));
 
   // 3. Snapshot the genuine old home before migration.
-  oldHomeFiles = snapshotTree(oldHome);
+  oldHomeFiles = snapshotTree(oldHome, new Set([".migration-legacy-writer.lock"]));
   const oldLockFiles = Object.keys(oldHomeFiles).filter((rel) => rel.endsWith(".lock"));
   const copiedFiles = Object.keys(oldHomeFiles).filter((rel) => !rel.endsWith(".lock"));
 
-  const migrateBin = join(root, "deepzora-migrate");
-  execFileSync("go", ["build", "-o", migrateBin, "./cmd/deepzora-migrate"], { cwd: repo, stdio: "pipe" });
   if (!packaged) {
     legacyInfo.currentService = join(root, "deepzora-desktop-service");
     execFileSync("go", ["build", "-o", legacyInfo.currentService, "./cmd/desktop"], { cwd: join(repo, "desktop"), stdio: "pipe" });
   }
-  const baseArgs = [migrateBin, "-source", oldHome, "-target", newHome, "-work", migWork];
   const planProc = spawnSync(baseArgs[0], [...baseArgs.slice(1), "-action", "plan"], { encoding: "utf8" });
   let planDoc = {};
   try { planDoc = JSON.parse(planProc.stdout || "{}"); } catch {}

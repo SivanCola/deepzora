@@ -1,0 +1,7 @@
+{
+  "status": 1,
+  "rejected": true,
+  "stdout": "",
+  "stderr": "migration: legacy writer is still active: legacy lock held: /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-legacy-desktop-GkEPrN/old-home/desktop-sessions-v5/by-id/.desktop-manual-25ad41ccd640e0103412f822ddeb8f73.ownership.lock, /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-legacy-desktop-GkEPrN/old-home/desktop-sessions-v5/by-id/desktop-manual-25ad41ccd640e0103412f822ddeb8f73/writer.lock, /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-legacy-desktop-GkEPrN/old-home/team/team.lock\n",
+  "targetCreated": false
+}
