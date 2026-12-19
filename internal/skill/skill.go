@@ -20,6 +20,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -254,12 +255,16 @@ func New(opts Options) *Store {
 			base = wd
 		}
 	}
+	canonical := config.CanonicalSkillPath
+	if opts.SkipUserHomeConventions {
+		canonical = canonicalSkillPathNoHost
+	}
 	custom := dedupePaths(resolveCustomPaths(opts.CustomPaths, base, home))
-	pluginPaths := normalizePluginPaths(opts.PluginPaths)
-	pluginAgentPaths := normalizePluginPaths(opts.PluginAgentPaths)
+	pluginPaths := normalizePluginPaths(opts.PluginPaths, canonical)
+	pluginAgentPaths := normalizePluginPaths(opts.PluginAgentPaths, canonical)
 	excluded := map[string]bool{}
 	for _, p := range dedupePaths(resolveCustomPaths(opts.ExcludedPaths, base, home)) {
-		excluded[config.CanonicalSkillPath(p)] = true
+		excluded[canonical(p)] = true
 	}
 	stderr := opts.Stderr
 	if stderr == nil {
@@ -515,7 +520,7 @@ func (s *Store) roots() []discoveryRoot {
 	if !s.skipHomeConventions && config.IsolatedHomeDir() == "" {
 		for _, c := range config.ConventionDirs {
 			dir := filepath.Join(s.homeDir, c, SkillsDirname)
-			if s.deepzoraHomeDir != "" && config.CanonicalSkillPath(filepath.Dir(dir)) == config.CanonicalSkillPath(s.deepzoraHomeDir) {
+			if s.deepzoraHomeDir != "" && s.canonicalSkillPath(filepath.Dir(dir)) == s.canonicalSkillPath(s.deepzoraHomeDir) {
 				continue
 			}
 			dirs = append(dirs, de{dir, ScopeGlobal, c == ".claude"})
@@ -523,10 +528,10 @@ func (s *Store) roots() []discoveryRoot {
 	}
 	out := make([]discoveryRoot, 0, len(dirs))
 	for _, d := range dirs {
-		if s.excludedPaths[config.CanonicalSkillPath(d.dir)] {
+		if s.excludedPaths[s.canonicalSkillPath(d.dir)] {
 			continue
 		}
-		key := config.CanonicalSkillPath(d.dir)
+		key := s.canonicalSkillPath(d.dir)
 		out = append(out, discoveryRoot{
 			Root:              Root{Dir: d.dir, Scope: d.scope, Priority: len(out), Status: pathStatus(d.dir)},
 			requireFlatMarker: d.requireFlatMarker || len(s.pluginPaths[key]) > 0 || len(s.pluginAgentPaths[key]) > 0,
@@ -537,10 +542,41 @@ func (s *Store) roots() []discoveryRoot {
 	return out
 }
 
-func normalizePluginPaths(paths map[string][]string) map[string][]string {
+func (s *Store) canonicalSkillPath(path string) string {
+	if s != nil && s.skipHomeConventions {
+		return canonicalSkillPathNoHost(path)
+	}
+	return config.CanonicalSkillPath(path)
+}
+
+// canonicalSkillPathNoHost resolves a comparison key without expanding
+// environment variables or "~" through the host process environment.
+func canonicalSkillPathNoHost(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	if abs, err := filepath.Abs(path); err == nil {
+		path = abs
+	}
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		path = resolved
+	}
+	path = filepath.Clean(path)
+	if runtime.GOOS == "windows" {
+		return strings.ToLower(path)
+	}
+	return path
+}
+
+func normalizePluginPaths(paths map[string][]string, canonical ...func(string) string) map[string][]string {
+	canon := config.CanonicalSkillPath
+	if len(canonical) > 0 && canonical[0] != nil {
+		canon = canonical[0]
+	}
 	out := map[string][]string{}
 	for path, plugins := range paths {
-		key := config.CanonicalSkillPath(path)
+		key := canon(path)
 		if key == "" {
 			continue
 		}

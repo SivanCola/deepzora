@@ -1,6 +1,7 @@
 package skill
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -42,5 +43,29 @@ func TestSkipUserHomeConventionsDoesNotReadProcessHome(t *testing.T) {
 	}
 	if len(injected.customPaths) != 1 || injected.customPaths[0] != filepath.Join("/injected/home", "skills") {
 		t.Fatalf("injected custom paths = %v, want injected home skills root", injected.customPaths)
+	}
+	pluginRoot := filepath.Join(t.TempDir(), "plugin-skills")
+	if err := os.MkdirAll(pluginRoot, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WP04_SKILL_PLUGIN_ENV", pluginRoot)
+	canonicalRoot := canonicalSkillPathNoHost(pluginRoot)
+	instance := New(Options{
+		DeepzoraHomeDir:         t.TempDir(),
+		ProjectRoot:             workspace,
+		CustomPaths:             []string{pluginRoot},
+		PluginPaths:             map[string][]string{"${WP04_SKILL_PLUGIN_ENV}": {"pkg"}},
+		SkipUserHomeConventions: true,
+	})
+	if _, ok := instance.pluginPaths[canonicalRoot]; ok {
+		t.Fatalf("instance skill store expanded plugin path with host env: %v", instance.pluginPaths)
+	}
+	legacy := New(Options{
+		ProjectRoot: workspace,
+		CustomPaths: []string{pluginRoot},
+		PluginPaths: map[string][]string{"${WP04_SKILL_PLUGIN_ENV}": {"pkg"}},
+	})
+	if owners := legacy.pluginPaths[canonicalRoot]; len(owners) != 1 || owners[0] != "pkg" {
+		t.Fatalf("legacy skill store plugin path expansion = %v, want pkg under %q", legacy.pluginPaths, canonicalRoot)
 	}
 }

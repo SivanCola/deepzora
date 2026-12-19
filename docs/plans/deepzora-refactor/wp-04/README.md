@@ -389,6 +389,12 @@
 - `Config.ExpandVars` 导出为配置绑定查找展开方法；`install_source` 实例模式加载配置后绑定 `Options.LookupEnv`（boot 传入 `opts.expansionLookup()`），解析已注册技能根时不再调用进程级 `config.ExpandVars`。
 - 验证：`go test ./internal/installsource ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（2.522s / 24.461s / 215.752s / 25.021s / 256.842s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例技能路径规范化不读取宿主环境（2026-12-19）
+
+- `skill.Store` 在 `SkipUserHomeConventions` 模式下使用本地 `canonicalSkillPathNoHost` 计算排除路径、插件技能根与发现根的比较键，不调用 `config.CanonicalSkillPath` 中的 `${VAR}`/`~` 进程环境展开；`normalizePluginPaths` 接受绑定规范化函数。legacy store 保持原行为。
+- 扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome`：实例 store 的 `${WP04_SKILL_PLUGIN_ENV}` 插件根不被宿主环境展开，legacy store 仍正常展开。
+- 验证：`go test ./internal/skill ./internal/boot ./engine ./internal/control -count=1` 通过（2.341s / 211.489s / 23.232s / 251.775s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

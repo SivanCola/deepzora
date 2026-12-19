@@ -896,6 +896,18 @@ go test ./internal/installsource ./internal/config ./internal/boot ./engine ./in
 # ok github.com/SivanCola/deepzora/internal/control 256.842s
 ```
 
+## 后续修复：实例技能路径规范化不读取宿主环境
+
+`skill.New` 与 `Store.roots` 之前对所有路径调用 `config.CanonicalSkillPath`，该方法会通过 `ExpandVars` 读取宿主进程环境并用 `os.UserHomeDir` 展开 `~`；实例模式下传入 `${VAR}` 插件根或排除路径时会读取宿主环境。现跳过宿主约定目录的 store 使用本地 `canonicalSkillPathNoHost`（只做绝对化、符号链接与清理），`normalizePluginPaths` 与 `roots` 使用同一绑定函数；legacy store 仍保持 `CanonicalSkillPath` 行为。
+
+```sh
+go test ./internal/skill ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 2.341s
+# ok github.com/SivanCola/deepzora/internal/boot 211.489s
+# ok github.com/SivanCola/deepzora/engine 23.232s
+# ok github.com/SivanCola/deepzora/internal/control 251.775s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
