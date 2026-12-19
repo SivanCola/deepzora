@@ -5,7 +5,7 @@
   "pageEntries": 32,
   "windowMaxPages": 3,
   "maxRetainedTurns": 48,
-  "duration_s": 61.06,
+  "duration_s": 57.41,
   "ranges": [
     "Turns 86–100 of 100",
     "Turns 70–100 of 100",
@@ -81,8 +81,8 @@
   "passed": true,
   "shell": {
     "url": "deepzora://app/index.html",
-    "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
-    "commands": 566,
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "commands": 567,
     "protocolVersion": 11,
     "hasNodeGlobals": false,
     "packaged": true,

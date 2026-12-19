@@ -34,12 +34,12 @@
 
 ## 本地 macOS arm64 未签名打包与打包应用启动（2026-12-20）
 
-- 执行 `bash scripts/desktop-build.sh darwin/arm64 v0.0.0`：通过 WP-14 统一 Web UI 产物校验、桌面合同漂移检查、Go 桌面服务/CLI sidecar 构建、Electron shell 打包、`verify.mjs` 候选校验与 DMG/ZIP 生成；产物在 ignored `dist/`（2026-12-20 按最新源码重新构建）：`Deepzora-0.0.0-macOS-arm64.dmg`（174,450,961 字节，SHA-256 `d97ebd45…`）与 `Deepzora-0.0.0-macOS-arm64.zip`（174,712,459 字节，SHA-256 `615fb282…`）；打包校验与 S1/S2/插件中心/organizer/迁移/真实旧 GUI 打包场景在该候选上重跑通过。
+- 执行 `bash scripts/desktop-build.sh darwin/arm64 v0.0.0`：通过 WP-14 统一 Web UI 产物校验、桌面合同漂移检查、Go 桌面服务/CLI sidecar 构建、Electron shell 打包、`verify.mjs` 候选校验与 DMG/ZIP 生成；产物在 ignored `dist/`（2026-12-20 按最新源码重新构建，含 `Modules` 命令）：`Deepzora-0.0.0-macOS-arm64.dmg`（174,454,403 字节，SHA-256 `eebbfac9…`）与 `Deepzora-0.0.0-macOS-arm64.zip`（174,725,861 字节，SHA-256 `efd0be2e…`）；打包校验与 S1/S2/插件中心/organizer/迁移/真实旧 GUI 打包场景在该候选上重跑通过。
 - 注意：版本参数必须是纯数字 `X.Y.Z`；使用 `v0.0.0-dev` 时最终下载命名步骤被 `scripts/desktop-downloads.mjs` 拒绝（`invalid Desktop download version`），改用 `v0.0.0` 成功。
-- 新增 `scripts/verify-wp03-desktop-package-darwin.mjs`：校验 `build.json`（version `v0.0.0`、channel `stable`、commit `1e6ed8a7f…`、electron 45.6.2、darwin/arm64）、DMG/ZIP 存在/体积/SHA-256；真实启动打包后的 `Deepzora.app/Contents/MacOS/Deepzora`（临时 home），验证 `deepzora://app/index.html`、合同摘要 `sha256:e6cdc048…`/566 commands/protocolVersion 11、`Version=v0.0.0`、`Platform=darwin`、无 Node 全局、无 pageerror、壳关闭后服务子进程退出。7 项断言全部通过（约 3 秒）。
+- 新增 `scripts/verify-wp03-desktop-package-darwin.mjs`：校验 `build.json`（version `v0.0.0`、channel `stable`、commit `78a6a4318…`、electron 45.6.2、darwin/arm64）、DMG/ZIP 存在/体积/SHA-256；真实启动打包后的 `Deepzora.app/Contents/MacOS/Deepzora`（临时 home），验证 `deepzora://app/index.html`、合同摘要 `sha256:fafeb862…`/567 commands/protocolVersion 11、`Version=v0.0.0`、`Platform=darwin`、无 Node 全局、无 pageerror、壳关闭后服务子进程退出。7 项断言全部通过（约 3 秒）。
 - 复用 `scripts/refactor-baseline-electron-s1.mjs --packaged-app <候选可执行路径>` 对同一打包应用运行 S1 模块禁用同任务对照：关闭 coding 模块、审批前 `summary.md` 不存在、Confirm 后写入且 SHA-256 仍为 `92a32c0e…`、源文件不变、无 `.git`、通用提示词、实际工具 `read_file/read_file/write_file`、4 次模型请求、无 pageerror、壳关闭后服务子进程退出；13 项断言全部通过（使用打包应用本体，不设置 `DEEPZORA_DESKTOP_SERVICE`/`DEEPZORA_DEV`），证据 `evidence/desktop-package-darwin/s1-task/`。
 - 证据：`evidence/desktop-package-darwin/`（`result.json`、`build.json`、`packaged-app.png`、`browser-errors.json`、`console.txt` 与 `s1-task/`）。
-- **限定说明**：这是本地未签名开发包（ad-hoc 签名），不是 Developer ID 签名/公证/装订/Gatekeeper 隔离运行验收，也不是安装升级或 Windows/Linux 打包验收；打包对应提交 `1e6ed8a7f`，其后的脚本/文档提交不包含在该包内。
+- **限定说明**：这是本地未签名开发包（ad-hoc 签名），不是 Developer ID 签名/公证/装订/Gatekeeper 隔离运行验收，也不是安装升级或 Windows/Linux 打包验收；打包对应提交 `78a6a4318`，其后的脚本/文档提交不包含在该包内。
 
 ## 尚未完成（WP-03 验收前）
 

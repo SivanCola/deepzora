@@ -1,7 +1,7 @@
 {
   "scenario": "S1-no-git-docs-module-disabled-electron",
   "surface": "desktop-electron (real Electron shell + Go desktop service + local SSE fixture)",
-  "duration_s": 6.57,
+  "duration_s": 6.29,
   "checks": {
     "electron_shell_window": true,
     "no_renderer_node_globals": true,
@@ -42,8 +42,8 @@
   "summary_sha256": "92a32c0e81649e70f36abcc5e8b6c703e37e7b800382a7375406b9022ebb8359",
   "shell": {
     "url": "deepzora://app/index.html",
-    "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
-    "commands": 566,
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "commands": 567,
     "protocolVersion": 11,
     "hasNodeGlobals": false,
     "packaged": true,

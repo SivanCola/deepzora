@@ -2,7 +2,7 @@
   "scenario": "WP-12-legacy-v016-electron-gui-migration",
   "surface": "legacy v0.0.16 Electron shell + legacy desktop service + current deepzora-migrate CLI + current Electron shell + local SSE fixture",
   "packaged": true,
-  "duration_s": 93.65,
+  "duration_s": 85.91,
   "checks": {
     "legacy_electron_built": true,
     "legacy_electron_gui_launched": true,
@@ -29,7 +29,7 @@
     "contractDigest": "sha256:8c616b161a4e487feb9736e7e52fa9b2f963e7b62cca029fccd4fb460a29e6e1",
     "commands": 563,
     "sessionId": "desktop-manual-02b68ecb5b01913afee240b05d9e8a64",
-    "tabId": "tab_818ef1c2d35a82376562d730c06bd47a",
+    "tabId": "tab_a03f41399ce73a1d39d40a0d278f925b",
     "layoutFiles": [
       "desktop-sessions-v5/by-id/desktop-manual-02b68ecb5b01913afee240b05d9e8a64/events.frames",
       "desktop-sessions-v5/by-id/desktop-manual-02b68ecb5b01913afee240b05d9e8a64/manifest.json",
@@ -54,12 +54,12 @@
       "desktop/manual-creation-locks/desktop-manual-02b68ecb5b01913afee240b05d9e8a64.lock",
       "desktop/workspace-state-v1.json.lock",
       "desktop-sessions-v5/by-id/.content-v1/.ownership.lock",
-      "desktop-sessions-v5/by-id/.content-v1/indexes/1f/d7/1fd72101cbd739ade5a3718c8c6357e55856c541246dc0f840e146ecaf1f45af.json.publish.lock",
-      "desktop-sessions-v5/by-id/.content-v1/indexes/6f/a1/6fa108ee12175eeb01eac6d048089d10337ee57f68801cc6d28ed0d9777524e6.json.publish.lock",
-      "desktop-sessions-v5/by-id/.content-v1/indexes/c0/98/c0987a9499291fa5a7d06153779974cbb3145c48cd4eaebf3b3168a48083b711.json.publish.lock",
-      "desktop-sessions-v5/by-id/.content-v1/indexes/d5/39/d5393ea8e80c640047ab8571a866c28976cc4b5cea4b2f8a30ab9178f201836b.json.publish.lock",
-      "desktop-sessions-v5/by-id/.content-v1/indexes/e3/6d/e36db9d26eec591f49333f4548fcf955ac524cf6c2edb5e8f66f5b8f07c0d4c7.json.publish.lock",
-      "desktop-sessions-v5/by-id/.content-v1/indexes/e9/94/e9941d5d6d03947d9399fc390ed8a2d6992d97fde931fb85727c6c479a5cff97.json.publish.lock",
+      "desktop-sessions-v5/by-id/.content-v1/indexes/5a/71/5a71d7803289641d70b91a820d0e19b27697d23165400450a2d9af19ea36c60f.json.publish.lock",
+      "desktop-sessions-v5/by-id/.content-v1/indexes/84/e8/84e88f8c36d87b1e1a4394e2fecbe9adbb2a70f5985e5fe37fb35d6a5840156f.json.publish.lock",
+      "desktop-sessions-v5/by-id/.content-v1/indexes/92/1f/921fb5e18b98a94c6c8c7c384f7d1871a4627d225db282e45baec51be069f2bf.json.publish.lock",
+      "desktop-sessions-v5/by-id/.content-v1/indexes/a0/e1/a0e1e209006b25f5236c19a9660d1fd64078dc6fecf288c85658dcbbd74c27a4.json.publish.lock",
+      "desktop-sessions-v5/by-id/.content-v1/indexes/e8/6b/e86b48bda2b3deb81170d698481e95ad00872a64e04b109d0c1414a516927d94.json.publish.lock",
+      "desktop-sessions-v5/by-id/.content-v1/indexes/f4/04/f40435b41b810e5c0ae7e647c57101cf5c460bfc6e5bbd1261f39a9f6f1fe757.json.publish.lock",
       "desktop-sessions-v5/by-id/.desktop-manual-02b68ecb5b01913afee240b05d9e8a64.ownership.lock",
       "desktop-sessions-v5/by-id/.query-cache/desktop-manual-02b68ecb5b01913afee240b05d9e8a64/history-locator.sqlite.rebuild.lock",
       "desktop-sessions-v5/by-id/desktop-manual-02b68ecb5b01913afee240b05d9e8a64/inbox/transaction.lock",
@@ -82,8 +82,8 @@
   "requests": 3,
   "shell": {
     "url": "deepzora://app/index.html",
-    "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
-    "commands": 566,
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "commands": 567,
     "protocolVersion": 11,
     "hasNodeGlobals": false
   }
