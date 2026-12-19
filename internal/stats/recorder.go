@@ -187,6 +187,16 @@ func NewRecorder(inner event.Sink, dir, source string) *Recorder {
 	}
 }
 
+// NewRecorderWithoutCatalog wraps inner with JSONL usage recording only.
+// Embedded instances use it so recording never consults the process-global
+// stats directory or starts the shared usage rollup catalog.
+func NewRecorderWithoutCatalog(inner event.Sink, dir, source string) *Recorder {
+	writer := NewWriter(dir)
+	return &Recorder{
+		inner: inner, writer: writer, dispatcher: dispatcherFor(writer), source: strings.TrimSpace(source),
+	}
+}
+
 // Emit forwards user-visible events unchanged, then queues any usage/turn
 // record without waiting for filesystem I/O. Request-only usage is internal
 // accounting for failed provider calls, so it is persisted without surfacing a

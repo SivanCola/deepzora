@@ -407,6 +407,21 @@ go test ./internal/history ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 26.791s
 ```
 
+## 后续修复：嵌入实例统计记录不读取全局 StatsDir
+
+`stats.NewRecorder` 通过 `managerForUsage` 比较全局 `config.StatsDir()` 决定是否启用共享用量投影；嵌入实例路径会读取全局状态目录且因目录不同禁用投影。新增 `NewRecorderWithoutCatalog` 明确只写实例 JSONL，`boot.Build` 实例模式启用 `StatsSource` 时使用，CLI/桌面保持原逻辑。
+
+`TestNewRecorderWithoutCatalogSkipsUsageManager`：全局 home 哨兵下构造的隔离 recorder 不启动 `usageManager`。
+
+```sh
+go test ./internal/stats -run TestNewRecorderWithoutCatalogSkipsUsageManager -count=1
+# ok github.com/SivanCola/deepzora/internal/stats 0.552s
+
+go test ./internal/stats ./internal/boot -count=1
+# ok github.com/SivanCola/deepzora/internal/stats 0.272s
+# ok github.com/SivanCola/deepzora/internal/boot 123.965s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

@@ -350,7 +350,11 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	quoted := opts.Sink
 	// Record billable usage after quoting so history JSONL can store CostQuote.
 	if source := strings.TrimSpace(opts.StatsSource); source != "" {
-		quoted = stats.NewRecorder(quoted, opts.statsDir(), source)
+		if opts.Paths != nil {
+			quoted = stats.NewRecorderWithoutCatalog(quoted, opts.statsDir(), source)
+		} else {
+			quoted = stats.NewRecorder(quoted, opts.statsDir(), source)
+		}
 	}
 	quoted = event.NewCostQuoteSink(quoted, quoteCtx)
 	if opts.TeamSeat != nil {
