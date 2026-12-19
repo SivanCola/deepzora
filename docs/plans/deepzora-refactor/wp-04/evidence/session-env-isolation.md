@@ -1023,6 +1023,18 @@ go test ./internal/environment ./internal/boot ./engine ./internal/control -coun
 # ok github.com/SivanCola/deepzora/internal/control 249.969s
 ```
 
+## 后续修复：LSP 语言服务器解析使用实例环境 PATH
+
+`lsp.resolveCommand` 之前仅调用 `exec.LookPath`，嵌入式实例的 LSP 管理器即使绑定了实例 `processEnv` 仍会从宿主 PATH 查找语言服务器。现在有 `processEnv` 时按实例环境中的 `PATH`/`PATHEXT` 查找并校验可执行文件，缺失时返回原有 `notInstalledError`；legacy 管理器保持原行为。
+
+```sh
+go test ./internal/lsp ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/lsp 0.141s
+# ok github.com/SivanCola/deepzora/internal/boot 208.274s
+# ok github.com/SivanCola/deepzora/engine 22.869s
+# ok github.com/SivanCola/deepzora/internal/control 250.574s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

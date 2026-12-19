@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -177,15 +178,105 @@ func (m *Manager) resolve(path string) (*client, error) {
 // Command then Fallbacks so installers that expose different names (Homebrew's
 // kotlin-lsp vs the Windows zip's intellij-server.exe) both work out of the box.
 func resolveCommand(spec ServerSpec) (string, error) {
+	return resolveCommandEnv(spec, nil)
+}
+
+func resolveCommandEnv(spec ServerSpec, env []string) (string, error) {
 	for _, name := range append([]string{spec.Command}, spec.Fallbacks...) {
 		if name == "" {
 			continue
 		}
-		if bin, err := exec.LookPath(name); err == nil {
+		if env == nil {
+			if bin, err := exec.LookPath(name); err == nil {
+				return bin, nil
+			}
+			continue
+		}
+		if bin, err := lookPathInEnv(name, env); err == nil {
 			return bin, nil
 		}
 	}
 	return "", &notInstalledError{command: spec.Command, hint: spec.InstallHint}
+}
+
+func (m *Manager) resolveServerCommand(spec ServerSpec) (string, error) {
+	if m != nil && m.processEnv != nil {
+		return resolveCommandEnv(spec, m.clientEnv())
+	}
+	return resolveCommand(spec)
+}
+
+func lookPathInEnv(file string, env []string) (string, error) {
+	if strings.TrimSpace(file) == "" {
+		return "", exec.ErrNotFound
+	}
+	if strings.ContainsAny(file, "/\\") {
+		if lspExecutableFile(file) {
+			return file, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := lspEnvValue(env, "PATH")
+	if strings.TrimSpace(pathEnv) == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" {
+		pathext := lspEnvValue(env, "PATHEXT")
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for _, ext := range strings.Split(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			if candidate := filepath.Join(dir, file+ext); lspExecutableFile(candidate) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
+}
+
+func lspEnvValue(env []string, key string) string {
+	value := ""
+	for _, item := range env {
+		name, val, ok := strings.Cut(item, "=")
+		if !ok {
+			continue
+		}
+		matches := name == key
+		if runtime.GOOS == "windows" {
+			matches = strings.EqualFold(name, key)
+		}
+		if matches {
+			value = val
+		}
+	}
+	return value
+}
+
+func lspExecutableFile(path string) bool {
+	info, err := os.Stat(path)
+	if err != nil || info.IsDir() {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		return true
+	}
+	return info.Mode().Perm()&0o111 != 0
 }
 
 func (m *Manager) spawn(_ string, spec ServerSpec) (*client, error) {
@@ -194,7 +285,7 @@ func (m *Manager) spawn(_ string, spec ServerSpec) (*client, error) {
 			return nil, err
 		}
 	}
-	bin, err := resolveCommand(spec)
+	bin, err := m.resolveServerCommand(spec)
 	if err != nil {
 		return nil, err
 	}

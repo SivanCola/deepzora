@@ -455,6 +455,12 @@
 - 新增 `TestLookPathUsesInjectedPath`，验证实例 PATH 解析且不命中宿主 PATH，legacy 仍命中宿主 PATH。
 - 验证：`go test ./internal/environment ./internal/boot ./engine ./internal/control -count=1` 通过（1.773s / 207.025s / 23.160s / 249.969s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：LSP 语言服务器解析使用实例环境 PATH（2026-12-19）
+
+- `lsp.Manager.resolveServerCommand` 在注入 `processEnv` 时通过 `resolveCommandEnv`/`lookPathInEnv` 按实例 `PATH`（Windows 含 `PATHEXT`）解析 ServerSpec 命令与 Fallbacks，并校验可执行文件；legacy `NewManager` 保持 `exec.LookPath`。
+- 新增 `TestManagerResolvesServerCommandThroughInjectedEnv`，验证实例 PATH 命中、不命中宿主 PATH，legacy 保持宿主 PATH。
+- 验证：`go test ./internal/lsp ./internal/boot ./engine ./internal/control -count=1` 通过（0.141s / 208.274s / 22.869s / 250.574s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
