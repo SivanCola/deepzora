@@ -32,7 +32,7 @@
   - 双引擎不同 DataDir/工作区/凭据并行运行互不污染，关闭一个不影响另一个，进程环境变量不变；
   - `BuiltinTools`/`ToolCeiling` 显式空集不向 Provider 暴露工具。
 - 依赖门禁：`go test ./engine -run TestPublicDependenciesExcludeHostAndOptionalModules` 通过；`python3 docs/plans/deepzora-refactor/wp-03/check_engine_deps.py ./engine ./internal/boot ./internal/control ./internal/eventwire ./internal/config` 为 `packages=477 violations=0`。
-- 仓库外验收：`python3 scripts/verify-engine-sdk-external.py --evidence docs/plans/deepzora-refactor/wp-06/evidence/sdk-external` 通过（commit `66b09b451`，模块 zip SHA-256 `db46f452…`，`go mod tidy` / `go list -deps` / `go run . --self-test` 均 exit 0，`SELF-TEST PASS`；deps 中仅出现 `engine`、`internal/boot`、`internal/control`，无 CLI/桌面/Web/可选模块；验证脚本已修复跳过仓库内嵌套 `go.mod/go.sum`）。
+- 仓库外验收：`python3 scripts/verify-engine-sdk-external.py --evidence docs/plans/deepzora-refactor/wp-06/evidence/sdk-external` 通过（commit `b25c9f553`，模块 zip SHA-256 `11f78704…`，`go mod tidy` / `go list -deps` / `go run . --self-test` 均 exit 0，`SELF-TEST PASS`；deps 中仅出现 `engine`、`internal/boot`、`internal/control`，无 CLI/桌面/Web/可选模块；验证脚本已修复跳过仓库内嵌套 `go.mod/go.sum`）。
 - 证据目录：`evidence/sdk-external/`（命令日志、`deps.txt`、`go.mod` / `go.sum`、`evidence.json`）。
 
 ## 公开 MCP 扩展装配（2026-12-19）
