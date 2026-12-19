@@ -24,9 +24,9 @@
 
 方案中“563 个命令”与基线 `docs/desktop-contract/inventory.json` 一致；当前 main 的盘点为 567 个命令 / 672 条（+3 官方插件中心命令 + `Modules` 只读模块状态命令）。早期本地工作树曾停在旧提交（554 个命令），已快进到基线，不构成差异。按当前盘点重跑分类：`keep-business` 633 条、`host-managed` 38 条。
 
-## 第一轮归属建议（全部为 proposed，未逐项核对）
+## 归属建议与人工复核进度（reviewed 229 / proposed 443）
 
-生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（当前 main 672 行，每行带 `rule_basis`、`test_reference_source` 与 `review_state=proposed`）。所有 `location` 均已在当前源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`。测试引用分六类自动映射：313 行为同源同名 `*_test.go` 或路径解析到的同级测试（`sibling-file`，其中 2026-12-20 补齐 25 条壳文件条目），269 行为同目录测试中对命令/条目符号的引用（`symbol-reference`），46 行为前端测试引用（`frontend-reference`：15 条前端事件/标记条目，29 条 Go 桌面命令与 1 条事件在前端 `__tests__`/组件测试中以名称被引用），21 行为 CI 作业在 `scripts/*.test.mjs`/`*.test.sh` 中的显式引用（`workflow-reference`），11 行为发布制品文件名在更新器/发布脚本测试中的引用（`artifact-reference`），12 行为跨包 Go/Electron 测试对命令、事件或前端事件名的引用（`repo-reference`）；合计 672/672 全部有自动测试引用（较基线 159 条缺失全部补齐），无“待补充”占位行，仍需人工复核引用语义。新增 3 个官方插件中心命令均已引用 `plugin_packages_app_test.go`，按现行规则归为 general/engine；新增只读命令 `Modules` 引用 `modules_test.go`（`sibling-file`），同归 general/engine。
+生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（当前 main 672 行，每行带 `rule_basis`、`test_reference_source` 与 `review_state`；人工复核决定保存在 [review-decisions.json](review-decisions.json)，分类器按 `kind|name|location` 精确键保留 `reviewed` 状态，当前 reviewed 229 / proposed 443）。所有 `location` 均已在当前源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`。测试引用分六类自动映射：313 行为同源同名 `*_test.go` 或路径解析到的同级测试（`sibling-file`，其中 2026-12-20 补齐 25 条壳文件条目），269 行为同目录测试中对命令/条目符号的引用（`symbol-reference`），46 行为前端测试引用（`frontend-reference`：15 条前端事件/标记条目，29 条 Go 桌面命令与 1 条事件在前端 `__tests__`/组件测试中以名称被引用），21 行为 CI 作业在 `scripts/*.test.mjs`/`*.test.sh` 中的显式引用（`workflow-reference`），11 行为发布制品文件名在更新器/发布脚本测试中的引用（`artifact-reference`），12 行为跨包 Go/Electron 测试对命令、事件或前端事件名的引用（`repo-reference`）；合计 672/672 全部有自动测试引用（较基线 159 条缺失全部补齐），无“待补充”占位行，仍需人工复核引用语义。新增 3 个官方插件中心命令均已引用 `plugin_packages_app_test.go`，按现行规则归为 general/engine；新增只读命令 `Modules` 引用 `modules_test.go`（`sibling-file`），同归 general/engine。
 
 | proposed_scope | 全部条目 | 其中 command | proposed_target |
 | --- | ---: | ---: | --- |
@@ -77,12 +77,13 @@ python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
 - 2026-12-20：扩展 `desktop/command_boundaries_test.go`，覆盖缺失会话的搜索/窗口/消息字段读取以及缺失 tab 时的剪贴板/粘贴/草稿图像命令拒绝，自动测试引用 647→656/671，缺失 24→15。
 - 2026-12-20：扩展 `desktop/command_boundaries_test.go`，覆盖未知群组/成员的 `ContinueTeamGroup`/`StopTeamGroup`/`StopTeamSeat` 拒绝，自动测试引用 656→659/671，缺失 15→12。
 - 2026-12-20：新增只读桌面命令 `Modules`（暴露 coding/browser/team/scheduler/bots 的 installed/enabled/source），契约、前端绑定与预览 mock 已更新，盘点增至 672 条/567 命令，自动测试引用 671→672/672，general 476→477（command 442→443）、sibling-file 312→313。
+- 2026-12-20：建立 `review-decisions.json` 人工复核台账并接入分类器；复核全部 105 条非命令条目、91 条模块命令（coding/team/bot-channels/scheduler/browser）与 33 条 platform-adapter 命令，共 229/672 行 `reviewed`，其余 443 条 general/engine 命令仍为 `proposed`；自动测试引用保持 672/672。
 - 2026-12-20：人工语义复核修正 `RestoreGraphiteAppearance` 归属：`legacy-migration` → `general`/engine（主题重置，非旧版迁移），`general` 479→480、`legacy-migration` 1→0；随后复核平台事件：`updater:progress`/`desktop:shell-status` → platform-adapter/`host:desktop`，`app:open-settings`/`desktop:resync` → platform-adapter/`host:desktop-shell`，最终 `general` 476、`platform-adapter` 97；`review_state` 仍为 proposed。
 - 2026-12-20：新增 9 个壳文件同级测试（`zoom_factor_test.go`、`desktop_shell_status_test.go`、`external_opener_icon_test.go`、`host_endpoint_other_test.go`、`host_endpoint_windows_test.go`、`app_identity_windows_test.go`、`superseded_relaunch_test.go`、`system_quit_test.go`、`tray_common_test.go`），自动测试引用 659→671/671，缺失 12→0；Windows 桌面测试包 `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c ./desktop` 编译通过（未在 Windows 运行）。
 
 ## 尚未完成（进入验收前必须补齐）
 
-1. 人工复核 CSV 中全部 672 行的归属与失效策略（自动映射已为 672 行给出测试引用，其中符号/前端/制品/工作流/跨包引用需人工确认覆盖语义），并处理规则误分（尤其 browser 与新增官方插件中心命令的 engine/host 归属；`legacy-migration` 误分与 4 条平台事件误分已修正）。
+1. 人工复核 CSV 中全部 672 行的归属与失效策略（当前 reviewed 229 / proposed 443；自动映射已为 672 行给出测试引用，其中符号/前端/制品/工作流/跨包引用需人工确认覆盖语义），并处理规则误分（尤其 browser 与新增官方插件中心命令的 engine/host 归属；`legacy-migration` 误分与 4 条平台事件误分已修正）。
 2. ~~核实正式版 0.0.16 与基线的实际差异~~（已完成：见上）。
 3. 维护跨面同任务对照：S1 现覆盖 CLI（预设近似 + 模块禁用）、ACP（14 项）、Web（10 项）与 Electron（13 项），摘要 SHA-256 一致 `92a32c0e…`；S2 覆盖 CLI 长会话恢复（9 项）、Web 默认 React 工作台翻页（15 项）与 Electron 桌面翻页（20 项，含应用重启）。后续 WP-11/13 的真实 Rust 桌面与候选安装包 UI 需重跑同样场景；S5–S7 仍为测试驱动的迁移/渠道/租约场景，未在真实 Electron UI 中演练。
 4. ~~补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单~~（已完成首版：[supplementary-inventory.md](supplementary-inventory.md)，含 10 条 Go 事件与 11 条前端订阅、按能力族汇总的 `host/*` 反向调用与 `desktop/hostEvent`、11 类后台任务、16 条持久化文件格式及更新检查/应用/恢复路径；仍按盘点复核要求随 WP-05/09/11/13 更新）。

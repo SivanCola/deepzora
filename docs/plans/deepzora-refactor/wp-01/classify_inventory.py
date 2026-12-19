@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 INVENTORY = ROOT / "docs/desktop-contract/inventory.json"
 OUT_DIR = Path(__file__).resolve().parent
+REVIEW_DECISIONS = OUT_DIR / "review-decisions.json"
 
 CODING_FILES = {
     "desktop/delivery_worktree.go",
@@ -301,8 +302,21 @@ def related_test_reference(location: str, name: str, kind: str = "") -> tuple[st
     return "", "missing"
 
 
+def load_reviewed() -> dict[str, str]:
+    if not REVIEW_DECISIONS.exists():
+        return {}
+    data = json.loads(REVIEW_DECISIONS.read_text(encoding="utf-8"))
+    reviewed = data.get("reviewed", {})
+    return {key: str(note) for key, note in reviewed.items()}
+
+
+def review_key(row: dict) -> str:
+    return f"{row['kind']}|{row['name']}|{row['location']}"
+
+
 def main() -> int:
     inventory = json.loads(INVENTORY.read_text(encoding="utf-8"))
+    reviewed = load_reviewed()
     rows = []
     missing_sources = []
     for entry in inventory["entries"]:
@@ -329,7 +343,7 @@ def main() -> int:
             if not src.exists():
                 missing_sources.append((entry["kind"], entry.get("name") or "", location))
         test_ref, test_source = related_test_reference(location, entry.get("name") or "", entry["kind"])
-        rows.append({
+        row = {
             "kind": entry["kind"],
             "name": entry.get("name") or "",
             "existing_class": entry.get("class", ""),
@@ -344,8 +358,9 @@ def main() -> int:
             "test_reference": test_ref or "待补充（无同名或符号引用测试）",
             "test_reference_source": test_source,
             "rule_basis": basis,
-            "review_state": "proposed",
-        })
+            "review_state": "reviewed" if f"{entry['kind']}|{entry.get('name') or ''}|{location}" in reviewed else "proposed",
+        }
+        rows.append(row)
     out = OUT_DIR / "inventory-classification.csv"
     with out.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
@@ -359,6 +374,7 @@ def main() -> int:
     print("by kind", dict(Counter(r["kind"] for r in rows)))
     print("test reference sources", dict(sorted(Counter(r["test_reference_source"] for r in rows).items())))
     print("rows without test reference", sum(1 for r in rows if r["test_reference_source"] == "missing"))
+    print("review states", dict(sorted(Counter(r["review_state"] for r in rows).items())))
     print("missing source locations", len(missing_sources), missing_sources[:5])
     if "--list-review" in sys.argv:
         want = sys.argv[sys.argv.index("--list-review") + 1]
