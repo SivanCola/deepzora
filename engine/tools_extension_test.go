@@ -105,6 +105,40 @@ func TestEngineExtraToolsHonorToolCeiling(t *testing.T) {
 	}
 }
 
+func TestEngineExtraToolsHonorPermissionDeny(t *testing.T) {
+	workspace := t.TempDir()
+	mock := newMockProvider(t)
+	var executed atomic.Int32
+	eng := newTestEngine(t, workspace, mock.url(), func(opts *engine.Options) {
+		opts.ExtraTools = []engine.Tool{sdkHostEchoTool(&executed)}
+		opts.PermissionMode = "danger-full-access"
+		opts.PermissionDeny = []string{"host_echo"}
+	})
+	ctx := context.Background()
+	session, err := eng.NewSession(ctx, engine.SessionOptions{ID: "tool-permission-deny"})
+	if err != nil {
+		t.Fatalf("NewSession: %v", err)
+	}
+	events, cancel := session.Subscribe(128)
+	defer cancel()
+	task, err := session.Submit(ctx, "CALL_SDK_TOOL echo through host")
+	if err != nil {
+		t.Fatalf("Submit: %v", err)
+	}
+	if _, err := task.Wait(ctx); err != nil {
+		t.Fatalf("Wait: %v", err)
+	}
+	if executed.Load() != 0 {
+		t.Fatalf("permission-denied extra tool executed %d times", executed.Load())
+	}
+	toolResult := waitEvent(t, events, func(ev engine.Event) bool {
+		return ev.Kind == engine.EventToolResult && ev.Tool != nil && ev.Tool.Name == "use_capability"
+	})
+	if strings.Contains(toolResult.Tool.Output, "echo:sdk-tool-ping") {
+		t.Fatalf("permission-denied extra tool returned output: %q", toolResult.Tool.Output)
+	}
+}
+
 func TestEngineRejectsInvalidExtraTools(t *testing.T) {
 	validProvider := []engine.Provider{{Name: "mock", Kind: "openai", Model: "m", APIKey: "k"}}
 	noop := func(context.Context, json.RawMessage) (string, error) { return "ok", nil }
