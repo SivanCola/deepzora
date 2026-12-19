@@ -677,6 +677,24 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.663s
 ```
 
+## 后续修复：插件包技能根去重使用实例展开查找
+
+插件包合并调用 `stringSliceContainsPath` 时，对已有技能路径使用进程 `ExpandVars` 与 `CanonicalSkillPath`，会在实例配置含 `${VAR}` 或 `~` 时读取宿主环境/主目录。现改为 `Config` 方法：绑定实例查找时用 `c.expandVars`，跳过无法安全解析的 `~` 条目，旧配置保持进程环境行为。
+
+`TestPluginPackageSkillRootDedupUsesInstanceExpansionLookup` 验证：进程哨兵 `host-sentinel` 存在时，已有路径 `${WP04_PLUGIN_ROOT_TOKEN}` 按注入值 `injected-token` 比较，因此与 `host-sentinel` 插件根不重复并成功追加；实例查找下 `~/plugins/skills` 不读取宿主 home 且保留插件根。
+
+```sh
+go test ./internal/config -run TestPluginPackageSkillRootDedupUsesInstanceExpansionLookup -count=1 -v
+# ok github.com/SivanCola/deepzora/internal/config 0.531s
+
+go test ./internal/config -count=1
+# ok github.com/SivanCola/deepzora/internal/config 13.396s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 128.646s
+# ok github.com/SivanCola/deepzora/engine 17.987s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

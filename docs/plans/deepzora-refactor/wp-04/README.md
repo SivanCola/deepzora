@@ -303,6 +303,12 @@
 - 扩展 `TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed`：实例配置技能路径含 `${WP04_BOOT_EXPAND}` 且宿主环境设置哨兵时，验证实例 `.env` 值正确展开并发现对应技能；随后验证注入 `LookupEnv` 覆盖实例 `.env` 且不读取宿主环境。
 - 验证：`go test ./internal/boot -run TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed -count=1 -v` 通过（0.969s），`go test ./internal/boot ./engine -count=1` 通过（128.326s / 17.663s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：插件包技能根去重使用实例展开查找（2026-12-19）
+
+- `Config.stringSliceContainsPath` 改为配置方法：实例绑定展开查找时用 `expandVars` 展开已有技能路径，不再调用进程 `ExpandVars`；无法在无宿主 home 时解析的 `~/` 路径跳过比较而不读取 `os.UserHomeDir()` 或误判为工作区路径。旧配置保持原有进程环境展开。
+- 新增 `TestPluginPackageSkillRootDedupUsesInstanceExpansionLookup`：进程设置宿主哨兵时，已有 `${WP04_PLUGIN_ROOT_TOKEN}` 技能路径按注入值判定不与插件根重复并追加插件技能根；实例查找下的 `~/plugins/skills` 不会吞掉插件根或读取宿主 home。
+- 验证：`go test ./internal/config -run TestPluginPackageSkillRootDedupUsesInstanceExpansionLookup -count=1 -v` 通过；`go test ./internal/config -count=1` 通过（13.396s），`go test ./internal/boot ./engine -count=1` 通过（128.646s / 17.987s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

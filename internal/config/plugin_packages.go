@@ -79,7 +79,7 @@ func MergeInstalledPluginPackagesAt(cfg *Config, deepzoraHome, root string) []st
 }
 
 func (c *Config) addPluginSkillRoot(root, plugin string, agent bool) {
-	if !stringSliceContainsPath(c.Skills.Paths, root) {
+	if !c.stringSliceContainsPath(c.Skills.Paths, root) {
 		c.Skills.Paths = append(c.Skills.Paths, root)
 	}
 	if c.pluginPackageSkillOwners == nil {
@@ -272,10 +272,22 @@ func pluginPackageEntriesEqual(a, b PluginEntry) bool {
 	return reflect.DeepEqual(a, b)
 }
 
-func stringSliceContainsPath(paths []string, path string) bool {
+func (c *Config) stringSliceContainsPath(paths []string, path string) bool {
 	canon := CanonicalSkillPath(path)
 	for _, existing := range paths {
-		if CanonicalSkillPath(ExpandVars(existing)) == canon {
+		if c != nil && c.expansionLookup != nil {
+			expanded := strings.TrimSpace(c.expandVars(existing))
+			if expanded == "" || expanded == "~" || strings.HasPrefix(expanded, "~/") || strings.HasPrefix(expanded, `~\`) {
+				// Instance expansion cannot resolve a host-home tilde without an
+				// explicit home; skip the comparison instead of reading process
+				// state or misclassifying the root as a workspace path.
+				continue
+			}
+			existing = expanded
+		} else {
+			existing = ExpandVars(existing)
+		}
+		if CanonicalSkillPath(existing) == canon {
 			return true
 		}
 	}
