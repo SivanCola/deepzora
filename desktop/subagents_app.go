@@ -395,7 +395,7 @@ func trySubagentPermissionGate(policy permission.Policy) agent.Gate {
 // and user alike, since the try run reads the user's own open workspace. Each
 // run is its own hook session.
 func trySubagentHookRunner(cfg *config.Config, root string) *hook.Runner {
-	load := hook.LoadOptions{ProjectRoot: root}
+	load := hook.LoadOptions{ProjectRoot: root, WritableRoots: cfg.ProgramWritableRoots(root)}
 	return boot.NewCommandHookRunner(cfg.Tools.Shell, load, os.Stderr).ForSession("try-subagent:" + rand.Text())
 }
 

@@ -13,8 +13,8 @@ import (
 	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
-func newBootHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, sink event.Sink, home string, failClosedGlobalHome bool, policy *secrets.Policy) *hook.Runner {
-	if held, pending := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root, DeepzoraHomeDir: home, FailClosedGlobalHome: failClosedGlobalHome}); pending {
+func newBootHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, sink event.Sink, home string, failClosedGlobalHome bool, writableRoots []string, policy *secrets.Policy) *hook.Runner {
+	if held, pending := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root, DeepzoraHomeDir: home, FailClosedGlobalHome: failClosedGlobalHome, WritableRoots: writableRoots}); pending {
 		sink.Emit(projectHooksHeldEvent(held))
 	}
 	return newHookRunner(resolved, root, shell,

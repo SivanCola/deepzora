@@ -82,6 +82,16 @@ func hostHomeFromLookup(lookup func(string) string) string {
 	return strings.TrimSpace(lookup("HOME"))
 }
 
+// ProgramWritableRoots returns the writable roots this instance would use for
+// project-program digests in ws (workspace, temp, instance host caches and
+// sandbox allow_write roots).
+func (c *Config) ProgramWritableRoots(ws string) []string {
+	if c == nil {
+		return nil
+	}
+	return c.writableRoots(ws)
+}
+
 func (c *Config) writableRoots(ws string) []string {
 	roots := append([]string{ws, os.TempDir()}, c.hostWritableDirs()...)
 	for _, dir := range c.Sandbox.AllowWrite {

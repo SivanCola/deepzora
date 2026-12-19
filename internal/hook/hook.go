@@ -230,6 +230,10 @@ type LoadOptions struct {
 	// home or OS user home when DeepzoraHomeDir is empty. Embedded instances set
 	// it so a partial instance with no home never reads host hooks.
 	FailClosedGlobalHome bool
+	// WritableRoots is the instance's writable roots for project-program
+	// digests (for example an injected host home caches and allow_write roots).
+	// Empty keeps the legacy process-home roots.
+	WritableRoots []string
 }
 
 // Load resolves hooks: project first, then global; within a scope,

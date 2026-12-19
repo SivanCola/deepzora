@@ -45,7 +45,7 @@ func (a *App) HooksSettings(scope string) HooksSettingsView {
 	}
 	// Project hooks run only once approved as they stand now; what this view
 	// showed is what the Approve button may approve.
-	program, pending := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root})
+	program, pending := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root, WritableRoots: hookProgramWritableRoots(root)})
 	view.Trusted = s != string(hook.ScopeProject) || !pending
 	if !view.Trusted {
 		shownProjectHooks.Store(root, program.Digest)
@@ -97,7 +97,7 @@ func (a *App) SaveHooksSettingsForRoot(scope, projectRoot string, hooks []HookCo
 	}
 	// Saving from the editor is the person choosing these hooks as written.
 	if s == string(hook.ScopeProject) {
-		return hook.ApproveProjectHooksAs(hook.LoadOptions{ProjectRoot: projectRoot}, settings)
+		return hook.ApproveProjectHooksAs(hook.LoadOptions{ProjectRoot: projectRoot, WritableRoots: hookProgramWritableRoots(projectRoot)}, settings)
 	}
 	return nil
 }
@@ -126,7 +126,7 @@ func (a *App) TrustProjectHooksForRoot(root string) error {
 			}
 		}
 	}
-	program, ok := hook.ProjectHooksProgram(root)
+	program, ok := hook.ProjectHooksProgramWithWritableRoots(root, hookProgramWritableRoots(root))
 	if !ok {
 		return nil
 	}
@@ -141,6 +141,17 @@ func (a *App) TrustProjectHooksForRoot(root string) error {
 var shownProjectHooks sync.Map
 
 var errHooksChangedSinceShown = errors.New("these project hooks changed after they were shown; reload them and review again")
+
+func hookProgramWritableRoots(root string) []string {
+	if strings.TrimSpace(root) == "" {
+		return nil
+	}
+	cfg, err := config.LoadForRootReadOnly(root)
+	if err != nil {
+		return nil
+	}
+	return cfg.ProgramWritableRoots(root)
+}
 
 func (a *App) activeHookProjectRoot() string {
 	a.mu.RLock()

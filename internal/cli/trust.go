@@ -80,7 +80,7 @@ func pendingProjectPrograms(root string) ([]config.ProjectProgram, error) {
 		return nil, err
 	}
 	pending := cfg.PendingProjectPrograms()
-	if p, ok := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root}); ok {
+	if p, ok := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root, WritableRoots: cfg.ProgramWritableRoots(root)}); ok {
 		pending = append(pending, p)
 	}
 	return pending, nil

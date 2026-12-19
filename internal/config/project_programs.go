@@ -64,6 +64,12 @@ func NewProjectProgram(kind ProjectProgramKind, name, detail, ws, base string, d
 	return newProjectProgramWithRoots(kind, name, detail, ws, base, decl, words, nil)
 }
 
+// NewProjectProgramWithRoots digests a project program using explicit writable
+// roots instead of the legacy process-home roots.
+func NewProjectProgramWithRoots(kind ProjectProgramKind, name, detail, ws, base string, decl any, words, writableRoots []string) ProjectProgram {
+	return newProjectProgramWithRoots(kind, name, detail, ws, base, decl, words, writableRoots)
+}
+
 func (c *Config) newProjectProgram(kind ProjectProgramKind, name, detail, ws, base string, decl any, words []string) ProjectProgram {
 	return newProjectProgramWithRoots(kind, name, detail, ws, base, decl, words, c.writableRoots(ws))
 }

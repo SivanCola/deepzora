@@ -751,6 +751,14 @@
 - 配置可写根一致性（2026-12-20）：`Config.hostWritableDirs` 在绑定 `expansionLookup` 时调用新的 `sandbox.HostWritableDirsForSpec(Spec{HostHomeInjected: true, HostHomeDir: hostHomeFromLookup(lookup)})`，`writableRoots`（项目程序可写路径校验）按实例注入 home 的缓存目录判断而不是进程 home；空注入 home 不添加宿主缓存；`sandbox` 导出 `HostWritableDirsForSpec`（darwin/linux/windows），legacy `hostWritableDirs()` 包装保留给无配置上下文的 `workspaceFilesNamed`。新增 `TestWritableRootsUseInjectedHostHome`（注入 home 缓存进入可写根、进程 home 不泄漏、空 lookup 无宿主缓存）；`go test ./internal/config -run 'TestWritableRootsUseInjectedHostHome|TestSetExpansionLookupScopesPluginAndSkillExpansion' -count=1`、`go build ./...`、`go test ./engine -count=1` 与 windows/linux 交叉编译通过。
 - 注入缓存目录钉扎（2026-12-20）：新增 `planWriteRootsWithPinned` 与 `injectedHostWritePins`（按首次规划的解析路径记录，后续解析路径变化即拒绝），darwin/linux 在 `HostHomeInjected` 且 home 非空时把缓存目录标记为 pinned extras；legacy `hostWritePins` 保持原进程级映射。新增 `TestPlanRefusesInjectedHostCacheWhoseEntryBecameALink`：首次允许注入缓存，缓存目录被替换为指向 `Library/LaunchAgents` 的符号链接后下一次规划拒绝该缓存。仍在限制：注入 home 的钉扎表进程内只增不删（按不同注入 home 缓存路径数量增长）；宿主未注入 home 时 macOS 受保护目录不剪枝（失败关闭为不读进程环境）；`HostWritableDirs()` legacy 入口仍按进程 home。
 
+## 项目钩子待审批程序摘要使用实例可写根（2026-12-20）
+
+- 新增 `config.NewProjectProgramWithRoots` 与 `(*Config).ProgramWritableRoots(ws)`：按实例配置的可写根（workspace、临时目录、注入 home 缓存、sandbox `allow_write`）计算项目程序摘要，legacy `NewProjectProgram` 包装保持原行为。
+- `hook.LoadOptions` 新增 `WritableRoots`；`PendingProjectHooks`、`ApproveProjectHooks`、`ApproveProjectHooksAs`、`ProjectHooksProgramWithWritableRoots` 与内部加载/批准路径统一传递 roots，`ProjectHooksProgram` 保留 legacy 包装。项目钩子引用的实例缓存/allow_write 脚本文件现在进入待审批摘要，文件变化会使批准失效。
+- `boot.Build` 的项目钩子加载与 `newBootHookRunner` 待审批提示传入 `cfg.ProgramWritableRoots(root)`；CLI `trust` 与 `hook list/status` 注入同一 roots；桌面 `HooksSettings`/`SaveHooksSettingsForRoot`/`TrustProjectHooksForRoot` 与 `trySubagentHookRunner` 使用配置 roots，避免批准摘要与 Boot 实际计算不一致。
+- 测试：新增 `TestProjectHooksProgramUsesInjectedWritableRoots`（legacy roots 跳过注入缓存脚本、注入 roots 纳入摘要、批准后可加载、legacy roots 不认可、修改脚本后拒绝）与真实 Boot 集成 `TestBootHookProgramUsesInstanceWritableRoots`（用户配置 `[sandbox] allow_write` 指向 fake 缓存，批准后 Boot 不报待审批，脚本修改后 Boot 重新发出待审批提示）。
+- 验证：`go test ./internal/hook -count=1`、`go test ./internal/boot -run TestBootHookProgramUsesInstanceWritableRoots -count=1`、`go test ./desktop -run 'TestHooks|TestTrustProjectHooks|TestHook|TestTrySubagent' -count=1`、`go test ./internal/cli -run 'TestTrust|TestPendingProjectPrograms' -count=1`、`go test ./internal/config -run 'TestProjectProgram|TestSetExpansionLookup|TestWritableRoots' -count=1` 通过。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 仍为跨实例共享，尚未改为实例策略；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
