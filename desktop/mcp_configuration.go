@@ -528,6 +528,9 @@ func recordMCPFailure(ctrl control.SessionAPI, e config.PluginEntry, err error) 
 	if ctrl == nil || ctrl.Host() == nil || err == nil {
 		return
 	}
+	if gate, ok := ctrl.(interface{ MCPServerAdmitted(string) bool }); ok && !gate.MCPServerAdmitted(e.Name) {
+		return
+	}
 	exp := e.ExpandedPlugin()
 	ctrl.Host().RecordFailure(plugin.Spec{
 		Name:    exp.Name,

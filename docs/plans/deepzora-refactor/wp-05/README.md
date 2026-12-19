@@ -207,6 +207,13 @@
 - 新增 `TestMergeRuntimeHostHonorsServerFilter` 与 `TestCapabilityDiagnosticsFiltersRuntimeFailuresByControllerAdmission` 分别验证过滤逻辑与桌面接线。
 - 验证：`go test ./internal/capdiag ./desktop -run 'TestMergeRuntimeHostHonorsServerFilter|TestCapabilityDiagnostics' -count=1` 通过（0.232s / 0.803s）。
 
+## 已完成：桌面 MCP 失败记录按控制器准入过滤（2026-12-19）
+
+- `Controller` 新增 `MCPServerAdmitted(server)`，只检查实例准入（会话预设 ∩ 应用 `ToolCeiling`），不要求当前会话启用。
+- `desktop.recordMCPFailure` 在写入共享 Host 失败表前检查该准入；被预设/上限排除的服务器失败不再污染兄弟标签的失败视图，允许准入的失败仍正常记录。
+- 新增 `TestRecordMCPFailureSkipsServersExcludedByAdmission`。
+- 验证：`go test ./desktop -run 'TestRecordMCPFailureSkipsServersExcludedByAdmission|TestMCPApp|TestCapabilityDiagnostics' -count=1` 通过（1.431s）；`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission|TestMCPAppCallToolEnforcesControllerGates' -count=1` 通过（0.886s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

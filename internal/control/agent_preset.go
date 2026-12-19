@@ -76,6 +76,20 @@ func (c *Controller) MCPServerAvailable(server string) bool {
 	return c.mcpServerAvailable(server)
 }
 
+// MCPServerAdmitted reports whether this controller's instance admission
+// (session preset ∩ application tool ceiling) allows server, independent of
+// whether the server is enabled in the current session.
+func (c *Controller) MCPServerAdmitted(server string) bool {
+	if c == nil {
+		return true
+	}
+	server = strings.TrimSpace(server)
+	if server == "" {
+		return false
+	}
+	return c.capabilityRuntime.AdmitsServer(server)
+}
+
 func agentPresetEvent(id string) (session.Event, error) {
 	payload, err := json.Marshal(map[string]string{"preset": id})
 	return session.Event{Kind: session.AgentPresetKind, Payload: payload}, err
