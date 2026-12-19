@@ -42,4 +42,8 @@ reload          Turns 86–100 of 100   （恢复最新页）
 | `*.png` | 写入完成、初始页、3 次更早点击、最早页耗尽、更新一步、刷新恢复共 8 张状态截图 |
 | `browser-errors.json` / `console.txt` | 页面错误（空）；控制台含 Electron 开发模式 CSP 警告 |
 
-**限定说明**：未打包开发壳（`DEEPZORA_DEV=1`），不等同于签名 DMG/三平台安装包 UI 验收，也不覆盖真实 OS 输入法/读屏/系统剪贴板；Rust 桌面端（WP-11/13）仍需录制同场景。
+## 打包候选应用（`packaged-app/`）
+
+同一脚本加 `--packaged-app desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/MacOS/Deepzora` 对本地未签名候选应用运行相同 100 轮翻页流程（含应用重启恢复与首次进入渲染器 reload）：19/19 断言通过，`shell.packaged=true`，证据在 `packaged-app/`。
+
+**限定说明**：主目录为未打包 Electron 开发壳（`DEEPZORA_DEV=1`），`packaged-app/` 为本地未签名开发候选应用；两者都不等同于签名 DMG/三平台安装包 UI 验收，也不覆盖真实 OS 输入法/读屏/系统剪贴板；Rust 桌面端（WP-11/13）仍需录制同场景。

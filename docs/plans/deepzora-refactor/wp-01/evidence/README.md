@@ -214,7 +214,7 @@ cd .. && node scripts/refactor-baseline-electron-s2-pagination.mjs --evidence do
 - 翻页范围与 Web 一致：`70–100`、`54–100`、`38–84`（第 3 次触发 3 页上限并驱逐最新页）、`22–68`、`6–52`、`2–36`（更早按钮消失，`PAGE_REPLY_000` 已加载）、更新一页 `22–68`、渲染器 reload 恢复 `86–100`。
 - 初始页受 32 条目约束、更早分页全程保持 3 页驻留上限（最多 48 轮）、更新分页向最新移动、无 pageerror；壳关闭后 Go 服务子进程退出。
 
-产物在 `electron-s2-pagination/`：`result.json`、`model-requests.json`（100 次请求标记/消息数/字节摘要）、8 张状态截图（`seeded-latest.png`、`page-1.png`、`older-click-1..3.png`、`older-exhausted.png`、`newer-step.png`、`reload-restored.png`）、`browser-errors.json`、`console.txt`（含 Electron 开发模式 CSP 警告）。
+产物在 `electron-s2-pagination/`：`result.json`、`model-requests.json`（100 次请求标记/消息数/字节摘要）、8 张状态截图（`seeded-latest.png`、`page-1.png`、`older-click-1..3.png`、`older-exhausted.png`、`newer-step.png`、`reload-restored.png`）、`browser-errors.json`、`console.txt`（含 Electron 开发模式 CSP 警告）；`packaged-app/` 为同一脚本对本地未签名候选 `Deepzora.app` 的 19/19 断言重跑证据。
 
 **限定说明**：第十二/十三轮为未打包 Electron 开发壳（`DEEPZORA_DEV=1`），不等同于签名 DMG/三平台安装包 UI 验收，也不覆盖真实 OS 输入法/读屏/系统剪贴板；Rust 桌面端（WP-11/13）仍需录制同场景。
 
