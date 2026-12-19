@@ -61,9 +61,19 @@
 - 证据：`evidence/legacy-desktop-v0016/`（`result.json`、`legacy-plan.json`、`manifest.json`、`migration-stdout.json`、`old-home-files.json`、`model-requests.json`、`migrated-history.png`、`migrated-new-turn.png` 等）。
 - **限定说明**：旧 home 由真实 v0.0.16 桌面服务通过 host RPC 生成（未启动旧版 Electron 渲染窗口）；恢复端是当前 Electron 壳而非 Rust 候选；真实旧版 Electron GUI 点击路径、桌面启动无感升级编排、旧写者真实参与锁协议与三平台仍未验证。
 
+## 真实 v0.0.16 Electron GUI 迁移与恢复（2026-12-20）
+
+- 新增 `scripts/verify-wp12-legacy-electron-gui-v0016.mjs`：从 tag `desktop-v0.0.16` 创建临时 worktree，离线安装旧依赖并构建真实旧版 Electron 壳（`desktop/electron/dist/main.cjs`）、旧版前端与服务二进制；旧壳契约导出 digest `sha256:8c616b16…`、563 个命令、protocolVersion 11。
+- 用 Playwright 启动真实旧版 Electron GUI（旧壳源码 + 旧前端 + 旧桌面服务，当前 Electron 45.6.2 二进制运行同一版本旧壳），在真实渲染器中通过 `window.deepzoraDesktop.invoke` 与 composer 完成：`SetDesktopLanguage`、`BeginManualSessionCreation`（project scope）、轮询就绪、`SetActiveTab`、两轮 GUI 发送（本地 SSE 夹具回复 `LEGACY_GUI_REPLY_1`/`_2`）与可见历史；截图 `old-session.png`；关闭旧壳后其服务子进程全部退出。
+- 旧 GUI 真实生成 124 个旧 home 文件：`desktop-sessions-v5/by-id/<session>/`、`desktop/session-ui-v1.sqlite`、`desktop/workspace-state-v1.json`、`desktop-tabs.json`、`.env`、`config.toml` 及旧会话内容索引/缓存；无任何合成模块状态文件。
+- 当前迁移器 `-action plan` 识别 GUI 旧布局路径（含 `desktop-tabs.json` 为 sessions），六个可选模块使用标记全部 false；`-action run` 复制 107 个文件，逐字节/权限一致，跳过 17 个锁文件（会话/内容索引/查询缓存/统计/团队锁等）；源数据未变，仅新增隐藏写者锁。
+- 当前 Electron 壳（566 个命令、契约摘要不同）在迁移后的新 home 启动，恢复旧 GUI 会话 tab 并显示两轮旧历史；提交 `MIGRATED_AFTER prompt` 得到 `LEGACY_GUI_AFTER_REPLY`，总计 3 次模型请求、旧/当前渲染器均无 pageerror、当前服务子进程随壳退出。16 项断言全部通过。
+- 证据：`evidence/legacy-electron-gui-v0016/`（`result.json`、`legacy-plan.json`、`manifest.json`、`old-home-files.json`、`model-requests.json`、`old-session.png`、`migrated-history.png`、`migrated-new-turn.png` 等）。
+- **限定说明**：旧版由 tag 源码构建并以当前 Electron 45.6.2 二进制运行旧壳源码（不是旧版签名安装包）；恢复端是当前 Electron 源壳而非最终 Rust 候选；未验证旧版打包安装器、桌面启动无感升级编排、旧写者真实参与迁移锁协议与三平台。
+
 ## 未完成 / 限制
 
-- 已验证真实 Electron 壳对迁移后 home 的会话历史恢复与继续对话（旧 home 由当前壳生成 + 合成模块状态文件；以及真实 v0.0.16 桌面服务经 host RPC 生成的旧 home，见上）；真实 v0.0.16 CLI 生成的两轮会话经迁移后当前 CLI 列出相同会话（见上）；尚未启动真实旧 Electron GUI 窗口，也未接入桌面启动时无感升级编排。
+- 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。尚未接入桌面启动时无感升级编排、最终 Rust 桌面恢复与旧写者锁协议。
 - 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退备份与兼容副本失败均不标记 rolled_back 且目标不变；两者重试均可完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。
