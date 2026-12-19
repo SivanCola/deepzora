@@ -4,6 +4,7 @@ package modules
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -140,6 +141,7 @@ func Resolve(home string, cfg *config.Config) Selection {
 // ResolveAt is Resolve with an explicit state directory for embedded instances.
 func ResolveAt(home, stateDir string, cfg *config.Config) Selection {
 	installed := map[ID]pluginpkg.InstalledPlugin{}
+	pluginStateOK := true
 	if st, err := pluginpkg.LoadState(home); err == nil {
 		for _, p := range st.Plugins {
 			if !strings.HasPrefix(p.Source, "plugincenter:") {
@@ -151,8 +153,13 @@ func ResolveAt(home, stateDir string, cfg *config.Config) Selection {
 			}
 			installed[id] = p
 		}
+	} else {
+		// A present-but-unreadable state file cannot prove which modules were
+		// installed and disabled; fail closed below instead of resurrecting
+		// them from legacy usage markers.
+		pluginStateOK = false
 	}
-	removed := removedOfficialModules(home)
+	removed, tombstonesOK := removedOfficialModules(home)
 	states := map[ID]State{}
 	for _, id := range All {
 		state := State{ID: id}
@@ -165,7 +172,7 @@ func ResolveAt(home, stateDir string, cfg *config.Config) Selection {
 			state.Installed = true
 			state.Enabled = p.Enabled
 			state.Source = p.Source
-		} else if id != Coding && !removed[OfficialArtifactID(id)] && legacyUsed(home, stateDir, cfg, id) {
+		} else if id != Coding && pluginStateOK && tombstonesOK && !removed[OfficialArtifactID(id)] && legacyUsed(home, stateDir, cfg, id) {
 			// Existing installations keep modules they already used after the
 			// module system is introduced, without requiring a reinstall.
 			state.Installed = true
@@ -255,24 +262,33 @@ func (s Selection) WithEnabled(id ID, enabled bool) Selection {
 
 // removedOfficialModules reads plugincenter's uninstall tombstones so leftover
 // usage files from an old home do not resurrect a module the user uninstalled.
-func removedOfficialModules(home string) map[string]bool {
+// The second result is false when the lock file exists but cannot be read or
+// parsed; callers must fail closed and skip legacy auto-migration in that case.
+func removedOfficialModules(home string) (map[string]bool, bool) {
 	out := map[string]bool{}
 	home = strings.TrimSpace(home)
 	if home == "" {
-		return out
+		return out, false
 	}
 	raw, err := os.ReadFile(filepath.Join(home, "plugin-center.lock.json"))
 	if err != nil {
-		return out
+		if errors.Is(err, os.ErrNotExist) {
+			return out, true
+		}
+		return out, false
 	}
 	var state struct {
+		Version int      `json:"version"`
 		Removed []string `json:"removed"`
 	}
 	if json.Unmarshal(raw, &state) != nil {
-		return out
+		return out, false
+	}
+	if state.Version != 0 && state.Version != 1 {
+		return out, false
 	}
 	for _, id := range state.Removed {
 		out[id] = true
 	}
-	return out
+	return out, true
 }

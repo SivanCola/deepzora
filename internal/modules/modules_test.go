@@ -143,3 +143,66 @@ func TestWithEnabledNeverInstallsMissingModule(t *testing.T) {
 		t.Fatalf("legacy narrow = %+v", legacy.States())
 	}
 }
+
+func TestResolveCorruptStateFilesFailClosed(t *testing.T) {
+	home := t.TempDir()
+	state := t.TempDir()
+	write := func(path string, body string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(filepath.Join(state, "team", "roster.json"), `{"agents":[]}`)
+	write(filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[]}`)
+	write(filepath.Join(state, "browser", "operations-v1.json"), "{}")
+	write(filepath.Join(home, "bot-channels", "connections.json"), "[]")
+
+	assertOnlyCoding := func(label string, sel Selection) {
+		t.Helper()
+		if !sel.CodingEnabled() {
+			t.Fatalf("%s: coding disabled", label)
+		}
+		for _, id := range []ID{Browser, Team, Scheduler, Bots} {
+			if sel.Enabled(id) || sel.State(id).Installed {
+				t.Fatalf("%s: %s resurrected from legacy markers: %+v", label, id, sel.State(id))
+			}
+		}
+	}
+
+	// Truncated lock file cannot prove which modules were uninstalled.
+	lockPath := filepath.Join(home, "plugin-center.lock.json")
+	write(lockPath, `{"version":1,"removed":["official/team"`)
+	assertOnlyCoding("corrupt lock", ResolveAt(home, state, nil))
+
+	// Unsupported lock version is equally untrusted.
+	write(lockPath, `{"version":99,"entries":[],"removed":[]}`)
+	assertOnlyCoding("unsupported lock version", ResolveAt(home, state, nil))
+
+	// A valid lock restores legacy migration except for tombstoned modules.
+	write(lockPath, `{"version":1,"entries":[],"removed":["official/scheduler"]}`)
+	sel := ResolveAt(home, state, nil)
+	if sel.SchedulerEnabled() {
+		t.Fatal("uninstalled official scheduler was resurrected from legacy marker")
+	}
+	for _, id := range []ID{Browser, Team, Bots} {
+		if !sel.Enabled(id) || sel.State(id).Source != "legacy" {
+			t.Fatalf("%s legacy state = %+v enabled=%v", id, sel.State(id), sel.Enabled(id))
+		}
+	}
+
+	// A corrupt plugin state file must not widen access via legacy markers.
+	statePath := filepath.Join(home, "plugin-packages.json")
+	write(statePath, `{"version":1,"plugins":[`)
+	assertOnlyCoding("corrupt plugin state", ResolveAt(home, state, nil))
+
+	// Repairing the plugin state restores legacy migration.
+	write(statePath, `{"version":1,"plugins":[]}`)
+	sel = ResolveAt(home, state, config.Default())
+	if !sel.TeamEnabled() || sel.SchedulerEnabled() {
+		t.Fatalf("repaired plugin state = %+v", sel.States())
+	}
+}

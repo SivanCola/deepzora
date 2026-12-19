@@ -10,7 +10,7 @@
   - 依赖关系：`bots` 与团队共用成员身份，因此依赖 `team` 已安装且启用；仅安装 `bots` 不会启用消息渠道，安装计划通过 `official/team` 依赖补齐。普通定时任务 `scheduler` 独立于团队。
   - 配置只能收窄：[modules] 中 `false` 可禁用已安装模块，`true` 不能安装未安装模块，也不能重新启用被禁用插件；项目级 deepzora.toml 的 [modules] 被忽略（用户全局配置生效，合并时深拷贝避免 TOML 指针解码覆盖用户值）；`RenderTOML` 保留显式 [modules] 开关，项目增量渲染不输出该节。
   - 旧用户升级识别：`team`（stateDir/team/roster.json）、`scheduler`（heartbeat-tasks.json）、`browser`（配置 `[browser] enabled=true` 或 stateDir/browser 目录）、`bots`（home/bot-channels/connections.json）自动保持可用，无需重新安装。
-  - 卸载墓碑：plugincenter 记录已卸载官方制品 ID（`plugin-center.lock.json` 的 `removed` 字段）；即使旧数据文件仍保留，也不会被旧用户识别逻辑重新启用。
+  - 卸载墓碑：plugincenter 记录已卸载官方制品 ID（`plugin-center.lock.json` 的 `removed` 字段）；即使旧数据文件仍保留，也不会被旧用户识别逻辑重新启用。若 `plugin-center.lock.json` 或 `plugin-packages.json` 存在但不可读、解析失败或锁文件版本未知，旧用户自动迁移整体失败关闭（不会依据旧标记恢复任何可选模块；明确安装记录与预装 coding 不受影响），修复文件后恢复迁移。
 - 配置与提示词：`config.Config.Modules`、`ModulesConfig`、`GeneralSystemPrompt`、`UsesDefaultSystemPrompt()`；关闭编程且用户未定制提示词时使用通用 Agent 提示词，用户自定义提示词/预设不变。
 - `internal/boot` 运行时门禁：
   - 关闭 `coding`：不注册 `code_index`、`delete_symbol`，不创建 LSP 管理器/LSP 工具，禁用内置编程技能 `init/review/security-review/test`；文件读写、命令、Web 与摘要写入保持可用。
@@ -29,7 +29,7 @@
 
 ## 验证结果（2026-12-18，macOS arm64）
 
-- `go test ./internal/modules -count=1` 通过：新 home 仅 coding；配置只能收窄；bots 依赖共享团队成员身份；旧数据自动迁移；卸载墓碑阻止复活；`WithEnabled` 不安装缺失模块。
+- `go test ./internal/modules -count=1` 通过：新 home 仅 coding；配置只能收窄；bots 依赖共享团队成员身份；旧数据自动迁移；卸载墓碑阻止复活；锁文件损坏/版本未知与插件状态损坏时失败关闭不复活旧模块；`WithEnabled` 不安装缺失模块。
 - `go test ./internal/config -run 'TestModulesConfig|TestUsesDefaultSystemPrompt'` 通过：用户级 [modules] 生效且项目配置不能放宽/覆盖；默认提示词判定正确。
 - `go test ./internal/boot -count=1` 完整通过（包含新增模块门禁测试）：
   - 关闭编程：默认提示切换为通用 Agent；`code_index/delete_symbol/LSP/编程技能` 不注册；`write_file` 实际写入摘要成功；文件/命令/Web 工具存在。
