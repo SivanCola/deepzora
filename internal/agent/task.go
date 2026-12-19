@@ -225,6 +225,9 @@ func (readOnlyBash) ReadOnly() bool { return true }
 // delegation entry point. Each child has a fresh session, restricted tools and
 // a bounded budget; only its final text is handed back to the parent.
 type SubagentRunner struct {
+	homeDir                                   string
+	stateRoot                                 string
+	disableUserHomeFallback                   bool
 	imageInput                                *imageinput.Config
 	prov                                      provider.Provider
 	pricing                                   *provider.Pricing

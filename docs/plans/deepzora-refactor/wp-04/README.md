@@ -345,6 +345,12 @@
 - 扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome`：设置 `DEEPZORA_HOME` 哨兵，验证实例 bare store 的 `deepzoraHomeDir` 为空且不等于全局 home。
 - 验证：`go test ./internal/skill -count=1` 通过（2.262s），`go test ./internal/boot -run 'TestInstance|TestEffect' -count=1` 通过（39.097s），`go test ./internal/boot ./engine -count=1` 通过（128.976s / 17.732s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例子代理写目录 home 回退失败关闭（2026-12-19）
+
+- `agent.Options` 新增 `DisableUserHomeFallback`；`Agent.homeDir()` 在实例模式且未提供 `HomeDir` 时返回空字符串，不再调用 `os.UserHomeDir()`。`SubagentRunnerOptions` 新增 `HomeDir`/`StateRoot`/`DisableUserHomeFallback` 并由 `subagentOptions` 统一传递到子代理，boot 的 executor、planner 与 subagent runner 在实例模式传入 `opts.userHomeDir()`、`opts.memoryDir()` 与关闭回退标记。
+- 新增 `TestDisableUserHomeFallbackKeepsInstanceHomeEmpty`：验证关闭回退的 agent 不读进程 home、legacy agent 仍回退 `os.UserHomeDir()`、SubagentRunner 子选项保留关闭标记与空 HomeDir。
+- 验证：`go test ./internal/agent -run TestDisableUserHomeFallbackKeepsInstanceHomeEmpty -count=1 -v` 通过；`go test ./internal/agent ./engine -count=1` 通过（36.411s / 15.594s），`go test ./internal/boot -count=1` 通过（122.232s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

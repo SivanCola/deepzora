@@ -806,6 +806,24 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.732s
 ```
 
+## 后续修复：实例子代理写目录 home 回退失败关闭
+
+`Agent.homeDir` 在写目录归一化时若 HomeDir 为空会调用 `os.UserHomeDir()`；boot 创建的子代理此前也未继承 HomeDir/StateRoot，实例子代理可能读取宿主 home。现 `agent.Options.DisableUserHomeFallback` 允许实例显式关闭回退，`SubagentRunnerOptions` 增加 HomeDir/StateRoot/DisableUserHomeFallback 并在 `subagentOptions` 传递给子代理，boot 的 executor/planner/subagent runner 均按 `opts.Paths != nil` 接线。
+
+`TestDisableUserHomeFallbackKeepsInstanceHomeEmpty` 验证关闭回退的实例 agent `homeDir()` 为空、legacy agent 仍返回进程 home、SubagentRunner 子选项保留标记与空 HomeDir。
+
+```sh
+go test ./internal/agent -run TestDisableUserHomeFallbackKeepsInstanceHomeEmpty -count=1 -v
+# ok github.com/SivanCola/deepzora/internal/agent 0.644s
+
+go test ./internal/agent ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/agent 36.411s
+# ok github.com/SivanCola/deepzora/engine 15.594s
+
+go test ./internal/boot -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 122.232s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

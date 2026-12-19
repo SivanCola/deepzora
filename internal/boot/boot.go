@@ -1126,23 +1126,26 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	imageConfig := &imageinput.Config{Model: cfg.Agent.VisionModel, Resolve: visionProviderResolver, Select: visionModelSelector}
 	newSubagentRunner := func() *agent.SubagentRunner {
 		return agent.NewSubagentRunner(agent.SubagentRunnerOptions{
-			ImageInput:         imageConfig,
-			Provider:           execProv,
-			Pricing:            entry.Price,
-			QuoteContext:       quoteCtx,
-			HooksForSession:    func(id string) agent.ToolHooks { return hookRunner.ForSession(id) },
-			ParentRegistry:     reg,
-			MaxSteps:           maxSteps,
-			ContextWindow:      entry.ContextWindow,
-			CompactRatio:       cfg.Agent.CompactRatio,
-			CompactRatioSource: liveSettings.compactRatio,
-			Temperature:        cfg.Agent.Temperature,
-			ArchiveDir:         opts.archiveDir(),
-			SysPrompt:          "",
-			Gate:               headlessGate,
-			SubagentModel:      taskModel,
-			SubagentEffort:     firstNonEmpty(cfg.Agent.SubagentEfforts["task"], subagentEffort),
-			ResolveProvider:    resolveSubagentProvider,
+			ImageInput:              imageConfig,
+			Provider:                execProv,
+			Pricing:                 entry.Price,
+			QuoteContext:            quoteCtx,
+			HooksForSession:         func(id string) agent.ToolHooks { return hookRunner.ForSession(id) },
+			ParentRegistry:          reg,
+			MaxSteps:                maxSteps,
+			ContextWindow:           entry.ContextWindow,
+			CompactRatio:            cfg.Agent.CompactRatio,
+			CompactRatioSource:      liveSettings.compactRatio,
+			Temperature:             cfg.Agent.Temperature,
+			ArchiveDir:              opts.archiveDir(),
+			SysPrompt:               "",
+			Gate:                    headlessGate,
+			SubagentModel:           taskModel,
+			SubagentEffort:          firstNonEmpty(cfg.Agent.SubagentEfforts["task"], subagentEffort),
+			ResolveProvider:         resolveSubagentProvider,
+			HomeDir:                 opts.userHomeDir(),
+			StateRoot:               opts.memoryDir(),
+			DisableUserHomeFallback: opts.Paths != nil,
 		}).
 			WithTranscripts(subagentStore, root, modelName, entry.Effort).
 			WithTranscriptIdentityResolver(subagentIdentity).
@@ -1516,6 +1519,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		WriteRoots:                   writeRootSet,
 		HomeDir:                      opts.userHomeDir(),
 		StateRoot:                    opts.memoryDir(),
+		DisableUserHomeFallback:      opts.Paths != nil,
 		Ablation:                     opts.Ablation,
 		WorkspaceLease:               workspaceLease,
 		CapabilityLedger:             capLedger,
@@ -1606,6 +1610,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			WriteRoots:                   writeRootSet,
 			HomeDir:                      opts.userHomeDir(),
 			StateRoot:                    opts.memoryDir(),
+			DisableUserHomeFallback:      opts.Paths != nil,
 		}
 		runner = agent.NewCoordinatorWithPlannerPolicy(plannerProv, plannerSess, pe.Price, plannerTools, plannerOpts, executor, cfg.Agent.Temperature, sink, control.NewPlannerPolicy())
 		label = entry.Model + " + planner " + pe.Model

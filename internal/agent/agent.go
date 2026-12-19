@@ -805,6 +805,10 @@ type Options struct {
 	// HomeDir and StateRoot are used to normalize and reject write directories.
 	HomeDir   string
 	StateRoot string
+	// DisableUserHomeFallback makes an empty HomeDir stay empty instead of
+	// reading os.UserHomeDir(). Embedded instances set it so subagents never
+	// consult the host process home.
+	DisableUserHomeFallback bool
 
 	// WorkspaceLease serializes writer mutations across sessions that target
 	// the same workspace. nil preserves source compatibility for direct Agent

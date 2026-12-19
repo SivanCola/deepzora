@@ -233,6 +233,9 @@ func (a *Agent) homeDir() string {
 	if a != nil && a.svc.homeDir != "" {
 		return a.svc.homeDir
 	}
+	if a != nil && a.svc.disableUserHomeFallback {
+		return ""
+	}
 	home, _ := os.UserHomeDir()
 	return home
 }
