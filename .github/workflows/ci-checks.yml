@@ -303,6 +303,9 @@ jobs:
           git diff --exit-code -- frontend/src/generated
       - name: Build frontend once
         run: pnpm --dir frontend build:electron
+      - name: Validate Web UI artifact
+        working-directory: .
+        run: node scripts/prepare-web-ui.mjs --mode react --reuse-dist --dist desktop/frontend/dist --manifest desktop/frontend/.deepzora-web-ui-artifact.json
       - name: Record artifact identity
         id: identity
         run: |
@@ -316,6 +319,7 @@ jobs:
           path: |
             desktop/frontend/dist
             desktop/frontend/.deepzora-frontend-artifact.json
+            desktop/frontend/.deepzora-web-ui-artifact.json
           include-hidden-files: true
           if-no-files-found: error
           overwrite: true
@@ -392,6 +396,9 @@ jobs:
           node frontend/scripts/artifact-identity.mjs verify --shell electron --channel stable \
             --source-sha "$(git rev-parse HEAD)" --run-id "$GITHUB_RUN_ID" \
             --attempt "${{ needs.desktop-frontend.outputs.producer_attempt }}" --pnpm-version "$(pnpm --version)"
+      - name: Verify Web UI artifact
+        working-directory: .
+        run: node scripts/prepare-web-ui.mjs verify --dist desktop/frontend/dist --manifest desktop/frontend/.deepzora-web-ui-artifact.json
       - name: Check transcript and approval behavior in Chromium
         run: |
           PLAYWRIGHT_BROWSERS_PATH=.pw-browsers pnpm --dir frontend exec playwright install --with-deps chromium

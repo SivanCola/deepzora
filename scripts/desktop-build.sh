@@ -131,7 +131,7 @@ fi
 
 # Build the browser-safe UI before either Go executable embeds it. Electron
 # packaging subsequently builds its renderer with native drag regions.
-node "$ROOT/scripts/build-web-ui.mjs"
+node "$ROOT/scripts/prepare-web-ui.mjs"
 
 # Service ldflags carry version + channel; the shell reads the same identity
 # from resources/build.json written by package.mjs. macOS Developer ID builds

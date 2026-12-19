@@ -9,11 +9,12 @@ GOEXE := $(shell go env GOEXE)
 # One pin for the Makefile and the CI lint job; see .github/workflows/ci.yml.
 GOLANGCI_VERSION := $(shell cat .golangci-version)
 RUNE_SOURCE ?= /tmp/rune-ref
+WEB_UI ?= $(if $(DEEPZORA_WEB_UI),$(DEEPZORA_WEB_UI),react)
 
-.PHONY: build workbench-web workbench-web-build workbench-web-verify workbench-web-service-verify workbench-web-no-node-verify workbench-rust-test verify-wp02-probe verify-wp10-organizer verify-wp11-workbench-host verify-wp12-migration verify-engine-sdk-external verify-wp07-acp-host verify-wp09-modules verify-wp08-plugincenter verify-cross-build vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
+.PHONY: build web-ui web-ui-verify workbench-web workbench-web-build workbench-web-stage workbench-web-verify workbench-web-service-verify workbench-web-no-node-verify workbench-rust-test verify-wp02-probe verify-wp10-organizer verify-wp11-workbench-host verify-wp12-migration verify-engine-sdk-external verify-wp07-acp-host verify-wp09-modules verify-wp08-plugincenter verify-cross-build vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
 
 build:
-	node scripts/build-web-ui.mjs
+	node scripts/prepare-web-ui.mjs --mode $(WEB_UI)
 	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/deepzora$(GOEXE) ./cmd/deepzora
 	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/deepzora-plugin-example$(GOEXE) ./cmd/deepzora-plugin-example
 
@@ -23,6 +24,9 @@ workbench-web: workbench-web-build workbench-web-verify
 
 workbench-web-build:
 	RUNE_SOURCE=$(RUNE_SOURCE) ./scripts/build-workbench-web.sh
+
+workbench-web-stage: workbench-web-build
+	node scripts/prepare-web-ui.mjs --mode shared-wasm
 
 workbench-web-verify:
 	python3 scripts/verify-wp14-workbench-web.py
@@ -65,6 +69,12 @@ verify-wp08-plugincenter:
 
 verify-cross-build:
 	python3 scripts/verify-cross-build.py
+
+web-ui:
+	node scripts/prepare-web-ui.mjs --mode $(WEB_UI)
+
+web-ui-verify:
+	node scripts/prepare-web-ui.mjs verify
 
 vet:
 	go vet ./...
@@ -126,7 +136,7 @@ hooks:
 
 cross:
 	@mkdir -p dist
-	node scripts/build-web-ui.mjs
+	node scripts/prepare-web-ui.mjs --mode $(WEB_UI)
 	@for p in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 windows/arm64; do \
 		os=$${p%/*}; arch=$${p#*/}; ext=; [ $$os = windows ] && ext=.exe; \
 		echo "build $$os/$$arch"; \

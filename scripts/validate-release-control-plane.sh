@@ -19,6 +19,7 @@ required=(
 	npm/deepzora/bin/deepzora.js
 	scripts/build-release-cli-candidate.mjs
 	scripts/build-web-ui.mjs
+	scripts/prepare-web-ui.mjs
 	scripts/finalize-npm-official-release.mjs
 	scripts/publish-homebrew-cask.mjs
 	.github/actions/setup-certum/action.yml
@@ -90,6 +91,7 @@ done
 
 node --check "$root/scripts/release-candidate.mjs"
 node --check "$root/scripts/build-release-cli-candidate.mjs"
+node --check "$root/scripts/prepare-web-ui.mjs"
 node --check "$root/npm/publish-candidate.mjs"
 node --check "$root/npm/trusted-publishing.mjs"
 bash -n "$root/npm/release.sh"
