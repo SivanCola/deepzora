@@ -55,7 +55,8 @@
 - 新增 `scripts/official-plugin-fixture/main.go`：用临时 Ed25519 minisign 测试密钥生成离线签名仓库（`official-demo.artifact.json` + `official-demo-1.0.0.tar.gz`，含 v2 清单、skills 与可执行 `bin/runner`），只输出公钥与描述符元数据，不接触生产密钥或网络。
 - 新增 `scripts/refactor-baseline-electron-plugin-center.mjs`：真实 Electron 45.6.2 壳 + Go 桌面服务 + 内置 React 渲染器，临时 home/workspace 与 `DEEPZORA_PLUGIN_PUBLIC_KEYS` 注入测试公钥。通过 Settings → Plugins → Discover 标签发现签名描述符，Use 选择制品，Preview plan 得到 `planId` 且 home 未写入安装树，点击 Install plan 后校验 UI 成功提示、安装目录清单/skill/可执行位、`plugin-packages.json` 来源 `plugincenter:official/demo` 且 enabled，以及 `Plugins` 命令输出包含 `official-demo`。
 - 验证结果：13 项断言全部通过（用时约 9 秒；Electron 开发壳合同摘要 `sha256:e6cdc048…`）；壳关闭后 Go 服务子进程退出；无 pageerror（控制台含 Electron 开发模式 CSP 警告）。
-- 证据：`evidence/electron-official-plugin-center/`（`result.json`、`fixture.json`、`plugin-state.json`、`plugins-empty.png`、`plugins-discovered.png`、`plugins-plan-preview.png`、`plugins-installed.png`、`browser-errors.json`、`console.txt`）。
+- 同一脚本支持 `--packaged-app`，对候选 `Deepzora.app` 再跑一遍官方插件中心完整流程（不设置 `DEEPZORA_DEV`/`DEEPZORA_DESKTOP_SERVICE`，使用打包应用内置服务）：13/13 断言通过，`shell.packaged=true`，证据 `evidence/electron-official-plugin-center/packaged-app/`。
+- 证据：`evidence/electron-official-plugin-center/`（`result.json`、`fixture.json`、`plugin-state.json`、`plugins-empty.png`、`plugins-discovered.png`、`plugins-plan-preview.png`、`plugins-installed.png`、`browser-errors.json`、`console.txt` 与 `packaged-app/`）。
 - **限定说明**：未打包开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选安装包验收；仍只覆盖 macOS arm64 与临时测试公钥，生产公钥/线上索引及 Linux/Windows 未验证。
 
 ## 未完成 / 限制

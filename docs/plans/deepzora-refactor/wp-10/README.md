@@ -47,7 +47,8 @@
 - 创建项目会话后从真实命令面板（Cmd+K，`/docs-organizer:organize`）触发 sidecar，宿主绘制面板发布 `Organize documents` 与三个桶/三个文档；通过真实 Electron 窗口的 `dragTo` 将 `notes.md` 从 Archive 拖入 Guides，摘要行与桶同步更新。
 - 点击 Apply 写入 `organize-summary.md`（0600，含 `guides/intro.md` 与 `misc/notes.md` 在 Guides、`reference/api.md` 在 Reference）；再次 Apply 返回 “Summary already exists; no duplicate write.” 且哈希不变；Cancel 返回 “Cancelled; no files written.” 且摘要不变。
 - 验证结果：10 项断言全部通过（约 14 秒）；壳关闭后 Go 服务与 organizer sidecar 子进程全部退出；无 pageerror（控制台含 Electron 开发模式 CSP 警告）。
-- 证据：`evidence/electron-organizer/`（`result.json`、`organize-summary.md`、`plugin-installed.png`、`organizer-panel.png`、`organizer-dragged.png`、`organizer-applied.png`、`browser-errors.json`、`console.txt`）。
+- 同一脚本支持 `--packaged-app`，对候选 `Deepzora.app` 再跑一遍 organizer 安装/面板/拖拽/Apply/Cancel 流程（使用打包应用内置服务，摘要哈希仍为 `828bc907…`）：10/10 断言通过，`shell.packaged=true`，证据 `evidence/electron-organizer/packaged-app/`。
+- 证据：`evidence/electron-organizer/`（`result.json`、`organize-summary.md`、`plugin-installed.png`、`organizer-panel.png`、`organizer-dragged.png`、`organizer-applied.png`、`browser-errors.json`、`console.txt` 与 `packaged-app/`）。
 - **限定说明**：原生目录选择对话框由测试桩返回 staged 目录，未进行真实 OS 文件对话框点击；拖拽由 Playwright `dragTo` 驱动而非人工鼠标；未打包 Electron 开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选或 Rust 窗口验收，仍仅 macOS arm64。
 
 ## 未完成 / 限制

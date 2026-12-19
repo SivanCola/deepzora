@@ -1,0 +1,925 @@
+{
+  "version": 1,
+  "transactionId": "471f31d6097dac5d0dcfc414d029259dc25149c1ec660f3c3890020e6f68db1e",
+  "createdAt": "2026-12-19T16:52:49Z",
+  "stage": "completed",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp12-electron-PIQVa9/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp12-electron-PIQVa9/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp12-electron-PIQVa9/migration-work",
+  "items": [
+    {
+      "path": ".env",
+      "kind": "credentials",
+      "size": 34,
+      "mode": 384,
+      "sha256": "a377f9aa3f18e395cf883851a3a744a1190cca635305480015ab4629a4597817",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "bot-channels/connections.json",
+      "kind": "channels",
+      "size": 3,
+      "mode": 384,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "browser/profile/Default/Cookies",
+      "kind": "browser",
+      "size": 11,
+      "mode": 420,
+      "sha256": "449d9b494711e279a4bb23a46d518808ca72b889dbd3c7841b65a5387bc0618b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "config.toml",
+      "kind": "config",
+      "size": 8686,
+      "mode": 384,
+      "sha256": "7b101a71be8a6950dbec1f82c3866998896bf3679a8e5848db1d3d0014b9c890",
+      "legacyCompatible": true
+    },
+    {
+      "path": "crash-fatal/3919.log",
+      "kind": "crash-fatal",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/1087eb7a8601a1d088f479e8e55c7c766f598ba0ea7509bde1a35093eb707745",
+      "kind": "desktop-sessions-v5",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/188f89a81f4ae24073fc9d236093f0c8f657bf81ce2088c523a6fcfd3b213192",
+      "kind": "desktop-sessions-v5",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/395acd02c0182ef5db5d36572a58f26d63b08e538104397fc9b83778477fb9b5",
+      "kind": "desktop-sessions-v5",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/608a46ff20bce8ec555c2373ff02638dba5dde304040aeaabf817c77921b87e5",
+      "kind": "desktop-sessions-v5",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/ae4fc774edba1622bf60e94ae91a570daa57ef2b90fccd6eb51ebfdea49d56a3",
+      "kind": "desktop-sessions-v5",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/cb3e6d7952345195cd930c7d5d132ad1798c1192f7c5821bde48487b6c789cc6",
+      "kind": "desktop-sessions-v5",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/10/87/1087eb7a8601a1d088f479e8e55c7c766f598ba0ea7509bde1a35093eb707745.json",
+      "kind": "desktop-sessions-v5",
+      "size": 200,
+      "mode": 384,
+      "sha256": "b29a0c0893fe0d6c613d62d25e066d9c6e721d155997b9a95f24ee8847744e08",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/18/8f/188f89a81f4ae24073fc9d236093f0c8f657bf81ce2088c523a6fcfd3b213192.json",
+      "kind": "desktop-sessions-v5",
+      "size": 200,
+      "mode": 384,
+      "sha256": "79840b77652cbe92b0a8182cf1ecb1a0751b812ab4424ad659aa48302b57cfd2",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/39/5a/395acd02c0182ef5db5d36572a58f26d63b08e538104397fc9b83778477fb9b5.json",
+      "kind": "desktop-sessions-v5",
+      "size": 200,
+      "mode": 384,
+      "sha256": "29b80ddcbc77cd1f7de279f09b674fb95707460de43c27ce208387569b8f2e4c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/60/8a/608a46ff20bce8ec555c2373ff02638dba5dde304040aeaabf817c77921b87e5.json",
+      "kind": "desktop-sessions-v5",
+      "size": 200,
+      "mode": 384,
+      "sha256": "c822e1ce668092595adc8d859f5985cb6e13c89895dd21b1cb83ed32d511041a",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/ae/4f/ae4fc774edba1622bf60e94ae91a570daa57ef2b90fccd6eb51ebfdea49d56a3.json",
+      "kind": "desktop-sessions-v5",
+      "size": 201,
+      "mode": 384,
+      "sha256": "f351acdeaf26cbed53f79db2c971109fb2f1920a193ba2174287d5d080e14c7f",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/cb/3e/cb3e6d7952345195cd930c7d5d132ad1798c1192f7c5821bde48487b6c789cc6.json",
+      "kind": "desktop-sessions-v5",
+      "size": 201,
+      "mode": 384,
+      "sha256": "b6e8b226867cade014acadc3ca12f4d69bee87bc954526a1043185bb2566d6f8",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/10/87/1087eb7a8601a1d088f479e8e55c7c766f598ba0ea7509bde1a35093eb707745",
+      "kind": "desktop-sessions-v5",
+      "size": 462,
+      "mode": 384,
+      "sha256": "1087eb7a8601a1d088f479e8e55c7c766f598ba0ea7509bde1a35093eb707745",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/18/8f/188f89a81f4ae24073fc9d236093f0c8f657bf81ce2088c523a6fcfd3b213192",
+      "kind": "desktop-sessions-v5",
+      "size": 107,
+      "mode": 384,
+      "sha256": "188f89a81f4ae24073fc9d236093f0c8f657bf81ce2088c523a6fcfd3b213192",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/39/5a/395acd02c0182ef5db5d36572a58f26d63b08e538104397fc9b83778477fb9b5",
+      "kind": "desktop-sessions-v5",
+      "size": 476,
+      "mode": 384,
+      "sha256": "395acd02c0182ef5db5d36572a58f26d63b08e538104397fc9b83778477fb9b5",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/60/8a/608a46ff20bce8ec555c2373ff02638dba5dde304040aeaabf817c77921b87e5",
+      "kind": "desktop-sessions-v5",
+      "size": 114,
+      "mode": 384,
+      "sha256": "608a46ff20bce8ec555c2373ff02638dba5dde304040aeaabf817c77921b87e5",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/ae/4f/ae4fc774edba1622bf60e94ae91a570daa57ef2b90fccd6eb51ebfdea49d56a3",
+      "kind": "desktop-sessions-v5",
+      "size": 2955,
+      "mode": 384,
+      "sha256": "ae4fc774edba1622bf60e94ae91a570daa57ef2b90fccd6eb51ebfdea49d56a3",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/cb/3e/cb3e6d7952345195cd930c7d5d132ad1798c1192f7c5821bde48487b6c789cc6",
+      "kind": "desktop-sessions-v5",
+      "size": 2094,
+      "mode": 384,
+      "sha256": "cb3e6d7952345195cd930c7d5d132ad1798c1192f7c5821bde48487b6c789cc6",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.query-cache/desktop-manual-fd664dc024e6224affebc755f05ca792/catalog-metadata.json",
+      "kind": "desktop-sessions-v5",
+      "size": 316,
+      "mode": 384,
+      "sha256": "80e59666845c1efbed6e40f1de5288f16198249faeae6ae14b17f3e8d8112658",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.query-cache/desktop-manual-fd664dc024e6224affebc755f05ca792/history-locator.sqlite",
+      "kind": "desktop-sessions-v5",
+      "size": 143360,
+      "mode": 384,
+      "sha256": "ac542a778f1f28c00adba93aca1e13465fa13bd17d6e2143fdd943325c986de6",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.recovery-cache/desktop-manual-fd664dc024e6224affebc755f05ca792/recent-v1.json",
+      "kind": "desktop-sessions-v5",
+      "size": 7724,
+      "mode": 384,
+      "sha256": "de0db8f892120d81c2705b816b7e6a78b1c39dcb1b29fe4201054c09f525b0bb",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.recovery-cache/desktop-manual-fd664dc024e6224affebc755f05ca792/recovery-v1.bolt",
+      "kind": "desktop-sessions-v5",
+      "size": 262144,
+      "mode": 384,
+      "sha256": "c687c04b78cc7178818cef68fdfce6a23999aa1a7c36ac8391da5f563dc147e8",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-fd664dc024e6224affebc755f05ca792/events.frames",
+      "kind": "desktop-sessions-v5",
+      "size": 23400,
+      "mode": 384,
+      "sha256": "59ca48b47aa6c01d37ef1d9e57cd6456777889d1ec8ccc3761e6845c1771053d",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-fd664dc024e6224affebc755f05ca792/events.offset-index.json",
+      "kind": "desktop-sessions-v5",
+      "size": 255,
+      "mode": 384,
+      "sha256": "12256f5658da42e60beb07332c48edb223b2b696a46dfe3a7f028fda4b7f7ebf",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-fd664dc024e6224affebc755f05ca792/file-checkpoints/turns/0/meta.json",
+      "kind": "desktop-sessions-v5",
+      "size": 255,
+      "mode": 420,
+      "sha256": "28d6205bfded3aa0473efbf1a29ef08c35f0df861a5d4fd47ef9ed50eed02b6e",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-fd664dc024e6224affebc755f05ca792/file-checkpoints/turns/1/meta.json",
+      "kind": "desktop-sessions-v5",
+      "size": 380,
+      "mode": 420,
+      "sha256": "fd762574863b9c6a0e70db702d1de0235939cb91ae44b373d4b00547054e5291",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-fd664dc024e6224affebc755f05ca792/header.json",
+      "kind": "desktop-sessions-v5",
+      "size": 245,
+      "mode": 384,
+      "sha256": "c80d4dc6137050a425e222de3fc7e17215d57b357fa47dbe75119d6a40bca166",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-fd664dc024e6224affebc755f05ca792/manifest.json",
+      "kind": "desktop-sessions-v5",
+      "size": 262,
+      "mode": 384,
+      "sha256": "b814e2837ab96731478059cdf40ee0c438d6f786eb5b7ec8ad018f4e9cdfc77b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-fd664dc024e6224affebc755f05ca792/storage.identity.json",
+      "kind": "desktop-sessions-v5",
+      "size": 251,
+      "mode": 384,
+      "sha256": "e8f2533bf2289e4e6568aba13c41bcde5853a7dfbefab68765973b6a1a4427a6",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Code Cache/electron-preload/D92FBD12D5B7F375EB4139898CCAAA79204110CD9DB0BCCD2EA7B4038F6027E5-6042C507618655DFC5A5B41FE2653DDBFDD63BD7ADDE41FA3E378A3009AC396D.cache",
+      "kind": "desktop-shell",
+      "size": 16660,
+      "mode": 420,
+      "sha256": "2dff1fde8fad03d38ce4131cc8fda65da997098987f6da0f30f70342b039aaef",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Code Cache/js/index",
+      "kind": "desktop-shell",
+      "size": 24,
+      "mode": 384,
+      "sha256": "fbcfe23a2ecb82b7100c50811691dde0a33aa3da8d176be9882a9db485dc0f2d",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Code Cache/js/index-dir/the-real-index",
+      "kind": "desktop-shell",
+      "size": 48,
+      "mode": 384,
+      "sha256": "d55db0d04c0dd2fbf3d2d4615624850a5d260720f9401ea34305f80b5cb90559",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Code Cache/wasm/index",
+      "kind": "desktop-shell",
+      "size": 24,
+      "mode": 384,
+      "sha256": "fbcfe23a2ecb82b7100c50811691dde0a33aa3da8d176be9882a9db485dc0f2d",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Code Cache/wasm/index-dir/the-real-index",
+      "kind": "desktop-shell",
+      "size": 48,
+      "mode": 384,
+      "sha256": "428f4b8806a377ad1339dac985a465c8e31e0d00a22ef22f699fa9844cc00d74",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DIPS",
+      "kind": "desktop-shell",
+      "size": 36864,
+      "mode": 384,
+      "sha256": "8832f13a932b7866f73bf95abc4b982a02f44bcafc8ab1781c3313825202eda0",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnGraphiteCache/data_0",
+      "kind": "desktop-shell",
+      "size": 8192,
+      "mode": 384,
+      "sha256": "d6a5fe39cd672781b256e0e3102f7022635f1d4bb7cfcc90a80fffe4d0f3877e",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnGraphiteCache/data_1",
+      "kind": "desktop-shell",
+      "size": 270336,
+      "mode": 384,
+      "sha256": "b1e963d702392fb7224786e7d56d43973e9b9efd1b89c17814d7c558ffc0cdec",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnGraphiteCache/data_2",
+      "kind": "desktop-shell",
+      "size": 8192,
+      "mode": 384,
+      "sha256": "ec1702806f4cc7c42a82fc2b38e89835fde7c64bb32060e0823c9077ca92efb7",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnGraphiteCache/data_3",
+      "kind": "desktop-shell",
+      "size": 8192,
+      "mode": 384,
+      "sha256": "e09f42c398d688dce168570291f1f92d079987deda3099a34adb9e8c0522b30c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnGraphiteCache/index",
+      "kind": "desktop-shell",
+      "size": 262512,
+      "mode": 384,
+      "sha256": "1e43eb5f59b3536a586e27b1335ddc6b0171bcfd80b0660533a4fb11e95d0549",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnWebGPUCache/data_0",
+      "kind": "desktop-shell",
+      "size": 8192,
+      "mode": 384,
+      "sha256": "d6a5fe39cd672781b256e0e3102f7022635f1d4bb7cfcc90a80fffe4d0f3877e",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnWebGPUCache/data_1",
+      "kind": "desktop-shell",
+      "size": 270336,
+      "mode": 384,
+      "sha256": "b1e963d702392fb7224786e7d56d43973e9b9efd1b89c17814d7c558ffc0cdec",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnWebGPUCache/data_2",
+      "kind": "desktop-shell",
+      "size": 8192,
+      "mode": 384,
+      "sha256": "ec1702806f4cc7c42a82fc2b38e89835fde7c64bb32060e0823c9077ca92efb7",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnWebGPUCache/data_3",
+      "kind": "desktop-shell",
+      "size": 8192,
+      "mode": 384,
+      "sha256": "e09f42c398d688dce168570291f1f92d079987deda3099a34adb9e8c0522b30c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DawnWebGPUCache/index",
+      "kind": "desktop-shell",
+      "size": 262512,
+      "mode": 384,
+      "sha256": "12e40e8236cd4fd7677221000be9674fceb212b217d0ca42f0d357b7d21ffc53",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/DevToolsActivePort",
+      "kind": "desktop-shell",
+      "size": 60,
+      "mode": 420,
+      "sha256": "f0b3a9d260d592b908aa5b0b5a81d3382e6cc54cf7ad7b6995dd3330c8e809b8",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Extension State/000003.log",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Extension State/CURRENT",
+      "kind": "desktop-shell",
+      "size": 16,
+      "mode": 384,
+      "sha256": "0f1bad70c7bd1e0a69562853ec529355462fcd0423263a3d39d6d0d70b780443",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Extension State/LOCK",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Extension State/LOG",
+      "kind": "desktop-shell",
+      "size": 399,
+      "mode": 384,
+      "sha256": "d38b6482955396359b2d353e58758fe4c9c63f7b25041ab7afe41d1b912a7b46",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Extension State/MANIFEST-000001",
+      "kind": "desktop-shell",
+      "size": 41,
+      "mode": 384,
+      "sha256": "f9d31b278e215eb0d0e9cd709edfa037e828f36214ab7906f612160fead4b2b4",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GPUCache/data_0",
+      "kind": "desktop-shell",
+      "size": 8192,
+      "mode": 384,
+      "sha256": "d6a5fe39cd672781b256e0e3102f7022635f1d4bb7cfcc90a80fffe4d0f3877e",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GPUCache/data_1",
+      "kind": "desktop-shell",
+      "size": 270336,
+      "mode": 384,
+      "sha256": "b1e963d702392fb7224786e7d56d43973e9b9efd1b89c17814d7c558ffc0cdec",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GPUCache/data_2",
+      "kind": "desktop-shell",
+      "size": 8192,
+      "mode": 384,
+      "sha256": "ec1702806f4cc7c42a82fc2b38e89835fde7c64bb32060e0823c9077ca92efb7",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GPUCache/data_3",
+      "kind": "desktop-shell",
+      "size": 8192,
+      "mode": 384,
+      "sha256": "e09f42c398d688dce168570291f1f92d079987deda3099a34adb9e8c0522b30c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GPUCache/index",
+      "kind": "desktop-shell",
+      "size": 262512,
+      "mode": 384,
+      "sha256": "f51c2230a4c7211bccdef2f7223417bfda2df47e481f7a1540175fca227067bb",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GPUPersistentCache/GPUCache/J2W3HSVPRRXIOSW2PMUMYVOXMSLIFBC5/cache.db",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GPUPersistentCache/GPUCache/J2W3HSVPRRXIOSW2PMUMYVOXMSLIFBC5/cache.db-wal",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GPUPersistentCache/GPUCache/J2W3HSVPRRXIOSW2PMUMYVOXMSLIFBC5/cache.journal",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/data_0",
+      "kind": "desktop-shell",
+      "size": 45056,
+      "mode": 384,
+      "sha256": "c215d0bbd6f249b07a101e4c91f4a220db4e94913e16ee1e45f47bc338391360",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/data_1",
+      "kind": "desktop-shell",
+      "size": 270336,
+      "mode": 384,
+      "sha256": "4ebb5bc960735e873691b785b70b35ab8f3d83a1c061273703da0dfd51ee0da0",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/data_2",
+      "kind": "desktop-shell",
+      "size": 1056768,
+      "mode": 384,
+      "sha256": "f85bb7b9150fc174f5b666d54d8abee366000b28e1bc7f3309484f842b251821",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/data_3",
+      "kind": "desktop-shell",
+      "size": 4202496,
+      "mode": 384,
+      "sha256": "09b1c78d3226cb568ff64782ee866dfe4010a1db682e1b8fddc69a4797415d62",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/f_000001",
+      "kind": "desktop-shell",
+      "size": 16433,
+      "mode": 384,
+      "sha256": "fcaf533611940e26617dd2bfc8d13dac53717f793d0ae8e076a4e0cbda34f17d",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/f_000002",
+      "kind": "desktop-shell",
+      "size": 16776,
+      "mode": 384,
+      "sha256": "b33f0f9042f5aba96310aced880e4811ca8119f8f888e237d48d39f610cb4220",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/f_000003",
+      "kind": "desktop-shell",
+      "size": 18566,
+      "mode": 384,
+      "sha256": "cd5935294624edc2066529e44f833a4e3b98b2f52062d71b14815ebf415214d3",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/f_000004",
+      "kind": "desktop-shell",
+      "size": 16655,
+      "mode": 384,
+      "sha256": "186ca7092db336d4b8681045a2a02b2f7b454c61c96862963f1bbc5f8344c230",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/f_000005",
+      "kind": "desktop-shell",
+      "size": 16904,
+      "mode": 384,
+      "sha256": "f1f0d301216e6a85d42d506d3fd545d4b8008de641b9963c7fde457fb86fdb66",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/f_000006",
+      "kind": "desktop-shell",
+      "size": 20049,
+      "mode": 384,
+      "sha256": "1ed869bab6648637072e6a62411acb92c85d38c8cb3bbda661c5f84bf90de284",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/f_000007",
+      "kind": "desktop-shell",
+      "size": 18573,
+      "mode": 384,
+      "sha256": "6f36b62b6babbbf0e0db63f0d4e546a5edd44b4791a36a143db6c08234c81126",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/f_000008",
+      "kind": "desktop-shell",
+      "size": 16934,
+      "mode": 384,
+      "sha256": "b155abb055ff457f1e9d94d24f76c5a5d14edf911d75bf516a8dc98a49e3ea6b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/f_000009",
+      "kind": "desktop-shell",
+      "size": 20340,
+      "mode": 384,
+      "sha256": "3f60450b80c095bde017213b153742ec36c28f4c8e4abd5768874759a13b102f",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/GraphiteDawnCache/index",
+      "kind": "desktop-shell",
+      "size": 262512,
+      "mode": 384,
+      "sha256": "c8dece0d93aad477d902635145de16b5b63a0c1f48b0e6a77e8f01821b7dcdbf",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Local State",
+      "kind": "desktop-shell",
+      "size": 57,
+      "mode": 384,
+      "sha256": "efbc09931adc68d3db3d74071d68743bd08b34084da7f39ee9db560e7992276f",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Local Storage/leveldb/000003.log",
+      "kind": "desktop-shell",
+      "size": 1084,
+      "mode": 384,
+      "sha256": "1d11489dfec320d0598f0fbab378380ccdf563245b1f1aa55f8fcf50b158d2a2",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Local Storage/leveldb/CURRENT",
+      "kind": "desktop-shell",
+      "size": 16,
+      "mode": 384,
+      "sha256": "0f1bad70c7bd1e0a69562853ec529355462fcd0423263a3d39d6d0d70b780443",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Local Storage/leveldb/LOCK",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Local Storage/leveldb/LOG",
+      "kind": "desktop-shell",
+      "size": 411,
+      "mode": 384,
+      "sha256": "5175cfd9fb7cb5969772835783e02bdb6ce54f9511b8f73002252d33aaa16fd1",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Local Storage/leveldb/MANIFEST-000001",
+      "kind": "desktop-shell",
+      "size": 41,
+      "mode": 384,
+      "sha256": "f9d31b278e215eb0d0e9cd709edfa037e828f36214ab7906f612160fead4b2b4",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Network Persistent State",
+      "kind": "desktop-shell",
+      "size": 111,
+      "mode": 384,
+      "sha256": "88c9590388d22bb0bd8da3f7d50389311957024ee5c2dfe562e2649ad427fd7d",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Preferences",
+      "kind": "desktop-shell",
+      "size": 41,
+      "mode": 384,
+      "sha256": "ed0dedad6f60ce300fd66c1819e36b5e2061c9a3955938c13e3ab4152cfabf3f",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Session Storage/000003.log",
+      "kind": "desktop-shell",
+      "size": 259,
+      "mode": 384,
+      "sha256": "b5610f5c6c27f2104df85ad8acb91a01e428196ede3ef48d0c30c2f77acbeb40",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Session Storage/CURRENT",
+      "kind": "desktop-shell",
+      "size": 16,
+      "mode": 384,
+      "sha256": "0f1bad70c7bd1e0a69562853ec529355462fcd0423263a3d39d6d0d70b780443",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Session Storage/LOCK",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Session Storage/LOG",
+      "kind": "desktop-shell",
+      "size": 399,
+      "mode": 384,
+      "sha256": "464200c5d4e1df24a530d9e52894c7a9a83f0e0d0e9d0f9adb908d33bc947834",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Session Storage/MANIFEST-000001",
+      "kind": "desktop-shell",
+      "size": 41,
+      "mode": 384,
+      "sha256": "f9d31b278e215eb0d0e9cd709edfa037e828f36214ab7906f612160fead4b2b4",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Shared Dictionary/cache/index",
+      "kind": "desktop-shell",
+      "size": 24,
+      "mode": 384,
+      "sha256": "fbcfe23a2ecb82b7100c50811691dde0a33aa3da8d176be9882a9db485dc0f2d",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Shared Dictionary/cache/index-dir/the-real-index",
+      "kind": "desktop-shell",
+      "size": 48,
+      "mode": 384,
+      "sha256": "fc8d0e8c18f22c8bf72645457cd0a35ddecd5765f515a4a57a28c1bdcfe4b551",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Shared Dictionary/db",
+      "kind": "desktop-shell",
+      "size": 45056,
+      "mode": 384,
+      "sha256": "0d6287fecedbc44ed9f51ded9de88629ec9f385ecff5da9a34e47e96fd5a9cba",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Shared Dictionary/db-journal",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Trust Tokens",
+      "kind": "desktop-shell",
+      "size": 36864,
+      "mode": 384,
+      "sha256": "88bafa2a265212152b2405502209d64438a416ff594a040e666f031ef442a812",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/Trust Tokens-journal",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/browser-tabs-v1.json",
+      "kind": "desktop-shell",
+      "size": 23,
+      "mode": 384,
+      "sha256": "40d1ee6dfd36c227919bee1529739e78a6ebf08c76662d4089f9d9b7d91807c8",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/declarative_performance_observer.db",
+      "kind": "desktop-shell",
+      "size": 32768,
+      "mode": 384,
+      "sha256": "eda4c9567974174f08a1dbcd8badf4d6199a7e9a8b78b8826548f49e20e7badf",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/declarative_performance_observer.db-journal",
+      "kind": "desktop-shell",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/logs/service.log",
+      "kind": "desktop-shell",
+      "size": 6366,
+      "mode": 420,
+      "sha256": "cbb5fc7908a4ea43ccfdcf7d901067f438c4dd9ac0745592f48fc39df3090e2b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-shell/logs/shell.log",
+      "kind": "desktop-shell",
+      "size": 4670,
+      "mode": 420,
+      "sha256": "6756ccea732addb275345672cb49dbae6ed0475a39dd92844a6d1f814d16af70",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-tabs.json",
+      "kind": "desktop-tabs.json",
+      "size": 556,
+      "mode": 420,
+      "sha256": "5276dffb8af85ded563236e589a7d51796c04ddc4571f24a2c479d4a5beccdc4",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-window.json",
+      "kind": "desktop-window.json",
+      "size": 61,
+      "mode": 420,
+      "sha256": "e782374938d35b3f1e760ab22f0fb508b39d5ccb8a913ebdf45d0eb5224d817c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop/session-ui-v1.sqlite",
+      "kind": "desktop",
+      "size": 24576,
+      "mode": 420,
+      "sha256": "23d2f3c19c1904963ac07560e119cc3af2026bc770798143a03387ef31939bda",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop/workspace-state-v1.json",
+      "kind": "desktop",
+      "size": 1309,
+      "mode": 384,
+      "sha256": "3678ccab096debf8b1d05c01972edda1c7acf072c15583179f59857c79f2fb28",
+      "legacyCompatible": true
+    },
+    {
+      "path": "electron-app-zoom.json",
+      "kind": "electron-app-zoom.json",
+      "size": 51,
+      "mode": 420,
+      "sha256": "954d36cdfc1eafa2fe3a7634d1560d89dd8e44d032037a77a519215ed21ab8ec",
+      "legacyCompatible": true
+    },
+    {
+      "path": "heartbeat-tasks.json",
+      "kind": "scheduler",
+      "size": 13,
+      "mode": 420,
+      "sha256": "2e0037521461ed23f4269712d6deac75619d38bedeeeafd0f6d518d3a002de5a",
+      "legacyCompatible": true
+    },
+    {
+      "path": "plugins/legacy/deepzora-plugin.json",
+      "kind": "plugins",
+      "size": 17,
+      "mode": 420,
+      "sha256": "f81f864d195453c24707290c66d87cfe96f275dfc2830bdf4e5765e63b4816af",
+      "legacyCompatible": true
+    },
+    {
+      "path": "session-telemetry/desktop-manual-fd664dc024e6224affebc755f05ca792.telemetry.json",
+      "kind": "session-telemetry",
+      "size": 248,
+      "mode": 420,
+      "sha256": "7dbbb5caf7d96eca5ed25a0ed9cf7ca80b720f08cd798f4de32a61f0bb9726a3",
+      "legacyCompatible": true
+    },
+    {
+      "path": "stats/2026-12-20.jsonl",
+      "kind": "stats",
+      "size": 676,
+      "mode": 384,
+      "sha256": "14fb8482252d64867f8b464cd812f6a904520d7ca3752f7d0b562c5a7134126a",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/roster.json",
+      "kind": "team",
+      "size": 57,
+      "mode": 420,
+      "sha256": "688c3e2965590c674cd8f19bd869cd056a25e3ed41aa61d6a7beac230b58dfa9",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/secrets.enc",
+      "kind": "credentials",
+      "size": 21,
+      "mode": 384,
+      "sha256": "ee245321d37607118e37c693a70470294b2004c7931fdf728d408ab7e1a6f0d6",
+      "legacyCompatible": true,
+      "secret": true
+    }
+  ],
+  "usage": {
+    "teamRoster": true,
+    "botChannels": true,
+    "heartbeatTasks": true,
+    "browserProfile": true,
+    "plugins": true
+  }
+}

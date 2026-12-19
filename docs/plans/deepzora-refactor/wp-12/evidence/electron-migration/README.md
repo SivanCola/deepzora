@@ -30,4 +30,8 @@ cd .. && node scripts/refactor-baseline-electron-migration.mjs --evidence docs/p
 | `old-session.png` / `migrated-history.png` / `migrated-new-turn.png` | 旧 home 会话、迁移后恢复历史、迁移后新回合截图 |
 | `browser-errors.json` / `console.txt` | 页面错误（空）；控制台含 Electron 开发模式 CSP 警告 |
 
-**限定说明**：旧 home 由当前版本 Electron 壳生成并叠加合成模块状态文件，不是真实 0.0.16/发布版数据目录；未接入桌面启动时自动检测/无感升级编排，未验证真实断电、真实 Chromium 分区数据、加密团队密钥跨平台解密或 Linux/Windows，仍仅 macOS arm64。
+## 打包候选应用（`packaged-app/`）
+
+同一脚本加 `--packaged-app desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/MacOS/Deepzora`，旧 home 创建会话与迁移后新 home 启动两端均改用本地未签名候选应用，11/11 断言通过，前后 `shell.packaged=true`；证据在 `packaged-app/`。
+
+**限定说明**：旧 home 由当前版本 Electron 壳/候选应用生成并叠加合成模块状态文件，不是真实 0.0.16/发布版数据目录；未接入桌面启动时自动检测/无感升级编排，未验证真实断电、真实 Chromium 分区数据、加密团队密钥跨平台解密或 Linux/Windows，仍仅 macOS arm64；`packaged-app/` 为本地未签名开发候选应用，不是签名/公证发布包。

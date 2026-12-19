@@ -30,4 +30,8 @@ cd .. && node scripts/refactor-baseline-electron-plugin-center.mjs --evidence do
 | `plugins-empty.png` / `plugins-discovered.png` / `plugins-plan-preview.png` / `plugins-installed.png` | 各阶段 GUI 截图 |
 | `browser-errors.json` / `console.txt` | 页面错误（空）；控制台含 Electron 开发模式 CSP 警告 |
 
-**限定说明**：未打包 Electron 开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选安装包验收；仅 macOS arm64 与临时测试公钥，生产公钥/线上索引及 Linux/Windows 未验证。
+## 打包候选应用（`packaged-app/`）
+
+同一脚本加 `--packaged-app desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/MacOS/Deepzora` 对本地未签名候选应用运行相同流程（Settings → Plugins → Discover → Use → Preview → Install），13/13 断言通过，`shell.packaged=true`、Version `v0.0.0`；证据在 `packaged-app/`。
+
+**限定说明**：主目录为未打包 Electron 开发壳（`DEEPZORA_DEV=1`），`packaged-app/` 为本地未签名开发候选应用；两者都不是签名/公证发布包验收；仅 macOS arm64 与临时测试公钥，生产公钥/线上索引及 Linux/Windows 未验证。

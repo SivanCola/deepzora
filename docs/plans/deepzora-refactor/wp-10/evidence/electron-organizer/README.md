@@ -31,4 +31,8 @@ cd .. && node scripts/refactor-baseline-electron-organizer.mjs --evidence docs/p
 | `plugin-installed.png` / `organizer-panel.png` / `organizer-dragged.png` / `organizer-applied.png` | GUI 安装、面板发布、拖拽后与 Apply 后截图 |
 | `browser-errors.json` / `console.txt` | 页面错误（空）；控制台含 Electron 开发模式 CSP 警告 |
 
-**限定说明**：原生目录选择对话框由测试桩返回 staged 目录，未进行真实 OS 文件对话框点击；拖拽由 Playwright `dragTo` 驱动而非人工鼠标；未打包 Electron 开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选或 Rust 窗口验收，仍仅 macOS arm64。
+## 打包候选应用（`packaged-app/`）
+
+同一脚本加 `--packaged-app desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/MacOS/Deepzora` 对本地未签名候选应用运行相同流程（GUI 安装 → 命令面板 `/docs-organizer:organize` → 面板拖拽 → Apply 两次 → Cancel），10/10 断言通过，`shell.packaged=true`，摘要哈希仍为 `828bc907…`；证据在 `packaged-app/`。
+
+**限定说明**：原生目录选择对话框由测试桩返回 staged 目录，未进行真实 OS 文件对话框点击；拖拽由 Playwright `dragTo` 驱动而非人工鼠标；主目录为未打包 Electron 开发壳（`DEEPZORA_DEV=1`），`packaged-app/` 为本地未签名开发候选应用；两者都不是签名/公证发布包或 Rust 窗口验收，仍仅 macOS arm64。
