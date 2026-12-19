@@ -11,7 +11,7 @@ node scripts/refactor-baseline-electron-s1.mjs --packaged-app desktop/build/cand
 ## 结果（7/7 + 13/13 断言通过）
 
 - `build.json`：version `v0.0.0`、channel `stable`、commit `1e6ed8a7f3b25e5bf1e2040d4f92f360f614c6f2`、electron 45.6.2、platform `darwin/arm64`。
-- 产物（ignored `dist/`）：`Deepzora-0.0.0-macOS-arm64.dmg` 174,453,427 字节、SHA-256 `b5790938d5c7d1b8d0cb58310ec96caa6daa6dafcedbc5d88b3a4a3f30b010ec`；`Deepzora-0.0.0-macOS-arm64.zip` 174,704,480 字节、SHA-256 `3c12ef3309566b2abc3e06c8283e95a5973056a9f8f26ce54eef65f1c9942439`。
+- 产物（ignored `dist/`，2026-12-20 按最新源码重新构建）：`Deepzora-0.0.0-macOS-arm64.dmg` 174,450,961 字节、SHA-256 `d97ebd45f3663fc69c293111fe900492e2ce890e10ee725e264a9773e02c449c`；`Deepzora-0.0.0-macOS-arm64.zip` 174,712,459 字节、SHA-256 `615fb282ca5811715efb74babe32144a1e5005b9a8756ada1682012e7d7f3ce2`。
 - 真实启动候选 `desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/MacOS/Deepzora`（临时 home/cache/user-data）：加载 `deepzora://app/index.html`，合同摘要 `sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39`（566 commands，protocolVersion 11），`Version=v0.0.0`，`Platform=darwin`，渲染器无 Node 全局，无 pageerror，壳关闭后 Go 服务子进程退出。
 - `s1-task/`：对同一打包应用运行 S1 模块禁用同任务对照 13/13 断言通过：审批前 `summary.md` 不存在，Confirm 后写入且 SHA-256 为 `92a32c0e81649e70f36abcc5e8b6c703e37e7b800382a7375406b9022ebb8359`（与 CLI/ACP/Web/源码壳一致），源文件不变，无 `.git`，通用提示词，无编码工具，实际调用 `read_file/read_file/write_file`，4 次请求，无 pageerror，服务子进程退出。
 

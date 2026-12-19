@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "version": "v0.0.0",
   "channel": "stable",
-  "commit": "1e6ed8a7f3b25e5bf1e2040d4f92f360f614c6f2",
-  "buildTime": "2026-12-19T16:41:51Z",
+  "commit": "2ad8ccb348eb5a755470a6167636763ae5d0499c",
+  "buildTime": "2026-12-19T19:04:08Z",
   "electron": "45.6.2",
   "platform": "darwin/arm64"
 }
