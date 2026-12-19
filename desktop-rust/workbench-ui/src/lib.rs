@@ -346,6 +346,12 @@ pub struct UiState {
     pub plugins_refresh_status: String,
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
+    pub module_toggle_request_id: u64,
+    pub module_toggle_name: String,
+    pub module_toggle_enabled: bool,
+    pub module_remove_request_id: u64,
+    pub module_remove_name: String,
+    pub module_remove_confirm: String,
     pub updater_request_id: u64,
     pub terminal_workspace_request_id: u64,
     pub terminal_create_request_id: u64,
@@ -408,6 +414,12 @@ impl Default for UiState {
             plugins_refresh_status: String::new(),
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
+            module_toggle_request_id: 0,
+            module_toggle_name: String::new(),
+            module_toggle_enabled: false,
+            module_remove_request_id: 0,
+            module_remove_name: String::new(),
+            module_remove_confirm: String::new(),
             updater_request_id: 0,
             terminal_workspace_request_id: 0,
             terminal_create_request_id: 0,
@@ -771,6 +783,81 @@ fn toggle_plugin(state: &mut UiState, id: &str) {
             "disable requested"
         }
     );
+}
+
+fn module_manageable(module: &ModuleItem) -> bool {
+    module.installed && module.source.starts_with("plugincenter:")
+}
+
+fn toggle_module(state: &mut UiState, id: &str) {
+    let Some(target) = state.plugins.modules.iter().find(|module| module.id == id) else {
+        return;
+    };
+    if !module_manageable(target) {
+        state.status = format!("Module {id} is read-only");
+        return;
+    }
+    let next = !target.enabled;
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::set_plugin_enabled(id, next);
+        if request_id == 0 {
+            state.status = "Module setting not sent: Web service target unavailable".into();
+            return;
+        }
+        state.module_toggle_request_id = request_id;
+        state.module_toggle_name = id.to_string();
+        state.module_toggle_enabled = next;
+        state.plugins.pending_action = Some(format!("module-toggle:{id}:{next}"));
+        state.status = format!("Saving module {id}");
+        return;
+    }
+    if let Some(target) = state.plugins.modules.iter_mut().find(|module| module.id == id) {
+        target.enabled = next;
+    }
+    state.module_remove_confirm.clear();
+    state.plugins.pending_action = Some(format!("module-toggle:{id}:{next}"));
+    state.status = format!(
+        "Module {id} {} requested",
+        if next { "enable" } else { "disable" }
+    );
+}
+
+fn cancel_module_remove(state: &mut UiState) {
+    state.module_remove_confirm.clear();
+    state.status = "Module uninstall cancelled".into();
+}
+
+fn remove_module(state: &mut UiState, id: &str) {
+    let Some(target) = state.plugins.modules.iter().find(|module| module.id == id) else {
+        return;
+    };
+    if !module_manageable(target) {
+        state.status = format!("Module {id} cannot be uninstalled");
+        return;
+    }
+    if state.module_remove_confirm != id {
+        state.module_remove_confirm = id.to_string();
+        state.status = format!("Confirm uninstall module {id}");
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::remove_plugin(id);
+        if request_id == 0 {
+            state.status = "Module uninstall not sent: Web service target unavailable".into();
+            return;
+        }
+        state.module_remove_request_id = request_id;
+        state.module_remove_name = id.to_string();
+        state.plugins.pending_action = Some(format!("module-remove:{id}"));
+        state.status = format!("Removing module {id}");
+        return;
+    }
+    state.plugins.modules.retain(|module| module.id != id);
+    state.module_remove_confirm.clear();
+    state.plugins.pending_action = Some(format!("module-remove:{id}"));
+    state.status = format!("Module {id} remove requested");
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -1853,16 +1940,74 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
         let installed = if module.installed { "installed" } else { "not installed" };
         let enabled = if module.enabled { "enabled" } else { "disabled" };
         let line = format!("{} · {} · {} · {}", module.id, installed, enabled, module.source);
-        list = list.child(
-            row()
-                .key(format!("module-row-{}", module.id))
+        let mut card = col()
+            .key(format!("module-row-{}", module.id))
+            .w_full()
+            .gap(6.0)
+            .padding(10.0)
+            .radius(8.0)
+            .fill(t.card)
+            .child(text(line).font(type_::BODY).color(t.text));
+        if module_manageable(module) {
+            let toggle_id = module.id.clone();
+            let toggle_label = if module.enabled { "Disable" } else { "Enable" };
+            let mut actions = row()
+                .key(format!("module-actions-{}", module.id))
                 .w_full()
                 .gap(8.0)
-                .padding(10.0)
-                .radius(8.0)
-                .fill(t.card)
-                .child(text(line).font(type_::BODY).color(t.text).grow(1.0)),
-        );
+                .child(
+                    el().key(format!("module-toggle-{}", module.id))
+                        .role("button")
+                        .label(toggle_label)
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text(toggle_label).font(type_::LABEL).color(t.text))
+                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                            toggle_module(s, &toggle_id);
+                        }),
+                );
+            let remove_id = module.id.clone();
+            let confirming = state.module_remove_confirm == module.id;
+            let remove_label = if confirming { "Confirm uninstall" } else { "Uninstall" };
+            actions = actions.child(
+                el().key(format!("module-remove-{}", module.id))
+                    .role("button")
+                    .label(remove_label)
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text(remove_label).font(type_::LABEL).color(t.text))
+                    .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                        remove_module(s, &remove_id);
+                    }),
+            );
+            if confirming {
+                actions = actions.child(
+                    el().key(format!("module-cancel-remove-{}", module.id))
+                        .role("button")
+                        .label("Cancel")
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text("Cancel").font(type_::LABEL).color(t.text))
+                        .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                            cancel_module_remove(s);
+                        }),
+                );
+            }
+            card = card.child(actions);
+        }
+        list = list.child(card);
     }
     list
 }
@@ -2325,6 +2470,72 @@ mod tests {
         assert!(rt.state.notifications.items[0].read);
         click(&mut rt, "notifications-clear");
         assert!(rt.state.notifications.items.iter().all(|n| n.read));
+    }
+
+    #[test]
+    fn official_module_actions_toggle_and_confirm_uninstall() {
+        let mut state = seeded();
+        state.plugins.modules = vec![
+            ModuleItem {
+                id: "coding".into(),
+                installed: true,
+                enabled: true,
+                source: "builtin".into(),
+            },
+            ModuleItem {
+                id: "browser".into(),
+                installed: true,
+                enabled: true,
+                source: "plugincenter:official/browser".into(),
+            },
+        ];
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        assert!(
+            rt.state
+                .plugins
+                .modules
+                .iter()
+                .find(|module| module.id == "browser")
+                .unwrap()
+                .enabled
+        );
+        click(&mut rt, "module-toggle-browser");
+        assert!(
+            !rt.state
+                .plugins
+                .modules
+                .iter()
+                .find(|module| module.id == "browser")
+                .unwrap()
+                .enabled
+        );
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("module-toggle:browser:false")
+        );
+        assert_eq!(rt.state.status, "Module browser disable requested");
+        click(&mut rt, "module-remove-browser");
+        assert_eq!(rt.state.module_remove_confirm, "browser");
+        assert_eq!(rt.state.plugins.modules.len(), 2);
+        assert!(rt.find("module-cancel-remove-browser").is_some());
+        click(&mut rt, "module-cancel-remove-browser");
+        assert!(rt.state.module_remove_confirm.is_empty());
+        click(&mut rt, "module-remove-browser");
+        click(&mut rt, "module-remove-browser");
+        assert!(
+            rt.state
+                .plugins
+                .modules
+                .iter()
+                .all(|module| module.id != "browser")
+        );
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("module-remove:browser")
+        );
+        assert_eq!(rt.state.status, "Module browser remove requested");
+        assert!(!rt.state.plugins.modules.iter().any(|module| module.id == "coding" && !module.enabled));
     }
 
     #[test]

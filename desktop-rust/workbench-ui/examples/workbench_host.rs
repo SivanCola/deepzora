@@ -308,6 +308,26 @@ fn main() -> Result<(), String> {
         });
     }
     let module_count = module_items.len();
+    let module_disable_result = host.invoke(
+        "workbench-host-2b2",
+        "desktop/invoke",
+        json!({"method": "SetPluginEnabled", "args": ["browser", false]}),
+    )?;
+    let modules_after_disable = host.invoke(
+        "workbench-host-2b3",
+        "desktop/invoke",
+        json!({"method": "Modules", "args": []}),
+    )?;
+    let module_remove_result = host.invoke(
+        "workbench-host-2b4",
+        "desktop/invoke",
+        json!({"method": "RemovePlugin", "args": ["browser"]}),
+    )?;
+    let modules_after_remove = host.invoke(
+        "workbench-host-2b5",
+        "desktop/invoke",
+        json!({"method": "Modules", "args": []}),
+    )?;
     let settings_result = host.invoke(
         "workbench-host-2c",
         "desktop/invoke",
@@ -443,6 +463,10 @@ fn main() -> Result<(), String> {
         },
         "pluginsInvoke": plugins_result,
         "modulesInvoke": modules_result,
+        "moduleDisableInvoke": module_disable_result,
+        "modulesAfterDisable": modules_after_disable,
+        "moduleRemoveInvoke": module_remove_result,
+        "modulesAfterRemove": modules_after_remove,
         "settingsInvoke": settings_result,
         "settings": {
             "defaultModel": settings.default_model,

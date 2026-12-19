@@ -53,7 +53,7 @@
 - 证据：[evidence/workbench-host/result.json](evidence/workbench-host/result.json)、[workbench-host.png](evidence/workbench-host/workbench-host.png)、[workbench-host-summary.json](evidence/workbench-host/workbench-host-summary.json)、`rust-example-stdout.txt` / `rust-example-stderr.txt` / `verify.log`。
 - 2026-12-20 复跑 `python3 scripts/verify-wp11-workbench-host.py`：真实 Go host 与 Rust 示例重新构建、调用 `Modules` 并把 5 个模块状态注入共享 Rune Plugins 页渲染，25 项断言全部通过，证据已刷新。
 - 当前接通的是握手、`Version` 调用与渲染状态注入；完整宿主事件流、用户输入/审批回写、真实窗口交互、内嵌浏览器与模块安装能力协商仍待后续。
-- `cargo test --workspace --offline`（Makefile `workbench-rust-test`）通过 47 项：contract 3、host-client 19（13 Web 含 `parse_modules` +4 host_calls+2 replay）、workbench-state 6（2 history+4 replay）、workbench-ui 10、ui-probe 9；按 crate 证据已刷新至 `evidence/rust-*.txt`。
+- `cargo test --workspace --offline`（Makefile `workbench-rust-test`）通过 48 项：contract 3、host-client 19（13 Web 含 `parse_modules` +4 host_calls+2 replay）、workbench-state 6（2 history+4 replay）、workbench-ui 11、ui-probe 9；按 crate 证据已刷新至 `evidence/rust-*.txt`。
 
 ## 原生工作台真实回合与审批回写（2026-12-20）
 
@@ -62,6 +62,13 @@
 - 新增 `scripts/verify-wp11-workbench-turn.py`：本地 SSE mock provider 对两轮分别发出 `write_file` 工具调用；验证 4 次模型请求、第一轮 `summary.md` 字节精确且源文件不动、第二轮 `denied.md` 不存在、两次审批身份与答案、真实事件投影、宿主事件流序号递增、`host/*` 反向请求按契约响应、`Modules` 返回 coding builtin 与其他可选模块 missing 的只读协商结果、shutdown 与 PNG 1920×1520，24 项断言全部通过。
 - 证据：[evidence/workbench-turn/result.json](evidence/workbench-turn/result.json)、[workbench-turn.png](evidence/workbench-turn/workbench-turn.png)（152,248 字节，sha256 `fe31b0d4…`）、`workbench-turn-summary.json`、`model-requests.json`。
 - `host-client` 新增 `host_calls` 分发器：按 Electron 响应表处理窗口显示/隐藏/最大化/最小化/还原、最大化状态查询、屏幕列表、对话框（无头 shell 视为取消）、外部 URL 协议白名单、应用退出/重启、托盘（返回 `ready:false` 与 `native_tray_unavailable`）及未知方法 JSON-RPC `-32601`；`workbench_turn` 已把 `host/window.show`/`host/window.unminimise` 等真实反向请求路由到该分发器并验证响应为 `{}`。当前不执行真实平台窗口、对话框、托盘副作用；真实 Rune 窗口的实时输入循环与内嵌浏览器仍待；模块只读能力协商已通过 `Modules` 验证，模块管理/安装/启停动作与独立进程分发仍待。
+
+## 共享工作台官方模块管理动作与真实 host 验证（2026-12-20）
+
+- 共享 Rune 工作台 `plugins_view` 为 `plugincenter:` 来源且已安装的官方模块渲染 `Disable`/`Enable`、`Uninstall`/`Confirm uninstall` 与 `Cancel` 按钮；`toggle_module` 调用真实 `SetPluginEnabled(moduleId, enabled)`，`remove_module` 采用两步确认后调用真实 `RemovePlugin(moduleId)`，仅 `plugincenter:` 来源可操作，预装 coding/legacy/missing 只读；Web 桥接新增 `webRemovePlugin`/`web_bridge::remove_plugin` 与模块启停/卸载回复处理，成功后同时刷新 `Plugins()` 与 `Modules()`，失败显示错误状态。
+- 共享 Web 工作台模块行改为卡片内独立操作栏布局，避免状态文本与多按钮在 960px 视口溢出；Rust UI 单测新增 `official_module_actions_toggle_and_confirm_uninstall`（按钮渲染、启停本地意图、首次 Uninstall 仅进入确认、Cancel 清除、第二次点击卸载、builtin 只读）。
+- `workbench_host` 测试夹具新增预置官方模块 `browser`（`plugin-packages.json` 来源 `plugincenter:official/browser` + `plugin-center.lock.json` 条目），示例通过真实 `desktop/invoke` 依次调用 `Modules` → `SetPluginEnabled("browser", false)` → `Modules` → `RemovePlugin("browser")` → `Modules`；`scripts/verify-wp11-workbench-host.py` 现 27 项断言通过，校验禁用后 `Modules` 返回 `installed:true, enabled:false`、卸载后返回 `missing`、最终 `plugin-packages.json` 移除 browser、`plugin-center.lock.json` 写入 `removed: ["official/browser"]`，并保留预置原生插件断言与 1920×1520 Rune 快照（证据 `evidence/workbench-host/` 已刷新）。
+- 共享 WASM 同步重建；WP-14 四引擎与静态 smoke 证据刷新，见 WP-14 文档。
 
 ## 未完成（WP-11 验收前必须补齐）
 

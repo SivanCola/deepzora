@@ -222,6 +222,15 @@ export function webSetPluginEnabled(name, enabled) {
   } catch { return 0; }
 }
 
+export function webRemovePlugin(name) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({ id, method: "RemovePlugin", args: [String(name)] }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webApplyModelDefault(ref, fingerprint) {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return 0;
   const id = nextTurnRequestId++;
@@ -463,6 +472,8 @@ extern "C" {
     fn js_modules() -> u32;
     #[wasm_bindgen(js_name = webSetPluginEnabled)]
     fn js_set_plugin_enabled(name: &str, enabled: bool) -> u32;
+    #[wasm_bindgen(js_name = webRemovePlugin)]
+    fn js_remove_plugin(name: &str) -> u32;
     #[wasm_bindgen(js_name = webApplyModelDefault)]
     fn js_apply_model_default(reference: &str, fingerprint: &str) -> u32;
     #[wasm_bindgen(js_name = webSetDefaultToolApprovalMode)]
@@ -1488,6 +1499,69 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.module_toggle_request_id => {
+            state.module_toggle_request_id = 0;
+            let name = std::mem::take(&mut state.module_toggle_name);
+            let enabled = state.module_toggle_enabled;
+            match result {
+                Ok(_) => {
+                    let status = format!(
+                        "Module {name} {}",
+                        if enabled { "enabled" } else { "disabled" }
+                    );
+                    state.plugins.pending_action = None;
+                    let refresh_id = crate::web_bridge::plugins();
+                    if refresh_id != 0 {
+                        state.plugins_request_id = refresh_id;
+                    }
+                    let modules_id = crate::web_bridge::modules();
+                    if modules_id != 0 {
+                        state.modules_request_id = modules_id;
+                    }
+                    state.status = status;
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("Module update failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("Module update failed: {}", error.message);
+                    let modules_id = crate::web_bridge::modules();
+                    if modules_id != 0 {
+                        state.modules_request_id = modules_id;
+                    }
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.module_remove_request_id => {
+            state.module_remove_request_id = 0;
+            state.module_remove_confirm.clear();
+            let name = std::mem::take(&mut state.module_remove_name);
+            match result {
+                Ok(_) => {
+                    let status = format!("Module {name} uninstalled");
+                    state.plugins.pending_action = None;
+                    let refresh_id = crate::web_bridge::plugins();
+                    if refresh_id != 0 {
+                        state.plugins_request_id = refresh_id;
+                    }
+                    let modules_id = crate::web_bridge::modules();
+                    if modules_id != 0 {
+                        state.modules_request_id = modules_id;
+                    }
+                    state.status = status;
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("Module uninstall failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("Module uninstall failed: {}", error.message);
+                    let modules_id = crate::web_bridge::modules();
+                    if modules_id != 0 {
+                        state.modules_request_id = modules_id;
+                    }
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.plugin_toggle_request_id => {
             state.plugin_toggle_request_id = 0;
             let name = std::mem::take(&mut state.plugin_toggle_name);
@@ -1779,6 +1853,12 @@ pub fn start(handle: AppHandle<UiState>) {
         state.plugins_refresh_status.clear();
         state.plugin_toggle_request_id = 0;
         state.plugin_toggle_name.clear();
+        state.module_toggle_request_id = 0;
+        state.module_toggle_name.clear();
+        state.module_toggle_enabled = false;
+        state.module_remove_request_id = 0;
+        state.module_remove_name.clear();
+        state.module_remove_confirm.clear();
         state.updater_request_id = 0;
         state.terminal_workspace_request_id = 0;
         state.terminal_create_request_id = 0;
@@ -1916,6 +1996,10 @@ pub fn modules() -> u64 {
 
 pub fn set_plugin_enabled(name: &str, enabled: bool) -> u64 {
     js_set_plugin_enabled(name, enabled) as u64
+}
+
+pub fn remove_plugin(name: &str) -> u64 {
+    js_remove_plugin(name) as u64
 }
 
 pub fn terminal_workspace() -> u64 {

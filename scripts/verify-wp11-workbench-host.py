@@ -96,6 +96,22 @@ def main() -> int:
             + "\n",
             encoding="utf-8",
         )
+        browser_root = home / "plugins" / "browser"
+        (browser_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
+        (browser_root / "skills").mkdir(parents=True, exist_ok=True)
+        (browser_root / ".codex-plugin" / "plugin.json").write_text(
+            json.dumps(
+                {
+                    "name": "browser",
+                    "version": "0.1.0",
+                    "description": "WP-11 official module fixture",
+                    "skills": "./skills/",
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         (home / "plugin-packages.json").write_text(
             json.dumps(
                 {
@@ -107,6 +123,43 @@ def main() -> int:
                             "version": "2.0.0",
                             "description": "WP-11 native host plugin fixture",
                             "manifestKind": "codex",
+                            "enabled": True,
+                        },
+                        {
+                            "name": "browser",
+                            "source": "plugincenter:official/browser",
+                            "root": "plugins/browser",
+                            "version": "0.1.0",
+                            "description": "WP-11 official module fixture",
+                            "manifestKind": "codex",
+                            "enabled": True,
+                        },
+                    ],
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (home / "plugin-center.lock.json").write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "entries": [
+                        {
+                            "descriptor": {
+                                "schemaVersion": 1,
+                                "id": "official/browser",
+                                "name": "browser",
+                                "version": "0.1.0",
+                                "description": "WP-11 official module fixture",
+                                "platform": "darwin",
+                                "arch": "arm64",
+                                "engineVersion": ">=0.0.0",
+                                "hostProtocol": "2",
+                                "digest": "sha256:" + "0" * 64,
+                                "signature": "fixture",
+                            },
                             "enabled": True,
                         }
                     ],
@@ -266,8 +319,8 @@ def main() -> int:
         record(
             "ui-plugins-live-state",
             ui.get("surface") == "Plugins"
-            and ui.get("pluginCount") == 1
-            and ui.get("pluginNames") == ["wp11-native-plugin"]
+            and ui.get("pluginCount") == 2
+            and sorted(ui.get("pluginNames") or []) == ["browser", "wp11-native-plugin"]
             and any(
                 isinstance(entry, dict)
                 and entry.get("name") == "wp11-native-plugin"
@@ -291,10 +344,17 @@ def main() -> int:
             == ["coding", "browser", "team", "scheduler", "bots"]
             and module_by_id.get("coding")
             == {"id": "coding", "installed": True, "enabled": True, "source": "builtin"}
+            and module_by_id.get("browser")
+            == {
+                "id": "browser",
+                "installed": True,
+                "enabled": True,
+                "source": "plugincenter:official/browser",
+            }
             and all(
                 module_by_id.get(module_id)
                 == {"id": module_id, "installed": False, "enabled": False, "source": "missing"}
-                for module_id in ("browser", "team", "scheduler", "bots")
+                for module_id in ("team", "scheduler", "bots")
             ),
             modules_invoke,
         )
@@ -302,6 +362,65 @@ def main() -> int:
             "ui-modules-live-state",
             ui.get("moduleCount") == 5 and ui_modules == modules_invoke,
             {"moduleCount": ui.get("moduleCount"), "modules": ui_modules},
+        )
+        modules_after_disable = summary.get("modulesAfterDisable") or []
+        browser_after_disable = next(
+            (
+                entry
+                for entry in modules_after_disable
+                if isinstance(entry, dict) and entry.get("id") == "browser"
+            ),
+            {},
+        )
+        record(
+            "module-disable-live-host",
+            summary.get("moduleDisableInvoke") is None
+            and browser_after_disable
+            == {
+                "id": "browser",
+                "installed": True,
+                "enabled": False,
+                "source": "plugincenter:official/browser",
+            },
+            {
+                "moduleDisableInvoke": summary.get("moduleDisableInvoke"),
+                "modulesAfterDisable": modules_after_disable,
+            },
+        )
+        modules_after_remove = summary.get("modulesAfterRemove") or []
+        browser_after_remove = next(
+            (
+                entry
+                for entry in modules_after_remove
+                if isinstance(entry, dict) and entry.get("id") == "browser"
+            ),
+            {},
+        )
+        plugin_state_after_remove = json.loads(
+            (home / "plugin-packages.json").read_text(encoding="utf-8")
+        )
+        center_after_remove = json.loads(
+            (home / "plugin-center.lock.json").read_text(encoding="utf-8")
+        )
+        record(
+            "module-remove-live-host",
+            summary.get("moduleRemoveInvoke") is None
+            and browser_after_remove
+            == {"id": "browser", "installed": False, "enabled": False, "source": "missing"}
+            and all(
+                not (
+                    isinstance(entry, dict)
+                    and entry.get("name") == "browser"
+                )
+                for entry in plugin_state_after_remove.get("plugins", [])
+            )
+            and not center_after_remove.get("entries")
+            and "official/browser" in (center_after_remove.get("removed") or []),
+            {
+                "modulesAfterRemove": modules_after_remove,
+                "pluginPackages": plugin_state_after_remove,
+                "centerLock": center_after_remove,
+            },
         )
         settings_data = summary.get("settings") or {}
         settings_after = summary.get("settingsAfter") or {}
