@@ -34,6 +34,9 @@ type Set struct {
 type Options struct {
 	CWD     string
 	UserDir string
+	// LookupEnv overrides process environment reads (currently the experiment
+	// kill-switch). Nil keeps os.Getenv for legacy callers.
+	LookupEnv func(string) string
 	// FactStore overrides background facts only. Standing instruction discovery
 	// retains the normal workspace/user authority and never follows this path.
 	FactStore *Store
@@ -51,7 +54,11 @@ func Load(opts Options) *Set {
 	// MemoryBench's counterfactual arm: hide the store, index, pinned
 	// guidance, and recall so paired runs measure memory's contribution.
 	// Instruction docs stay — standing instructions are not under test.
-	if os.Getenv("DEEPZORA_EXPERIMENT_NO_MEMORY") == "1" {
+	lookupEnv := opts.LookupEnv
+	if lookupEnv == nil {
+		lookupEnv = os.Getenv
+	}
+	if lookupEnv("DEEPZORA_EXPERIMENT_NO_MEMORY") == "1" {
 		return &Set{Docs: resolved.Documents, CWD: cwd, UserDir: opts.UserDir,
 			InstructionDiagnostics: resolved.Diagnostics}
 	}

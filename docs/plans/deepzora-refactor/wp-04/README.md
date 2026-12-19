@@ -228,6 +228,12 @@
 - 新增 `engine/instance_global_isolation_test.go` 的 `TestEngineSessionIgnoresGlobalHomeArtifacts`：全局 `DEEPZORA_HOME` 放置哨兵配置、`.env` 凭据、`settings.json` 钩子（写入 marker 文件）、全局技能、全局命令、全局插件包与全局提示词；实例 `DataDir` 使用实例配置与实例提示词。真实 `engine.New`/`NewSession`/`Run` 后断言 provider 请求只含实例提示词、不含任何全局哨兵、全局钩子未执行、全局凭据未进入进程环境。
 - 验证：`go test ./engine -count=1` 通过（11.091s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例记忆加载不读取进程实验开关环境变量（2026-12-19）
+
+- `memory.Options` 新增 `LookupEnv`，`memory.Load` 通过它读取 `DEEPZORA_EXPERIMENT_NO_MEMORY`；`boot.Build` 在 `opts.Paths != nil` 时注入 `opts.LookupEnv`（缺省返回空字符串而不是 `os.Getenv`），嵌入实例路径不再读取宿主进程环境变量；旧 CLI/桌面路径保持 `os.Getenv` 回退。
+- 新增 `TestLoadInstanceLookupEnvOverridesProcessExperimentSwitch`：进程设置实验开关时，注入空查找仍加载记忆 store，旧调用方式保持快速返回。
+- 验证：`go test ./internal/memory ./internal/boot ./engine -count=1` 通过（3.143s / 129.305s / 17.590s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

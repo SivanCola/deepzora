@@ -652,6 +652,12 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// enter the system prompt. Pinned facts and the background index remain in
 	// the controller-owned session-context snapshot.
 	memoryOptions := memory.Options{CWD: root, UserDir: opts.memoryDir()}
+	if opts.Paths != nil {
+		memoryOptions.LookupEnv = opts.LookupEnv
+		if memoryOptions.LookupEnv == nil {
+			memoryOptions.LookupEnv = func(string) string { return "" }
+		}
+	}
 	if source, ok := opts.TeamSeat.(interface {
 		PrivateMemoryStore(context.Context) (memory.Store, error)
 	}); ok {

@@ -449,6 +449,22 @@ go test ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 11.091s
 ```
 
+## 后续修复：实例记忆加载不读取进程实验开关环境变量
+
+`memory.Load` 原先直接调用 `os.Getenv("DEEPZORA_EXPERIMENT_NO_MEMORY")`。现 `memory.Options.LookupEnv` 可注入，`boot.Build` 实例模式注入 `opts.LookupEnv`（nil 时返回空串），不读取宿主进程环境；旧调用方 nil 保持 `os.Getenv`。
+
+`TestLoadInstanceLookupEnvOverridesProcessExperimentSwitch`：进程设置 `DEEPZORA_EXPERIMENT_NO_MEMORY=1` 时，显式空 LookupEnv 仍加载记忆 store，旧调用返回空 store。
+
+```sh
+go test ./internal/memory -run TestLoadInstanceLookupEnvOverridesProcessExperimentSwitch -count=1
+# ok github.com/SivanCola/deepzora/internal/memory 0.430s
+
+go test ./internal/memory ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/memory 3.143s
+# ok github.com/SivanCola/deepzora/internal/boot 129.305s
+# ok github.com/SivanCola/deepzora/engine 17.590s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
