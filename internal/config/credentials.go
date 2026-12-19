@@ -152,12 +152,19 @@ func credentialEnvNamesFromConfig(cfg *Config) []string {
 // current config: loadCredentialStoreForRoot loads the whole credential file,
 // so stale entries must remain outside child-process environments too.
 func (c *Config) CredentialEnvNames() []string {
+	return c.CredentialEnvNamesAt(UserCredentialsPath())
+}
+
+// CredentialEnvNamesAt enumerates credential keys using an explicit credential
+// file path. Embedded instances pass their own .env path so policy and
+// fingerprint construction never read the host's global credential store.
+func (c *Config) CredentialEnvNamesAt(credentialsPath string) []string {
 	names := credentialEnvNamesFromConfig(c)
 	seen := make(map[string]bool, len(names))
 	for _, name := range names {
 		seen[name] = true
 	}
-	if file, ok := readDotEnvFile(UserCredentialsPath()); ok {
+	if file, ok := readDotEnvFile(credentialsPath); ok {
 		for name := range file.Values {
 			name = strings.TrimSpace(name)
 			if !isCredentialKey(name) || seen[name] {

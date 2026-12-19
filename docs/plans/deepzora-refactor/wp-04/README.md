@@ -159,6 +159,12 @@
 - `boot.Build` 在实例模式且未注入 `Options.LookupEnv` 时不再读取进程 `SHELL`（仅 CLI/桌面旧路径保留 `os.Getenv("SHELL")`）。
 - 扩展 `TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig`：工作区放置 `deepzora.toml` 声明图像能力模型，实例控制器无冻结快照时 `ImageInputEnabled()` 仍为 false。验证：`go test ./internal/control ./engine -count=1`（254.140s / 25.570s）、`go test ./internal/boot -count=1`（120.286s）通过；期间 `boot` 一次既有 `TestInstanceBootLoadsHooksFromItsOwnHome` 临时目录清理出现 `history-search` 后台写入竞争，单测重复 5 次与全量重跑均通过。
 
+## 已完成：实例凭据键名枚举绑定实例 .env（2026-12-19）
+
+- `config` 新增 `Config.CredentialEnvNamesAt(credentialsPath)`，旧 `CredentialEnvNames()` 委托到全局 `UserCredentialsPath()`；`boot.Build` 的 secret policy 凭据键列表与 `projectRuntimeConfig` 的运行时配置指纹均改用 `opts.credentialsPath()`/实例 `.env`，嵌入实例不再为枚举键名读取全局 `~/.deepzora/.env`。
+- 新增 `TestCredentialEnvNamesAtUsesExplicitCredentialFile`（全局 `.env` 哨兵键只出现在旧入口，显式实例路径只返回 provider 与实例键）与 `TestInstanceRuntimeConfigFingerprintUsesInstanceCredentialNames`（修改全局 `.env` 不改变实例指纹，修改实例 `.env` 会改变实例指纹）。
+- 验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（25.744s / 135.123s / 19.933s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

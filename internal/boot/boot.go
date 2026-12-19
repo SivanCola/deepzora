@@ -318,7 +318,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	}
 	secretPolicy.FilterSubprocessEnv = cfg.Secrets.FilterSubprocessEnv
 	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
-	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNames()...)
+	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNamesAt(opts.credentialsPath())...)
 	secretPolicy.AddHostSecretPaths(filepath.Join(opts.homeDir(), "bot-channels"))
 	secretPolicy.AddHostSecretPaths(opts.HostSecretPaths...)
 	if opts.Paths != nil {

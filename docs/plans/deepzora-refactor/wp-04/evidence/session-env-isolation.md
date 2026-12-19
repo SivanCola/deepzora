@@ -253,6 +253,28 @@ go test ./internal/boot -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 120.286s
 ```
 
+## 后续修复：实例凭据键名枚举绑定实例 .env
+
+`Config.CredentialEnvNames()` 会直接读取全局 `UserCredentialsPath()` 来补入已存但未引用的凭据键名；`boot.Build` 的 secret policy 与 `projectRuntimeConfig` 指纹在实例模式仍调用它。现拆出 `CredentialEnvNamesAt(credentialsPath)`：`boot.Build` 使用 `opts.credentialsPath()`，配置指纹通过 `runtimeConfigFingerprintWithPaths` 传入显式凭据路径与修订号。
+
+回归测试：
+
+- `TestCredentialEnvNamesAtUsesExplicitCredentialFile`：全局 `.env` 的 `GLOBAL_STALE_API_KEY` 只出现在旧入口；显式实例 `.env` 返回 provider 键与 `INSTANCE_STORED_API_KEY`，不含全局键。
+- `TestInstanceRuntimeConfigFingerprintUsesInstanceCredentialNames`：向全局 `.env` 追加键后实例配置指纹不变；向实例 `.env` 追加键后指纹改变。
+
+```sh
+go test ./internal/config -run TestCredentialEnvNamesAtUsesExplicitCredentialFile -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.512s
+
+go test ./internal/boot -run TestInstanceRuntimeConfigFingerprintUsesInstanceCredentialNames -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.597s
+
+go test ./internal/config ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 25.744s
+# ok github.com/SivanCola/deepzora/internal/boot 135.123s
+# ok github.com/SivanCola/deepzora/engine 19.933s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

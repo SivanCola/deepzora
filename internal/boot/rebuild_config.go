@@ -78,7 +78,7 @@ type runtimeProviderMetadata struct {
 }
 
 func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
-	return runtimeConfigFingerprintWithHome(cfg, config.DeepzoraHomeDir(), config.CredentialStoreRevision(), roots...)
+	return runtimeConfigFingerprintWithPaths(cfg, config.DeepzoraHomeDir(), config.UserCredentialsPath(), config.CredentialStoreRevision(), roots...)
 }
 
 func runtimeConfigFingerprintForOptions(cfg *config.Config, opts Options, roots ...string) string {
@@ -86,10 +86,10 @@ func runtimeConfigFingerprintForOptions(cfg *config.Config, opts Options, roots 
 	if opts.Paths != nil {
 		home = opts.homeDir()
 	}
-	return runtimeConfigFingerprintWithHome(cfg, home, opts.credentialRevision(), roots...)
+	return runtimeConfigFingerprintWithPaths(cfg, home, opts.credentialsPath(), opts.credentialRevision(), roots...)
 }
 
-func runtimeConfigFingerprintWithHome(cfg *config.Config, deepzoraHome, credentialRevision string, roots ...string) string {
+func runtimeConfigFingerprintWithPaths(cfg *config.Config, deepzoraHome, credentialsPath, credentialRevision string, roots ...string) string {
 	if cfg == nil {
 		return ""
 	}
@@ -105,7 +105,7 @@ func runtimeConfigFingerprintWithHome(cfg *config.Config, deepzoraHome, credenti
 	if modelAccess == "" {
 		return ""
 	}
-	deps := projectRuntimeConfig(cfg, root, credentialRevision)
+	deps := projectRuntimeConfig(cfg, root, credentialRevision, credentialsPath)
 	deps.SystemPrompt, deps.ModelAccess = prompt, modelAccess
 	data, err := json.Marshal(deps)
 	if err != nil {
@@ -116,7 +116,7 @@ func runtimeConfigFingerprintWithHome(cfg *config.Config, deepzoraHome, credenti
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
-func projectRuntimeConfig(cfg *config.Config, root, credentialRevision string) runtimeConfigDependencies {
+func projectRuntimeConfig(cfg *config.Config, root, credentialRevision, credentialsPath string) runtimeConfigDependencies {
 	// ModelRuntimeFingerprint owns provider credentials, access, role models and
 	// effort/concurrency settings. Keep only the remaining captured agent options.
 	a := cfg.Agent
@@ -141,7 +141,7 @@ func projectRuntimeConfig(cfg *config.Config, root, credentialRevision string) r
 			DisableImplicitInvocation: !cfg.ImplicitSkillInvocationEnabled(),
 		},
 		LSP: cfg.LSP, Browser: cfg.Browser, Secrets: cfg.Secrets,
-		CredentialEnvNames: cfg.CredentialEnvNames(), PluginOwners: pluginPackageOwners(cfg),
+		CredentialEnvNames: cfg.CredentialEnvNamesAt(credentialsPath), PluginOwners: pluginPackageOwners(cfg),
 		SkillOwners: cfg.PluginPackageSkillOwners(), AgentOwners: cfg.PluginPackageAgentOwners(),
 	}
 	// These are deliberately outside the model digest, but boot captures them for
