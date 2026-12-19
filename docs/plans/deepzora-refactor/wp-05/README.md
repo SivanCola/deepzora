@@ -91,8 +91,19 @@
 - 新增 `TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools`（`internal/boot/permission_layers_effect_test.go`）：真实 Boot 同时传入 `BuiltinTools: &BuiltinToolSelection{Enabled: []string{}}` 与 `ToolCeiling: []string{}`，执行真实回合后验证 provider 可见工具为 0，`AllToolContractEntries` 也为空，不会回落到旧“空清单=全部”语义。
 - 验证：`go test ./internal/boot -run TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools -count=1 -v` 通过。
 
+## 已完成：MCP 服务端准入与 ToolCeiling 取交
+
+- 修复应用工具上限只过滤注册表、不约束 MCP 服务端的缺口：此前 `ToolCeiling` 排除某个 MCP 服务时，服务端仍按会话预设进入 eager 连接与后台目录发现，可能启动进程或挂载共享宿主客户端并出现在能力目录。`internal/agentpreset/admission.go` 新增 `ToolCeilingAdmitsMCPServer(entries, mcpPrefix)`，从与 `ToolCeilingAdmission` 相同的清单派生服务端谓词：`mcp:<server>`、`mcp:*`、直接列出规范 `mcp__<server>__<tool>` 精确条目可放行对应服务端；glob 与内置工具条目不匹配 MCP 服务，空清单不放行任何服务端（与 `ToolCeilingAdmission` 对 `mcp__` 名称跳过模式匹配的语义一致）。
+- `internal/boot/agent_preset_select.go` 新增 `effectiveMCPServerAdmission(preset, ceiling)`：会话预设 `AdmitsMCPServer` 与应用 `ToolCeiling` 取交，两者都未限制时为 nil。`internal/boot/boot.go` 的宿主会话 `ExtraPlugins` eager 连接、用户/项目配置 MCP 的 `registerEnabledMCP` 后台目录发现与 `applyAgentPresetMCP` 的能力运行时统一使用该组合谓词，因此在任一层的允许之外，服务端不会启动进程、不会复用共享宿主客户端，也不会进入能力目录或被 `use_capability` 路由。
+- 测试：
+  - `TestToolCeilingAdmitsMCPServerIsStrict`（`internal/agentpreset/ceiling_test.go`）验证精确服务条目、精确工具条目、`mcp:*`、glob 拒绝、空清单与规范化服务名前缀。
+  - `TestEffectiveMCPServerAdmissionIntersectsPresetAndCeiling`（`internal/boot/permission_ceiling_test.go`）覆盖 9 组交叉语义：预设/上限各自收窄、二者都允许才放行、互斥拒绝、`mcp:*` 仍受预设约束、精确工具条目与内置/空清单。
+  - `TestEffectToolCeilingGatesMCPConnectionsAndCatalog`（`internal/boot/permission_ceiling_mcp_effect_test.go`）通过真实 Boot 栈同时挂载宿主会话 MCP 与自动启动的用户配置 MCP：`ToolCeiling` 仅含 `read_file/use_capability` 时两个服务端均收到 0 个 HTTP 请求且 `use_capability` 不执行 `ping`；把上限放宽为 `use_capability/mcp:*` 后同一探针两个服务端都收到请求并返回 `pong:<server>`，证明零接触来自准入而非不可达。
+- 验证：`go test ./internal/agentpreset -count=1`、`go test ./internal/boot -run 'TestToolCeiling|TestEffectiveMCPServerAdmission|TestPresetCeilingAndModuleLayersIntersect|TestEffectToolCeilingGatesMCPConnectionsAndCatalog|TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary|TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools' -count=1 -v`、`go test ./internal/agent -run 'TestAgentPresetCeiling|TestCapabilityProxy|TestMCP' -count=1` 与相关 Boot MCP 回归全部通过。
+- 顺带修正 `internal/boot/permission_layers_effect_test.go` 中两个测试函数注释错位的问题。
+
 ## 尚未完成（WP-05 验收前）
 
-1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入、缺失预设回落、工具代理/子代理派生注册表与重载保留。
+1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、缺失预设回落、工具代理/子代理派生注册表与重载保留。
 2. 更多直接宿主调用与后台动态发现的边界审计；关闭命令权限时的内置命令、`!` 命令与桌面交互终端已有门禁测试，仍需补全跨模块组合。
 3. Windows/Linux 上的运行验证；当前门禁与隔离测试在 macOS arm64 通过。

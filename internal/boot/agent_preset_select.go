@@ -98,11 +98,35 @@ func applyAgentPresetTools(p agentpreset.Preset, reg *tool.Registry) {
 	reg.SetAdmission(p.ToolAdmission(plugin.ToolPrefix))
 }
 
-func applyAgentPresetMCP(p agentpreset.Preset, runtime *agent.MCPCapabilityRuntime) {
-	if p.Unrestricted() {
-		return
+// effectiveMCPServerAdmission returns the combined whole-server allowlist for
+// a controller: the session preset and the application ToolCeiling can only
+// narrow each other. Nil means neither layer restricts servers. The predicate
+// gates eager connections, background catalog discovery and the capability
+// runtime, so a server refused by either layer never starts a process, is
+// never attached to a shared host client, and never enters the catalog.
+func effectiveMCPServerAdmission(p agentpreset.Preset, ceiling []string) func(string) bool {
+	if p.Unrestricted() && ceiling == nil {
+		return nil
 	}
-	runtime.SetServerAdmission(p.AdmitsMCPServer)
+	var ceilingAdmit func(string) bool
+	if ceiling != nil {
+		ceilingAdmit = agentpreset.ToolCeilingAdmitsMCPServer(ceiling, plugin.ToolPrefix)
+	}
+	return func(server string) bool {
+		if !p.Unrestricted() && !p.AdmitsMCPServer(server) {
+			return false
+		}
+		if ceilingAdmit != nil && !ceilingAdmit(server) {
+			return false
+		}
+		return true
+	}
+}
+
+func applyAgentPresetMCP(p agentpreset.Preset, ceiling []string, runtime *agent.MCPCapabilityRuntime) {
+	if admit := effectiveMCPServerAdmission(p, ceiling); admit != nil {
+		runtime.SetServerAdmission(admit)
+	}
 }
 
 func reportUnmatchedPresetTools(p agentpreset.Preset, reg *tool.Registry, sink event.Sink) {

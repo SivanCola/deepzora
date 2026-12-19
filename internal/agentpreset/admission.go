@@ -53,6 +53,45 @@ func ToolCeilingAdmission(entries []string, mcpPrefix func(server string) string
 	return toolAdmissionFor(entries, mcpPrefix, nil)
 }
 
+// ToolCeilingAdmitsMCPServer derives a strict whole-server admission predicate
+// from the same entries as ToolCeilingAdmission. A server may start or enter
+// the capability catalog only when the ceiling names it with mcp:<server> or
+// mcp:*, or names at least one canonical mcp__<server>__<tool> entry directly.
+// Globs never match MCP tools in ToolCeilingAdmission (which checks the mcp__
+// namespace before patterns), so they do not admit servers either. An empty
+// list admits no server.
+func ToolCeilingAdmitsMCPServer(entries []string, mcpPrefix func(server string) string) func(server string) bool {
+	allMCP := false
+	var prefixes, exact []string
+	for _, entry := range entries {
+		switch {
+		case entry == "mcp:*":
+			allMCP = true
+		case strings.HasPrefix(entry, "mcp:"):
+			prefixes = append(prefixes, mcpPrefix(strings.TrimPrefix(entry, "mcp:")))
+		case strings.HasPrefix(entry, "mcp__") && !strings.ContainsAny(entry, "*?["):
+			exact = append(exact, entry)
+		}
+	}
+	return func(server string) bool {
+		if allMCP {
+			return true
+		}
+		prefix := mcpPrefix(strings.TrimSpace(server))
+		for _, admitted := range prefixes {
+			if admitted == prefix {
+				return true
+			}
+		}
+		for _, tool := range exact {
+			if len(tool) > len(prefix) && strings.HasPrefix(tool, prefix) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
 func toolAdmissionFor(entries []string, mcpPrefix func(server string) string, always map[string]bool) func(string) bool {
 	exact := map[string]bool{}
 	var patterns, mcpPrefixes []string

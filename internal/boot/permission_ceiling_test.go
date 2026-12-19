@@ -65,6 +65,94 @@ func TestPresetCeilingAndModuleLayersIntersect(t *testing.T) {
 	if !preset.AdmitsMCPServer("docs") || preset.AdmitsMCPServer("other") {
 		t.Fatal("MCP server admission did not follow the intersect")
 	}
+	combined := effectiveMCPServerAdmission(preset, []string{"read_*", "bash", "code_index", "mcp:docs", "mcp:other"})
+	if combined == nil || !combined("docs") || combined("other") {
+		t.Fatal("combined server admission did not follow the preset/ceiling intersect")
+	}
+}
+
+func TestEffectiveMCPServerAdmissionIntersectsPresetAndCeiling(t *testing.T) {
+	docsOnly := agentpreset.Preset{ID: "docs-only", Tools: []string{"read_file", "mcp:docs"}}
+	cases := []struct {
+		name    string
+		preset  agentpreset.Preset
+		ceiling []string
+		wantNil bool
+		want    map[string]bool
+	}{
+		{
+			name:    "unrestricted preset and nil ceiling stay open",
+			preset:  agentpreset.Default(),
+			ceiling: nil,
+			wantNil: true,
+		},
+		{
+			name:   "preset only narrows servers",
+			preset: docsOnly,
+			want:   map[string]bool{"docs": true, "other": false},
+		},
+		{
+			name:    "ceiling only narrows unrestricted preset",
+			preset:  agentpreset.Default(),
+			ceiling: []string{"read_file", "mcp:docs"},
+			want:    map[string]bool{"docs": true, "other": false},
+		},
+		{
+			name:    "preset and ceiling both allow the server",
+			preset:  docsOnly,
+			ceiling: []string{"mcp:docs", "mcp:other"},
+			want:    map[string]bool{"docs": true, "other": false},
+		},
+		{
+			name:    "disjoint preset and ceiling deny both",
+			preset:  docsOnly,
+			ceiling: []string{"mcp:other"},
+			want:    map[string]bool{"docs": false, "other": false},
+		},
+		{
+			name:    "ceiling wildcard still respects preset",
+			preset:  docsOnly,
+			ceiling: []string{"mcp:*"},
+			want:    map[string]bool{"docs": true, "other": false},
+		},
+		{
+			name:    "exact ceiling tool entry admits its server",
+			preset:  agentpreset.Default(),
+			ceiling: []string{"mcp__docs__search"},
+			want:    map[string]bool{"docs": true, "other": false},
+		},
+		{
+			name:    "builtin-only ceiling admits no mcp server",
+			preset:  agentpreset.Default(),
+			ceiling: []string{"read_file", "use_capability"},
+			want:    map[string]bool{"docs": false, "other": false},
+		},
+		{
+			name:    "empty ceiling admits no mcp server",
+			preset:  agentpreset.Default(),
+			ceiling: []string{},
+			want:    map[string]bool{"docs": false, "other": false},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			admit := effectiveMCPServerAdmission(tc.preset, tc.ceiling)
+			if tc.wantNil {
+				if admit != nil {
+					t.Fatal("expected unrestricted admission (nil predicate)")
+				}
+				return
+			}
+			if admit == nil {
+				t.Fatal("expected a restricted admission predicate")
+			}
+			for server, want := range tc.want {
+				if got := admit(server); got != want {
+					t.Errorf("admit(%q) = %v, want %v", server, got, want)
+				}
+			}
+		})
+	}
 }
 
 func TestApplicationCeilingSurvivesMissingPresetFallback(t *testing.T) {

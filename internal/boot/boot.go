@@ -690,6 +690,10 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if opts.ToolCeiling != nil {
 		reg.RestrictAdmission(agentpreset.ToolCeilingAdmission(opts.ToolCeiling, plugin.ToolPrefix))
 	}
+	mcpServerAdmission := effectiveMCPServerAdmission(preset, opts.ToolCeiling)
+	admitMCPServer := func(name string) bool {
+		return mcpServerAdmission == nil || mcpServerAdmission(name)
+	}
 	var teamLink *tool.TeamLink
 	var teamNames []string
 	if opts.TeamSeat != nil {
@@ -845,7 +849,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// catalog-first and process-idle until first real tool call.
 	if len(extraSpecs) > 0 {
 		for _, s := range extraSpecs {
-			if !preset.AdmitsMCPServer(s.Name) {
+			if !admitMCPServer(s.Name) {
 				continue
 			}
 			if pluginHost.HasClient(s.Name) {
@@ -887,7 +891,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// cache-miss servers get one background catalog discovery.
 	registerEnabledMCP := func(specs []plugin.Spec) {
 		for _, s := range specs {
-			if !preset.AdmitsMCPServer(s.Name) {
+			if !admitMCPServer(s.Name) {
 				continue
 			}
 			if pluginHost.HasClient(s.Name) {
@@ -1414,7 +1418,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// Always build the capability runtime and provider-visible use_capability
 	// proxy so all three role settings share one tool schema.
 	capRuntime = agent.NewMCPCapabilityRuntime(ctx, pluginHost, capSpecs, reg, catalogFn)
-	applyAgentPresetMCP(preset, capRuntime)
+	applyAgentPresetMCP(preset, opts.ToolCeiling, capRuntime)
 	capRuntime.ConfigureServers(capEntries, capSpecs, enabledMCPNames)
 	capLedger = capability.NewLedger()
 	capAudit = &capability.Audit{}

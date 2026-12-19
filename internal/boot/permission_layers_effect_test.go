@@ -8,12 +8,6 @@ import (
 	"github.com/SivanCola/deepzora/internal/modules"
 )
 
-// TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary verifies
-// the combined gates at the provider-visible boundary: session preset tools,
-// application ToolCeiling and disabling the coding module only narrow the
-// effective tool set. Coding tools removed by the module stay absent even when
-// both the preset and ceiling list them, and web_search stays absent when the
-// ceiling excludes it.
 // TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools verifies an
 // explicit empty BuiltinToolSelection combined with an empty application
 // ToolCeiling reaches the provider and controller tool surfaces as zero tools,
@@ -38,6 +32,12 @@ func TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools(t *testing.T
 	}
 }
 
+// TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary verifies
+// the combined gates at the provider-visible boundary: session preset tools,
+// application ToolCeiling and disabling the coding module only narrow the
+// effective tool set. Coding tools removed by the module stay absent even when
+// both the preset and ceiling list them, and web_search stays absent when the
+// ceiling excludes it.
 func TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary(t *testing.T) {
 	opts, rec := moduleEffectSetup(t, "module-layers-ceiling")
 	if _, err := agentpreset.Write(
