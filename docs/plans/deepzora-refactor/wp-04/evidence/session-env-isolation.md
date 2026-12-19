@@ -1457,6 +1457,19 @@ go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
 # ok github.com/SivanCola/deepzora/desktop 0.790s
 ```
 
+## 后续修复：部分实例技能写入不回退注入用户 home
+
+`skill.Store.globalSkillsRoot` 在 `deepzoraHomeDir == ""` 时即使 `skipHomeConventions` 为 true 也会使用 `homeDir/.deepzora/skills`；boot 部分实例把注入 `LookupEnv` 的 HOME 作为 `HomeDir` 传入技能 store，导致实例创建全局技能落到宿主用户 home。现 skip 模式仅在显式 `DeepzoraHomeDir` 下允许全局技能写入，否则失败关闭。扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome` 覆盖仅注入 HomeDir 的部分实例。
+
+```sh
+go test ./internal/skill -run 'TestSkipUserHomeConventions' -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 0.558s
+go test ./internal/skill -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 3.239s
+go test ./internal/boot -run 'TestInstance|TestPartialInstance' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 1.259s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

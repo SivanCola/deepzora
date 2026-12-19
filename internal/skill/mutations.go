@@ -185,6 +185,11 @@ func (s *Store) globalSkillsRoot() string {
 	if strings.TrimSpace(s.deepzoraHomeDir) != "" {
 		return filepath.Join(s.deepzoraHomeDir, SkillsDirname)
 	}
+	// Instance stores skip host home conventions; an injected user HomeDir is
+	// only for "~" expansion in custom paths, never a global skill write root.
+	if s.skipHomeConventions {
+		return ""
+	}
 	if strings.TrimSpace(s.homeDir) != "" {
 		return filepath.Join(s.homeDir, ".deepzora", SkillsDirname)
 	}

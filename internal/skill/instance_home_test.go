@@ -37,6 +37,14 @@ func TestSkipUserHomeConventionsDoesNotReadProcessHome(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(workspace, ".deepzora", "skills", "bare-skill")); !os.IsNotExist(err) {
 		t.Fatalf("bare instance skill store wrote relative cwd skill: %v", err)
 	}
+	partialHome := t.TempDir()
+	partial := New(Options{HomeDir: partialHome, ProjectRoot: workspace, SkipUserHomeConventions: true})
+	if _, err := partial.CreateWithContent("partial-skill", ScopeGlobal, "---\ndescription: partial\n---\nbody"); err == nil {
+		t.Fatal("instance store with injected user home but no DeepzoraHomeDir wrote a global skill")
+	}
+	if _, err := os.Stat(filepath.Join(partialHome, ".deepzora", "skills", "partial-skill")); !os.IsNotExist(err) {
+		t.Fatalf("partial instance skill store wrote host user home global skill: %v", err)
+	}
 	instanceHome := t.TempDir()
 	scoped := New(Options{DeepzoraHomeDir: instanceHome, ProjectRoot: workspace, SkipUserHomeConventions: true})
 	created, err := scoped.CreateWithContent("scoped-skill", ScopeGlobal, "---\ndescription: scoped\n---\nbody")
