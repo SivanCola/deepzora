@@ -773,11 +773,24 @@ func (h *Host) Servers() []ServerStatus {
 // admission/enabled predicate so sibling sessions stay out of this instance's
 // status surface.
 func (h *Host) ServersFor(allowed func(string) bool) []ServerStatus {
+	var allow map[string]bool
+	if allowed != nil {
+		h.mu.RLock()
+		names := make([]string, len(h.clients))
+		for i, c := range h.clients {
+			names[i] = c.name
+		}
+		h.mu.RUnlock()
+		allow = make(map[string]bool, len(names))
+		for _, name := range names {
+			allow[name] = allowed(name)
+		}
+	}
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	out := make([]ServerStatus, 0, len(h.clients))
 	for _, c := range h.clients {
-		if allowed != nil && !allowed(c.name) {
+		if allowed != nil && !allow[c.name] {
 			continue
 		}
 		c.toolsMu.RLock()
