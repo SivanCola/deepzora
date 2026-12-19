@@ -44,6 +44,13 @@ func rebindReasoningSelection(cfg *config.Config, opts Options) Options {
 }
 
 func resolveBuildSelection(root string, opts Options) (*config.Config, Options, error) {
+	if opts.ConfigSnapshot == nil && opts.Paths != nil {
+		loaded, err := config.LoadConfigFileSnapshot(opts.userConfigPath())
+		if err != nil {
+			return nil, opts, fmt.Errorf("instance config %s: %w", opts.userConfigPath(), err)
+		}
+		opts.ConfigSnapshot = loaded
+	}
 	cfg, err := resolveBuildConfiguration(root, opts.Model, opts.ConfigSnapshot)
 	if err != nil {
 		return nil, opts, err

@@ -313,6 +313,21 @@ go test ./internal/config ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 19.394s
 ```
 
+## 后续修复：实例缺失配置快照时只读实例 ConfigPath
+
+`boot.resolveBuildSelection` 原先在 `opts.Paths != nil` 但调用方未提供 `ConfigSnapshot` 时调用 `config.LoadModelRuntimeSnapshot`，会读取全局用户配置与凭据。现实例模式改为读取 `opts.userConfigPath()` 的显式快照文件，文件缺失失败关闭；非实例路径保持旧加载。
+
+`TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed`：全局 home 放入哨兵模型配置；实例缺失 `config.toml` 时 `BuildRuntime` 返回含 `instance config` 的错误；写入实例 `config.toml` 后构建成功且 `ModelRef()` 为 `instance/instance-model`。
+
+```sh
+go test ./internal/boot -run TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.895s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 126.438s
+# ok github.com/SivanCola/deepzora/engine 17.163s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

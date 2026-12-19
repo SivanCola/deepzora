@@ -177,6 +177,12 @@
 - 新增 `TestMergeInstalledPluginPackagesAtUsesExplicitHome` 与 `TestInstanceBootMergesOnlyInstancePluginPackages`：全局与实例 home 各安装带 MCP 与 skill 的插件包，断言实例合并/真实 `BuildRuntime` 只出现实例插件与实例 skill，不出现全局条目。
 - 验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（24.986s / 129.230s / 19.394s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例缺失配置快照时只读实例 ConfigPath（2026-12-19）
+
+- `boot.resolveBuildSelection` 在 `opts.Paths != nil` 且未提供 `ConfigSnapshot` 时改用 `config.LoadConfigFileSnapshot(opts.userConfigPath())`，不再回退 `config.LoadModelRuntimeSnapshot` 读取全局配置；实例配置文件缺失时明确失败关闭。
+- 新增 `TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed`：全局 home 存在哨兵模型配置时，实例缺失配置构建失败且错误指明 `instance config`；写入实例配置后构建成功且模型引用为实例模型。
+- 验证：`go test ./internal/boot ./engine -count=1` 通过（126.438s / 17.163s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
