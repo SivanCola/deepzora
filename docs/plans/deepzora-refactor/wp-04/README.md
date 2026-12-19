@@ -619,6 +619,12 @@
 - 新增 `TestEngineConfigExpansionNeverFallsBackToHostProcessEnv`：宿主哨兵不进入插件 URL/Authorization/技能路径，同时验证 Provider 凭据仍按文档从宿主 env 解析。
 - 验证：`go test ./engine -run 'TestEngineConfigExpansion|TestEngineLoadsExplicitConfigFile|TestEngineAutoLoadsDataDirConfig' -count=1` 通过（2.635s）；`go test ./engine ./internal/boot -count=1` 通过（17.041s / 157.243s）。
 
+## 已完成：插件 Host 安装缓存写入遵循实例缓存作用域（2026-12-19）
+
+- `plugin.Host.InstallAndConnectWithLifecycle` 连接成功后改用 `SaveCachedSchemaForProfileAt(h.CacheDir(), h.Profile(), ...)` 写入 schema 缓存；实例 Host 不再通过 `SaveCachedSchema` 写进程全局缓存，空实例缓存目录失败关闭（`cachePathForProfileAt` 返回空时跳过写入），旧 CLI/legacy Host 仍按 `h.CacheDir()` 回退全局缓存。
+- 新增 `TestScopedHostInstallWritesOnlyInstanceSchemaCache`：真实本地 HTTP MCP 夹具经实例 Host 安装后，实例缓存含 `greet` 工具、全局缓存无写入；空缓存 Host 仍能连接但同样不写全局。
+- 验证：`go test ./internal/plugin -run 'TestSchemaCacheAndStartupStatsUseInjectedCacheDir|TestScopedHostInstallWritesOnlyInstanceSchemaCache' -count=1` 通过（0.799s）；`go test ./internal/plugin ./internal/boot ./engine -count=1` 通过（36.801s / 190.729s / 17.886s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

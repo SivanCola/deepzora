@@ -1,6 +1,7 @@
 package plugin
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -60,5 +61,45 @@ func TestSchemaCacheAndStartupStatsUseInjectedCacheDir(t *testing.T) {
 	}
 	if other, _ := filepath.Glob(filepath.Join(dirB, "mcp", "*.stats.json")); len(other) != 0 {
 		t.Fatalf("instance B stats files = %v, want none", other)
+	}
+}
+
+func TestScopedHostInstallWritesOnlyInstanceSchemaCache(t *testing.T) {
+	globalCache := redirectCache(t)
+	dirA := filepath.Join(t.TempDir(), "instance-install-cache")
+	srv := mcpHTTPServer(t, false)
+	defer srv.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	spec := Spec{
+		Name:    "scoped-install",
+		Type:    "http",
+		URL:     srv.URL,
+		Headers: map[string]string{"Authorization": "Bearer secret"},
+	}
+	host := NewHostWithProfileAndCacheDir(HostProfileCore, dirA)
+	defer host.Close()
+	result, err := host.InstallAndConnect(ctx, spec)
+	if err != nil || result.State != "ready" {
+		t.Fatalf("scoped host install = (%+v, %v), want ready", result, err)
+	}
+	cached, ok := LoadCachedSchemaForSpecProfileAt(dirA, spec, HostProfileCore)
+	if !ok || len(cached.Tools) != 1 || cached.Tools[0].Name != "greet" {
+		t.Fatalf("instance install cache = (%+v, %v), want greet tool", cached, ok)
+	}
+	if _, err := os.Stat(filepath.Join(globalCache, "mcp")); !os.IsNotExist(err) {
+		t.Fatalf("scoped host install wrote global cache dir: %v", err)
+	}
+
+	// A scoped host with no cache directory still connects but fails closed on
+	// persistence instead of falling back to the process-wide user cache.
+	emptyHost := NewHostWithProfileAndCacheDir(HostProfileCore, "")
+	defer emptyHost.Close()
+	result, err = emptyHost.InstallAndConnect(ctx, spec)
+	if err != nil || result.State != "ready" {
+		t.Fatalf("empty-cache host install = (%+v, %v), want ready", result, err)
+	}
+	if _, err := os.Stat(filepath.Join(globalCache, "mcp")); !os.IsNotExist(err) {
+		t.Fatalf("empty-cache host install fell back to global cache dir: %v", err)
 	}
 }

@@ -1362,6 +1362,19 @@ go test ./engine ./internal/boot -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 157.243s
 ```
 
+## 后续修复：插件 Host 安装缓存写入遵循实例缓存作用域
+
+`plugin.Host.InstallAndConnectWithLifecycle` 此前在连接成功后调用 `SaveCachedSchema`，即使 Host 由 `NewHostWithProfileAndCacheDir` 创建或实例缓存目录为空，也会写入进程全局 `config.CacheDir()`。现改为 `SaveCachedSchemaForProfileAt(h.CacheDir(), h.Profile(), ...)`：实例 Host 只写自己的缓存且空目录失败关闭，legacy/CLI Host 的 `h.CacheDir()` 回退全局缓存保持原位置。新增 `TestScopedHostInstallWritesOnlyInstanceSchemaCache` 使用真实本地 HTTP MCP 夹具验证实例写入与全局零写入。
+
+```sh
+go test ./internal/plugin -run 'TestSchemaCacheAndStartupStatsUseInjectedCacheDir|TestScopedHostInstallWritesOnlyInstanceSchemaCache' -count=1
+# ok github.com/SivanCola/deepzora/internal/plugin 0.799s
+go test ./internal/plugin ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/plugin 36.801s
+# ok github.com/SivanCola/deepzora/internal/boot 190.729s
+# ok github.com/SivanCola/deepzora/engine 17.886s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
