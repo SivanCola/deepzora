@@ -1,2 +1,4 @@
 docs assistant wrote summary.md after approval
+external host tool executed once through use_capability
+external MCP server executed through use_capability
 SELF-TEST PASS
