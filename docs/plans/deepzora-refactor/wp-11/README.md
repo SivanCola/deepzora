@@ -53,7 +53,7 @@
 - 证据：[evidence/workbench-host/result.json](evidence/workbench-host/result.json)、[workbench-host.png](evidence/workbench-host/workbench-host.png)、[workbench-host-summary.json](evidence/workbench-host/workbench-host-summary.json)、`rust-example-stdout.txt` / `rust-example-stderr.txt` / `verify.log`。
 - 2026-12-20 复跑 `python3 scripts/verify-wp11-workbench-host.py`：真实 Go host 与 Rust 示例重新构建、调用 `Modules` 并把 5 个模块状态注入共享 Rune Plugins 页渲染，25 项断言全部通过，证据已刷新。
 - 当前接通的是握手、`Version` 调用与渲染状态注入；完整宿主事件流、用户输入/审批回写、真实窗口交互、内嵌浏览器与模块安装能力协商仍待后续。
-- `cargo test --workspace --offline`（Makefile `workbench-rust-test`）通过 46 项：contract 3、host-client 18（12 Web+4 host_calls+2 replay）、workbench-state 6（2 history+4 replay）、workbench-ui 10、ui-probe 9；按 crate 证据已刷新至 `evidence/rust-*.txt`。
+- `cargo test --workspace --offline`（Makefile `workbench-rust-test`）通过 47 项：contract 3、host-client 19（13 Web 含 `parse_modules` +4 host_calls+2 replay）、workbench-state 6（2 history+4 replay）、workbench-ui 10、ui-probe 9；按 crate 证据已刷新至 `evidence/rust-*.txt`。
 
 ## 原生工作台真实回合与审批回写（2026-12-20）
 
