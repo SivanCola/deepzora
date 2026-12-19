@@ -146,6 +146,22 @@ func TestAttachmentCommandsRejectMissingTabBeforeTouchingClipboard(t *testing.T)
 	}
 }
 
+func TestTeamGroupCommandsRejectUnknownGroupAndAgent(t *testing.T) {
+	app, agentID := newMemoryTeamApp(t)
+	if err := app.ContinueTeamGroup("missing-group"); err == nil {
+		t.Fatal("ContinueTeamGroup(unknown) unexpectedly succeeded")
+	}
+	if err := app.StopTeamGroup("missing-group"); err == nil {
+		t.Fatal("StopTeamGroup(unknown) unexpectedly succeeded")
+	}
+	if err := app.StopTeamSeat(agentID, "missing-group"); err == nil {
+		t.Fatal("StopTeamSeat(unknown group) unexpectedly succeeded")
+	}
+	if err := app.StopTeamSeat("missing-agent", ""); err == nil {
+		t.Fatal("StopTeamSeat(unknown agent) unexpectedly succeeded")
+	}
+}
+
 func TestTeamUsageTeamMessageAndProviderKeyCommandsRejectInvalidInput(t *testing.T) {
 	isolateDesktopUserDirs(t)
 	app := NewApp()
