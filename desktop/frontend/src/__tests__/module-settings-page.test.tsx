@@ -33,6 +33,14 @@ function ok(value: unknown, message: string) {
     cwd: "/tmp/deepzora-module-test",
   }];
   let moduleCalls = 0;
+  const toggleCalls: Array<[string, boolean]> = [];
+  let moduleRows = [
+    { id: "coding", installed: true, enabled: true, source: "builtin" },
+    { id: "browser", installed: false, enabled: false, source: "missing" },
+    { id: "team", installed: true, enabled: false, source: "legacy" },
+    { id: "scheduler", installed: true, enabled: true, source: "plugincenter:official/scheduler" },
+    { id: "bots", installed: false, enabled: false, source: "missing" },
+  ];
   const plugins: PluginView[] = [];
   installDesktopHostStub({
     Meta: async () => meta,
@@ -40,13 +48,11 @@ function ok(value: unknown, message: string) {
     Plugins: async () => plugins,
     Modules: async () => {
       moduleCalls += 1;
-      return [
-        { id: "coding", installed: true, enabled: true, source: "builtin" },
-        { id: "browser", installed: false, enabled: false, source: "missing" },
-        { id: "team", installed: true, enabled: false, source: "legacy" },
-        { id: "scheduler", installed: false, enabled: false, source: "missing" },
-        { id: "bots", installed: false, enabled: false, source: "missing" },
-      ];
+      return moduleRows.map((row) => ({ ...row }));
+    },
+    SetPluginEnabled: async (name: string, enabled: boolean) => {
+      toggleCalls.push([name, enabled]);
+      moduleRows = moduleRows.map((row) => row.id === name ? { ...row, enabled } : row);
     },
   } as Partial<AppBindings> as AppBindings);
 
@@ -69,8 +75,19 @@ function ok(value: unknown, message: string) {
   ok(byName("coding").includes("Installed") && byName("coding").includes("Enabled") && byName("coding").includes("Source: builtin"), "coding module is installed, enabled and builtin");
   ok(byName("browser").includes("Not installed") && byName("browser").includes("Disabled") && byName("browser").includes("Source: missing"), "browser module is reported missing disabled");
   ok(byName("team").includes("Installed") && byName("team").includes("Disabled") && byName("team").includes("Source: legacy"), "narrowed legacy team module is installed but disabled");
-  ok(document.body.textContent?.includes("1 of 2 installed modules enabled") ?? false, "module summary counts installed and enabled states");
+  ok(byName("scheduler").includes("Installed") && byName("scheduler").includes("Enabled") && byName("scheduler").includes("Source: plugincenter:official/scheduler"), "installed official scheduler module is enabled");
+  ok(document.body.textContent?.includes("2 of 3 installed modules enabled") ?? false, "module summary counts installed and enabled states");
+  ok(!document.querySelector<HTMLInputElement>('input[aria-label="coding"]'), "preinstalled coding module has no plugin-toggle switch");
+  ok(!document.querySelector<HTMLInputElement>('input[aria-label="team"]'), "legacy module without a plugin package has no plugin-toggle switch");
+  const schedulerToggle = document.querySelector<HTMLInputElement>('input[aria-label="scheduler"]');
+  if (!schedulerToggle) throw new Error("missing scheduler module toggle");
+  await act(async () => {
+    schedulerToggle.click();
+    await flush();
+  });
+  await waitFor("scheduler disabled summary", () => document.body.textContent?.includes("1 of 3 installed modules enabled") ?? false);
+  ok(toggleCalls.length === 1 && toggleCalls[0][0] === "scheduler" && toggleCalls[0][1] === false, "module toggle disables the installed official plugin package");
   await act(async () => root.unmount());
   dom.window.close();
-  console.log("module settings page: installed/enabled/source rows and summary passed");
+  console.log("module settings page: installed/enabled/source rows, summary and official toggle passed");
 }

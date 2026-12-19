@@ -1811,6 +1811,28 @@ export function PluginsSettingsPage() {
                             </div>
                             <div className="cap-row__sub">{t("caps.modulesSource", { source: module.source })}</div>
                           </div>
+                          {module.installed && module.id !== "coding" && module.source.startsWith("plugincenter:") && (
+                            <div className="cap-row__actions">
+                              <Tooltip label={module.enabled ? t("caps.pluginDisable") : t("caps.pluginEnable")}>
+                                <label className="cap-switch">
+                                  <input
+                                    type="checkbox"
+                                    aria-label={module.id}
+                                    checked={module.enabled}
+                                    disabled={busy}
+                                    onChange={(event) => {
+                                      const enabled = event.target.checked;
+                                      void run(async () => {
+                                        await app.SetPluginEnabled(module.id, enabled);
+                                        await reloadModules();
+                                      }, false);
+                                    }}
+                                  />
+                                  <span className="cap-switch__track" />
+                                </label>
+                              </Tooltip>
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}
