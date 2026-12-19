@@ -1375,6 +1375,20 @@ go test ./internal/plugin ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.886s
 ```
 
+## 后续修复：实例配置 Provider 凭据按实例查找解析并冻结
+
+实例无 `ConfigSnapshot` 时从 `ConfigPath` 经 `LoadConfigFileSnapshot` 装载的快照 Provider 凭据未解析；`resolveBuildConfiguration` 随后调用 `FreezeProviderCredentials`，其中 `ProviderEntry.APIKey()` 会经 `storedCredentialValue` 读取进程全局 `~/.deepzora/.env`，既忽略实例 `.env`，又会把宿主全局密钥带入实例认证判断。现新增 `Config.FreezeProviderCredentialsWithLookup(lookup)`，并在 `resolveBuildSelection` 的实例分支于原冻结前按实例 `LookupEnv`/实例 `.env` 解析未固定凭据并冻结；SDK 已固定凭据保持不变。新增 `TestInstanceBootResolvesProviderCredentialsFromInstanceEnvOnly`：仅全局 `.env` 有密钥时实例认证缺失，写入实例 `.env` 后认证就绪。
+
+```sh
+go test ./internal/boot -run 'TestInstanceBootResolvesProviderCredentialsFromInstanceEnvOnly|TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed|TestInstanceConfigSnapshotBindsInstanceExpansionLookup' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 3.192s
+go test ./internal/config ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/config 46.353s
+# ok github.com/SivanCola/deepzora/internal/boot 338.667s
+# ok github.com/SivanCola/deepzora/engine 42.305s
+# ok github.com/SivanCola/deepzora/internal/control 357.560s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

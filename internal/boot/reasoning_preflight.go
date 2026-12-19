@@ -66,6 +66,9 @@ func resolveBuildSelection(root string, opts Options) (*config.Config, Options, 
 		// Re-apply even an existing lookup so plugin entries appended after the
 		// caller bound it are synchronized and never fall back to host env.
 		opts.ConfigSnapshot.SetExpansionLookup(lookup)
+		// Resolve provider api_key_env from the instance lookup/dotenv before
+		// freezing, so FreezeProviderCredentials never reads the global .env.
+		opts.ConfigSnapshot.FreezeProviderCredentialsWithLookup(lookup)
 	}
 	cfg, err := resolveBuildConfiguration(root, opts.Model, opts.ConfigSnapshot)
 	if err != nil {

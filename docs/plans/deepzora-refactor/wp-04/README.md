@@ -625,6 +625,13 @@
 - 新增 `TestScopedHostInstallWritesOnlyInstanceSchemaCache`：真实本地 HTTP MCP 夹具经实例 Host 安装后，实例缓存含 `greet` 工具、全局缓存无写入；空缓存 Host 仍能连接但同样不写全局。
 - 验证：`go test ./internal/plugin -run 'TestSchemaCacheAndStartupStatsUseInjectedCacheDir|TestScopedHostInstallWritesOnlyInstanceSchemaCache' -count=1` 通过（0.799s）；`go test ./internal/plugin ./internal/boot ./engine -count=1` 通过（36.801s / 190.729s / 17.886s）。
 
+## 已完成：实例配置 Provider 凭据按实例查找解析并冻结（2026-12-19）
+
+- 新增 `Config.FreezeProviderCredentialsWithLookup(lookup)`：对尚未冻结且未由调用方固定凭据的 Provider，按注入 lookup 解析 `api_key_env`（已由 SDK 等调用方固定的 key 保留），随后标记冻结，绝不访问进程全局凭据库。
+- `resolveBuildSelection` 在实例 `ConfigSnapshot` 绑定实例展开查找后调用该冻结方法，使实例启动不会在 `FreezeProviderCredentials` 经 `ProviderEntry.APIKey()` 读取宿主全局 `~/.deepzora/.env`，并从实例 `LookupEnv`/`.env` 取得凭据。
+- 新增 `TestInstanceBootResolvesProviderCredentialsFromInstanceEnvOnly`：仅宿主全局 `.env` 有密钥时实例认证保持缺失（不读全局）；写入实例 `.env` 后认证就绪。
+- 验证：`go test ./internal/boot -run 'TestInstanceBootResolvesProviderCredentialsFromInstanceEnvOnly|TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed|TestInstanceConfigSnapshotBindsInstanceExpansionLookup' -count=1` 通过（3.192s）；`go test ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（46.353s / 338.667s / 42.305s / 357.560s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
