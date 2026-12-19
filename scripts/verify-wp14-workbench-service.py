@@ -303,6 +303,22 @@ def main() -> int:
         + "\n",
         encoding="utf-8",
     )
+    module_plugin_root = home / "plugins" / "browser"
+    (module_plugin_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
+    (module_plugin_root / "skills").mkdir(parents=True, exist_ok=True)
+    (module_plugin_root / ".codex-plugin" / "plugin.json").write_text(
+        json.dumps(
+            {
+                "name": "browser",
+                "version": "0.1.0",
+                "description": "WP-14 official module fixture",
+                "skills": "./skills/",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     plugin_state_path = home / "plugin-packages.json"
     plugin_state_path.write_text(
         json.dumps(
@@ -315,6 +331,44 @@ def main() -> int:
                         "version": "1.2.0",
                         "description": "WP-14 plugin toggle fixture",
                         "manifestKind": "codex",
+                        "enabled": True,
+                    },
+                    {
+                        "name": "browser",
+                        "source": "plugincenter:official/browser",
+                        "root": "plugins/browser",
+                        "version": "0.1.0",
+                        "description": "WP-14 official module fixture",
+                        "manifestKind": "codex",
+                        "enabled": True,
+                    },
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    center_lock_path = home / "plugin-center.lock.json"
+    center_lock_path.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "entries": [
+                    {
+                        "descriptor": {
+                            "schemaVersion": 1,
+                            "id": "official/browser",
+                            "name": "browser",
+                            "version": "0.1.0",
+                            "description": "WP-14 official module fixture",
+                            "platform": "darwin",
+                            "arch": "arm64",
+                            "engineVersion": ">=0.0.0",
+                            "hostProtocol": "2",
+                            "digest": "sha256:" + "0" * 64,
+                            "signature": "fixture",
+                        },
                         "enabled": True,
                     }
                 ],
@@ -2934,12 +2988,14 @@ def main() -> int:
                 )
                 plugins_clicked = True
                 try:
-                    wait_text(page, "Plugins loaded: 1 plugin(s)", timeout=30000)
+                    wait_text(page, "Plugins loaded: 2 plugin(s)", timeout=30000)
                     wait_text(page, "wp14-demo v1.2.0 · enabled", timeout=30000)
                     modules_loaded = wait_until(
                         lambda: "coding · installed · enabled · builtin"
                         in page.locator("body").inner_text()
-                        and "browser · not installed · disabled · missing"
+                        and "browser · installed · enabled · plugincenter:official/browser"
+                        in page.locator("body").inner_text()
+                        and "team · not installed · disabled · missing"
                         in page.locator("body").inner_text(),
                         timeout=30,
                     )
@@ -2980,7 +3036,7 @@ def main() -> int:
                 replies = [frame for frame in received_frames_now() if frame.get("id") in ids]
                 return requests_now, replies
 
-            disable_box = page.locator("button").filter(has_text="Disable").first.bounding_box()
+            disable_box = page.locator("button").filter(has_text="Disable").nth(1).bounding_box()
             disable_clicked = False
             disable_roundtrip = False
             disabled_ui = False
@@ -3063,11 +3119,12 @@ def main() -> int:
             checks["real_plugins_loaded_and_toggled"] = (
                 plugins_clicked
                 and plugins_loaded
-                and "Plugins loaded: 1 plugin(s)" in body_after_plugins
+                and "Plugins loaded: 2 plugin(s)" in body_after_plugins
                 and "wp14-demo v1.2.0 · enabled · skills 1" in body_after_plugins
                 and modules_loaded
                 and "coding · installed · enabled · builtin" in body_after_plugins
-                and "browser · not installed · disabled · missing" in body_after_plugins
+                and "browser · installed · enabled · plugincenter:official/browser" in body_after_plugins
+                and "team · not installed · disabled · missing" in body_after_plugins
                 and bool(module_requests)
                 and all(
                     isinstance(frame.get("args"), list) and frame["args"] == []
@@ -3084,9 +3141,9 @@ def main() -> int:
                 and any(
                     isinstance(module, dict)
                     and module.get("id") == "browser"
-                    and module.get("installed") is False
-                    and module.get("enabled") is False
-                    and module.get("source") == "missing"
+                    and module.get("installed") is True
+                    and module.get("enabled") is True
+                    and module.get("source") == "plugincenter:official/browser"
                     for module in initial_module_list
                 )
                 and len(module_refresh_replies) >= 3
@@ -3148,6 +3205,159 @@ def main() -> int:
                     for plugin in final_plugin_list
                 )
             )
+            module_action_before = len(sent_commands_now())
+            def browser_state_files():
+                try:
+                    state = json.loads(plugin_state_path.read_text(encoding="utf-8"))
+                    center = json.loads(center_lock_path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    return None, None, []
+                browser_entry = next(
+                    (p for p in state.get("plugins", []) if isinstance(p, dict) and p.get("name") == "browser"),
+                    None,
+                )
+                center_entry = next(
+                    (
+                        e for e in center.get("entries", [])
+                        if isinstance(e, dict)
+                        and isinstance(e.get("descriptor"), dict)
+                        and e["descriptor"].get("id") == "official/browser"
+                    ),
+                    None,
+                )
+                return browser_entry, center_entry, center.get("removed", [])
+
+            module_disable_clicked = False
+            module_disable_roundtrip = False
+            module_disabled_ui = False
+            module_disable_box = page.locator("button").filter(has_text="Disable").nth(2).bounding_box()
+            if module_disable_box:
+                page.mouse.click(
+                    module_disable_box["x"] + module_disable_box["width"] / 2,
+                    module_disable_box["y"] + module_disable_box["height"] / 2,
+                )
+                module_disable_clicked = True
+                module_disable_roundtrip = wait_until(
+                    lambda: (lambda s: s[0] is not None and s[0].get("enabled") is False and s[1] is not None and s[1].get("enabled") is False)(browser_state_files()),
+                    timeout=30,
+                )
+                try:
+                    module_disabled_ui = wait_until(
+                        lambda: "browser · installed · disabled · plugincenter:official/browser"
+                        in page.locator("body").inner_text(),
+                        timeout=30,
+                    )
+                except Exception:
+                    module_disabled_ui = False
+            body_after_module_disable = page.locator("body").inner_text()
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "module-disabled.png"))
+
+            module_remove_clicked = False
+            module_confirm_clicked = False
+            module_remove_roundtrip = False
+            module_removed_ui = False
+            uninstall_box = page.locator("button").filter(has_text="Uninstall").first.bounding_box()
+            if uninstall_box:
+                page.mouse.click(
+                    uninstall_box["x"] + uninstall_box["width"] / 2,
+                    uninstall_box["y"] + uninstall_box["height"] / 2,
+                )
+                module_remove_clicked = True
+                confirm_box = page.locator("button").filter(has_text="Confirm uninstall").first.bounding_box()
+                if confirm_box:
+                    page.mouse.click(
+                        confirm_box["x"] + confirm_box["width"] / 2,
+                        confirm_box["y"] + confirm_box["height"] / 2,
+                    )
+                    module_confirm_clicked = True
+                    module_remove_roundtrip = wait_until(
+                        lambda: (lambda s: s[0] is None and s[1] is None and "official/browser" in (s[2] or []))(browser_state_files()),
+                        timeout=30,
+                    )
+                    try:
+                        module_removed_ui = wait_until(
+                            lambda: "browser · not installed · disabled · missing"
+                            in page.locator("body").inner_text(),
+                            timeout=30,
+                        )
+                    except Exception:
+                        module_removed_ui = False
+            body_after_module_remove = page.locator("body").inner_text()
+            module_actions = [f for f in sent_commands_now()[module_action_before:] if f.get("method") in {"SetPluginEnabled", "RemovePlugin"}]
+            module_toggle_requests = [f for f in module_actions if f.get("method") == "SetPluginEnabled"]
+            module_remove_requests = [f for f in module_actions if f.get("method") == "RemovePlugin"]
+            module_action_ids = {f.get("id") for f in module_actions}
+            module_action_replies = [f for f in received_frames_now() if f.get("id") in module_action_ids]
+            all_module_requests = [f for f in sent_commands_now() if f.get("method") == "Modules"][modules_requests_before:]
+            all_module_replies = [
+                f for f in received_frames_now()
+                if f.get("id") in {r.get("id") for r in all_module_requests}
+                and isinstance(f.get("value"), list)
+            ]
+            final_modules_after_remove = all_module_replies[-1]["value"] if all_module_replies else []
+            all_plugin_requests = [f for f in sent_commands_now() if f.get("method") == "Plugins"][plugin_requests_before:]
+            all_plugin_replies = [
+                f for f in received_frames_now()
+                if f.get("id") in {r.get("id") for r in all_plugin_requests}
+                and isinstance(f.get("value"), list)
+            ]
+            final_plugins_after_remove = all_plugin_replies[-1]["value"] if all_plugin_replies else []
+            checks["real_modules_managed_in_web_ui"] = (
+                module_disable_clicked
+                and module_disable_roundtrip
+                and module_disabled_ui
+                and "browser · installed · disabled · plugincenter:official/browser" in body_after_module_disable
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == ["browser", False]
+                    for frame in module_toggle_requests
+                )
+                and module_remove_clicked
+                and module_confirm_clicked
+                and module_remove_roundtrip
+                and module_removed_ui
+                and "browser · not installed · disabled · missing" in body_after_module_remove
+                and any(
+                    isinstance(frame.get("args"), list)
+                    and frame["args"] == ["browser"]
+                    for frame in module_remove_requests
+                )
+                and not any("error" in frame for frame in module_action_replies)
+                and any(
+                    isinstance(module, dict)
+                    and module.get("id") == "browser"
+                    and module.get("installed") is False
+                    and module.get("enabled") is False
+                    and module.get("source") == "missing"
+                    for module in final_modules_after_remove
+                )
+                and all(
+                    not (isinstance(plugin, dict) and plugin.get("name") == "browser")
+                    for plugin in final_plugins_after_remove
+                )
+                and any(
+                    isinstance(plugin, dict)
+                    and plugin.get("name") == "wp14-demo"
+                    and plugin.get("enabled") is True
+                    for plugin in final_plugins_after_remove
+                )
+            )
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(screenshot_dir / "module-removed.png"))
+            data["modules"] = {
+                "disableClicked": module_disable_clicked,
+                "disableRoundtrip": module_disable_roundtrip,
+                "disabledUi": module_disabled_ui,
+                "removeClicked": module_remove_clicked,
+                "confirmClicked": module_confirm_clicked,
+                "removeRoundtrip": module_remove_roundtrip,
+                "removedUi": module_removed_ui,
+                "toggleRequests": module_toggle_requests[:4],
+                "removeRequests": module_remove_requests[:4],
+                "finalModules": final_modules_after_remove,
+                "finalPlugins": final_plugins_after_remove,
+            }
             data["plugins"] = {
                 "clicked": plugins_clicked,
                 "loaded": plugins_loaded,
