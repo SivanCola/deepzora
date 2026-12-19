@@ -214,6 +214,11 @@
 - 新增 `TestRecordMCPFailureSkipsServersExcludedByAdmission`。
 - 验证：`go test ./desktop -run 'TestRecordMCPFailureSkipsServersExcludedByAdmission|TestMCPApp|TestCapabilityDiagnostics' -count=1` 通过（1.431s）；`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission|TestMCPAppCallToolEnforcesControllerGates' -count=1` 通过（0.886s）。
 
+## 已完成：allow 规则不可越过工具准入（2026-12-20）
+
+- 新增 `TestShellAllowRuleCannotOverrideToolAdmission`（`internal/control/shell_permission_test.go`）：`Controller` 同时设置 `shellAdmission` 拒绝与显式 `bash(*)` allow 规则时，`RunShell` 不发出 `ToolDispatch`，`ShellEntryAllowed("bash")` 为 false；准入允许且 allow 规则存在时 `ShellEntryAllowed` 为 true，证明命令入口按工具准入与权限规则取交、allow 规则不能放宽准入。
+- 验证：`go test ./internal/control -run 'TestShellAllowRuleCannotOverrideToolAdmission|TestShellEntryAllowedFollowsAdmissionAndPermission|TestRunShellDeniedBy' -count=1` 通过（0.697s）。
+
 ## 已完成：真实 Boot 跨模块命令权限组合（2026-12-20）
 
 - 新增 `TestEffectCodingDisableCeilingAndCommandDenyIntersectAtShellEntry`（`internal/boot/permission_layers_effect_test.go`）：真实 `BuildRuntime` 同时设置关闭 coding 模块、应用 `ToolCeiling`（允许 `read_file/write_file/bash/use_capability`）并在项目配置中写入 `[permissions] deny = ["bash"]`；先断言 `bash` 仍已注册（排除因未注册导致的假阴），再断言 `Controller.ShellEntryAllowed("bash")` 与 `pwsh` 均为 false，证明模块选择、应用上限、工具注册与命令 deny 在同一真实实例上取交且 deny 不被其他层放宽。

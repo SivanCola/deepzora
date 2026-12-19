@@ -39,6 +39,32 @@ func TestRunShellDeniedByToolAdmission(t *testing.T) {
 	}
 }
 
+func TestShellAllowRuleCannotOverrideToolAdmission(t *testing.T) {
+	sink, done, events := collectSink()
+	ctrl := &Controller{
+		sink:           sink,
+		shellAdmission: func(string) bool { return false },
+		policy:         permission.New("allow", []string{"bash(*)"}, nil, nil),
+	}
+	ctrl.RunShell("echo should-not-run")
+	waitForShellDone(t, done)
+	for _, e := range *events {
+		if e.Kind == event.ToolDispatch {
+			t.Fatalf("unadmitted RunShell dispatched despite allow rule: %+v", e)
+		}
+	}
+	if ctrl.ShellEntryAllowed("bash") {
+		t.Fatal("explicit allow rule overrode tool admission rejection")
+	}
+	admitted := &Controller{
+		shellAdmission: func(string) bool { return true },
+		policy:         permission.New("allow", []string{"bash(*)"}, nil, nil),
+	}
+	if !admitted.ShellEntryAllowed("bash") {
+		t.Fatal("admitted bash with explicit allow rule was rejected")
+	}
+}
+
 func TestShellEntryAllowedFollowsAdmissionAndPermission(t *testing.T) {
 	admitted := &Controller{shellAdmission: func(name string) bool { return name == "bash" }}
 	if !admitted.ShellEntryAllowed("bash") {
