@@ -50,6 +50,25 @@ func (c *Controller) checkAgentPresetMCPServer(server string) error {
 	return nil
 }
 
+// mcpServerAvailable reports whether a server may be reached through direct
+// host surfaces (prompts, resources, shared-host listings) in this controller.
+// It enforces both the instance admission predicate (preset ∩ tool ceiling) and
+// the server's enabled state in this session so a shared plugin.Host cannot
+// expose another controller's server.
+func (c *Controller) mcpServerAvailable(server string) bool {
+	if c == nil {
+		return true
+	}
+	server = strings.TrimSpace(server)
+	if server == "" {
+		return false
+	}
+	if !c.capabilityRuntime.AdmitsServer(server) {
+		return false
+	}
+	return c.capabilityRuntime.ServerEnabled(server)
+}
+
 func agentPresetEvent(id string) (session.Event, error) {
 	payload, err := json.Marshal(map[string]string{"preset": id})
 	return session.Event{Kind: session.AgentPresetKind, Payload: payload}, err

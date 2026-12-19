@@ -799,6 +799,7 @@ func New(opts Options) *Controller {
 		closeFinalized:         make(chan struct{}),
 	}
 	c.authentication.initialForModel = opts.AuthenticationForModel
+	c.mcp.serverAllowed = c.mcpServerAvailable
 	c.initializeOwnedResources(opts)
 	c.startTeam(opts.Team)
 	c.bindAttachmentService()

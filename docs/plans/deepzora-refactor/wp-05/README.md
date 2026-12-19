@@ -131,6 +131,12 @@
 - `TestDerivedSubagentRegistriesInheritParentAdmission` 纳入 `PlannerToolRegistry(parent)`；规划器预设上限测试继续通过。
 - 验证：`go test ./internal/agent -run 'TestDerivedSubagentRegistriesInheritParentAdmission|TestAgentPresetCeilingSurvivesRegistryAndCapabilityChildren' -count=1` 与 `go test ./internal/agent -count=1`（30.184s）通过。
 
+## 已完成：共享 MCP Host 直接访问按控制器准入过滤（2026-12-19）
+
+- `mcpManager` 新增控制器级 `serverAllowed` 过滤；`mcpServerAvailable` 同时检查能力运行时 `AdmitsServer`（会话预设 ∩ 应用 `ToolCeiling`）与 `ServerEnabled`（当前会话启用状态）。共享 `plugin.Host` 场景下，`MCPPrompt`、`@server:uri` 资源引用/读取、`serverNames` 与 `failures` 不再暴露或访问兄弟会话已连接但本控制器被排除或未启用的 MCP 服务；旧控制器无能力运行时保持原行为。
+- 新增 `TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission`（`internal/control/mcp_shared_host_access_test.go`）：真实本地 Streamable-HTTP MCP 夹具发布 tools/prompt/resource，经允许的控制器连接并启动 phase B 后，验证允许控制器可读取 prompt 与 resource；共享同一 Host 的“被预设/上限排除”和“准入允许但本会话未启用”控制器均看不到 prompt、不能通过 `ResolveRefs` 或 `readResource` 读取资源且服务端收到 0 次额外请求。
+- 验证：`go test ./internal/control -run TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission -count=1 -v` 通过；`go test ./internal/control -count=1` 通过（189.438s），`go test ./internal/boot ./engine -count=1` 通过（129.672s / 17.846s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。
