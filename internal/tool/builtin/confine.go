@@ -216,7 +216,7 @@ func confineReadWithPolicy(forbidRoots []string, target string, policy *secrets.
 	if err != nil {
 		return false // can't resolve -> let the caller's normal error path handle it
 	}
-	if protect && sensitiveReadPath(abs) {
+	if protect && sensitiveReadPathWithPolicy(abs, policy) {
 		return true
 	}
 	for _, r := range forbidRoots {
@@ -235,7 +235,9 @@ func ReadPathForbidden(forbidRoots []string, target string) bool {
 	return confineRead(realRoots(forbidRoots), target)
 }
 
-func sensitiveReadPath(abs string) bool {
+func sensitiveReadPath(abs string) bool { return sensitiveReadPathWithPolicy(abs, nil) }
+
+func sensitiveReadPathWithPolicy(abs string, policy *secrets.Policy) bool {
 	clean := filepath.Clean(abs)
 	name := strings.ToLower(filepath.Base(clean))
 	switch name {
@@ -247,11 +249,31 @@ func sensitiveReadPath(abs string) bool {
 			return true
 		}
 	}
-	home, err := os.UserHomeDir()
-	if err == nil && home != "" {
+	home, injected := "", false
+	if policy != nil {
+		home, injected = strings.TrimSpace(policy.UserHomeDir), policy.HostHomeInjected
+	}
+	if home != "" {
 		if withinFold(filepath.Join(home, ".ssh"), clean) {
 			return true
 		}
+		if resolved, err := realPath(home); err == nil && resolved != home {
+			return withinFold(filepath.Join(resolved, ".ssh"), clean)
+		}
+		return false
+	}
+	if injected {
+		// An instance that injected no home must not probe the process
+		// environment; deny any .ssh path segment as the fail-closed stance.
+		for _, segment := range strings.Split(filepath.ToSlash(clean), "/") {
+			if strings.EqualFold(segment, ".ssh") {
+				return true
+			}
+		}
+		return false
+	}
+	if resolved, err := os.UserHomeDir(); err == nil && resolved != "" {
+		return withinFold(filepath.Join(resolved, ".ssh"), clean)
 	}
 	return false
 }

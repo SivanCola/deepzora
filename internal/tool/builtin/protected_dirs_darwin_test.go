@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func TestProtectedDirsArePruned(t *testing.T) {
@@ -47,5 +49,31 @@ func TestProtectedRootItselfIsNotPruned(t *testing.T) {
 	music := filepath.Join(home, "Music")
 	if skipWalkDir(music, music, "Music") {
 		t.Error("explicitly targeting ~/Music as the walk root must not be pruned")
+	}
+}
+
+func TestProtectedDirsUseInjectedPolicyHome(t *testing.T) {
+	home := t.TempDir()
+	policy := &secrets.Policy{HostHomeInjected: true, UserHomeDir: home}
+	for _, name := range []string{"Music", "Pictures", "Movies", "Library"} {
+		abs := filepath.Join(home, name)
+		if !isProtectedDirFor(abs, policy) {
+			t.Errorf("isProtectedDirFor(%q, policy) = false, want true", abs)
+		}
+		if !skipWalkDirFor(home, abs, name, policy) {
+			t.Errorf("skipWalkDirFor did not prune injected protected %q", abs)
+		}
+	}
+	project := filepath.Join(home, "code", "Music")
+	if isProtectedDirFor(project, policy) {
+		t.Error("project Music outside the injected home root must stay searchable")
+	}
+	empty := &secrets.Policy{HostHomeInjected: true}
+	if isProtectedDirFor(filepath.Join(home, "Library"), empty) {
+		t.Error("injected empty home must not read the process home or prune protected dirs")
+	}
+	legacy := &secrets.Policy{}
+	if isProtectedDirFor(filepath.Join(home, "Library"), legacy) {
+		t.Error("legacy policy must use the process home map, not an arbitrary injected home")
 	}
 }

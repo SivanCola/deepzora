@@ -24,6 +24,13 @@ type Policy struct {
 	// CredentialPath is this instance's credential file path. Instance-scoped
 	// callers use it instead of resolving the process-wide user credential path.
 	CredentialPath string
+	// UserHomeDir is the host user's home directory injected for this instance's
+	// safety denylists (sensitive credential paths, macOS protected dirs).
+	UserHomeDir string
+	// HostHomeInjected distinguishes an instance-injected home (possibly empty,
+	// which fails closed instead of reading the process environment) from legacy
+	// policies that still resolve os.UserHomeDir.
+	HostHomeInjected bool
 }
 
 // NewPolicy builds an instance policy from one engine's resolved configuration.

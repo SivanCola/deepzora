@@ -326,6 +326,8 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
 	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNamesAt(opts.credentialsPath())...)
 	secretPolicy.CredentialPath = opts.credentialsPath()
+	secretPolicy.UserHomeDir = opts.userHomeDir()
+	secretPolicy.HostHomeInjected = true
 	if botChannels != "" {
 		secretPolicy.AddHostSecretPaths(botChannels)
 	}

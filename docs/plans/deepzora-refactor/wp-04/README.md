@@ -740,9 +740,17 @@
 - 剩余读取均为以下类别，不属于新增实例状态泄漏：legacy 兼容包装或 CLI/桌面宿主入口（如 `config/paths.go`、`config.ResolveCredentialForRoot`、`config.CanonicalSkillPath`、非 `At` 的 plugin cache/stats 包装、`stats.NewRecorder`、`boot.AgentPresetDirs`、`control` 的 `paths == nil` 分支）；`secrets.Policy.ProcessEnv()` 以宿主进程环境为基线后按实例策略过滤（实例凭据键不互串）；扩展 sidecar `runtimeEnv` 文档化的 full-trust `os.Environ()` 例外；宿主级安全 denylist（`confine.sensitiveReadPath`/`protected_dirs_darwin`/seatbelt 宿主缓存目录）；仅 CLI/桌面调用的宿主 UI 或插件中心环境读取（`i18n.DetectLanguage`、`plugincatalog.location`、telemetry）。
 - 仍未解决：进程级 `secrets.Masker()` 注册表仍为全局共享；上述 legacy 兼容入口在宿主模式保留旧行为；Windows/Linux 运行与非宿主平台验收未完成。
 
+## 宿主安全 denylist 实例 home 注入（2026-12-20）
+
+- `secrets.Policy` 新增 `UserHomeDir` 与 `HostHomeInjected`：`boot.Build` 以 `opts.userHomeDir()` 写入并标记注入，实例（`Paths != nil`）未注入 home 时为空而不是读取进程环境；legacy CLI/桌面策略（未标记注入）保留 `os.UserHomeDir` 回退。
+- `internal/tool/builtin/confine.go` 的敏感路径检查改为 `sensitiveReadPathWithPolicy`：注入 home 非空时按该 home 的 `.ssh` 判断（并解析符号链接 home 的物理路径）；注入 home 为空时失败关闭，拒绝任何 `.ssh` 路径段，不再探测进程环境；legacy nil/未注入策略保持原行为。`confineReadWithPolicy` 在 `ProtectSensitiveFiles` 下使用策略化检查。
+- `protected_dirs_darwin.go` 改为按 home 构造受保护目录表并新增 `isProtectedDirFor(abs, policy)`：注入 home 时按实例 home 的 Music/Pictures/Movies/Library 剪枝，注入空 home 不剪枝且不读进程 home；legacy 保留原映射。`glob` 与 `gitignore` walk 传入实例 `secretPolicy`，`workspace.skipWalkDir` 保留 legacy 包装并新增 `skipWalkDirFor`。
+- 验证：新增 `TestSensitiveReadPathsUseInjectedPolicyHome`（实例 home `.ssh` 拒绝、项目 `.ssh` 允许、注入空 home 失败关闭）与 `TestProtectedDirsUseInjectedPolicyHome`（实例 home 四个受保护目录剪枝、项目 Music 不误剪、空 home 不读进程 home、legacy 策略不采用任意注入 home）；`go build ./...`、`go test ./internal/secrets ./internal/tool/builtin -count=1`（12.746s / 11.233s）与 `go test ./engine -count=1`（9.527s）通过。
+- 剩余：seatbelt 宿主缓存目录（`hostWriteDirs`/`HostWritableDirs`）仍按宿主进程 home 计算且 `hostWritePins` 为进程级；宿主未注入 home 时实例的 macOS 受保护目录不剪枝（失败关闭为不读进程环境）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 仍为跨实例共享，尚未改为实例策略；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
-2. 宿主级安全 denylist（`confine.sensitiveReadPath`、`protected_dirs_darwin`、seatbelt 宿主缓存目录）仍按宿主 OS 用户 home 计算，未注入实例环境。
+2. seatbelt 宿主缓存目录（`hostWriteDirs`/`HostWritableDirs`）仍按宿主 OS 用户 home 计算且 host write pins 为进程级；builtin 的 `confine.sensitiveReadPath` 与 `protected_dirs_darwin` 已注入实例 home（见上）。
 3. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
 4. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。

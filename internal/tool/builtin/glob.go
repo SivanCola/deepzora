@@ -165,7 +165,7 @@ func (g globTool) globRecursive(ctx context.Context, pattern, displayPattern str
 			return nil // skip unreadable entries
 		}
 		if d.IsDir() {
-			if skipWalkDir(root, path, d.Name()) || skipForbidDir(path, g.forbidRoots, g.secretPolicy) {
+			if skipWalkDirFor(root, path, d.Name(), g.secretPolicy) || skipForbidDir(path, g.forbidRoots, g.secretPolicy) {
 				return filepath.SkipDir
 			}
 			return nil

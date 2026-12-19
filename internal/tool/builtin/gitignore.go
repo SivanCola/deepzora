@@ -100,7 +100,7 @@ func (ig *walkIgnorer) skip(path, name string, isDir bool) bool {
 	if isHiddenName(name) {
 		return true
 	}
-	if isDir && (vendorDirs[name] || isProtectedDir(abs)) {
+	if isDir && (vendorDirs[name] || isProtectedDirFor(abs, ig.secretPolicy)) {
 		return true
 	}
 	if isDir && skipForbidDir(abs, ig.forbidRoots, ig.secretPolicy) {
