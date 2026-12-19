@@ -195,6 +195,11 @@
 - 新增 `TestInstanceControllerReadsBootConfigSnapshot`：磁盘配置与启动快照放置不同 provider（与 MCP 服务器），断言斜杠模型列表与 MCP 名称查询只使用启动快照。
 - 验证：`go test ./internal/control ./internal/boot ./engine -count=1` 通过（251.499s / 209.568s / 21.997s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例技能发现不读取进程 DEEPZORA_HOME（2026-12-19）
+
+- `internal/skill/skill.go` 的 OS home 约定目录条件改为先判断 `skipHomeConventions` 再调用 `config.IsolatedHomeDir()`，嵌入实例（`SkipUserHomeConventions=true`）不再读取进程 `DEEPZORA_HOME` 环境变量；旧 CLI/桌面路径行为不变。
+- 验证：`go test ./internal/skill -count=1`（2.104s）与 `go test ./engine -count=1`（11.456s）通过。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -512,7 +512,7 @@ func (s *Store) roots() []discoveryRoot {
 	if s.deepzoraHomeDir != "" {
 		dirs = append(dirs, de{filepath.Join(s.deepzoraHomeDir, SkillsDirname), ScopeGlobal, false})
 	}
-	if config.IsolatedHomeDir() == "" && !s.skipHomeConventions {
+	if !s.skipHomeConventions && config.IsolatedHomeDir() == "" {
 		for _, c := range config.ConventionDirs {
 			dir := filepath.Join(s.homeDir, c, SkillsDirname)
 			if s.deepzoraHomeDir != "" && config.CanonicalSkillPath(filepath.Dir(dir)) == config.CanonicalSkillPath(s.deepzoraHomeDir) {

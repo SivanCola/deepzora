@@ -359,6 +359,18 @@ go test ./internal/control ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 21.997s
 ```
 
+## 后续修复：实例技能发现不读取进程 DEEPZORA_HOME
+
+`internal/skill/skill.go` 原条件 `config.IsolatedHomeDir() == "" && !s.skipHomeConventions` 在短路前先调用 `IsolatedHomeDir()` 读取进程环境变量，实例模式虽忽略结果仍发生环境读取。现改为 `!s.skipHomeConventions && config.IsolatedHomeDir() == ""`，实例模式完全不读取该变量。
+
+```sh
+go test ./internal/skill -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 2.104s
+
+go test ./engine -count=1
+# ok github.com/SivanCola/deepzora/engine 11.456s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
