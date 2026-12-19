@@ -1,6 +1,6 @@
 {
   "scenario": "WP-03-cross-compile",
-  "commit": "4d76c66b5dea17510a99a55715f3475203eaf6df",
+  "commit": "7f9d6aad97e24f0fcb14f865f097a230ba508c73",
   "goVersion": "go1.26.5",
   "platforms": [
     "darwin/amd64",
@@ -26,8 +26,8 @@
       "binary": "deepzora",
       "package": "./cmd/deepzora",
       "exitCode": 0,
-      "bytes": 98666272,
-      "sha256": "953afb417c9bdf8a64ed754e3d58f5c89c07e36611ddd0b385f6c2f8d17216e3",
+      "bytes": 98784176,
+      "sha256": "269b810aa4fb6f0ad18817cb9903014a1e88629054c350e5c72d828086b7e2b9",
       "stderr": "",
       "ok": true
     },
@@ -37,8 +37,8 @@
       "binary": "deepzora-engine",
       "package": "./cmd/deepzora-engine",
       "exitCode": 0,
-      "bytes": 47263856,
-      "sha256": "c5471546c60803baee00f763defb3df740f395bab67f1e43a3e38a629326d259",
+      "bytes": 47373600,
+      "sha256": "1ed427a3fb643ebd93a3f4f0e7d595848627eeac73f50f0623294411166efe68",
       "stderr": "",
       "ok": true
     },
@@ -49,7 +49,7 @@
       "package": "./cmd/deepzora-migrate",
       "exitCode": 0,
       "bytes": 3880112,
-      "sha256": "2472ff1a6567a48580e1c7e8f19fe2b22c8756dd87f05279b5b7fea1d83652fa",
+      "sha256": "4f70337e44521a253b20d58f78657dcaf20af4698d37e33b28a59b92e1668618",
       "stderr": "",
       "ok": true
     },
@@ -60,7 +60,7 @@
       "package": "./cmd/deepzora-launcher",
       "exitCode": 0,
       "bytes": 4194416,
-      "sha256": "1dc049a9b15012f5a73ad1d440b2342d8b36b059b843bee56566c6fd0cda54c1",
+      "sha256": "794068403c544e09f4a018429e3bcebf7dccaadd584775c05f5486faa74447e2",
       "stderr": "",
       "ok": true
     },
@@ -71,7 +71,7 @@
       "package": "./cmd/deepzora-plugin-example",
       "exitCode": 0,
       "bytes": 3278176,
-      "sha256": "ff454a0ee0dafbc0ced13d4f07a367fe32e22b6fa9c5aee0dfa1feca9213dd06",
+      "sha256": "04ac1b2342380a207014c04a5e745494e1c32575ca42a26d8d24a54a8a4c786c",
       "stderr": "",
       "ok": true
     },
@@ -81,8 +81,8 @@
       "binary": "desktop",
       "package": "./desktop/cmd/desktop",
       "exitCode": 0,
-      "bytes": 70320464,
-      "sha256": "a55557bd5b0436ac132b7e824fa546de78b0708d001e32c016e8ec166b08c924",
+      "bytes": 70434336,
+      "sha256": "699db05e188a870137168530356e7c63baafd2c648e8a588e3209f4b6a45e3b7",
       "stderr": "",
       "ok": true
     },
@@ -92,8 +92,8 @@
       "binary": "deepzora",
       "package": "./cmd/deepzora",
       "exitCode": 0,
-      "bytes": 93746210,
-      "sha256": "403eeb932d2234f6fb3714fc64442ee9e7c0cc4a8ffe2b0c2df399f37ca933d5",
+      "bytes": 93852674,
+      "sha256": "30be451160e96ec010562bfb086b6b52c8f372eb92a8a612048db4e7e71e6258",
       "stderr": "",
       "ok": true
     },
@@ -103,8 +103,8 @@
       "binary": "deepzora-engine",
       "package": "./cmd/deepzora-engine",
       "exitCode": 0,
-      "bytes": 44536546,
-      "sha256": "71fef302ee044765859513f16ad24ac870743cee1282fc964700c0f759c89bd3",
+      "bytes": 44659538,
+      "sha256": "4c1102c5fd383c38d4788d6fc09d4e7de9588a77dd748b6f1e09277d4194d621",
       "stderr": "",
       "ok": true
     },
@@ -115,7 +115,7 @@
       "package": "./cmd/deepzora-migrate",
       "exitCode": 0,
       "bytes": 3685426,
-      "sha256": "055719d96b1fba6e130d38e78708c72a7fe58fc038361051c1afbd193ecc5382",
+      "sha256": "33b78492ec6cab1d3473d9456a7eb28afbcb55b66584b860d17e0aee1c785451",
       "stderr": "",
       "ok": true
     },
@@ -126,7 +126,7 @@
       "package": "./cmd/deepzora-launcher",
       "exitCode": 0,
       "bytes": 3997938,
-      "sha256": "54e09e840591e6f2cef8c1f18ca00dce62a636447e2d301910d444bb55405042",
+      "sha256": "1305b75c2eea48c1e25ddaa374de5dfa5415c2663d8bfc549d473286cc1afe65",
       "stderr": "",
       "ok": true
     },
@@ -137,7 +137,7 @@
       "package": "./cmd/deepzora-plugin-example",
       "exitCode": 0,
       "bytes": 3144930,
-      "sha256": "b52431dd99fe2a88c29933b960256a408c8b425056395d976df149f5780abaf5",
+      "sha256": "9caa90ff0368a515afbd5d02094576a1e5b90aae65bd50a93e0d1285f10b3905",
       "stderr": "",
       "ok": true
     },
@@ -147,8 +147,8 @@
       "binary": "desktop",
       "package": "./desktop/cmd/desktop",
       "exitCode": 0,
-      "bytes": 65897298,
-      "sha256": "fdd792c3dccd8f2a4f235a1293c5fc9e070b78ef039ad552412cbbc07483f8db",
+      "bytes": 66003810,
+      "sha256": "6b0dab746cb286467a5933ea001905a6c0ad94aa82be7fc6347a659fe3d9cc97",
       "stderr": "",
       "ok": true
     },
@@ -158,8 +158,8 @@
       "binary": "deepzora",
       "package": "./cmd/deepzora",
       "exitCode": 0,
-      "bytes": 97100780,
-      "sha256": "3917bb9e89cd3e31175ae131a1bfe20366e1fe1dc3d0c5a530a1a7844bf7ba6b",
+      "bytes": 97217629,
+      "sha256": "3a939f64df612695894e898b4bf3e1afc4ced5291e4471a24b485c71f85e3288",
       "stderr": "",
       "ok": true
     },
@@ -169,8 +169,8 @@
       "binary": "deepzora-engine",
       "package": "./cmd/deepzora-engine",
       "exitCode": 0,
-      "bytes": 46475973,
-      "sha256": "67253625ab141aa12558b52c9376a92eaa2458cc803f653dccacb22757e1ac2e",
+      "bytes": 46581082,
+      "sha256": "e9d27ff37145bd8e953b23a79829a3ed8441398bd5497ee5ecbcb37699e8edb4",
       "stderr": "",
       "ok": true
     },
@@ -181,7 +181,7 @@
       "package": "./cmd/deepzora-migrate",
       "exitCode": 0,
       "bytes": 3963305,
-      "sha256": "df4cd7ea756758743cc725e01b847b18ec265bb775f0c97b87d7859aaee09cdd",
+      "sha256": "9b4191e40c52cceb47b1e75f7f4e0b959f848e18b8c69743430332d91e54e06a",
       "stderr": "",
       "ok": true
     },
@@ -192,7 +192,7 @@
       "package": "./cmd/deepzora-launcher",
       "exitCode": 0,
       "bytes": 4300762,
-      "sha256": "c4be129259b795834e71a84ee16df879496d8a1419e81ab5f58050fab5de693b",
+      "sha256": "ea9b846a2ac754e9105bd016271f749b5a0f159fbec5cd24869d9feac69d6835",
       "stderr": "",
       "ok": true
     },
@@ -203,7 +203,7 @@
       "package": "./cmd/deepzora-plugin-example",
       "exitCode": 0,
       "bytes": 3090078,
-      "sha256": "ae04181aeca7b44c578690ade6db2d96597e9d8ef62ae07c35b05bcaf00834d6",
+      "sha256": "3b98466c408394f9d3ce73ea90eba922f1d67836629d3c414ff790526ff0b6c0",
       "stderr": "",
       "ok": true
     },
@@ -213,8 +213,8 @@
       "binary": "desktop",
       "package": "./desktop/cmd/desktop",
       "exitCode": 0,
-      "bytes": 68921712,
-      "sha256": "d12942490c89545cd8389a94a07ad5f124487dd17c5b810ef1c04ddc7941d111",
+      "bytes": 69031473,
+      "sha256": "f14b09e0b39cb12da9a494ac686f610c9b6c4c769afddaa669a9dd72f5694a03",
       "stderr": "",
       "ok": true
     },
@@ -224,8 +224,8 @@
       "binary": "deepzora",
       "package": "./cmd/deepzora",
       "exitCode": 0,
-      "bytes": 91311951,
-      "sha256": "29d6acbd2c20d50f7ca2037970568ad6c11d2d2268f8817006ca5312743de619",
+      "bytes": 91406952,
+      "sha256": "0b5dc2b0c2b3e3436cc5f8800e1c069c2c7f55b1a95ae8339ae154c8ee5b3dfa",
       "stderr": "",
       "ok": true
     },
@@ -235,8 +235,8 @@
       "binary": "deepzora-engine",
       "package": "./cmd/deepzora-engine",
       "exitCode": 0,
-      "bytes": 43434397,
-      "sha256": "71eca8f2ae40b8525e6b5cbf7648d3f8f64cbaf2d41735dcd29e1eed8f07d7bb",
+      "bytes": 43463114,
+      "sha256": "73caa07902baed69277e18142f5504be3717369ec8fb3c9c160e515b1165eb5c",
       "stderr": "",
       "ok": true
     },
@@ -247,7 +247,7 @@
       "package": "./cmd/deepzora-migrate",
       "exitCode": 0,
       "bytes": 3762327,
-      "sha256": "56defe668b85085181314de4f200bef0c651ee60a9f489863ba6d442f4b2860e",
+      "sha256": "e16651dc2992311e7ac044b142394b2a06dfc22b7b053bab3a89cdb00259c1d5",
       "stderr": "",
       "ok": true
     },
@@ -258,7 +258,7 @@
       "package": "./cmd/deepzora-launcher",
       "exitCode": 0,
       "bytes": 4172018,
-      "sha256": "3553813218887f06dd503a4a521eb178530f14d0d3b2d1b7605506528188e12a",
+      "sha256": "48992fa97144710161fd025774dd912f8be1bdf7a1d9050e739af4fedb296c93",
       "stderr": "",
       "ok": true
     },
@@ -269,7 +269,7 @@
       "package": "./cmd/deepzora-plugin-example",
       "exitCode": 0,
       "bytes": 2983134,
-      "sha256": "3fb08e2db222cb1e911489afe04b444c697f829683a8e85761d0d584e88dbe7b",
+      "sha256": "204dab65c9038cfe22b98758657ea81081a7face5030e0aaa73343b9bdbb05ab",
       "stderr": "",
       "ok": true
     },
@@ -279,8 +279,8 @@
       "binary": "desktop",
       "package": "./desktop/cmd/desktop",
       "exitCode": 0,
-      "bytes": 63945633,
-      "sha256": "86effe64dc92f3762b9f4a35241ded2ab3f0316c707ce29518fc8c2f275fc0d9",
+      "bytes": 63976650,
+      "sha256": "c4354fc1ead5e9e2fe8b237e6969b5912bff9695b7becdb1548f21749c0b481b",
       "stderr": "",
       "ok": true
     },
@@ -290,8 +290,8 @@
       "binary": "deepzora",
       "package": "./cmd/deepzora",
       "exitCode": 0,
-      "bytes": 98551296,
-      "sha256": "ccc833e1e51992e3f76ff04cdcf15a9ebcf27a6e45a5d6d3368c4fcbd334d16e",
+      "bytes": 98662912,
+      "sha256": "219446faf378e7ff6fa0a9508ba65caed05c80fe4ef28f2aba6e9e7570a90754",
       "stderr": "",
       "ok": true
     },
@@ -301,8 +301,8 @@
       "binary": "deepzora-engine",
       "package": "./cmd/deepzora-engine",
       "exitCode": 0,
-      "bytes": 46939648,
-      "sha256": "b782c28c0fbad4fa4d5a23b94189fabcd7b0690f570fef1d1f85bec8c832f9d9",
+      "bytes": 47044608,
+      "sha256": "9225b256b58433982670b8713162000134cf2a5e35a03c173294840bf4c9a478",
       "stderr": "",
       "ok": true
     },
@@ -313,7 +313,7 @@
       "package": "./cmd/deepzora-migrate",
       "exitCode": 0,
       "bytes": 4301312,
-      "sha256": "b7806589bb65cc9359995e7d2b6f85aec58b566ff7cfd897735efec740e4b0d2",
+      "sha256": "1e8d96ff8951ca1a8b729f12694477e0923d78124f6aebd3a41970ecb790dab7",
       "stderr": "",
       "ok": true
     },
@@ -324,7 +324,7 @@
       "package": "./cmd/deepzora-launcher",
       "exitCode": 0,
       "bytes": 13342720,
-      "sha256": "d4155b78f3cdfcce0281a9c2b7df91957ca54830882686adec0fb0fcc1dfe95f",
+      "sha256": "6597403df2afcf3cba0bd3c20f053a0bd0cb16401a38dd815c627feaaa7eb713",
       "stderr": "",
       "ok": true
     },
@@ -335,7 +335,7 @@
       "package": "./cmd/deepzora-plugin-example",
       "exitCode": 0,
       "bytes": 3173888,
-      "sha256": "739361fe7fc4607105cae2ded4bd929ffc6041e89f4a8681ea2e6d0f3cf8e054",
+      "sha256": "b53b94df8ae6e6b1a7733985d7b7347864d44db598cf9e58d699c17629fb6eb7",
       "stderr": "",
       "ok": true
     },
@@ -345,8 +345,8 @@
       "binary": "desktop",
       "package": "./desktop/cmd/desktop",
       "exitCode": 0,
-      "bytes": 70360064,
-      "sha256": "c87d0ccae50386aee1586cedfcaa649ffa5515a71f797501b8845a929930f9de",
+      "bytes": 70473728,
+      "sha256": "8dfb37025a866b385a3ec3135c4116b0ff88f52eb67a3c95278dbae5d5d6c673",
       "stderr": "",
       "ok": true
     },
@@ -356,8 +356,8 @@
       "binary": "deepzora",
       "package": "./cmd/deepzora",
       "exitCode": 0,
-      "bytes": 92100096,
-      "sha256": "295cca7e146e4be46dfa29d0184709d39a466c3d9e786ac91cb0ec6c443fc924",
+      "bytes": 92196864,
+      "sha256": "05e153c80089a6cdde4297dbb8106eeb5fd990294d45f74b00bb8d0bc2c4a8b7",
       "stderr": "",
       "ok": true
     },
@@ -367,8 +367,8 @@
       "binary": "deepzora-engine",
       "package": "./cmd/deepzora-engine",
       "exitCode": 0,
-      "bytes": 43402240,
-      "sha256": "f86b19960a53b469ba89d2c78dbcd77e5fdbb2ea7402ecff8c5f07c3c10928fa",
+      "bytes": 43494400,
+      "sha256": "d12690cb9759f36a271242407dc86d94674e5e2704f4c97b4d185e0308a2b5cf",
       "stderr": "",
       "ok": true
     },
@@ -379,7 +379,7 @@
       "package": "./cmd/deepzora-migrate",
       "exitCode": 0,
       "bytes": 4012544,
-      "sha256": "040f01e96aa5566272915c830b9f35b5bf2037bb80f1e971436a76dd6c2dbb30",
+      "sha256": "61c9aff538399ffd886dbb2a1e2ed6025d023e43c9230517d6e110d6b30aca49",
       "stderr": "",
       "ok": true
     },
@@ -390,7 +390,7 @@
       "package": "./cmd/deepzora-launcher",
       "exitCode": 0,
       "bytes": 12379136,
-      "sha256": "db5874ba768684d0759cfe2fb773a475935fa850198c6102804e60eccc4ade88",
+      "sha256": "1b3f0f5810980f43b27cfe357a2b689ded94f8690a06b2661f563a3b952d8cb1",
       "stderr": "",
       "ok": true
     },
@@ -401,7 +401,7 @@
       "package": "./cmd/deepzora-plugin-example",
       "exitCode": 0,
       "bytes": 2970624,
-      "sha256": "e3b417d9969259c7cf44387f8619672169f35c8bca37812861c5b1d32c4369bd",
+      "sha256": "a21aa123c9671afd4538299a899675267aca15c3b0cbc589de0251c8ba85d71b",
       "stderr": "",
       "ok": true
     },
@@ -411,8 +411,8 @@
       "binary": "desktop",
       "package": "./desktop/cmd/desktop",
       "exitCode": 0,
-      "bytes": 64701440,
-      "sha256": "f05429cdbe718901ad29f0ca74920ff516a3c900c6e60d28a88a3c2f0183c764",
+      "bytes": 64798208,
+      "sha256": "7bae962659df6e927d851d5bcd01b4fb5e964347d422ff7e513ae712caec8a1a",
       "stderr": "",
       "ok": true
     }
