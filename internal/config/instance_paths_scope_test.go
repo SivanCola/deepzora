@@ -11,3 +11,15 @@ func TestPartialInstancePathsMissingWarnStateDirFailsClosed(t *testing.T) {
 		t.Fatal("complete InstancePaths warn state dir unexpectedly empty")
 	}
 }
+
+func TestNewInstancePathsBlankRootFailsClosed(t *testing.T) {
+	for _, root := range []string{"", "   "} {
+		paths := NewInstancePaths(root)
+		if paths == nil {
+			t.Fatal("NewInstancePaths returned nil")
+		}
+		if paths.Root != "" || paths.HomeDir != "" || paths.ConfigPath != "" || paths.CredentialsPath != "" || paths.SessionDir != "" || paths.CacheDir != "" {
+			t.Fatalf("blank NewInstancePaths(%q) = %#v, want fail-closed empty paths", root, paths)
+		}
+	}
+}

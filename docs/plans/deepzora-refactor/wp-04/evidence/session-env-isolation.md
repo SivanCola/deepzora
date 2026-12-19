@@ -1209,6 +1209,20 @@ go test ./internal/config ./internal/boot ./internal/control ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 24.484s
 ```
 
+## 后续修复：空白实例根路径失败关闭
+
+`NewInstancePaths("")` 此前经 `filepath.Clean` 得到 `.`，会把 Root/HomeDir/StateDir/MemoryDir 等解析为相对宿主当前目录的路径。现空或纯空白 root 返回空 `InstancePaths{}`，下游按缺失字段失败关闭；`TestNewInstancePathsBlankRootFailsClosed` 覆盖空与空白输入。
+
+```sh
+go test ./internal/config -run 'TestPartialInstancePathsMissingWarnStateDirFailsClosed|TestNewInstancePathsBlankRootFailsClosed' -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.571s
+go test ./internal/config ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/config 19.273s
+# ok github.com/SivanCola/deepzora/internal/boot 206.754s
+# ok github.com/SivanCola/deepzora/engine 23.623s
+# ok github.com/SivanCola/deepzora/internal/control 250.237s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

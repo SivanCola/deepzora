@@ -550,6 +550,12 @@
 - 扩展 `TestCommandRootsForInstanceIsolateGlobalHome`：`&InstancePaths{}` 返回根中无全局路径、无插件命令，仅含工作区 `.deepzora/commands`。
 - 验证：`go test ./internal/config -run 'TestCommandRootsForInstanceIsolateGlobalHome|TestCommandDirsWithoutPluginState' -count=1` 通过（0.422s）；`go test ./internal/config ./internal/boot ./internal/control ./engine -count=1` 通过（19.327s / 209.021s / 251.647s / 24.484s）。
 
+## 已完成：空白实例根路径失败关闭（2026-12-19）
+
+- `NewInstancePaths` 对空或纯空白 root 返回空 `InstancePaths{}`，不再经 `filepath.Clean("")` 得到 `.` 并在宿主当前目录下生成相对配置/会话/凭据路径。
+- 新增 `TestNewInstancePathsBlankRootFailsClosed`。
+- 验证：`go test ./internal/config -run 'TestPartialInstancePathsMissingWarnStateDirFailsClosed|TestNewInstancePathsBlankRootFailsClosed' -count=1` 通过（0.571s）；`go test ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（19.273s / 206.754s / 23.623s / 250.237s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

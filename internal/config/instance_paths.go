@@ -25,6 +25,12 @@ type InstancePaths struct {
 // root shares sessions and config exactly like sharing DEEPZORA_HOME, while
 // distinct roots never share files, credentials, caches or sessions.
 func NewInstancePaths(root string) *InstancePaths {
+	root = strings.TrimSpace(root)
+	if root == "" {
+		// A blank root must fail closed instead of resolving relative paths in
+		// the host working directory.
+		return &InstancePaths{}
+	}
 	root = filepath.Clean(root)
 	return &InstancePaths{
 		Root:            root,
