@@ -755,7 +755,7 @@
 
 - 新增 `config.NewProjectProgramWithRoots` 与 `(*Config).ProgramWritableRoots(ws)`：按实例配置的可写根（workspace、临时目录、注入 home 缓存、sandbox `allow_write`）计算项目程序摘要，legacy `NewProjectProgram` 包装保持原行为。
 - `hook.LoadOptions` 新增 `WritableRoots`；`PendingProjectHooks`、`ApproveProjectHooks`、`ApproveProjectHooksAs`、`ProjectHooksProgramWithWritableRoots` 与内部加载/批准路径统一传递 roots，`ProjectHooksProgram` 保留 legacy 包装。项目钩子引用的实例缓存/allow_write 脚本文件现在进入待审批摘要，文件变化会使批准失效。
-- `boot.Build` 的项目钩子加载与 `newBootHookRunner` 待审批提示传入 `cfg.ProgramWritableRoots(root)`；CLI `trust` 与 `hook list/status` 注入同一 roots；桌面 `HooksSettings`/`SaveHooksSettingsForRoot`/`TrustProjectHooksForRoot` 与 `trySubagentHookRunner` 使用配置 roots，避免批准摘要与 Boot 实际计算不一致。
+- `boot.Build` 的项目钩子加载与 `newBootHookRunner` 待审批提示传入 `cfg.ProgramWritableRoots(root)`；CLI `trust` 与 `hook list/status`、`capdiag` 钩子检查注入同一 roots；桌面 `HooksSettings`/`SaveHooksSettingsForRoot`/`TrustProjectHooksForRoot` 与 `trySubagentHookRunner` 使用配置 roots，避免批准摘要与 Boot 实际计算不一致。
 - 测试：新增 `TestProjectHooksProgramUsesInjectedWritableRoots`（legacy roots 跳过注入缓存脚本、注入 roots 纳入摘要、批准后可加载、legacy roots 不认可、修改脚本后拒绝）与真实 Boot 集成 `TestBootHookProgramUsesInstanceWritableRoots`（用户配置 `[sandbox] allow_write` 指向 fake 缓存，批准后 Boot 不报待审批，脚本修改后 Boot 重新发出待审批提示）。
 - 验证：`go test ./internal/hook -count=1`、`go test ./internal/boot -run TestBootHookProgramUsesInstanceWritableRoots -count=1`、`go test ./desktop -run 'TestHooks|TestTrustProjectHooks|TestHook|TestTrySubagent' -count=1`、`go test ./internal/cli -run 'TestTrust|TestPendingProjectPrograms' -count=1`、`go test ./internal/config -run 'TestProjectProgram|TestSetExpansionLookup|TestWritableRoots' -count=1` 通过。
 

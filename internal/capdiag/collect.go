@@ -301,11 +301,15 @@ func collectCommands(root, instanceHome string, disp func(string) string) (Asset
 
 func collectHooks(root, home, deepzoraHome string, cfg *config.Config, disp func(string) string) (HookReport, []Issue) {
 	var issues []Issue
-	insp := hook.Inspect(hook.LoadOptions{
+	loadOptions := hook.LoadOptions{
 		ProjectRoot:     root,
 		HomeDir:         home,
 		DeepzoraHomeDir: deepzoraHome,
-	})
+	}
+	if cfg != nil {
+		loadOptions.WritableRoots = cfg.ProgramWritableRoots(root)
+	}
+	insp := hook.Inspect(loadOptions)
 	runtimeOptions := hook.RuntimeOptions{}
 	if cfg != nil {
 		runtimeOptions = hook.RuntimeOptionsForShell(cfg.Tools.Shell.Prefer, cfg.Tools.Shell.Path)
