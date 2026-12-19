@@ -309,3 +309,7 @@ func forbidReadDirs(roots []string) []string {
 // HostWritableDirs lists the host directories any jailed command may write
 // besides its write roots: temporary directories and toolchain caches.
 func HostWritableDirs() []string { return writeAllowDirsForSpec(Spec{}) }
+
+// HostWritableDirsForSpec lists the host cache/temp directories for a launch
+// spec, honoring an instance-injected HostHomeDir instead of the process home.
+func HostWritableDirsForSpec(spec Spec) []string { return writeAllowDirsForSpec(spec) }

@@ -451,3 +451,7 @@ func dirExists(path string) bool {
 // besides its write roots: toolchain caches, and TMPDIR when it is not /tmp.
 // A cache not created yet is listed too, since the next command binds it.
 func HostWritableDirs() []string { return hostWriteDirCandidates() }
+
+// HostWritableDirsForSpec lists the host cache/temp directories for a launch
+// spec, honoring an instance-injected HostHomeDir instead of the process home.
+func HostWritableDirsForSpec(spec Spec) []string { return hostWriteDirCandidatesForSpec(spec) }

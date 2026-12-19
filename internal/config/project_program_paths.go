@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/sandbox"
@@ -53,8 +54,36 @@ func inRoots(path string, roots []string) bool {
 
 func hostWritableDirs() []string { return sandbox.HostWritableDirs() }
 
+func (c *Config) hostWritableDirs() []string {
+	if c == nil || c.expansionLookup == nil {
+		return sandbox.HostWritableDirs()
+	}
+	return sandbox.HostWritableDirsForSpec(sandbox.Spec{
+		HostHomeInjected: true,
+		HostHomeDir:      hostHomeFromLookup(c.expansionLookup),
+	})
+}
+
+func hostHomeFromLookup(lookup func(string) string) string {
+	if lookup == nil {
+		return ""
+	}
+	if runtime.GOOS == "windows" {
+		if home := strings.TrimSpace(lookup("USERPROFILE")); home != "" {
+			return home
+		}
+		drive := strings.TrimSpace(lookup("HOMEDRIVE"))
+		path := strings.TrimSpace(lookup("HOMEPATH"))
+		if drive != "" || path != "" {
+			return drive + path
+		}
+		return strings.TrimSpace(lookup("HOME"))
+	}
+	return strings.TrimSpace(lookup("HOME"))
+}
+
 func (c *Config) writableRoots(ws string) []string {
-	roots := append([]string{ws, os.TempDir()}, hostWritableDirs()...)
+	roots := append([]string{ws, os.TempDir()}, c.hostWritableDirs()...)
 	for _, dir := range c.Sandbox.AllowWrite {
 		if dir = c.expandHostVars(dir); dir != "" {
 			roots = append(roots, dir)

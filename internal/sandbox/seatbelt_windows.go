@@ -27,3 +27,6 @@ func gitMetadataRoots(spec Spec) []string { return spec.WriteRoots }
 // HostWritableDirs is empty: Windows runs commands unjailed, so nothing here
 // narrows where a command may write.
 func HostWritableDirs() []string { return nil }
+
+// HostWritableDirsForSpec is empty on Windows: commands run unjailed.
+func HostWritableDirsForSpec(Spec) []string { return nil }

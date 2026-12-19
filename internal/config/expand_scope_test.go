@@ -1,6 +1,7 @@
 package config
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -71,5 +72,37 @@ func TestSetExpansionLookupScopesPluginAndSkillExpansion(t *testing.T) {
 	legacy.Network.Proxy.Password = "${WP04_EXPAND_TOKEN}"
 	if got := legacy.NetworkProxySpec().Password; got != "host-sentinel" {
 		t.Fatalf("legacy proxy password = %q, want process env token", got)
+	}
+}
+
+func TestWritableRootsUseInjectedHostHome(t *testing.T) {
+	hostHome := t.TempDir()
+	injectedHome := t.TempDir()
+	t.Setenv("HOME", hostHome)
+	t.Setenv("USERPROFILE", hostHome)
+	t.Setenv("HOMEDRIVE", "")
+	t.Setenv("HOMEPATH", "")
+	cfg := Default()
+	cfg.SetExpansionLookup(func(name string) string {
+		if name == "HOME" || name == "USERPROFILE" {
+			return injectedHome
+		}
+		return ""
+	})
+	writable := strings.Join(cfg.writableRoots("/workspace"), "\n")
+	if !strings.Contains(writable, injectedHome) {
+		t.Fatalf("writableRoots = %v, want injected home caches", writable)
+	}
+	if strings.Contains(writable, hostHome) {
+		t.Fatalf("writableRoots leaked host home %q: %v", hostHome, writable)
+	}
+	empty := Default()
+	empty.SetExpansionLookup(func(string) string { return "" })
+	emptyWritable := strings.Join(empty.writableRoots("/workspace"), "\n")
+	if strings.Contains(emptyWritable, hostHome) {
+		t.Fatalf("empty injected lookup leaked host home %q: %v", hostHome, emptyWritable)
+	}
+	if strings.Contains(emptyWritable, filepath.Join(hostHome, ".cache")) || strings.Contains(emptyWritable, filepath.Join(hostHome, "Library", "Caches")) {
+		t.Fatalf("empty injected lookup added host caches: %s", emptyWritable)
 	}
 }
