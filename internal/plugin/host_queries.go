@@ -54,13 +54,16 @@ func (h *Host) Failures() []Failure {
 // every failed server.
 func (h *Host) FailuresFor(allowed func(string) bool) []Failure {
 	h.mu.RLock()
-	defer h.mu.RUnlock()
-	out := make([]Failure, 0, len(h.failures))
-	for _, failure := range h.failures {
-		if allowed != nil && !allowed(failure.Name) {
-			continue
+	failures := append([]Failure(nil), h.failures...)
+	h.mu.RUnlock()
+	if allowed == nil {
+		return failures
+	}
+	out := make([]Failure, 0, len(failures))
+	for _, failure := range failures {
+		if allowed(failure.Name) {
+			out = append(out, failure)
 		}
-		out = append(out, failure)
 	}
 	return out
 }
@@ -76,20 +79,20 @@ func (h *Host) ConnectingServers() []string {
 // allowed. Nil keeps every connecting server.
 func (h *Host) ConnectingServersFor(allowed func(string) bool) []string {
 	h.spawningMu.Lock()
-	defer h.spawningMu.Unlock()
 	names := make(map[string]struct{}, len(h.spawning))
 	for key, attempt := range h.spawning {
 		name := key
 		if attempt != nil && strings.TrimSpace(attempt.server) != "" {
 			name = attempt.server
 		}
+		names[name] = struct{}{}
+	}
+	h.spawningMu.Unlock()
+	out := make([]string, 0, len(names))
+	for name := range names {
 		if allowed != nil && !allowed(name) {
 			continue
 		}
-		names[name] = struct{}{}
-	}
-	out := make([]string, 0, len(names))
-	for name := range names {
 		out = append(out, name)
 	}
 	sort.Strings(out)

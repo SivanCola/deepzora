@@ -178,6 +178,11 @@
 - 扩展 `TestApplyMCPRefusedByAdmissionBeforeSideEffects` 同时验证 `apply=false` 计划与 `apply=true` 均为 blocked、无 `ConnectMCP` 调用、无配置文件生成。
 - 验证：`go test ./internal/installsource -count=1` 通过（1.838s）；`go test ./internal/boot -run 'TestPluginSpecsCarryBaseEnv|TestPartialInstance' -count=1` 通过（0.653s）。
 
+## 已完成：Host 过滤谓词移出内部锁（2026-12-19）
+
+- `Host.FailuresFor`、`ConnectingServersFor` 与 `CapabilityViewsFor` 的 `snapshotClientsFor` 先在锁内复制快照，解锁后再执行控制器 `allowed` 谓词，避免与能力运行时锁产生锁顺序反转；nil 过滤保持原行为。
+- 验证：`go test ./internal/plugin -count=1` 通过（16.718s）；`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission' -count=1` 通过（0.585s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

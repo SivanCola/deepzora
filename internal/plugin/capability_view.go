@@ -147,13 +147,16 @@ func (h *Host) snapshotClients() []*Client {
 
 func (h *Host) snapshotClientsFor(allowed func(string) bool) []*Client {
 	h.mu.RLock()
-	defer h.mu.RUnlock()
-	out := make([]*Client, 0, len(h.clients))
-	for _, c := range h.clients {
-		if allowed != nil && !allowed(c.name) {
-			continue
+	clients := append([]*Client(nil), h.clients...)
+	h.mu.RUnlock()
+	if allowed == nil {
+		return clients
+	}
+	out := make([]*Client, 0, len(clients))
+	for _, c := range clients {
+		if allowed(c.name) {
+			out = append(out, c)
 		}
-		out = append(out, c)
 	}
 	return out
 }
