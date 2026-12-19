@@ -651,6 +651,12 @@
 - 新增 `TestInstanceInstallTildePathWithoutHomeFailsClosed`：工作区存在同名诱饵文件时，实例请求 `~/secret.md` 不会解析到工作区或安装技能。
 - 验证：`go test ./internal/installsource -run 'TestInstanceInstallTildePathWithoutHomeFailsClosed|TestInstanceInstall|TestPartialInstanceInstall' -count=1` 通过（0.551s）；`go test ./internal/installsource -count=1` 通过（1.558s）；`go test ./internal/boot -run 'TestInstance|TestPartialInstance|TestPluginSpecs' -count=1` 通过（0.913s）。
 
+## 已完成：能力诊断显式 home 限定用户指令发现（2026-12-19）
+
+- `capdiag.Collect` 在显式提供 `Options.DeepzoraHomeDir` 时把该目录传给 `collectInstructions` 作为用户指令根，不再使用进程全局 `config.MemoryUserDir()` 读取宿主 `DEEPZORA.md`；未显式提供时保持原全局状态根与 `HomeDir/.deepzora` 回退。
+- 新增 `TestCollectExplicitDeepzoraHomeScopesUserInstructions`：宿主全局 `DEEPZORA_HOME` 与实例 home 各有 `DEEPZORA.md` 时，报告只包含实例指令文档且路径不含全局哨兵 home。
+- 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesUserInstructions|TestMergeRuntimeHostHonorsServerFilter' -count=1` 通过（1.142s）；`go test ./internal/capdiag -count=1` 通过（0.550s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（1.096s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

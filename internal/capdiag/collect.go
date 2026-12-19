@@ -64,7 +64,11 @@ func Collect(opts Options) Report {
 
 	disp := func(p string) string { return displayPath(p, root, home, deepzoraHome) }
 
-	instr, instructionIssues := collectInstructions(root, home, disp)
+	instructionUserDir := config.MemoryUserDir()
+	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" {
+		instructionUserDir = strings.TrimSpace(opts.DeepzoraHomeDir)
+	}
+	instr, instructionIssues := collectInstructions(root, home, instructionUserDir, disp)
 	skillsR, skillIssues, skillStore := collectSkills(root, home, deepzoraHome, cfg, disp)
 	cmdsR, cmdIssues := collectCommands(root, disp)
 	hooksR, hookIssues := collectHooks(root, home, deepzoraHome, cfg, disp)
@@ -145,15 +149,9 @@ func buildSummary(r Report) Summary {
 	return s
 }
 
-func collectInstructions(root, home string, disp func(string) string) (InstructionsReport, []Issue) {
-	userDir := config.MemoryUserDir()
-	if home != "" && (userDir == "" || strings.Contains(userDir, home)) {
-		// Prefer explicit test home when Deepzora home is under it.
-		if custom := filepath.Join(home, ".deepzora"); custom != "" {
-			if userDir == "" {
-				userDir = custom
-			}
-		}
+func collectInstructions(root, home, userDir string, disp func(string) string) (InstructionsReport, []Issue) {
+	if userDir == "" && home != "" {
+		userDir = filepath.Join(home, ".deepzora")
 	}
 	set := memory.Load(memory.Options{CWD: root, UserDir: userDir})
 	out := InstructionsReport{Docs: []InstructionDoc{}}

@@ -1431,6 +1431,19 @@ go test ./internal/boot -run 'TestInstance|TestPartialInstance|TestPluginSpecs' 
 # ok github.com/SivanCola/deepzora/internal/boot 0.913s
 ```
 
+## 后续修复：能力诊断显式 home 限定用户指令发现
+
+`capdiag.Collect` 计算了 `DeepzoraHomeDir` 却让 `collectInstructions` 固定读取 `config.MemoryUserDir()`；显式 home 诊断会把宿主全局 `DEEPZORA.md` 带入报告。现显式 `Options.DeepzoraHomeDir` 直接作为 `memory.Options.UserDir`，未显式提供时保持原全局状态根与 `HomeDir/.deepzora` 回退。新增 `TestCollectExplicitDeepzoraHomeScopesUserInstructions` 验证全局哨兵指令不被读取。
+
+```sh
+go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesUserInstructions|TestMergeRuntimeHostHonorsServerFilter' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 1.142s
+go test ./internal/capdiag -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.550s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 1.096s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
