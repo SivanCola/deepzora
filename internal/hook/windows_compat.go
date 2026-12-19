@@ -248,6 +248,25 @@ func resolveWindowsHookBash(preferredPath string) (string, error) {
 	return discoverWindowsHookBash(preferredPath)
 }
 
+func resolveWindowsHookBashWithEnv(preferredPath string, processEnv func() []string) (string, error) {
+	if processEnv == nil {
+		return resolveWindowsHookBash(preferredPath)
+	}
+	return discoverWindowsHookBashWithEnv(preferredPath, processEnv)
+}
+
+func discoverWindowsHookBashWithEnv(preferredPath string, processEnv func() []string) (string, error) {
+	shell, ok := sandbox.ResolveExplicitBashWithEnv(preferredPath, processEnv)
+	if !ok {
+		return "", missingWindowsHookBashError()
+	}
+	path, err := resolvedHookShellPathWithEnv(shell, processEnv)
+	if err != nil {
+		return "", missingWindowsHookBashError()
+	}
+	return path, nil
+}
+
 func discoverWindowsHookBash(preferredPath string) (string, error) {
 	shell, ok := sandbox.ResolveExplicitBash(preferredPath)
 	if !ok {

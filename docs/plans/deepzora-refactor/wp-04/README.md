@@ -556,6 +556,13 @@
 - 新增 `TestNewInstancePathsBlankRootFailsClosed`。
 - 验证：`go test ./internal/config -run 'TestPartialInstancePathsMissingWarnStateDirFailsClosed|TestNewInstancePathsBlankRootFailsClosed' -count=1` 通过（0.571s）；`go test ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（19.273s / 206.754s / 23.623s / 250.237s）。
 
+## 已完成：hook 解释器解析使用实例环境（2026-12-19）
+
+- `sandbox` 导出 `LookPathWithEnv` 与 `ResolveExplicitBashWithEnv`；`hook.spawnShellCommand` 在 `RuntimeOptions.ProcessEnv` 非 nil 时按实例环境解析 POSIX `sh`/`bash`、PowerShell（`ResolveShellWithEnv`）与 Windows 默认 shell，不再通过宿主 PATH/全局 shell 缓存；空注入 PATH 返回错误失败关闭。
+- Windows hook 默认 Bash 通过 `resolveWindowsHookBashWithEnv`/`discoverWindowsHookBashWithEnv` 使用实例环境，legacy nil 环境保留原缓存/全局行为。
+- 新增 `TestHookShellResolutionUsesInjectedEnvironment`：注入临时 `bash` 命中并输出标记，空注入 PATH 不回退宿主 bash。
+- 验证：`go test ./internal/hook ./internal/boot ./engine -count=1` 通过（0.728s / 129.710s / 18.046s）；`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook ./internal/sandbox` 通过（仅编译，未在 Windows 运行）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

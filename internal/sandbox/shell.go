@@ -97,6 +97,25 @@ func ResolveExplicitBash(path string) (Shell, bool) {
 	return resolveExplicitBash(snap, path)
 }
 
+// ResolveExplicitBashWithEnv resolves an explicit Bash hook interpreter through
+// an instance-scoped subprocess environment instead of the host shell inventory.
+func ResolveExplicitBashWithEnv(path string, processEnv func() []string) (Shell, bool) {
+	if processEnv == nil {
+		return ResolveExplicitBash(path)
+	}
+	snap := buildShellSnapshotWithEnv(runtime.GOOS, "bash", path, processEnv)
+	return resolveExplicitBash(snap, path)
+}
+
+// LookPathWithEnv resolves a bare executable name using an explicit subprocess
+// environment's PATH/PATHEXT. Nil falls back to the host process PATH.
+func LookPathWithEnv(file string, processEnv func() []string) (string, error) {
+	if processEnv == nil {
+		return exec.LookPath(file)
+	}
+	return lookPathInProcessEnv(runtime.GOOS, file, processEnv)
+}
+
 func resolveExplicitBash(snap *shellSnapshot, path string) (Shell, bool) {
 	path = configuredShellPath(snap.goos, ShellBash, path, snap.exists, snap.isWSL)
 	candidates := []string{path}

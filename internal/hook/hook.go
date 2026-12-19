@@ -1324,28 +1324,33 @@ func spawnShellCommand(ctx context.Context, command, preferred string, options R
 			if cmd, matched := windowsBatchCommand(ctx, command); matched {
 				return cmd, nil
 			}
-			sh, err := cachedWindowsDefaultHookShell()
+			sh, err := hookDefaultShell(options)
 			if err != nil {
 				return nil, err
 			}
-			return rawShellCommand(ctx, sh, command)
+			return rawShellCommandWithEnv(ctx, sh, command, options.ProcessEnv)
 		}
-		return proc.CommandContext(ctx, "sh", "-c", command), nil
+		return hookPOSIXShellCommand(ctx, "sh", command, options)
 	case "bash":
 		if runtime.GOOS == "windows" {
-			path, err := resolveWindowsHookBash(options.BashPath)
+			path, err := resolveWindowsHookBashWithEnv(options.BashPath, options.ProcessEnv)
 			if err != nil {
 				return nil, err
 			}
 			return proc.CommandContext(ctx, path, "-c", command), nil
 		}
-		return proc.CommandContext(ctx, "bash", "-c", command), nil
+		return hookPOSIXShellCommand(ctx, "bash", command, options)
 	case "powershell", "pwsh":
-		sh := sandbox.ResolveShell(preferred, "", nil)
+		var sh sandbox.Shell
+		if options.ProcessEnv != nil {
+			sh = sandbox.ResolveShellWithEnv(preferred, "", nil, options.ProcessEnv)
+		} else {
+			sh = sandbox.ResolveShell(preferred, "", nil)
+		}
 		if sh.Kind != sandbox.ShellPowerShell {
 			return nil, fmt.Errorf("hook requires %s, but no usable PowerShell was found", preferred)
 		}
-		path, err := resolvedHookShellPath(sh)
+		path, err := resolvedHookShellPathWithEnv(sh, options.ProcessEnv)
 		if err != nil {
 			return nil, err
 		}
@@ -1358,6 +1363,55 @@ func spawnShellCommand(ctx context.Context, command, preferred string, options R
 	default:
 		return nil, fmt.Errorf("unsupported hook shell %q", preferred)
 	}
+}
+
+func hookPOSIXShellCommand(ctx context.Context, name, command string, options RuntimeOptions) (*exec.Cmd, error) {
+	if options.ProcessEnv == nil {
+		return proc.CommandContext(ctx, name, "-c", command), nil
+	}
+	path, err := sandbox.LookPathWithEnv(name, options.ProcessEnv)
+	if err != nil {
+		return nil, fmt.Errorf("hook requires %s, but no usable %s was found in the instance environment", name, name)
+	}
+	return proc.CommandContext(ctx, path, "-c", command), nil
+}
+
+func hookDefaultShell(options RuntimeOptions) (sandbox.Shell, error) {
+	if options.ProcessEnv == nil {
+		return cachedWindowsDefaultHookShell()
+	}
+	sh := sandbox.ResolveShellWithEnv("", "", nil, options.ProcessEnv)
+	path, err := resolvedHookShellPathWithEnv(sh, options.ProcessEnv)
+	if err != nil {
+		return sandbox.Shell{}, errors.New("hook requires a shell on Windows, but neither Git Bash nor PowerShell is usable")
+	}
+	sh.Path = path
+	return sh, nil
+}
+
+func resolvedHookShellPathWithEnv(shell sandbox.Shell, processEnv func() []string) (string, error) {
+	if processEnv == nil {
+		return resolvedHookShellPath(shell)
+	}
+	path := strings.TrimSpace(shell.Path)
+	if path == "" {
+		path = shell.Kind.String()
+	}
+	if resolved, err := sandbox.LookPathWithEnv(path, processEnv); err == nil {
+		return resolved, nil
+	}
+	return "", fmt.Errorf("hook shell %q is not executable", path)
+}
+
+func rawShellCommandWithEnv(ctx context.Context, sh sandbox.Shell, command string, processEnv func() []string) (*exec.Cmd, error) {
+	path, err := resolvedHookShellPathWithEnv(sh, processEnv)
+	if err != nil {
+		return nil, err
+	}
+	if sh.Kind == sandbox.ShellPowerShell {
+		return powerShellCommand(ctx, path, command), nil
+	}
+	return proc.CommandContext(ctx, path, "-c", command), nil
 }
 
 // CheckRuntime reports an unavailable host dependency without running a Hook.

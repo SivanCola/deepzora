@@ -1223,6 +1223,19 @@ go test ./internal/config ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 250.237s
 ```
 
+## 后续修复：hook 解释器解析使用实例环境
+
+hook `spawnShellCommand` 此前对 POSIX `sh`/`bash` 直接按名称启动、PowerShell 与 Windows 默认 shell 调用全局 `sandbox.ResolveShell`/缓存，实例 hooks 会按宿主 PATH 选择解释器。现 sandbox 导出 `LookPathWithEnv`/`ResolveExplicitBashWithEnv`，hook 在 `RuntimeOptions.ProcessEnv` 非 nil 时按实例环境解析 sh/bash/PowerShell/Windows 默认 shell；空注入 PATH 失败关闭。`TestHookShellResolutionUsesInjectedEnvironment` 通过临时 `bash` 脚本验证实例 PATH 命中与空 PATH 拒绝。
+
+```sh
+go test ./internal/hook ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/hook 0.728s
+# ok github.com/SivanCola/deepzora/internal/boot 129.710s
+# ok github.com/SivanCola/deepzora/engine 18.046s
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook ./internal/sandbox
+# compiled（仅编译，未在 Windows 运行）
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
