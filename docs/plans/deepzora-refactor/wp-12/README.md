@@ -1,6 +1,6 @@
 # WP-12 迁移数据并演练失败恢复
 
-状态：核心分阶段迁移/恢复引擎与失败演练脚本已完成，macOS 测试通过；与旧版真实数据目录的端到端升级流程及三平台演练尚未完成。
+状态：核心分阶段迁移/恢复引擎与失败演练脚本已完成，macOS 测试通过；真实 Electron 壳在迁移后 home 上的历史恢复与继续对话端到端已通过（11 项断言）；真实旧版发布数据目录、桌面启动时无感升级编排与三平台演练尚未完成。
 
 ## 交付
 
@@ -29,9 +29,17 @@
   - 不可读 `.env` 的迁移非零退出且目标/工作目录无残留。
 - `go build ./...` 通过。
 
+## 真实 Electron 迁移后 home 端到端（2026-12-20）
+
+- 新增 `scripts/refactor-baseline-electron-migration.mjs`：先用真实 Electron 壳在旧 home 创建项目会话并完成 2 轮本地 SSE 对话，随后向旧 home 写入合成的模块状态文件（有效空团队 `team/roster.json`、`team/secrets.enc` 0600、`bot-channels/connections.json` 0600、`heartbeat-tasks.json` 0644、`browser/profile/Default/Cookies`、旧插件目录、`.env` 0600），记录源文件哈希与权限。
+- 现场构建并执行 `deepzora-migrate -action run` 复制到新 home（3 个阶段输出，`stage=completed`）；校验 `manifest.json`、`.env` 0600 与所有模块文件逐字节/权限保留、旧 home 源文件未被修改。
+- 用同一 Electron 壳以 `DEEPZORA_HOME=newHome` 启动（缓存与 Electron user-data 使用新临时目录），验证迁移后的会话标签自动恢复、旧两轮历史在真实渲染器中可见、可继续发送新回合并收到回复；总计 3 次模型请求，无 pageerror，壳关闭后 Go 服务子进程退出。
+- 证据：`evidence/electron-migration/`（`result.json`、`migration-stdout.json`、`manifest.json`、`model-requests.json`、`old-session.png`、`migrated-history.png`、`migrated-new-turn.png`、`browser-errors.json`、`console.txt`）。
+- **限定说明**：旧 home 由当前版本 Electron 壳生成并叠加合成模块状态文件，不是真实 0.0.16/发布版数据目录；未接入桌面启动时自动检测/无感升级编排，未验证真实断电、真实 Chromium 分区数据、加密团队密钥跨平台解密或 Linux/Windows，仍仅 macOS arm64。
+
 ## 未完成 / 限制
 
-- 尚未接入真实旧 Electron 版/发布版数据目录的升级流程，也未接入桌面启动时的无感升级编排；当前验证以样例数据根和 CLI 演练为主。
+- 已验证真实 Electron 壳对迁移后 home 的会话历史恢复与继续对话（旧 home 由当前壳生成 + 合成模块状态文件，见上）；尚未接入真实旧 Electron 发布版数据目录与桌面启动时的无感升级编排。
 - 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退备份与兼容副本失败均不标记 rolled_back 且目标不变；两者重试均可完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。
