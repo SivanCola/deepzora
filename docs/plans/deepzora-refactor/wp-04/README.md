@@ -676,6 +676,12 @@
 - 新增 `TestCollectExplicitDeepzoraHomeScopesConfigLoading`：宿主全局配置中的 MCP 哨兵不进入显式 home 报告，显式 home 配置中的 MCP 被正确报告。
 - 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopesConfigLoading|TestCollect' -count=1` 通过（0.676s）；`go test ./internal/config ./internal/capdiag -count=1` 通过（15.690s / 0.486s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（1.112s）。
 
+## 已完成：能力诊断仅 HomeDir 时限定用户指令与激活存储（2026-12-19）
+
+- `capdiag.Collect` 在显式提供 `HomeDir` 时同样将计算得到的 `home/.deepzora` 传给 `collectInstructions`，不再读取进程全局 `MemoryUserDir()`；`enabledMCPNames` 仅在未提供显式 home 时构造默认全局 `MCPActivationStore`。
+- 新增 `TestCollectExplicitHomeScopesUserInstructions`：仅传 `HomeDir` 且全局 `DEEPZORA_HOME` 存在哨兵指令时，报告只包含派生 home 的指令文档。
+- 验证：`go test ./internal/capdiag -run 'TestCollectExplicitHomeScopesUserInstructions|TestCollectExplicitDeepzoraHomeScopes|TestCollect' -count=1` 通过（0.682s）；`go test ./internal/capdiag -count=1` 通过（0.423s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.868s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

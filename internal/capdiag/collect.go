@@ -71,8 +71,8 @@ func Collect(opts Options) Report {
 	disp := func(p string) string { return displayPath(p, root, home, deepzoraHome) }
 
 	instructionUserDir := config.MemoryUserDir()
-	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" {
-		instructionUserDir = strings.TrimSpace(opts.DeepzoraHomeDir)
+	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" || strings.TrimSpace(opts.HomeDir) != "" {
+		instructionUserDir = deepzoraHome
 	}
 	instr, instructionIssues := collectInstructions(root, home, instructionUserDir, disp)
 	skillsR, skillIssues, skillStore := collectSkills(root, home, deepzoraHome, cfg, disp)

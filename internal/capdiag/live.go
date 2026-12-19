@@ -161,9 +161,11 @@ Host is always closed after the probe.`)
 // enabledMCPNames resolves which servers start on their own, reading the
 // activation store under deepzoraHome.
 func enabledMCPNames(cfg *config.Config, root, deepzoraHome string) map[string]bool {
-	store := config.DefaultMCPActivationStore()
-	if strings.TrimSpace(deepzoraHome) != "" {
-		store = config.NewMCPActivationStore(deepzoraHome)
+	var store *config.MCPActivationStore
+	if home := strings.TrimSpace(deepzoraHome); home != "" {
+		store = config.NewMCPActivationStore(home)
+	} else {
+		store = config.DefaultMCPActivationStore()
 	}
 	out := map[string]bool{}
 	for _, p := range cfg.EnabledPlugins(root, store) {

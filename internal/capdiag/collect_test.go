@@ -465,6 +465,23 @@ func TestCollectExplicitDeepzoraHomeScopesConfigLoading(t *testing.T) {
 	}
 }
 
+func TestCollectExplicitHomeScopesUserInstructions(t *testing.T) {
+	globalHome := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", globalHome)
+	t.Setenv("DEEPZORA_STATE_HOME", globalHome)
+	write(t, filepath.Join(globalHome, "DEEPZORA.md"), "# global sentinel\n")
+	home := t.TempDir()
+	write(t, filepath.Join(home, ".deepzora", "DEEPZORA.md"), "# home instructions\n")
+	report := capdiag.Collect(capdiag.Options{Root: t.TempDir(), HomeDir: home})
+	if len(report.Instructions.Docs) != 1 {
+		t.Fatalf("instructions docs = %+v, want one home doc", report.Instructions.Docs)
+	}
+	docPath := report.Instructions.Docs[0].Path
+	if strings.Contains(docPath, globalHome) || !strings.Contains(docPath, "DEEPZORA.md") {
+		t.Fatalf("instruction doc path = %q, read global sentinel", docPath)
+	}
+}
+
 func write(t *testing.T, path, body string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

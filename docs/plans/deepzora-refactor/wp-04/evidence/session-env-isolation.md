@@ -1484,6 +1484,19 @@ go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
 # ok github.com/SivanCola/deepzora/desktop 1.112s
 ```
 
+## 后续修复：能力诊断仅 HomeDir 时限定用户指令与激活存储
+
+`capdiag.Collect` 在仅传 `Options.HomeDir` 时，指令根仍取全局 `config.MemoryUserDir()`；同时 `enabledMCPNames` 即使显式 `deepzoraHome` 也先调用 `DefaultMCPActivationStore()`，提前解析宿主全局 home。现显式 `HomeDir` 与显式 `DeepzoraHomeDir` 都使用计算后的 `deepzoraHome` 作为用户指令根，激活存储仅在无显式 home 时才用默认全局存储。新增 `TestCollectExplicitHomeScopesUserInstructions` 覆盖仅 HomeDir 的全局哨兵隔离。
+
+```sh
+go test ./internal/capdiag -run 'TestCollectExplicitHomeScopesUserInstructions|TestCollectExplicitDeepzoraHomeScopes|TestCollect' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.682s
+go test ./internal/capdiag -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.423s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 0.868s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
