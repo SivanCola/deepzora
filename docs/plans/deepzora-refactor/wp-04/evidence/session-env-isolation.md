@@ -695,6 +695,24 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.987s
 ```
 
+## 后续修复：内置 grep 的 Git 忽略规则使用注入环境查找
+
+`walkIgnorer` 的全局忽略文件解析原先直接读取进程 `XDG_CONFIG_HOME`、`GIT_CONFIG_GLOBAL` 与 `os.UserHomeDir()`。现 `grepTool` 从 `Workspace.LookupEnv` 注入查找并传给 `walkIgnorer`；`globalExcludesFile`/`gitConfigPaths`/`gitConfigExcludesFile`/`expandHomeWith` 在注入查找非 nil 时只使用该查找（HOME/USERPROFILE），不再读取宿主环境；旧调用保持原行为。
+
+`TestWalkIgnorerUsesInjectedGitConfigEnvironment`：进程设置指向宿主 `core.excludesFile` 的 `GIT_CONFIG_GLOBAL`，旧 walkIgnorer 会忽略 `ignored.txt`；注入空查找的实例 walkIgnorer 不读取宿主配置，因此不忽略目标。
+
+```sh
+go test ./internal/tool/builtin -run TestWalkIgnorerUsesInjectedGitConfigEnvironment -count=1 -v
+# ok github.com/SivanCola/deepzora/internal/tool/builtin 0.554s
+
+go test ./internal/tool/builtin -count=1
+# ok github.com/SivanCola/deepzora/internal/tool/builtin 10.702s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 128.006s
+# ok github.com/SivanCola/deepzora/engine 18.209s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

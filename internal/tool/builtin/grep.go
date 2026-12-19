@@ -75,6 +75,7 @@ type grepTool struct {
 	paths       *PathResolver
 	rg          string
 	forbidRoots []string
+	lookupEnv   func(string) string
 	sb          sandbox.Spec
 	sessionTemp *sessiontemp.Manager
 	// overlay serves exact-file searches from the same unsaved editor buffer as
@@ -300,7 +301,7 @@ func (g grepTool) runNative(ctx context.Context, pattern, path string, info os.F
 	}
 
 	if info.IsDir() {
-		ig := newWalkIgnorer(path, g.forbidRoots, g.secretPolicy)
+		ig := newWalkIgnorer(path, g.forbidRoots, g.secretPolicy, g.lookupEnv)
 		_ = filepath.WalkDir(path, func(path string, d os.DirEntry, err error) error {
 			if ctx.Err() != nil {
 				return ctx.Err() // abort promptly on cancel — a huge tree is interruptible

@@ -112,7 +112,7 @@ func (w Workspace) Tools(enabled ...string) []tool.Tool {
 		shellTool.Name(): shellTool,
 		"ls":             listDir{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
 		"glob":           globTool{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
-		"grep":           grepTool{workDir: w.Dir, paths: w.ReadPaths, rg: w.Search.RgPath, forbidRoots: forbidRoots, sb: w.Bash, sessionTemp: w.SessionTemp, overlay: w.FileOverlay, secretPolicy: w.Secrets},
+		"grep":           grepTool{workDir: w.Dir, paths: w.ReadPaths, rg: w.Search.RgPath, forbidRoots: forbidRoots, sb: w.Bash, sessionTemp: w.SessionTemp, overlay: w.FileOverlay, secretPolicy: w.Secrets, lookupEnv: w.LookupEnv},
 		"web_fetch":      webFetch{proxySpec: w.ProxySpec},
 	}
 	catalog := w.Catalog

@@ -309,6 +309,12 @@
 - 新增 `TestPluginPackageSkillRootDedupUsesInstanceExpansionLookup`：进程设置宿主哨兵时，已有 `${WP04_PLUGIN_ROOT_TOKEN}` 技能路径按注入值判定不与插件根重复并追加插件技能根；实例查找下的 `~/plugins/skills` 不会吞掉插件根或读取宿主 home。
 - 验证：`go test ./internal/config -run TestPluginPackageSkillRootDedupUsesInstanceExpansionLookup -count=1 -v` 通过；`go test ./internal/config -count=1` 通过（13.396s），`go test ./internal/boot ./engine -count=1` 通过（128.646s / 17.987s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：内置 grep 的 Git 忽略规则使用注入环境查找（2026-12-19）
+
+- `walkIgnorer` 与 `grepTool` 新增 `lookupEnv`，由 `Workspace.LookupEnv` 传入。`globalExcludesFile`、`gitConfigPaths`、`gitConfigExcludesFile` 与 `expandHomeWith` 读取 `XDG_CONFIG_HOME`/`GIT_CONFIG_GLOBAL`/`HOME` 时优先使用注入查找；实例未注入时返回空而不读取宿主进程环境或宿主全局 git 配置，旧 CLI/桌面保持原进程环境行为。
+- 新增 `TestWalkIgnorerUsesInjectedGitConfigEnvironment`：进程设置 `GIT_CONFIG_GLOBAL` 指向宿主排除文件时，旧 walkIgnorer 忽略目标文件；注入空查找的实例 walkIgnorer 不忽略宿主配置中的目标。
+- 验证：`go test ./internal/tool/builtin -run TestWalkIgnorerUsesInjectedGitConfigEnvironment -count=1 -v` 通过；`go test ./internal/tool/builtin -count=1` 通过（10.702s），`go test ./internal/boot ./engine -count=1` 通过（128.006s / 18.209s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
