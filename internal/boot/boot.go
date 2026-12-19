@@ -818,6 +818,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		Network:               networkEnabled,
 		PackageOwners:         pluginPackageOwners(cfg),
 		OAuthHTTPClient:       balanceClient,
+		BaseEnv:               secretPolicy.ProcessEnv(),
 	}
 	activationStore := config.NewMCPActivationStore(opts.homeDir())
 	autoStartEntries := cfg.EnabledPlugins(root, activationStore)
@@ -2489,6 +2490,9 @@ func pluginSpecFromEntryWithOptions(e config.PluginEntry, workspaceRoot string, 
 		Authorized:            e.Source.UserAuthorized(),
 		OAuthHTTPClient:       opts.OAuthHTTPClient,
 	}, workspaceRoot)
+	if opts.BaseEnv != nil {
+		spec.BaseEnv = append([]string(nil), opts.BaseEnv...)
+	}
 	if e.Source.ProjectScoped() && strings.TrimSpace(spec.Dir) == "" {
 		spec.Dir = workspaceRoot
 	}

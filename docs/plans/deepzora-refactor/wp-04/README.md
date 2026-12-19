@@ -408,6 +408,12 @@
 - 扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome` 覆盖 bare 实例拒绝与显式实例 home 正确创建。
 - 验证：`go test ./internal/skill ./internal/boot ./engine ./internal/control -count=1` 通过（2.313s / 207.191s / 22.660s / 248.931s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：boot 动态 MCP 插件规格携带实例 BaseEnv（2026-12-19）
+
+- `PluginSpecOptions` 新增 `BaseEnv`；boot 创建选项时填入实例 `secretPolicy.ProcessEnv()`，`pluginSpecFromEntryWithOptions` 将副本写入 `plugin.Spec.BaseEnv`，因此 `install_source` 的 `ConnectMCP` 回调等动态连接路径也使用实例过滤后的子进程环境与按实例隔离的 stdio shell PATH 探测，而不再走 legacy 进程环境。
+- 新增 `TestPluginSpecsCarryBaseEnv`，验证 BaseEnv 传递与切片拷贝隔离。
+- 验证：`go test ./internal/boot ./engine ./internal/control ./internal/installsource -count=1` 通过（210.586s / 23.356s / 253.170s / 8.032s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -932,6 +932,18 @@ go test ./internal/skill ./internal/boot ./engine ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 248.931s
 ```
 
+## 后续修复：boot 动态 MCP 插件规格携带实例 BaseEnv
+
+`PluginSpecOptions` 之前没有携带实例子进程环境，`pluginSpecFromEntryWithOptions` 构造的 spec `BaseEnv` 为空；boot 仅在启动配置/额外 spec 批次时补写 `BaseEnv`，`install_source` 的动态 `ConnectMCP` 回调等之后构造的 spec 会落回 legacy 进程环境与全局 stdio shell PATH。现把 `secretPolicy.ProcessEnv()` 放入 `PluginSpecOptions.BaseEnv` 并在构造 spec 时复制，动态回调与实例缓存键隔离路径一致；legacy 选项保持原行为。
+
+```sh
+go test ./internal/boot ./engine ./internal/control ./internal/installsource -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 210.586s
+# ok github.com/SivanCola/deepzora/engine 23.356s
+# ok github.com/SivanCola/deepzora/internal/control 253.170s
+# ok github.com/SivanCola/deepzora/internal/installsource 8.032s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

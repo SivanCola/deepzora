@@ -19,4 +19,8 @@ type PluginSpecOptions struct {
 	Network               bool
 	PackageOwners         map[string]string
 	OAuthHTTPClient       *http.Client
+	// BaseEnv is the instance-filtered subprocess environment for stdio MCP
+	// servers. It is copied onto specs built from these options (including the
+	// dynamic install_source connector callback).
+	BaseEnv []string
 }
