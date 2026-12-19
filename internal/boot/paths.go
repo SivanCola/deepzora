@@ -130,6 +130,36 @@ func (opts Options) credentialRevision() string {
 	return config.CredentialStoreRevision()
 }
 
+// expansionLookup resolves ${VAR} placeholders in an instance configuration.
+// Embedded instances use the host-injected LookupEnv and their own .env, never
+// the host process environment. Legacy callers keep their existing behavior.
+func (opts Options) expansionLookup() (func(string) string, error) {
+	if opts.Paths == nil {
+		return opts.LookupEnv, nil
+	}
+	var dotEnv map[string]string
+	if path := strings.TrimSpace(opts.credentialsPath()); path != "" {
+		if _, err := os.Stat(path); err == nil {
+			values, loadErr := config.LoadDotEnvFileValues(path)
+			if loadErr != nil {
+				return nil, loadErr
+			}
+			dotEnv = values
+		} else if !os.IsNotExist(err) {
+			return nil, err
+		}
+	}
+	base := opts.LookupEnv
+	return func(name string) string {
+		if base != nil {
+			if value := strings.TrimSpace(base(name)); value != "" {
+				return value
+			}
+		}
+		return strings.TrimSpace(dotEnv[name])
+	}, nil
+}
+
 func (opts Options) toolLookupEnv() func(string) string {
 	if opts.LookupEnv != nil {
 		return opts.LookupEnv

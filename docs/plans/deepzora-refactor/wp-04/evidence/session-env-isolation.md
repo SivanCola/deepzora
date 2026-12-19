@@ -662,6 +662,21 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 18.065s
 ```
 
+## 后续修复：无配置快照的实例启动绑定实例 `.env` 展开
+
+`boot.resolveBuildSelection` 在实例模式加载显式配置时此前只把 `opts.LookupEnv`（或空查找）作为展开函数，未使用引擎同路径的实例 `.env`。现 `Options.expansionLookup()` 优先注入 `LookupEnv`、其次读取 `Paths.CredentialsPath`（不存在则跳过，不可读/损坏报错），不读取宿主进程环境。
+
+`TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed` 增加场景：进程设置 `WP04_BOOT_EXPAND=from-host`，实例配置技能路径为 `skills-${WP04_BOOT_EXPAND}`，实例 `.env` 提供 `from-dotenv`，真实 `BuildRuntime` 发现对应技能；随后注入返回 `from-lookup` 的 `LookupEnv` 覆盖实例值，宿主 `from-host` 技能始终不被发现。
+
+```sh
+go test ./internal/boot -run TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed -count=1 -v
+# ok github.com/SivanCola/deepzora/internal/boot 0.969s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 128.326s
+# ok github.com/SivanCola/deepzora/engine 17.663s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

@@ -297,6 +297,12 @@
 - 扩展 `TestSetExpansionLookupScopesPluginAndSkillExpansion`：验证 `writableRoots` 与 `NetworkProxySpec().Password` 使用注入值、不含宿主哨兵，旧配置仍使用进程环境。
 - 验证：`go test ./internal/config -count=1` 通过（13.441s），`go test ./internal/boot ./engine -count=1` 通过（129.392s / 18.065s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：无配置快照的实例启动绑定实例 `.env` 展开（2026-12-19）
+
+- `boot.Options.expansionLookup()` 为无 `ConfigSnapshot` 的实例启动构建 `${VAR}` 展开查找：优先 `Options.LookupEnv`，其次读取实例 `Paths.CredentialsPath` 的 `.env`，不读取宿主进程环境；实例 `.env` 存在但不可读时返回错误。`resolveBuildSelection` 加载显式实例配置后使用该查找。
+- 扩展 `TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed`：实例配置技能路径含 `${WP04_BOOT_EXPAND}` 且宿主环境设置哨兵时，验证实例 `.env` 值正确展开并发现对应技能；随后验证注入 `LookupEnv` 覆盖实例 `.env` 且不读取宿主环境。
+- 验证：`go test ./internal/boot -run TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed -count=1 -v` 通过（0.969s），`go test ./internal/boot ./engine -count=1` 通过（128.326s / 17.663s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
