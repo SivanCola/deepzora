@@ -69,6 +69,13 @@ func (c *Controller) mcpServerAvailable(server string) bool {
 	return c.capabilityRuntime.ServerEnabled(server)
 }
 
+// MCPServerAvailable reports whether this controller's direct host entry points
+// may reach server: it applies instance admission (preset ∩ tool ceiling) and
+// the server's enabled state in this session.
+func (c *Controller) MCPServerAvailable(server string) bool {
+	return c.mcpServerAvailable(server)
+}
+
 func agentPresetEvent(id string) (session.Event, error) {
 	payload, err := json.Marshal(map[string]string{"preset": id})
 	return session.Event{Kind: session.AgentPresetKind, Payload: payload}, err

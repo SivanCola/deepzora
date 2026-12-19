@@ -1,12 +1,14 @@
 package service
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/plugin"
 )
@@ -134,5 +136,19 @@ func TestValidatedMCPAppLinkRejectsUnsafeTargets(t *testing.T) {
 	}
 	if got, err := validatedAppLink("https://example.test/path?q=1"); err != nil || got.Host != "example.test" {
 		t.Fatalf("safe URL rejected: %v, %v", got, err)
+	}
+}
+func TestMCPOpenAppInstanceForTabHonorsControllerServerAdmission(t *testing.T) {
+	app := NewApp()
+	host := plugin.NewHostWithProfile(plugin.HostProfileDesktopApps)
+	rt := agent.NewMCPCapabilityRuntime(context.Background(), host, nil, nil, nil)
+	rt.SetServerAdmission(func(string) bool { return false })
+	ctrl := control.New(control.Options{Host: host, CapabilityRuntime: rt})
+	app.mu.Lock()
+	app.tabs = map[string]*WorkspaceTab{"tab-a": {ID: "tab-a", Ctrl: ctrl}}
+	app.tabOrder = []string{"tab-a"}
+	app.mu.Unlock()
+	if _, err := app.MCPOpenAppInstanceForTab("tab-a", "denied", "app_ping", 1, "call-1", "ui://denied/app.html"); err == nil || !strings.Contains(err.Error(), "not available") {
+		t.Fatalf("denied app open err = %v, want admission rejection", err)
 	}
 }

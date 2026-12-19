@@ -193,6 +193,13 @@
 - `Host.ServersFor` 先复制服务器名快照并在 Host 锁外执行控制器 `allowed` 谓词，再持锁按允许集合生成 `ServerStatus`，避免与能力运行时锁交叉。
 - 验证：`go test ./internal/plugin -count=1` 通过（16.934s）；`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission' -count=1` 通过（0.630s）。
 
+## 已完成：桌面 MCP App 打开入口按控制器准入门禁（2026-12-19）
+
+- `control.Controller` 新增公开 `MCPServerAvailable(server)`，复用实例准入（会话预设 ∩ 应用 `ToolCeiling`）与本会话启用状态判定。
+- `desktop.MCPOpenAppInstanceForTab` 在调用共享 Host 的 `RegisterAppInstance`/`ReadResourceForApp` 前检查控制器是否准入/启用目标服务器；被预设/上限排除或本会话未启用的服务器无法打开 App、读取资源或注册实例。
+- 新增 `TestMCPOpenAppInstanceForTabHonorsControllerServerAdmission`：能力运行时拒绝服务器时，打开 App 返回准入错误且不进入 Host。
+- 验证：`go test ./desktop -run 'TestMCPOpenAppInstanceForTabHonorsControllerServerAdmission|TestMCPApp' -count=1` 通过（0.890s）；`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission|TestMCPAppCallToolEnforcesControllerGates' -count=1` 通过（0.612s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

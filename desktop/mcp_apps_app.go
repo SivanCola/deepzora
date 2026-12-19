@@ -45,6 +45,9 @@ func (a *App) MCPOpenAppInstanceForTab(tabID, server, tool string, generation ui
 	if !strings.HasPrefix(resourceURI, "ui://") {
 		return nil, fmt.Errorf("invalid MCP App resource URI")
 	}
+	if gate, ok := ctrl.(interface{ MCPServerAvailable(string) bool }); ok && !gate.MCPServerAvailable(server) {
+		return nil, fmt.Errorf("MCP App server %q is not available in this tab", server)
+	}
 	inst := host.RegisterAppInstance(server, tool, generation, callID, resourceURI)
 	release := func() { host.ReleaseAppInstance(inst.Token) }
 	csp, ok := host.AppInstanceResourceDescriptor(inst.Token)
