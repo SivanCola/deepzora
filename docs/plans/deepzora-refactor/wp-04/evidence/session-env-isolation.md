@@ -824,6 +824,20 @@ go test ./internal/boot -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 122.232s
 ```
 
+## 后续修复：部分实例 home 的写授权/MCP 通知/运行计划失败关闭
+
+`projectWriteAccessPersister`、`rememberPermissionRuleAt`、`emitProjectMCPDecisionNotice`、`finalizeBuildResult` 与 `planForPreflight` 在 home 为空时仍回退 `config.DeepzoraHomeDir()` 或全局 MCP 激活存储，部分实例（`Paths != nil` 且字段缺失）会重新读取/写入宿主全局状态；`MCPActivationPath("")` 还会生成 cwd 相对文件路径。现移除空 home 全局回退：写授权/权限授予因空路径失败关闭，MCP 通知使用空路径存储并忽略全局激活，运行计划在空 home 时跳过；`MCPActivationPath` 空 home 返回空串，`MCPActivationStore` 空路径写入/加锁返回错误。legacy 调用仍通过 `opts.homeDir()` 或显式全局 home 保持原行为。
+
+`TestPartialInstanceHomeHelpersFailClosed`、`TestProjectMCPDecisionNoticeIgnoresGlobalActivationOnPartialInstance` 与 `TestMCPActivationPathEmptyHomeFailsClosed` 覆盖上述失败关闭路径。
+
+```sh
+go test ./internal/config ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/config 27.785s
+# ok github.com/SivanCola/deepzora/internal/boot 208.201s
+# ok github.com/SivanCola/deepzora/engine 23.637s
+# ok github.com/SivanCola/deepzora/internal/control 248.113s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

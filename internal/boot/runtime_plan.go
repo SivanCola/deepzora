@@ -3,7 +3,6 @@ package boot
 import (
 	"strings"
 
-	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/extension"
 	"github.com/SivanCola/deepzora/internal/extension/dispatch"
 	"github.com/SivanCola/deepzora/internal/extension/sidecar"
@@ -204,7 +203,11 @@ func planForPreflight(opts Options, toGen uint64) *extension.RuntimePlan {
 	if opts.Extensions == nil && opts.Graph == nil {
 		return nil
 	}
-	toGraph, err := buildRuntimeGraph(opts.homeDir(), nil)
+	home := opts.homeDir()
+	if home == "" {
+		return nil
+	}
+	toGraph, err := buildRuntimeGraph(home, nil)
 	if err != nil {
 		return nil
 	}
@@ -224,11 +227,10 @@ func finalizeBuildResult(res *BuildResult, publish bool, home string) *BuildResu
 	if res == nil {
 		return nil
 	}
-	if home == "" {
-		home = config.DeepzoraHomeDir()
-	}
-	if graph, err := buildRuntimeGraph(home, nil); err == nil {
-		attachPlanAndStatus(res, nil, graph, 0, nil)
+	if home != "" {
+		if graph, err := buildRuntimeGraph(home, nil); err == nil {
+			attachPlanAndStatus(res, nil, graph, 0, nil)
+		}
 	}
 	if publish {
 		publishBuildResult(res)

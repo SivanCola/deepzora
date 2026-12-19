@@ -351,6 +351,14 @@
 - 新增 `TestDisableUserHomeFallbackKeepsInstanceHomeEmpty`：验证关闭回退的 agent 不读进程 home、legacy agent 仍回退 `os.UserHomeDir()`、SubagentRunner 子选项保留关闭标记与空 HomeDir。
 - 验证：`go test ./internal/agent -run TestDisableUserHomeFallbackKeepsInstanceHomeEmpty -count=1 -v` 通过；`go test ./internal/agent ./engine -count=1` 通过（36.411s / 15.594s），`go test ./internal/boot -count=1` 通过（122.232s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：部分实例 home 的写授权/MCP 通知/运行计划失败关闭（2026-12-19）
+
+- `projectWriteAccessPersister`、`rememberPermissionRuleAt` 去掉空 home 时回退全局 `config.DeepzoraHomeDir()`；legacy 调用仍传入全局 home，部分实例（`Paths != nil` 且 `HomeDir` 为空）在 `ProjectGrantStore` 因空路径报错，不写全局授权文件。
+- `emitProjectMCPDecisionNotice` 不再在空 home 时回退 `DefaultMCPActivationStore()`；`MCPActivationPath("")` 返回空串（不再生成 cwd 相对路径），`MCPActivationStore` 写入/加锁在空路径时报错。
+- `finalizeBuildResult` 与 `planForPreflight` 不再在空 home 时回退全局 home 构建运行图，部分实例跳过全局插件包状态。
+- 新增 `TestPartialInstanceHomeHelpersFailClosed`、`TestProjectMCPDecisionNoticeIgnoresGlobalActivationOnPartialInstance` 与 `TestMCPActivationPathEmptyHomeFailsClosed`。
+- 验证：`go test ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（27.785s / 208.201s / 23.637s / 248.113s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

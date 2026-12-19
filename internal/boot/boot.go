@@ -1959,9 +1959,6 @@ func rememberPermissionRule(workspaceRoot, rule string) control.RememberResult {
 }
 
 func rememberPermissionRuleAt(workspaceRoot, rule, home string) control.RememberResult {
-	if home == "" {
-		home = config.DeepzoraHomeDir()
-	}
 	store := config.NewProjectGrantStore(home)
 	result := control.RememberResult{Rule: strings.TrimSpace(rule), Path: store.Path()}
 	root := strings.TrimSpace(workspaceRoot)

@@ -20,16 +20,10 @@ func emitProjectMCPDecisionNotice(sink event.Sink, cfg *config.Config, root, hom
 	var lines []string
 	local := map[string]struct{}{}
 	store := config.NewMCPActivationStore(home)
-	if strings.TrimSpace(home) == "" {
-		store = config.DefaultMCPActivationStore()
-	}
 	for _, p := range cfg.Plugins {
 		d := config.MCPServerDecisionWithStore(p, root, store)
 		if !d.AwaitsUser() {
 			continue
-		}
-		if home == "" {
-			home = config.DeepzoraHomeDir()
 		}
 		key := strings.Join([]string{home, root, p.Name, d.Code(), config.MCPLaunchLine(p)}, "\x00")
 		if owner != nil {
