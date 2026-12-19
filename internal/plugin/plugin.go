@@ -765,10 +765,21 @@ func requiresLaunchApproval(err error) bool {
 
 // Servers returns a status summary per connected server, in connection order.
 func (h *Host) Servers() []ServerStatus {
+	return h.ServersFor(nil)
+}
+
+// ServersFor is Servers restricted to servers allowed by allowed. Nil keeps
+// every connected server. Per-controller views on a shared host pass their
+// admission/enabled predicate so sibling sessions stay out of this instance's
+// status surface.
+func (h *Host) ServersFor(allowed func(string) bool) []ServerStatus {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	out := make([]ServerStatus, 0, len(h.clients))
 	for _, c := range h.clients {
+		if allowed != nil && !allowed(c.name) {
+			continue
+		}
 		c.toolsMu.RLock()
 		s := ServerStatus{
 			Name:         c.name,

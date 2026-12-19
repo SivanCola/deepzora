@@ -158,6 +158,13 @@
 - 扩展 `TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission`：允许控制器协议层为 negotiated，被排除与未启用控制器均为未协商。
 - 验证：`go test ./internal/plugin ./internal/control ./internal/boot ./engine -count=1` 通过（25.343s / 261.019s / 216.512s / 23.928s）。
 
+## 已完成：共享 Host 的 MCP 服务器状态视图按控制器过滤（2026-12-19）
+
+- `plugin.Host` 新增 `ServersFor`/`FailuresFor`/`ConnectingServersFor`（nil 过滤保持旧行为）；`Controller` 新增 `MCPServers`/`MCPFailures`/`MCPConnectingServers`，按 `allowsServer`（准入 ∩ 本会话启用）过滤。
+- 桌面 `mcpServersView`、`mcpConnected`、`findMCPServerView` 优先使用控制器的过滤视图（旧 SessionAPI 假实现回落原 Host 视图）。
+- 扩展 `TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission`：允许控制器仅见 `shared`，被排除与本会话未启用控制器看不到服务器。
+- 验证：`go test ./internal/plugin -count=1`（18.206s）、`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission' -count=1`（0.622s）、`go test ./desktop -run 'TestResolveTerminalCommandTrustsOnlyUserConfigPath|TestTerminalCommandFromConfig' -count=1`（0.783s）；`go test ./internal/plugin ./internal/control ./internal/boot ./engine -count=1`（26.440s / 251.021s / 208.737s / 23.188s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

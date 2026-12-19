@@ -134,51 +134,49 @@ func (a *App) mcpServersView() []ServerView {
 	connected := map[string]bool{}
 	retainedDisabled := map[string]ServerView{}
 	configuredEntries, configured, managedByPlugin := configuredMCPServers(workspaceRoot)
-	if h := ctrl.Host(); h != nil {
-		for _, s := range h.Servers() {
-			if disabledView, ok := disabled[s.Name]; ok {
-				disabledView.Status = "disabled"
-				disabledView.RuntimeState = "idle"
-				disabledView.Error = ""
-				if p, ok := configured[s.Name]; ok {
-					disabledView = withPluginConfigInWorkspace(disabledView, p, workspaceRoot)
-				}
-				out = append(out, disabledView)
-				retainedDisabled[s.Name] = disabledView
-				seen[s.Name] = true
-				delete(disabled, s.Name)
-				continue
-			}
-			seen[s.Name] = true
-			connected[s.Name] = true
-			view := pluginServerToView(s)
+	for _, s := range controllerMCPServers(ctrl) {
+		if disabledView, ok := disabled[s.Name]; ok {
+			disabledView.Status = "disabled"
+			disabledView.RuntimeState = "idle"
+			disabledView.Error = ""
 			if p, ok := configured[s.Name]; ok {
-				view = withPluginConfigInWorkspace(view, p, workspaceRoot)
+				disabledView = withPluginConfigInWorkspace(disabledView, p, workspaceRoot)
 			}
-			out = append(out, view)
+			out = append(out, disabledView)
+			retainedDisabled[s.Name] = disabledView
+			seen[s.Name] = true
+			delete(disabled, s.Name)
+			continue
 		}
-		for _, f := range h.Failures() {
-			seen[f.Name] = true
-			view := ServerView{
-				Name: f.Name, Transport: f.Transport, Status: "failed", RuntimeState: "issue", Error: f.Error,
-				RequiresLaunchApproval: f.RequiresLaunchApproval,
-			}
-			if p, ok := configured[f.Name]; ok {
-				view = withPluginConfigInWorkspace(view, p, workspaceRoot)
-			}
-			out = append(out, view)
+		seen[s.Name] = true
+		connected[s.Name] = true
+		view := pluginServerToView(s)
+		if p, ok := configured[s.Name]; ok {
+			view = withPluginConfigInWorkspace(view, p, workspaceRoot)
 		}
-		for _, name := range h.ConnectingServers() {
-			if seen[name] {
-				continue
-			}
-			seen[name] = true
-			view := ServerView{Name: name, Status: "initializing", RuntimeState: "connecting"}
-			if p, ok := configured[name]; ok {
-				view = withPluginConfigInWorkspace(view, p, workspaceRoot)
-			}
-			out = append(out, view)
+		out = append(out, view)
+	}
+	for _, f := range controllerMCPFailures(ctrl) {
+		seen[f.Name] = true
+		view := ServerView{
+			Name: f.Name, Transport: f.Transport, Status: "failed", RuntimeState: "issue", Error: f.Error,
+			RequiresLaunchApproval: f.RequiresLaunchApproval,
 		}
+		if p, ok := configured[f.Name]; ok {
+			view = withPluginConfigInWorkspace(view, p, workspaceRoot)
+		}
+		out = append(out, view)
+	}
+	for _, name := range controllerMCPConnectingServers(ctrl) {
+		if seen[name] {
+			continue
+		}
+		seen[name] = true
+		view := ServerView{Name: name, Status: "initializing", RuntimeState: "connecting"}
+		if p, ok := configured[name]; ok {
+			view = withPluginConfigInWorkspace(view, p, workspaceRoot)
+		}
+		out = append(out, view)
 	}
 	// Configured servers that are neither connected, connecting, nor failed are
 	// idle: disabled/off or automatic background startup waiting for its next kick.

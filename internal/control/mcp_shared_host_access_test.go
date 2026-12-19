@@ -178,4 +178,21 @@ func TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission(t *testing.T)
 	if negotiated(notEnabled.MCPCapabilityViews()) {
 		t.Fatalf("not-enabled capability views leaked sibling connection: %+v", notEnabled.MCPCapabilityViews())
 	}
+	if servers := allowed.MCPServers(); len(servers) != 1 || servers[0].Name != "shared" {
+		t.Fatalf("allowed MCPServers = %+v, want shared", servers)
+	}
+	if servers := excluded.MCPServers(); len(servers) != 0 {
+		t.Fatalf("excluded MCPServers leaked sibling server: %+v", servers)
+	}
+	if servers := notEnabled.MCPServers(); len(servers) != 0 {
+		t.Fatalf("not-enabled MCPServers leaked sibling server: %+v", servers)
+	}
+	for name, ctrl := range map[string]*Controller{"allowed": allowed, "excluded": excluded, "not-enabled": notEnabled} {
+		if failures := ctrl.MCPFailures(); len(failures) != 0 {
+			t.Fatalf("%s MCPFailures = %+v, want none", name, failures)
+		}
+		if connecting := ctrl.MCPConnectingServers(); len(connecting) != 0 {
+			t.Fatalf("%s MCPConnectingServers = %+v, want none", name, connecting)
+		}
+	}
 }

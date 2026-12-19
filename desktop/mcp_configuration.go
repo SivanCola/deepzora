@@ -516,10 +516,7 @@ func cloneStringIntMap(values map[string]int) map[string]int {
 }
 
 func mcpConnected(ctrl control.SessionAPI, name string) bool {
-	if ctrl == nil || ctrl.Host() == nil {
-		return false
-	}
-	for _, s := range ctrl.Host().Servers() {
+	for _, s := range controllerMCPServers(ctrl) {
 		if s.Name == name {
 			return true
 		}
@@ -544,15 +541,12 @@ func recordMCPFailure(ctrl control.SessionAPI, e config.PluginEntry, err error) 
 }
 
 func findMCPServerView(ctrl control.SessionAPI, name string) (ServerView, bool) {
-	if ctrl == nil || ctrl.Host() == nil {
-		return ServerView{}, false
-	}
-	for _, s := range ctrl.Host().Servers() {
+	for _, s := range controllerMCPServers(ctrl) {
 		if s.Name == name {
 			return pluginServerToView(s), true
 		}
 	}
-	for _, f := range ctrl.Host().Failures() {
+	for _, f := range controllerMCPFailures(ctrl) {
 		if f.Name == name {
 			return ServerView{
 				Name: f.Name, Transport: f.Transport, Status: "failed", Error: f.Error,

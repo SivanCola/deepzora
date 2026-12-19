@@ -47,10 +47,21 @@ func (h *Host) ServerNames() []string {
 
 // Failures returns configured MCP servers that failed to connect.
 func (h *Host) Failures() []Failure {
+	return h.FailuresFor(nil)
+}
+
+// FailuresFor is Failures restricted to servers allowed by allowed. Nil keeps
+// every failed server.
+func (h *Host) FailuresFor(allowed func(string) bool) []Failure {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
-	out := make([]Failure, len(h.failures))
-	copy(out, h.failures)
+	out := make([]Failure, 0, len(h.failures))
+	for _, failure := range h.failures {
+		if allowed != nil && !allowed(failure.Name) {
+			continue
+		}
+		out = append(out, failure)
+	}
 	return out
 }
 
@@ -58,6 +69,12 @@ func (h *Host) Failures() []Failure {
 // flight. It is intentionally status-only: connected clients and failures remain
 // the source of truth for ready/issue states.
 func (h *Host) ConnectingServers() []string {
+	return h.ConnectingServersFor(nil)
+}
+
+// ConnectingServersFor is ConnectingServers restricted to servers allowed by
+// allowed. Nil keeps every connecting server.
+func (h *Host) ConnectingServersFor(allowed func(string) bool) []string {
 	h.spawningMu.Lock()
 	defer h.spawningMu.Unlock()
 	names := make(map[string]struct{}, len(h.spawning))
@@ -65,6 +82,9 @@ func (h *Host) ConnectingServers() []string {
 		name := key
 		if attempt != nil && strings.TrimSpace(attempt.server) != "" {
 			name = attempt.server
+		}
+		if allowed != nil && !allowed(name) {
+			continue
 		}
 		names[name] = struct{}{}
 	}
