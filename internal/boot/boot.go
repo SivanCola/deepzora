@@ -1597,6 +1597,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	}
 	ctrlOpts := control.Options{
 		Paths:                     opts.Paths,
+		ConfigSnapshot:            cfg,
 		Authentication:            authentication,
 		AuthenticationForModel:    authenticationReaderWithRevision(cfg, opts.ProviderResolver, credentialRevision),
 		ModelSettingsRevision:     modelSettingsRevision,

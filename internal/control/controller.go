@@ -84,6 +84,7 @@ var (
 // methods; observe through the Sink passed in Options.
 type Controller struct {
 	paths                *config.InstancePaths
+	configSnapshot       *config.Config
 	team                 teamBinding
 	lifecycleDiagnostics lifecycleDiagnosticBuffer
 	providerDiagnostics  providerDiagnosticBuffer
@@ -454,6 +455,10 @@ type Options struct {
 	SecretPolicy     *secrets.Policy
 	Team             TeamOptions
 	ImageRouteConfig *config.Config
+	// ConfigSnapshot is the instance's boot-time read-only configuration. When
+	// set on an instance controller, slash reports and MCP name queries read it
+	// instead of reloading ConfigPath from disk.
+	ConfigSnapshot *config.Config
 	// CheckpointRetainTurns and CheckpointBlobQuotaBytes carry the resolved
 	// [checkpoints] configuration snapshot supplied by boot so checkpoint store
 	// binds never reload global config/credential files.
@@ -781,6 +786,7 @@ func New(opts Options) *Controller {
 		runtimeOwner:           runtimeOwner,
 		goalDriverControl:      goalDriverControl{ctx: goalDriverCtx, cancel: goalDriverCancel},
 		paths:                  opts.Paths,
+		configSnapshot:         opts.ConfigSnapshot,
 		approval:               newApprovalManager(opts.Policy, ToolApprovalReadOnly, opts.ApprovalTimeout),
 		turns:                  turnLoop{phase: session.RuntimeIdle},
 		closeFinalized:         make(chan struct{}),
@@ -3291,6 +3297,9 @@ func (c *Controller) LoadSkill(name string) (skill.Skill, bool) {
 // Embedded instances read only their own config without loading credentials.
 func (c *Controller) commandConfig() (*config.Config, error) {
 	if c != nil && c.paths != nil {
+		if c.configSnapshot != nil {
+			return c.configSnapshot, nil
+		}
 		return config.LoadForEditWithoutCredentialsReadOnlyStrict(c.userConfigPath())
 	}
 	return config.Load()

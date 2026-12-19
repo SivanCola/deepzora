@@ -189,6 +189,12 @@
 - 新增 `TestInstanceForbidReadRootsIgnoresGlobalHostSecretPaths`：全局登记哨兵宿主秘密路径后，实例策略生成的禁读根不包含该全局路径。
 - 验证：`go test ./internal/boot ./engine -count=1` 通过（125.927s / 16.566s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例控制器只读查询使用启动配置快照（2026-12-19）
+
+- `control.Options` 新增 `ConfigSnapshot`，`boot.Build` 将解析后的实例配置快照传入控制器；`controller.commandConfig()` 在实例模式且快照非空时直接返回启动快照，斜杠模型/提供方报告与 `ConfiguredMCPNames`/`DisconnectedMCPNames` 不再重新读取磁盘 `ConfigPath`，可正确反映 `Options.Providers`、实例插件包合并等内存配置。未提供快照的实例仍回退只读实例配置文件，旧 CLI/桌面路径保持 `config.Load()`/`LoadForRoot`。
+- 新增 `TestInstanceControllerReadsBootConfigSnapshot`：磁盘配置与启动快照放置不同 provider（与 MCP 服务器），断言斜杠模型列表与 MCP 名称查询只使用启动快照。
+- 验证：`go test ./internal/control ./internal/boot ./engine -count=1` 通过（251.499s / 209.568s / 21.997s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

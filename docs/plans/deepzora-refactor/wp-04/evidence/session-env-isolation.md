@@ -343,6 +343,22 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 16.566s
 ```
 
+## 后续修复：实例控制器只读查询使用启动配置快照
+
+实例控制器的斜杠模型/提供方列表与 `ConfiguredMCPNames`/`DisconnectedMCPNames` 原先读取磁盘 `ConfigPath`，会遗漏 `Options.Providers` 覆盖和实例插件包合并等仅存在于启动快照中的配置。现 `control.Options.ConfigSnapshot` 由 `boot.Build` 传入，`commandConfig()`/`rootConfig()` 在实例模式优先使用快照；无快照时仍只读实例配置文件。
+
+`TestInstanceControllerReadsBootConfigSnapshot`：磁盘配置为 `disk` provider/`disk-mcp`，启动快照为 `snapshot` provider/`snapshot-mcp`；断言斜杠模型列表与 MCP 名称查询只反映快照内容。
+
+```sh
+go test ./internal/control -run 'TestInstanceControllerReadsBootConfigSnapshot|TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig' -count=1
+# ok github.com/SivanCola/deepzora/internal/control 0.789s
+
+go test ./internal/control ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 251.499s
+# ok github.com/SivanCola/deepzora/internal/boot 209.568s
+# ok github.com/SivanCola/deepzora/engine 21.997s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
