@@ -214,8 +214,13 @@
 - 新增 `TestRecordMCPFailureSkipsServersExcludedByAdmission`。
 - 验证：`go test ./desktop -run 'TestRecordMCPFailureSkipsServersExcludedByAdmission|TestMCPApp|TestCapabilityDiagnostics' -count=1` 通过（1.431s）；`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission|TestMCPAppCallToolEnforcesControllerGates' -count=1` 通过（0.886s）。
 
+## 已完成：真实 Boot 跨模块命令权限组合（2026-12-20）
+
+- 新增 `TestEffectCodingDisableCeilingAndCommandDenyIntersectAtShellEntry`（`internal/boot/permission_layers_effect_test.go`）：真实 `BuildRuntime` 同时设置关闭 coding 模块、应用 `ToolCeiling`（允许 `read_file/write_file/bash/use_capability`）并在项目配置中写入 `[permissions] deny = ["bash"]`；先断言 `bash` 仍已注册（排除因未注册导致的假阴），再断言 `Controller.ShellEntryAllowed("bash")` 与 `pwsh` 均为 false，证明模块选择、应用上限、工具注册与命令 deny 在同一真实实例上取交且 deny 不被其他层放宽。
+- 验证：`go test ./internal/boot -run 'TestEffectCodingDisableCeilingAndCommandDenyIntersectAtShellEntry' -count=1` 通过（0.647s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。
-2. 更多直接宿主调用与后台动态发现的边界审计；关闭命令权限时的内置命令、`!` 命令与桌面交互终端已有门禁测试，仍需补全跨模块组合。
+2. 更多直接宿主调用与后台动态发现的边界审计；关闭命令权限时的内置命令、`!` 命令与桌面交互终端已有门禁测试，真实 Boot 的 coding 关闭 + ToolCeiling + `[permissions] deny bash` 组合已补测（见上），仍需继续补全插件授权/会话权限等跨模块组合。
 3. Windows/Linux 上的运行验证；当前门禁与隔离测试在 macOS arm64 通过。

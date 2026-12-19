@@ -1,6 +1,8 @@
 package boot
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -29,6 +31,42 @@ func TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools(t *testing.T
 	}
 	if entries := result.Controller.AllToolContractEntries(); len(entries) != 0 {
 		t.Fatalf("registered tool entries = %v, want none", entries)
+	}
+}
+
+// TestEffectCodingDisableCeilingAndCommandDenyIntersectAtShellEntry verifies
+// the combined gates at a real Boot shell entry: disabling coding narrows the
+// toolset, the application ceiling admits bash, and the explicit [permissions]
+// deny rule still blocks the bash shell entry (RunShell, "!" and terminal).
+func TestEffectCodingDisableCeilingAndCommandDenyIntersectAtShellEntry(t *testing.T) {
+	opts, _ := moduleEffectSetup(t, "module-shell-deny")
+	configPath := filepath.Join(opts.WorkspaceRoot, "deepzora.toml")
+	content, err := os.ReadFile(configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	content = append(content, []byte("\n[permissions]\ndeny = [\"bash\"]\n")...)
+	if err := os.WriteFile(configPath, content, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	opts.Modules = selectionWith(modules.Coding)
+	opts.ToolCeiling = []string{"read_file", "write_file", "bash", "use_capability"}
+	result := buildPresetEffect(t, opts)
+	registeredBash := false
+	for _, entry := range result.Controller.AllToolContractEntries() {
+		if entry.Name == "bash" {
+			registeredBash = true
+			break
+		}
+	}
+	if !registeredBash {
+		t.Fatal("bash was not registered under coding-disabled ceiling; deny check would be inconclusive")
+	}
+	if result.Controller.ShellEntryAllowed("bash") {
+		t.Fatal("bash shell entry allowed despite [permissions] deny bash")
+	}
+	if result.Controller.ShellEntryAllowed("pwsh") {
+		t.Fatal("unadmitted pwsh shell entry allowed")
 	}
 }
 
