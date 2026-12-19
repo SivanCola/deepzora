@@ -107,3 +107,52 @@ func TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed(t *testing.T
 		t.Fatal("injected LookupEnv did not override instance .env")
 	}
 }
+
+func TestInstanceConfigSnapshotBindsInstanceExpansionLookup(t *testing.T) {
+	t.Setenv("WP04_SNAPSHOT_TOKEN", "host-sentinel")
+	paths := config.NewInstancePaths(t.TempDir())
+	cfg := config.Default()
+	cfg.Plugins = []config.PluginEntry{{
+		Name: "snapshot-env", Type: "stdio", Command: "echo",
+		Env: map[string]string{"TOKEN": "${WP04_SNAPSHOT_TOKEN}"},
+	}}
+	lookup := func(name string) string {
+		if name == "WP04_SNAPSHOT_TOKEN" {
+			return "instance-token"
+		}
+		return ""
+	}
+	resolved, _, err := resolveBuildSelection(t.TempDir(), Options{
+		Paths: paths, ConfigSnapshot: cfg, LookupEnv: lookup,
+	})
+	if err != nil {
+		t.Fatalf("resolveBuildSelection: %v", err)
+	}
+	if resolved.ExpansionLookup() == nil {
+		t.Fatal("instance ConfigSnapshot was left with process-global expansion")
+	}
+	if got := resolved.Plugins[0].ExpandedPlugin().Env["TOKEN"]; got != "instance-token" {
+		t.Fatalf("plugin expansion = %q, want instance-token", got)
+	}
+
+	bound := config.Default()
+	bound.Plugins = []config.PluginEntry{{
+		Name: "snapshot-env", Type: "stdio", Command: "echo",
+		Env: map[string]string{"TOKEN": "${WP04_SNAPSHOT_TOKEN}"},
+	}}
+	bound.SetExpansionLookup(func(name string) string {
+		if name == "WP04_SNAPSHOT_TOKEN" {
+			return "caller-token"
+		}
+		return ""
+	})
+	resolvedBound, _, err := resolveBuildSelection(t.TempDir(), Options{
+		Paths: paths, ConfigSnapshot: bound, LookupEnv: lookup,
+	})
+	if err != nil {
+		t.Fatalf("resolveBuildSelection bound: %v", err)
+	}
+	if got := resolvedBound.Plugins[0].ExpandedPlugin().Env["TOKEN"]; got != "caller-token" {
+		t.Fatalf("caller-bound lookup was overwritten: %q", got)
+	}
+}

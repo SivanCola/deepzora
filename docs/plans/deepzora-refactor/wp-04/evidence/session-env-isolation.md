@@ -1120,6 +1120,18 @@ go test ./internal/config ./internal/installsource ./internal/skill ./internal/b
 # ok github.com/SivanCola/deepzora/internal/control 253.390s
 ```
 
+## 后续修复：实例 ConfigSnapshot 绑定实例展开查找
+
+`resolveBuildSelection` 仅在加载实例配置文件时绑定 `expansionLookup`；当宿主直接传入 `ConfigSnapshot` 且 `Paths != nil` 时快照可能保持未绑定，`PluginEntry.ExpandedPlugin` 等 `${VAR}` 展开会回退宿主进程环境。现在对带实例路径的快照统一补齐绑定（调用方已绑定的查找不覆盖），并新增 `TestInstanceConfigSnapshotBindsInstanceExpansionLookup` 覆盖未绑定快照按实例查找展开、已绑定快照保持调用方查找。
+
+```sh
+go test ./internal/config ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/config 33.335s
+# ok github.com/SivanCola/deepzora/internal/boot 212.058s
+# ok github.com/SivanCola/deepzora/engine 25.778s
+# ok github.com/SivanCola/deepzora/internal/control 254.839s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

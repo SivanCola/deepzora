@@ -44,17 +44,22 @@ func rebindReasoningSelection(cfg *config.Config, opts Options) Options {
 }
 
 func resolveBuildSelection(root string, opts Options) (*config.Config, Options, error) {
-	if opts.ConfigSnapshot == nil && opts.Paths != nil {
+	if opts.Paths != nil && opts.ConfigSnapshot == nil {
 		loaded, err := config.LoadConfigFileSnapshot(opts.userConfigPath())
 		if err != nil {
 			return nil, opts, fmt.Errorf("instance config %s: %w", opts.userConfigPath(), err)
 		}
+		opts.ConfigSnapshot = loaded
+	}
+	// An instance snapshot supplied by the host must use the instance lookup
+	// for ${VAR} expansion just like a snapshot loaded here. Caller-bound
+	// lookups are preserved; an unbound snapshot never falls back to host env.
+	if opts.Paths != nil && opts.ConfigSnapshot != nil && opts.ConfigSnapshot.ExpansionLookup() == nil {
 		lookup, lookupErr := opts.expansionLookup()
 		if lookupErr != nil {
 			return nil, opts, fmt.Errorf("instance dotenv: %w", lookupErr)
 		}
-		loaded.SetExpansionLookup(lookup)
-		opts.ConfigSnapshot = loaded
+		opts.ConfigSnapshot.SetExpansionLookup(lookup)
 	}
 	cfg, err := resolveBuildConfiguration(root, opts.Model, opts.ConfigSnapshot)
 	if err != nil {
