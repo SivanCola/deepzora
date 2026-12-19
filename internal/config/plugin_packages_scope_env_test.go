@@ -45,4 +45,22 @@ func TestPluginPackageSkillRootDedupUsesInstanceExpansionLookup(t *testing.T) {
 	if !foundTildeRoot {
 		t.Fatalf("tilde comparison consumed host home or dropped plugin root: %v", cfg2.Skills.Paths)
 	}
+
+	// The candidate passed into dedup must also be canonicalized with the
+	// instance lookup; the host process env value must never decide whether a
+	// root is a duplicate.
+	cfg3 := Default()
+	cfg3.SetExpansionLookup(func(name string) string {
+		if name == "WP04_PLUGIN_ROOT_TOKEN" {
+			return "injected-token"
+		}
+		return ""
+	})
+	cfg3.Skills.Paths = []string{filepath.Join(base, "injected-token")}
+	if !cfg3.stringSliceContainsPath(cfg3.Skills.Paths, filepath.Join(base, "${WP04_PLUGIN_ROOT_TOKEN}")) {
+		t.Fatalf("candidate dedup used host process env: %v", cfg3.Skills.Paths)
+	}
+	if cfg3.stringSliceContainsPath(cfg3.Skills.Paths, filepath.Join(base, "host-sentinel")) {
+		t.Fatalf("candidate dedup treated host sentinel path as duplicate: %v", cfg3.Skills.Paths)
+	}
 }

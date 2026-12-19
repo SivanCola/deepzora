@@ -273,21 +273,30 @@ func pluginPackageEntriesEqual(a, b PluginEntry) bool {
 }
 
 func (c *Config) stringSliceContainsPath(paths []string, path string) bool {
-	canon := CanonicalSkillPath(path)
-	for _, existing := range paths {
-		if c != nil && c.expansionLookup != nil {
-			expanded := strings.TrimSpace(c.expandVars(existing))
-			if expanded == "" || expanded == "~" || strings.HasPrefix(expanded, "~/") || strings.HasPrefix(expanded, `~\`) {
-				// Instance expansion cannot resolve a host-home tilde without an
-				// explicit home; skip the comparison instead of reading process
-				// state or misclassifying the root as a workspace path.
+	if c != nil && c.expansionLookup != nil {
+		// Instance configs canonicalize both sides with the injected lookup:
+		// never let a candidate or existing entry read host env or the OS home
+		// through the process-wide CanonicalSkillPath.
+		canon := c.canonicalSkillPath(path)
+		for _, existing := range paths {
+			existingCanon := c.canonicalSkillPath(existing)
+			if canon != "" && existingCanon != "" {
+				if existingCanon == canon {
+					return true
+				}
 				continue
 			}
-			existing = expanded
-		} else {
-			existing = ExpandVars(existing)
+			// Unresolvable host-home tilde or empty paths fall back to an exact
+			// raw comparison so nothing is guessed from process state.
+			if strings.TrimSpace(existing) == strings.TrimSpace(path) {
+				return true
+			}
 		}
-		if CanonicalSkillPath(existing) == canon {
+		return false
+	}
+	canon := CanonicalSkillPath(path)
+	for _, existing := range paths {
+		if CanonicalSkillPath(ExpandVars(existing)) == canon {
 			return true
 		}
 	}

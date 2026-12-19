@@ -1106,6 +1106,20 @@ go test ./internal/config ./internal/installsource ./internal/skill ./internal/b
 # ok github.com/SivanCola/deepzora/internal/control 252.797s
 ```
 
+## 后续修复：插件包技能根去重候选路径使用实例查找
+
+`Config.stringSliceContainsPath` 实例分支此前仅对已有条目使用实例展开，候选路径仍调用包级 `CanonicalSkillPath`（内部 `ExpandVars` 读取进程环境、`os.UserHomeDir` 读取宿主 home）。现实例分支对候选与已有路径统一调用 `Config.canonicalSkillPath`，无法解析的 `~` 路径回落为精确字符串比较；legacy 分支保持原行为。`TestPluginPackageSkillRootDedupUsesInstanceExpansionLookup` 新增候选 `${VAR}` 命中与宿主哨兵不命中断言。
+
+```sh
+go test ./internal/config ./internal/installsource ./internal/skill ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/config 22.461s
+# ok github.com/SivanCola/deepzora/internal/installsource 2.817s
+# ok github.com/SivanCola/deepzora/internal/skill 4.218s
+# ok github.com/SivanCola/deepzora/internal/boot 211.285s
+# ok github.com/SivanCola/deepzora/engine 23.967s
+# ok github.com/SivanCola/deepzora/internal/control 253.390s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
