@@ -68,6 +68,23 @@ func (c *Controller) MCPCapabilityViews() []plugin.CapabilityView {
 	return plugin.NewHostWithProfileAndCacheDir(c.mcp.hostProfileOf(), c.mcp.cacheDir).CapabilityViews()
 }
 
+// MCPPrompts returns MCP prompts visible to this controller (admission and
+// session enablement filtered on shared hosts).
+func (c *Controller) MCPPrompts() []plugin.Prompt {
+	if c == nil {
+		return nil
+	}
+	return c.mcp.prompts()
+}
+
+// MCPServerNames returns connected MCP server names visible to this controller.
+func (c *Controller) MCPServerNames() []string {
+	if c == nil {
+		return nil
+	}
+	return c.mcp.serverNames()
+}
+
 // MCPServers returns connected MCP server status filtered to this controller's
 // admission and enabled servers. Shared hosts can contain sibling sessions'
 // clients that this instance must not expose.

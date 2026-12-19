@@ -195,4 +195,22 @@ func TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission(t *testing.T)
 			t.Fatalf("%s MCPConnectingServers = %+v, want none", name, connecting)
 		}
 	}
+	if prompts := allowed.MCPPrompts(); len(prompts) != 1 || prompts[0].Server != "shared" {
+		t.Fatalf("allowed MCPPrompts = %+v, want shared prompt", prompts)
+	}
+	if names := allowed.MCPServerNames(); len(names) != 1 || names[0] != "shared" {
+		t.Fatalf("allowed MCPServerNames = %v, want shared", names)
+	}
+	if prompts := excluded.MCPPrompts(); len(prompts) != 0 {
+		t.Fatalf("excluded MCPPrompts leaked sibling prompt: %+v", prompts)
+	}
+	if names := excluded.MCPServerNames(); len(names) != 0 {
+		t.Fatalf("excluded MCPServerNames leaked sibling server: %v", names)
+	}
+	if prompts := notEnabled.MCPPrompts(); len(prompts) != 0 {
+		t.Fatalf("not-enabled MCPPrompts leaked sibling prompt: %+v", prompts)
+	}
+	if names := notEnabled.MCPServerNames(); len(names) != 0 {
+		t.Fatalf("not-enabled MCPServerNames leaked sibling server: %v", names)
+	}
 }

@@ -55,10 +55,8 @@ func (a *App) Commands() []CommandInfo {
 	for _, c := range commands {
 		out = append(out, CommandInfo{Name: c.Name, Description: c.Description, Hint: c.ArgHint, Kind: "custom", Group: "skills", Plugin: c.Plugin})
 	}
-	if h := ctrl.Host(); h != nil {
-		for _, p := range h.Prompts() {
-			out = append(out, CommandInfo{Name: p.Name, Description: p.Description, Kind: "mcp", Group: "integrations"})
-		}
+	for _, p := range controllerMCPPrompts(ctrl) {
+		out = append(out, CommandInfo{Name: p.Name, Description: p.Description, Kind: "mcp", Group: "integrations"})
 	}
 	return resolveDocsCommand(out)
 }

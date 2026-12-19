@@ -67,9 +67,7 @@ func (a *App) SlashArgs(input string) SlashArgsResult {
 			data.CurrentProvider = m.Provider
 		}
 	}
-	if h := ctrl.Host(); h != nil {
-		data.ServerNames = h.ServerNames()
-	}
+	data.ServerNames = controllerMCPServerNames(ctrl)
 	data.MemoryRefs, data.MemoryArchives = control.MemoryCompletionData(ctrl.Memory())
 	items, from := control.SlashArgItems(input, data)
 	// Non-nil so it serializes as a JSON array, never null — the frontend filters

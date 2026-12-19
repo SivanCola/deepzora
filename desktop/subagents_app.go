@@ -106,10 +106,8 @@ func (a *App) CreateSubagentProfile(input SubagentProfileInput) (string, error) 
 	for _, command := range ctrl.Commands() {
 		occupied = append(occupied, command.Name)
 	}
-	if host := ctrl.Host(); host != nil {
-		for _, prompt := range host.Prompts() {
-			occupied = append(occupied, prompt.Name)
-		}
+	for _, prompt := range controllerMCPPrompts(ctrl) {
+		occupied = append(occupied, prompt.Name)
 	}
 	if err := skill.ValidateSubagentProfileName(name, occupied); err != nil {
 		return "", err

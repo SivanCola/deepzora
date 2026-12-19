@@ -165,6 +165,13 @@
 - 扩展 `TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission`：允许控制器仅见 `shared`，被排除与本会话未启用控制器看不到服务器。
 - 验证：`go test ./internal/plugin -count=1`（18.206s）、`go test ./internal/control -run 'TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission' -count=1`（0.622s）、`go test ./desktop -run 'TestResolveTerminalCommandTrustsOnlyUserConfigPath|TestTerminalCommandFromConfig' -count=1`（0.783s）；`go test ./internal/plugin ./internal/control ./internal/boot ./engine -count=1`（26.440s / 251.021s / 208.737s / 23.188s）。
 
+## 已完成：桌面 MCP prompt/服务器名候选使用控制器过滤视图（2026-12-19）
+
+- `Controller` 新增 `MCPPrompts` 与 `MCPServerNames`（复用 `mcpManager.prompts()`/`serverNames()` 的准入 ∩ 启用过滤）。
+- 桌面 `capability_views.go`（命令面板 MCP prompt）、`slash_args.go`（`/mcp` 等服务器名候选）与 `subagents_app.go`（子代理名占用检查）改走 `controllerMCPPrompts`/`controllerMCPServerNames`，旧 SessionAPI 假实现回落原 Host 行为。
+- 扩展 `TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission` 断言允许控制器可见 shared prompt/name，排除与未启用控制器为空。
+- 验证：`go test ./internal/control ./internal/plugin -count=1` 通过（188.546s / 18.713s）；`go test ./desktop -run 'TestResolveTerminalCommandTrustsOnlyUserConfigPath|TestTerminalCommandFromConfig|TestSlashArgs' -count=1` 通过（0.869s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。
