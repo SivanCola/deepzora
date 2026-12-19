@@ -774,7 +774,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	sessionTemp, persistentShell := sessionManagers(opts)
 	// Register the full built-in inventory for use_capability dispatch. The
 	// provider-visible surface is narrowed later via SetProviderVisibleTools.
-	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt, secretPolicy, opts.LookupEnv, opts.ToolCatalog)
+	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt, secretPolicy, opts.toolLookupEnv(), opts.ToolCatalog)
 	bindTeamSecretEnvironment(reg, opts.TeamSeat)
 	if !moduleSelection.CodingEnabled() {
 		for _, name := range []string{"code_index", "delete_symbol"} {

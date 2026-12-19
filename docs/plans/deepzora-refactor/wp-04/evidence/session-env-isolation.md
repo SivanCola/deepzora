@@ -465,6 +465,21 @@ go test ./internal/memory ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.590s
 ```
 
+## 后续修复：实例内置工具默认不读取进程 SHELL
+
+`addBuiltins` 直接接收 `opts.LookupEnv`；嵌入实例未显式提供 `LookupEnv` 时 `bash` 的 `loginShellWithEnv(nil)` 回退 `os.Getenv("SHELL")`。现 `Options.toolLookupEnv()` 在实例模式且未显式注入时返回空查找函数，`addBuiltins` 使用该值；CLI/桌面模式仍为 nil 保留旧行为。
+
+`TestInstanceToolLookupEnvDefaultsToEmpty`：验证 legacy 为 nil、实例默认返回空字符串、显式 `LookupEnv` 原样保留。
+
+```sh
+go test ./internal/boot -run TestInstanceToolLookupEnvDefaultsToEmpty -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.698s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 128.470s
+# ok github.com/SivanCola/deepzora/engine 17.809s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

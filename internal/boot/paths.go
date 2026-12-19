@@ -94,6 +94,16 @@ func (opts Options) credentialRevision() string {
 	return config.CredentialStoreRevision()
 }
 
+func (opts Options) toolLookupEnv() func(string) string {
+	if opts.LookupEnv != nil {
+		return opts.LookupEnv
+	}
+	if opts.Paths != nil {
+		return func(string) string { return "" }
+	}
+	return nil
+}
+
 func (opts Options) modelCapabilityResolver() *config.ModelCapabilityResolver {
 	if opts.Paths != nil {
 		return config.NewModelCapabilityResolverAt(opts.cacheDir(), opts.credentialRevision())

@@ -234,6 +234,12 @@
 - 新增 `TestLoadInstanceLookupEnvOverridesProcessExperimentSwitch`：进程设置实验开关时，注入空查找仍加载记忆 store，旧调用方式保持快速返回。
 - 验证：`go test ./internal/memory ./internal/boot ./engine -count=1` 通过（3.143s / 129.305s / 17.590s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例内置工具默认不读取进程 SHELL（2026-12-19）
+
+- `boot.Options` 新增 `toolLookupEnv()`：实例模式未显式提供 `LookupEnv` 时返回空字符串查找函数而不是 `nil`，`addBuiltins` 传入该值，`bash` 的登录 shell 发现不再回退 `os.Getenv("SHELL")`；显式 `LookupEnv` 保持覆盖，旧 CLI/桌面 `Paths == nil` 保持 `nil` 回退。
+- 新增 `TestInstanceToolLookupEnvDefaultsToEmpty`：验证旧模式 nil、实例默认空、显式注入保留。
+- 验证：`go test ./internal/boot ./engine -count=1` 通过（128.470s / 17.809s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
