@@ -1,6 +1,7 @@
 package service
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -33,6 +34,12 @@ func TestMCPAppBindingSurvivesActiveTabSwitchAndClosesOriginalHost(t *testing.T)
 		tabID: "tab-a", server: "srv", host: hostA, ctrl: ctrlA,
 	})
 
+	if _, err := app.MCPAppCallToolForTab("tab-b", inst.Token, "tool", json.RawMessage(`{}`)); err == nil || !strings.Contains(err.Error(), "does not belong to tab") {
+		t.Fatalf("cross-tab app tool call err = %v, want tab binding rejection", err)
+	}
+	if _, err := app.MCPAppCallToolForTab("tab-a", inst.Token, "tool", json.RawMessage(`{}`)); err == nil || strings.Contains(err.Error(), "does not support app tool calls") {
+		t.Fatalf("bound app tool call did not reach controller: %v", err)
+	}
 	if _, err := app.MCPAppResourceDigestForTab("tab-b", inst.Token); err == nil {
 		t.Fatal("cross-tab digest lookup was accepted")
 	}

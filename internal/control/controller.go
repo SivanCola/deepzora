@@ -108,8 +108,9 @@ type Controller struct {
 	goalUsageTee *goalUsageTee
 	sink         event.Sink
 	policy       permission.Policy
-	// shellAdmission, when non-nil, gates non-model shell entry points (the
-	// desktop terminal and "!" commands) with the instance's tool admission.
+	// shellAdmission, when non-nil, gates direct host tool entry points (the
+	// desktop terminal, "!" commands and MCP App tool calls) with the
+	// instance's tool admission.
 	shellAdmission              func(string) bool
 	refreshRestoredSystemPrompt bool
 	secretPolicy                *secrets.Policy

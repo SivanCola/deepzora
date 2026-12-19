@@ -102,8 +102,17 @@
 - 验证：`go test ./internal/agentpreset -count=1`、`go test ./internal/boot -run 'TestToolCeiling|TestEffectiveMCPServerAdmission|TestPresetCeilingAndModuleLayersIntersect|TestEffectToolCeilingGatesMCPConnectionsAndCatalog|TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary|TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools' -count=1 -v`、`go test ./internal/agent -run 'TestAgentPresetCeiling|TestCapabilityProxy|TestMCP' -count=1` 与相关 Boot MCP 回归全部通过。
 - 顺带修正 `internal/boot/permission_layers_effect_test.go` 中两个测试函数注释错位的问题。
 
+## 已完成：直接宿主调用 MCP App tools/call 受统一门禁
+
+- 修复 desktop `mcpAppCallTool` 的接口断言使用未导出方法 `mcpAppCallTool`：跨包类型无法实现另一包的未导出方法，导致 `MCPAppCallToolForTab` 总是以 `runtime does not support app tool calls` 失败；改为断言导出的 `MCPAppCallTool` 并转发。
+- `internal/control/mcp_apps.go` 的 `MCPAppCallTool` 在 `plugin.AppInstanceTool` 的同服务端/应用可见性/catalog generation 校验之后，新增控制器层门禁：实例工具准入（`ToolAdmission`/注册表，含应用 `ToolCeiling`、会话预设、模块/插件准入与服务端挂起）、能力运行时 `AdmitsServer`（会话预设∩应用 `ToolCeiling` 的整台服务端准入）、`remoteTool.MCPServerAuthorized()` 实时服务器授权、`permission.Policy.ExplicitlyDenies` 显式 deny 规则。任一拒绝都在发出 `ToolDispatch`、运行 hooks 或调用 `tools/call` 之前返回错误；此前直接宿主调用只校验实例绑定与 hooks。
+- 测试：
+  - `TestMCPAppCallToolEnforcesControllerGates`（`internal/control/mcp_apps_gate_test.go`）使用真实 `HostProfileDesktopApps` 插件宿主与协商 Apps 扩展的 Streamable-HTTP MCP 夹具：授权 `app_ping` 正常执行并产生 1 次 `tools/call`；工具准入拒绝、服务端准入拒绝、未授权服务器、显式 permission deny 四种情况均返回对应拒绝且 `tools/call` 为 0。
+  - desktop `TestMCPAppBindingSurvivesActiveTabSwitchAndClosesOriginalHost` 新增断言：跨标签 App 工具调用被标签绑定拒绝，同标签调用确实到达控制器而不再报 `runtime does not support app tool calls`。
+- 验证：`go build ./...`、`go test ./internal/control -count=1`（145.607s）、`go test ./desktop -run 'TestMCPApp' -count=1`，以及 `TestRunShell*`/`TestShellEntryAllowedFollowsAdmissionAndPermission` 全部通过。
+
 ## 尚未完成（WP-05 验收前）
 
-1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、缺失预设回落、工具代理/子代理派生注册表与重载保留。
+1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。
 2. 更多直接宿主调用与后台动态发现的边界审计；关闭命令权限时的内置命令、`!` 命令与桌面交互终端已有门禁测试，仍需补全跨模块组合。
 3. Windows/Linux 上的运行验证；当前门禁与隔离测试在 macOS arm64 通过。

@@ -173,17 +173,18 @@ func (a *App) mcpOpenAppLink(rawURL string) error {
 
 // mcpAppCallTool routes an App-initiated tools/call through the controller's
 // gated channel: same server as the instance, visibility includes "app",
-// catalog generation unchanged, and the ordinary permission policy decides.
+// catalog generation unchanged, and instance admission, server authorization
+// and explicit permission deny rules decide before dispatch.
 func (a *App) mcpAppCallTool(instanceToken, toolName string, args json.RawMessage) (string, error) {
 	binding, ok := a.mcpAppsSandbox.binding(instanceToken)
 	if !ok || binding.ctrl == nil {
 		return "", fmt.Errorf("unknown app instance")
 	}
 	caller, ok := binding.ctrl.(interface {
-		mcpAppCallTool(instanceToken, toolName string, args json.RawMessage) (string, error)
+		MCPAppCallTool(instanceToken, toolName string, args json.RawMessage) (string, error)
 	})
 	if !ok {
 		return "", fmt.Errorf("runtime does not support app tool calls")
 	}
-	return caller.mcpAppCallTool(instanceToken, toolName, args)
+	return caller.MCPAppCallTool(instanceToken, toolName, args)
 }
