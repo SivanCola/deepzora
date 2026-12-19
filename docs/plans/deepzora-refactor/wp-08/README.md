@@ -1,6 +1,6 @@
 # WP-08 统一插件中心
 
-状态：核心安装/签名/依赖/事务/卸载能力与 CLI/桌面接线完成，macOS 测试通过；正式官方签名密钥、线上制品发布和桌面插件中心发现页面尚未接入。
+状态：核心安装/签名/依赖/事务/卸载能力与 CLI/桌面接线完成，macOS 测试通过；未打包 Electron 开发壳的官方插件中心 GUI 发现→预览→安装端到端已通过（13 项断言）；正式官方签名密钥、线上制品发布、打包候选 GUI 与三平台验收尚未完成。
 
 ## 交付
 
@@ -50,9 +50,17 @@
 - 前端 `PluginMarket` 新增官方插件中心面板：索引/离线目录发现列表、平台/摘要/依赖展示、制品 ID/版本约束/替换/停用表单，预览计划动作与安装按钮；安装成功后刷新插件列表。同步 `bridgeBindings`、mock capabilities 与中英文 i18n 键。
 - 验证：`TestCenterDiscoverListsVerifiedDescriptors`、`TestOpenRepositoryAndHTTPDiscovery` 通过；`TestDesktopOfficialPluginDiscoverPlanInstall` 覆盖桌面 App 端到端离线签名仓库发现→预览（不写盘）→按 planId 安装→pluginpkg 状态与错误 planId 拒绝；`go test ./desktop -run 'TestHostContractGeneratedFilesAreCurrent|TestHostCommandOwners|TestDesktopOfficialPluginDiscoverPlanInstall'` 通过；`cd desktop/frontend && npx tsc --noEmit` 通过；`npx tsx src/__tests__/plugin-settings-actions.test.tsx` 与新增 `npx tsx src/__tests__/official-plugin-center.test.tsx` 通过（发现→展示描述/依赖→选择制品→预览计划/警告/依赖→按 planId 安装并刷新插件列表）。
 
+## 真实 Electron 官方插件中心 GUI 端到端（2026-12-20）
+
+- 新增 `scripts/official-plugin-fixture/main.go`：用临时 Ed25519 minisign 测试密钥生成离线签名仓库（`official-demo.artifact.json` + `official-demo-1.0.0.tar.gz`，含 v2 清单、skills 与可执行 `bin/runner`），只输出公钥与描述符元数据，不接触生产密钥或网络。
+- 新增 `scripts/refactor-baseline-electron-plugin-center.mjs`：真实 Electron 45.6.2 壳 + Go 桌面服务 + 内置 React 渲染器，临时 home/workspace 与 `DEEPZORA_PLUGIN_PUBLIC_KEYS` 注入测试公钥。通过 Settings → Plugins → Discover 标签发现签名描述符，Use 选择制品，Preview plan 得到 `planId` 且 home 未写入安装树，点击 Install plan 后校验 UI 成功提示、安装目录清单/skill/可执行位、`plugin-packages.json` 来源 `plugincenter:official/demo` 且 enabled，以及 `Plugins` 命令输出包含 `official-demo`。
+- 验证结果：13 项断言全部通过（用时约 9 秒；Electron 开发壳合同摘要 `sha256:e6cdc048…`）；壳关闭后 Go 服务子进程退出；无 pageerror（控制台含 Electron 开发模式 CSP 警告）。
+- 证据：`evidence/electron-official-plugin-center/`（`result.json`、`fixture.json`、`plugin-state.json`、`plugins-empty.png`、`plugins-discovered.png`、`plugins-plan-preview.png`、`plugins-installed.png`、`browser-errors.json`、`console.txt`）。
+- **限定说明**：未打包开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选安装包验收；仍只覆盖 macOS arm64 与临时测试公钥，生产公钥/线上索引及 Linux/Windows 未验证。
+
 ## 未完成 / 限制
 
 - 尚未内置正式官方插件的生产公钥、签名发布流程与线上制品索引；当前通过 `--public-key` / 环境变量提供受信任公钥。
-- 桌面官方插件中心页面已接入发现/预览/依赖展示/安装 API，但尚未在真实 Electron/打包候选上做端到端 GUI 操作验收。
+- 官方插件中心已在真实未打包 Electron 开发壳完成发现/预览/安装 GUI 端到端验收（13 项断言，见上）；签名/打包候选安装包上的端到端 GUI 操作验收仍未完成。
 - Linux/Windows 平台与真实离线包安装尚未验收；本轮仅在 macOS arm64 运行。
 - 官方模块的具体资源/独立程序拆分与预装编程模块迁移由 WP-09 继续。
