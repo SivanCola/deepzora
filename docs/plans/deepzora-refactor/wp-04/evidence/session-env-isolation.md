@@ -1059,6 +1059,16 @@ go test ./internal/tool/builtin ./internal/boot ./engine ./internal/control -cou
 # ok github.com/SivanCola/deepzora/internal/control 252.624s
 ```
 
+## 后续修复：PDF 提取工具解析使用实例环境 PATH
+
+`extractPDFTextDefaultEnv` 在提供实例 `processEnv` 时运行子进程已使用实例环境，但 `pdftotext` 与 Python 的可执行文件仍通过 `exec.LookPath` 从宿主 PATH 解析。现在新增 `lookPathInProcessEnv` 与 `findPythonWithLookup`，按实例环境的 `PATH`/`PATHEXT` 查找并校验可执行文件；无 `processEnv` 的 legacy 路径保持原行为。
+
+```sh
+go test ./internal/control ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 196.527s
+# ok github.com/SivanCola/deepzora/engine 17.399s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

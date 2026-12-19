@@ -474,6 +474,13 @@
 - 扩展 `TestLoginShellLookupUsesInjectedPath`，验证实例 PATH 命中与空 PATH 不读取宿主 PATH。
 - 验证：`go test ./internal/tool/builtin ./internal/boot ./engine ./internal/control -count=1` 通过（14.441s / 210.488s / 23.298s / 252.624s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：PDF 提取工具解析使用实例环境 PATH（2026-12-19）
+
+- `extractPDFTextDefaultEnv` 在传入实例 `processEnv` 时通过 `lookPathInProcessEnv` 按该环境 `PATH`（Windows 含 `PATHEXT`）解析 `pdftotext` 与 Python（新增 `findPythonWithLookup`），不再调用宿主 `exec.LookPath`。
+- legacy `extractPDFTextDefault`/`findPython` 保持原行为。
+- 新增 `TestPDFExtractionResolvesToolThroughInstanceEnv`，验证实例环境选择实例脚本、nil 环境选择宿主脚本。
+- 验证：`go test ./internal/control ./engine -count=1` 通过（196.527s / 17.399s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

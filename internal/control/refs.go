@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strings"
 	"time"
@@ -1071,14 +1072,20 @@ func extractPDFTextDefault(path string) (pdfExtractResult, error) {
 
 func extractPDFTextDefaultEnv(path string, processEnv func() []string) (pdfExtractResult, error) {
 	var firstErr error
-	if pdftotext, err := exec.LookPath("pdftotext"); err == nil {
+	lookup := func(name string) (string, error) {
+		if processEnv != nil {
+			return lookPathInProcessEnv(name, processEnv)
+		}
+		return exec.LookPath(name)
+	}
+	if pdftotext, err := lookup("pdftotext"); err == nil {
 		if text, truncated, err := runPDFTextCommandEnv(pdftotext, []string{"-enc", "UTF-8", "-layout", path, "-"}, processEnv); err == nil {
 			return pdfExtractResult{text: text, tool: "pdftotext", truncated: truncated}, nil
 		} else {
 			firstErr = err
 		}
 	}
-	python, err := findPython()
+	python, err := findPythonWithLookup(lookup)
 	if err != nil {
 		if firstErr != nil {
 			return pdfExtractResult{}, fmt.Errorf("pdftotext failed (%w), and Python PDF libraries are not available", firstErr)
@@ -1096,12 +1103,86 @@ func extractPDFTextDefaultEnv(path string, processEnv func() []string) (pdfExtra
 }
 
 func findPython() (string, error) {
+	return findPythonWithLookup(exec.LookPath)
+}
+
+func findPythonWithLookup(lookup func(string) (string, error)) (string, error) {
 	for _, name := range []string{"python3", "python", "py"} {
-		if p, err := exec.LookPath(name); err == nil {
+		if p, err := lookup(name); err == nil {
 			return p, nil
 		}
 	}
 	return "", fmt.Errorf("python not found")
+}
+
+func lookPathInProcessEnv(name string, processEnv func() []string) (string, error) {
+	if strings.ContainsAny(name, "/\\") {
+		if pdfExecutableFile(name) {
+			return name, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := processEnvValue(processEnv(), "PATH")
+	if strings.TrimSpace(pathEnv) == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" {
+		pathext := processEnvValue(processEnv(), "PATHEXT")
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for _, ext := range strings.Split(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			if candidate := filepath.Join(dir, name+ext); pdfExecutableFile(candidate) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
+}
+
+func processEnvValue(env []string, key string) string {
+	value := ""
+	for _, item := range env {
+		name, val, ok := strings.Cut(item, "=")
+		if !ok {
+			continue
+		}
+		matches := name == key
+		if runtime.GOOS == "windows" {
+			matches = strings.EqualFold(name, key)
+		}
+		if matches {
+			value = val
+		}
+	}
+	return value
+}
+
+func pdfExecutableFile(path string) bool {
+	info, err := os.Stat(path)
+	if err != nil || info.IsDir() {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		return true
+	}
+	return info.Mode().Perm()&0o111 != 0
 }
 
 func runPDFTextCommand(name string, args []string) (string, bool, error) {
