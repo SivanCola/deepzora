@@ -85,6 +85,12 @@
 - 验证：定向重建/sidecar/双实例测试通过（3.837s）；`go test ./internal/boot -count=1 -timeout=15m` 全量通过（103.575s）。记录见 [evidence/instance-rebuild-home.md](evidence/instance-rebuild-home.md)。
 - `AuxiliaryProviderRequest` 新增 `HomeDir` 实例覆盖并传给 `sidecar.StartPackagesByName`（空值保持旧全局 home）；新增 `TestAcquireAuxiliaryProviderUsesRequestHomeDir` 验证临时实例 home 插件 provider 可启动解析且不依赖全局 home。修复后 `internal/boot` 全量测试通过（103.812s）。
 
+## 已完成：会话构造不读取全局凭据、双实例不同语言/凭据/数据目录（2026-12-19）
+
+- 修复 `internal/control/checkpoint.go` 的 `checkpointOptions` 在会话绑定/创建时直接调用 `config.LoadForRootReadOnly(c.workspaceRoot)` 的问题：该调用会加载进程全局用户配置与 `~/.deepzora/.env` 凭据并 `os.Setenv` 到宿主进程环境，违反嵌入实例环境不变与数据隔离验收。`control.Options` 新增 `CheckpointRetainTurns` / `CheckpointBlobQuotaBytes`，由 `internal/boot/image_routes.go` 的 `newControllerWithImageRoutes` 从已解析的 `cfg.Checkpoints` 快照注入，控制器保存并在 `checkpointOptions` 中直接使用；零值保持内置保留默认，配置变更仍经既有重建快照生效。
+- 新增 `TestEngineTwoInstancesUseDistinctLanguageCredentialsAndData`（`engine/two_instance_language_test.go`）：同一进程两个 SDK 引擎分别使用 `language = "en"` / `"zh"` 的显式配置、不同 API key 与不同 DataDir，在同一工作区并发创建/运行会话并并发关闭。断言两条 provider 请求分别携带 `Bearer key-EN` / `Bearer key-ZH`、最后用户轮分别包含 `use English` / `Simplified Chinese` 且互不串扰、各引擎仅见自己的会话、DataDir 存在、进程环境完整不变，且预置的临时全局 home（`config.toml` 引用 `DEEPZORA_CONNECTION_WP04SENTINEL_KEY` + `.env` 含该值）中的凭据未被加载到进程环境。
+- 验证：`go test ./engine -count=1` 通过（9.446s）；`go build ./...`、`go test ./internal/control ./internal/boot -count=1` 通过（control 212.883s、boot 179.714s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

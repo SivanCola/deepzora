@@ -271,7 +271,9 @@ type Controller struct {
 	// contends on the run-state lock. The Controller keeps the rewind/fork/summarize
 	// orchestration (truncating the session, restoring code, emitting events). See
 	// checkpoint.go.
-	checkpoints checkpointManager
+	checkpoints              checkpointManager
+	checkpointRetainTurns    int
+	checkpointBlobQuotaBytes int64
 	// mutationObserver is the host-side file mutation observer for v2 checkpoints.
 	mutationObserver *checkpoint.MutationObserver
 	// sessionRevision increments on successful rewind/undo and is used as a
@@ -452,8 +454,13 @@ type Options struct {
 	SecretPolicy     *secrets.Policy
 	Team             TeamOptions
 	ImageRouteConfig *config.Config
-	Runner           agent.Runner
-	Executor         *agent.Agent
+	// CheckpointRetainTurns and CheckpointBlobQuotaBytes carry the resolved
+	// [checkpoints] configuration snapshot supplied by boot so checkpoint store
+	// binds never reload global config/credential files.
+	CheckpointRetainTurns    int
+	CheckpointBlobQuotaBytes int64
+	Runner                   agent.Runner
+	Executor                 *agent.Agent
 	// Authentication is the frozen runtime credential snapshot's initial
 	// admission state. An empty value remains Ready for source compatibility.
 	Authentication         AuthenticationState
@@ -721,6 +728,8 @@ func New(opts Options) *Controller {
 		refreshRestoredSystemPrompt:    opts.RefreshRestoredSystemPrompt,
 		secretPolicy:                   opts.SecretPolicy,
 		limits:                         opts.Limits,
+		checkpointRetainTurns:          opts.CheckpointRetainTurns,
+		checkpointBlobQuotaBytes:       opts.CheckpointBlobQuotaBytes,
 		subagentGate:                   opts.SubagentGate,
 		label:                          opts.Label,
 		selection:                      modelSelection{ref: opts.ModelRef, identity: opts.ModelIdentity},
