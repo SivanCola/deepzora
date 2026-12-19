@@ -170,6 +170,7 @@ type Controller struct {
 	closeFireSessionEnd bool
 	closeJobsMode       closeJobsMode
 	onRemember          func(rule string) RememberResult // set via Options; invoked when user picks "always allow"
+	userHome            string
 	writeAccess         controllerWriteAccess
 	onSessionRotation   func(context.Context, SessionRotationRequest) (SessionRotationPlan, error)
 
@@ -447,6 +448,11 @@ type Options struct {
 	// Paths isolates configuration, state, caches and memory for an embedded engine.
 	// Nil keeps the legacy process-wide paths.
 	Paths *config.InstancePaths
+	// UserHomeDir is the host user's filesystem home used to normalize write
+	// directories and format ${HOME} paths. Embedded instances receive it from
+	// boot (empty when the host did not inject environment access); legacy
+	// Paths == nil controllers fall back to os.UserHomeDir.
+	UserHomeDir string
 	// Limits records instance-scoped ceilings enforced for the controller's
 	// lifetime; rebuilds inherit them from the previous controller.
 	Limits RuntimeLimits
@@ -764,6 +770,7 @@ func New(opts Options) *Controller {
 		reasoningLanguage:              config.NormalizeReasoningLanguage(opts.ReasoningLanguage),
 		shell:                          opts.Shell,
 		onRemember:                     opts.OnRemember,
+		userHome:                       strings.TrimSpace(opts.UserHomeDir),
 		writeAccess:                    newControllerWriteAccess(opts),
 		onSessionRotation:              opts.OnSessionRotation,
 		balanceURL:                     opts.BalanceURL,

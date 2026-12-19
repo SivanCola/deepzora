@@ -1510,7 +1510,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		WriteWorkspaceRoot:           root,
 		SessionTemp:                  sessionTemp,
 		WriteRoots:                   writeRootSet,
-		HomeDir:                      userHomeDir(),
+		HomeDir:                      opts.userHomeDir(),
 		StateRoot:                    opts.memoryDir(),
 		Ablation:                     opts.Ablation,
 		WorkspaceLease:               workspaceLease,
@@ -1600,7 +1600,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			CapabilityAudit:              plannerAudit,
 			MissingReasoningWarnStateDir: opts.missingReasoningWarnStateDir(),
 			WriteRoots:                   writeRootSet,
-			HomeDir:                      userHomeDir(),
+			HomeDir:                      opts.userHomeDir(),
 			StateRoot:                    opts.memoryDir(),
 		}
 		runner = agent.NewCoordinatorWithPlannerPolicy(plannerProv, plannerSess, pe.Price, plannerTools, plannerOpts, executor, cfg.Agent.Temperature, sink, control.NewPlannerPolicy())
@@ -1619,6 +1619,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	}
 	ctrlOpts := control.Options{
 		Paths:                     opts.Paths,
+		UserHomeDir:               opts.userHomeDir(),
 		ConfigSnapshot:            cfg,
 		Authentication:            authentication,
 		AuthenticationForModel:    authenticationReaderWithRevision(cfg, opts.ProviderResolver, credentialRevision),
@@ -1717,7 +1718,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		Ablation:               opts.Ablation,
 		WriteRoots:             writeRootSet,
 		BashSandboxEnforced:    bashSpec.Enforce() && sandbox.Available(),
-		OnPersistWriteAccess:   projectWriteAccessPersister(root, opts.homeDir()),
+		OnPersistWriteAccess:   projectWriteAccessPersister(root, opts.homeDir(), opts.userHomeDir()),
 		OnRemember: func(rule string) control.RememberResult {
 			return rememberPermissionRuleAt(root, rule, opts.homeDir())
 		},

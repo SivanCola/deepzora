@@ -512,6 +512,29 @@ go test ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 11.678s
 ```
 
+## 后续修复：写目录归属与授权持久化使用注入的宿主用户目录
+
+写目录规范化与 `${HOME}` 授权持久化原先在实例模式仍调用 `os.UserHomeDir()`（读取进程 `$HOME`）。现 `boot.Options.userHomeDir()` 优先使用注入的 `LookupEnv`，实例默认返回空字符串而不读进程环境；boot 的 executor/planner `HomeDir`、`control.Options.UserHomeDir` 和 `projectWriteAccessPersister` 都使用该值。控制器 `CheckWriteAccess` 使用注入的 `UserHomeDir`；新增 `config.PersistWorkspaceWriteAccessAt` 接收显式宿主用户目录。
+
+`TestInstanceUserHomeDirUsesInjectedLookup` 验证 legacy 回退、实例默认空值、注入值与空查找；`TestControllerUserHomeDirScopesInstanceEnvironment` 设置进程 `HOME` 哨兵并验证实例控制器不读取它、显式注入优先、legacy 控制器保持回退；`TestPersistWorkspaceWriteAccessAtUsesExplicitUserHome` 验证授权路径按显式用户目录保存为 `${HOME}/granted`。
+
+```sh
+go test ./internal/boot -run TestInstanceUserHomeDirUsesInjectedLookup -count=1 -v
+go test ./internal/control -run TestControllerUserHomeDirScopesInstanceEnvironment -count=1 -v
+go test ./internal/config -run TestPersistWorkspaceWriteAccessAtUsesExplicitUserHome -count=1 -v
+
+go test ./internal/config ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 24.536s
+# ok github.com/SivanCola/deepzora/internal/boot 130.781s
+# ok github.com/SivanCola/deepzora/engine 19.647s
+
+go test ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/control 189.425s
+
+go test ./internal/agent -count=1
+# ok github.com/SivanCola/deepzora/internal/agent 31.737s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

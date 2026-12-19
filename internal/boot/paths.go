@@ -1,7 +1,10 @@
 package boot
 
 import (
+	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 
 	"github.com/SivanCola/deepzora/internal/agentpreset"
 	"github.com/SivanCola/deepzora/internal/config"
@@ -15,6 +18,39 @@ func (opts Options) homeDir() string {
 		return opts.Paths.HomeDir
 	}
 	return config.DeepzoraHomeDir()
+}
+
+// userHomeDir resolves the host user's filesystem home for write-directory
+// normalization and persistence without letting embedded instances read the
+// process environment. Legacy (Paths == nil) callers keep os.UserHomeDir as the
+// fallback; embedded instances require an explicit LookupEnv injection.
+func (opts Options) userHomeDir() string {
+	if opts.LookupEnv != nil {
+		return userHomeDirFromLookup(opts.LookupEnv)
+	}
+	if opts.Paths != nil {
+		return ""
+	}
+	home, _ := os.UserHomeDir()
+	return home
+}
+
+func userHomeDirFromLookup(lookup func(string) string) string {
+	if lookup == nil {
+		return ""
+	}
+	if runtime.GOOS == "windows" {
+		if home := strings.TrimSpace(lookup("USERPROFILE")); home != "" {
+			return home
+		}
+		drive := strings.TrimSpace(lookup("HOMEDRIVE"))
+		path := strings.TrimSpace(lookup("HOMEPATH"))
+		if drive != "" || path != "" {
+			return drive + path
+		}
+		return strings.TrimSpace(lookup("HOME"))
+	}
+	return strings.TrimSpace(lookup("HOME"))
 }
 
 func (opts Options) stateDir() string {

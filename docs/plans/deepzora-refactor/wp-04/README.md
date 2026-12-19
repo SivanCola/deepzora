@@ -252,6 +252,13 @@
 - 新增 `TestSetSkillEnabledInstanceLockDoesNotUseGlobalConfigLock`：由独立测试辅助进程持有全局配置编辑锁，断言实例 `SetSkillEnabled` 在 2 秒内完成且实例配置持久化，不等待全局锁；扩展 `skill_instance_config_test.go`。
 - 验证：`go test ./internal/control -count=1` 通过（227.993s），`go test ./engine -count=1` 通过（11.678s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：写目录归属与授权持久化使用注入的宿主用户目录（2026-12-19）
+
+- `boot.Options` 新增 `userHomeDir()`：显式注入 `LookupEnv` 时按 `HOME`/`USERPROFILE` 解析宿主用户目录；嵌入实例未注入时返回空字符串，不读取进程 `$HOME`；旧 CLI/桌面 `Paths == nil` 保持 `os.UserHomeDir()` 回退。boot 的 executor/planner `agent.Options.HomeDir`、`control.Options.UserHomeDir` 与写授权持久化均改用该值。
+- `control.Options` 新增 `UserHomeDir`；`Controller.CheckWriteAccess` 使用注入值做 `~`/`${HOME}` 展开和 broad-home 判定，实例模式不再调用 `os.UserHomeDir()`；旧控制器保持回退。
+- 新增 `config.PersistWorkspaceWriteAccessAt(deepzoraHome, userHome, ...)`，`boot.projectWriteAccessPersister` 传入注入的宿主用户目录，授权文件中的 `${HOME}` 相对路径不再由进程环境决定。
+- 新增 `TestInstanceUserHomeDirUsesInjectedLookup`、`TestControllerUserHomeDirScopesInstanceEnvironment`、`TestPersistWorkspaceWriteAccessAtUsesExplicitUserHome`。验证：`go test ./internal/config ./internal/boot ./engine -count=1` 通过（24.536s / 130.781s / 19.647s），`go test ./internal/control -count=1` 通过（189.425s），`go test ./internal/agent -count=1` 通过（31.737s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

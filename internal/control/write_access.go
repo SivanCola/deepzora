@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/agent"
@@ -49,7 +48,7 @@ func (c *Controller) CheckWriteAccess(ctx context.Context, req agent.WriteAccess
 		return agent.WriteAccessDecision{Allow: true}, nil
 	}
 	workDir := strings.TrimSpace(c.workspaceRoot)
-	home, _ := os.UserHomeDir()
+	home := c.userHomeDir()
 	stateRoot := c.stateDir()
 	abs, display, broadHome, err := sandbox.NormalizeWriteDirs(req.Declaration.Directories, workDir, home, stateRoot)
 	if err != nil {

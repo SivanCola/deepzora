@@ -3,7 +3,6 @@ package boot
 import (
 	"fmt"
 	"io"
-	"os"
 
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
@@ -43,18 +42,13 @@ func newHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shel
 	return hook.NewRunner(resolved, root, hook.NewDefaultSpawner(runtime), notify)
 }
 
-func projectWriteAccessPersister(root, home string) control.PersistWriteAccessFunc {
+func projectWriteAccessPersister(root, home, userHome string) control.PersistWriteAccessFunc {
 	return func(dirs []string, permRule string) error {
 		if home == "" {
 			home = config.DeepzoraHomeDir()
 		}
-		return config.PersistWorkspaceWriteAccess(home, root, dirs, permRule)
+		return config.PersistWorkspaceWriteAccessAt(home, userHome, root, dirs, permRule)
 	}
-}
-
-func userHomeDir() string {
-	home, _ := os.UserHomeDir()
-	return home
 }
 
 // projectHooksHeldEvent says which project hooks did not load and how to let them.

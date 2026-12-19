@@ -14,10 +14,17 @@ import (
 // one locked update. permRule may be empty when permission is already allowed.
 func PersistWorkspaceWriteAccess(deepzoraHome, root string, dirs []string, permRule string) error {
 	home, _ := os.UserHomeDir()
+	return PersistWorkspaceWriteAccessAt(deepzoraHome, home, root, dirs, permRule)
+}
+
+// PersistWorkspaceWriteAccessAt is PersistWorkspaceWriteAccess with an explicit
+// host user home so embedded engine instances never read the process
+// environment to format ${HOME}-relative paths.
+func PersistWorkspaceWriteAccessAt(deepzoraHome, userHome, root string, dirs []string, permRule string) error {
 	return NewProjectGrantStore(deepzoraHome).Update(root, func(g ProjectGrant) (ProjectGrant, error) {
 		for _, dir := range dirs {
-			formatted := sandbox.FormatConfigWritePath(dir, home)
-			if formatted != "" && !writeRootCovered(g.AllowWrite, formatted, home) {
+			formatted := sandbox.FormatConfigWritePath(dir, userHome)
+			if formatted != "" && !writeRootCovered(g.AllowWrite, formatted, userHome) {
 				g.AllowWrite = append(g.AllowWrite, formatted)
 			}
 		}

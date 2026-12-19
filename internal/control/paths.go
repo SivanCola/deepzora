@@ -1,6 +1,7 @@
 package control
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -35,6 +36,17 @@ func (c *Controller) cacheDir() string {
 		return config.CacheDir()
 	}
 	return controllerCacheDir(c.paths)
+}
+
+func (c *Controller) userHomeDir() string {
+	if c != nil && c.userHome != "" {
+		return c.userHome
+	}
+	if c != nil && c.paths != nil {
+		return ""
+	}
+	home, _ := os.UserHomeDir()
+	return home
 }
 
 func (c *Controller) stateDir() string {
