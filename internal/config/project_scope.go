@@ -216,10 +216,7 @@ func (c *Config) workspacePath(ws, path string) (string, bool) {
 // must not steer where writes land or which reads are refused, and a project
 // path still holding "${" is refused rather than expanded again.
 func (c *Config) expandSandboxPath(path string) string {
-	if c != nil && c.expansionLookup != nil {
-		return expandVarsWithLookup(path, injectedEnvLookup(c.expansionLookup))
-	}
-	return ExpandVars(path)
+	return c.expandHostVars(path)
 }
 
 // workspaceDir is root absolute and symlink-free, or "" when it cannot be

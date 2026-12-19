@@ -291,6 +291,12 @@
 - 扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome`：实例未注入 home 时 `~/skills` 被跳过、`relative-skills` 保留为工作区路径；注入 `HomeDir` 时 `~/skills` 展开到注入目录。
 - 验证：`go test ./internal/skill -count=1` 通过（2.149s），`go test ./internal/boot -run 'TestInstance|TestEffect' -count=1` 通过（39.239s），`go test ./internal/boot ./engine -count=1` 通过（129.133s / 18.022s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例宿主设置展开统一使用注入查找（2026-12-19）
+
+- 新增 `Config.expandHostVars`：实例配置绑定展开查找时使用注入查找，旧配置回退进程环境；`expandSandboxPath`、`NetworkProxySpec`（proxy URL/NoProxy/Server/Username/Password）与程序可写根判定 `writableRoots` 统一使用该入口，不再在实例模式读取宿主进程环境。
+- 扩展 `TestSetExpansionLookupScopesPluginAndSkillExpansion`：验证 `writableRoots` 与 `NetworkProxySpec().Password` 使用注入值、不含宿主哨兵，旧配置仍使用进程环境。
+- 验证：`go test ./internal/config -count=1` 通过（13.441s），`go test ./internal/boot ./engine -count=1` 通过（129.392s / 18.065s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

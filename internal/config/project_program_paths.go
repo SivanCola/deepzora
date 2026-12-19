@@ -56,7 +56,7 @@ func hostWritableDirs() []string { return sandbox.HostWritableDirs() }
 func (c *Config) writableRoots(ws string) []string {
 	roots := append([]string{ws, os.TempDir()}, hostWritableDirs()...)
 	for _, dir := range c.Sandbox.AllowWrite {
-		if dir = ExpandVars(dir); dir != "" {
+		if dir = c.expandHostVars(dir); dir != "" {
 			roots = append(roots, dir)
 		}
 	}

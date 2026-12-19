@@ -38,6 +38,23 @@ func TestSetExpansionLookupScopesPluginAndSkillExpansion(t *testing.T) {
 	if len(allow) != 1 || !strings.Contains(allow[0], "injected-token") || strings.Contains(allow[0], "host-sentinel") {
 		t.Fatalf("sandbox allow_write = %v, want injected token", allow)
 	}
+	writable := cfg.writableRoots("/workspace")
+	writableFound := false
+	for _, root := range writable {
+		if strings.Contains(root, "host-sentinel") {
+			t.Fatalf("writableRoots leaked host token: %v", writable)
+		}
+		if strings.Contains(root, "injected-token") {
+			writableFound = true
+		}
+	}
+	if !writableFound {
+		t.Fatalf("writableRoots = %v, want injected token root", writable)
+	}
+	cfg.Network.Proxy.Password = "${WP04_EXPAND_TOKEN}"
+	if got := cfg.NetworkProxySpec().Password; got != "injected-token" {
+		t.Fatalf("proxy password = %q, want injected token", got)
+	}
 	forbid := cfg.ForbidReadRootsForRoot("/workspace")
 	if len(forbid) != 1 || !strings.Contains(forbid[0], "injected-token") || strings.Contains(forbid[0], "host-sentinel") {
 		t.Fatalf("sandbox forbid_read = %v, want injected token", forbid)
@@ -50,5 +67,9 @@ func TestSetExpansionLookupScopesPluginAndSkillExpansion(t *testing.T) {
 	legacy.Sandbox.AllowWrite = []string{"/write/${WP04_EXPAND_TOKEN}"}
 	if got := legacy.AllowWriteRoots(); len(got) != 1 || !strings.Contains(got[0], "host-sentinel") {
 		t.Fatalf("legacy sandbox expansion = %v, want process env token", got)
+	}
+	legacy.Network.Proxy.Password = "${WP04_EXPAND_TOKEN}"
+	if got := legacy.NetworkProxySpec().Password; got != "host-sentinel" {
+		t.Fatalf("legacy proxy password = %q, want process env token", got)
 	}
 }

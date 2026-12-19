@@ -647,6 +647,21 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 18.022s
 ```
 
+## 后续修复：实例宿主设置展开统一使用注入查找
+
+`NetworkProxySpec`、`writableRoots` 与沙箱路径此前直接调用进程 `ExpandVars`。现统一经 `Config.expandHostVars`（实例绑定 `expansionLookup` 时用注入查找，旧配置保持进程环境、不吸收工作区 `.env`）。
+
+`TestSetExpansionLookupScopesPluginAndSkillExpansion` 追加断言：`writableRoots` 与 `NetworkProxySpec().Password` 使用 `injected-token` 且不含宿主哨兵，旧配置仍展开为宿主哨兵。
+
+```sh
+go test ./internal/config -count=1
+# ok github.com/SivanCola/deepzora/internal/config 13.441s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 129.392s
+# ok github.com/SivanCola/deepzora/engine 18.065s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

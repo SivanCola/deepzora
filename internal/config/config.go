@@ -645,13 +645,13 @@ type NetworkProxyConfig struct {
 func (c *Config) NetworkProxySpec() netclient.ProxySpec {
 	return netclient.ProxySpec{
 		Mode:        c.Network.ProxyMode,
-		URL:         ExpandVars(c.Network.ProxyURL),
-		NoProxy:     ExpandVars(c.Network.NoProxy),
+		URL:         c.expandHostVars(c.Network.ProxyURL),
+		NoProxy:     c.expandHostVars(c.Network.NoProxy),
 		Type:        c.Network.Proxy.Type,
-		Server:      ExpandVars(c.Network.Proxy.Server),
+		Server:      c.expandHostVars(c.Network.Proxy.Server),
 		Port:        c.Network.Proxy.Port,
-		Username:    ExpandVars(c.Network.Proxy.Username),
-		Password:    ExpandVars(c.Network.Proxy.Password),
+		Username:    c.expandHostVars(c.Network.Proxy.Username),
+		Password:    c.expandHostVars(c.Network.Proxy.Password),
 		DirectHosts: c.directProxyHosts(),
 	}
 }

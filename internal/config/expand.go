@@ -107,6 +107,16 @@ func (c *Config) expandVars(s string) string {
 	return expandVarsWithLookup(s, c.variableLookup())
 }
 
+// expandHostVars expands ${VAR} for host-owned settings (sandbox paths, proxy
+// credentials, writable-root checks). An injected instance lookup wins; legacy
+// configs keep process-environment expansion and never consult workspace .env.
+func (c *Config) expandHostVars(s string) string {
+	if c != nil && c.expansionLookup != nil {
+		return expandVarsWithLookup(s, injectedEnvLookup(c.expansionLookup))
+	}
+	return ExpandVars(s)
+}
+
 // ExpandedPlugin returns a copy of e with ${VAR} references expanded across the
 // command, args, env values, url, and header values — the fields Claude Code
 // also expands. The entry itself is left untouched.
