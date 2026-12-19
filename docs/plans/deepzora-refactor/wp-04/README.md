@@ -223,6 +223,11 @@
 - 新增 `TestStdioShellPATHCacheKeyIncludesInstanceEnvironment`：不同 `HOME` 产生不同键，环境顺序变化键稳定。
 - 验证：`go test ./internal/plugin ./internal/boot -count=1` 通过（17.894s / 122.308s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：SDK 边界全局 home 哨兵隔离回归测试（2026-12-19）
+
+- 新增 `engine/instance_global_isolation_test.go` 的 `TestEngineSessionIgnoresGlobalHomeArtifacts`：全局 `DEEPZORA_HOME` 放置哨兵配置、`.env` 凭据、`settings.json` 钩子（写入 marker 文件）、全局技能、全局命令、全局插件包与全局提示词；实例 `DataDir` 使用实例配置与实例提示词。真实 `engine.New`/`NewSession`/`Run` 后断言 provider 请求只含实例提示词、不含任何全局哨兵、全局钩子未执行、全局凭据未进入进程环境。
+- 验证：`go test ./engine -count=1` 通过（11.091s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

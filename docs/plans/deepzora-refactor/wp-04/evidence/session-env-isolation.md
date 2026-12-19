@@ -437,6 +437,18 @@ go test ./internal/plugin ./internal/boot -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 122.308s
 ```
 
+## 后续验证：SDK 边界全局 home 哨兵隔离回归测试
+
+`TestEngineSessionIgnoresGlobalHomeArtifacts`（`engine/instance_global_isolation_test.go`）通过公开 SDK API 运行真实会话：全局 home 写入哨兵 `config.toml`、`.env`、`settings.json` 钩子命令、全局技能/命令、全局插件包与全局提示词；实例 DataDir 写入实例 `config.toml` 与 `prompts/system.md`。断言 provider 请求包含 `INSTANCE PROMPT`、不含全局提示词/技能/命令/插件技能哨兵，全局钩子 marker 未创建，哨兵凭据环境变量未出现。
+
+```sh
+go test ./engine -run TestEngineSessionIgnoresGlobalHomeArtifacts -count=1
+# ok github.com/SivanCola/deepzora/engine 1.063s
+
+go test ./engine -count=1
+# ok github.com/SivanCola/deepzora/engine 11.091s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
