@@ -333,9 +333,11 @@ func probeExecutableWithEnv(path string, processEnv func() []string, args ...str
 	ctx, cancel := context.WithTimeout(context.Background(), executableProbeTimeout)
 	defer cancel()
 	cmd := proc.CommandContext(ctx, path, args...)
-	env := secrets.ProcessEnv()
+	var env []string
 	if processEnv != nil {
 		env = processEnv()
+	} else {
+		env = secrets.ProcessEnv()
 	}
 	cmd.Env = env
 	proc.HideWindow(cmd)

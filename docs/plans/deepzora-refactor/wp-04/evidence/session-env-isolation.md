@@ -1497,6 +1497,20 @@ go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
 # ok github.com/SivanCola/deepzora/desktop 0.868s
 ```
 
+## 后续修复：实例子进程环境构造不预读全局 ProcessEnv
+
+多处构造子进程环境的代码先前采用 `env := secrets.ProcessEnv(); if processEnv != nil { env = processEnv() }`，导致实例路径仍会先读取/规范化宿主完整环境（甚至已注册凭据过滤）。现改为条件分支：实例环境/策略存在时只调用实例函数，不触碰全局 `secrets.ProcessEnv()`；legacy nil 路径保持原回退。涉及 `bash` 登录 shell PATH 探针、`control` PDF 提取、`sandbox` PowerShell/可执行探针、`notify` darwin/linux 发送器与 `gitcmd` 上下文环境。
+
+```sh
+go test ./internal/tool/builtin ./internal/notify ./internal/gitcmd -count=1
+# ok builtin 15.209s / notify 0.598s / gitcmd 31.812s
+go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestWindowsWSLClassificationUsesInjectedEnvironment|TestShellLookPathUsesInjectedPath' -count=1
+# ok github.com/SivanCola/deepzora/internal/sandbox 0.102s
+go test ./internal/control -run 'TestPDF|TestRunShell' -count=1
+# ok github.com/SivanCola/deepzora/internal/control 1.369s
+# sandbox full suite: known local mavis-trash OSStatus -5000/-2700 failure in TestSeatbeltCoversSubmoduleGitDirsByPattern
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

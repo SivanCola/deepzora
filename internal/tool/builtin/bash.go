@@ -702,9 +702,11 @@ func defaultBashShellPATHWith(ctx context.Context, policy *secrets.Policy, looku
 	}
 	const marker = "__DEEPZORA_BASH_PATH__="
 	script := "printf '\\n" + marker + "%s\\n' \"$PATH\""
-	env := secrets.ProcessEnv()
+	var env []string
 	if policy != nil {
 		env = policy.ProcessEnv()
+	} else {
+		env = secrets.ProcessEnv()
 	}
 	for _, args := range [][]string{
 		{"-l", "-i", "-c", script},

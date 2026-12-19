@@ -186,9 +186,11 @@ func newCommand(ctx context.Context, args, repoEnv []string) *exec.Cmd {
 // envFromContext uses the instance secrets policy attached to ctx when present;
 // callers outside an engine turn context keep the legacy process environment.
 func envFromContext(ctx context.Context) []string {
-	base := secrets.ProcessEnv()
+	var base []string
 	if policy := secrets.PolicyFromContext(ctx); policy != nil {
 		base = policy.ProcessEnv()
+	} else {
+		base = secrets.ProcessEnv()
 	}
 	return EnvFrom(base)
 }

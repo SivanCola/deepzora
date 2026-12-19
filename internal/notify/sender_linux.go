@@ -22,9 +22,11 @@ func NewPlatformSenderWithEnv(processEnv func() []string) PlatformSender {
 
 func (s PlatformSender) Send(m Message) error {
 	cmd := exec.Command("notify-send", m.Title, m.Body)
-	env := secrets.ProcessEnv()
+	var env []string
 	if s.processEnv != nil {
 		env = s.processEnv()
+	} else {
+		env = secrets.ProcessEnv()
 	}
 	cmd.Env = env
 	if err := cmd.Start(); err != nil {

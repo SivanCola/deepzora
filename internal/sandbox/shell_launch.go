@@ -114,9 +114,11 @@ func powerShellProbeCommand(ctx context.Context, path string) *exec.Cmd {
 
 func powerShellProbeCommandWithEnv(ctx context.Context, path string, processEnv func() []string) *exec.Cmd {
 	cmd := proc.CommandContext(ctx, path, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "exit 0")
-	env := secrets.ProcessEnv()
+	var env []string
 	if processEnv != nil {
 		env = processEnv()
+	} else {
+		env = secrets.ProcessEnv()
 	}
 	cmd.Env = env
 	cmd.Dir = os.TempDir()

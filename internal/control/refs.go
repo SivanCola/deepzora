@@ -1193,9 +1193,11 @@ func runPDFTextCommandEnv(name string, args []string, processEnv func() []string
 	ctx, cancel := context.WithTimeout(context.Background(), pdfExtractTimeout)
 	defer cancel()
 	cmd := proc.CommandContext(ctx, name, args...)
-	baseEnv := secrets.ProcessEnv()
+	var baseEnv []string
 	if processEnv != nil {
 		baseEnv = processEnv()
+	} else {
+		baseEnv = secrets.ProcessEnv()
 	}
 	cmd.Env = baseEnv
 	setShellKillTree(cmd)
