@@ -284,6 +284,10 @@ fn main() -> Result<(), String> {
     host.invoke("wb-turn-2", "desktop/start", json!({}))?;
     host.invoke("wb-turn-3", "desktop/domReady", json!({}))?;
     host.invoke_desktop("wb-turn-4", "SetDesktopLanguage", json!(["en"]))?;
+    let modules_result = host.invoke_desktop("wb-turn-4m", "Modules", json!([]))?;
+    if !modules_result.is_array() {
+        return Err(format!("Modules did not return an array: {modules_result}"));
+    }
     let operation_id = "wp11-workbench-turn";
     host.invoke_desktop(
         "wb-turn-5",
@@ -600,6 +604,7 @@ fn main() -> Result<(), String> {
             "runtimeGeneration": accepted.runtime_generation,
         },
         "versionInvoke": version,
+        "modulesInvoke": modules_result,
         "sessionId": session_id,
         "tabId": tab_id,
         "promptRecords": prompt_records,

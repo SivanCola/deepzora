@@ -309,6 +309,25 @@ def main() -> int:
             and len(str(hello.get("runtimeGeneration", ""))) == 18,
             hello.get("runtimeGeneration"),
         )
+        module_rows = summary.get("modulesInvoke") or []
+        modules_by_id = {
+            row.get("id"): row
+            for row in module_rows
+            if isinstance(row, dict)
+        }
+        record(
+            "module-capability-negotiation",
+            [row.get("id") for row in module_rows if isinstance(row, dict)]
+            == ["coding", "browser", "team", "scheduler", "bots"]
+            and modules_by_id.get("coding")
+            == {"id": "coding", "installed": True, "enabled": True, "source": "builtin"}
+            and all(
+                modules_by_id.get(module_id)
+                == {"id": module_id, "installed": False, "enabled": False, "source": "missing"}
+                for module_id in ("browser", "team", "scheduler", "bots")
+            ),
+            module_rows,
+        )
         record(
             "session-created",
             str(summary.get("sessionId", "")).startswith("desktop-manual-")
