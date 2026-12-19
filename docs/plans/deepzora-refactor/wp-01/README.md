@@ -26,7 +26,7 @@
 
 ## 第一轮归属建议（全部为 proposed，未逐项核对）
 
-生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（当前 main 671 行，每行带 `rule_basis`、`test_reference_source` 与 `review_state=proposed`）。所有 `location` 均已在当前源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`。测试引用分三类自动映射：298 行为同源同名 `*_test.go`（`sibling-file`，其中 2026-12-20 补齐 16 条壳文件条目按 `name` 路径解析到的同名测试），217 行为同目录测试中对命令/条目符号的引用（`symbol-reference`），15 行为前端测试对事件/标记的引用（`frontend-reference`）；合计 530/671 有自动测试引用，其余 141 行（较基线 159 减少 18；主要为发布制品、CI 作业、Electron 壳文件及无符号引用的命令）标注“待补充（无同名或符号引用测试）”，仍需人工补测或签字。新增 3 个官方插件中心命令均已引用 `plugin_packages_app_test.go`，按现行规则归为 general/engine（与现有插件命令一致）。
+生成脚本：[classify_inventory.py](classify_inventory.py)；完整结果：[inventory-classification.csv](inventory-classification.csv)（当前 main 671 行，每行带 `rule_basis`、`test_reference_source` 与 `review_state=proposed`）。所有 `location` 均已在当前源码中存在（0 个缺失）；已按归属规则填入 `proposed_owner`、失效策略建议 `failure_behavior`。测试引用分三类自动映射：298 行为同源同名 `*_test.go`（`sibling-file`，其中 2026-12-20 补齐 16 条壳文件条目按 `name` 路径解析到的同名测试），217 行为同目录测试中对命令/条目符号的引用（`symbol-reference`），45 行为前端测试引用（`frontend-reference`：15 条前端事件/标记条目，30 条 Go 桌面命令在前端 `__tests__`/组件测试中以命令名被调用）；合计 560/671 有自动测试引用，其余 111 行（较基线 159 减少 48；主要为发布制品、CI 作业、Electron 壳文件及无符号引用的命令）标注“待补充（无同名或符号引用测试）”，仍需人工补测或签字。新增 3 个官方插件中心命令均已引用 `plugin_packages_app_test.go`，按现行规则归为 general/engine（与现有插件命令一致）。
 
 | proposed_scope | 全部条目 | 其中 command | proposed_target |
 | --- | ---: | ---: | --- |
@@ -69,7 +69,7 @@ python3 docs/plans/deepzora-refactor/wp-01/classify_inventory.py
 
 ## 尚未完成（进入验收前必须补齐）
 
-1. 人工复核 CSV 中全部 671 行的归属与失效策略（自动映射已为 530 行给出测试引用，其中符号/前端引用需人工确认覆盖语义），补齐 141 行缺失的测试引用，并处理规则误分（尤其 browser、legacy-migration、platform-adapter 与新增官方插件中心命令的 engine/host 归属）。
+1. 人工复核 CSV 中全部 671 行的归属与失效策略（自动映射已为 560 行给出测试引用，其中符号/前端引用需人工确认覆盖语义），补齐 111 行缺失的测试引用，并处理规则误分（尤其 browser、legacy-migration、platform-adapter 与新增官方插件中心命令的 engine/host 归属）。
 2. ~~核实正式版 0.0.16 与基线的实际差异~~（已完成：见上）。
 3. 维护跨面同任务对照：S1 现覆盖 CLI（预设近似 + 模块禁用）、ACP（14 项）、Web（10 项）与 Electron（13 项），摘要 SHA-256 一致 `92a32c0e…`；S2 覆盖 CLI 长会话恢复（9 项）、Web 默认 React 工作台翻页（15 项）与 Electron 桌面翻页（20 项，含应用重启）。后续 WP-11/13 的真实 Rust 桌面与候选安装包 UI 需重跑同样场景；S5–S7 仍为测试驱动的迁移/渠道/租约场景，未在真实 Electron UI 中演练。
 4. 补充事件参数、宿主反向调用、后台任务、文件格式与更新路径的清单（盘点 JSON 已列事件/持久化/壳文件，但反向请求与后台任务仍需细表）。

@@ -203,6 +203,9 @@ def related_test_reference(location: str, name: str) -> tuple[str, str]:
                 hits.append(test.name)
         if hits:
             return ";".join(hits), "symbol-reference"
+        frontend_hits = [path for path, text in _frontend_test_texts() if pattern.search(text)]
+        if frontend_hits:
+            return ";".join(frontend_hits), "frontend-reference"
         return "", "missing"
     if rel.startswith("desktop/frontend/src"):
         hits = [path for path, text in _frontend_test_texts() if name in text]
