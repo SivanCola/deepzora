@@ -315,6 +315,12 @@
 - 新增 `TestWalkIgnorerUsesInjectedGitConfigEnvironment`：进程设置 `GIT_CONFIG_GLOBAL` 指向宿主排除文件时，旧 walkIgnorer 忽略目标文件；注入空查找的实例 walkIgnorer 不忽略宿主配置中的目标。
 - 验证：`go test ./internal/tool/builtin -run TestWalkIgnorerUsesInjectedGitConfigEnvironment -count=1 -v` 通过；`go test ./internal/tool/builtin -count=1` 通过（10.702s），`go test ./internal/boot ./engine -count=1` 通过（128.006s / 18.209s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：SessionDataGuard 提示路径使用注入环境查找（2026-12-19）
+
+- 新增 `builtin.NewSessionDataGuardWithEnv(stateRoot, allowRoots, lookupEnv)`，`sessionHintNeedlesWithEnv`/`sessionHintBases` 在注入查找非 nil 时只从 `HOME`/`USERPROFILE`/`XDG_CONFIG_HOME`/`APPDATA` 派生提示缩写，不再调用 `os.UserHomeDir()`/`os.UserConfigDir()`；旧 `NewSessionDataGuard` 保持原行为。`boot.Build` 实例使用 `opts.toolLookupEnv()` 构造 guard。
+- 新增 `TestSessionGuardHintPathsUseInjectedLookup`：验证旧 guard 生成 `~/.deepzora/...` 提示，空注入 guard 不生成宿主 home 缩写，注入 `HOME` 的 guard 按注入值生成缩写。
+- 验证：`go test ./internal/tool/builtin -run TestSessionGuardHintPathsUseInjectedLookup -count=1 -v` 通过；`go test ./internal/tool/builtin -count=1` 通过（9.412s），`go test ./internal/boot ./engine -count=1` 通过（129.143s / 17.712s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -713,6 +713,24 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 18.209s
 ```
 
+## 后续修复：SessionDataGuard 提示路径使用注入环境查找
+
+`NewSessionDataGuard` 在 boot 构建期间调用 `os.UserHomeDir()` 与 `os.UserConfigDir()` 生成 bash 警告提示路径，实例模式也会读取宿主环境。现新增 `NewSessionDataGuardWithEnv`，boot 传入 `opts.toolLookupEnv()`；注入查找非 nil 时只使用其 HOME/USERPROFILE/XDG_CONFIG_HOME/APPDATA 值，旧 `NewSessionDataGuard` 保留原行为。
+
+`TestSessionGuardHintPathsUseInjectedLookup` 验证旧 guard 生成 `~/.deepzora/...` 缩写，实例空查找不生成宿主 home 缩写，注入 HOME 后按注入值缩写。
+
+```sh
+go test ./internal/tool/builtin -run TestSessionGuardHintPathsUseInjectedLookup -count=1 -v
+# ok github.com/SivanCola/deepzora/internal/tool/builtin 0.411s
+
+go test ./internal/tool/builtin -count=1
+# ok github.com/SivanCola/deepzora/internal/tool/builtin 9.412s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 129.143s
+# ok github.com/SivanCola/deepzora/engine 17.712s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

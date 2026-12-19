@@ -758,7 +758,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if opts.WorkspaceOnly {
 		allowWriteRoots = nil
 	}
-	sessionGuard := builtin.NewSessionDataGuard(opts.memoryDir(), allowWriteRoots)
+	sessionGuard := builtin.NewSessionDataGuardWithEnv(opts.memoryDir(), allowWriteRoots, opts.toolLookupEnv())
 	writeRootSet := sandbox.NewWritableRootSet(writeRoots)
 	bashSpec.ProtectedWriteRoots = sandbox.ProtectedWriteRoots(opts.memoryDir())
 	if bashSpec.Mode == "enforce" && !sandbox.Available() {
