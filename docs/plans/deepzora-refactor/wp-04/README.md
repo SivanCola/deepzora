@@ -365,6 +365,14 @@
 - 新增 `TestStatePathEmptyHomeFailsClosed`：验证空 home 的 `StatePath` 为空、读取/保存/更新/启停返回 unavailable、`LoadInstalled` 返回空列表与告警。
 - 验证：`go test ./internal/pluginpkg ./internal/config ./internal/boot ./engine ./internal/control -count=1` 通过（1.361s / 23.776s / 211.235s / 24.607s / 253.072s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：插件 Host 与动态 MCP 能力缓存限定实例目录（2026-12-19）
+
+- `plugin.Host` 新增 `cacheDirScoped` 标记：`NewHostWithProfileAndCacheDir` 显式绑定实例缓存目录（即使为空也返回空，不再回退 `config.CacheDir()`）；`NewHost`/`NewHostWithProfile` 保持 legacy 全局缓存语义。
+- `capability.LoadCachedToolsForSpecs` 在调用方显式传入空缓存目录时直接返回空缓存结果，不再回退进程全局缓存；未传参数时保留 legacy 行为。
+- 修复 `MCPCapabilityRuntime.UpsertServer` 读取缓存工具时未传入实例缓存目录的问题（改为 `cachedToolsForSpec(spec, r.hostProfile(), r.host.CacheDir())`），热添加/更新 MCP 服务不再读取宿主全局缓存。
+- 新增/扩展 `TestSchemaCacheAndStartupStatsUseInjectedCacheDir`、`TestLoadCachedToolsForSpecsUsesExplicitCacheDir`、`TestMCPCapabilityRuntimeUpsertServerUsesHostCacheDir`。
+- 验证：`go test ./internal/plugin ./internal/capability ./internal/agent ./engine ./internal/boot ./internal/control -count=1` 通过（26.009s / 0.243s / 63.686s / 27.562s / 220.725s / 260.586s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

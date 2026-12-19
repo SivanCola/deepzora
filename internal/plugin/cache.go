@@ -251,9 +251,13 @@ func SaveCachedSchemaForProfileAt(cacheDir string, profile HostProfile, name str
 }
 
 // CacheDir returns the host's instance cache base, or the legacy process-wide
-// user cache when the host was created without one.
+// user cache when the host was created without one. A host explicitly created
+// with an instance cache scope returns its value even when empty (fail closed).
 func (h *Host) CacheDir() string {
 	if h != nil {
+		if h.cacheDirScoped {
+			return strings.TrimSpace(h.cacheDir)
+		}
 		if dir := strings.TrimSpace(h.cacheDir); dir != "" {
 			return dir
 		}

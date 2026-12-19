@@ -207,7 +207,7 @@ func (r *MCPCapabilityRuntime) UpsertServer(entry config.PluginEntry, raw plugin
 	if strings.TrimSpace(entry.Name) == "" {
 		entry.Name = name
 	}
-	cached, keyOK := cachedToolsForSpec(spec, r.hostProfile())
+	cached, keyOK := cachedToolsForSpec(spec, r.hostProfile(), r.host.CacheDir())
 	r.mu.Lock()
 	r.servers[name] = mcpRuntimeServer{
 		entry:      entry,

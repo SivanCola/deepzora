@@ -353,8 +353,18 @@ func TestLoadCachedToolsForSpecsUsesExplicitCacheDir(t *testing.T) {
 	if len(other["scoped"]) != 0 || otherOK["scoped"] {
 		t.Fatalf("other cache dir load = tools=%v keyOK=%v, want miss", other["scoped"], otherOK["scoped"])
 	}
+	if err := plugin.SaveCachedSchemaForProfile(plugin.HostProfileCore, spec.Name, plugin.CachedSchema{
+		CacheKey: plugin.SchemaCacheKey(spec),
+		Tools:    []plugin.CachedTool{{Name: "global_ping", Description: "global ping"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
 	legacy, legacyOK := LoadCachedToolsForSpecs([]plugin.Spec{spec}, plugin.HostProfileCore)
-	if len(legacy["scoped"]) != 0 || legacyOK["scoped"] {
-		t.Fatalf("legacy global load = tools=%v keyOK=%v, want miss", legacy["scoped"], legacyOK["scoped"])
+	if len(legacy["scoped"]) != 1 || legacy["scoped"][0].Name != "global_ping" || !legacyOK["scoped"] {
+		t.Fatalf("legacy global load = tools=%v keyOK=%v, want global cached tool", legacy["scoped"], legacyOK["scoped"])
+	}
+	scopedEmpty, emptyOK := LoadCachedToolsForSpecs([]plugin.Spec{spec}, plugin.HostProfileCore, "")
+	if len(scopedEmpty["scoped"]) != 0 || emptyOK["scoped"] {
+		t.Fatalf("explicit empty cache dir leaked global cache: tools=%v keyOK=%v", scopedEmpty["scoped"], emptyOK["scoped"])
 	}
 }

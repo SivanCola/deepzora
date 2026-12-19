@@ -200,8 +200,10 @@ type Host struct {
 	// creation; cache identity and the capability matrix derive from it.
 	profile HostProfile
 	// cacheDir scopes schema snapshots and startup stats to one engine instance;
-	// empty keeps the legacy process-wide user cache directory.
-	cacheDir string
+	// cacheDirScoped marks an explicit instance scope so an empty cacheDir fails
+	// closed instead of falling back to the legacy process-wide user cache.
+	cacheDir       string
+	cacheDirScoped bool
 
 	// appInstances is the bounded MCP Apps instance registry, built with the
 	// Host and never nil.
@@ -866,13 +868,13 @@ func NewHost() *Host { return NewHostWithProfile(HostProfileCore) }
 // client capabilities. Immutable once set; a degraded frontend constructs
 // the Host with a lower profile instead of mutating a live one.
 func NewHostWithProfile(profile HostProfile) *Host {
-	return NewHostWithProfileAndCacheDir(profile, "")
+	return &Host{profile: profile.Normalize(), appInstances: newAppInstanceRegistry()}
 }
 
 // NewHostWithProfileAndCacheDir returns an empty Host bound to one engine's
 // cache base so schema snapshots and startup stats never touch the global cache.
 func NewHostWithProfileAndCacheDir(profile HostProfile, cacheDir string) *Host {
-	return &Host{profile: profile.Normalize(), cacheDir: strings.TrimSpace(cacheDir), appInstances: newAppInstanceRegistry()}
+	return &Host{profile: profile.Normalize(), cacheDir: strings.TrimSpace(cacheDir), cacheDirScoped: true, appInstances: newAppInstanceRegistry()}
 }
 
 // Profile returns the host's semantic capability profile, fixed at creation.

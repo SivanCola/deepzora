@@ -52,6 +52,11 @@ func LoadCachedToolsForSpecs(specs []plugin.Spec, profile plugin.HostProfile, ca
 	var base string
 	if len(cacheDir) > 0 {
 		base = strings.TrimSpace(cacheDir[0])
+		if base == "" {
+			// An explicit instance scope with no cache directory must not fall
+			// back to the host process user cache.
+			return map[string][]plugin.CachedTool{}, map[string]bool{}
+		}
 	}
 	if base == "" {
 		base = config.CacheDir()

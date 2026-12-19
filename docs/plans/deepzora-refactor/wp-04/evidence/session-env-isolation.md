@@ -853,6 +853,22 @@ go test ./internal/pluginpkg ./internal/config ./internal/boot ./engine ./intern
 # ok github.com/SivanCola/deepzora/internal/control 253.072s
 ```
 
+## 后续修复：插件 Host 与动态 MCP 能力缓存限定实例目录
+
+`Host.CacheDir()` 在缓存目录为空时总是回退全局 `config.CacheDir()`，部分实例的 scoped Host 会读取宿主缓存；`capability.LoadCachedToolsForSpecs` 在显式传入空缓存目录时也回退全局；`MCPCapabilityRuntime.UpsertServer` 读取缓存工具时完全未传缓存目录，即使完整实例也会读取宿主全局缓存。现 scoped Host 显式空目录返回空、显式空缓存目录的 catalog 返回空集、UpsertServer 传入 `r.host.CacheDir()`；legacy Host 与无参数调用保留原有全局回退。
+
+相关测试通过：
+
+```sh
+go test ./internal/plugin ./internal/capability ./internal/agent ./engine ./internal/boot ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/plugin 26.009s
+# ok github.com/SivanCola/deepzora/internal/capability 0.243s
+# ok github.com/SivanCola/deepzora/internal/agent 63.686s
+# ok github.com/SivanCola/deepzora/engine 27.562s
+# ok github.com/SivanCola/deepzora/internal/boot 220.725s
+# ok github.com/SivanCola/deepzora/internal/control 260.586s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

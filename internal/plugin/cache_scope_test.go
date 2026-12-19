@@ -51,6 +51,9 @@ func TestSchemaCacheAndStartupStatsUseInjectedCacheDir(t *testing.T) {
 	if hostDefault := NewHostWithProfile(HostProfileCore); hostDefault.CacheDir() != config.CacheDir() {
 		t.Fatalf("legacy host cache dir = %q, want global %q", hostDefault.CacheDir(), config.CacheDir())
 	}
+	if hostEmpty := NewHostWithProfileAndCacheDir(HostProfileCore, ""); hostEmpty.CacheDir() != "" {
+		t.Fatalf("scoped host with empty cache dir = %q, want empty", hostEmpty.CacheDir())
+	}
 	statsFiles, err := filepath.Glob(filepath.Join(dirA, "mcp", "*.stats.json"))
 	if err != nil || len(statsFiles) != 1 {
 		t.Fatalf("instance A stats files = %v err=%v, want one", statsFiles, err)
