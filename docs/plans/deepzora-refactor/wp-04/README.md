@@ -92,6 +92,11 @@
 - 修复 `internal/control/vision_images.go` 的 `uploadOfficialVisionFile` 同样通过 `config.LoadForRoot` 读取全局配置/`.env` 的问题：改为使用控制器捕获的实例模型路由 `imageRequestRoute(c.selection.ref)`，保留官方 DeepSeek 校验与 BaseURL/APIKey/AuthHeader/Protocol 传递；新增 `TestOfficialVisionUploadUsesInstanceRouteWithoutGlobalConfigEnv` 使用临时全局 home 哨兵 `config.toml` + `.env` 验证上传走实例路由（`https://api.deepseek.com/v1`、`ds-key`、`openai`）且不加载全局凭据、不改变进程环境。
 - 验证：`go test ./engine -count=1` 通过（9.446s）；`go build ./...`、`go test ./internal/control ./internal/boot -count=1` 通过（control 212.883s、boot 179.714s）；视觉上传修复后 `go test ./internal/control -count=1` 通过（144.214s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：SDK 显式 ConfigPath 绑定实例路径（2026-12-19）
+
+- `engine.New` 在 `Options.ConfigPath` 非空时把已规范化为绝对路径的显式配置文件写入该实例的 `Paths.ConfigPath`，使控制器实例配置读写（如技能开关）与受保护配置路径都指向真实显式文件，而非 `DataDir/config.toml`；凭据路径仍按契约保持 `DataDir/.env`。
+- 新增 `TestNewBindsExplicitConfigPathToInstancePaths` 断言引擎与真实会话控制器的 `Paths().ConfigPath` 均为显式配置文件、`CredentialsPath` 为 `DataDir/.env`；`go test ./engine -count=1` 通过（11.384s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -257,6 +257,12 @@ func New(ctx context.Context, opts Options) (*Engine, error) {
 		opts.Stderr = io.Discard
 	}
 	paths := config.NewInstancePaths(dataDir)
+	if strings.TrimSpace(opts.ConfigPath) != "" {
+		// An explicit SDK config file is this instance's user config: keep
+		// controller reads, preference writes and managed-config protections
+		// pointed at that exact file instead of DataDir/config.toml.
+		paths.ConfigPath = opts.ConfigPath
+	}
 	if _, _, err := buildEngineConfig(opts); err != nil {
 		return nil, err
 	}

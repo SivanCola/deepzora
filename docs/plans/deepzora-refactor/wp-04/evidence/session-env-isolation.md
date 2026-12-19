@@ -58,6 +58,17 @@ go build ./... && go test ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 144.214s
 ```
 
+## 后续修复：SDK 显式 ConfigPath 绑定实例路径
+
+`engine.New` 原先创建 `config.NewInstancePaths(dataDir)` 后未覆盖 `Paths.ConfigPath`，显式 `Options.ConfigPath` 只用于配置快照加载；控制器的实例配置路径与受保护配置路径仍指向 `DataDir/config.toml`。现已在规范化显式路径后赋值 `paths.ConfigPath = opts.ConfigPath`，`CredentialsPath` 保持 `DataDir/.env`。
+
+`TestNewBindsExplicitConfigPathToInstancePaths`（`engine/instance_config_path_test.go`）验证引擎路径与真实会话控制器的 `Paths().ConfigPath` 均为显式配置文件、凭据路径仍为 `DataDir/.env`：
+
+```sh
+go test ./engine -count=1
+# ok github.com/SivanCola/deepzora/engine 11.384s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
