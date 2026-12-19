@@ -279,7 +279,11 @@ type Options struct {
 // (via Controller.Close) to release them.
 func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	secretPolicy := &secrets.Policy{}
-	releaseCredentials := secrets.InstallBotChannelCredentials(filepath.Join(opts.homeDir(), "bot-channels"), secretPolicy)
+	botChannels := botChannelsDir(opts.homeDir())
+	releaseCredentials := func() {}
+	if botChannels != "" {
+		releaseCredentials = secrets.InstallBotChannelCredentials(botChannels, secretPolicy)
+	}
 	credentialsOwned := false
 	defer func() {
 		if !credentialsOwned {
@@ -322,7 +326,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
 	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNamesAt(opts.credentialsPath())...)
 	secretPolicy.CredentialPath = opts.credentialsPath()
-	secretPolicy.AddHostSecretPaths(filepath.Join(opts.homeDir(), "bot-channels"))
+	if botChannels != "" {
+		secretPolicy.AddHostSecretPaths(botChannels)
+	}
 	secretPolicy.AddHostSecretPaths(opts.HostSecretPaths...)
 	if opts.Paths != nil {
 		secretPolicy.AddHostSecretPaths(opts.credentialsPath())
@@ -1958,6 +1964,16 @@ func effectivePlannerModel(cfg *config.Config, opts Options) string {
 		return ""
 	}
 	return strings.TrimSpace(cfg.Agent.PlannerModel)
+}
+
+// botChannelsDir returns the instance-private bot credential namespace. An
+// empty instance home fails closed instead of resolving a cwd-relative path.
+func botChannelsDir(home string) string {
+	home = strings.TrimSpace(home)
+	if home == "" {
+		return ""
+	}
+	return filepath.Join(home, "bot-channels")
 }
 
 // rememberPermissionRule files a workspace's "always" under the user's home:

@@ -1301,6 +1301,18 @@ go test ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 189.288s
 ```
 
+## 后续修复：部分实例空 home 的 bot-channels 路径失败关闭
+
+`boot.build` 对 `Paths != nil` 且 `HomeDir == ""` 的部分实例仍执行 `filepath.Join("", "bot-channels")` 得到相对路径，注册为宿主秘密路径并从 cwd 相对路径读取 bot 凭据。现 `botChannelsDir` 对空/空白 home 返回空，boot 跳过 bot-channels 安装与登记；`TestPartialInstanceBotChannelsFailClosed` 覆盖空输入与实例路径。
+
+```sh
+go test ./internal/boot -run 'TestPartialInstanceBotChannelsFailClosed|TestPartialInstancePathsDoNotFallBackToGlobal|TestPartialInstanceHomeHelpersFailClosed' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.730s
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 130.892s
+# ok github.com/SivanCola/deepzora/engine 17.807s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

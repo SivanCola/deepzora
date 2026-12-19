@@ -38,6 +38,18 @@ func TestPartialInstancePathsDoNotFallBackToGlobal(t *testing.T) {
 	}
 }
 
+func TestPartialInstanceBotChannelsFailClosed(t *testing.T) {
+	for _, home := range []string{"", "   "} {
+		if got := botChannelsDir(home); got != "" {
+			t.Fatalf("botChannelsDir(%q) = %q, want empty", home, got)
+		}
+	}
+	instance := t.TempDir()
+	if got := botChannelsDir(instance); got != filepath.Join(instance, "bot-channels") {
+		t.Fatalf("botChannelsDir(instance) = %q", got)
+	}
+}
+
 func TestPartialInstanceHomeHelpersFailClosed(t *testing.T) {
 	globalHome := t.TempDir()
 	t.Setenv("DEEPZORA_HOME", globalHome)

@@ -590,6 +590,12 @@
 - `Controller.runShell` 在 `c.shell.Path == ""` 且控制器带实例路径时改用 `sandbox.ResolveShellWithEnv(..., c.secretPolicy.ProcessEnv)`，不再读取全局 shell inventory 缓存；legacy 控制器保持 `ResolveShell` 回退。
 - 验证：`go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv|TestRunShell_EmitsEvents' -count=1` 通过（0.782s）；`go test ./internal/control -count=1` 通过（189.288s）。
 
+## 已完成：部分实例空 home 的 bot-channels 路径失败关闭（2026-12-19）
+
+- 新增 `botChannelsDir(home)`：空/空白 home 返回空；`boot.build` 仅在非空时调用 `InstallBotChannelCredentials` 与 `secretPolicy.AddHostSecretPaths`，避免 `filepath.Join("", "bot-channels")` 生成依赖宿主 cwd 的相对凭据目录/秘密路径。
+- 新增 `TestPartialInstanceBotChannelsFailClosed`。
+- 验证：`go test ./internal/boot -run 'TestPartialInstanceBotChannelsFailClosed|TestPartialInstancePathsDoNotFallBackToGlobal|TestPartialInstanceHomeHelpersFailClosed' -count=1` 通过（0.730s）；`go test ./internal/boot ./engine -count=1` 通过（130.892s / 17.807s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
