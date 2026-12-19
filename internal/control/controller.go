@@ -115,6 +115,7 @@ type Controller struct {
 	shellAdmission              func(string) bool
 	refreshRestoredSystemPrompt bool
 	secretPolicy                *secrets.Policy
+	expansionLookup             func(string) string
 	limits                      RuntimeLimits
 	// subagentGate is the shared gate every headless-only sub-agent surface
 	// reads from (see Options.SubagentGate). Nil when the caller didn't build
@@ -465,6 +466,9 @@ type Options struct {
 	// set on an instance controller, slash reports and MCP name queries read it
 	// instead of reloading ConfigPath from disk.
 	ConfigSnapshot *config.Config
+	// ExpansionLookup binds variable expansion when an instance controller must
+	// reload its own config (ConfigSnapshot nil); nil keeps legacy process env.
+	ExpansionLookup func(string) string
 	// CheckpointRetainTurns and CheckpointBlobQuotaBytes carry the resolved
 	// [checkpoints] configuration snapshot supplied by boot so checkpoint store
 	// binds never reload global config/credential files.
@@ -738,6 +742,7 @@ func New(opts Options) *Controller {
 		shellAdmission:                 opts.ToolAdmission,
 		refreshRestoredSystemPrompt:    opts.RefreshRestoredSystemPrompt,
 		secretPolicy:                   opts.SecretPolicy,
+		expansionLookup:                opts.ExpansionLookup,
 		limits:                         opts.Limits,
 		checkpointRetainTurns:          opts.CheckpointRetainTurns,
 		checkpointBlobQuotaBytes:       opts.CheckpointBlobQuotaBytes,
@@ -3313,7 +3318,14 @@ func (c *Controller) commandConfig() (*config.Config, error) {
 		if c.configSnapshot != nil {
 			return c.configSnapshot, nil
 		}
-		return config.LoadForEditWithoutCredentialsReadOnlyStrict(c.userConfigPath())
+		cfg, err := config.LoadForEditWithoutCredentialsReadOnlyStrict(c.userConfigPath())
+		if err != nil {
+			return nil, err
+		}
+		if c.expansionLookup != nil {
+			cfg.SetExpansionLookup(c.expansionLookup)
+		}
+		return cfg, nil
 	}
 	return config.Load()
 }
@@ -3345,7 +3357,14 @@ func (c *Controller) rejectInstanceMCPMutation(action string) error {
 // DisabledSkills returns all discoverable skills that are disabled in config.
 func (c *Controller) skillPreferenceConfig() (*config.Config, error) {
 	if c != nil && c.paths != nil {
-		return config.LoadForEditWithoutCredentialsReadOnlyStrict(c.userConfigPath())
+		cfg, err := config.LoadForEditWithoutCredentialsReadOnlyStrict(c.userConfigPath())
+		if err != nil {
+			return nil, err
+		}
+		if c.expansionLookup != nil {
+			cfg.SetExpansionLookup(c.expansionLookup)
+		}
+		return cfg, nil
 	}
 	return config.Load()
 }

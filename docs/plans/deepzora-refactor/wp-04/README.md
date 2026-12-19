@@ -607,6 +607,12 @@
 - 扩展 `TestInstanceConfigSnapshotBindsInstanceExpansionLookup`：已绑定查找后追加的插件按调用方查找展开。
 - 验证：`go test ./internal/boot -run 'TestInstanceConfigSnapshotBindsInstanceExpansionLookup|TestInstanceBootWithoutSnapshotUsesInstanceConfigOrFailsClosed' -count=1` 通过（0.818s）；`go test ./internal/boot ./engine -count=1` 通过（134.335s / 17.938s）。
 
+## 已完成：实例控制器重载配置绑定展开查找（2026-12-19）
+
+- `control.Options` 新增 `ExpansionLookup`，boot 传入 `cfg.ExpansionLookup()`；实例控制器 `ConfigSnapshot == nil` 时 `commandConfig`/`skillPreferenceConfig` 载入实例配置后调用 `SetExpansionLookup`，避免 MCP/插件条目展开回退宿主 env。
+- 扩展 `TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig`：实例配置 URL `${WP04_CONTROL_EXPAND_URL}` 按注入查找展开而非宿主哨兵。
+- 验证：`go test ./internal/control -run 'TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig' -count=1` 通过（0.797s）；`go test ./internal/control ./internal/boot ./engine -count=1` 通过（224.301s / 193.187s / 22.280s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

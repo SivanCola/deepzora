@@ -1337,6 +1337,19 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.938s
 ```
 
+## 后续修复：实例控制器重载配置绑定展开查找
+
+实例控制器在无 `ConfigSnapshot` 时从 `ConfigPath` 重新加载配置，此前未绑定实例展开查找，`configuredMCPServer` 等条目的 `ExpandedPlugin` 会读取宿主 env。现 `control.Options.ExpansionLookup` 由 boot 传入 `cfg.ExpansionLookup()`，`commandConfig`/`skillPreferenceConfig` 加载后绑定；测试覆盖注入 URL 展开与宿主哨兵隔离。
+
+```sh
+go test ./internal/control -run 'TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig' -count=1
+# ok github.com/SivanCola/deepzora/internal/control 0.797s
+go test ./internal/control ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 224.301s
+# ok github.com/SivanCola/deepzora/internal/boot 193.187s
+# ok github.com/SivanCola/deepzora/engine 22.280s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

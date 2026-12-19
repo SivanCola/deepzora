@@ -1672,6 +1672,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		Sink:                      sink,
 		Policy:                    policy,
 		SecretPolicy:              secretPolicy,
+		ExpansionLookup:           cfg.ExpansionLookup(),
 		ToolAdmission:             reg.Admitted,
 		Limits: control.RuntimeLimits{
 			ToolCeiling:     append([]string(nil), opts.ToolCeiling...),

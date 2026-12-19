@@ -38,7 +38,9 @@ func TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig(t *testing.T) {
 		Name: "instance", Kind: "openai", Model: "instance-model", Models: []string{"instance-model"},
 		BaseURL: "http://127.0.0.1:3/v1",
 	}}
-	instanceCfg.Plugins = []config.PluginEntry{{Name: "instance-mcp", Type: "http", URL: "http://127.0.0.1:5/mcp"}}
+	const expandKey = "WP04_CONTROL_EXPAND_URL"
+	t.Setenv(expandKey, "host-sentinel.example")
+	instanceCfg.Plugins = []config.PluginEntry{{Name: "instance-mcp", Type: "http", URL: "https://${WP04_CONTROL_EXPAND_URL}/mcp"}}
 	if err := instanceCfg.SaveTo(paths.ConfigPath); err != nil {
 		t.Fatalf("write instance config: %v", err)
 	}
@@ -51,6 +53,12 @@ func TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig(t *testing.T) {
 	}
 	c := newOwnedTestController(t, Options{
 		Paths: paths, WorkspaceRoot: workspace, ModelRef: "instance/instance-model",
+		ExpansionLookup: func(name string) string {
+			if name == expandKey {
+				return "injected.example"
+			}
+			return ""
+		},
 	})
 	listed := c.modelListText()
 	if !strings.Contains(listed, "instance/instance-model") {
@@ -67,6 +75,13 @@ func TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig(t *testing.T) {
 	}
 	if names := c.ConfiguredMCPNames(); !reflect.DeepEqual(names, []string{"instance-mcp"}) {
 		t.Fatalf("ConfiguredMCPNames = %v, want instance-mcp from instance config", names)
+	}
+	entry, err := c.configuredMCPServer("instance-mcp")
+	if err != nil {
+		t.Fatalf("configuredMCPServer: %v", err)
+	}
+	if got := entry.ExpandedPlugin().URL; got != "https://injected.example/mcp" {
+		t.Fatalf("instance config reload expansion = %q, want injected lookup URL", got)
 	}
 	if names := c.DisconnectedMCPNames(); !reflect.DeepEqual(names, []string{"instance-mcp"}) {
 		t.Fatalf("DisconnectedMCPNames = %v, want instance-mcp from instance config", names)
