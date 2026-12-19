@@ -135,7 +135,8 @@
 
 - `mcpManager` 新增控制器级 `serverAllowed` 过滤；`mcpServerAvailable` 同时检查能力运行时 `AdmitsServer`（会话预设 ∩ 应用 `ToolCeiling`）与 `ServerEnabled`（当前会话启用状态）。共享 `plugin.Host` 场景下，`MCPPrompt`、`@server:uri` 资源引用/读取、`serverNames` 与 `failures` 不再暴露或访问兄弟会话已连接但本控制器被排除或未启用的 MCP 服务；旧控制器无能力运行时保持原行为。
 - 新增 `TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission`（`internal/control/mcp_shared_host_access_test.go`）：真实本地 Streamable-HTTP MCP 夹具发布 tools/prompt/resource，经允许的控制器连接并启动 phase B 后，验证允许控制器可读取 prompt 与 resource；共享同一 Host 的“被预设/上限排除”和“准入允许但本会话未启用”控制器均看不到 prompt、不能通过 `ResolveRefs` 或 `readResource` 读取资源且服务端收到 0 次额外请求。
-- 验证：`go test ./internal/control -run TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission -count=1 -v` 通过；`go test ./internal/control -count=1` 通过（189.438s），`go test ./internal/boot ./engine -count=1` 通过（129.672s / 17.846s）。
+- 能力路由连接状态改用控制器过滤视图：`Controller.mcpConnectionState()` 复用 `mcpManager.serverNames()`/`failures()`，`routeCapabilities` 不再直接读取共享 Host 的全量 `ServerNames()`/`Failures()`；共享 Host 中被排除或未启用的兄弟服务器不会被标记为 Connected/Failed。扩展同一测试断言允许控制器看到 `shared` 连接，被排除与未启用控制器状态为空。
+- 验证：`go test ./internal/control -run TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission -count=1 -v` 通过；`go test ./internal/control -count=1` 通过（189.707s），`go test ./internal/boot ./engine -count=1` 通过（129.972s / 18.072s）。
 
 ## 尚未完成（WP-05 验收前）
 

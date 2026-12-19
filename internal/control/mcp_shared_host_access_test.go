@@ -149,4 +149,16 @@ func TestSharedHostMCPPromptsAndResourcesFollowControllerAdmission(t *testing.T)
 		t.Fatalf("denied controllers reached shared server: prompts %d->%d resources %d->%d",
 			beforePrompts, promptGets.Load(), beforeResources, resourceReads.Load())
 	}
+	allowedConnected, _ := allowed.mcpConnectionState()
+	if !allowedConnected["shared"] {
+		t.Fatalf("allowed capability state = %v, want shared connected", allowedConnected)
+	}
+	excludedConnected, excludedFailed := excluded.mcpConnectionState()
+	if len(excludedConnected) != 0 || len(excludedFailed) != 0 {
+		t.Fatalf("excluded capability state = connected %v failed %v, want empty", excludedConnected, excludedFailed)
+	}
+	notEnabledConnected, _ := notEnabled.mcpConnectionState()
+	if len(notEnabledConnected) != 0 {
+		t.Fatalf("not-enabled capability state = %v, want empty", notEnabledConnected)
+	}
 }
