@@ -692,6 +692,12 @@
 - `skillwatch.helperProcessEnv` 在注入 `processEnv` 时直接复制实例环境并追加 helper 标记，不再先调用 `os.Environ()` 再覆盖；legacy nil 保持宿主环境回退。
 - 验证：`go test ./internal/skill/skillwatch -count=1` 通过（7.533s）；`go test ./internal/skill -count=1` 通过（5.403s）；`go test ./internal/boot -run 'TestInstance' -count=1` 通过（1.103s）。
 
+## 已完成：能力诊断显式 home 跳过宿主约定技能目录（2026-12-19）
+
+- `skill.DiagnosticStore` 新增可选 `skipUserHome` 参数并传入 `skill.Options.SkipUserHomeConventions`；`capdiag` 在显式 `DeepzoraHomeDir` 时启用，只扫描显式 home 技能根、自定义/插件根与工作区约定，不再读取宿主 `HomeDir/.claude`、`.agents`、`.deepzora` 约定技能目录；默认 CLI 诊断保持旧行为。
+- 新增 `TestCollectExplicitDeepzoraHomeScopesConventionSkills`，验证宿主 `~/.claude/skills` 哨兵技能不进入显式 home 报告、显式 home `skills/` 中的技能被报告。
+- 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopes|TestCollectExplicitHomeScopes|TestCollect' -count=1` 通过（0.656s）；`go test ./internal/skill -run 'TestSkipUserHomeConventions|TestDiagnostic' -count=1` 通过（0.455s）；`go test ./internal/capdiag ./internal/skill -count=1` 通过（0.807s / 2.802s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.814s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

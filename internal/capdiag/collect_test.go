@@ -482,6 +482,30 @@ func TestCollectExplicitHomeScopesUserInstructions(t *testing.T) {
 	}
 }
 
+func TestCollectExplicitDeepzoraHomeScopesConventionSkills(t *testing.T) {
+	hostHome := t.TempDir()
+	write(t, filepath.Join(hostHome, ".claude", "skills", "host-only", "SKILL.md"), "---\nname: host-only\ndescription: host sentinel\n---\nbody\n")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "skills", "instance-only", "SKILL.md"), "---\nname: instance-only\ndescription: instance skill\n---\nbody\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         hostHome,
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	found := false
+	for _, entry := range report.Skills.Entries {
+		switch entry.Name {
+		case "host-only":
+			t.Fatalf("explicit-home diagnostics read host convention skill: %+v", entry)
+		case "instance-only":
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("explicit-home diagnostics missed instance skill: %+v", report.Skills.Entries)
+	}
+}
+
 func write(t *testing.T, path, body string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

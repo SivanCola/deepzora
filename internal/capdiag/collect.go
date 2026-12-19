@@ -75,7 +75,7 @@ func Collect(opts Options) Report {
 		instructionUserDir = deepzoraHome
 	}
 	instr, instructionIssues := collectInstructions(root, home, instructionUserDir, disp)
-	skillsR, skillIssues, skillStore := collectSkills(root, home, deepzoraHome, cfg, disp)
+	skillsR, skillIssues, skillStore := collectSkills(root, home, deepzoraHome, strings.TrimSpace(opts.DeepzoraHomeDir) != "", cfg, disp)
 	commandHome := ""
 	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" {
 		commandHome = deepzoraHome
@@ -190,9 +190,9 @@ func collectInstructions(root, home, userDir string, disp func(string) string) (
 	return out, issues
 }
 
-func collectSkills(root, home, deepzoraHome string, cfg *config.Config, disp func(string) string) (AssetReport, []Issue, *skill.Store) {
+func collectSkills(root, home, deepzoraHome string, skipUserHome bool, cfg *config.Config, disp func(string) string) (AssetReport, []Issue, *skill.Store) {
 	var issues []Issue
-	store := skill.DiagnosticStore(root, home, deepzoraHome, cfg)
+	store := skill.DiagnosticStore(root, home, deepzoraHome, cfg, skipUserHome)
 	insp := store.Inspect()
 	rep := AssetReport{Roots: []RootInfo{}, Entries: []AssetEntry{}}
 	for _, r := range insp.Roots {

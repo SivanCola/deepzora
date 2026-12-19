@@ -1524,6 +1524,21 @@ go test ./internal/boot -run 'TestInstance' -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 1.103s
 ```
 
+## 后续修复：能力诊断显式 home 跳过宿主约定技能目录
+
+`skill.DiagnosticStore` 先前未暴露 `SkipUserHomeConventions`，`capdiag` 显式 `DeepzoraHomeDir` 诊断仍会扫描宿主 `HomeDir/.claude`、`.agents` 等约定技能目录。现 `DiagnosticStore` 增加可选 `skipUserHome` 参数，`capdiag` 在显式 home 分支传入 true；默认 CLI 行为保持不变。新增 `TestCollectExplicitDeepzoraHomeScopesConventionSkills` 验证宿主约定哨兵技能不进入显式 home 报告。
+
+```sh
+go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeScopes|TestCollectExplicitHomeScopes|TestCollect' -count=1
+# ok github.com/SivanCola/deepzora/internal/capdiag 0.656s
+go test ./internal/skill -run 'TestSkipUserHomeConventions|TestDiagnostic' -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 0.455s
+go test ./internal/capdiag ./internal/skill -count=1
+# ok capdiag 0.807s / skill 2.802s
+go test ./desktop -run 'TestCapabilityDiagnostics' -count=1
+# ok github.com/SivanCola/deepzora/desktop 0.814s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
