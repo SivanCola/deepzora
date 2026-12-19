@@ -89,7 +89,8 @@
 
 - 修复 `internal/control/checkpoint.go` 的 `checkpointOptions` 在会话绑定/创建时直接调用 `config.LoadForRootReadOnly(c.workspaceRoot)` 的问题：该调用会加载进程全局用户配置与 `~/.deepzora/.env` 凭据并 `os.Setenv` 到宿主进程环境，违反嵌入实例环境不变与数据隔离验收。`control.Options` 新增 `CheckpointRetainTurns` / `CheckpointBlobQuotaBytes`，由 `internal/boot/image_routes.go` 的 `newControllerWithImageRoutes` 从已解析的 `cfg.Checkpoints` 快照注入，控制器保存并在 `checkpointOptions` 中直接使用；零值保持内置保留默认，配置变更仍经既有重建快照生效。
 - 新增 `TestEngineTwoInstancesUseDistinctLanguageCredentialsAndData`（`engine/two_instance_language_test.go`）：同一进程两个 SDK 引擎分别使用 `language = "en"` / `"zh"` 的显式配置、不同 API key 与不同 DataDir，在同一工作区并发创建/运行会话并并发关闭。断言两条 provider 请求分别携带 `Bearer key-EN` / `Bearer key-ZH`、最后用户轮分别包含 `use English` / `Simplified Chinese` 且互不串扰、各引擎仅见自己的会话、DataDir 存在、进程环境完整不变，且预置的临时全局 home（`config.toml` 引用 `DEEPZORA_CONNECTION_WP04SENTINEL_KEY` + `.env` 含该值）中的凭据未被加载到进程环境。
-- 验证：`go test ./engine -count=1` 通过（9.446s）；`go build ./...`、`go test ./internal/control ./internal/boot -count=1` 通过（control 212.883s、boot 179.714s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+- 修复 `internal/control/vision_images.go` 的 `uploadOfficialVisionFile` 同样通过 `config.LoadForRoot` 读取全局配置/`.env` 的问题：改为使用控制器捕获的实例模型路由 `imageRequestRoute(c.selection.ref)`，保留官方 DeepSeek 校验与 BaseURL/APIKey/AuthHeader/Protocol 传递；新增 `TestOfficialVisionUploadUsesInstanceRouteWithoutGlobalConfigEnv` 使用临时全局 home 哨兵 `config.toml` + `.env` 验证上传走实例路由（`https://api.deepseek.com/v1`、`ds-key`、`openai`）且不加载全局凭据、不改变进程环境。
+- 验证：`go test ./engine -count=1` 通过（9.446s）；`go build ./...`、`go test ./internal/control ./internal/boot -count=1` 通过（control 212.883s、boot 179.714s）；视觉上传修复后 `go test ./internal/control -count=1` 通过（144.214s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
 ## 尚未完成（WP-04 验收前）
 

@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
@@ -116,28 +115,26 @@ func (c *Controller) uploadOfficialVisionFile(filename string, data []byte) (str
 	if c == nil {
 		return "", fmt.Errorf("files api: no session")
 	}
-	cfg, err := config.LoadForRoot(c.workspaceRoot)
+	// Use the controller's resolved instance route snapshot rather than
+	// reloading workspace/global config: an embedded engine must never read the
+	// host user's global config or pin global .env credentials into the process.
+	route, err := c.imageRequestRoute(c.selection.ref)
 	if err != nil {
 		return "", err
 	}
-	ref := c.selection.ref
-	if ref == "" {
-		ref = cfg.DefaultModel
-	}
-	entry, ok := cfg.ResolveModel(ref)
-	if !ok || !openai.IsDeepSeek(entry.BaseURL) {
+	if !openai.IsDeepSeek(route.BaseURL) {
 		return "", fmt.Errorf("files api requires official DeepSeek")
 	}
-	protocol := "openai"
-	if strings.EqualFold(entry.Kind, "anthropic") {
-		protocol = "anthropic"
+	protocol := route.Protocol
+	if protocol == "" {
+		protocol = "openai"
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	return uploadVisionFile(ctx, provider.FileUpload{
-		BaseURL:    entry.BaseURL,
-		APIKey:     entry.APIKey(),
-		AuthHeader: entry.AuthHeader,
+		BaseURL:    route.BaseURL,
+		APIKey:     route.APIKey,
+		AuthHeader: route.AuthHeader,
 		Protocol:   protocol,
 		Filename:   path.Base(filename),
 		Data:       data,

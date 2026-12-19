@@ -40,6 +40,24 @@ go build ./... && go test ./internal/control ./internal/boot -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 179.714s
 ```
 
+## 后续修复：官方视觉上传不读全局配置
+
+`uploadOfficialVisionFile` 原先调用 `config.LoadForRoot(c.workspaceRoot)`，在本地 `@image` 大图上传路径会读取全局
+`config.toml`/`.env` 并 `os.Setenv`。现改用 `imageRequestRoute(c.selection.ref)` 的实例路由快照。
+
+`TestOfficialVisionUploadUsesInstanceRouteWithoutGlobalConfigEnv` 预置临时全局 home（provider 引用
+`DEEPZORA_CONNECTION_WP04VISION_KEY` + `.env` 哨兵值），创建带 `ImageRouteConfig` 的控制器并替换
+`uploadVisionFile` 捕获参数：断言上传路由为 `https://api.deepseek.com/v1` / `ds-key` / `openai`，
+进程环境不变且哨兵凭据未进入环境。
+
+```sh
+go test ./internal/control -count=1 -run 'TestOfficialVisionUploadUsesInstanceRouteWithoutGlobalConfigEnv|TestAttachmentUploadUsesRequestRouteAndCancellation' -v
+# PASS
+
+go build ./... && go test ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/control 144.214s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
