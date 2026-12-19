@@ -165,6 +165,33 @@ fn main() -> Result<(), String> {
         .ok_or_else(|| format!("Version did not return a string: {version_result}"))?
         .to_string();
     host.invoke("workbench-host-2a", "desktop/start", json!({}))?;
+    let workspace_result = host.invoke(
+        "workbench-host-2a1",
+        "desktop/invoke",
+        json!({"method": "GetWorkspaceSnapshot", "args": []}),
+    )?;
+    let workspace_index =
+        deepzora_host_client::web::parse_workspace_snapshot(&workspace_result)
+            .map_err(|err| format!("WorkspaceSnapshot parse: {err}"))?;
+    let sessions_result = host.invoke(
+        "workbench-host-2a2",
+        "desktop/invoke",
+        json!({"method": "ListSessions", "args": []}),
+    )?;
+    let sessions_list = deepzora_host_client::web::parse_session_list(&sessions_result)
+        .map_err(|err| format!("ListSessions parse: {err}"))?;
+    let workspace_summary = if workspace_index.title.is_empty() {
+        format!(
+            "Workspace · {} session(s)",
+            workspace_index.session_ids.len()
+        )
+    } else {
+        format!(
+            "Workspace · {} · {} session(s)",
+            workspace_index.title,
+            workspace_index.session_ids.len()
+        )
+    };
     let plugins_result = host.invoke(
         "workbench-host-2b",
         "desktop/invoke",
@@ -267,6 +294,7 @@ fn main() -> Result<(), String> {
         version: Some(version.clone()),
     };
     state.surface = Surface::Plugins;
+    state.workspace_summary = workspace_summary.clone();
     state.plugins.items = plugin_items;
     state.plugins.service_loaded = true;
     if !settings_after.default_model.is_empty() {
@@ -304,6 +332,7 @@ fn main() -> Result<(), String> {
         "models": state.settings.models,
         "loadedFromService": state.settings.loaded_from_service,
     });
+    let ui_workspace_summary = state.workspace_summary.clone();
     let spec = rune::AppSpec::new(
         "Deepzora Workbench",
         (960.0, 760.0),
@@ -321,6 +350,18 @@ fn main() -> Result<(), String> {
             "diagnosticsEnabled": accepted.diagnostics_enabled,
         },
         "versionInvoke": version,
+        "workspaceInvoke": workspace_result,
+        "sessionsInvoke": sessions_result,
+        "workspace": {
+            "title": workspace_index.title,
+            "sessionIds": workspace_index.session_ids,
+            "sessionTitles": sessions_list
+                .iter()
+                .map(|(id, title)| json!({"id": id, "title": title}))
+                .collect::<Vec<_>>(),
+            "summary": workspace_summary,
+            "uiSummary": ui_workspace_summary,
+        },
         "pluginsInvoke": plugins_result,
         "settingsInvoke": settings_result,
         "settings": {
@@ -348,6 +389,7 @@ fn main() -> Result<(), String> {
             "serviceStatus": rendered_status,
             "serviceLabel": ServiceConnection::Ready { version: Some(version) }.label(),
             "surface": "Plugins",
+            "workspaceSummary": ui_workspace_summary,
             "pluginCount": plugin_count,
             "pluginNames": plugin_names,
             "plugins": plugin_state,

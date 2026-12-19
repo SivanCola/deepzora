@@ -202,6 +202,30 @@ def main() -> int:
             and ui.get("serviceLabel") == f"Connected · Deepzora {version}",
             ui,
         )
+        workspace_invoke = summary.get("workspaceInvoke") or {}
+        workspace_data = summary.get("workspace") or {}
+        sessions_invoke = summary.get("sessionsInvoke")
+        record(
+            "workspace-invoke-live-host",
+            isinstance(workspace_invoke, dict)
+            and isinstance(workspace_invoke.get("workspaces"), list)
+            and isinstance(sessions_invoke, list)
+            and sessions_invoke == []
+            and workspace_data.get("sessionIds") == []
+            and workspace_data.get("sessionTitles") == []
+            and workspace_data.get("summary") == "Workspace · 0 session(s)",
+            {
+                "workspaceInvoke": workspace_invoke,
+                "sessionsInvoke": sessions_invoke,
+                "workspace": workspace_data,
+            },
+        )
+        record(
+            "ui-workspace-summary-live-state",
+            ui.get("workspaceSummary") == "Workspace · 0 session(s)"
+            and workspace_data.get("uiSummary") == "Workspace · 0 session(s)",
+            ui.get("workspaceSummary"),
+        )
         plugins_invoke = summary.get("pluginsInvoke") or []
         ui_plugins = ui.get("plugins") or []
         plugin = next(
