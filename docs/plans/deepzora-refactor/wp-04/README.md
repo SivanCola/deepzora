@@ -285,6 +285,12 @@
 - `Config.expandSandboxPath` 在绑定实例查找时同样使用注入展开函数，沙箱 `workspace_root`/`allow_write`/`forbid_read` 中的 `${VAR}` 不再读取宿主进程环境；未设置查找的旧配置保持进程环境展开。扩展 `TestSetExpansionLookupScopesPluginAndSkillExpansion` 验证 `AllowWriteRoots` 与 `ForbidReadRootsForRoot` 使用注入值、旧配置使用进程值。
 - 验证：`go test ./internal/config -count=1` 通过（14.328s），`go test ./internal/boot ./engine -count=1` 通过（130.877s / 18.426s）；此前 `go test ./internal/config ./internal/boot ./engine -count=1`（26.324s / 132.245s / 21.027s）与 `go test ./internal/control -count=1`（189.977s）通过。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例技能自定义路径的 `~` 未注入时失败关闭（2026-12-19）
+
+- `skill.resolveCustomPaths` 在 `homeDir` 为空时跳过 `~` / `~/...` 自定义路径，不再把 `~` 误解析为工作区相对路径或读取进程主目录；显式注入 `HomeDir` 时仍正常展开 `~`，普通相对路径保持工作区相对解析。
+- 扩展 `TestSkipUserHomeConventionsDoesNotReadProcessHome`：实例未注入 home 时 `~/skills` 被跳过、`relative-skills` 保留为工作区路径；注入 `HomeDir` 时 `~/skills` 展开到注入目录。
+- 验证：`go test ./internal/skill -count=1` 通过（2.149s），`go test ./internal/boot -run 'TestInstance|TestEffect' -count=1` 通过（39.239s），`go test ./internal/boot ./engine -count=1` 通过（129.133s / 18.022s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

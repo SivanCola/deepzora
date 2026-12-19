@@ -1313,11 +1313,17 @@ func resolveCustomPaths(paths []string, baseDir, homeDir string) []string {
 		if trimmed == "" {
 			continue
 		}
-		switch {
-		case trimmed == "~":
-			trimmed = homeDir
-		case strings.HasPrefix(trimmed, "~/") || strings.HasPrefix(trimmed, `~\`):
-			trimmed = filepath.Join(homeDir, trimmed[2:])
+		if trimmed == "~" || strings.HasPrefix(trimmed, "~/") || strings.HasPrefix(trimmed, `~\`) {
+			if strings.TrimSpace(homeDir) == "" {
+				// Instance stores without an injected host home must not guess a
+				// filesystem home or reinterpret "~" relative to the workspace.
+				continue
+			}
+			if trimmed == "~" {
+				trimmed = homeDir
+			} else {
+				trimmed = filepath.Join(homeDir, trimmed[2:])
+			}
 		}
 		if !filepath.IsAbs(trimmed) {
 			trimmed = filepath.Join(baseDir, trimmed)

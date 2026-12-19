@@ -1,25 +1,37 @@
 package skill
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 func TestSkipUserHomeConventionsDoesNotReadProcessHome(t *testing.T) {
 	t.Setenv("HOME", "/sentinel-host-home")
 	t.Setenv("USERPROFILE", "/sentinel-host-home")
+	workspace := t.TempDir()
 	store := New(Options{
 		DeepzoraHomeDir:         t.TempDir(),
-		ProjectRoot:             t.TempDir(),
+		ProjectRoot:             workspace,
+		CustomPaths:             []string{"~/skills", "relative-skills"},
 		SkipUserHomeConventions: true,
 	})
 	if store.homeDir != "" {
 		t.Fatalf("instance skill store read process home: %q", store.homeDir)
 	}
+	if len(store.customPaths) != 1 || store.customPaths[0] != filepath.Join(workspace, "relative-skills") {
+		t.Fatalf("instance custom paths = %v, want only workspace-relative root", store.customPaths)
+	}
 	injected := New(Options{
 		DeepzoraHomeDir:         t.TempDir(),
 		HomeDir:                 "/injected/home",
-		ProjectRoot:             t.TempDir(),
+		ProjectRoot:             workspace,
+		CustomPaths:             []string{"~/skills"},
 		SkipUserHomeConventions: true,
 	})
 	if injected.homeDir != "/injected/home" {
 		t.Fatalf("injected skill store home = %q", injected.homeDir)
+	}
+	if len(injected.customPaths) != 1 || injected.customPaths[0] != filepath.Join("/injected/home", "skills") {
+		t.Fatalf("injected custom paths = %v, want injected home skills root", injected.customPaths)
 	}
 }

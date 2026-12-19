@@ -629,6 +629,24 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 18.426s
 ```
 
+## 后续修复：实例技能自定义路径的 `~` 未注入时失败关闭
+
+`skill.resolveCustomPaths` 在 `homeDir == ""` 时遇到 `~` 会把 `trimmed` 置空并回退到工作区目录，把未解析的宿主路径误当作项目内路径。现无注入 home 时直接跳过 `~`/`~/...` 条目；显式注入 home 时保持展开，普通相对路径不变。
+
+`TestSkipUserHomeConventionsDoesNotReadProcessHome` 追加断言：实例 store 的 `~/skills` 被跳过、`relative-skills` 正确解析到工作区；注入 `/injected/home` 时 `~/skills` 展开为该目录下 `skills`。
+
+```sh
+go test ./internal/skill -count=1
+# ok github.com/SivanCola/deepzora/internal/skill 2.149s
+
+go test ./internal/boot -run 'TestInstance|TestEffect' -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 39.239s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 129.133s
+# ok github.com/SivanCola/deepzora/engine 18.022s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
