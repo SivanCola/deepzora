@@ -1011,6 +1011,18 @@ go test ./internal/control ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.614s
 ```
 
+## 后续修复：环境探测命令解析使用注入 PATH
+
+环境探测 `runProbe` 之前通过 `exec.LookPath` 解析探针命令，实例即使注入 `LookupEnv` 仍会命中宿主 PATH。现新增 `lookPathInLookup`：注入查找非 nil 时仅按注入 `PATH`/`PATHEXT` 查找；为空则返回 not found；legacy `LookupEnv == nil` 保持 `exec.LookPath`。
+
+```sh
+go test ./internal/environment ./internal/boot ./engine ./internal/control -count=1
+# ok github.com/SivanCola/deepzora/internal/environment 1.773s
+# ok github.com/SivanCola/deepzora/internal/boot 207.025s
+# ok github.com/SivanCola/deepzora/engine 23.160s
+# ok github.com/SivanCola/deepzora/internal/control 249.969s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

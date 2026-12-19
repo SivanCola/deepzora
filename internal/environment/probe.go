@@ -89,6 +89,51 @@ func DefaultProbes() []string {
 	}
 }
 
+func lookPathInLookup(file string, lookup func(string) string) (string, error) {
+	if lookup == nil {
+		return exec.LookPath(file)
+	}
+	if strings.ContainsAny(file, "/\\") {
+		if fileExecutable(file) {
+			return file, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := strings.TrimSpace(lookup("PATH"))
+	if pathEnv == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" {
+		pathext := strings.TrimSpace(lookup("PATHEXT"))
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for _, ext := range strings.Split(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			candidate := filepath.Join(dir, file+ext)
+			if fileExecutable(candidate) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
+}
+
 func probeProcessEnv(ctx context.Context) []string {
 	if policy := secrets.PolicyFromContext(ctx); policy != nil {
 		return policy.ProcessEnv()
@@ -242,7 +287,7 @@ func runOne(ctx context.Context, command string, opts ProbeOptions) ProbeResult 
 			return res
 		}
 	} else {
-		found, err := exec.LookPath(parts[0])
+		found, err := lookPathInLookup(parts[0], opts.LookupEnv)
 		if err != nil {
 			res.Error = "not found"
 			return res

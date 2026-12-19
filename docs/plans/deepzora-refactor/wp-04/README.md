@@ -449,6 +449,12 @@
 - `beginMaintenance` 在创建维护上下文前对父上下文执行 `secrets.WithPolicy(parent, c.secretPolicy)`，使 `Compact`、`SummarizeFrom/UpTo` 等直接维护入口及其触发的模型/扩展/子进程使用实例策略。
 - 验证：`go test ./internal/control ./engine -count=1` 通过（194.260s / 17.614s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：环境探测命令解析使用注入 PATH（2026-12-19）
+
+- `environment.lookPathInLookup` 在 `ProbeOptions.LookupEnv` 非 nil 时按注入的 `PATH`（Windows 含 `PATHEXT`）解析探针可执行文件，不再调用宿主进程 `exec.LookPath`；`LookupEnv` 为 nil 的 legacy 调用保持原行为。
+- 新增 `TestLookPathUsesInjectedPath`，验证实例 PATH 解析且不命中宿主 PATH，legacy 仍命中宿主 PATH。
+- 验证：`go test ./internal/environment ./internal/boot ./engine ./internal/control -count=1` 通过（1.773s / 207.025s / 23.160s / 249.969s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
