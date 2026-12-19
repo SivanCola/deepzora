@@ -321,6 +321,12 @@
 - 新增 `TestSessionGuardHintPathsUseInjectedLookup`：验证旧 guard 生成 `~/.deepzora/...` 提示，空注入 guard 不生成宿主 home 缩写，注入 `HOME` 的 guard 按注入值生成缩写。
 - 验证：`go test ./internal/tool/builtin -run TestSessionGuardHintPathsUseInjectedLookup -count=1 -v` 通过；`go test ./internal/tool/builtin -count=1` 通过（9.412s），`go test ./internal/boot ./engine -count=1` 通过（129.143s / 17.712s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：环境探测的 home 展开与脱敏使用注入环境查找（2026-12-19）
+
+- `environment.ProbeOptions` 新增 `LookupEnv`；`expandHome`、`redactHome`、`normalizedDenyRoots` 与探针指纹按注入查找解析 `HOME`/`USERPROFILE`，注入查找非 nil 且为空时不再读取宿主 home。新增 `FormatSectionWithLookup`，`boot.Build` 环境探测与渲染传入 `opts.toolLookupEnv()`；旧 `FormatSection`/无注入调用保持原行为。
+- 新增 `TestProbeHomeUsesInjectedEnvironmentLookup`：验证旧格式把宿主 home 缩写为 `~`，实例空查找不脱敏也不把 `~` 展开为宿主路径，注入 home 后按注入值展开/脱敏。
+- 验证：`go test ./internal/environment -run TestProbeHomeUsesInjectedEnvironmentLookup -count=1 -v` 通过；`go test ./internal/environment -count=1` 通过（3.265s），`go test ./internal/boot ./engine -count=1` 通过（128.257s / 16.591s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

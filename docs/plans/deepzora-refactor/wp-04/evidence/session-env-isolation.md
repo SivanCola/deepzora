@@ -731,6 +731,24 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.712s
 ```
 
+## 后续修复：环境探测的 home 展开与脱敏使用注入环境查找
+
+`environment` 的 `expandHome`/`redactHome` 原先直接调用 `os.UserHomeDir()`，boot 环境探测与 `FormatSection` 在实例模式也会读取宿主 home。现 `ProbeOptions.LookupEnv` 与 `FormatSectionWithLookup` 支持注入查找（HOME/USERPROFILE），boot 传入 `opts.toolLookupEnv()`；注入查找非 nil 时不再回退进程 home，旧调用保持原行为。
+
+`TestProbeHomeUsesInjectedEnvironmentLookup` 验证：旧格式将宿主 home 缩写为 `~`；实例空查找保留绝对 shell 路径且不把覆盖项 `~` 展开为宿主路径；注入 home 后按注入值缩写与展开。
+
+```sh
+go test ./internal/environment -run TestProbeHomeUsesInjectedEnvironmentLookup -count=1 -v
+# ok github.com/SivanCola/deepzora/internal/environment 0.312s
+
+go test ./internal/environment -count=1
+# ok github.com/SivanCola/deepzora/internal/environment 3.265s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 128.257s
+# ok github.com/SivanCola/deepzora/engine 16.591s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

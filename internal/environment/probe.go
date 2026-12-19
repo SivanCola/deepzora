@@ -67,6 +67,10 @@ type ProbeOptions struct {
 	// The directory is host state, never model-visible, so it stays out of
 	// the probe fingerprint.
 	SnapshotDir string
+	// LookupEnv overrides process environment reads for "~" expansion and
+	// HOME redaction. Nil keeps the legacy process environment behavior;
+	// embedded instances inject their own lookup (possibly returning "").
+	LookupEnv func(string) string
 }
 
 func DefaultProbes() []string {
@@ -191,9 +195,9 @@ func probeFingerprint(commands []string, opts ProbeOptions) string {
 		b.WriteByte('\x00')
 		b.WriteString(name)
 		b.WriteByte('=')
-		b.WriteString(expandHome(opts.Overrides[name]))
+		b.WriteString(expandHome(opts.Overrides[name], opts.LookupEnv))
 	}
-	for _, root := range normalizedDenyRoots(opts.DenyRoots) {
+	for _, root := range normalizedDenyRoots(opts.DenyRoots, opts.LookupEnv) {
 		b.WriteByte('\x00')
 		b.WriteString("deny=")
 		b.WriteString(root)
@@ -220,7 +224,7 @@ func runOne(ctx context.Context, command string, opts ProbeOptions) ProbeResult 
 	res := ProbeResult{Command: command, Binary: parts[0]}
 	var exe string
 	if override := strings.TrimSpace(opts.Overrides[parts[0]]); override != "" {
-		exe = expandHome(override)
+		exe = expandHome(override, opts.LookupEnv)
 		if !filepath.IsAbs(exe) {
 			res.Error = "not trusted"
 			return res
@@ -306,6 +310,10 @@ func firstLine(s string) string {
 }
 
 func FormatSection(results []ProbeResult, osName, shellPath string, overrides map[string]string) string {
+	return FormatSectionWithLookup(results, osName, shellPath, overrides, nil)
+}
+
+func FormatSectionWithLookup(results []ProbeResult, osName, shellPath string, overrides map[string]string, lookupEnv func(string) string) string {
 	if len(results) == 0 && len(overrides) == 0 && osName == "" && shellPath == "" {
 		return ""
 	}
@@ -318,13 +326,13 @@ func FormatSection(results []ProbeResult, osName, shellPath string, overrides ma
 	}
 	b.WriteString("- OS: " + osName + "\n")
 	if shellPath != "" {
-		b.WriteString("- Shell: " + redactHome(shellPath) + "\n")
+		b.WriteString("- Shell: " + redactHome(shellPath, lookupEnv) + "\n")
 	}
 	if len(overrides) > 0 {
 		b.WriteString("\nConfigured tools:\n")
 		names := sortedMapKeys(overrides)
 		for _, name := range limitStrings(names, maxRenderedTools) {
-			fmt.Fprintf(&b, "- %s: %s\n", name, redactHome(overrides[name]))
+			fmt.Fprintf(&b, "- %s: %s\n", name, redactHome(overrides[name], lookupEnv))
 		}
 		if omitted := len(names) - maxRenderedTools; omitted > 0 {
 			fmt.Fprintf(&b, "- ... %d more configured tools omitted\n", omitted)
@@ -394,13 +402,28 @@ func limitStrings(in []string, limit int) []string {
 	return in[:limit]
 }
 
-func redactHome(path string) string {
-	path = expandHome(path)
+func probeUserHome(lookupEnv func(string) string) string {
+	if lookupEnv != nil {
+		if home := strings.TrimSpace(lookupEnv("HOME")); home != "" {
+			return home
+		}
+		return strings.TrimSpace(lookupEnv("USERPROFILE"))
+	}
+	home, _ := os.UserHomeDir()
+	return home
+}
+
+func redactHome(path string, lookupEnv ...func(string) string) string {
+	var lookup func(string) string
+	if len(lookupEnv) > 0 {
+		lookup = lookupEnv[0]
+	}
+	path = expandHome(path, lookup)
 	if path == "" {
 		return ""
 	}
-	home, err := os.UserHomeDir()
-	if err != nil || home == "" {
+	home := probeUserHome(lookup)
+	if home == "" {
 		return filepath.ToSlash(filepath.Clean(path))
 	}
 	clean := filepath.Clean(path)
@@ -414,13 +437,17 @@ func redactHome(path string) string {
 	return filepath.ToSlash(clean)
 }
 
-func expandHome(path string) string {
+func expandHome(path string, lookupEnv ...func(string) string) string {
+	var lookup func(string) string
+	if len(lookupEnv) > 0 {
+		lookup = lookupEnv[0]
+	}
 	path = strings.TrimSpace(path)
 	if path == "" || path == "~" || !strings.HasPrefix(path, "~/") {
 		return path
 	}
-	home, err := os.UserHomeDir()
-	if err != nil || home == "" {
+	home := probeUserHome(lookup)
+	if home == "" {
 		return path
 	}
 	return filepath.Join(home, strings.TrimPrefix(path, "~/"))
@@ -444,7 +471,11 @@ func blockedExecutable(path string, denyRoots []string) bool {
 	return false
 }
 
-func normalizedDenyRoots(roots []string) []string {
+func normalizedDenyRoots(roots []string, lookupEnv ...func(string) string) []string {
+	var lookup func(string) string
+	if len(lookupEnv) > 0 {
+		lookup = lookupEnv[0]
+	}
 	out := make([]string, 0, len(roots))
 	seen := map[string]bool{}
 	for _, root := range roots {
@@ -452,7 +483,7 @@ func normalizedDenyRoots(roots []string) []string {
 		if root == "" {
 			continue
 		}
-		root = expandHome(root)
+		root = expandHome(root, lookup)
 		abs, err := filepath.Abs(root)
 		if err != nil {
 			abs = filepath.Clean(root)

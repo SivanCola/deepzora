@@ -633,17 +633,19 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		}
 		shellLabel := resolvedShellLabel(shell, cfg.Tools.Shell.Path, shellEnv)
 		probeCtx := secrets.WithPolicy(ctx, secretPolicy)
-		envSection := environment.FormatSection(
+		envSection := environment.FormatSectionWithLookup(
 			environment.RunProbesWithOptions(probeCtx, environment.DefaultProbes(), environment.ProbeOptions{
 				Overrides: cfg.Environment.Tools,
 				DenyRoots: []string{root},
 				// Persist probe results across restarts so transient probe flaps do
 				// not generate needless session-context replacements.
 				SnapshotDir: opts.cacheDir(),
+				LookupEnv:   opts.toolLookupEnv(),
 			}),
 			runtime.GOOS+"/"+runtime.GOARCH,
 			shellLabel,
 			cfg.Environment.Tools,
+			opts.toolLookupEnv(),
 		)
 		sessionContextStatic.Environment = envSection
 	}
