@@ -733,8 +733,16 @@
 - 新增 `TestCollectExplicitDeepzoraHomeDoesNotReadHostHome`。
 - 验证：`go test ./internal/capdiag -run 'TestCollectExplicitDeepzoraHomeDoesNotReadHostHome|TestCollectExplicit' -count=1` 通过（0.615s）；`go test ./internal/capdiag -count=1` 通过（0.398s）；`go test ./desktop -run 'TestCapabilityDiagnostics' -count=1` 通过（0.793s）。
 
+## 引擎依赖图实例路径审计（2026-12-19）
+
+- 以 `go list -deps ./engine` 列出全部引擎依赖包，逐包检索全局配置/缓存/统计/凭据读取、`os.Getenv`/`os.LookupEnv`/`os.Environ`/`os.UserHomeDir`/`ExpandVars` 与全局 `secrets.ProcessEnv`，并人工核对实例分支与 legacy 分支。
+- 确认实例分支已覆盖：配置快照与 `.env` 展开、模型能力与凭据冻结、MCP 激活/缓存/启动统计、历史私有索引、统计 JSONL 无 catalog、记忆/指令/技能/输出风格/钩子/写授权/模块解析、`install_source` 实例路径、插件 `BaseEnv` 与 shell PATH、sandbox/hook/PDF/clipboard/LSP/git 子进程环境、共享 Host 视图按控制器准入/启用过滤。
+- 剩余读取均为以下类别，不属于新增实例状态泄漏：legacy 兼容包装或 CLI/桌面宿主入口（如 `config/paths.go`、`config.ResolveCredentialForRoot`、`config.CanonicalSkillPath`、非 `At` 的 plugin cache/stats 包装、`stats.NewRecorder`、`boot.AgentPresetDirs`、`control` 的 `paths == nil` 分支）；`secrets.Policy.ProcessEnv()` 以宿主进程环境为基线后按实例策略过滤（实例凭据键不互串）；扩展 sidecar `runtimeEnv` 文档化的 full-trust `os.Environ()` 例外；宿主级安全 denylist（`confine.sensitiveReadPath`/`protected_dirs_darwin`/seatbelt 宿主缓存目录）；仅 CLI/桌面调用的宿主 UI 或插件中心环境读取（`i18n.DetectLanguage`、`plugincatalog.location`、telemetry）。
+- 仍未解决：进程级 `secrets.Masker()` 注册表仍为全局共享；上述 legacy 兼容入口在宿主模式保留旧行为；Windows/Linux 运行与非宿主平台验收未完成。
+
 ## 尚未完成（WP-04 验收前）
 
-1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
-2. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
-3. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。
+1. 进程级 `secrets.Masker()`/`secrets.registered` 仍为跨实例共享，尚未改为实例策略；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
+2. 宿主级安全 denylist（`confine.sensitiveReadPath`、`protected_dirs_darwin`、seatbelt 宿主缓存目录）仍按宿主 OS 用户 home 计算，未注入实例环境。
+3. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
+4. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。
