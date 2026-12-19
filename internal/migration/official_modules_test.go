@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"aead.dev/minisign"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/plugincenter"
 	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
@@ -175,6 +177,96 @@ func TestInstallUsedOfficialModulesInstallsDependenciesAndPreservesDisabled(t *t
 	}
 	if len(again) != 3 {
 		t.Fatalf("repeated install changed artifact set: %+v", again)
+	}
+}
+
+func TestInstallUsedOfficialModulesResumesAfterPartialFailure(t *testing.T) {
+	pub, repo := officialTestRepository(t)
+	var botsDigest string
+	for _, desc := range repo.Descriptors {
+		if desc.ID == "official/bots" {
+			botsDigest = desc.Digest
+		}
+	}
+	if botsDigest == "" {
+		t.Fatal("fixture missing bots descriptor")
+	}
+	bundle := repo.Bundles[botsDigest]
+	delete(repo.Bundles, botsDigest)
+	home := t.TempDir()
+	opts := OfficialModuleInstallOptions{
+		Home:       home,
+		Repository: repo,
+		PublicKeys: []minisign.PublicKey{pub},
+		Host:       officialTestHost(),
+		Usage:      Usage{BrowserProfile: true, BotChannels: true},
+	}
+	if _, err := InstallUsedOfficialModules(context.Background(), opts); err == nil {
+		t.Fatal("missing bots bundle unexpectedly succeeded")
+	}
+	center, err := plugincenter.New(plugincenter.Options{Home: home, Keys: []minisign.PublicKey{pub}, Host: officialTestHost()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	partial, err := center.Installed()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(partial) != 1 || partial[0].Descriptor.ID != "official/browser" {
+		t.Fatalf("partial install state = %+v, want browser only", partial)
+	}
+
+	repo.Bundles[botsDigest] = bundle
+	entries, err := InstallUsedOfficialModules(context.Background(), opts)
+	if err != nil {
+		t.Fatalf("retry after restoring artifact: %v", err)
+	}
+	ids := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		ids = append(ids, entry.Descriptor.ID)
+	}
+	want := "official/bots,official/browser,official/team"
+	if strings.Join(ids, ",") != want {
+		t.Fatalf("retried install ids = %v, want %s", ids, want)
+	}
+	for _, entry := range entries {
+		if entry.Descriptor.Version != "0.1.0" || !entry.Enabled {
+			t.Fatalf("retried entry = %+v", entry)
+		}
+	}
+}
+
+func TestInstallUsedOfficialModulesRespectsLegacyConfigNarrowing(t *testing.T) {
+	pub, repo := officialTestRepository(t)
+	home := t.TempDir()
+	entries, err := InstallUsedOfficialModules(context.Background(), OfficialModuleInstallOptions{
+		Home:       home,
+		Repository: repo,
+		PublicKeys: []minisign.PublicKey{pub},
+		Host:       officialTestHost(),
+		Usage:      Usage{BrowserProfile: true, BotChannels: true},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 3 {
+		t.Fatalf("installed entries = %+v, want 3", entries)
+	}
+	disabled := false
+	cfg := config.Default()
+	cfg.Modules.Browser = &disabled
+	cfg.Modules.Bots = &disabled
+	selection := modules.ResolveAt(home, home, cfg)
+	browser := selection.State(modules.Browser)
+	if !browser.Installed || browser.Enabled || browser.Source != "plugincenter:official/browser" {
+		t.Fatalf("browser legacy narrowing = %+v", browser)
+	}
+	bots := selection.State(modules.Bots)
+	if !bots.Installed || bots.Enabled || bots.Source != "plugincenter:official/bots" {
+		t.Fatalf("bots legacy narrowing = %+v", bots)
+	}
+	if team := selection.State(modules.Team); !team.Installed || !team.Enabled {
+		t.Fatalf("team should stay enabled for its own use: %+v", team)
 	}
 }
 
