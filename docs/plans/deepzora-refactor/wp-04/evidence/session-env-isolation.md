@@ -422,6 +422,21 @@ go test ./internal/stats ./internal/boot -count=1
 # ok github.com/SivanCola/deepzora/internal/boot 123.965s
 ```
 
+## 后续修复：MCP stdio shell PATH 缓存键包含实例环境指纹
+
+`enrichStdioShellPATHFor` 的 `stdioShellPATHForCache` 原键为 `shell + "\x00" + currentPath`，两个实例的 `SHELL/PATH` 相同但 `HOME/ZDOTDIR` 不同时可能复用另一实例的登录 shell PATH 探测结果。现 `stdioShellPATHCacheKey` 对环境切片排序后与 shell/currentPath 计算 SHA-256 十六进制指纹，缓存键按完整实例环境隔离且不存原始值。
+
+`TestStdioShellPATHCacheKeyIncludesInstanceEnvironment`：不同 `HOME` 生成不同缓存键，同一环境不同顺序生成相同键。
+
+```sh
+go test ./internal/plugin -run TestStdioShellPATHCacheKeyIncludesInstanceEnvironment -count=1
+# ok github.com/SivanCola/deepzora/internal/plugin 0.626s
+
+go test ./internal/plugin ./internal/boot -count=1
+# ok github.com/SivanCola/deepzora/internal/plugin 17.894s
+# ok github.com/SivanCola/deepzora/internal/boot 122.308s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

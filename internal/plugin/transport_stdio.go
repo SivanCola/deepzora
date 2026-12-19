@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"io"
 	"os"
@@ -329,7 +330,7 @@ func enrichStdioShellPATHFor(ctx context.Context, env []string) []string {
 	if shell == "" || runtime.GOOS == "windows" {
 		return env
 	}
-	key := shell + "\x00" + currentPath
+	key := stdioShellPATHCacheKey(shell, currentPath, env)
 	if cached, ok := stdioShellPATHForCache.Load(key); ok {
 		if shellPath := cached.(string); shellPath != "" {
 			if merged := mergePathLists(shellPath, currentPath); merged != currentPath {
@@ -373,6 +374,16 @@ func fallbackStdioShell() string {
 }
 
 var stdioShellPATHForCache sync.Map
+
+// stdioShellPATHCacheKey fingerprints the full instance environment so two
+// instances with the same SHELL/PATH but different HOME/ZDOTDIR/XDG values
+// never share a login-shell probe result.
+func stdioShellPATHCacheKey(shell, currentPath string, env []string) string {
+	sorted := slices.Clone(env)
+	slices.Sort(sorted)
+	sum := sha256.Sum256([]byte(shell + "\x00" + currentPath + "\x00" + strings.Join(sorted, "\x00")))
+	return fmt.Sprintf("%x", sum[:])
+}
 
 func runShellPATHCommandWithEnv(parent context.Context, shell string, args, env []string) []byte {
 	ctx, cancel := context.WithTimeout(parent, 2*time.Second)

@@ -217,6 +217,12 @@
 - 新增 `TestNewRecorderWithoutCatalogSkipsUsageManager`：全局 home 哨兵下隔离 recorder 不创建 usage catalog manager。
 - 验证：`go test ./internal/stats ./internal/boot -count=1` 通过（0.272s / 123.965s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：MCP stdio shell PATH 缓存键包含实例环境指纹（2026-12-19）
+
+- `internal/plugin/transport_stdio.go` 的实例级 `stdioShellPATHForCache` 键原先仅含 `shell` 与 `PATH`，不同实例若 `HOME/ZDOTDIR/XDG` 等不同但 `SHELL/PATH` 相同会复用对方的登录 shell PATH 探测结果。新增 `stdioShellPATHCacheKey`：对排序后的完整环境变量切片与 shell/currentPath 计算 SHA-256 指纹作为缓存键，不再泄露原始环境内容。
+- 新增 `TestStdioShellPATHCacheKeyIncludesInstanceEnvironment`：不同 `HOME` 产生不同键，环境顺序变化键稳定。
+- 验证：`go test ./internal/plugin ./internal/boot -count=1` 通过（17.894s / 122.308s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
