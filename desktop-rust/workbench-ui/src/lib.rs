@@ -184,8 +184,16 @@ pub struct PluginItem {
     pub error: String,
 }
 
+pub struct ModuleItem {
+    pub id: String,
+    pub installed: bool,
+    pub enabled: bool,
+    pub source: String,
+}
+
 pub struct PluginState {
     pub items: Vec<PluginItem>,
+    pub modules: Vec<ModuleItem>,
     pub pending_action: Option<String>,
     pub service_loaded: bool,
 }
@@ -213,6 +221,7 @@ impl Default for PluginState {
                     error: String::new(),
                 },
             ],
+            modules: Vec::new(),
             pending_action: None,
             service_loaded: false,
         }
@@ -1824,6 +1833,29 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                             toggle_plugin(s, &id);
                         }),
                 ),
+        );
+    }
+    if !state.plugins.modules.is_empty() {
+        list = list.child(
+            text("Modules")
+                .key("modules-heading")
+                .font(type_::LABEL)
+                .color(t.text_secondary),
+        );
+    }
+    for module in &state.plugins.modules {
+        let installed = if module.installed { "installed" } else { "not installed" };
+        let enabled = if module.enabled { "enabled" } else { "disabled" };
+        let line = format!("{} · {} · {} · {}", module.id, installed, enabled, module.source);
+        list = list.child(
+            row()
+                .key(format!("module-row-{}", module.id))
+                .w_full()
+                .gap(8.0)
+                .padding(10.0)
+                .radius(8.0)
+                .fill(t.card)
+                .child(text(line).font(type_::BODY).color(t.text).grow(1.0)),
         );
     }
     list

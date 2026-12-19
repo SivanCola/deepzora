@@ -22,6 +22,7 @@
   - 桌面端：所有 `boot.Options` 构建点注入 `ModuleResolver`；启动时仅在模块启用时启动心跳调度器、Team host、Team 密钥恢复与消息渠道恢复；未安装 `bots` 时 `ConnectBotChannel` 返回 `ErrDesktopModuleDisabled`；未安装 `scheduler` 时 `HeartbeatTriggerNow` 不执行。
   - 修复桌面团队投递断言：控制面解耦后 `DeliverTeam` 使用 `control.TeamDelivery`，桌面团队运行时完成字段转换。
   - 桌面契约新增只读命令 `Modules`（`ModuleView{id,installed,enabled,source}`，按 `modules.All` 顺序返回预装 coding 与可选模块解析结果，不安装/不启用）；`desktop/frontend` 绑定与浏览器预览 mock 同步更新，`TestDesktopModulesViewReportsResolvedStates` 覆盖预装、旧数据迁移、配置收窄与缺失状态。
+  - 共享 Rust Rune 工作台 Plugins 页新增 Modules 区段：`workbench_host` 真实调用 `Modules` 并把 coding/可选模块状态注入 `PluginState.modules` 渲染（coding installed/enabled/builtin，其余 missing），验证脚本 25 项断言通过。
   - 前端设置页 `PluginsSettingsPage` 新增 `Modules` 标签：按需调用 `app.Modules()` 显示五个模块的 installed/enabled/source 状态与启用汇总，旧宿主缺少命令时显示错误横幅；对 `plugincenter:` 来源的已安装官方模块提供启停开关并调用 `SetPluginEnabled` 后重读 `Modules`，以及内联确认的 `Remove plugin` → `RemovePlugin` 卸载动作后重读模块状态；legacy 与预装 coding 不显示开关/卸载，安装仍走插件中心；前端测试 `module-settings-page.test.tsx` 已验证分类状态、汇总、官方模块停用与卸载写回及插件设置回归。
 - 官方模块制品：
   - `official/modules/<id>/module.json` 声明模块 ID、名称、版本、描述、引擎版本范围与依赖；各模块带声明资源 `skills/<id>-guide/SKILL.md`。

@@ -1,4 +1,4 @@
-{"jsonrpc":"2.0","id":"shell-1","result":{"protocolVersion":11,"contractDigest":"sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39","runtimeGeneration":"g1","runId":"","incidentId":"","diagnosticsEnabled":false}}
+{"jsonrpc":"2.0","id":"shell-1","result":{"protocolVersion":11,"contractDigest":"sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82","runtimeGeneration":"g1","runId":"","incidentId":"","diagnosticsEnabled":false}}
 {"jsonrpc":"2.0","method":"desktop/event","params":{"seq":1,"generation":"g1","name":"agent:event","args":[{"kind":"text","sessionId":"s1","text":"hello"}]}}
 {"jsonrpc":"2.0","id":"host-7","method":"host/window.show","params":{"reason":"user-open"}}
 {"jsonrpc":"2.0","id":"host-8","method":"host/dialog.openFile","params":{"title":"Pick docs","defaultDirectory":"/tmp","filters":[],"multiple":true}}

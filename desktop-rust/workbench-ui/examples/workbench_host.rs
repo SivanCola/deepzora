@@ -8,7 +8,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
 use deepzora_host_client::{Frame, HelloParams, HelloResult, HostSession, Inbound};
-use deepzora_workbench_ui::{PluginItem, ServiceConnection, Surface, UiState, view};
+use deepzora_workbench_ui::{ModuleItem, PluginItem, ServiceConnection, Surface, UiState, view};
 use serde_json::{json, Value};
 
 struct LiveHost {
@@ -269,6 +269,45 @@ fn main() -> Result<(), String> {
         .iter()
         .map(|item| item.name.clone())
         .collect();
+    let modules_result = host.invoke(
+        "workbench-host-2b1",
+        "desktop/invoke",
+        json!({"method": "Modules", "args": []}),
+    )?;
+    let modules_list = modules_result.as_array().cloned().unwrap_or_default();
+    let mut module_items = Vec::new();
+    let mut module_state = Vec::new();
+    for module in &modules_list {
+        let Some(id) = module
+            .get("id")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+        else {
+            continue;
+        };
+        let installed = module.get("installed").and_then(Value::as_bool).unwrap_or(false);
+        let enabled = module.get("enabled").and_then(Value::as_bool).unwrap_or(false);
+        let source = module
+            .get("source")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string();
+        module_state.push(json!({
+            "id": id,
+            "installed": installed,
+            "enabled": enabled,
+            "source": source,
+        }));
+        module_items.push(ModuleItem {
+            id: id.to_string(),
+            installed,
+            enabled,
+            source,
+        });
+    }
+    let module_count = module_items.len();
     let settings_result = host.invoke(
         "workbench-host-2c",
         "desktop/invoke",
@@ -303,6 +342,7 @@ fn main() -> Result<(), String> {
     state.surface = Surface::Plugins;
     state.workspace_summary = workspace_summary.clone();
     state.plugins.items = plugin_items;
+    state.plugins.modules = module_items;
     state.plugins.service_loaded = true;
     if !settings_after.default_model.is_empty() {
         state.settings.model = settings_after.default_model.clone();
@@ -402,6 +442,7 @@ fn main() -> Result<(), String> {
             "uiSummary": ui_workspace_summary,
         },
         "pluginsInvoke": plugins_result,
+        "modulesInvoke": modules_result,
         "settingsInvoke": settings_result,
         "settings": {
             "defaultModel": settings.default_model,
@@ -433,6 +474,8 @@ fn main() -> Result<(), String> {
             "pluginCount": plugin_count,
             "pluginNames": plugin_names,
             "plugins": plugin_state,
+            "moduleCount": module_count,
+            "modules": module_state,
             "settings": ui_settings,
         },
         "shutdown": shutdown,

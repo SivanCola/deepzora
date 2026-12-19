@@ -278,6 +278,31 @@ def main() -> int:
             ),
             {"surface": ui.get("surface"), "plugins": ui_plugins},
         )
+        modules_invoke = summary.get("modulesInvoke") or []
+        ui_modules = ui.get("modules") or []
+        module_by_id = {
+            entry.get("id"): entry
+            for entry in modules_invoke
+            if isinstance(entry, dict)
+        }
+        record(
+            "modules-invoke-live-host",
+            [entry.get("id") for entry in modules_invoke if isinstance(entry, dict)]
+            == ["coding", "browser", "team", "scheduler", "bots"]
+            and module_by_id.get("coding")
+            == {"id": "coding", "installed": True, "enabled": True, "source": "builtin"}
+            and all(
+                module_by_id.get(module_id)
+                == {"id": module_id, "installed": False, "enabled": False, "source": "missing"}
+                for module_id in ("browser", "team", "scheduler", "bots")
+            ),
+            modules_invoke,
+        )
+        record(
+            "ui-modules-live-state",
+            ui.get("moduleCount") == 5 and ui_modules == modules_invoke,
+            {"moduleCount": ui.get("moduleCount"), "modules": ui_modules},
+        )
         settings_data = summary.get("settings") or {}
         settings_after = summary.get("settingsAfter") or {}
         settings_write = summary.get("settingsWrite") or {}
