@@ -70,6 +70,14 @@
 - `workbench_host` 测试夹具新增预置官方模块 `browser`（`plugin-packages.json` 来源 `plugincenter:official/browser` + `plugin-center.lock.json` 条目），示例通过真实 `desktop/invoke` 依次调用 `Modules` → `SetPluginEnabled("browser", false)` → `Modules` → `RemovePlugin("browser")` → `Modules`；`scripts/verify-wp11-workbench-host.py` 现 27 项断言通过，校验禁用后 `Modules` 返回 `installed:true, enabled:false`、卸载后返回 `missing`、最终 `plugin-packages.json` 移除 browser、`plugin-center.lock.json` 写入 `removed: ["official/browser"]`，并保留预置原生插件断言与 1920×1520 Rune 快照（证据 `evidence/workbench-host/` 已刷新）。
 - 共享 WASM 同步重建；WP-14 四引擎与静态 smoke 证据刷新，见 WP-14 文档。
 
+## 无头实时 Rune 渲染/输入事件循环（2026-12-20）
+
+- 新增 `desktop-rust/workbench-ui/examples/workbench_live.rs`：启动真实 Go `desktop --host-rpc`，后台线程持续读取 host 帧并经 `HostSession` 路由响应/反向请求（`dispatch_host_call`）；主线程创建 `App::headless_runtime` 的共享 Rune Runtime，按 60fps 步进 `frame(dt)` 并轮询 host 帧，把真实 `Modules` 响应注入 UI 下一帧。
+- 用真实指针事件点击 `nav-plugins`、`module-toggle-browser` 与两步 `module-remove-browser`，逐阶段发送真实 `SetPluginEnabled("browser", false)` 与 `RemovePlugin("browser")`，在收到 `Modules`/`Plugins` 回复后更新 `UiState` 并重绘；验证禁用后 `enabled:false`、卸载后 browser 变 missing 且操作按钮消失。
+- 用真实无障碍 `SetValue` 输入动作把 `live` 写入 composer，点击 `send` 后验证 composer 清空、`submitted=["live"]`、状态 `Queued for live-session`；全程共渲染 20+ 帧，最终状态文件移除 browser 且 `plugin-center.lock.json` 写入 `removed: ["official/browser"]`。
+- 新增 `scripts/verify-wp11-workbench-live.py`：构建真实 Go host 与 Rust 示例，运行 14 项断言全部通过（hello 协议/摘要、Version、初始/禁用/卸载模块状态、实时输入提交、帧循环渲染、最终状态文件、shutdown、host 退出 0、stderr 无 ERROR/panic），证据 `evidence/workbench-live/`。
+- 仍待：真实平台窗口（而非 headless runtime）的操作系统事件循环、窗口/对话框/托盘/外链等 `host/*` 真实副作用与内嵌浏览器；当前 `host/*` 仅在 host-client 分发器与 turn 示例中按 Electron 契约响应。
+
 ## 未完成（WP-11 验收前必须补齐）
 
 - Rust host-client 已对真实 Go `--host-rpc` 进程完成 hello 契约握手、`desktop/invoke Version`、真实回合输入与审批回写、`agent:event` 状态投影与 `desktop/shutdown`（`live_host`/`workbench_host`/`workbench_turn` 示例）；尚未把该通信接入真实 Rune 窗口的实时输入/渲染事件循环与平台 `host/*` 反向请求处理，也未实现内嵌浏览器与模块安装能力协商。
