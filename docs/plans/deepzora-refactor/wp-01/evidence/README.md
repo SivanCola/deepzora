@@ -182,15 +182,52 @@ python3 scripts/refactor-baseline-web-s2-pagination.py /tmp/wp01-deepzora --evid
 
 **限定说明**：本地夹具与无头 Chromium 下的默认 React Web 工作台实录，不是 Electron/Rust 桌面端 UI 对照，也不覆盖 Firefox/Safari/Edge 与真实 OS 输入/读屏交互；完整原始模型请求与全部协议帧约 17 MB，脚本现只落盘请求摘要与历史窗口协议子集（`result.json` 的 100 次请求与断言覆盖计数）。
 
+## 第十二轮记录：S1 Electron 同任务对照（关闭编程模块）
+
+记录时间：2026-12-20。命令：
+
+```sh
+cd desktop && go build -o build/bin/deepzora-desktop-service ./cmd/desktop
+cd .. && node scripts/refactor-baseline-electron-s1.mjs --evidence docs/plans/deepzora-refactor/wp-01/evidence/electron-s1-module-disabled
+```
+
+使用真实 Electron 45.6.2 壳（`desktop/electron`）+ Go 桌面服务 + 内置 React 渲染器，临时 home/workspace 与本地 SSE 模型夹具执行与 CLI/ACP/Web 相同的无 Git 会议记录整理任务，配置 `[modules] coding=false`、`[permissions] ask=["write_file"]`。13 项断言全部通过：
+
+- 真实 Electron 窗口 `deepzora://app/index.html`，合同摘要 `sha256:e6cdc048…`（566 commands，protocolVersion 11），渲染器无 Node 全局；壳关闭后 Go 服务子进程退出。
+- 审批前 `summary.md` 不存在；点击 Confirm 后写入内容与 CLI/ACP/Web 一致（SHA-256 `92a32c0e…`）；两份源会议记录哈希不变、未创建 `.git`。
+- 首请求系统提示为 general-purpose AI agent、非编码提示词；provider 可见工具无 `code_index/delete_symbol/review/security_review/init/lsp_*`；实际调用 `read_file/read_file/write_file`，共 4 次模型请求；无 pageerror。
+
+产物在 `electron-s1-module-disabled/`：`result.json`、`model-requests.json`（每次请求的工具名/系统提示摘要/步骤/消息数）、`pending.png`、`done.png`、`browser-errors.json`、`console.txt`（含 Electron 开发模式 CSP 警告）。
+
+## 第十三轮记录：S2 Electron 桌面历史翻页（应用重启恢复）
+
+记录时间：2026-12-20。命令：
+
+```sh
+cd desktop && go build -o build/bin/deepzora-desktop-service ./cmd/desktop
+cd .. && node scripts/refactor-baseline-electron-s2-pagination.mjs --evidence docs/plans/deepzora-refactor/wp-01/evidence/electron-s2-pagination
+```
+
+同一 Electron 壳/Go 桌面服务/本地 SSE 夹具，经 UI 写入 100 轮后关闭并重新启动整个 Electron 应用（壳 + Go 服务），从持久化存储恢复同一会话并停在最新页，然后执行与 Web S2 相同的 reader 模式翻页序列。19 项断言全部通过：
+
+- 应用重启后恢复会话与最新回复 `PAGE_REPLY_099`，范围 `Turns 86–100 of 100`；重启前后模型请求数保持 100（无重复）。
+- 翻页范围与 Web 一致：`70–100`、`54–100`、`38–84`（第 3 次触发 3 页上限并驱逐最新页）、`22–68`、`6–52`、`2–36`（更早按钮消失，`PAGE_REPLY_000` 已加载）、更新一页 `22–68`、渲染器 reload 恢复 `86–100`。
+- 初始页受 32 条目约束、更早分页全程保持 3 页驻留上限（最多 48 轮）、更新分页向最新移动、无 pageerror；壳关闭后 Go 服务子进程退出。
+
+产物在 `electron-s2-pagination/`：`result.json`、`model-requests.json`（100 次请求标记/消息数/字节摘要）、8 张状态截图（`seeded-latest.png`、`page-1.png`、`older-click-1..3.png`、`older-exhausted.png`、`newer-step.png`、`reload-restored.png`）、`browser-errors.json`、`console.txt`（含 Electron 开发模式 CSP 警告）。
+
+**限定说明**：第十二/十三轮为未打包 Electron 开发壳（`DEEPZORA_DEV=1`），不等同于签名 DMG/三平台安装包 UI 验收，也不覆盖真实 OS 输入法/读屏/系统剪贴板；Rust 桌面端（WP-11/13）仍需录制同场景。
+
 ## 覆盖与缺口
 
 - 覆盖：S5 团队密钥受保护槽迁移/解密/脱敏（6 项测试，第十轮）；S6 已配置机器人配置/会话边界（5 项，第十一轮同脚本）；S7 定时任务租约/交接与团队排程（6 项，第十二轮同脚本）。
 - 覆盖：S4 在 Web 面的允许、拒绝、取消三条路径——待审批时文件不变且重载不绕过；批准后真实改写；拒绝后文件保持原样且回合结束；取消后迟到输出不显示且会话可继续。另覆盖流式中途重载/服务重启后的会话恢复且不重放提交。S1 以 CLI 预设限制工具的方式覆盖无 Git 资料目录的读取→生成摘要流程（模块禁用验收待 WP-05/09）。
 - 覆盖：S2 长会话在 CLI `--resume` 下的存储超过 3×32 页、历史完整、序号连续推进与旧笔记不被重写（9 项断言）；以及 Web 默认 React 工作台 100 轮历史窗口翻页、3 页驻留上限与最新页驱逐、最早页耗尽、更新方向翻页与重载恢复最新页（15 项断言，第十一轮）。
 - 覆盖：S8 空用户目录断网启动、仅有 coding 预装、停用配置不能重新启用、卸载墓碑不因旧数据复活且不启动假 Chrome（10 项断言）。
-- 覆盖：S1 同一任务在 CLI、ACP（真实 stdio）与 Web（真实工作区 + 无头 Chromium）均关闭编程模块、使用通用提示词、获批写入摘要且摘要哈希一致（ACP 14 项、Web 10 项断言）。
+- 覆盖：S1 同一任务在 CLI、ACP（真实 stdio）、Web（真实工作区 + 无头 Chromium）与 Electron（真实壳 + Go 桌面服务 + 内置 React 渲染器）均关闭编程模块、使用通用提示词、获批写入摘要且摘要哈希一致（ACP 14 项、Web 10 项、Electron 13 项断言）。
+- 覆盖：S2 Electron 桌面 100 轮历史翻页与应用重启恢复（19 项断言，第十三轮）；与 Web S2 的 100 轮翻页范围序列一致。
 - 覆盖：S3 在 Web 面的 150→300 行大差异预览（审批前后文件校验、首尾差异文本、协议/请求载荷大小与差异区域尺寸）。
 - 覆盖：S1 真正禁用编程模块的正式 CLI 场景（12 项断言通过，见上）；旧编程会话恢复后的工具关闭由 WP-09 boot 测试覆盖。
 - 覆盖：S5–S7 测试驱动场景（见第十轮；`s5-s7-secrets-bots-scheduler/{s5-team-secrets,s6-bot-channels,s7-scheduler}/result.json`），以及 WP-12 迁移演练中的密文/渠道/心跳字节与权限保留。
-- 未覆盖：S2 的桌面 UI 翻页实录；Electron 及后续 Rust 桌面的同任务 UI 对照；真实系统睡眠/墙钟调度与真实外部机器人渠道。上述仍为待录制/待平台验收。
+- 未覆盖：后续 Rust 桌面端（WP-11/13）与签名/候选安装包 UI 的同任务对照；真实系统睡眠/墙钟调度与真实外部机器人渠道；真实 OS 输入法/读屏/系统剪贴板。上述仍为待录制/待平台验收。
 - 证据为本地夹具输出；脚本创建的临时工作区不在本目录内。
