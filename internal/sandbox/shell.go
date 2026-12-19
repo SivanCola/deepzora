@@ -414,9 +414,17 @@ func sanitizeWindowsBashPath(path string, exists func(string) bool) string {
 // windowsPowerShellCandidates lists common PowerShell executables that are not
 // always present on PATH: PowerShell 7's MSI path, then the Store's execution alias.
 func windowsPowerShellCandidates() []string {
+	return windowsPowerShellCandidatesWithEnv(nil)
+}
+
+// windowsPowerShellCandidatesWithEnv is windowsPowerShellCandidates using an
+// injected subprocess environment instead of the process environment. Embedded
+// instances pass their instance policy env so host Program Files/LOCALAPPDATA
+// values never steer shell discovery.
+func windowsPowerShellCandidatesWithEnv(processEnv func() []string) []string {
 	var roots []string
 	for _, env := range []string{"ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"} {
-		if v := os.Getenv(env); v != "" {
+		if v := windowsEnvValue(processEnv, env); v != "" {
 			roots = append(roots, v)
 		}
 	}
@@ -424,15 +432,28 @@ func windowsPowerShellCandidates() []string {
 	for _, r := range roots {
 		out = append(out, filepath.Join(r, "PowerShell", "7", "pwsh.exe"))
 	}
-	if v := os.Getenv("LOCALAPPDATA"); v != "" {
+	if v := windowsEnvValue(processEnv, "LOCALAPPDATA"); v != "" {
 		out = append(out, filepath.Join(v, "Microsoft", "WindowsApps", "pwsh.exe"))
 	}
-	if v := os.Getenv("SystemRoot"); v != "" {
+	if v := windowsEnvValue(processEnv, "SystemRoot"); v != "" {
 		out = append(out, filepath.Join(v, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"))
-	} else if v := os.Getenv("windir"); v != "" {
+	} else if v := windowsEnvValue(processEnv, "windir"); v != "" {
 		out = append(out, filepath.Join(v, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"))
 	}
 	return out
+}
+
+func windowsEnvValue(processEnv func() []string, key string) string {
+	if processEnv == nil {
+		return os.Getenv(key)
+	}
+	for _, entry := range processEnv() {
+		name, value, ok := strings.Cut(entry, "=")
+		if ok && strings.EqualFold(name, key) {
+			return value
+		}
+	}
+	return ""
 }
 
 // normalizeNullRedirects rewrites null-device redirect aliases to sink

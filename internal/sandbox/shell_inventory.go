@@ -1,7 +1,6 @@
 package sandbox
 
 import (
-	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -202,14 +201,14 @@ func buildShellSnapshotWithEnv(goos, prefer, configPath string, processEnv func(
 		probeCache:   map[string]bool{},
 	}
 	if goos == "windows" {
-		snap.bashCands, snap.sources = windowsBashCandidateSources(prefer, configPath, exec.LookPath, fileExists)
+		snap.bashCands, snap.sources = windowsBashCandidateSourcesWithEnv(prefer, configPath, exec.LookPath, fileExists, processEnv)
 		launches := powerShellLaunches
 		if processEnv != nil {
 			probes := &launchProbes{seen: map[string]launchProbe{}, run: func(p string) bool { return probePowerShellWithEnv(p, processEnv) }}
 			launches = func(p string) bool { return powerShellLaunchesWith(p, probes) }
 		}
 		snap.lookPath = launchablePowerShellLookPath(exec.LookPath, launches)
-		snap.psCands = launchablePowerShells(windowsPowerShellCandidates(), launches)
+		snap.psCands = launchablePowerShells(windowsPowerShellCandidatesWithEnv(processEnv), launches)
 		snap.caps = windowsShellCapabilities(snap)
 	} else {
 		snap.caps = unixShellCapabilities(snap)
@@ -255,6 +254,10 @@ type shellCandidate struct {
 // into the Linux VM's /mnt/* view of itself. lookPath and exists are injected
 // so the ordering is testable on any host.
 func windowsBashCandidateSources(prefer, configPath string, lookPath func(string) (string, error), exists func(string) bool) ([]string, map[string]string) {
+	return windowsBashCandidateSourcesWithEnv(prefer, configPath, lookPath, exists, nil)
+}
+
+func windowsBashCandidateSourcesWithEnv(prefer, configPath string, lookPath func(string) (string, error), exists func(string) bool, processEnv func() []string) ([]string, map[string]string) {
 	var ordered []shellCandidate
 	seen := map[string]bool{}
 	push := func(path, source string) {
@@ -295,7 +298,7 @@ func windowsBashCandidateSources(prefer, configPath string, lookPath func(string
 	}
 	// 5. Standard install roots: Program Files, per-user Programs, and the
 	// fixed layouts Scoop and Chocolatey use.
-	for _, root := range windowsStandardGitRoots() {
+	for _, root := range windowsStandardGitRootsWithEnv(processEnv) {
 		push(filepath.Join(root, "bin", "bash.exe"), ShellSourceStandard)
 		push(filepath.Join(root, "usr", "bin", "bash.exe"), ShellSourceStandard)
 	}
@@ -358,20 +361,24 @@ func bashCandidatesFromGitBinary(bin string) []string {
 // (winget/msi defaults and per-user installs) plus roots that already sit at a
 // Git install tree (Scoop, Chocolatey).
 func windowsStandardGitRoots() []string {
+	return windowsStandardGitRootsWithEnv(nil)
+}
+
+func windowsStandardGitRootsWithEnv(processEnv func() []string) []string {
 	var withGitSubdir []string
 	for _, env := range []string{"ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"} {
-		if v := os.Getenv(env); v != "" {
+		if v := windowsEnvValue(processEnv, env); v != "" {
 			withGitSubdir = append(withGitSubdir, filepath.Join(v, "Git"))
 		}
 	}
-	if v := os.Getenv("LOCALAPPDATA"); v != "" {
+	if v := windowsEnvValue(processEnv, "LOCALAPPDATA"); v != "" {
 		withGitSubdir = append(withGitSubdir, filepath.Join(v, "Programs", "Git"))
 	}
 	var atGitRoot []string
-	if v := os.Getenv("ProgramData"); v != "" {
+	if v := windowsEnvValue(processEnv, "ProgramData"); v != "" {
 		atGitRoot = append(atGitRoot, filepath.Join(v, "chocolatey", "lib", "git", "tools"))
 	}
-	if v := os.Getenv("USERPROFILE"); v != "" {
+	if v := windowsEnvValue(processEnv, "USERPROFILE"); v != "" {
 		atGitRoot = append(atGitRoot, filepath.Join(v, "scoop", "apps", "git", "current"))
 	}
 	return append(withGitSubdir, atGitRoot...)

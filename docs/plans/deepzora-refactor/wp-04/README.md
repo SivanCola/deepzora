@@ -519,6 +519,13 @@
 - 扩展 `TestInheritRuntimeLimitsPreservesExplicitEmptyAndLookup` 断言 `HostSecretPaths` 被继承。
 - 验证：`go test ./internal/control ./internal/boot ./engine -count=1` 通过（252.503s / 208.335s / 22.253s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：Windows shell 候选发现使用注入环境（2026-12-19）
+
+- 新增 `windowsEnvValue(processEnv, key)` 与 `windowsPowerShellCandidatesWithEnv`/`windowsStandardGitRootsWithEnv`；`buildShellSnapshotWithEnv` 在 Windows 分支用注入环境构造 PowerShell 候选与 Git 标准安装根，不再读取宿主 `ProgramFiles`/`LOCALAPPDATA`/`SystemRoot`/`ProgramData`/`USERPROFILE`。
+- 旧 `windowsPowerShellCandidates`/`windowsStandardGitRoots`/`windowsBashCandidateSources` 包装保持 nil 回退兼容；新增 `TestWindowsShellCandidatesUseInjectedEnvironment` 验证注入值生效且宿主哨兵不进入候选。
+- 验证：`go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestShell|TestWindows' -count=1` 通过（0.429s）；`go test ./internal/boot ./engine -count=1` 通过（127.938s / 17.259s）；`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/sandbox` 通过（仅编译证明）。
+- 记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

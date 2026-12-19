@@ -1143,6 +1143,20 @@ go test ./internal/control ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 22.253s
 ```
 
+## 后续修复：Windows shell 候选发现使用注入环境
+
+`buildShellSnapshotWithEnv` 在 Windows 分支此前仍让 `windowsPowerShellCandidates()` 与 `windowsStandardGitRoots()` 直接 `os.Getenv` 读取宿主 `ProgramFiles`/`ProgramW6432`/`ProgramFiles(x86)`/`LOCALAPPDATA`/`SystemRoot`/`windir`/`ProgramData`/`USERPROFILE`。现新增 `windowsPowerShellCandidatesWithEnv`、`windowsStandardGitRootsWithEnv`、`windowsBashCandidateSourcesWithEnv` 与 `windowsEnvValue`，实例传入的 `processEnv` 优先且不回退宿主环境；legacy 包装保持 nil 回退。`TestWindowsShellCandidatesUseInjectedEnvironment` 断言注入根路径进入候选、宿主临时哨兵不进入。
+
+```sh
+go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestShell|TestWindows' -count=1
+# ok github.com/SivanCola/deepzora/internal/sandbox 0.429s
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 127.938s
+# ok github.com/SivanCola/deepzora/engine 17.259s
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/sandbox
+# compiled（仅编译，未在 Windows 运行）
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
