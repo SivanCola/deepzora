@@ -32,6 +32,11 @@ func NewInstancePaths(root string) *InstancePaths {
 		return &InstancePaths{}
 	}
 	root = filepath.Clean(root)
+	if !filepath.IsAbs(root) {
+		// Instance paths are documented as absolute; a relative root would
+		// silently depend on the host process working directory.
+		return &InstancePaths{}
+	}
 	return &InstancePaths{
 		Root:            root,
 		HomeDir:         root,

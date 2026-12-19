@@ -1277,6 +1277,19 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook
 # compiled（仅编译，未在 Windows 运行）
 ```
 
+## 后续修复：相对实例根路径失败关闭
+
+`NewInstancePaths` 对相对 root 仍会生成相对实例路径，违反绝对路径契约并依赖宿主 cwd。现非绝对 root 返回空布局失败关闭；测试覆盖相对根输入。
+
+```sh
+go test ./internal/config -run 'TestNewInstancePathsBlankRootFailsClosed|TestPartialInstancePathsMissingWarnStateDirFailsClosed' -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.459s
+go test ./internal/config ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 18.459s
+# ok github.com/SivanCola/deepzora/internal/boot 129.770s
+# ok github.com/SivanCola/deepzora/engine 18.679s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

@@ -13,7 +13,7 @@ func TestPartialInstancePathsMissingWarnStateDirFailsClosed(t *testing.T) {
 }
 
 func TestNewInstancePathsBlankRootFailsClosed(t *testing.T) {
-	for _, root := range []string{"", "   "} {
+	for _, root := range []string{"", "   ", "relative/instance"} {
 		paths := NewInstancePaths(root)
 		if paths == nil {
 			t.Fatal("NewInstancePaths returned nil")

@@ -579,6 +579,12 @@
 - `CheckRuntime` 在 `RuntimeOptions.ProcessEnv` 非 nil 时改用 `resolveWindowsHookBashWithEnv` 解析 Windows Bash 依赖，不再检查宿主全局缓存；legacy nil 环境保持原行为。
 - 验证：`go test ./internal/hook -count=1` 通过（1.230s）；`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook` 通过（仅编译）。
 
+## 已完成：相对实例根路径失败关闭（2026-12-19）
+
+- `NewInstancePaths` 对非绝对 root 返回空 `InstancePaths{}`，符合“所有字段均为绝对路径”契约，避免相对路径随宿主 cwd 漂移；空/空白根保持失败关闭。
+- 扩展 `TestNewInstancePathsBlankRootFailsClosed` 覆盖 `relative/instance`。
+- 验证：`go test ./internal/config -run 'TestNewInstancePathsBlankRootFailsClosed|TestPartialInstancePathsMissingWarnStateDirFailsClosed' -count=1` 通过（0.459s）；`go test ./internal/config ./internal/boot ./engine -count=1` 通过（18.459s / 129.770s / 18.679s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
