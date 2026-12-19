@@ -1741,6 +1741,7 @@ func (c *Controller) runShell(command string, admission turnAdmission) {
 		res := shellrun.RunForeground(ctx, shellrun.Request{
 			Argv:           argv,
 			Dir:            c.workspaceRoot,
+			Env:            c.secretPolicy.ProcessEnv(),
 			Timeout:        shellTimeout,
 			WaitDelay:      shellWaitDelay,
 			CommandPreview: diagnosticPreview,

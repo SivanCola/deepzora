@@ -533,6 +533,12 @@
 - 新增 `TestShellLookPathUsesInjectedPath`：注入目录中的 `pwsh.exe`/`bash` 可解析，空注入 PATH 不回退宿主 PATH。
 - 验证：`go test ./internal/sandbox -run 'TestWindowsShellCandidatesUseInjectedEnvironment|TestShellLookPathUsesInjectedPath|TestShell|TestWindows' -count=1` 通过（0.328s）；`go test ./internal/boot ./engine -count=1` 通过（129.534s / 17.398s）；Windows 交叉编译通过（仅编译证明）。
 
+## 已完成：直接 shell 入口绑定实例 secrets 策略环境（2026-12-19）
+
+- `Controller.runShell`（用户 `!` 命令 / `RunShellForTab`）调用 `shellrun.RunForeground` 时传入 `Env: c.secretPolicy.ProcessEnv()`，子进程不再因 `cmd.Env == nil` 继承宿主完整环境；实例凭据键与 `filter_subprocess_env` 规则生效，legacy nil 策略保持原进程环境。
+- 新增 `TestRunShellUsesInstanceSecretPolicyEnv`（Unix）：宿主与实例哨兵变量在实例策略下均被过滤，输出为空。
+- 验证：`go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv|TestRunShell_EmitsEvents|TestSubmit_BangPrefix' -count=1` 通过（0.712s）；`go test ./internal/control ./internal/boot ./engine -count=1` 通过（252.887s / 210.996s / 23.669s）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

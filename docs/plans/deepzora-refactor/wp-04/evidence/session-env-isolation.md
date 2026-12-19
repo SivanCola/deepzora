@@ -1171,6 +1171,19 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/sandbox
 # compiled（仅编译，未在 Windows 运行）
 ```
 
+## 后续修复：直接 shell 入口绑定实例 secrets 策略环境
+
+`Controller.runShell`（`!` 命令与桌面 `RunShellForTab`）此前未给 `shellrun.Request.Env` 赋值，`os/exec` 在 `cmd.Env == nil` 时继承宿主完整环境，绕过实例 `secrets.Policy`。现绑定 `c.secretPolicy.ProcessEnv()`，与 bash 工具一致过滤实例凭据键与 `filter_subprocess_env`；`TestRunShellUsesInstanceSecretPolicyEnv` 验证宿主哨兵与实例哨兵均不进入直接 shell 子进程。
+
+```sh
+go test ./internal/control -run 'TestRunShellUsesInstanceSecretPolicyEnv|TestRunShell_EmitsEvents|TestSubmit_BangPrefix' -count=1
+# ok github.com/SivanCola/deepzora/internal/control 0.712s
+go test ./internal/control ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 252.887s
+# ok github.com/SivanCola/deepzora/internal/boot 210.996s
+# ok github.com/SivanCola/deepzora/engine 23.669s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

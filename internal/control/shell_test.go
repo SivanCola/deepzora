@@ -14,6 +14,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/i18n"
 	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // collectSink returns a Sink that collects events and a channel that receives
@@ -102,6 +103,33 @@ func TestRunShell_EmitsEvents(t *testing.T) {
 	}
 	if !strings.Contains(last.Tool.Output, "hello") {
 		t.Errorf("output should contain 'hello', got: %s", last.Tool.Output)
+	}
+}
+
+func TestRunShellUsesInstanceSecretPolicyEnv(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX shell environment syntax")
+	}
+	t.Setenv("WP04_RUNSHELL_INSTANCE_SECRET", "instance-value")
+	t.Setenv("WP04_RUNSHELL_HOST_SECRET", "host-value")
+	sink, done, events := collectSink()
+	ctrl := &Controller{
+		sink: sink,
+		secretPolicy: &secrets.Policy{
+			FilterSubprocessEnv: true,
+			CredentialEnvKeys:   []string{"WP04_RUNSHELL_INSTANCE_SECRET"},
+		},
+	}
+	ctrl.RunShell("printf '%s|%s' \"$WP04_RUNSHELL_INSTANCE_SECRET\" \"$WP04_RUNSHELL_HOST_SECRET\"")
+	waitForShellDone(t, done)
+	var output string
+	for _, e := range *events {
+		if e.Kind == event.ToolResult {
+			output = e.Tool.Output
+		}
+	}
+	if strings.TrimSpace(output) != "|" {
+		t.Fatalf("RunShell inherited host env despite instance policy: %q", output)
 	}
 }
 
