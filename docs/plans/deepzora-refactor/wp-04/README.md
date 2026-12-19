@@ -240,6 +240,12 @@
 - 新增 `TestInstanceToolLookupEnvDefaultsToEmpty`：验证旧模式 nil、实例默认空、显式注入保留。
 - 验证：`go test ./internal/boot ./engine -count=1` 通过（128.470s / 17.809s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：bash 登录 shell PATH 缓存键包含实例策略环境指纹（2026-12-19）
+
+- `internal/tool/builtin/bash.go` 的 `bashPathCache` 键原先仅为登录 shell 路径；两个实例若 shell 相同但 secret policy 过滤的凭据环境键不同，会共享同一 PATH 探测结果。新增 `bashShellPATHCacheKey`，对 `policy.ProcessEnv()` 排序后与 shell 计算 SHA-256 指纹，按实例策略隔离；legacy `policy == nil` 保持原键。
+- 新增 `TestBashShellPATHCacheKeyIncludesPolicyEnvironment`：不同凭据过滤策略生成不同键，legacy 键不变。
+- 验证：`go test ./internal/tool/builtin ./internal/boot -count=1` 通过（10.500s / 121.144s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

@@ -2,6 +2,7 @@ package builtin
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -666,8 +667,18 @@ func bashEnvFor(ctx context.Context, processEnv func() []string, shellPATH func(
 	return env
 }
 
+func bashShellPATHCacheKey(shell string, policy *secrets.Policy) string {
+	if policy == nil {
+		return shell
+	}
+	env := slices.Clone(policy.ProcessEnv())
+	slices.Sort(env)
+	sum := sha256.Sum256([]byte(strings.Join(env, "\x00")))
+	return shell + "\x00" + fmt.Sprintf("%x", sum[:])
+}
+
 func cachedBashShellPATHWith(ctx context.Context, policy *secrets.Policy, lookupEnv func(string) string) string {
-	key := loginShellWithEnv(lookupEnv)
+	key := bashShellPATHCacheKey(loginShellWithEnv(lookupEnv), policy)
 	bashPathMu.Lock()
 	if v, ok := bashPathCache[key]; ok {
 		bashPathMu.Unlock()

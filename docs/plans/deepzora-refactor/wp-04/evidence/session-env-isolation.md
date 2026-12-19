@@ -480,6 +480,21 @@ go test ./internal/boot ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 17.809s
 ```
 
+## 后续修复：bash 登录 shell PATH 缓存键包含实例策略环境指纹
+
+`cachedBashShellPATHWith` 的 `bashPathCache` 键仅由 `loginShellWithEnv` 的 shell 路径组成，不同实例若使用同一 shell 但 secret policy 过滤的凭据环境不同（例如配置的凭据键恰好影响环境），会复用彼此的登录 shell PATH 结果。现 `bashShellPATHCacheKey` 对实例 `policy.ProcessEnv()` 排序后与 shell 计算 SHA-256 十六进制指纹；legacy nil policy 保持原行为。
+
+`TestBashShellPATHCacheKeyIncludesPolicyEnvironment`：不同凭据过滤策略生成不同键，nil policy 键保持 `/bin/sh`。
+
+```sh
+go test ./internal/tool/builtin -run TestBashShellPATHCacheKeyIncludesPolicyEnvironment -count=1
+# ok github.com/SivanCola/deepzora/internal/tool/builtin 0.574s
+
+go test ./internal/tool/builtin ./internal/boot -count=1
+# ok github.com/SivanCola/deepzora/internal/tool/builtin 10.500s
+# ok github.com/SivanCola/deepzora/internal/boot 121.144s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
