@@ -139,6 +139,9 @@ func (c *Controller) imageRequestRoute(model string) (ImageRequestRoute, error) 
 	c.imageRoutesMu.Lock()
 	defer c.imageRoutesMu.Unlock()
 	if !c.imageRoutesReady {
+		if c.paths != nil {
+			return ImageRequestRoute{}, fmt.Errorf("image request routes unavailable: instance controller was built without a route snapshot")
+		}
 		cfg, err := config.LoadForRootReadOnly(c.workspaceRoot)
 		if err != nil {
 			// Failed reads are not a usable snapshot. A corrected configuration

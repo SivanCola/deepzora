@@ -135,6 +135,12 @@
 - `boot.Build` 的 MCP 自动启动与项目 MCP 决策提示改用 `config.NewMCPActivationStore(opts.homeDir())`，并新增 `config.MCPServerDecisionWithStore`；嵌入实例不再从全局 home 的 `mcp-activation.json` 继承项目服务器授权。
 - 新增 `TestDirsForRootUsesExplicitInstanceAndWorkspace` 与 `TestInstanceBootScopesPromptStyleAndMCPActivation`（全局 home 放置提示词哨兵和项目 MCP 激活批准，实例 home 放置实例提示词、工作区放置输出风格；断言提示词来自实例 home、风格来自工作区、MCP 提示未被全局批准抑制且不写实例激活文件）。`go test ./internal/outputstyle ./internal/config ./internal/boot ./engine -count=1` 通过（0.088s / 25.269s / 130.263s / 19.451s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例控制器斜杠配置与图像路由失败关闭（2026-12-19）
+
+- 控制器新增 `commandConfig()`：`Paths` 非空时仅以无凭据只读严格方式加载实例 `Paths.ConfigPath`，否则保持旧 `config.Load()`；`/model`、`/provider` 文本报告改用该入口，不再读取全局 `config.toml`/`.env`。
+- `imageRequestRoute` 在实例控制器缺少构造时图像路由快照时返回错误（fail closed），不再回退调用会读取全局配置与凭据的 `config.LoadForRootReadOnly`；CLI/桌面与 boot 注入快照的旧路径保持不变。
+- 新增 `TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig`：全局 home 放置哨兵 provider 与 `.env` 凭据，实例使用自己的 `Paths.ConfigPath`，断言模型列表只包含实例模型、图像路由回退失败、全局凭据未进入进程环境。`go test ./internal/control ./engine -count=1` 通过（193.710s / 15.732s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

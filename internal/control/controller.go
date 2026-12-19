@@ -3287,6 +3287,15 @@ func (c *Controller) LoadSkill(name string) (skill.Skill, bool) {
 	return c.skills.load(name)
 }
 
+// commandConfig reads the configuration used by in-session slash reporting.
+// Embedded instances read only their own config without loading credentials.
+func (c *Controller) commandConfig() (*config.Config, error) {
+	if c != nil && c.paths != nil {
+		return config.LoadForEditWithoutCredentialsReadOnlyStrict(c.userConfigPath())
+	}
+	return config.Load()
+}
+
 // DisabledSkills returns all discoverable skills that are disabled in config.
 func (c *Controller) skillPreferenceConfig() (*config.Config, error) {
 	if c != nil && c.paths != nil {

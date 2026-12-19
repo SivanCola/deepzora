@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/i18n"
 	"github.com/SivanCola/deepzora/internal/pluginpkg"
 	"github.com/SivanCola/deepzora/internal/skill"
@@ -524,7 +523,7 @@ func (c *Controller) managementNotice(trimmed string) bool {
 }
 
 func (c *Controller) modelListText() string {
-	cfg, err := config.Load()
+	cfg, err := c.commandConfig()
 	if err != nil {
 		return "model: " + err.Error()
 	}
@@ -544,7 +543,7 @@ func (c *Controller) modelListText() string {
 }
 
 func (c *Controller) providerListText() string {
-	cfg, err := config.Load()
+	cfg, err := c.commandConfig()
 	if err != nil {
 		return "provider: " + err.Error()
 	}
@@ -574,7 +573,7 @@ func (c *Controller) providerListText() string {
 }
 
 func (c *Controller) providerSwitchText(name string) string {
-	cfg, err := config.Load()
+	cfg, err := c.commandConfig()
 	if err != nil {
 		return "provider: " + err.Error()
 	}

@@ -171,6 +171,21 @@ go test ./internal/outputstyle ./internal/config ./internal/boot ./engine -count
 # ok github.com/SivanCola/deepzora/engine 19.451s
 ```
 
+## 后续修复：实例控制器斜杠配置与图像路由失败关闭
+
+控制器斜杠模型/提供方列表原先直接 `config.Load()`（读取全局配置与凭据），实例控制器在未注入图像路由快照时也会回退 `config.LoadForRootReadOnly(workspaceRoot)`。现新增 `Controller.commandConfig()`（实例 `Paths` 非空时仅无凭据只读加载 `Paths.ConfigPath`），`/model` 与 `/provider` 报告改用它；`imageRequestRoute` 对实例模式缺少快照时失败关闭。
+
+`TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig`：全局 home 写入引用哨兵环境变量的 provider 配置与 `.env`，实例写入自己的配置；断言 `modelListText` 只列实例模型、不包含全局哨兵、实例图像路由返回错误、哨兵环境变量未进入进程环境。
+
+```sh
+go test ./internal/control -run TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig -count=1
+# ok github.com/SivanCola/deepzora/internal/control 0.717s
+
+go test ./internal/control ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/control 193.710s
+# ok github.com/SivanCola/deepzora/engine 15.732s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）
