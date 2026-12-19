@@ -1266,6 +1266,17 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook
 # compiled（仅编译，未在 Windows 运行）
 ```
 
+## 后续修复：hook CheckRuntime 使用实例环境
+
+`CheckRuntime` 对 Windows Bash 依赖的预检此前固定传入全局 `resolveWindowsHookBash`。现 `RuntimeOptions.ProcessEnv` 非 nil 时改用 `resolveWindowsHookBashWithEnv`，预检与执行使用同一实例环境判定；legacy nil 保持原缓存行为。
+
+```sh
+go test ./internal/hook -count=1
+# ok github.com/SivanCola/deepzora/internal/hook 1.230s
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook
+# compiled（仅编译，未在 Windows 运行）
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

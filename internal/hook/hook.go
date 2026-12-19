@@ -1423,7 +1423,14 @@ func rawShellCommandWithEnv(ctx context.Context, sh sandbox.Shell, command strin
 
 // CheckRuntime reports an unavailable host dependency without running a Hook.
 func CheckRuntime(config HookConfig, options RuntimeOptions) error {
-	return checkRuntimeForPlatform(config, options, runtime.GOOS, resolveWindowsHookBash)
+	resolveBash := resolveWindowsHookBash
+	if options.ProcessEnv != nil {
+		processEnv := options.ProcessEnv
+		resolveBash = func(preferred string) (string, error) {
+			return resolveWindowsHookBashWithEnv(preferred, processEnv)
+		}
+	}
+	return checkRuntimeForPlatform(config, options, runtime.GOOS, resolveBash)
 }
 
 func checkRuntimeForPlatform(config HookConfig, options RuntimeOptions, goos string, resolveBash func(string) (string, error)) error {

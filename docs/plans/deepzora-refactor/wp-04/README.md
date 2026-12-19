@@ -574,6 +574,11 @@
 - 新增 `windowsBatchCommandWithEnv`/`windowsBatchArgvCommandWithEnv`/`windowsCmdShellCommandWithEnv` 与 `newWindowsBatchCommandWithEnv`；`spawnExecCommand`、shell auto 与 `cmd` 分支传入 `RuntimeOptions.ProcessEnv`，`cmd.exe` 通过 `sandbox.LookPathWithEnv` 解析，空注入环境不再回退宿主 PATH；旧包装保持 nil 兼容。
 - 验证：`go test ./internal/hook -count=1` 通过（1.276s）；`go test ./internal/hook ./internal/boot ./engine -count=1` 通过（0.782s / 127.769s / 17.831s）；`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook` 通过（仅编译，未在 Windows 运行批处理用例）。
 
+## 已完成：hook CheckRuntime 使用实例环境（2026-12-19）
+
+- `CheckRuntime` 在 `RuntimeOptions.ProcessEnv` 非 nil 时改用 `resolveWindowsHookBashWithEnv` 解析 Windows Bash 依赖，不再检查宿主全局缓存；legacy nil 环境保持原行为。
+- 验证：`go test ./internal/hook -count=1` 通过（1.230s）；`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./internal/hook` 通过（仅编译）。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。
