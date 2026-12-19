@@ -123,6 +123,11 @@
 - 控制器的 `DisabledSkills`/`SkillEnabled` 在 `Paths` 非空时通过 `skillPreferenceConfig` 读取实例 `Paths.ConfigPath`（无凭据、只读严格加载），不再用全局 `config.Load()`；`SetSkillEnabled` 在实例模式下使用 `LoadForEditWithoutCredentials`，写入实例配置且不会把实例 `.env` 加载进宿主进程环境；旧 CLI/桌面路径保持原行为。
 - 新增 `TestSkillPreferencesUseInstanceConfigWithoutEnvMutation`：全局/实例配置分别禁用不同技能并放置实例 `.env` 哨兵，断言实例读写互不串扰、`.env` 哨兵不进入进程环境、实例配置被正确更新；`go test ./internal/control -count=1` 通过（189.129s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：嵌入实例模型设置观察使用构造快照（2026-12-19）
+
+- `boot.Build` 在 `opts.Paths != nil`（嵌入引擎实例）时不再调用 `runtimeModelSettingsReader`、`runtimeModelContinuationReader`、`runtimeImageCapabilityReader` 读取全局配置：`ModelSettingsCurrent` 返回构造时的 `ModelRuntimeFingerprint`，`ModelSettingsContinuation` 固定成功，`ImageCapabilityChanged` 固定 false；CLI/桌面（`Paths == nil`）保持原有的实时配置比较。
+- 新增 `TestInstanceBootModelSettingsIgnoreGlobalConfig`：全局 `DEEPZORA_HOME/config.toml` 放置不同的哨兵模型配置，实例使用自己的 `Paths` 与 `ConfigSnapshot` 构建，断言 `ModelSettingsState` 的 applied 与 desired 一致、`ValidateModelContinuation` 无错误、`ImageCapabilityChanged` 为 false 且进程 `DEEPZORA_HOME` 不变。`go test ./internal/boot ./engine -count=1` 通过（126.896s / 16.482s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

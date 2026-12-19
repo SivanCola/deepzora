@@ -1576,16 +1576,25 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	}
 	imageEnabled := runtimeImageEnabled(execProv, modelCapabilities.Resolve(entry).AcceptsImages(cfg.Agent.VisionModel != ""))
 	imageSnapshot := config.ModelCapabilitySnapshot(cfg, modelCapabilities)
+	modelSettingsRevision := cfg.ModelRuntimeFingerprint(modelRef)
+	modelSettingsCurrent := runtimeModelSettingsReader(root, modelName, modelRef)
+	modelSettingsContinuation := runtimeModelContinuationReader(root, modelName, cfg, opts.ProviderResolver, extensionResolver)
+	imageCapabilityChanged := runtimeImageCapabilityReader(root, modelName, imageSnapshot)
+	if opts.Paths != nil {
+		modelSettingsCurrent = immutableModelSettingsReader(modelSettingsRevision)
+		modelSettingsContinuation = immutableModelContinuationReader()
+		imageCapabilityChanged = immutableImageCapabilityReader()
+	}
 	ctrlOpts := control.Options{
 		Paths:                     opts.Paths,
 		Authentication:            authentication,
 		AuthenticationForModel:    authenticationReader(cfg, opts.ProviderResolver),
-		ModelSettingsRevision:     cfg.ModelRuntimeFingerprint(modelRef),
-		ModelSettingsCurrent:      runtimeModelSettingsReader(root, modelName, modelRef),
-		ModelSettingsContinuation: runtimeModelContinuationReader(root, modelName, cfg, opts.ProviderResolver, extensionResolver),
+		ModelSettingsRevision:     modelSettingsRevision,
+		ModelSettingsCurrent:      modelSettingsCurrent,
+		ModelSettingsContinuation: modelSettingsContinuation,
 		ModelConnectionTarget:     config.SafeModelConnectionTarget(config.ProviderEffectiveRequestURL(entry)),
 		FrozenImageInput:          &imageEnabled,
-		ImageCapabilityChanged:    runtimeImageCapabilityReader(root, modelName, imageSnapshot),
+		ImageCapabilityChanged:    imageCapabilityChanged,
 		TaskBudget:                taskBudgetFromConfig(cfg),
 		GoalTokenBudget:           cfg.Agent.GoalTokenBudget,
 		Runner:                    runner,

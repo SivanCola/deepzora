@@ -128,6 +128,23 @@ go test ./internal/control -count=1
 # ok github.com/SivanCola/deepzora/internal/control 189.129s
 ```
 
+## 后续修复：嵌入实例模型设置观察不读全局配置
+
+`boot.Build` 原先无论是否嵌入实例，都把控制器的 `ModelSettingsCurrent`、`ModelSettingsContinuation`、`ImageCapabilityChanged` 绑定到会调用 `config.LoadModelRuntimeSnapshot` / `config.LoadForRootReadOnly` 的读取器，嵌入引擎入场检查会读取宿主全局 `config.toml`（并解析全局凭据）。
+
+现当 `opts.Paths != nil` 时改用构造快照冻结实现：`ModelSettingsCurrent` 返回当前 `ModelRuntimeFingerprint(modelRef)`、`ModelSettingsContinuation` 返回 `nil`、`ImageCapabilityChanged` 固定返回 `false`；配置变更需显式重建实例。CLI/桌面旧路径保持实时比较。
+
+`TestInstanceBootModelSettingsIgnoreGlobalConfig` 在全局 `DEEPZORA_HOME/config.toml` 写入不同的哨兵默认模型与 provider，实例使用独立 `Paths` 与 `ConfigSnapshot` 构建：断言 `ModelSettingsState()` applied == desired、`ValidateModelContinuation()` 为 nil、`ImageCapabilityChanged()` 为 false，进程 `DEEPZORA_HOME` 不变。
+
+```sh
+go test ./internal/boot -count=1 -run TestInstanceBootModelSettingsIgnoreGlobalConfig
+# ok github.com/SivanCola/deepzora/internal/boot 0.754s
+
+go test ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 126.896s
+# ok github.com/SivanCola/deepzora/engine 16.482s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

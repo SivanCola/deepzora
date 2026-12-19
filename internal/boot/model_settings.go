@@ -1,9 +1,10 @@
 package boot
 
 import (
+	"fmt"
+
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/provider"
-	"fmt"
 )
 
 func runtimeModelContinuationReader(root, modelName string, old *config.Config, externalResolvers ...provider.Resolver) func() error {
@@ -38,5 +39,26 @@ func runtimeImageCapabilityReader(root, modelName, snapshot string) func() bool 
 			return false
 		}
 		return config.ModelCapabilitySnapshot(current, config.NewModelCapabilityResolver()) != snapshot
+	}
+}
+
+// Embedded engine instances run from an immutable ConfigSnapshot owned by the
+// caller. Their admission checks must never observe the host's global config;
+// changing an instance requires an explicit rebuild instead.
+func immutableModelSettingsReader(revision string) func() (string, error) {
+	return func() (string, error) {
+		return revision, nil
+	}
+}
+
+func immutableModelContinuationReader() func() error {
+	return func() error {
+		return nil
+	}
+}
+
+func immutableImageCapabilityReader() func() bool {
+	return func() bool {
+		return false
 	}
 }
