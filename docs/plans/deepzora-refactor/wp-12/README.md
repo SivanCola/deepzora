@@ -5,7 +5,7 @@
 ## 交付
 
 - 新增 `internal/migration`（copy-only 迁移引擎）：
-  - `Plan` 只读扫描旧数据根并生成确定性 manifest：记录相对路径、类别（config/credentials/sessions/memory/plugins/channels/team/scheduler/browser）、大小、权限、SHA-256、是否旧版兼容、是否凭据文件；同时识别模块使用情况（团队名单、消息渠道、心跳任务、浏览器分区、插件、待审批 inbox）。
+  - `Plan` 只读扫描旧数据根并生成确定性 manifest：记录相对路径、类别（config/credentials/sessions/memory/plugins/channels/team/scheduler/browser/archive/stats）、大小、权限、SHA-256、是否旧版兼容、是否凭据文件；同时识别模块使用情况（团队名单、消息渠道、心跳任务、浏览器分区、插件、待审批 inbox）。`classify` 识别旧版 v0.0.16 的 `sessions-v4/`、`projects/<id>/sessions-v4/`、`desktop-sessions-v5/by-id/`、`desktop/workspace-state-v1.json`、`desktop/session-ui-v1.sqlite` 为 sessions，`archive/` 与 `stats/` 各自归类；`.lock` 文件不进入清单。
   - 凭据文件不可读时返回 `ErrCredentialUnreadable` 并失败关闭，不生成目标或 manifest，不静默回退明文；凭据文件权限在复制后保留（如 `.env` 仍为 0600）。
   - 分阶段状态机：`prepared → old_stopped → verified → new_active → completed`；每步需要工作目录独占锁，且 `StopOld` 需要旧写者文件锁已释放（`ErrOldWriterActive`），确保任意时刻只有一个写入者/调度者。
   - `Prepare` 在 staging 目录复制并校验；`VerifyCopy` 重新校验大小与摘要；`Takeover` 先备份已有目标再原子 rename staging 到目标，重复执行可识别已移动目标；`Resume` 从最后确认阶段继续；重复 `Run` 幂等。
@@ -38,9 +38,21 @@
 - 证据：`evidence/electron-migration/`（`result.json`、`migration-stdout.json`、`manifest.json`、`model-requests.json`、`old-session.png`、`migrated-history.png`、`migrated-new-turn.png`、`browser-errors.json`、`console.txt` 与 `packaged-app/`）。
 - **限定说明**：旧 home 由当前版本 Electron 壳生成并叠加合成模块状态文件，不是真实 0.0.16/发布版数据目录；未接入桌面启动时自动检测/无感升级编排，未验证真实断电、真实 Chromium 分区数据、加密团队密钥跨平台解密或 Linux/Windows，仍仅 macOS arm64。
 
+## 真实 v0.0.16 CLI 旧数据目录迁移（2026-12-20）
+
+- 新增 `scripts/verify-wp12-legacy-v0016.py`：默认从 tag `desktop-v0.0.16`（commit `6255cb938201a430a8de36fe23229ab8b444f220`）创建临时 git worktree 并构建旧版 `cmd/deepzora`，也可用 `--legacy-cli` 指定已构建的旧二进制；现场构建当前 `deepzora-migrate` 与 `deepzora` CLI。
+- 旧版 CLI 在本地 SSE 夹具 provider 上完成两轮对话，真实生成旧布局 `projects/@<hash>/sessions-v4/<id>/manifest.json`、`events.frames`、缓存与 `stats/2026-12-20.jsonl`（无顶层 `sessions/`）；旧版 `session list --json --project-root` 列出 1 个 2 轮回话。
+- 另写入合成的旧布局标记与模块状态文件（`desktop/`、`desktop-sessions-v5/by-id/`、`archive/`、`team/roster.json` 与 `team/secrets.enc`、`bot-channels/connections.json`、`heartbeat-tasks.json`、`browser/profile/Default/Cookies`）；这些不是旧版 Electron 实机产物。
+- `deepzora-migrate -action plan` 只读且不创建工作目录：真实 `sessions-v4` 会话、桌面状态标记与 `desktop-sessions-v5` 归为 sessions，`stats/` 归为 stats，`archive/` 归为 archive；使用识别为 teamRoster/botChannels/heartbeatTasks/browserProfile，真实空闲会话的 inbox 仅含锁文件故 pendingApprovals 为 false。
+- `-action run` 到达 `completed`：迁移 23 个文件，逐文件字节与权限与源一致；跳过 5 个锁文件（含旧会话 `writer.lock`、`ownership.lock`、`inbox/transaction.lock`、`stats/.append.lock` 与 `machine-id.key.lock`）。源数据文件未变，仅在源根新增隐藏写者锁 `.migration-legacy-writer.lock`（不进入清单与目标）。
+- 迁移后当前 CLI `session list --json --project-root` 列出与旧版相同的会话公开 ID、2 轮、idle 状态。
+- `-action rollback` 后 `rollback/new-version` 保留新版本独有状态，`rollback/legacy-compatible` 包含真实旧会话 `projects/.../sessions-v4/` 与 `stats/` 且不含新版本独有目录。
+- `go test ./internal/migration -count=1` 通过（含新增 `TestPlanClassifiesLegacyV4AndDesktopSessionLayouts`）。`verify-wp12-legacy-v0016.py` 11 项断言全部通过，证据 `evidence/legacy-v0016/`（`result.json`、`verify.log`、`legacy-cli.log`）。
+- **限定说明**：真实会话、stats、config/.env 由 v0.0.16 CLI 生成；桌面状态与模块状态文件为合成标记；未启动旧版 Electron GUI，未验证桌面启动时无感升级编排、真实断电与跨平台。
+
 ## 未完成 / 限制
 
-- 已验证真实 Electron 壳对迁移后 home 的会话历史恢复与继续对话（旧 home 由当前壳生成 + 合成模块状态文件，见上）；尚未接入真实旧 Electron 发布版数据目录与桌面启动时的无感升级编排。
+- 已验证真实 Electron 壳对迁移后 home 的会话历史恢复与继续对话（旧 home 由当前壳生成 + 合成模块状态文件，见上）；真实 v0.0.16 CLI 生成的两轮会话经迁移后当前 CLI 列出相同会话（见上）；尚未接入真实旧 Electron GUI 数据目录与桌面启动时的无感升级编排。
 - 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退备份与兼容副本失败均不标记 rolled_back 且目标不变；两者重试均可完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。

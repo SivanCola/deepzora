@@ -507,3 +507,76 @@ func TestRollbackPreservesNewDataAndWritesLegacyCompatibleCopy(t *testing.T) {
 		t.Fatalf("legacy source changed: %q %v", body, err)
 	}
 }
+
+func TestPlanClassifiesLegacyV4AndDesktopSessionLayouts(t *testing.T) {
+	source := t.TempDir()
+	files := map[string]struct {
+		body string
+		mode os.FileMode
+	}{
+		"projects/@797ae702/sessions-v4/s1/events.frames":       {"frames", 0o600},
+		"projects/@797ae702/sessions-v4/s1/manifest.json":       {"{}", 0o600},
+		"projects/@797ae702/sessions-v4/s1/inbox/manifest.json": {"{\"items\":[]}", 0o600},
+		"desktop-sessions-v5/by-id/s2/manifest.json":            {"{}", 0o600},
+		"desktop/workspace-state-v1.json":                       {"{\"workspaces\":[]}", 0o600},
+		"desktop/session-ui-v1.sqlite":                          {"sqlite", 0o600},
+		"archive/old.jsonl":                                     {"archived", 0o644},
+		"stats/2026-12-20.jsonl":                                {"{\"source\":\"cli\"}\n", 0o644},
+	}
+	for rel, file := range files {
+		path := filepath.Join(source, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(file.body), file.mode); err != nil {
+			t.Fatal(err)
+		}
+	}
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := m.Plan()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantKinds := map[string]string{
+		"projects/@797ae702/sessions-v4/s1/events.frames":       "sessions",
+		"projects/@797ae702/sessions-v4/s1/manifest.json":       "sessions",
+		"projects/@797ae702/sessions-v4/s1/inbox/manifest.json": "sessions",
+		"desktop-sessions-v5/by-id/s2/manifest.json":            "sessions",
+		"desktop/workspace-state-v1.json":                       "sessions",
+		"desktop/session-ui-v1.sqlite":                          "sessions",
+		"archive/old.jsonl":                                     "archive",
+		"stats/2026-12-20.jsonl":                                "stats",
+	}
+	if len(plan.Items) != len(wantKinds) {
+		t.Fatalf("plan items = %d, want %d", len(plan.Items), len(wantKinds))
+	}
+	for _, item := range plan.Items {
+		if want := wantKinds[item.Path]; item.Kind != want {
+			t.Fatalf("kind[%s] = %q, want %q", item.Path, item.Kind, want)
+		}
+	}
+	if !plan.Usage.PendingApprovals {
+		t.Fatalf("legacy inbox did not mark PendingApprovals: %+v", plan.Usage)
+	}
+	manifest, err := m.Run(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Stage != StageCompleted {
+		t.Fatalf("stage = %q", manifest.Stage)
+	}
+	for rel, file := range files {
+		got, err := os.ReadFile(filepath.Join(target, filepath.FromSlash(rel)))
+		if err != nil || string(got) != file.body {
+			t.Fatalf("migrated %s = %q err=%v", rel, got, err)
+		}
+		info, err := os.Stat(filepath.Join(target, filepath.FromSlash(rel)))
+		if err != nil || info.Mode().Perm() != file.mode {
+			t.Fatalf("mode %s = %v err=%v, want %v", rel, info.Mode().Perm(), err, file.mode)
+		}
+	}
+}

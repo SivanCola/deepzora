@@ -669,12 +669,13 @@ func dirExists(path string) bool {
 
 func classify(rel string) string {
 	first, _, _ := strings.Cut(rel, "/")
+	lower := strings.ToLower(rel)
 	switch {
-	case rel == ".env" || strings.Contains(strings.ToLower(rel), "secret") || strings.HasPrefix(rel, "credentials"):
+	case rel == ".env" || strings.Contains(lower, "secret") || strings.HasPrefix(rel, "credentials"):
 		return "credentials"
 	case rel == "config.toml" || strings.HasSuffix(rel, "deepzora.toml"):
 		return "config"
-	case strings.HasPrefix(rel, "sessions/"):
+	case isSessionPath(rel):
 		return "sessions"
 	case strings.HasPrefix(rel, "memory/"):
 		return "memory"
@@ -688,9 +689,26 @@ func classify(rel string) string {
 		return "scheduler"
 	case strings.HasPrefix(rel, "browser/"):
 		return "browser"
+	case strings.HasPrefix(rel, "archive/"):
+		return "archive"
+	case strings.HasPrefix(rel, "stats/"):
+		return "stats"
 	default:
 		return first
 	}
+}
+
+// isSessionPath recognizes both the current session root and legacy v0.0.16
+// layouts: top-level sessions-v4/, per-project projects/<id>/sessions-v4/,
+// desktop-sessions-v5/by-id/, and the desktop workspace/UI state files.
+func isSessionPath(rel string) bool {
+	if strings.HasPrefix(rel, "sessions/") || strings.HasPrefix(rel, "sessions-v4/") || strings.HasPrefix(rel, "desktop-sessions-v5/by-id/") {
+		return true
+	}
+	if strings.Contains(rel, "/sessions/") || strings.Contains(rel, "/sessions-v4/") || strings.Contains(rel, "/desktop-sessions-v5/by-id/") {
+		return true
+	}
+	return rel == "desktop/workspace-state-v1.json" || rel == "desktop/session-ui-v1.sqlite"
 }
 
 func isSecretPath(rel string) bool {
@@ -720,7 +738,8 @@ func updateUsage(usage *Usage, rel, kind string) {
 	case "plugins":
 		usage.Plugins = true
 	case "sessions":
-		if strings.Contains(rel, "approval") || strings.Contains(rel, "inbox") {
+		lower := strings.ToLower(rel)
+		if strings.Contains(lower, "approval") || strings.Contains(lower, "inbox") {
 			usage.PendingApprovals = true
 		}
 	}
