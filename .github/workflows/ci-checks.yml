@@ -306,6 +306,9 @@ jobs:
       - name: Validate Web UI artifact
         working-directory: .
         run: node scripts/prepare-web-ui.mjs --mode react --reuse-dist --dist desktop/frontend/dist --manifest desktop/frontend/.deepzora-web-ui-artifact.json
+      - name: Test Web UI preparation contracts
+        working-directory: .
+        run: node --test scripts/prepare-web-ui.test.mjs
       - name: Record artifact identity
         id: identity
         run: |
