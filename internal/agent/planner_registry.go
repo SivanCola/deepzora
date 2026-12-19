@@ -22,7 +22,7 @@ var plannerNonResearchTools = []string{
 func PlannerToolRegistry(parent *tool.Registry) *tool.Registry {
 	exclude := append(SubagentMetaTools(), plannerNonResearchTools...)
 	base := FilterReadOnlyRegistry(parent, exclude...)
-	sub := tool.NewRegistry()
+	sub := derivedToolRegistry(parent)
 	sub.Add(NewSubmitPlanTool())
 	if base != nil {
 		for _, name := range base.Names() {

@@ -125,6 +125,12 @@
 - 扩展 `TestDerivedSubagentRegistriesInheritParentAdmission` 覆盖 `plannerExecutionRegistry` 与 `strictReadOnlyExecutionRegistry`：保留已准入的 `read_file`，拒绝重新添加父准入拒绝的 `bash`，`Admitted("write_file")` 为 false。
 - 验证：`go test ./internal/agent -run 'TestDerivedSubagentRegistriesInheritParentAdmission|TestAgentPresetCeiling|TestCapabilityProxy' -count=1`、`go test ./internal/agent ./internal/boot -run 'TestDerivedSubagentRegistriesInheritParentAdmission|TestEffectPresetCeiling|TestApplicationCeiling|TestPresetCeiling' -count=1` 与 `go test ./internal/agent -count=1`（30.754s）通过。
 
+## 已完成：规划器工具注册表继承父准入（2026-12-19）
+
+- `internal/agent/planner_registry.go` 的 `PlannerToolRegistry` 改用 `derivedToolRegistry(parent)` 创建返回注册表，不再使用无准入谓词的新注册表；规划器在保留 `submit_plan` 与隔离 `use_capability` 代理的同时，后续动态添加与 `Admitted` 查询继续受父实例应用 `ToolCeiling`/会话预设约束。
+- `TestDerivedSubagentRegistriesInheritParentAdmission` 纳入 `PlannerToolRegistry(parent)`；规划器预设上限测试继续通过。
+- 验证：`go test ./internal/agent -run 'TestDerivedSubagentRegistriesInheritParentAdmission|TestAgentPresetCeilingSurvivesRegistryAndCapabilityChildren' -count=1` 与 `go test ./internal/agent -count=1`（30.184s）通过。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

@@ -15,6 +15,7 @@ func TestDerivedSubagentRegistriesInheritParentAdmission(t *testing.T) {
 	for _, derived := range []*tool.Registry{
 		FilterRegistry(parent, nil),
 		FilterReadOnlyRegistry(parent),
+		PlannerToolRegistry(parent),
 		plannerExecutionRegistry(parent),
 		strictReadOnlyExecutionRegistry(parent),
 	} {
