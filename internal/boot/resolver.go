@@ -129,7 +129,7 @@ func (r *LocalProviderResolver) Resolve(selection provider.Selection) (provider.
 		}
 		entry.Effort = *selection.Effort
 	}
-	return newProviderWithSearchModeAndRegistry(entry, r.proxy, modelInfo, true, r.registry)
+	return newProviderWithSearchModeRegistryAndCapabilities(entry, r.proxy, modelInfo, true, r.registry, r.capabilities)
 }
 
 func resolveProvider(resolver provider.Resolver, cfg *config.Config, proxy netclient.ProxySpec, selection provider.Selection) (provider.Provider, error) {

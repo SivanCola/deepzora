@@ -337,7 +337,13 @@ func LockUserCredentialEdits() (func(), error) {
 // Deepzora credential store. Callers performing compare-and-apply must hold
 // LockUserCredentialEdits from this read through their commit.
 func CredentialStoreRevision() string {
-	path := UserCredentialsPath()
+	return CredentialsRevisionAt(UserCredentialsPath())
+}
+
+// CredentialsRevisionAt returns the content-derived revision of one explicit
+// credential file. Embedded instances pass their own .env path so cache keys
+// never observe the host's global credential store.
+func CredentialsRevisionAt(path string) string {
 	if strings.TrimSpace(path) == "" {
 		return "unavailable"
 	}

@@ -32,6 +32,10 @@ func newProviderWithSearchMode(e *config.ProviderEntry, proxy netclient.ProxySpe
 }
 
 func newProviderWithSearchModeAndRegistry(e *config.ProviderEntry, proxy netclient.ProxySpec, modelInfo *provider.ModelInfo, clientSearch bool, registry *provider.Registry) (provider.Provider, error) {
+	return newProviderWithSearchModeRegistryAndCapabilities(e, proxy, modelInfo, clientSearch, registry, nil)
+}
+
+func newProviderWithSearchModeRegistryAndCapabilities(e *config.ProviderEntry, proxy netclient.ProxySpec, modelInfo *provider.ModelInfo, clientSearch bool, registry *provider.Registry, capabilities *config.ModelCapabilityResolver) (provider.Provider, error) {
 	// Runtime callers may share the resolved config entry across role/provider
 	// factories. Repair a private copy so construction cannot race or mutate the
 	// caller while still honoring exact catalog routes.
@@ -40,7 +44,11 @@ func newProviderWithSearchModeAndRegistry(e *config.ProviderEntry, proxy netclie
 		return nil, err
 	}
 	if modelInfo == nil {
-		resolved := config.NewModelCapabilityResolver().Resolve(e)
+		resolver := capabilities
+		if resolver == nil {
+			resolver = config.NewModelCapabilityResolver()
+		}
+		resolved := resolver.Resolve(e)
 		modelInfo = &resolved.ModelInfo
 	}
 	withFacts := e.WithCatalogFacts(*modelInfo)
@@ -75,7 +83,7 @@ func newProviderWithSearchModeAndRegistry(e *config.ProviderEntry, proxy netclie
 			"extra_body":         e.ExtraBody,
 			"auth_header":        e.AuthHeader,
 			"proxy_spec":         proxy,
-			"vision":             config.EffectiveVision(e),
+			"vision":             config.EffectiveVisionWithResolver(e, capabilities),
 			"vision_detail":      e.VisionDetail,
 			"web_search":         config.EffectiveWebSearch(e),
 			"client_web_search":  clientSearch,

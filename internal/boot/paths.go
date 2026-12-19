@@ -87,6 +87,20 @@ func (opts Options) userConfigPath() string {
 	return config.UserConfigPath()
 }
 
+func (opts Options) credentialRevision() string {
+	if opts.Paths != nil {
+		return config.CredentialsRevisionAt(opts.credentialsPath())
+	}
+	return config.CredentialStoreRevision()
+}
+
+func (opts Options) modelCapabilityResolver() *config.ModelCapabilityResolver {
+	if opts.Paths != nil {
+		return config.NewModelCapabilityResolverAt(opts.cacheDir(), opts.credentialRevision())
+	}
+	return config.NewModelCapabilityResolver()
+}
+
 func (opts Options) agentPresetDirs(root string) agentpreset.Dirs {
 	dirs := agentpreset.Dirs{Project: filepath.Join(root, ".deepzora", "presets")}
 	if home := opts.homeDir(); home != "" {

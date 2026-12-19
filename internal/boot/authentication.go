@@ -9,12 +9,16 @@ import (
 )
 
 func authenticationStateForModelEntry(entry *config.ProviderEntry, modelRef string) control.AuthenticationState {
+	return authenticationStateForModelEntryAt(entry, modelRef, config.CredentialStoreRevision())
+}
+
+func authenticationStateForModelEntryAt(entry *config.ProviderEntry, modelRef, credentialRevision string) control.AuthenticationState {
 	if entry == nil || !entry.RequiresAPIKey() || entry.APIKey() != "" {
 		return control.AuthenticationState{Status: control.AuthenticationReady}
 	}
 	status := control.AuthenticationMissingCredential
 	code := "missing_credential"
-	switch config.CredentialStoreRevision() {
+	switch credentialRevision {
 	case "unavailable", "unreadable":
 		status = control.AuthenticationCredentialStoreUnavailable
 		code = "credential_store_unavailable"
@@ -31,11 +35,15 @@ func authenticationStateForModelEntry(entry *config.ProviderEntry, modelRef stri
 // Capture absence as well as presence once. A request must never reread keys
 // changed by another process in the middle of the runtime's current turn.
 func authenticationReader(cfg *config.Config, external provider.Resolver) func(string) control.AuthenticationState {
+	return authenticationReaderWithRevision(cfg, external, config.CredentialStoreRevision())
+}
+
+func authenticationReaderWithRevision(cfg *config.Config, external provider.Resolver, credentialRevision string) func(string) control.AuthenticationState {
 	states := map[string]control.AuthenticationState{}
 	if external == nil {
 		for i := range cfg.Providers {
 			entry := &cfg.Providers[i]
-			states[entry.Name] = authenticationStateForModelEntry(entry, "")
+			states[entry.Name] = authenticationStateForModelEntryAt(entry, "", credentialRevision)
 		}
 	}
 	return func(ref string) control.AuthenticationState {

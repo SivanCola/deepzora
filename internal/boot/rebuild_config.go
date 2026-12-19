@@ -38,12 +38,12 @@ func reusableRuntimeConfiguration(previous *BuildResult, opts Options) (*config.
 	if selectionErr != nil || previous.selection != selection {
 		return nil, false, nil
 	}
-	fingerprint := runtimeConfigFingerprint(cfg, root)
+	fingerprint := runtimeConfigFingerprintForOptions(cfg, opts, root)
 	return cfg, fingerprint != "" && fingerprint == previous.configFingerprint, nil
 }
 
 func withRuntimeConfiguration(res *BuildResult, cfg *config.Config, live *liveRuntimeSettings, opts Options) *BuildResult {
-	res.configFingerprint = runtimeConfigFingerprint(cfg, res.Controller.WorkspaceRoot())
+	res.configFingerprint = runtimeConfigFingerprintForOptions(cfg, opts, res.Controller.WorkspaceRoot())
 	res.liveSettings, res.selection = live, runtimeSelectionFrom(opts)
 	res.selection.model = res.Controller.ModelRef()
 	return res
@@ -78,6 +78,18 @@ type runtimeProviderMetadata struct {
 }
 
 func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
+	return runtimeConfigFingerprintWithHome(cfg, config.DeepzoraHomeDir(), config.CredentialStoreRevision(), roots...)
+}
+
+func runtimeConfigFingerprintForOptions(cfg *config.Config, opts Options, roots ...string) string {
+	home := config.DeepzoraHomeDir()
+	if opts.Paths != nil {
+		home = opts.homeDir()
+	}
+	return runtimeConfigFingerprintWithHome(cfg, home, opts.credentialRevision(), roots...)
+}
+
+func runtimeConfigFingerprintWithHome(cfg *config.Config, deepzoraHome, credentialRevision string, roots ...string) string {
 	if cfg == nil {
 		return ""
 	}
@@ -85,7 +97,7 @@ func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
 	if len(roots) > 0 {
 		root = roots[0]
 	}
-	prompt, err := cfg.ResolveSystemPromptForRoot(root)
+	prompt, err := cfg.ResolveSystemPromptForRootWithHome(root, deepzoraHome)
 	if err != nil {
 		return "" // Let full assembly report the ordinary prompt resolution error.
 	}
@@ -93,7 +105,7 @@ func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
 	if modelAccess == "" {
 		return ""
 	}
-	deps := projectRuntimeConfig(cfg, root)
+	deps := projectRuntimeConfig(cfg, root, credentialRevision)
 	deps.SystemPrompt, deps.ModelAccess = prompt, modelAccess
 	data, err := json.Marshal(deps)
 	if err != nil {
@@ -104,7 +116,7 @@ func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
-func projectRuntimeConfig(cfg *config.Config, root string) runtimeConfigDependencies {
+func projectRuntimeConfig(cfg *config.Config, root, credentialRevision string) runtimeConfigDependencies {
 	// ModelRuntimeFingerprint owns provider credentials, access, role models and
 	// effort/concurrency settings. Keep only the remaining captured agent options.
 	a := cfg.Agent
@@ -138,7 +150,7 @@ func projectRuntimeConfig(cfg *config.Config, root string) runtimeConfigDependen
 		p := &cfg.Providers[i]
 		deps.Providers = append(deps.Providers, runtimeProviderMetadata{
 			BalanceURL: p.BalanceURL, APIKeyEnv: p.APIKeyEnv,
-			Authentication: authenticationStateForModelEntry(p, ""),
+			Authentication: authenticationStateForModelEntryAt(p, "", credentialRevision),
 		})
 	}
 	return deps

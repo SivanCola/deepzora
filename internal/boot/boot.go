@@ -450,7 +450,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// conflict with the base catalog that lacks the plugin's claim is fatal,
 	// the same class as a required runtime that cannot start: booting without
 	// the declared provider would silently change what the session is.
-	modelCapabilities := config.NewModelCapabilityResolver()
+	modelCapabilities := opts.modelCapabilityResolver()
 	baseResolver := opts.ProviderResolver
 	if baseResolver == nil {
 		baseResolver = NewLocalProviderResolverWithCapabilitiesAndRegistry(cfg, proxySpec, modelCapabilities, opts.ProviderRegistry)
@@ -517,7 +517,8 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// RequireKey fails fast on a missing credential (run/serve); plugin-
 	// namespaced refs carry no config credential — the extension provider holds
 	// its own keys — so the merged resolver's resolution is their only gate.
-	authentication := authenticationStateForModelEntry(entry, modelRef)
+	credentialRevision := opts.credentialRevision()
+	authentication := authenticationStateForModelEntryAt(entry, modelRef, credentialRevision)
 	if opts.RequireKey && opts.ProviderResolver == nil && providerext.PluginRefOwner(modelName) == "" {
 		if err := cfg.Validate(modelName); err != nil {
 			if entry.RequiresAPIKey() && entry.APIKey() == "" {
@@ -768,7 +769,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		}
 	}
 	bindPersistentShell(reg, persistentShell)
-	addWebSearchWithRegistry(reg, cfg, entry, proxySpec, sink, opts.ProviderRegistry)
+	addWebSearchWithRegistryAndCapabilities(reg, cfg, entry, proxySpec, sink, opts.ProviderRegistry, modelCapabilities)
 	var closeBrowser func()
 	if opts.BrowserTools != nil {
 		var browserTools []tool.Tool
@@ -1593,7 +1594,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	ctrlOpts := control.Options{
 		Paths:                     opts.Paths,
 		Authentication:            authentication,
-		AuthenticationForModel:    authenticationReader(cfg, opts.ProviderResolver),
+		AuthenticationForModel:    authenticationReaderWithRevision(cfg, opts.ProviderResolver, credentialRevision),
 		ModelSettingsRevision:     modelSettingsRevision,
 		ModelSettingsCurrent:      modelSettingsCurrent,
 		ModelSettingsContinuation: modelSettingsContinuation,

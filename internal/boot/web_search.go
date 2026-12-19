@@ -17,6 +17,10 @@ func addWebSearch(reg *tool.Registry, cfg *config.Config, current *config.Provid
 }
 
 func addWebSearchWithRegistry(reg *tool.Registry, cfg *config.Config, current *config.ProviderEntry, proxy netclient.ProxySpec, sink event.Sink, registry *provider.Registry) {
+	addWebSearchWithRegistryAndCapabilities(reg, cfg, current, proxy, sink, registry, nil)
+}
+
+func addWebSearchWithRegistryAndCapabilities(reg *tool.Registry, cfg *config.Config, current *config.ProviderEntry, proxy netclient.ProxySpec, sink event.Sink, registry *provider.Registry, capabilities *config.ModelCapabilityResolver) {
 	if cfg.Environment.Offline || (len(cfg.Tools.Enabled) > 0 && !slices.Contains(cfg.Tools.Enabled, "web_search")) {
 		return
 	}
@@ -35,7 +39,7 @@ func addWebSearchWithRegistry(reg *tool.Registry, cfg *config.Config, current *c
 			}
 		},
 		Factory: func() (provider.Provider, error) {
-			return newProviderWithSearchModeAndRegistry(entry, proxy, nil, false, registry)
+			return newProviderWithSearchModeRegistryAndCapabilities(entry, proxy, nil, false, registry, capabilities)
 		},
 		ReportUsage: func(usage *provider.Usage) {
 			if sink != nil {

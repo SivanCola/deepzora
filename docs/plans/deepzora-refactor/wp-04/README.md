@@ -147,6 +147,12 @@
 - 新增 `config.RecordExplicitStartWithStore`；实例控制器上的 `AddMCPServer`、`RemoveMCPServer`、`ImportMCPEntries` 明确失败关闭，不再修改或读取宿主全局配置。
 - 扩展 `TestInstanceCommandConfigAndImageRoutesIgnoreGlobalConfig`：全局配置放置哨兵 MCP，实例配置放置实例 MCP，断言 `ConfiguredMCPNames`/`DisconnectedMCPNames` 仅返回实例服务器、三类写操作返回错误、全局凭据仍未进入进程环境。`go test ./internal/control ./internal/config ./engine -count=1` 通过（196.995s / 24.343s / 18.043s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
 
+## 已完成：实例模型能力缓存、凭据修订与配置指纹隔离（2026-12-19）
+
+- `config` 新增 `CredentialsRevisionAt(path)`、`NewModelCapabilityResolverAt(cacheDir, credentialsRevision)`、`EffectiveVisionWithResolver`/`VisionCapabilityForModelWithResolver`；实例模式显式传入实例缓存目录与实例 `.env` 修订号，空修订不会回退全局凭据存储。
+- `boot.Options` 新增 `credentialRevision()` 与 `modelCapabilityResolver()`：`Paths != nil` 时使用实例缓存/凭据修订，并将该 resolver 贯穿 `LocalProviderResolver`、provider 构造（`EffectiveVisionWithResolver`）、web_search 工厂与 auxiliary provider（`HomeDir` 非空时）；实例认证诊断与运行时配置指纹分别使用 `authenticationStateForModelEntryAt`/`authenticationReaderWithRevision` 与 `ResolveSystemPromptForRootWithHome`，不再读取全局 `model-capabilities-v2.json`、全局凭据修订号或全局提示词 home；CLI/桌面旧路径保持原行为。
+- 新增 `TestModelCapabilityResolverAtIsolatesCacheAndCredentialRevision` 与 `TestInstanceBootModelCapabilitiesIgnoreGlobalCache`（全局缓存写入 text-only 哨兵条目，实例构建仍按未知能力允许图像输入且全局缓存保留）。`go test ./internal/config ./internal/boot ./engine -count=1` 通过（24.967s / 130.080s / 19.517s）。记录见 [evidence/session-env-isolation.md](evidence/session-env-isolation.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 继续审计 `internal/boot`/`internal/control` 新增装配点的配置/缓存/凭据目录读取，确保都通过 `config.InstancePaths` 与实例 `secrets.Policy`；`internal/config/paths.go` 仍为 CLI/桌面全局入口读取环境变量，旧 `confineRead`/`RuntimeForbidReadRoots` 与无策略 secrets API 保留兼容全局回退。

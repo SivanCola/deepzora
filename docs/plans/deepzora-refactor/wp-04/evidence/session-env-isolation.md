@@ -202,6 +202,35 @@ go test ./internal/control ./internal/config ./engine -count=1
 # ok github.com/SivanCola/deepzora/engine 18.043s
 ```
 
+## 后续修复：实例模型能力缓存、凭据修订与配置指纹隔离
+
+嵌入式启动原先经 `config.NewModelCapabilityResolver()` 读取全局 `model-capabilities-v2.json` 与全局凭据文件修订号；provider 构造中的 `config.EffectiveVision`、缺失凭据认证诊断 `authenticationStateForModelEntry` 与运行时配置指纹 `runtimeConfigFingerprint` 也会读取全局凭据修订号或全局提示词 home。
+
+修复：
+
+- `CredentialsRevisionAt(path)` 与 `NewModelCapabilityResolverAt(cacheDir, credentialsRevision)` 显式绑定缓存与凭据修订，空修订固定为 `missing` 而非回退全局。
+- `boot.Options.modelCapabilityResolver()` 在实例模式使用 `opts.cacheDir()` 与 `opts.credentialRevision()`；该 resolver 传入本地 provider resolver、provider 构造、`web_search` 工厂与 auxiliary provider。
+- `EffectiveVisionWithResolver`/`VisionCapabilityForModelWithResolver` 避免 provider 构造读取全局缓存。
+- `authenticationStateForModelEntryAt`/`authenticationReaderWithRevision` 与 `runtimeConfigFingerprintForOptions` 使用实例凭据修订；配置指纹使用 `ResolveSystemPromptForRootWithHome` 绑定实例 home。
+
+回归测试：
+
+- `TestModelCapabilityResolverAtIsolatesCacheAndCredentialRevision`：全局缓存写入支持图像的哨兵条目；实例 resolver 读取不到它且分辨率/视觉为 unknown；实例写入自己的 text-only 条目后仅实例缓存变化，全局缓存仍为哨兵条目；空显式修订不回退全局。
+- `TestInstanceBootModelCapabilitiesIgnoreGlobalCache`：全局缓存写入 text-only 哨兵条目，实例真实 `BuildRuntime` 后 `ImageInputEnabled()` 仍为 true（未读取全局缓存），全局哨兵缓存文件保留。
+
+```sh
+go test ./internal/config -run TestModelCapabilityResolverAtIsolatesCacheAndCredentialRevision -count=1
+# ok github.com/SivanCola/deepzora/internal/config 0.434s
+
+go test ./internal/boot -run TestInstanceBootModelCapabilitiesIgnoreGlobalCache -count=1
+# ok github.com/SivanCola/deepzora/internal/boot 0.639s
+
+go test ./internal/config ./internal/boot ./engine -count=1
+# ok github.com/SivanCola/deepzora/internal/config 24.967s
+# ok github.com/SivanCola/deepzora/internal/boot 130.080s
+# ok github.com/SivanCola/deepzora/engine 19.517s
+```
+
 ## 限制
 
 Windows/Linux 未运行；其他仍直接读取全局 `config`/`.env` 的宿主兼容入口（如旧 `LoadForRoot` 调用点）

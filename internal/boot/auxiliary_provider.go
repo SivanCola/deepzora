@@ -67,10 +67,18 @@ func AcquireAuxiliaryProvider(ctx context.Context, request AuxiliaryProviderRequ
 		return nil, fmt.Errorf("auxiliary provider target identity is required")
 	}
 	generation := nextRuntimeGeneration()
+	home := strings.TrimSpace(request.HomeDir)
+	capabilities := config.NewModelCapabilityResolver()
+	if home != "" {
+		capabilities = config.NewModelCapabilityResolverAt(
+			config.NewInstancePaths(home).CacheDir,
+			config.CredentialsRevisionAt(config.NewInstancePaths(home).CredentialsPath),
+		)
+	}
 	base := NewLocalProviderResolverWithCapabilitiesAndRegistry(
 		request.Config,
 		request.Config.NetworkProxySpec(),
-		config.NewModelCapabilityResolver(),
+		capabilities,
 		request.Registry,
 	)
 	modelRef := strings.TrimSpace(request.ModelRef)
@@ -87,7 +95,6 @@ func AcquireAuxiliaryProvider(ctx context.Context, request AuxiliaryProviderRequ
 	if pluginName == "" {
 		return nil, fmt.Errorf("auxiliary provider model %q is unavailable", modelRef)
 	}
-	home := strings.TrimSpace(request.HomeDir)
 	if home == "" {
 		home = config.DeepzoraHomeDir()
 	}

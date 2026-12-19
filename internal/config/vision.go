@@ -41,15 +41,30 @@ func (v VisionCapability) AllowsImages(fallbackConfigured bool) bool {
 // deliberately limited to known MiMo endpoints so arbitrary OpenAI-compatible
 // proxies do not get image payloads unexpectedly.
 func EffectiveVision(e *ProviderEntry) bool {
-	return VisionCapabilityForModel(e) == VisionCapabilitySupported
+	return EffectiveVisionWithResolver(e, nil)
+}
+
+// EffectiveVisionWithResolver resolves image support against an explicit
+// model-capability resolver. Nil keeps the legacy process-global resolver.
+func EffectiveVisionWithResolver(e *ProviderEntry, resolver *ModelCapabilityResolver) bool {
+	return VisionCapabilityForModelWithResolver(e, resolver) == VisionCapabilitySupported
 }
 
 // VisionCapabilityForModel uses the current model resolver and explicit overrides.
 func VisionCapabilityForModel(e *ProviderEntry) VisionCapability {
+	return VisionCapabilityForModelWithResolver(e, nil)
+}
+
+// VisionCapabilityForModelWithResolver uses an injected resolver so embedded
+// instances do not read the global capability cache or credential revision.
+func VisionCapabilityForModelWithResolver(e *ProviderEntry, resolver *ModelCapabilityResolver) VisionCapability {
 	if e == nil {
 		return VisionCapabilityUnknown
 	}
-	resolved := NewModelCapabilityResolver().Resolve(e)
+	if resolver == nil {
+		resolver = NewModelCapabilityResolver()
+	}
+	resolved := resolver.Resolve(e)
 	switch resolved.State {
 	case CapabilitySupported:
 		return VisionCapabilitySupported
