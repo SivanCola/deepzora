@@ -282,6 +282,10 @@ func (m *Migrator) StopOld(ctx context.Context) (*Manifest, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := m.ensureNoLegacyRuntimeLocks(); err != nil {
+		releaseOld()
+		return nil, err
+	}
 	if err := m.sourceMatchesManifest(manifest); err != nil {
 		releaseOld()
 		return nil, err
@@ -295,6 +299,48 @@ func (m *Migrator) StopOld(ctx context.Context) (*Manifest, error) {
 		return nil, err
 	}
 	return manifest, nil
+}
+
+// ensureNoLegacyRuntimeLocks also refuses a legacy runtime that still holds
+// one of its real lock files (session writer, ownership, stats, team, etc.).
+// An old app does not know the migration-specific lock, so its existing
+// advisory locks remain the authoritative proof that it has stopped writing.
+func (m *Migrator) ensureNoLegacyRuntimeLocks() error {
+	var held []string
+	err := filepath.WalkDir(m.opts.SourceRoot, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				return nil
+			}
+			return err
+		}
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".lock") {
+			return nil
+		}
+		if path == m.opts.OldWriterLock {
+			return nil
+		}
+		release, lockErr := filelock.TryAcquire(path)
+		if lockErr == nil {
+			release()
+			return nil
+		}
+		if errors.Is(lockErr, filelock.ErrHeld) {
+			held = append(held, path)
+			return nil
+		}
+		// A lock file that cannot be inspected is treated as active rather
+		// than silently allowing a second writer.
+		return fmt.Errorf("%w: %s: %v", ErrOldWriterActive, path, lockErr)
+	})
+	if err != nil {
+		return err
+	}
+	if len(held) > 0 {
+		sort.Strings(held)
+		return fmt.Errorf("%w: legacy lock held: %s", ErrOldWriterActive, strings.Join(held, ", "))
+	}
+	return nil
 }
 
 func (m *Migrator) acquireLegacyWriterLock(ctx context.Context) (func(), error) {
@@ -389,6 +435,9 @@ func (m *Migrator) Takeover(ctx context.Context) (*Manifest, error) {
 		return nil, err
 	}
 	defer releaseOld()
+	if err := m.ensureNoLegacyRuntimeLocks(); err != nil {
+		return nil, err
+	}
 	if err := m.fault("before-takeover"); err != nil {
 		return nil, err
 	}

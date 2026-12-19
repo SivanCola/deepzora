@@ -117,6 +117,75 @@ func TestStopOldRefusesWhileLegacyWriterLockHeld(t *testing.T) {
 	}
 }
 
+func TestStopOldRefusesHeldLegacyRuntimeLock(t *testing.T) {
+	source := seedLegacySource(t)
+	lockPath := filepath.Join(source, "desktop-sessions-v5", "by-id", "session-1", "writer.lock")
+	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(lockPath, []byte("legacy-lock"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Prepare(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	release, err := filelock.Acquire(context.Background(), lockPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.StopOld(context.Background()); !errors.Is(err, ErrOldWriterActive) {
+		t.Fatalf("StopOld with held session writer lock = %v", err)
+	}
+	release()
+	if manifest, err := m.StopOld(context.Background()); err != nil || manifest.Stage != StageOldStopped {
+		t.Fatalf("StopOld after runtime lock release = %+v %v", manifest, err)
+	}
+}
+
+func TestTakeoverRefusesHeldLegacyRuntimeLock(t *testing.T) {
+	source := seedLegacySource(t)
+	lockPath := filepath.Join(source, "desktop", "workspace-state-v1.json.lock")
+	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(lockPath, []byte("legacy-lock"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	target, work := migrationDirs(t, source)
+	m, err := New(Options{SourceRoot: source, TargetRoot: target, WorkDir: work})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Prepare(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.StopOld(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.VerifyCopy(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	release, err := filelock.Acquire(context.Background(), lockPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Takeover(context.Background()); !errors.Is(err, ErrOldWriterActive) {
+		t.Fatalf("Takeover with held legacy workspace lock = %v", err)
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatalf("blocked takeover created target: %v", err)
+	}
+	release()
+	if manifest, err := m.Takeover(context.Background()); err != nil || manifest.Stage != StageNewActive {
+		t.Fatalf("Takeover after runtime lock release = %+v %v", manifest, err)
+	}
+}
+
 func TestUnreadableCredentialFailsClosedWithoutPlaintextFallback(t *testing.T) {
 	source := seedLegacySource(t)
 	target, work := migrationDirs(t, source)

@@ -72,6 +72,14 @@
 - 证据：`evidence/legacy-electron-gui-v0016/`（`result.json`、`legacy-plan.json`、`manifest.json`、`old-home-files.json`、`model-requests.json`、`old-session.png`、`migrated-history.png`、`migrated-new-turn.png` 与 `packaged-app/` 等）。
 - **限定说明**：旧版由 tag 源码构建并以当前 Electron 45.6.2 二进制运行旧壳源码（不是旧版签名安装包）；恢复端是当前 Electron 源壳而非最终 Rust 候选；未验证旧版打包安装器、桌面启动无感升级编排、旧写者真实参与迁移锁协议与三平台。
 
+## 旧运行时锁文件参与 StopOld/Takeover 门禁（2026-12-20）
+
+- `Migrator.ensureNoLegacyRuntimeLocks` 扫描旧数据根下所有运行时 `*.lock` 文件（排除专门的 `.migration-legacy-writer.lock`），逐个用 `filelock.TryAcquire` 非阻塞探测：被其他进程持有时返回 `ErrOldWriterActive`，探测异常也保守失败关闭并释放已完成探测的锁。
+- `StopOld` 与 `Takeover` 在持有旧写者锁后、源变更比对/接管前都会调用该检查；旧版客户端不认识迁移专用锁时，其真实会话 `writer.lock`、工作区状态锁、统计/团队锁等既有 advisory lock 同样阻止双写接管。
+- 新增 `TestStopOldRefusesHeldLegacyRuntimeLock`（会话 `writer.lock` 被持有则 StopOld 拒绝，释放后成功）与 `TestTakeoverRefusesHeldLegacyRuntimeLock`（`desktop/workspace-state-v1.json.lock` 在 Verify 后被持有则 Takeover 拒绝且不创建目标，释放后完成）。
+- 验证：`go test ./internal/migration -count=1`（全部通过）与 `python3 scripts/verify-wp12-migration.py` 全部断言通过。
+- 仍待：真实 v0.0.16 进程在迁移期间持续持锁的现场并发演练、桌面启动无感升级编排与真实断电/磁盘满。
+
 ## 未完成 / 限制
 
 - 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。尚未接入桌面启动时无感升级编排、最终 Rust 桌面恢复与旧写者锁协议。
