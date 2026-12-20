@@ -273,6 +273,11 @@
 - `pluginpkg.SetEnabled(..., true)` 解析已安装清单；若当前记录授权不覆盖清单最高等级，返回 `requires reinstall to approve permission tier ...` 且状态保持禁用；禁用始终允许。`plugincenter.Center.SetEnabled` 启用官方模块前校验锁定描述符与已安装状态记录，授权不足时拒绝并保持中心锁与插件状态不变。
 - 测试：`internal/pluginpkg/enable_authorization_test.go` 与 `internal/plugincenter/enable_authorization_test.go` 的 `TestSetEnabledRequiresAuthorizationCoverage`；`go test ./internal/pluginpkg ./internal/plugincenter ./internal/config ./internal/extension/sidecar ./internal/hook ./internal/installsource -count=1` 全部通过。
 
+## 设置页子代理试运行遵守应用级工具策略（2026-12-20）
+
+- `desktop/subagents_app.go` 的 `TrySubagentProfile` 直接宿主入口不再无条件注册全部内置工具：按 `cfg.Tools.Enabled`（实例 `HasBuiltinTools` 时按 `BuiltinTools`，显式空集不注册工具）过滤；coding 模块禁用时移除 `code_index`/`delete_symbol`；活动控制器存在 `HasToolCeiling` 时以 `ToolCeilingAdmission` 约束注册表准入，后续 profile 工具白名单无法绕过应用上限。会话级预设继续保持独立预览语义。
+- 新增 `desktop/subagents_try_policy_test.go` 四个测试覆盖工具白名单、coding 模块、`RuntimeLimits` 显式空集与真实 `TrySubagentProfile` 路径（含 mock provider 实际收到的工具列表）；`go test ./desktop -run 'TestTrySubagent|TestSubagent|TestHostContractGeneratedFilesAreCurrent' -count=1` 通过。记录见 `evidence/try-subagent-policy.md`。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测（应用级禁止完全信任进程选项已落地，见上）；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

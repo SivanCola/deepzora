@@ -10,11 +10,14 @@ import (
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
 	"github.com/SivanCola/deepzora/internal/boot"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/plugin"
 	"github.com/SivanCola/deepzora/internal/sandbox"
 	"github.com/SivanCola/deepzora/internal/skill"
 	"github.com/SivanCola/deepzora/internal/tool"
@@ -321,9 +324,11 @@ func (a *App) TrySubagentProfile(input SubagentProfileInput, task string) (strin
 	// Snapshot under the lock: WorkspaceRoot is rewritten under a.mu (spelling
 	// normalization, session-binding redirects) and must not be read bare.
 	root := ""
+	var limits control.RuntimeLimits
 	a.mu.RLock()
 	if tab := a.activeTabLocked(); tab != nil {
 		root = tab.WorkspaceRoot
+		limits = trySubagentRuntimeLimits(tab.Ctrl)
 	}
 	a.mu.RUnlock()
 	cfg, err := config.LoadForRoot(root)
@@ -358,8 +363,10 @@ func (a *App) TrySubagentProfile(input SubagentProfileInput, task string) (strin
 	}
 
 	// Let the shared runner validate and narrow the profile whitelist. Filtering
-	// it here would silently discard misspelled entries before preflight.
-	reg := trySubagentWorkspaceToolRegistry(cfg, root)
+	// it here would silently discard misspelled entries before preflight. The
+	// registry still honors application-wide tool selection, module availability
+	// and any instance tool ceiling so this direct host entry cannot widen them.
+	reg := trySubagentWorkspaceToolRegistryWith(cfg, root, desktopConfigModules(cfg), limits)
 
 	// The headless gate enforces the user's configured permission rules. A
 	// subagent has no UI to answer an Ask decision, so deny and ask both block.
@@ -423,7 +430,29 @@ func trySubagentToolRegistry(cfg *config.Config, root string, allowedTools []str
 	return agent.ReadOnlySubagentToolRegistry(trySubagentWorkspaceToolRegistry(cfg, root), allowedTools)
 }
 
+// trySubagentRuntimeLimits reads the active controller's application-wide tool
+// limits without consulting its per-session preset: a try run is an isolated
+// settings preview, but the application ceiling and built-in tool selection
+// still apply to every entry point on this instance.
+func trySubagentRuntimeLimits(ctrl control.SessionAPI) control.RuntimeLimits {
+	provider, ok := ctrl.(interface{ RuntimeLimits() control.RuntimeLimits })
+	if !ok {
+		return control.RuntimeLimits{}
+	}
+	return provider.RuntimeLimits()
+}
+
 func trySubagentWorkspaceToolRegistry(cfg *config.Config, root string) *tool.Registry {
+	return trySubagentWorkspaceToolRegistryWith(cfg, root, modules.LegacySelection(), control.RuntimeLimits{})
+}
+
+func trySubagentWorkspaceToolRegistryWith(cfg *config.Config, root string, selection modules.Selection, limits control.RuntimeLimits) *tool.Registry {
+	enabled := cfg.Tools.Enabled
+	explicitEmpty := false
+	if limits.HasBuiltinTools {
+		enabled = append([]string(nil), limits.BuiltinTools...)
+		explicitEmpty = len(enabled) == 0
+	}
 	writeRoots := cfg.WriteRootsForRoot(root)
 	secretPolicy := desktopSecretPolicy(cfg)
 	forbidReadRoots := boot.RuntimeForbidReadRootsWithPolicy(cfg, root, secretPolicy)
@@ -445,9 +474,16 @@ func trySubagentWorkspaceToolRegistry(cfg *config.Config, root string) *tool.Reg
 		Secrets:         secretPolicy,
 		SessionGuard:    builtin.NewSessionDataGuard(config.MemoryUserDir(), cfg.AllowWriteRoots()),
 		ManagedConfig:   builtin.NewManagedConfigPaths(config.DeepzoraManagedConfigPaths()),
+		ExplicitEmpty:   explicitEmpty,
 	}
 	parentReg := tool.NewRegistry()
-	for _, tl := range ws.Tools() {
+	if limits.HasToolCeiling {
+		parentReg.RestrictAdmission(agentpreset.ToolCeilingAdmission(limits.ToolCeiling, plugin.ToolPrefix))
+	}
+	for _, tl := range ws.Tools(enabled...) {
+		if !selection.CodingEnabled() && (tl.Name() == "code_index" || tl.Name() == "delete_symbol") {
+			continue
+		}
 		parentReg.Add(tl)
 	}
 	return parentReg
