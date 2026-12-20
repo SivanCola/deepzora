@@ -6,10 +6,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/testutil"
 )
 
 func TestBootHonorsPluginAuthorizationForRuntimePackages(t *testing.T) {
@@ -129,4 +131,54 @@ func TestBootSkipsCapabilitiesFromUnauthorizedPlugin(t *testing.T) {
 	if !foundSkill {
 		t.Fatal("approved plugin skill was not loaded")
 	}
+}
+
+// TestBootRebuildRevokesUnauthorizedRuntimePackage pins the hot-reload
+// boundary: once a running package's recorded authorization no longer covers
+// its permission tier, the next real Rebuild must not adopt or restart its
+// sidecar, and closing the outgoing controller must retire the old process.
+func TestBootRebuildRevokesUnauthorizedRuntimePackage(t *testing.T) {
+	isolateConfigHome(t)
+	dir := robustTempDir(t)
+	t.Chdir(dir)
+	writeRuntimeFixture(t, dir)
+	home := config.DeepzoraHomeDir()
+	const name = "authz-rebuild-runtime"
+	installBootFakePlugin(t, home, name, map[string]any{
+		"intercepts": []string{"input.receive"},
+	})
+	setTier := func(tier string) {
+		t.Helper()
+		st, err := pluginpkg.LoadState(home)
+		if err != nil || len(st.Plugins) != 1 || st.Plugins[0].Name != name {
+			t.Fatalf("plugin state = %+v, %v", st.Plugins, err)
+		}
+		st.Plugins[0].AuthorizedTier = tier
+		if err := pluginpkg.SaveState(home, st); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setTier("full_trust")
+	oldRes, err := BuildRuntime(context.Background(), withTestSession(t, Options{}))
+	if err != nil {
+		t.Fatalf("BuildRuntime: %v", err)
+	}
+	if oldRes.Extensions == nil || oldRes.Extensions.Client(name) == nil {
+		oldRes.Controller.Close()
+		t.Fatal("approved full_trust runtime sidecar did not start")
+	}
+	oldClient := oldRes.Extensions.Client(name)
+
+	setTier("basic")
+	newRes, err := Rebuild(context.Background(), oldRes.Controller, Options{})
+	if err != nil {
+		oldRes.Controller.Close()
+		t.Fatalf("Rebuild after authorization downgrade: %v", err)
+	}
+	t.Cleanup(newRes.Controller.Close)
+	if newRes.Extensions != nil && newRes.Extensions.Client(name) != nil {
+		t.Fatal("rebuild adopted/started a sidecar whose authorization no longer covers its tier")
+	}
+	oldRes.Controller.Close()
+	testutil.WaitFor(t, "revoked sidecar exit", 10*time.Second, oldClient.Exited)
 }
