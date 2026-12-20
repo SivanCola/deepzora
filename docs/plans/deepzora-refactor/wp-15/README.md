@@ -30,6 +30,7 @@
 - 复现：`python3 scripts/verify-wp14-workbench-service.py --binary <deepzora> --browser <chromium|chrome|msedge|webkit> --evidence <目录>`；`python3 scripts/verify-wp15-no-node-runtime.py --binary <deepzora>`。
 
 - 2026-12-21 共享工作台新增 `ExtensionActions` 扩展动作入口（Plugins 页列出并执行 `/<plugin>:<action>`）并重建 WASM（`wasmSha256 cb74017bb957767f645c955078c3f52157ff8e096b7498c70d2a14e1c7ce7b51`，19,402,539 字节）；新本地 CLI（`binarySha256 74fb14f46c59d68e8ed8b6345df9040ae4e9c5a7526035a0ad3653ab5fcdce9d`）在 Chromium、Chrome 159、Edge 159、WebKit 26.4 四个引擎的空 PATH（无 node/electron、无 NODE_OPTIONS）环境中均 5/5 通过，`result.json`/`service.log` 已刷新；同一二进制在四引擎真实服务流程各 58/58 通过（`wp-14/evidence/workbench-organizer/` 另有真实 Go 服务 + docs-organizer 的 Chromium 13/13 验证）。`releasePackageVerified` 仍为 false，签名正式发布包待验收。
+- 2026-12-21 共享 WASM 工作台补齐插件中心界面流程并同步证据：Plugins 页支持可折叠 Install plugin（`PlanPluginInstall` 预览 → 带 planId `InstallPlugin` → 刷新 Plugins/Modules/ExtensionActions）、插件启停后刷新 `ExtensionActions(tabId)`、两步确认 `RemovePlugin` 与 Official plugin center（`DiscoverOfficialPlugins` → 空版本约束 `PlanOfficialPlugin` → `InstallOfficialPlugin`）。真实 Go 服务四引擎验证：organizer 安装/启停/组织面板/Apply/Cancel/卸载各 **16/16**（`wp-14/evidence/workbench-organizer*/`），资源型签名官方仓库发现/预览/安装/卸载各 **9/9**（`wp-14/evidence/workbench-official-plugin*/`）；核心服务流程各 **58/58**。最新本地 CLI（`binarySha256 645950f5cd97549a23066b4f13d463a667ebad68d8fda849fa414271ba5a76d0`）在四引擎空 PATH 环境中均 5/5（wasm `cb74017b…`，`wp-15/evidence/no-node-runtime*/result.json`），同一二进制 WP-09 进程门禁 11/11；`releasePackageVerified` 仍为 false，正式签名发布包待验收。
 
 ## 尚未完成
 
