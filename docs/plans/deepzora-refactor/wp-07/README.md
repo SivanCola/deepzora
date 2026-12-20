@@ -31,6 +31,7 @@
   - Provider 请求使用隔离 home 中 `.env` 的密钥（`Bearer host-example-key`）；暴露工具仅 `read_file`、`write_file`；系统提示包含所选 `docs-assistant` 预设正文。
 - 精简程序依赖：`go list -deps ./cmd/deepzora-engine` 保存于 `evidence/acp-host/engine-deps.txt`，不含 `desktop`、`internal/cli` 或 `frontend`。
 - 证据：`evidence/acp-host/evidence.json`、`engine-deps.txt`、四个场景的 stderr 日志。
+- 2026-12-21 在 `ce94f7878` 重新构建 `/tmp/wp07/deepzora-engine`（SHA-256 `daa2a8bd…`）并重跑非 Go 宿主验收：39/39 检查通过，旧编辑器兼容、受限会话重开、限制不可放宽、取消/拒绝/重复请求结果保持一致；证据 `evidence/acp-host/evidence.json` 已刷新。
 
 ## 未完成 / 限制
 
