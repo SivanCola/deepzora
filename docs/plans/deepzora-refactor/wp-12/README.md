@@ -34,7 +34,7 @@
 - 新增 `scripts/refactor-baseline-electron-migration.mjs`：先用真实 Electron 壳在旧 home 创建项目会话并完成 2 轮本地 SSE 对话，随后向旧 home 写入合成的模块状态文件（有效空团队 `team/roster.json`、`team/secrets.enc` 0600、`bot-channels/connections.json` 0600、`heartbeat-tasks.json` 0644、`browser/profile/Default/Cookies`、旧插件目录、`.env` 0600），记录源文件哈希与权限。
 - 现场构建并执行 `deepzora-migrate -action run` 复制到新 home（3 个阶段输出，`stage=completed`）；校验 `manifest.json`、`.env` 0600 与所有模块文件逐字节/权限保留、旧 home 源文件未被修改。
 - 用同一 Electron 壳以 `DEEPZORA_HOME=newHome` 启动（缓存与 Electron user-data 使用新临时目录），验证迁移后的会话标签自动恢复、旧两轮历史在真实渲染器中可见、可继续发送新回合并收到回复；总计 3 次模型请求，无 pageerror，壳关闭后 Go 服务子进程退出。
-- 同一脚本支持 `--packaged-app`，旧 home 与新 home 两端均使用候选 `Deepzora.app` 重跑完整迁移流程：11/11 断言通过，前后 `shell.packaged=true`，证据 `evidence/electron-migration/packaged-app/`。
+- 同一脚本支持 `--packaged-app`，旧 home 与新 home 两端均使用候选 `Deepzora.app` 重跑完整迁移流程：11/11 断言通过，前后 `shell.packaged=true`，证据 `evidence/electron-migration/packaged-app/`（2026-12-20 在重建候选 `70177a3dc` 上重跑仍 11/11）。
 - 证据：`evidence/electron-migration/`（`result.json`、`migration-stdout.json`、`manifest.json`、`model-requests.json`、`old-session.png`、`migrated-history.png`、`migrated-new-turn.png`、`browser-errors.json`、`console.txt` 与 `packaged-app/`）。
 - **限定说明**：旧 home 由当前版本 Electron 壳生成并叠加合成模块状态文件，不是真实 0.0.16/发布版数据目录；未接入桌面启动时自动检测/无感升级编排，未验证真实断电、真实 Chromium 分区数据、加密团队密钥跨平台解密或 Linux/Windows，仍仅 macOS arm64。
 
