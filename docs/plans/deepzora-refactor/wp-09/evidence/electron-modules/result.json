@@ -1,0 +1,36 @@
+{
+  "scenario": "WP-09-electron-modules-direct-install",
+  "surface": "desktop-electron (real Electron shell + Go desktop service + signed official module offline repo)",
+  "duration_s": 9.22,
+  "planId": "aa17befcd31898b49535efacae7b4a74341d70a46826f0b2ebe77db6b380f340",
+  "checks": {
+    "electron_shell_window": true,
+    "no_renderer_node_globals": true,
+    "modules_page_lists_missing_browser": true,
+    "preview_disabled_without_source": true,
+    "module_preview_shows_plan_without_install": true,
+    "module_row_reports_installed_enabled": true,
+    "plugin_state_records_server_authorization": true,
+    "modules_command_reports_installed": true,
+    "plugins_command_lists_browser": true,
+    "install_reports_success": true,
+    "module_summary_counts_installed": true,
+    "no_page_errors": true,
+    "desktop_service_child_exits_with_shell": true
+  },
+  "passed": true,
+  "artifacts": [
+    "official/browser"
+  ],
+  "shell": {
+    "url": "deepzora://app/index.html",
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "commands": 567,
+    "protocolVersion": 11,
+    "hasNodeGlobals": false,
+    "packaged": false,
+    "serviceVersion": "v0.1.0",
+    "publicKey": "<ephemeral test key>",
+    "childProcesses": 4
+  }
+}

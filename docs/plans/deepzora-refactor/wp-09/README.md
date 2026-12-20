@@ -54,11 +54,12 @@
 - `desktop/frontend/src/components/CapabilitiesPanel.tsx` 的 Modules 页在存在未安装可选模块时显示“官方模块仓库”输入框；每个未安装模块行提供“预览计划”（调用既有 `app.PlanOfficialPlugin(source, "official/<id>", "", false, false)`），预览后展示 planId 与警告，并要求用户点击“安装计划”确认后调用既有 `app.InstallOfficialPlugin(...)`，安装完成刷新模块与插件列表并显示“官方插件已安装”。未新增或改动桌面契约命令。
 - 新增/更新前端测试 `module-settings-page.test.tsx`：校验无仓库源时预览禁用；输入源后预览传入 `official/browser` 并展示 planId/依赖警告；确认安装调用同一 planId，模块行变为已安装/已启用且来源为 `plugincenter:official/browser`，摘要更新为 2 of 3 enabled。
 - 验证：`node_modules/.bin/tsx src/__tests__/module-settings-page.test.tsx`、`official-plugin-center.test.tsx`、`plugin-settings-actions.test.tsx` 与 `tsc --noEmit -p tsconfig.test.json` 均通过（工作目录 `desktop/frontend`）。证据：[evidence/desktop-modules-page-install.md](evidence/desktop-modules-page-install.md)。
+- 真实 Electron GUI 端到端：新增 `scripts/verify-wp09-electron-modules.mjs`。现场重建 renderer 与桌面服务（`-X main.version=v0.1.0`），用 `cmd/build-official-modules` 生成临时签名官方模块仓库（公钥经 `DEEPZORA_PLUGIN_PUBLIC_KEYS` 注入），在真实 Electron 壳进入 Settings → Plugins → Modules：确认 browser 为 Not installed、无仓库源时 Preview plan 禁用；填入离线仓库源并 Preview 得到 planId 且尚未写盘；点击 Install plan 后 UI 显示 Official plugin installed，browser 行刷新为 Installed/Enabled/Source plugincenter:official/browser，模块摘要变为 2 of 2 installed modules enabled；`plugin-packages.json` 记录来源与 `authorizedTier=basic`；桌面 `Modules` 命令报告 installed/enabled/source，`Plugins` 命令列出 browser；无 pageerror，壳关闭后服务子进程退出。**13/13 断言通过**（10.0s）。证据：[evidence/electron-modules/](evidence/electron-modules/)。
 
 ## 未完成 / 限制
 
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。
 - 官方模块制品目前只包含声明资源与 v2 清单；v2 的可选 `runtime` 独立程序字段由插件中心支持，但模块包尚未内置运行时程序。
 - 未配置正式生产签名公钥与公网发布索引；本轮使用每次生成的临时测试密钥签名，索引生成与 loopback HTTP 发现/安装已本地验证。
-- 仅在 macOS arm64 验证；Linux/Windows 未运行验证。桌面模块页直接安装动作已通过既有官方插件中心桌面绑定落地（预览 planId + 确认安装，见上）；桌面启动前自动检测与按 usage 安装官方模块由 WP-12 `StartupUpgrade` 接线完成（迁移后按 usage 自动安装官方模块及依赖的库/CLI 路径已通过临时签名仓库端到端验证）。
+- 仅在 macOS arm64 验证；Linux/Windows 未运行验证。桌面模块页直接安装动作已通过既有官方插件中心桌面绑定落地（预览 planId + 确认安装），并由真实 Electron GUI + 临时签名离线模块仓库端到端验证（13/13，见上；仍非正式签名/公证包与线上公钥/索引）；桌面启动前自动检测与按 usage 安装官方模块由 WP-12 `StartupUpgrade` 接线完成（迁移后按 usage 自动安装官方模块及依赖的库/CLI 路径已通过临时签名仓库端到端验证）。
 - 旧用户升级依据本地非空使用内容保持模块可用，不移动旧数据文件；后续安装对应官方模块后由 plugincenter 接管安装状态。旧版真实数据目录的格式/内容兼容仍需按 WP-12 的旧版数据演练复核。
