@@ -6,7 +6,7 @@
 - 变更：
   - `desktop/service.go` / `desktop/app.go` / `desktop/web_enabled.go`：实例级 `OpenExternalURL`；`RunWeb` 注入 `openWebBrowser`；缺失打开器失败关闭。
   - `desktop/mcp_oauth.go`：凭据无关 http(s) URL 校验；本地 Web 模式用实例打开器，桌面仍走 nativeHost；`AuthenticateMCPServer` 授权完成后重连捕获的起始 tab/ctrl/root。
-  - `desktop/mcp_configuration.go`：`reconnectMCPServerForRuntime` 供公开重连与 OAuth 完成路径共用。
+  - `desktop/mcp_configuration.go`：`reconnectMCPServerForRuntime` 供公开重连与 OAuth 完成路径共用；`ReconnectMCPServer` 保留显式 `bumpExtensionGeneration()` 以维持源码扫描回归测试与运行时发布栅栏。
   - `internal/mcpdiag/auth.go`：识别 `MCP OAuth authorization is required…` 为 `AuthRequired`；新增测试。
   - `desktop/mcp_oauth_test.go`：Web OAuth 全流程（发现/注册/PKCE/token/回环/私有状态/重连）、打开器失败快速失败、标签切换仍重连起始工作区、URL 校验与路由、缺失浏览器启动器错误。
   - `scripts/verify-wp14-workbench-service.py`：新增 `wp14oauth` OAuth MCP 夹具与临时 PATH 假浏览器启动器，真实服务 UI 点击 Sign in 完成回环，校验命令/列呈现/持久化/不写 token 到 config。

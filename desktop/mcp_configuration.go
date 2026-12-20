@@ -289,7 +289,9 @@ func (a *App) ReconnectMCPServer(name string) error {
 	defer a.lockMCPMutation("reconnect")()
 
 	tab, ctrl, root := a.activeMCPRuntime()
-	return a.reconnectMCPServerForRuntime(tab, ctrl, root, name)
+	err := a.reconnectMCPServerForRuntime(tab, ctrl, root, name)
+	a.bumpExtensionGeneration()
+	return err
 }
 
 // reconnectMCPServerForRuntime reconnects a server for an already-captured

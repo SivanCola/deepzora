@@ -10,6 +10,6 @@
   - `desktop/bot_models.go` `TestBotModel` 与 `desktop/bot_team.go` `OpenBotMemberHistory` 同样校验 Bots 模块。
 - 测试：
   - 新增 `desktop/optional_module_gates_test.go` `TestDesktopBotsModuleGatesChannelAPIs`：默认/仅安装 Team（未装 Bots）/配置 `[modules] bots=false` 时所有入口返回 `ErrDesktopModuleDisabled` 且不写 `bot-channels/connections.json`；安装 Team+Bots 后 `SaveBotConnection`/`ListBotChannels`/`DeleteBotConnection` 正常。
-  - 更新机器人测试夹具：`desktop/test_module_helper_test.go` 新增 `enableDesktopBotsModuleForTest`（同时安装 Team+Bots）；`desktop/manual_session_creation_test.go` 与 `desktop/bot_channels_test.go` 使用该夹具；`desktop/bot_lifecycle_test.go` 的 `enableDesktopTestModules` 改为复用统一 helper。
+  - 更新机器人测试夹具：`desktop/test_module_helper_test.go` 新增 `enableDesktopBotsModuleForTest`（同时安装 Team+Bots）；`desktop/manual_session_creation_test.go` 与 `desktop/bot_channels_test.go` 使用该夹具；`desktop/bot_lifecycle_test.go` 的 `enableDesktopTestModules` 改为复用统一 helper。夹具改用 `pluginpkg.Upsert` 在插件状态锁内写入，避免并行/后台 `LoadInstalled` 状态校正覆盖新安装的 Bots 记录（全量顺序下曾随机丢失）。
   - 验证：`go test ./desktop -run 'TestDesktopBotsModuleGatesChannelAPIs|TestDesktopModuleSelection|TestBot|TestStartModuleBackground|TestManual' -count=1 -timeout=240s` 通过（36.080s）；更早一轮包含 `TestTeam|TestSubagentsTrySecret` 的聚焦运行通过（52.977s）。
 - 限定：Windows/Linux 未运行；真实渠道进程启动/关闭并发隔离（WP-04）未在本轮重复执行。

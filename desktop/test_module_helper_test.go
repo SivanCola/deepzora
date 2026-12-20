@@ -17,10 +17,6 @@ func enableDesktopModuleForTest(t *testing.T, id modules.ID) {
 	if err := os.MkdirAll(home, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	state, err := pluginpkg.LoadState(home)
-	if err != nil {
-		t.Fatal(err)
-	}
 	entry := pluginpkg.InstalledPlugin{
 		Name:    string(id),
 		Source:  "plugincenter:" + modules.OfficialArtifactID(id),
@@ -28,18 +24,9 @@ func enableDesktopModuleForTest(t *testing.T, id modules.ID) {
 		Version: "0.1.0",
 		Enabled: true,
 	}
-	replaced := false
-	for i := range state.Plugins {
-		if state.Plugins[i].Name == entry.Name {
-			state.Plugins[i] = entry
-			replaced = true
-			break
-		}
-	}
-	if !replaced {
-		state.Plugins = append(state.Plugins, entry)
-	}
-	if err := pluginpkg.SaveState(home, state); err != nil {
+	// Upsert holds pluginpkg's state lock so a concurrent LoadInstalled
+	// reconciliation cannot overwrite the recorded module with stale state.
+	if err := pluginpkg.Upsert(home, entry); err != nil {
 		t.Fatal(err)
 	}
 }
