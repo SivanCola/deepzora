@@ -142,6 +142,53 @@ func TestTrySubagentToolRegistryHonorsRunTimeLimits(t *testing.T) {
 	}
 }
 
+func TestAvailableSubagentToolsHonorsConfigModuleAndCeiling(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	root := tryPolicyWorkspace(t)
+	userCfg := config.LoadForEdit(config.UserConfigPath())
+	coding := false
+	userCfg.Modules.Coding = &coding
+	if err := userCfg.SaveTo(config.UserConfigPath()); err != nil {
+		t.Fatal(err)
+	}
+	a := NewApp()
+	a.tabs = map[string]*WorkspaceTab{"test": {ID: "test", Scope: "project", WorkspaceRoot: root, Ready: true}}
+	a.activeTabID = "test"
+	names := map[string]bool{}
+	for _, view := range a.AvailableSubagentTools() {
+		names[view.Name] = true
+	}
+	if !names["read_file"] {
+		t.Fatalf("AvailableSubagentTools missing read_file: %v", names)
+	}
+	for _, excluded := range []string{"bash", "ls", "web_fetch", "write_file", "code_index", "delete_symbol"} {
+		if names[excluded] {
+			t.Fatalf("AvailableSubagentTools exposed excluded tool %q: %v", excluded, names)
+		}
+	}
+
+	ceiling := NewApp()
+	ceiling.tabs = map[string]*WorkspaceTab{"test": {
+		ID: "test", Scope: "project", WorkspaceRoot: root, Ready: true,
+		Ctrl: tryLimitsController{limits: control.RuntimeLimits{HasToolCeiling: true, ToolCeiling: []string{"read_file"}}},
+	}}
+	ceiling.activeTabID = "test"
+	list := ceiling.AvailableSubagentTools()
+	if len(list) != 1 || list[0].Name != "read_file" {
+		t.Fatalf("ceiling AvailableSubagentTools = %+v, want only read_file", list)
+	}
+
+	empty := NewApp()
+	empty.tabs = map[string]*WorkspaceTab{"test": {
+		ID: "test", Scope: "project", WorkspaceRoot: root, Ready: true,
+		Ctrl: tryLimitsController{limits: control.RuntimeLimits{HasBuiltinTools: true}},
+	}}
+	empty.activeTabID = "test"
+	if list := empty.AvailableSubagentTools(); len(list) != 0 {
+		t.Fatalf("explicit empty built-in selection AvailableSubagentTools = %+v, want empty", list)
+	}
+}
+
 func TestTrySubagentProfileHonorsConfiguredToolsAndCodingModule(t *testing.T) {
 	isolateDesktopUserDirs(t)
 	root := tryPolicyWorkspace(t)

@@ -5,10 +5,13 @@ import (
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
 	"github.com/SivanCola/deepzora/internal/boot"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/modules"
+	"github.com/SivanCola/deepzora/internal/plugin"
 	"github.com/SivanCola/deepzora/internal/skill"
 	"github.com/SivanCola/deepzora/internal/tool"
 )
@@ -368,10 +371,55 @@ func (a *App) AvailableSubagentTools() []ToolView {
 	for _, name := range agent.AlwaysHiddenSubagentTools() {
 		hidden[name] = true
 	}
+	a.mu.RLock()
+	tab := a.activeTabLocked()
+	var ctrl control.SessionAPI
+	root := ""
+	if tab != nil {
+		root = tab.WorkspaceRoot
+		ctrl = tab.Ctrl
+	}
+	a.mu.RUnlock()
+
+	cfg := config.Default()
+	selection := modules.LegacySelection()
+	if tab != nil {
+		loaded, err := config.LoadForRoot(root)
+		if err != nil {
+			return []ToolView{}
+		}
+		cfg = loaded
+		selection = desktopConfigModules(cfg)
+	}
+	limits := trySubagentRuntimeLimits(ctrl)
+	enabled := cfg.Tools.Enabled
+	explicitEmpty := false
+	if limits.HasBuiltinTools {
+		enabled = limits.BuiltinTools
+		explicitEmpty = len(enabled) == 0
+	}
+	allowed := make(map[string]bool, len(enabled))
+	for _, name := range enabled {
+		allowed[name] = true
+	}
+	var admission func(string) bool
+	if limits.HasToolCeiling {
+		admission = agentpreset.ToolCeilingAdmission(limits.ToolCeiling, plugin.ToolPrefix)
+	}
+
 	entries := tool.BuiltinContractEntries()
 	out := make([]ToolView, 0, len(entries))
 	for _, e := range entries {
-		if hidden[e.Name] {
+		if hidden[e.Name] || explicitEmpty {
+			continue
+		}
+		if len(allowed) > 0 && !allowed[e.Name] {
+			continue
+		}
+		if !selection.CodingEnabled() && (e.Name == "code_index" || e.Name == "delete_symbol") {
+			continue
+		}
+		if admission != nil && !admission(e.Name) {
 			continue
 		}
 		out = append(out, ToolView{Name: e.Name, Description: e.Description, ReadOnlyHint: e.ReadOnly})

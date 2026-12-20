@@ -251,6 +251,11 @@
 - 新增 `desktop/mcp_admission_gate_test.go` 三项回归，断言无显式启动记录、配置字节不变、无项目启动授权文件与仅一次锁结束代次递增。
 - 验证：定向 10 项 MCP 相关桌面测试全部通过；记录见 `evidence/mcp-entry-admission.md`。
 
+## 子代理候选工具列表遵循配置与实例上限（2026-12-21）
+
+- `AvailableSubagentTools` 不再直接返回全部内置工具：按活动标签配置 `[tools].enabled`、coding 模块开关、实例 `BuiltinTools`（含显式空集）与 `ToolCeilingAdmission` 过滤候选，保留 always-hidden 排除与排序。
+- 新增 `TestAvailableSubagentToolsHonorsConfigModuleAndCeiling`；`go test ./desktop -run 'TestAvailableSubagentTools|TestTrySubagent' -count=1` 通过。记录见 `evidence/available-subagent-tools-policy.md`。
+
 ## 插件授权等级加载门禁（2026-12-20）
 
 - `pluginpkg.InstalledPackage.AuthorizationSatisfied()` 统一判断已安装包能否在记录授权下加载：legacy 未记录 `authorizedTier` 保持兼容可加载；已记录授权但不覆盖当前清单最高等级（例如原地升级清单提高等级）时失败关闭，必须重新安装批准。
