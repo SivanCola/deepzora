@@ -1,0 +1,48 @@
+{
+  "scenario": "WP-13-performance-baseline-pilot",
+  "commit": "55593a333",
+  "app": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/MacOS/Deepzora",
+  "platform": "darwin arm64",
+  "acceptanceReady": false,
+  "runs": 1,
+  "idleSeconds": 2,
+  "samples": [
+    {
+      "index": 0,
+      "startupMs": 6414,
+      "idleSeconds": 2,
+      "createdSession": true,
+      "rssMb": 628,
+      "processCount": 5,
+      "shellPid": 69474,
+      "children": [
+        {
+          "pid": 69496,
+          "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Frameworks/Deepzora"
+        },
+        {
+          "pid": 69497,
+          "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Frameworks/Deepzora"
+        },
+        {
+          "pid": 69498,
+          "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Resources/service/deepzora-desktop"
+        },
+        {
+          "pid": 69499,
+          "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Frameworks/Deepzora"
+        }
+      ],
+      "childrenExited": true
+    }
+  ],
+  "medians": {
+    "startupMs": 6414,
+    "rssMb": 628
+  },
+  "notes": [
+    "This harness measures packaged Electron startup to composer visibility and process-tree RSS.",
+    "A pilot run with fewer than 10 runs or under 300 s idle is tooling verification only, not WP-13 acceptance.",
+    "A native Rune candidate measurement still requires the completed WP-11/13 native client."
+  ]
+}
