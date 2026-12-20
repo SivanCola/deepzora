@@ -1,5 +1,5 @@
 {
-  "commit": "cdca21ab3b6d3b452650b921e3dc536ffece820b",
+  "commit": "3794b2ab56b76531b9a8269edc397d273cc16aeb",
   "platform": {
     "system": "Darwin",
     "release": "27.2.0",
@@ -8,8 +8,8 @@
   "go_version": "go version go1.26.5 darwin/arm64",
   "module": "github.com/SivanCola/deepzora",
   "module_version": "v0.0.0",
-  "module_zip_sha256": "a0866609c264c6f9acfb9a0652dbac87b5bff1795f634363604120e6fc1daf8d",
-  "module_zip_bytes": 57551749,
+  "module_zip_sha256": "4c7c835acbac4018e9937c41d68ff912b6785c8056dd81b410f3059241aa6717",
+  "module_zip_bytes": 57555783,
   "example_go_mod_sha256": "04c3ff1b188aca99c3ee11237110eba30704a79ffc55c13a3d8a8f5f66b676dd",
   "env": {
     "GOWORK": "off",
