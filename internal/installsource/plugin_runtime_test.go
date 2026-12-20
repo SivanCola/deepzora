@@ -68,6 +68,9 @@ func TestPluginRuntimePlanCarriesFullTrust(t *testing.T) {
 	if act.PermissionTier != "full_trust" {
 		t.Fatalf("PermissionTier = %q, want full_trust", act.PermissionTier)
 	}
+	if !strings.Contains(strings.Join(act.RiskReasons, "\n"), "permission tier: full_trust") {
+		t.Fatalf("RiskReasons missing permission tier: %v", act.RiskReasons)
+	}
 	rt := act.Runtime
 	if rt == nil {
 		t.Fatal("action.Runtime is nil, want the runtime plan info")
@@ -138,6 +141,9 @@ func TestPluginLegacyPlanOmitsRuntimeFields(t *testing.T) {
 	}
 	if act.PermissionTier != "basic" {
 		t.Fatalf("PermissionTier = %q, want basic for a skills-only package", act.PermissionTier)
+	}
+	if !strings.Contains(strings.Join(act.RiskReasons, "\n"), "permission tier: basic") {
+		t.Fatalf("RiskReasons missing permission tier: %v", act.RiskReasons)
 	}
 	raw, err := json.Marshal(act)
 	if err != nil {
