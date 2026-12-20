@@ -166,6 +166,12 @@ type Options struct {
 	// (for example ACP session/new). They are connected eagerly for this
 	// controller but are not persisted to deepzora.toml.
 	ExtraPlugins []plugin.Spec
+	// DisableFullTrustPlugins keeps an embedded application from starting
+	// plugin- or configuration-declared full-trust processes: installed v2
+	// extension runtimes, command hooks, and local stdio MCP servers. Skills,
+	// commands, prompts, themes, remote HTTP/SSE MCP servers, and explicit
+	// host-supplied ExtraPlugins/Options.MCPServers remain available.
+	DisableFullTrustPlugins bool
 	// ExtraTools are in-process tools supplied by the embedding host. They are
 	// registered under the instance's tool admission (application ToolCeiling
 	// and preset) and reached through use_capability as tool:<name>, leaving
@@ -308,6 +314,14 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if opts.Paths != nil {
 		_ = config.MergeInstalledPluginPackagesAt(cfg, opts.homeDir(), root)
 	}
+	if opts.DisableFullTrustPlugins {
+		filtered := filterLocalProcessPluginEntries(cfg.Plugins)
+		if len(filtered) != len(cfg.Plugins) {
+			copied := *cfg
+			copied.Plugins = filtered
+			cfg = &copied
+		}
+	}
 	moduleSelection := modules.LegacySelection()
 	if opts.Modules != nil {
 		moduleSelection = *opts.Modules
@@ -439,14 +453,18 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			slog.Warn("boot: extension UI hub: "+msg, "root", root)
 		},
 	})
-	extensionMgr, err := preflightExtensionRuntimes(ctx, opts.homeDir(), extensionBoot{
-		session:       protocol.SessionContext{SessionID: sessionID, WorkspaceRoot: root, Generation: generation},
-		ui:            extUIHub,
-		onWarning:     extWarn,
-		startPackages: opts.startExtensionPackages,
-	}, opts.Extensions, planForPreflight(opts, generation))
-	if err != nil {
-		return nil, fmt.Errorf("boot: %w", err)
+	var extensionMgr *sidecar.Manager
+	if !opts.DisableFullTrustPlugins {
+		var preflightErr error
+		extensionMgr, preflightErr = preflightExtensionRuntimes(ctx, opts.homeDir(), extensionBoot{
+			session:       protocol.SessionContext{SessionID: sessionID, WorkspaceRoot: root, Generation: generation},
+			ui:            extUIHub,
+			onWarning:     extWarn,
+			startPackages: opts.startExtensionPackages,
+		}, opts.Extensions, planForPreflight(opts, generation))
+		if preflightErr != nil {
+			return nil, fmt.Errorf("boot: %w", preflightErr)
+		}
 	}
 	// Until the RuntimeSet takes ownership at snapshot assembly, every error
 	// path between here and there must retire the preflighted sidecars — no
@@ -1028,12 +1046,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	emitUnmatchableRuleNotice(sink, cfg.Permissions.Allow, cfg.Permissions.Ask, cfg.Permissions.Deny)
 	headlessGate := control.NewSharedHeadlessGate(policy, opts.HeadlessApprovalMode)
 
-	var resolvedHooks []hook.ResolvedHook
-	if opts.ReuseAssembly != nil && shouldReuseDiscovery(opts.PreviousPlan) {
-		resolvedHooks = opts.ReuseAssembly.Hooks
-	} else {
-		resolvedHooks = hook.Load(hook.LoadOptions{ProjectRoot: root, DeepzoraHomeDir: opts.homeDir(), FailClosedGlobalHome: opts.Paths != nil, WritableRoots: cfg.ProgramWritableRoots(root)})
-	}
+	resolvedHooks := loadBootHooks(opts, cfg, root)
 	hookRunner := newBootHookRunner(resolvedHooks, root, shell, sink, opts.homeDir(), opts.Paths != nil, cfg.ProgramWritableRoots(root), secretPolicy)
 	// The `task` tool spawns sub-agents that reuse the parent's provider and
 	// tool registry. Wired here after the built-ins / plugins are loaded so
@@ -1347,6 +1360,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			ConnectMCP: func(e config.PluginEntry) (installsource.MCPConnectResult, error) {
 				if name := strings.TrimSpace(e.Name); !admitMCPServer(name) {
 					return installsource.MCPConnectResult{}, fmt.Errorf("MCP server %q is not admitted by this instance's tool ceiling or agent preset", name)
+				}
+				if opts.DisableFullTrustPlugins && pluginEntryRequiresLocalProcess(e) {
+					return installsource.MCPConnectResult{}, fmt.Errorf("MCP server %q requires a local process and full-trust plugins are disabled for this application", e.Name)
 				}
 				spec := pluginSpecFromEntryWithOptions(e, root, pluginSpecOptions)
 				if opts.Stderr != nil {
@@ -1739,6 +1755,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		PluginCtx:             ctx,
 		MCPDefaultCallTimeout: pluginSpecOptions.DefaultCallTimeout,
 		MCPConfigureSpec: func(spec *plugin.Spec) {
+			if opts.DisableFullTrustPlugins && pluginSpecRequiresLocalProcess(*spec) {
+				spec.Command = ""
+			}
 			configureControllerMCPSpec(spec, root, pluginSpecOptions)
 		},
 		CapabilityRuntime:      capRuntime,
@@ -2523,6 +2542,46 @@ func pluginSpecFromEntryWithOptions(e config.PluginEntry, workspaceRoot string, 
 	}
 	applyMCPIsolation(&spec, workspaceRoot, opts)
 	return spec
+}
+
+func loadBootHooks(opts Options, cfg *config.Config, root string) []hook.ResolvedHook {
+	if opts.DisableFullTrustPlugins {
+		return nil
+	}
+	if opts.ReuseAssembly != nil && shouldReuseDiscovery(opts.PreviousPlan) {
+		return opts.ReuseAssembly.Hooks
+	}
+	return hook.Load(hook.LoadOptions{ProjectRoot: root, DeepzoraHomeDir: opts.homeDir(), FailClosedGlobalHome: opts.Paths != nil, WritableRoots: cfg.ProgramWritableRoots(root)})
+}
+
+// pluginTransportIsLocal reports whether a plugin transport launches a local
+// process. Empty type defaults to stdio in the plugin runtime.
+func pluginTransportIsLocal(transport string) bool {
+	switch strings.ToLower(strings.TrimSpace(transport)) {
+	case "http", "streamable-http", "streamable_http", "sse":
+		return false
+	default:
+		return true
+	}
+}
+
+func pluginEntryRequiresLocalProcess(entry config.PluginEntry) bool {
+	return pluginTransportIsLocal(entry.Type)
+}
+
+func pluginSpecRequiresLocalProcess(spec plugin.Spec) bool {
+	return pluginTransportIsLocal(spec.Type)
+}
+
+func filterLocalProcessPluginEntries(entries []config.PluginEntry) []config.PluginEntry {
+	filtered := make([]config.PluginEntry, 0, len(entries))
+	for _, entry := range entries {
+		if pluginEntryRequiresLocalProcess(entry) {
+			continue
+		}
+		filtered = append(filtered, entry)
+	}
+	return filtered
 }
 
 func pluginPackageOwners(cfg *config.Config) map[string]string {

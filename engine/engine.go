@@ -112,6 +112,12 @@ type Options struct {
 	// (coding, browser, team, scheduler, bots). Coding is preinstalled; optional
 	// modules are not loaded by the SDK unless a host wires them.
 	DisabledModules []string
+	// DisableFullTrustPlugins prevents this engine from starting full-trust
+	// plugin processes (installed v2 extension runtimes, command hooks, and
+	// local stdio MCP servers) declared in its DataDir or configuration.
+	// Skills, commands, prompts, themes, remote HTTP/SSE MCP servers, and
+	// explicit host-supplied MCPServers remain available.
+	DisableFullTrustPlugins bool
 	// MCPServers declares MCP servers supplied by the embedding application.
 	// Each Session connects them explicitly as host-session servers (the same
 	// path used by desktop hosts and ACP session/new), so their tools are

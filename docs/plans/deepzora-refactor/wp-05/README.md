@@ -224,8 +224,14 @@
 - 新增 `TestEffectCodingDisableCeilingAndCommandDenyIntersectAtShellEntry`（`internal/boot/permission_layers_effect_test.go`）：真实 `BuildRuntime` 同时设置关闭 coding 模块、应用 `ToolCeiling`（允许 `read_file/write_file/bash/use_capability`）并在项目配置中写入 `[permissions] deny = ["bash"]`；先断言 `bash` 仍已注册（排除因未注册导致的假阴），再断言 `Controller.ShellEntryAllowed("bash")` 与 `pwsh` 均为 false，证明模块选择、应用上限、工具注册与命令 deny 在同一真实实例上取交且 deny 不被其他层放宽。
 - 验证：`go test ./internal/boot -run 'TestEffectCodingDisableCeilingAndCommandDenyIntersectAtShellEntry' -count=1` 通过（0.647s）。
 
+## 禁止完全信任插件进程的实例选项（2026-12-20）
+
+- `boot.Options.DisableFullTrustPlugins` 与 `engine.Options.DisableFullTrustPlugins` 新增：启用后跳过已安装 v2 扩展 runtime 预启动（`preflightExtensionRuntimes`）、不加载命令 hooks（`loadBootHooks` 返回空）、从本实例 `cfg.Plugins` 副本中过滤本地 stdio MCP 条目，并在 `install_source` 动态连接与控制器 `MCPConfigureSpec` 上拒绝/清空本地命令；技能/命令/提示词/主题、远程 HTTP/SSE MCP 与宿主显式 `ExtraPlugins`/`MCPServers` 保持可用。调用方 `ConfigSnapshot` 不被修改；默认 false 保持旧行为。
+- 新增 `internal/boot/fulltrust_policy_test.go`：远程 HTTP MCP 仍可 `use_capability` 调用、本地 stdio MCP 不启动且不写 marker、已安装 fake runtime 的 `startExtensionPackages` 连接缝未调用、用户 settings Stop hook 正常加载而启用选项后不加载。
+- 验证：`go test ./internal/boot -run TestDisableFullTrustPlugins -count=1`（2.140s）、`go test ./engine -count=1`（12.208s）及相关 Boot 回归通过；记录见 `evidence/fulltrust-policy.md`。
+
 ## 尚未完成（WP-05 验收前）
 
-1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。
+1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测（应用级禁止完全信任进程选项已落地，见上）；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。
 2. 更多直接宿主调用与后台动态发现的边界审计；关闭命令权限时的内置命令、`!` 命令与桌面交互终端已有门禁测试，真实 Boot 的 coding 关闭 + ToolCeiling + `[permissions] deny bash` 组合已补测（见上），仍需继续补全插件授权/会话权限等跨模块组合。
 3. Windows/Linux 上的运行验证；当前门禁与隔离测试在 macOS arm64 通过。
