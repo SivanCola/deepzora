@@ -115,9 +115,17 @@
 - `go test ./internal/migration -count=1` 通过；`go test ./desktop -run TestRunLegacyUpgradeBeforeShell -count=1` 通过；回归 `scripts/verify-wp11-live-host-rpc.py` 通过。
 - **限定说明**：正式安装包/更新器的无感升级接线、生产签名仓库与公网索引、Windows/Linux 运行与真实断电仍待验证；当前旧版与新版默认 home 相同，真实升级场景需由安装器/外壳提供独立目标 home 并设置 `DEEPZORA_LEGACY_HOME`（或未来默认 home 变化后走自动探测）。
 
+## 真实 v0.0.16 旧写者锁与桌面启动前自动升级端到端（2026-12-20）
+
+- 新增 `scripts/verify-wp12-desktop-startup-v0016.mjs`：从 tag `desktop-v0.0.16` 构建真实旧桌面服务并通过 `--host-rpc` 完成两轮会话；在旧服务仍持真实 `ownership.lock`/`writer.lock`/`team.lock` 时，以 `DEEPZORA_LEGACY_HOME=oldHome`、`DEEPZORA_HOME=newHome`（同时 `DEEPZORA_STATE_HOME=newHome`）启动当前 `deepzora-desktop --host-rpc`，断言启动前升级非零退出、stdout 无协议帧、stderr 含 `legacy writer is still active` 与 `legacy data upgrade failed`、目标 home 未创建。
+- 修复启动顺序：`runLegacyUpgradeBeforeShell` 移到 `capturePreviousFatalCrash`/`installFatalCrashOutput` 之前；否则崩溃捕获会先在目标 home 创建 `crash-fatal/<pid>.log`，触发无主非空目标拒绝（`ErrTargetNotEmpty`）并阻断首次自动升级。新增源码顺序回归测试 `TestLegacyUpgradeRunsBeforeCrashCaptureWritesHome`。
+- 旧服务 shutdown 后加入合成模块使用标记（team roster、bot 渠道、心跳任务、浏览器 profile），再启动当前桌面：hello 前完成 `resumed` 升级（首次失败尝试已生成 prepared manifest，重试检测源变化后重新准备并完成），0600 回执记录安装 bots/browser/scheduler/team 四个官方模块（临时签名仓库）；复制 31 个旧版文件并保留 `.env`/渠道 0600 权限；当前宿主 `ListSessions`/`ListTabs` 恢复旧会话，`ReadSessionHistory` 读回两轮 `LEGACY_DESKTOP_REPLY_1`/`_2`；旧源文件保持不变。
+- 第二次启动保持 `completed`，保留新写入 `rust-desktop/new-state.json`，模块锁不重复。**15/15** 断言通过；证据：`evidence/desktop-startup-v0016/`。
+- **限定说明**：模块使用标记为合成文件（叠加在真实旧桌面服务生成的旧 home 上）；旧 home 由真实 v0.0.16 桌面服务（host RPC，非旧 Electron GUI）生成；模块仓库使用临时测试签名密钥；未验证打包安装器/更新器接线、Windows/Linux、真实断电与真实磁盘满。
+
 ## 未完成 / 限制
 
-- 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后自动安装官方模块、幂等 `Upgrade` 编排入口及桌面启动前自动检测/调用（`StartupUpgrade` + `RunDesktop` 钩子，真实 `--host-rpc` 13/13 断言）已落地；打包安装器/更新器接线、最终 Rust 桌面恢复与旧写者锁协议仍未完成。
+- 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后自动安装官方模块、幂等 `Upgrade` 编排入口及桌面启动前自动检测/调用（`StartupUpgrade` + `RunDesktop` 钩子，真实 `--host-rpc` 13/13 断言）已落地；真实 v0.0.16 旧写者锁与桌面启动前自动升级端到端已通过（15/15，见上）；打包安装器/更新器接线、最终 Rust 桌面恢复与三平台仍未完成。
 - 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退备份与兼容副本失败均不标记 rolled_back 且目标不变；两者重试均可完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。

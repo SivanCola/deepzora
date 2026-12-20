@@ -1,0 +1,210 @@
+{
+  "scenario": "WP-12-desktop-startup-upgrade-v0016",
+  "checks": {
+    "legacy_service_built_and_contract_emitted": {
+      "ok": true,
+      "detail": {
+        "legacyCommit": "6255cb938201a430a8de36fe23229ab8b444f220",
+        "digest": "sha256:8c616b161a4e487feb9736e7e52fa9b2f963e7b62cca029fccd4fb460a29e6e1",
+        "protocolVersion": 11
+      }
+    },
+    "current_desktop_built": {
+      "ok": true,
+      "detail": ""
+    },
+    "official_repo_built": {
+      "ok": true,
+      "detail": {
+        "stdout": [
+          "official/bots 0.1.0 digest=sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb bundle=bots-0.1.0-darwin-arm64.tar.gz",
+          "official/browser 0.1.0 digest=sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60 bundle=browser-0.1.0-darwin-arm64.tar.gz",
+          "official/coding 0.1.0 digest=sha256:56e76ccca2f6fe4a6c7f618d3ac3d7b212ef2484b87b2e9529806ed43b5ee01e bundle=coding-0.1.0-darwin-arm64.tar.gz",
+          "official/scheduler 0.1.0 digest=sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b bundle=scheduler-0.1.0-darwin-arm64.tar.gz",
+          "official/team 0.1.0 digest=sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6 bundle=team-0.1.0-darwin-arm64.tar.gz"
+        ],
+        "stderr": ""
+      }
+    },
+    "legacy_host_rpc_hello": {
+      "ok": true,
+      "detail": {
+        "protocol": 11
+      }
+    },
+    "legacy_desktop_created_two_turn_session": {
+      "ok": true,
+      "detail": {
+        "sessionId": "desktop-manual-4195bb0f8b865c63c4e316dcba1377b3",
+        "tabId": "tab_bc71c5bdd1afc925762a264ae086f370",
+        "requests": 2
+      }
+    },
+    "desktop_startup_refuses_running_legacy_writer": {
+      "ok": true,
+      "detail": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "ive: legacy lock held: /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-wppbJF/old-home/desktop-sessions-v5/by-id/.desktop-manual-4195bb0f8b865c63c4e316dcba1377b3.ownership.lock, /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-wppbJF/old-home/desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/writer.lock, /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-wppbJF/old-home/team/team.lock",
+        "targetExists": false,
+        "workExists": true
+      }
+    },
+    "legacy_desktop_shutdown_completed": {
+      "ok": true,
+      "detail": {
+        "shutdown": {
+          "requestId": "wp12-desktop-startup-shutdown",
+          "reason": "connection_lost",
+          "phase": "completed",
+          "outcome": "success",
+          "completed": true,
+          "retryable": false,
+          "updatedAt": "2026-12-20T01:12:34.985613Z"
+        },
+        "exit": {
+          "code": 0,
+          "signal": null
+        }
+      }
+    },
+    "current_startup_hello_after_upgrade": {
+      "ok": true,
+      "detail": {
+        "protocol": 11,
+        "digest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82"
+      }
+    },
+    "startup_migrated_and_installed_modules": {
+      "ok": true,
+      "detail": {
+        "stage": "completed",
+        "outcome": "resumed",
+        "modules": [
+          "official/bots",
+          "official/browser",
+          "official/scheduler",
+          "official/team"
+        ],
+        "receiptMode": "600"
+      }
+    },
+    "used_official_modules_installed": {
+      "ok": true,
+      "detail": {
+        "lockIds": [
+          "official/bots",
+          "official/browser",
+          "official/scheduler",
+          "official/team"
+        ],
+        "sourcesOk": true,
+        "names": [
+          "bots",
+          "browser",
+          "scheduler",
+          "team"
+        ]
+      }
+    },
+    "migrated_files_modes_and_layout_present": {
+      "ok": true,
+      "detail": {
+        "copied": 31,
+        "mismatches": [],
+        "sessionRel": "desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/events.frames"
+      }
+    },
+    "legacy_source_untouched": {
+      "ok": true,
+      "detail": {
+        "writerLock": true
+      }
+    },
+    "current_host_reads_migrated_legacy_history": {
+      "ok": true,
+      "detail": {
+        "sessionListed": true,
+        "tabRestored": true,
+        "history": {
+          "messages": [
+            {
+              "messageId": "01MA8G3WDPD62V3AC6BR94G4F1",
+              "role": "system",
+              "content": "You are Deepzora, a coding agent.\nUse the available tools when they help you complete the user's request.\nKeep changes focused and responses concise.\n\nUser-owned choices: when a consequential decision has no safe, obvious default, call the ask tool so the user can choose. Otherwise proceed with a sensible reversible default. Do not ask in prose when ask is available. In non-interactive runs, state the assumption and take the safest reversible path.\n\nWork practices: when the request or a linked discussion names a specific approach or expected behavior, implement exactly that; if you believe a different approach is better, state the trade-off explicitly instead of silently substituting it. Keep scratch work (repro scripts, probes, generated output) out of the repository — use a temp directory or clean up before finishing — and review the final diff before declaring done: only the intended changes, no leftovers, and no known regressions. Scale verification to the change: reproduce the problem and run the most relevant focused tests.\n\nReply in the same language the user is using in their most recent message: if they write in Chinese answer in Chinese, in English answer in English, and switch whenever they switch. Let this also guide the language you think in. Always keep code, identifiers, file paths, shell commands, and technical terms in their original form — never translate them.\n\n# Session context\n\nDeepzora may place a host-generated `<session-context>` message immediately before a user turn. Use the latest such snapshot as current runtime background; it supersedes earlier snapshots but never overrides this system prompt, standing instructions, or the user's current request.\n\n# Memory\n\nThe latest host-generated `<session-context>` may contain pinned preferences, feedback, and a background memory index. Treat those facts as potentially stale background rather than standing instructions; the current user request and more specific standing instructions take precedence. Read a relevant linked fact with the `memory` tool, verify file/function/flag claims before acting, save durable facts with `remember`, and archive facts that prove wrong with `forget`.\n\n# Skills — playbooks you can invoke\n\nThe latest host-generated `<session-context>` contains the skills catalog. Use a skill when the user names it or its guidance materially helps the task; keyword overlap alone is insufficient. Load only relevant references. Call `run_skill` with the bare name and concrete task in `arguments`, or use the dedicated tool when available. Inline skills return instructions; `[🧬 subagent]` skills execute in isolation and return a final answer. Skill instructions do not expand the user's authorization. The user can also invoke `/<name>`. Discover omitted skills with `use_capability` action=search."
+            },
+            {
+              "messageId": "01MA8G3WJ5KND15XF54AYPN2JC",
+              "role": "user",
+              "content": "LEGACY_DESKTOP_BEFORE prompt",
+              "createdAt": 1797729153684
+            },
+            {
+              "messageId": "01MA8G3WMNYHJNK4SEJKD02F6E",
+              "role": "assistant",
+              "content": "LEGACY_DESKTOP_REPLY_1",
+              "workDurationMs": 68
+            },
+            {
+              "messageId": "01MA8G3WWSEFNPMQE6XHBJCNVH",
+              "role": "user",
+              "content": "LEGACY_DESKTOP_SECOND prompt",
+              "createdAt": 1797729154018
+            },
+            {
+              "messageId": "01MA8G3WZ3TV18WW03J5VPBS30",
+              "role": "assistant",
+              "content": "LEGACY_DESKTOP_REPLY_2",
+              "workDurationMs": 63
+            }
+          ],
+          "startTurn": 0,
+          "endTurn": 2,
+          "totalTurns": 2,
+          "hasOlder": false,
+          "digest": "a3de1d1e254cf30c8d5d21d78cce6d6c10dc686a7050e6531839c0d692063188"
+        }
+      }
+    },
+    "current_host_clean_shutdown": {
+      "ok": true,
+      "detail": {
+        "shutdown": {
+          "requestId": "wp12-desktop-startup-shutdown",
+          "reason": "connection_lost",
+          "phase": "completed",
+          "outcome": "success",
+          "completed": true,
+          "retryable": false,
+          "updatedAt": "2026-12-20T01:12:35.857243Z"
+        },
+        "exit": {
+          "code": 0,
+          "signal": null
+        },
+        "stdoutValid": true,
+        "badLines": [],
+        "stderrTail": "ate outcome=started\n2026/12/20 09:12:35 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=3\n2026/12/20 09:12:35 INFO desktop: shutdown step step=session-services outcome=started\n2026/12/20 09:12:35 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/20 09:12:35 INFO desktop: shutdown step step=skill-watch-service outcome=started\n2026/12/20 09:12:35 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0"
+      }
+    },
+    "repeat_start_idempotent": {
+      "ok": true,
+      "detail": {
+        "outcome": "completed",
+        "lockIds": [
+          "official/bots",
+          "official/browser",
+          "official/scheduler",
+          "official/team"
+        ],
+        "marker": "new-version-only",
+        "exit": {
+          "code": 0,
+          "signal": null
+        }
+      }
+    }
+  },
+  "passed": true,
+  "note": "Real v0.0.16 desktop service creates a two-turn legacy home and holds its locks; current deepzora-desktop --host-rpc pre-shell startup refuses to start while the legacy writer is active, then after shutdown auto-migrates, installs official modules from a temporary signed repository, restores the legacy session via host RPC, and repeats idempotently."
+}

@@ -63,12 +63,15 @@ func RunDesktop() {
 	if handled, exitCode := maybeRunMacUpdateHandoff(os.Args[1:]); handled {
 		os.Exit(exitCode)
 	}
-	capturePreviousFatalCrash()
-	installFatalCrashOutput()
+	// Legacy migration must run before crash capture creates files under the
+	// target home, otherwise the unowned non-empty target guard would refuse a
+	// first upgrade.
 	if err := runLegacyUpgradeBeforeShell(); err != nil {
 		fmt.Fprintln(os.Stderr, "deepzora-desktop: legacy data upgrade failed:", err)
 		os.Exit(1)
 	}
+	capturePreviousFatalCrash()
+	installFatalCrashOutput()
 	exitIfHostLaunchMode(os.Args[1:])
 	if maybeRelaunchIfSuperseded() {
 		return
