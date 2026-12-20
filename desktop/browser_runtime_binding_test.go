@@ -13,6 +13,7 @@ import (
 
 func TestBrowserExecutorFollowsRuntimeDetachAndReattach(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	a := NewApp()
 	a.hostShell = &hostShellBridge{app: a}
 	source := &WorkspaceTab{ID: "source", SessionID: "session-a", Ready: true}
@@ -66,6 +67,7 @@ func TestBrowserExecutorFollowsRuntimeDetachAndReattach(t *testing.T) {
 
 func TestBrowserExecutorFollowsVisibleRuntimeTransfer(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	a := NewApp()
 	a.hostShell = &hostShellBridge{app: a}
 	root := t.TempDir()
@@ -100,6 +102,7 @@ func TestBrowserExecutorFollowsVisibleRuntimeTransfer(t *testing.T) {
 
 func TestBrowserAvailabilityIsObservational(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	a := NewApp()
 	a.hostShell = &hostShellBridge{app: a}
 	tab := &WorkspaceTab{ID: "task", SessionID: "session-a"}
@@ -118,6 +121,7 @@ func TestBrowserAvailabilityIsObservational(t *testing.T) {
 
 func TestBrowserExecutorUsesReplacementRuntimeSink(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	a := NewApp()
 	a.hostShell = &hostShellBridge{app: a}
 	tab := &WorkspaceTab{ID: "task", SessionID: "old"}
@@ -143,6 +147,7 @@ func TestBrowserExecutorUsesReplacementRuntimeSink(t *testing.T) {
 
 func TestBrowserRuntimeCleanupPreservesReplacementGrant(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	a := NewApp()
 	a.hostShell = &hostShellBridge{app: a}
 	old := &WorkspaceTab{ID: "task", SessionID: "old"}
@@ -164,6 +169,7 @@ func TestBrowserRuntimeCleanupPreservesReplacementGrant(t *testing.T) {
 
 func TestBrowserBindingConcurrentTransfer(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	a := NewApp()
 	a.hostShell = &hostShellBridge{app: a}
 	source := &WorkspaceTab{ID: "source", SessionID: "session-a"}

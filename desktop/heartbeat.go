@@ -24,7 +24,6 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/config"
 	filelock "github.com/SivanCola/deepzora/internal/identitylock"
-	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/permissionpreset"
 )
 
@@ -601,7 +600,7 @@ func (e *HeartbeatEngine) TriggerNow(id string) {
 
 // HeartbeatListTasks returns all heartbeat tasks.
 func (a *App) HeartbeatListTasks() []HeartbeatTask {
-	if a.heartbeat == nil {
+	if a.requireSchedulerModule() != nil || a.heartbeat == nil {
 		return []HeartbeatTask{}
 	}
 	return a.heartbeat.ListTasks()
@@ -609,7 +608,7 @@ func (a *App) HeartbeatListTasks() []HeartbeatTask {
 
 // HeartbeatReloadTasks reloads tasks from disk and returns them.
 func (a *App) HeartbeatReloadTasks() []HeartbeatTask {
-	if a.heartbeat == nil {
+	if a.requireSchedulerModule() != nil || a.heartbeat == nil {
 		return []HeartbeatTask{}
 	}
 	return a.heartbeat.ReloadTasks()
@@ -617,7 +616,7 @@ func (a *App) HeartbeatReloadTasks() []HeartbeatTask {
 
 // HeartbeatReloadConfig returns tasks with the CAS token used by current UIs.
 func (a *App) HeartbeatReloadConfig() HeartbeatConfigView {
-	if a.heartbeat == nil {
+	if a.requireSchedulerModule() != nil || a.heartbeat == nil {
 		return HeartbeatConfigView{Tasks: []HeartbeatTask{}}
 	}
 	return a.heartbeat.ReloadConfig()
@@ -625,6 +624,9 @@ func (a *App) HeartbeatReloadConfig() HeartbeatConfigView {
 
 // HeartbeatSaveTasks replaces the full task list and persists it.
 func (a *App) HeartbeatSaveTasks(tasks []HeartbeatTask) error {
+	if err := a.requireSchedulerModule(); err != nil {
+		return err
+	}
 	if a.heartbeat == nil {
 		return nil
 	}
@@ -634,6 +636,9 @@ func (a *App) HeartbeatSaveTasks(tasks []HeartbeatTask) error {
 // HeartbeatSaveConfig replaces tasks only when the frontend's revision and
 // ETag still match the exact file it loaded.
 func (a *App) HeartbeatSaveConfig(update HeartbeatConfigUpdate) (HeartbeatConfigView, error) {
+	if err := a.requireSchedulerModule(); err != nil {
+		return HeartbeatConfigView{Tasks: []HeartbeatTask{}}, err
+	}
 	if a.heartbeat == nil {
 		return HeartbeatConfigView{Tasks: []HeartbeatTask{}}, nil
 	}
@@ -642,7 +647,7 @@ func (a *App) HeartbeatSaveConfig(update HeartbeatConfigUpdate) (HeartbeatConfig
 
 // HeartbeatTriggerNow immediately executes the task with the given ID.
 func (a *App) HeartbeatTriggerNow(id string) {
-	if a.heartbeat == nil || !a.desktopModuleEnabled(modules.Scheduler) {
+	if a.heartbeat == nil || a.requireSchedulerModule() != nil {
 		return
 	}
 	a.heartbeat.TriggerNow(id)

@@ -19,6 +19,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/browser"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/modules"
 )
 
 // Shell error codes for host/browser.* replies; anything else is transport
@@ -99,7 +100,7 @@ func (a *App) BrowserTeamAgentForTab(tabID string) string {
 }
 
 func (a *App) browserExecutorForRuntime(tabID string, sink *tabEventSink) browser.Executor {
-	if !a.hostMode() || a.browserControl.off() {
+	if !a.hostMode() || a.browserControl.off() || !a.desktopModuleEnabled(modules.Browser) {
 		return nil
 	}
 	return &tabBrowserExecutor{app: a, tabID: tabID, sink: sink}
@@ -124,6 +125,9 @@ func (a *App) browserBindingTabLocked(tabID string, sink *tabEventSink) *Workspa
 }
 
 func (a *App) hostBrowserExecutorForBinding(tabID string, sink *tabEventSink) *hostBrowserExecutor {
+	if !a.desktopModuleEnabled(modules.Browser) {
+		return nil
+	}
 	a.mu.RLock()
 	tab := a.browserBindingTabLocked(tabID, sink)
 	if tab == nil {
@@ -189,7 +193,7 @@ func (a *App) forgetBrowserExecutorLocked(tabID string) {
 }
 
 func (e *tabBrowserExecutor) current() (*hostBrowserExecutor, error) {
-	if e == nil || e.app == nil || !e.app.hostMode() || e.app.browserControl.off() {
+	if e == nil || e.app == nil || !e.app.hostMode() || e.app.browserControl.off() || !e.app.desktopModuleEnabled(modules.Browser) {
 		return nil, browser.ErrNoGrant
 	}
 	exec := e.app.hostBrowserExecutorForBinding(e.tabID, e.sink)
@@ -208,6 +212,9 @@ func (e *tabBrowserExecutor) Available(ctx context.Context) bool {
 func (e *tabBrowserExecutor) UnavailableReason(context.Context) string {
 	if e == nil || e.app == nil || !e.app.hostMode() {
 		return "the built-in browser host is not attached to this task"
+	}
+	if !e.app.desktopModuleEnabled(modules.Browser) {
+		return "the browser module is not installed or enabled"
 	}
 	if e.app.browserControl.off() {
 		return "built-in browser control is disabled in the host settings"
@@ -313,7 +320,7 @@ func (a *App) browserLedger() (*browserops.Ledger, error) {
 }
 
 func (e *hostBrowserExecutor) Available(context.Context) bool {
-	return !e.revoked.Load() && e.app.hostMode()
+	return !e.revoked.Load() && e.app != nil && e.app.hostMode() && e.app.desktopModuleEnabled(modules.Browser)
 }
 
 // browserSessionKey is the session identity the grant binds to: the explicit
@@ -328,6 +335,9 @@ func (e *hostBrowserExecutor) browserSessionKey() string {
 func (e *hostBrowserExecutor) ensureGrant(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
+	}
+	if e.app == nil || !e.app.desktopModuleEnabled(modules.Browser) {
+		return browser.ErrNoGrant
 	}
 	if e.revoked.Load() {
 		return browser.ErrNoGrant

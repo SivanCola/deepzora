@@ -12,6 +12,7 @@ func browserControlTab() *WorkspaceTab {
 
 func TestBrowserControlGatesNewSessions(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	app := NewApp()
 	app.hostShell = &hostShellBridge{app: app}
 	tab := browserControlTab()

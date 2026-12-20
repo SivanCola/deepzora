@@ -61,6 +61,12 @@
 - `desktop/modules.go` 新增 `requireTeamModule()`；`withTeamWriter`/`mutateTeam` 与直接入口（`SendTeamGroupMessage`、`ContinueTeamGroup`、`StopTeamSeat`、`StopTeamGroup`、`SaveTeamSchedule`、`RunTeamSchedule`、`SaveTeamSecret`、`SaveTeamMemory`/`GetTeamMemory`、`SaveTeamGroupDraft`、`MarkTeamGroupRead`、`OpenTeamAgent`、`PrepareTeamAgentSession` 等）在 Team 模块未安装或配置 `team = false` 时返回 `ErrDesktopModuleDisabled`，不创建 Team host、不写 roster/schedule/secret/memory 或打开成员运行时；禁用时旧 Team 会话路由不再绑定 Team 座位。
 - 新增 `desktop/team_module_gate_test.go` `TestDesktopTeamModuleGatesDirectHostActions`；测试夹具新增 `enableDesktopTeamModuleForTest` 记录官方 Team 安装并更新 Team 相关 setup。`go test ./desktop -run 'TestDesktopTeamModuleGatesDirectHostActions' -count=1`、桌面模块/Team/Bot 聚焦测试（56.050s）与 `go build ./...` 通过。记录见 [evidence/desktop-team-module-gate.md](evidence/desktop-team-module-gate.md)。
 
+## 桌面 Browser / Scheduler 直接宿主入口模块门禁（2026-12-20）
+
+- `desktop/modules.go` 泛化 `requireDesktopModule(id)` 并新增 Browser/Scheduler 门禁。Browser 模块未安装或 `[modules] browser = false` 时：会话不再注入 `BrowserTools` provider，`browserExecutorForRuntime`/`hostBrowserExecutorForBinding` 返回 nil，`tabBrowserExecutor` 可用性为否且调用返回 `browser.ErrNoGrant`，`hostBrowserExecutor.ensureGrant` 不发任何壳 RPC，文件预览返回 `ErrDesktopModuleDisabled`。
+- Scheduler 模块未安装或 `[modules] scheduler = false` 时：心跳任务列表/重载返回空且不读盘，`HeartbeatSaveTasks`/`HeartbeatSaveConfig` 返回 `ErrDesktopModuleDisabled` 且不创建 `heartbeat-tasks.json`，`HeartbeatTriggerNow` 保持不执行。
+- 测试夹具泛化为 `enableDesktopModuleForTest(t, id)`；新增 `desktop/optional_module_gates_test.go` 覆盖缺失/收窄/安装恢复与已构造执行器中途禁用失败关闭。聚焦测试（模块门禁/浏览器/心跳/Team/Bot/标签页/运行时/会话/Settings）与 `go build ./...` 通过。记录见 [evidence/desktop-browser-scheduler-module-gates.md](evidence/desktop-browser-scheduler-module-gates.md)。
+
 ## 未完成 / 限制
 
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。

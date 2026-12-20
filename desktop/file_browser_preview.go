@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/browser"
+	"github.com/SivanCola/deepzora/internal/modules"
 )
 
 const fileBrowserPreviewTimeout = 60 * time.Second
@@ -79,6 +80,9 @@ func normalizeFileBrowserPreviewRequest(request FileBrowserPreviewRequest) (File
 }
 
 func (a *App) openFileBrowserPreview(ctx context.Context, tabID string, request FileBrowserPreviewRequest, supplied browser.Executor) (FileBrowserPreviewResult, error) {
+	if !a.desktopModuleEnabled(modules.Browser) {
+		return FileBrowserPreviewResult{}, ErrDesktopModuleDisabled
+	}
 	request, err := normalizeFileBrowserPreviewRequest(request)
 	if err != nil {
 		return FileBrowserPreviewResult{}, err

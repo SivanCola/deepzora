@@ -5,12 +5,13 @@ import (
 	"testing"
 
 	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
-// enableDesktopTeamModuleForTest records the official Team module as installed
-// and enabled for fixtures that exercise Team host APIs.
-func enableDesktopTeamModuleForTest(t *testing.T) {
+// enableDesktopModuleForTest records an official optional module as installed
+// and enabled for fixtures that exercise its direct desktop host APIs.
+func enableDesktopModuleForTest(t *testing.T, id modules.ID) {
 	t.Helper()
 	home := config.DeepzoraHomeDir()
 	if err := os.MkdirAll(home, 0o755); err != nil {
@@ -21,9 +22,9 @@ func enableDesktopTeamModuleForTest(t *testing.T) {
 		t.Fatal(err)
 	}
 	entry := pluginpkg.InstalledPlugin{
-		Name:    "team",
-		Source:  "plugincenter:official/team",
-		Root:    "plugins/team",
+		Name:    string(id),
+		Source:  "plugincenter:" + modules.OfficialArtifactID(id),
+		Root:    "plugins/" + string(id),
 		Version: "0.1.0",
 		Enabled: true,
 	}
@@ -41,4 +42,21 @@ func enableDesktopTeamModuleForTest(t *testing.T) {
 	if err := pluginpkg.SaveState(home, state); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// enableDesktopTeamModuleForTest records the official Team module as installed
+// and enabled for fixtures that exercise Team host APIs.
+func enableDesktopTeamModuleForTest(t *testing.T) {
+	t.Helper()
+	enableDesktopModuleForTest(t, modules.Team)
+}
+
+func enableDesktopBrowserModuleForTest(t *testing.T) {
+	t.Helper()
+	enableDesktopModuleForTest(t, modules.Browser)
+}
+
+func enableDesktopSchedulerModuleForTest(t *testing.T) {
+	t.Helper()
+	enableDesktopModuleForTest(t, modules.Scheduler)
 }

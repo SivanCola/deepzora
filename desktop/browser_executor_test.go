@@ -44,6 +44,7 @@ func (f *fakeBrowserHost) methods() []string {
 func newBrowserExecutorForTest(t *testing.T, host *fakeBrowserHost) (*App, *hostBrowserExecutor) {
 	t.Helper()
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	a := NewApp()
 	a.hostShell = &hostShellBridge{app: a}
 	exec := &hostBrowserExecutor{app: a, host: host, tabID: "tab-1", grantID: "grant-tab-1"}
@@ -218,6 +219,7 @@ func TestBrowserExecutorRevokedFailsClosed(t *testing.T) {
 
 func TestTabBrowserExecutorRotatesGrantAcrossSessionGeneration(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	a := NewApp()
 	a.hostShell = &hostShellBridge{app: a}
 	tab := &WorkspaceTab{ID: "tab", SessionID: "session", SessionGeneration: 1}

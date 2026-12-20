@@ -72,6 +72,7 @@ func TestFileBrowserPreviewReusesTaskTabAndHonoursGeneration(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "index.html"), []byte("<!doctype html><button>first</button>"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	enableDesktopBrowserModuleForTest(t)
 	app := NewApp()
 	app.tabs["task"] = &WorkspaceTab{ID: "task", Scope: "project", WorkspaceRoot: root, SessionGeneration: 7}
 	t.Cleanup(app.stopWorkspacePreviewOrigin)
@@ -118,6 +119,7 @@ func TestFileBrowserPreviewDoesNotOverwriteAUserNavigation(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "index.html"), []byte("<!doctype html>"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	enableDesktopBrowserModuleForTest(t)
 	app := NewApp()
 	app.tabs["task"] = &WorkspaceTab{ID: "task", Scope: "project", WorkspaceRoot: root, SessionGeneration: 1}
 	t.Cleanup(app.stopWorkspacePreviewOrigin)
@@ -143,6 +145,7 @@ func TestFileBrowserPreviewExplicitRevokeReleasesBinding(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "index.html"), []byte("<!doctype html>"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	enableDesktopBrowserModuleForTest(t)
 	app := NewApp()
 	app.tabs["task"] = &WorkspaceTab{ID: "task", Scope: "project", WorkspaceRoot: root, SessionGeneration: 1}
 	t.Cleanup(app.stopWorkspacePreviewOrigin)

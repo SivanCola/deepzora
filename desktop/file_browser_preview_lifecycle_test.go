@@ -15,6 +15,7 @@ import (
 func filePreviewLifecycleFixture(t *testing.T) (*App, *WorkspaceTab, FileBrowserPreviewRequest) {
 	t.Helper()
 	isolateDesktopUserDirs(t)
+	enableDesktopBrowserModuleForTest(t)
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "index.html"), []byte("<!doctype html>preview"), 0o600); err != nil {
 		t.Fatal(err)

@@ -63,13 +63,29 @@ func (a *App) desktopModuleEnabled(id modules.ID) bool {
 	return a.desktopModuleSelection().Enabled(id)
 }
 
-// requireTeamModule makes every direct desktop Team action fail closed when
-// the optional Team module is missing or narrowed off in configuration.
-func (a *App) requireTeamModule() error {
-	if !a.desktopModuleEnabled(modules.Team) {
+// requireDesktopModule fails closed when an optional desktop module is not
+// installed for this home or is narrowed off in configuration.
+func (a *App) requireDesktopModule(id modules.ID) error {
+	if !a.desktopModuleEnabled(id) {
 		return ErrDesktopModuleDisabled
 	}
 	return nil
+}
+
+// requireTeamModule makes every direct desktop Team action fail closed when
+// the optional Team module is missing or narrowed off in configuration.
+func (a *App) requireTeamModule() error {
+	return a.requireDesktopModule(modules.Team)
+}
+
+// requireBrowserModule gates every built-in browser host entry point.
+func (a *App) requireBrowserModule() error {
+	return a.requireDesktopModule(modules.Browser)
+}
+
+// requireSchedulerModule gates direct heartbeat task reads and writes.
+func (a *App) requireSchedulerModule() error {
+	return a.requireDesktopModule(modules.Scheduler)
 }
 
 // startModuleBackgroundServices starts only background tasks owned by
