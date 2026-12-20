@@ -1,6 +1,6 @@
 # WP-14 编译共享组件并接入本机服务
 
-状态：**共享 Rust/WASM 工作台已接入真实本机 Web 服务的认证、握手、Version RPC、真实工作区/会话索引、选中会话历史与旧页分页、真实工作区差异与设置读写（主题、审批模式与默认模型）、真实插件列表与启停开关、真实更新检查（CheckUpdate）、真实事件通知与 Inbox、终端工作区、RunShell 流式输出与交互式 PTY 会话、消息提交与 agent:event 流式回复、真实工具卡片、真实工具审批（Allow once / Allow session / Deny）、MCP interaction 表单/URL 交互与结构化 MCP 表单渲染、取消流式回合与失败恢复、新建会话、单页控制与错版握手拒绝；Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎真实服务流程均已通过；完整桌面协议命令与默认切换、WP-13 依赖、统一发布链路与 Firefox/真实 Safari/OS 交互验收尚未完成**。
+状态：**共享 Rust/WASM 工作台已接入真实本机 Web 服务的认证、握手、Version RPC、真实工作区/会话索引、选中会话历史与旧页分页、真实工作区差异与设置读写（主题、审批模式与默认模型）、真实插件列表与启停开关、真实更新检查（CheckUpdate）、真实事件通知与 Inbox、终端工作区、RunShell 流式输出与交互式 PTY 会话、消息提交与 agent:event 流式回复、真实工具卡片、真实工具审批（Allow once / Allow session / Deny）、MCP interaction 表单/URL 交互、真实 Go 服务端到端 MCP MRTR elicitation（stdio MCP 服务端经 use_capability 触发并由共享卡片答复）与结构化 MCP 表单渲染、取消流式回合与失败恢复、新建会话、单页控制与错版握手拒绝；Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎真实服务流程均 47/47 通过；完整桌面协议命令与默认切换、WP-13 依赖、统一发布链路与 Firefox/真实 Safari/OS 交互验收尚未完成**。
 
 ## 已完成
 
@@ -53,8 +53,15 @@
 - `desktop-rust/workbench-ui/src/web_bridge.rs`：新增内联 JS `webResolveMcp` 与 wasm 绑定 `resolve_mcp`（校验非空 prompt/turn 与 accept/decline/cancel action）；`mcp_interaction` 事件同时追加 Inbox 通知，`start` 时清空 MCP 输入/错误状态，`apply_agent_event` 在事件应用后同步输入映射。
 - 新增 `scripts/verify-wp14-workbench-mcp-interaction.py`：契约形状伪 WebSocket 服务完成真实 ready/Version/workspace/history/runtime 握手后依次推送表单、URL 模式与 unsupported enum schema 的 `mcp_interaction` 事件；通过 Rune 无障碍镜像验证空表单被 required 阻止、填写 Title/选择 Bucket: Archive/切换 Archived: Yes 后提交真实 `ResolvePromptForTab` 且 content 为 `{title:"Notes",bucket:"archive",archived:true}`、URL 模式 Decline 发送 `{action:"decline",content:null}`、unsupported schema 提交被阻止且不发送命令、Cancel 发送 `{action:"cancel",content:null}`，并校验 Inbox 通知、无未知命令、无 pageerror、无失败请求；17/17 通过（headless Chromium，证据 `evidence/mcp-interaction/`）。
 - 刷新共享 WASM 产物：`app_bg.wasm` 19,317,741 字节 gzip 7,399,089 SHA-256 `60e44650…`；`app.js` 137,622 字节 SHA-256 `e280c87e…`；`index.html` 920 字节 SHA-256 `be9c206b…`；`assets.json` 26 文件 SHA-256 `8dea2ecf…`（已同步 `evidence/web-build.json`）。
-- 验证：`cargo test -p deepzora-workbench-state -p deepzora-workbench-ui --offline`（16 项 UI 单测 + 6 项 state 集成测试通过，含 `mcp_interaction_form_options_validate_and_submit` 与 `mcp_interaction_url_and_unsupported_schema_paths_fail_closed`）；`cargo check -p deepzora-workbench-ui --target wasm32-unknown-unknown --offline` 通过；`verify-wp14-workbench-panel.py` 20/20；静态 smoke 14/14；`verify-wp14-workbench-mcp-interaction.py` 17/17；Chromium、Chrome 159、Edge 159 与 Playwright WebKit 26.4 真实服务流程均 46/46（wasm `sha256:60e44650…`）；WP-15 空 PATH 无 Node/Electron 四引擎均 5/5。
-- 限定：表单仅支持扁平 JSON Schema 子集，`pattern` 与 legacy `enum`/`enumNames` 明确显示 unsupported 并阻止提交；URL 模式显示 URL 与主机但不提供宿主打开外链动作；浏览器验证使用协议形状伪服务，真实 Go 服务端到端 MCP elicitation 仍待补测；Rune UI 以按钮选择代替原生 select/checkbox 控件。
+- 验证：`cargo test -p deepzora-workbench-state -p deepzora-workbench-ui --offline`（16 项 UI 单测 + 6 项 state 集成测试通过，含 `mcp_interaction_form_options_validate_and_submit` 与 `mcp_interaction_url_and_unsupported_schema_paths_fail_closed`）；`cargo check -p deepzora-workbench-ui --target wasm32-unknown-unknown --offline` 通过；`verify-wp14-workbench-panel.py` 20/20；静态 smoke 14/14；`verify-wp14-workbench-mcp-interaction.py` 17/17；Chromium、Chrome 159、Edge 159 与 Playwright WebKit 26.4 真实服务流程均 47/47（wasm `sha256:60e44650…`，含真实 Go 服务端到端 MCP MRTR elicitation）；WP-15 空 PATH 无 Node/Electron 四引擎均 5/5。
+- 限定：表单仅支持扁平 JSON Schema 子集，`pattern` 与 legacy `enum`/`enumNames` 明确显示 unsupported 并阻止提交；URL 模式显示 URL 与主机但不提供宿主打开外链动作；Rune UI 以按钮选择代替原生 select/checkbox 控件。
+
+## 真实 Go 服务端到端 MCP MRTR elicitation（2026-12-20）
+
+- 扩展 `scripts/verify-wp14-workbench-service.py`：夹具 home 的 `config.toml` 新增用户级 stdio MCP 服务器 `wp14elicit`（脚本内生成标准库 Python MCP 服务端，支持 `initialize`/`tools/list`/`tools/call` 与 2026-07-28 MRTR，无 elicitation 时返回 `resultType:``input_required` + `inputRequests.metadata` + `requestState`，重试时读取 `inputResponses.metadata` 并把接受内容回显到工具结果）。
+- 模拟 provider 在 `MCP_PROMPT` 回合通过真实 `use_capability` 调用 `mcp-tool:wp14elicit/ask_metadata`；真实 Go 服务经 MCP SDK 把 elicitation 转发为 `mcp_interaction` 事件与桌面协议，共享 WASM 卡片渲染 `Save metadata?` 表单；Rune 无障碍镜像填写 Title=Notes、选择 Bucket: Archive、切换 Archived: Yes 并 Submit 后，浏览器发送真实 `ResolvePromptForTab(tabId, promptId, turnId, runtimeEpoch, "mcp", {action:"accept", content:{title:"Notes",bucket:"archive",archived:true}})`；Go 服务回传结果、SDK 重试同一 tools/call 并以真实工具结果完成回合，界面随后渲染工具卡片与 `MCP_DONE elicitation:accept:{"archived": true, "bucket": "archive", "title": "Notes"}`，截图见 `evidence/service-web/mcp-interaction.png` 与 `mcp-interaction-reply.png`。
+- 验证：四引擎（Chromium、Chrome 159、Edge 159、Playwright WebKit 26.4）真实服务流程均 **47/47** 通过（wasm `sha256:60e44650…`，binary `sha256:bd8aee96…`），`result.json`/`ws-frames.json`/`service.log` 已刷新；新增检查项 `mcp_interaction_form_and_mrtr_tool_complete` 断言事件到达、`ResolvePromptForTab` 精确身份与答案内容、provider 请求中 `mcp_call`/`mcp_done` 均带授权且工具结果回显、无页面错误。
+- 限定：真实服务端到端场景覆盖表单 accept；decline/cancel 与 URL 模式的协议形状仍由 `verify-wp14-workbench-mcp-interaction.py` 的伪服务覆盖。
 
 ## 尚未完成（WP-14 验收前）
 

@@ -37,12 +37,12 @@
   "smokeChecks": 14,
   "serviceCommand": "python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-14/evidence/service-web",
   "servicePassed": true,
-  "serviceChecks": 46,
+  "serviceChecks": 47,
   "browsers": {
     "chromium": {
       "version": "148.0.7778.96",
       "passed": true,
-      "checks": 46,
+      "checks": 47,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json",
       "wasmSha256": "60e4465013c5a8fdd7dbd399abcbdecdab73b8e793c6b51cb7ae33b68b24ec3c"
     },
@@ -50,7 +50,7 @@
       "version": "159.0.8154.108",
       "channel": "chrome",
       "passed": true,
-      "checks": 46,
+      "checks": 47,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json",
       "wasmSha256": "60e4465013c5a8fdd7dbd399abcbdecdab73b8e793c6b51cb7ae33b68b24ec3c"
     },
@@ -58,14 +58,14 @@
       "version": "159.0.4402.55",
       "channel": "msedge",
       "passed": true,
-      "checks": 46,
+      "checks": 47,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json",
       "wasmSha256": "60e4465013c5a8fdd7dbd399abcbdecdab73b8e793c6b51cb7ae33b68b24ec3c"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
-      "checks": 46,
+      "checks": 47,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json",
       "wasmSha256": "60e4465013c5a8fdd7dbd399abcbdecdab73b8e793c6b51cb7ae33b68b24ec3c"
     }
@@ -95,12 +95,13 @@
     "After the service restarts with the same home, clicking Settings calls Settings() again and renders Model wp14/model, Approval mode danger-full-access and Theme light from the persisted config.toml values.",
     "After restart the Updates tab shows the Version reply version (never the old static 0.0.16) and Check for updates sends CheckUpdate('stable'); the dev build returns current/channel with available false and the UI renders Status: up-to-date and Channel: stable.",
     "A local handshake mock serves the real WASM bundle and returns ready frames with a wrong protocol version (12 vs 11) or a zero digest; in both cases the browser authenticates once, upgrades the socket once, shows Web UI and service versions differ, removes the URL token, and sends no business commands; this passes in all four browser engines.",
-    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 46 checks including session selection history reload and runtime tab rebind, takeover, wrong token, wrong handshake, plugin toggle, updater check, shutdown and restart.",
+    "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 47 checks including session selection history reload and runtime tab rebind, takeover, wrong token, wrong handshake, plugin toggle, updater check, shutdown and restart.",
     "The shared workbench session row now includes a New session button that sends NewSessionForTab(activeTabId) to the real service, waits for GetRuntimeStateSnapshot to return the rotated session bound to the same tab, resets transcript state, requests GetWorkspaceSnapshot to refresh the workspace session count (2 session(s)) and reloads the empty history page before accepting a new prompt; the desktop rebuild path preserves OnSessionRotation and syncTabSessionIdentity binds the rotated runtime epoch so the first submission in the new session is admitted.",
     "Firefox headless launch is blocked by the host macOS sandbox (plugin-container sandbox_extension and SWGL errors), real Safari UI automation was not enabled, and OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed.",
     "Shared Rune WASM extension surfaces and ask prompts: panel actions, extension card actions/fields, notification/status projection, and structured ask_request option selection submitting ResolvePromptForTab {questions:[{questionId,selected}]}; scripts/verify-wp14-workbench-panel.py passes 20/20 checks in headless Chromium.",
-    "All four browser engines (Chromium, Google Chrome 159, Microsoft Edge 159, Playwright WebKit 26.4) were re-run against shared WASM sha256 60e4465013c5a8fdd7dbd399abcbdecdab73b8e793c6b51cb7ae33b68b24ec3c; each recorded 46/46 checks.",
-    "Shared Rune WASM MCP interaction card: renders bounded form elicitation fields (text, integer/number, boolean, oneOf enum, array anyOf multi-enum), fail-closed validation and unsupported-schema notice, URL-mode elicitation details, and accept/decline/cancel/ResolvePromptForTab {action, content} commands; scripts/verify-wp14-workbench-mcp-interaction.py passes 17/17 checks in headless Chromium."
+    "All four browser engines (Chromium, Google Chrome 159, Microsoft Edge 159, Playwright WebKit 26.4) were re-run against shared WASM sha256 60e4465013c5a8fdd7dbd399abcbdecdab73b8e793c6b51cb7ae33b68b24ec3c; each recorded 46/47 checks.",
+    "Shared Rune WASM MCP interaction card: renders bounded form elicitation fields (text, integer/number, boolean, oneOf enum, array anyOf multi-enum), fail-closed validation and unsupported-schema notice, URL-mode elicitation details, and accept/decline/cancel/ResolvePromptForTab {action, content} commands; scripts/verify-wp14-workbench-mcp-interaction.py passes 17/17 checks in headless Chromium.",
+    "Real Go service end-to-end MCP MRTR elicitation: a configured stdio MCP server (wp14elicit, Python stdlib MRTR) exposes ask_metadata; the mock provider invokes use_capability mcp-tool:wp14elicit/ask_metadata, the service forwards the elicitation as mcp_interaction, the shared WASM form submits ResolvePromptForTab {action:accept, content:{title:Notes,bucket:archive,archived:true}}, the SDK retries tools/call with inputResponses and the UI renders the completed tool card plus MCP_DONE; all four browser engines pass 47/47 checks (screenshots mcp-interaction.png and mcp-interaction-reply.png)."
   ],
   "panelActionCommand": "python3 scripts/verify-wp14-workbench-panel.py --evidence docs/plans/deepzora-refactor/wp-14/evidence/panel-action",
   "panelActionPassed": true,

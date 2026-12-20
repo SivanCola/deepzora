@@ -67,6 +67,132 @@ def main() -> int:
     workspace = root / "workspace"
     workspace.mkdir()
     model_secret = "wp14-secret-must-not-reach-browser"
+    mcp_server_path = root / "wp14_elicit_mcp.py"
+    mcp_server_path.write_text(
+        r'''#!/usr/bin/env python3
+import json
+import sys
+
+
+def send(obj):
+    sys.stdout.write(json.dumps(obj) + "\n")
+    sys.stdout.flush()
+
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string", "title": "Title"},
+        "bucket": {
+            "type": "string",
+            "title": "Bucket",
+            "oneOf": [
+                {"const": "guides", "title": "Guides"},
+                {"const": "archive", "title": "Archive"},
+            ],
+        },
+        "archived": {"type": "boolean", "title": "Archived", "default": False},
+    },
+    "required": ["title", "bucket"],
+}
+
+for line in sys.stdin:
+    line = line.strip()
+    if not line:
+        continue
+    try:
+        request = json.loads(line)
+    except Exception:
+        continue
+    request_id = request.get("id")
+    method = request.get("method", "")
+    params = request.get("params") or {}
+    if request_id is None:
+        continue
+    if method == "initialize":
+        send(
+            {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": {
+                    "protocolVersion": "2026-07-28",
+                    "serverInfo": {"name": "wp14elicit", "version": "1"},
+                    "capabilities": {"tools": {}},
+                },
+            }
+        )
+    elif method == "server/discover":
+        send(
+            {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "error": {"code": -32601, "message": "Method not found"},
+            }
+        )
+    elif method == "tools/list":
+        send(
+            {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": {
+                    "tools": [
+                        {
+                            "name": "ask_metadata",
+                            "description": "Ask the user for document metadata",
+                            "inputSchema": {"type": "object", "properties": {}},
+                        }
+                    ]
+                },
+            }
+        )
+    elif method == "tools/call":
+        responses = params.get("inputResponses")
+        if isinstance(responses, dict) and isinstance(responses.get("metadata"), dict):
+            response = responses["metadata"]
+            action = str(response.get("action", ""))
+            content = response.get("content") or {}
+            text = "elicitation:" + action + ":" + json.dumps(content, sort_keys=True)
+            send(
+                {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {"content": [{"type": "text", "text": text}]},
+                }
+            )
+        else:
+            send(
+                {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "resultType": "input_required",
+                        "requestState": "wp14-meta-v1",
+                        "inputRequests": {
+                            "metadata": {
+                                "method": "elicitation/create",
+                                "params": {
+                                    "mode": "form",
+                                    "message": "Save metadata?",
+                                    "requestedSchema": SCHEMA,
+                                },
+                            }
+                        },
+                    },
+                }
+            )
+    elif method == "ping":
+        send({"jsonrpc": "2.0", "id": request_id, "result": {}})
+    else:
+        send(
+            {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "error": {"code": -32601, "message": "Method not found"},
+            }
+        )
+''',
+        encoding="utf-8",
+    )
     seed_requests: list[dict[str, object]] = []
     aborted_streams: list[str] = []
 
@@ -91,6 +217,7 @@ def main() -> int:
                 payload = {}
             prompt = ""
             tool_results = 0
+            tool_text = ""
             messages = payload.get("messages") if isinstance(payload, dict) else None
             if isinstance(messages, list):
                 last_user = -1
@@ -101,12 +228,27 @@ def main() -> int:
                     turn_messages = messages[last_user:]
                     content = turn_messages[0].get("content")
                     prompt = content if isinstance(content, str) else json.dumps(content)
-                    tool_results = sum(
-                        1
-                        for message in turn_messages[1:]
-                        if isinstance(message, dict) and message.get("role") == "tool"
-                    )
+                    for message in turn_messages[1:]:
+                        if isinstance(message, dict) and message.get("role") == "tool":
+                            tool_results += 1
+                            tool_content = message.get("content")
+                            tool_text = (
+                                tool_content
+                                if isinstance(tool_content, str)
+                                else json.dumps(tool_content, sort_keys=True)
+                            )
             tool_call = None
+            custom_tool_call = None
+            tool_names: list[str] = []
+            tool_entries = payload.get("tools") if isinstance(payload, dict) else None
+            if isinstance(tool_entries, list):
+                for entry in tool_entries:
+                    if not isinstance(entry, dict):
+                        continue
+                    function = entry.get("function") if isinstance(entry.get("function"), dict) else {}
+                    name = str(function.get("name") or entry.get("name") or "")
+                    if name:
+                        tool_names.append(name)
             if "APPROVAL_PROMPT" in prompt:
                 if tool_results == 0:
                     kind = "approval_call"
@@ -156,19 +298,37 @@ def main() -> int:
                 kind = "retry"
             elif "KEYBOARD_PROMPT" in prompt:
                 kind = "keyboard"
+            elif "MCP_PROMPT" in prompt:
+                if tool_results == 0:
+                    if "use_capability" in tool_names:
+                        kind = "mcp_call"
+                        custom_tool_call = (
+                            f"rust-mcp-{len(seed_requests)}",
+                            "use_capability",
+                            {
+                                "action": "call",
+                                "capability_id": "mcp-tool:wp14elicit/ask_metadata",
+                                "arguments": {},
+                            },
+                        )
+                    else:
+                        kind = "mcp_missing"
+                else:
+                    kind = "mcp_done"
             elif "LIVE_PROMPT" in prompt:
                 kind = "live"
             else:
                 kind = "seed"
-            seed_requests.append(
-                {
-                    "path": self.path,
-                    "authorized": self.headers.get("Authorization") == f"Bearer {model_secret}",
-                    "model": payload.get("model", "") if isinstance(payload, dict) else "",
-                    "kind": kind,
-                    "toolResults": tool_results,
-                }
-            )
+            request_record = {
+                "path": self.path,
+                "authorized": self.headers.get("Authorization") == f"Bearer {model_secret}",
+                "model": payload.get("model", "") if isinstance(payload, dict) else "",
+                "kind": kind,
+                "toolResults": tool_results,
+            }
+            if str(kind).startswith("mcp_"):
+                request_record["toolNames"] = tool_names[:40]
+            seed_requests.append(request_record)
             if kind == "fail":
                 body = json.dumps(
                     {
@@ -240,6 +400,20 @@ def main() -> int:
                     }]
                 }
                 finish = "tool_calls"
+            elif custom_tool_call is not None:
+                call_id, tool_name, arguments = custom_tool_call
+                delta_payload = {
+                    "tool_calls": [{
+                        "index": 0,
+                        "id": call_id,
+                        "type": "function",
+                        "function": {
+                            "name": tool_name,
+                            "arguments": json.dumps(arguments),
+                        },
+                    }]
+                }
+                finish = "tool_calls"
             else:
                 content = {
                     "live": "LIVE_REPLY",
@@ -250,6 +424,8 @@ def main() -> int:
                     "retry": "RETRY_REPLY",
                     "keyboard": "KEYBOARD_REPLY",
                     "newsession": "NEWSESSION_REPLY",
+                    "mcp_done": "MCP_DONE " + tool_text,
+                    "mcp_missing": "MCP_TOOL_MISSING",
                 }.get(kind, "SEEDED_REPLY")
                 delta_payload = {"content": content}
                 finish = "stop"
@@ -278,7 +454,12 @@ def main() -> int:
         'kind = "openai"\n'
         f'base_url = "http://127.0.0.1:{provider_port}/v1"\n'
         'models = ["model", "model2"]\n'
-        'api_key_env = "DEEPZORA_WP14_KEY"\n',
+        'api_key_env = "DEEPZORA_WP14_KEY"\n'
+        "[[plugins]]\n"
+        'name = "wp14elicit"\n'
+        f"command = {json.dumps(sys.executable)}\n"
+        f"args = [{json.dumps(str(mcp_server_path))}]\n"
+        "auto_start = true\n",
         encoding="utf-8",
     )
     (home / ".env").write_text(f"DEEPZORA_WP14_KEY={model_secret}\n", encoding="utf-8")
@@ -3661,6 +3842,163 @@ def main() -> int:
                 "submitCommands": new_session_submit_commands[:2],
                 "providerRequests": new_session_provider_requests[:2],
             }
+            # Real MCP interaction: configured stdio MCP server returns an MRTR
+            # elicitation input request; the shared WASM card answers it and the
+            # retried tool call completes.
+            mcp_frame_start = len(ws_frames)
+            mcp_provider_before = len(seed_requests)
+            mcp_prompt_submitted = False
+            mcp_interaction_visible = False
+            mcp_reply_visible = False
+            mcp_command = None
+            mcp_command_args = None
+            mcp_reply_error = ""
+            mcp_event_seen = False
+            mcp_provider_requests: list[dict[str, object]] = []
+            if new_session_target_id:
+                mcp_box = page.get_by_role("textbox", name="Message").bounding_box()
+                if mcp_box:
+                    page.mouse.click(
+                        mcp_box["x"] + mcp_box["width"] / 2,
+                        mcp_box["y"] + mcp_box["height"] / 2,
+                    )
+                    page.wait_for_timeout(100)
+                    page.keyboard.type("MCP_PROMPT request metadata")
+                    page.wait_for_function(
+                        "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Send'); return b && !b.disabled; }",
+                        timeout=10000,
+                    )
+                    mcp_send_box = page.get_by_role("button", name="Send").bounding_box()
+                    if mcp_send_box:
+                        page.mouse.click(
+                            mcp_send_box["x"] + mcp_send_box["width"] / 2,
+                            mcp_send_box["y"] + mcp_send_box["height"] / 2,
+                        )
+                        mcp_prompt_submitted = True
+                if mcp_prompt_submitted:
+                    try:
+                        wait_text(page, "Save metadata?", timeout=30000)
+                        mcp_interaction_visible = True
+                    except Exception:
+                        mcp_interaction_visible = False
+                    page.screenshot(path=str(screenshot_dir / "mcp-interaction.png"))
+                if mcp_interaction_visible:
+                    title_box = page.get_by_role("textbox", name="Title", exact=True).bounding_box()
+                    if title_box:
+                        page.mouse.click(
+                            title_box["x"] + title_box["width"] / 2,
+                            title_box["y"] + title_box["height"] / 2,
+                        )
+                        page.wait_for_timeout(100)
+                        page.keyboard.type("Notes")
+                    for label in ("Bucket: Archive", "Archived: No"):
+                        option_box = page.get_by_role("button", name=label).bounding_box()
+                        if option_box:
+                            page.mouse.click(
+                                option_box["x"] + option_box["width"] / 2,
+                                option_box["y"] + option_box["height"] / 2,
+                            )
+                            page.wait_for_timeout(100)
+                    submit_box = page.get_by_role("button", name="Submit", exact=True).bounding_box()
+                    if submit_box:
+                        page.mouse.click(
+                            submit_box["x"] + submit_box["width"] / 2,
+                            submit_box["y"] + submit_box["height"] / 2,
+                        )
+                    try:
+                        wait_text(page, "MCP_DONE", timeout=30000)
+                    except Exception:
+                        pass
+                    page.wait_for_timeout(200)
+                    body_after_mcp = page.locator("body").inner_text()
+                    mcp_reply_visible = (
+                        "MCP_DONE" in body_after_mcp
+                        and "accept" in body_after_mcp
+                        and "Notes" in body_after_mcp
+                        and "archive" in body_after_mcp
+                    )
+                    page.screenshot(path=str(screenshot_dir / "mcp-interaction-reply.png"))
+                mcp_sent = parse_frames([
+                    entry for entry in ws_frames[mcp_frame_start:]
+                    if entry.get("direction") == "sent"
+                ])
+                mcp_received = parse_frames([
+                    entry for entry in ws_frames[mcp_frame_start:]
+                    if entry.get("direction") == "received"
+                ])
+                mcp_command = next((
+                    frame for frame in mcp_sent
+                    if isinstance(frame, dict) and frame.get("method") == "ResolvePromptForTab"
+                ), None)
+                if mcp_command is not None:
+                    args_list = mcp_command.get("args")
+                    reply = next((
+                        frame for frame in mcp_received
+                        if isinstance(frame, dict) and frame.get("id") == mcp_command.get("id")
+                    ), None)
+                    if isinstance(reply, dict) and "error" in reply:
+                        err = reply.get("error")
+                        mcp_reply_error = str(err.get("message", "")) if isinstance(err, dict) else str(err)
+                    if isinstance(args_list, list) and len(args_list) == 6:
+                        answer = args_list[5] if isinstance(args_list[5], dict) else {}
+                        mcp_command_args = {
+                            "tabId": args_list[0],
+                            "promptId": args_list[1],
+                            "turnId": args_list[2],
+                            "runtimeEpoch": args_list[3],
+                            "kind": args_list[4],
+                            "action": answer.get("action"),
+                            "content": answer.get("content"),
+                        }
+                mcp_event_seen = any(
+                    isinstance(frame, dict)
+                    and frame.get("event") == "agent:event"
+                    and isinstance(frame.get("args"), list)
+                    and frame["args"]
+                    and isinstance(frame["args"][0], dict)
+                    and frame["args"][0].get("kind") == "mcp_interaction"
+                    for frame in mcp_received
+                )
+                mcp_provider_requests = [
+                    request for request in seed_requests[mcp_provider_before:]
+                    if str(request.get("kind", "")).startswith("mcp_")
+                ]
+                checks["mcp_interaction_form_and_mrtr_tool_complete"] = (
+                    mcp_prompt_submitted
+                    and mcp_interaction_visible
+                    and mcp_event_seen
+                    and mcp_command is not None
+                    and not mcp_reply_error
+                    and mcp_command_args is not None
+                    and mcp_command_args["tabId"] == new_session_tab_arg
+                    and bool(mcp_command_args["promptId"])
+                    and bool(mcp_command_args["turnId"])
+                    and bool(mcp_command_args["runtimeEpoch"])
+                    and mcp_command_args["kind"] == "mcp"
+                    and mcp_command_args["action"] == "accept"
+                    and mcp_command_args["content"]
+                    == {"title": "Notes", "bucket": "archive", "archived": True}
+                    and mcp_reply_visible
+                    and any(
+                        request.get("kind") == "mcp_call" and request.get("authorized")
+                        for request in mcp_provider_requests
+                    )
+                    and any(
+                        request.get("kind") == "mcp_done" and request.get("authorized")
+                        for request in mcp_provider_requests
+                    )
+                )
+                data["mcpInteraction"] = {
+                    "promptSubmitted": mcp_prompt_submitted,
+                    "formVisible": mcp_interaction_visible,
+                    "eventSeen": mcp_event_seen,
+                    "command": mcp_command,
+                    "replyError": mcp_reply_error,
+                    "providerRequests": mcp_provider_requests[:4],
+                    "replyVisible": mcp_reply_visible,
+                }
+            else:
+                checks["mcp_interaction_form_and_mrtr_tool_complete"] = False
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0
             data["secondShutdownExit"] = second_exit
