@@ -19,6 +19,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/permission"
 	"github.com/SivanCola/deepzora/internal/plugin"
 	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/skill"
 	"github.com/SivanCola/deepzora/internal/tool"
 	"github.com/SivanCola/deepzora/internal/tool/builtin"
@@ -335,6 +336,10 @@ func (a *App) TrySubagentProfile(input SubagentProfileInput, task string) (strin
 	if err != nil {
 		return "", err
 	}
+	// Bind the desktop instance secret policy to the run context: provider
+	// outbound masking, hook subprocess environments and tool results must use
+	// this host's namespaces rather than the process-wide legacy registry.
+	runCtx = secrets.WithPolicy(runCtx, desktopSecretPolicy(cfg))
 	modelRef := strings.TrimSpace(input.Model)
 	if modelRef == "" {
 		modelRef = strings.TrimSpace(cfg.Agent.SubagentModel)

@@ -827,6 +827,11 @@
 - `desktop/attachment_targets.go`、`desktop/attachments_app.go`、`desktop/composer_target.go` 的剪贴板图像保存入口同步处理该错误并失败关闭，不在配置不可读时用全局环境启动/读取工具。
 - 新增 `desktop/terminal_env_test.go`（`TestWorkspaceSecretsProcessEnvFailsClosedOnInvalidConfig`，以不可用 home 路径触发加载失败）；`go test ./desktop -run 'TestWorkspaceSecretsProcessEnvFailsClosedOnInvalidConfig|TestInteractiveTerminalEntryHonorsControllerAdmission|TestResolveTerminal|TestTerminalEnvironment' -count=1` 与 `go test ./desktop -run 'Terminal|Clipboard|Attachment' -count=1` 通过。
 
+## 设置页子代理试运行绑定实例密钥策略（2026-12-20）
+
+- `desktop/subagents_app.go` 的 `TrySubagentProfile` 在加载配置后把 `desktopSecretPolicy(cfg)` 写入运行上下文（`secrets.WithPolicy`），使该直接宿主入口的 provider 出站脱敏与 hook 子进程环境使用桌面实例命名空间，而不再回退进程级全局 `Masker()`/`ProcessEnv()`。
+- 新增 `desktop/subagents_try_secret_test.go` `TestTrySubagentProfileBindsInstanceSecretPolicy`：当前 home bot-channels 值被遮罩为 `[secret:OWNTRY]`，兄弟实例目录登记的值保持原样，经真实本地 OpenAI 兼容 SSE 请求验证；`go test ./desktop -run 'TestTrySubagent' -count=1` 通过。记录见 `evidence/try-subagent-secret-policy.md`。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
