@@ -4380,6 +4380,10 @@ for line in sys.stdin:
             mcp_remove_confirm_clicked = False
             mcp_remove_roundtrip = False
             mcp_remove_done = False
+            mcp_add_clicked = False
+            mcp_add_submitted = False
+            mcp_add_roundtrip = False
+            mcp_add_done = False
             mcp_servers_commands_ok = False
             mcp_servers_frame_start = len(ws_frames)
             if plugins_nav_box:
@@ -4486,6 +4490,61 @@ for line in sys.stdin:
                         )
                     page.wait_for_timeout(150)
                     page.screenshot(path=str(screenshot_dir / "mcp-servers-removed.png"))
+                    add_toggle_box = page.get_by_role(
+                        "button", name="Open add MCP server form", exact=True
+                    ).first.bounding_box()
+                    if add_toggle_box:
+                        page.mouse.click(
+                            add_toggle_box["x"] + add_toggle_box["width"] / 2,
+                            add_toggle_box["y"] + add_toggle_box["height"] / 2,
+                        )
+                        mcp_add_clicked = True
+                        wait_until(
+                            lambda: page.get_by_role(
+                                "textbox", name="MCP server name", exact=True
+                            ).count() > 0,
+                            timeout=10,
+                        )
+                        for field_label, field_value in [
+                            ("MCP server name", "wp14added"),
+                            ("MCP server transport", "stdio"),
+                            ("MCP server command", sys.executable),
+                            ("MCP server args", str(mcp_server_path)),
+                        ]:
+                            field_box = page.get_by_role(
+                                "textbox", name=field_label, exact=True
+                            ).bounding_box()
+                            if field_box:
+                                page.mouse.click(
+                                    field_box["x"] + field_box["width"] / 2,
+                                    field_box["y"] + field_box["height"] / 2,
+                                )
+                                page.keyboard.type(field_value)
+                        page.wait_for_timeout(100)
+                        save_box = page.get_by_role(
+                            "button", name="Save MCP server", exact=True
+                        ).first.bounding_box()
+                        if save_box:
+                            page.mouse.click(
+                                save_box["x"] + save_box["width"] / 2,
+                                save_box["y"] + save_box["height"] / 2,
+                            )
+                            mcp_add_submitted = True
+                            mcp_add_roundtrip = wait_until(
+                                lambda: "wp14added" in (home / "config.toml").read_text(
+                                    encoding="utf-8"
+                                ),
+                                timeout=30,
+                            )
+                            mcp_add_done = wait_until(
+                                lambda: (
+                                    "MCP server wp14added added" in page.locator("body").inner_text()
+                                    and "wp14added · stdio" in page.locator("body").inner_text()
+                                ),
+                                timeout=30,
+                            )
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(screenshot_dir / "mcp-servers-added.png"))
                 mcp_servers_frames = parse_frames([
                     entry for entry in ws_frames[mcp_servers_frame_start:]
                     if entry.get("direction") == "sent"
@@ -4506,6 +4565,15 @@ for line in sys.stdin:
                     frame for frame in mcp_servers_frames
                     if isinstance(frame, dict) and frame.get("method") == "RemoveMCPServer"
                 ]
+                add_commands = [
+                    frame for frame in mcp_servers_frames
+                    if isinstance(frame, dict) and frame.get("method") == "InstallMCPServer"
+                ]
+                add_input = (
+                    add_commands[0].get("args", [{}])[0]
+                    if len(add_commands) == 1 and isinstance(add_commands[0].get("args"), list)
+                    else {}
+                )
                 mcp_servers_commands_ok = (
                     len(set_commands) == 2
                     and set_commands[0].get("args") == ["wp14elicit", False]
@@ -4514,7 +4582,13 @@ for line in sys.stdin:
                     and reconnect_commands[0].get("args") == ["wp14elicit"]
                     and len(remove_commands) == 1
                     and remove_commands[0].get("args") == ["wp14elicit"]
-                    and len(list_commands) >= 5
+                    and len(add_commands) == 1
+                    and add_input.get("name") == "wp14added"
+                    and add_input.get("transport") == "stdio"
+                    and add_input.get("command") == sys.executable
+                    and add_input.get("args") == [str(mcp_server_path)]
+                    and add_input.get("url") == ""
+                    and len(list_commands) >= 6
                 )
                 data["mcpServers"] = {
                     "clicked": mcp_servers_clicked,
@@ -4528,9 +4602,14 @@ for line in sys.stdin:
                     "removeConfirmClicked": mcp_remove_confirm_clicked,
                     "removeRoundtrip": mcp_remove_roundtrip,
                     "removed": mcp_remove_done,
+                    "addClicked": mcp_add_clicked,
+                    "addSubmitted": mcp_add_submitted,
+                    "addRoundtrip": mcp_add_roundtrip,
+                    "added": mcp_add_done,
                     "setCommands": set_commands[:4],
                     "reconnectCommands": reconnect_commands[:2],
                     "removeCommands": remove_commands[:2],
+                    "addCommands": add_commands[:2],
                     "listRequests": len(list_commands),
                 }
             checks["mcp_servers_list_and_toggle_complete"] = (
@@ -4548,6 +4627,12 @@ for line in sys.stdin:
                 and mcp_remove_confirm_clicked
                 and mcp_remove_roundtrip
                 and mcp_remove_done
+            )
+            checks["mcp_server_add_complete"] = (
+                mcp_add_clicked
+                and mcp_add_submitted
+                and mcp_add_roundtrip
+                and mcp_add_done
             )
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0

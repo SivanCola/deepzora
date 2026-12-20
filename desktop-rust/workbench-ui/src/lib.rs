@@ -372,6 +372,14 @@ pub struct UiState {
     pub mcp_remove_request_id: u64,
     pub mcp_remove_name: String,
     pub mcp_remove_confirm: String,
+    pub mcp_add_request_id: u64,
+    pub mcp_add_pending_name: String,
+    pub mcp_add_open: bool,
+    pub mcp_add_name: TextEdit,
+    pub mcp_add_transport: TextEdit,
+    pub mcp_add_command: TextEdit,
+    pub mcp_add_args: TextEdit,
+    pub mcp_add_url: TextEdit,
     pub module_toggle_request_id: u64,
     pub module_toggle_name: String,
     pub module_toggle_enabled: bool,
@@ -453,6 +461,14 @@ impl Default for UiState {
             mcp_remove_request_id: 0,
             mcp_remove_name: String::new(),
             mcp_remove_confirm: String::new(),
+            mcp_add_request_id: 0,
+            mcp_add_pending_name: String::new(),
+            mcp_add_open: false,
+            mcp_add_name: TextEdit::new(""),
+            mcp_add_transport: TextEdit::new(""),
+            mcp_add_command: TextEdit::new(""),
+            mcp_add_args: TextEdit::new(""),
+            mcp_add_url: TextEdit::new(""),
             module_toggle_request_id: 0,
             module_toggle_name: String::new(),
             module_toggle_enabled: false,
@@ -1242,6 +1258,107 @@ fn remove_mcp_server(state: &mut UiState, name: &str) {
     state.mcp_remove_confirm.clear();
     state.plugins.pending_action = Some(format!("mcp-remove:{name}"));
     state.status = format!("MCP server {name} remove requested");
+}
+
+fn toggle_mcp_add_form(state: &mut UiState) {
+    state.mcp_add_open = !state.mcp_add_open;
+    state.status = if state.mcp_add_open {
+        "Add MCP server form opened".into()
+    } else {
+        "Add MCP server form closed".into()
+    };
+}
+
+fn cancel_mcp_add_form(state: &mut UiState) {
+    state.mcp_add_open = false;
+    state.mcp_add_name.clear();
+    state.mcp_add_transport.clear();
+    state.mcp_add_command.clear();
+    state.mcp_add_args.clear();
+    state.mcp_add_url.clear();
+    state.status = "Add MCP server cancelled".into();
+}
+
+fn parse_mcp_add_args(raw: &str) -> Vec<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Vec::new();
+    }
+    if let Ok(serde_json::Value::Array(items)) =
+        serde_json::from_str::<serde_json::Value>(trimmed)
+    {
+        return items
+            .into_iter()
+            .filter_map(|value| value.as_str().map(str::to_string))
+            .collect();
+    }
+    trimmed.split_whitespace().map(str::to_string).collect()
+}
+
+fn add_mcp_server(state: &mut UiState) {
+    let name = state.mcp_add_name.text.trim().to_string();
+    if name.is_empty() {
+        state.status = "MCP server name is required".into();
+        return;
+    }
+    let transport_raw = state.mcp_add_transport.text.trim().to_lowercase();
+    let transport = if transport_raw.is_empty() {
+        "stdio".to_string()
+    } else {
+        transport_raw
+    };
+    if !matches!(transport.as_str(), "stdio" | "http" | "sse") {
+        state.status = format!("Unsupported MCP transport: {transport}");
+        return;
+    }
+    let command = state.mcp_add_command.text.trim().to_string();
+    let url = state.mcp_add_url.text.trim().to_string();
+    if transport == "stdio" && command.is_empty() {
+        state.status = "MCP server command is required".into();
+        return;
+    }
+    if transport != "stdio" && url.is_empty() {
+        state.status = "MCP server URL is required".into();
+        return;
+    }
+    if state.plugins.servers.iter().any(|server| server.name == name) {
+        state.status = format!("MCP server {name} is already configured");
+        return;
+    }
+    let args = parse_mcp_add_args(&state.mcp_add_args.text);
+    state.mcp_remove_confirm.clear();
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let args_json = serde_json::to_string(&args).unwrap_or_else(|_| "[]".into());
+        let request_id =
+            web_bridge::install_mcp_server(&name, &transport, &command, &args_json, &url);
+        if request_id == 0 {
+            state.status = "MCP server add not sent: Web service target unavailable".into();
+            return;
+        }
+        state.mcp_add_request_id = request_id;
+        state.mcp_add_pending_name = name.clone();
+        state.plugins.pending_action = Some(format!("mcp-add:{name}"));
+        state.status = format!("Adding MCP server {name}");
+        return;
+    }
+    let _ = (args, command, url);
+    state.plugins.servers.push(McpServerItem {
+        name: name.clone(),
+        transport,
+        status: "connected".into(),
+        enabled: true,
+        tools: 0,
+        error: String::new(),
+    });
+    state.mcp_add_open = false;
+    state.mcp_add_name.clear();
+    state.mcp_add_transport.clear();
+    state.mcp_add_command.clear();
+    state.mcp_add_args.clear();
+    state.mcp_add_url.clear();
+    state.plugins.pending_action = Some(format!("mcp-add:{name}"));
+    state.status = format!("MCP server {name} add requested");
 }
 
 fn module_manageable(module: &ModuleItem) -> bool {
@@ -2957,14 +3074,40 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                 ),
         );
     }
-    if !state.plugins.servers.is_empty() {
-        list = list.child(
-            text("MCP servers")
-                .key("mcp-servers-heading")
-                .font(type_::LABEL)
-                .color(t.text_secondary),
-        );
-    }
+    let add_toggle_label = if state.mcp_add_open {
+        "Close add MCP server form"
+    } else {
+        "Open add MCP server form"
+    };
+    let add_toggle_text = if state.mcp_add_open { "Close" } else { "Add MCP server" };
+    list = list.child(
+        row()
+            .key("mcp-servers-heading-row")
+            .w_full()
+            .gap(8.0)
+            .child(
+                text("MCP servers")
+                    .key("mcp-servers-heading")
+                    .font(type_::LABEL)
+                    .color(t.text_secondary)
+                    .grow(1.0),
+            )
+            .child(
+                el().key("mcp-add-toggle")
+                    .role("button")
+                    .label(add_toggle_label)
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text(add_toggle_text).font(type_::LABEL).color(t.text))
+                    .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                        toggle_mcp_add_form(s);
+                    }),
+            ),
+    );
     for server in &state.plugins.servers {
         let status = if server.status.trim().is_empty() {
             if server.enabled { "enabled" } else { "disabled" }
@@ -3063,6 +3206,134 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                 .child(text(line).font(type_::BODY).color(t.text))
                 .child(actions),
         );
+    }
+    if state.mcp_add_open {
+        let mut form = col()
+            .key("mcp-add-form")
+            .w_full()
+            .gap(6.0)
+            .padding(10.0)
+            .radius(8.0)
+            .fill(t.card)
+            .child(
+                row()
+                    .key("mcp-add-row-identity")
+                    .w_full()
+                    .gap(8.0)
+                    .child(
+                        text_input(&state.mcp_add_name, type_::BODY)
+                            .key("mcp-add-name")
+                            .label("MCP server name")
+                            .placeholder("Server name", t.text_secondary)
+                            .color(t.text)
+                            .grow(1.0)
+                            .h(36.0)
+                            .padding(8.0)
+                            .radius(8.0)
+                            .fill(t.control_off)
+                            .on_edit(|s: &mut UiState| &mut s.mcp_add_name),
+                    )
+                    .child(
+                        text_input(&state.mcp_add_transport, type_::BODY)
+                            .key("mcp-add-transport")
+                            .label("MCP server transport")
+                            .placeholder("stdio or http", t.text_secondary)
+                            .color(t.text)
+                            .grow(1.0)
+                            .h(36.0)
+                            .padding(8.0)
+                            .radius(8.0)
+                            .fill(t.control_off)
+                            .on_edit(|s: &mut UiState| &mut s.mcp_add_transport),
+                    ),
+            )
+            .child(
+                row()
+                    .key("mcp-add-row-command")
+                    .w_full()
+                    .gap(8.0)
+                    .child(
+                        text_input(&state.mcp_add_command, type_::BODY)
+                            .key("mcp-add-command")
+                            .label("MCP server command")
+                            .placeholder("Executable path", t.text_secondary)
+                            .color(t.text)
+                            .grow(1.0)
+                            .h(36.0)
+                            .padding(8.0)
+                            .radius(8.0)
+                            .fill(t.control_off)
+                            .on_edit(|s: &mut UiState| &mut s.mcp_add_command),
+                    )
+                    .child(
+                        text_input(&state.mcp_add_args, type_::BODY)
+                            .key("mcp-add-args")
+                            .label("MCP server args")
+                            .placeholder("Args space/JSON", t.text_secondary)
+                            .color(t.text)
+                            .grow(1.0)
+                            .h(36.0)
+                            .padding(8.0)
+                            .radius(8.0)
+                            .fill(t.control_off)
+                            .on_edit(|s: &mut UiState| &mut s.mcp_add_args),
+                    ),
+            )
+            .child(
+                row()
+                    .key("mcp-add-row-url")
+                    .w_full()
+                    .gap(8.0)
+                    .child(
+                        text_input(&state.mcp_add_url, type_::BODY)
+                            .key("mcp-add-url")
+                            .label("MCP server URL")
+                            .placeholder("https://example.test/mcp", t.text_secondary)
+                            .color(t.text)
+                            .grow(1.0)
+                            .h(36.0)
+                            .padding(8.0)
+                            .radius(8.0)
+                            .fill(t.control_off)
+                            .on_edit(|s: &mut UiState| &mut s.mcp_add_url),
+                    )
+                    .child(
+                        el().key("mcp-add-submit")
+                            .role("button")
+                            .label("Save MCP server")
+                            .focusable(true)
+                            .h(36.0)
+                            .px(10.0)
+                            .center()
+                            .radius(8.0)
+                            .fill(t.control_off)
+                            .child(text("Save MCP server").font(type_::LABEL).color(t.text))
+                            .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                                add_mcp_server(s);
+                            }),
+                    )
+                    .child(
+                        el().key("mcp-add-cancel")
+                            .role("button")
+                            .label("Cancel add MCP server")
+                            .focusable(true)
+                            .h(36.0)
+                            .px(10.0)
+                            .center()
+                            .radius(8.0)
+                            .fill(t.control_off)
+                            .child(text("Cancel").font(type_::LABEL).color(t.text))
+                            .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                                cancel_mcp_add_form(s);
+                            }),
+                    ),
+            );
+        form = form.child(
+            text("Use Command+Args for stdio or URL for http/sse.")
+                .font(type_::LABEL)
+                .color(t.text_secondary),
+        );
+        list = list.child(form);
     }
     if !state.plugins.modules.is_empty() {
         list = list.child(
@@ -3820,6 +4091,47 @@ mod tests {
             Some("mcp-remove:wp14elicit")
         );
         assert_eq!(rt.state.status, "MCP server wp14elicit remove requested");
+    }
+
+    #[test]
+    fn mcp_add_form_validates_and_creates_server_locally() {
+        let mut rt = runtime(seeded());
+        click(&mut rt, "nav-plugins");
+        assert!(rt.find("mcp-add-form").is_none());
+        click(&mut rt, "mcp-add-toggle");
+        assert!(rt.find("mcp-add-form").is_some());
+        click(&mut rt, "mcp-add-submit");
+        assert_eq!(rt.state.status, "MCP server name is required");
+        rt.state.mcp_add_name = TextEdit::new("wp14added");
+        click(&mut rt, "mcp-add-submit");
+        assert_eq!(rt.state.status, "MCP server command is required");
+        rt.state.mcp_add_transport = TextEdit::new("grpc");
+        rt.state.mcp_add_command = TextEdit::new("/usr/bin/python3");
+        click(&mut rt, "mcp-add-submit");
+        assert_eq!(rt.state.status, "Unsupported MCP transport: grpc");
+        rt.state.mcp_add_transport = TextEdit::new("stdio");
+        rt.state.mcp_add_args = TextEdit::new("-u server.py");
+        click(&mut rt, "mcp-add-submit");
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("mcp-add:wp14added")
+        );
+        assert_eq!(rt.state.status, "MCP server wp14added add requested");
+        assert!(rt.state.plugins.servers.iter().any(|server| server.name == "wp14added"));
+        assert!(!rt.state.mcp_add_open);
+        assert!(rt.state.mcp_add_name.text.is_empty());
+        click(&mut rt, "mcp-add-toggle");
+        rt.state.mcp_add_name = TextEdit::new("bad");
+        rt.state.mcp_add_url = TextEdit::new("https://example.test/mcp");
+        rt.state.mcp_add_transport = TextEdit::new("http");
+        click(&mut rt, "mcp-add-submit");
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("mcp-add:bad")
+        );
+        assert!(rt.state.plugins.servers.iter().any(|server| server.name == "bad"));
+        assert_eq!(parse_mcp_add_args("[\"-u\", \"server.py\"]"), vec!["-u", "server.py"]);
+        assert_eq!(parse_mcp_add_args("-u server.py"), vec!["-u", "server.py"]);
     }
 
     #[test]

@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
-    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_mcp_servers, parse_modules,
-    parse_plugins,
+    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_mcp_install_result,
+    parse_mcp_servers, parse_modules, parse_plugins,
     parse_runtime_target, parse_runtime_target_for_tab, parse_session_history_page,
     parse_session_list,
     parse_settings_summary, parse_terminal_session, parse_terminal_workspace, parse_update_info,
@@ -270,6 +270,32 @@ export function webRemoveMcpServer(name) {
       id,
       method: "RemoveMCPServer",
       args: [String(name)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webInstallMcpServer(name, transport, command, argsJson, url) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  let args = [];
+  try {
+    const parsed = JSON.parse(String(argsJson));
+    if (Array.isArray(parsed)) args = parsed.map(String);
+  } catch {}
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "InstallMCPServer",
+      args: [{
+        name: String(name),
+        transport: String(transport),
+        command: String(command),
+        args,
+        url: String(url),
+        env: null,
+        headers: null,
+      }],
     }));
     return id;
   } catch { return 0; }
@@ -587,6 +613,8 @@ extern "C" {
     fn js_reconnect_mcp_server(name: &str) -> u32;
     #[wasm_bindgen(js_name = webRemoveMcpServer)]
     fn js_remove_mcp_server(name: &str) -> u32;
+    #[wasm_bindgen(js_name = webInstallMcpServer)]
+    fn js_install_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u32;
     #[wasm_bindgen(js_name = webSetPluginEnabled)]
     fn js_set_plugin_enabled(name: &str, enabled: bool) -> u32;
     #[wasm_bindgen(js_name = webRemovePlugin)]
@@ -1707,6 +1735,60 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 state.mcp_servers_request_id = refresh_id;
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.mcp_add_request_id => {
+            state.mcp_add_request_id = 0;
+            let pending_name = std::mem::take(&mut state.mcp_add_pending_name);
+            match result {
+                Ok(value) => match parse_mcp_install_result(&value) {
+                    Ok(outcome) if outcome.state == "ready" => {
+                        state.plugins.pending_action = None;
+                        state.status = format!("MCP server {} added", outcome.name);
+                        state.workspace_summary = format!(
+                            "MCP server {} ready with {} tools",
+                            outcome.name, outcome.tool_count
+                        );
+                        state.mcp_add_name.clear();
+                        state.mcp_add_transport.clear();
+                        state.mcp_add_command.clear();
+                        state.mcp_add_args.clear();
+                        state.mcp_add_url.clear();
+                        state.mcp_add_open = false;
+                    }
+                    Ok(outcome) => {
+                        state.plugins.pending_action = None;
+                        let message = if outcome.message.is_empty() {
+                            outcome.state
+                        } else {
+                            outcome.message
+                        };
+                        state.status = format!("MCP server add failed: {message}");
+                        state.workspace_summary =
+                            format!("MCP server add failed: {message}");
+                    }
+                    Err(error) => {
+                        state.plugins.pending_action = None;
+                        state.status = format!("MCP server add failed: {error}");
+                        state.workspace_summary =
+                            format!("MCP server add failed: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    let label = if pending_name.is_empty() {
+                        "MCP server".to_string()
+                    } else {
+                        format!("MCP server {pending_name}")
+                    };
+                    state.status = format!("{label} add failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("{label} add failed: {}", error.message);
+                }
+            }
+            let refresh_id = crate::web_bridge::mcp_servers();
+            if refresh_id != 0 {
+                state.mcp_servers_request_id = refresh_id;
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.mcp_reconnect_request_id => {
             state.mcp_reconnect_request_id = 0;
             let name = std::mem::take(&mut state.mcp_reconnect_name);
@@ -2188,6 +2270,14 @@ pub fn start(handle: AppHandle<UiState>) {
         state.mcp_remove_request_id = 0;
         state.mcp_remove_name.clear();
         state.mcp_remove_confirm.clear();
+        state.mcp_add_request_id = 0;
+        state.mcp_add_pending_name.clear();
+        state.mcp_add_open = false;
+        state.mcp_add_name.clear();
+        state.mcp_add_transport.clear();
+        state.mcp_add_command.clear();
+        state.mcp_add_args.clear();
+        state.mcp_add_url.clear();
         state.plugins_refresh_status.clear();
         state.plugin_toggle_request_id = 0;
         state.plugin_toggle_name.clear();
@@ -2385,6 +2475,10 @@ pub fn reconnect_mcp_server(name: &str) -> u64 {
 
 pub fn remove_mcp_server(name: &str) -> u64 {
     js_remove_mcp_server(name) as u64
+}
+
+pub fn install_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u64 {
+    js_install_mcp_server(name, transport, command, args_json, url) as u64
 }
 
 pub fn set_plugin_enabled(name: &str, enabled: bool) -> u64 {

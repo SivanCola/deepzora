@@ -632,6 +632,43 @@ pub fn parse_mcp_servers(value: &Value) -> Result<Vec<McpServerSummary>, String>
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct McpInstallOutcome {
+    pub name: String,
+    pub state: String,
+    pub action: String,
+    pub message: String,
+    pub tool_count: u64,
+}
+
+/// Parse the InstallMCPServer outcome. Only a well-formed object with a name
+/// and state is accepted; callers treat any non-ready state as a failure.
+pub fn parse_mcp_install_result(value: &Value) -> Result<McpInstallOutcome, String> {
+    if !value.is_object() {
+        return Err("MCP install response is not an object".to_string());
+    }
+    let text = |key: &str| {
+        value
+            .get(key)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string()
+    };
+    let name = text("name");
+    let state = text("state");
+    if name.is_empty() || state.is_empty() {
+        return Err("MCP install response is missing name or state".to_string());
+    }
+    Ok(McpInstallOutcome {
+        name,
+        state,
+        action: text("action"),
+        message: text("message"),
+        tool_count: value.get("toolCount").and_then(Value::as_u64).unwrap_or(0),
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct UpdateSummary {
     pub available: bool,
     pub current: String,
@@ -1153,6 +1190,23 @@ mod tests {
         assert_eq!(servers[1].error, "offline");
         assert!(parse_mcp_servers(&json!([])).unwrap().is_empty());
         assert!(parse_mcp_servers(&json!({})).is_err());
+
+        let installed = parse_mcp_install_result(&json!({
+            "name": " docs ",
+            "state": "ready",
+            "action": "none",
+            "message": "ready",
+            "toolCount": 3
+        }))
+        .unwrap();
+        assert_eq!(installed.name, "docs");
+        assert_eq!(installed.state, "ready");
+        assert_eq!(installed.tool_count, 3);
+        let issue = parse_mcp_install_result(&json!({"name": "bad", "state": "issue", "message": "offline"})).unwrap();
+        assert_eq!(issue.state, "issue");
+        assert_eq!(issue.message, "offline");
+        assert!(parse_mcp_install_result(&json!([])).is_err());
+        assert!(parse_mcp_install_result(&json!({"name": "missing-state"})).is_err());
     }
 
     #[test]
