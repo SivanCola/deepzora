@@ -1,7 +1,8 @@
 use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
-    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_modules, parse_plugins,
+    SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_mcp_servers, parse_modules,
+    parse_plugins,
     parse_runtime_target, parse_runtime_target_for_tab, parse_session_history_page,
     parse_session_list,
     parse_settings_summary, parse_terminal_session, parse_terminal_workspace, parse_update_info,
@@ -16,7 +17,8 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 
 use crate::{
-    DiffFile, DiffKind, DiffLine, ModuleItem, PluginItem, ServiceConnection, TerminalTab, UiState,
+    DiffFile, DiffKind, DiffLine, McpServerItem, ModuleItem, PluginItem, ServiceConnection,
+    TerminalTab, UiState,
 };
 
 #[wasm_bindgen(inline_js = r#"
@@ -221,6 +223,28 @@ export function webModules() {
   const id = nextTurnRequestId++;
   try {
     socket.send(JSON.stringify({ id, method: "Modules", args: [] }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webMcpServers() {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({ id, method: "MCPServers", args: [] }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webSetMcpServerEnabled(name, enabled) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "SetMCPServerEnabled",
+      args: [String(name), Boolean(enabled)],
+    }));
     return id;
   } catch { return 0; }
 }
@@ -529,6 +553,10 @@ extern "C" {
     fn js_plugins() -> u32;
     #[wasm_bindgen(js_name = webModules)]
     fn js_modules() -> u32;
+    #[wasm_bindgen(js_name = webMcpServers)]
+    fn js_mcp_servers() -> u32;
+    #[wasm_bindgen(js_name = webSetMcpServerEnabled)]
+    fn js_set_mcp_server_enabled(name: &str, enabled: bool) -> u32;
     #[wasm_bindgen(js_name = webSetPluginEnabled)]
     fn js_set_plugin_enabled(name: &str, enabled: bool) -> u32;
     #[wasm_bindgen(js_name = webRemovePlugin)]
@@ -1596,6 +1624,59 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.mcp_servers_request_id => {
+            state.mcp_servers_request_id = 0;
+            match result {
+                Ok(value) => match parse_mcp_servers(&value) {
+                    Ok(servers) => {
+                        state.plugins.servers = servers
+                            .into_iter()
+                            .map(|server| McpServerItem {
+                                name: server.name,
+                                transport: server.transport,
+                                status: server.status,
+                                enabled: server.enabled,
+                                tools: server.tools,
+                                error: server.error,
+                            })
+                            .collect();
+                    }
+                    Err(error) => {
+                        state.plugins.servers.clear();
+                        state.workspace_summary = format!("MCP servers unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.plugins.servers.clear();
+                    state.workspace_summary =
+                        format!("MCP servers unavailable: {}", error.message);
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.mcp_toggle_request_id => {
+            state.mcp_toggle_request_id = 0;
+            let name = std::mem::take(&mut state.mcp_toggle_name);
+            let enabled = state.mcp_toggle_enabled;
+            match result {
+                Ok(_) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!(
+                        "MCP server {name} {}",
+                        if enabled { "enabled" } else { "disabled" }
+                    );
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server update failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("MCP server update failed: {}", error.message);
+                }
+            }
+            let refresh_id = crate::web_bridge::mcp_servers();
+            if refresh_id != 0 {
+                state.mcp_servers_request_id = refresh_id;
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.plugins_request_id => {
             state.plugins_request_id = 0;
             let preserved = std::mem::take(&mut state.plugins_refresh_status);
@@ -2027,6 +2108,10 @@ pub fn start(handle: AppHandle<UiState>) {
         state.settings_refresh_status.clear();
         state.plugins_request_id = 0;
         state.modules_request_id = 0;
+        state.mcp_servers_request_id = 0;
+        state.mcp_toggle_request_id = 0;
+        state.mcp_toggle_name.clear();
+        state.mcp_toggle_enabled = false;
         state.plugins_refresh_status.clear();
         state.plugin_toggle_request_id = 0;
         state.plugin_toggle_name.clear();
@@ -2208,6 +2293,14 @@ pub fn plugins() -> u64 {
 
 pub fn modules() -> u64 {
     js_modules() as u64
+}
+
+pub fn mcp_servers() -> u64 {
+    js_mcp_servers() as u64
+}
+
+pub fn set_mcp_server_enabled(name: &str, enabled: bool) -> u64 {
+    js_set_mcp_server_enabled(name, enabled) as u64
 }
 
 pub fn set_plugin_enabled(name: &str, enabled: bool) -> u64 {

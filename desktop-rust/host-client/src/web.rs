@@ -584,6 +584,54 @@ pub fn parse_modules(value: &Value) -> Result<Vec<ModuleSummary>, String> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct McpServerSummary {
+    pub name: String,
+    pub transport: String,
+    pub status: String,
+    pub enabled: bool,
+    pub tools: u64,
+    pub error: String,
+}
+
+/// Parse the MCPServers command response into renderer-safe server rows.
+/// Entries without a name are skipped; a non-array response fails closed.
+pub fn parse_mcp_servers(value: &Value) -> Result<Vec<McpServerSummary>, String> {
+    let items = value
+        .as_array()
+        .ok_or_else(|| "MCP server list is not an array".to_string())?;
+    let mut out = Vec::with_capacity(items.len());
+    for item in items {
+        let Some(name) = item
+            .get("name")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        else {
+            continue;
+        };
+        let text = |key: &str| {
+            item.get(key)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("")
+                .to_string()
+        };
+        out.push(McpServerSummary {
+            name: name.to_string(),
+            transport: text("transport"),
+            status: text("status"),
+            enabled: item
+                .get("enabled")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            tools: item.get("tools").and_then(Value::as_u64).unwrap_or(0),
+            error: text("error"),
+        });
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct UpdateSummary {
     pub available: bool,
     pub current: String,
@@ -1088,6 +1136,23 @@ mod tests {
         assert!(!modules[1].installed && !modules[1].enabled);
         assert!(parse_modules(&json!([])).unwrap().is_empty());
         assert!(parse_modules(&json!({})).is_err());
+
+        let servers = parse_mcp_servers(&json!([
+            {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3},
+            {"transport": "http", "enabled": false},
+            {"name": "remote", "transport": "http", "status": "failed", "enabled": false, "tools": 0, "error": "offline"}
+        ]))
+        .unwrap();
+        assert_eq!(servers.len(), 2);
+        assert_eq!(servers[0].name, "docs");
+        assert_eq!(servers[0].transport, "stdio");
+        assert_eq!(servers[0].status, "connected");
+        assert!(servers[0].enabled);
+        assert_eq!(servers[0].tools, 3);
+        assert_eq!(servers[1].name, "remote");
+        assert_eq!(servers[1].error, "offline");
+        assert!(parse_mcp_servers(&json!([])).unwrap().is_empty());
+        assert!(parse_mcp_servers(&json!({})).is_err());
     }
 
     #[test]

@@ -3538,7 +3538,7 @@ for line in sys.stdin:
             module_disable_clicked = False
             module_disable_roundtrip = False
             module_disabled_ui = False
-            module_disable_box = page.locator("button").filter(has_text="Disable").nth(2).bounding_box()
+            module_disable_box = page.get_by_role("button", name="Disable module browser", exact=True).bounding_box()
             if module_disable_box:
                 page.mouse.click(
                     module_disable_box["x"] + module_disable_box["width"] / 2,
@@ -4367,6 +4367,92 @@ for line in sys.stdin:
             else:
                 checks["mcp_url_elicitation_decline_completes"] = False
                 checks["mcp_legacy_schema_blocks_accept_and_cancel_completes"] = False
+            # Plugins page lists MCP servers and toggles them through the real service.
+            plugins_nav_box = page.get_by_role("button", name="Plugins", exact=True).bounding_box()
+            mcp_servers_clicked = False
+            mcp_servers_visible = False
+            mcp_servers_disable = False
+            mcp_servers_enable = False
+            mcp_servers_commands_ok = False
+            mcp_servers_frame_start = len(ws_frames)
+            if plugins_nav_box:
+                page.mouse.click(
+                    plugins_nav_box["x"] + plugins_nav_box["width"] / 2,
+                    plugins_nav_box["y"] + plugins_nav_box["height"] / 2,
+                )
+                mcp_servers_clicked = True
+                try:
+                    wait_text(page, "MCP servers", timeout=20000)
+                    wait_text(page, "wp14elicit · stdio", timeout=20000)
+                    mcp_servers_visible = True
+                except Exception:
+                    mcp_servers_visible = False
+                page.wait_for_timeout(150)
+                page.screenshot(path=str(screenshot_dir / "mcp-servers.png"))
+                if mcp_servers_visible:
+                    disable_box = page.get_by_role("button", name="Disable wp14elicit", exact=True).first.bounding_box()
+                    if disable_box:
+                        page.mouse.click(
+                            disable_box["x"] + disable_box["width"] / 2,
+                            disable_box["y"] + disable_box["height"] / 2,
+                        )
+                        mcp_servers_disable = wait_until(
+                            lambda: (
+                                "MCP server wp14elicit disabled" in page.locator("body").inner_text()
+                                and page.get_by_role("button", name="Enable wp14elicit", exact=True).count() > 0
+                            ),
+                            timeout=20,
+                        )
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(screenshot_dir / "mcp-servers-disabled.png"))
+                    enable_box = page.get_by_role("button", name="Enable wp14elicit", exact=True).first.bounding_box()
+                    if enable_box:
+                        page.mouse.click(
+                            enable_box["x"] + enable_box["width"] / 2,
+                            enable_box["y"] + enable_box["height"] / 2,
+                        )
+                        mcp_servers_enable = wait_until(
+                            lambda: (
+                                "MCP server wp14elicit enabled" in page.locator("body").inner_text()
+                                and page.get_by_role("button", name="Disable wp14elicit", exact=True).count() > 0
+                            ),
+                            timeout=20,
+                        )
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(screenshot_dir / "mcp-servers-enabled.png"))
+                mcp_servers_frames = parse_frames([
+                    entry for entry in ws_frames[mcp_servers_frame_start:]
+                    if entry.get("direction") == "sent"
+                ])
+                set_commands = [
+                    frame for frame in mcp_servers_frames
+                    if isinstance(frame, dict) and frame.get("method") == "SetMCPServerEnabled"
+                ]
+                list_commands = [
+                    frame for frame in mcp_servers_frames
+                    if isinstance(frame, dict) and frame.get("method") == "MCPServers"
+                ]
+                mcp_servers_commands_ok = (
+                    len(set_commands) == 2
+                    and set_commands[0].get("args") == ["wp14elicit", False]
+                    and set_commands[1].get("args") == ["wp14elicit", True]
+                    and len(list_commands) >= 3
+                )
+                data["mcpServers"] = {
+                    "clicked": mcp_servers_clicked,
+                    "visible": mcp_servers_visible,
+                    "disabled": mcp_servers_disable,
+                    "enabled": mcp_servers_enable,
+                    "setCommands": set_commands[:4],
+                    "listRequests": len(list_commands),
+                }
+            checks["mcp_servers_list_and_toggle_complete"] = (
+                mcp_servers_clicked
+                and mcp_servers_visible
+                and mcp_servers_disable
+                and mcp_servers_enable
+                and mcp_servers_commands_ok
+            )
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0
             data["secondShutdownExit"] = second_exit

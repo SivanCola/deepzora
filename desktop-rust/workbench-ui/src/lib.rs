@@ -193,9 +193,19 @@ pub struct ModuleItem {
     pub source: String,
 }
 
+pub struct McpServerItem {
+    pub name: String,
+    pub transport: String,
+    pub status: String,
+    pub enabled: bool,
+    pub tools: u64,
+    pub error: String,
+}
+
 pub struct PluginState {
     pub items: Vec<PluginItem>,
     pub modules: Vec<ModuleItem>,
+    pub servers: Vec<McpServerItem>,
     pub pending_action: Option<String>,
     pub service_loaded: bool,
 }
@@ -224,6 +234,7 @@ impl Default for PluginState {
                 },
             ],
             modules: Vec::new(),
+            servers: Vec::new(),
             pending_action: None,
             service_loaded: false,
         }
@@ -352,6 +363,10 @@ pub struct UiState {
     pub plugins_refresh_status: String,
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
+    pub mcp_servers_request_id: u64,
+    pub mcp_toggle_request_id: u64,
+    pub mcp_toggle_name: String,
+    pub mcp_toggle_enabled: bool,
     pub module_toggle_request_id: u64,
     pub module_toggle_name: String,
     pub module_toggle_enabled: bool,
@@ -424,6 +439,10 @@ impl Default for UiState {
             plugins_refresh_status: String::new(),
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
+            mcp_servers_request_id: 0,
+            mcp_toggle_request_id: 0,
+            mcp_toggle_name: String::new(),
+            mcp_toggle_enabled: false,
             module_toggle_request_id: 0,
             module_toggle_name: String::new(),
             module_toggle_enabled: false,
@@ -1087,6 +1106,10 @@ fn request_plugins(state: &mut UiState) {
     if modules_id != 0 {
         state.modules_request_id = modules_id;
     }
+    let servers_id = web_bridge::mcp_servers();
+    if servers_id != 0 {
+        state.mcp_servers_request_id = servers_id;
+    }
     state.status = "Loading plugins".into();
 }
 
@@ -1119,6 +1142,40 @@ fn toggle_plugin(state: &mut UiState, id: &str) {
         } else {
             "disable requested"
         }
+    );
+}
+
+fn toggle_mcp_server(state: &mut UiState, name: &str) {
+    let Some(target) = state.plugins.servers.iter().find(|server| server.name == name) else {
+        return;
+    };
+    let next = !target.enabled;
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::set_mcp_server_enabled(name, next);
+        if request_id == 0 {
+            state.status = "MCP server setting not sent: Web service target unavailable".into();
+            return;
+        }
+        state.mcp_toggle_request_id = request_id;
+        state.mcp_toggle_name = name.to_string();
+        state.mcp_toggle_enabled = next;
+        state.plugins.pending_action = Some(format!("mcp-toggle:{name}:{next}"));
+        state.status = format!("Saving MCP server {name}");
+        return;
+    }
+    if let Some(target) = state
+        .plugins
+        .servers
+        .iter_mut()
+        .find(|server| server.name == name)
+    {
+        target.enabled = next;
+    }
+    state.plugins.pending_action = Some(format!("mcp-toggle:{name}:{next}"));
+    state.status = format!(
+        "MCP server {name} {}",
+        if next { "enabled" } else { "disabled" }
     );
 }
 
@@ -2835,6 +2892,56 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                 ),
         );
     }
+    if !state.plugins.servers.is_empty() {
+        list = list.child(
+            text("MCP servers")
+                .key("mcp-servers-heading")
+                .font(type_::LABEL)
+                .color(t.text_secondary),
+        );
+    }
+    for server in &state.plugins.servers {
+        let status = if server.status.trim().is_empty() {
+            if server.enabled { "enabled" } else { "disabled" }
+        } else {
+            server.status.trim()
+        };
+        let mut line = format!(
+            "{} · {} · {} · tools {}",
+            server.name, server.transport, status, server.tools
+        );
+        if !server.error.trim().is_empty() {
+            line.push_str(&format!(" · Error: {}", server.error.trim()));
+        }
+        let id = server.name.clone();
+        let label = if server.enabled { "Disable" } else { "Enable" };
+        let accessible = format!("{label} {}", server.name);
+        list = list.child(
+            row()
+                .key(format!("mcp-server-row-{}", server.name))
+                .w_full()
+                .gap(8.0)
+                .padding(10.0)
+                .radius(8.0)
+                .fill(t.card)
+                .child(text(line).font(type_::BODY).color(t.text).grow(1.0))
+                .child(
+                    el().key(format!("mcp-server-toggle-{}", server.name))
+                        .role("button")
+                        .label(accessible)
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text(label).font(type_::LABEL).color(t.text))
+                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                            toggle_mcp_server(s, &id);
+                        }),
+                ),
+        );
+    }
     if !state.plugins.modules.is_empty() {
         list = list.child(
             text("Modules")
@@ -2865,7 +2972,7 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                 .child(
                     el().key(format!("module-toggle-{}", module.id))
                         .role("button")
-                        .label(toggle_label)
+                        .label(format!("{toggle_label} module {}", module.id))
                         .focusable(true)
                         .h(32.0)
                         .px(10.0)
@@ -3525,6 +3632,34 @@ mod tests {
         click(&mut rt, "panel-action-p1-cancel");
         assert_eq!(rt.state.panel_assignment.as_deref(), Some("cancel"));
         assert!(rt.state.status.contains("cancel"));
+    }
+
+    #[test]
+    fn mcp_servers_render_and_toggle_through_plugins_page() {
+        let mut state = seeded();
+        state.plugins.servers = vec![McpServerItem {
+            name: "wp14elicit".into(),
+            transport: "stdio".into(),
+            status: "connected".into(),
+            enabled: true,
+            tools: 3,
+            error: String::new(),
+        }];
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        assert!(rt.find("mcp-servers-heading").is_some());
+        assert!(rt.find("mcp-server-row-wp14elicit").is_some());
+        assert!(rt.find("mcp-server-toggle-wp14elicit").is_some());
+        click(&mut rt, "mcp-server-toggle-wp14elicit");
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("mcp-toggle:wp14elicit:false")
+        );
+        assert!(!rt.state.plugins.servers[0].enabled);
+        assert_eq!(rt.state.status, "MCP server wp14elicit disabled");
+        click(&mut rt, "mcp-server-toggle-wp14elicit");
+        assert!(rt.state.plugins.servers[0].enabled);
+        assert_eq!(rt.state.status, "MCP server wp14elicit enabled");
     }
 
     #[test]

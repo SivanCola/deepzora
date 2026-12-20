@@ -1,6 +1,6 @@
 # WP-14 编译共享组件并接入本机服务
 
-状态：**共享 Rust/WASM 工作台已接入真实本机 Web 服务的认证、握手、Version RPC、真实工作区/会话索引、选中会话历史与旧页分页、真实工作区差异与设置读写（主题、审批模式与默认模型）、真实插件列表与启停开关、真实更新检查（CheckUpdate）、真实事件通知与 Inbox、终端工作区、RunShell 流式输出与交互式 PTY 会话、消息提交与 agent:event 流式回复、真实工具卡片、真实工具审批（Allow once / Allow session / Deny）、MCP interaction 表单/URL 交互、真实 Go 服务端到端 MCP MRTR elicitation（stdio MCP 服务端经 use_capability 触发并由共享卡片答复）与结构化 MCP 表单渲染、取消流式回合与失败恢复、新建会话、单页控制与错版握手拒绝；Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎真实服务流程均 49/49 通过；完整桌面协议命令与默认切换、WP-13 依赖、统一发布链路与 Firefox/真实 Safari/OS 交互验收尚未完成**。
+状态：**共享 Rust/WASM 工作台已接入真实本机 Web 服务的认证、握手、Version RPC、真实工作区/会话索引、选中会话历史与旧页分页、真实工作区差异与设置读写（主题、审批模式与默认模型）、真实插件列表与启停开关、真实 MCP 服务端列表与启停（MCPServers / SetMCPServerEnabled）、真实更新检查（CheckUpdate）、真实事件通知与 Inbox、终端工作区、RunShell 流式输出与交互式 PTY 会话、消息提交与 agent:event 流式回复、真实工具卡片、真实工具审批（Allow once / Allow session / Deny）、MCP interaction 表单/URL 交互、真实 Go 服务端到端 MCP MRTR elicitation（stdio MCP 服务端经 use_capability 触发并由共享卡片答复）与结构化 MCP 表单渲染、取消流式回合与失败恢复、新建会话、单页控制与错版握手拒绝；Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎真实服务流程均 50/50 通过；完整桌面协议命令与默认切换、WP-13 依赖、统一发布链路与 Firefox/真实 Safari/OS 交互验收尚未完成**。
 
 ## 已完成
 
@@ -65,6 +65,15 @@
   - `mcp_url_elicitation_decline_completes`：同一 MCP 服务端的 `ask_url` 返回 URL 模式 input request，共享卡片渲染 `wp14elicit · URL`、主机与完整 URL 后点击 Decline，断言 `ResolvePromptForTab {action:"decline", content:null}`、工具结果 `url-elicitation:decline` 与 `MCP_URL_DONE` 渲染（截图 `mcp-url.png` / `mcp-url-reply.png`）。
   - `mcp_legacy_schema_blocks_accept_and_cancel_completes`：`ask_legacy` 返回 legacy `enum` schema，共享卡片标记 unsupported 并阻断 Submit（点击后不发送 `ResolvePromptForTab`、保留卡片并显示错误），随后 Cancel 发送 `{action:"cancel", content:null}` 并完成 `legacy-elicitation:cancel` / `MCP_CANCEL_DONE`（截图 `mcp-legacy.png` / `mcp-legacy-cancel.png`）。
 - 限定：真实服务端到端场景覆盖元数据表单 accept、URL decline 与 legacy enum 阻止 accept 后 cancel；元数据表单 decline/cancel、URL accept 及 `pattern` schema 仍由 `verify-wp14-workbench-mcp-interaction.py` 的伪服务覆盖。
+
+## 共享 WASM 工作台 MCP 服务端列表与启停（2026-12-20）
+
+- `desktop-rust/host-client/src/web.rs`：新增 `McpServerSummary` 与 `parse_mcp_servers`，从 `MCPServers` 返回的 `ServerView[]` 提取 name/transport/status/enabled/tools/error，跳过无名称条目并对非数组响应失败关闭；新增单测覆盖解析、空列表与错误形状。
+- `desktop-rust/workbench-ui/src/web_bridge.rs`：新增内联 JS `webMcpServers`、`webSetMcpServerEnabled` 与 wasm 绑定，Plugins 页进入时同时请求 `MCPServers()`，按请求 id 解析列表；`SetMCPServerEnabled(name, enabled)` 成功/失败后更新状态并自动重发 `MCPServers()` 刷新；启动时重置挂起字段。
+- `desktop-rust/workbench-ui/src/lib.rs`：`PluginState` 新增 `servers`（`McpServerItem`），Plugins 页在插件与模块之间渲染 `MCP servers` 区段（名称 · 传输 · 状态 · 工具数 · 错误）及 Enable/Disable 按钮；无障碍名称包含服务端名（`Disable wp14elicit`/`Enable wp14elicit`），新增 `toggle_mcp_server` 与本地交互单测；为模块启停按钮补充唯一无障碍名称（`Disable module <id>`）避免与 MCP/插件按钮在无障碍树中冲突。
+- 刷新共享 WASM 产物：`app_bg.wasm` 19,323,718 字节 gzip 7,400,419 SHA-256 `81f0d0d0…`；`app.js` 138,028 字节 SHA-256 `509d3606…`；`index.html` 920 字节 SHA-256 `1c29ab75…`；`assets.json` 26 文件 SHA-256 `dc954a99…`（已同步 `evidence/web-build.json`）。
+- 验证：`CARGO_NET_OFFLINE=true cargo test --workspace --offline` 通过（workbench-ui 17 项，含 `mcp_servers_render_and_toggle_through_plugins_page`；host-client 新增解析测试）；`cargo check --target wasm32-unknown-unknown` 通过；`verify-wp14-workbench-panel.py` 20/20、`verify-wp14-workbench-mcp-interaction.py` 17/17、静态 smoke 14/14；四引擎真实服务流程均 **50/50**（新增 `mcp_servers_list_and_toggle_complete`，验证 Plugins 页显示 `wp14elicit · stdio · … · tools 3`，点击 Disable/Enable 发送 `SetMCPServerEnabled("wp14elicit", false|true)` 并刷新，共 3 次 `MCPServers` 请求，截图 `mcp-servers.png` / `mcp-servers-disabled.png` / `mcp-servers-enabled.png`）；WP-15 空 PATH 无 Node/Electron 四引擎均 5/5（wasm `81f0d0d0…`）。
+- 限定：共享工作台仅覆盖 MCP 服务端列表与启停；安装/编辑/移除/重连/OAuth 认证与工具详情仍由旧 React 工作台和桌面宿主命令处理。
 
 ## 尚未完成（WP-14 验收前）
 
