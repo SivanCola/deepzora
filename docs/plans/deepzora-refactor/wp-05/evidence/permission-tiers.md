@@ -44,6 +44,11 @@
 - 批准应用后 `pluginStateForPlan` 才按实际包清单写入新的 `authorizedTier`。
 - 测试：`internal/plugincenter/plan_authorization_test.go` `TestPlanExposesPermissionTierAndReapprovalWarning`；`go test ./internal/plugincenter -count=1` 通过。
 
+## 直接安装计划的重新批准提示
+
+- `internal/installsource/plugin_package.go` `pluginPackageAction`：按 `req.Name`/清单名查找已安装状态；已记录授权不覆盖新清单最高等级时 `RiskLevel=high` 并追加重新批准原因。应用计划安装后写入新 `authorizedTier` 仍是既有流程。
+- 测试：`internal/installsource/plugin_authorization_test.go` `TestPluginPlanFlagsReauthorizationWhenTierRises`；`go test ./internal/installsource -count=1` 通过。
+
 ## 限定
 
 - 这是分类/展示所需的权限等级模型，不是逐用户/逐插件授权同意账本；桌面/React 插件中心尚未渲染该字段；Windows/Linux 未运行验证。

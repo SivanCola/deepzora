@@ -381,6 +381,20 @@ func (t *installSourceTool) pluginPackageAction(req request, pkg pluginpkg.Packa
 	if pkg.PermissionTier() != pluginpkg.PermissionBasic {
 		a.RiskLevel = RiskHigh
 	}
+	if t.deepzoraHome != "" {
+		if state, err := pluginpkg.LoadState(t.deepzoraHome); err == nil {
+			for _, installed := range state.Plugins {
+				if installed.Name != name {
+					continue
+				}
+				if authorized := installed.AuthorizedPermissionTier(); authorized != "" && !installed.AuthorizationCovers(pkg.PermissionTier()) {
+					a.RiskLevel = RiskHigh
+					a.RiskReasons = append(a.RiskReasons, fmt.Sprintf("installed authorization %q does not cover permission tier %q; applying this plan re-authorizes the plugin", authorized, pkg.PermissionTier()))
+				}
+				break
+			}
+		}
+	}
 	if a.Mode == "link" {
 		a.RiskReasons = append(a.RiskReasons, "links a plugin package from a mutable local directory")
 	}
