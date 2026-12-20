@@ -307,6 +307,101 @@ fn message_dialog(
     }
 }
 
+fn tray_icon() -> rune::TrayIcon {
+    const SIZE: i32 = 32;
+    let mut pixels = vec![0u8; (SIZE * SIZE * 4) as usize];
+    let center = (SIZE as f32 - 1.0) * 0.5;
+    for y in 0..SIZE {
+        for x in 0..SIZE {
+            let radius = ((x as f32 - center).powi(2) + (y as f32 - center).powi(2)).sqrt();
+            if (9.0..=12.0).contains(&radius) {
+                let index = ((y * SIZE + x) * 4) as usize;
+                pixels[index] = 255;
+                pixels[index + 1] = 255;
+                pixels[index + 2] = 255;
+                pixels[index + 3] = 255;
+            }
+        }
+    }
+    rune::TrayIcon::rgba(SIZE as u32, SIZE as u32, pixels).template(true)
+}
+
+fn tray_menu(open_title: &str, quit_title: &str) -> Vec<rune::TrayItem> {
+    vec![
+        rune::TrayItem::action("open", open_title),
+        rune::TrayItem::Separator,
+        rune::TrayItem::action("quit", quit_title),
+    ]
+}
+
+fn ensure_tray(
+    handle: &rune::AppHandle<UiState>,
+    slot: &Arc<Mutex<Option<rune::Tray>>>,
+    params: &Value,
+) -> Result<Value, HostCallError> {
+    let string_param = |key: &str, fallback: &str| {
+        params
+            .get(key)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .unwrap_or(fallback)
+            .to_string()
+    };
+    let open_title = string_param("openTitle", "Open Deepzora");
+    let quit_title = string_param("quitTitle", "Quit Deepzora");
+    let tooltip = string_param("tooltip", "Deepzora");
+    let slot = Arc::clone(slot);
+    let tray_host = handle.clone();
+    let update_handle = handle.clone();
+    let (done, waited) = mpsc::channel();
+    // macOS requires Tray::new on the main thread; AppHandle::update runs the
+    // tray creation on the UI thread on every platform.
+    update_handle.update(move |_, tx| {
+        let mut guard = slot.lock().unwrap_or_else(|e| e.into_inner());
+        let result = if let Some(tray) = guard.as_ref() {
+            tray.set_tooltip(tooltip);
+            tray.set_menu(tray_menu(&open_title, &quit_title));
+            json!({"ready": true, "reason": ""})
+        } else {
+            let tray_handle = tray_host.clone();
+            let spec = rune::TraySpec::new("com.deepzora.workbench", "Deepzora", tray_icon())
+                .tooltip(tooltip)
+                .menu(tray_menu(&open_title, &quit_title));
+            match rune::Tray::new(spec, move |event| match event {
+                rune::TrayEvent::Activate { token } => {
+                    if let Some(token) = token {
+                        tray_handle.activate(token);
+                    } else {
+                        tray_handle.open();
+                    }
+                }
+                rune::TrayEvent::Menu(id) => match id.as_str() {
+                    "open" => tray_handle.open(),
+                    "quit" => tray_handle.quit(),
+                    _ => {}
+                },
+                _ => {}
+            }) {
+                Ok(tray) => {
+                    *guard = Some(tray);
+                    json!({"ready": true, "reason": ""})
+                }
+                Err(error) => json!({"ready": false, "reason": error.to_string()}),
+            }
+        };
+        let _ = done.send(result);
+        tx.instant();
+    });
+    handle.wake();
+    match waited.recv() {
+        Ok(result) => Ok(result),
+        Err(_) => Err(HostCallError::internal(
+            "native tray request dropped before the UI thread answered",
+        )),
+    }
+}
+
 fn open_external(handle: &rune::AppHandle<UiState>, url: String) -> Result<(), HostCallError> {
     let (done, waited) = mpsc::channel();
     handle.update(move |_, tx| {
@@ -328,6 +423,7 @@ fn rune_host_calls(
     handle: rune::AppHandle<UiState>,
     native_message_dialog: bool,
 ) -> impl FnMut(&str, &Value) -> Result<Value, HostCallError> + Send + 'static {
+    let tray_slot: Arc<Mutex<Option<rune::Tray>>> = Arc::new(Mutex::new(None));
     move |method, params| {
         // Keep the headless validator as the parameter/response contract and
         // apply real platform effects for the methods Rune can drive.
@@ -403,6 +499,12 @@ fn rune_host_calls(
             "host/dialog.openDirectory" => open_directory_dialog(&handle, params),
             "host/dialog.openFile" => open_file_dialog(&handle, params),
             "host/dialog.saveFile" => save_file_dialog(&handle, params),
+            "host/tray.ensure" => ensure_tray(&handle, &tray_slot, params),
+            "host/tray.destroy" => {
+                let mut guard = tray_slot.lock().unwrap_or_else(|e| e.into_inner());
+                guard.take();
+                Ok(baseline)
+            }
             "host/screen.list" => {
                 let screens: Vec<Value> = rune::displays()
                     .into_iter()

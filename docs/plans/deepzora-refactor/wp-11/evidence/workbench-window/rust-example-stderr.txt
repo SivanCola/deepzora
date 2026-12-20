@@ -1,1 +1,1 @@
-rune: first frame took 1159 ms (setup 828 ms, init 0 ms, first view 54 ms, window and GPU 277 ms); the slowest is setup in `main` before `run`: start slow work from `on_ready`. (debug builds only; RUNE_PERF_WARN=0 silences)
+rune: first frame took 1189 ms (setup 842 ms, init 0 ms, first view 53 ms, window and GPU 293 ms); the slowest is setup in `main` before `run`: start slow work from `on_ready`. (debug builds only; RUNE_PERF_WARN=0 silences)
