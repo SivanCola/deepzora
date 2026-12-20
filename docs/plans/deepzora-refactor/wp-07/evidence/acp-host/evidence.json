@@ -1,5 +1,5 @@
 {
-  "commit": "ce94f78781247be3093ace0adf5737a0768b76f2",
+  "commit": "931c7c21439524f8a41c9bae09a0105a233556a0",
   "platform": {
     "system": "Darwin",
     "release": "27.2.0",
@@ -8,14 +8,19 @@
   "python": "3.9.6",
   "engine_binary": {
     "path": "/private/tmp/wp07/deepzora-engine",
-    "sha256": "daa2a8bd3bf3164386c09314762e294bdca273f40a0cfb6693cad7f00a458f04",
+    "sha256": "3f0a88d3fdb55f428e8f68789cd6c888fb0782547a00163c0a66457ab7cae755",
     "bytes": 44732658
   },
   "checks": {
     "initialize_advertises_new_capabilities": true,
+    "initialize_advertises_extension_surface": true,
     "restricted_session_created": true,
     "session_new_reports_applied_restrictions": true,
     "permission_selector_capped": true,
+    "extension_action_command_advertised": true,
+    "extension_action_prompt_end_turn": true,
+    "extension_panel_structured_notification": true,
+    "extension_panel_text_fallback": true,
     "read_task_end_turn": true,
     "read_task_streamed_answer": true,
     "write_task_end_turn": true,
@@ -136,9 +141,72 @@
         "ui": {
           "surfaces": [
             "text",
-            "tool_cards"
+            "tool_cards",
+            "extension_surface"
           ]
         }
+      }
+    },
+    "organizerPanel": {
+      "pluginId": "docs-organizer",
+      "surfaceId": "organizer-panel",
+      "sessionId": "boot-1",
+      "generation": 1,
+      "kind": "panel",
+      "panel": {
+        "title": "Organize documents",
+        "description": "Drag documents into buckets in the host panel, then apply or cancel.",
+        "items": [
+          {
+            "id": "docs/guide.md",
+            "label": "guide.md",
+            "detail": "docs/guide.md",
+            "bucket": "guides"
+          },
+          {
+            "id": "guides/intro.md",
+            "label": "intro.md",
+            "detail": "guides/intro.md",
+            "bucket": "guides"
+          },
+          {
+            "id": "misc/notes.md",
+            "label": "notes.md",
+            "detail": "misc/notes.md",
+            "bucket": "archive"
+          },
+          {
+            "id": "reference/api.md",
+            "label": "api.md",
+            "detail": "reference/api.md",
+            "bucket": "reference"
+          }
+        ],
+        "buckets": [
+          {
+            "id": "guides",
+            "label": "Guides"
+          },
+          {
+            "id": "reference",
+            "label": "Reference"
+          },
+          {
+            "id": "archive",
+            "label": "Archive"
+          }
+        ],
+        "draggable": true,
+        "actions": [
+          {
+            "actionId": "apply",
+            "label": "Apply"
+          },
+          {
+            "actionId": "cancel",
+            "label": "Cancel"
+          }
+        ]
       }
     },
     "summaryContent": "# Summary\n\nOrganized docs.\n",
@@ -147,7 +215,7 @@
       "read_file",
       "write_file"
     ],
-    "providerRequestCount": 10,
+    "providerRequestCount": 11,
     "permissionRequestCount": 3,
     "permissionRequests": [
       {

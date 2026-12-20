@@ -32,6 +32,7 @@
 - 精简程序依赖：`go list -deps ./cmd/deepzora-engine` 保存于 `evidence/acp-host/engine-deps.txt`，不含 `desktop`、`internal/cli` 或 `frontend`。
 - 证据：`evidence/acp-host/evidence.json`、`engine-deps.txt`、四个场景的 stderr 日志。
 - 2026-12-21 在 `ce94f7878` 重新构建 `/tmp/wp07/deepzora-engine`（SHA-256 `daa2a8bd…`）并重跑非 Go 宿主验收：39/39 检查通过，旧编辑器兼容、受限会话重开、限制不可放宽、取消/拒绝/重复请求结果保持一致；证据 `evidence/acp-host/evidence.json` 已刷新。
+- 2026-12-21 在 `931c7c214` 重建精简引擎（SHA-256 `3f0a88d3…`）并复验：44/44 检查通过。新增跨语言扩展界面场景：隔离 home 安装 `docs-organizer` 示例 sidecar（`authorizedTier=full_trust`），受限会话通过 `available_commands_update` 发现 `docs-organizer:organize`，执行 `/docs-organizer:organize` 后收到 `_deepzora.com/extension_surface` 与 `_meta.deepzora.com.extensionSurface` 结构化 `organizer-panel`（4 个文档条目、`apply`/`cancel` 动作、`draggable=true`、标题 `Organize documents`），同时收到包含 `Organize documents` 的纯文本回退；未声明 `extensionSurface` 能力的旧客户端仍仅收到文本。
 
 ## 未完成 / 限制
 
