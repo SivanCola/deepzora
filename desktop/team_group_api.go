@@ -82,6 +82,9 @@ func (a *App) ContinueTeamGroup(groupID string) error {
 
 // StopTeamSeat affects execution only, never persistent member permissions.
 func (a *App) StopTeamSeat(agentID, groupID string) error {
+	if err := a.requireTeamModule(); err != nil {
+		return err
+	}
 	a.cancelTeamMemoryReviewTarget(agentID, groupID)
 	return a.withTeamWriter(func(ctx context.Context, s *team.Service) error {
 		if groupID != "" {
@@ -100,6 +103,9 @@ func (a *App) StopTeamSeat(agentID, groupID string) error {
 }
 
 func (a *App) StopTeamGroup(groupID string) error {
+	if err := a.requireTeamModule(); err != nil {
+		return err
+	}
 	a.cancelTeamMemoryReviewTarget("", groupID)
 	return a.withTeamWriter(func(ctx context.Context, s *team.Service) error {
 		r, err := desktopTeamStore().Load()

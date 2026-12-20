@@ -99,6 +99,10 @@
 - `modules.ResolveAt` 对带非空 `authorizedTier` 的官方模块记录解析插件清单并要求 `AuthorizationSatisfied()`（清单不可解析时至少覆盖 `basic`）；无效授权使模块 `Enabled=false`，不触发后台服务。
 - 新增 `TestResolveDisablesModuleWithInvalidRecordedAuthorization`；`internal/modules` 与 `internal/boot` 模块解析测试通过。记录见 [evidence/module-authorization-filter.md](evidence/module-authorization-filter.md)。
 
+## 桌面 Team 停止入口门禁顺序（2026-12-21）
+
+- `StopTeamSeat` 与 `StopTeamGroup` 在取消 Team memory review worker 前先执行 `requireTeamModule()`；模块缺失或被 `[modules] team=false` 收窄时返回 `ErrDesktopModuleDisabled`，不修改 pending review 队列或停止运行中 review。新增 `TestStopTeamEntriesDoNotCancelReviewWorkerWhenModuleDisabled` 覆盖门禁前移，记录见 [evidence/team-stop-module-gate-order.md](evidence/team-stop-module-gate-order.md)。
+
 ## 未完成 / 限制
 
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。
