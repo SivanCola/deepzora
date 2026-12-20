@@ -111,14 +111,15 @@ func normalizeInstallRequest(req InstallRequest) (InstallRequest, error) {
 
 // PlanAction describes one resolved artifact operation in the install plan.
 type PlanAction struct {
-	ID           string     `json:"id"`
-	Name         string     `json:"name"`
-	Version      string     `json:"version"`
-	Operation    string     `json:"operation"` // install | update | reinstall | repair | keep
-	Enabled      bool       `json:"enabled"`
-	ManifestKind string     `json:"manifestKind,omitempty"`
-	Execution    []string   `json:"execution,omitempty"`
-	Descriptor   Descriptor `json:"descriptor"`
+	ID             string     `json:"id"`
+	Name           string     `json:"name"`
+	Version        string     `json:"version"`
+	Operation      string     `json:"operation"` // install | update | reinstall | repair | keep
+	Enabled        bool       `json:"enabled"`
+	ManifestKind   string     `json:"manifestKind,omitempty"`
+	PermissionTier string     `json:"permissionTier,omitempty"`
+	Execution      []string   `json:"execution,omitempty"`
+	Descriptor     Descriptor `json:"descriptor"`
 }
 
 // Plan is the preview returned before any write. PlanID binds the request,
@@ -559,9 +560,18 @@ func (c *Center) buildPlan(ctx context.Context, repo Repository, req InstallRequ
 			// keep path already validated dirManifestValid
 			return planBuild{}, fmt.Errorf("%w: %s has no valid manifest", ErrInvalidDescriptor, desc.ID)
 		}
+		if previous, ok := pkgByName[desc.Name]; ok {
+			if authorized := previous.AuthorizedPermissionTier(); authorized != "" && !previous.AuthorizationCovers(pkg.PermissionTier()) {
+				line := fmt.Sprintf("%s: installed authorization %q does not cover permission tier %q; approving this plan re-authorizes the plugin", desc.ID, authorized, pkg.PermissionTier())
+				if !seenWarnings[line] {
+					seenWarnings[line] = true
+					warnings = append(warnings, line)
+				}
+			}
+		}
 		action := PlanAction{
 			ID: desc.ID, Name: desc.Name, Version: desc.Version, Operation: operation,
-			Enabled: enabled, ManifestKind: pkg.ManifestKind,
+			Enabled: enabled, ManifestKind: pkg.ManifestKind, PermissionTier: pkg.PermissionTier().String(),
 			Execution: executionSummary(pkg), Descriptor: desc,
 		}
 		actions = append(actions, action)

@@ -250,6 +250,12 @@
 - `desktop/plugin_packages_app.go` 的 `Plugins()` 在解析插件清单后检查 `pkg.AuthorizationSatisfiedBy(p)`；已记录授权不覆盖当前最高等级时，把 `installed authorization "<recorded>" does not cover current permission tier "<tier>"; reinstall to approve` 追加到既有 `PluginView.Warnings`（不改桌面契约字段/摘要），`PluginDoctor()` 保留该警告。React `CapabilitiesPanel` 已按 `plugin.warnings` 展示警告数量与详情。
 - 测试：新增 `desktop/plugin_packages_auth_test.go`（`TestDesktopPluginViewsSurfaceAuthorizationMismatch`）覆盖 basic 授权加载 full_trust 包时 Plugins/PluginDoctor 均带警告、批准 full_trust 后警告消失；`go test ./desktop -run TestDesktopPluginViewsSurfaceAuthorizationMismatch -count=1` 通过（0.914s）。
 
+## 官方模块计划暴露权限等级与重新批准提示（2026-12-20）
+
+- `plugincenter.PlanAction` 新增公开 JSON 字段 `permissionTier`，官方模块计划逐动作显示解析后的最高权限等级；CLI `plugin official plan` 输出直接可见。
+- 计划对比已安装记录的 `authorizedTier`：旧授权不覆盖新清单等级时，`Plan.Warnings` 追加 `<id>: installed authorization "<old>" does not cover permission tier "<new>"; approving this plan re-authorizes the plugin`；用户以 `--yes --plan-id` 批准计划后才在 `pluginStateForPlan` 写入新等级。
+- 测试：新增 `internal/plugincenter/plan_authorization_test.go`（full_trust 安装被手工降记为 basic 后，v2 升级计划出现 re-authorizes 警告且批准后记录恢复 full_trust，v3 计划不再警告）；`go test ./internal/plugincenter -count=1`、`go test ./internal/cli -run Plugin -count=1`、`go test ./desktop -run 'TestDesktopPluginViewsSurfaceAuthorizationMismatch|TestCapabilitiesIncludesInstalledPlugins' -count=1` 通过。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测（应用级禁止完全信任进程选项已落地，见上）；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

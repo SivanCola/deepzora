@@ -38,6 +38,12 @@
 - 前端 `CapabilitiesPanel` 已按 `plugin.warnings` 展示警告计数与详情，因此 React 插件页可见该拒绝原因。
 - 测试：`desktop/plugin_packages_auth_test.go` `TestDesktopPluginViewsSurfaceAuthorizationMismatch`；`go test ./desktop -run TestDesktopPluginViewsSurfaceAuthorizationMismatch -count=1` 通过。
 
+## 官方模块计划的权限等级与重新批准提示
+
+- `internal/plugincenter/plan.go`：`PlanAction.PermissionTier`（JSON `permissionTier`）来自预览解包后的 `pkg.PermissionTier()`；计划生成时若同名已安装记录的 `AuthorizedTier` 存在且不覆盖新等级，向 `Plan.Warnings` 追加重新批准说明。
+- 批准应用后 `pluginStateForPlan` 才按实际包清单写入新的 `authorizedTier`。
+- 测试：`internal/plugincenter/plan_authorization_test.go` `TestPlanExposesPermissionTierAndReapprovalWarning`；`go test ./internal/plugincenter -count=1` 通过。
+
 ## 限定
 
 - 这是分类/展示所需的权限等级模型，不是逐用户/逐插件授权同意账本；桌面/React 插件中心尚未渲染该字段；Windows/Linux 未运行验证。
