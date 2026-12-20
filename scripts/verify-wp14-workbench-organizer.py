@@ -356,6 +356,34 @@ def main() -> int:
                 {"sha256": hashlib.sha256(text_cancel.encode("utf-8")).hexdigest() if text_cancel else ""},
             )
 
+            click("Plugins")
+            wait_text("Remove plugin docs-organizer")
+            click("Remove plugin docs-organizer")
+            wait_text("Confirm remove plugin docs-organizer")
+            screenshot("plugin-remove-confirm.png")
+            click("Confirm remove plugin docs-organizer")
+            wait_text("Removed plugin docs-organizer")
+            remove_frames = [f for f in sent_frames if f.get("method") == "RemovePlugin"]
+            state_after_remove = {}
+            if state_path.exists():
+                try:
+                    state_after_remove = json.loads(state_path.read_text(encoding="utf-8"))
+                except json.JSONDecodeError:
+                    state_after_remove = {}
+            record(
+                "plugin_removed_via_ui",
+                bool(remove_frames)
+                and isinstance(remove_frames[0].get("args"), list)
+                and remove_frames[0]["args"] == ["docs-organizer"]
+                and all(
+                    plugin.get("name") != "docs-organizer"
+                    for plugin in state_after_remove.get("plugins", [])
+                    if isinstance(plugin, dict)
+                )
+                and not installed.exists(),
+                {"removeFrames": remove_frames, "stateAfterRemove": state_after_remove, "installed": installed.exists()},
+            )
+
             invoke_frames = [f for f in sent_frames if f.get("method") == "InvokeExtensionAction"]
             names = [str(f.get("args", [None, None])[1]) for f in invoke_frames if isinstance(f.get("args"), list) and len(f.get("args")) >= 2]
             apply_frame = next((f for f in invoke_frames if isinstance(f.get("args"), list) and len(f["args"]) >= 3 and f["args"][1] == "/docs-organizer:apply"), {})

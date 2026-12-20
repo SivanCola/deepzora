@@ -10,9 +10,9 @@
   },
   "passed": true,
   "data": {
-    "binarySha256": "74fb14f46c59d68e8ed8b6345df9040ae4e9c5a7526035a0ad3653ab5fcdce9d",
-    "wasmSha256": "6cec550d33a4a0999ef6fc129aa180e97ce45e385100cbc7da5d13f184cf1337",
-    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-csubpezc/empty-bin",
+    "binarySha256": "645950f5cd97549a23066b4f13d463a667ebad68d8fda849fa414271ba5a76d0",
+    "wasmSha256": "560cf9c2c9c6583d8f861d3bd26e7d1c7e6ef9e2f9ec10fd7b73a7507bf61216",
+    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-sx4so22s/empty-bin",
     "nodeOnServicePath": false,
     "electronOnServicePath": false,
     "connected": true,

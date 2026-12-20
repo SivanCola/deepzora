@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "59ec8cee6",
+  "commit": "c6fe708cd",
   "checks": {
     "build-sidecar": {
       "ok": true,
@@ -8,7 +8,7 @@
     },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:55110/#token=<token>"
+      "detail": "http://127.0.0.1:64911/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
@@ -23,7 +23,7 @@
           "id": 1004,
           "method": "PlanPluginInstall",
           "args": [
-            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer",
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-tafeebgg/packages/docs-organizer",
             {
               "dryRun": true
             }
@@ -39,17 +39,17 @@
             "id": 1005,
             "method": "InstallPlugin",
             "args": [
-              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer",
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-tafeebgg/packages/docs-organizer",
               {
                 "dryRun": false,
-                "planId": "hmac-v1:17bda03c26fd450742d32ade7fcc3e9e2fc75f0f632a756d4f806c03aeabad8a"
+                "planId": "hmac-v1:d908c1e623a9bd8d5efb3273f294878248012dfdcf58519da50ac2ded66f0a6f"
               }
             ]
           }
         ],
         "recorded": {
           "name": "docs-organizer",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-tafeebgg/packages/docs-organizer",
           "root": "plugins/docs-organizer",
           "version": "0.1.0",
           "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
@@ -67,14 +67,14 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_2249fbbdb6871f2cf61fe42f0b2639dc"
+            "tab_dcdaa59a211460b539d2cd5e19934c40"
           ]
         },
         {
           "id": 1008,
           "method": "ExtensionActions",
           "args": [
-            "tab_2249fbbdb6871f2cf61fe42f0b2639dc"
+            "tab_dcdaa59a211460b539d2cd5e19934c40"
           ]
         }
       ]
@@ -107,6 +107,25 @@
         "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
       }
     },
+    "plugin_removed_via_ui": {
+      "ok": true,
+      "detail": {
+        "removeFrames": [
+          {
+            "id": 1017,
+            "method": "RemovePlugin",
+            "args": [
+              "docs-organizer"
+            ]
+          }
+        ],
+        "stateAfterRemove": {
+          "version": 1,
+          "plugins": []
+        },
+        "installed": false
+      }
+    },
     "invoke_action_command_shapes": {
       "ok": true,
       "detail": {
@@ -121,10 +140,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
-          "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
-          "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
-          "tab_2249fbbdb6871f2cf61fe42f0b2639dc"
+          "tab_dcdaa59a211460b539d2cd5e19934c40",
+          "tab_dcdaa59a211460b539d2cd5e19934c40",
+          "tab_dcdaa59a211460b539d2cd5e19934c40",
+          "tab_dcdaa59a211460b539d2cd5e19934c40"
         ]
       }
     },
@@ -132,7 +151,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:55110/"
+        "url": "http://127.0.0.1:64911/"
       }
     },
     "service_exited": {
@@ -148,7 +167,8 @@
     "plugin-install-plan.png",
     "extension-actions.png",
     "organizer-panel.png",
-    "organizer-applied.png"
+    "organizer-applied.png",
+    "plugin-remove-confirm.png"
   ],
   "summaryFile": {
     "path": "workspace/organize-summary.md",

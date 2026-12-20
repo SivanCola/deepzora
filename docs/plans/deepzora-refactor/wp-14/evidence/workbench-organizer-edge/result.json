@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "59ec8cee6",
+  "commit": "c6fe708cd",
   "checks": {
     "build-sidecar": {
       "ok": true,
@@ -8,7 +8,7 @@
     },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:55072/#token=<token>"
+      "detail": "http://127.0.0.1:64852/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
@@ -23,7 +23,7 @@
           "id": 1004,
           "method": "PlanPluginInstall",
           "args": [
-            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-0dcjob__/packages/docs-organizer",
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-7phh_tgp/packages/docs-organizer",
             {
               "dryRun": true
             }
@@ -39,17 +39,17 @@
             "id": 1005,
             "method": "InstallPlugin",
             "args": [
-              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-0dcjob__/packages/docs-organizer",
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-7phh_tgp/packages/docs-organizer",
               {
                 "dryRun": false,
-                "planId": "hmac-v1:89bd12ef61788245a330b5e19578ffa56bf0d6c2995c9074c32c33bd1255bfbf"
+                "planId": "hmac-v1:a1cb6bda62ee2e12dfe3ecc2f3970fb73c00576b9c9f595edeb485a3861f3e1b"
               }
             ]
           }
         ],
         "recorded": {
           "name": "docs-organizer",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-0dcjob__/packages/docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-7phh_tgp/packages/docs-organizer",
           "root": "plugins/docs-organizer",
           "version": "0.1.0",
           "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
@@ -67,14 +67,14 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_b42c25d67e03d882abbac7d9d706f19f"
+            "tab_b01f3a5e2d0754e41e8cb3605f626c41"
           ]
         },
         {
           "id": 1008,
           "method": "ExtensionActions",
           "args": [
-            "tab_b42c25d67e03d882abbac7d9d706f19f"
+            "tab_b01f3a5e2d0754e41e8cb3605f626c41"
           ]
         }
       ]
@@ -107,6 +107,25 @@
         "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
       }
     },
+    "plugin_removed_via_ui": {
+      "ok": true,
+      "detail": {
+        "removeFrames": [
+          {
+            "id": 1017,
+            "method": "RemovePlugin",
+            "args": [
+              "docs-organizer"
+            ]
+          }
+        ],
+        "stateAfterRemove": {
+          "version": 1,
+          "plugins": []
+        },
+        "installed": false
+      }
+    },
     "invoke_action_command_shapes": {
       "ok": true,
       "detail": {
@@ -121,10 +140,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_b42c25d67e03d882abbac7d9d706f19f",
-          "tab_b42c25d67e03d882abbac7d9d706f19f",
-          "tab_b42c25d67e03d882abbac7d9d706f19f",
-          "tab_b42c25d67e03d882abbac7d9d706f19f"
+          "tab_b01f3a5e2d0754e41e8cb3605f626c41",
+          "tab_b01f3a5e2d0754e41e8cb3605f626c41",
+          "tab_b01f3a5e2d0754e41e8cb3605f626c41",
+          "tab_b01f3a5e2d0754e41e8cb3605f626c41"
         ]
       }
     },
@@ -132,7 +151,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:55072/"
+        "url": "http://127.0.0.1:64852/"
       }
     },
     "service_exited": {
@@ -148,7 +167,8 @@
     "plugin-install-plan.png",
     "extension-actions.png",
     "organizer-panel.png",
-    "organizer-applied.png"
+    "organizer-applied.png",
+    "plugin-remove-confirm.png"
   ],
   "summaryFile": {
     "path": "workspace/organize-summary.md",
@@ -156,8 +176,8 @@
     "bytes": 123
   },
   "consoleTail": [
-    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
     "verbose: [DOM] Input elements should have autocomplete attributes (suggested: \"username\"): (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
     "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
   ]
 }

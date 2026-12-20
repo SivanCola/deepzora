@@ -423,6 +423,9 @@ pub struct UiState {
     pub extension_actions_request_id: u64,
     pub plugin_install_plan_request_id: u64,
     pub plugin_install_apply_request_id: u64,
+    pub plugin_remove_request_id: u64,
+    pub plugin_remove_name: String,
+    pub plugin_remove_confirm: String,
     pub plugins_refresh_status: String,
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
@@ -528,6 +531,9 @@ impl Default for UiState {
             extension_actions_request_id: 0,
             plugin_install_plan_request_id: 0,
             plugin_install_apply_request_id: 0,
+            plugin_remove_request_id: 0,
+            plugin_remove_name: String::new(),
+            plugin_remove_confirm: String::new(),
             plugins_refresh_status: String::new(),
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
@@ -1233,6 +1239,31 @@ fn request_plugins(state: &mut UiState) {
         state.mcp_servers_request_id = servers_id;
     }
     state.status = "Loading plugins".into();
+}
+
+fn remove_plugin_ui(state: &mut UiState, id: &str) {
+    if state.plugin_remove_confirm != id {
+        state.plugin_remove_confirm = id.to_string();
+        state.status = format!("Confirm remove plugin {id}");
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::remove_plugin(id);
+        if request_id == 0 {
+            state.status = "Plugin removal not sent: Web service target unavailable".into();
+            return;
+        }
+        state.plugin_remove_request_id = request_id;
+        state.plugin_remove_name = id.to_string();
+        state.plugins.pending_action = Some(format!("plugin-remove:{id}"));
+        state.status = format!("Removing plugin {id}");
+        return;
+    }
+    state.plugins.items.retain(|item| item.id != id);
+    state.plugin_remove_confirm.clear();
+    state.plugins.pending_action = Some(format!("plugin-remove:{id}"));
+    state.status = format!("Plugin {id} remove requested");
 }
 
 fn preview_plugin_install(state: &mut UiState) {
@@ -3569,31 +3600,53 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
         if !item.error.trim().is_empty() {
             line.push_str(&format!(" · Error: {}", item.error.trim()));
         }
-        list = list.child(
-            row()
-                .key(format!("plugin-row-{}", item.id))
-                .w_full()
-                .gap(8.0)
-                .padding(10.0)
-                .radius(8.0)
-                .fill(t.card)
-                .child(text(line).font(type_::BODY).color(t.text).grow(1.0))
-                .child(
-                    el().key(format!("plugin-toggle-{}", item.id))
-                        .role("button")
-                        .label(label)
-                        .focusable(true)
-                        .h(32.0)
-                        .px(10.0)
-                        .center()
-                        .radius(8.0)
-                        .fill(t.control_off)
-                        .child(text(label).font(type_::LABEL).color(t.text))
-                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
-                            toggle_plugin(s, &id);
-                        }),
-                ),
-        );
+        let confirming = state.plugin_remove_confirm == item.id;
+        let remove_label = if confirming { "Confirm remove" } else { "Remove" };
+        let mut plugin_row = row()
+            .key(format!("plugin-row-{}", item.id))
+            .w_full()
+            .gap(8.0)
+            .padding(10.0)
+            .radius(8.0)
+            .fill(t.card)
+            .child(text(line).font(type_::BODY).color(t.text).grow(1.0))
+            .child(
+                el().key(format!("plugin-toggle-{}", item.id))
+                    .role("button")
+                    .label(label)
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text(label).font(type_::LABEL).color(t.text))
+                    .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                        toggle_plugin(s, &id);
+                    }),
+            )
+            .child({
+                let remove_id = item.id.clone();
+                el().key(format!("plugin-remove-{}", item.id))
+                    .role("button")
+                    .label(if confirming {
+                        format!("Confirm remove plugin {}", item.id)
+                    } else {
+                        format!("Remove plugin {}", item.id)
+                    })
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text(remove_label).font(type_::LABEL).color(t.text))
+                    .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                        remove_plugin_ui(s, &remove_id);
+                    })
+            });
+        let _ = confirming;
+        list = list.child(plugin_row);
     }
     let marketplace_toggle_label = if state.plugins.marketplace_open {
         "Close MCP marketplace"
@@ -5487,6 +5540,21 @@ mod tests {
             rt.state.status,
             "Extension action /docs-organizer:organize requested"
         );
+    }
+
+    #[test]
+    fn plugin_remove_requires_confirmation_and_updates_locally() {
+        let mut rt = runtime(seeded());
+        click(&mut rt, "nav-plugins");
+        click(&mut rt, "plugin-remove-docs-organizer");
+        assert_eq!(rt.state.plugin_remove_confirm, "docs-organizer");
+        assert_eq!(rt.state.status, "Confirm remove plugin docs-organizer");
+        assert!(rt.state.plugins.items.iter().any(|item| item.id == "docs-organizer"));
+        click(&mut rt, "plugin-remove-docs-organizer");
+        assert!(rt.state.plugins.items.iter().all(|item| item.id != "docs-organizer"));
+        assert_eq!(rt.state.plugins.pending_action.as_deref(), Some("plugin-remove:docs-organizer"));
+        assert_eq!(rt.state.status, "Plugin docs-organizer remove requested");
+        assert!(rt.state.plugin_remove_confirm.is_empty());
     }
 
     #[test]

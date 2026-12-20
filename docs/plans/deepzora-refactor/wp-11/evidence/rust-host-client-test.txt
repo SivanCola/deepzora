@@ -1,29 +1,29 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
      Running unittests src/lib.rs (target/debug/deps/deepzora_host_client-7e1e755ad70b3e75)
 
 running 13 tests
+test web::tests::parses_open_runtime_target_by_preferred_session_or_fallback ... ok
 test web::tests::parses_update_check_response ... ok
 test web::tests::commands_use_positive_ids_and_keep_argument_shapes ... ok
-test web::tests::parses_session_history_entries ... ok
-test web::tests::parses_real_workspace_and_session_shapes ... ok
 test web::tests::parses_terminal_workspace_shape ... ok
+test web::tests::parses_session_history_entries ... ok
 test web::tests::parses_history_page_turn_window ... ok
+test web::tests::parses_real_workspace_and_session_shapes ... ok
 test web::tests::parses_ready_event_and_reply_frames ... ok
 test web::tests::parses_plugin_list_and_error_placeholder ... ok
-test web::tests::parses_open_runtime_target_by_preferred_session_or_fallback ... ok
-test web::tests::ready_matches_generated_contract ... ok
-test web::tests::parses_workspace_changes_detail_and_settings ... ok
-test web::tests::ready_rejects_protocol_and_digest_mismatch ... ok
 test web::tests::parses_modules_shape ... ok
+test web::tests::parses_workspace_changes_detail_and_settings ... ok
+test web::tests::ready_matches_generated_contract ... ok
+test web::tests::ready_rejects_protocol_and_digest_mismatch ... ok
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/host_calls.rs (target/debug/deps/host_calls-07ec2d8c443276a2)
 
 running 4 tests
+test headless_tray_and_dialogs_degrade_to_cancelled_or_unavailable ... ok
 test malformed_params_and_unknown_methods_are_rejected ... ok
 test external_urls_are_restricted_to_safe_protocols ... ok
-test headless_tray_and_dialogs_degrade_to_cancelled_or_unavailable ... ok
 test window_and_lifecycle_calls_match_electron_response_shapes ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

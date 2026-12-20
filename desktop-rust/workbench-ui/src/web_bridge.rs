@@ -1825,6 +1825,40 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.plugin_remove_request_id => {
+            state.plugin_remove_request_id = 0;
+            state.plugin_remove_confirm.clear();
+            let name = std::mem::take(&mut state.plugin_remove_name);
+            match result {
+                Ok(_) => {
+                    state.plugins.items.retain(|item| item.id != name);
+                    state.plugins.pending_action = None;
+                    state.status = format!("Removed plugin {name}");
+                    state.workspace_summary = state.status.clone();
+                    let refresh_id = crate::web_bridge::plugins();
+                    if refresh_id != 0 {
+                        state.plugins_request_id = refresh_id;
+                    }
+                    let modules_id = crate::web_bridge::modules();
+                    if modules_id != 0 {
+                        state.modules_request_id = modules_id;
+                    }
+                    let actions_id = crate::web_bridge::extension_actions(&state.active_tab_id);
+                    if actions_id != 0 {
+                        state.extension_actions_request_id = actions_id;
+                    }
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("Plugin removal failed: {}", error.message);
+                    state.workspace_summary = state.status.clone();
+                    let refresh_id = crate::web_bridge::plugins();
+                    if refresh_id != 0 {
+                        state.plugins_request_id = refresh_id;
+                    }
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.plugin_install_plan_request_id => {
             state.plugin_install_plan_request_id = 0;
             match result {
@@ -2727,6 +2761,9 @@ pub fn start(handle: AppHandle<UiState>) {
         state.plugins.extension_actions.clear();
         state.plugin_install_plan_request_id = 0;
         state.plugin_install_apply_request_id = 0;
+        state.plugin_remove_request_id = 0;
+        state.plugin_remove_name.clear();
+        state.plugin_remove_confirm.clear();
         state.plugins.install_plan_id.clear();
         state.plugins.install_summary.clear();
         state.plugins.install_status.clear();

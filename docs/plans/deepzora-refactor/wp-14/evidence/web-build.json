@@ -1,26 +1,26 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "worktree (shared workbench plugin install UI)",
+  "commit": "worktree (shared workbench plugin install/remove lifecycle)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19386970,
-      "sha256": "6cec550d33a4a0999ef6fc129aa180e97ce45e385100cbc7da5d13f184cf1337",
-      "gzipBytes": 7387847
+      "bytes": 19389812,
+      "sha256": "560cf9c2c9c6583d8f861d3bd26e7d1c7e6ef9e2f9ec10fd7b73a7507bf61216",
+      "gzipBytes": 7388058
     },
     "app.js": {
       "bytes": 140928,
-      "sha256": "b01772086af0cac8ccd7d5cf146508ba90e33698d010ccf98e49284bdcc5e978"
+      "sha256": "77057c8ca52b490ee57a5a4e264c707a47c2985c2477dda1b5e7e88468e14253"
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "04565b16bf4f6fbada7f8c86c89d41f6905c8f1879992712896aada351c97578"
+      "sha256": "4cf0c73d783ecaddf9e99c765afc16687996a7c50dfa6704edd7554bdf3d56a5"
     },
     "assets.json": {
       "bytes": 5759,
-      "sha256": "d5c5d907751a0d1e3d9203c53626a59d4a6ec967e365702e2ccbc33d2b2517c2",
+      "sha256": "817a7080220431c972ca5094e461a7c82a1da03a302cde95928545d982a23634",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -44,7 +44,7 @@
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json",
-      "wasmSha256": "6cec550d33a4a0999ef6fc129aa180e97ce45e385100cbc7da5d13f184cf1337"
+      "wasmSha256": "560cf9c2c9c6583d8f861d3bd26e7d1c7e6ef9e2f9ec10fd7b73a7507bf61216"
     },
     "chrome": {
       "version": "159.0.8154.108",
@@ -52,7 +52,7 @@
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json",
-      "wasmSha256": "6cec550d33a4a0999ef6fc129aa180e97ce45e385100cbc7da5d13f184cf1337"
+      "wasmSha256": "560cf9c2c9c6583d8f861d3bd26e7d1c7e6ef9e2f9ec10fd7b73a7507bf61216"
     },
     "msedge": {
       "version": "159.0.4402.55",
@@ -60,14 +60,14 @@
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json",
-      "wasmSha256": "6cec550d33a4a0999ef6fc129aa180e97ce45e385100cbc7da5d13f184cf1337"
+      "wasmSha256": "560cf9c2c9c6583d8f861d3bd26e7d1c7e6ef9e2f9ec10fd7b73a7507bf61216"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json",
-      "wasmSha256": "6cec550d33a4a0999ef6fc129aa180e97ce45e385100cbc7da5d13f184cf1337"
+      "wasmSha256": "560cf9c2c9c6583d8f861d3bd26e7d1c7e6ef9e2f9ec10fd7b73a7507bf61216"
     }
   },
   "notes": [
@@ -109,7 +109,8 @@
     "Local Web MCP OAuth sign-in now uses the instance-scoped host browser opener from deepzora web (RunWeb injects openWebBrowser; missing opener fails closed), validates credential-free http(s) authorization URLs, keeps desktop nativeHost routing, and reconnects the captured tab/controller/workspace so a tab switch during authorization cannot reconnect another workspace; mcpdiag recognizes the MCP OAuth SDK's MCP OAuth authorization is required failure as AuthRequired so the shared workbench renders Sign in. The real-service fixture adds wp14oauth with protected-resource/authorization-server discovery, dynamic registration, PKCE S256, token and bearer MCP; a temporary PATH POSIX fake browser opens the authorization URL and hits the loopback callback; clicking Sign in sends AuthenticateMCPServer('wp14oauth'), displays MCP server wp14oauth authenticated and wp14oauth · http · connected · tools 1 with Auth: required removed, keeps token out of config.toml, and all four engines pass 58/58 (screenshots mcp-servers-auth-cleared.png, mcp-servers-oauth-signed-in.png). Shared WASM unchanged (sha256 ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83); Go binary sha256 d2e0a1ca298c1e7e42483d1a90338052f61e8618b0168c68f1363d1e3c120ff0.",
     "The shared Web workbench Plugins page now requests ExtensionActions(tabId) alongside Plugins/Modules/MCPServers, renders Extension actions rows with Run /<plugin>:<action> buttons, and invokes InvokeExtensionAction through the authenticated socket; local unit test extension_actions_render_and_invoke_locally covers the intent. WASM app_bg.wasm is 19,379,093 bytes sha256 178a1d1173a157fc09915b2d6b81f961c2c0adac51e5de84f251d1fbdb5c31cb; all four browser engine service runs (58/58 each), static smoke 14/14, panel 20/20 and MCP interaction 17/17 were refreshed.",
     "The dedicated real-service docs-organizer flow (ExtensionActions list, organize panel render, bucket cycle, apply once, repeat apply idempotent, cancel no-write) passes 13/13 in Chromium, Chrome 159, Edge 159 and WebKit 26.4; evidence workbench-organizer*/ directories.",
-    "Shared Web Plugins page now exposes a collapsible Install plugin form that calls PlanPluginInstall(source,{dryRun:true}), renders planId/action/warning counts and applies InstallPlugin(source,{dryRun:false,planId}); new WASM app_bg.wasm is 19,386,970 bytes sha256 6cec550d33a4a0999ef6fc129aa180e97ce45e385100cbc7da5d13f184cf1337 and all four engines pass the real-service organizer flow (14/14) including UI install, plus 58/58 core service, 14/14 static smoke, 20/20 panel, 17/17 MCP interaction and 5/5 no-node."
+    "Shared Web Plugins page now exposes a collapsible Install plugin form that calls PlanPluginInstall(source,{dryRun:true}), renders planId/action/warning counts and applies InstallPlugin(source,{dryRun:false,planId}); new WASM app_bg.wasm is 19,386,970 bytes sha256 6cec550d33a4a0999ef6fc129aa180e97ce45e385100cbc7da5d13f184cf1337 and all four engines pass the real-service organizer flow (14/14) including UI install, plus 58/58 core service, 14/14 static smoke, 20/20 panel, 17/17 MCP interaction and 5/5 no-node.",
+    "Shared Web plugin rows now expose a two-step RemovePlugin confirmation; organizer service flow installs via UI, runs organize/apply/cancel and removes via UI (15/15 across Chromium/Chrome/Edge/WebKit, RemovePlugin frame args docs-organizer and plugin-packages record/files removed). New WASM app_bg.wasm 19,389,812 bytes sha256 560cf9c2c9c6583d8f861d3bd26e7d1c7e6ef9e2f9ec10fd7b73a7507bf61216; static smoke 14/14, panel 20/20, MCP 17/17, service 58/58 four engines and no-node 5/5 four engines refreshed."
   ],
   "panelActionCommand": "python3 scripts/verify-wp14-workbench-panel.py --evidence docs/plans/deepzora-refactor/wp-14/evidence/panel-action",
   "panelActionPassed": true,
