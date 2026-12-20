@@ -34,6 +34,10 @@ type ServiceOptions struct {
 	// Headless disables native-window recovery and automatic desktop background
 	// integrations. Interactive tasks still use exactly the same engine.
 	Headless bool
+	// OpenExternalURL opens an http(s) page in the user's browser when the
+	// transport has no desktop shell (local Web). A nil opener fails closed so
+	// OAuth sign-in errors instead of silently dropping the authorization URL.
+	OpenExternalURL func(string) error
 }
 
 func NewService(options ServiceOptions) *Service {
@@ -42,6 +46,7 @@ func NewService(options ServiceOptions) *Service {
 		app.localWeb = true
 		app.desktopShell.coordinator = nil
 	}
+	app.externalURLOpener = options.OpenExternalURL
 	return &Service{app: app}
 }
 

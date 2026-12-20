@@ -651,6 +651,203 @@ for line in sys.stdin:
     market_registry = ThreadingHTTPServer(("127.0.0.1", 0), MarketRegistryHandler)
     market_registry_port = market_registry.server_address[1]
     threading.Thread(target=market_registry.serve_forever, daemon=True).start()
+
+    oauth_state = {
+        "codeChallenge": "",
+        "registeredRedirect": "",
+        "tokenRequests": 0,
+        "authorizedRequests": 0,
+    }
+    oauth_lock = threading.Lock()
+    oauth_mcp_url = ""
+    oauth_resource_metadata_url = ""
+    oauth_issuer_url = ""
+
+    class OAuthMCPHandler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *_args):
+            return
+
+        def write_json(self, payload, status=200, headers=None):
+            body = json.dumps(payload).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            for key, value in (headers or {}).items():
+                self.send_header(key, value)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path == "/.well-known/oauth-protected-resource":
+                self.write_json(
+                    {
+                        "resource": oauth_mcp_url,
+                        "authorization_servers": [oauth_issuer_url],
+                        "scopes_supported": ["mcp:connect"],
+                    }
+                )
+                return
+            if parsed.path == "/.well-known/oauth-authorization-server":
+                self.write_json(
+                    {
+                        "issuer": oauth_issuer_url,
+                        "authorization_endpoint": oauth_issuer_url + "/authorize",
+                        "token_endpoint": oauth_issuer_url + "/token",
+                        "registration_endpoint": oauth_issuer_url + "/register",
+                        "code_challenge_methods_supported": ["S256"],
+                        "token_endpoint_auth_methods_supported": ["client_secret_basic"],
+                    }
+                )
+                return
+            if parsed.path == "/authorize":
+                body = b"authorize page"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def do_DELETE(self):
+            self.send_response(200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def do_POST(self):
+            parsed = urllib.parse.urlparse(self.path)
+            length = int(self.headers.get("Content-Length", "0") or 0)
+            raw = self.rfile.read(length)
+            if parsed.path == "/register":
+                try:
+                    registration = json.loads(raw.decode("utf-8"))
+                except Exception:
+                    self.write_json({"error": "invalid_client_metadata"}, status=400)
+                    return
+                redirects = registration.get("redirect_uris") or []
+                if len(redirects) == 1 and isinstance(redirects[0], str):
+                    with oauth_lock:
+                        oauth_state["registeredRedirect"] = redirects[0]
+                self.write_json(
+                    {
+                        "client_id": "deepzora-test",
+                        "client_secret": "client-secret",
+                        "token_endpoint_auth_method": "client_secret_basic",
+                    }
+                )
+                return
+            if parsed.path == "/token":
+                header = self.headers.get("Authorization", "")
+                valid_client = False
+                if header.startswith("Basic "):
+                    try:
+                        decoded = base64.b64decode(header[6:]).decode("utf-8")
+                        user, password = decoded.split(":", 1)
+                        valid_client = (user, password) == ("deepzora-test", "client-secret")
+                    except Exception:
+                        valid_client = False
+                if not valid_client:
+                    self.write_json({"error": "invalid_client"}, status=401)
+                    return
+                try:
+                    form = urllib.parse.parse_qs(raw.decode("utf-8"))
+                except Exception:
+                    self.write_json({"error": "invalid_request"}, status=400)
+                    return
+                verifier = (form.get("code_verifier") or [""])[0]
+                challenge = base64.urlsafe_b64encode(
+                    hashlib.sha256(verifier.encode("utf-8")).digest()
+                ).decode("ascii").rstrip("=")
+                with oauth_lock:
+                    expected_challenge = oauth_state["codeChallenge"]
+                if not expected_challenge and oauth_launch_log.exists():
+                    try:
+                        launch_lines = [
+                            line for line in oauth_launch_log.read_text(encoding="utf-8").splitlines()
+                            if line.strip()
+                        ]
+                        if launch_lines:
+                            expected_challenge = str(json.loads(launch_lines[-1]).get("challenge", ""))
+                            with oauth_lock:
+                                oauth_state["codeChallenge"] = expected_challenge
+                    except Exception:
+                        expected_challenge = ""
+                if not verifier or challenge != expected_challenge:
+                    self.write_json({"error": "invalid_grant"}, status=400)
+                    return
+                if (form.get("resource") or [""])[0] != oauth_mcp_url:
+                    self.write_json({"error": "invalid_target"}, status=400)
+                    return
+                with oauth_lock:
+                    oauth_state["tokenRequests"] += 1
+                self.write_json(
+                    {
+                        "access_token": "fixture-oauth-token",
+                        "refresh_token": "fixture-refresh-token",
+                        "token_type": "Bearer",
+                        "expires_in": 3600,
+                        "scope": "mcp:connect",
+                    }
+                )
+                return
+            if parsed.path == "/mcp":
+                if self.headers.get("Authorization") != "Bearer fixture-oauth-token":
+                    self.send_response(401)
+                    self.send_header(
+                        "WWW-Authenticate",
+                        f'Bearer resource_metadata="{oauth_resource_metadata_url}", scope="mcp:connect"',
+                    )
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                with oauth_lock:
+                    oauth_state["authorizedRequests"] += 1
+                try:
+                    request = json.loads(raw.decode("utf-8"))
+                except Exception:
+                    self.write_json({"error": "invalid_request"}, status=400)
+                    return
+                if request.get("id") is None:
+                    self.send_response(202)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                method = request.get("method")
+                if method == "initialize":
+                    result = {
+                        "protocolVersion": "2026-07-28",
+                        "serverInfo": {"name": "wp14oauth", "version": "1"},
+                        "capabilities": {"tools": {}},
+                    }
+                elif method == "tools/list":
+                    result = {
+                        "tools": [
+                            {
+                                "name": "oauth_tool",
+                                "description": "OAuth fixture tool",
+                                "inputSchema": {"type": "object", "properties": {}},
+                            }
+                        ]
+                    }
+                elif method == "tools/call":
+                    result = {"content": [{"type": "text", "text": "oauth ok"}]}
+                else:
+                    result = {}
+                self.write_json({"jsonrpc": "2.0", "id": request["id"], "result": result})
+                return
+            self.write_json({"error": "not_found"}, status=404)
+
+    oauth_mcp = ThreadingHTTPServer(("127.0.0.1", 0), OAuthMCPHandler)
+    oauth_mcp_port = oauth_mcp.server_address[1]
+    threading.Thread(target=oauth_mcp.serve_forever, daemon=True).start()
+    oauth_issuer_url = f"http://127.0.0.1:{oauth_mcp_port}"
+    oauth_mcp_url = oauth_issuer_url + "/mcp"
+    oauth_resource_metadata_url = oauth_issuer_url + "/.well-known/oauth-protected-resource"
     (home / "config.toml").write_text(
         'default_model = "wp14/model"\n'
         "[desktop]\n"
@@ -676,7 +873,12 @@ for line in sys.stdin:
         'name = "wp14auth"\n'
         'type = "http"\n'
         'url = "http://127.0.0.1:1/mcp?access_token=fixture-token"\n'
-        "auto_start = false\n",
+        "auto_start = false\n"
+        "[[plugins]]\n"
+        'name = "wp14oauth"\n'
+        'type = "http"\n'
+        f"url = {json.dumps(oauth_mcp_url)}\n"
+        "auto_start = true\n",
         encoding="utf-8",
     )
     (home / ".env").write_text(f"DEEPZORA_WP14_KEY={model_secret}\n", encoding="utf-8")
@@ -904,8 +1106,40 @@ for line in sys.stdin:
         mock = Server(("127.0.0.1", 0), Handler)
         threading.Thread(target=mock.serve_forever, daemon=True).start()
         return mock, mock.server_address[1], records
+    oauth_browser_dir = root / "oauth-browser-bin"
+    oauth_browser_dir.mkdir(parents=True, exist_ok=True)
+    oauth_launch_log = root / "oauth-browser-launch.jsonl"
+    oauth_launcher = oauth_browser_dir / ("open" if sys.platform == "darwin" else "xdg-open")
+    oauth_launcher.write_text(
+        f"""#!{sys.executable}
+import json, sys, urllib.parse, urllib.request
+url = sys.argv[1] if len(sys.argv) > 1 else ""
+parsed = urllib.parse.urlsplit(url)
+query = urllib.parse.parse_qs(parsed.query)
+record = {{
+    "path": parsed.path,
+    "method": (query.get("code_challenge_method") or [""])[0],
+    "challenge": (query.get("code_challenge") or [""])[0],
+    "resource": (query.get("resource") or [""])[0],
+    "redirectUri": (query.get("redirect_uri") or [""])[0],
+}}
+with open({str(oauth_launch_log)!r}, "a", encoding="utf-8") as handle:
+    handle.write(json.dumps(record) + "\\n")
+redirect = urllib.parse.urlsplit(record["redirectUri"])
+values = urllib.parse.parse_qs(redirect.query)
+values["code"] = ["fixture-authorization-code"]
+values["state"] = [(query.get("state") or [""])[0]]
+callback = urllib.parse.urlunsplit(
+    (redirect.scheme, redirect.netloc, redirect.path, urllib.parse.urlencode(values, doseq=True), "")
+)
+urllib.request.urlopen(callback, timeout=8).read()
+""",
+        encoding="utf-8",
+    )
+    os.chmod(oauth_launcher, 0o755)
     env = {
         **os.environ,
+        "PATH": f"{oauth_browser_dir}{os.pathsep}{os.environ.get('PATH', '')}",
         "DEEPZORA_HOME": str(home),
         "DEEPZORA_CACHE_HOME": str(cache_root),
         "DEEPZORA_WP14_KEY": model_secret,
@@ -4553,6 +4787,9 @@ for line in sys.stdin:
             mcp_clear_auth_clicked = False
             mcp_clear_auth_roundtrip = False
             mcp_clear_auth_done = False
+            mcp_oauth_signin_clicked = False
+            mcp_oauth_signin_roundtrip = False
+            mcp_oauth_signin_done = False
             mcp_marketplace_toggle_clicked = False
             mcp_marketplace_search_clicked = False
             mcp_marketplace_search_done = False
@@ -4861,6 +5098,37 @@ for line in sys.stdin:
                             )
                         page.wait_for_timeout(150)
                         page.screenshot(path=str(screenshot_dir / "mcp-servers-auth-cleared.png"))
+                        oauth_signin_box = page.get_by_role(
+                            "button", name="Sign in wp14oauth", exact=True
+                        ).first.bounding_box()
+                        if oauth_signin_box:
+                            page.mouse.click(
+                                oauth_signin_box["x"] + oauth_signin_box["width"] / 2,
+                                oauth_signin_box["y"] + oauth_signin_box["height"] / 2,
+                            )
+                            mcp_oauth_signin_clicked = True
+                            mcp_oauth_signin_done = wait_until(
+                                lambda: (
+                                    "MCP server wp14oauth authenticated"
+                                    in page.locator("body").inner_text()
+                                    and "wp14oauth · http · connected · tools 1"
+                                    in page.locator("body").inner_text()
+                                    and "Auth: required" not in page.locator("body").inner_text()
+                                ),
+                                timeout=45,
+                            )
+                            mcp_oauth_signin_roundtrip = wait_until(
+                                lambda: (
+                                    oauth_launch_log.exists()
+                                    and oauth_state["tokenRequests"] == 1
+                                    and oauth_state["authorizedRequests"] >= 1
+                                    and "fixture-oauth-token"
+                                    not in (home / "config.toml").read_text(encoding="utf-8")
+                                ),
+                                timeout=15,
+                            )
+                        page.wait_for_timeout(150)
+                        page.screenshot(path=str(screenshot_dir / "mcp-servers-oauth-signed-in.png"))
                         marketplace_toggle = page.get_by_role(
                             "button", name="Open MCP marketplace", exact=True
                         ).first.bounding_box()
@@ -5072,6 +5340,23 @@ for line in sys.stdin:
                     frame for frame in mcp_servers_frames
                     if isinstance(frame, dict) and frame.get("method") == "ClearMCPServerAuthentication"
                 ]
+                authenticate_commands = [
+                    frame for frame in mcp_servers_frames
+                    if isinstance(frame, dict) and frame.get("method") == "AuthenticateMCPServer"
+                ]
+                oauth_browser_record = {}
+                if oauth_launch_log.exists():
+                    launch_lines = [
+                        line for line in oauth_launch_log.read_text(encoding="utf-8").splitlines()
+                        if line.strip()
+                    ]
+                    if launch_lines:
+                        try:
+                            oauth_browser_record = json.loads(launch_lines[-1])
+                        except Exception:
+                            oauth_browser_record = {}
+                with oauth_lock:
+                    oauth_snapshot = dict(oauth_state)
                 mcp_servers_commands_ok = (
                     len(set_commands) == 2
                     and set_commands[0].get("args") == ["wp14elicit", False]
@@ -5143,6 +5428,21 @@ for line in sys.stdin:
                     "clearAuthClicked": mcp_clear_auth_clicked,
                     "clearAuthRoundtrip": mcp_clear_auth_roundtrip,
                     "clearAuthDone": mcp_clear_auth_done,
+                    "oauthSignInClicked": mcp_oauth_signin_clicked,
+                    "oauthSignInRoundtrip": mcp_oauth_signin_roundtrip,
+                    "oauthSignInDone": mcp_oauth_signin_done,
+                    "oauthBrowser": {
+                        "path": oauth_browser_record.get("path"),
+                        "method": oauth_browser_record.get("method"),
+                        "resource": oauth_browser_record.get("resource"),
+                        "hasChallenge": bool(oauth_browser_record.get("challenge")),
+                    },
+                    "oauthFixture": {
+                        "registeredRedirect": oauth_snapshot.get("registeredRedirect", ""),
+                        "tokenRequests": oauth_snapshot.get("tokenRequests", 0),
+                        "authorizedRequests": oauth_snapshot.get("authorizedRequests", 0),
+                    },
+                    "authenticateCommands": authenticate_commands[:2],
                     "marketplaceToggleClicked": mcp_marketplace_toggle_clicked,
                     "marketplaceSearchClicked": mcp_marketplace_search_clicked,
                     "marketplaceSearchDone": mcp_marketplace_search_done,
@@ -5199,6 +5499,20 @@ for line in sys.stdin:
                 and mcp_clear_auth_roundtrip
                 and mcp_clear_auth_done
             )
+            checks["mcp_server_oauth_sign_in_complete"] = (
+                mcp_oauth_signin_clicked
+                and mcp_oauth_signin_roundtrip
+                and mcp_oauth_signin_done
+                and len(authenticate_commands) == 1
+                and authenticate_commands[0].get("args") == ["wp14oauth"]
+                and oauth_browser_record.get("path") == "/authorize"
+                and oauth_browser_record.get("method") == "S256"
+                and oauth_browser_record.get("resource") == oauth_mcp_url
+                and bool(oauth_browser_record.get("challenge"))
+                and oauth_snapshot.get("tokenRequests") == 1
+                and oauth_snapshot.get("authorizedRequests", 0) >= 1
+                and oauth_snapshot.get("registeredRedirect", "").startswith("http://127.0.0.1:")
+            )
             checks["mcp_marketplace_search_install_complete"] = (
                 mcp_marketplace_toggle_clicked
                 and mcp_marketplace_search_clicked
@@ -5249,6 +5563,11 @@ for line in sys.stdin:
         try:
             provider.shutdown()
             provider.server_close()
+        except Exception:
+            pass
+        try:
+            oauth_mcp.shutdown()
+            oauth_mcp.server_close()
         except Exception:
             pass
 

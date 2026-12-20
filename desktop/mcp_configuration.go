@@ -289,6 +289,13 @@ func (a *App) ReconnectMCPServer(name string) error {
 	defer a.lockMCPMutation("reconnect")()
 
 	tab, ctrl, root := a.activeMCPRuntime()
+	return a.reconnectMCPServerForRuntime(tab, ctrl, root, name)
+}
+
+// reconnectMCPServerForRuntime reconnects a server for an already-captured
+// runtime. The caller holds lockMCPMutation. It never re-reads the active tab so
+// callers that wait for user interaction (OAuth) keep their original workspace.
+func (a *App) reconnectMCPServerForRuntime(tab *WorkspaceTab, ctrl control.SessionAPI, root, name string) error {
 	if tab == nil || ctrl == nil {
 		return fmt.Errorf("no active session")
 	}

@@ -37,13 +37,14 @@ func singleInstanceID() string { return instanceidentity.ForHome(config.Deepzora
 // flow the other way: each tab's controller emits to a tabEventSink that
 // forwards events tagged with tabId to the frontend as host events.
 type App struct {
-	localWeb        bool // Web reuses session execution without starting desktop background integrations.
-	botChannels     botChannelState
-	sessionExportMu sync.Mutex
-	sessionExports  map[string]*sessionExportJob
-	ctx             context.Context
-	host            nativeHost
-	workspaceHub    *workspaceChangeHub
+	localWeb          bool // Web reuses session execution without starting desktop background integrations.
+	botChannels       botChannelState
+	sessionExportMu   sync.Mutex
+	sessionExports    map[string]*sessionExportJob
+	ctx               context.Context
+	host              nativeHost
+	externalURLOpener func(string) error
+	workspaceHub      *workspaceChangeHub
 	// topicTitleMutationMu keeps the authoritative title commit and its Tab /
 	// current presentation publication in the same order for manual and automatic
 	// renames. It is never held by generic topic-state reads or other metadata.

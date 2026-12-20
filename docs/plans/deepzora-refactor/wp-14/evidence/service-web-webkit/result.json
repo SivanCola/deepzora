@@ -56,6 +56,7 @@
     "mcp_server_edit_complete": true,
     "mcp_server_tool_details_complete": true,
     "mcp_server_clear_auth_complete": true,
+    "mcp_server_oauth_sign_in_complete": true,
     "mcp_marketplace_search_install_complete": true,
     "mcp_marketplace_cached_install_fails_closed": true,
     "clean_service_shutdowns": true
@@ -92,7 +93,7 @@
         "args": [
           {
             "hostId": "local",
-            "sessionId": "desktop-02ef4e79a696e1a350a816a45f7bfb8d"
+            "sessionId": "desktop-0c78522ea4b99b30c90c1c528b6fe9d4"
           },
           "",
           32
@@ -113,395 +114,395 @@
         "value": {
           "messages": [
             {
-              "messageId": "01MAA7JHSJ73H8TX6C8BT7WKWM",
+              "messageId": "01MAA8VHDA4PWFVRHP5N9K4QF2",
               "role": "user",
               "content": "SEEDED_PROMPT filler 00",
-              "createdAt": 1797787305792
+              "createdAt": 1797788648889
             },
             {
-              "messageId": "01MAA7JHT1C55CYBPT7VFP68TX",
+              "messageId": "01MAA8VHDTJD6BBHN17Z5C5825",
               "role": "assistant",
               "content": "SEEDED_REPLY",
-              "workDurationMs": 77
+              "workDurationMs": 67
             },
             {
-              "messageId": "01MAA7JJ23GA2XBPGAZF8ER7Y8",
+              "messageId": "01MAA8VHNW4A9G1SB3ETJHBD1Y",
               "role": "user",
               "content": "SEEDED_PROMPT filler 01",
-              "createdAt": 1797787306064
+              "createdAt": 1797788649164
             },
             {
-              "messageId": "01MAA7JJ2H5T2VBSVV6ZCYEGEW",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 85
-            },
-            {
-              "messageId": "01MAA7JJC36GDYZRFDCTZKT2HE",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 02",
-              "createdAt": 1797787306386
-            },
-            {
-              "messageId": "01MAA7JJCKMPE0DZP42KWWNHHW",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 68
-            },
-            {
-              "messageId": "01MAA7JJND289NRZ27G9Z7D21B",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 03",
-              "createdAt": 1797787306684
-            },
-            {
-              "messageId": "01MAA7JJNXV1NBWWK69MT6336J",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 63
-            },
-            {
-              "messageId": "01MAA7JJZ3NNHM5XXYEPS16G4A",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 04",
-              "createdAt": 1797787306992
-            },
-            {
-              "messageId": "01MAA7JJZHNPG86BYKWM8QPMJR",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 60
-            },
-            {
-              "messageId": "01MAA7JK819E17J0DSYMAH51TK",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 05",
-              "createdAt": 1797787307280
-            },
-            {
-              "messageId": "01MAA7JK8HTZSCZ5HR5P2NNW8N",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 64
-            },
-            {
-              "messageId": "01MAA7JKHM833RQ8JVBCFZ3J7M",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 06",
-              "createdAt": 1797787307586
-            },
-            {
-              "messageId": "01MAA7JKJ3B1S8SZ2R0B6FZ3WD",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 85
-            },
-            {
-              "messageId": "01MAA7JKVQ2MRPQH85JCK97947",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 07",
-              "createdAt": 1797787307911
-            },
-            {
-              "messageId": "01MAA7JKW8XHM399QQ72N1V1C5",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 63
-            },
-            {
-              "messageId": "01MAA7JM5408KEEEFG912GSWYV",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 08",
-              "createdAt": 1797787308212
-            },
-            {
-              "messageId": "01MAA7JM5MQ7VPBXB8NFRT78KV",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 62
-            },
-            {
-              "messageId": "01MAA7JMFDYRZBCKZA07J741RE",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 09",
-              "createdAt": 1797787308541
-            },
-            {
-              "messageId": "01MAA7JMFYA6FKZWKRS4N09SBQ",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 62
-            },
-            {
-              "messageId": "01MAA7JMRA0NNFPDVNV46SK170",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 10",
-              "createdAt": 1797787308825
-            },
-            {
-              "messageId": "01MAA7JMRT8X64YY2A692TQEJ7",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 67
-            },
-            {
-              "messageId": "01MAA7JN1J7Y7SYZH51D8KV61F",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 11",
-              "createdAt": 1797787309122
-            },
-            {
-              "messageId": "01MAA7JN23XT6CQNDFRDC20TGB",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 82
-            },
-            {
-              "messageId": "01MAA7JNAWH127XY53QB24NCVV",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 12",
-              "createdAt": 1797787309429
-            },
-            {
-              "messageId": "01MAA7JNBPFAN2MM50NQ5Q5X8V",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 67
-            },
-            {
-              "messageId": "01MAA7JNMWB72EXT9J11CM149V",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 13",
-              "createdAt": 1797787309741
-            },
-            {
-              "messageId": "01MAA7JNNFH2J4H2SGKWGCBKZS",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 71
-            },
-            {
-              "messageId": "01MAA7JNZ4V4B0402ZRA9KMPN5",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 14",
-              "createdAt": 1797787310068
-            },
-            {
-              "messageId": "01MAA7JNZP9DA6J2YN0GTNEW62",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 64
-            },
-            {
-              "messageId": "01MAA7JP8PNXYYQNPPYCHMFP5V",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 15",
-              "createdAt": 1797787310375
-            },
-            {
-              "messageId": "01MAA7JP98RHX0JKEGAF68MMKZ",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 91
-            },
-            {
-              "messageId": "01MAA7JPJ8R4FC58S7NY1YQ2ZT",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 16",
-              "createdAt": 1797787310687
-            },
-            {
-              "messageId": "01MAA7JPK0ABBVHHG5QGB7XF0K",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 73
-            },
-            {
-              "messageId": "01MAA7JPW5G9JBZW5SF270SDYD",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 17",
-              "createdAt": 1797787310996
-            },
-            {
-              "messageId": "01MAA7JPWNEKB5T8NT8TFNGCNK",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 61
-            },
-            {
-              "messageId": "01MAA7JQ5K35GRP4941BCBBYVD",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 18",
-              "createdAt": 1797787311298
-            },
-            {
-              "messageId": "01MAA7JQ639704ZWP0AD1X50BT",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 62
-            },
-            {
-              "messageId": "01MAA7JQF3X3Z3DDMWYKCFXCNF",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 19",
-              "createdAt": 1797787311603
-            },
-            {
-              "messageId": "01MAA7JQFMD3F2WX11DGKNDE32",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 70
-            },
-            {
-              "messageId": "01MAA7JQQTY0APPA41Y6QT70SB",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 20",
-              "createdAt": 1797787311883
-            },
-            {
-              "messageId": "01MAA7JQRBC2BQVP8M12ZCAEWA",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 89
-            },
-            {
-              "messageId": "01MAA7JR1TXAA5GWSZG7RJX0GV",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 21",
-              "createdAt": 1797787312212
-            },
-            {
-              "messageId": "01MAA7JR2NR3MK4AXHWZ72CY7D",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 62
-            },
-            {
-              "messageId": "01MAA7JRBENZHRNZSKK72VT7D4",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 22",
-              "createdAt": 1797787312511
-            },
-            {
-              "messageId": "01MAA7JRC0HXD2PMEEEW7VETM0",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 64
-            },
-            {
-              "messageId": "01MAA7JRNFB22ZDS7ZR5Y1FD4S",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 23",
-              "createdAt": 1797787312831
-            },
-            {
-              "messageId": "01MAA7JRP03MMGMGSY7B1M0567",
+              "messageId": "01MAA8VHPC228VRH788YZQTXMP",
               "role": "assistant",
               "content": "SEEDED_REPLY",
               "workDurationMs": 65
             },
             {
-              "messageId": "01MAA7JRZGA0TTCP0MQXPD6T1W",
+              "messageId": "01MAA8VHZ4F04E3VH0Y9ZGBKQG",
               "role": "user",
-              "content": "SEEDED_PROMPT filler 24",
-              "createdAt": 1797787313150
+              "content": "SEEDED_PROMPT filler 02",
+              "createdAt": 1797788649458
             },
             {
-              "messageId": "01MAA7JRZZWJXFGP84S9W246BV",
+              "messageId": "01MAA8VHZKPVHDJX86M6R7FF4R",
               "role": "assistant",
               "content": "SEEDED_REPLY",
-              "workDurationMs": 85
+              "workDurationMs": 81
             },
             {
-              "messageId": "01MAA7JS85VP0RHEFV2A84N5W3",
+              "messageId": "01MAA8VJ8HRJSJ8YC8M7HR4Y37",
               "role": "user",
-              "content": "SEEDED_PROMPT filler 25",
-              "createdAt": 1797787313431
+              "content": "SEEDED_PROMPT filler 03",
+              "createdAt": 1797788649764
             },
             {
-              "messageId": "01MAA7JS8R0T6MKTV4C3TN57KE",
+              "messageId": "01MAA8VJ95GTDD9R1TX6SC58GG",
               "role": "assistant",
               "content": "SEEDED_REPLY",
-              "workDurationMs": 80
+              "workDurationMs": 65
             },
             {
-              "messageId": "01MAA7JSHXFP8WWDGF9R7SGDP9",
+              "messageId": "01MAA8VJHZZYWRMQ9CA41QTF79",
               "role": "user",
-              "content": "SEEDED_PROMPT filler 26",
-              "createdAt": 1797787313748
+              "content": "SEEDED_PROMPT filler 04",
+              "createdAt": 1797788650060
             },
             {
-              "messageId": "01MAA7JSJNJKXF7KS3QACT2RW2",
-              "role": "assistant",
-              "content": "SEEDED_REPLY",
-              "workDurationMs": 76
-            },
-            {
-              "messageId": "01MAA7JSWB55TGK8NW9P3GC4Z4",
-              "role": "user",
-              "content": "SEEDED_PROMPT filler 27",
-              "createdAt": 1797787314075
-            },
-            {
-              "messageId": "01MAA7JSWWEK1F46ZV7955X3PR",
+              "messageId": "01MAA8VJJDND2GBS4NQ17XJT3T",
               "role": "assistant",
               "content": "SEEDED_REPLY",
               "workDurationMs": 62
             },
             {
-              "messageId": "01MAA7JT61SDC2PMREKEV9VEQ3",
+              "messageId": "01MAA8VJVJ1X2GPY0CTGZB5C35",
               "role": "user",
-              "content": "SEEDED_PROMPT filler 28",
-              "createdAt": 1797787314384
+              "content": "SEEDED_PROMPT filler 05",
+              "createdAt": 1797788650371
             },
             {
-              "messageId": "01MAA7JT6HKWWJ3GK60JK1QA93",
+              "messageId": "01MAA8VJW4ZTSBC1Y8WYGWTT4R",
               "role": "assistant",
               "content": "SEEDED_REPLY",
-              "workDurationMs": 61
+              "workDurationMs": 60
             },
             {
-              "messageId": "01MAA7JTEZAZWN6JJ414P1MX2H",
+              "messageId": "01MAA8VK4DJKAZAXFC98M59XA4",
               "role": "user",
-              "content": "SEEDED_PROMPT filler 29",
-              "createdAt": 1797787314669
+              "content": "SEEDED_PROMPT filler 06",
+              "createdAt": 1797788650650
             },
             {
-              "messageId": "01MAA7JTFE5E9VG030XPADVDEP",
+              "messageId": "01MAA8VK4W3CXNK1HRWAES3D8C",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 57
+            },
+            {
+              "messageId": "01MAA8VKDFESJ6QKDW1WGWVP14",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 07",
+              "createdAt": 1797788650943
+            },
+            {
+              "messageId": "01MAA8VKE0H8SDR3HMGMASN5QH",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 82
+            },
+            {
+              "messageId": "01MAA8VKPBAGJRSZ8KWFPDKR0V",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 08",
+              "createdAt": 1797788651237
+            },
+            {
+              "messageId": "01MAA8VKQ61QPQ8P8MBCYDPD5C",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 88
+            },
+            {
+              "messageId": "01MAA8VM0KTSRK11SV9YJ9RMNV",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 09",
+              "createdAt": 1797788651555
+            },
+            {
+              "messageId": "01MAA8VM15BHN6HHSQF76WDSQG",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 59
+            },
+            {
+              "messageId": "01MAA8VMAQF18M7YRFTQADJZVW",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 10",
+              "createdAt": 1797788651879
+            },
+            {
+              "messageId": "01MAA8VMB8RZJR8B6P0BXE5285",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 64
+            },
+            {
+              "messageId": "01MAA8VMKY67WFHTKD5YAGD8DD",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 11",
+              "createdAt": 1797788652172
+            },
+            {
+              "messageId": "01MAA8VMMDA4W7KBBSN3137ZJA",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 67
+            },
+            {
+              "messageId": "01MAA8VMWVTW2526PJSB67ZJ51",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 12",
+              "createdAt": 1797788652459
+            },
+            {
+              "messageId": "01MAA8VMXCZSY1GZ0YTTWXC38N",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 75
+            },
+            {
+              "messageId": "01MAA8VN6QGXVNKK7R0BNR3T1H",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 13",
+              "createdAt": 1797788652779
+            },
+            {
+              "messageId": "01MAA8VN7CPDWA8WB4674Q0F0T",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 60
+            },
+            {
+              "messageId": "01MAA8VNFYT4GGA4SNKH8PNRFZ",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 14",
+              "createdAt": 1797788653074
+            },
+            {
+              "messageId": "01MAA8VNGKHN2J1T7EV4WG3HZN",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 64
+            },
+            {
+              "messageId": "01MAA8VNSYMY9886D3WKV75X4T",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 15",
+              "createdAt": 1797788653390
+            },
+            {
+              "messageId": "01MAA8VNTFTXDFW9DX71V4EAPA",
               "role": "assistant",
               "content": "SEEDED_REPLY",
               "workDurationMs": 63
             },
             {
-              "messageId": "01MAA7JTR7Y2GDMXEGKKQ7K81D",
+              "messageId": "01MAA8VP3ECHP5WKVKG41HJFYF",
               "role": "user",
-              "content": "SEEDED_PROMPT filler 30",
-              "createdAt": 1797787314968
+              "content": "SEEDED_PROMPT filler 16",
+              "createdAt": 1797788653692
             },
             {
-              "messageId": "01MAA7JTRS19XKY3YA262ZW18E",
+              "messageId": "01MAA8VP3X4CEF65YZSH9C926G",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 65
+            },
+            {
+              "messageId": "01MAA8VPC3HNRD0D420ZDQCPNE",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 17",
+              "createdAt": 1797788653969
+            },
+            {
+              "messageId": "01MAA8VPCJ6DN0D3NWFYGAD72D",
               "role": "assistant",
               "content": "SEEDED_REPLY",
               "workDurationMs": 85
             },
             {
-              "messageId": "01MAA7JV1YHBWZDC9JGZW1GZMC",
+              "messageId": "01MAA8VPNWDVKF97DTNGH73RX3",
               "role": "user",
-              "content": "SEEDED_PROMPT filler 31",
-              "createdAt": 1797787315288
+              "content": "SEEDED_PROMPT filler 18",
+              "createdAt": 1797788654295
             },
             {
-              "messageId": "01MAA7JV2T6S9BKPREJ8D44MDT",
+              "messageId": "01MAA8VPPSNZZ87G04ERRZY4YG",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 58
+            },
+            {
+              "messageId": "01MAA8VPZB3QF4BV5NVV6WT0BV",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 19",
+              "createdAt": 1797788654595
+            },
+            {
+              "messageId": "01MAA8VQ05FH677CH6RYKZT1SV",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 64
+            },
+            {
+              "messageId": "01MAA8VQ9G2PT10YG3WCJK8FHD",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 20",
+              "createdAt": 1797788654911
+            },
+            {
+              "messageId": "01MAA8VQA0N9A4P503JWBVAK88",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 59
+            },
+            {
+              "messageId": "01MAA8VQK2Y3Z7MCHJCRR76V13",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 21",
+              "createdAt": 1797788655217
+            },
+            {
+              "messageId": "01MAA8VQKJ8DQ873HTKNMM3PTB",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 79
+            },
+            {
+              "messageId": "01MAA8VQW1RDDQDT1JEG78RH6K",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 22",
+              "createdAt": 1797788655511
+            },
+            {
+              "messageId": "01MAA8VQWRAA2NV4W4F0AHHYG6",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 85
+            },
+            {
+              "messageId": "01MAA8VR58QSFAKKX71C77QE1M",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 23",
+              "createdAt": 1797788655807
+            },
+            {
+              "messageId": "01MAA8VR61EEH0Q4T9EE3401G5",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 94
+            },
+            {
+              "messageId": "01MAA8VRFHDW96EZHPM63M1B8Z",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 24",
+              "createdAt": 1797788656130
+            },
+            {
+              "messageId": "01MAA8VRG3WPN623A93T2NJ0S9",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 62
+            },
+            {
+              "messageId": "01MAA8VRSYMSE0E6AKRKJPXPBM",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 25",
+              "createdAt": 1797788656461
+            },
+            {
+              "messageId": "01MAA8VRTE8MGSK3C5TF1EYMHK",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 59
+            },
+            {
+              "messageId": "01MAA8VS3K9P6X8P8NSCD361HR",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 26",
+              "createdAt": 1797788656771
+            },
+            {
+              "messageId": "01MAA8VS440MW21XYVKPMCVRKS",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 84
+            },
+            {
+              "messageId": "01MAA8VSCFZQNAD4C23BDEMBK1",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 27",
+              "createdAt": 1797788657054
+            },
+            {
+              "messageId": "01MAA8VSCZ78YPYWS93VK2CYEW",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 78
+            },
+            {
+              "messageId": "01MAA8VSP9ZYZ4NNGDHA5VB798",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 28",
+              "createdAt": 1797788657372
+            },
+            {
+              "messageId": "01MAA8VSPYFRBK7EV30MM1SSEJ",
               "role": "assistant",
               "content": "SEEDED_REPLY",
               "workDurationMs": 63
+            },
+            {
+              "messageId": "01MAA8VT04F26WCDXWVYDJG790",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 29",
+              "createdAt": 1797788657685
+            },
+            {
+              "messageId": "01MAA8VT0QBDZM9N1KKT2MRZAM",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 65
+            },
+            {
+              "messageId": "01MAA8VTA6QM9526X1HWEN2YG8",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 30",
+              "createdAt": 1797788658005
+            },
+            {
+              "messageId": "01MAA8VTAP12PXWE9WNNC791EH",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 61
+            },
+            {
+              "messageId": "01MAA8VTK8XR0R1P137XGB6TXE",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 31",
+              "createdAt": 1797788658298
+            },
+            {
+              "messageId": "01MAA8VTKVNF3STY4VSCW3XG7C",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 76
             }
           ],
           "startTurn": 2,
           "endTurn": 34,
           "totalTurns": 34,
           "hasOlder": true,
-          "digest": "a431441d73dda1e91d52a4841729cb9e1b42ebd75d473351f41f587fd93934d7"
+          "digest": "7d79900754d2d59b082db5aff066b7dc00227da28d24d4a474d2bf13ba234252"
         }
       }
     ],
@@ -510,7 +511,7 @@
         "args": [
           {
             "hostId": "local",
-            "sessionId": "desktop-02ef4e79a696e1a350a816a45f7bfb8d"
+            "sessionId": "desktop-0c78522ea4b99b30c90c1c528b6fe9d4"
           },
           "",
           32
@@ -521,7 +522,7 @@
     ],
     "oldReactAssetsRequested": [],
     "providerRequests": [],
-    "urlAfterAuth": "http://127.0.0.1:51838/",
+    "urlAfterAuth": "http://127.0.0.1:57070/",
     "sessionStorageKeys": [
       "deepzora-web-socket-key"
     ],
@@ -543,7 +544,7 @@
     "socketKeyPresent": true,
     "socketKeyDistinctFromToken": true,
     "socketKeyDistinctFromModelSecret": true,
-    "pageUrlRedacted": "http://127.0.0.1:51838/",
+    "pageUrlRedacted": "http://127.0.0.1:57070/",
     "workspaceSummaryVisible": true,
     "sessionEntryVisible": true,
     "localDemoBannerVisible": false,
@@ -592,7 +593,7 @@
     },
     "historyMessageCount": 64,
     "sessionSelection": {
-      "initialSessionId": "desktop-02ef4e79a696e1a350a816a45f7bfb8d",
+      "initialSessionId": "desktop-0c78522ea4b99b30c90c1c528b6fe9d4",
       "clicked": true,
       "historyRequests": [
         {
@@ -601,7 +602,7 @@
           "args": [
             {
               "hostId": "local",
-              "sessionId": "desktop-02ef4e79a696e1a350a816a45f7bfb8d"
+              "sessionId": "desktop-0c78522ea4b99b30c90c1c528b6fe9d4"
             },
             "",
             32
@@ -621,22 +622,22 @@
       ],
       "runtimeSessions": [
         {
-          "tabId": "tab_a50b0740cbda08a0667006d8c34c43af",
+          "tabId": "tab_9ea248a343c3de332a706e2ef8be37a4",
           "scope": "project",
-          "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-3prjfvdz/workspace",
-          "topicId": "topic_20261220-172144_0bde2f91a3191bd7",
-          "sessionId": "desktop-02ef4e79a696e1a350a816a45f7bfb8d",
-          "sessionPath": "session-id:desktop-02ef4e79a696e1a350a816a45f7bfb8d",
+          "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-7ddswoxu/workspace",
+          "topicId": "topic_20261220-174407_8c488dff0a453c98",
+          "sessionId": "desktop-0c78522ea4b99b30c90c1c528b6fe9d4",
+          "sessionPath": "session-id:desktop-0c78522ea4b99b30c90c1c528b6fe9d4",
           "sessionGeneration": 0,
           "open": true,
           "freshness": "synced",
           "state": {
             "schemaVersion": 1,
             "hostId": "local",
-            "sessionId": "desktop-02ef4e79a696e1a350a816a45f7bfb8d",
+            "sessionId": "desktop-0c78522ea4b99b30c90c1c528b6fe9d4",
             "sessionCodec": "deepzora.session.linear/v4",
-            "projectionEpoch": "d7876743441cd61885542640c2f5daec",
-            "runtimeEpoch": "15421e958ad915cf76a149197673bff1",
+            "projectionEpoch": "21f711171445c2d69f95f08536ee42d7",
+            "runtimeEpoch": "104a01312b652083747ad6600c393b17",
             "activityRevision": 2,
             "revision": 1,
             "phase": "idle",
@@ -679,7 +680,7 @@
           "args": [
             {
               "hostId": "local",
-              "sessionId": "desktop-02ef4e79a696e1a350a816a45f7bfb8d"
+              "sessionId": "desktop-0c78522ea4b99b30c90c1c528b6fe9d4"
             },
             "2",
             32
@@ -768,10 +769,10 @@
           "id": 1009,
           "method": "ResolvePromptForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
             "3",
-            "turn_4c517341c3ec5ad629fec5c5fcd48552",
-            "15421e958ad915cf76a149197673bff1",
+            "turn_9e937af241b2c922ad5d045379edc60d",
+            "104a01312b652083747ad6600c393b17",
             "approval",
             {
               "allow": true,
@@ -827,7 +828,7 @@
           "id": 1011,
           "method": "CancelSessionForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af"
+            "tab_9ea248a343c3de332a706e2ef8be37a4"
           ]
         }
       ],
@@ -888,7 +889,7 @@
           "id": 1015,
           "method": "SubmitToTabWithID",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
             "KEYBOARD_PROMPT submit with enter",
             "rust-web-1015"
           ]
@@ -927,7 +928,7 @@
           "id": 1016,
           "method": "WorkspaceChanges",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af"
+            "tab_9ea248a343c3de332a706e2ef8be37a4"
           ]
         }
       ],
@@ -936,7 +937,7 @@
           "id": 1017,
           "method": "WorkspaceChangeDetail",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
             "rust-approval.txt"
           ]
         },
@@ -944,7 +945,7 @@
           "id": 1018,
           "method": "WorkspaceChangeDetail",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
             "rust-approval.txt"
           ]
         },
@@ -952,7 +953,7 @@
           "id": 1019,
           "method": "WorkspaceChangeDetail",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
             "session-two.txt"
           ]
         }
@@ -967,7 +968,7 @@
             35
           ],
           "latestPrompt": "APPROVAL_PROMPT write approval file",
-          "latestTime": 1797787320006,
+          "latestTime": 1797788663153,
           "canSessionRevert": true
         },
         {
@@ -979,7 +980,7 @@
             37
           ],
           "latestPrompt": "SESSION_PROMPT write two session files",
-          "latestTime": 1797787322952,
+          "latestTime": 1797788665964,
           "canSessionRevert": true
         },
         {
@@ -991,7 +992,7 @@
             37
           ],
           "latestPrompt": "SESSION_PROMPT write two session files",
-          "latestTime": 1797787322952,
+          "latestTime": 1797788665964,
           "canSessionRevert": true
         }
       ],
@@ -1009,7 +1010,7 @@
             "id": 1017,
             "method": "WorkspaceChangeDetail",
             "args": [
-              "tab_a50b0740cbda08a0667006d8c34c43af",
+              "tab_9ea248a343c3de332a706e2ef8be37a4",
               "rust-approval.txt"
             ]
           },
@@ -1017,7 +1018,7 @@
             "id": 1018,
             "method": "WorkspaceChangeDetail",
             "args": [
-              "tab_a50b0740cbda08a0667006d8c34c43af",
+              "tab_9ea248a343c3de332a706e2ef8be37a4",
               "rust-approval.txt"
             ]
           },
@@ -1025,7 +1026,7 @@
             "id": 1019,
             "method": "WorkspaceChangeDetail",
             "args": [
-              "tab_a50b0740cbda08a0667006d8c34c43af",
+              "tab_9ea248a343c3de332a706e2ef8be37a4",
               "session-two.txt"
             ]
           }
@@ -1101,7 +1102,7 @@
             {
               "kind": "preference",
               "requestId": "rust-web-model-1023",
-              "expectedFingerprint": "34794c942de67d0d7a4d8dc9b6d031d3c1c5282a1d6b1212c2973ad316b9df18",
+              "expectedFingerprint": "a021d62a2c8ee237ea8746c8756650769ca58a59ef0ddd28ed212eb56d72bbe6",
               "field": "default",
               "ref": "wp14/model2"
             }
@@ -1127,7 +1128,7 @@
             {
               "kind": "preference",
               "requestId": "rust-web-model-1025",
-              "expectedFingerprint": "6c4db3ef6547b87736cb645d4489574e7ba0c97626852807f3ab3019e641db1b",
+              "expectedFingerprint": "b2ffb431bcf9d772a1f7aaee8c0d535a0359be925e1300046624afbf629d4214",
               "field": "default",
               "ref": "wp14/model"
             }
@@ -1154,7 +1155,7 @@
           "id": 1027,
           "method": "TerminalWorkspaceForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af"
+            "tab_9ea248a343c3de332a706e2ef8be37a4"
           ]
         }
       ],
@@ -1163,7 +1164,7 @@
           "id": 1028,
           "method": "RunShellForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
             "printf 'TERM_%s\\n' OK"
           ]
         }
@@ -1203,7 +1204,7 @@
     "interactiveTerminal": {
       "newTerminalClicked": true,
       "sessionCreated": true,
-      "sessionId": "term-056b4f94eaf5b0f5",
+      "sessionId": "term-5f27714bbfa4859b",
       "commandSubmitted": true,
       "outputVisible": true,
       "outputRoundtripped": true,
@@ -1214,7 +1215,7 @@
           "id": 1029,
           "method": "CreateTerminalForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
             ".",
             "default"
           ]
@@ -1225,8 +1226,8 @@
           "id": 1031,
           "method": "WriteTerminalForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
-            "term-056b4f94eaf5b0f5",
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
+            "term-5f27714bbfa4859b",
             "printf 'PTY_%s\\n' OK\n"
           ]
         }
@@ -1236,32 +1237,32 @@
           "id": 1030,
           "method": "TerminalOutputForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
-            "term-056b4f94eaf5b0f5"
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
+            "term-5f27714bbfa4859b"
           ]
         },
         {
           "id": 1032,
           "method": "TerminalOutputForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
-            "term-056b4f94eaf5b0f5"
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
+            "term-5f27714bbfa4859b"
           ]
         },
         {
           "id": 1033,
           "method": "TerminalOutputForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
-            "term-056b4f94eaf5b0f5"
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
+            "term-5f27714bbfa4859b"
           ]
         },
         {
           "id": 1034,
           "method": "TerminalOutputForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
-            "term-056b4f94eaf5b0f5"
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
+            "term-5f27714bbfa4859b"
           ]
         }
       ],
@@ -1270,8 +1271,8 @@
           "id": 1035,
           "method": "CloseTerminalForTab",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
-            "term-056b4f94eaf5b0f5"
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
+            "term-5f27714bbfa4859b"
           ]
         }
       ]
@@ -1425,7 +1426,7 @@
           "name": "wp14-demo",
           "version": "1.2.0",
           "description": "WP-14 plugin toggle fixture",
-          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-3prjfvdz/home/plugins/wp14-demo",
+          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-7ddswoxu/home/plugins/wp14-demo",
           "manifestKind": "codex",
           "enabled": true,
           "skills": 1,
@@ -1440,7 +1441,7 @@
             {
               "name": "plan",
               "description": "WP-14 plugin toggle fixture",
-              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-3prjfvdz/home/plugins/wp14-demo/skills/plan/SKILL.md",
+              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-7ddswoxu/home/plugins/wp14-demo/skills/plan/SKILL.md",
               "invocation": "/wp14-demo:plan",
               "runAs": "inline"
             }
@@ -1464,7 +1465,7 @@
           "version": "0.1.0",
           "description": "WP-14 official module fixture",
           "source": "plugincenter:official/browser",
-          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-3prjfvdz/home/plugins/browser",
+          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-7ddswoxu/home/plugins/browser",
           "manifestKind": "codex",
           "enabled": true,
           "skills": 0,
@@ -1477,7 +1478,7 @@
           "name": "wp14-demo",
           "version": "1.2.0",
           "description": "WP-14 plugin toggle fixture",
-          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-3prjfvdz/home/plugins/wp14-demo",
+          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-7ddswoxu/home/plugins/wp14-demo",
           "manifestKind": "codex",
           "enabled": true,
           "skills": 1,
@@ -1492,7 +1493,7 @@
             {
               "name": "plan",
               "description": "WP-14 plugin toggle fixture",
-              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-3prjfvdz/home/plugins/wp14-demo/skills/plan/SKILL.md",
+              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-7ddswoxu/home/plugins/wp14-demo/skills/plan/SKILL.md",
               "invocation": "/wp14-demo:plan",
               "runAs": "inline"
             }
@@ -1603,36 +1604,36 @@
       "clicked": true,
       "chatClicked": true,
       "oldVisible": true,
-      "oldTabId": "tab_a50b0740cbda08a0667006d8c34c43af",
-      "oldSessionId": "desktop-02ef4e79a696e1a350a816a45f7bfb8d",
-      "tabArg": "tab_a50b0740cbda08a0667006d8c34c43af",
+      "oldTabId": "tab_9ea248a343c3de332a706e2ef8be37a4",
+      "oldSessionId": "desktop-0c78522ea4b99b30c90c1c528b6fe9d4",
+      "tabArg": "tab_9ea248a343c3de332a706e2ef8be37a4",
       "command": {
         "id": 1017,
         "method": "NewSessionForTab",
         "args": [
-          "tab_a50b0740cbda08a0667006d8c34c43af"
+          "tab_9ea248a343c3de332a706e2ef8be37a4"
         ]
       },
       "replyOk": true,
       "replyError": "",
       "runtimeSessions": [
         {
-          "tabId": "tab_a50b0740cbda08a0667006d8c34c43af",
+          "tabId": "tab_9ea248a343c3de332a706e2ef8be37a4",
           "scope": "project",
-          "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-3prjfvdz/workspace",
-          "topicId": "topic_20261220-172233_4def9e3983ea2277",
-          "sessionId": "desktop-81192ce2c6046ff2db2bc852e2a0b469",
-          "sessionPath": "session-id:desktop-81192ce2c6046ff2db2bc852e2a0b469",
+          "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-7ddswoxu/workspace",
+          "topicId": "topic_20261220-174456_b68c8e9fba5bf4d0",
+          "sessionId": "desktop-98229e02506e0826de1e954730f7bd91",
+          "sessionPath": "session-id:desktop-98229e02506e0826de1e954730f7bd91",
           "sessionGeneration": 1,
           "open": true,
           "freshness": "synced",
           "state": {
             "schemaVersion": 1,
             "hostId": "local",
-            "sessionId": "desktop-81192ce2c6046ff2db2bc852e2a0b469",
+            "sessionId": "desktop-98229e02506e0826de1e954730f7bd91",
             "sessionCodec": "deepzora.session.linear/v4",
-            "projectionEpoch": "f0285bddee71c652a484cd53845841c8",
-            "runtimeEpoch": "8a8cf99164f2334203b8fe747a396519",
+            "projectionEpoch": "443fa91bc1cd1cc3eed38de0344fdaf4",
+            "runtimeEpoch": "888c477021be3da90f30df143ca8c0ec",
             "activityRevision": 2,
             "revision": 1,
             "phase": "idle",
@@ -1654,7 +1655,7 @@
           }
         }
       ],
-      "newSessionId": "desktop-81192ce2c6046ff2db2bc852e2a0b469",
+      "newSessionId": "desktop-98229e02506e0826de1e954730f7bd91",
       "statusVisible": true,
       "oldMessagesHidden": true,
       "workspaceRequest": {
@@ -1663,8 +1664,8 @@
         "args": []
       },
       "workspaceSessions": [
-        "desktop-02ef4e79a696e1a350a816a45f7bfb8d",
-        "desktop-81192ce2c6046ff2db2bc852e2a0b469"
+        "desktop-0c78522ea4b99b30c90c1c528b6fe9d4",
+        "desktop-98229e02506e0826de1e954730f7bd91"
       ],
       "workspaceSummary": "Workspace · workspace · 2 session(s)",
       "historyRequest": {
@@ -1673,7 +1674,7 @@
         "args": [
           {
             "hostId": "local",
-            "sessionId": "desktop-81192ce2c6046ff2db2bc852e2a0b469"
+            "sessionId": "desktop-98229e02506e0826de1e954730f7bd91"
           },
           "",
           32
@@ -1691,7 +1692,7 @@
           "id": 1022,
           "method": "SubmitToTabWithID",
           "args": [
-            "tab_a50b0740cbda08a0667006d8c34c43af",
+            "tab_9ea248a343c3de332a706e2ef8be37a4",
             "NEWSESSION_PROMPT fresh conversation",
             "rust-web-1022"
           ]
@@ -1715,10 +1716,10 @@
         "id": 1024,
         "method": "ResolvePromptForTab",
         "args": [
-          "tab_a50b0740cbda08a0667006d8c34c43af",
+          "tab_9ea248a343c3de332a706e2ef8be37a4",
           "1",
-          "turn_afbf26362fee4f885fb3416ddd48f395",
-          "8a8cf99164f2334203b8fe747a396519",
+          "turn_b7a879ae91ee04a0065978aa3fb29298",
+          "888c477021be3da90f30df143ca8c0ec",
           "mcp",
           {
             "action": "accept",
@@ -1789,10 +1790,10 @@
         "id": 1026,
         "method": "ResolvePromptForTab",
         "args": [
-          "tab_a50b0740cbda08a0667006d8c34c43af",
+          "tab_9ea248a343c3de332a706e2ef8be37a4",
           "2",
-          "turn_9f27aa4a334fce795ebe38506a3b6a55",
-          "8a8cf99164f2334203b8fe747a396519",
+          "turn_77238798701762e10492136766c3cf0c",
+          "888c477021be3da90f30df143ca8c0ec",
           "mcp",
           {
             "action": "decline",
@@ -1862,10 +1863,10 @@
         "id": 1028,
         "method": "ResolvePromptForTab",
         "args": [
-          "tab_a50b0740cbda08a0667006d8c34c43af",
+          "tab_9ea248a343c3de332a706e2ef8be37a4",
           "3",
-          "turn_0d2d23cc55b7f1594f2be800dd24446f",
-          "8a8cf99164f2334203b8fe747a396519",
+          "turn_edf941edb301d4ef197c28fbf023db85",
+          "888c477021be3da90f30df143ca8c0ec",
           "mcp",
           {
             "action": "cancel",
@@ -1951,6 +1952,29 @@
       "clearAuthClicked": true,
       "clearAuthRoundtrip": true,
       "clearAuthDone": true,
+      "oauthSignInClicked": true,
+      "oauthSignInRoundtrip": true,
+      "oauthSignInDone": true,
+      "oauthBrowser": {
+        "path": "/authorize",
+        "method": "S256",
+        "resource": "http://127.0.0.1:57005/mcp",
+        "hasChallenge": true
+      },
+      "oauthFixture": {
+        "registeredRedirect": "http://127.0.0.1:57374/oauth/callback",
+        "tokenRequests": 1,
+        "authorizedRequests": 4
+      },
+      "authenticateCommands": [
+        {
+          "id": 1046,
+          "method": "AuthenticateMCPServer",
+          "args": [
+            "wp14oauth"
+          ]
+        }
+      ],
       "marketplaceToggleClicked": true,
       "marketplaceSearchClicked": true,
       "marketplaceSearchDone": true,
@@ -2005,7 +2029,7 @@
               "transport": "stdio",
               "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
               "args": [
-                "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-3prjfvdz/wp14_elicit_mcp.py"
+                "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-7ddswoxu/wp14_elicit_mcp.py"
               ],
               "url": "",
               "env": {
@@ -2027,7 +2051,7 @@
               "transport": "stdio",
               "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
               "args": [
-                "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-3prjfvdz/wp14_elicit_mcp.py",
+                "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-7ddswoxu/wp14_elicit_mcp.py",
                 "--edited"
               ],
               "url": "",
@@ -2051,14 +2075,14 @@
       ],
       "marketplaceCommands": [
         {
-          "id": 1046,
+          "id": 1048,
           "method": "MCPMarketplace",
           "args": [
             "wp14"
           ]
         },
         {
-          "id": 1050,
+          "id": 1052,
           "method": "MCPMarketplace",
           "args": [
             "cached"
@@ -2067,14 +2091,14 @@
       ],
       "marketplaceResolveCommands": [
         {
-          "id": 1047,
+          "id": 1049,
           "method": "MCPMarketplaceResolve",
           "args": [
             "io.example/wp14market"
           ]
         },
         {
-          "id": 1051,
+          "id": 1053,
           "method": "MCPMarketplaceResolve",
           "args": [
             "io.example/cached"
@@ -2083,7 +2107,7 @@
       ],
       "marketplaceInstallCommands": [
         {
-          "id": 1048,
+          "id": 1050,
           "method": "InstallMCPServer",
           "args": [
             {
@@ -2091,108 +2115,108 @@
               "transport": "http",
               "command": "",
               "args": [],
-              "url": "http://127.0.0.1:51759/mcp",
+              "url": "http://127.0.0.1:57003/mcp",
               "env": null,
               "headers": null
             }
           ]
         }
       ],
-      "listRequests": 9
+      "listRequests": 10
     },
     "secondShutdownExit": 0,
     "requests": [
-      "http://127.0.0.1:51838/",
-      "http://127.0.0.1:51838/app.js?v=faab3730b062e987",
-      "http://127.0.0.1:51838/snippets/deepzora-workbench-ui-5512072aa5def0bc/inline0.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
-      "http://127.0.0.1:51838/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
-      "http://127.0.0.1:51838/snippets/rune-image-3950c42d701d833f/src/from_url.js",
-      "http://127.0.0.1:51838/snippets/rune-spell-9f26356939819120/src/web.js",
-      "http://127.0.0.1:51838/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
-      "http://127.0.0.1:51838/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
-      "http://127.0.0.1:51838/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
-      "http://127.0.0.1:51838/snippets/rune-window-76afe33f46884a63/inline0.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
-      "http://127.0.0.1:51838/app_bg.wasm?v=ad3ea42755aa2a79",
-      "http://127.0.0.1:51838/web/auth",
-      "http://127.0.0.1:51838/Inter-Regular.ttf",
-      "http://127.0.0.1:51838/Inter-Medium.ttf",
-      "http://127.0.0.1:51838/Inter-SemiBold.ttf",
-      "http://127.0.0.1:51838/",
-      "http://127.0.0.1:51838/app.js?v=faab3730b062e987",
-      "http://127.0.0.1:51838/snippets/deepzora-workbench-ui-5512072aa5def0bc/inline0.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
-      "http://127.0.0.1:51838/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
-      "http://127.0.0.1:51838/snippets/rune-image-3950c42d701d833f/src/from_url.js",
-      "http://127.0.0.1:51838/snippets/rune-spell-9f26356939819120/src/web.js",
-      "http://127.0.0.1:51838/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
-      "http://127.0.0.1:51838/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
-      "http://127.0.0.1:51838/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
-      "http://127.0.0.1:51838/snippets/rune-window-76afe33f46884a63/inline0.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
-      "http://127.0.0.1:51838/app_bg.wasm?v=ad3ea42755aa2a79",
-      "http://127.0.0.1:51838/web/auth",
-      "http://127.0.0.1:51838/",
-      "http://127.0.0.1:51838/app.js?v=faab3730b062e987",
-      "http://127.0.0.1:51838/snippets/deepzora-workbench-ui-5512072aa5def0bc/inline0.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
-      "http://127.0.0.1:51838/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
-      "http://127.0.0.1:51838/snippets/rune-image-3950c42d701d833f/src/from_url.js",
-      "http://127.0.0.1:51838/snippets/rune-spell-9f26356939819120/src/web.js",
-      "http://127.0.0.1:51838/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
-      "http://127.0.0.1:51838/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
-      "http://127.0.0.1:51838/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
-      "http://127.0.0.1:51838/snippets/rune-window-76afe33f46884a63/inline0.js",
-      "http://127.0.0.1:51838/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
-      "http://127.0.0.1:51838/app_bg.wasm?v=ad3ea42755aa2a79",
-      "http://127.0.0.1:52016/",
-      "http://127.0.0.1:52016/app.js?v=faab3730b062e987",
-      "http://127.0.0.1:52016/snippets/deepzora-workbench-ui-5512072aa5def0bc/inline0.js",
-      "http://127.0.0.1:52016/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
-      "http://127.0.0.1:52016/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
-      "http://127.0.0.1:52016/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
-      "http://127.0.0.1:52016/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
-      "http://127.0.0.1:52016/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
-      "http://127.0.0.1:52016/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
-      "http://127.0.0.1:52016/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
-      "http://127.0.0.1:52016/snippets/rune-image-3950c42d701d833f/src/from_url.js",
-      "http://127.0.0.1:52016/snippets/rune-spell-9f26356939819120/src/web.js",
-      "http://127.0.0.1:52016/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
-      "http://127.0.0.1:52016/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
-      "http://127.0.0.1:52016/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
-      "http://127.0.0.1:52016/snippets/rune-window-76afe33f46884a63/inline0.js",
-      "http://127.0.0.1:52016/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
-      "http://127.0.0.1:52016/app_bg.wasm?v=ad3ea42755aa2a79",
-      "http://127.0.0.1:52016/web/auth",
-      "http://127.0.0.1:52016/Inter-Regular.ttf",
-      "http://127.0.0.1:52016/Inter-Medium.ttf"
+      "http://127.0.0.1:57070/",
+      "http://127.0.0.1:57070/app.js?v=faab3730b062e987",
+      "http://127.0.0.1:57070/snippets/deepzora-workbench-ui-5512072aa5def0bc/inline0.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:57070/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:57070/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:57070/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:57070/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:57070/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:57070/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:57070/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:57070/app_bg.wasm?v=ad3ea42755aa2a79",
+      "http://127.0.0.1:57070/web/auth",
+      "http://127.0.0.1:57070/Inter-Regular.ttf",
+      "http://127.0.0.1:57070/Inter-Medium.ttf",
+      "http://127.0.0.1:57070/Inter-SemiBold.ttf",
+      "http://127.0.0.1:57070/",
+      "http://127.0.0.1:57070/app.js?v=faab3730b062e987",
+      "http://127.0.0.1:57070/snippets/deepzora-workbench-ui-5512072aa5def0bc/inline0.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:57070/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:57070/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:57070/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:57070/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:57070/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:57070/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:57070/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:57070/app_bg.wasm?v=ad3ea42755aa2a79",
+      "http://127.0.0.1:57070/web/auth",
+      "http://127.0.0.1:57070/",
+      "http://127.0.0.1:57070/app.js?v=faab3730b062e987",
+      "http://127.0.0.1:57070/snippets/deepzora-workbench-ui-5512072aa5def0bc/inline0.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:57070/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:57070/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:57070/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:57070/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:57070/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:57070/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:57070/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:57070/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:57070/app_bg.wasm?v=ad3ea42755aa2a79",
+      "http://127.0.0.1:57208/",
+      "http://127.0.0.1:57208/app.js?v=faab3730b062e987",
+      "http://127.0.0.1:57208/snippets/deepzora-workbench-ui-5512072aa5def0bc/inline0.js",
+      "http://127.0.0.1:57208/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:57208/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:57208/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:57208/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:57208/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:57208/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:57208/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:57208/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:57208/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:57208/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:57208/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:57208/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:57208/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:57208/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:57208/app_bg.wasm?v=ad3ea42755aa2a79",
+      "http://127.0.0.1:57208/web/auth",
+      "http://127.0.0.1:57208/Inter-Regular.ttf",
+      "http://127.0.0.1:57208/Inter-Medium.ttf"
     ],
     "consoleWarnings": [
       "primary warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): navigator.gpu unavailable)",
       "second warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): navigator.gpu unavailable)",
-      "primary error: WebSocket connection to 'ws://127.0.0.1:51838/web/socket' failed: The operation couldn’t be completed. Socket is not connected",
+      "primary error: WebSocket connection to 'ws://127.0.0.1:57070/web/socket' failed: The operation couldn’t be completed. Socket is not connected",
       "primary warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): navigator.gpu unavailable)",
-      "second error: WebSocket connection to 'ws://127.0.0.1:51838/web/socket' failed: The operation couldn’t be completed. Socket is not connected",
-      "primary error: WebSocket connection to 'ws://127.0.0.1:51838/web/socket' failed: The operation couldn’t be completed. Socket is not connected",
+      "second error: WebSocket connection to 'ws://127.0.0.1:57070/web/socket' failed: The operation couldn’t be completed. Socket is not connected",
+      "primary error: WebSocket connection to 'ws://127.0.0.1:57070/web/socket' failed: The operation couldn’t be completed. Socket is not connected",
       "primary warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): navigator.gpu unavailable)"
     ],
-    "binarySha256": "72df34bd6bc34936503ae52ecb050256ef969982c280c5563a581dd89d9a99ba",
+    "binarySha256": "d2e0a1ca298c1e7e42483d1a90338052f61e8618b0168c68f1363d1e3c120ff0",
     "wasmSha256": "ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83"
   },
   "pageErrors": []

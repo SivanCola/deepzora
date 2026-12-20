@@ -44,7 +44,7 @@ func RunWeb(ctx context.Context, o WebOptions, assets fs.FS) (runErr error) {
 	if err != nil {
 		return err
 	}
-	service := NewService(ServiceOptions{Headless: true})
+	service := NewService(ServiceOptions{Headless: true, OpenExternalURL: openWebBrowser})
 	app := service.app
 	handler, err := newLocalWeb(service, assets, listener.Addr().String(), token)
 	if err != nil {
