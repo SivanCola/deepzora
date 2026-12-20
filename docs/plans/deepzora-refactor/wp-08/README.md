@@ -59,6 +59,12 @@
 - 证据：`evidence/electron-official-plugin-center/`（`result.json`、`fixture.json`、`plugin-state.json`、`plugins-empty.png`、`plugins-discovered.png`、`plugins-plan-preview.png`、`plugins-installed.png`、`browser-errors.json`、`console.txt` 与 `packaged-app/`）。
 - **限定说明**：未打包开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选安装包验收；仍只覆盖 macOS arm64 与临时测试公钥，生产公钥/线上索引及 Linux/Windows 未验证。
 
+## 官方仓库升级包下载中断回滚与重试（2026-12-21）
+
+- `internal/plugincenter/center_test.go` 新增 `TestHTTPRepositoryInterruptedBundleDownloadPreservesInstalledVersion`：已安装 `official/mod@1.0.0` 后通过本地 HTTP 仓库完成 `2.0.0` 预览；升级 Apply 时服务器只发送一半 bundle 后关闭连接，失败关闭且事务目录无残留，安装锁/`plugin-packages.json`/已安装清单保持 `1.0.0` 字节不变；恢复连接后用同一 planId 重试升级 `2.0.0` 成功。
+- 验证：`go test ./internal/plugincenter ./internal/migration -count=1` 通过；证据 `../wp-12/evidence/interrupted-download-upgrade.txt`（提交 `6a557dbed`）。
+- **限定说明**：回环 HTTP 截断连接的可重复模拟，不等同于真实物理断网、安装器/更新器接线或 Windows/Linux 网络栈验收。
+
 ## 未完成 / 限制
 
 - 尚未签发并配置正式官方插件的生产公钥与线上制品索引；已新增构建期注入变量 `plugincenter.BuiltinPublicKey`（可通过 `-ldflags "-X github.com/SivanCola/deepzora/internal/plugincenter.BuiltinPublicKey=<公钥文本或文件路径>"` 写入发布二进制）与统一入口 `plugincenter.TrustedPublicKeys`（合并内置公钥、`DEEPZORA_PLUGIN_PUBLIC_KEYS`、显式参数并支持内联文本或文件路径），CLI、桌面插件中心与 `deepzora-migrate` 共用该入口，`TestTrustedPublicKeysMergesBuiltinEnvAndFiles` 与桌面官方插件发现/安装回归通过；正式密钥材料、签名发布流程与线上索引托管仍待配置。
