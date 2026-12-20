@@ -256,6 +256,11 @@
 - `AvailableSubagentTools` 不再直接返回全部内置工具：按活动标签配置 `[tools].enabled`、coding 模块开关、实例 `BuiltinTools`（含显式空集）与 `ToolCeilingAdmission` 过滤候选，保留 always-hidden 排除与排序。
 - 新增 `TestAvailableSubagentToolsHonorsConfigModuleAndCeiling`；`go test ./desktop -run 'TestAvailableSubagentTools|TestTrySubagent' -count=1` 通过。记录见 `evidence/available-subagent-tools-policy.md`。
 
+## MCP App 外部链接入口控制器准入门禁（2026-12-21）
+
+- `MCPOpenAppLinkForTab` 在打开系统浏览器前补充 `MCPServerAvailable(binding.server)` 复核，已被预设/实例上限排除或本会话停用的 App 无法继续打开外部链接。
+- 新增 `TestMCPOpenAppLinkHonorsControllerServerAdmission`；`go test ./desktop -run 'TestMCPOpenApp|TestValidatedMCPAppLink|TestMCPApp' -count=1` 通过。记录见 `evidence/mcp-app-link-admission.md`。
+
 ## 插件授权等级加载门禁（2026-12-20）
 
 - `pluginpkg.InstalledPackage.AuthorizationSatisfied()` 统一判断已安装包能否在记录授权下加载：legacy 未记录 `authorizedTier` 保持兼容可加载；已记录授权但不覆盖当前清单最高等级（例如原地升级清单提高等级）时失败关闭，必须重新安装批准。

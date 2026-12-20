@@ -141,6 +141,9 @@ func (a *App) MCPOpenAppLinkForTab(tabID, instanceToken, rawURL string) error {
 	if !ok || binding.tabID != tabID || binding.host == nil {
 		return fmt.Errorf("app instance does not belong to tab")
 	}
+	if gate, ok := binding.ctrl.(interface{ MCPServerAvailable(string) bool }); ok && !gate.MCPServerAvailable(binding.server) {
+		return fmt.Errorf("MCP App server %q is not available in this tab", binding.server)
+	}
 	if _, ok := binding.host.LookupAppInstance(instanceToken); !ok {
 		return fmt.Errorf("app instance expired")
 	}

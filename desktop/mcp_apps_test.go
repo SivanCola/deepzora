@@ -138,6 +138,19 @@ func TestValidatedMCPAppLinkRejectsUnsafeTargets(t *testing.T) {
 		t.Fatalf("safe URL rejected: %v, %v", got, err)
 	}
 }
+func TestMCPOpenAppLinkHonorsControllerServerAdmission(t *testing.T) {
+	app := NewApp()
+	host := plugin.NewHostWithProfile(plugin.HostProfileDesktopApps)
+	rt := agent.NewMCPCapabilityRuntime(context.Background(), host, nil, nil, nil)
+	rt.SetServerAdmission(func(string) bool { return false })
+	ctrl := control.New(control.Options{Host: host, CapabilityRuntime: rt})
+	t.Cleanup(ctrl.Close)
+	app.mcpAppsSandbox.bind("instance-1", mcpAppBinding{tabID: "tab-a", server: "denied", host: host, ctrl: ctrl})
+	if err := app.MCPOpenAppLinkForTab("tab-a", "instance-1", "https://example.test/open"); err == nil || !strings.Contains(err.Error(), "not available") {
+		t.Fatalf("denied app link err = %v, want admission rejection", err)
+	}
+}
+
 func TestMCPOpenAppInstanceForTabHonorsControllerServerAdmission(t *testing.T) {
 	app := NewApp()
 	host := plugin.NewHostWithProfile(plugin.HostProfileDesktopApps)
