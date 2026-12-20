@@ -71,6 +71,27 @@ func TestSetEnabledRequiresAuthorizationCoverage(t *testing.T) {
 	}
 }
 
+func TestSetEnabledRejectsUnreadablePluginManifest(t *testing.T) {
+	home := t.TempDir()
+	root := filepath.Join(home, "plugins", "broken")
+	if err := os.MkdirAll(root, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, NativeManifest), []byte("{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := Upsert(home, InstalledPlugin{Name: "broken", Root: "plugins/broken", Version: "1.0.0", Enabled: false}); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetEnabled(home, "broken", true); err == nil || !strings.Contains(err.Error(), "cannot be enabled") {
+		t.Fatalf("SetEnabled with corrupt manifest = %v, want cannot be enabled", err)
+	}
+	st, err := LoadState(home)
+	if err != nil || len(st.Plugins) != 1 || st.Plugins[0].Enabled {
+		t.Fatalf("state after rejected corrupt enable = %+v, %v", st.Plugins, err)
+	}
+}
+
 func TestInstalledListTextFlagsReinstallRequired(t *testing.T) {
 	home := t.TempDir()
 	root := filepath.Join(home, "plugins", "guarded")

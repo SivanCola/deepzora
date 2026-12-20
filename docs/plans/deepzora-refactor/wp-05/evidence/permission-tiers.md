@@ -92,3 +92,9 @@
 - 修复：新增 `InstalledPlugin.HasRecordedAuthorization()`（仅真正空字符串为 legacy）；`AuthorizationSatisfied()` 对任何非空记录都要求 `AuthorizationCovers` 覆盖。`describe.go`、desktop `Plugins()`、`installsource` 计划风险、`plugincenter` 启用与计划警告统一按原始 `AuthorizedTier` 判断并显示，未知值失败关闭。
 - 测试：`TestInstalledPluginAuthorizationCoversTiers` 增加 unknown 断言；`TestDesktopPluginViewsSurfaceAuthorizationMismatch` 增加 `bogus` 告警断言；`TestSetEnabledRequiresAuthorizationCoverage`（plugincenter）增加未知等级拒绝断言。
 - 验证：`go test ./internal/pluginpkg ./internal/plugincenter ./internal/installsource ./desktop -run 'TestPermissionTierClassifiesDeclarations|TestInstalledPluginAuthorizationCoversTiers|TestSetEnabledRequiresAuthorizationCoverage|TestDesktopPluginViewsSurfaceAuthorizationMismatch|TestPluginThemeDiscoverySkipsUnauthorizedPlugin|TestPluginRuntimeApplyRecordsAuthorizedTier|TestPluginPlan' -count=1 -timeout=180s -v` 通过。
+
+## 启用损坏插件清单失败关闭
+
+- 问题：`pluginpkg.SetEnabled` 在 `ParseDir` 失败时跳过授权检查并直接写入 `Enabled=true`，损坏或缺失清单的插件会被启用。
+- 修复：启用路径先要求 `ParseDir` 成功，否则返回 `plugin ... cannot be enabled`；随后继续执行 `AuthorizationSatisfied()` 覆盖校验。禁用路径保持可用。
+- 测试：新增 `TestSetEnabledRejectsUnreadablePluginManifest`；并发状态测试为合成插件创建最小 v2 清单夹具；`go test ./internal/pluginpkg ./internal/installsource ./internal/plugincenter -count=1` 与 `go test ./desktop -run 'TestDesktopPlugin|TestPluginTheme|TestPlugin' -count=1` 通过。
