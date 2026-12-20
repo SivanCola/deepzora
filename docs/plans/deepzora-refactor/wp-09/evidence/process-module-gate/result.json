@@ -1,6 +1,6 @@
 {
   "scenario": "WP-09-module-process-gate",
-  "binarySha256": "726567cfa3cc7cd24b0ba9765637825df9b953ee5755ea8535f9cfd3d7e57baf",
+  "binarySha256": "2b46f8a46258d5d3e49adb458750560e2b0b783ad53244d6c04e4e35e6d1958a",
   "passed": true,
   "checks": {
     "service_started": true,
