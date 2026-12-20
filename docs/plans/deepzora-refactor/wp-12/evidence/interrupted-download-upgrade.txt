@@ -1,0 +1,26 @@
+WP-12 / WP-08 interrupted official module bundle download rollback and retry
+commit: 6a557dbed
+date: 2026-12-21
+platform: darwin arm64
+command: go test ./internal/plugincenter -run TestHTTPRepositoryInterruptedBundleDownloadPreservesInstalledVersion -count=1 -v
+
+result:
+=== RUN   TestHTTPRepositoryInterruptedBundleDownloadPreservesInstalledVersion
+--- PASS: TestHTTPRepositoryInterruptedBundleDownloadPreservesInstalledVersion (0.07s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/plugincenter	0.210s
+
+related package run:
+go test ./internal/plugincenter ./internal/migration -count=1
+ok  	github.com/SivanCola/deepzora/internal/plugincenter	0.751s
+ok  	github.com/SivanCola/deepzora/internal/migration	7.972s
+
+scenario:
+- Install official/mod@1.0.0 from a signed static repository and snapshot manifest bytes.
+- Preview official/mod@2.0.0 against a local HTTP repository while healthy, obtaining planId.
+- Cut the bundle response mid-transfer (full Content-Length, write half, Flush, Hijack + Close).
+- Apply the same planId: fails; transactionDir absent; center lock, plugin-packages state and installed manifest remain 1.0.0 unchanged.
+- Restore the server response and retry the same planId: upgrade succeeds to 2.0.0; lock, state and manifest agree; transactionDir absent.
+
+notes:
+- Deterministic loopback HTTP connection-cut simulation; not real physical network loss, installer/updater wiring, or Windows/Linux network stack validation.

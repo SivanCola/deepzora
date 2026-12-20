@@ -154,6 +154,12 @@
 
 - 在 `994e842ee` 重跑 `verify-wp12-migration.py` 与 `verify-wp12-official-modules.py`：只读使用计划、磁盘满清理恢复、重命名后中断续跑、0600 凭据与受保护文件逐字节保留、回退磁盘满重试/旧版兼容副本、不可读凭据失败关闭，以及迁移后官方模块补齐/幂等/手动停用不复活/缺失公钥失败关闭全部通过；证据 `evidence/migration/` 与 `evidence/official-modules/` 已刷新。
 
+## 官方模块升级包下载中断回滚与重试（2026-12-21）
+
+- `internal/plugincenter/center_test.go` 新增 `TestHTTPRepositoryInterruptedBundleDownloadPreservesInstalledVersion`：先通过签名静态仓库安装 `official/mod@1.0.0`；在本地 HTTP 仓库健康时完成 `2.0.0` 预览并取得 planId；随后服务器声明完整 `Content-Length` 但只发送一半 bundle 后劫持并关闭连接，使用同一 planId 的 `Apply` 失败关闭；断言无残留事务目录、`center.Installed()`、`plugin-packages.json` 与已安装清单仍为 `1.0.0` 且字节不变；恢复连接后用同一 planId 重试升级成功到 `2.0.0`，锁/状态/清单一致且无事务残留。
+- 验证：`go test ./internal/plugincenter ./internal/migration -count=1` 与目标测试 `-v` 通过；证据 `evidence/interrupted-download-upgrade.txt`（提交 `6a557dbed`）。
+- **限定说明**：这是回环 HTTP 截断连接的可重复网络中断模拟，不等同于真实物理断网、安装器/更新器接线或 Windows/Linux 网络栈验证。
+
 ## 未完成 / 限制
 
 - 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后自动安装官方模块、幂等 `Upgrade` 编排入口及桌面启动前自动检测/调用（`StartupUpgrade` + `RunDesktop` 钩子，真实 `--host-rpc` 13/13 断言）已落地；真实 v0.0.16 旧写者锁与桌面启动前自动升级端到端已通过（15/15，见上）；打包安装器/更新器接线、最终 Rust 桌面恢复与三平台仍未完成。
