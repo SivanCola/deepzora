@@ -230,6 +230,13 @@
 - 新增 `internal/boot/fulltrust_policy_test.go`：远程 HTTP MCP 仍可 `use_capability` 调用、本地 stdio MCP 不启动且不写 marker、已安装 fake runtime 的 `startExtensionPackages` 连接缝未调用、用户 settings Stop hook 正常加载而启用选项后不加载。
 - 验证：`go test ./internal/boot -run TestDisableFullTrustPlugins -count=1`（2.140s）、`go test ./engine -count=1`（12.208s）及相关 Boot 回归通过；记录见 `evidence/fulltrust-policy.md`。
 
+## 插件权限分级模型（2026-12-20）
+
+- `pluginpkg` 新增 `PermissionTier` 三级模型（`basic`/`restricted`/`full_trust`）与 `Manifest.PermissionTier()`/`Package.PermissionTier()`：仅技能/命令/提示词/主题/代理为 basic；远程 HTTP/SSE MCP 或仅 context-file hooks 为 restricted；v2 runtime、命令 hooks 与本地 stdio MCP 为 full_trust，组合取最高等级。
+- `InstalledShowText` 输出 `permission tier: <tier>`；`installsource.action` 新增公开 JSON 字段 `permissionTier`（经 `publicActions` 白名单投影），插件安装计划动作携带该等级。
+- 测试：`internal/pluginpkg/permission_test.go` 覆盖全部等级与组合；`internal/installsource/plugin_runtime_test.go` 断言 runtime=`full_trust`、skills-only=`basic`；`go test ./internal/pluginpkg ./internal/installsource -count=1`、`go test ./internal/cli -run Plugin -count=1` 通过；记录见 `evidence/permission-tiers.md`。
+- 限定：桌面 `PluginView` 字段未此次加入以避免改动当前桌面契约摘要；逐用户授权同意账本与桌面/React 展示仍待后续。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测（应用级禁止完全信任进程选项已落地，见上）；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

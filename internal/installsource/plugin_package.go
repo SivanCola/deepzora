@@ -373,6 +373,7 @@ func (t *installSourceTool) pluginPackageAction(req request, pkg pluginpkg.Packa
 		PromptCount:         pkg.PromptCount(),
 		ThemeCount:          pkg.ThemeCount(),
 		Runtime:             runtimePlanInfo(pkg.Manifest.Runtime),
+		PermissionTier:      pkg.PermissionTier().String(),
 		RiskLevel:           RiskMedium,
 		RiskReasons:         []string{"installs a plugin package that can add skills, commands, hooks, and MCP servers"},
 	}

@@ -65,6 +65,9 @@ func TestPluginRuntimePlanCarriesFullTrust(t *testing.T) {
 	if !fullTrust {
 		t.Fatalf("RiskReasons = %v, want a FULL TRUST: entry", act.RiskReasons)
 	}
+	if act.PermissionTier != "full_trust" {
+		t.Fatalf("PermissionTier = %q, want full_trust", act.PermissionTier)
+	}
 	rt := act.Runtime
 	if rt == nil {
 		t.Fatal("action.Runtime is nil, want the runtime plan info")
@@ -132,6 +135,9 @@ func TestPluginLegacyPlanOmitsRuntimeFields(t *testing.T) {
 	}
 	if act.RiskLevel != RiskMedium {
 		t.Fatalf("RiskLevel = %q, want medium for a plain legacy package", act.RiskLevel)
+	}
+	if act.PermissionTier != "basic" {
+		t.Fatalf("PermissionTier = %q, want basic for a skills-only package", act.PermissionTier)
 	}
 	raw, err := json.Marshal(act)
 	if err != nil {
