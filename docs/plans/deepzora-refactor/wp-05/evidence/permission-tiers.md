@@ -49,6 +49,10 @@
 - `internal/installsource/plugin_package.go` `pluginPackageAction`：按 `req.Name`/清单名查找已安装状态；已记录授权不覆盖新清单最高等级时 `RiskLevel=high` 并追加重新批准原因。应用计划安装后写入新 `authorizedTier` 仍是既有流程。
 - 测试：`internal/installsource/plugin_authorization_test.go` `TestPluginPlanFlagsReauthorizationWhenTierRises`；`go test ./internal/installsource -count=1` 通过。
 
+## 真实 Boot 集成
+
+- `internal/boot/plugin_authorization_test.go`：`TestBootHonorsPluginAuthorizationForRuntimePackages` 验证 basic 授权不启动真实 fake runtime sidecar、full_trust 后启动；`TestBootSkipsCapabilitiesFromUnauthorizedPlugin` 验证 basic 授权不合并 MCP、不加载技能，full_trust 后均加载。验证命令 `go test ./internal/boot -run 'TestBootHonorsPluginAuthorizationForRuntimePackages|TestBootSkipsCapabilitiesFromUnauthorizedPlugin' -count=1` 通过。
+
 ## 限定
 
 - 这是分类/展示所需的权限等级模型，不是逐用户/逐插件授权同意账本；桌面/React 插件中心尚未渲染该字段；Windows/Linux 未运行验证。

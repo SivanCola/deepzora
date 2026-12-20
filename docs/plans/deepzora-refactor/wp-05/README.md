@@ -261,6 +261,13 @@
 - `installsource.pluginPackageAction` 读取已安装插件状态：当已记录授权等级不覆盖新包最高等级时，计划动作保持 high 风险并追加 `installed authorization "<old>" does not cover permission tier "<new>"; applying this plan re-authorizes the plugin`，与 plugincenter 升级计划提示一致。
 - 测试：新增 `internal/installsource/plugin_authorization_test.go`（安装 runtime 插件后把记录降为 basic，再计划时出现重新批准原因且仍为 full_trust）；`go test ./internal/installsource -count=1` 与 `go test ./internal/cli -run Plugin -count=1` 通过。
 
+## 真实 Boot 授权门禁集成测试（2026-12-20）
+
+- 新增 `internal/boot/plugin_authorization_test.go`：
+  - `TestBootHonorsPluginAuthorizationForRuntimePackages`：已安装 fake runtime 插件记录 `authorizedTier=basic` 时真实 `BuildRuntime` 不启动 sidecar（`Extensions.Client` 为空），改写为 `full_trust` 后同一实例重新构建启动 sidecar。
+  - `TestBootSkipsCapabilitiesFromUnauthorizedPlugin`：同时贡献技能与本地 MCP 的插件在 basic 授权下不合并 `cfg.Plugins`、不加载技能；批准 full_trust 后 MCP 条目与技能均出现。
+- 验证：`go test ./internal/boot -run 'TestBootHonorsPluginAuthorizationForRuntimePackages|TestBootSkipsCapabilitiesFromUnauthorizedPlugin' -count=1` 通过（0.780s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测（应用级禁止完全信任进程选项已落地，见上）；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。
