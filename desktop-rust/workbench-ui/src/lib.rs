@@ -367,6 +367,11 @@ pub struct UiState {
     pub mcp_toggle_request_id: u64,
     pub mcp_toggle_name: String,
     pub mcp_toggle_enabled: bool,
+    pub mcp_reconnect_request_id: u64,
+    pub mcp_reconnect_name: String,
+    pub mcp_remove_request_id: u64,
+    pub mcp_remove_name: String,
+    pub mcp_remove_confirm: String,
     pub module_toggle_request_id: u64,
     pub module_toggle_name: String,
     pub module_toggle_enabled: bool,
@@ -443,6 +448,11 @@ impl Default for UiState {
             mcp_toggle_request_id: 0,
             mcp_toggle_name: String::new(),
             mcp_toggle_enabled: false,
+            mcp_reconnect_request_id: 0,
+            mcp_reconnect_name: String::new(),
+            mcp_remove_request_id: 0,
+            mcp_remove_name: String::new(),
+            mcp_remove_confirm: String::new(),
             module_toggle_request_id: 0,
             module_toggle_name: String::new(),
             module_toggle_enabled: false,
@@ -1177,6 +1187,61 @@ fn toggle_mcp_server(state: &mut UiState, name: &str) {
         "MCP server {name} {}",
         if next { "enabled" } else { "disabled" }
     );
+}
+
+fn reconnect_mcp_server(state: &mut UiState, name: &str) {
+    if !state.plugins.servers.iter().any(|server| server.name == name) {
+        return;
+    }
+    state.mcp_remove_confirm.clear();
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::reconnect_mcp_server(name);
+        if request_id == 0 {
+            state.status = "MCP reconnect not sent: Web service target unavailable".into();
+            return;
+        }
+        state.mcp_reconnect_request_id = request_id;
+        state.mcp_reconnect_name = name.to_string();
+        state.plugins.pending_action = Some(format!("mcp-reconnect:{name}"));
+        state.status = format!("Reconnecting MCP server {name}");
+        return;
+    }
+    state.plugins.pending_action = Some(format!("mcp-reconnect:{name}"));
+    state.status = format!("MCP server {name} reconnect requested");
+}
+
+fn cancel_mcp_remove(state: &mut UiState) {
+    state.mcp_remove_confirm.clear();
+    state.status = "MCP server removal cancelled".into();
+}
+
+fn remove_mcp_server(state: &mut UiState, name: &str) {
+    if !state.plugins.servers.iter().any(|server| server.name == name) {
+        return;
+    }
+    if state.mcp_remove_confirm != name {
+        state.mcp_remove_confirm = name.to_string();
+        state.status = format!("Confirm remove MCP server {name}");
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::remove_mcp_server(name);
+        if request_id == 0 {
+            state.status = "MCP removal not sent: Web service target unavailable".into();
+            return;
+        }
+        state.mcp_remove_request_id = request_id;
+        state.mcp_remove_name = name.to_string();
+        state.plugins.pending_action = Some(format!("mcp-remove:{name}"));
+        state.status = format!("Removing MCP server {name}");
+        return;
+    }
+    state.plugins.servers.retain(|server| server.name != name);
+    state.mcp_remove_confirm.clear();
+    state.plugins.pending_action = Some(format!("mcp-remove:{name}"));
+    state.status = format!("MCP server {name} remove requested");
 }
 
 fn module_manageable(module: &ModuleItem) -> bool {
@@ -2913,33 +2978,90 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
         if !server.error.trim().is_empty() {
             line.push_str(&format!(" · Error: {}", server.error.trim()));
         }
-        let id = server.name.clone();
+        let mut actions = row()
+            .key(format!("mcp-server-actions-{}", server.name))
+            .w_full()
+            .gap(8.0);
+        let toggle_id = server.name.clone();
         let label = if server.enabled { "Disable" } else { "Enable" };
         let accessible = format!("{label} {}", server.name);
+        actions = actions.child(
+            el().key(format!("mcp-server-toggle-{}", server.name))
+                .role("button")
+                .label(accessible)
+                .focusable(true)
+                .h(32.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text(label).font(type_::LABEL).color(t.text))
+                .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                    toggle_mcp_server(s, &toggle_id);
+                }),
+        );
+        let reconnect_id = server.name.clone();
+        actions = actions.child(
+            el().key(format!("mcp-server-reconnect-{}", server.name))
+                .role("button")
+                .label(format!("Reconnect {}", server.name))
+                .focusable(true)
+                .h(32.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text("Reconnect").font(type_::LABEL).color(t.text))
+                .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                    reconnect_mcp_server(s, &reconnect_id);
+                }),
+        );
+        let remove_id = server.name.clone();
+        let confirming = state.mcp_remove_confirm == server.name;
+        let remove_label = if confirming { "Confirm remove" } else { "Remove" };
+        let remove_accessible = format!("{remove_label} {}", server.name);
+        actions = actions.child(
+            el().key(format!("mcp-server-remove-{}", server.name))
+                .role("button")
+                .label(remove_accessible)
+                .focusable(true)
+                .h(32.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text(remove_label).font(type_::LABEL).color(t.text))
+                .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                    remove_mcp_server(s, &remove_id);
+                }),
+        );
+        if confirming {
+            actions = actions.child(
+                el().key(format!("mcp-server-cancel-remove-{}", server.name))
+                    .role("button")
+                    .label(format!("Cancel remove {}", server.name))
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text("Cancel").font(type_::LABEL).color(t.text))
+                    .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                        cancel_mcp_remove(s);
+                    }),
+            );
+        }
         list = list.child(
-            row()
+            col()
                 .key(format!("mcp-server-row-{}", server.name))
                 .w_full()
-                .gap(8.0)
+                .gap(6.0)
                 .padding(10.0)
                 .radius(8.0)
                 .fill(t.card)
-                .child(text(line).font(type_::BODY).color(t.text).grow(1.0))
-                .child(
-                    el().key(format!("mcp-server-toggle-{}", server.name))
-                        .role("button")
-                        .label(accessible)
-                        .focusable(true)
-                        .h(32.0)
-                        .px(10.0)
-                        .center()
-                        .radius(8.0)
-                        .fill(t.control_off)
-                        .child(text(label).font(type_::LABEL).color(t.text))
-                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
-                            toggle_mcp_server(s, &id);
-                        }),
-                ),
+                .child(text(line).font(type_::BODY).color(t.text))
+                .child(actions),
         );
     }
     if !state.plugins.modules.is_empty() {
@@ -3660,6 +3782,44 @@ mod tests {
         click(&mut rt, "mcp-server-toggle-wp14elicit");
         assert!(rt.state.plugins.servers[0].enabled);
         assert_eq!(rt.state.status, "MCP server wp14elicit enabled");
+    }
+
+    #[test]
+    fn mcp_servers_reconnect_and_confirm_remove() {
+        let mut state = seeded();
+        state.plugins.servers = vec![McpServerItem {
+            name: "wp14elicit".into(),
+            transport: "stdio".into(),
+            status: "connected".into(),
+            enabled: true,
+            tools: 3,
+            error: String::new(),
+        }];
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        click(&mut rt, "mcp-server-reconnect-wp14elicit");
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("mcp-reconnect:wp14elicit")
+        );
+        assert_eq!(rt.state.status, "MCP server wp14elicit reconnect requested");
+        click(&mut rt, "mcp-server-remove-wp14elicit");
+        assert_eq!(rt.state.mcp_remove_confirm, "wp14elicit");
+        assert_eq!(rt.state.plugins.servers.len(), 1);
+        assert!(rt.find("mcp-server-cancel-remove-wp14elicit").is_some());
+        click(&mut rt, "mcp-server-cancel-remove-wp14elicit");
+        assert!(rt.state.mcp_remove_confirm.is_empty());
+        assert_eq!(rt.state.status, "MCP server removal cancelled");
+        click(&mut rt, "mcp-server-reconnect-wp14elicit");
+        click(&mut rt, "mcp-server-remove-wp14elicit");
+        assert_eq!(rt.state.mcp_remove_confirm, "wp14elicit");
+        click(&mut rt, "mcp-server-remove-wp14elicit");
+        assert!(rt.find("mcp-server-row-wp14elicit").is_none());
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("mcp-remove:wp14elicit")
+        );
+        assert_eq!(rt.state.status, "MCP server wp14elicit remove requested");
     }
 
     #[test]

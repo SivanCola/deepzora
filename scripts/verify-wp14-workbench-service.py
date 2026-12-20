@@ -4373,6 +4373,13 @@ for line in sys.stdin:
             mcp_servers_visible = False
             mcp_servers_disable = False
             mcp_servers_enable = False
+            mcp_reconnect_clicked = False
+            mcp_reconnect_done = False
+            mcp_remove_clicked = False
+            mcp_remove_confirm_visible = False
+            mcp_remove_confirm_clicked = False
+            mcp_remove_roundtrip = False
+            mcp_remove_done = False
             mcp_servers_commands_ok = False
             mcp_servers_frame_start = len(ws_frames)
             if plugins_nav_box:
@@ -4420,6 +4427,65 @@ for line in sys.stdin:
                         )
                     page.wait_for_timeout(150)
                     page.screenshot(path=str(screenshot_dir / "mcp-servers-enabled.png"))
+                    reconnect_box = page.get_by_role("button", name="Reconnect wp14elicit", exact=True).first.bounding_box()
+                    if reconnect_box:
+                        page.mouse.click(
+                            reconnect_box["x"] + reconnect_box["width"] / 2,
+                            reconnect_box["y"] + reconnect_box["height"] / 2,
+                        )
+                        mcp_reconnect_clicked = True
+                        mcp_reconnect_done = wait_until(
+                            lambda: (
+                                "MCP server wp14elicit reconnected" in page.locator("body").inner_text()
+                                and page.get_by_role("button", name="Reconnect wp14elicit", exact=True).count() > 0
+                            ),
+                            timeout=30,
+                        )
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(screenshot_dir / "mcp-servers-reconnected.png"))
+                    remove_box = page.get_by_role("button", name="Remove wp14elicit", exact=True).first.bounding_box()
+                    if remove_box:
+                        page.mouse.click(
+                            remove_box["x"] + remove_box["width"] / 2,
+                            remove_box["y"] + remove_box["height"] / 2,
+                        )
+                        mcp_remove_clicked = True
+                        mcp_remove_confirm_visible = wait_until(
+                            lambda: (
+                                "Confirm remove MCP server wp14elicit" in page.locator("body").inner_text()
+                                and page.get_by_role(
+                                    "button", name="Confirm remove wp14elicit", exact=True
+                                ).count() > 0
+                            ),
+                            timeout=10,
+                        )
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(screenshot_dir / "mcp-servers-confirm-remove.png"))
+                    confirm_box = page.get_by_role(
+                        "button", name="Confirm remove wp14elicit", exact=True
+                    ).first.bounding_box()
+                    if confirm_box:
+                        page.mouse.click(
+                            confirm_box["x"] + confirm_box["width"] / 2,
+                            confirm_box["y"] + confirm_box["height"] / 2,
+                        )
+                        mcp_remove_confirm_clicked = True
+                        mcp_remove_roundtrip = wait_until(
+                            lambda: 'name = "wp14elicit"' not in (home / "config.toml").read_text(encoding="utf-8"),
+                            timeout=30,
+                        )
+                        mcp_remove_done = wait_until(
+                            lambda: (
+                                "MCP server wp14elicit removed" in page.locator("body").inner_text()
+                                and "wp14elicit · stdio" not in page.locator("body").inner_text()
+                                and page.get_by_role(
+                                    "button", name="Reconnect wp14elicit", exact=True
+                                ).count() == 0
+                            ),
+                            timeout=30,
+                        )
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(screenshot_dir / "mcp-servers-removed.png"))
                 mcp_servers_frames = parse_frames([
                     entry for entry in ws_frames[mcp_servers_frame_start:]
                     if entry.get("direction") == "sent"
@@ -4432,18 +4498,39 @@ for line in sys.stdin:
                     frame for frame in mcp_servers_frames
                     if isinstance(frame, dict) and frame.get("method") == "MCPServers"
                 ]
+                reconnect_commands = [
+                    frame for frame in mcp_servers_frames
+                    if isinstance(frame, dict) and frame.get("method") == "ReconnectMCPServer"
+                ]
+                remove_commands = [
+                    frame for frame in mcp_servers_frames
+                    if isinstance(frame, dict) and frame.get("method") == "RemoveMCPServer"
+                ]
                 mcp_servers_commands_ok = (
                     len(set_commands) == 2
                     and set_commands[0].get("args") == ["wp14elicit", False]
                     and set_commands[1].get("args") == ["wp14elicit", True]
-                    and len(list_commands) >= 3
+                    and len(reconnect_commands) == 1
+                    and reconnect_commands[0].get("args") == ["wp14elicit"]
+                    and len(remove_commands) == 1
+                    and remove_commands[0].get("args") == ["wp14elicit"]
+                    and len(list_commands) >= 5
                 )
                 data["mcpServers"] = {
                     "clicked": mcp_servers_clicked,
                     "visible": mcp_servers_visible,
                     "disabled": mcp_servers_disable,
                     "enabled": mcp_servers_enable,
+                    "reconnectClicked": mcp_reconnect_clicked,
+                    "reconnected": mcp_reconnect_done,
+                    "removeClicked": mcp_remove_clicked,
+                    "removeConfirmVisible": mcp_remove_confirm_visible,
+                    "removeConfirmClicked": mcp_remove_confirm_clicked,
+                    "removeRoundtrip": mcp_remove_roundtrip,
+                    "removed": mcp_remove_done,
                     "setCommands": set_commands[:4],
+                    "reconnectCommands": reconnect_commands[:2],
+                    "removeCommands": remove_commands[:2],
                     "listRequests": len(list_commands),
                 }
             checks["mcp_servers_list_and_toggle_complete"] = (
@@ -4452,6 +4539,15 @@ for line in sys.stdin:
                 and mcp_servers_disable
                 and mcp_servers_enable
                 and mcp_servers_commands_ok
+            )
+            checks["mcp_server_reconnect_and_remove_complete"] = (
+                mcp_reconnect_clicked
+                and mcp_reconnect_done
+                and mcp_remove_clicked
+                and mcp_remove_confirm_visible
+                and mcp_remove_confirm_clicked
+                and mcp_remove_roundtrip
+                and mcp_remove_done
             )
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0

@@ -249,6 +249,32 @@ export function webSetMcpServerEnabled(name, enabled) {
   } catch { return 0; }
 }
 
+export function webReconnectMcpServer(name) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "ReconnectMCPServer",
+      args: [String(name)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webRemoveMcpServer(name) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "RemoveMCPServer",
+      args: [String(name)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webSetPluginEnabled(name, enabled) {
   if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
   const id = nextTurnRequestId++;
@@ -557,6 +583,10 @@ extern "C" {
     fn js_mcp_servers() -> u32;
     #[wasm_bindgen(js_name = webSetMcpServerEnabled)]
     fn js_set_mcp_server_enabled(name: &str, enabled: bool) -> u32;
+    #[wasm_bindgen(js_name = webReconnectMcpServer)]
+    fn js_reconnect_mcp_server(name: &str) -> u32;
+    #[wasm_bindgen(js_name = webRemoveMcpServer)]
+    fn js_remove_mcp_server(name: &str) -> u32;
     #[wasm_bindgen(js_name = webSetPluginEnabled)]
     fn js_set_plugin_enabled(name: &str, enabled: bool) -> u32;
     #[wasm_bindgen(js_name = webRemovePlugin)]
@@ -1677,6 +1707,47 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 state.mcp_servers_request_id = refresh_id;
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.mcp_reconnect_request_id => {
+            state.mcp_reconnect_request_id = 0;
+            let name = std::mem::take(&mut state.mcp_reconnect_name);
+            match result {
+                Ok(_) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server {name} reconnected");
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server reconnect failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("MCP server reconnect failed: {}", error.message);
+                }
+            }
+            let refresh_id = crate::web_bridge::mcp_servers();
+            if refresh_id != 0 {
+                state.mcp_servers_request_id = refresh_id;
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.mcp_remove_request_id => {
+            state.mcp_remove_request_id = 0;
+            state.mcp_remove_confirm.clear();
+            let name = std::mem::take(&mut state.mcp_remove_name);
+            match result {
+                Ok(_) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server {name} removed");
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server remove failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("MCP server remove failed: {}", error.message);
+                }
+            }
+            let refresh_id = crate::web_bridge::mcp_servers();
+            if refresh_id != 0 {
+                state.mcp_servers_request_id = refresh_id;
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.plugins_request_id => {
             state.plugins_request_id = 0;
             let preserved = std::mem::take(&mut state.plugins_refresh_status);
@@ -2112,6 +2183,11 @@ pub fn start(handle: AppHandle<UiState>) {
         state.mcp_toggle_request_id = 0;
         state.mcp_toggle_name.clear();
         state.mcp_toggle_enabled = false;
+        state.mcp_reconnect_request_id = 0;
+        state.mcp_reconnect_name.clear();
+        state.mcp_remove_request_id = 0;
+        state.mcp_remove_name.clear();
+        state.mcp_remove_confirm.clear();
         state.plugins_refresh_status.clear();
         state.plugin_toggle_request_id = 0;
         state.plugin_toggle_name.clear();
@@ -2301,6 +2377,14 @@ pub fn mcp_servers() -> u64 {
 
 pub fn set_mcp_server_enabled(name: &str, enabled: bool) -> u64 {
     js_set_mcp_server_enabled(name, enabled) as u64
+}
+
+pub fn reconnect_mcp_server(name: &str) -> u64 {
+    js_reconnect_mcp_server(name) as u64
+}
+
+pub fn remove_mcp_server(name: &str) -> u64 {
+    js_remove_mcp_server(name) as u64
 }
 
 pub fn set_plugin_enabled(name: &str, enabled: bool) -> u64 {
