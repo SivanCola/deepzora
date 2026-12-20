@@ -17,6 +17,9 @@ import (
 // may resolve. A pending inbox item has no history message yet.
 func (a *App) LocateTeamDeliveryForTab(tabID, kind, id, occurrence string) (session.MessageLocation, error) {
 	missing := session.MessageLocation{Status: "not_found"}
+	if err := a.requireTeamModule(); err != nil {
+		return missing, err
+	}
 	seat := a.TeamSecretSeatForTab(tabID)
 	if seat.AgentID == "" || seat.GroupID != "" || id == "" {
 		return missing, nil
@@ -111,6 +114,9 @@ func (a *App) ReadTeamGroupDelivery(groupID, occurrence string) (TeamGroupHistor
 
 func (a *App) readTeamGroupHistory(groupID, cursor, occurrence string) (TeamGroupHistoryPage, error) {
 	stale := TeamGroupHistoryPage{Status: "stale_cursor", Lines: []teamroster.GroupLine{}}
+	if err := a.requireTeamModule(); err != nil {
+		return stale, err
+	}
 	store := desktopTeamStore()
 	r, err := store.Load()
 	if err != nil {

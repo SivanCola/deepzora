@@ -30,6 +30,9 @@ type TeamScheduleResult struct {
 }
 
 func (a *App) GetTeamSchedules() (TeamScheduleView, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return TeamScheduleView{}, err
+	}
 	book, err := desktopTeamStore().ScheduleBook()
 	return TeamScheduleView{Revision: book.Revision, Schedules: book.Schedules}, err
 }

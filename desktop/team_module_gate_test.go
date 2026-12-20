@@ -55,6 +55,34 @@ func TestDesktopTeamModuleGatesDirectHostActions(t *testing.T) {
 	mustDeny("OpenTeamAgent", err)
 	_, err = a.PrepareTeamAgentSession("a")
 	mustDeny("PrepareTeamAgentSession", err)
+	_, err = a.GetTeam()
+	mustDeny("GetTeam", err)
+	_, err = a.GetTeamSecrets()
+	mustDeny("GetTeamSecrets", err)
+	_, err = a.GetTeamSchedules()
+	mustDeny("GetTeamSchedules", err)
+	_, err = a.GetTeamMemoryReviewStatus()
+	mustDeny("GetTeamMemoryReviewStatus", err)
+	_, err = a.ReadTeamGroupDraft("g")
+	mustDeny("ReadTeamGroupDraft", err)
+	_, err = a.ReadTeamGroupHistory("g", "")
+	mustDeny("ReadTeamGroupHistory", err)
+	_, err = a.ReadTeamGroupDelivery("g", "occurrence")
+	mustDeny("ReadTeamGroupDelivery", err)
+	_, err = a.LocateTeamDeliveryForTab("tab", "request", "id", "")
+	mustDeny("LocateTeamDeliveryForTab", err)
+	_, err = a.PickTeamDirectory("")
+	mustDeny("PickTeamDirectory", err)
+	_, err = a.GetTeamUsage(TeamUsageRequest{From: "2026-01-01", To: "2026-01-02"})
+	mustDeny("GetTeamUsage", err)
+	if seat := a.TeamSecretSeatForTab("tab"); seat != (TeamSecretSeatView{}) {
+		t.Fatalf("disabled TeamSecretSeatForTab = %+v, want zero", seat)
+	}
+	if storage := a.CheckTeamSecretStorage(); storage != (TeamSecretStorageView{Status: "unavailable"}) {
+		t.Fatalf("disabled CheckTeamSecretStorage = %+v, want unavailable", storage)
+	}
+	_, err = a.SaveTeamMemoryPreferences(SaveTeamMemoryPreferencesRequest{RequestID: "memory-prefs-disabled", Enabled: true, Model: "test"})
+	mustDeny("SaveTeamMemoryPreferences", err)
 	seat, err := a.teamBindingForCanonicalSession("desktop-team-disabled-session")
 	if err != nil || seat != nil {
 		t.Fatalf("disabled team session binding = %v, %v; want nil, nil", seat, err)
@@ -92,6 +120,8 @@ func TestDesktopTeamModuleGatesDirectHostActions(t *testing.T) {
 	})
 	_, err = narrowed.SaveTeamAgent(SaveTeamAgentRequest{RequestID: "create-narrowed-agent", Settings: TeamAgentSettings{Name: "Ada", Permission: "read-only"}})
 	mustDeny("narrowed SaveTeamAgent", err)
+	_, err = narrowed.GetTeam()
+	mustDeny("narrowed GetTeam", err)
 	for _, view := range narrowed.Modules() {
 		if view.ID == "team" && (!view.Installed || view.Enabled) {
 			t.Fatalf("narrowed team module view = %+v, want installed but disabled", view)

@@ -147,6 +147,9 @@ type SaveTeamMemoryPreferencesRequest struct {
 }
 
 func (a *App) SaveTeamMemoryPreferences(req SaveTeamMemoryPreferencesRequest) (TeamMutationResult, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return TeamMutationResult{}, err
+	}
 	a.teamState.reviewPrefsMu.Lock()
 	defer a.teamState.reviewPrefsMu.Unlock()
 	a.teamState.mu.Lock()
@@ -164,6 +167,9 @@ func (a *App) SaveTeamMemoryPreferences(req SaveTeamMemoryPreferencesRequest) (T
 }
 
 func (a *App) GetTeamMemoryReviewStatus() ([]TeamMemoryReviewStatus, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return nil, err
+	}
 	r, err := desktopTeamStore().Load()
 	if err != nil {
 		return nil, err

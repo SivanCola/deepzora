@@ -1,9 +1,9 @@
 package service
 
 import (
+	"errors"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/stats"
-	"errors"
 	"slices"
 	"time"
 )
@@ -15,6 +15,9 @@ type TeamUsageRequest struct {
 }
 
 func (a *App) GetTeamUsage(req TeamUsageRequest) ([]stats.TeamUsage, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return nil, err
+	}
 	from, e1 := time.ParseInLocation("2006-01-02", req.From, time.Local)
 	to, e2 := time.ParseInLocation("2006-01-02", req.To, time.Local)
 	if e1 != nil || e2 != nil || from.After(to) || to.Sub(from) > 366*24*time.Hour {

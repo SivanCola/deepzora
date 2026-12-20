@@ -124,6 +124,9 @@ type TeamMutationResult struct {
 }
 
 func (a *App) GetTeam() (TeamView, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return TeamView{}, err
+	}
 	r, err := desktopTeamStore().Load()
 	if err != nil {
 		return TeamView{}, err

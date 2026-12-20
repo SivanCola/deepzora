@@ -34,6 +34,9 @@ type TeamSecretsView struct {
 }
 
 func (a *App) GetTeamSecrets() (TeamSecretsView, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return TeamSecretsView{}, err
+	}
 	view := TeamSecretsView{Available: teamSecretMaskingReady(), Secrets: []TeamSecretMetadata{}, Requests: []teamroster.TeamSecretRequest{}}
 	if !view.Available {
 		return view, nil
@@ -96,6 +99,9 @@ type TeamSecretSeatView struct {
 }
 
 func (a *App) TeamSecretSeatForTab(tabID string) TeamSecretSeatView {
+	if err := a.requireTeamModule(); err != nil {
+		return TeamSecretSeatView{}
+	}
 	a.mu.RLock()
 	defer a.mu.RUnlock()
 	tab := a.tabByEventSinkIDLocked(tabID)

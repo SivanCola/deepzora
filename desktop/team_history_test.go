@@ -9,6 +9,7 @@ import (
 
 func TestTeamGroupHistoryIsBidirectionalBoundedAndRejectsReplacement(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopTeamModuleForTest(t)
 	a := NewApp()
 	store := desktopTeamStore()
 	group := ""

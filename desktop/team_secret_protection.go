@@ -78,6 +78,9 @@ type TeamSecretStorageView struct {
 // explicitly on retry. Ordinary metadata refreshes never open a system prompt.
 func (a *App) CheckTeamSecretStorage() TeamSecretStorageView {
 	view := TeamSecretStorageView{Status: "unavailable"}
+	if err := a.requireTeamModule(); err != nil {
+		return view
+	}
 	if !teamSecretMaskingReady() {
 		return view
 	}

@@ -116,6 +116,9 @@ func existingTeamDirectory(path string) bool {
 // PickTeamDirectory only edits a pending setting. PickWorkspace would also
 // switch the active conversation before the user has confirmed the change.
 func (a *App) PickTeamDirectory(current string) (string, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return "", err
+	}
 	if a.ctx == nil {
 		return "", nil
 	}

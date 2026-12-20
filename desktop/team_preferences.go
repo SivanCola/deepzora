@@ -45,6 +45,9 @@ func groupDraftView(saved teamroster.GroupPreferences) (TeamGroupDraftView, erro
 }
 
 func (a *App) ReadTeamGroupDraft(groupID string) (TeamGroupDraftView, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return TeamGroupDraftView{}, err
+	}
 	saved, err := desktopTeamStore().GroupPreferences(groupID)
 	if err != nil {
 		return TeamGroupDraftView{}, err
