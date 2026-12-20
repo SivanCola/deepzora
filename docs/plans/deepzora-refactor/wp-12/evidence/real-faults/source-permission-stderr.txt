@@ -1,0 +1,1 @@
+migration: read projects/payload-000.bin: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/perm-source/projects/payload-000.bin: permission denied

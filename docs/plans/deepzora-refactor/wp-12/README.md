@@ -133,9 +133,17 @@
 - 证据：`evidence/real-faults/`（`result.json`、`verify.log` 与各场景 stderr）。
 - **限定说明**：APFS 磁盘满与 SIGKILL 不等同于主机真实断电/重启或硬件掉电；未验证权限异常、旧版/新版真实并发交接与 Windows/Linux。
 
+## 真实权限异常演练（2026-12-20）
+
+- 扩展 `scripts/verify-wp12-real-faults.py`，新增真实权限异常场景（脚本共 **18/18** 断言通过）：
+  - 源文件不可读：`chmod 000 projects/payload-000.bin` 后运行迁移，退出 1 且 stderr 含 `permission denied`，目标未创建、manifest 未完成、其他源文件不变；恢复原权限后重试到达 `completed`，目标与源一致且 `.env` 0600。
+  - 目标父目录不可写：`chmod 0555` 父目录后运行迁移，暂存完成后在 rename 处失败（退出 1，`permission denied`），目标未创建、manifest 保持 `verified`、源不变；恢复 0755 后重试到达 `completed` 且目标一致、`.env` 0600。
+- 证据：`evidence/real-faults/result.json`（18 项检查）、`verify.log`、`source-permission-stderr.txt`、`target-permission-stderr.txt` 及既有 ENOSPC/SIGKILL 场景。
+- **限定说明**：权限场景以非 root 当前用户执行；未验证 ACL/SIP/只读卷、主机真实断电重启与 Windows/Linux 权限语义。
+
 ## 未完成 / 限制
 
 - 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后自动安装官方模块、幂等 `Upgrade` 编排入口及桌面启动前自动检测/调用（`StartupUpgrade` + `RunDesktop` 钩子，真实 `--host-rpc` 13/13 断言）已落地；真实 v0.0.16 旧写者锁与桌面启动前自动升级端到端已通过（15/15，见上）；打包安装器/更新器接线、最终 Rust 桌面恢复与三平台仍未完成。
-- 已用 32 MiB APFS 磁盘镜像验证真实 ENOSPC（staging 复制与回退备份复制）及真实 SIGKILL 中止（staging 与回退备份），失败均保持目标/manifest 不变并可重试完成（14/14，见下）；尚未验证主机真实断电/重启、权限异常与旧版/新版本真实并发交接的完整流程。
+- 已用 32 MiB APFS 磁盘镜像验证真实 ENOSPC（staging 复制与回退备份复制）及真实 SIGKILL 中止（staging 与回退备份），失败均保持目标/manifest 不变并可重试完成；并新增真实权限异常（源文件不可读、目标父目录不可写）失败关闭与恢复后重试完成（18/18，见下）；尚未验证主机真实断电/重启、ACL/SIP/只读卷与旧版/新版本真实并发交接的完整流程。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。

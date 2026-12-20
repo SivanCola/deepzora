@@ -29,7 +29,7 @@
       "ok": true,
       "detail": {
         "returncode": 1,
-        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/staging/projects/payload-000.bin: no space left on device",
+        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/mnt/work/staging/projects/payload-000.bin: no space left on device",
         "targetExists": false,
         "stagingExists": false,
         "manifestExists": false,
@@ -55,7 +55,7 @@
       "ok": true,
       "detail": {
         "returncode": 1,
-        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/rollback/new-version/projects/payload-001.bin: no space left on device",
+        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/mnt/work/rollback/new-version/projects/payload-001.bin: no space left on device",
         "stage": "completed",
         "rollback": null,
         "targetUnchanged": true
@@ -66,8 +66,8 @@
       "detail": {
         "returncode": 0,
         "stage": "rolled_back",
-        "backup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/rollback/new-version",
-        "legacyCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/rollback/legacy-compatible",
+        "backup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/mnt/work/rollback/new-version",
+        "legacyCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/mnt/work/rollback/legacy-compatible",
         "stderr": ""
       }
     },
@@ -116,8 +116,44 @@
         "stage": "rolled_back",
         "stderr": ""
       }
+    },
+    "unreadable-source-permission-denied-fails-closed": {
+      "ok": true,
+      "detail": {
+        "returncode": 1,
+        "stderr": "migration: read projects/payload-000.bin: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/perm-source/projects/payload-000.bin: permission denied",
+        "targetExists": false,
+        "stage": null,
+        "otherSourceFilesUnchanged": true
+      }
+    },
+    "unreadable-source-retry-completes-after-permission-restored": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stage": "completed",
+        "stderr": ""
+      }
+    },
+    "unwritable-target-parent-fails-closed": {
+      "ok": true,
+      "detail": {
+        "returncode": 1,
+        "stderr": "rename /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/ro-work/staging /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/ro-parent/new-home: permission denied",
+        "targetExists": false,
+        "stage": "verified",
+        "sourceUnchanged": true
+      }
+    },
+    "unwritable-target-retry-completes-after-permission-restored": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stage": "completed",
+        "stderr": ""
+      }
     }
   },
   "passed": true,
-  "note": "Real macOS APFS disk-image ENOSPC during staging copy and rollback backup, plus SIGKILL during staging copy and rollback backup, verifying fail-closed cleanup, unchanged source/target, and retry completion."
+  "note": "Real macOS APFS disk-image ENOSPC during staging copy and rollback backup, SIGKILL during staging copy and rollback backup, and real permission anomalies (unreadable source file, unwritable target parent), verifying fail-closed cleanup, unchanged source/target, and retry completion."
 }

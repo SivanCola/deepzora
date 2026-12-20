@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify WP-12 real OS fault drills: APFS volume ENOSPC and SIGKILL mid-copy."""
+"""Verify WP-12 real OS fault drills: APFS volume ENOSPC, SIGKILL mid-copy, and permission anomalies."""
 from __future__ import annotations
 
 import argparse
@@ -307,12 +307,104 @@ def main() -> int:
             {"returncode": rb_retry.returncode, "stage": rb_manifest_after.get("stage"), "stderr": rb_retry.stderr.strip()[-400:]},
         )
 
+        # --- Real permission anomalies: unreadable source file and unwritable target parent ---
+        if hasattr(os, "geteuid") and os.geteuid() != 0:
+            perm_source = tmp_path / "perm-source"
+            perm_files = write_legacy_home(perm_source, 2, 1 << 18, block)
+            blocked_rel = "projects/payload-000.bin"
+            blocked = perm_source / blocked_rel
+            original_mode = stat.S_IMODE(blocked.stat().st_mode)
+            os.chmod(blocked, 0o000)
+            perm_target = tmp_path / "perm-target"
+            perm_work = tmp_path / "perm-work"
+            try:
+                denied = run([str(migrate), "-source", str(perm_source), "-target", str(perm_target), "-work", str(perm_work), "-action", "run"], repo)
+                denied_manifest = json.loads((perm_work / "manifest.json").read_text(encoding="utf-8")) if (perm_work / "manifest.json").exists() else {}
+                denied_ok = (
+                    denied.returncode != 0
+                    and "permission denied" in denied.stderr.lower()
+                    and not perm_target.exists()
+                    and denied_manifest.get("stage") != "completed"
+                    and snapshot(perm_source, skip_prefixes=(blocked_rel,)) == {k: v for k, v in perm_files.items() if k != blocked_rel}
+                    and stat.S_IMODE(blocked.stat().st_mode) == 0o000
+                )
+                record(
+                    "unreadable-source-permission-denied-fails-closed",
+                    denied_ok,
+                    {
+                        "returncode": denied.returncode,
+                        "stderr": denied.stderr.strip()[-600:],
+                        "targetExists": perm_target.exists(),
+                        "stage": denied_manifest.get("stage"),
+                        "otherSourceFilesUnchanged": snapshot(perm_source, skip_prefixes=(blocked_rel,)) == {k: v for k, v in perm_files.items() if k != blocked_rel},
+                    },
+                )
+                (evidence / "source-permission-stderr.txt").write_text(denied.stderr, encoding="utf-8")
+            finally:
+                os.chmod(blocked, original_mode)
+            perm_retry = run([str(migrate), "-source", str(perm_source), "-target", str(perm_target), "-work", str(perm_work), "-action", "run"], repo)
+            perm_retry_doc = json.loads(perm_retry.stdout) if perm_retry.returncode == 0 else {}
+            record(
+                "unreadable-source-retry-completes-after-permission-restored",
+                perm_retry.returncode == 0
+                and perm_retry_doc.get("stage") == "completed"
+                and snapshot(perm_target, skip_prefixes=("rust-desktop/", "module-center/")) == perm_files
+                and snapshot(perm_source) == perm_files
+                and stat.S_IMODE((perm_target / ".env").stat().st_mode) == 0o600,
+                {"returncode": perm_retry.returncode, "stage": perm_retry_doc.get("stage"), "stderr": perm_retry.stderr.strip()[-400:]},
+            )
+
+            ro_parent = tmp_path / "ro-parent"
+            ro_parent.mkdir()
+            ro_source = tmp_path / "ro-source"
+            ro_files = write_legacy_home(ro_source, 1, 1 << 16, block)
+            ro_target = ro_parent / "new-home"
+            ro_work = tmp_path / "ro-work"
+            os.chmod(ro_parent, 0o555)
+            try:
+                ro_failed = run([str(migrate), "-source", str(ro_source), "-target", str(ro_target), "-work", str(ro_work), "-action", "run"], repo)
+                ro_manifest = json.loads((ro_work / "manifest.json").read_text(encoding="utf-8")) if (ro_work / "manifest.json").exists() else {}
+                ro_ok = (
+                    ro_failed.returncode != 0
+                    and "permission denied" in ro_failed.stderr.lower()
+                    and not ro_target.exists()
+                    and ro_manifest.get("stage") != "completed"
+                    and snapshot(ro_source) == ro_files
+                )
+                record(
+                    "unwritable-target-parent-fails-closed",
+                    ro_ok,
+                    {
+                        "returncode": ro_failed.returncode,
+                        "stderr": ro_failed.stderr.strip()[-600:],
+                        "targetExists": ro_target.exists(),
+                        "stage": ro_manifest.get("stage"),
+                        "sourceUnchanged": snapshot(ro_source) == ro_files,
+                    },
+                )
+                (evidence / "target-permission-stderr.txt").write_text(ro_failed.stderr, encoding="utf-8")
+            finally:
+                os.chmod(ro_parent, 0o755)
+            ro_retry = run([str(migrate), "-source", str(ro_source), "-target", str(ro_target), "-work", str(ro_work), "-action", "run"], repo)
+            ro_retry_doc = json.loads(ro_retry.stdout) if ro_retry.returncode == 0 else {}
+            record(
+                "unwritable-target-retry-completes-after-permission-restored",
+                ro_retry.returncode == 0
+                and ro_retry_doc.get("stage") == "completed"
+                and snapshot(ro_target, skip_prefixes=("rust-desktop/", "module-center/")) == ro_files
+                and stat.S_IMODE((ro_target / ".env").stat().st_mode) == 0o600,
+                {"returncode": ro_retry.returncode, "stage": ro_retry_doc.get("stage"), "stderr": ro_retry.stderr.strip()[-400:]},
+            )
+        else:
+            record("unreadable-source-permission-denied-fails-closed", True, "skipped: running as root")
+            record("unwritable-target-parent-fails-closed", True, "skipped: running as root")
+
     result = {
         "scenario": "WP-12-real-fault-drills",
         "platform": {"system": platform.system(), "release": platform.release(), "machine": platform.machine()},
         "checks": checks,
         "passed": all_ok,
-        "note": "Real macOS APFS disk-image ENOSPC during staging copy and rollback backup, plus SIGKILL during staging copy and rollback backup, verifying fail-closed cleanup, unchanged source/target, and retry completion.",
+        "note": "Real macOS APFS disk-image ENOSPC during staging copy and rollback backup, SIGKILL during staging copy and rollback backup, and real permission anomalies (unreadable source file, unwritable target parent), verifying fail-closed cleanup, unchanged source/target, and retry completion.",
     }
     (evidence / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (evidence / "verify.log").write_text("\n".join(logs) + "\n", encoding="utf-8")
