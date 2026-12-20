@@ -858,6 +858,11 @@
 - 新增 `desktop/terminal_process_unix_test.go` `TestConcurrentTerminalProcessesIsolateEnvAndExitCleanly`：两个真实 `sh` PTY 进程并发启动，注入不同 HOME/实例标记，验证 PID 不同、环境输出不含宿主哨兵与兄弟实例标记、各自后台 `sleep` 子进程独立；并发 `Close()` 后 10 秒内 shell 与进程组子进程均退出（ESRCH）且 `Wait()` 正常结束。
 - 验证：`go test ./desktop -run 'TestConcurrentTerminalProcessesIsolateEnvAndExitCleanly|TestUnixTerminalProcessPTYSmoke' -count=1 -v -timeout=120s` 通过（0.992s）。记录见 [evidence/helper-process-concurrency.md](evidence/helper-process-concurrency.md)。
 
+## 通知发送辅助进程双实例并发隔离（2026-12-21）
+
+- 新增 `internal/notify/sender_concurrency_unix_test.go` `TestConcurrentPlatformSendersIsolateEnvAndReapChildren`：临时 PATH 假 `osascript`/`notify-send`，两个 `NewPlatformSenderWithEnv` 并发发送通知，注入独立输出路径与实例标记；断言输出互不泄漏宿主/兄弟环境哨兵、子进程最终 ESRCH 回收、进程环境未变。
+- 验证：`go test ./internal/notify -run 'TestConcurrentPlatformSendersIsolateEnvAndReapChildren' -count=3 -v -timeout=120s` 通过（0.805s），`go test ./internal/notify -count=1` 通过。记录见 [evidence/helper-process-concurrency.md](evidence/helper-process-concurrency.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

@@ -42,3 +42,9 @@ WP-04 剩余项要求对扩展 sidecar 之外的宿主辅助进程进行跨实�
 - 新增 `desktop/terminal_process_unix_test.go` 的 `TestConcurrentTerminalProcessesIsolateEnvAndExitCleanly`（`!windows` 构建标签）：两个真实 `sh` PTY 进程并发通过 `startTerminalProcess` 启动，各自注入独立 `HOME` 与 `DEEPZORA_TEST_INSTANCE=A|B`，宿主环境设置 `DEEPZORA_TEST_INSTANCE=HOST_SENTINEL_SHOULD_NOT_LEAK`。
 - 断言：两个 shell PID 不同且等于 `cmd.Process.Pid`，环境输出分别只包含本实例 HOME/标记、不包含宿主哨兵与兄弟实例标记；每个 shell 启动的 `sleep 60 &` 子进程 PID 独立；并发 `Close()` 后 10 秒内两个 shell 及其进程组子进程均被回收（`syscall.Kill(pid, 0)` ESRCH 轮询），无残留进程；随后 `Wait()` 正常结束。
 - 验证命令：`go test ./desktop -run 'TestConcurrentTerminalProcessesIsolateEnvAndExitCleanly|TestUnixTerminalProcessPTYSmoke' -count=1 -v -timeout=120s` 通过（0.992s）。Windows 由 `terminal_process_windows` 单独实现，未在本平台实测。
+
+## 通知发送辅助进程双实例并发隔离（补充）
+
+- 新增 `internal/notify/sender_concurrency_unix_test.go` 的 `TestConcurrentPlatformSendersIsolateEnvAndReapChildren`（`darwin || linux` 构建标签）：在临时 PATH 放置假 `osascript`（darwin）或 `notify-send`（linux）脚本，两个 `NewPlatformSenderWithEnv` 并发送通知，各自注入独立 `NOTIFY_TEST_OUT` 与 `NOTIFY_TEST_MARKER=INSTANCE_ALPHA|BETA`，宿主环境设置 `NOTIFY_HOST_SENTINEL` 与 `NOTIFY_SIBLING_SENTINEL`。
+- 断言：两个通知子进程并发完成并各自写独立输出；输出仅含本实例 marker、不含兄弟 marker/输出路径与宿主/兄弟哨兵；等待每个子进程 `syscall.Kill(pid,0)` 返回 ESRCH（已由 `cmd.Wait` 回收），无残留进程；进程环境哨兵未变。
+- 验证命令：`go test ./internal/notify -run 'TestConcurrentPlatformSendersIsolateEnvAndReapChildren' -count=3 -v -timeout=120s` 通过（0.805s）；`go test ./internal/notify -count=1` 通过。Windows 平台无操作 sender，未在本平台实测。
