@@ -3,7 +3,8 @@ use std::sync::{Arc, Mutex};
 use deepzora_host_client::web::{
     SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_mcp_install_result,
     parse_extension_actions, parse_mcp_marketplace, parse_mcp_marketplace_entry,
-    parse_mcp_servers, parse_modules, parse_plugin_install_plan_response, parse_plugins,
+    parse_mcp_servers, parse_modules, parse_official_plugin_plan, parse_official_plugins,
+    parse_plugin_install_plan_response, parse_plugins,
     parse_runtime_target, parse_runtime_target_for_tab, parse_session_history_page,
     parse_session_list,
     parse_settings_summary, parse_terminal_session, parse_terminal_workspace, parse_update_info,
@@ -18,8 +19,8 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 
 use crate::{
-    DiffFile, DiffKind, DiffLine, ExtensionActionItem, McpServerItem, ModuleItem, PluginItem,
-    ServiceConnection, TerminalTab, UiState,
+    DiffFile, DiffKind, DiffLine, ExtensionActionItem, McpServerItem, ModuleItem,
+    OfficialPluginItem, PluginItem, ServiceConnection, TerminalTab, UiState,
 };
 
 #[wasm_bindgen(inline_js = r#"
@@ -224,6 +225,41 @@ export function webModules() {
   const id = nextTurnRequestId++;
   try {
     socket.send(JSON.stringify({ id, method: "Modules", args: [] }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webDiscoverOfficialPlugins(source) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({ id, method: "DiscoverOfficialPlugins", args: [String(source)] }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webPlanOfficialPlugin(source, pluginId, version) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "PlanOfficialPlugin",
+      args: [String(source), String(pluginId), String(version), false, false],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webInstallOfficialPlugin(source, pluginId, planId, version) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "InstallOfficialPlugin",
+      args: [String(source), String(pluginId), String(planId), String(version), false, false],
+    }));
     return id;
   } catch { return 0; }
 }
@@ -734,6 +770,12 @@ extern "C" {
     fn js_modules() -> u32;
     #[wasm_bindgen(js_name = webExtensionActions)]
     fn js_extension_actions(tab_id: &str) -> u32;
+    #[wasm_bindgen(js_name = webDiscoverOfficialPlugins)]
+    fn js_discover_official_plugins(source: &str) -> u32;
+    #[wasm_bindgen(js_name = webPlanOfficialPlugin)]
+    fn js_plan_official_plugin(source: &str, plugin_id: &str, version: &str) -> u32;
+    #[wasm_bindgen(js_name = webInstallOfficialPlugin)]
+    fn js_install_official_plugin(source: &str, plugin_id: &str, plan_id: &str, version: &str) -> u32;
     #[wasm_bindgen(js_name = webPlanPluginInstall)]
     fn js_plan_plugin_install(source: &str) -> u32;
     #[wasm_bindgen(js_name = webInstallPlugin)]
@@ -1825,6 +1867,110 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.official_discover_request_id => {
+            state.official_discover_request_id = 0;
+            match result {
+                Ok(value) => match parse_official_plugins(&value) {
+                    Ok(plugins) => {
+                        let count = plugins.len();
+                        state.plugins.official_plugins = plugins
+                            .into_iter()
+                            .map(|plugin| OfficialPluginItem {
+                                id: plugin.id,
+                                name: plugin.name,
+                                version: plugin.version,
+                                description: plugin.description,
+                                platform: plugin.platform,
+                                arch: plugin.arch,
+                            })
+                            .collect();
+                        state.plugins.official_discovered = true;
+                        state.plugins.official_status =
+                            format!("Official plugins discovered: {count}");
+                        state.status = state.plugins.official_status.clone();
+                    }
+                    Err(error) => {
+                        state.plugins.official_plugins.clear();
+                        state.plugins.official_discovered = true;
+                        state.plugins.official_status =
+                            format!("Official plugin discovery failed: {error}");
+                        state.status = state.plugins.official_status.clone();
+                    }
+                },
+                Err(error) => {
+                    state.plugins.official_plugins.clear();
+                    state.plugins.official_discovered = true;
+                    state.plugins.official_status =
+                        format!("Official plugin discovery failed: {}", error.message);
+                    state.status = state.plugins.official_status.clone();
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.official_plan_request_id => {
+            state.official_plan_request_id = 0;
+            match result {
+                Ok(value) => match parse_official_plugin_plan(&value) {
+                    Ok(plan) if !plan.plan_id.is_empty() => {
+                        state.plugins.official_plan_id = plan.plan_id.clone();
+                        state.plugins.official_plan_summary = format!(
+                            "Official plan {} · root {} · {} action(s) · {} warning(s)",
+                            plan.plan_id, plan.root_id, plan.action_count, plan.warning_count
+                        );
+                        state.plugins.official_status = "Official plugin plan ready".to_string();
+                        state.status = state.plugins.official_status.clone();
+                    }
+                    Ok(_) => {
+                        state.plugins.official_plan_id.clear();
+                        state.plugins.official_plan_summary.clear();
+                        state.plugins.official_status =
+                            "Official plugin plan unavailable".to_string();
+                        state.status = state.plugins.official_status.clone();
+                    }
+                    Err(error) => {
+                        state.plugins.official_plan_id.clear();
+                        state.plugins.official_plan_summary.clear();
+                        state.plugins.official_status =
+                            format!("Official plugin plan failed: {error}");
+                        state.status = state.plugins.official_status.clone();
+                    }
+                },
+                Err(error) => {
+                    state.plugins.official_plan_id.clear();
+                    state.plugins.official_plan_summary.clear();
+                    state.plugins.official_status =
+                        format!("Official plugin plan failed: {}", error.message);
+                    state.status = state.plugins.official_status.clone();
+                }
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.official_install_request_id => {
+            state.official_install_request_id = 0;
+            match result {
+                Ok(_) => {
+                    state.plugins.official_status = "Official plugin installed".to_string();
+                    state.plugins.official_plan_id.clear();
+                    state.plugins.official_plan_summary.clear();
+                    state.status = state.plugins.official_status.clone();
+                    let refresh_id = crate::web_bridge::plugins();
+                    if refresh_id != 0 {
+                        state.plugins_request_id = refresh_id;
+                    }
+                    let modules_id = crate::web_bridge::modules();
+                    if modules_id != 0 {
+                        state.modules_request_id = modules_id;
+                    }
+                    let actions_id = crate::web_bridge::extension_actions(&state.active_tab_id);
+                    if actions_id != 0 {
+                        state.extension_actions_request_id = actions_id;
+                    }
+                }
+                Err(error) => {
+                    state.plugins.official_status =
+                        format!("Official plugin install failed: {}", error.message);
+                    state.status = state.plugins.official_status.clone();
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.plugin_remove_request_id => {
             state.plugin_remove_request_id = 0;
             state.plugin_remove_confirm.clear();
@@ -2768,6 +2914,17 @@ pub fn start(handle: AppHandle<UiState>) {
         state.plugin_remove_request_id = 0;
         state.plugin_remove_name.clear();
         state.plugin_remove_confirm.clear();
+        state.official_discover_request_id = 0;
+        state.official_plan_request_id = 0;
+        state.official_install_request_id = 0;
+        state.plugins.official_plugins.clear();
+        state.plugins.official_plan_id.clear();
+        state.plugins.official_plan_summary.clear();
+        state.plugins.official_status.clear();
+        state.plugins.official_source.clear();
+        state.plugins.official_discovered = false;
+        state.plugins.official_selected_id.clear();
+        state.plugins.official_selected_version.clear();
         state.plugins.install_plan_id.clear();
         state.plugins.install_summary.clear();
         state.plugins.install_status.clear();
@@ -2989,6 +3146,23 @@ pub fn modules() -> u64 {
 
 pub fn extension_actions(tab_id: &str) -> u64 {
     js_extension_actions(tab_id) as u64
+}
+
+pub fn discover_official_plugins(source: &str) -> u64 {
+    js_discover_official_plugins(source) as u64
+}
+
+pub fn plan_official_plugin(source: &str, plugin_id: &str, version: &str) -> u64 {
+    js_plan_official_plugin(source, plugin_id, version) as u64
+}
+
+pub fn install_official_plugin(
+    source: &str,
+    plugin_id: &str,
+    plan_id: &str,
+    version: &str,
+) -> u64 {
+    js_install_official_plugin(source, plugin_id, plan_id, version) as u64
 }
 
 pub fn plan_plugin_install(source: &str) -> u64 {

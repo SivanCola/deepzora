@@ -624,6 +624,92 @@ pub fn parse_extension_actions(value: &Value) -> Result<Vec<ExtensionActionSumma
     Ok(out)
 }
 
+fn string_or_json_value(value: &Value) -> Result<Value, String> {
+    match value {
+        Value::String(raw) => {
+            serde_json::from_str(raw).map_err(|e| format!("invalid JSON response: {e}"))
+        }
+        other => Ok(other.clone()),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct OfficialPluginSummary {
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub description: String,
+    pub platform: String,
+    pub arch: String,
+}
+
+pub fn parse_official_plugins(value: &Value) -> Result<Vec<OfficialPluginSummary>, String> {
+    let parsed = string_or_json_value(value)?;
+    let items = parsed
+        .as_array()
+        .ok_or_else(|| "official plugin list is not an array".to_string())?;
+    let mut out = Vec::with_capacity(items.len());
+    for item in items {
+        let text = |key: &str| {
+            item.get(key)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("")
+                .to_string()
+        };
+        let id = text("id");
+        if id.is_empty() {
+            continue;
+        }
+        out.push(OfficialPluginSummary {
+            id,
+            name: text("name"),
+            version: text("version"),
+            description: text("description"),
+            platform: text("platform"),
+            arch: text("arch"),
+        });
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct OfficialPluginPlanSummary {
+    pub plan_id: String,
+    pub root_id: String,
+    pub action_count: usize,
+    pub warning_count: usize,
+}
+
+pub fn parse_official_plugin_plan(value: &Value) -> Result<OfficialPluginPlanSummary, String> {
+    let parsed = string_or_json_value(value)?;
+    let object = parsed
+        .as_object()
+        .ok_or_else(|| "official plugin plan is not an object".to_string())?;
+    let text = |key: &str| {
+        object
+            .get(key)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string()
+    };
+    Ok(OfficialPluginPlanSummary {
+        plan_id: text("planId"),
+        root_id: text("rootId"),
+        action_count: object
+            .get("actions")
+            .and_then(Value::as_array)
+            .map(|items| items.len())
+            .unwrap_or(0),
+        warning_count: object
+            .get("warnings")
+            .and_then(Value::as_array)
+            .map(|items| items.len())
+            .unwrap_or(0),
+    })
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct PluginInstallPlanSummary {
     pub plan_id: String,
@@ -1476,6 +1562,25 @@ mod tests {
         assert!(installed.applied);
         assert!(parse_plugin_install_plan_response(&json!("not json")).is_err());
         assert!(parse_plugin_install_plan_response(&json!([])).is_err());
+
+        let official = parse_official_plugins(&Value::String(
+            json!([{"id": "official/demo", "name": "official-demo", "version": "1.0.0", "description": "Demo", "platform": "darwin", "arch": "arm64"}, {"id": " "}]).to_string(),
+        ))
+        .unwrap();
+        assert_eq!(official.len(), 1);
+        assert_eq!(official[0].id, "official/demo");
+        assert_eq!(official[0].version, "1.0.0");
+        assert_eq!(official[0].platform, "darwin");
+        assert!(parse_official_plugins(&json!("{}")).is_err());
+        let official_plan = parse_official_plugin_plan(&Value::String(
+            json!({"planId": "hmac-v1:def", "rootId": "official/demo", "actions": [{}, {}], "warnings": ["w"]}).to_string(),
+        ))
+        .unwrap();
+        assert_eq!(official_plan.plan_id, "hmac-v1:def");
+        assert_eq!(official_plan.root_id, "official/demo");
+        assert_eq!(official_plan.action_count, 2);
+        assert_eq!(official_plan.warning_count, 1);
+        assert!(parse_official_plugin_plan(&json!("bad")).is_err());
 
         let servers = parse_mcp_servers(&json!([
             {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": "", "authStatus": "required", "authUrl": "https://auth.example.test", "authConfigured": true, "envKeys": ["API_KEY"], "headerKeys": ["Authorization"], "toolList": [{"name": "ask", "description": "Ask user", "readOnlyHint": true}, {"name": "", "description": "skip"}, {"name": "write", "description": "Write doc", "destructiveHint": true, "schemaError": "bad schema"}]},

@@ -200,6 +200,15 @@ pub struct ExtensionActionItem {
     pub description: String,
 }
 
+pub struct OfficialPluginItem {
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub description: String,
+    pub platform: String,
+    pub arch: String,
+}
+
 pub struct McpToolItem {
     pub name: String,
     pub description: String,
@@ -247,6 +256,15 @@ pub struct PluginState {
     pub modules: Vec<ModuleItem>,
     pub extension_actions: Vec<ExtensionActionItem>,
     pub install_open: bool,
+    pub official_open: bool,
+    pub official_source: TextEdit,
+    pub official_plugins: Vec<OfficialPluginItem>,
+    pub official_plan_id: String,
+    pub official_plan_summary: String,
+    pub official_status: String,
+    pub official_discovered: bool,
+    pub official_selected_id: String,
+    pub official_selected_version: String,
     pub install_source: TextEdit,
     pub install_plan_id: String,
     pub install_summary: String,
@@ -286,6 +304,15 @@ impl Default for PluginState {
             modules: Vec::new(),
             extension_actions: Vec::new(),
             install_open: false,
+            official_open: false,
+            official_source: TextEdit::new(""),
+            official_plugins: Vec::new(),
+            official_plan_id: String::new(),
+            official_plan_summary: String::new(),
+            official_status: String::new(),
+            official_discovered: false,
+            official_selected_id: String::new(),
+            official_selected_version: String::new(),
             install_source: TextEdit::new(""),
             install_plan_id: String::new(),
             install_summary: String::new(),
@@ -426,6 +453,9 @@ pub struct UiState {
     pub plugin_remove_request_id: u64,
     pub plugin_remove_name: String,
     pub plugin_remove_confirm: String,
+    pub official_discover_request_id: u64,
+    pub official_plan_request_id: u64,
+    pub official_install_request_id: u64,
     pub plugins_refresh_status: String,
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
@@ -534,6 +564,9 @@ impl Default for UiState {
             plugin_remove_request_id: 0,
             plugin_remove_name: String::new(),
             plugin_remove_confirm: String::new(),
+            official_discover_request_id: 0,
+            official_plan_request_id: 0,
+            official_install_request_id: 0,
             plugins_refresh_status: String::new(),
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
@@ -1264,6 +1297,93 @@ fn remove_plugin_ui(state: &mut UiState, id: &str) {
     state.plugin_remove_confirm.clear();
     state.plugins.pending_action = Some(format!("plugin-remove:{id}"));
     state.status = format!("Plugin {id} remove requested");
+}
+
+fn discover_official_plugins(state: &mut UiState) {
+    let source = state.plugins.official_source.text.trim().to_string();
+    if source.is_empty() {
+        state.plugins.official_status = "Enter an official plugin repository source first".into();
+        state.status = state.plugins.official_status.clone();
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::discover_official_plugins(&source);
+        if request_id == 0 {
+            state.plugins.official_status =
+                "Official plugin discovery not sent: Web service target unavailable".into();
+            state.status = state.plugins.official_status.clone();
+            return;
+        }
+        state.official_discover_request_id = request_id;
+        state.plugins.official_plan_id.clear();
+        state.plugins.official_plan_summary.clear();
+        state.plugins.official_status = "Discovering official plugins".into();
+        state.status = state.plugins.official_status.clone();
+        return;
+    }
+    state.plugins.official_discovered = true;
+    state.plugins.official_status = "Official plugin discovery requested".into();
+    state.status = state.plugins.official_status.clone();
+}
+
+fn plan_official_plugin(state: &mut UiState, id: &str, version: &str) {
+    let source = state.plugins.official_source.text.trim().to_string();
+    if source.is_empty() {
+        state.plugins.official_status = "Enter an official plugin repository source first".into();
+        state.status = state.plugins.official_status.clone();
+        return;
+    }
+    state.plugins.official_selected_id = id.to_string();
+    state.plugins.official_selected_version.clear();
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::plan_official_plugin(&source, id, "");
+        if request_id == 0 {
+            state.plugins.official_status =
+                "Official plugin plan not sent: Web service target unavailable".into();
+            state.status = state.plugins.official_status.clone();
+            return;
+        }
+        state.official_plan_request_id = request_id;
+        state.plugins.official_plan_id.clear();
+        state.plugins.official_plan_summary.clear();
+        state.plugins.official_status = "Planning official plugin".into();
+        state.status = state.plugins.official_status.clone();
+        return;
+    }
+    state.plugins.official_plan_id = "local-official-plan".into();
+    state.plugins.official_plan_summary = format!("Official plan requested for {id} {version}");
+    state.plugins.official_status = "Official plugin plan requested".into();
+    state.status = state.plugins.official_status.clone();
+}
+
+fn install_official_plugin(state: &mut UiState) {
+    let source = state.plugins.official_source.text.trim().to_string();
+    let id = state.plugins.official_selected_id.trim().to_string();
+    let version = state.plugins.official_selected_version.trim().to_string();
+    let plan_id = state.plugins.official_plan_id.trim().to_string();
+    if source.is_empty() || id.is_empty() || plan_id.is_empty() {
+        state.plugins.official_status = "Preview an official plugin plan before installing".into();
+        state.status = state.plugins.official_status.clone();
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::install_official_plugin(&source, &id, &plan_id, &version);
+        if request_id == 0 {
+            state.plugins.official_status =
+                "Official plugin install not sent: Web service target unavailable".into();
+            state.status = state.plugins.official_status.clone();
+            return;
+        }
+        state.official_install_request_id = request_id;
+        state.plugins.official_status = "Installing official plugin".into();
+        state.status = state.plugins.official_status.clone();
+        return;
+    }
+    state.plugins.official_status = "Official plugin install requested".into();
+    state.status = state.plugins.official_status.clone();
 }
 
 fn preview_plugin_install(state: &mut UiState) {
@@ -3720,6 +3840,21 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                     .on_press(|s: &mut UiState, _tx: &mut Tx| {
                         s.plugins.install_open = !s.plugins.install_open;
                     }),
+            )
+            .child(
+                el().key("official-plugins-toggle")
+                    .role("button")
+                    .label(if state.plugins.official_open { "Close official plugin center" } else { "Open official plugin center" })
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text(if state.plugins.official_open { "Close official" } else { "Official center" }).font(type_::LABEL).color(t.text))
+                    .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                        s.plugins.official_open = !s.plugins.official_open;
+                    }),
             ),
     );
     if state.plugins.marketplace_open {
@@ -4414,6 +4549,110 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
         list = list.child(
             text(state.plugins.install_status.clone())
                 .key("plugin-install-status")
+                .font(type_::LABEL)
+                .color(t.text_secondary),
+        );
+    }
+    }
+    if state.plugins.official_open {
+    list = list.child(
+        text("Official plugin center")
+            .key("official-plugins-heading")
+            .font(type_::LABEL)
+            .color(t.text_secondary),
+    );
+    list = list.child(
+        row()
+            .key("official-plugins-row")
+            .w_full()
+            .gap(8.0)
+            .child(
+                text_input(&state.plugins.official_source, type_::BODY)
+                    .key("official-plugin-source")
+                    .label("Official plugin source")
+                    .placeholder("Signed index URL or offline repository directory", t.text_secondary)
+                    .color(t.text)
+                    .grow(1.0)
+                    .h(36.0)
+                    .padding(8.0)
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .on_edit(|s: &mut UiState| &mut s.plugins.official_source),
+            )
+            .child(
+                el().key("official-plugins-discover")
+                    .role("button")
+                    .label("Discover official plugins")
+                    .focusable(true)
+                    .h(36.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text("Discover").font(type_::LABEL).color(t.text))
+                    .on_press(|s: &mut UiState, _tx: &mut Tx| discover_official_plugins(s)),
+            ),
+    );
+    for plugin in &state.plugins.official_plugins {
+        let id = plugin.id.clone();
+        let version = plugin.version.clone();
+        let detail = format!(
+            "{} {} · {}/{} · {}",
+            plugin.name, plugin.version, plugin.platform, plugin.arch, plugin.description
+        );
+        list = list.child(
+            row()
+                .key(format!("official-plugin-row-{}", plugin.id))
+                .w_full()
+                .gap(8.0)
+                .padding(8.0)
+                .radius(8.0)
+                .fill(t.card)
+                .child(text(detail).font(type_::BODY).color(t.text).grow(1.0))
+                .child(
+                    el().key(format!("official-plugin-plan-{}", plugin.id))
+                        .role("button")
+                        .label(format!("Plan official plugin {}", plugin.id))
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text("Plan").font(type_::LABEL).color(t.text))
+                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                            plan_official_plugin(s, &id, &version);
+                        }),
+                ),
+        );
+    }
+    if !state.plugins.official_plan_summary.is_empty() {
+        list = list.child(
+            text(state.plugins.official_plan_summary.clone())
+                .key("official-plan-summary")
+                .font(type_::LABEL)
+                .color(t.text),
+        );
+    }
+    if !state.plugins.official_plan_id.is_empty() {
+        list = list.child(
+            el().key("official-plugin-install")
+                .role("button")
+                .label("Install official plugin plan")
+                .focusable(true)
+                .h(34.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text("Install official plan").font(type_::LABEL).color(t.text))
+                .on_press(|s: &mut UiState, _tx: &mut Tx| install_official_plugin(s)),
+        );
+    }
+    if !state.plugins.official_status.is_empty() {
+        list = list.child(
+            text(state.plugins.official_status.clone())
+                .key("official-plugin-status")
                 .font(type_::LABEL)
                 .color(t.text_secondary),
         );
@@ -5555,6 +5794,31 @@ mod tests {
         assert_eq!(rt.state.plugins.pending_action.as_deref(), Some("plugin-remove:docs-organizer"));
         assert_eq!(rt.state.status, "Plugin docs-organizer remove requested");
         assert!(rt.state.plugin_remove_confirm.is_empty());
+    }
+
+    #[test]
+    fn official_plugin_center_plans_and_installs_locally() {
+        let mut state = seeded();
+        state.plugins.official_open = true;
+        state.plugins.official_source = TextEdit::new("/tmp/official-repo");
+        state.plugins.official_plugins = vec![OfficialPluginItem {
+            id: "official/demo".into(),
+            name: "official-demo".into(),
+            version: "1.0.0".into(),
+            description: "Demo".into(),
+            platform: "darwin".into(),
+            arch: "arm64".into(),
+        }];
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        click(&mut rt, "official-plugins-discover");
+        assert_eq!(rt.state.plugins.official_status, "Official plugin discovery requested");
+        click(&mut rt, "official-plugin-plan-official/demo");
+        assert_eq!(rt.state.plugins.official_plan_id, "local-official-plan");
+        assert_eq!(rt.state.plugins.official_status, "Official plugin plan requested");
+        assert_eq!(rt.state.plugins.official_selected_id, "official/demo");
+        click(&mut rt, "official-plugin-install");
+        assert_eq!(rt.state.plugins.official_status, "Official plugin install requested");
     }
 
     #[test]

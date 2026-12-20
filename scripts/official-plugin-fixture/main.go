@@ -24,11 +24,12 @@ import (
 )
 
 func main() {
-	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: official-plugin-fixture <output-dir>")
+	if len(os.Args) < 2 || len(os.Args) > 3 || (len(os.Args) == 3 && os.Args[2] != "resource-only") {
+		fmt.Fprintln(os.Stderr, "usage: official-plugin-fixture <output-dir> [resource-only]")
 		os.Exit(2)
 	}
 	outDir := os.Args[1]
+	resourceOnly := len(os.Args) == 3
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -48,20 +49,23 @@ func main() {
 		name    = "official-demo"
 		version = "1.0.0"
 	)
-	manifest, err := json.Marshal(map[string]any{
+	manifestFields := map[string]any{
 		"apiVersion":  pluginpkg.ManifestAPIVersionV2,
 		"name":        name,
 		"version":     version,
 		"description": "Electron official plugin center fixture",
 		"contributes": map[string]any{"skills": []string{"skills"}},
-		"runtime": map[string]any{
+	}
+	if !resourceOnly {
+		manifestFields["runtime"] = map[string]any{
 			"command":      "${DEEPZORA_PLUGIN_ROOT}/bin/runner",
 			"args":         []string{"--serve"},
 			"required":     true,
 			"intercepts":   []string{"tool.before"},
 			"capabilities": []string{"interceptors"},
-		},
-	})
+		}
+	}
+	manifest, err := json.Marshal(manifestFields)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -72,7 +76,12 @@ func main() {
 	}{
 		pluginpkg.NativeManifest: {string(manifest), 0o644},
 		"skills/demo/SKILL.md":   {"---\nname: demo\ndescription: demo skill\n---\nUse demo.\n", 0o644},
-		"bin/runner":             {"#!/bin/sh\necho runner\n", 0o755},
+	}
+	if !resourceOnly {
+		files["bin/runner"] = struct {
+			body string
+			mode int64
+		}{"#!/bin/sh\necho runner\n", 0o755}
 	}
 	names := make([]string, 0, len(files))
 	for path := range files {
@@ -149,6 +158,7 @@ func main() {
 		"platform":       runtime.GOOS,
 		"arch":           runtime.GOARCH,
 		"bundleBytes":    len(bundle),
+		"resourceOnly":   resourceOnly,
 	}
 	encoded, err := json.MarshalIndent(result, "", "  ")
 	if err != nil {

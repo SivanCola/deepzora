@@ -1,8 +1,16 @@
    Compiling deepzora-workbench-ui v0.0.0 (/Users/work/Desktop/deepzora/desktop-rust/workbench-ui)
-warning: variable does not need to be mutable
-    --> workbench-ui/src/lib.rs:3605:13
+warning: unused variable: `version`
+    --> workbench-ui/src/lib.rs:1364:9
      |
-3605 |         let mut plugin_row = row()
+1364 |     let version = state.plugins.official_selected_version.trim().to_string();
+     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_version`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3725:13
+     |
+3725 |         let mut plugin_row = row()
      |             ----^^^^^^^^^^
      |             |
      |             help: remove this `mut`
@@ -10,15 +18,15 @@ warning: variable does not need to be mutable
      = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
 warning: variable does not need to be mutable
-    --> workbench-ui/src/lib.rs:5622:13
+    --> workbench-ui/src/lib.rs:5886:13
      |
-5622 |         let mut rt = runtime(state);
+5886 |         let mut rt = runtime(state);
      |             ----^^
      |             |
      |             help: remove this `mut`
 
-warning: `deepzora-workbench-ui` (lib test) generated 2 warnings (run `cargo fix --lib -p deepzora-workbench-ui --tests` to apply 2 suggestions)
-warning: `deepzora-workbench-ui` (lib) generated 1 warning (1 duplicate)
+warning: `deepzora-workbench-ui` (lib test) generated 3 warnings (run `cargo fix --lib -p deepzora-workbench-ui --tests` to apply 3 suggestions)
+warning: `deepzora-workbench-ui` (lib) generated 2 warnings (2 duplicates)
 warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default
@@ -27,39 +35,40 @@ warning: `deepzora-workbench-ui` (example "workbench_host") generated 1 warning
 warning: `deepzora-workbench-ui` (example "workbench_turn") generated 1 warning (1 duplicate)
 warning: `deepzora-workbench-ui` (example "workbench_window") generated 1 warning (1 duplicate)
 warning: `deepzora-workbench-ui` (example "workbench_organizer") generated 1 warning (1 duplicate)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.79s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.03s
      Running unittests src/lib.rs (target/debug/deps/deepzora_workbench_ui-7c1e522b21c0ffce)
 
-running 27 tests
-test tests::extension_card_renders_and_invokes_declared_action ... ok
-test tests::ask_prompt_options_select_and_submit ... ok
+running 28 tests
 test tests::extension_actions_render_and_invoke_locally ... ok
-test tests::mcp_interaction_form_options_validate_and_submit ... ok
+test tests::extension_card_renders_and_invokes_declared_action ... ok
 test tests::mcp_authentication_actions_update_locally ... ok
+test tests::ask_prompt_options_select_and_submit ... ok
 test tests::mcp_env_headers_json_validation_and_keys_locally ... ok
+test tests::mcp_interaction_form_options_validate_and_submit ... ok
 test tests::mcp_edit_form_prefills_and_updates_locally ... ok
-test tests::diff_terminal_and_settings_paths_are_interactive ... ok
-test tests::new_session_button_requires_connected_service_locally ... ok
 test tests::mcp_add_form_validates_and_creates_server_locally ... ok
+test tests::diff_terminal_and_settings_paths_are_interactive ... ok
 test tests::approval_buttons_record_host_intent_and_clear_prompt ... ok
+test tests::new_session_button_requires_connected_service_locally ... ok
 test tests::mcp_server_tools_details_toggle_locally ... ok
-test tests::mcp_marketplace_renders_and_installs_locally ... ok
 test tests::mcp_servers_render_and_toggle_through_plugins_page ... ok
-test tests::official_module_actions_toggle_and_confirm_uninstall ... ok
+test tests::mcp_marketplace_renders_and_installs_locally ... ok
 test tests::mcp_servers_reconnect_and_confirm_remove ... ok
-test tests::plugin_remove_requires_confirmation_and_updates_locally ... ok
-test tests::turn_done_surfaces_failure_and_cancellation_notices ... ok
+test tests::official_module_actions_toggle_and_confirm_uninstall ... ok
 test tests::panel_apply_button_uses_declared_action ... ok
-test tests::panel_items_cycle_buckets_and_action_args_carry_assignments ... ok
+test tests::official_plugin_center_plans_and_installs_locally ... ok
+test tests::turn_done_surfaces_failure_and_cancellation_notices ... ok
 test tests::mcp_interaction_url_and_unsupported_schema_paths_fail_closed ... ok
+test tests::panel_items_cycle_buckets_and_action_args_carry_assignments ... ok
+test tests::plugin_remove_requires_confirmation_and_updates_locally ... ok
 test tests::plugin_install_preview_and_apply_update_locally ... ok
 test tests::send_clears_composer_and_queues_draft ... ok
-test tests::session_switch_preserves_per_session_drafts ... ok
 test tests::tool_cards_render_arguments_output_and_blocked_state ... ok
+test tests::session_switch_preserves_per_session_drafts ... ok
 test tests::stop_button_appears_while_running_and_stops_local_turn ... ok
 test tests::plugin_updater_notifications_tray_and_crash_recovery_are_interactive ... ok
 
-test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
 
    Doc-tests deepzora_workbench_ui
 
