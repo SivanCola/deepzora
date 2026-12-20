@@ -162,6 +162,9 @@ func (a *App) emitTeamRuntimeChangedForTab(tabID string) {
 }
 
 func (a *App) startTeamHost() {
+	if err := a.requireTeamModule(); err != nil {
+		return
+	}
 	a.teamState.mu.Lock()
 	if a.teamState.done != nil {
 		a.teamState.mu.Unlock()
