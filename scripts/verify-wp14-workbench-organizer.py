@@ -93,50 +93,8 @@ def main() -> int:
     (stage / "bin").mkdir()
     shutil.copy2(sidecar, stage / "bin" / "docs-organizer")
     os.chmod(stage / "bin" / "docs-organizer", 0o755)
-    install_env = {
-        **os.environ,
-        "HOME": str(root / "user"),
-        "USERPROFILE": str(root / "user"),
-        "DEEPZORA_HOME": str(home),
-        "DEEPZORA_STATE_HOME": str(root / "state"),
-        "DEEPZORA_CACHE_HOME": str(root / "cache"),
-        "XDG_CONFIG_HOME": str(root / "config"),
-        "XDG_CACHE_HOME": str(root / "xdg-cache"),
-    }
-    dry = subprocess.run(
-        [str(binary), "plugin", "install", str(stage), "--dry-run"],
-        cwd=repo,
-        env=install_env,
-        text=True,
-        capture_output=True,
-    )
-    try:
-        dry_json = json.loads(dry.stdout or "{}")
-    except json.JSONDecodeError:
-        dry_json = {}
-    plan_id = str(dry_json.get("planId", ""))
-    apply = subprocess.run(
-        [str(binary), "plugin", "install", str(stage), "--yes", "--plan-id", plan_id],
-        cwd=repo,
-        env=install_env,
-        text=True,
-        capture_output=True,
-    )
-    try:
-        apply_json = json.loads(apply.stdout or "{}")
-    except json.JSONDecodeError:
-        apply_json = {}
+    (root / "user").mkdir(exist_ok=True)
     installed = home / "plugins" / "docs-organizer" / "bin" / "docs-organizer"
-    record(
-        "plugin-installed",
-        dry.returncode == 0
-        and bool(plan_id)
-        and apply.returncode == 0
-        and apply_json.get("ok") is True
-        and apply_json.get("applied") is True
-        and installed.exists(),
-        {"planId": plan_id, "applyOk": apply_json.get("ok"), "installed": installed.exists()},
-    )
     (home / "config.toml").write_text(
         'default_model = "wp14-organizer-fixture/test"\n'
         "[desktop]\n"
@@ -158,6 +116,8 @@ def main() -> int:
 
     env = {
         **os.environ,
+        "HOME": str(root / "user"),
+        "USERPROFILE": str(root / "user"),
         "DEEPZORA_HOME": str(home),
         "DEEPZORA_STATE_HOME": str(root / "state"),
         "DEEPZORA_CACHE_HOME": str(root / "cache"),
@@ -275,11 +235,68 @@ def main() -> int:
             record("authenticated_web_ui", response is not None and response.status == 200, {"status": response.status if response else None})
 
             click("Plugins")
-            wait_text("Extension actions")
+            click("Open plugin install form")
+            source_box = page.get_by_role("textbox", name="Plugin source", exact=True).bounding_box()
+            if not source_box:
+                raise RuntimeError("Plugin source textbox has no bounding box")
+            page.mouse.click(source_box["x"] + source_box["width"] / 2, source_box["y"] + source_box["height"] / 2)
+            page.wait_for_timeout(100)
+            page.keyboard.type(str(stage))
+            page.wait_for_timeout(100)
+            click("Preview plugin install")
+            wait_text("Plugin install plan ready")
+            wait_text("Plan hmac-v1:")
+            screenshot("plugin-install-plan.png")
+            plan_frames = [f for f in sent_frames if f.get("method") == "PlanPluginInstall"]
+            record(
+                "plugin_install_plan_preview",
+                bool(plan_frames)
+                and isinstance(plan_frames[0].get("args"), list)
+                and plan_frames[0]["args"][0] == str(stage)
+                and isinstance(plan_frames[0]["args"][1], dict)
+                and plan_frames[0]["args"][1].get("dryRun") is True
+                and not installed.exists(),
+                plan_frames,
+            )
+            click("Install plugin plan")
+            wait_text("Plugin installed")
             wait_text("Run /docs-organizer:organize")
             wait_text("Run /docs-organizer:apply")
             wait_text("Run /docs-organizer:cancel")
             screenshot("extension-actions.png")
+            install_frames = [f for f in sent_frames if f.get("method") == "InstallPlugin"]
+            install_plan_id = ""
+            if install_frames and isinstance(install_frames[0].get("args"), list) and len(install_frames[0]["args"]) >= 2 and isinstance(install_frames[0]["args"][1], dict):
+                install_plan_id = str(install_frames[0]["args"][1].get("planId", ""))
+            package_state = {}
+            state_path = home / "plugin-packages.json"
+            if state_path.exists():
+                try:
+                    package_state = json.loads(state_path.read_text(encoding="utf-8"))
+                except json.JSONDecodeError:
+                    package_state = {}
+            recorded_plugin = next(
+                (
+                    plugin
+                    for plugin in package_state.get("plugins", [])
+                    if isinstance(plugin, dict) and plugin.get("name") == "docs-organizer"
+                ),
+                {},
+            )
+            record(
+                "plugin_installed_via_ui",
+                bool(install_frames)
+                and isinstance(install_frames[0].get("args"), list)
+                and install_frames[0]["args"][0] == str(stage)
+                and install_plan_id.startswith("hmac-v1:")
+                and install_frames[0]["args"][1].get("dryRun") is False
+                and installed.exists()
+                and recorded_plugin.get("enabled") is True
+                and recorded_plugin.get("authorizedTier") == "full_trust",
+                {"installFrames": install_frames, "recorded": recorded_plugin, "installed": installed.exists()},
+            )
+            click("Close plugin install form")
+            wait_text("Extension actions")
             extension_actions_requests = [f for f in sent_frames if f.get("method") == "ExtensionActions"]
             record(
                 "extension_actions_listed",

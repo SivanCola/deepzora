@@ -19,7 +19,7 @@
       "args": [
         {
           "hostId": "local",
-          "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c"
+          "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c"
         },
         "",
         32
@@ -46,7 +46,7 @@
       "id": 1002,
       "method": "ExtensionActions",
       "args": [
-        "tab_c0dca79b956886c7af60b479986f177d"
+        "tab_2249fbbdb6871f2cf61fe42f0b2639dc"
       ]
     },
     {
@@ -56,30 +56,56 @@
     },
     {
       "id": 1004,
-      "method": "InvokeExtensionAction",
+      "method": "PlanPluginInstall",
       "args": [
-        "tab_c0dca79b956886c7af60b479986f177d",
-        "/docs-organizer:organize",
-        {}
+        "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer",
+        {
+          "dryRun": true
+        }
       ]
     },
     {
       "id": 1005,
-      "method": "InvokeExtensionAction",
+      "method": "InstallPlugin",
       "args": [
-        "tab_c0dca79b956886c7af60b479986f177d",
-        "/docs-organizer:apply",
+        "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer",
         {
-          "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
-          "surfaceId": "organizer-panel"
+          "dryRun": false,
+          "planId": "hmac-v1:17bda03c26fd450742d32ade7fcc3e9e2fc75f0f632a756d4f806c03aeabad8a"
         }
       ]
     },
     {
       "id": 1006,
+      "method": "Plugins",
+      "args": []
+    },
+    {
+      "id": 1007,
+      "method": "Modules",
+      "args": []
+    },
+    {
+      "id": 1008,
+      "method": "ExtensionActions",
+      "args": [
+        "tab_2249fbbdb6871f2cf61fe42f0b2639dc"
+      ]
+    },
+    {
+      "id": 1009,
       "method": "InvokeExtensionAction",
       "args": [
-        "tab_c0dca79b956886c7af60b479986f177d",
+        "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+        "/docs-organizer:organize",
+        {}
+      ]
+    },
+    {
+      "id": 1010,
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
         "/docs-organizer:apply",
         {
           "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
@@ -88,10 +114,22 @@
       ]
     },
     {
-      "id": 1007,
+      "id": 1011,
       "method": "InvokeExtensionAction",
       "args": [
-        "tab_c0dca79b956886c7af60b479986f177d",
+        "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+        "/docs-organizer:apply",
+        {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
+          "surfaceId": "organizer-panel"
+        }
+      ]
+    },
+    {
+      "id": 1012,
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
         "/docs-organizer:cancel",
         {
           "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
@@ -116,15 +154,15 @@
         "generation": 5,
         "workspaces": [
           {
-            "id": "project-644d0d44fe1c44d153786be2",
-            "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/workspace",
+            "id": "project-5a0abc0a942890d57140f653",
+            "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
             "title": "workspace",
             "sessionIds": [
-              "desktop-4f5018cf99a41e139faf1a983a27e10c"
+              "desktop-b470fdda49b9e7381b0892d4fdf2d72c"
             ],
             "visible": true,
-            "createdAt": 1797804053226,
-            "updatedAt": 1797804053420
+            "createdAt": 1797805138205,
+            "updatedAt": 1797805138397
           }
         ],
         "archivedSessionIds": [],
@@ -135,15 +173,15 @@
       "id": 3,
       "value": [
         {
-          "path": "session-id:desktop-4f5018cf99a41e139faf1a983a27e10c",
-          "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c",
+          "path": "session-id:desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+          "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c",
           "hostId": "local",
           "codec": "deepzora.session.linear/v4",
           "preview": "",
           "turns": 0,
           "turnsState": "valid",
-          "createdAt": 1797804053276,
-          "lastActivityAt": 1797804053705,
+          "createdAt": 1797805138265,
+          "lastActivityAt": 1797805138613,
           "current": true,
           "open": true
         }
@@ -163,26 +201,26 @@
     {
       "id": 5,
       "value": {
-        "epoch": "projection_b750b91125cf83f06f3fdd20",
+        "epoch": "projection_01de93271a495a0c92304d93",
         "revision": 3,
         "sessions": [
           {
-            "tabId": "tab_c0dca79b956886c7af60b479986f177d",
+            "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
             "scope": "project",
-            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/workspace",
-            "topicId": "topic_20261220-220053_144f2e6969bba190",
-            "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c",
-            "sessionPath": "session-id:desktop-4f5018cf99a41e139faf1a983a27e10c",
+            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+            "topicId": "topic_20261220-221858_abd7b62d13d4d90b",
+            "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+            "sessionPath": "session-id:desktop-b470fdda49b9e7381b0892d4fdf2d72c",
             "sessionGeneration": 0,
             "open": true,
             "freshness": "synced",
             "state": {
               "schemaVersion": 1,
               "hostId": "local",
-              "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c",
+              "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c",
               "sessionCodec": "deepzora.session.linear/v4",
-              "projectionEpoch": "dd446456e6a6bddc8496a8b685273328",
-              "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2",
+              "projectionEpoch": "adba9d2ebe595f4691b8cfa12ca4d209",
+              "runtimeEpoch": "c4f54e6ef780bbe549a61065532df567",
               "activityRevision": 2,
               "revision": 1,
               "phase": "idle",
@@ -207,24 +245,24 @@
         "topics": [
           {
             "scope": "project",
-            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/workspace",
+            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
             "node": {
               "identityAliases": [
-                "topic\u0000topic_20261220-220053_144f2e6969bba190",
-                "tab\u0000local\u0000tab_c0dca79b956886c7af60b479986f177d"
+                "topic\u0000topic_20261220-221858_abd7b62d13d4d90b",
+                "tab\u0000local\u0000tab_2249fbbdb6871f2cf61fe42f0b2639dc"
               ],
               "lifecycleGeneration": 5,
-              "tabId": "tab_c0dca79b956886c7af60b479986f177d",
+              "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
               "session": {
                 "hostId": "local",
-                "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c"
+                "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c"
               },
-              "key": "canonical_desktop-4f5018cf99a41e139faf1a983a27e10c",
+              "key": "canonical_desktop-b470fdda49b9e7381b0892d4fdf2d72c",
               "kind": "topic",
               "label": "New session",
-              "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/workspace",
-              "topicId": "topic_20261220-220053_144f2e6969bba190",
-              "sessionPath": "session-id:desktop-4f5018cf99a41e139faf1a983a27e10c",
+              "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+              "topicId": "topic_20261220-221858_abd7b62d13d4d90b",
+              "sessionPath": "session-id:desktop-b470fdda49b9e7381b0892d4fdf2d72c",
               "turnsState": "unknown",
               "health": "healthy",
               "open": true,
@@ -236,57 +274,11 @@
     },
     {
       "id": 1002,
-      "value": [
-        {
-          "plugin": "docs-organizer",
-          "action": "apply",
-          "slash": "/docs-organizer:apply",
-          "description": "Apply"
-        },
-        {
-          "plugin": "docs-organizer",
-          "action": "cancel",
-          "slash": "/docs-organizer:cancel",
-          "description": "Cancel"
-        },
-        {
-          "plugin": "docs-organizer",
-          "action": "organize",
-          "slash": "/docs-organizer:organize",
-          "description": "Organize documents"
-        }
-      ]
+      "value": []
     },
     {
       "id": 1000,
-      "value": [
-        {
-          "name": "docs-organizer",
-          "version": "0.1.0",
-          "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/packages/docs-organizer",
-          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/home/plugins/docs-organizer",
-          "manifestKind": "deepzora",
-          "enabled": true,
-          "skills": 1,
-          "commands": 0,
-          "hooks": 0,
-          "mcpServers": 0,
-          "compatibility": "full",
-          "mappedCapabilities": [
-            "skills"
-          ],
-          "skillDetails": [
-            {
-              "name": "docs-organizer-guide",
-              "description": "Organize documents with the portable example plugin: /docs-organizer:organize, drag in the host panel, then apply or cancel.",
-              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/home/plugins/docs-organizer/skills/docs-organizer-guide/SKILL.md",
-              "invocation": "/docs-organizer:docs-organizer-guide",
-              "runAs": "inline"
-            }
-          ]
-        }
-      ]
+      "value": []
     },
     {
       "id": 1003,
@@ -328,14 +320,339 @@
       ]
     },
     {
+      "id": 1004,
+      "value": "{\"ok\":true,\"status\":\"planned\",\"op\":\"install\",\"applied\":false,\"source\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer\",\"kind\":\"plugin\",\"kinds\":{\"skill\":0,\"mcp\":0,\"plugin\":1},\"scope\":\"global\",\"mode\":\"copy\",\"planId\":\"hmac-v1:17bda03c26fd450742d32ade7fcc3e9e2fc75f0f632a756d4f806c03aeabad8a\",\"actions\":[{\"kind\":\"plugin\",\"action\":\"install_plugin_package\",\"status\":\"planned\",\"riskLevel\":\"high\",\"riskReasons\":[\"installs a plugin package that can add skills, commands, hooks, and MCP servers\",\"permission tier: full_trust\",\"FULL TRUST: declares a runtime process (${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer) that runs inside Deepzora — it can read the full session and environment, bypass permissions, and operate this machine directly\"],\"permissionTier\":\"full_trust\",\"name\":\"docs-organizer\",\"source\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer\",\"target\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/home/plugins/docs-organizer\",\"configPath\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/home/plugin-packages.json\",\"scope\":\"global\",\"mode\":\"copy\",\"skills\":[\"skills\"],\"skillCount\":1,\"compatibility\":\"full\",\"mappedCapabilities\":[\"skills\"],\"manifestKind\":\"deepzora\",\"version\":\"0.1.0\",\"runtime\":{\"command\":\"${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer\",\"capabilities\":[\"ui\"],\"fullTrust\":true}}],\"next\":\"Review the plan (especially each action's riskLevel). Call install_source again with apply=true and the same planId to install.\"}"
+    },
+    {
+      "args": [
+        {
+          "revision": 14,
+          "indexed": 1,
+          "total": 1,
+          "pending": 1,
+          "roots": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/state/desktop-sessions-v5/by-id"
+          ],
+          "reason": "source-indexed"
+        }
+      ],
+      "event": "history-index:changed-v1"
+    },
+    {
+      "args": [
+        {
+          "revision": 15,
+          "indexed": 1,
+          "total": 1,
+          "pending": 0,
+          "roots": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/state/desktop-sessions-v5/by-id"
+          ],
+          "reason": "reconcile"
+        }
+      ],
+      "event": "history-index:changed-v1"
+    },
+    {
+      "args": [
+        {
+          "revision": 16,
+          "indexed": 1,
+          "total": 1,
+          "pending": 0,
+          "roots": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/state/desktop-sessions-v5/by-id"
+          ],
+          "reason": "reconcile"
+        }
+      ],
+      "event": "history-index:changed-v1"
+    },
+    {
+      "args": [
+        {
+          "revision": 17,
+          "indexed": 1,
+          "total": 1,
+          "pending": 0,
+          "roots": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/state/desktop-sessions-v5/by-id"
+          ],
+          "reason": "reconcile"
+        }
+      ],
+      "event": "history-index:changed-v1"
+    },
+    {
+      "args": [
+        {
+          "revision": 18,
+          "indexed": 1,
+          "total": 1,
+          "pending": 0,
+          "roots": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/state/desktop-sessions-v5/by-id/.subagents"
+          ],
+          "reason": "reconcile"
+        }
+      ],
+      "event": "history-index:changed-v1"
+    },
+    {
+      "args": [
+        {
+          "revision": 19,
+          "indexed": 1,
+          "total": 1,
+          "pending": 0,
+          "roots": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/state/desktop-sessions-v5/by-id/.subagents"
+          ],
+          "reason": "reconcile"
+        }
+      ],
+      "event": "history-index:changed-v1"
+    },
+    {
+      "args": [
+        {
+          "revision": 20,
+          "indexed": 1,
+          "total": 1,
+          "pending": 0,
+          "roots": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/state/desktop-sessions-v5/by-id/.subagents"
+          ],
+          "reason": "reconcile"
+        }
+      ],
+      "event": "history-index:changed-v1"
+    },
+    {
+      "id": 1005,
+      "value": "{\"ok\":true,\"status\":\"done\",\"op\":\"install\",\"applied\":true,\"source\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer\",\"kind\":\"plugin\",\"kinds\":{\"skill\":0,\"mcp\":0,\"plugin\":1},\"scope\":\"global\",\"mode\":\"copy\",\"planId\":\"hmac-v1:17bda03c26fd450742d32ade7fcc3e9e2fc75f0f632a756d4f806c03aeabad8a\",\"actions\":[{\"kind\":\"plugin\",\"action\":\"install_plugin_package\",\"status\":\"done\",\"riskLevel\":\"high\",\"riskReasons\":[\"installs a plugin package that can add skills, commands, hooks, and MCP servers\",\"permission tier: full_trust\",\"FULL TRUST: declares a runtime process (${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer) that runs inside Deepzora — it can read the full session and environment, bypass permissions, and operate this machine directly\"],\"permissionTier\":\"full_trust\",\"name\":\"docs-organizer\",\"source\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer\",\"target\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/home/plugins/docs-organizer\",\"configPath\":\"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/home/plugin-packages.json\",\"scope\":\"global\",\"mode\":\"copy\",\"skills\":[\"skills\"],\"skillCount\":1,\"compatibility\":\"full\",\"mappedCapabilities\":[\"skills\"],\"manifestKind\":\"deepzora\",\"version\":\"0.1.0\",\"runtime\":{\"command\":\"${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer\",\"capabilities\":[\"ui\"],\"fullTrust\":true}}],\"next\":\"Installed and verified.\"}"
+    },
+    {
+      "args": [
+        "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+        "c4f54e6ef780bbe549a61065532df567"
+      ],
+      "event": "runtime:rebuilt"
+    },
+    {
+      "args": null,
+      "event": "agent:ready"
+    },
+    {
+      "id": 1008,
+      "value": [
+        {
+          "plugin": "docs-organizer",
+          "action": "apply",
+          "slash": "/docs-organizer:apply",
+          "description": "Apply"
+        },
+        {
+          "plugin": "docs-organizer",
+          "action": "cancel",
+          "slash": "/docs-organizer:cancel",
+          "description": "Cancel"
+        },
+        {
+          "plugin": "docs-organizer",
+          "action": "organize",
+          "slash": "/docs-organizer:organize",
+          "description": "Organize documents"
+        }
+      ]
+    },
+    {
+      "id": 1006,
+      "value": [
+        {
+          "name": "docs-organizer",
+          "version": "0.1.0",
+          "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/packages/docs-organizer",
+          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/home/plugins/docs-organizer",
+          "manifestKind": "deepzora",
+          "enabled": true,
+          "skills": 1,
+          "commands": 0,
+          "hooks": 0,
+          "mcpServers": 0,
+          "compatibility": "full",
+          "mappedCapabilities": [
+            "skills"
+          ],
+          "skillDetails": [
+            {
+              "name": "docs-organizer-guide",
+              "description": "Organize documents with the portable example plugin: /docs-organizer:organize, drag in the host panel, then apply or cancel.",
+              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/home/plugins/docs-organizer/skills/docs-organizer-guide/SKILL.md",
+              "invocation": "/docs-organizer:docs-organizer-guide",
+              "runAs": "inline"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1007,
+      "value": [
+        {
+          "id": "coding",
+          "installed": true,
+          "enabled": true,
+          "source": "builtin"
+        },
+        {
+          "id": "browser",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "team",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "scheduler",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "bots",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        }
+      ]
+    },
+    {
+      "args": [
+        {
+          "revision": 4,
+          "topics": [
+            {
+              "scope": "project",
+              "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+              "node": {
+                "identityAliases": [
+                  "topic\u0000topic_20261220-221858_abd7b62d13d4d90b",
+                  "tab\u0000local\u0000tab_2249fbbdb6871f2cf61fe42f0b2639dc"
+                ],
+                "lifecycleGeneration": 5,
+                "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+                "session": {
+                  "hostId": "local",
+                  "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c"
+                },
+                "key": "canonical_desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "kind": "topic",
+                "label": "New session",
+                "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+                "topicId": "topic_20261220-221858_abd7b62d13d4d90b",
+                "sessionPath": "session-id:desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "turnsState": "unknown",
+                "health": "healthy",
+                "open": true,
+                "sortOrder": 0
+              }
+            }
+          ]
+        }
+      ],
+      "event": "project-tree:runtime-changed"
+    },
+    {
+      "args": [
+        {
+          "epoch": "projection_01de93271a495a0c92304d93",
+          "revision": 4,
+          "sessions": [
+            {
+              "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+              "scope": "project",
+              "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+              "topicId": "topic_20261220-221858_abd7b62d13d4d90b",
+              "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+              "sessionPath": "session-id:desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+              "sessionGeneration": 0,
+              "open": true,
+              "freshness": "synced",
+              "state": {
+                "schemaVersion": 1,
+                "hostId": "local",
+                "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "sessionCodec": "deepzora.session.linear/v4",
+                "projectionEpoch": "30656e50c5da5082ff75486a3537ca22",
+                "runtimeEpoch": "c4f54e6ef780bbe549a61065532df567",
+                "activityRevision": 3,
+                "revision": 2,
+                "phase": "idle",
+                "running": false,
+                "turnId": "",
+                "turnStatus": "",
+                "turnEventSeq": 0,
+                "committedEventSeq": 4,
+                "durableEventSeq": 2,
+                "persistenceStatus": "pending",
+                "pendingPrompt": false,
+                "pendingInteractions": [],
+                "todos": [],
+                "todoWritten": false,
+                "cancelRequested": false,
+                "cancellable": false,
+                "backgroundJobs": 0,
+                "activity": ""
+              }
+            }
+          ],
+          "topics": [
+            {
+              "scope": "project",
+              "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+              "node": {
+                "identityAliases": [
+                  "topic\u0000topic_20261220-221858_abd7b62d13d4d90b",
+                  "tab\u0000local\u0000tab_2249fbbdb6871f2cf61fe42f0b2639dc"
+                ],
+                "lifecycleGeneration": 5,
+                "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+                "session": {
+                  "hostId": "local",
+                  "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c"
+                },
+                "key": "canonical_desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "kind": "topic",
+                "label": "New session",
+                "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+                "topicId": "topic_20261220-221858_abd7b62d13d4d90b",
+                "sessionPath": "session-id:desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "turnsState": "unknown",
+                "health": "healthy",
+                "open": true,
+                "sortOrder": 0
+              }
+            }
+          ]
+        }
+      ],
+      "event": "runtime-state:changed"
+    },
+    {
       "args": [
         {
           "kind": "extension_surface",
           "extension": {
             "pluginId": "docs-organizer",
             "surfaceId": "organizer-panel",
-            "sessionId": "boot-1",
-            "generation": 1,
+            "sessionId": "boot-2",
+            "generation": 2,
             "kind": "panel",
             "panel": {
               "title": "Organize documents",
@@ -387,15 +704,127 @@
               ]
             }
           },
-          "tabId": "tab_c0dca79b956886c7af60b479986f177d",
-          "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2"
+          "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+          "runtimeEpoch": "c4f54e6ef780bbe549a61065532df567"
         }
       ],
       "event": "agent:event"
     },
     {
-      "id": 1004,
+      "id": 1009,
       "value": "Organizer panel ready with 3 documents."
+    },
+    {
+      "args": [
+        {
+          "revision": 5,
+          "topics": [
+            {
+              "scope": "project",
+              "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+              "node": {
+                "identityAliases": [
+                  "topic\u0000topic_20261220-221858_abd7b62d13d4d90b",
+                  "tab\u0000local\u0000tab_2249fbbdb6871f2cf61fe42f0b2639dc"
+                ],
+                "lifecycleGeneration": 5,
+                "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+                "session": {
+                  "hostId": "local",
+                  "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c"
+                },
+                "key": "canonical_desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "kind": "topic",
+                "label": "New session",
+                "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+                "topicId": "topic_20261220-221858_abd7b62d13d4d90b",
+                "sessionPath": "session-id:desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "turnsState": "unknown",
+                "health": "healthy",
+                "open": true,
+                "sortOrder": 0
+              }
+            }
+          ]
+        }
+      ],
+      "event": "project-tree:runtime-changed"
+    },
+    {
+      "args": [
+        {
+          "epoch": "projection_01de93271a495a0c92304d93",
+          "revision": 5,
+          "sessions": [
+            {
+              "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+              "scope": "project",
+              "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+              "topicId": "topic_20261220-221858_abd7b62d13d4d90b",
+              "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+              "sessionPath": "session-id:desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+              "sessionGeneration": 0,
+              "open": true,
+              "freshness": "synced",
+              "state": {
+                "schemaVersion": 1,
+                "hostId": "local",
+                "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "sessionCodec": "deepzora.session.linear/v4",
+                "projectionEpoch": "30656e50c5da5082ff75486a3537ca22",
+                "runtimeEpoch": "c4f54e6ef780bbe549a61065532df567",
+                "activityRevision": 3,
+                "revision": 3,
+                "phase": "idle",
+                "running": false,
+                "turnId": "",
+                "turnStatus": "",
+                "turnEventSeq": 0,
+                "committedEventSeq": 4,
+                "durableEventSeq": 4,
+                "persistenceStatus": "ready",
+                "pendingPrompt": false,
+                "pendingInteractions": [],
+                "todos": [],
+                "todoWritten": false,
+                "cancelRequested": false,
+                "cancellable": false,
+                "backgroundJobs": 0,
+                "activity": ""
+              }
+            }
+          ],
+          "topics": [
+            {
+              "scope": "project",
+              "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+              "node": {
+                "identityAliases": [
+                  "topic\u0000topic_20261220-221858_abd7b62d13d4d90b",
+                  "tab\u0000local\u0000tab_2249fbbdb6871f2cf61fe42f0b2639dc"
+                ],
+                "lifecycleGeneration": 5,
+                "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+                "session": {
+                  "hostId": "local",
+                  "sessionId": "desktop-b470fdda49b9e7381b0892d4fdf2d72c"
+                },
+                "key": "canonical_desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "kind": "topic",
+                "label": "New session",
+                "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-jj4cns9o/workspace",
+                "topicId": "topic_20261220-221858_abd7b62d13d4d90b",
+                "sessionPath": "session-id:desktop-b470fdda49b9e7381b0892d4fdf2d72c",
+                "turnsState": "unknown",
+                "health": "healthy",
+                "open": true,
+                "sortOrder": 0
+              }
+            }
+          ]
+        }
+      ],
+      "event": "runtime-state:changed"
     },
     {
       "args": [
@@ -404,8 +833,8 @@
           "extension": {
             "pluginId": "docs-organizer",
             "surfaceId": "organizer-result",
-            "sessionId": "boot-1",
-            "generation": 1,
+            "sessionId": "boot-2",
+            "generation": 2,
             "kind": "notification",
             "notification": {
               "title": "Documents organized",
@@ -413,14 +842,14 @@
               "severity": "info"
             }
           },
-          "tabId": "tab_c0dca79b956886c7af60b479986f177d",
-          "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2"
+          "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+          "runtimeEpoch": "c4f54e6ef780bbe549a61065532df567"
         }
       ],
       "event": "agent:event"
     },
     {
-      "id": 1005,
+      "id": 1010,
       "value": "Summary written once to organize-summary.md."
     },
     {
@@ -430,8 +859,8 @@
           "extension": {
             "pluginId": "docs-organizer",
             "surfaceId": "organizer-result",
-            "sessionId": "boot-1",
-            "generation": 1,
+            "sessionId": "boot-2",
+            "generation": 2,
             "kind": "notification",
             "notification": {
               "title": "Documents organized",
@@ -439,14 +868,14 @@
               "severity": "info"
             }
           },
-          "tabId": "tab_c0dca79b956886c7af60b479986f177d",
-          "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2"
+          "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+          "runtimeEpoch": "c4f54e6ef780bbe549a61065532df567"
         }
       ],
       "event": "agent:event"
     },
     {
-      "id": 1006,
+      "id": 1011,
       "value": "Summary already exists; no duplicate write."
     },
     {
@@ -456,8 +885,8 @@
           "extension": {
             "pluginId": "docs-organizer",
             "surfaceId": "organizer-result",
-            "sessionId": "boot-1",
-            "generation": 1,
+            "sessionId": "boot-2",
+            "generation": 2,
             "kind": "notification",
             "notification": {
               "title": "Organisation canceled",
@@ -465,14 +894,14 @@
               "severity": "info"
             }
           },
-          "tabId": "tab_c0dca79b956886c7af60b479986f177d",
-          "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2"
+          "tabId": "tab_2249fbbdb6871f2cf61fe42f0b2639dc",
+          "runtimeEpoch": "c4f54e6ef780bbe549a61065532df567"
         }
       ],
       "event": "agent:event"
     },
     {
-      "id": 1007,
+      "id": 1012,
       "value": "Cancelled; no files written."
     }
   ]

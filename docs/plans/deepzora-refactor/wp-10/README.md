@@ -61,6 +61,8 @@
 - 证据：`evidence/electron-organizer/`（`result.json`、`organize-summary.md`、`plugin-installed.png`、`organizer-panel.png`、`organizer-dragged.png`、`organizer-applied.png`、`browser-errors.json`、`console.txt` 与 `packaged-app/`）。
 - **限定说明**：原生目录选择对话框由测试桩返回 staged 目录，未进行真实 OS 文件对话框点击；拖拽由 Playwright `dragTo` 驱动而非人工鼠标；未打包 Electron 开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选或 Rust 窗口验收，仍仅 macOS arm64。
 
+- 共享 Web 工作台 Plugins 页现支持通过本地文件夹/Git 源预览并按 planId 安装插件（`PlanPluginInstall`/`InstallPlugin`）；四引擎真实服务 organizer 流程已改为从 Web 界面安装打包目录（`evidence/workbench-organizer*/` 各 14/14），安装后仍验证 organize/分组/Apply 一次写入/重复幂等/Cancel 不写。
+
 ## 原生 Rune 窗口渲染 organizer 面板（2026-12-21）
 
 - `workbench_window` 新增 `--organizer-workspace <dir>` 模式：连接真实 Go `desktop --host-rpc`，执行 `desktop/domReady`、`BeginManualSessionCreation`/`GetManualSessionCreation` 建项目会话、`SetActiveTab`，轮询 `ExtensionActions(tabId)` 直到 `/docs-organizer:organize` 注册，调用真实 `InvokeExtensionAction` 发布 panel，经 `agent:event` 顶层 `tabId` 把 `extension_surface` 投影到项目会话的 `WorkbenchState`，再把它注入真实原生 Rune 窗口并在首帧静态快照中渲染。

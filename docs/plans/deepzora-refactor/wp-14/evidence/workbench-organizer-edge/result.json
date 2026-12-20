@@ -1,27 +1,63 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "230a332e8",
+  "commit": "59ec8cee6",
   "checks": {
     "build-sidecar": {
       "ok": true,
       "detail": ""
     },
-    "plugin-installed": {
-      "ok": true,
-      "detail": {
-        "planId": "hmac-v1:3e3499567fd6f2680a4bbb8d65443f9c69e2b5c974e796ec5378d73cf07d5d06",
-        "applyOk": true,
-        "installed": true
-      }
-    },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:51392/#token=<token>"
+      "detail": "http://127.0.0.1:55072/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
       "detail": {
         "status": 200
+      }
+    },
+    "plugin_install_plan_preview": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1004,
+          "method": "PlanPluginInstall",
+          "args": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-0dcjob__/packages/docs-organizer",
+            {
+              "dryRun": true
+            }
+          ]
+        }
+      ]
+    },
+    "plugin_installed_via_ui": {
+      "ok": true,
+      "detail": {
+        "installFrames": [
+          {
+            "id": 1005,
+            "method": "InstallPlugin",
+            "args": [
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-0dcjob__/packages/docs-organizer",
+              {
+                "dryRun": false,
+                "planId": "hmac-v1:89bd12ef61788245a330b5e19578ffa56bf0d6c2995c9074c32c33bd1255bfbf"
+              }
+            ]
+          }
+        ],
+        "recorded": {
+          "name": "docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-0dcjob__/packages/docs-organizer",
+          "root": "plugins/docs-organizer",
+          "version": "0.1.0",
+          "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
+          "manifestKind": "deepzora",
+          "enabled": true,
+          "authorizedTier": "full_trust"
+        },
+        "installed": true
       }
     },
     "extension_actions_listed": {
@@ -31,7 +67,14 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_7fd893a1d1f9a001205534babdd40f89"
+            "tab_b42c25d67e03d882abbac7d9d706f19f"
+          ]
+        },
+        {
+          "id": 1008,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_b42c25d67e03d882abbac7d9d706f19f"
           ]
         }
       ]
@@ -78,10 +121,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_7fd893a1d1f9a001205534babdd40f89",
-          "tab_7fd893a1d1f9a001205534babdd40f89",
-          "tab_7fd893a1d1f9a001205534babdd40f89",
-          "tab_7fd893a1d1f9a001205534babdd40f89"
+          "tab_b42c25d67e03d882abbac7d9d706f19f",
+          "tab_b42c25d67e03d882abbac7d9d706f19f",
+          "tab_b42c25d67e03d882abbac7d9d706f19f",
+          "tab_b42c25d67e03d882abbac7d9d706f19f"
         ]
       }
     },
@@ -89,7 +132,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:51392/"
+        "url": "http://127.0.0.1:55072/"
       }
     },
     "service_exited": {
@@ -102,6 +145,7 @@
   "passed": true,
   "screenshots": [
     "connected.png",
+    "plugin-install-plan.png",
     "extension-actions.png",
     "organizer-panel.png",
     "organizer-applied.png"

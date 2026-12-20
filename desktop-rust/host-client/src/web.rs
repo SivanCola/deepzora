@@ -625,6 +625,52 @@ pub fn parse_extension_actions(value: &Value) -> Result<Vec<ExtensionActionSumma
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PluginInstallPlanSummary {
+    pub plan_id: String,
+    pub ok: bool,
+    pub applied: bool,
+    pub error: String,
+    pub action_count: usize,
+    pub warning_count: usize,
+}
+
+/// Parse a PlanPluginInstall / InstallPlugin JSON string or object response.
+pub fn parse_plugin_install_plan_response(value: &Value) -> Result<PluginInstallPlanSummary, String> {
+    let parsed: Value = match value {
+        Value::String(raw) => serde_json::from_str(raw)
+            .map_err(|e| format!("invalid plugin install plan JSON: {e}"))?,
+        other => other.clone(),
+    };
+    let Some(object) = parsed.as_object() else {
+        return Err("plugin install plan is not an object".to_string());
+    };
+    let text = |key: &str| {
+        object
+            .get(key)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string()
+    };
+    Ok(PluginInstallPlanSummary {
+        plan_id: text("planId"),
+        ok: object.get("ok").and_then(Value::as_bool).unwrap_or(false),
+        applied: object.get("applied").and_then(Value::as_bool).unwrap_or(false),
+        error: text("error"),
+        action_count: object
+            .get("actions")
+            .and_then(Value::as_array)
+            .map(|items| items.len())
+            .unwrap_or(0),
+        warning_count: object
+            .get("warnings")
+            .and_then(Value::as_array)
+            .map(|items| items.len())
+            .unwrap_or(0),
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct McpToolSummary {
     pub name: String,
     pub description: String,
@@ -1417,6 +1463,19 @@ mod tests {
         assert_eq!(actions[0].description, "Organize documents");
         assert!(parse_extension_actions(&json!([])).unwrap().is_empty());
         assert!(parse_extension_actions(&json!({})).is_err());
+
+        let plan = parse_plugin_install_plan_response(&Value::String(
+            json!({"ok": true, "applied": false, "planId": "hmac-v1:abc", "actions": [{"name": "docs-organizer"}], "warnings": ["w"]}).to_string(),
+        ))
+        .unwrap();
+        assert_eq!(plan.plan_id, "hmac-v1:abc");
+        assert!(plan.ok && !plan.applied);
+        assert_eq!(plan.action_count, 1);
+        assert_eq!(plan.warning_count, 1);
+        let installed = parse_plugin_install_plan_response(&json!({"ok": true, "applied": true, "planId": "hmac-v1:abc"})).unwrap();
+        assert!(installed.applied);
+        assert!(parse_plugin_install_plan_response(&json!("not json")).is_err());
+        assert!(parse_plugin_install_plan_response(&json!([])).is_err());
 
         let servers = parse_mcp_servers(&json!([
             {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": "", "authStatus": "required", "authUrl": "https://auth.example.test", "authConfigured": true, "envKeys": ["API_KEY"], "headerKeys": ["Authorization"], "toolList": [{"name": "ask", "description": "Ask user", "readOnlyHint": true}, {"name": "", "description": "skip"}, {"name": "write", "description": "Write doc", "destructiveHint": true, "schemaError": "bad schema"}]},

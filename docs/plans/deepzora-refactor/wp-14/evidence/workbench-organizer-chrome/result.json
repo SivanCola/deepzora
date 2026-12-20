@@ -1,27 +1,63 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "230a332e8",
+  "commit": "59ec8cee6",
   "checks": {
     "build-sidecar": {
       "ok": true,
       "detail": ""
     },
-    "plugin-installed": {
-      "ok": true,
-      "detail": {
-        "planId": "hmac-v1:c985ab1b13c2d6266ae2cea1bbfd327c642920db62953fabdb192befa073f348",
-        "applyOk": true,
-        "installed": true
-      }
-    },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:51314/#token=<token>"
+      "detail": "http://127.0.0.1:55031/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
       "detail": {
         "status": 200
+      }
+    },
+    "plugin_install_plan_preview": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1004,
+          "method": "PlanPluginInstall",
+          "args": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-qw8450q3/packages/docs-organizer",
+            {
+              "dryRun": true
+            }
+          ]
+        }
+      ]
+    },
+    "plugin_installed_via_ui": {
+      "ok": true,
+      "detail": {
+        "installFrames": [
+          {
+            "id": 1005,
+            "method": "InstallPlugin",
+            "args": [
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-qw8450q3/packages/docs-organizer",
+              {
+                "dryRun": false,
+                "planId": "hmac-v1:37cb9b7d9abdd05bdcaeafd96a9fe674d358bf08981fe6234048f90f4e9245a3"
+              }
+            ]
+          }
+        ],
+        "recorded": {
+          "name": "docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-qw8450q3/packages/docs-organizer",
+          "root": "plugins/docs-organizer",
+          "version": "0.1.0",
+          "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
+          "manifestKind": "deepzora",
+          "enabled": true,
+          "authorizedTier": "full_trust"
+        },
+        "installed": true
       }
     },
     "extension_actions_listed": {
@@ -31,7 +67,14 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_b75d969fcfd621f70c7ae5ed04125895"
+            "tab_5e12ec7645088e01b831d38e109e6dcc"
+          ]
+        },
+        {
+          "id": 1008,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_5e12ec7645088e01b831d38e109e6dcc"
           ]
         }
       ]
@@ -78,10 +121,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_b75d969fcfd621f70c7ae5ed04125895",
-          "tab_b75d969fcfd621f70c7ae5ed04125895",
-          "tab_b75d969fcfd621f70c7ae5ed04125895",
-          "tab_b75d969fcfd621f70c7ae5ed04125895"
+          "tab_5e12ec7645088e01b831d38e109e6dcc",
+          "tab_5e12ec7645088e01b831d38e109e6dcc",
+          "tab_5e12ec7645088e01b831d38e109e6dcc",
+          "tab_5e12ec7645088e01b831d38e109e6dcc"
         ]
       }
     },
@@ -89,7 +132,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:51314/"
+        "url": "http://127.0.0.1:55031/"
       }
     },
     "service_exited": {
@@ -102,6 +145,7 @@
   "passed": true,
   "screenshots": [
     "connected.png",
+    "plugin-install-plan.png",
     "extension-actions.png",
     "organizer-panel.png",
     "organizer-applied.png"
@@ -112,8 +156,8 @@
     "bytes": 123
   },
   "consoleTail": [
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
     "verbose: [DOM] Input elements should have autocomplete attributes (suggested: \"username\"): (More info: https://goo.gl/9p2vKq) %o",
-    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
     "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
   ]
 }

@@ -1,27 +1,63 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "230a332e8",
+  "commit": "59ec8cee6",
   "checks": {
     "build-sidecar": {
       "ok": true,
       "detail": ""
     },
-    "plugin-installed": {
-      "ok": true,
-      "detail": {
-        "planId": "hmac-v1:2961003ec22d46923b047a817253eae268fab3505798df74f6abdbb9cd77acca",
-        "applyOk": true,
-        "installed": true
-      }
-    },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:51293/#token=<token>"
+      "detail": "http://127.0.0.1:55003/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
       "detail": {
         "status": 200
+      }
+    },
+    "plugin_install_plan_preview": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1004,
+          "method": "PlanPluginInstall",
+          "args": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-rcs7uh_k/packages/docs-organizer",
+            {
+              "dryRun": true
+            }
+          ]
+        }
+      ]
+    },
+    "plugin_installed_via_ui": {
+      "ok": true,
+      "detail": {
+        "installFrames": [
+          {
+            "id": 1005,
+            "method": "InstallPlugin",
+            "args": [
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-rcs7uh_k/packages/docs-organizer",
+              {
+                "dryRun": false,
+                "planId": "hmac-v1:819800feeb8e1b8b5ded63b7d021723c68d78dcb1149d0ad0712565f62d51558"
+              }
+            ]
+          }
+        ],
+        "recorded": {
+          "name": "docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-rcs7uh_k/packages/docs-organizer",
+          "root": "plugins/docs-organizer",
+          "version": "0.1.0",
+          "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
+          "manifestKind": "deepzora",
+          "enabled": true,
+          "authorizedTier": "full_trust"
+        },
+        "installed": true
       }
     },
     "extension_actions_listed": {
@@ -31,7 +67,14 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_4749173725acd816e7ad50835fd34c2a"
+            "tab_7ba48da3fc42040d83901209ccde170c"
+          ]
+        },
+        {
+          "id": 1008,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_7ba48da3fc42040d83901209ccde170c"
           ]
         }
       ]
@@ -78,10 +121,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_4749173725acd816e7ad50835fd34c2a",
-          "tab_4749173725acd816e7ad50835fd34c2a",
-          "tab_4749173725acd816e7ad50835fd34c2a",
-          "tab_4749173725acd816e7ad50835fd34c2a"
+          "tab_7ba48da3fc42040d83901209ccde170c",
+          "tab_7ba48da3fc42040d83901209ccde170c",
+          "tab_7ba48da3fc42040d83901209ccde170c",
+          "tab_7ba48da3fc42040d83901209ccde170c"
         ]
       }
     },
@@ -89,7 +132,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:51293/"
+        "url": "http://127.0.0.1:55003/"
       }
     },
     "service_exited": {
@@ -102,6 +145,7 @@
   "passed": true,
   "screenshots": [
     "connected.png",
+    "plugin-install-plan.png",
     "extension-actions.png",
     "organizer-panel.png",
     "organizer-applied.png"
@@ -114,9 +158,9 @@
   "consoleTail": [
     "warning: No available adapters.",
     "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-    "warning: [.WebGL-0x124004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "warning: [.WebGL-0x124004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "warning: [.WebGL-0x124004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "warning: [.WebGL-0x124004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    "warning: [.WebGL-0x134004eaa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x134004eaa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x134004eaa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x134004eaa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
   ]
 }

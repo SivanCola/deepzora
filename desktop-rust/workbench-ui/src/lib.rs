@@ -246,6 +246,11 @@ pub struct PluginState {
     pub items: Vec<PluginItem>,
     pub modules: Vec<ModuleItem>,
     pub extension_actions: Vec<ExtensionActionItem>,
+    pub install_open: bool,
+    pub install_source: TextEdit,
+    pub install_plan_id: String,
+    pub install_summary: String,
+    pub install_status: String,
     pub servers: Vec<McpServerItem>,
     pub marketplace: Vec<McpMarketplaceItem>,
     pub marketplace_warning: String,
@@ -280,6 +285,11 @@ impl Default for PluginState {
             ],
             modules: Vec::new(),
             extension_actions: Vec::new(),
+            install_open: false,
+            install_source: TextEdit::new(""),
+            install_plan_id: String::new(),
+            install_summary: String::new(),
+            install_status: String::new(),
             servers: Vec::new(),
             marketplace: Vec::new(),
             marketplace_warning: String::new(),
@@ -411,6 +421,8 @@ pub struct UiState {
     pub plugins_request_id: u64,
     pub modules_request_id: u64,
     pub extension_actions_request_id: u64,
+    pub plugin_install_plan_request_id: u64,
+    pub plugin_install_apply_request_id: u64,
     pub plugins_refresh_status: String,
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
@@ -514,6 +526,8 @@ impl Default for UiState {
             plugins_request_id: 0,
             modules_request_id: 0,
             extension_actions_request_id: 0,
+            plugin_install_plan_request_id: 0,
+            plugin_install_apply_request_id: 0,
             plugins_refresh_status: String::new(),
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
@@ -1219,6 +1233,61 @@ fn request_plugins(state: &mut UiState) {
         state.mcp_servers_request_id = servers_id;
     }
     state.status = "Loading plugins".into();
+}
+
+fn preview_plugin_install(state: &mut UiState) {
+    let source = state.plugins.install_source.text.trim().to_string();
+    if source.is_empty() {
+        state.plugins.install_status = "Enter a plugin source path or URL first".into();
+        state.status = state.plugins.install_status.clone();
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::plan_plugin_install(&source);
+        if request_id == 0 {
+            state.plugins.install_status =
+                "Plugin install not previewed: Web service target unavailable".into();
+            state.status = state.plugins.install_status.clone();
+            return;
+        }
+        state.plugin_install_plan_request_id = request_id;
+        state.plugins.install_plan_id.clear();
+        state.plugins.install_summary.clear();
+        state.plugins.install_status = "Previewing plugin install plan".into();
+        state.status = state.plugins.install_status.clone();
+        return;
+    }
+    state.plugins.install_plan_id = "local-plan".into();
+    state.plugins.install_summary = format!("Preview requested for {source}");
+    state.plugins.install_status = "Plugin install preview requested".into();
+    state.status = state.plugins.install_status.clone();
+}
+
+fn apply_plugin_install(state: &mut UiState) {
+    let source = state.plugins.install_source.text.trim().to_string();
+    let plan_id = state.plugins.install_plan_id.trim().to_string();
+    if source.is_empty() || plan_id.is_empty() {
+        state.plugins.install_status = "Preview a plugin install plan before installing".into();
+        state.status = state.plugins.install_status.clone();
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::install_plugin(&source, &plan_id);
+        if request_id == 0 {
+            state.plugins.install_status =
+                "Plugin install not sent: Web service target unavailable".into();
+            state.status = state.plugins.install_status.clone();
+            return;
+        }
+        state.plugin_install_apply_request_id = request_id;
+        state.plugins.install_status = "Installing plugin".into();
+        state.status = state.plugins.install_status.clone();
+        return;
+    }
+    state.plugins.install_status = "Plugin install requested".into();
+    state.status = state.plugins.install_status.clone();
 }
 
 fn run_extension_action(state: &mut UiState, slash: &str) {
@@ -3583,6 +3652,21 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                     .on_press(|s: &mut UiState, _tx: &mut Tx| {
                         toggle_mcp_add_form(s);
                     }),
+            )
+            .child(
+                el().key("plugin-install-toggle")
+                    .role("button")
+                    .label(if state.plugins.install_open { "Close plugin install form" } else { "Open plugin install form" })
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text(if state.plugins.install_open { "Close install" } else { "Install plugin" }).font(type_::LABEL).color(t.text))
+                    .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                        s.plugins.install_open = !s.plugins.install_open;
+                    }),
             ),
     );
     if state.plugins.marketplace_open {
@@ -4210,6 +4294,77 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                         }),
                 ),
         );
+    }
+    if state.plugins.install_open {
+    list = list.child(
+        text("Install plugin")
+            .key("plugin-install-heading")
+            .font(type_::LABEL)
+            .color(t.text_secondary),
+    );
+    list = list.child(
+        row()
+            .key("plugin-install-row")
+            .w_full()
+            .gap(8.0)
+            .child(
+                text_input(&state.plugins.install_source, type_::BODY)
+                    .key("plugin-install-source")
+                    .label("Plugin source")
+                    .placeholder("Local plugin folder or git source", t.text_secondary)
+                    .color(t.text)
+                    .grow(1.0)
+                    .h(36.0)
+                    .padding(8.0)
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .on_edit(|s: &mut UiState| &mut s.plugins.install_source),
+            )
+            .child(
+                el().key("plugin-install-preview")
+                    .role("button")
+                    .label("Preview plugin install")
+                    .focusable(true)
+                    .h(36.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text("Preview").font(type_::LABEL).color(t.text))
+                    .on_press(|s: &mut UiState, _tx: &mut Tx| preview_plugin_install(s)),
+            ),
+    );
+    if !state.plugins.install_summary.is_empty() {
+        list = list.child(
+            text(state.plugins.install_summary.clone())
+                .key("plugin-install-plan")
+                .font(type_::LABEL)
+                .color(t.text),
+        );
+    }
+    if !state.plugins.install_plan_id.is_empty() {
+        list = list.child(
+            el().key("plugin-install-apply")
+                .role("button")
+                .label("Install plugin plan")
+                .focusable(true)
+                .h(34.0)
+                .px(10.0)
+                .center()
+                .radius(8.0)
+                .fill(t.control_off)
+                .child(text("Install plan").font(type_::LABEL).color(t.text))
+                .on_press(|s: &mut UiState, _tx: &mut Tx| apply_plugin_install(s)),
+        );
+    }
+    if !state.plugins.install_status.is_empty() {
+        list = list.child(
+            text(state.plugins.install_status.clone())
+                .key("plugin-install-status")
+                .font(type_::LABEL)
+                .color(t.text_secondary),
+        );
+    }
     }
     list
 }
@@ -5332,6 +5487,21 @@ mod tests {
             rt.state.status,
             "Extension action /docs-organizer:organize requested"
         );
+    }
+
+    #[test]
+    fn plugin_install_preview_and_apply_update_locally() {
+        let mut state = seeded();
+        state.plugins.install_source = TextEdit::new("/tmp/local-plugin");
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        click(&mut rt, "plugin-install-toggle");
+        click(&mut rt, "plugin-install-preview");
+        assert_eq!(rt.state.plugins.install_plan_id, "local-plan");
+        assert_eq!(rt.state.plugins.install_status, "Plugin install preview requested");
+        assert!(rt.find("plugin-install-plan").is_some());
+        click(&mut rt, "plugin-install-apply");
+        assert_eq!(rt.state.plugins.install_status, "Plugin install requested");
     }
 
     #[test]
