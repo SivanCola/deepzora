@@ -819,7 +819,7 @@
 - `internal/plugin`：`startupFailure` 同样保存 `Policy` 并按实例脱敏 cause/stderr，`lazy.go`/`plugin.go` 全部创建点传入 `Spec.SecretPolicy`；新增 `TestStartupFailureUsesSpecSecretPolicy`。
 - `internal/session/query.go`：`Query.History` 改用 `provider.MaskMessagesWithPolicy(..., secrets.PolicyFromContext(ctx))`；新增 `TestQueryHistoryUsesInstanceSecretPolicy`（策略 A/B 只脱敏各自来源、legacy 上下文全部脱敏）。
 - 验证：`go test ./internal/extension/sidecar -count=1`（8.389s）、`go test ./internal/plugin -count=1`（19.366s）、`go test ./internal/cli -count=1`（83.490s）、`go test ./internal/botcredentials ./internal/secrets -count=1`、`go test ./internal/session ./internal/agent -count=1`（134.633s / 24.616s）全部通过；记录见 `evidence/startup-masking-policy.md`。
-- 仍存在：进程级 `secrets.Masker()`/`registered` 快照与 held 值继续为无上下文 legacy 包装（agent/session/provider/desktop 无上下文兼容包装与测试夹具）保留；`RuntimeForbidReadRoots` 无策略入口仍注册宿主秘密路径；桌面 `App` 策略按单机 home 环境构造并缓存，跨 home 同进程实例仍需后续实例化；Windows/Linux 运行与真实多进程验收未完成。
+- 仍存在：进程级 `secrets.Masker()`/`registered` 快照与 held 值继续为无上下文 legacy 包装（agent/session/provider/desktop 无上下文兼容包装与测试夹具）保留；`RuntimeForbidReadRoots` 无策略入口不再调用 `RegisterHostSecretPath`/`RegisterCredentialEnvKeys` 或读取进程全局宿主秘密路径，仅使用当前 home 的 `bot-channels` 本地路径（新增 legacy 不污染全局登记表与显式策略过滤回归）；桌面 `App` 策略按单机 home 环境构造并缓存，跨 home 同进程实例仍需后续实例化；Windows/Linux 运行与真实多进程验收未完成。
 
 ## 尚未完成（WP-04 验收前）
 

@@ -2211,10 +2211,10 @@ func appendUniquePaths(base []string, extra ...string) []string {
 
 // RuntimeForbidReadRoots returns the configured deny roots plus Deepzora's
 // global credential file when the host can enforce that read boundary without
-// changing the caller's own ACL. It always registers the corresponding
-// credential environment names for subprocess filtering. Runtime tool
-// assemblers outside Build must use this helper instead of reading the config
-// roots directly.
+// changing the caller's own ACL. This legacy entry never mutates or consults
+// the process-wide secret registry: without a policy it protects only this
+// home's bot-channels namespace. Runtime tool assemblers should use
+// RuntimeForbidReadRootsWithPolicy with the instance secret policy.
 //
 // Bot credential namespaces are private to built-in readers on every platform,
 // even when the optional broad sensitive-file denylist is off. macOS/Linux also
@@ -2255,11 +2255,6 @@ func runtimeForbidReadRootsForInstanceWithCredential(cfg *config.Config, root, g
 	if cfg == nil {
 		return nil
 	}
-	if policy == nil {
-		// Direct CLI tool assemblers also use this entry without Desktop startup.
-		secrets.RegisterHostSecretPath(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
-		secrets.RegisterCredentialEnvKeys(cfg.CredentialEnvNames())
-	}
 	base := cfg.ForbidReadRootsForRoot(root)
 	// WRITE_RESTRICTED constrains writes only. Keep filtering credential values
 	// on Windows without denying the caller SID, which would also lock out the
@@ -2271,7 +2266,9 @@ func runtimeForbidReadRootsForInstanceWithCredential(cfg *config.Config, root, g
 	if policy != nil {
 		hostPaths = append([]string(nil), policy.HostSecretPaths...)
 	} else {
-		hostPaths = secrets.HostSecretPaths()
+		// Legacy callers without a policy get only this home's own private
+		// namespace; never read or mutate the process-wide secret registry.
+		hostPaths = []string{filepath.Join(config.DeepzoraHomeDir(), "bot-channels")}
 	}
 	for _, path := range hostPaths {
 		if _, err := os.Stat(path); err == nil {

@@ -3110,7 +3110,7 @@ func TestAppendUniquePathsDeduplicatesSymlinkEquivalentRoots(t *testing.T) {
 	}
 }
 
-func TestRuntimeForbidReadRootsFiltersUnconfiguredStoredCredential(t *testing.T) {
+func TestLegacyRuntimeForbidReadRootsAvoidsGlobalSecretsRegistry(t *testing.T) {
 	home := isolateConfigHome(t)
 	t.Setenv("DEEPZORA_HOME", filepath.Join(home, "deepzora-home"))
 	const staleKey = "DEEPZORA_TEST_UNCONFIGURED_STORED_CREDENTIAL"
@@ -3124,9 +3124,17 @@ func TestRuntimeForbidReadRootsFiltersUnconfiguredStoredCredential(t *testing.T)
 	}
 
 	_ = runtimeForbidReadRootsForGOOS(config.Default(), ".", "windows")
-	joined := strings.Join(secrets.ProcessEnv(), "\n")
-	if strings.Contains(joined, staleKey+"=") || strings.Contains(joined, "opaque-stale-value") {
-		t.Fatalf("unconfigured stored credential survived in subprocess env")
+	legacyEnv := strings.Join(secrets.ProcessEnv(), "\n")
+	if !strings.Contains(legacyEnv, staleKey+"=") || !strings.Contains(legacyEnv, "opaque-stale-value") {
+		t.Fatal("legacy runtime forbid roots unexpectedly mutated the process-global secrets registry")
+	}
+
+	cfg := config.Default()
+	policy := secrets.NewPolicy(false, false, cfg.CredentialEnvNamesAt(credentialPath))
+	policy.CredentialPath = credentialPath
+	policyEnv := strings.Join(policy.ProcessEnv(), "\n")
+	if strings.Contains(policyEnv, staleKey+"=") || strings.Contains(policyEnv, "opaque-stale-value") {
+		t.Fatalf("explicit policy did not filter stored credential from subprocess env")
 	}
 }
 
