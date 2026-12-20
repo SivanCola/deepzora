@@ -224,6 +224,89 @@ fn save_file_dialog(
     Ok(json!({"path": paths.into_iter().next().unwrap_or_default()}))
 }
 
+fn message_dialog(
+    handle: &rune::AppHandle<UiState>,
+    params: &Value,
+) -> Result<Value, HostCallError> {
+    let mut labels: Vec<String> = params
+        .get("buttons")
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default();
+    if labels.is_empty() {
+        labels.push("OK".to_string());
+    }
+    let default_button = params
+        .get("defaultButton")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    let cancel_button = params
+        .get("cancelButton")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    let kind = match params.get("type").and_then(Value::as_str).unwrap_or_default() {
+        "warning" => rune::MessageKind::Warning,
+        "error" => rune::MessageKind::Error,
+        _ => rune::MessageKind::Info,
+    };
+    let title = params
+        .get("title")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    let message = params
+        .get("message")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    let cancel_label = labels
+        .iter()
+        .find(|label| !cancel_button.is_empty() && **label == cancel_button)
+        .cloned();
+    let buttons: Vec<rune::MessageButton> = labels
+        .iter()
+        .map(|label| {
+            if !default_button.is_empty() && *label == default_button {
+                rune::MessageButton::default_action(label.clone())
+            } else if !cancel_button.is_empty() && *label == cancel_button {
+                rune::MessageButton::cancel(label.clone())
+            } else {
+                rune::MessageButton::new(label.clone())
+            }
+        })
+        .collect();
+    let dialog = rune::MessageDialog::new(message)
+        .title(title)
+        .kind(kind)
+        .buttons(buttons);
+    let labels_for_answer = labels;
+    let (done, waited) = mpsc::channel();
+    handle.update(move |_, tx| {
+        let clicked = dialog.show();
+        let button = clicked
+            .and_then(|index| labels_for_answer.get(index).cloned())
+            .or(cancel_label.clone())
+            .unwrap_or_default();
+        let _ = done.send(button);
+        tx.instant();
+    });
+    handle.wake();
+    match waited.recv() {
+        Ok(button) => Ok(json!({"button": button})),
+        Err(_) => Err(HostCallError::internal(
+            "native message dialog closed before answering",
+        )),
+    }
+}
+
 fn open_external(handle: &rune::AppHandle<UiState>, url: String) -> Result<(), HostCallError> {
     let (done, waited) = mpsc::channel();
     handle.update(move |_, tx| {
@@ -243,6 +326,7 @@ fn open_external(handle: &rune::AppHandle<UiState>, url: String) -> Result<(), H
 
 fn rune_host_calls(
     handle: rune::AppHandle<UiState>,
+    native_message_dialog: bool,
 ) -> impl FnMut(&str, &Value) -> Result<Value, HostCallError> + Send + 'static {
     move |method, params| {
         // Keep the headless validator as the parameter/response contract and
@@ -315,6 +399,7 @@ fn rune_host_calls(
                 open_external(&handle, url)?;
                 Ok(baseline)
             }
+            "host/dialog.message" if native_message_dialog => message_dialog(&handle, params),
             "host/dialog.openDirectory" => open_directory_dialog(&handle, params),
             "host/dialog.openFile" => open_file_dialog(&handle, params),
             "host/dialog.saveFile" => save_file_dialog(&handle, params),
@@ -601,7 +686,10 @@ fn main() -> ExitCode {
     let spec = rune::AppSpec::new("Deepzora Workbench", (960.0, 760.0), UiState::default, counted_view);
     let app = rune::App::new(spec);
     let handle = app.handle();
-    host.set_host_calls(rune_host_calls(handle.clone()));
+    // The automated self-test triggers ConfirmAction to verify the reverse-call
+    // pipeline; a native modal alert cannot be clicked on a locked screen, so the
+    // interactive NSAlert/TaskDialog path is enabled for real runs only.
+    host.set_host_calls(rune_host_calls(handle.clone(), !self_test));
     let app = app.init(move || state);
     if self_test {
         let ready_handle = handle.clone();

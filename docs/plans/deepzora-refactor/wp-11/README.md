@@ -90,10 +90,10 @@
 ## 原生窗口 host/* 平台分发器与真实反向调用（2026-12-20）
 
 - `desktop-rust/host-client/src/native.rs` 新增 `NativeHost::set_host_calls` 注入缝，默认仍为无平台 `dispatch_host_call`；`host_calls.rs` 新增 `HostCallError::internal`（-32603）。
-- `desktop-rust/workbench-ui/examples/workbench_window.rs` 安装 Rune 支持的平台分发器：`host/window.show|hide|minimise|unminimise|maximise|unmaximise|toggleMaximise|center|isMaximised|isMinimised|setPosition|setTitle` 经 `AppHandle`/`Tx` 驱动真实窗口（`show/focus/hide/minimize/open/toggle_maximized/center_window/set_position/set_title`），`host/screen.list` 返回 `rune::displays()` 的屏幕几何，`host/shell.openExternal` 经 `Tx::open_url`，`host/app.quit|relaunch` 调真实退出/重启；所有方法先经无平台校验器检查参数与 URL 协议；`host/dialog.openDirectory|openFile|saveFile` 经 `Tx::open_folder/open_file/open_files/save_file` 打开 Rune 原生文件/目录对话框并映射 Go host 的 `path`/`paths` 响应（标题、默认目录/文件名与过滤器），`host/dialog.message`、托盘与 DevTools 仍走安全默认（取消/不可用）。
+- `desktop-rust/workbench-ui/examples/workbench_window.rs` 安装 Rune 支持的平台分发器：`host/window.show|hide|minimise|unminimise|maximise|unmaximise|toggleMaximise|center|isMaximised|isMinimised|setPosition|setTitle` 经 `AppHandle`/`Tx` 驱动真实窗口（`show/focus/hide/minimize/open/toggle_maximized/center_window/set_position/set_title`），`host/screen.list` 返回 `rune::displays()` 的屏幕几何，`host/shell.openExternal` 经 `Tx::open_url`，`host/app.quit|relaunch` 调真实退出/重启；所有方法先经无平台校验器检查参数与 URL 协议；`host/dialog.openDirectory|openFile|saveFile` 经 `Tx::open_folder/open_file/open_files/save_file` 打开 Rune 原生文件/目录对话框并映射 Go host 的 `path`/`paths` 响应（标题、默认目录/文件名与过滤器），`host/dialog.message` 在真实运行路径经 Rune `MessageDialog`（macOS NSAlert / Windows TaskDialog / Linux zenity/kdialog）在窗口线程阻塞展示并映射点击按钮标签（默认/取消按钮角色与 title/message/type）；`--self-test` 为避免锁屏模态框阻塞反向调用断言，保留非交互默认应答。托盘与 DevTools 仍走安全默认（不可用/空操作）。
 - 自测扩展：通过真实 Go host 调用桌面命令 `ConfirmAction`，触发 `host/dialog.message` 反向请求，由注入分发器应答并返回 `false`；`verify-wp11-workbench-window.py` 新增断言要求反向调用包含 `host/dialog.message` 且 `ok=true`、`confirmAction=false`。
 - 验证：`verify-wp11-workbench-window.py` 通过（窗口自测 8/8 并含新增反向调用检查）；`cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --workspace --offline` 全部通过（含 workbench-ui 11 项）。
-- 限定：主机桌面被 `loginwindow` 锁屏覆盖，窗口 show/hide/maximise 与原生文件对话框等真实平台效果仍无法在解锁桌面观察；外部链接打开未在测试中执行以免拉起浏览器；`host/dialog.message` 原生消息框与托盘的实现仍待。
+- 限定：主机桌面被 `loginwindow` 锁屏覆盖，窗口 show/hide/maximise、原生文件对话框与原生消息框等真实平台效果仍无法在解锁桌面点击观察（`--self-test` 对 `host/dialog.message` 使用非交互默认应答以免模态阻塞）；外部链接打开未在测试中执行以免拉起浏览器；托盘与 DevTools 原生实现仍待。
 
 ## 未完成（WP-11 验收前必须补齐）
 
