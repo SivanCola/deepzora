@@ -7,7 +7,10 @@
     "cancel_action_visible": true,
     "item_click_cycles_bucket": true,
     "apply_reply_rendered": true,
-    "cancel_reply_rendered": true,
+    "extension_card_added_to_inbox": true,
+    "extension_notification_added_to_inbox": true,
+    "extension_status_rendered": true,
+    "extension_surfaces_visible_in_inbox": true,
     "apply_command_shape": true,
     "apply_items_carry_cycled_assignment": true,
     "cancel_command_shape": true,
@@ -15,8 +18,8 @@
     "no_page_errors": true,
     "no_failed_requests": true
   },
-  "checkCount": 12,
-  "passedCount": 12,
+  "checkCount": 15,
+  "passedCount": 15,
   "errors": [],
   "failedRequests": [],
   "actions": [
@@ -30,7 +33,7 @@
           "surfaceId": "p1"
         }
       ],
-      "at": 1797771199.696589
+      "at": 1797772861.563935
     },
     {
       "method": "InvokeExtensionAction",
@@ -42,7 +45,7 @@
           "surfaceId": "p1"
         }
       ],
-      "at": 1797771199.9597068
+      "at": 1797772861.815802
     }
   ],
   "unknownMethods": []

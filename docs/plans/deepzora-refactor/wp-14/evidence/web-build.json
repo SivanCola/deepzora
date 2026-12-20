@@ -1,14 +1,14 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "worktree (shared extension panel bucket cycling and actions)",
+  "commit": "worktree (shared extension notification/card/status surfaces)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19261331,
-      "sha256": "58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f",
-      "gzipBytes": 7349778
+      "bytes": 19262588,
+      "sha256": "57d8a99bb436469b5eda920c0ccfc518a5f91efcf1381398f972767c55071bfd",
+      "gzipBytes": 7350003
     },
     "app.js": {
       "bytes": 136842,
@@ -16,11 +16,11 @@
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "7b57736d594a1e889a1f65d37e579a67f4431cfb9df57079d8184d8201942664"
+      "sha256": "a264ce5004e1576ce1da456dcd7c5d5c86360687283591bcd6c529068e0c82f0"
     },
     "assets.json": {
       "bytes": 5759,
-      "sha256": "83dc850a2f601353f9608a795ea232f5fd57d8073bb8fa9882f5e37bde37edd9",
+      "sha256": "f68be6dc5c32828d9afbc801dd27dbdaeb7c2c6f891ac235a496efb687354966",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -44,7 +44,7 @@
       "passed": true,
       "checks": 46,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json",
-      "wasmSha256": "58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f"
+      "wasmSha256": "57d8a99bb436469b5eda920c0ccfc518a5f91efcf1381398f972767c55071bfd"
     },
     "chrome": {
       "version": "159.0.8154.108",
@@ -52,7 +52,7 @@
       "passed": true,
       "checks": 46,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json",
-      "wasmSha256": "58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f"
+      "wasmSha256": "57d8a99bb436469b5eda920c0ccfc518a5f91efcf1381398f972767c55071bfd"
     },
     "msedge": {
       "version": "159.0.4402.55",
@@ -60,14 +60,14 @@
       "passed": true,
       "checks": 46,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json",
-      "wasmSha256": "58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f"
+      "wasmSha256": "57d8a99bb436469b5eda920c0ccfc518a5f91efcf1381398f972767c55071bfd"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
       "checks": 46,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json",
-      "wasmSha256": "58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f"
+      "wasmSha256": "57d8a99bb436469b5eda920c0ccfc518a5f91efcf1381398f972767c55071bfd"
     }
   },
   "notes": [
@@ -98,10 +98,10 @@
     "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 46 checks including session selection history reload and runtime tab rebind, takeover, wrong token, wrong handshake, plugin toggle, updater check, shutdown and restart.",
     "The shared workbench session row now includes a New session button that sends NewSessionForTab(activeTabId) to the real service, waits for GetRuntimeStateSnapshot to return the rotated session bound to the same tab, resets transcript state, requests GetWorkspaceSnapshot to refresh the workspace session count (2 session(s)) and reloads the empty history page before accepting a new prompt; the desktop rebuild path preserves OnSessionRotation and syncTabSessionIdentity binds the rotated runtime epoch so the first submission in the new session is admitted.",
     "Firefox headless launch is blocked by the host macOS sandbox (plugin-container sandbox_extension and SWGL errors), real Safari UI automation was not enabled, and OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed.",
-    "Shared Rune WASM panel actions: extension_surface panels render bucket buttons; clicking an item cycles declared buckets; action buttons send InvokeExtensionAction with surfaceId/items args through webInvokeExtensionAction and render the host reply; scripts/verify-wp14-workbench-panel.py passes 12/12 checks in headless Chromium.",
-    "All four browser engines (Chromium, Google Chrome 159, Microsoft Edge 159, Playwright WebKit 26.4) were re-run against the refreshed shared WASM sha256 58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f; each recorded 46/46 checks with binarySha256 bff48d23cd9d6f1ff2d9e260ab0cefb9a0de51aef5e5fe6d07117ce56b7714d3."
+    "Shared Rune WASM extension surfaces: panel item cycling/actions plus extension notification, card and status events project into Inbox notifications and the status line; scripts/verify-wp14-workbench-panel.py passes 15/15 checks in headless Chromium.",
+    "All four browser engines (Chromium, Google Chrome 159, Microsoft Edge 159, Playwright WebKit 26.4) were re-run against the refreshed shared WASM sha256 57d8a99bb436469b5eda920c0ccfc518a5f91efcf1381398f972767c55071bfd; each recorded 46/46 checks with binarySha256 bff48d23cd9d6f1ff2d9e260ab0cefb9a0de51aef5e5fe6d07117ce56b7714d3."
   ],
   "panelActionCommand": "python3 scripts/verify-wp14-workbench-panel.py --evidence docs/plans/deepzora-refactor/wp-14/evidence/panel-action",
   "panelActionPassed": true,
-  "panelActionChecks": 12
+  "panelActionChecks": 15
 }

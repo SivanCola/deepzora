@@ -759,6 +759,77 @@ fn apply_agent_event(state: &mut UiState, payload: &Value) {
                     );
                 }
             }
+            "extension_surface" => {
+                if let Some(extension) = event.extension.as_ref() {
+                    if let Some(notification) = extension.notification.as_ref() {
+                        let title = if notification.title.trim().is_empty() {
+                            format!("{} notification", extension.plugin_id)
+                        } else {
+                            notification.title.clone()
+                        };
+                        let body = notification
+                            .body
+                            .clone()
+                            .map(|body| body.trim().to_string())
+                            .filter(|body| !body.is_empty())
+                            .unwrap_or_else(|| {
+                                format!("{} · {}", extension.plugin_id, extension.surface_id)
+                            });
+                        push_notification(
+                            state,
+                            format!(
+                                "extension-{}-{}",
+                                extension.plugin_id, extension.surface_id
+                            ),
+                            &title,
+                            body,
+                        );
+                    }
+                    if let Some(card) = extension.card.as_ref() {
+                        let title = card
+                            .title
+                            .as_deref()
+                            .map(str::trim)
+                            .filter(|title| !title.is_empty())
+                            .map(str::to_string)
+                            .unwrap_or_else(|| format!("{} card", extension.plugin_id));
+                        if let Some(text) = card
+                            .markdown
+                            .as_deref()
+                            .or(card.text.as_deref())
+                            .map(str::trim)
+                            .filter(|text| !text.is_empty())
+                        {
+                            push_notification(
+                                state,
+                                format!(
+                                    "extension-card-{}-{}",
+                                    extension.plugin_id, extension.surface_id
+                                ),
+                                &title,
+                                text.to_string(),
+                            );
+                        }
+                    }
+                }
+            }
+            "extension_status" => {
+                if let Some(status) = event
+                    .extension
+                    .as_ref()
+                    .and_then(|extension| extension.status.as_ref())
+                {
+                    let detail = status
+                        .detail
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|detail| !detail.is_empty());
+                    state.status = match detail {
+                        Some(detail) => format!("{} · {}", status.label, detail),
+                        None => status.label.clone(),
+                    };
+                }
+            }
             _ => {}
         }
     }

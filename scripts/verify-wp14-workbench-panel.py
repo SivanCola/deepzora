@@ -257,6 +257,78 @@ class Handler(BaseHTTPRequestHandler):
                     else "Summary written: organize-summary.md"
                 )
                 self.send_ws({"id": req_id, "value": message})
+                if name.endswith(":apply"):
+                    self.send_ws(
+                        {
+                            "event": "agent:event",
+                            "args": [
+                                {
+                                    "kind": "extension_surface",
+                                    "sessionId": "s1",
+                                    "seq": 8,
+                                    "extension": {
+                                        "pluginId": "docs-organizer",
+                                        "surfaceId": "organizer-card",
+                                        "sessionId": "s1",
+                                        "generation": 2,
+                                        "kind": "card",
+                                        "card": {
+                                            "title": "Organizer summary",
+                                            "markdown": "Summary ready for review",
+                                        },
+                                    },
+                                }
+                            ],
+                        }
+                    )
+                elif name.endswith(":cancel"):
+                    self.send_ws(
+                        {
+                            "event": "agent:event",
+                            "args": [
+                                {
+                                    "kind": "extension_surface",
+                                    "sessionId": "s1",
+                                    "seq": 9,
+                                    "extension": {
+                                        "pluginId": "docs-organizer",
+                                        "surfaceId": "organizer-result",
+                                        "sessionId": "s1",
+                                        "generation": 2,
+                                        "kind": "notification",
+                                        "notification": {
+                                            "title": "Organisation canceled",
+                                            "body": "No files were written.",
+                                            "severity": "info",
+                                        },
+                                    },
+                                }
+                            ],
+                        }
+                    )
+                    self.send_ws(
+                        {
+                            "event": "agent:event",
+                            "args": [
+                                {
+                                    "kind": "extension_status",
+                                    "sessionId": "s1",
+                                    "seq": 10,
+                                    "extension": {
+                                        "pluginId": "docs-organizer",
+                                        "surfaceId": "organizer-status",
+                                        "sessionId": "s1",
+                                        "generation": 2,
+                                        "kind": "status",
+                                        "status": {
+                                            "label": "Organizer canceled",
+                                            "detail": "No files were written.",
+                                        },
+                                    },
+                                }
+                            ],
+                        }
+                    )
             else:
                 with self.server.lock:
                     self.server.unknown_methods.append(str(method))
@@ -335,14 +407,26 @@ def main() -> int:
                 timeout=10000,
             )
             checks["apply_reply_rendered"] = True
+            page.wait_for_function(
+                "() => document.body.innerText.includes('Inbox (1)')",
+                timeout=10000,
+            )
+            checks["extension_card_added_to_inbox"] = True
             page.screenshot(path=str(evidence / "panel-applied.png"))
 
             click_button(page, r"^Cancel$")
             page.wait_for_function(
-                "() => document.body.innerText.includes('Cancelled; no files written.')",
+                "() => document.body.innerText.includes('Inbox (2)') && document.body.innerText.includes('Organizer canceled · No files were written.')",
                 timeout=10000,
             )
-            checks["cancel_reply_rendered"] = True
+            checks["extension_notification_added_to_inbox"] = True
+            checks["extension_status_rendered"] = True
+            click_button(page, r"^Inbox \(2\)$")
+            page.wait_for_function(
+                "() => document.body.innerText.includes('Organisation canceled') && document.body.innerText.includes('Organizer summary')",
+                timeout=10000,
+            )
+            checks["extension_surfaces_visible_in_inbox"] = True
 
             with server.lock:
                 actions = list(server.actions)
