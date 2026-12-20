@@ -853,6 +853,11 @@
 - `Config` 保存加载/注入时的宿主 home 快照；`hostWritableDirs` 不再回退 `sandbox.HostWritableDirs()` 读取进程环境：`Default()`/SDK 快照未注入时不含宿主 home 缓存，`SetExpansionLookup` 与实例 `.env` 注入仅使用实例 home，加载后修改进程 HOME 不影响已加载配置。
 - 新增 `internal/config/host_writable_roots_test.go`（默认配置不读进程 home、加载快照不随环境改变、`LoadForRootReadOnlyAt` 仅用实例 `.env` home）；`go test ./internal/config -count=1`（14.262s）与 boot 实例可写根测试通过。记录见 [evidence/host-home-writable-roots.md](evidence/host-home-writable-roots.md)。
 
+## 桌面终端 PTY 双实例并发隔离（2026-12-20）
+
+- 新增 `desktop/terminal_process_unix_test.go` `TestConcurrentTerminalProcessesIsolateEnvAndExitCleanly`：两个真实 `sh` PTY 进程并发启动，注入不同 HOME/实例标记，验证 PID 不同、环境输出不含宿主哨兵与兄弟实例标记、各自后台 `sleep` 子进程独立；并发 `Close()` 后 10 秒内 shell 与进程组子进程均退出（ESRCH）且 `Wait()` 正常结束。
+- 验证：`go test ./desktop -run 'TestConcurrentTerminalProcessesIsolateEnvAndExitCleanly|TestUnixTerminalProcessPTYSmoke' -count=1 -v -timeout=120s` 通过（0.992s）。记录见 [evidence/helper-process-concurrency.md](evidence/helper-process-concurrency.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

@@ -36,3 +36,9 @@ WP-04 剩余项要求对扩展 sidecar 之外的宿主辅助进程进行跨实�
 - 新增 `internal/browser/cdp/concurrent_live_test.go` 的 `TestConcurrentExecutorsIsolateBrowsersAndExit`（`//go:build !windows`，未设置 `DEEPZORA_LIVE_CHROME=1` 或无 Chrome 二进制时跳过）：两个 `cdp.Executor` 并发调用 `New(Options{Headless:true, ArtifactDir:...})` 启动真实 headless Chrome，各自注入独立 artifact 目录并自动创建临时 profile 目录。
 - 断言：两个浏览器 PID 不同且启动后存活、临时 profile 目录不同且存在；浏览器 A 访问 `/set` 写入同源 `localStorage` 标记并读到 `marker:A`，浏览器 B 访问同源 `/get` 只读到空标记、不泄露 A 的数据，A 再次访问 `/get` 仍保留自身标记；`Tabs()` 各自为 2 与 1 个标签页，互不可见；并发调用 `Shutdown()` 在 15 秒内返回，两个浏览器进程均在 5 秒内退出（`syscall.Kill(pid,0)`/ESRCH 检查），两个 owned profile 目录均被删除。
 - 验证命令：`DEEPZORA_LIVE_CHROME=1 go test ./internal/browser/cdp -run '^TestConcurrentExecutorsIsolateBrowsersAndExit$' -v -count=1 -timeout=2m` 通过（1.46s）；`DEEPZORA_LIVE_CHROME=1 go test ./internal/browser/cdp -count=1 -timeout=3m` 全包通过（2.436s）；`GOOS=windows GOARCH=amd64 go test -c ./internal/browser/cdp` 交叉编译通过。Windows/Linux 实际运行未验证。
+
+## 桌面终端 PTY 双实例并发隔离（补充）
+
+- 新增 `desktop/terminal_process_unix_test.go` 的 `TestConcurrentTerminalProcessesIsolateEnvAndExitCleanly`（`!windows` 构建标签）：两个真实 `sh` PTY 进程并发通过 `startTerminalProcess` 启动，各自注入独立 `HOME` 与 `DEEPZORA_TEST_INSTANCE=A|B`，宿主环境设置 `DEEPZORA_TEST_INSTANCE=HOST_SENTINEL_SHOULD_NOT_LEAK`。
+- 断言：两个 shell PID 不同且等于 `cmd.Process.Pid`，环境输出分别只包含本实例 HOME/标记、不包含宿主哨兵与兄弟实例标记；每个 shell 启动的 `sleep 60 &` 子进程 PID 独立；并发 `Close()` 后 10 秒内两个 shell 及其进程组子进程均被回收（`syscall.Kill(pid, 0)` ESRCH 轮询），无残留进程；随后 `Wait()` 正常结束。
+- 验证命令：`go test ./desktop -run 'TestConcurrentTerminalProcessesIsolateEnvAndExitCleanly|TestUnixTerminalProcessPTYSmoke' -count=1 -v -timeout=120s` 通过（0.992s）。Windows 由 `terminal_process_windows` 单独实现，未在本平台实测。
