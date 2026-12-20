@@ -3,7 +3,7 @@
 //! keeps input drafts, selection and re-playable presentation state.
 use deepzora_host_contract::{
     EventwireApproval, EventwireAsk, EventwireEvent, EventwireExtensionCard,
-    EventwireExtensionPanel, EventwireExtensionSurface,
+    EventwireExtensionPanel, EventwireExtensionSurface, EventwireMCPInteraction,
 };
 use std::collections::BTreeMap;
 
@@ -157,6 +157,481 @@ impl AskView {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct McpOptionView {
+    pub value: String,
+    pub label: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum McpFieldKind {
+    Text,
+    Number,
+    Integer,
+    Boolean,
+    Enum(Vec<McpOptionView>),
+    MultiEnum(Vec<McpOptionView>),
+    Unsupported,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct McpFieldView {
+    pub key: String,
+    pub label: String,
+    pub description: Option<String>,
+    pub required: bool,
+    pub kind: McpFieldKind,
+    pub text: String,
+    pub checked: bool,
+    pub selected: Vec<String>,
+    pub format: Option<String>,
+    pub min_length: Option<usize>,
+    pub max_length: Option<usize>,
+    pub minimum: Option<f64>,
+    pub maximum: Option<f64>,
+    pub min_items: Option<usize>,
+    pub max_items: Option<usize>,
+}
+
+impl McpFieldView {
+    pub fn issue(&self) -> Option<String> {
+        match &self.kind {
+            McpFieldKind::Unsupported => return Some("unsupported field".to_string()),
+            McpFieldKind::Boolean => return None,
+            _ => {}
+        }
+        let empty = match &self.kind {
+            McpFieldKind::Text | McpFieldKind::Enum(_) => self.text.is_empty(),
+            McpFieldKind::Number | McpFieldKind::Integer => self.text.trim().is_empty(),
+            McpFieldKind::MultiEnum(_) => self.selected.is_empty(),
+            McpFieldKind::Boolean | McpFieldKind::Unsupported => false,
+        };
+        if empty {
+            return self.required.then(|| "required".to_string());
+        }
+        match &self.kind {
+            McpFieldKind::Text => {
+                let len = self.text.chars().count();
+                if let Some(min) = self.min_length {
+                    if len < min {
+                        return Some(format!("must be at least {min} characters"));
+                    }
+                }
+                if let Some(max) = self.max_length {
+                    if len > max {
+                        return Some(format!("must be at most {max} characters"));
+                    }
+                }
+                if let Some(format) = &self.format {
+                    if !matches_mcp_format(format, &self.text) {
+                        return Some("invalid format".to_string());
+                    }
+                }
+                None
+            }
+            McpFieldKind::Number | McpFieldKind::Integer => {
+                let Ok(value) = self.text.trim().parse::<f64>() else {
+                    return Some("invalid number".to_string());
+                };
+                if !value.is_finite() {
+                    return Some("invalid number".to_string());
+                }
+                if matches!(&self.kind, McpFieldKind::Integer) && value.fract() != 0.0 {
+                    return Some("must be an integer".to_string());
+                }
+                if let Some(min) = self.minimum {
+                    if value < min {
+                        return Some(format!("must be at least {min}"));
+                    }
+                }
+                if let Some(max) = self.maximum {
+                    if value > max {
+                        return Some(format!("must be at most {max}"));
+                    }
+                }
+                None
+            }
+            McpFieldKind::Enum(options) => {
+                if options.iter().any(|option| option.value == self.text) {
+                    None
+                } else {
+                    Some("choose a listed option".to_string())
+                }
+            }
+            McpFieldKind::MultiEnum(options) => {
+                if let Some(min) = self.min_items {
+                    if self.selected.len() < min {
+                        return Some(format!("select at least {min} options"));
+                    }
+                }
+                if let Some(max) = self.max_items {
+                    if self.selected.len() > max {
+                        return Some(format!("select at most {max} options"));
+                    }
+                }
+                if self
+                    .selected
+                    .iter()
+                    .any(|value| !options.iter().any(|option| &option.value == value))
+                {
+                    return Some("invalid selection".to_string());
+                }
+                None
+            }
+            McpFieldKind::Boolean | McpFieldKind::Unsupported => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct McpInteractionView {
+    pub id: String,
+    pub prompt_id: String,
+    pub turn_id: String,
+    pub runtime_epoch: String,
+    pub kind: String,
+    pub server: String,
+    pub mode: String,
+    pub message: String,
+    pub url: Option<String>,
+    pub fields: Vec<McpFieldView>,
+    pub unsupported: bool,
+}
+
+impl McpInteractionView {
+    fn from_wire(interaction: &EventwireMCPInteraction, event: &EventwireEvent) -> Self {
+        let (fields, unsupported) = parse_mcp_fields(interaction.requested_schema.as_ref());
+        let mode = if interaction.mode.trim() == "url" {
+            "url"
+        } else {
+            "form"
+        }
+        .to_string();
+        Self {
+            id: interaction.id.clone(),
+            prompt_id: event
+                .prompt_id
+                .clone()
+                .map(|id| id.trim().to_string())
+                .filter(|id| !id.is_empty())
+                .unwrap_or_else(|| interaction.id.clone()),
+            turn_id: event
+                .turn_id
+                .clone()
+                .or_else(|| interaction.turn_id.clone())
+                .unwrap_or_default(),
+            runtime_epoch: event.runtime_epoch.clone().unwrap_or_default(),
+            kind: event
+                .prompt_kind
+                .clone()
+                .map(|kind| kind.trim().to_string())
+                .filter(|kind| !kind.is_empty())
+                .unwrap_or_else(|| "mcp".to_string()),
+            server: interaction.server.clone(),
+            mode,
+            message: interaction.message.clone(),
+            url: interaction.url.clone(),
+            fields,
+            unsupported,
+        }
+    }
+
+    pub fn validation_error(&self) -> Option<String> {
+        if self.unsupported {
+            return Some("MCP form schema is unsupported".to_string());
+        }
+        self.fields
+            .iter()
+            .find_map(|field| field.issue().map(|issue| format!("{}: {issue}", field.label)))
+    }
+
+    pub fn answer_content(&self) -> Result<serde_json::Value, String> {
+        if self.unsupported {
+            return Err("MCP form schema is unsupported".to_string());
+        }
+        let mut map = serde_json::Map::new();
+        for field in &self.fields {
+            if let Some(issue) = field.issue() {
+                return Err(format!("{}: {issue}", field.label));
+            }
+            match &field.kind {
+                McpFieldKind::Text | McpFieldKind::Enum(_) => {
+                    if !field.text.is_empty() {
+                        map.insert(
+                            field.key.clone(),
+                            serde_json::Value::String(field.text.clone()),
+                        );
+                    }
+                }
+                McpFieldKind::Number => {
+                    if !field.text.trim().is_empty() {
+                        let value: f64 = field
+                            .text
+                            .trim()
+                            .parse()
+                            .map_err(|_| format!("{}: invalid number", field.label))?;
+                        let number = serde_json::Number::from_f64(value)
+                            .ok_or_else(|| format!("{}: invalid number", field.label))?;
+                        map.insert(field.key.clone(), serde_json::Value::Number(number));
+                    }
+                }
+                McpFieldKind::Integer => {
+                    if !field.text.trim().is_empty() {
+                        let value: f64 = field
+                            .text
+                            .trim()
+                            .parse()
+                            .map_err(|_| format!("{}: invalid integer", field.label))?;
+                        if value.fract() != 0.0
+                            || value < i64::MIN as f64
+                            || value > i64::MAX as f64
+                        {
+                            return Err(format!("{}: invalid integer", field.label));
+                        }
+                        map.insert(
+                            field.key.clone(),
+                            serde_json::Value::Number(serde_json::Number::from(value as i64)),
+                        );
+                    }
+                }
+                McpFieldKind::Boolean => {
+                    map.insert(field.key.clone(), serde_json::Value::Bool(field.checked));
+                }
+                McpFieldKind::MultiEnum(_) => {
+                    if !field.selected.is_empty() {
+                        map.insert(
+                            field.key.clone(),
+                            serde_json::Value::Array(
+                                field
+                                    .selected
+                                    .iter()
+                                    .cloned()
+                                    .map(serde_json::Value::String)
+                                    .collect(),
+                            ),
+                        );
+                    }
+                }
+                McpFieldKind::Unsupported => {
+                    return Err(format!("{}: unsupported field", field.label));
+                }
+            }
+        }
+        Ok(serde_json::Value::Object(map))
+    }
+}
+
+fn mcp_titled_options(
+    raw: &serde_json::Map<String, serde_json::Value>,
+    keyword: &str,
+) -> Option<Vec<McpOptionView>> {
+    let choices = raw.get(keyword)?.as_array()?;
+    if choices.is_empty() {
+        return None;
+    }
+    let mut options = Vec::with_capacity(choices.len());
+    for choice in choices {
+        let value = choice.get("const")?.as_str()?;
+        let label = choice
+            .get("title")
+            .and_then(serde_json::Value::as_str)
+            .filter(|title| !title.is_empty())
+            .unwrap_or(value);
+        options.push(McpOptionView {
+            value: value.to_string(),
+            label: label.to_string(),
+        });
+    }
+    Some(options)
+}
+
+fn mcp_optional_usize(value: Option<&serde_json::Value>) -> Option<usize> {
+    value
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|value| usize::try_from(value).ok())
+}
+
+fn mcp_optional_number(value: Option<&serde_json::Value>) -> Option<f64> {
+    value
+        .and_then(serde_json::Value::as_f64)
+        .filter(|number| number.is_finite())
+}
+
+// Bounded flat JSON-Schema subset matching the React MCPInteractionCard: oneOf
+// const/title selects, primitive fields, and array items.anyOf multi-selects.
+// Unknown shapes and patterns (which this shell cannot validate) fail closed.
+fn parse_mcp_fields(schema: Option<&serde_json::Value>) -> (Vec<McpFieldView>, bool) {
+    let Some(schema) = schema else {
+        return (Vec::new(), false);
+    };
+    if schema.is_null() {
+        return (Vec::new(), false);
+    }
+    let Some(root) = schema.as_object() else {
+        return (Vec::new(), true);
+    };
+    let Some(properties) = root.get("properties").and_then(serde_json::Value::as_object) else {
+        return (Vec::new(), true);
+    };
+    let required: Vec<&str> = root
+        .get("required")
+        .and_then(serde_json::Value::as_array)
+        .map(|items| items.iter().filter_map(serde_json::Value::as_str).collect())
+        .unwrap_or_default();
+    let mut unsupported = false;
+    let mut fields = Vec::with_capacity(properties.len());
+    for (key, raw) in properties {
+        let Some(prop) = raw.as_object() else {
+            unsupported = true;
+            continue;
+        };
+        let label = prop
+            .get("title")
+            .and_then(serde_json::Value::as_str)
+            .filter(|title| !title.is_empty())
+            .unwrap_or(key);
+        let description = prop
+            .get("description")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_string);
+        let pattern = prop
+            .get("pattern")
+            .and_then(serde_json::Value::as_str)
+            .filter(|pattern| !pattern.is_empty());
+        let single_options = mcp_titled_options(prop, "oneOf");
+        let item_schema = prop.get("items").and_then(serde_json::Value::as_object);
+        let multi_options = item_schema.and_then(|items| mcp_titled_options(items, "anyOf"));
+        let has_enum = prop.contains_key("enum")
+            || prop.contains_key("enumNames")
+            || item_schema.is_some_and(|items| {
+                items.contains_key("enum") || items.contains_key("enumNames")
+            });
+        let type_name = prop
+            .get("type")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("");
+        let mut kind = if has_enum {
+            unsupported = true;
+            McpFieldKind::Unsupported
+        } else if type_name == "array" && multi_options.is_some() {
+            McpFieldKind::MultiEnum(multi_options.unwrap_or_default())
+        } else if let Some(options) = single_options {
+            McpFieldKind::Enum(options)
+        } else {
+            match type_name {
+                "string" => McpFieldKind::Text,
+                "number" => McpFieldKind::Number,
+                "integer" => McpFieldKind::Integer,
+                "boolean" => McpFieldKind::Boolean,
+                _ => {
+                    unsupported = true;
+                    McpFieldKind::Unsupported
+                }
+            }
+        };
+        let format = match &kind {
+            McpFieldKind::Text => prop
+                .get("format")
+                .and_then(serde_json::Value::as_str)
+                .filter(|format| {
+                    matches!(*format, "email" | "uri" | "date" | "date-time")
+                })
+                .map(str::to_string),
+            _ => None,
+        };
+        if pattern.is_some() {
+            unsupported = true;
+            kind = McpFieldKind::Unsupported;
+        }
+        let mut text = String::new();
+        let mut checked = false;
+        let mut selected = Vec::new();
+        match (&kind, prop.get("default")) {
+            (McpFieldKind::Boolean, Some(serde_json::Value::Bool(value))) => {
+                checked = *value;
+            }
+            (McpFieldKind::Number | McpFieldKind::Integer, Some(value))
+                if value.is_number() =>
+            {
+                text = value.to_string();
+            }
+            (McpFieldKind::Text | McpFieldKind::Enum(_), Some(serde_json::Value::String(value))) => {
+                text = value.clone();
+            }
+            (McpFieldKind::MultiEnum(_), Some(serde_json::Value::Array(values)))
+                if values.iter().all(serde_json::Value::is_string) =>
+            {
+                selected = values
+                    .iter()
+                    .filter_map(serde_json::Value::as_str)
+                    .map(str::to_string)
+                    .collect();
+            }
+            _ => {}
+        }
+        fields.push(McpFieldView {
+            key: key.clone(),
+            label: label.to_string(),
+            description,
+            required: required.iter().any(|entry| *entry == key.as_str()),
+            kind,
+            text,
+            checked,
+            selected,
+            format,
+            min_length: mcp_optional_usize(prop.get("minLength")),
+            max_length: mcp_optional_usize(prop.get("maxLength")),
+            minimum: mcp_optional_number(prop.get("minimum")),
+            maximum: mcp_optional_number(prop.get("maximum")),
+            min_items: mcp_optional_usize(prop.get("minItems")),
+            max_items: mcp_optional_usize(prop.get("maxItems")),
+        });
+    }
+    (fields, unsupported)
+}
+
+fn matches_mcp_format(format: &str, value: &str) -> bool {
+    match format {
+        "email" => {
+            let mut parts = value.split('@');
+            let local = parts.next().unwrap_or("");
+            let domain = parts.next().unwrap_or("");
+            parts.next().is_none()
+                && !local.is_empty()
+                && !domain.is_empty()
+                && !value.chars().any(char::is_whitespace)
+                && domain.contains('.')
+        }
+        "uri" => {
+            let Some((scheme, rest)) = value.split_once(':') else {
+                return false;
+            };
+            !scheme.is_empty()
+                && scheme
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
+                && !rest.is_empty()
+        }
+        "date" => {
+            let bytes = value.as_bytes();
+            bytes.len() == 10
+                && bytes[4] == b'-'
+                && bytes[7] == b'-'
+                && bytes
+                    .iter()
+                    .enumerate()
+                    .all(|(index, byte)| index == 4 || index == 7 || byte.is_ascii_digit())
+        }
+        "date-time" => {
+            value.len() >= 16
+                && value.contains('T')
+                && value.is_char_boundary(10)
+                && matches_mcp_format("date", &value[..10])
+        }
+        _ => true,
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Decision {
     AllowOnce,
@@ -188,6 +663,7 @@ pub struct SessionState {
     pub messages: Vec<Message>,
     pub pending_approval: Option<ApprovalView>,
     pub pending_ask: Option<AskView>,
+    pub pending_mcp: Option<McpInteractionView>,
     pub panels: BTreeMap<String, ExtensionPanelState>,
     pub extension_cards: BTreeMap<String, ExtensionCardState>,
     pub running: bool,
@@ -507,6 +983,12 @@ impl WorkbenchState {
                     state.running = true;
                 }
             }
+            "mcp_interaction" => {
+                if let Some(interaction) = &event.mcp_interaction {
+                    state.pending_mcp = Some(McpInteractionView::from_wire(interaction, event));
+                    state.running = true;
+                }
+            }
             "prompt_answered" => {
                 if let Some(id) = &event.prompt_id {
                     if state.pending_approval.as_ref().is_some_and(|a| &a.id == id) {
@@ -518,6 +1000,13 @@ impl WorkbenchState {
                         .is_some_and(|a| &a.id == id || &a.prompt_id == id)
                     {
                         state.pending_ask = None;
+                    }
+                    if state
+                        .pending_mcp
+                        .as_ref()
+                        .is_some_and(|m| &m.id == id || &m.prompt_id == id)
+                    {
+                        state.pending_mcp = None;
                     }
                 }
             }
@@ -541,6 +1030,7 @@ impl WorkbenchState {
             "turn_done" => {
                 state.running = false;
                 state.pending_ask = None;
+                state.pending_mcp = None;
                 for message in state.messages.iter_mut().rev() {
                     if message.role == MessageRole::Assistant && message.streaming {
                         message.streaming = false;

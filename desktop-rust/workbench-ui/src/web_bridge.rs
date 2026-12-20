@@ -414,6 +414,32 @@ export function webResolveAsk(promptId, turnId, runtimeEpoch, kind, questionsJso
   } catch { return false; }
 }
 
+export function webResolveMcp(promptId, turnId, runtimeEpoch, kind, action, contentJson) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return false;
+  let content = null;
+  try {
+    content = contentJson === null || contentJson === undefined || contentJson === ""
+      ? null
+      : JSON.parse(String(contentJson));
+  } catch { return false; }
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "ResolvePromptForTab",
+      args: [
+        activeTabId,
+        String(promptId),
+        String(turnId),
+        String(runtimeEpoch),
+        String(kind),
+        { action: String(action), content },
+      ],
+    }));
+    return true;
+  } catch { return false; }
+}
+
 export function webSelectSession(sessionId) {
   if (!socket || socket.readyState !== WebSocket.OPEN || !sessionId) return 0;
   const id = nextTurnRequestId++;
@@ -543,6 +569,15 @@ extern "C" {
         runtime_epoch: &str,
         kind: &str,
         questions_json: &str,
+    ) -> bool;
+    #[wasm_bindgen(js_name = webResolveMcp)]
+    fn js_resolve_mcp(
+        prompt_id: &str,
+        turn_id: &str,
+        runtime_epoch: &str,
+        kind: &str,
+        action: &str,
+        content_json: &str,
     ) -> bool;
     #[wasm_bindgen(js_name = webClose)]
     fn js_close();
@@ -742,6 +777,9 @@ fn apply_agent_event(state: &mut UiState, payload: &Value) {
             }
         }
         state.workbench.apply_event(&event);
+        if let Some(session_id) = event.session_id.clone().filter(|id| !id.trim().is_empty()) {
+            crate::sync_mcp_inputs(state, &session_id);
+        }
         let seq = event.seq.unwrap_or_default();
         match event.kind.as_str() {
             "approval_request" => {
@@ -757,6 +795,16 @@ fn apply_agent_event(state: &mut UiState, payload: &Value) {
                         format!("approval-{key}"),
                         "Approval required",
                         format!("{} · {}", approval.tool, approval.subject),
+                    );
+                }
+            }
+            "mcp_interaction" => {
+                if let Some(interaction) = event.mcp_interaction.as_ref() {
+                    push_notification(
+                        state,
+                        format!("mcp-interaction-{}", interaction.id),
+                        "MCP interaction",
+                        format!("{} · {}", interaction.server, interaction.message),
                     );
                 }
             }
@@ -2002,6 +2050,8 @@ pub fn start(handle: AppHandle<UiState>) {
         state.panel_assignment = None;
         state.panel_action_request_id = 0;
         state.panel_action_name.clear();
+        state.mcp_error.clear();
+        state.mcp_inputs.clear();
     });
 
     let client = Arc::new(Mutex::new(WebClient::new()));
@@ -2081,6 +2131,23 @@ pub fn resolve_ask(
         return false;
     }
     js_resolve_ask(prompt_id, turn_id, runtime_epoch, kind, questions_json)
+}
+
+pub fn resolve_mcp(
+    prompt_id: &str,
+    turn_id: &str,
+    runtime_epoch: &str,
+    kind: &str,
+    action: &str,
+    content_json: &str,
+) -> bool {
+    if prompt_id.trim().is_empty() || turn_id.trim().is_empty() {
+        return false;
+    }
+    if !matches!(action, "accept" | "decline" | "cancel") {
+        return false;
+    }
+    js_resolve_mcp(prompt_id, turn_id, runtime_epoch, kind, action, content_json)
 }
 
 pub fn load_older_history(session_id: &str, cursor: &str) -> u64 {

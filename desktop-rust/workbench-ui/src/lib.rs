@@ -6,7 +6,9 @@
 #[cfg(target_arch = "wasm32")]
 mod web_bridge;
 
-use deepzora_workbench_state::{AskView, Decision, MessageRole, WorkbenchState};
+use deepzora_workbench_state::{
+    AskView, Decision, McpFieldKind, McpInteractionView, MessageRole, WorkbenchState,
+};
 #[cfg(test)]
 use deepzora_workbench_state::ToolCard;
 use rune::tok::{self, type_};
@@ -315,6 +317,8 @@ pub struct UiState {
     pub panel_assignment: Option<String>,
     pub panel_action_request_id: u64,
     pub panel_action_name: String,
+    pub mcp_error: String,
+    pub mcp_inputs: std::collections::BTreeMap<String, TextEdit>,
     pub submitted: Vec<String>,
     pub status: String,
     pub service: ServiceConnection,
@@ -385,6 +389,8 @@ impl Default for UiState {
             panel_assignment: None,
             panel_action_request_id: 0,
             panel_action_name: String::new(),
+            mcp_error: String::new(),
+            mcp_inputs: std::collections::BTreeMap::new(),
             submitted: Vec::new(),
             status: "Ready".into(),
             service: ServiceConnection::Local,
@@ -686,6 +692,188 @@ fn choose_ask_option(state: &mut UiState, session_id: &str, question_index: usiz
     } else {
         state.status = "Answer selected".into();
     }
+}
+
+fn mcp_input_key(session_id: &str, prompt_id: &str, field_key: &str) -> String {
+    format!("{session_id}:{prompt_id}:{field_key}")
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn sync_mcp_inputs(state: &mut UiState, session_id: &str) {
+    let Some(mcp) = state
+        .workbench
+        .session(session_id)
+        .and_then(|session| session.pending_mcp.clone())
+    else {
+        let prefix = format!("{session_id}:");
+        state.mcp_inputs.retain(|key, _| !key.starts_with(&prefix));
+        return;
+    };
+    for field in &mcp.fields {
+        if matches!(
+            &field.kind,
+            McpFieldKind::Text | McpFieldKind::Number | McpFieldKind::Integer
+        ) {
+            let key = mcp_input_key(session_id, &mcp.prompt_id, &field.key);
+            state
+                .mcp_inputs
+                .entry(key)
+                .or_insert_with(|| TextEdit::new(field.text.clone()));
+        }
+    }
+}
+
+fn mcp_input_mut<'a>(
+    state: &'a mut UiState,
+    session_id: &str,
+    field_key: &str,
+) -> &'a mut TextEdit {
+    let prompt_id = state
+        .workbench
+        .session(session_id)
+        .and_then(|session| session.pending_mcp.as_ref())
+        .map(|mcp| mcp.prompt_id.clone())
+        .unwrap_or_default();
+    let key = mcp_input_key(session_id, &prompt_id, field_key);
+    state.mcp_inputs.entry(key).or_default()
+}
+
+fn toggle_mcp_boolean(state: &mut UiState, session_id: &str, field_index: usize) {
+    let changed = state
+        .workbench
+        .session_mut(session_id)
+        .and_then(|session| session.pending_mcp.as_mut())
+        .and_then(|mcp| mcp.fields.get_mut(field_index))
+        .map(|field| {
+            field.checked = !field.checked;
+        })
+        .is_some();
+    if changed {
+        state.mcp_error.clear();
+        state.status = "MCP form updated".into();
+    }
+}
+
+fn choose_mcp_enum(state: &mut UiState, session_id: &str, field_index: usize, value: &str) {
+    let changed = state
+        .workbench
+        .session_mut(session_id)
+        .and_then(|session| session.pending_mcp.as_mut())
+        .and_then(|mcp| mcp.fields.get_mut(field_index))
+        .map(|field| {
+            field.text = value.to_string();
+        })
+        .is_some();
+    if changed {
+        state.mcp_error.clear();
+        state.status = "MCP form updated".into();
+    }
+}
+
+fn toggle_mcp_multi(state: &mut UiState, session_id: &str, field_index: usize, value: &str) {
+    let changed = state
+        .workbench
+        .session_mut(session_id)
+        .and_then(|session| session.pending_mcp.as_mut())
+        .and_then(|mcp| mcp.fields.get_mut(field_index))
+        .map(|field| {
+            if let Some(position) = field.selected.iter().position(|item| item == value) {
+                field.selected.remove(position);
+            } else {
+                field.selected.push(value.to_string());
+            }
+        })
+        .is_some();
+    if changed {
+        state.mcp_error.clear();
+        state.status = "MCP form updated".into();
+    }
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn mcp_with_inputs(
+    state: &UiState,
+    session_id: &str,
+    mcp: &McpInteractionView,
+) -> McpInteractionView {
+    let mut merged = mcp.clone();
+    for field in &mut merged.fields {
+        if matches!(
+            &field.kind,
+            McpFieldKind::Text | McpFieldKind::Number | McpFieldKind::Integer
+        ) {
+            let key = mcp_input_key(session_id, &merged.prompt_id, &field.key);
+            if let Some(edit) = state.mcp_inputs.get(&key) {
+                field.text = edit.text.clone();
+            }
+        }
+    }
+    merged
+}
+
+fn submit_mcp(state: &mut UiState, session_id: &str, action: &str) {
+    let Some(pending) = state
+        .workbench
+        .session(session_id)
+        .and_then(|session| session.pending_mcp.clone())
+    else {
+        return;
+    };
+    let mcp = mcp_with_inputs(state, session_id, &pending);
+    let prompt_id = mcp.prompt_id.clone();
+    let content = if action == "accept" {
+        match mcp.answer_content() {
+            Ok(content) => content,
+            Err(error) => {
+                state.mcp_error = error.clone();
+                state.status = error;
+                return;
+            }
+        }
+    } else {
+        serde_json::Value::Null
+    };
+    let content_json = serde_json::to_string(&content).unwrap_or_else(|_| "null".to_string());
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        if state.active_tab_id.trim().is_empty()
+            || !web_bridge::resolve_mcp(
+                &mcp.prompt_id,
+                &mcp.turn_id,
+                &mcp.runtime_epoch,
+                &mcp.kind,
+                action,
+                &content_json,
+            )
+        {
+            state.status = "MCP response not sent: Web service target unavailable".into();
+            return;
+        }
+    }
+    let _ = &content_json;
+    state.mcp_error.clear();
+    let prefix = format!("{session_id}:{prompt_id}:");
+    state.mcp_inputs.retain(|key, _| !key.starts_with(&prefix));
+    if let Some(session) = state.workbench.session_mut(session_id) {
+        session.pending_mcp = None;
+    }
+    let label = match action {
+        "accept" => "accepted",
+        "decline" => "declined",
+        _ => "cancelled",
+    };
+    state.status = format!("MCP interaction {label}");
+}
+
+fn mcp_url_host(url: &str) -> String {
+    let trimmed = url.trim();
+    let rest = trimmed
+        .split_once("://")
+        .map(|(_, rest)| rest)
+        .unwrap_or(trimmed);
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let host = authority.rsplit('@').next().unwrap_or(authority);
+    host.split(':').next().unwrap_or(host).to_string()
 }
 
 fn advance_ask(state: &mut UiState, session_id: &str) {
@@ -2105,6 +2293,262 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
                 messages = messages.child(card);
             }
         }
+        if let Some(mcp) = &session.pending_mcp {
+            let session_id = active_session_id.clone();
+            let mode_label = if mcp.mode == "url" { "URL" } else { "Form" };
+            let mut card = col()
+                .key("mcp-card")
+                .w_full()
+                .gap(8.0)
+                .padding(14.0)
+                .radius(12.0)
+                .fill(t.card)
+                .child(text("MCP interaction").key("mcp-title").font(type_::SECTION).color(t.text))
+                .child(
+                    text(format!("{} · {}", mcp.server, mode_label))
+                        .key("mcp-mode")
+                        .font(type_::LABEL)
+                        .color(t.text_secondary),
+                )
+                .child(
+                    text(mcp.message.clone())
+                        .key("mcp-message")
+                        .font(type_::BODY)
+                        .color(t.text),
+                );
+            if mcp.mode == "url" {
+                let target = mcp
+                    .url
+                    .as_deref()
+                    .map(mcp_url_host)
+                    .filter(|host| !host.is_empty())
+                    .unwrap_or_else(|| "unknown host".to_string());
+                card = card.child(
+                    text(format!("{} → {}", mcp.server, target))
+                        .key("mcp-url-host")
+                        .font(type_::BODY)
+                        .color(t.text),
+                );
+                if let Some(url) = mcp.url.clone().filter(|url| !url.trim().is_empty()) {
+                    card = card.child(
+                        text(url)
+                            .key("mcp-url")
+                            .font(type_::LABEL)
+                            .color(t.text_secondary),
+                    );
+                }
+            } else if mcp.unsupported {
+                card = card.child(
+                    text("Unsupported MCP form schema")
+                        .key("mcp-unsupported")
+                        .font(type_::LABEL)
+                        .color(t.text),
+                );
+            } else if mcp.fields.is_empty() {
+                card = card.child(
+                    text("Confirm to continue.")
+                        .key("mcp-confirm-only")
+                        .font(type_::LABEL)
+                        .color(t.text_secondary),
+                );
+            } else {
+                for (field_index, field) in mcp.fields.iter().enumerate() {
+                    let required_mark = if field.required { " *" } else { "" };
+                    card = card.child(
+                        text(format!("{}{}", field.label, required_mark))
+                            .key(format!("mcp-field-label-{field_index}"))
+                            .font(type_::LABEL)
+                            .color(t.text),
+                    );
+                    if let Some(description) = field
+                        .description
+                        .clone()
+                        .filter(|description| !description.trim().is_empty())
+                    {
+                        card = card.child(
+                            text(description)
+                                .key(format!("mcp-field-description-{field_index}"))
+                                .font(type_::LABEL)
+                                .color(t.text_secondary),
+                        );
+                    }
+                    let option_set = match &field.kind {
+                        McpFieldKind::Enum(options) => Some((options, false)),
+                        McpFieldKind::MultiEnum(options) => Some((options, true)),
+                        _ => None,
+                    };
+                    if let Some((options, is_multi)) = option_set {
+                        for (option_index, option) in options.iter().enumerate() {
+                            let selected = if is_multi {
+                                field.selected.iter().any(|value| value == &option.value)
+                            } else {
+                                field.text == option.value
+                            };
+                            let text_label = if selected {
+                                format!("✓ {}", option.label)
+                            } else {
+                                option.label.clone()
+                            };
+                            let key = if is_multi {
+                                format!("mcp-multi-{}-{}", field.key, option_index)
+                            } else {
+                                format!("mcp-enum-{}-{}", field.key, option_index)
+                            };
+                            let sid = session_id.clone();
+                            let value = option.value.clone();
+                            let accessible_label = if selected {
+                                format!("{}: {} (selected)", field.label, option.label)
+                            } else {
+                                format!("{}: {}", field.label, option.label)
+                            };
+                            card = card.child(
+                                el().key(key)
+                                    .role("button")
+                                    .label(accessible_label)
+                                    .focusable(true)
+                                    .w_full()
+                                    .h(30.0)
+                                    .px(10.0)
+                                    .radius(8.0)
+                                    .fill(if selected { t.control_off } else { t.card })
+                                    .child(text(text_label).font(type_::LABEL).color(t.text))
+                                    .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                                        if is_multi {
+                                            toggle_mcp_multi(s, &sid, field_index, &value);
+                                        } else {
+                                            choose_mcp_enum(s, &sid, field_index, &value);
+                                        }
+                                    }),
+                            );
+                        }
+                    } else if matches!(&field.kind, McpFieldKind::Boolean) {
+                        let checked = field.checked;
+                        let label = format!(
+                            "{}: {}",
+                            field.label,
+                            if checked { "Yes" } else { "No" }
+                        );
+                        let sid = session_id.clone();
+                        card = card.child(
+                            el().key(format!("mcp-bool-{}-{}", field.key, field_index))
+                                .role("button")
+                                .label(label.clone())
+                                .focusable(true)
+                                .h(32.0)
+                                .px(10.0)
+                                .radius(8.0)
+                                .fill(if checked { t.control_off } else { t.card })
+                                .child(text(label).font(type_::LABEL).color(t.text))
+                                .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                                    toggle_mcp_boolean(s, &sid, field_index);
+                                }),
+                        );
+                    } else if matches!(&field.kind, McpFieldKind::Unsupported) {
+                        card = card.child(
+                            text("Unsupported field")
+                                .key(format!("mcp-field-unsupported-{field_index}"))
+                                .font(type_::LABEL)
+                                .color(t.text),
+                        );
+                    } else {
+                        let input_key = mcp_input_key(&session_id, &mcp.prompt_id, &field.key);
+                        if let Some(edit) = state.mcp_inputs.get(&input_key) {
+                            let sid = session_id.clone();
+                            let field_key = field.key.clone();
+                            card = card.child(
+                                text_input(edit, type_::BODY)
+                                    .key(format!("mcp-input-{}-{}", field.key, field_index))
+                                    .label(field.label.clone())
+                                    .placeholder(
+                                        if field.required { "Required" } else { "Optional" },
+                                        t.text_secondary,
+                                    )
+                                    .color(t.text)
+                                    .grow(1.0)
+                                    .h(38.0)
+                                    .padding(10.0)
+                                    .radius(8.0)
+                                    .fill(t.card)
+                                    .on_edit(move |s: &mut UiState| {
+                                        mcp_input_mut(s, &sid, &field_key)
+                                    }),
+                            );
+                        } else {
+                            card = card.child(
+                                text(field.text.clone())
+                                    .key(format!("mcp-field-fallback-{field_index}"))
+                                    .font(type_::BODY)
+                                    .color(t.text),
+                            );
+                        }
+                    }
+                }
+            }
+            if !state.mcp_error.trim().is_empty() {
+                card = card.child(
+                    text(state.mcp_error.clone())
+                        .key("mcp-error")
+                        .font(type_::LABEL)
+                        .color(t.text),
+                );
+            }
+            let submit_label = if mcp.mode == "url" { "Accept" } else { "Submit" };
+            let sid_submit = session_id.clone();
+            let sid_decline = session_id.clone();
+            let sid_cancel = session_id.clone();
+            card = card.child(
+                row()
+                    .key("mcp-actions")
+                    .w_full()
+                    .gap(8.0)
+                    .child(
+                        el().key("mcp-submit")
+                            .role("button")
+                            .label(submit_label)
+                            .focusable(true)
+                            .h(34.0)
+                            .px(10.0)
+                            .center()
+                            .radius(8.0)
+                            .fill(t.card)
+                            .child(text(submit_label).font(type_::LABEL).color(t.text))
+                            .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                                submit_mcp(s, &sid_submit, "accept")
+                            }),
+                    )
+                    .child(
+                        el().key("mcp-decline")
+                            .role("button")
+                            .label("Decline")
+                            .focusable(true)
+                            .h(34.0)
+                            .px(10.0)
+                            .center()
+                            .radius(8.0)
+                            .fill(t.card)
+                            .child(text("Decline").font(type_::LABEL).color(t.text))
+                            .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                                submit_mcp(s, &sid_decline, "decline")
+                            }),
+                    )
+                    .child(
+                        el().key("mcp-cancel")
+                            .role("button")
+                            .label("Cancel")
+                            .focusable(true)
+                            .h(34.0)
+                            .px(10.0)
+                            .center()
+                            .radius(8.0)
+                            .fill(t.card)
+                            .child(text("Cancel").font(type_::LABEL).color(t.text))
+                            .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                                submit_mcp(s, &sid_cancel, "cancel")
+                            }),
+                    ),
+            );
+            messages = messages.child(card);
+        }
         for (key, panel) in &session.panels {
             let surface_key = key.clone();
             let surface_id = panel.surface_id.clone();
@@ -2898,6 +3342,136 @@ mod tests {
         assert_eq!(rt.state.status, "Answer submitted");
     }
 
+
+
+    fn mcp_field_index(state: &UiState, key: &str) -> usize {
+        state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_mcp.as_ref())
+            .and_then(|mcp| mcp.fields.iter().position(|field| field.key == key))
+            .unwrap_or_else(|| panic!("missing MCP field {key}"))
+    }
+
+    #[test]
+    fn mcp_interaction_form_options_validate_and_submit() {
+        let raw = r#"{"kind":"mcp_interaction","sessionId":"s-a","seq":7,"promptId":"mcp-1","turnId":"turn-1","runtimeEpoch":"epoch-1","promptKind":"mcp","mcpInteraction":{"id":"mcp-1","server":"docs","mode":"form","message":"Save metadata?","requestedSchema":{"type":"object","properties":{"title":{"type":"string","title":"Title"},"count":{"type":"integer","title":"Count","minimum":1},"archived":{"type":"boolean","title":"Archived","default":false},"bucket":{"type":"string","title":"Bucket","oneOf":[{"const":"guides","title":"Guides"},{"const":"archive","title":"Archive"}]},"tags":{"type":"array","title":"Tags","items":{"anyOf":[{"const":"a","title":"A"},{"const":"b","title":"B"}]}}},"required":["title","bucket"]}}}"#;
+        let event: EventwireEvent = serde_json::from_str(raw).unwrap();
+        let mut state = seeded();
+        state.workbench.apply_event(&event);
+        sync_mcp_inputs(&mut state, "s-a");
+        let mut rt = runtime(state);
+        assert!(rt.find("mcp-card").is_some());
+        assert!(rt.find("mcp-submit").is_some());
+        assert!(rt.find("mcp-decline").is_some());
+        assert!(rt.find("mcp-cancel").is_some());
+
+        // Submitting the untouched form must fail closed on required fields.
+        click(&mut rt, "mcp-submit");
+        assert!(rt.state.status.contains("required"));
+        assert!(rt.state.mcp_error.contains("required"));
+        assert!(rt
+            .state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_mcp.as_ref())
+            .is_some());
+
+        let archived = mcp_field_index(&rt.state, "archived");
+        mcp_field_index(&rt.state, "bucket");
+        let count = mcp_field_index(&rt.state, "count");
+        let title = mcp_field_index(&rt.state, "title");
+        let title_key = format!("mcp-input-title-{title}");
+        let count_key = format!("mcp-input-count-{count}");
+        assert!(rt.find(&title_key).is_some());
+        assert!(rt.find(&count_key).is_some());
+        click(&mut rt, &format!("mcp-bool-archived-{archived}"));
+        click(&mut rt, "mcp-enum-bucket-1");
+        click(&mut rt, "mcp-multi-tags-0");
+        rt.update(|s, _tx| {
+            mcp_input_mut(s, "s-a", "title").text = "Notes".into();
+            mcp_input_mut(s, "s-a", "count").text = "2".into();
+            s.mcp_error.clear();
+        });
+        rt.frame(1.0 / 60.0);
+        let mcp = rt
+            .state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_mcp.clone())
+            .expect("pending MCP interaction");
+        let content = mcp_with_inputs(&rt.state, "s-a", &mcp)
+            .answer_content()
+            .expect("valid MCP form");
+        assert_eq!(content["title"], "Notes");
+        assert_eq!(content["count"], 2);
+        assert_eq!(content["archived"], true);
+        assert_eq!(content["bucket"], "archive");
+        assert_eq!(content["tags"], serde_json::json!(["a"]));
+        click(&mut rt, "mcp-submit");
+        assert!(rt
+            .state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_mcp.as_ref())
+            .is_none());
+        assert_eq!(rt.state.status, "MCP interaction accepted");
+    }
+
+    #[test]
+    fn mcp_interaction_url_and_unsupported_schema_paths_fail_closed() {
+        let url_raw = r#"{"kind":"mcp_interaction","sessionId":"s-a","seq":8,"promptId":"mcp-url","turnId":"turn-2","runtimeEpoch":"epoch-1","promptKind":"mcp","mcpInteraction":{"id":"mcp-url","server":"github","mode":"url","message":"Authorize the app","url":"https://example.com/authorize?state=1"}}"#;
+        let url_event: EventwireEvent = serde_json::from_str(url_raw).unwrap();
+        let mut state = seeded();
+        state.workbench.apply_event(&url_event);
+        let mut rt = runtime(state);
+        assert!(rt.find("mcp-card").is_some());
+        click(&mut rt, "mcp-decline");
+        assert_eq!(rt.state.status, "MCP interaction declined");
+        assert!(rt
+            .state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_mcp.as_ref())
+            .is_none());
+
+        let unsupported_raw = r#"{"kind":"mcp_interaction","sessionId":"s-a","seq":9,"promptId":"mcp-bad","turnId":"turn-3","runtimeEpoch":"epoch-1","promptKind":"mcp","mcpInteraction":{"id":"mcp-bad","server":"docs","mode":"form","message":"Legacy enum form","requestedSchema":{"type":"object","properties":{"kind":{"type":"string","enum":["a","b"]}}}}}"#;
+        let unsupported_event: EventwireEvent = serde_json::from_str(unsupported_raw).unwrap();
+        let mut state = seeded();
+        state.workbench.apply_event(&unsupported_event);
+        sync_mcp_inputs(&mut state, "s-a");
+        let mut rt = runtime(state);
+        assert!(rt.find("mcp-card").is_some());
+        click(&mut rt, "mcp-submit");
+        assert!(rt.state.status.contains("unsupported"));
+        assert!(rt
+            .state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_mcp.as_ref())
+            .is_some());
+        click(&mut rt, "mcp-cancel");
+        assert_eq!(rt.state.status, "MCP interaction cancelled");
+        assert!(rt
+            .state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_mcp.as_ref())
+            .is_none());
+
+        let mut state = seeded();
+        state.workbench.apply_event(&url_event);
+        let answered: EventwireEvent = serde_json::from_str(
+            r#"{"kind":"prompt_answered","sessionId":"s-a","seq":10,"promptId":"mcp-url","interactionState":"cancelled"}"#,
+        )
+        .unwrap();
+        state.workbench.apply_event(&answered);
+        assert!(state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_mcp.as_ref())
+            .is_none());
+    }
 
     #[test]
     fn extension_card_renders_and_invokes_declared_action() {

@@ -1,6 +1,6 @@
 # WP-14 编译共享组件并接入本机服务
 
-状态：**共享 Rust/WASM 工作台已接入真实本机 Web 服务的认证、握手、Version RPC、真实工作区/会话索引、选中会话历史与旧页分页、真实工作区差异与设置读写（主题、审批模式与默认模型）、真实插件列表与启停开关、真实更新检查（CheckUpdate）、真实事件通知与 Inbox、终端工作区、RunShell 流式输出与交互式 PTY 会话、消息提交与 agent:event 流式回复、真实工具卡片、真实工具审批（Allow once / Allow session / Deny）、取消流式回合与失败恢复、新建会话、单页控制与错版握手拒绝；Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎真实服务流程均已通过；完整桌面协议命令与默认切换、WP-13 依赖、统一发布链路与 Firefox/真实 Safari/OS 交互验收尚未完成**。
+状态：**共享 Rust/WASM 工作台已接入真实本机 Web 服务的认证、握手、Version RPC、真实工作区/会话索引、选中会话历史与旧页分页、真实工作区差异与设置读写（主题、审批模式与默认模型）、真实插件列表与启停开关、真实更新检查（CheckUpdate）、真实事件通知与 Inbox、终端工作区、RunShell 流式输出与交互式 PTY 会话、消息提交与 agent:event 流式回复、真实工具卡片、真实工具审批（Allow once / Allow session / Deny）、MCP interaction 表单/URL 交互与结构化 MCP 表单渲染、取消流式回合与失败恢复、新建会话、单页控制与错版握手拒绝；Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎真实服务流程均已通过；完整桌面协议命令与默认切换、WP-13 依赖、统一发布链路与 Firefox/真实 Safari/OS 交互验收尚未完成**。
 
 ## 已完成
 
@@ -46,9 +46,19 @@
 - 验证：`cd desktop-rust && CARGO_NET_OFFLINE=true cargo test -p deepzora-workbench-ui --offline`（12 项通过，含新增 `panel_items_cycle_buckets_and_action_args_carry_assignments`）；`cargo check -p deepzora-workbench-ui --target wasm32-unknown-unknown --offline` 通过；`python3 scripts/verify-wp14-workbench-web.py` 14/14；`python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --browser chromium` 46/46（证据 `evidence/service-web/` 已用新 WASM 与新 Go 二进制刷新，binary `sha256:bff48d23…`）。
 - 限定：面板伪服务验证的是 WASM 桥接与 Rune 面板交互，真实 Go 服务 `InvokeExtensionAction`/organizer sidecar 已有 Electron 11/11 证据（`wp-10/evidence/electron-organizer`）；Chromium、Chrome 159、Edge 159 与 WebKit 26.4 均已用同一新构建重跑 46/46（wasm `sha256:c5a49a82…`）；Rune UI 用点击循环桶代替拖拽。
 
+## 共享 WASM 工作台 MCP interaction 表单与 URL 交互（2026-12-20）
+
+- `desktop-rust/workbench/src/state.rs`：新增 `McpInteractionView` / `McpFieldView` / `McpOptionView` / `McpFieldKind`，解析 `mcp_interaction` 事件中的有界扁平 JSON Schema（string/number/integer/boolean、`oneOf` const/title 枚举、`items.anyOf` 多选数组）与默认值；实现 required、minLength/maxLength、minimum/maximum、minItems/maxItems、整数与 email/uri/date/date-time 格式校验，`answer_content()` 生成与 React 一致的 `{key: value}` JSON（数字/整数转数字、boolean 显式 false、多选为数组）；legacy `enum`/`enumNames` 与无法本地校验的 `pattern` 失败关闭为 unsupported schema，保留唯一 `mcp_interaction` 待答状态并在 `prompt_answered`/`turn_done` 时清除；工作台 crate 导出这些类型。
+- `desktop-rust/workbench-ui/src/lib.rs`：Chat 区渲染 MCP interaction 卡片（标题、server 与 Form/URL 标记、消息、URL 模式显示 `server → host` 与完整 URL、表单字段、错误提示与 Submit/Accept、Decline、Cancel 按钮）；文本输入使用 `mcp_inputs`（`TextEdit` 映射，按 session+prompt+field 隔离并在提交/清除时回收），`mcp_with_inputs` 合并输入后校验；枚举/多选/布尔按钮的可访问名称包含当前选中（selected）与 Yes/No 状态，空必填/不支持 schema 提交失败时保留卡片并显示错误。提交通过 `web_bridge::resolve_mcp` 发送 `ResolvePromptForTab(tabId, promptId, turnId, runtimeEpoch, kind, {action, content})`，decline/cancel 发送 `content: null`。
+- `desktop-rust/workbench-ui/src/web_bridge.rs`：新增内联 JS `webResolveMcp` 与 wasm 绑定 `resolve_mcp`（校验非空 prompt/turn 与 accept/decline/cancel action）；`mcp_interaction` 事件同时追加 Inbox 通知，`start` 时清空 MCP 输入/错误状态，`apply_agent_event` 在事件应用后同步输入映射。
+- 新增 `scripts/verify-wp14-workbench-mcp-interaction.py`：契约形状伪 WebSocket 服务完成真实 ready/Version/workspace/history/runtime 握手后依次推送表单、URL 模式与 unsupported enum schema 的 `mcp_interaction` 事件；通过 Rune 无障碍镜像验证空表单被 required 阻止、填写 Title/选择 Bucket: Archive/切换 Archived: Yes 后提交真实 `ResolvePromptForTab` 且 content 为 `{title:"Notes",bucket:"archive",archived:true}`、URL 模式 Decline 发送 `{action:"decline",content:null}`、unsupported schema 提交被阻止且不发送命令、Cancel 发送 `{action:"cancel",content:null}`，并校验 Inbox 通知、无未知命令、无 pageerror、无失败请求；17/17 通过（headless Chromium，证据 `evidence/mcp-interaction/`）。
+- 刷新共享 WASM 产物：`app_bg.wasm` 19,317,741 字节 gzip 7,399,089 SHA-256 `60e44650…`；`app.js` 137,622 字节 SHA-256 `e280c87e…`；`index.html` 920 字节 SHA-256 `be9c206b…`；`assets.json` 26 文件 SHA-256 `8dea2ecf…`（已同步 `evidence/web-build.json`）。
+- 验证：`cargo test -p deepzora-workbench-state -p deepzora-workbench-ui --offline`（16 项 UI 单测 + 6 项 state 集成测试通过，含 `mcp_interaction_form_options_validate_and_submit` 与 `mcp_interaction_url_and_unsupported_schema_paths_fail_closed`）；`cargo check -p deepzora-workbench-ui --target wasm32-unknown-unknown --offline` 通过；`verify-wp14-workbench-panel.py` 20/20；静态 smoke 14/14；`verify-wp14-workbench-mcp-interaction.py` 17/17；Chromium、Chrome 159、Edge 159 与 Playwright WebKit 26.4 真实服务流程均 46/46（wasm `sha256:60e44650…`）；WP-15 空 PATH 无 Node/Electron 四引擎均 5/5。
+- 限定：表单仅支持扁平 JSON Schema 子集，`pattern` 与 legacy `enum`/`enumNames` 明确显示 unsupported 并阻止提交；URL 模式显示 URL 与主机但不提供宿主打开外链动作；浏览器验证使用协议形状伪服务，真实 Go 服务端到端 MCP elicitation 仍待补测；Rune UI 以按钮选择代替原生 select/checkbox 控件。
+
 ## 尚未完成（WP-14 验收前）
 
-- 其余完整桌面协议命令与默认切换仍待补齐；目前真实服务已接通认证、契约握手、`Version`、工作区/会话索引投影、历史读取与非空消息渲染、真实工作区差异与设置读取、真实插件列表与启停、真实更新检查、真实事件通知、终端能力探测、RunShell 流式输出与交互式 PTY 新建/写入/刷新/关闭、消息提交与 `agent:event` 流式更新与真实工具卡片、具有设置写回的真实 Settings、Allow once / Allow session / Deny 真实工具审批、Stop 取消流式回合与 provider 失败恢复、连接恢复。
+- 其余完整桌面协议命令与默认切换仍待补齐；目前真实服务已接通认证、契约握手、`Version`、工作区/会话索引投影、历史读取与非空消息渲染、真实工作区差异与设置读取、真实插件列表与启停、真实更新检查、真实事件通知、终端能力探测、RunShell 流式输出与交互式 PTY 新建/写入/刷新/关闭、消息提交与 `agent:event` 流式更新与真实工具卡片、具有设置写回的真实 Settings、Allow once / Allow session / Deny 真实工具审批、MCP interaction 表单/URL 交互、Stop 取消流式回合与 provider 失败恢复、连接恢复。
 - WP-13 原生桌面主流程验收完成后再正式展开最终切换。
 - 共享 Rune WASM 产物的 CI 构建作业已加入 `.github/workflows/ci-checks.yml` 的 `workbench-web`（2026-12-20）：检出固定 Rune rev `1a448ef30f12dd184af88e7b753473687bc35b0e`、安装 Rust 1.99.1 与 `wasm32-unknown-unknown`、按 `desktop-rust/Cargo.lock` 安装匹配 `wasm-bindgen-cli`、构建共享 Rune WASM、以 `prepare-web-ui.mjs --mode shared-wasm` 校验/暂存、运行 `prepare-web-ui.test.mjs` 并上传产物；`ci-plan.mjs` 已把该作业纳入 `desktop.build` 门禁。本地 34 项 CI/产物契约测试、motion 契约、actionlint 与按 CI 步骤实测均通过；尚未在 GitHub 托管 runner 上实跑。GoReleaser、npm 与候选构建脚本已统一走 `prepare-web-ui.mjs`，设置 `DEEPZORA_WEB_UI=shared-wasm` 并使用经校验的 `DEEPZORA_SHARED_WEB_DIST` 即可使所有发行入口使用同一份共享 WASM 产物。
 - 确保 SDK、精简引擎和桌面服务不因 Web 构建附带第二份界面（当前 Go 依赖门禁与静态 smoke 已验证；正式发布产物仍需 WP-13 切换后验收）。
@@ -60,6 +70,8 @@
 cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh
 cd .. && python3 scripts/verify-wp14-workbench-web.py
 go build -o bin/deepzora ./cmd/deepzora
+python3 scripts/verify-wp14-workbench-panel.py
+python3 scripts/verify-wp14-workbench-mcp-interaction.py
 python3 scripts/verify-wp14-workbench-service.py --binary bin/deepzora
 # 或 make workbench-web-build workbench-web-verify && make workbench-web-service-verify
 ```
