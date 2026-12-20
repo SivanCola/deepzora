@@ -123,9 +123,19 @@
 - 第二次启动保持 `completed`，保留新写入 `rust-desktop/new-state.json`，模块锁不重复。**15/15** 断言通过；证据：`evidence/desktop-startup-v0016/`。
 - **限定说明**：模块使用标记为合成文件（叠加在真实旧桌面服务生成的旧 home 上）；旧 home 由真实 v0.0.16 桌面服务（host RPC，非旧 Electron GUI）生成；模块仓库使用临时测试签名密钥；未验证打包安装器/更新器接线、Windows/Linux、真实断电与真实磁盘满。
 
+## 真实 APFS 磁盘满与 SIGKILL 中断演练（2026-12-20）
+
+- 新增 `scripts/verify-wp12-real-faults.py` 并验证 **14/14** 断言：现场构建 `deepzora-migrate`；在 macOS 32 MiB APFS 磁盘镜像上填充卷至仅剩约 1–2.4 MiB 可用空间（`hdiutil` 挂载/卸载）。
+  - staging 复制期间真实 ENOSPC：退出非零且 stderr 含 `no space left on device`；未创建目标、无残留 staging/manifest，源文件与权限不变；删除填充文件后重试到达 `completed`，目标一致且 `.env` 0600。
+  - 回退备份期间真实 ENOSPC：退出非零且 stderr 含 `no space left on device`；manifest 保持 `completed` 且无 rollback 记录，目标（含 `rust-desktop/new-state.bin`）不变；删除填充文件后重试到达 `rolled_back`，`rollback/new-version` 保存新版本数据、`rollback/legacy-compatible` 不含新版专有目录。
+  - staging 复制期间真实 `SIGKILL`：观察到 staging 后杀进程（返回码 -9），目标未创建、源不变、残留部分 staging；重试清理 staging 并完成，目标与源一致。
+  - 回退备份复制期间真实 `SIGKILL`：返回码 -9，manifest 保持 `completed` 且无 rollback 记录，目标不变；重试到达 `rolled_back` 并生成新版本备份与旧版兼容副本。
+- 证据：`evidence/real-faults/`（`result.json`、`verify.log` 与各场景 stderr）。
+- **限定说明**：APFS 磁盘满与 SIGKILL 不等同于主机真实断电/重启或硬件掉电；未验证权限异常、旧版/新版真实并发交接与 Windows/Linux。
+
 ## 未完成 / 限制
 
 - 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后自动安装官方模块、幂等 `Upgrade` 编排入口及桌面启动前自动检测/调用（`StartupUpgrade` + `RunDesktop` 钩子，真实 `--host-rpc` 13/13 断言）已落地；真实 v0.0.16 旧写者锁与桌面启动前自动升级端到端已通过（15/15，见上）；打包安装器/更新器接线、最终 Rust 桌面恢复与三平台仍未完成。
-- 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退备份与兼容副本失败均不标记 rolled_back 且目标不变；两者重试均可完成）。
+- 已用 32 MiB APFS 磁盘镜像验证真实 ENOSPC（staging 复制与回退备份复制）及真实 SIGKILL 中止（staging 与回退备份），失败均保持目标/manifest 不变并可重试完成（14/14，见下）；尚未验证主机真实断电/重启、权限异常与旧版/新版本真实并发交接的完整流程。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。

@@ -1,0 +1,14 @@
+[PASS] build-migrate-binary: 
+[PASS] apfs-disk-image-mounted: {'create': 0, 'attach': 0, 'free': 32841728, 'stderr': "hdiutil: WARNING: 'hdiutil create -size -volname ...' is deprecated. Please use 'diskutil image create from/blank -size --volumeName ...' instead.\nhdiutil: WARNING: 'hdiutil attach -nobrowse -mountpoint ...' is deprecated. Please use 'diskutil image attach --mountOptions nobrowse --mountPoint ...' instead."}
+[PASS] volume-filled-for-staging-enospc: {'freeBytes': 1380352}
+[PASS] staging-copy-real-enospc-fails-clean: {'returncode': 1, 'stderr': 'write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/staging/projects/payload-000.bin: no space left on device', 'targetExists': False, 'stagingExists': False, 'manifestExists': False, 'sourceUnchanged': True}
+[PASS] staging-enospc-retry-completes: {'returncode': 0, 'stage': 'completed', 'targetMatchesSource': True, 'stderr': ''}
+[PASS] volume-filled-for-rollback-enospc: {'freeBytes': 2404352}
+[PASS] rollback-copy-real-enospc-keeps-target-and-manifest: {'returncode': 1, 'stderr': 'write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/rollback/new-version/projects/payload-001.bin: no space left on device', 'stage': 'completed', 'rollback': None, 'targetUnchanged': True}
+[PASS] rollback-enospc-retry-completes: {'returncode': 0, 'stage': 'rolled_back', 'backup': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/rollback/new-version', 'legacyCopy': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/rollback/legacy-compatible', 'stderr': ''}
+[PASS] apfs-disk-image-detached: hdiutil: WARNING: 'hdiutil detach -force ...' is deprecated. Please use 'diskutil eject force ...' instead.
+[PASS] staging-sigkill-interrupted-copy: {'observedStaging': True, 'returncode': -9, 'targetExists': False, 'stagingPartial': True, 'sourceUnchanged': True}
+[PASS] staging-sigkill-retry-resumes-and-completes: {'returncode': 0, 'stage': 'completed', 'stagingExists': False, 'targetMatchesSource': True, 'stderr': ''}
+[PASS] sigkill-rollback-fixture-migrated: 
+[PASS] rollback-sigkill-leaves-manifest-completed: {'observedBackup': True, 'returncode': -9, 'stage': 'completed', 'rollback': None, 'targetUnchanged': True}
+[PASS] rollback-sigkill-retry-completes: {'returncode': 0, 'stage': 'rolled_back', 'stderr': ''}

@@ -1,0 +1,123 @@
+{
+  "scenario": "WP-12-real-fault-drills",
+  "platform": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64"
+  },
+  "checks": {
+    "build-migrate-binary": {
+      "ok": true,
+      "detail": ""
+    },
+    "apfs-disk-image-mounted": {
+      "ok": true,
+      "detail": {
+        "create": 0,
+        "attach": 0,
+        "free": 32841728,
+        "stderr": "hdiutil: WARNING: 'hdiutil create -size -volname ...' is deprecated. Please use 'diskutil image create from/blank -size --volumeName ...' instead.\nhdiutil: WARNING: 'hdiutil attach -nobrowse -mountpoint ...' is deprecated. Please use 'diskutil image attach --mountOptions nobrowse --mountPoint ...' instead."
+      }
+    },
+    "volume-filled-for-staging-enospc": {
+      "ok": true,
+      "detail": {
+        "freeBytes": 1380352
+      }
+    },
+    "staging-copy-real-enospc-fails-clean": {
+      "ok": true,
+      "detail": {
+        "returncode": 1,
+        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/staging/projects/payload-000.bin: no space left on device",
+        "targetExists": false,
+        "stagingExists": false,
+        "manifestExists": false,
+        "sourceUnchanged": true
+      }
+    },
+    "staging-enospc-retry-completes": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stage": "completed",
+        "targetMatchesSource": true,
+        "stderr": ""
+      }
+    },
+    "volume-filled-for-rollback-enospc": {
+      "ok": true,
+      "detail": {
+        "freeBytes": 2404352
+      }
+    },
+    "rollback-copy-real-enospc-keeps-target-and-manifest": {
+      "ok": true,
+      "detail": {
+        "returncode": 1,
+        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/rollback/new-version/projects/payload-001.bin: no space left on device",
+        "stage": "completed",
+        "rollback": null,
+        "targetUnchanged": true
+      }
+    },
+    "rollback-enospc-retry-completes": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stage": "rolled_back",
+        "backup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/rollback/new-version",
+        "legacyCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-hfgwbfpi/mnt/work/rollback/legacy-compatible",
+        "stderr": ""
+      }
+    },
+    "apfs-disk-image-detached": {
+      "ok": true,
+      "detail": "hdiutil: WARNING: 'hdiutil detach -force ...' is deprecated. Please use 'diskutil eject force ...' instead."
+    },
+    "staging-sigkill-interrupted-copy": {
+      "ok": true,
+      "detail": {
+        "observedStaging": true,
+        "returncode": -9,
+        "targetExists": false,
+        "stagingPartial": true,
+        "sourceUnchanged": true
+      }
+    },
+    "staging-sigkill-retry-resumes-and-completes": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stage": "completed",
+        "stagingExists": false,
+        "targetMatchesSource": true,
+        "stderr": ""
+      }
+    },
+    "sigkill-rollback-fixture-migrated": {
+      "ok": true,
+      "detail": ""
+    },
+    "rollback-sigkill-leaves-manifest-completed": {
+      "ok": true,
+      "detail": {
+        "observedBackup": true,
+        "returncode": -9,
+        "stage": "completed",
+        "rollback": null,
+        "targetUnchanged": true
+      }
+    },
+    "rollback-sigkill-retry-completes": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stage": "rolled_back",
+        "stderr": ""
+      }
+    }
+  },
+  "passed": true,
+  "note": "Real macOS APFS disk-image ENOSPC during staging copy and rollback backup, plus SIGKILL during staging copy and rollback backup, verifying fail-closed cleanup, unchanged source/target, and retry completion."
+}
