@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
     SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_mcp_install_result,
-    parse_mcp_servers, parse_modules, parse_plugins,
+    parse_mcp_marketplace, parse_mcp_servers, parse_modules, parse_plugins,
     parse_runtime_target, parse_runtime_target_for_tab, parse_session_history_page,
     parse_session_list,
     parse_settings_summary, parse_terminal_session, parse_terminal_workspace, parse_update_info,
@@ -223,6 +223,15 @@ export function webModules() {
   const id = nextTurnRequestId++;
   try {
     socket.send(JSON.stringify({ id, method: "Modules", args: [] }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webMcpMarketplace(query) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({ id, method: "MCPMarketplace", args: [String(query)] }));
     return id;
   } catch { return 0; }
 }
@@ -669,6 +678,8 @@ extern "C" {
     fn js_plugins() -> u32;
     #[wasm_bindgen(js_name = webModules)]
     fn js_modules() -> u32;
+    #[wasm_bindgen(js_name = webMcpMarketplace)]
+    fn js_mcp_marketplace(query: &str) -> u32;
     #[wasm_bindgen(js_name = webMcpServers)]
     fn js_mcp_servers() -> u32;
     #[wasm_bindgen(js_name = webSetMcpServerEnabled)]
@@ -1752,6 +1763,57 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.marketplace_request_id => {
+            state.marketplace_request_id = 0;
+            match result {
+                Ok(value) => match parse_mcp_marketplace(&value) {
+                    Ok(view) => {
+                        state.plugins.pending_action = None;
+                        state.plugins.marketplace = view
+                            .servers
+                            .into_iter()
+                            .map(|entry| crate::McpMarketplaceItem {
+                                name: entry.name,
+                                suggested_name: entry.suggested_name,
+                                title: entry.title,
+                                description: entry.description,
+                                version: entry.version,
+                                repository_url: entry.repository_url,
+                                installable: entry.installable,
+                                unavailable_reason: entry.unavailable_reason,
+                                transport: entry.transport,
+                                command: entry.command,
+                                args: entry.args,
+                                url: entry.url,
+                            })
+                            .collect();
+                        state.plugins.marketplace_warning = view.warning;
+                        let mut status = format!(
+                            "MCP marketplace: {} server(s)",
+                            state.plugins.marketplace.len()
+                        );
+                        if view.cached {
+                            status.push_str(" (cached)");
+                        }
+                        state.status = status;
+                    }
+                    Err(error) => {
+                        state.plugins.pending_action = None;
+                        state.plugins.marketplace.clear();
+                        state.plugins.marketplace_warning.clear();
+                        state.status = format!("MCP marketplace failed: {error}");
+                        state.workspace_summary = format!("MCP marketplace failed: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.plugins.marketplace.clear();
+                    state.plugins.marketplace_warning.clear();
+                    state.status = format!("MCP marketplace failed: {}", error.message);
+                    state.workspace_summary = format!("MCP marketplace failed: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.mcp_servers_request_id => {
             state.mcp_servers_request_id = 0;
             match result {
@@ -1909,7 +1971,12 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                         state.mcp_add_command.clear();
                         state.mcp_add_args.clear();
                         state.mcp_add_url.clear();
+                        state.mcp_add_env.clear();
+                        state.mcp_add_headers.clear();
                         state.mcp_add_open = false;
+                        state.plugins.marketplace_open = false;
+                        state.plugins.marketplace.clear();
+                        state.plugins.marketplace_warning.clear();
                     }
                     Ok(outcome) => {
                         state.plugins.pending_action = None;
@@ -2427,6 +2494,11 @@ pub fn start(handle: AppHandle<UiState>) {
         state.mcp_remove_request_id = 0;
         state.mcp_remove_name.clear();
         state.mcp_remove_confirm.clear();
+        state.marketplace_request_id = 0;
+        state.plugins.marketplace_open = false;
+        state.plugins.marketplace.clear();
+        state.plugins.marketplace_warning.clear();
+        state.plugins.marketplace_query.clear();
         state.mcp_add_request_id = 0;
         state.mcp_add_pending_name.clear();
         state.mcp_update_request_id = 0;
@@ -2624,6 +2696,10 @@ pub fn plugins() -> u64 {
 
 pub fn modules() -> u64 {
     js_modules() as u64
+}
+
+pub fn mcp_marketplace(query: &str) -> u64 {
+    js_mcp_marketplace(query) as u64
 }
 
 pub fn mcp_servers() -> u64 {

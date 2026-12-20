@@ -720,6 +720,93 @@ pub fn parse_mcp_servers(value: &Value) -> Result<Vec<McpServerSummary>, String>
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct McpMarketplaceEntry {
+    pub name: String,
+    pub suggested_name: String,
+    pub title: String,
+    pub description: String,
+    pub version: String,
+    pub repository_url: String,
+    pub installable: bool,
+    pub unavailable_reason: String,
+    pub transport: String,
+    pub command: String,
+    pub args: Vec<String>,
+    pub url: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct McpMarketplaceView {
+    pub servers: Vec<McpMarketplaceEntry>,
+    pub cached: bool,
+    pub warning: String,
+}
+
+/// Parse the MCPMarketplace command response. Entries without a name are
+/// skipped; non-object responses and non-array servers fail closed.
+pub fn parse_mcp_marketplace(value: &Value) -> Result<McpMarketplaceView, String> {
+    if !value.is_object() {
+        return Err("MCP marketplace response is not an object".to_string());
+    }
+    let servers = value
+        .get("servers")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "MCP marketplace servers are not an array".to_string())?;
+    let mut out = Vec::with_capacity(servers.len());
+    for item in servers {
+        let Some(name) = item
+            .get("name")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        else {
+            continue;
+        };
+        let text = |key: &str| {
+            item.get(key)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("")
+                .to_string()
+        };
+        out.push(McpMarketplaceEntry {
+            name: name.to_string(),
+            suggested_name: text("suggestedName"),
+            title: text("title"),
+            description: text("description"),
+            version: text("version"),
+            repository_url: text("repositoryUrl"),
+            installable: item
+                .get("installable")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            unavailable_reason: text("unavailableReason"),
+            transport: text("transport"),
+            command: text("command"),
+            args: item
+                .get("args")
+                .and_then(Value::as_array)
+                .map(|items| items.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                .unwrap_or_default(),
+            url: text("url"),
+        });
+    }
+    Ok(McpMarketplaceView {
+        servers: out,
+        cached: value
+            .get("cached")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        warning: value
+            .get("warning")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("")
+            .to_string(),
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct McpInstallOutcome {
     pub name: String,
     pub state: String,
@@ -1294,6 +1381,27 @@ mod tests {
         assert_eq!(servers[1].url, "https://example.test/mcp");
         assert!(parse_mcp_servers(&json!([])).unwrap().is_empty());
         assert!(parse_mcp_servers(&json!({})).is_err());
+
+        let marketplace = parse_mcp_marketplace(&json!({
+            "cached": true,
+            "warning": "offline",
+            "servers": [
+                {"name": "io.example/wp14market", "suggestedName": "wp14market", "title": "WP14 Market", "description": "Fixture", "installable": true, "transport": "stdio", "command": "/usr/bin/python3", "args": ["server.py", 5]},
+                {"suggestedName": "skip"},
+                {"name": "io.example/unavailable", "installable": false, "unavailableReason": "requires secrets"}
+            ]
+        }))
+        .unwrap();
+        assert!(marketplace.cached);
+        assert_eq!(marketplace.warning, "offline");
+        assert_eq!(marketplace.servers.len(), 2);
+        assert_eq!(marketplace.servers[0].suggested_name, "wp14market");
+        assert_eq!(marketplace.servers[0].args, vec!["server.py"]);
+        assert!(marketplace.servers[0].installable);
+        assert!(!marketplace.servers[1].installable);
+        assert_eq!(marketplace.servers[1].unavailable_reason, "requires secrets");
+        assert!(parse_mcp_marketplace(&json!({"servers": {}})).is_err());
+        assert!(parse_mcp_marketplace(&json!([])).is_err());
 
         let installed = parse_mcp_install_result(&json!({
             "name": " docs ",

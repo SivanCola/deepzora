@@ -220,10 +220,29 @@ pub struct McpServerItem {
     pub tool_list: Vec<McpToolItem>,
 }
 
+pub struct McpMarketplaceItem {
+    pub name: String,
+    pub suggested_name: String,
+    pub title: String,
+    pub description: String,
+    pub version: String,
+    pub repository_url: String,
+    pub installable: bool,
+    pub unavailable_reason: String,
+    pub transport: String,
+    pub command: String,
+    pub args: Vec<String>,
+    pub url: String,
+}
+
 pub struct PluginState {
     pub items: Vec<PluginItem>,
     pub modules: Vec<ModuleItem>,
     pub servers: Vec<McpServerItem>,
+    pub marketplace: Vec<McpMarketplaceItem>,
+    pub marketplace_warning: String,
+    pub marketplace_open: bool,
+    pub marketplace_query: TextEdit,
     pub pending_action: Option<String>,
     pub service_loaded: bool,
 }
@@ -253,6 +272,10 @@ impl Default for PluginState {
             ],
             modules: Vec::new(),
             servers: Vec::new(),
+            marketplace: Vec::new(),
+            marketplace_warning: String::new(),
+            marketplace_open: false,
+            marketplace_query: TextEdit::new(""),
             pending_action: None,
             service_loaded: false,
         }
@@ -381,6 +404,7 @@ pub struct UiState {
     pub plugins_refresh_status: String,
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
+    pub marketplace_request_id: u64,
     pub mcp_servers_request_id: u64,
     pub mcp_toggle_request_id: u64,
     pub mcp_toggle_name: String,
@@ -480,6 +504,7 @@ impl Default for UiState {
             plugins_refresh_status: String::new(),
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
+            marketplace_request_id: 0,
             mcp_servers_request_id: 0,
             mcp_toggle_request_id: 0,
             mcp_toggle_name: String::new(),
@@ -1571,6 +1596,126 @@ fn add_mcp_server(state: &mut UiState) {
     clear_mcp_form(state);
     state.plugins.pending_action = Some(format!("mcp-add:{name}"));
     state.status = format!("MCP server {name} add requested");
+}
+
+fn toggle_mcp_marketplace(state: &mut UiState) {
+    state.plugins.marketplace_open = !state.plugins.marketplace_open;
+    state.status = if state.plugins.marketplace_open {
+        "MCP marketplace opened".into()
+    } else {
+        "MCP marketplace closed".into()
+    };
+}
+
+fn search_mcp_marketplace(state: &mut UiState) {
+    let query = state.plugins.marketplace_query.text.trim().to_string();
+    state.plugins.marketplace_warning.clear();
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::mcp_marketplace(&query);
+        if request_id == 0 {
+            state.status = "MCP marketplace search not sent: Web service target unavailable".into();
+            return;
+        }
+        state.marketplace_request_id = request_id;
+        state.plugins.pending_action = Some(format!("mcp-marketplace:{query}"));
+        state.status = "Searching MCP marketplace".into();
+        return;
+    }
+    state.plugins.pending_action = Some(format!("mcp-marketplace:{query}"));
+    state.status = "MCP marketplace search requires the connected service".into();
+}
+
+fn install_mcp_marketplace_server(state: &mut UiState, name: &str) {
+    let Some((local_name, transport, command, args, url, installable, reason)) = state
+        .plugins
+        .marketplace
+        .iter()
+        .find(|entry| entry.name == name)
+        .map(|entry| {
+            let local = if entry.suggested_name.trim().is_empty() {
+                entry.name.clone()
+            } else {
+                entry.suggested_name.clone()
+            };
+            (
+                local,
+                entry.transport.clone(),
+                entry.command.clone(),
+                entry.args.clone(),
+                entry.url.clone(),
+                entry.installable,
+                entry.unavailable_reason.clone(),
+            )
+        })
+    else {
+        return;
+    };
+    if !installable {
+        state.status = format!(
+            "MCP server {local_name} cannot be installed: {}",
+            if reason.trim().is_empty() {
+                "registry entry is unavailable"
+            } else {
+                reason.trim()
+            }
+        );
+        return;
+    }
+    if state
+        .plugins
+        .servers
+        .iter()
+        .any(|server| server.name == local_name)
+    {
+        state.status = format!("MCP server {local_name} is already configured");
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let args_json = serde_json::to_string(&args).unwrap_or_else(|_| "[]".into());
+        let request_id = web_bridge::install_mcp_server(
+            &local_name,
+            &transport,
+            &command,
+            &args_json,
+            &url,
+            "",
+            "",
+        );
+        if request_id == 0 {
+            state.status = "MCP server install not sent: Web service target unavailable".into();
+            return;
+        }
+        state.mcp_add_request_id = request_id;
+        state.mcp_add_pending_name = local_name.clone();
+        state.plugins.pending_action = Some(format!("mcp-add:{local_name}"));
+        state.status = format!("Adding MCP server {local_name}");
+        return;
+    }
+    state.plugins.servers.push(McpServerItem {
+        name: local_name.clone(),
+        transport,
+        status: "connected".into(),
+        enabled: true,
+        tools: 0,
+        error: String::new(),
+        configured: true,
+        command,
+        args,
+        url,
+        auth_status: String::new(),
+        auth_url: String::new(),
+        auth_configured: false,
+        env_keys: Vec::new(),
+        header_keys: Vec::new(),
+        tool_list: Vec::new(),
+    });
+    state.plugins.marketplace_open = false;
+    state.plugins.marketplace.clear();
+    state.plugins.marketplace_warning.clear();
+    state.plugins.pending_action = Some(format!("mcp-add:{local_name}"));
+    state.status = format!("MCP server {local_name} add requested");
 }
 
 fn mcp_can_clear_auth(server: &McpServerItem) -> bool {
@@ -3352,6 +3497,16 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                 ),
         );
     }
+    let marketplace_toggle_label = if state.plugins.marketplace_open {
+        "Close MCP marketplace"
+    } else {
+        "Open MCP marketplace"
+    };
+    let marketplace_toggle_text = if state.plugins.marketplace_open {
+        "Close marketplace"
+    } else {
+        "Marketplace"
+    };
     let add_toggle_label = if state.mcp_add_open {
         "Close add MCP server form"
     } else {
@@ -3371,6 +3526,21 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                     .grow(1.0),
             )
             .child(
+                el().key("mcp-marketplace-toggle")
+                    .role("button")
+                    .label(marketplace_toggle_label)
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text(marketplace_toggle_text).font(type_::LABEL).color(t.text))
+                    .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                        toggle_mcp_marketplace(s);
+                    }),
+            )
+            .child(
                 el().key("mcp-add-toggle")
                     .role("button")
                     .label(add_toggle_label)
@@ -3386,6 +3556,129 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                     }),
             ),
     );
+    if state.plugins.marketplace_open {
+        let mut market = col()
+            .key("mcp-marketplace")
+            .w_full()
+            .gap(6.0)
+            .padding(10.0)
+            .radius(8.0)
+            .fill(t.card)
+            .child(
+                row()
+                    .key("mcp-marketplace-search-row")
+                    .w_full()
+                    .gap(8.0)
+                    .child(
+                        text_input(&state.plugins.marketplace_query, type_::BODY)
+                            .key("mcp-marketplace-query")
+                            .label("MCP marketplace search")
+                            .placeholder("Search official MCP Registry", t.text_secondary)
+                            .color(t.text)
+                            .grow(1.0)
+                            .h(36.0)
+                            .padding(8.0)
+                            .radius(8.0)
+                            .fill(t.control_off)
+                            .on_edit(|s: &mut UiState| &mut s.plugins.marketplace_query),
+                    )
+                    .child(
+                        el().key("mcp-marketplace-search")
+                            .role("button")
+                            .label("Search MCP marketplace")
+                            .focusable(true)
+                            .h(36.0)
+                            .px(10.0)
+                            .center()
+                            .radius(8.0)
+                            .fill(t.control_off)
+                            .child(text("Search").font(type_::LABEL).color(t.text))
+                            .on_press(|s: &mut UiState, _tx: &mut Tx| {
+                                search_mcp_marketplace(s);
+                            }),
+                    ),
+            );
+        if !state.plugins.marketplace_warning.trim().is_empty() {
+            market = market.child(
+                text(format!(
+                    "Marketplace warning: {}",
+                    state.plugins.marketplace_warning.trim()
+                ))
+                .key("mcp-marketplace-warning")
+                .font(type_::LABEL)
+                .color(t.text_secondary),
+            );
+        }
+        if state.plugins.marketplace.is_empty() {
+            market = market.child(
+                text("Search the official MCP Registry to browse installable servers.")
+                    .key("mcp-marketplace-empty")
+                    .font(type_::LABEL)
+                    .color(t.text_secondary),
+            );
+        }
+        for entry in &state.plugins.marketplace {
+            let local_name = if entry.suggested_name.trim().is_empty() {
+                entry.name.clone()
+            } else {
+                entry.suggested_name.clone()
+            };
+            let state_label = if entry.installable {
+                "installable"
+            } else {
+                "unavailable"
+            };
+            let mut line = format!("{} · {} · {}", entry.name, entry.transport, state_label);
+            if !entry.title.trim().is_empty() {
+                line.push_str(&format!(" · {}", entry.title.trim()));
+            }
+            if !entry.version.trim().is_empty() {
+                line.push_str(&format!(" · v{}", entry.version.trim()));
+            }
+            let mut item_row = col()
+                .key(format!("mcp-marketplace-row-{}", entry.name))
+                .w_full()
+                .gap(4.0)
+                .padding(8.0)
+                .radius(6.0)
+                .fill(t.control_off)
+                .child(text(line).font(type_::BODY).color(t.text));
+            if !entry.description.trim().is_empty() {
+                item_row = item_row.child(
+                    text(entry.description.trim())
+                        .font(type_::LABEL)
+                        .color(t.text_secondary),
+                );
+            }
+            if entry.installable {
+                let install_name = entry.name.clone();
+                item_row = item_row.child(
+                    el().key(format!("mcp-marketplace-install-{}", local_name))
+                        .role("button")
+                        .label(format!("Install marketplace {}", local_name))
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.card)
+                        .child(text("Install").font(type_::LABEL).color(t.text))
+                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                            install_mcp_marketplace_server(s, &install_name);
+                        }),
+                );
+            } else if !entry.unavailable_reason.trim().is_empty() {
+                item_row = item_row.child(
+                    text(format!("Unavailable: {}", entry.unavailable_reason.trim()))
+                        .key(format!("mcp-marketplace-reason-{}", entry.name))
+                        .font(type_::LABEL)
+                        .color(t.text_secondary),
+                );
+            }
+            market = market.child(item_row);
+        }
+        list = list.child(market);
+    }
     for server in &state.plugins.servers {
         let status = if server.status.trim().is_empty() {
             if server.enabled { "enabled" } else { "disabled" }
@@ -4605,6 +4898,67 @@ mod tests {
         assert_eq!(server.env_keys, vec!["API_KEY".to_string()]);
         assert_eq!(server.header_keys, vec!["Authorization".to_string()]);
         assert!(rt.find("mcp-server-row-wp14env").is_some());
+    }
+
+    #[test]
+    fn mcp_marketplace_renders_and_installs_locally() {
+        let mut state = seeded();
+        state.plugins.marketplace = vec![
+            McpMarketplaceItem {
+                name: "io.example/wp14market".into(),
+                suggested_name: "wp14market".into(),
+                title: "WP14 Market".into(),
+                description: "Fixture server".into(),
+                version: "1.0.0".into(),
+                repository_url: String::new(),
+                installable: true,
+                unavailable_reason: String::new(),
+                transport: "stdio".into(),
+                command: "/usr/bin/python3".into(),
+                args: vec!["server.py".into()],
+                url: String::new(),
+            },
+            McpMarketplaceItem {
+                name: "io.example/needs-secret".into(),
+                suggested_name: "needs-secret".into(),
+                title: String::new(),
+                description: String::new(),
+                version: String::new(),
+                repository_url: String::new(),
+                installable: false,
+                unavailable_reason: "requires environment variables".into(),
+                transport: "stdio".into(),
+                command: String::new(),
+                args: Vec::new(),
+                url: String::new(),
+            },
+        ];
+        state.plugins.marketplace_warning = "offline cache".into();
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        assert!(rt.find("mcp-marketplace").is_none());
+        click(&mut rt, "mcp-marketplace-toggle");
+        assert!(rt.find("mcp-marketplace").is_some());
+        assert!(rt.find("mcp-marketplace-warning").is_some());
+        assert!(rt.find("mcp-marketplace-row-io.example/wp14market").is_some());
+        assert!(rt.find("mcp-marketplace-install-wp14market").is_some());
+        assert!(rt.find("mcp-marketplace-reason-io.example/needs-secret").is_some());
+        click(&mut rt, "mcp-marketplace-install-wp14market");
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("mcp-add:wp14market")
+        );
+        assert_eq!(rt.state.status, "MCP server wp14market add requested");
+        let server = rt
+            .state
+            .plugins
+            .servers
+            .iter()
+            .find(|server| server.name == "wp14market")
+            .expect("marketplace server");
+        assert_eq!(server.command, "/usr/bin/python3");
+        assert_eq!(server.args, vec!["server.py"]);
+        assert!(!rt.state.plugins.marketplace_open);
     }
 
     #[test]
