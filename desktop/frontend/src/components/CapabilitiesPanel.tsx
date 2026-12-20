@@ -1625,6 +1625,11 @@ export function PluginsSettingsPage() {
 	const [modulesOpen, setModulesOpen] = useState(false);
 	const [modules, setModules] = useState<ModuleView[] | null>(null);
 	const [modulesError, setModulesError] = useState<string | null>(null);
+	const [moduleSource, setModuleSource] = useState("");
+	const [modulePlan, setModulePlan] = useState<{ moduleId: string; planId: string; warnings: string[] } | null>(null);
+	const [moduleBusy, setModuleBusy] = useState(false);
+	const [moduleError, setModuleError] = useState<string | null>(null);
+	const [moduleNotice, setModuleNotice] = useState<string | null>(null);
 	const t = useT();
 	const { requestLeave, announce } = useSettingsExperience();
 	const [installOpen, setInstallOpen] = useState(false);
@@ -1674,6 +1679,54 @@ export function PluginsSettingsPage() {
 			setModules([]);
 		}
 	}, []);
+
+	const changeModuleSource = (value: string) => {
+		setModuleSource(value);
+		setModulePlan(null);
+		setModuleError(null);
+		setModuleNotice(null);
+	};
+	const previewModuleInstall = async (id: string) => {
+		const source = moduleSource.trim();
+		if (!source) {
+			setModuleError(t("caps.modulesSourceRequired"));
+			return;
+		}
+		setModuleBusy(true);
+		setModuleError(null);
+		setModuleNotice(null);
+		setModulePlan(null);
+		try {
+			const raw = await app.PlanOfficialPlugin(source, "official/" + id, "", false, false);
+			const parsed = JSON.parse(raw) as { planId?: unknown; warnings?: unknown };
+			setModulePlan({
+				moduleId: id,
+				planId: typeof parsed?.planId === "string" ? parsed.planId : "",
+				warnings: Array.isArray(parsed?.warnings) ? parsed.warnings.filter((item): item is string => typeof item === "string") : [],
+			});
+		} catch (cause) {
+			setModuleError(String((cause as Error)?.message ?? cause));
+		} finally {
+			setModuleBusy(false);
+		}
+	};
+	const installModule = async (id: string) => {
+		if (!modulePlan || modulePlan.moduleId !== id || !modulePlan.planId) return;
+		setModuleBusy(true);
+		setModuleError(null);
+		setModuleNotice(null);
+		try {
+			await app.InstallOfficialPlugin(moduleSource.trim(), "official/" + id, modulePlan.planId, "", false, false);
+			setModulePlan(null);
+			setModuleNotice(t("official.installed"));
+			await reloadModules();
+			await reload();
+		} catch (cause) {
+			setModuleError(String((cause as Error)?.message ?? cause));
+		} finally {
+			setModuleBusy(false);
+		}
+	};
 
 	const run = async (fn: () => Promise<unknown>, reloadAfter = true) => {
 		setBusy(true);
@@ -1794,6 +1847,28 @@ export function PluginsSettingsPage() {
             {modulesOpen && (
               <div className="cap-server-section cap-plugin-section">
                 <div className="cap-plugin-installer__hint">{t("caps.modulesHint")}</div>
+                {modules && modules.some((module) => !module.installed && module.id !== "coding") && (
+                  <div className="settings-toolbar">
+                    <input
+                      className="mem-input"
+                      aria-label={t("caps.modulesInstallSource")}
+                      placeholder={t("official.source")}
+                      value={moduleSource}
+                      onInput={(event) => changeModuleSource(event.currentTarget.value)}
+                      onChange={(event) => changeModuleSource(event.target.value)}
+                    />
+                  </div>
+                )}
+                {moduleError && <SettingsFeedback kind="error">{moduleError}</SettingsFeedback>}
+                {moduleNotice && <SettingsFeedback kind="success">{moduleNotice}</SettingsFeedback>}
+                {modulePlan && modules && (
+                  <div className="cap-plugin-installer">
+                    <div className="drawer__summary">{t("official.artifact")}: official/{modulePlan.moduleId} · {t("official.planId")}: {modulePlan.planId}</div>
+                    {modulePlan.warnings.map((warning) => (
+                      <div key={warning} className="cap-plugin-installer__hint">{warning}</div>
+                    ))}
+                  </div>
+                )}
                 {modulesError && <SettingsFeedback kind="error" onRetry={() => void reloadModules()}><ErrorMessage error={modulesError} /></SettingsFeedback>}
                 {!modules ? (
                   <SettingsFeedback kind="loading" />
@@ -1842,6 +1917,39 @@ export function PluginsSettingsPage() {
                                   await reloadModules();
                                 }, false)}
                               />
+                            </div>
+                          )}
+                          {!module.installed && module.id !== "coding" && (
+                            <div className="cap-row__actions">
+                              {modulePlan?.moduleId === module.id ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn btn--small btn--primary"
+                                    disabled={moduleBusy || busy}
+                                    onClick={() => void installModule(module.id)}
+                                  >
+                                    {t("official.install")}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn--small"
+                                    disabled={moduleBusy || busy}
+                                    onClick={() => setModulePlan(null)}
+                                  >
+                                    {t("common.cancel")}
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="btn btn--small"
+                                  disabled={moduleBusy || busy || !moduleSource.trim()}
+                                  onClick={() => void previewModuleInstall(module.id)}
+                                >
+                                  {t("official.preview")}
+                                </button>
+                              )}
                             </div>
                           )}
                         </div>
