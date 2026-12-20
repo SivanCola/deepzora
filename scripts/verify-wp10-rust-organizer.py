@@ -244,6 +244,14 @@ def main() -> int:
         example = repo / "desktop-rust/target/debug/examples/workbench_organizer"
         env = dict(base_env)
         env["WP10_ORGANIZER_KEY"] = "fixture-only"
+        env["HTTP_PROXY"] = "http://127.0.0.1:9"
+        env["HTTPS_PROXY"] = "http://127.0.0.1:9"
+        env["ALL_PROXY"] = "http://127.0.0.1:9"
+        env["NO_PROXY"] = "127.0.0.1,localhost"
+        source_contents = {
+            rel: (workspace / rel).read_text(encoding="utf-8")
+            for rel in ("guides/intro.md", "reference/api.md", "misc/notes.md")
+        }
         env_before = dict(env)
         proc = subprocess.run(
             [str(example), str(host_bin), str(home), str(workspace)],
@@ -295,6 +303,29 @@ def main() -> int:
             str(summary.get("sessionId", "")).startswith("desktop-manual-")
             and bool(summary.get("tabId")),
             {"sessionId": summary.get("sessionId"), "tabId": summary.get("tabId")},
+        )
+        modules = summary.get("modulesInvoke") or []
+        modules_by_id = {
+            row.get("id"): row for row in modules if isinstance(row, dict)
+        }
+        record(
+            "browser-module-absent-offline",
+            modules_by_id.get("coding")
+            == {"id": "coding", "installed": True, "enabled": True, "source": "builtin"}
+            and all(
+                modules_by_id.get(module_id)
+                == {"id": module_id, "installed": False, "enabled": False, "source": "missing"}
+                for module_id in ("browser", "team", "scheduler", "bots")
+            ),
+            modules,
+        )
+        record(
+            "source-documents-unchanged",
+            all(
+                (workspace / rel).read_text(encoding="utf-8") == content
+                for rel, content in source_contents.items()
+            ),
+            sorted(source_contents),
         )
         actions = summary.get("extensionActions") or []
         slashes = sorted(

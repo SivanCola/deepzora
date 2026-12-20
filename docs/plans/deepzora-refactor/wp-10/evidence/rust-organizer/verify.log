@@ -1,16 +1,18 @@
 [PASS] build-sidecar: 
 [PASS] build-cli: 
-[PASS] plugin-installed: {'dryOk': True, 'applyOk': True, 'recorded': {'name': 'docs-organizer', 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-rust-organizer-ofbb3675/packages/docs-organizer', 'root': 'plugins/docs-organizer', 'version': '0.1.0', 'description': 'Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.', 'manifestKind': 'deepzora', 'enabled': True, 'authorizedTier': 'full_trust'}}
+[PASS] plugin-installed: {'dryOk': True, 'applyOk': True, 'recorded': {'name': 'docs-organizer', 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-rust-organizer-9rez1719/packages/docs-organizer', 'root': 'plugins/docs-organizer', 'version': '0.1.0', 'description': 'Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.', 'manifestKind': 'deepzora', 'enabled': True, 'authorizedTier': 'full_trust'}}
 [PASS] build-go-host: 
 [PASS] build-rust-organizer-example: warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-workbench-ui` (example "workbench_organizer") generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
 [PASS] example-exit-zero: {'returncode': 0, 'stderrTail': ''}
-[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-09b03947e0f5b588'}}
-[PASS] session-created: {'sessionId': 'desktop-manual-d117dca112d685c7ce3208c9d646c019', 'tabId': 'tab_bcaed366792acf277340f76b87cdc98a'}
+[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-c209e1a898c6b3a1'}}
+[PASS] session-created: {'sessionId': 'desktop-manual-d117dca112d685c7ce3208c9d646c019', 'tabId': 'tab_05c39a638d11a92cb6ceb147e92c41fe'}
+[PASS] browser-module-absent-offline: [{'enabled': True, 'id': 'coding', 'installed': True, 'source': 'builtin'}, {'enabled': False, 'id': 'browser', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'team', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'scheduler', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'bots', 'installed': False, 'source': 'missing'}]
+[PASS] source-documents-unchanged: ['guides/intro.md', 'misc/notes.md', 'reference/api.md']
 [PASS] extension-actions-registered: ['/docs-organizer:apply', '/docs-organizer:cancel', '/docs-organizer:organize']
 [PASS] organize-panel-event: {'actions': [{'actionId': 'apply', 'label': 'Apply'}, {'actionId': 'cancel', 'label': 'Cancel'}], 'draggable': True, 'items': [{'bucket': 'guides', 'id': 'guides/intro.md', 'label': 'intro.md'}, {'bucket': 'archive', 'id': 'misc/notes.md', 'label': 'notes.md'}, {'bucket': 'reference', 'id': 'reference/api.md', 'label': 'api.md'}], 'pluginId': 'docs-organizer', 'surfaceId': 'organizer-panel', 'title': 'Organize documents'}
 [PASS] rune-rendered-panel: {'renderProbe': {'apply': True, 'cancel': True, 'card': True, 'item': True}, 'frames': 4}
@@ -21,6 +23,6 @@ warning: `deepzora-workbench-ui` (example "workbench_organizer") generated 1 war
 [PASS] real-host-extension-events: {'eventKinds': {'extension_surface': 4}, 'parseErrors': []}
 [PASS] host-event-stream: {'count': 27}
 [PASS] host-reverse-calls-dispatched: [{'method': 'host/window.show', 'ok': True, 'response': {}}, {'method': 'host/window.show', 'ok': True, 'response': {}}, {'method': 'host/window.unminimise', 'ok': True, 'response': {}}]
-[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'wb-org-1', 'retryable': False, 'updatedAt': '2026-12-20T21:45:01.279214Z'}
+[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'wb-org-1', 'retryable': False, 'updatedAt': '2026-12-20T22:06:44.27045Z'}
 [PASS] host-no-error-or-panic: 58
 [PASS] environment-unchanged: True
