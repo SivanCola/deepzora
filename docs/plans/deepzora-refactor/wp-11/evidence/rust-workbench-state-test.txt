@@ -8,20 +8,21 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/history.rs (target/debug/deps/history-d470a62922634f1c)
 
 running 2 tests
-test bidirectional_paging_loads_newer_page_and_recycles_older_pages ... ok
 test baseline_window_keeps_three_pages_of_32_and_stops_following_on_small_scroll ... ok
+test bidirectional_paging_loads_newer_page_and_recycles_older_pages ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/replay.rs (target/debug/deps/replay-1576c51b168a14e0)
 
-running 4 tests
+running 5 tests
 test reset_session_clears_state_for_fresh_tab_session ... ok
 test prepend_messages_adds_older_page_without_duplicating_ids ... ok
+test extension_surface_uses_extension_session_id_when_event_session_is_absent ... ok
 test replace_sessions_preserves_matching_state_and_removes_stale_sessions ... ok
 test event_replay_keeps_sessions_drafts_approvals_and_panels_isolated ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Doc-tests deepzora_workbench_state
 

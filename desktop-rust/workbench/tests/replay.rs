@@ -82,6 +82,26 @@ fn event_replay_keeps_sessions_drafts_approvals_and_panels_isolated() {
     assert_eq!(state.submit_draft("s-a").as_deref(), Some("draft a"));
 }
 #[test]
+fn extension_surface_uses_extension_session_id_when_event_session_is_absent() {
+    let mut state = WorkbenchState::new();
+    let event: EventwireEvent = serde_json::from_str(
+        r#"{"kind":"extension_surface","extension":{"pluginId":"docs-organizer","surfaceId":"organizer-panel","sessionId":"s-ext","generation":2,"kind":"panel","panel":{"title":"Organize documents","draggable":true,"items":[{"id":"misc/notes.md","label":"notes.md","bucket":"archive"}]}}}"#,
+    )
+    .unwrap();
+    state.apply_event(&event);
+    let session = state.session("s-ext").expect("extension session");
+    let panel = session
+        .panels
+        .get("docs-organizer:organizer-panel")
+        .expect("panel");
+    assert_eq!(panel.surface_id, "organizer-panel");
+    assert_eq!(
+        panel.assignments.get("misc/notes.md").map(String::as_str),
+        Some("archive")
+    );
+}
+
+#[test]
 fn replace_sessions_preserves_matching_state_and_removes_stale_sessions() {
     let mut state = WorkbenchState::new();
     state.set_draft("s-a", "keep draft");

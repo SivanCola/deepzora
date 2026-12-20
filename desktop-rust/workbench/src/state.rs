@@ -887,7 +887,21 @@ impl WorkbenchState {
     }
 
     pub fn apply_event(&mut self, event: &EventwireEvent) {
-        let session_id = event.session_id.clone().unwrap_or_default();
+        // Real host extension publications carry the session id on the
+        // extension surface itself while the top-level event session id is
+        // empty; fall back to it so extension-only events are not dropped.
+        let session_id = event
+            .session_id
+            .clone()
+            .filter(|id| !id.trim().is_empty())
+            .or_else(|| {
+                event
+                    .extension
+                    .as_ref()
+                    .and_then(|extension| extension.session_id.clone())
+                    .filter(|id| !id.trim().is_empty())
+            })
+            .unwrap_or_default();
         if session_id.is_empty() {
             return;
         }

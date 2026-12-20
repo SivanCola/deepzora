@@ -70,6 +70,7 @@
 - `workbench_host` 测试夹具新增预置官方模块 `browser`（`plugin-packages.json` 来源 `plugincenter:official/browser` + `plugin-center.lock.json` 条目），示例通过真实 `desktop/invoke` 依次调用 `Modules` → `SetPluginEnabled("browser", false)` → `Modules` → `RemovePlugin("browser")` → `Modules`；`scripts/verify-wp11-workbench-host.py` 现 27 项断言通过，校验禁用后 `Modules` 返回 `installed:true, enabled:false`、卸载后返回 `missing`、最终 `plugin-packages.json` 移除 browser、`plugin-center.lock.json` 写入 `removed: ["official/browser"]`，并保留预置原生插件断言与 1920×1520 Rune 快照（证据 `evidence/workbench-host/` 已刷新）。
 - 共享 WASM 同步重建；WP-14 四引擎与静态 smoke 证据刷新，见 WP-14 文档。
 - 2026-12-21 复跑 `python3 scripts/verify-wp11-workbench-host.py --evidence docs/plans/deepzora-refactor/wp-11/evidence/workbench-host`（评估提交 `48e492cd8`）：27/27 断言通过，快照 159,311 字节、SHA-256 `c6542bc3b00b77370f1891fbba845f19db643a684abc2679e8e7f9369d237aec`、runtimeGeneration `g-90a6bd2bbbb5d7a8`，证据已刷新。
+- 2026-12-21 共享 `deepzora-workbench-state` 修复真实扩展事件归属：`WorkbenchState.apply_event` 在顶层 `sessionId` 缺失时回退扩展载荷的 `sessionId`，并新增 Rust 回放测试；`workbench_organizer` 示例进一步按真实宿主事件的顶层 `tabId` 将会话绑定到实际项目会话（宿主扩展发布内的 `boot-N` 仅为代际占位），通过真实 Go host + docs-organizer sidecar 验证面板渲染、条目分组、Apply 一次写入/重复幂等与 Cancel 不写（WP-10 证据 `wp-10/evidence/rust-organizer/`，21/21）。`evidence/rust-workbench-state-test.txt` 已刷新（replay 5 项通过）。
 
 ## 无头实时 Rune 渲染/输入事件循环（2026-12-20）
 
