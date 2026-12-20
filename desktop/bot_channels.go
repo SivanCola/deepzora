@@ -17,7 +17,6 @@ import (
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/filelock"
-	"github.com/SivanCola/deepzora/internal/modules"
 )
 
 type BotConnectionInput struct {
@@ -74,6 +73,9 @@ func (a *App) botStore() botchannels.Store {
 	return botchannels.Store{Dir: filepath.Join(config.DeepzoraHomeDir(), "bot-channels")}
 }
 func (a *App) ListBotChannels() (BotChannelsView, error) {
+	if err := a.requireBotsModule(); err != nil {
+		return BotChannelsView{}, err
+	}
 	entries, err := a.botStore().Read()
 	if err != nil {
 		return BotChannelsView{}, err
@@ -154,6 +156,9 @@ func (a *App) ListBotChannels() (BotChannelsView, error) {
 	return result, nil
 }
 func (a *App) DeleteBotConnection(id string) error {
+	if err := a.requireBotsModule(); err != nil {
+		return err
+	}
 	a.botChannels.op.Lock()
 	defer a.botChannels.op.Unlock()
 	if err := a.stopBotChannel(id); err != nil {
@@ -177,6 +182,9 @@ func (a *App) DeleteBotConnection(id string) error {
 	})
 }
 func (a *App) DisconnectBotChannel(id string) error {
+	if err := a.requireBotsModule(); err != nil {
+		return err
+	}
 	a.botChannels.op.Lock()
 	defer a.botChannels.op.Unlock()
 	return a.setBotEnabledLocked(id, false)
@@ -200,8 +208,8 @@ func (a *App) stopBotChannel(id string) error {
 	return nil
 }
 func (a *App) ConnectBotChannel(id string) error {
-	if !a.desktopModuleEnabled(modules.Bots) {
-		return ErrDesktopModuleDisabled
+	if err := a.requireBotsModule(); err != nil {
+		return err
 	}
 	a.botChannels.op.Lock()
 	defer a.botChannels.op.Unlock()

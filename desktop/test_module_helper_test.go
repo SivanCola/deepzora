@@ -51,6 +51,12 @@ func enableDesktopTeamModuleForTest(t *testing.T) {
 	enableDesktopModuleForTest(t, modules.Team)
 }
 
+func enableDesktopBotsModuleForTest(t *testing.T) {
+	t.Helper()
+	enableDesktopModuleForTest(t, modules.Team)
+	enableDesktopModuleForTest(t, modules.Bots)
+}
+
 func enableDesktopBrowserModuleForTest(t *testing.T) {
 	t.Helper()
 	enableDesktopModuleForTest(t, modules.Browser)

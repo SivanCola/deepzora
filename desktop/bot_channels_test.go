@@ -22,6 +22,7 @@ import (
 
 func TestBotConfigurationNeverReturnsSecrets(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBotsModuleForTest(t)
 	app := NewApp()
 	input := BotConnectionInput{Config: botchannels.Config{ID: "test", Name: "Bot", Provider: "telegram", SessionID: "s", ChatID: "c", SenderID: "u"}, Secret: "secret-do-not-return"}
 	if err := app.SaveBotConnection(input); err != nil {
@@ -58,6 +59,7 @@ func TestBotConfigurationNeverReturnsSecrets(t *testing.T) {
 
 func TestWeixinCachedLoginIdentityAndSaveDefaults(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBotsModuleForTest(t)
 	app := NewApp()
 	app.botChannels.logins = map[string]*botLoginAttempt{"login": {secret: "private-test-token", userID: "scanner@im.wechat", expires: time.Now().Add(time.Minute)}}
 	view, err := app.PollWeixinBotLogin("login")
@@ -96,6 +98,7 @@ func TestWeixinCachedLoginIdentityAndSaveDefaults(t *testing.T) {
 
 func TestFeishuCachedLoginAndSaveKeepsSecretServerSide(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBotsModuleForTest(t)
 	app := NewApp()
 	app.botChannels.logins = map[string]*botLoginAttempt{"login": {provider: "lark", secret: "private-app-secret", appID: "cli_fixture", userID: "ou_scanner", expires: time.Now().Add(time.Minute)}}
 	view, err := app.PollFeishuBotLogin("login")
@@ -128,6 +131,7 @@ func TestFeishuCachedLoginAndSaveKeepsSecretServerSide(t *testing.T) {
 func botTestRuntime(t *testing.T) (*App, *botChannelRun) {
 	t.Helper()
 	isolateDesktopUserDirs(t)
+	enableDesktopBotsModuleForTest(t)
 	dir := t.TempDir()
 	service, err := session.NewService("local", session.NewFilesystemPersistence(dir))
 	if err != nil {
@@ -326,6 +330,7 @@ func TestBotApprovalKeepsExactIdentityAndRejectsStaleReply(t *testing.T) {
 }
 func TestBotConfigCannotChangeWhileAnotherConsumerOwnsAccount(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopBotsModuleForTest(t)
 	app := NewApp()
 	input := BotConnectionInput{Config: botchannels.Config{ID: "test", Name: "Bot", Provider: "telegram", SessionID: "s", ChatID: "c", SenderID: "u"}, Secret: "fixture-secret"}
 	if err := app.SaveBotConnection(input); err != nil {

@@ -71,6 +71,12 @@
 
 - 新增 `scripts/verify-wp09-module-process-gate.py`：真实 `deepzora web --no-open` 全新 home + `[browser] enabled=true` + 假 Chrome 路径 + 卸载墓碑（阻止旧数据自动迁移补装），同时放置启用的心跳任务；验证服务可启动、Chrome 未启动、无 Chrome/假浏览器子进程、配置/心跳文件未改写、墓碑保留、SIGTERM 退出 0。8/8 检查通过，证据见 `evidence/process-module-gate/`。
 
+## 桌面 Bots / 消息渠道直接宿主入口模块门禁（2026-12-21）
+
+- `desktop/modules.go` 新增 `requireBotsModule()`；`SaveBotConnection`、`ListBotChannels`、`DeleteBotConnection`、`DisconnectBotChannel`、`ConnectBotChannel`、微信/飞书 `Begin*Login`/`Poll*Login`、`TestBotModel` 与 `OpenBotMemberHistory` 在 Bots 模块缺失、Team 缺失或被 `[modules] bots=false` 收窄时统一返回 `ErrDesktopModuleDisabled`，不读配置、不落盘、不发起外部登录或启动渠道后台 run；此前 `SaveBotConnection(Connect=true)` 可绕过 `ConnectBotChannel` 门禁。
+- 新增 `desktop/optional_module_gates_test.go` `TestDesktopBotsModuleGatesChannelAPIs`；机器人测试夹具更新为在需要渠道能力的用例中安装 Team+Bots（`enableDesktopBotsModuleForTest` / `enableDesktopTestModules`）。聚焦测试与 `go test ./desktop -run 'TestDesktopBotsModuleGatesChannelAPIs|TestDesktopModuleSelection|TestBot|TestStartModuleBackground|TestManual' -count=1`（36.080s）通过。记录见 [evidence/desktop-bots-module-gates.md](evidence/desktop-bots-module-gates.md)。
+- 限定：Windows/Linux 未运行；Bots 仍与 Team 共享身份且主体代码编译在完整宿主中。
+
 ## 未完成 / 限制
 
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。

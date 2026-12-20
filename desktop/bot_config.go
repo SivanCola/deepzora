@@ -10,6 +10,9 @@ import (
 )
 
 func (a *App) SaveBotConnection(input BotConnectionInput) error {
+	if err := a.requireBotsModule(); err != nil {
+		return err
+	}
 	if err := a.normalizeBotInput(&input); err != nil {
 		return err
 	}

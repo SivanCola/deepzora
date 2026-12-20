@@ -93,6 +93,9 @@ func (a *App) validateBotModel(c botchannels.Config) error {
 // Explicit user action; reuses the existing bounded model probe and stored
 // credentials. No model API key is accepted or returned by Bot configuration.
 func (a *App) TestBotModel(ref string) error {
+	if err := a.requireBotsModule(); err != nil {
+		return err
+	}
 	cfg, _, err := a.loadDesktopUserConfigForView()
 	if err != nil {
 		return err

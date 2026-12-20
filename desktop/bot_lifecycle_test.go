@@ -8,9 +8,8 @@ import (
 	"time"
 
 	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
-	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/event"
-	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/session"
 )
 
@@ -85,16 +84,8 @@ func onlyBotRun(t *testing.T, a *App, id string) *botChannelRun {
 
 func enableDesktopTestModules(t *testing.T, names ...string) {
 	t.Helper()
-	home := config.DeepzoraHomeDir()
-	st, err := pluginpkg.LoadState(home)
-	if err != nil {
-		t.Fatal(err)
-	}
 	for _, name := range names {
-		st.Plugins = append(st.Plugins, pluginpkg.InstalledPlugin{Name: name, Source: "plugincenter:official/" + name, Root: "plugins/" + name, Enabled: true})
-	}
-	if err := pluginpkg.SaveState(home, st); err != nil {
-		t.Fatal(err)
+		enableDesktopModuleForTest(t, modules.ID(name))
 	}
 }
 

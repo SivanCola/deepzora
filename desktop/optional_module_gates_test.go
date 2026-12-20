@@ -7,8 +7,10 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
 	"github.com/SivanCola/deepzora/internal/browser"
 	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/modules"
 )
 
 func writeDesktopModuleConfigForTest(t *testing.T, body string) {
@@ -136,4 +138,60 @@ func TestDesktopSchedulerModuleGatesHeartbeatAPI(t *testing.T) {
 	if got := app.HeartbeatReloadTasks(); len(got) != 0 {
 		t.Fatalf("narrowed scheduler exposed heartbeat tasks: %+v", got)
 	}
+}
+
+func TestDesktopBotsModuleGatesChannelAPIs(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	t.Setenv("DEEPZORA_HOME", t.TempDir())
+	app := NewApp()
+	validInput := BotConnectionInput{Config: botchannels.Config{ID: "gate", Name: "Gate", Provider: "telegram", SessionID: "s", ChatID: "c", SenderID: "u"}, Secret: "fixture-secret"}
+
+	expectDisabled := func(label string, err error) {
+		t.Helper()
+		if !errors.Is(err, ErrDesktopModuleDisabled) {
+			t.Fatalf("%s without bots module = %v, want ErrDesktopModuleDisabled", label, err)
+		}
+	}
+	expectDisabled("SaveBotConnection", app.SaveBotConnection(validInput))
+	if _, err := app.ListBotChannels(); !errors.Is(err, ErrDesktopModuleDisabled) {
+		t.Fatalf("ListBotChannels without bots module = %v, want ErrDesktopModuleDisabled", err)
+	}
+	expectDisabled("ConnectBotChannel", app.ConnectBotChannel("gate"))
+	expectDisabled("DisconnectBotChannel", app.DisconnectBotChannel("gate"))
+	expectDisabled("DeleteBotConnection", app.DeleteBotConnection("gate"))
+	if _, err := app.BeginWeixinBotLogin(); !errors.Is(err, ErrDesktopModuleDisabled) {
+		t.Fatalf("BeginWeixinBotLogin without bots module = %v, want ErrDesktopModuleDisabled", err)
+	}
+	if _, err := app.PollWeixinBotLogin("missing"); !errors.Is(err, ErrDesktopModuleDisabled) {
+		t.Fatalf("PollWeixinBotLogin without bots module = %v, want ErrDesktopModuleDisabled", err)
+	}
+	if _, err := app.BeginFeishuBotLogin("feishu"); !errors.Is(err, ErrDesktopModuleDisabled) {
+		t.Fatalf("BeginFeishuBotLogin without bots module = %v, want ErrDesktopModuleDisabled", err)
+	}
+	if _, err := app.PollFeishuBotLogin("missing"); !errors.Is(err, ErrDesktopModuleDisabled) {
+		t.Fatalf("PollFeishuBotLogin without bots module = %v, want ErrDesktopModuleDisabled", err)
+	}
+	expectDisabled("TestBotModel", app.TestBotModel("provider/model"))
+	expectDisabled("OpenBotMemberHistory", app.OpenBotMemberHistory("gate"))
+	if entries, err := app.botStore().Read(); err != nil || len(entries) != 0 {
+		t.Fatalf("disabled bots module wrote channel entries: %+v, %v", entries, err)
+	}
+
+	// Bots shares Team identity: installing Team alone must not enable channels.
+	enableDesktopTeamModuleForTest(t)
+	expectDisabled("SaveBotConnection with team only", app.SaveBotConnection(validInput))
+
+	enableDesktopModuleForTest(t, modules.Bots)
+	if err := app.SaveBotConnection(validInput); err != nil {
+		t.Fatalf("SaveBotConnection with bots module: %v", err)
+	}
+	view, err := app.ListBotChannels()
+	if err != nil || len(view.Connections) != 1 || view.Connections[0].HasSecret != true {
+		t.Fatalf("ListBotChannels with bots module = %+v, %v", view, err)
+	}
+	if err := app.DeleteBotConnection("gate"); err != nil {
+		t.Fatalf("DeleteBotConnection with bots module: %v", err)
+	}
+	writeDesktopModuleConfigForTest(t, "[modules]\nbots = false\n")
+	expectDisabled("narrowed SaveBotConnection", app.SaveBotConnection(validInput))
 }

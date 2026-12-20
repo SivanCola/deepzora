@@ -29,6 +29,9 @@ type botLoginAttempt struct {
 }
 
 func (a *App) BeginWeixinBotLogin() (BotLoginView, error) {
+	if err := a.requireBotsModule(); err != nil {
+		return BotLoginView{}, err
+	}
 	ctx, cancel := context.WithTimeout(a.bootContext(), 35*time.Second)
 	defer cancel()
 	client, err := botchannels.HTTPClient(a.networkProxySpecForRoot(""))
@@ -58,6 +61,9 @@ func (a *App) BeginWeixinBotLogin() (BotLoginView, error) {
 	return BotLoginView{ID: id, Image: image, Status: "pending"}, nil
 }
 func (a *App) PollWeixinBotLogin(id string) (BotLoginView, error) {
+	if err := a.requireBotsModule(); err != nil {
+		return BotLoginView{}, err
+	}
 	a.botChannels.mu.Lock()
 	attempt := a.botChannels.logins[id]
 	if attempt == nil || time.Now().After(attempt.expires) {

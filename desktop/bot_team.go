@@ -231,6 +231,9 @@ func (a *App) prepareBotMember(ctx context.Context, id string) (*botChannelRun, 
 }
 
 func (a *App) OpenBotMemberHistory(id string) error {
+	if err := a.requireBotsModule(); err != nil {
+		return err
+	}
 	entries, err := a.botStore().Read()
 	if err != nil {
 		return err

@@ -10,6 +10,9 @@ import (
 )
 
 func (a *App) BeginFeishuBotLogin(provider string) (BotLoginView, error) {
+	if err := a.requireBotsModule(); err != nil {
+		return BotLoginView{}, err
+	}
 	if provider != "feishu" && provider != "lark" {
 		return BotLoginView{}, errors.New("unsupported QR provider")
 	}
@@ -42,6 +45,9 @@ func (a *App) BeginFeishuBotLogin(provider string) (BotLoginView, error) {
 	return BotLoginView{ID: id, Image: result.Image, Status: "pending", Provider: provider, Interval: result.Interval}, nil
 }
 func (a *App) PollFeishuBotLogin(id string) (BotLoginView, error) {
+	if err := a.requireBotsModule(); err != nil {
+		return BotLoginView{}, err
+	}
 	a.botChannels.mu.Lock()
 	attempt := a.botChannels.logins[id]
 	if attempt == nil || time.Now().After(attempt.expires) {

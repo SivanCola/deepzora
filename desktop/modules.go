@@ -88,6 +88,12 @@ func (a *App) requireSchedulerModule() error {
 	return a.requireDesktopModule(modules.Scheduler)
 }
 
+// requireBotsModule gates direct message-channel host entry points; Bots shares
+// Team identity and Selection.Enabled requires Team as well.
+func (a *App) requireBotsModule() error {
+	return a.requireDesktopModule(modules.Bots)
+}
+
 // startModuleBackgroundServices starts only background tasks owned by
 // installed and enabled modules: ordinary scheduled tasks require scheduler,
 // the team host requires team, and bot channels require bots (and the shared
