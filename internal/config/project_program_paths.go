@@ -52,13 +52,26 @@ func inRoots(path string, roots []string) bool {
 	return false
 }
 
+func (c *Config) setHostHome(home string, injected bool) {
+	if c == nil {
+		return
+	}
+	c.hostHome = home
+	c.hostHomeInjected = injected
+}
+
+func processHostHome() string {
+	return hostHomeFromLookup(func(name string) string { return os.Getenv(name) })
+}
+
 func (c *Config) hostWritableDirs() []string {
-	if c == nil || c.expansionLookup == nil {
-		return sandbox.HostWritableDirs()
+	home := ""
+	if c != nil && c.hostHomeInjected {
+		home = c.hostHome
 	}
 	return sandbox.HostWritableDirsForSpec(sandbox.Spec{
 		HostHomeInjected: true,
-		HostHomeDir:      hostHomeFromLookup(c.expansionLookup),
+		HostHomeDir:      home,
 	})
 }
 

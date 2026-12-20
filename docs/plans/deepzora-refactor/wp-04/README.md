@@ -848,6 +848,11 @@
 
 - 新增 `internal/browser/cdp/concurrent_live_test.go` `TestConcurrentExecutorsIsolateBrowsersAndExit`（`DEEPZORA_LIVE_CHROME=1` 时运行真实 Chrome，否则跳过）：两个 `cdp.Executor` 并发通过真实 `headless` Chrome 启动独立浏览器进程，断言不同 PID、不同临时 profile 目录且均存活；浏览器 A 写入同源 `localStorage` 标记后，浏览器 B 访问同源页面看不到该标记而 A 仍可见；两实例 `Tabs()` 各自计数互不混入；并发 `Shutdown` 在 15 秒内返回，两个浏览器进程均退出且 owned profile 目录被删除。`DEEPZORA_LIVE_CHROME=1 go test ./internal/browser/cdp -count=1 -timeout=3m` 通过（2.436s），Windows 测试交叉编译通过。记录见 `evidence/helper-process-concurrency.md`。
 
+## Config 宿主可写目录快照隔离（2026-12-20）
+
+- `Config` 保存加载/注入时的宿主 home 快照；`hostWritableDirs` 不再回退 `sandbox.HostWritableDirs()` 读取进程环境：`Default()`/SDK 快照未注入时不含宿主 home 缓存，`SetExpansionLookup` 与实例 `.env` 注入仅使用实例 home，加载后修改进程 HOME 不影响已加载配置。
+- 新增 `internal/config/host_writable_roots_test.go`（默认配置不读进程 home、加载快照不随环境改变、`LoadForRootReadOnlyAt` 仅用实例 `.env` home）；`go test ./internal/config -count=1`（14.262s）与 boot 实例可写根测试通过。记录见 [evidence/host-home-writable-roots.md](evidence/host-home-writable-roots.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

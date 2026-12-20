@@ -72,6 +72,7 @@ func LoadForRootReadOnlyAt(root, deepzoraHome string) (*Config, error) {
 // instead of LoadForRoot so an untrusted checkout cannot choose the process.
 func LoadUserConfigReadOnly() (*Config, error) {
 	cfg := Default()
+	cfg.setHostHome(processHostHome(), true)
 	if path := userConfigLoadPath(); path != "" {
 		meta, err := mergeFileSnapshot(cfg, path)
 		if err != nil {
@@ -108,6 +109,8 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	cfg.setExpansionEnv(expansionEnv)
 	if opts.expansionLookup != nil {
 		cfg.SetExpansionLookup(opts.expansionLookup)
+	} else {
+		cfg.setHostHome(processHostHome(), true)
 	}
 
 	projectTOML := "deepzora.toml"
@@ -142,6 +145,11 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 			recovered := false
 			lkgCfg := Default()
 			lkgCfg.setExpansionEnv(expansionEnv)
+			if opts.expansionLookup != nil {
+				lkgCfg.SetExpansionLookup(opts.expansionLookup)
+			} else {
+				lkgCfg.setHostHome(cfg.hostHome, cfg.hostHomeInjected)
+			}
 			if opts.userConfigPath == "" {
 				if lkgErr := loadLastKnownGoodUserConfig(lkgCfg); lkgErr == nil {
 					*cfg = *lkgCfg

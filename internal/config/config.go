@@ -73,6 +73,8 @@ type Config struct {
 	shadowedProjectProviders []ProviderEntry
 	expansionEnv             map[string]string
 	expansionLookup          func(string) string
+	hostHome                 string
+	hostHomeInjected         bool
 	pluginPackageOwners      map[string]string
 	pluginPackageSkillOwners map[string][]string
 	pluginPackageAgentOwners map[string][]string

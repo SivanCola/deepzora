@@ -71,6 +71,7 @@ func (c *Config) SetExpansionLookup(lookup func(string) string) {
 		return
 	}
 	c.expansionLookup = lookup
+	c.setHostHome(hostHomeFromLookup(lookup), true)
 	c.syncExpansionLookup()
 }
 
