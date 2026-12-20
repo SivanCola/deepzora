@@ -57,6 +57,8 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 			cfg.Modules.Scheduler = boolPtr(false)
 		case "bots":
 			cfg.Modules.Bots = boolPtr(false)
+		default:
+			return nil, "", fmt.Errorf("engine: unknown disabled module %q", id)
 		}
 	}
 	if len(opts.PermissionAsk) > 0 {

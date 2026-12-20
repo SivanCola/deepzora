@@ -550,6 +550,18 @@ func TestEngineBuiltinSelectionAndToolCeiling(t *testing.T) {
 	}
 }
 
+func TestEngineRejectsUnknownDisabledModule(t *testing.T) {
+	dataDir := t.TempDir()
+	_, err := engine.New(t.Context(), engine.Options{
+		Workspace:       t.TempDir(),
+		DataDir:         dataDir,
+		DisabledModules: []string{"codng"},
+	})
+	if err == nil || !strings.Contains(err.Error(), "unknown disabled module") {
+		t.Fatalf("New with unknown disabled module = %v, want rejection", err)
+	}
+}
+
 func TestEngineDisabledCodingModuleRemovesCodeToolsAndUsesGeneralPrompt(t *testing.T) {
 	mock := newMockProvider(t)
 	workspace := t.TempDir()

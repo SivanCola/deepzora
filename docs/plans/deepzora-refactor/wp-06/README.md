@@ -56,6 +56,11 @@
   - `CALL_MCP_EXTENSION` 会话调用示例内本地 Streamable-HTTP MCP 服务 `docs-mcp` 的 `mcp-tool:docs-mcp/ping`，断言事件工具输出包含 `external-mcp-pong`；
   - 自检 stdout 输出 `external host tool executed once through use_capability`、`external MCP server executed through use_capability` 与 `SELF-TEST PASS`，证明新增公开 API 可在仓库外独立模块中完成 `go mod tidy`、`go list -deps` 与真实运行。
 
+## 公开 SDK DisabledModules 未知名称校验（2026-12-21）
+
+- `engine.Options.DisabledModules` 只接受 `coding/browser/team/scheduler/bots`；未知名称使 `engine.New` 返回 `engine: unknown disabled module`，避免拼写错误静默保留模块启用。
+- 新增 `TestEngineRejectsUnknownDisabledModule`；`go test ./engine -count=1` 通过。记录见 `evidence/disabled-modules-validation.md`。
+
 ## 未完成 / 限制
 
 - Windows 真实外部程序复核 SDK 不启动第二个宿主（监听辅助进程）尚未执行。

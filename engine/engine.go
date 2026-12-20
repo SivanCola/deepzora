@@ -109,8 +109,9 @@ type Options struct {
 	// MaxSteps optionally bounds a turn's model rounds.
 	MaxSteps int
 	// DisabledModules names product modules disabled for this engine
-	// (coding, browser, team, scheduler, bots). Coding is preinstalled; optional
-	// modules are not loaded by the SDK unless a host wires them.
+	// (coding, browser, team, scheduler, bots). Unknown names are rejected so a
+	// typo cannot silently leave a module enabled. Coding is preinstalled;
+	// optional modules are not loaded by the SDK unless a host wires them.
 	DisabledModules []string
 	// DisableFullTrustPlugins prevents this engine from starting full-trust
 	// plugin processes (installed v2 extension runtimes, command hooks, and
