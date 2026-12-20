@@ -40,6 +40,8 @@
 - CLI panel 编号列表测试、uihub panel 脱敏/过期/崩溃拒绝测试、SDK panel 事件投影测试、organizer 清单解析与扫描/写一次测试均通过；`TestOrganizerConcurrentApplyWritesSummaryOnce` 验证 8 个并发 `writeSummary` 仅一次返回已写入且摘要内容正确；`writeSummary` 在写入/Sync/Close 失败时关闭并删除未完成摘要文件，避免残留半写文件导致后续 apply 误判“已存在”。
 - `go build ./...` 通过。
 
+- 2026-12-21 复跑 `python3 scripts/verify-wp10-organizer.py`（评估提交 `48e492cd8`）：12/12 项通过，证据 `evidence/organizer/` 已刷新；安装计划现同时暴露 `permissionTier: full_trust` 与 `permission tier: full_trust` 风险说明，安装记录包含 `authorizedTier: full_trust`（WP-05 授权等级记录落地后的预期变化）。
+
 ## 真实 Electron 窗口 organizer 端到端（2026-12-20）
 
 - 新增 `scripts/refactor-baseline-electron-organizer.mjs`：真实 Electron 45.6.2 壳 + Go 桌面服务 + 内置 React 渲染器，临时 home/workspace（含 `guides/intro.md`、`reference/api.md`、`misc/notes.md`）与测试 provider 配置。

@@ -1,5 +1,5 @@
 {
-  "commit": "863dcfd97e3e6337c2aa888bae19acf993d858a3",
+  "commit": "48e492cd8c657d10141eca804f2ad7651c4830ce",
   "platform": {
     "system": "Darwin",
     "machine": "arm64"
@@ -66,7 +66,7 @@
     },
     "organizer-go-tests": {
       "ok": true,
-      "detail": "ok  \tgithub.com/SivanCola/deepzora/examples/docs-organizer\t0.150s"
+      "detail": "ok  \tgithub.com/SivanCola/deepzora/examples/docs-organizer\t0.376s"
     },
     "build-cli-install": {
       "ok": true,
@@ -75,7 +75,7 @@
     "plugin-install-dry-run-apply": {
       "ok": true,
       "detail": {
-        "planId": "hmac-v1:a77c61e3dce035b064e7441d2124d4e0f9a1d2b582a8559d46ebc91f33f0f3f1",
+        "planId": "hmac-v1:37f6c9e9edbf8bea2bbaaf4707b8e66da949ec883ee202e7c2ead338e36f77aa",
         "dryApplied": false,
         "dryAction": {
           "action": "install_plugin_package",
@@ -88,9 +88,11 @@
           ],
           "mode": "copy",
           "name": "docs-organizer",
+          "permissionTier": "full_trust",
           "riskLevel": "high",
           "riskReasons": [
             "installs a plugin package that can add skills, commands, hooks, and MCP servers",
+            "permission tier: full_trust",
             "FULL TRUST: declares a runtime process (${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer) that runs inside Deepzora — it can read the full session and environment, bypass permissions, and operate this machine directly"
           ],
           "runtime": {
@@ -116,14 +118,15 @@
         "installedExecutable": true,
         "recorded": {
           "name": "docs-organizer",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-99t228_c/packages/docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-_m9f2q1m/packages/docs-organizer",
           "root": "plugins/docs-organizer",
           "version": "0.1.0",
           "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
           "manifestKind": "deepzora",
-          "enabled": true
+          "enabled": true,
+          "authorizedTier": "full_trust"
         },
-        "list": "docs-organizer\tenabled\t0.1.0\t/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-99t228_c/packages/docs-organizer"
+        "list": "docs-organizer\tenabled\t0.1.0\t/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-_m9f2q1m/packages/docs-organizer"
       }
     },
     "manifest-ui-actions": {
