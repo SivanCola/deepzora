@@ -273,6 +273,32 @@ func TestBotRunningChannelStopsWhenBotsModuleNarrowed(t *testing.T) {
 	}
 }
 
+func TestBrowserTeamAgentForTabRequiresBrowserAndTeamModules(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	t.Setenv("DEEPZORA_HOME", t.TempDir())
+	app := NewApp()
+	app.mu.Lock()
+	app.tabs = map[string]*WorkspaceTab{
+		"tab-scope": {ID: "tab-scope", teamSeat: disabledTeamSeat{}},
+	}
+	app.mu.Unlock()
+	if got := app.BrowserTeamAgentForTab("tab-scope"); got != "" {
+		t.Fatalf("BrowserTeamAgentForTab without modules = %q, want empty", got)
+	}
+	enableDesktopTeamModuleForTest(t)
+	if got := app.BrowserTeamAgentForTab("tab-scope"); got != "" {
+		t.Fatalf("BrowserTeamAgentForTab with team only = %q, want empty", got)
+	}
+	enableDesktopBrowserModuleForTest(t)
+	if got := app.BrowserTeamAgentForTab("tab-scope"); got != "agent-1" {
+		t.Fatalf("BrowserTeamAgentForTab with browser+team = %q, want agent-1", got)
+	}
+	writeDesktopModuleConfigForTest(t, "[modules]\nbrowser = false\n")
+	if got := app.BrowserTeamAgentForTab("tab-scope"); got != "" {
+		t.Fatalf("BrowserTeamAgentForTab with browser narrowed = %q, want empty", got)
+	}
+}
+
 func TestDesktopBotsModuleGatesChannelAPIs(t *testing.T) {
 	isolateDesktopUserDirs(t)
 	t.Setenv("DEEPZORA_HOME", t.TempDir())

@@ -89,6 +89,9 @@ func (a *App) browserExecutorForTab(tab *WorkspaceTab) browser.Executor {
 // BrowserTeamAgentForTab lets the shell derive a user-opened page's storage
 // scope from its runtime owner. No renderer-supplied partition is accepted.
 func (a *App) BrowserTeamAgentForTab(tabID string) string {
+	if a.requireBrowserModule() != nil || a.requireTeamModule() != nil {
+		return ""
+	}
 	a.mu.RLock()
 	defer a.mu.RUnlock()
 	tab := a.tabByEventSinkIDLocked(tabID)

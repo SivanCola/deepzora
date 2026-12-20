@@ -91,6 +91,7 @@
 
 - `CreateWorkspaceBrowserPreviewForTab` 与 `CreatePresentedBrowserPreviewForTab` 首行接入 `requireBrowserModule`，Browser 模块缺失或 `[modules] browser=false` 时返回 `ErrDesktopModuleDisabled`，不读文件、不铸造 loopback 预览 URL/令牌；清理/撤销入口保持可用。
 - 扩展 `TestDesktopBrowserModuleGatesHostExecutorsAndPreview` 并更新 loopback 预览测试安装 Browser 模块；`go test ./desktop -run 'Preview|Presented' -count=1 -timeout=180s` 通过（43.345s）。记录见 [evidence/desktop-browser-preview-create-gates.md](evidence/desktop-browser-preview-create-gates.md)。
+- `BrowserTeamAgentForTab` 首行接入 `requireBrowserModule` 与 `requireTeamModule`，未安装/被收窄时返回空而不暴露 Team 作用域；新增 `TestBrowserTeamAgentForTabRequiresBrowserAndTeamModules` 并更新团队真实运行时夹具安装 Browser 模块。记录见 [evidence/browser-team-agent-module-gate.md](evidence/browser-team-agent-module-gate.md)。
 
 ## 未完成 / 限制
 

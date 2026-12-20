@@ -20,6 +20,7 @@ import (
 
 func TestDesktopTeamUsesCanonicalBackgroundRuntimeAndSettlesRealInbox(t *testing.T) {
 	a := newManualSessionTestApp(t)
+	enableDesktopBrowserModuleForTest(t)
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	requests := make(chan string, 8)
