@@ -43,27 +43,31 @@
       "version": "148.0.7778.96",
       "passed": true,
       "checks": 46,
-      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json"
+      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json",
+      "wasmSha256": "58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f"
     },
     "chrome": {
       "version": "159.0.8154.108",
       "channel": "chrome",
       "passed": true,
       "checks": 46,
-      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json"
+      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json",
+      "wasmSha256": "58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f"
     },
     "msedge": {
       "version": "159.0.4402.55",
       "channel": "msedge",
       "passed": true,
       "checks": 46,
-      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json"
+      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json",
+      "wasmSha256": "58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
       "checks": 46,
-      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json"
+      "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json",
+      "wasmSha256": "58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f"
     }
   },
   "notes": [
@@ -73,7 +77,7 @@
     "After Version, the bridge calls GetWorkspaceSnapshot, ListSessions, ReadSessionHistory (limit 32) and GetRuntimeStateSnapshot; the initial page starts at turn 2 of 34 with hasOlder=true and renders 64 messages.",
     "Clicking Load older history sends a second ReadSessionHistory with cursor 2 and prepends the startTurn=0 page; the raw page includes one system message that the display mapping skips, leaving four older user/assistant messages and hiding the button.",
     "Clicking the session row sends ReadSessionHistory with an empty cursor and limit 32, reloads the first page with hasOlder=true, then calls GetRuntimeStateSnapshot and binds the open tab only when its sessionId matches the selected session.",
-    "Static smoke now has 14 checks including build_manifest_matches_artifacts, large_wasm_served_and_decoded and offline_no_external_requests: the web-build.json artifacts (5 entries) match the target dist bytes and SHA-256; index.html, app.js and app_bg.wasm response bytes equal local files and Content-Length, app_bg.wasm is 19,248,788 bytes, the browser resource timing decodedBodySize equals the full WASM size, and both the normal and CPU-fallback pages issue 18 same-origin requests with zero external or failed requests.",
+    "Static smoke now has 14 checks including build_manifest_matches_artifacts, large_wasm_served_and_decoded and offline_no_external_requests: the web-build.json artifacts (5 entries) match the target dist bytes and SHA-256; index.html, app.js and app_bg.wasm response bytes equal local files and Content-Length, app_bg.wasm is 19,261,331 bytes, the browser resource timing decodedBodySize equals the full WASM size, and both the normal and CPU-fallback pages issue 18 same-origin requests with zero external or failed requests.",
     "The shared Web workbench Plugins page requests the read-only Modules command alongside Plugins(), renders coding installed/enabled/builtin and the optional modules as not installed/disabled/missing, and refreshes both Plugins() and Modules() after plugin enable/disable; all four browser engines record initial and final module responses in the same 45-check run.",
     "The browser test drives the Rune composer, submits LIVE_PROMPT through SubmitToTabWithID, and verifies streamed agent:event frames render LIVE_REPLY; reload restores persisted history.",
     "A write_file approval request is resolved three ways in the real UI: Allow once writes rust-approval.txt, Deny keeps rust-deny.txt absent while the turn completes, and Allow session (one ResolvePromptForTab with session:true) lets the second write in the same turn run without another prompt.",
@@ -94,7 +98,8 @@
     "WebKit fires socket.onerror before onclose on takeover; the bridge debounces errors by 250ms so a following close keeps the single-page-control message, and a 1s readyState CLOSED poll is a fallback. All four browser runs complete the same 46 checks including session selection history reload and runtime tab rebind, takeover, wrong token, wrong handshake, plugin toggle, updater check, shutdown and restart.",
     "The shared workbench session row now includes a New session button that sends NewSessionForTab(activeTabId) to the real service, waits for GetRuntimeStateSnapshot to return the rotated session bound to the same tab, resets transcript state, requests GetWorkspaceSnapshot to refresh the workspace session count (2 session(s)) and reloads the empty history page before accepting a new prompt; the desktop rebuild path preserves OnSessionRotation and syncTabSessionIdentity binds the rotated runtime epoch so the first submission in the new session is admitted.",
     "Firefox headless launch is blocked by the host macOS sandbox (plugin-container sandbox_extension and SWGL errors), real Safari UI automation was not enabled, and OS IME/screen-reader/focus/large-file/no-GPU checks, full desktop protocol commands, unified packaging/CI switching and WP-13 three-platform release acceptance remain pending; the built dist stays under ignored desktop-rust/target and is not committed.",
-    "Shared Rune WASM panel actions: extension_surface panels render bucket buttons; clicking an item cycles declared buckets; action buttons send InvokeExtensionAction with surfaceId/items args through webInvokeExtensionAction and render the host reply; scripts/verify-wp14-workbench-panel.py passes 12/12 checks in headless Chromium."
+    "Shared Rune WASM panel actions: extension_surface panels render bucket buttons; clicking an item cycles declared buckets; action buttons send InvokeExtensionAction with surfaceId/items args through webInvokeExtensionAction and render the host reply; scripts/verify-wp14-workbench-panel.py passes 12/12 checks in headless Chromium.",
+    "All four browser engines (Chromium, Google Chrome 159, Microsoft Edge 159, Playwright WebKit 26.4) were re-run against the refreshed shared WASM sha256 58e16664f85321d5cb65737c4ab82bc19c3ef023aeb75d6e93735d7c1c25f04f; each recorded 46/46 checks with binarySha256 bff48d23cd9d6f1ff2d9e260ab0cefb9a0de51aef5e5fe6d07117ce56b7714d3."
   ],
   "panelActionCommand": "python3 scripts/verify-wp14-workbench-panel.py --evidence docs/plans/deepzora-refactor/wp-14/evidence/panel-action",
   "panelActionPassed": true,

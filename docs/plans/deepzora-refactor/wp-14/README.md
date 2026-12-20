@@ -34,7 +34,7 @@
 
 - 共享 Rust/WASM 工作台 `web_bridge` 新增 `webModules` / `Modules` 请求与 `parse_modules` 解析，进入 Plugins 页时同时读取 `Plugins()` 与只读 `Modules()`，在 Plugins 页渲染 `coding · installed · enabled · builtin` 与 `browser · not installed · disabled · missing` 等真实模块状态行；插件启停成功后同时刷新 `Plugins()` 与 `Modules()`。
 - `scripts/verify-wp14-workbench-service.py` 预置官方 `browser` 模块（`plugincenter:official/browser` + `plugin-center.lock.json`），验证初始 `Modules` 返回 coding builtin 启用与 browser installed/enabled、Web UI 点击模块 Disable 发送 `SetPluginEnabled("browser", false)` 并刷新为 disabled、点击 Uninstall→Confirm uninstall 发送 `RemovePlugin("browser")` 并刷新为 missing；同时验证最终 `plugin-packages.json` 移除 browser、`plugin-center.lock.json` 写入 `removed: ["official/browser"]`、插件列表移除 browser 且保留 wp14-demo。四引擎 46 项断言全部通过（`result.json` 的 `plugins` 与 `modules` 记录真实请求/响应及状态文件结果）。
-- 共享 WASM 重建后静态 smoke 14 项（`web-build.json` 5 个产物匹配、`app_bg.wasm` 19,248,788 字节含 `30817a14…`）与 Chromium/Chrome 159/Edge 159/WebKit 26.4 真实服务流程证据已刷新；共享 UI 同时为 `plugincenter:` 来源官方模块提供 Enable/Disable 与两步确认 Uninstall 控件（WP-11 真实 host 已验证模块命令，WP-14 浏览器夹具仅含 coding/missing 模块）。
+- 共享 WASM 重建后静态 smoke 14 项（`web-build.json` 5 个产物匹配、`app_bg.wasm` 19,261,331 字节含 `58e16664…`）与 Chromium/Chrome 159/Edge 159/WebKit 26.4 真实服务流程证据已刷新；共享 UI 同时为 `plugincenter:` 来源官方模块提供 Enable/Disable 与两步确认 Uninstall 控件（WP-11 真实 host 已验证模块命令，WP-14 浏览器夹具仅含 coding/missing 模块）。
 
 ## 共享 WASM 工作台插件面板分组与动作（2026-12-20）
 
@@ -44,7 +44,7 @@
 - 刷新共享 WASM 产物：`app_bg.wasm` 19,261,331 字节 gzip 7,349,778 SHA-256 `58e16664…`；`app.js` 136,842 字节 SHA-256 `5b5afcb5…`；`index.html` 920 字节 SHA-256 `7b57736d…`；`assets.json` 26 文件 SHA-256 `83dc850a…`（已同步 `evidence/web-build.json`）。
 - 新增 `scripts/verify-wp14-workbench-panel.py`：以契约兼容的本地伪 WebSocket 服务完成真实 ready/Version/workspace/history/runtime 握手并推送 `extension_surface` 面板事件；通过 Rune 无障碍镜像点击条目把 `misc/notes.md` 从 Archive 循环到 Guides，点击 Apply/Cancel 并断言真实发送的 `InvokeExtensionAction` 请求为 `tab-1`、`/docs-organizer:apply|cancel`、`surfaceId=p1` 且 `items` 携带修改后的分组，回执渲染成功；12/12 断言通过（headless Chromium，证据 `evidence/panel-action/`）。
 - 验证：`cd desktop-rust && CARGO_NET_OFFLINE=true cargo test -p deepzora-workbench-ui --offline`（12 项通过，含新增 `panel_items_cycle_buckets_and_action_args_carry_assignments`）；`cargo check -p deepzora-workbench-ui --target wasm32-unknown-unknown --offline` 通过；`python3 scripts/verify-wp14-workbench-web.py` 14/14；`python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --browser chromium` 46/46（证据 `evidence/service-web/` 已用新 WASM 与新 Go 二进制刷新，binary `sha256:bff48d23…`）。
-- 限定：面板伪服务验证的是 WASM 桥接与 Rune 面板交互，真实 Go 服务 `InvokeExtensionAction`/organizer sidecar 已有 Electron 11/11 证据（`wp-10/evidence/electron-organizer`）；本轮仅重跑 Chromium 46 项，Chrome/Edge/WebKit 证据保留上一构建结果未重跑；Rune UI 用点击循环桶代替拖拽。
+- 限定：面板伪服务验证的是 WASM 桥接与 Rune 面板交互，真实 Go 服务 `InvokeExtensionAction`/organizer sidecar 已有 Electron 11/11 证据（`wp-10/evidence/electron-organizer`）；Chromium、Chrome 159、Edge 159 与 WebKit 26.4 均已用同一新构建重跑 46/46（wasm `sha256:58e16664…`）；Rune UI 用点击循环桶代替拖拽。
 
 ## 尚未完成（WP-14 验收前）
 
