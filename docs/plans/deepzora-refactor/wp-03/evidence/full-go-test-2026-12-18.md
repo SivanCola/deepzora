@@ -55,3 +55,19 @@ go test -p 2 -timeout=30m -count=1 ./... > /tmp/wp03-go-test-all-3.log 2>&1
 - 关键包耗时：`internal/boot` 163.753s、`internal/control` 253.652s、`internal/cli` 95.956s、`internal/weboptions` 0.333s，全部通过。
 - 唯一失败仍为本机回收站环境问题：`TestSeatbeltCoversSubmoduleGitDirsByPattern` 报 `mavis-trash: failed to trash ... OSStatus -5000 (-2700)`，与代码改动无关，需在有正常回收站辅助工具的环境复核。
 - 该次重跑启动于提交 `786a7e25a`；之后工作树只追加了不改变 Go 代码的文档与证据记录。
+
+## 最终树重跑（commit `fce3f0630`，2026-12-21）
+
+命令：
+
+```sh
+go test -p 2 -timeout=30m -count=1 ./...
+```
+
+结果（退出码 1）：
+
+- 161 个包含测试的包 `ok`，19 个包无测试文件，仅 `internal/sandbox` 失败。
+- `desktop` **通过**（788.574s）。首轮在同一提交上曾出现一次既有清理竞态 `TestAuditCanonicalIdleClearRegistry`（TempDir RemoveAll 时后台写入 `.query-cache`），单独运行 3/3 通过，随后全套重跑未复现；日志与结论记录于本次重跑。
+- 唯一失败仍为本机环境问题：`TestSeatbeltCoversSubmoduleGitDirsByPattern` 报 `mavis-trash` OSStatus -5000 (-2700)，与代码改动无关。
+- 本轮提交 `f40997edc`（Web OAuth 回环）、`762697d59`（CLI 打开器校验/回收）、`418708e5a`（Bots 模块门禁）与 `d8ed6b078`（锁内夹具/生成号修复）均包含在此树中；之后只追加不改 Go 代码的文档与证据。
+
