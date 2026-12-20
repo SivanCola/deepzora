@@ -69,7 +69,7 @@
 
 ## 真实服务进程级模块门禁（2026-12-21）
 
-- 新增 `scripts/verify-wp09-module-process-gate.py`：真实 `deepzora web --no-open` 全新 home + `[browser] enabled=true` + 假 Chrome 路径 + 卸载墓碑（阻止旧数据自动迁移补装），同时放置启用的心跳任务与旧格式已启用 bot 连接；验证服务可启动、Chrome 未启动、无 Chrome/假浏览器子进程、配置/心跳/旧 bot 连接文件未改写、旧 bot 连接未迁移也不创建 `team/roster.json`、四个可选模块墓碑保留且未安装任一可选模块、SIGTERM 退出 0。11/11 检查通过，证据见 `evidence/process-module-gate/`（2026-12-21 当前 HEAD 重建 binary `2b46f8a4…` 重跑通过；初版 binary `726567cf…`）。
+- 新增 `scripts/verify-wp09-module-process-gate.py`：真实 `deepzora web --no-open` 全新 home + `[browser] enabled=true` + 假 Chrome 路径 + 卸载墓碑（阻止旧数据自动迁移补装），同时放置启用的心跳任务与旧格式已启用 bot 连接；验证服务可启动、Chrome 未启动、无 Chrome/假浏览器子进程、配置/心跳/旧 bot 连接文件未改写、旧 bot 连接未迁移也不创建 `team/roster.json`、四个可选模块墓碑保留且未安装任一可选模块、SIGTERM 退出 0。11/11 检查通过，证据见 `evidence/process-module-gate/`（2026-12-21 当前 HEAD 重建 binary `6ed2ece8…` 重跑通过；此前 `2b46f8a4…`、初版 `726567cf…`）。
 
 ## 桌面 Bots / 消息渠道直接宿主入口模块门禁（2026-12-21）
 
