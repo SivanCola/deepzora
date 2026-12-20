@@ -34,6 +34,9 @@ type teamMemoryReviews struct {
 }
 
 func (a *App) scheduleTeamMemoryReview(ref team.SeatRef) {
+	if a.requireTeamModule() != nil {
+		return
+	}
 	a.teamState.mu.Lock()
 	defer a.teamState.mu.Unlock()
 	if a.shuttingDown.Load() || a.teamState.closing || a.teamState.reviewsPaused {

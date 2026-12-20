@@ -40,6 +40,12 @@
 - 新增 `TestBotRunningChannelStopsWhenBotsModuleNarrowed`：真实启动阻塞适配器后写入 `[modules] bots=false`，断言运行在 3 秒内停止且状态为 `stopped`。
 - 验证：`go test ./desktop -run 'TestBotRunningChannelStopsWhenBotsModuleNarrowed|TestBotReceiveStopsWhenBotsModuleNarrowed|TestBotDisconnectJoinsReceiveAndBlockedSend|TestBotApprovalKeepsExactIdentityAndRejectsStaleReply' -count=1 -timeout=180s -v` 通过。
 
+## 补充：Team 记忆审查调度的模块检查
+
+- `desktop/team_reviews.go` 的 `scheduleTeamMemoryReview` 在创建或调度后台审查 worker 前检查 `requireTeamModule`。
+- 新增 `TestTeamMemoryReviewSchedulerRejectsDisabledModule`：Team 未启用时不会创建 `teamState.reviews` worker。
+- 验证：`go test ./desktop -run 'TestTeamMemoryReviewSchedulerRejectsDisabledModule|TestDesktopTeamModuleGatesDirectHostActions' -count=1 -timeout=120s -v` 通过。
+
 ## 限定
 
 - 运行期收窄统一在循环边界/消息入口检查，不保证正在执行的单个已开始任务被立即中止；停止正在进行的工作仍走现有取消/停止接口。

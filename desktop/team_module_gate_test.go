@@ -9,6 +9,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/team"
 	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
@@ -25,6 +26,18 @@ func TestTeamPresetPendingRejectsDisabledModuleForBoundSeat(t *testing.T) {
 	pending, err := app.teamPresetPending(tab, ctrl)
 	if !errors.Is(err, ErrDesktopModuleDisabled) || pending {
 		t.Fatalf("teamPresetPending without team module = (%v, %v), want ErrDesktopModuleDisabled", pending, err)
+	}
+}
+
+func TestTeamMemoryReviewSchedulerRejectsDisabledModule(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	app.scheduleTeamMemoryReview(team.SeatRef{Agent: "agent-1"})
+	app.teamState.mu.Lock()
+	reviews := app.teamState.reviews
+	app.teamState.mu.Unlock()
+	if reviews != nil {
+		t.Fatal("disabled team module spawned a memory review worker")
 	}
 }
 
