@@ -95,6 +95,10 @@ SCHEMA = {
     },
     "required": ["title", "bucket"],
 }
+LEGACY_SCHEMA = {
+    "type": "object",
+    "properties": {"kind": {"type": "string", "title": "Kind", "enum": ["a", "b"]}},
+}
 
 for line in sys.stdin:
     line = line.strip()
@@ -140,23 +144,85 @@ for line in sys.stdin:
                             "name": "ask_metadata",
                             "description": "Ask the user for document metadata",
                             "inputSchema": {"type": "object", "properties": {}},
-                        }
+                        },
+                        {
+                            "name": "ask_url",
+                            "description": "Ask the user to authorize a URL",
+                            "inputSchema": {"type": "object", "properties": {}},
+                        },
+                        {
+                            "name": "ask_legacy",
+                            "description": "Ask with a legacy enum schema",
+                            "inputSchema": {"type": "object", "properties": {}},
+                        },
                     ]
                 },
             }
         )
     elif method == "tools/call":
+        tool_name = str(params.get("name", ""))
+        request_key = (
+            "url" if tool_name == "ask_url" else "legacy" if tool_name == "ask_legacy" else "metadata"
+        )
         responses = params.get("inputResponses")
-        if isinstance(responses, dict) and isinstance(responses.get("metadata"), dict):
-            response = responses["metadata"]
+        if isinstance(responses, dict) and isinstance(responses.get(request_key), dict):
+            response = responses[request_key]
             action = str(response.get("action", ""))
             content = response.get("content") or {}
-            text = "elicitation:" + action + ":" + json.dumps(content, sort_keys=True)
+            if request_key == "metadata":
+                text = "elicitation:" + action + ":" + json.dumps(content, sort_keys=True)
+            elif request_key == "url":
+                text = "url-elicitation:" + action
+            else:
+                text = "legacy-elicitation:" + action
             send(
                 {
                     "jsonrpc": "2.0",
                     "id": request_id,
                     "result": {"content": [{"type": "text", "text": text}]},
+                }
+            )
+        elif request_key == "url":
+            send(
+                {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "resultType": "input_required",
+                        "requestState": "wp14-url-v1",
+                        "inputRequests": {
+                            "url": {
+                                "method": "elicitation/create",
+                                "params": {
+                                    "mode": "url",
+                                    "message": "Authorize the app",
+                                    "url": "https://example.com/authorize?state=1",
+                                    "elicitationId": "elicit-1",
+                                },
+                            }
+                        },
+                    },
+                }
+            )
+        elif request_key == "legacy":
+            send(
+                {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "resultType": "input_required",
+                        "requestState": "wp14-legacy-v1",
+                        "inputRequests": {
+                            "legacy": {
+                                "method": "elicitation/create",
+                                "params": {
+                                    "mode": "form",
+                                    "message": "Legacy enum form",
+                                    "requestedSchema": LEGACY_SCHEMA,
+                                },
+                            }
+                        },
+                    },
                 }
             )
         else:
@@ -298,6 +364,40 @@ for line in sys.stdin:
                 kind = "retry"
             elif "KEYBOARD_PROMPT" in prompt:
                 kind = "keyboard"
+            elif "MCP_URL_PROMPT" in prompt:
+                if tool_results == 0:
+                    if "use_capability" in tool_names:
+                        kind = "mcp_url_call"
+                        custom_tool_call = (
+                            f"rust-mcp-url-{len(seed_requests)}",
+                            "use_capability",
+                            {
+                                "action": "call",
+                                "capability_id": "mcp-tool:wp14elicit/ask_url",
+                                "arguments": {},
+                            },
+                        )
+                    else:
+                        kind = "mcp_url_missing"
+                else:
+                    kind = "mcp_url_done"
+            elif "MCP_CANCEL_PROMPT" in prompt:
+                if tool_results == 0:
+                    if "use_capability" in tool_names:
+                        kind = "mcp_cancel_call"
+                        custom_tool_call = (
+                            f"rust-mcp-cancel-{len(seed_requests)}",
+                            "use_capability",
+                            {
+                                "action": "call",
+                                "capability_id": "mcp-tool:wp14elicit/ask_legacy",
+                                "arguments": {},
+                            },
+                        )
+                    else:
+                        kind = "mcp_cancel_missing"
+                else:
+                    kind = "mcp_cancel_done"
             elif "MCP_PROMPT" in prompt:
                 if tool_results == 0:
                     if "use_capability" in tool_names:
@@ -426,6 +526,10 @@ for line in sys.stdin:
                     "newsession": "NEWSESSION_REPLY",
                     "mcp_done": "MCP_DONE " + tool_text,
                     "mcp_missing": "MCP_TOOL_MISSING",
+                    "mcp_url_done": "MCP_URL_DONE " + tool_text,
+                    "mcp_url_missing": "MCP_URL_TOOL_MISSING",
+                    "mcp_cancel_done": "MCP_CANCEL_DONE " + tool_text,
+                    "mcp_cancel_missing": "MCP_CANCEL_TOOL_MISSING",
                 }.get(kind, "SEEDED_REPLY")
                 delta_payload = {"content": content}
                 finish = "stop"
@@ -1633,6 +1737,29 @@ for line in sys.stdin:
                     return True, True
                 except Exception:
                     return True, False
+
+            def send_prompt_only(prompt_text):
+                prompt_box = page.get_by_role("textbox", name="Message").bounding_box()
+                if not prompt_box:
+                    return False
+                page.mouse.click(
+                    prompt_box["x"] + prompt_box["width"] / 2,
+                    prompt_box["y"] + prompt_box["height"] / 2,
+                )
+                page.wait_for_timeout(100)
+                page.keyboard.type(prompt_text)
+                page.wait_for_function(
+                    "() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Send'); return b && !b.disabled; }",
+                    timeout=10000,
+                )
+                prompt_send_box = page.get_by_role("button", name="Send").bounding_box()
+                if not prompt_send_box:
+                    return False
+                page.mouse.click(
+                    prompt_send_box["x"] + prompt_send_box["width"] / 2,
+                    prompt_send_box["y"] + prompt_send_box["height"] / 2,
+                )
+                return True
 
             # Stop a real streaming turn and continue with a fresh turn.
             cancel_commands_before = len(
@@ -3999,6 +4126,247 @@ for line in sys.stdin:
                 }
             else:
                 checks["mcp_interaction_form_and_mrtr_tool_complete"] = False
+            if new_session_target_id:
+                # URL-mode elicitation declined in the shared workbench card.
+                url_frame_start = len(ws_frames)
+                url_provider_before = len(seed_requests)
+                url_submitted = send_prompt_only("MCP_URL_PROMPT authorize link")
+                url_visible = False
+                url_reply_visible = False
+                url_cmd_ok = False
+                url_reply_error = ""
+                url_command = None
+                if url_submitted:
+                    try:
+                        wait_text(page, "Authorize the app", timeout=30000)
+                        url_visible = True
+                    except Exception:
+                        url_visible = False
+                    page.wait_for_timeout(150)
+                    body_url = page.locator("body").inner_text()
+                    page.screenshot(path=str(screenshot_dir / "mcp-url.png"))
+                    if url_visible:
+                        url_decline_box = page.get_by_role("button", name="Decline", exact=True).bounding_box()
+                        if url_decline_box:
+                            page.mouse.click(
+                                url_decline_box["x"] + url_decline_box["width"] / 2,
+                                url_decline_box["y"] + url_decline_box["height"] / 2,
+                            )
+                        try:
+                            wait_text(page, "MCP_URL_DONE", timeout=30000)
+                        except Exception:
+                            pass
+                        page.wait_for_timeout(150)
+                        body_url_reply = page.locator("body").inner_text()
+                        url_reply_visible = (
+                            "MCP_URL_DONE" in body_url_reply
+                            and "url-elicitation:decline" in body_url_reply
+                        )
+                        page.screenshot(path=str(screenshot_dir / "mcp-url-reply.png"))
+                    url_sent = parse_frames([
+                        entry for entry in ws_frames[url_frame_start:]
+                        if entry.get("direction") == "sent"
+                    ])
+                    url_received = parse_frames([
+                        entry for entry in ws_frames[url_frame_start:]
+                        if entry.get("direction") == "received"
+                    ])
+                    url_command = next((
+                        frame for frame in url_sent
+                        if isinstance(frame, dict) and frame.get("method") == "ResolvePromptForTab"
+                    ), None)
+                    if url_command is not None:
+                        url_args = url_command.get("args")
+                        if isinstance(url_args, list) and len(url_args) == 6:
+                            url_answer = url_args[5] if isinstance(url_args[5], dict) else {}
+                            url_reply = next((
+                                frame for frame in url_received
+                                if isinstance(frame, dict) and frame.get("id") == url_command.get("id")
+                            ), None)
+                            if isinstance(url_reply, dict) and "error" in url_reply:
+                                err = url_reply.get("error")
+                                url_reply_error = str(err.get("message", "")) if isinstance(err, dict) else str(err)
+                            url_cmd_ok = (
+                                url_args[0] == new_session_tab_arg
+                                and bool(url_args[1])
+                                and bool(url_args[2])
+                                and bool(url_args[3])
+                                and url_args[4] == "mcp"
+                                and url_answer.get("action") == "decline"
+                                and url_answer.get("content") is None
+                                and not url_reply_error
+                            )
+                url_requests = [
+                    request for request in seed_requests[url_provider_before:]
+                    if str(request.get("kind", "")).startswith("mcp_url")
+                ]
+                mcp_url_rendered = False
+                if url_submitted and url_visible:
+                    mcp_url_rendered = (
+                        "wp14elicit · URL" in body_url
+                        and "example.com" in body_url
+                        and "https://example.com/authorize?state=1" in body_url
+                    )
+                checks["mcp_url_elicitation_decline_completes"] = (
+                    url_submitted
+                    and url_visible
+                    and mcp_url_rendered
+                    and url_reply_visible
+                    and url_command is not None
+                    and url_cmd_ok
+                    and any(
+                        request.get("kind") == "mcp_url_call" and request.get("authorized")
+                        for request in url_requests
+                    )
+                    and any(
+                        request.get("kind") == "mcp_url_done" and request.get("authorized")
+                        for request in url_requests
+                    )
+                )
+                data["mcpUrlInteraction"] = {
+                    "promptSubmitted": url_submitted,
+                    "urlVisible": url_visible,
+                    "urlRendered": mcp_url_rendered,
+                    "command": url_command,
+                    "replyError": url_reply_error,
+                    "replyVisible": url_reply_visible,
+                    "providerRequests": url_requests[:4],
+                }
+
+                # Legacy enum schema is blocked in the shared UI; Cancel still
+                # resolves the MRTR request and the tool completes.
+                legacy_frame_start = len(ws_frames)
+                legacy_provider_before = len(seed_requests)
+                legacy_submitted = send_prompt_only("MCP_CANCEL_PROMPT legacy form")
+                legacy_visible = False
+                legacy_blocked = False
+                legacy_submit_sent_command = True
+                legacy_cancel_visible = False
+                legacy_cancel_cmd_ok = False
+                legacy_reply_error = ""
+                legacy_command = None
+                if legacy_submitted:
+                    try:
+                        wait_text(page, "Legacy enum form", timeout=30000)
+                        legacy_visible = True
+                    except Exception:
+                        legacy_visible = False
+                    page.wait_for_timeout(150)
+                    body_legacy = page.locator("body").inner_text()
+                    page.screenshot(path=str(screenshot_dir / "mcp-legacy.png"))
+                    if legacy_visible:
+                        legacy_submit_start = len(ws_frames)
+                        legacy_submit_box = page.get_by_role("button", name="Submit", exact=True).bounding_box()
+                        if legacy_submit_box:
+                            page.mouse.click(
+                                legacy_submit_box["x"] + legacy_submit_box["width"] / 2,
+                                legacy_submit_box["y"] + legacy_submit_box["height"] / 2,
+                            )
+                        try:
+                            wait_text(page, "MCP form schema is unsupported", timeout=10000)
+                            legacy_blocked = True
+                        except Exception:
+                            legacy_blocked = False
+                        page.wait_for_timeout(200)
+                        legacy_submit_sent = parse_frames([
+                            entry for entry in ws_frames[legacy_submit_start:]
+                            if entry.get("direction") == "sent"
+                        ])
+                        legacy_submit_sent_command = any(
+                            isinstance(frame, dict) and frame.get("method") == "ResolvePromptForTab"
+                            for frame in legacy_submit_sent
+                        )
+                        legacy_cancel_box = page.get_by_role("button", name="Cancel", exact=True).bounding_box()
+                        if legacy_cancel_box:
+                            page.mouse.click(
+                                legacy_cancel_box["x"] + legacy_cancel_box["width"] / 2,
+                                legacy_cancel_box["y"] + legacy_cancel_box["height"] / 2,
+                            )
+                            legacy_cancel_visible = True
+                        try:
+                            wait_text(page, "MCP_CANCEL_DONE", timeout=30000)
+                        except Exception:
+                            pass
+                        page.wait_for_timeout(150)
+                        body_legacy_reply = page.locator("body").inner_text()
+                        legacy_reply_visible = (
+                            "MCP_CANCEL_DONE" in body_legacy_reply
+                            and "legacy-elicitation:cancel" in body_legacy_reply
+                        )
+                        page.screenshot(path=str(screenshot_dir / "mcp-legacy-cancel.png"))
+                    else:
+                        legacy_reply_visible = False
+                    legacy_sent = parse_frames([
+                        entry for entry in ws_frames[legacy_frame_start:]
+                        if entry.get("direction") == "sent"
+                    ])
+                    legacy_received = parse_frames([
+                        entry for entry in ws_frames[legacy_frame_start:]
+                        if entry.get("direction") == "received"
+                    ])
+                    legacy_resolves = [
+                        frame for frame in legacy_sent
+                        if isinstance(frame, dict) and frame.get("method") == "ResolvePromptForTab"
+                    ]
+                    legacy_command = legacy_resolves[0] if len(legacy_resolves) == 1 else None
+                    if legacy_command is not None:
+                        legacy_args = legacy_command.get("args")
+                        if isinstance(legacy_args, list) and len(legacy_args) == 6:
+                            legacy_answer = legacy_args[5] if isinstance(legacy_args[5], dict) else {}
+                            legacy_reply = next((
+                                frame for frame in legacy_received
+                                if isinstance(frame, dict) and frame.get("id") == legacy_command.get("id")
+                            ), None)
+                            if isinstance(legacy_reply, dict) and "error" in legacy_reply:
+                                err = legacy_reply.get("error")
+                                legacy_reply_error = str(err.get("message", "")) if isinstance(err, dict) else str(err)
+                            legacy_cancel_cmd_ok = (
+                                legacy_args[0] == new_session_tab_arg
+                                and bool(legacy_args[1])
+                                and bool(legacy_args[2])
+                                and bool(legacy_args[3])
+                                and legacy_args[4] == "mcp"
+                                and legacy_answer.get("action") == "cancel"
+                                and legacy_answer.get("content") is None
+                                and not legacy_reply_error
+                            )
+                legacy_requests = [
+                    request for request in seed_requests[legacy_provider_before:]
+                    if str(request.get("kind", "")).startswith("mcp_cancel")
+                ]
+                checks["mcp_legacy_schema_blocks_accept_and_cancel_completes"] = (
+                    legacy_submitted
+                    and legacy_visible
+                    and "Unsupported MCP form schema" in body_legacy
+                    and legacy_blocked
+                    and not legacy_submit_sent_command
+                    and legacy_cancel_visible
+                    and legacy_cancel_cmd_ok
+                    and legacy_reply_visible
+                    and any(
+                        request.get("kind") == "mcp_cancel_call" and request.get("authorized")
+                        for request in legacy_requests
+                    )
+                    and any(
+                        request.get("kind") == "mcp_cancel_done" and request.get("authorized")
+                        for request in legacy_requests
+                    )
+                )
+                data["mcpLegacyInteraction"] = {
+                    "promptSubmitted": legacy_submitted,
+                    "formVisible": legacy_visible,
+                    "unsupportedShown": "Unsupported MCP form schema" in body_legacy,
+                    "blockedSubmit": legacy_blocked,
+                    "submitSentCommand": legacy_submit_sent_command,
+                    "cancelClicked": legacy_cancel_visible,
+                    "command": legacy_command,
+                    "replyError": legacy_reply_error,
+                    "replyVisible": legacy_reply_visible,
+                    "providerRequests": legacy_requests[:4],
+                }
+            else:
+                checks["mcp_url_elicitation_decline_completes"] = False
+                checks["mcp_legacy_schema_blocks_accept_and_cancel_completes"] = False
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0
             data["secondShutdownExit"] = second_exit
