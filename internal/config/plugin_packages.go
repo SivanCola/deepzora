@@ -39,6 +39,10 @@ func MergeInstalledPluginPackagesAt(cfg *Config, deepzoraHome, root string) []st
 		for _, warning := range item.Warnings {
 			warnings = append(warnings, fmt.Sprintf("%s: %s", item.Installed.Name, warning))
 		}
+		if !item.AuthorizationSatisfied() {
+			warnings = append(warnings, fmt.Sprintf("%s: installed authorization %q does not cover current permission tier %q; reinstall to approve", item.Installed.Name, item.Installed.AuthorizedTier, pkg.PermissionTier()))
+			continue
+		}
 		for _, skillRoot := range pkg.SkillRoots() {
 			cfg.addPluginSkillRoot(skillRoot, item.Installed.Name, false)
 		}
@@ -144,6 +148,9 @@ func pluginPackageCommandRootsForHome(deepzoraHome string) []command.Root {
 	installed, _ := pluginpkg.LoadInstalled(deepzoraHome)
 	var out []command.Root
 	for _, item := range installed {
+		if !item.AuthorizationSatisfied() {
+			continue
+		}
 		for _, root := range item.Package.CommandRoots() {
 			out = append(out, command.Root{Path: root, Plugin: item.Installed.Name})
 		}

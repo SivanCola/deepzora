@@ -76,4 +76,13 @@ func TestInstalledPluginAuthorizationCoversTiers(t *testing.T) {
 	if runtimePkg.AuthorizationSatisfiedBy(restricted) || !runtimePkg.AuthorizationSatisfiedBy(full) {
 		t.Fatal("runtime package authorization check disagrees with tier coverage")
 	}
+	if !(InstalledPackage{Installed: InstalledPlugin{}, Package: runtimePkg}).AuthorizationSatisfied() {
+		t.Fatal("legacy unrecorded authorization must remain loadable")
+	}
+	if (InstalledPackage{Installed: InstalledPlugin{AuthorizedTier: "basic"}, Package: runtimePkg}).AuthorizationSatisfied() {
+		t.Fatal("recorded basic authorization must not load a runtime package")
+	}
+	if !(InstalledPackage{Installed: InstalledPlugin{AuthorizedTier: "full_trust"}, Package: runtimePkg}).AuthorizationSatisfied() {
+		t.Fatal("recorded full_trust authorization must load a runtime package")
+	}
 }

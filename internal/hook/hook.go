@@ -312,6 +312,9 @@ func appendPluginHooks(out *[]ResolvedHook, deepzoraHomeDir, projectRoot string)
 	}
 	installed, _ := pluginpkg.LoadInstalled(deepzoraHomeDir)
 	for _, item := range installed {
+		if !item.AuthorizationSatisfied() {
+			continue
+		}
 		pkg := item.Package
 		events := make([]string, 0, len(pkg.Manifest.Hooks))
 		for event := range pkg.Manifest.Hooks {

@@ -21,6 +21,17 @@
 - `internal/installsource/plugin_runtime_test.go` 断言 runtime 计划动作 `permissionTier=full_trust`、skills-only 计划 `permissionTier=basic`，并断言实际应用 runtime 插件后在 `plugin-packages.json` 记录 `authorizedTier=full_trust`；`internal/pluginpkg/permission_test.go` 覆盖 legacy/空/未知与三级授权覆盖关系。
 - 验证：`go test ./internal/pluginpkg ./internal/installsource -count=1`（1.7s / 1.8s）、`go test ./internal/cli -run Plugin -count=1`（1.148s）、`go test ./desktop -run Contract -count=1` 通过；`go test ./engine -run TestEngineDisableFullTrustPluginsBlocksConfiguredLocalMCP -count=1` 验证真实 SDK 引擎启用选项后配置的本地 stdio MCP 未启动（1.054s）。
 
+## 授权等级加载门禁
+
+- `InstalledPackage.AuthorizationSatisfied()`：legacy 未记录授权返回 true 保持旧安装可用；已有 `authorizedTier` 但 `AuthorizationCovers` 不覆盖当前清单最高等级时返回 false。
+- 加载点失败关闭：
+  - `internal/config/plugin_packages.go` `MergeInstalledPluginPackagesAt`：未授权包不合并技能/代理/MCP 服务，并追加警告 `installed authorization "<recorded>" does not cover current permission tier "<tier>"; reinstall to approve`；
+  - `pluginPackageCommandRootsForHome`：未授权包不提供命令目录；
+  - `internal/extension/sidecar/manager.go` `LoadRuntimePackages`：未授权包不进入 runtime 启动列表，警告追加 `runtime not started`（`boot/runtime.go`、`boot/runtime_plan.go`、`sidecar/plan.go` 均经由此入口）；
+  - `internal/hook/hook.go` `appendPluginHooks` 与 `hook/inspect.go` `appendPluginInspect`：未授权插件 hooks 不加载、不计入 inspection。
+- 测试：`internal/pluginpkg/permission_test.go`（legacy/basic/full_trust 判定）、`internal/config/plugin_packages_auth_test.go`（MCP 合并拒绝仅留警告，批准 full_trust 后合并）、`internal/extension/sidecar/authorization_test.go`（runtime 不启动/批准后启动）、`internal/hook/authorization_test.go`（basic 不加载 hook，升级记录 full_trust 后加载）。
+- 验证：`go test ./internal/pluginpkg ./internal/config ./internal/extension/sidecar ./internal/hook ./internal/installsource ./internal/plugincenter -count=1` 通过。
+
 ## 限定
 
 - 这是分类/展示所需的权限等级模型，不是逐用户/逐插件授权同意账本；桌面/React 插件中心尚未渲染该字段；Windows/Linux 未运行验证。

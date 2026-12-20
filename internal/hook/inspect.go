@@ -186,6 +186,9 @@ func appendPluginInspect(out *Inspection, deepzoraHomeDir, projectRoot string) {
 	}
 	installed, _ := pluginpkg.LoadInstalled(deepzoraHomeDir)
 	for _, item := range installed {
+		if !item.AuthorizationSatisfied() {
+			continue
+		}
 		pkg := item.Package
 		src := filepath.Join(pkg.Root, pluginpkg.ManifestPath(pkg.ManifestKind))
 		count := 0

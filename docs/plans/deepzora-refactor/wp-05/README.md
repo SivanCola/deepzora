@@ -239,6 +239,12 @@
 - 测试：`internal/pluginpkg/permission_test.go` 覆盖全部等级与组合；`internal/installsource/plugin_runtime_test.go` 断言 runtime=`full_trust`、skills-only=`basic` 及风险原因；`engine/fulltrust_test.go` 验证 SDK 引擎启用 `DisableFullTrustPlugins` 后配置的本地 stdio MCP 不启动；`go test ./internal/pluginpkg ./internal/installsource -count=1`、`go test ./internal/cli -run Plugin -count=1`、`go test ./engine -run TestEngineDisableFullTrustPluginsBlocksConfiguredLocalMCP -count=1` 通过；记录见 `evidence/permission-tiers.md`。
 - 限定：桌面 `PluginView` 字段未此次加入以避免改动当前桌面契约摘要；逐用户授权同意账本与桌面/React 展示仍待后续。
 
+## 插件授权等级加载门禁（2026-12-20）
+
+- `pluginpkg.InstalledPackage.AuthorizationSatisfied()` 统一判断已安装包能否在记录授权下加载：legacy 未记录 `authorizedTier` 保持兼容可加载；已记录授权但不覆盖当前清单最高等级（例如原地升级清单提高等级）时失败关闭，必须重新安装批准。
+- 加载消费点全部接入门禁：`config.MergeInstalledPluginPackagesAt` 跳过未授权包并追加 `installed authorization ... does not cover current permission tier ...; reinstall to approve` 警告（技能/代理/MCP 均不合并）；`pluginPackageCommandRootsForHome` 跳过未授权包的命令目录；`extension/sidecar.LoadRuntimePackages` 跳过未授权包且不启动 runtime（警告 `runtime not started`）；`hook.appendPluginHooks` 与 `hook.appendPluginInspect` 跳过未授权包。
+- 测试：新增 `internal/config/plugin_packages_auth_test.go`、`internal/extension/sidecar/authorization_test.go`、`internal/hook/authorization_test.go` 与 `pluginpkg/permission_test.go` 授权检查断言；`go test ./internal/pluginpkg ./internal/config ./internal/extension/sidecar ./internal/hook ./internal/installsource ./internal/plugincenter -count=1` 全部通过；记录见 `evidence/permission-tiers.md`。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测（应用级禁止完全信任进程选项已落地，见上）；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

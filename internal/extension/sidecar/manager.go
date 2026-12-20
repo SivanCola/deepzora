@@ -57,9 +57,14 @@ func LoadRuntimePackages(home string) ([]pluginpkg.InstalledPackage, []string) {
 	installed, warnings := pluginpkg.LoadInstalled(home)
 	var out []pluginpkg.InstalledPackage
 	for _, item := range installed {
-		if item.Package.Manifest.Runtime != nil {
-			out = append(out, item)
+		if item.Package.Manifest.Runtime == nil {
+			continue
 		}
+		if !item.AuthorizationSatisfied() {
+			warnings = append(warnings, fmt.Sprintf("%s: installed authorization %q does not cover current permission tier %q; runtime not started", item.Installed.Name, item.Installed.AuthorizedTier, item.Package.PermissionTier()))
+			continue
+		}
+		out = append(out, item)
 	}
 	return out, warnings
 }

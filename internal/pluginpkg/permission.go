@@ -60,6 +60,18 @@ func (p Package) AuthorizationSatisfiedBy(installed InstalledPlugin) bool {
 	return installed.AuthorizationCovers(p.PermissionTier())
 }
 
+// AuthorizationSatisfied reports whether this installed package may load under
+// its recorded authorization. An unrecorded legacy tier stays allowed for
+// backward compatibility; a recorded tier that no longer covers the package's
+// current highest tier (for example after an in-place manifest upgrade) fails
+// closed until the user approves the package again.
+func (p InstalledPackage) AuthorizationSatisfied() bool {
+	if p.Installed.AuthorizedPermissionTier() == "" {
+		return true
+	}
+	return p.Package.AuthorizationSatisfiedBy(p.Installed)
+}
+
 // PermissionTier classifies a manifest by the highest-permission component it
 // declares. Empty or UI-only packages are basic; command processes, local MCP
 // servers and v2 runtimes are full trust.
