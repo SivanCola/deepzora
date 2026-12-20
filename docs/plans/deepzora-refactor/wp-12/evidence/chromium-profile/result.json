@@ -1,0 +1,95 @@
+{
+  "scenario": "WP-12-real-chromium-profile-migration",
+  "platform": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64"
+  },
+  "checks": {
+    "build-migrate": {
+      "ok": true,
+      "detail": ""
+    },
+    "build-official-modules": {
+      "ok": true,
+      "detail": [
+        "official/coding 0.1.0 digest=sha256:56e76ccca2f6fe4a6c7f618d3ac3d7b212ef2484b87b2e9529806ed43b5ee01e bundle=coding-0.1.0-darwin-arm64.tar.gz",
+        "official/scheduler 0.1.0 digest=sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b bundle=scheduler-0.1.0-darwin-arm64.tar.gz",
+        "official/team 0.1.0 digest=sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6 bundle=team-0.1.0-darwin-arm64.tar.gz"
+      ]
+    },
+    "real-chromium-profile-created": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stderr": "",
+        "profileFiles": 155,
+        "cookieFiles": [
+          "Default/Cookies"
+        ],
+        "cookieNamePresent": true,
+        "localStorageFiles": 5,
+        "indexedDbFiles": 5
+      }
+    },
+    "migration-completes-with-browser-module": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stage": "completed",
+        "usage": {
+          "browserProfile": true
+        },
+        "installed": [
+          "official/browser"
+        ],
+        "stderr": ""
+      }
+    },
+    "chromium-profile-copied-byte-identical": {
+      "ok": true,
+      "detail": {
+        "sourceFiles": 155,
+        "targetFiles": 155,
+        "missing": [],
+        "changed": [],
+        "sourceUnchanged": true
+      }
+    },
+    "migrated-chromium-profile-readable-by-chrome": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "state": {
+          "ok": true,
+          "mode": "verify",
+          "localStorage": "chromium-local-storage-v1",
+          "cookie": "deepzora_profile=chromium-cookie-v1",
+          "indexedDb": "chromium-indexeddb-v1"
+        },
+        "stderr": ""
+      }
+    },
+    "browser-module-installed-enabled-and-authorized": {
+      "ok": true,
+      "detail": {
+        "lockIds": [
+          "official/browser"
+        ],
+        "browserPlugin": {
+          "channel": "official",
+          "name": "browser",
+          "source": "plugincenter:official/browser",
+          "root": "plugins/browser",
+          "version": "0.1.0",
+          "description": "Optional built-in browser tools with host-managed tabs and user grants.",
+          "manifestKind": "deepzora",
+          "enabled": true,
+          "authorizedTier": "basic"
+        }
+      }
+    }
+  },
+  "passed": true,
+  "note": "Real Google Chrome persistent profile with cookie, localStorage and IndexedDB migrated with automatic official/browser installation; Chrome relaunched on the migrated copy and read all three state markers back."
+}

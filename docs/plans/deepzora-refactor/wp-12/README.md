@@ -142,9 +142,17 @@
 - 证据：`evidence/real-faults/result.json`（18 项检查）、`verify.log`、`source-permission-stderr.txt`、`target-permission-stderr.txt` 及既有 ENOSPC/SIGKILL 场景。
 - **限定说明**：权限场景以非 root 当前用户执行；未验证 ACL/SIP/只读卷、主机真实断电重启与 Windows/Linux 权限语义。
 
+## 真实 Chromium 分区迁移（2026-12-20）
+
+- 新增 `scripts/verify-wp12-chromium-profile.py`：使用本机真实 Google Chrome（headless 持久化上下文，临时本地 HTTP 源）在旧 home 的 `browser/profile` 生成真实 Chromium 用户数据（155 个文件，含 `Default/Cookies`、`Default/Local Storage`、`Default/IndexedDB`），并写入合成 cookie `deepzora_profile=chromium-cookie-v1`、localStorage `deepzora.profile.marker=chromium-local-storage-v1` 与 IndexedDB 记录。
+- 用真实 `deepzora-migrate` 与现场生成的临时签名官方模块仓库迁移：`stage=completed`、usage 仅识别 `browserProfile=true`、只安装 `official/browser`；`plugin-center.lock.json` 仅含 `official/browser`，`plugin-packages.json` 记录 `browser` 来源 `plugincenter:official/browser`、enabled、`authorizedTier=basic`。
+- 155 个 profile 文件在目标 `browser/profile` 与源逐文件 SHA-256/权限/大小完全一致，源文件保持不变；迁移后再次用 Chrome 打开目标 profile，成功读回上述 cookie、localStorage 与 IndexedDB 三个标记。
+- **7/7** 断言通过；证据：`evidence/chromium-profile/`（`result.json`、`profile-files.json`、`chrome-profile-create.log`、`chrome-profile-verify.log`、`migration-stdout.json`、`official-modules.txt` 等）。
+- **限定说明**：测试 cookie/localStorage/IndexedDB 为临时合成数据，Chrome 运行于 headless；未验证跨平台密钥/加密 cookie 解密与三平台浏览器模块实际接管 profile。
+
 ## 未完成 / 限制
 
 - 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后自动安装官方模块、幂等 `Upgrade` 编排入口及桌面启动前自动检测/调用（`StartupUpgrade` + `RunDesktop` 钩子，真实 `--host-rpc` 13/13 断言）已落地；真实 v0.0.16 旧写者锁与桌面启动前自动升级端到端已通过（15/15，见上）；打包安装器/更新器接线、最终 Rust 桌面恢复与三平台仍未完成。
 - 已用 32 MiB APFS 磁盘镜像验证真实 ENOSPC（staging 复制与回退备份复制）及真实 SIGKILL 中止（staging 与回退备份），失败均保持目标/manifest 不变并可重试完成；并新增真实权限异常（源文件不可读、目标父目录不可写）失败关闭与恢复后重试完成（18/18，见下）；尚未验证主机真实断电/重启、ACL/SIP/只读卷与旧版/新版本真实并发交接的完整流程。
-- 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
+- 真实 Chromium 分区已以真实 Google Chrome 数据完成迁移、逐字节保留与浏览器模块自动安装验证（7/7，见上）；加密团队密钥跨平台解密、三平台升级/回退演练与主机真实断电/重启尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。
