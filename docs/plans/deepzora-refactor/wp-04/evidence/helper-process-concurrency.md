@@ -30,3 +30,9 @@ WP-04 剩余项要求对扩展 sidecar 之外的宿主辅助进程进行跨实�
 - 断言：两个子进程 PID 不同且启动后存活；每个 Host 仅暴露自身 `mcp__alpha__*`/`mcp__beta__*` 工具；每实例 6 个并发 `echo` 调用分别由对应进程应答（返回文本带本实例 label），计数文件各为 1 次启动/6 次调用，无跨实例串用；`StartPhaseB` 的 `MCPSurfaceReady` 事件与 prompts 列表仅出现在所属 Host；并发 `Host.Close()` 在 10 秒内返回且两个子进程均被回收（`helperProcessAlive` 在 unix 用 `syscall.Kill(pid,0)`/ESRCH，Windows 用 `PROCESS_QUERY_LIMITED_INFORMATION` 退出码检查）。
 - 辅助改动：`TestHelperProcess` 新增可选 `GO_WANT_HELPER_PID_FILE`（写入自身 PID）与 `GO_WANT_HELPER_LABEL`（前缀 `tools/call` 返回文本），`incrementHelperCounter` 加进程内互斥避免并发调用丢失计数；未设置这些变量的既有测试行为不变。
 - 验证命令：`go test ./internal/plugin -run TestConcurrentStdioHostsIsolateProcessesAndExitCleanly -count=3` 通过、`go test ./internal/plugin -count=1` 通过（16.492s）、`GOOS=windows GOARCH=amd64 go test -c ./internal/plugin` 交叉编译通过。Windows/Linux 实际运行未验证。
+
+## 浏览器 CDP 辅助进程双实例并发隔离（补充）
+
+- 新增 `internal/browser/cdp/concurrent_live_test.go` 的 `TestConcurrentExecutorsIsolateBrowsersAndExit`（`//go:build !windows`，未设置 `DEEPZORA_LIVE_CHROME=1` 或无 Chrome 二进制时跳过）：两个 `cdp.Executor` 并发调用 `New(Options{Headless:true, ArtifactDir:...})` 启动真实 headless Chrome，各自注入独立 artifact 目录并自动创建临时 profile 目录。
+- 断言：两个浏览器 PID 不同且启动后存活、临时 profile 目录不同且存在；浏览器 A 访问 `/set` 写入同源 `localStorage` 标记并读到 `marker:A`，浏览器 B 访问同源 `/get` 只读到空标记、不泄露 A 的数据，A 再次访问 `/get` 仍保留自身标记；`Tabs()` 各自为 2 与 1 个标签页，互不可见；并发调用 `Shutdown()` 在 15 秒内返回，两个浏览器进程均在 5 秒内退出（`syscall.Kill(pid,0)`/ESRCH 检查），两个 owned profile 目录均被删除。
+- 验证命令：`DEEPZORA_LIVE_CHROME=1 go test ./internal/browser/cdp -run '^TestConcurrentExecutorsIsolateBrowsersAndExit$' -v -count=1 -timeout=2m` 通过（1.46s）；`DEEPZORA_LIVE_CHROME=1 go test ./internal/browser/cdp -count=1 -timeout=3m` 全包通过（2.436s）；`GOOS=windows GOARCH=amd64 go test -c ./internal/browser/cdp` 交叉编译通过。Windows/Linux 实际运行未验证。
