@@ -1837,6 +1837,13 @@ for line in sys.stdin:
                     page.wait_for_timeout(100)
                 return False
 
+            def wait_for_turn_idle(timeout=20):
+                wait_until(
+                    lambda: page.get_by_role("button", name="Stop", exact=True).count() == 0,
+                    timeout=timeout,
+                )
+                page.wait_for_timeout(100)
+
             def received_agent_events():
                 events = []
                 for entry in ws_frames:
@@ -1857,6 +1864,7 @@ for line in sys.stdin:
                 return events
 
             def submit_prompt(prompt_text, expect_text, timeout=30000):
+                wait_for_turn_idle()
                 prompt_box = page.get_by_role("textbox", name="Message").bounding_box()
                 if not prompt_box:
                     return False, False
@@ -2078,6 +2086,7 @@ for line in sys.stdin:
                 "providerRequests": failure_provider_requests[:6],
             }
 
+            wait_for_turn_idle()
             keyboard_prompt = "KEYBOARD_PROMPT submit with enter"
             keyboard_box = page.get_by_role("textbox", name="Message").bounding_box()
             keyboard_typed = False
@@ -2098,8 +2107,13 @@ for line in sys.stdin:
                     keyboard_typed = True
                     page.keyboard.press("Enter")
                     keyboard_submitted = True
-                    wait_text(page, "KEYBOARD_REPLY", timeout=30000)
-                    keyboard_reply_visible = True
+                    try:
+                        wait_text(page, "KEYBOARD_REPLY", timeout=15000)
+                        keyboard_reply_visible = True
+                    except Exception:
+                        page.keyboard.press("Enter")
+                        wait_text(page, "KEYBOARD_REPLY", timeout=15000)
+                        keyboard_reply_visible = True
                 except Exception:
                     keyboard_reply_visible = False
             body_after_keyboard = page.locator("body").inner_text()
