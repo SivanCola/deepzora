@@ -584,6 +584,47 @@ pub fn parse_modules(value: &Value) -> Result<Vec<ModuleSummary>, String> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ExtensionActionSummary {
+    pub plugin: String,
+    pub action: String,
+    pub slash: String,
+    pub description: String,
+}
+
+/// Parse the ExtensionActions command response into palette-safe action rows.
+/// Entries without a slash name are skipped; a non-array response fails closed.
+pub fn parse_extension_actions(value: &Value) -> Result<Vec<ExtensionActionSummary>, String> {
+    let items = value
+        .as_array()
+        .ok_or_else(|| "extension action list is not an array".to_string())?;
+    let mut out = Vec::with_capacity(items.len());
+    for item in items {
+        let Some(slash) = item
+            .get("slash")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|slash| !slash.is_empty())
+        else {
+            continue;
+        };
+        let text = |key: &str| {
+            item.get(key)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("")
+                .to_string()
+        };
+        out.push(ExtensionActionSummary {
+            plugin: text("plugin"),
+            action: text("action"),
+            slash: slash.to_string(),
+            description: text("description"),
+        });
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct McpToolSummary {
     pub name: String,
     pub description: String,
@@ -1362,6 +1403,20 @@ mod tests {
         assert!(!modules[1].installed && !modules[1].enabled);
         assert!(parse_modules(&json!([])).unwrap().is_empty());
         assert!(parse_modules(&json!({})).is_err());
+
+        let actions = parse_extension_actions(&json!([
+            {"plugin": "docs-organizer", "action": "organize", "slash": "/docs-organizer:organize", "description": "Organize documents"},
+            {"plugin": "docs-organizer", "action": "apply", "slash": " "},
+            {"action": "missing"}
+        ]))
+        .unwrap();
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].plugin, "docs-organizer");
+        assert_eq!(actions[0].action, "organize");
+        assert_eq!(actions[0].slash, "/docs-organizer:organize");
+        assert_eq!(actions[0].description, "Organize documents");
+        assert!(parse_extension_actions(&json!([])).unwrap().is_empty());
+        assert!(parse_extension_actions(&json!({})).is_err());
 
         let servers = parse_mcp_servers(&json!([
             {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": "", "authStatus": "required", "authUrl": "https://auth.example.test", "authConfigured": true, "envKeys": ["API_KEY"], "headerKeys": ["Authorization"], "toolList": [{"name": "ask", "description": "Ask user", "readOnlyHint": true}, {"name": "", "description": "skip"}, {"name": "write", "description": "Write doc", "destructiveHint": true, "schemaError": "bad schema"}]},

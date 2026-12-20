@@ -2,8 +2,8 @@ use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
     SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_mcp_install_result,
-    parse_mcp_marketplace, parse_mcp_marketplace_entry, parse_mcp_servers, parse_modules,
-    parse_plugins,
+    parse_extension_actions, parse_mcp_marketplace, parse_mcp_marketplace_entry,
+    parse_mcp_servers, parse_modules, parse_plugins,
     parse_runtime_target, parse_runtime_target_for_tab, parse_session_history_page,
     parse_session_list,
     parse_settings_summary, parse_terminal_session, parse_terminal_workspace, parse_update_info,
@@ -18,8 +18,8 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 
 use crate::{
-    DiffFile, DiffKind, DiffLine, McpServerItem, ModuleItem, PluginItem, ServiceConnection,
-    TerminalTab, UiState,
+    DiffFile, DiffKind, DiffLine, ExtensionActionItem, McpServerItem, ModuleItem, PluginItem,
+    ServiceConnection, TerminalTab, UiState,
 };
 
 #[wasm_bindgen(inline_js = r#"
@@ -224,6 +224,20 @@ export function webModules() {
   const id = nextTurnRequestId++;
   try {
     socket.send(JSON.stringify({ id, method: "Modules", args: [] }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webExtensionActions(tabId) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  const target = String(tabId || activeTabId || "");
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "ExtensionActions",
+      args: [target],
+    }));
     return id;
   } catch { return 0; }
 }
@@ -692,6 +706,8 @@ extern "C" {
     fn js_plugins() -> u32;
     #[wasm_bindgen(js_name = webModules)]
     fn js_modules() -> u32;
+    #[wasm_bindgen(js_name = webExtensionActions)]
+    fn js_extension_actions(tab_id: &str) -> u32;
     #[wasm_bindgen(js_name = webMcpMarketplace)]
     fn js_mcp_marketplace(query: &str) -> u32;
     #[wasm_bindgen(js_name = webMcpMarketplaceResolve)]
@@ -1779,6 +1795,34 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.extension_actions_request_id => {
+            state.extension_actions_request_id = 0;
+            match result {
+                Ok(value) => match parse_extension_actions(&value) {
+                    Ok(actions) => {
+                        state.plugins.extension_actions = actions
+                            .into_iter()
+                            .map(|action| ExtensionActionItem {
+                                plugin: action.plugin,
+                                action: action.action,
+                                slash: action.slash,
+                                description: action.description,
+                            })
+                            .collect();
+                    }
+                    Err(error) => {
+                        state.plugins.extension_actions.clear();
+                        state.workspace_summary =
+                            format!("Extension actions unavailable: {error}");
+                    }
+                },
+                Err(error) => {
+                    state.plugins.extension_actions.clear();
+                    state.workspace_summary =
+                        format!("Extension actions unavailable: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.marketplace_resolve_request_id => {
             state.marketplace_resolve_request_id = 0;
             let requested_name = std::mem::take(&mut state.marketplace_resolve_name);
@@ -2563,6 +2607,8 @@ pub fn start(handle: AppHandle<UiState>) {
         state.settings_refresh_status.clear();
         state.plugins_request_id = 0;
         state.modules_request_id = 0;
+        state.extension_actions_request_id = 0;
+        state.plugins.extension_actions.clear();
         state.mcp_servers_request_id = 0;
         state.mcp_toggle_request_id = 0;
         state.mcp_toggle_name.clear();
@@ -2776,6 +2822,10 @@ pub fn plugins() -> u64 {
 
 pub fn modules() -> u64 {
     js_modules() as u64
+}
+
+pub fn extension_actions(tab_id: &str) -> u64 {
+    js_extension_actions(tab_id) as u64
 }
 
 pub fn mcp_marketplace(query: &str) -> u64 {

@@ -193,6 +193,13 @@ pub struct ModuleItem {
     pub source: String,
 }
 
+pub struct ExtensionActionItem {
+    pub plugin: String,
+    pub action: String,
+    pub slash: String,
+    pub description: String,
+}
+
 pub struct McpToolItem {
     pub name: String,
     pub description: String,
@@ -238,6 +245,7 @@ pub struct McpMarketplaceItem {
 pub struct PluginState {
     pub items: Vec<PluginItem>,
     pub modules: Vec<ModuleItem>,
+    pub extension_actions: Vec<ExtensionActionItem>,
     pub servers: Vec<McpServerItem>,
     pub marketplace: Vec<McpMarketplaceItem>,
     pub marketplace_warning: String,
@@ -271,6 +279,7 @@ impl Default for PluginState {
                 },
             ],
             modules: Vec::new(),
+            extension_actions: Vec::new(),
             servers: Vec::new(),
             marketplace: Vec::new(),
             marketplace_warning: String::new(),
@@ -401,6 +410,7 @@ pub struct UiState {
     pub settings_refresh_status: String,
     pub plugins_request_id: u64,
     pub modules_request_id: u64,
+    pub extension_actions_request_id: u64,
     pub plugins_refresh_status: String,
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
@@ -503,6 +513,7 @@ impl Default for UiState {
             settings_refresh_status: String::new(),
             plugins_request_id: 0,
             modules_request_id: 0,
+            extension_actions_request_id: 0,
             plugins_refresh_status: String::new(),
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
@@ -1199,11 +1210,32 @@ fn request_plugins(state: &mut UiState) {
     if modules_id != 0 {
         state.modules_request_id = modules_id;
     }
+    let actions_id = web_bridge::extension_actions(&state.active_tab_id);
+    if actions_id != 0 {
+        state.extension_actions_request_id = actions_id;
+    }
     let servers_id = web_bridge::mcp_servers();
     if servers_id != 0 {
         state.mcp_servers_request_id = servers_id;
     }
     state.status = "Loading plugins".into();
+}
+
+fn run_extension_action(state: &mut UiState, slash: &str) {
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::invoke_extension_action(&state.active_tab_id, slash, "{}");
+        if request_id == 0 {
+            state.status = "Extension action not sent: Web service target unavailable".into();
+            return;
+        }
+        state.panel_action_request_id = request_id;
+        state.panel_action_name = slash.to_string();
+        state.status = format!("Sending extension action {slash}");
+        return;
+    }
+    state.panel_assignment = Some(slash.to_string());
+    state.status = format!("Extension action {slash} requested");
 }
 
 fn toggle_plugin(state: &mut UiState, id: &str) {
@@ -4134,6 +4166,51 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
         }
         list = list.child(card);
     }
+    if !state.plugins.extension_actions.is_empty() {
+        list = list.child(
+            text("Extension actions")
+                .key("extension-actions-heading")
+                .font(type_::LABEL)
+                .color(t.text_secondary),
+        );
+    }
+    for action in &state.plugins.extension_actions {
+        let plugin = action.plugin.clone();
+        let action_id = action.action.clone();
+        let slash = action.slash.clone();
+        let subtitle = if action.description.trim().is_empty() {
+            action.slash.clone()
+        } else {
+            format!("{} · {}", action.slash, action.description.trim())
+        };
+        let button_key = format!("extension-action-{plugin}-{action_id}");
+        let button_label = format!("Run {}", action.slash);
+        list = list.child(
+            col()
+                .key(format!("extension-action-row-{plugin}-{action_id}"))
+                .w_full()
+                .gap(6.0)
+                .padding(10.0)
+                .radius(8.0)
+                .fill(t.card)
+                .child(text(subtitle).font(type_::BODY).color(t.text))
+                .child(
+                    el().key(button_key)
+                        .role("button")
+                        .label(button_label)
+                        .focusable(true)
+                        .h(32.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .child(text("Run action").font(type_::LABEL).color(t.text))
+                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                            run_extension_action(s, &slash);
+                        }),
+                ),
+        );
+    }
     list
 }
 
@@ -5231,6 +5308,30 @@ mod tests {
         );
         assert_eq!(rt.state.status, "Module browser remove requested");
         assert!(!rt.state.plugins.modules.iter().any(|module| module.id == "coding" && !module.enabled));
+    }
+
+    #[test]
+    fn extension_actions_render_and_invoke_locally() {
+        let mut state = seeded();
+        state.plugins.extension_actions = vec![ExtensionActionItem {
+            plugin: "docs-organizer".into(),
+            action: "organize".into(),
+            slash: "/docs-organizer:organize".into(),
+            description: "Organize documents".into(),
+        }];
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        assert!(rt.find("extension-actions-heading").is_some());
+        assert!(rt.find("extension-action-docs-organizer-organize").is_some());
+        click(&mut rt, "extension-action-docs-organizer-organize");
+        assert_eq!(
+            rt.state.panel_assignment.as_deref(),
+            Some("/docs-organizer:organize")
+        );
+        assert_eq!(
+            rt.state.status,
+            "Extension action /docs-organizer:organize requested"
+        );
     }
 
     #[test]
