@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "transactionId": "6dbe3f2f26d6cd0690160715c3ac429089fd8d1a791ac044023bfa4012eeb59b",
-  "createdAt": "2026-12-20T00:39:19Z",
+  "transactionId": "deb6cf5ef954c558e3bcd50a52b558500b74e4cfed03a0137e8ff9d65c07d055",
+  "createdAt": "2026-12-20T02:35:03Z",
   "stage": "completed",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp12-electron-J56wD0/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp12-electron-J56wD0/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp12-electron-J56wD0/migration-work",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp12-electron-ucm3lj/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp12-electron-ucm3lj/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp12-electron-ucm3lj/migration-work",
   "items": [
     {
       "path": ".env",
@@ -38,11 +38,11 @@
       "kind": "config",
       "size": 8686,
       "mode": 384,
-      "sha256": "0971e62f34b68eae2b0e99b6f1aabf1761e04e26e72082dc1e0e00f40986966d",
+      "sha256": "5a351f23df60566fe3525ab43c84dedd03db02e07cce77457b0c9cde16ce2677",
       "legacyCompatible": true
     },
     {
-      "path": "crash-fatal/60529.log",
+      "path": "crash-fatal/98392.log",
       "kind": "crash-fatal",
       "size": 0,
       "mode": 384,
@@ -50,7 +50,7 @@
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/18872ce8ca238f5f5b2615fff4e5323114779746d072a7b54a0e14a55a80b6ae",
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/04d2fd30348739e8a3b211e2386a9e63662aee593aebae977d6fb7aeca064c10",
       "kind": "sessions",
       "size": 0,
       "mode": 384,
@@ -58,7 +58,7 @@
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/1bdf504fce8cf57b7678aa846c5ee757f670c9017a69aa172a7891c3c0cc7631",
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/56242c23f36476f9119887d1c830f63cd8f64719c8d7e6ba8e3726dc035674ba",
       "kind": "sessions",
       "size": 0,
       "mode": 384,
@@ -66,7 +66,7 @@
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/258a91bdf70db322adcb3e459948c43641b6ea7ba709eeb543262e6a698bff72",
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/7de0009c3124fe11e4627c46a9b6e541bb19874f5f2ad39205c5a25934f8529d",
       "kind": "sessions",
       "size": 0,
       "mode": 384,
@@ -74,7 +74,7 @@
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/c0730995516f2b61b2bbb21f00cea33ede9254941f393aaed5645f0b8d89c9f3",
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/8c1b93adb6b04d748d976ff9c9b40fb5f3d27f1d8a39d3e80a9dc20b5a4e147d",
       "kind": "sessions",
       "size": 0,
       "mode": 384,
@@ -82,7 +82,7 @@
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/c19b9047a4fbc0df22b5d2090d311d8d70a76fdc3f365abf481cb08f307ecb96",
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/8d86a2422c9426892778526fd41839bfb9236bc46fbb1e764a8b41b641f957c4",
       "kind": "sessions",
       "size": 0,
       "mode": 384,
@@ -90,7 +90,7 @@
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/c9e54f37a5756759039457e197b867bd6ccb5b8a525ba076b8179bf86a92a9f4",
+      "path": "desktop-sessions-v5/by-id/.content-v1/.owners-v1/dcc56c61a25662f7fd0691b1c3cbc79d6e45ccefbd0339b4f4ccec39e8e6bfa3/9fb83cc158fda8bded798a1b3850206b964a927f59bcdee1127cab4ec3e079a1",
       "kind": "sessions",
       "size": 0,
       "mode": 384,
@@ -98,99 +98,99 @@
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/18/87/18872ce8ca238f5f5b2615fff4e5323114779746d072a7b54a0e14a55a80b6ae.json",
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/04/d2/04d2fd30348739e8a3b211e2386a9e63662aee593aebae977d6fb7aeca064c10.json",
+      "kind": "sessions",
+      "size": 200,
+      "mode": 384,
+      "sha256": "312ae43a2585fe890f521c2c588f7f99ac802aae545c5648d8d0bfd36ef51270",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/56/24/56242c23f36476f9119887d1c830f63cd8f64719c8d7e6ba8e3726dc035674ba.json",
+      "kind": "sessions",
+      "size": 200,
+      "mode": 384,
+      "sha256": "d9283947819661b46787c2fe596404aba4acc19290f4b068e54b967d68b5167c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/7d/e0/7de0009c3124fe11e4627c46a9b6e541bb19874f5f2ad39205c5a25934f8529d.json",
       "kind": "sessions",
       "size": 201,
       "mode": 384,
-      "sha256": "316a872170706459d984fe2d087c5bad7667bb5c9d2871db2ecc71afa2235e4e",
+      "sha256": "f7c2177946a935b2f7b507ed32f63f4ae66d5c89009b36bff2d64605ae481245",
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/1b/df/1bdf504fce8cf57b7678aa846c5ee757f670c9017a69aa172a7891c3c0cc7631.json",
-      "kind": "sessions",
-      "size": 200,
-      "mode": 384,
-      "sha256": "abdc86943ef52b591f6000f227e48d2feee5e65e02d6d19ce75c96003ec33b74",
-      "legacyCompatible": true
-    },
-    {
-      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/25/8a/258a91bdf70db322adcb3e459948c43641b6ea7ba709eeb543262e6a698bff72.json",
-      "kind": "sessions",
-      "size": 200,
-      "mode": 384,
-      "sha256": "cc2f61f8796ca2bb611fecad568495896143e4aeab394366b8d7c39fb5c95ea3",
-      "legacyCompatible": true
-    },
-    {
-      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/c0/73/c0730995516f2b61b2bbb21f00cea33ede9254941f393aaed5645f0b8d89c9f3.json",
-      "kind": "sessions",
-      "size": 200,
-      "mode": 384,
-      "sha256": "1cb9b906e52bdaae76e672dabb1eb609c3d6a11a79e37b327d82ec23957e3966",
-      "legacyCompatible": true
-    },
-    {
-      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/c1/9b/c19b9047a4fbc0df22b5d2090d311d8d70a76fdc3f365abf481cb08f307ecb96.json",
-      "kind": "sessions",
-      "size": 200,
-      "mode": 384,
-      "sha256": "a6d4263bb8a4923fa8cb45a45b6db3e41c3271f6c31da2c74ca3863547801baa",
-      "legacyCompatible": true
-    },
-    {
-      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/c9/e5/c9e54f37a5756759039457e197b867bd6ccb5b8a525ba076b8179bf86a92a9f4.json",
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/8c/1b/8c1b93adb6b04d748d976ff9c9b40fb5f3d27f1d8a39d3e80a9dc20b5a4e147d.json",
       "kind": "sessions",
       "size": 201,
       "mode": 384,
-      "sha256": "6582047786c7e684bff54a1df2ce698fbb8593fb8073a302851863f0fc6efca8",
+      "sha256": "d1e82a4d00e52b6ce4b0e3d39d7b2a1d82bc9bba69a2de4b336138129bc46e56",
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/objects/18/87/18872ce8ca238f5f5b2615fff4e5323114779746d072a7b54a0e14a55a80b6ae",
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/8d/86/8d86a2422c9426892778526fd41839bfb9236bc46fbb1e764a8b41b641f957c4.json",
       "kind": "sessions",
-      "size": 2094,
+      "size": 200,
       "mode": 384,
-      "sha256": "18872ce8ca238f5f5b2615fff4e5323114779746d072a7b54a0e14a55a80b6ae",
+      "sha256": "1610ab65c72681ba2f25762ab88fbed2e3363604100da1578ee2245bfac7f091",
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/objects/1b/df/1bdf504fce8cf57b7678aa846c5ee757f670c9017a69aa172a7891c3c0cc7631",
+      "path": "desktop-sessions-v5/by-id/.content-v1/indexes/9f/b8/9fb83cc158fda8bded798a1b3850206b964a927f59bcdee1127cab4ec3e079a1.json",
       "kind": "sessions",
-      "size": 114,
+      "size": 200,
       "mode": 384,
-      "sha256": "1bdf504fce8cf57b7678aa846c5ee757f670c9017a69aa172a7891c3c0cc7631",
+      "sha256": "d7c1d61cc4d7f68ce129ada6590ff77e7e377c2e6bf641b0a32c6fa4ece1d84a",
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/objects/25/8a/258a91bdf70db322adcb3e459948c43641b6ea7ba709eeb543262e6a698bff72",
-      "kind": "sessions",
-      "size": 476,
-      "mode": 384,
-      "sha256": "258a91bdf70db322adcb3e459948c43641b6ea7ba709eeb543262e6a698bff72",
-      "legacyCompatible": true
-    },
-    {
-      "path": "desktop-sessions-v5/by-id/.content-v1/objects/c0/73/c0730995516f2b61b2bbb21f00cea33ede9254941f393aaed5645f0b8d89c9f3",
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/04/d2/04d2fd30348739e8a3b211e2386a9e63662aee593aebae977d6fb7aeca064c10",
       "kind": "sessions",
       "size": 107,
       "mode": 384,
-      "sha256": "c0730995516f2b61b2bbb21f00cea33ede9254941f393aaed5645f0b8d89c9f3",
+      "sha256": "04d2fd30348739e8a3b211e2386a9e63662aee593aebae977d6fb7aeca064c10",
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/objects/c1/9b/c19b9047a4fbc0df22b5d2090d311d8d70a76fdc3f365abf481cb08f307ecb96",
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/56/24/56242c23f36476f9119887d1c830f63cd8f64719c8d7e6ba8e3726dc035674ba",
       "kind": "sessions",
-      "size": 462,
+      "size": 114,
       "mode": 384,
-      "sha256": "c19b9047a4fbc0df22b5d2090d311d8d70a76fdc3f365abf481cb08f307ecb96",
+      "sha256": "56242c23f36476f9119887d1c830f63cd8f64719c8d7e6ba8e3726dc035674ba",
       "legacyCompatible": true
     },
     {
-      "path": "desktop-sessions-v5/by-id/.content-v1/objects/c9/e5/c9e54f37a5756759039457e197b867bd6ccb5b8a525ba076b8179bf86a92a9f4",
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/7d/e0/7de0009c3124fe11e4627c46a9b6e541bb19874f5f2ad39205c5a25934f8529d",
+      "kind": "sessions",
+      "size": 2094,
+      "mode": 384,
+      "sha256": "7de0009c3124fe11e4627c46a9b6e541bb19874f5f2ad39205c5a25934f8529d",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/8c/1b/8c1b93adb6b04d748d976ff9c9b40fb5f3d27f1d8a39d3e80a9dc20b5a4e147d",
       "kind": "sessions",
       "size": 2955,
       "mode": 384,
-      "sha256": "c9e54f37a5756759039457e197b867bd6ccb5b8a525ba076b8179bf86a92a9f4",
+      "sha256": "8c1b93adb6b04d748d976ff9c9b40fb5f3d27f1d8a39d3e80a9dc20b5a4e147d",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/8d/86/8d86a2422c9426892778526fd41839bfb9236bc46fbb1e764a8b41b641f957c4",
+      "kind": "sessions",
+      "size": 462,
+      "mode": 384,
+      "sha256": "8d86a2422c9426892778526fd41839bfb9236bc46fbb1e764a8b41b641f957c4",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.content-v1/objects/9f/b8/9fb83cc158fda8bded798a1b3850206b964a927f59bcdee1127cab4ec3e079a1",
+      "kind": "sessions",
+      "size": 476,
+      "mode": 384,
+      "sha256": "9fb83cc158fda8bded798a1b3850206b964a927f59bcdee1127cab4ec3e079a1",
       "legacyCompatible": true
     },
     {
@@ -198,7 +198,7 @@
       "kind": "sessions",
       "size": 316,
       "mode": 384,
-      "sha256": "f833d72dee20f025e41f6a9c7f6afdc6c4fe79b65d8dd31ddaddc6e699b9f147",
+      "sha256": "5f8bbf21a1afc8efac2ec84ff045feac7ad9c9a53b017d97fd66ddc98d74cd37",
       "legacyCompatible": true
     },
     {
@@ -206,7 +206,7 @@
       "kind": "sessions",
       "size": 143360,
       "mode": 384,
-      "sha256": "1bca9637376a93e1f928c9ad489183c34da3f8895e9961cf61545f1f0536a95a",
+      "sha256": "a49b07777f55c8063984ce2b601d84e4d2ac50ffa51318e1bb1534eec3577b35",
       "legacyCompatible": true
     },
     {
@@ -214,7 +214,7 @@
       "kind": "sessions",
       "size": 7724,
       "mode": 384,
-      "sha256": "c787a3c4e5134bc881bd1e7eb14cf62711dccbc4bedd7b1a5aa3b0762c6ee092",
+      "sha256": "15f2b0095d622b136dc75006de491297d30c09932b8f3179841750b7fb7f4e0f",
       "legacyCompatible": true
     },
     {
@@ -222,15 +222,15 @@
       "kind": "sessions",
       "size": 262144,
       "mode": 384,
-      "sha256": "5b483fee42908b8fce1e710e970500c9f84dae12671e29eb195a1bdb95459513",
+      "sha256": "7deb7b0821711e8b98d5bd5087a23dfad102ca8bb339f12747ff8b87c2078882",
       "legacyCompatible": true
     },
     {
       "path": "desktop-sessions-v5/by-id/desktop-manual-fd664dc024e6224affebc755f05ca792/events.frames",
       "kind": "sessions",
-      "size": 23398,
+      "size": 23393,
       "mode": 384,
-      "sha256": "d301e5086b971fc202d8eb08e1f133e93e8e0b4b8c7beb6489e1ba54f66a8c81",
+      "sha256": "a01895a116bc541c5bd0956883409146393c0722fd3264742d188d991f38cfed",
       "legacyCompatible": true
     },
     {
@@ -238,7 +238,7 @@
       "kind": "sessions",
       "size": 255,
       "mode": 384,
-      "sha256": "1fa25fd6f9572cbd92326ecacef3d6b0bf2ceed36f364ba9f4cddcd8d9253348",
+      "sha256": "260bfe366391776489a2eb2b1dfd2f78ecda7fb274a1cb945ec19dd2e3a048ce",
       "legacyCompatible": true
     },
     {
@@ -246,7 +246,7 @@
       "kind": "sessions",
       "size": 256,
       "mode": 420,
-      "sha256": "410dc4637a45bdc6732481071ccaefa2797157585a040843fac1e453313718fe",
+      "sha256": "ce4944aa3388cc951d355dcb4c5b9d7cbc9b9b8b8b5934d0d4e80627f80bdfbf",
       "legacyCompatible": true
     },
     {
@@ -254,7 +254,7 @@
       "kind": "sessions",
       "size": 380,
       "mode": 420,
-      "sha256": "5ed8fe45617e398926ffb8eef59ac7269e318a67eecf7eb49df628faa2211734",
+      "sha256": "111edeb5d47322a919753937ee6774255d52b4407fad8176b86fbdf7b011026b",
       "legacyCompatible": true
     },
     {
@@ -262,7 +262,7 @@
       "kind": "sessions",
       "size": 245,
       "mode": 384,
-      "sha256": "b688ee76ae847e9ec4a02d1b204e44db448d315173f45b06df0e303eb1324579",
+      "sha256": "6370a15f031d0c84138cf13cdb07470dc988d9d0cf6ceed313568ce6395b5a5a",
       "legacyCompatible": true
     },
     {
@@ -270,7 +270,7 @@
       "kind": "sessions",
       "size": 262,
       "mode": 384,
-      "sha256": "e6cf554f75c1afd2c080920f3e7e8e44e34d5419197e10451c9c529b0c327eda",
+      "sha256": "9ac90646a48e98c36580021ba8fe4415f2a1fecacfd7c9bdffd43e80b77d8cea",
       "legacyCompatible": true
     },
     {
@@ -278,15 +278,15 @@
       "kind": "sessions",
       "size": 251,
       "mode": 384,
-      "sha256": "b3de19fb96e9b2478cfdfad1a988dabbbc834536f89e35667aacd849158b57fd",
+      "sha256": "2b6b53a638af5f223dc18143103ca5b0188b5331e042b78eea5f40fd4964fc55",
       "legacyCompatible": true
     },
     {
       "path": "desktop-shell/Code Cache/electron-preload/D92FBD12D5B7F375EB4139898CCAAA79204110CD9DB0BCCD2EA7B4038F6027E5-6042C507618655DFC5A5B41FE2653DDBFDD63BD7ADDE41FA3E378A3009AC396D.cache",
       "kind": "desktop-shell",
-      "size": 16660,
+      "size": 15196,
       "mode": 420,
-      "sha256": "2dff1fde8fad03d38ce4131cc8fda65da997098987f6da0f30f70342b039aaef",
+      "sha256": "aead4daf24619da64d270c1e49afe983c493b0876c02464b4335190dae81a5fa",
       "legacyCompatible": true
     },
     {
@@ -302,7 +302,7 @@
       "kind": "desktop-shell",
       "size": 48,
       "mode": 384,
-      "sha256": "2df3b503cae0a6483f3bccc56be07f1b146fe1e9e50e9c50a93a0dbdc29881f8",
+      "sha256": "21ac821aab174ee5d997a51e73381f3bd58910b68ee591548f672fefbe50eac9",
       "legacyCompatible": true
     },
     {
@@ -318,7 +318,7 @@
       "kind": "desktop-shell",
       "size": 48,
       "mode": 384,
-      "sha256": "a37538c9f74dbbb6afc1c95e0328eedace095779690ec19f6ef3684068e21d23",
+      "sha256": "ca062ba57926d8dd37d4d0294a32e24ba31bf58d985ca96fe6ff82bd95a61d52",
       "legacyCompatible": true
     },
     {
@@ -326,7 +326,7 @@
       "kind": "desktop-shell",
       "size": 36864,
       "mode": 384,
-      "sha256": "9cd2c23f5f0a11f5f51df0b7f01c67a17fd76ecf0968aaeca3a61ecbfe02f7f2",
+      "sha256": "1e19ae4d78664ead441112537c85d0700317cc70db07a0ccad23994e877285a6",
       "legacyCompatible": true
     },
     {
@@ -366,7 +366,7 @@
       "kind": "desktop-shell",
       "size": 262512,
       "mode": 384,
-      "sha256": "536efebb6fb2062dc26a9c403cd587ce9e8aa7e878d9f87ba701d1de314ba6b9",
+      "sha256": "c2db8f4745de135ae528d6183f77b2a2af301de572061752383f62d44386006a",
       "legacyCompatible": true
     },
     {
@@ -406,7 +406,7 @@
       "kind": "desktop-shell",
       "size": 262512,
       "mode": 384,
-      "sha256": "f98221800e7ceae5c1722f9a950502085a57bd75058570f8d3382bb6041d7dc9",
+      "sha256": "ef2ee8b28facd67353eeebc356981361eda57497bfa8bc4648d8c13172425145",
       "legacyCompatible": true
     },
     {
@@ -414,7 +414,7 @@
       "kind": "desktop-shell",
       "size": 60,
       "mode": 420,
-      "sha256": "a8217511093e6028adac725ddf9ecefc8b3856e9cc02c638528a48055d1d198c",
+      "sha256": "4d0363780a56711f7e467ea5dbb303bddd4177758ffa3eafdb7e99b468d6c2f5",
       "legacyCompatible": true
     },
     {
@@ -446,7 +446,7 @@
       "kind": "desktop-shell",
       "size": 399,
       "mode": 384,
-      "sha256": "b893bc5e710e24d96b45be477646e7e55e4119ee6c8786d5a705781863dcf577",
+      "sha256": "d7336ab6a5a4a31912b3754b17bf02a1f6801649fe65a525547e906edb6c94c5",
       "legacyCompatible": true
     },
     {
@@ -494,7 +494,7 @@
       "kind": "desktop-shell",
       "size": 262512,
       "mode": 384,
-      "sha256": "2a5145dfe05d0ed87a9460176eef06032225fbf23159bf2b988aa3a343641ce1",
+      "sha256": "458ecb56732150083917f7c4f76eeb515ed495b8a8feec18f1e778ffae229f5b",
       "legacyCompatible": true
     },
     {
@@ -526,7 +526,7 @@
       "kind": "desktop-shell",
       "size": 45056,
       "mode": 384,
-      "sha256": "5bdaf6dbfce042be562aacddf425421b6d0900720f5e6641020bd0ff4e2d34dc",
+      "sha256": "b31b589e0fba4571396b4a13fa6fb1b6e5d87bf5644df4562e48edcb4292f902",
       "legacyCompatible": true
     },
     {
@@ -534,7 +534,7 @@
       "kind": "desktop-shell",
       "size": 270336,
       "mode": 384,
-      "sha256": "386de6492857d8b85b215d599b2cbfc8db86d1476e40ab98c85d270d7b374cee",
+      "sha256": "8c3e78a2399021632b745f3a1911629da9eb3e0ddab035c637f0687d7fb85630",
       "legacyCompatible": true
     },
     {
@@ -542,7 +542,7 @@
       "kind": "desktop-shell",
       "size": 1056768,
       "mode": 384,
-      "sha256": "6ec6d69df4c8fc04f319691467cbecb7addcdf3f8801be5c3cd78acfef793396",
+      "sha256": "e28cf81413664ae1409426ab3768d268c53a5de9365797ff16ac12b6db461ce1",
       "legacyCompatible": true
     },
     {
@@ -550,7 +550,7 @@
       "kind": "desktop-shell",
       "size": 4202496,
       "mode": 384,
-      "sha256": "bc4be68b886502f186be1559f1a683a2c5bf804ba0ea7e9f9548d555403be876",
+      "sha256": "bfecbc9b884f239d3320540ba45f5993307878e659d299a9e7844199123b0b05",
       "legacyCompatible": true
     },
     {
@@ -630,7 +630,7 @@
       "kind": "desktop-shell",
       "size": 262512,
       "mode": 384,
-      "sha256": "fc8bdddfce3b6b661f7b4bf8d8d1902bb21022d44158584148192522d52bd3ed",
+      "sha256": "1906b42b10131a4b7a42e14e298ef7de2075097440e44fde63b8e4726b4270f5",
       "legacyCompatible": true
     },
     {
@@ -638,7 +638,7 @@
       "kind": "desktop-shell",
       "size": 57,
       "mode": 384,
-      "sha256": "04df35a7035c63b8353914724d7183bc9dd0dbdc337a5c7eca81ac0c72a43d07",
+      "sha256": "d4ae6e54936236597883fe64e0f1b45136d81c9b3eca2261cade52f8cc09c3cc",
       "legacyCompatible": true
     },
     {
@@ -646,7 +646,7 @@
       "kind": "desktop-shell",
       "size": 1084,
       "mode": 384,
-      "sha256": "79f82f1bad6bf40e009ab734026988d9dcbbb005efdec03e8fcd384d2f9b0ad9",
+      "sha256": "a5b015529343f52727371189512ca66056547ebbf2af3883c954708e4c55deb4",
       "legacyCompatible": true
     },
     {
@@ -670,7 +670,7 @@
       "kind": "desktop-shell",
       "size": 411,
       "mode": 384,
-      "sha256": "4cdc7f539dc34232c9a477bdfc2ecde5fa9487da2c996bf16dcd62de83703811",
+      "sha256": "7a94ee2164f498cb31044bbc926ca5715e5497964f0482cef0441e264ca9c0b8",
       "legacyCompatible": true
     },
     {
@@ -702,7 +702,7 @@
       "kind": "desktop-shell",
       "size": 259,
       "mode": 384,
-      "sha256": "0d7c15f2b251ee8a3983474315686a3861bc61bebc16992a27a2974fe0d690fb",
+      "sha256": "f836b104025f63b461d1b9a05e0123746e27fa8f8645a31c75d54aa99f43151d",
       "legacyCompatible": true
     },
     {
@@ -726,7 +726,7 @@
       "kind": "desktop-shell",
       "size": 399,
       "mode": 384,
-      "sha256": "eb236a132abfeb4b824c2736e36db33cde5d950a560583beb1568ca8b1242e1f",
+      "sha256": "c5b510cdcb2356c7295ac46029d18b30ac7de8bf6d5a66fb0f1bf8b7ef944997",
       "legacyCompatible": true
     },
     {
@@ -750,7 +750,7 @@
       "kind": "desktop-shell",
       "size": 48,
       "mode": 384,
-      "sha256": "2c922e669306f74b5e3c69c61de16b9655f7d73842f41836ec3cb5b7c869cc93",
+      "sha256": "69c2bfd02c340d9210d876e0ed3c8625d906bd3f9db94effe9529beabbf174fb",
       "legacyCompatible": true
     },
     {
@@ -814,7 +814,7 @@
       "kind": "desktop-shell",
       "size": 6372,
       "mode": 420,
-      "sha256": "32ea4cac50957c213194734b3bb4506d6bf4905b8a1044757ba6eca4970e7be2",
+      "sha256": "4d3e80369a73afe87a422ba845b8cbf4e7e759c9648da10c12fa1f05c32c5bf1",
       "legacyCompatible": true
     },
     {
@@ -822,7 +822,7 @@
       "kind": "desktop-shell",
       "size": 4672,
       "mode": 420,
-      "sha256": "515931c3478964602857a9c133b69da39851b943d9d7013109ea9be55ee8a67b",
+      "sha256": "5bdc84a8ffe026c03810ecd3fa5a8f7fd98d1251643f9f7f2bc28a9a589f7414",
       "legacyCompatible": true
     },
     {
@@ -830,7 +830,7 @@
       "kind": "sessions",
       "size": 556,
       "mode": 420,
-      "sha256": "95f146f99655d19ca21b3eb22bebd8719a1f6bd38bdd7b6c341b1a9d9944e4d6",
+      "sha256": "f4ae1f72b9e35f48872441588f602601131dc0db598790b42e91b4ed6b0c5511",
       "legacyCompatible": true
     },
     {
@@ -846,7 +846,7 @@
       "kind": "sessions",
       "size": 24576,
       "mode": 420,
-      "sha256": "227ab51378c429e9819d7743d77be3c99d3b2611b0063247eedb7f15f8a5e62a",
+      "sha256": "6c0c5565365ce4160e439d8a1c0e2e3443da346ec59f33fb937e81667e61defd",
       "legacyCompatible": true
     },
     {
@@ -854,7 +854,7 @@
       "kind": "sessions",
       "size": 1309,
       "mode": 384,
-      "sha256": "451c9a2bb6072141e7de4991e1c2b54d29be2e0416bb9f8905d8e35e889920a1",
+      "sha256": "28329efc07452ee80d5dbc1f9e68dceea632b2f678d6a68bad6b74a90927ed12",
       "legacyCompatible": true
     },
     {
@@ -892,9 +892,9 @@
     {
       "path": "stats/2026-12-20.jsonl",
       "kind": "stats",
-      "size": 674,
+      "size": 676,
       "mode": 384,
-      "sha256": "dfcc207c29f3a4a7b4572ff2c8f418e8f4792e7ab5f35f5ee49ce7a7789e972f",
+      "sha256": "0d82d4beb51b5f508ae75e41901fec26051c0e97756b53510cc7aa4384f32c66",
       "legacyCompatible": true
     },
     {

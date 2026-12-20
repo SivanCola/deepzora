@@ -1,7 +1,7 @@
 {
   "scenario": "WP-12-electron-migrated-home",
   "surface": "desktop-electron (real Electron shell + Go desktop service + deepzora-migrate CLI + local SSE fixture)",
-  "duration_s": 8.75,
+  "duration_s": 9.47,
   "checks": {
     "electron_shell_window_old_home": true,
     "old_session_seeded_in_electron": true,
