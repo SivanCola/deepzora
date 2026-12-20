@@ -473,7 +473,10 @@ func (a *App) runBotChannel(ctx context.Context, r *botChannelRun, adapter botch
 		select {
 		case <-ctx.Done():
 		case <-ticker.C:
-			if !a.botBindingValid(r) {
+			if a.requireBotsModule() != nil {
+				r.setStatus("stopped", "")
+				r.cancel()
+			} else if !a.botBindingValid(r) {
 				r.setStatus("error", "session changed; reconnect")
 				r.cancel()
 			}
@@ -489,6 +492,11 @@ func (a *App) runBotChannel(ctx context.Context, r *botChannelRun, adapter botch
 	r.mu.Unlock()
 }
 func (a *App) receiveBotMessage(ctx context.Context, r *botChannelRun, m botchannels.Incoming) error {
+	if err := a.requireBotsModule(); err != nil {
+		r.setStatus("stopped", "")
+		r.cancel()
+		return err
+	}
 	if m.ChatID != r.config.ChatID || m.SenderID != r.config.SenderID {
 		return nil
 	}

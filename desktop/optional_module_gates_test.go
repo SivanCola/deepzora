@@ -6,11 +6,14 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/SivanCola/deepzora/desktop/internal/botchannels"
 	"github.com/SivanCola/deepzora/internal/browser"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/modules"
+	"github.com/SivanCola/deepzora/internal/team"
+	"github.com/SivanCola/deepzora/internal/teamroster"
 )
 
 func writeDesktopModuleConfigForTest(t *testing.T, body string) {
@@ -137,6 +140,105 @@ func TestDesktopSchedulerModuleGatesHeartbeatAPI(t *testing.T) {
 	}
 	if got := app.HeartbeatReloadTasks(); len(got) != 0 {
 		t.Fatalf("narrowed scheduler exposed heartbeat tasks: %+v", got)
+	}
+}
+
+func TestHeartbeatTickSkipsWhenSchedulerModuleNarrowed(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	t.Setenv("DEEPZORA_HOME", t.TempDir())
+	app := NewApp()
+	engine := newHeartbeatEngine(app)
+	if err := engine.saveTasks([]HeartbeatTask{{ID: "a", Title: "A", Interval: "1h", Enabled: false}}); err != nil {
+		t.Fatal(err)
+	}
+	engine.mu.Lock()
+	engine.tasks = engine.loadTasks()
+	engine.mu.Unlock()
+	if err := engine.saveTasks([]HeartbeatTask{
+		{ID: "a", Title: "A", Interval: "1h", Enabled: false},
+		{ID: "b", Title: "B", Interval: "1h", Enabled: false},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	future := time.Now().Add(2 * time.Second)
+	if err := os.Chtimes(engine.configPath(), future, future); err != nil {
+		t.Fatal(err)
+	}
+	// A non-empty task file is legacy usage and would otherwise auto-enable
+	// scheduler; the explicit module switch keeps it narrowed off.
+	writeDesktopModuleConfigForTest(t, "[modules]\nscheduler = false\n")
+
+	engine.tick()
+	if tasks := engine.ListTasks(); len(tasks) != 1 || tasks[0].ID != "a" {
+		t.Fatalf("disabled scheduler tick adopted external edit: %+v", tasks)
+	}
+
+	enableDesktopSchedulerModuleForTest(t)
+	if err := os.Remove(filepath.Join(config.DeepzoraHomeDir(), "config.toml")); err != nil {
+		t.Fatal(err)
+	}
+	engine.tick()
+	if tasks := engine.ListTasks(); len(tasks) != 2 || tasks[1].ID != "b" {
+		t.Fatalf("scheduler tick did not resume after module installed: %+v", tasks)
+	}
+}
+
+func TestTeamBackgroundLoopsSkipWhenTeamModuleNarrowed(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	t.Setenv("DEEPZORA_HOME", t.TempDir())
+	app := NewApp()
+	app.ctx = t.Context()
+	t.Cleanup(func() {
+		if err := app.stopTeamHost(); err != nil {
+			t.Error(err)
+		}
+	})
+	agentID := ""
+	if _, err := desktopTeamStore().Update(t.Context(), func(r *teamroster.Roster) error {
+		member := r.AddAgent(teamroster.Agent{Name: "Ada", Main: true})
+		agentID = member.ID
+		r.Prefs.MemoryReview = true
+		r.Prefs.MemoryReviewStartedAt = time.Now().UTC()
+		return r.Validate()
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// Non-empty roster data is legacy usage; keep Team narrowed off explicitly.
+	writeDesktopModuleConfigForTest(t, "[modules]\nteam = false\n")
+
+	if err := app.tickTeamSchedules(t.Context(), time.Now()); err != nil {
+		t.Fatalf("tickTeamSchedules without team module: %v", err)
+	}
+	if app.teamState.schedulesRecovered {
+		t.Fatal("disabled team module recovered/dispatched schedules")
+	}
+	reviews := &teamMemoryReviews{app: app, ctx: t.Context()}
+	if err := reviews.run(team.SeatRef{Agent: agentID}); err != nil {
+		t.Fatalf("team memory review without team module: %v", err)
+	}
+	app.teamState.mu.Lock()
+	host := app.teamState.host
+	app.teamState.mu.Unlock()
+	if host != nil {
+		t.Fatal("disabled team module started host from background loops")
+	}
+}
+
+func TestBotReceiveStopsWhenBotsModuleNarrowed(t *testing.T) {
+	app, r := botTestRuntime(t)
+	writeDesktopModuleConfigForTest(t, "[modules]\nbots = false\n")
+	err := app.receiveBotMessage(t.Context(), r, botchannels.Incoming{ID: "narrowed", ChatID: "allowed-chat", SenderID: "allowed-sender", Text: "/help"})
+	if !errors.Is(err, ErrDesktopModuleDisabled) {
+		t.Fatalf("receiveBotMessage with narrowed bots module = %v, want ErrDesktopModuleDisabled", err)
+	}
+	if len(r.output) != 0 {
+		t.Fatalf("narrowed bots module enqueued replies: %d", len(r.output))
+	}
+	r.mu.Lock()
+	status := r.status
+	r.mu.Unlock()
+	if status != "stopped" {
+		t.Fatalf("narrowed bot status = %q, want stopped", status)
 	}
 }
 

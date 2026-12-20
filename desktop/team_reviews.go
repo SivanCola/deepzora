@@ -138,6 +138,9 @@ func (a *App) scheduleTeamMemoryReviewForTab(tabID string) {
 }
 
 func (r *teamMemoryReviews) run(ref team.SeatRef) error {
+	if r == nil || r.app == nil || r.app.requireTeamModule() != nil {
+		return nil
+	}
 	roster, err := desktopTeamStore().Load()
 	if err != nil || !roster.Prefs.MemoryReview {
 		return err

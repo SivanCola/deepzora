@@ -206,6 +206,9 @@ func (e *HeartbeatEngine) loop() {
 // then merges results (topicId, lastRunAt) rather than replacing the full
 // list, so concurrent HeartbeatSaveTasks edits are not lost.
 func (e *HeartbeatEngine) tick() {
+	if e == nil || (e.app != nil && e.app.requireSchedulerModule() != nil) {
+		return
+	}
 	e.mu.Lock()
 	e.adoptExternalEditsLocked()
 	tasks := append([]HeartbeatTask(nil), e.tasks...)

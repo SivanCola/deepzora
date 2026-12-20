@@ -82,6 +82,11 @@
 - 补齐 Team 只读/辅助直接宿主入口的统一门禁：`GetTeam`、`GetTeamSecrets`、`TeamSecretSeatForTab`、`CheckTeamSecretStorage`、`GetTeamSchedules`、`ReadTeamGroupDraft`、`ReadTeamGroupHistory`/`ReadTeamGroupDelivery`、`LocateTeamDeliveryForTab`、`GetTeamMemoryReviewStatus`、`SaveTeamMemoryPreferences`、`PickTeamDirectory`、`GetTeamUsage` 在 Team 未安装或被 `[modules] team=false` 收窄时失败关闭或不暴露视图，且不启动 Team host、不探测系统密钥库、不停止 worker；`ApplyTeamTemplate` 与组织变更继续由 `mutateTeam` 门禁。
 - 扩展 `TestDesktopTeamModuleGatesDirectHostActions` 覆盖新增入口与收窄后的 `GetTeam`；`go test ./desktop -run 'Team' -count=1 -timeout=300s` 通过（20.327s）。记录见 [evidence/desktop-team-readonly-gates.md](evidence/desktop-team-readonly-gates.md)。
 
+## 模块配置运行期收窄与后台循环门禁（2026-12-21）
+
+- 后台循环在运行期执行模块门禁：`HeartbeatEngine.tick` 检查 Scheduler（legacy 无 App 引擎保持旧行为）；Team host 循环跳过 `h.Tick`/密钥清理恢复/日程/预设同步/inbox 通知，`tickTeamSchedules` 与 `teamMemoryReviews.run` 首行门禁且不启动 Team host；`receiveBotMessage` 与 Bot run ticker 在 Bots 收窄后停止接收/发送并取消 run。
+- 新增 `TestHeartbeatTickSkipsWhenSchedulerModuleNarrowed`、`TestTeamBackgroundLoopsSkipWhenTeamModuleNarrowed`、`TestBotReceiveStopsWhenBotsModuleNarrowed`；`go test ./desktop -run 'TestHeartbeat|TestTeam|TestBot|TestDesktopModule|TestStartModuleBackground' -count=1 -timeout=300s` 通过（29.295s）。记录见 [evidence/background-module-narrowing.md](evidence/background-module-narrowing.md)。
+
 ## 未完成 / 限制
 
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。

@@ -185,6 +185,14 @@ func (a *App) startTeamHost() {
 		ticker := time.NewTicker(5 * time.Second)
 		defer ticker.Stop()
 		for {
+			if a.requireTeamModule() != nil {
+				select {
+				case <-ticker.C:
+				case <-ctx.Done():
+					return
+				}
+				continue
+			}
 			if err := h.Tick(ctx); err != nil && ctx.Err() == nil {
 				slog.Warn("desktop: team tick", "err", a.redactError(err))
 			}

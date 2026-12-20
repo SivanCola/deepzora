@@ -12,6 +12,9 @@ import (
 )
 
 func (a *App) tickTeamSchedules(ctx context.Context, now time.Time) error {
+	if a.requireTeamModule() != nil {
+		return nil
+	}
 	a.teamState.scheduleMu.Lock()
 	defer a.teamState.scheduleMu.Unlock()
 	h, err := a.localTeamHost()
