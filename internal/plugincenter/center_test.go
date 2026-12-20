@@ -12,7 +12,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -457,6 +459,121 @@ func TestOfflineImportAndHTTPRepositoryWithoutGit(t *testing.T) {
 	}
 	if _, err := os.Stat(pluginpkg.InstallRoot(center.home, "httpart")); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestHTTPRepositoryInterruptedBundleDownloadPreservesInstalledVersion(t *testing.T) {
+	pub, priv := newTestKeys(t)
+	center := newTestCenter(t, pub)
+	v1 := makeArtifact(t, priv, "official/mod", "mod", "1.0.0")
+	installArtifact(t, center, staticRepo(v1), InstallRequest{ID: v1.desc.ID, Replace: true})
+	root := pluginpkg.InstallRoot(center.home, "mod")
+	manifestBefore, err := os.ReadFile(filepath.Join(root, pluginpkg.NativeManifest))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(manifestBefore), `"version":"1.0.0"`) {
+		t.Fatalf("v1 manifest = %s", manifestBefore)
+	}
+
+	v2 := makeArtifact(t, priv, "official/mod", "mod", "2.0.0")
+	var interrupt atomic.Bool
+	var bundleFetches atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.json":
+			_ = json.NewEncoder(w).Encode(map[string]any{"schemaVersion": 1, "artifacts": []Descriptor{v2.desc}})
+		case "/" + v2.desc.BundleURL:
+			bundleFetches.Add(1)
+			if interrupt.Load() {
+				w.Header().Set("Content-Length", strconv.Itoa(len(v2.bundle)))
+				w.WriteHeader(http.StatusOK)
+				_, _ = w.Write(v2.bundle[:len(v2.bundle)/2])
+				if flusher, ok := w.(http.Flusher); ok {
+					flusher.Flush()
+				}
+				if hijacker, ok := w.(http.Hijacker); ok {
+					if conn, _, err := hijacker.Hijack(); err == nil {
+						_ = conn.Close()
+					}
+				}
+				return
+			}
+			_, _ = w.Write(v2.bundle)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	repo := &HTTPRepository{IndexURL: server.URL + "/index.json"}
+	plan, err := center.Plan(context.Background(), repo, InstallRequest{ID: v2.desc.ID, Replace: true})
+	if err != nil {
+		t.Fatalf("plan v2 update: %v", err)
+	}
+
+	// The preview succeeded; now the bundle connection is cut mid-transfer
+	// when Apply re-fetches it. The installed v1 tree, lock and plugin state
+	// must remain intact with no half-created transaction directory.
+	interrupt.Store(true)
+	if _, err := center.Apply(context.Background(), repo, InstallRequest{ID: v2.desc.ID, PlanID: plan.PlanID, Replace: true}); err == nil {
+		t.Fatal("interrupted bundle download was accepted")
+	}
+	if bundleFetches.Load() < 2 {
+		t.Fatalf("bundle fetches = %d, want preview + interrupted apply", bundleFetches.Load())
+	}
+	if _, err := os.Stat(transactionDir(center.home)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("transaction directory remained after failed download: %v", err)
+	}
+	entries, err := center.Installed()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Descriptor.Version != "1.0.0" {
+		t.Fatalf("installed lock after failed download = %+v", entries)
+	}
+	manifestAfter, err := os.ReadFile(filepath.Join(root, pluginpkg.NativeManifest))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(manifestAfter) != string(manifestBefore) {
+		t.Fatal("installed files changed after interrupted download")
+	}
+	stateAfter, err := pluginpkg.LoadState(center.home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stateAfter.Plugins) != 1 || stateAfter.Plugins[0].Version != "1.0.0" {
+		t.Fatalf("plugin state after failed download = %+v", stateAfter.Plugins)
+	}
+
+	// Retrying the same plan once the connection is healthy completes the update.
+	interrupt.Store(false)
+	if _, err := center.Apply(context.Background(), repo, InstallRequest{ID: v2.desc.ID, PlanID: plan.PlanID, Replace: true}); err != nil {
+		t.Fatalf("retry interrupted update: %v", err)
+	}
+	entries, err = center.Installed()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Descriptor.Version != "2.0.0" {
+		t.Fatalf("installed lock after retry = %+v", entries)
+	}
+	manifestUpgraded, err := os.ReadFile(filepath.Join(root, pluginpkg.NativeManifest))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(manifestUpgraded), `"version":"2.0.0"`) {
+		t.Fatalf("upgraded manifest = %s", manifestUpgraded)
+	}
+	stateUpgraded, err := pluginpkg.LoadState(center.home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stateUpgraded.Plugins) != 1 || stateUpgraded.Plugins[0].Version != "2.0.0" {
+		t.Fatalf("plugin state after retry = %+v", stateUpgraded.Plugins)
+	}
+	if _, err := os.Stat(transactionDir(center.home)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("transaction directory remained after successful retry: %v", err)
 	}
 }
 
