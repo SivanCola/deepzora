@@ -112,6 +112,26 @@ def main() -> int:
         }
     )
     heartbeat.write_text(heartbeat_before, encoding="utf-8")
+    bot_channels_dir = home / "bot-channels"
+    bot_channels_dir.mkdir()
+    bot_connections = bot_channels_dir / "connections.json"
+    bot_connections_before = json.dumps(
+        [
+            {
+                "id": "gate-bot",
+                "name": "Gate Bot",
+                "provider": "telegram",
+                "sessionId": "legacy-session",
+                "chatId": "legacy-chat",
+                "senderId": "legacy-sender",
+                "secret": "fixture-bot-secret",
+                "enabled": True,
+            }
+        ],
+        indent=2,
+    )
+    bot_connections.write_text(bot_connections_before, encoding="utf-8")
+    team_roster = state_dir / "team" / "roster.json"
     config_before = config_path.read_text(encoding="utf-8")
     env = {
         **os.environ,
@@ -201,8 +221,17 @@ def main() -> int:
         ),
         "config_unchanged": config_path.read_text(encoding="utf-8") == config_before,
         "heartbeat_tasks_unchanged": heartbeat.read_text(encoding="utf-8") == heartbeat_before,
-        "tombstones_preserved": "official/browser"
-        in json.loads(tombstones.read_text(encoding="utf-8")).get("removed", []),
+        "legacy_bot_connections_unchanged": bot_connections.read_text(encoding="utf-8") == bot_connections_before,
+        "disabled_bots_not_migrated_to_team_roster": not team_roster.exists(),
+        "tombstones_preserved": set(
+            json.loads(tombstones.read_text(encoding="utf-8")).get("removed", [])
+        )
+        >= {"official/browser", "official/team", "official/scheduler", "official/bots"},
+        "optional_modules_not_installed": not (home / "plugin-packages.json").exists()
+        or all(
+            entry.get("name") not in {"browser", "team", "scheduler", "bots"}
+            for entry in json.loads((home / "plugin-packages.json").read_text(encoding="utf-8")).get("plugins", [])
+        ),
         "clean_service_shutdown": exit_code == 0,
     }
     redacted_logs = "".join(logs).replace("wp09-local-test-key", "<redacted>")

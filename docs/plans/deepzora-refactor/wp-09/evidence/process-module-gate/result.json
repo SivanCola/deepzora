@@ -1,6 +1,6 @@
 {
   "scenario": "WP-09-module-process-gate",
-  "binarySha256": "d2e0a1ca298c1e7e42483d1a90338052f61e8618b0168c68f1363d1e3c120ff0",
+  "binarySha256": "726567cfa3cc7cd24b0ba9765637825df9b953ee5755ea8535f9cfd3d7e57baf",
   "passed": true,
   "checks": {
     "service_started": true,
@@ -9,7 +9,10 @@
     "no_child_processes_including_chrome": true,
     "config_unchanged": true,
     "heartbeat_tasks_unchanged": true,
+    "legacy_bot_connections_unchanged": true,
+    "disabled_bots_not_migrated_to_team_roster": true,
     "tombstones_preserved": true,
+    "optional_modules_not_installed": true,
     "clean_service_shutdown": true
   },
   "data": {
