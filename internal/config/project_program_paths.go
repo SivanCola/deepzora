@@ -52,8 +52,6 @@ func inRoots(path string, roots []string) bool {
 	return false
 }
 
-func hostWritableDirs() []string { return sandbox.HostWritableDirs() }
-
 func (c *Config) hostWritableDirs() []string {
 	if c == nil || c.expansionLookup == nil {
 		return sandbox.HostWritableDirs()

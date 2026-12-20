@@ -122,7 +122,9 @@ func workspaceFilesNamedWithRoots(ws, base string, words []string, writableRoots
 		base = ws
 	}
 	if writableRoots == nil {
-		writableRoots = append([]string{ws, os.TempDir()}, hostWritableDirs()...)
+		// Legacy callers without explicit roots only see the workspace and temp
+		// directory; never inspect the process user's host cache/home paths.
+		writableRoots = []string{ws, os.TempDir()}
 	}
 	var out []string
 	for _, word := range words {

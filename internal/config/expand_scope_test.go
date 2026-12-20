@@ -170,7 +170,7 @@ func TestProjectProgramFilesUseInjectedHostCaches(t *testing.T) {
 		t.Fatalf("process host cache file %q leaked into program files: %v", hostFile, program.Files)
 	}
 	legacy := NewProjectProgram(ProjectProgramShell, "shell", "shell", ws, ws, "decl", []string{injectedFile, hostFile})
-	if !slices.Contains(legacy.Files, hostFile) || slices.Contains(legacy.Files, injectedFile) {
-		t.Fatalf("legacy program files = %v, want only process host cache %q", legacy.Files, hostFile)
+	if len(legacy.Files) != 0 {
+		t.Fatalf("legacy program files = %v, want no process or injected host cache reads", legacy.Files)
 	}
 }

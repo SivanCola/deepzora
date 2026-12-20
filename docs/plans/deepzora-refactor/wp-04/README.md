@@ -824,6 +824,6 @@
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
-2. `HostWritableDirs()` legacy 入口与公共 `NewProjectProgram`/`workspaceFilesNamed` 包装仍按进程 home；`Config.writableRoots` 与 `Config.newProjectProgram`（providers/browser/LSP 程序摘要）、builtin 的 `confine.sensitiveReadPath`/`protected_dirs_darwin` 与 sandbox `Spec` 宿主缓存目录已注入实例 home（见上），注入缓存目录已纳入首次路径钉扎（`injectedHostWritePins` 进程内只增不删）。
+2. `NewProjectProgram` 无显式根目录时不再读取进程 home 的 host cache（仅 workspace 与临时目录，新增回归断言进程与注入 host cache 文件均不进入旧构造器 digest）；`HostWritableDirs()` 公共入口仍保留供 legacy 调用，`config` 实例路径继续通过注入根；`Config.writableRoots` 与 `Config.newProjectProgram`（providers/browser/LSP 程序摘要）、builtin 的 `confine.sensitiveReadPath`/`protected_dirs_darwin` 与 sandbox `Spec` 宿主缓存目录已注入实例 home（见上），注入缓存目录已纳入首次路径钉扎（`injectedHostWritePins` 进程内只增不删）。
 3. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
 4. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。
