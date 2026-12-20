@@ -150,6 +150,10 @@
 - **7/7** 断言通过；证据：`evidence/chromium-profile/`（`result.json`、`profile-files.json`、`chrome-profile-create.log`、`chrome-profile-verify.log`、`migration-stdout.json`、`official-modules.txt` 等）。
 - **限定说明**：测试 cookie/localStorage/IndexedDB 为临时合成数据，Chrome 运行于 headless；未验证跨平台密钥/加密 cookie 解密与三平台浏览器模块实际接管 profile。
 
+## 2026-12-21 迁移与官方模块编排复跑
+
+- 在 `994e842ee` 重跑 `verify-wp12-migration.py` 与 `verify-wp12-official-modules.py`：只读使用计划、磁盘满清理恢复、重命名后中断续跑、0600 凭据与受保护文件逐字节保留、回退磁盘满重试/旧版兼容副本、不可读凭据失败关闭，以及迁移后官方模块补齐/幂等/手动停用不复活/缺失公钥失败关闭全部通过；证据 `evidence/migration/` 与 `evidence/official-modules/` 已刷新。
+
 ## 未完成 / 限制
 
 - 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后自动安装官方模块、幂等 `Upgrade` 编排入口及桌面启动前自动检测/调用（`StartupUpgrade` + `RunDesktop` 钩子，真实 `--host-rpc` 13/13 断言）已落地；真实 v0.0.16 旧写者锁与桌面启动前自动升级端到端已通过（15/15，见上）；打包安装器/更新器接线、最终 Rust 桌面恢复与三平台仍未完成。
