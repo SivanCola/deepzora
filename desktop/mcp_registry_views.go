@@ -3,8 +3,10 @@ package service
 import (
 	"context"
 	"maps"
+	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/config"
@@ -41,7 +43,7 @@ type MCPMarketplaceView struct {
 func (a *App) MCPMarketplace(query string) (MCPMarketplaceView, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	result, err := mcpregistry.New(mcpRegistryCachePath()).Search(ctx, query, 50)
+	result, err := a.mcpRegistryClient().Search(ctx, query, 50)
 	if err != nil {
 		return MCPMarketplaceView{Servers: []MCPMarketplaceEntryView{}}, err
 	}
@@ -62,7 +64,7 @@ func (a *App) MCPMarketplace(query string) (MCPMarketplaceView, error) {
 func (a *App) MCPMarketplaceResolve(registryName string) (MCPMarketplaceEntryView, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	entry, _, err := mcpregistry.New(mcpRegistryCachePath()).Resolve(ctx, registryName)
+	entry, _, err := a.mcpRegistryClient().Resolve(ctx, registryName)
 	if err != nil {
 		return MCPMarketplaceEntryView{}, err
 	}
@@ -70,6 +72,17 @@ func (a *App) MCPMarketplaceResolve(registryName string) (MCPMarketplaceEntryVie
 		return MCPMarketplaceEntryView{}, err
 	}
 	return mcpMarketplaceEntryView(entry), nil
+}
+
+// mcpRegistryClient builds the official registry client. An explicit
+// DEEPZORA_MCP_REGISTRY_URL selects a private/test registry endpoint without
+// changing the default official registry.
+func (a *App) mcpRegistryClient() *mcpregistry.Client {
+	client := mcpregistry.New(mcpRegistryCachePath())
+	if base := strings.TrimSpace(os.Getenv("DEEPZORA_MCP_REGISTRY_URL")); base != "" {
+		client.BaseURL = base
+	}
+	return client
 }
 
 func mcpRegistryCachePath() string {

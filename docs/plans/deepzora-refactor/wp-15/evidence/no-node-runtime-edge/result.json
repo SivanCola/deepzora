@@ -10,9 +10,9 @@
   },
   "passed": true,
   "data": {
-    "binarySha256": "535083f96d395cc97491092234e1a1eebaa340c870556417a1fd74025d7f57f7",
-    "wasmSha256": "95100062aefd92dd855bca369fa9bcc73c7acc2061d001213200d3131d42edfd",
-    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-kxx52nhl/empty-bin",
+    "binarySha256": "72df34bd6bc34936503ae52ecb050256ef969982c280c5563a581dd89d9a99ba",
+    "wasmSha256": "ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83",
+    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-7trvbmvn/empty-bin",
     "nodeOnServicePath": false,
     "electronOnServicePath": false,
     "connected": true,
@@ -22,7 +22,7 @@
     "externalRequests": [],
     "oldReactAssets": [],
     "consoleWarnings": [
-      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
       "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
     ],
     "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-15/evidence/no-node-runtime-edge/connected.png",

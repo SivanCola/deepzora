@@ -543,6 +543,114 @@ for line in sys.stdin:
     provider = ThreadingHTTPServer(("127.0.0.1", 0), Provider)
     provider_port = provider.server_address[1]
     threading.Thread(target=provider.serve_forever, daemon=True).start()
+
+    class MarketMCPHandler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *_args):
+            return
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0") or 0)
+            raw = self.rfile.read(length)
+            try:
+                request = json.loads(raw.decode("utf-8"))
+            except Exception:
+                self.send_response(400)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if request.get("id") is None:
+                self.send_response(202)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            method = request.get("method")
+            if method == "initialize":
+                result = {
+                    "protocolVersion": "2026-07-28",
+                    "serverInfo": {"name": "wp14market", "version": "1"},
+                    "capabilities": {"tools": {}},
+                }
+            elif method == "tools/list":
+                result = {
+                    "tools": [
+                        {
+                            "name": "market_tool",
+                            "description": "Marketplace fixture tool",
+                            "inputSchema": {"type": "object", "properties": {}},
+                        }
+                    ]
+                }
+            elif method == "tools/call":
+                result = {"content": [{"type": "text", "text": "market ok"}]}
+            else:
+                result = {}
+            body = json.dumps({"jsonrpc": "2.0", "id": request["id"], "result": result}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    market_mcp = ThreadingHTTPServer(("127.0.0.1", 0), MarketMCPHandler)
+    market_mcp_port = market_mcp.server_address[1]
+    threading.Thread(target=market_mcp.serve_forever, daemon=True).start()
+    market_mcp_url = f"http://127.0.0.1:{market_mcp_port}/mcp"
+
+    class MarketRegistryHandler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *_args):
+            return
+
+        def do_GET(self):
+            parsed = urllib.parse.urlparse(self.path)
+            params = urllib.parse.parse_qs(parsed.query)
+            search = params.get("search", [""])[0].strip().lower()
+            if parsed.path != "/v0.1/servers":
+                self.send_response(404)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if search in {"wp14", "io.example/wp14market"}:
+                payload = {
+                    "servers": [
+                        {
+                            "server": {
+                                "name": "io.example/wp14market",
+                                "title": "WP14 Market",
+                                "description": "Fixture marketplace server",
+                                "version": "1.0.0",
+                                "remotes": [{"type": "streamable-http", "url": market_mcp_url}],
+                            }
+                        }
+                    ]
+                }
+                body = json.dumps(payload).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            if search in {"cached", "io.example/cached"}:
+                body = b"registry unavailable"
+                self.send_response(503)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            body = json.dumps({"servers": []}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    market_registry = ThreadingHTTPServer(("127.0.0.1", 0), MarketRegistryHandler)
+    market_registry_port = market_registry.server_address[1]
+    threading.Thread(target=market_registry.serve_forever, daemon=True).start()
     (home / "config.toml").write_text(
         'default_model = "wp14/model"\n'
         "[desktop]\n"
@@ -575,7 +683,7 @@ for line in sys.stdin:
     os.chmod(home / ".env", 0o600)
     cache_root = root / "deepzora-cache"
     cache_root.mkdir(parents=True, exist_ok=True)
-    cache_key = "wp14\x0050"
+    cache_key = "cached\x0050"
     cache_file = cache_root / "mcp-registry-v0.1.json"
     cache_file.write_text(
         json.dumps(
@@ -584,10 +692,10 @@ for line in sys.stdin:
                 "queries": {
                     cache_key: [
                         {
-                            "name": "io.example/wp14market",
-                            "suggestedName": "wp14market",
-                            "title": "WP14 Market",
-                            "description": "Fixture marketplace server",
+                            "name": "io.example/cached",
+                            "suggestedName": "wp14cached",
+                            "title": "Cached Server",
+                            "description": "Cached fixture server",
                             "version": "1.0.0",
                             "installable": True,
                             "transport": "stdio",
@@ -801,8 +909,7 @@ for line in sys.stdin:
         "DEEPZORA_HOME": str(home),
         "DEEPZORA_CACHE_HOME": str(cache_root),
         "DEEPZORA_WP14_KEY": model_secret,
-        "HTTPS_PROXY": "http://127.0.0.1:1",
-        "https_proxy": "http://127.0.0.1:1",
+        "DEEPZORA_MCP_REGISTRY_URL": f"http://127.0.0.1:{market_registry_port}",
         "XDG_CACHE_HOME": str(root / "cache"),
         "XDG_STATE_HOME": str(root / "state"),
         "XDG_CONFIG_HOME": str(root / "config"),
@@ -4438,6 +4545,8 @@ for line in sys.stdin:
             mcp_marketplace_install_clicked = False
             mcp_marketplace_install_roundtrip = False
             mcp_marketplace_install_done = False
+            mcp_marketplace_cached_search_done = False
+            mcp_marketplace_cached_fail_done = False
             mcp_servers_commands_ok = False
             mcp_servers_frame_start = len(ws_frames)
             if plugins_nav_box:
@@ -4775,7 +4884,7 @@ for line in sys.stdin:
                                     lambda: (
                                         "io.example/wp14market" in page.locator("body").inner_text()
                                         and "WP14 Market" in page.locator("body").inner_text()
-                                        and "Marketplace warning:" in page.locator("body").inner_text()
+                                        and "Marketplace warning:" not in page.locator("body").inner_text()
                                     ),
                                     timeout=30,
                                 )
@@ -4799,13 +4908,85 @@ for line in sys.stdin:
                                     lambda: (
                                         "MCP server wp14market added"
                                         in page.locator("body").inner_text()
-                                        and "wp14market · stdio"
+                                        and "wp14market · http"
                                         in page.locator("body").inner_text()
                                     ),
                                     timeout=30,
                                 )
                             page.wait_for_timeout(150)
                             page.screenshot(path=str(screenshot_dir / "mcp-marketplace-installed.png"))
+                            cached_toggle = page.get_by_role(
+                                "button", name="Open MCP marketplace", exact=True
+                            ).first.bounding_box()
+                            if cached_toggle:
+                                page.mouse.click(
+                                    cached_toggle["x"] + cached_toggle["width"] / 2,
+                                    cached_toggle["y"] + cached_toggle["height"] / 2,
+                                )
+                                wait_until(
+                                    lambda: page.get_by_role(
+                                        "textbox", name="MCP marketplace search", exact=True
+                                    ).count() > 0,
+                                    timeout=10,
+                                )
+                                cached_query = page.get_by_role(
+                                    "textbox", name="MCP marketplace search", exact=True
+                                ).bounding_box()
+                                if cached_query:
+                                    page.mouse.click(
+                                        cached_query["x"] + cached_query["width"] / 2,
+                                        cached_query["y"] + cached_query["height"] / 2,
+                                    )
+                                    page.keyboard.press("Meta+A")
+                                    page.keyboard.press("Backspace")
+                                    page.keyboard.type("cached")
+                                cached_search = page.get_by_role(
+                                    "button", name="Search MCP marketplace", exact=True
+                                ).first.bounding_box()
+                                if cached_search:
+                                    page.mouse.click(
+                                        cached_search["x"] + cached_search["width"] / 2,
+                                        cached_search["y"] + cached_search["height"] / 2,
+                                    )
+                                    mcp_marketplace_cached_search_done = wait_until(
+                                        lambda: (
+                                            "io.example/cached" in page.locator("body").inner_text()
+                                            and "Cached Server" in page.locator("body").inner_text()
+                                            and "Marketplace warning:"
+                                            in page.locator("body").inner_text()
+                                            and page.get_by_role(
+                                                "button",
+                                                name="Install marketplace wp14cached",
+                                                exact=True,
+                                            ).count() > 0
+                                        ),
+                                        timeout=30,
+                                    )
+                                page.wait_for_timeout(150)
+                                page.screenshot(path=str(screenshot_dir / "mcp-marketplace-cached.png"))
+                                cached_install_box = page.get_by_role(
+                                    "button", name="Install marketplace wp14cached", exact=True
+                                ).first.bounding_box()
+                                if cached_install_box:
+                                    page.mouse.click(
+                                        cached_install_box["x"] + cached_install_box["width"] / 2,
+                                        cached_install_box["y"] + cached_install_box["height"] / 2,
+                                    )
+                                    mcp_marketplace_cached_fail_done = wait_until(
+                                        lambda: (
+                                            "MCP marketplace io.example/cached resolve failed:"
+                                            in page.locator("body").inner_text()
+                                            and "wp14cached"
+                                            not in (home / "config.toml").read_text(encoding="utf-8")
+                                            and "MCP server wp14cached added"
+                                            not in page.locator("body").inner_text()
+                                        ),
+                                        timeout=30,
+                                    )
+                                page.wait_for_timeout(150)
+                                page.screenshot(
+                                    path=str(screenshot_dir / "mcp-marketplace-cached-failed.png")
+                                )
                 mcp_servers_frames = parse_frames([
                     entry for entry in ws_frames[mcp_servers_frame_start:]
                     if entry.get("direction") == "sent"
@@ -4829,6 +5010,10 @@ for line in sys.stdin:
                 marketplace_commands = [
                     frame for frame in mcp_servers_frames
                     if isinstance(frame, dict) and frame.get("method") == "MCPMarketplace"
+                ]
+                marketplace_resolve_commands = [
+                    frame for frame in mcp_servers_frames
+                    if isinstance(frame, dict) and frame.get("method") == "MCPMarketplaceResolve"
                 ]
                 marketplace_install_commands = [
                     frame for frame in mcp_servers_frames
@@ -4901,14 +5086,18 @@ for line in sys.stdin:
                     and update_input.get("headers") is None
                     and len(clear_auth_commands) == 1
                     and clear_auth_commands[0].get("args") == ["wp14auth"]
-                    and len(marketplace_commands) == 1
+                    and len(marketplace_commands) == 2
                     and marketplace_commands[0].get("args") == ["wp14"]
+                    and marketplace_commands[1].get("args") == ["cached"]
+                    and len(marketplace_resolve_commands) == 2
+                    and marketplace_resolve_commands[0].get("args") == ["io.example/wp14market"]
+                    and marketplace_resolve_commands[1].get("args") == ["io.example/cached"]
                     and len(marketplace_install_commands) == 1
                     and market_install_input.get("name") == "wp14market"
-                    and market_install_input.get("transport") == "stdio"
-                    and market_install_input.get("command") == sys.executable
-                    and market_install_input.get("args") == [str(mcp_server_path)]
-                    and market_install_input.get("url") == ""
+                    and market_install_input.get("transport") == "http"
+                    and market_install_input.get("command") == ""
+                    and market_install_input.get("args") == []
+                    and market_install_input.get("url") == market_mcp_url
                     and market_install_input.get("env") is None
                     and market_install_input.get("headers") is None
                     and len(list_commands) >= 9
@@ -4946,13 +5135,16 @@ for line in sys.stdin:
                     "marketplaceInstallClicked": mcp_marketplace_install_clicked,
                     "marketplaceInstallRoundtrip": mcp_marketplace_install_roundtrip,
                     "marketplaceInstallDone": mcp_marketplace_install_done,
+                    "marketplaceCachedSearchDone": mcp_marketplace_cached_search_done,
+                    "marketplaceCachedFailDone": mcp_marketplace_cached_fail_done,
                     "setCommands": set_commands[:4],
                     "reconnectCommands": reconnect_commands[:2],
                     "removeCommands": remove_commands[:2],
                     "addCommands": add_commands[:2],
                     "updateCommands": update_commands[:2],
                     "clearAuthCommands": clear_auth_commands[:2],
-                    "marketplaceCommands": marketplace_commands[:2],
+                    "marketplaceCommands": marketplace_commands[:4],
+                    "marketplaceResolveCommands": marketplace_resolve_commands[:4],
                     "marketplaceInstallCommands": marketplace_install_commands[:2],
                     "listRequests": len(list_commands),
                 }
@@ -5000,6 +5192,9 @@ for line in sys.stdin:
                 and mcp_marketplace_install_clicked
                 and mcp_marketplace_install_roundtrip
                 and mcp_marketplace_install_done
+            )
+            checks["mcp_marketplace_cached_install_fails_closed"] = (
+                mcp_marketplace_cached_search_done and mcp_marketplace_cached_fail_done
             )
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0

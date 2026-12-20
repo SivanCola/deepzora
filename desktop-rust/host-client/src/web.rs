@@ -806,6 +806,20 @@ pub fn parse_mcp_marketplace(value: &Value) -> Result<McpMarketplaceView, String
     })
 }
 
+/// Parse one MCPMarketplaceResolve entry object. Non-objects and entries
+/// without a name fail closed.
+pub fn parse_mcp_marketplace_entry(value: &Value) -> Result<McpMarketplaceEntry, String> {
+    if !value.is_object() {
+        return Err("MCP marketplace entry is not an object".to_string());
+    }
+    let wrapped = serde_json::json!({"servers": [value]});
+    parse_mcp_marketplace(&wrapped)?
+        .servers
+        .into_iter()
+        .next()
+        .ok_or_else(|| "MCP marketplace entry is missing name".to_string())
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct McpInstallOutcome {
     pub name: String,
@@ -1402,6 +1416,15 @@ mod tests {
         assert_eq!(marketplace.servers[1].unavailable_reason, "requires secrets");
         assert!(parse_mcp_marketplace(&json!({"servers": {}})).is_err());
         assert!(parse_mcp_marketplace(&json!([])).is_err());
+        let resolved = parse_mcp_marketplace_entry(&json!({
+            "name": "io.example/wp14market", "suggestedName": "wp14market", "installable": true,
+            "transport": "http", "url": "http://127.0.0.1:8787/mcp"
+        }))
+        .unwrap();
+        assert_eq!(resolved.suggested_name, "wp14market");
+        assert_eq!(resolved.transport, "http");
+        assert!(parse_mcp_marketplace_entry(&json!({"suggestedName": "missing"})).is_err());
+        assert!(parse_mcp_marketplace_entry(&json!([])).is_err());
 
         let installed = parse_mcp_install_result(&json!({
             "name": " docs ",

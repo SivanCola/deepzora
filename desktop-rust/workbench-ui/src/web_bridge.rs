@@ -2,7 +2,8 @@ use std::sync::{Arc, Mutex};
 
 use deepzora_host_client::web::{
     SessionHistoryPage, WebClient, WebFrame, WebReady, parse_frame, parse_mcp_install_result,
-    parse_mcp_marketplace, parse_mcp_servers, parse_modules, parse_plugins,
+    parse_mcp_marketplace, parse_mcp_marketplace_entry, parse_mcp_servers, parse_modules,
+    parse_plugins,
     parse_runtime_target, parse_runtime_target_for_tab, parse_session_history_page,
     parse_session_list,
     parse_settings_summary, parse_terminal_session, parse_terminal_workspace, parse_update_info,
@@ -232,6 +233,19 @@ export function webMcpMarketplace(query) {
   const id = nextTurnRequestId++;
   try {
     socket.send(JSON.stringify({ id, method: "MCPMarketplace", args: [String(query)] }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webMcpMarketplaceResolve(registryName) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "MCPMarketplaceResolve",
+      args: [String(registryName)],
+    }));
     return id;
   } catch { return 0; }
 }
@@ -680,6 +694,8 @@ extern "C" {
     fn js_modules() -> u32;
     #[wasm_bindgen(js_name = webMcpMarketplace)]
     fn js_mcp_marketplace(query: &str) -> u32;
+    #[wasm_bindgen(js_name = webMcpMarketplaceResolve)]
+    fn js_mcp_marketplace_resolve(registry_name: &str) -> u32;
     #[wasm_bindgen(js_name = webMcpServers)]
     fn js_mcp_servers() -> u32;
     #[wasm_bindgen(js_name = webSetMcpServerEnabled)]
@@ -1763,6 +1779,68 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.marketplace_resolve_request_id => {
+            state.marketplace_resolve_request_id = 0;
+            let requested_name = std::mem::take(&mut state.marketplace_resolve_name);
+            match result {
+                Ok(value) => match parse_mcp_marketplace_entry(&value) {
+                    Ok(entry) => {
+                        if !entry.installable {
+                            state.plugins.pending_action = None;
+                            let reason = if entry.unavailable_reason.trim().is_empty() {
+                                "registry entry is unavailable".to_string()
+                            } else {
+                                entry.unavailable_reason.trim().to_string()
+                            };
+                            state.status = format!("MCP server {} cannot be installed: {reason}", entry.name);
+                            state.workspace_summary = state.status.clone();
+                        } else {
+                            let local_name = if entry.suggested_name.trim().is_empty() {
+                                entry.name.clone()
+                            } else {
+                                entry.suggested_name.clone()
+                            };
+                            let args_json = serde_json::to_string(&entry.args)
+                                .unwrap_or_else(|_| "[]".into());
+                            let request_id = crate::web_bridge::install_mcp_server(
+                                &local_name,
+                                &entry.transport,
+                                &entry.command,
+                                &args_json,
+                                &entry.url,
+                                "",
+                                "",
+                            );
+                            if request_id == 0 {
+                                state.plugins.pending_action = None;
+                                state.status = "MCP server install not sent: Web service target unavailable".into();
+                            } else {
+                                state.mcp_add_request_id = request_id;
+                                state.mcp_add_pending_name = local_name.clone();
+                                state.plugins.pending_action =
+                                    Some(format!("mcp-add:{local_name}"));
+                                state.status = format!("Adding MCP server {local_name}");
+                            }
+                        }
+                    }
+                    Err(error) => {
+                        state.plugins.pending_action = None;
+                        state.status = format!("MCP marketplace resolve failed: {error}");
+                        state.workspace_summary = state.status.clone();
+                    }
+                },
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    let label = if requested_name.is_empty() {
+                        "MCP marketplace".to_string()
+                    } else {
+                        format!("MCP marketplace {requested_name}")
+                    };
+                    state.status = format!("{label} resolve failed: {}", error.message);
+                    state.workspace_summary = state.status.clone();
+                }
+            }
+        }
         WebFrame::Reply { id, result } if id != 0 && id == state.marketplace_request_id => {
             state.marketplace_request_id = 0;
             match result {
@@ -2495,6 +2573,8 @@ pub fn start(handle: AppHandle<UiState>) {
         state.mcp_remove_name.clear();
         state.mcp_remove_confirm.clear();
         state.marketplace_request_id = 0;
+        state.marketplace_resolve_request_id = 0;
+        state.marketplace_resolve_name.clear();
         state.plugins.marketplace_open = false;
         state.plugins.marketplace.clear();
         state.plugins.marketplace_warning.clear();
@@ -2700,6 +2780,10 @@ pub fn modules() -> u64 {
 
 pub fn mcp_marketplace(query: &str) -> u64 {
     js_mcp_marketplace(query) as u64
+}
+
+pub fn mcp_marketplace_resolve(registry_name: &str) -> u64 {
+    js_mcp_marketplace_resolve(registry_name) as u64
 }
 
 pub fn mcp_servers() -> u64 {

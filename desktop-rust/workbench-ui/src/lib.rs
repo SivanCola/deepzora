@@ -405,6 +405,8 @@ pub struct UiState {
     pub plugin_toggle_request_id: u64,
     pub plugin_toggle_name: String,
     pub marketplace_request_id: u64,
+    pub marketplace_resolve_request_id: u64,
+    pub marketplace_resolve_name: String,
     pub mcp_servers_request_id: u64,
     pub mcp_toggle_request_id: u64,
     pub mcp_toggle_name: String,
@@ -505,6 +507,8 @@ impl Default for UiState {
             plugin_toggle_request_id: 0,
             plugin_toggle_name: String::new(),
             marketplace_request_id: 0,
+            marketplace_resolve_request_id: 0,
+            marketplace_resolve_name: String::new(),
             mcp_servers_request_id: 0,
             mcp_toggle_request_id: 0,
             mcp_toggle_name: String::new(),
@@ -1673,24 +1677,17 @@ fn install_mcp_marketplace_server(state: &mut UiState, name: &str) {
     }
     #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
-        let args_json = serde_json::to_string(&args).unwrap_or_else(|_| "[]".into());
-        let request_id = web_bridge::install_mcp_server(
-            &local_name,
-            &transport,
-            &command,
-            &args_json,
-            &url,
-            "",
-            "",
-        );
+        let _ = (&transport, &command, &args, &url);
+        let request_id = web_bridge::mcp_marketplace_resolve(name);
         if request_id == 0 {
-            state.status = "MCP server install not sent: Web service target unavailable".into();
+            state.status =
+                "MCP marketplace resolve not sent: Web service target unavailable".into();
             return;
         }
-        state.mcp_add_request_id = request_id;
-        state.mcp_add_pending_name = local_name.clone();
-        state.plugins.pending_action = Some(format!("mcp-add:{local_name}"));
-        state.status = format!("Adding MCP server {local_name}");
+        state.marketplace_resolve_request_id = request_id;
+        state.marketplace_resolve_name = name.to_string();
+        state.plugins.pending_action = Some(format!("mcp-marketplace-resolve:{name}"));
+        state.status = format!("Resolving MCP marketplace server {local_name}");
         return;
     }
     state.plugins.servers.push(McpServerItem {
