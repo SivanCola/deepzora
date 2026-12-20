@@ -398,6 +398,12 @@ func SetEnabled(deepzoraHome, name string, enabled bool) error {
 	}
 	for i := range st.Plugins {
 		if st.Plugins[i].Name == name {
+			if enabled {
+				root := ResolveRoot(deepzoraHome, st.Plugins[i].Root)
+				if pkg, _, err := ParseDir(root); err == nil && !pkg.AuthorizationSatisfiedBy(st.Plugins[i]) {
+					return fmt.Errorf("plugin %q requires reinstall to approve permission tier %q (recorded authorization %q)", name, pkg.PermissionTier(), st.Plugins[i].AuthorizedTier)
+				}
+			}
 			st.Plugins[i].Enabled = enabled
 			return SaveState(deepzoraHome, st)
 		}

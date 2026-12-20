@@ -356,18 +356,29 @@ func (c *Center) SetEnabled(ctx context.Context, id string, enabled bool) error 
 	if entry == nil {
 		return fmt.Errorf("%w: %s", ErrNotInstalled, id)
 	}
+	prevPlugin, err := pluginpkg.LoadState(c.home)
+	if err != nil {
+		return err
+	}
 	if enabled {
 		if err := VerifyDescriptor(entry.Descriptor, c.keys); err != nil {
 			return fmt.Errorf("plugincenter: enable %s: %w", id, err)
 		}
 		target := pluginpkg.InstallRoot(c.home, entry.Descriptor.Name)
-		if _, ok := dirManifestValid(target, entry.Descriptor); !ok {
+		pkg, ok := dirManifestValid(target, entry.Descriptor)
+		if !ok {
 			return fmt.Errorf("plugincenter: installed files for %s no longer match the locked descriptor", id)
 		}
-	}
-	prevPlugin, err := pluginpkg.LoadState(c.home)
-	if err != nil {
-		return err
+		for i := range prevPlugin.Plugins {
+			record := prevPlugin.Plugins[i]
+			if record.Name != entry.Descriptor.Name || record.Source != officialSource(id) {
+				continue
+			}
+			if authorized := record.AuthorizedPermissionTier(); authorized != "" && !record.AuthorizationCovers(pkg.PermissionTier()) {
+				return fmt.Errorf("plugincenter: enable %s: installed authorization %q does not cover permission tier %q; reinstall to approve", id, authorized, pkg.PermissionTier())
+			}
+			break
+		}
 	}
 	prevCenter := st
 	d := transactionDir(c.home)

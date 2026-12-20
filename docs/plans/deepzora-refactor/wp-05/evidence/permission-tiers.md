@@ -53,6 +53,12 @@
 
 - `internal/boot/plugin_authorization_test.go`：`TestBootHonorsPluginAuthorizationForRuntimePackages` 验证 basic 授权不启动真实 fake runtime sidecar、full_trust 后启动；`TestBootSkipsCapabilitiesFromUnauthorizedPlugin` 验证 basic 授权不合并 MCP、不加载技能，full_trust 后均加载。验证命令 `go test ./internal/boot -run 'TestBootHonorsPluginAuthorizationForRuntimePackages|TestBootSkipsCapabilitiesFromUnauthorizedPlugin' -count=1` 通过。
 
+## 启用时授权校验
+
+- `pluginpkg.SetEnabled` 启用前解析清单，授权不足返回 `requires reinstall to approve permission tier ...`；禁用不受限。
+- `plugincenter.Center.SetEnabled` 启用前校验描述符与落盘包，并检查已安装记录的 `authorizedTier` 覆盖当前等级；拒绝时锁与状态保持原样。
+- 测试：`internal/pluginpkg/enable_authorization_test.go`、`internal/plugincenter/enable_authorization_test.go`；受影响包测试全部通过。
+
 ## 限定
 
 - 这是分类/展示所需的权限等级模型，不是逐用户/逐插件授权同意账本；桌面/React 插件中心尚未渲染该字段；Windows/Linux 未运行验证。

@@ -268,6 +268,11 @@
   - `TestBootSkipsCapabilitiesFromUnauthorizedPlugin`：同时贡献技能与本地 MCP 的插件在 basic 授权下不合并 `cfg.Plugins`、不加载技能；批准 full_trust 后 MCP 条目与技能均出现。
 - 验证：`go test ./internal/boot -run 'TestBootHonorsPluginAuthorizationForRuntimePackages|TestBootSkipsCapabilitiesFromUnauthorizedPlugin' -count=1` 通过（0.780s）。
 
+## 启用路径同样要求授权覆盖（2026-12-20）
+
+- `pluginpkg.SetEnabled(..., true)` 解析已安装清单；若当前记录授权不覆盖清单最高等级，返回 `requires reinstall to approve permission tier ...` 且状态保持禁用；禁用始终允许。`plugincenter.Center.SetEnabled` 启用官方模块前校验锁定描述符与已安装状态记录，授权不足时拒绝并保持中心锁与插件状态不变。
+- 测试：`internal/pluginpkg/enable_authorization_test.go` 与 `internal/plugincenter/enable_authorization_test.go` 的 `TestSetEnabledRequiresAuthorizationCoverage`；`go test ./internal/pluginpkg ./internal/plugincenter ./internal/config ./internal/extension/sidecar ./internal/hook ./internal/installsource -count=1` 全部通过。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测（应用级禁止完全信任进程选项已落地，见上）；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。
