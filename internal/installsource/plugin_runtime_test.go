@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // writeRuntimePlugin writes a Manifest v2 plugin package with a runtime
@@ -103,6 +105,39 @@ func TestPluginRuntimePlanCarriesFullTrust(t *testing.T) {
 	}
 	if rtJSON["fullTrust"] != true || rtJSON["command"] != "${DEEPZORA_PLUGIN_ROOT}/bin/rtsync" {
 		t.Fatalf("runtime JSON = %v", rtJSON)
+	}
+}
+
+func TestPluginRuntimeApplyRecordsAuthorizedTier(t *testing.T) {
+	src := t.TempDir()
+	writeRuntimePlugin(t, src)
+	project := t.TempDir()
+	home := t.TempDir()
+	tl := NewTool(Options{ProjectRoot: project, HomeDir: home})
+	resp := execInstall(t, tl, map[string]any{
+		"source": src,
+		"kind":   "plugin",
+		"apply":  true,
+	})
+	if !resp.OK || len(resp.Actions) != 1 || resp.Actions[0].Status != "done" {
+		t.Fatalf("apply response = %+v", resp)
+	}
+	st, err := pluginpkg.LoadState(filepath.Join(home, ".deepzora"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var installed *pluginpkg.InstalledPlugin
+	for i := range st.Plugins {
+		if st.Plugins[i].Name == "rtsync" {
+			installed = &st.Plugins[i]
+			break
+		}
+	}
+	if installed == nil {
+		t.Fatalf("installed state missing rtsync: %+v", st.Plugins)
+	}
+	if installed.AuthorizedTier != "full_trust" || !installed.AuthorizationCovers(pluginpkg.PermissionFullTrust) {
+		t.Fatalf("AuthorizedTier = %q, want recorded full_trust", installed.AuthorizedTier)
 	}
 }
 

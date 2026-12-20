@@ -486,7 +486,10 @@ func (t *installSourceTool) applyInstallPluginPackage(ctx context.Context, req r
 		Description:  pkg.Manifest.Description,
 		ManifestKind: pkg.ManifestKind,
 		Enabled:      true,
-		Commit:       strings.ToLower(strings.TrimSpace(commit)),
+		// Applying the approved plan is the user's authorization for the
+		// package's highest declared permission tier.
+		AuthorizedTier: pkg.PermissionTier().String(),
+		Commit:         strings.ToLower(strings.TrimSpace(commit)),
 	}
 	if act.Mode == "link" {
 		installed.Root = sourceRoot

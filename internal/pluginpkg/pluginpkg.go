@@ -257,9 +257,13 @@ type InstalledPlugin struct {
 	Description  string `json:"description,omitempty"`
 	ManifestKind string `json:"manifestKind,omitempty"`
 	Enabled      bool   `json:"enabled"`
-	Commit       string `json:"commit,omitempty"`
-	Status       string `json:"status,omitempty"`
-	StatusReason string `json:"statusReason,omitempty"`
+	// AuthorizedTier records the highest permission tier the user approved
+	// when installing or updating this plugin. Empty marks a legacy record
+	// without an explicit authorization tier.
+	AuthorizedTier string `json:"authorizedTier,omitempty"`
+	Commit         string `json:"commit,omitempty"`
+	Status         string `json:"status,omitempty"`
+	StatusReason   string `json:"statusReason,omitempty"`
 }
 
 type InstalledPackage struct {

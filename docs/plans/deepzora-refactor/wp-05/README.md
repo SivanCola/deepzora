@@ -234,6 +234,7 @@
 
 - `pluginpkg` 新增 `PermissionTier` 三级模型（`basic`/`restricted`/`full_trust`）与 `Manifest.PermissionTier()`/`Package.PermissionTier()`：仅技能/命令/提示词/主题/代理为 basic；远程 HTTP/SSE MCP 或仅 context-file hooks 为 restricted；v2 runtime、命令 hooks 与本地 stdio MCP 为 full_trust，组合取最高等级。
 - `InstalledShowText` 输出 `permission tier: <tier>`；`installsource.action` 新增公开 JSON 字段 `permissionTier`（经 `publicActions` 白名单投影），插件安装计划动作携带该等级。
+- `InstalledPlugin.AuthorizedTier` 记录安装/更新时批准的最高权限等级（installsource 直接/目录安装与 plugincenter 官方安装写入），提供 `AuthorizationCovers`/`Package.AuthorizationSatisfiedBy` 覆盖校验与 `plugin show` 的 `authorization:` 展示；legacy 空记录与升级到更高等级时不会被视为已覆盖。
 - 安装计划按最高等级判定风险：basic 保持 medium，restricted/full_trust 强制 high 并追加 `permission tier: <tier>` 风险原因。
 - 测试：`internal/pluginpkg/permission_test.go` 覆盖全部等级与组合；`internal/installsource/plugin_runtime_test.go` 断言 runtime=`full_trust`、skills-only=`basic` 及风险原因；`engine/fulltrust_test.go` 验证 SDK 引擎启用 `DisableFullTrustPlugins` 后配置的本地 stdio MCP 不启动；`go test ./internal/pluginpkg ./internal/installsource -count=1`、`go test ./internal/cli -run Plugin -count=1`、`go test ./engine -run TestEngineDisableFullTrustPluginsBlocksConfiguredLocalMCP -count=1` 通过；记录见 `evidence/permission-tiers.md`。
 - 限定：桌面 `PluginView` 字段未此次加入以避免改动当前桌面契约摘要；逐用户授权同意账本与桌面/React 展示仍待后续。

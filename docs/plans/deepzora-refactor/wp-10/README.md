@@ -54,6 +54,6 @@
 ## 未完成 / 限制
 
 - 已在真实 Electron 窗口自动完成 GUI 安装、面板发布、拖拽与 Apply/Cancel 端到端（10 项断言，见上）；尚未进行人工鼠标拖拽，也未在 Rust 窗口验证。
-- 协议仍然只支持宿主绘制的结构化组件，未实现任意自定义 HTML 页面；面向用户的逐插件独立授权/同意模型尚未落地（当前 sidecar runtime 仍按完全信任运行；应用级 `Options.DisableFullTrustPlugins` 与 `pluginpkg.PermissionTier` 三级分类已在 WP-05 落地，可禁止独立应用加载 sidecar runtime、命令 hooks 与本地 stdio MCP，并在 CLI 描述/安装计划中暴露权限等级）。
+- 协议仍然只支持宿主绘制的结构化组件，未实现任意自定义 HTML 页面；面向用户的逐插件独立授权/同意模型尚未落地（当前 sidecar runtime 仍按完全信任运行；应用级 `Options.DisableFullTrustPlugins` 与 `pluginpkg.PermissionTier` 三级分类已在 WP-05 落地，可禁止独立应用加载 sidecar runtime、命令 hooks 与本地 stdio MCP，并在 CLI 描述/安装计划中暴露权限等级，记录安装时批准的 `authorizedTier` 并提供覆盖校验）。
 - organizer 示例已通过 Python 协议宿主、CLI 插件安装链路（dry-run/planId/复制安装/已安装 runtime initialize）与真实 Electron GUI 安装运行自动化测试（本地目录选择对话框为测试桩，见上）；签名/打包候选与 Rust 窗口的完整 GUI 安装运行尚未验证。
 - 仅在 macOS arm64 验证。

@@ -36,6 +36,30 @@ func (p Package) PermissionTier() PermissionTier {
 	return p.Manifest.PermissionTier()
 }
 
+// AuthorizedPermissionTier returns the recorded approved tier, or empty when
+// the installed record predates explicit authorization tracking.
+func (p InstalledPlugin) AuthorizedPermissionTier() PermissionTier {
+	switch PermissionTier(strings.TrimSpace(p.AuthorizedTier)) {
+	case PermissionBasic, PermissionRestricted, PermissionFullTrust:
+		return PermissionTier(strings.TrimSpace(p.AuthorizedTier))
+	default:
+		return ""
+	}
+}
+
+// AuthorizationCovers reports whether the recorded approval covers tier.
+// Unrecorded or unknown authorization tiers never cover any tier.
+func (p InstalledPlugin) AuthorizationCovers(tier PermissionTier) bool {
+	authorized := p.AuthorizedPermissionTier()
+	return authorized != "" && authorized.rank() >= tier.rank()
+}
+
+// AuthorizationSatisfiedBy reports whether an installed record approved the
+// package's current highest permission tier.
+func (p Package) AuthorizationSatisfiedBy(installed InstalledPlugin) bool {
+	return installed.AuthorizationCovers(p.PermissionTier())
+}
+
 // PermissionTier classifies a manifest by the highest-permission component it
 // declares. Empty or UI-only packages are basic; command processes, local MCP
 // servers and v2 runtimes are full trust.

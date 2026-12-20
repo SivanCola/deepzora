@@ -50,3 +50,30 @@ func TestPermissionTierClassifiesDeclarations(t *testing.T) {
 		})
 	}
 }
+
+func TestInstalledPluginAuthorizationCoversTiers(t *testing.T) {
+	legacy := InstalledPlugin{}
+	if legacy.AuthorizedPermissionTier() != "" || legacy.AuthorizationCovers(PermissionBasic) {
+		t.Fatal("unrecorded authorization must not cover any tier")
+	}
+	basic := InstalledPlugin{AuthorizedTier: "basic"}
+	if !basic.AuthorizationCovers(PermissionBasic) || basic.AuthorizationCovers(PermissionRestricted) || basic.AuthorizationCovers(PermissionFullTrust) {
+		t.Fatal("basic authorization must cover only basic")
+	}
+	restricted := InstalledPlugin{AuthorizedTier: "restricted"}
+	if !restricted.AuthorizationCovers(PermissionBasic) || !restricted.AuthorizationCovers(PermissionRestricted) || restricted.AuthorizationCovers(PermissionFullTrust) {
+		t.Fatal("restricted authorization must cover basic and restricted only")
+	}
+	full := InstalledPlugin{AuthorizedTier: "full_trust"}
+	if !full.AuthorizationCovers(PermissionFullTrust) || !full.AuthorizationCovers(PermissionRestricted) || !full.AuthorizationCovers(PermissionBasic) {
+		t.Fatal("full_trust authorization must cover all tiers")
+	}
+	unknown := InstalledPlugin{AuthorizedTier: "bogus"}
+	if unknown.AuthorizedPermissionTier() != "" || unknown.AuthorizationCovers(PermissionBasic) {
+		t.Fatal("unknown authorization tier must not cover anything")
+	}
+	runtimePkg := Package{Manifest: Manifest{Runtime: &RuntimeSpec{Command: "/bin/runtime"}}}
+	if runtimePkg.AuthorizationSatisfiedBy(restricted) || !runtimePkg.AuthorizationSatisfiedBy(full) {
+		t.Fatal("runtime package authorization check disagrees with tier coverage")
+	}
+}

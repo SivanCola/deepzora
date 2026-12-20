@@ -175,15 +175,20 @@ func (c *Center) Installed() ([]LockEntry, error) {
 func pluginStateForPlan(prev pluginpkg.State, plan Plan, home string) pluginpkg.State {
 	st := prev
 	for _, action := range plan.Actions {
+		authorizedTier := ""
+		if pkg, _, err := pluginpkg.ParseDir(pluginpkg.InstallRoot(home, action.Name)); err == nil {
+			authorizedTier = pkg.PermissionTier().String()
+		}
 		entry := pluginpkg.InstalledPlugin{
-			Name:         action.Name,
-			Source:       officialSource(action.ID),
-			Root:         pluginpkg.RelativeRoot(home, pluginpkg.InstallRoot(home, action.Name)),
-			Version:      action.Version,
-			Description:  action.Descriptor.Description,
-			ManifestKind: action.ManifestKind,
-			Enabled:      action.Enabled,
-			Channel:      "official",
+			Name:           action.Name,
+			Source:         officialSource(action.ID),
+			Root:           pluginpkg.RelativeRoot(home, pluginpkg.InstallRoot(home, action.Name)),
+			Version:        action.Version,
+			Description:    action.Descriptor.Description,
+			ManifestKind:   action.ManifestKind,
+			Enabled:        action.Enabled,
+			AuthorizedTier: authorizedTier,
+			Channel:        "official",
 		}
 		replaced := false
 		for i := range st.Plugins {

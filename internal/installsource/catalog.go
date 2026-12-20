@@ -2,9 +2,9 @@ package installsource
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/secrets"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -169,6 +169,6 @@ func (t *installSourceTool) commitCatalogInstall(req request, a *action, p plugi
 		}
 		enabled = prev.Enabled
 	}
-	entry := pluginpkg.InstalledPlugin{Name: a.Name, Source: a.Source, Root: pluginpkg.RelativeRoot(t.deepzoraHome, target), Version: p.Manifest.Version, Description: p.Manifest.Description, ManifestKind: p.ManifestKind, Enabled: enabled, Commit: sha, CatalogID: a.Catalog.ID, Channel: a.Catalog.Channel}
+	entry := pluginpkg.InstalledPlugin{Name: a.Name, Source: a.Source, Root: pluginpkg.RelativeRoot(t.deepzoraHome, target), Version: p.Manifest.Version, Description: p.Manifest.Description, ManifestKind: p.ManifestKind, Enabled: enabled, AuthorizedTier: p.PermissionTier().String(), Commit: sha, CatalogID: a.Catalog.ID, Channel: a.Catalog.Channel}
 	return stageCatalog(t.deepzoraHome, p, src, target, catalogTransaction{Previous: a.Catalog.Previous, Next: entry})
 }
