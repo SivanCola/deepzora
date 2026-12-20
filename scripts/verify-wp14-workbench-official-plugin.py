@@ -219,6 +219,35 @@ def main() -> int:
                 and not (installed_root / "bin" / "runner").exists(),
                 {"installFrames": install_frames, "recorded": recorded, "installedRoot": str(installed_root)},
             )
+            wait_text("Remove plugin official-demo")
+            click("Remove plugin official-demo")
+            wait_text("Confirm remove plugin official-demo")
+            page.screenshot(path=str(evidence / "official-remove-confirm.png"))
+            click("Confirm remove plugin official-demo")
+            wait_text("Removed plugin official-demo")
+            remove_frames = [f for f in sent_frames if f.get("method") == "RemovePlugin"]
+            state_after_remove = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+            lock_path = home / "plugin-center.lock.json"
+            lock_after_remove = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.exists() else {}
+            record(
+                "official_plugin_removed_via_ui",
+                bool(remove_frames)
+                and isinstance(remove_frames[0].get("args"), list)
+                and remove_frames[0]["args"] == [expected_name]
+                and all(
+                    plugin.get("name") != expected_name
+                    for plugin in state_after_remove.get("plugins", [])
+                    if isinstance(plugin, dict)
+                )
+                and "official/demo" in (lock_after_remove.get("removed") or [])
+                and not installed_root.exists(),
+                {
+                    "removeFrames": remove_frames,
+                    "stateAfterRemove": state_after_remove,
+                    "removed": lock_after_remove.get("removed"),
+                    "installed": installed_root.exists(),
+                },
+            )
             record("no_page_errors", not errors and "#token=" not in page.url, {"errors": errors, "url": page.url.replace(token, "<token>") if token else page.url})
             browser.close()
     except Exception as exc:
