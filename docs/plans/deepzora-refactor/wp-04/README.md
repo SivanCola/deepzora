@@ -868,6 +868,11 @@
 - 新增 `internal/cli/open_url.go`：MCP OAuth 授权页与 URL elicitation 在交给系统打开器前统一校验为无 userinfo 的 http(s) URL；平台打开器以 `Start` 启动后由后台 goroutine `Wait` 回收，避免交互式 CLI 残留僵尸辅助进程。
 - 验证：`TestValidatedExternalHTTPURLAcceptsOnlyCredentialFreeHTTP`、`TestOpenMCPAuthorizationURLValidatesAndStarts`、`TestStartMCPOpenCommandReapsExitedChild`（真实 `sh` 子进程退出后 ESRCH）通过；`go test ./internal/cli -count=1 -timeout=240s` 通过（84.689s）。记录见 [evidence/helper-process-concurrency.md](evidence/helper-process-concurrency.md)。
 
+## 冷会话诊断导出的实例密钥掩码（2026-12-21）
+
+- `WriteColdSessionDiagnostics` 在导出附带 `extra` 字段时改用 `secrets.MaskerFor(secrets.PolicyFromContext(ctx))` 叠加模式级脱敏，避免携带实例密钥值的诊断字段漏过该实例策略（持久化 commits 已由 `StreamExportCommits` 按 context 策略掩码）。
+- 新增 `TestWriteColdSessionDiagnosticsMasksOnlyInstanceSecrets` 证明实例 A 密钥被掩码、兄弟实例 B 值不被误掩码且输出为合法 JSON；聚焦测试通过（2.368s）。记录见 [evidence/cold-diagnostics-policy.md](evidence/cold-diagnostics-policy.md)。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

@@ -49,6 +49,7 @@ func WriteColdSessionDiagnostics(ctx context.Context, dst io.Writer, query *sess
 			return err
 		}
 	}
+	mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	names := make([]string, 0, len(extra))
 	for name := range extra {
 		names = append(names, name)
@@ -59,7 +60,7 @@ func WriteColdSessionDiagnostics(ctx context.Context, dst io.Writer, query *sess
 		if err != nil {
 			return err
 		}
-		redacted := json.RawMessage(secrets.Redact(string(encoded)))
+		redacted := json.RawMessage(mask.String(secrets.Redact(string(encoded))))
 		if !json.Valid(redacted) {
 			return errors.New("invalid redacted diagnostic field")
 		}
