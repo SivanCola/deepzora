@@ -47,6 +47,7 @@
   - 生成 5 个官方模块制品，包内均含 `deepzora-plugin.json` 与模块指南技能；`bots` 描述符依赖 `official/team =0.1.0`。
   - 引擎依赖门禁 `packages=477 violations=0`（`./engine ./internal/boot ./internal/control ./internal/eventwire ./internal/config`）。
   - CLI 离线预览 `official/bots` 拉取 `team+bots` 两个动作；无 `--plan-id` 安装被拒绝；应用后状态源为 `plugincenter:official/<name>`，包资源落盘；安装 browser/scheduler；禁用/启用 browser 切换 `enabled`；卸载 team 因 bots 依赖被拒绝；卸载 browser 后锁文件仅剩 team/scheduler/bots。
+- 2026-12-21 在 `5e86100a8` 重跑 `python3 scripts/verify-wp09-modules.py`：5 个官方模块制品/描述符、`repository-index`、依赖门禁 `packages=477 violations=0`、CLI 预览/安装/启停/依赖卸载全部通过，证据 `evidence/official-modules/evidence.json` 已刷新。
 - 证据文件：`evidence/modules-test.txt`、`config-modules-test.txt`、`boot-modules-test.txt`、`boot-full-test.txt`、`engine-modules-test.txt`、`acp-modules-test.txt`、`desktop-modules-test.txt`、`official-modules-test.txt`、`cli-plugin-test.txt`、`plugincenter-test.txt`、`core-packages-test.txt`。
 
 ## 桌面模块页直接安装动作（2026-12-20）
