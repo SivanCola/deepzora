@@ -1,8 +1,8 @@
 {
   "scenario": "WP-08-electron-official-plugin-center",
   "surface": "desktop-electron (real Electron shell + Go desktop service + signed offline fixture repo)",
-  "duration_s": 9.09,
-  "planId": "59a7753595e09aa706fa2771413d811d17718d95ce1c80f72ca464f0b40d9bc3",
+  "duration_s": 9.11,
+  "planId": "efe2753163d1d1d848179f2a91a6d10db52c52d2a017a1d66207f32d9af900ad",
   "checks": {
     "electron_shell_window": true,
     "no_renderer_node_globals": true,
@@ -22,18 +22,18 @@
   "fixture": {
     "arch": "arm64",
     "bundleBytes": 442,
-    "bundlePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-q1pC83/official-repo/official-demo-1.0.0.tar.gz",
+    "bundlePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-F9aloU/official-repo/official-demo-1.0.0.tar.gz",
     "bundleURL": "official-demo-1.0.0.tar.gz",
-    "descriptorPath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-q1pC83/official-repo/official-demo.artifact.json",
+    "descriptorPath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-F9aloU/official-repo/official-demo.artifact.json",
     "digest": "sha256:8eaca2f67346c03124a91de4384fdcfbbf12db82bb2aa1afd785d572aef06344",
     "id": "official/demo",
     "name": "official-demo",
     "platform": "darwin",
     "publicKey": "<ephemeral test key>",
-    "repoDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-q1pC83/official-repo",
+    "repoDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-F9aloU/official-repo",
     "version": "1.0.0"
   },
-  "installedRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-q1pC83/home/plugins/official-demo",
+  "installedRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-F9aloU/home/plugins/official-demo",
   "shell": {
     "url": "deepzora://app/index.html",
     "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",

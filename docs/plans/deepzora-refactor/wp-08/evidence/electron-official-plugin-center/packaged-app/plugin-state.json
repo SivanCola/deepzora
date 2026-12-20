@@ -9,7 +9,8 @@
       "version": "1.0.0",
       "description": "Electron official plugin center fixture",
       "manifestKind": "deepzora",
-      "enabled": true
+      "enabled": true,
+      "authorizedTier": "full_trust"
     }
   ]
 }
