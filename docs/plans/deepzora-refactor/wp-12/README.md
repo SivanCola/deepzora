@@ -95,6 +95,7 @@
 - 扩展 `scripts/verify-wp12-legacy-electron-gui-v0016.mjs` 支持 `--official-modules`：在真实 v0.0.16 Electron GUI 生成的两轮会话旧 home 上加入合成的非空 `team/roster.json`、`bot-channels/connections.json`(0600)、`heartbeat-tasks.json`、`browser/profile/Default/Cookies` 使用标记，计划阶段识别四项可选模块；现场构建 `build-official-modules` 临时签名仓库并带 `-official-repo/-official-public-keys/-official-engine-version 0.1.0/-official-result` 执行迁移。
 - 迁移 `stage=completed` 并自动安装 `official/{bots,browser,scheduler,team}`（不安装未使用的 `coding`）：`plugin-center.lock.json`/`plugin-packages.json` 来源为 `plugincenter:official/<name>`、资源落盘、`-official-result` 正确；当前 Electron 启动后恢复旧会话历史并继续新回合，同时真实 `Modules` 命令返回 coding builtin 启用与四个官方模块 installed/enabled、来源 `plugincenter:official/<name>`。
 - 结果：18/18 断言通过，证据 `evidence/legacy-electron-gui-v0016-official-modules/`（`result.json`、`legacy-plan.json`、`manifest.json`、`modules.json`、`migration-stdout.json`、`migration-stderr.txt` 为空、前后截图等）。
+- 同一脚本支持 `--packaged-app`：在最新本地未签名候选 `Deepzora.app`（提交 `0c4cde4d8`、567 commands、合同摘要 `sha256:fafeb862…`）上重跑 `--official-modules` 完整流程，`packaged=true`，18/18 断言通过，证据 `evidence/legacy-electron-gui-v0016-official-modules/packaged-app/`。
 - **限定说明**：模块使用标记为合成文件（叠加在真实旧 GUI 旧 home 上）；本场景由迁移 CLI 显式编排，不是桌面启动自动检测；未运行打包候选版本或三平台。
 
 ## 升级启动编排入口（2026-12-20）
