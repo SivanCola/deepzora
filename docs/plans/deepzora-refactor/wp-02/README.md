@@ -33,7 +33,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 
 | 验证 | 命令 | 结果 |
 | --- | --- | --- |
-| 原生构建与单元测试 | `cd desktop-rust && cargo test -p deepzora-ui-probe` | **通过**：首次编译 2 分 34 秒；**9 个测试通过**——流式追加保留 Markdown 表格源码；发送按钮追加草稿并清空输入框；复制按钮把最后一条消息写入内存剪贴板；聚焦按钮后 Enter 触发流式追加（视图启用 `cx.press_on_return()`）；无障碍树包含中文按钮/角色标签与表格文本；连续 40 次流式追加全部保留在最后一条消息；中文 IME 预编辑不写入已提交文本，提交“会议”后发送得到该消息；真实 `Tab` 焦点顺序覆盖 `copy-last` → `stream-next` → `composer`，从 Tab 到达 `stream-next` 后 `Enter` 触发追加；82 条消息长会话中鼠标滚轮上滚使最后一条消息位置下移（滚动生效） |
+| 原生构建与单元测试 | `cd desktop-rust && cargo test -p deepzora-ui-probe` | **通过**：首次编译 2 分 34 秒；**10 个测试通过**——流式追加保留 Markdown 表格源码；发送按钮追加草稿并清空输入框；复制按钮把最后一条消息写入内存剪贴板；聚焦按钮后 Enter 触发流式追加（视图启用 `cx.press_on_return()`）；无障碍树包含中文按钮/角色标签与表格文本；连续 40 次流式追加全部保留在最后一条消息；中文 IME 预编辑不写入已提交文本，提交“会议”后发送得到该消息；真实 `Tab` 焦点顺序覆盖 `copy-last` → `stream-next` → `composer`，从 Tab 到达 `stream-next` 后 `Enter` 触发追加；82 条消息长会话中鼠标滚轮上滚使最后一条消息位置下移（滚动生效）；122 条消息长会话固定回放 100 输入 + 100 滚动事件的 release P95（输入 0.97 ms / 最大 1.65 ms，滚动 0.09 ms / 最大 0.19 ms，证据 [evidence/long-conversation-perf.txt](evidence/long-conversation-perf.txt)） |
 | 原生首屏渲染 | `cargo run -p deepzora-ui-probe -- --snap ../docs/plans/deepzora-refactor/wp-02/native-first-screen.png` | **通过**：headless 快照 [native-first-screen.png](native-first-screen.png)（1440×1520，2x，暗色主题）。可见中文标题/消息、Markdown 标题/列表/三列表格、输入框占位符与按钮。探针日志：gpu init 327.9 ms，首帧 358.42 ms（仅单帧探针数据，不作为性能验收） |
 | WASM 编译 | `cd desktop-rust && PATH=/tmp/py312bin:$PATH /tmp/rune-ref/scripts/web-build.sh deepzora-ui-probe --dev --out ../docs/plans/deepzora-refactor/wp-02/web` | **通过**：`--dev` 构建耗时约 2 分 40 秒，产出静态目录（含 `index.html`、`app.js`、`app_bg.wasm`、字体、`snippets/`、`spell.*.wasm`） |
 | 浏览器加载 | 本地 `python3 -m http.server 8137` + Playwright 无头 Chromium（720×760，2x） | **通过（仅 Chromium 软件回退）**：HTTP 200；创建 `canvas[data-rune-canvas]` 与 CPU 画布；无 `pageerror`；控制台警告 WebGPU 适配器不可用后回退 CPU 渲染；无障碍镜像文本包含全部中文与表格内容。截图 [web-runtime.png](web-runtime.png)（浅色主题） |
@@ -67,7 +67,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 1. **真实操作系统输入法（IME）**：组件层预编辑/提交流程已用 `Ime::Preedit`/`Ime::Commit` 验证；尚未在 macOS/Windows/Linux 用真实输入法验证候选词定位、光标区跟随与原生事件桥接。
 2. **跨块选区复制与系统剪贴板**：按钮复制与内存剪贴板已验证；Markdown 表格跨块拖选复制、浏览器/系统剪贴板权限与 HTML 复本未验证。
 3. **读屏器实测**：无障碍树文本、程序化聚焦 + Enter 激活、真实 `Tab` 焦点顺序（copy-last → stream-next → composer）已验证；尚未用 VoiceOver/NVDA 实测读屏播报与激活。
-4. **长会话性能**：已验证 82 条消息滚轮上滚移动内容；未测大量消息下的边缘跟随、虚拟化、P95 输入/滚动延迟与帧耗时。
+4. **长会话性能**：已验证 82 条消息滚轮上滚移动内容；新增 122 条消息长会话下固定回放 100 次输入事件 + 100 次滚动事件（每次后调用 `frame(1/60)`）的 headless Runtime release P95：输入 0.97 ms（最大 1.65 ms）、滚动 0.09 ms（最大 0.19 ms），测试设 250 ms headless 预算（证据 [evidence/long-conversation-perf.txt](evidence/long-conversation-perf.txt)）；尚未测真实显示/GPU 帧耗时、大量消息下的边缘跟随、虚拟化策略或真实 OS 输入延迟。
 5. **独立窗口 / 自定义面板**：内嵌网页面板的焦点、崩溃回收与用户接管尚未验证；探针未覆盖。
 6. **跨平台**：仅在 macOS ARM64 上原生构建与截图；Windows、Linux 原生构建/运行未验证。Web 仅验证无头 Chromium；Safari、Firefox、Edge 与真实 GPU/WebGL2 路径未验证。
 7. **发布渠道与许可证归档**：已跑 `--size` 与 `--dual-gpu`（WebGPU 18.7 MB raw / 7.18 MB gzip / 6.74 MB brotli(q4)；WebGL 变体 +12 KB raw/+4.5 KB gzip，brotli 6.75 MB；无 GPU 时加载 WebGL 变体并回退 CPU），已归档 Rune/Deepzora 许可证与 96 个锁定 Rust 包许可证清单；真实 GPU/WebGL2 路径与正式发布渠道未验证。Rune 上游不接受 PR，仅 issue 驱动。

@@ -1,0 +1,20 @@
+WP-02 long-conversation input/scroll replay P95
+commit: d668fccbf
+date: 2026-12-21
+platform: darwin arm64
+command: cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --release --offline -p deepzora-ui-probe long_conversation_input_and_scroll_replay_p95 -- --nocapture
+
+result:
+wp02-long-conversation-p95 messages=122 input_events=100 scroll_events=100 input_p95_ms=0.97 scroll_p95_ms=0.09 input_max_ms=1.65 scroll_max_ms=0.19
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.13s
+
+debug suite:
+cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --offline -p deepzora-ui-probe
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; finished in 3.54s
+
+notes:
+- Rune headless Runtime release build, 720x760 view with 122 messages (2 default + 120 additional long Chinese/Markdown messages).
+- Input replay sends 100 Key::Text("a") events to the focused composer, each followed by frame(1/60); all 100 characters reach state.draft.
+- Scroll replay sends 100 wheel events (+/-120 px) over the message scroller, each followed by frame(1/60).
+- Latency covers event dispatch plus the Rune frame(1/60) call; it excludes real display vsync, GPU paint and OS IME input. The test asserts a 250 ms headless budget; this is not a real-display acceptance threshold freeze.
+- Still unverified: real-display/GPU frame timing, virtualization/edge-follow under very large histories, and real OS input methods or screen readers.
