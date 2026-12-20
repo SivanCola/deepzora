@@ -11,8 +11,8 @@
   "passed": true,
   "data": {
     "binarySha256": "645950f5cd97549a23066b4f13d463a667ebad68d8fda849fa414271ba5a76d0",
-    "wasmSha256": "560cf9c2c9c6583d8f861d3bd26e7d1c7e6ef9e2f9ec10fd7b73a7507bf61216",
-    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-sx4so22s/empty-bin",
+    "wasmSha256": "a5e10eb6867bb730c2b7835b57ff7ae52cf3f13ec6855ca41acd16810d21cb29",
+    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-yh3cpeg_/empty-bin",
     "nodeOnServicePath": false,
     "electronOnServicePath": false,
     "connected": true,

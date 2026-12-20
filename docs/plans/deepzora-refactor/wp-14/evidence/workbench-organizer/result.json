@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "c6fe708cd",
+  "commit": "479c34441",
   "checks": {
     "build-sidecar": {
       "ok": true,
@@ -8,7 +8,7 @@
     },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:64767/#token=<token>"
+      "detail": "http://127.0.0.1:51007/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
@@ -23,7 +23,7 @@
           "id": 1004,
           "method": "PlanPluginInstall",
           "args": [
-            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ctvpwy8k/packages/docs-organizer",
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-i4n__ol6/packages/docs-organizer",
             {
               "dryRun": true
             }
@@ -39,17 +39,17 @@
             "id": 1005,
             "method": "InstallPlugin",
             "args": [
-              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ctvpwy8k/packages/docs-organizer",
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-i4n__ol6/packages/docs-organizer",
               {
                 "dryRun": false,
-                "planId": "hmac-v1:63824063cde38134a122ff540e7c69791a8d72ff9a9fdef7e7665096f760957e"
+                "planId": "hmac-v1:1127e3528bb72d4fddc266d73d03da99fdcf0422c417bc8ba690db0da217a6d4"
               }
             ]
           }
         ],
         "recorded": {
           "name": "docs-organizer",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ctvpwy8k/packages/docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-i4n__ol6/packages/docs-organizer",
           "root": "plugins/docs-organizer",
           "version": "0.1.0",
           "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
@@ -60,6 +60,10 @@
         "installed": true
       }
     },
+    "plugin_toggle_refreshes_extension_actions": {
+      "ok": true,
+      "detail": "disable hid extension actions; enable restored them"
+    },
     "extension_actions_listed": {
       "ok": true,
       "detail": [
@@ -67,14 +71,28 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_b68958212d53bad8d28b3b74730d7fe2"
+            "tab_4116c941b3c8661715c6f8b6f374434e"
           ]
         },
         {
           "id": 1008,
           "method": "ExtensionActions",
           "args": [
-            "tab_b68958212d53bad8d28b3b74730d7fe2"
+            "tab_4116c941b3c8661715c6f8b6f374434e"
+          ]
+        },
+        {
+          "id": 1012,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_4116c941b3c8661715c6f8b6f374434e"
+          ]
+        },
+        {
+          "id": 1016,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_4116c941b3c8661715c6f8b6f374434e"
           ]
         }
       ]
@@ -112,7 +130,7 @@
       "detail": {
         "removeFrames": [
           {
-            "id": 1017,
+            "id": 1025,
             "method": "RemovePlugin",
             "args": [
               "docs-organizer"
@@ -140,10 +158,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_b68958212d53bad8d28b3b74730d7fe2",
-          "tab_b68958212d53bad8d28b3b74730d7fe2",
-          "tab_b68958212d53bad8d28b3b74730d7fe2",
-          "tab_b68958212d53bad8d28b3b74730d7fe2"
+          "tab_4116c941b3c8661715c6f8b6f374434e",
+          "tab_4116c941b3c8661715c6f8b6f374434e",
+          "tab_4116c941b3c8661715c6f8b6f374434e",
+          "tab_4116c941b3c8661715c6f8b6f374434e"
         ]
       }
     },
@@ -151,7 +169,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:64767/"
+        "url": "http://127.0.0.1:51007/"
       }
     },
     "service_exited": {
@@ -166,6 +184,7 @@
     "connected.png",
     "plugin-install-plan.png",
     "extension-actions.png",
+    "extension-actions.png",
     "organizer-panel.png",
     "organizer-applied.png",
     "plugin-remove-confirm.png"
@@ -178,9 +197,9 @@
   "consoleTail": [
     "warning: No available adapters.",
     "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-    "warning: [.WebGL-0x13c004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "warning: [.WebGL-0x13c004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "warning: [.WebGL-0x13c004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "warning: [.WebGL-0x13c004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    "warning: [.WebGL-0x12c004e9e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x12c004e9e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x12c004e9e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x12c004e9e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
   ]
 }

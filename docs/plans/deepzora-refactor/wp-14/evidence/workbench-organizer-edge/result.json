@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "c6fe708cd",
+  "commit": "479c34441",
   "checks": {
     "build-sidecar": {
       "ok": true,
@@ -8,7 +8,7 @@
     },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:64852/#token=<token>"
+      "detail": "http://127.0.0.1:51151/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
@@ -23,7 +23,7 @@
           "id": 1004,
           "method": "PlanPluginInstall",
           "args": [
-            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-7phh_tgp/packages/docs-organizer",
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-9mh17mgn/packages/docs-organizer",
             {
               "dryRun": true
             }
@@ -39,17 +39,17 @@
             "id": 1005,
             "method": "InstallPlugin",
             "args": [
-              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-7phh_tgp/packages/docs-organizer",
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-9mh17mgn/packages/docs-organizer",
               {
                 "dryRun": false,
-                "planId": "hmac-v1:a1cb6bda62ee2e12dfe3ecc2f3970fb73c00576b9c9f595edeb485a3861f3e1b"
+                "planId": "hmac-v1:37ed2ac0d0ca3ea2b1c24f121c30ecda16d8d29233c229e3f1abf5ddbc82b76d"
               }
             ]
           }
         ],
         "recorded": {
           "name": "docs-organizer",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-7phh_tgp/packages/docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-9mh17mgn/packages/docs-organizer",
           "root": "plugins/docs-organizer",
           "version": "0.1.0",
           "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
@@ -60,6 +60,10 @@
         "installed": true
       }
     },
+    "plugin_toggle_refreshes_extension_actions": {
+      "ok": true,
+      "detail": "disable hid extension actions; enable restored them"
+    },
     "extension_actions_listed": {
       "ok": true,
       "detail": [
@@ -67,14 +71,28 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_b01f3a5e2d0754e41e8cb3605f626c41"
+            "tab_7698ee60925864dd5c04c661c509c755"
           ]
         },
         {
           "id": 1008,
           "method": "ExtensionActions",
           "args": [
-            "tab_b01f3a5e2d0754e41e8cb3605f626c41"
+            "tab_7698ee60925864dd5c04c661c509c755"
+          ]
+        },
+        {
+          "id": 1012,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_7698ee60925864dd5c04c661c509c755"
+          ]
+        },
+        {
+          "id": 1016,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_7698ee60925864dd5c04c661c509c755"
           ]
         }
       ]
@@ -112,7 +130,7 @@
       "detail": {
         "removeFrames": [
           {
-            "id": 1017,
+            "id": 1025,
             "method": "RemovePlugin",
             "args": [
               "docs-organizer"
@@ -140,10 +158,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_b01f3a5e2d0754e41e8cb3605f626c41",
-          "tab_b01f3a5e2d0754e41e8cb3605f626c41",
-          "tab_b01f3a5e2d0754e41e8cb3605f626c41",
-          "tab_b01f3a5e2d0754e41e8cb3605f626c41"
+          "tab_7698ee60925864dd5c04c661c509c755",
+          "tab_7698ee60925864dd5c04c661c509c755",
+          "tab_7698ee60925864dd5c04c661c509c755",
+          "tab_7698ee60925864dd5c04c661c509c755"
         ]
       }
     },
@@ -151,7 +169,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:64852/"
+        "url": "http://127.0.0.1:51151/"
       }
     },
     "service_exited": {
@@ -165,6 +183,7 @@
   "screenshots": [
     "connected.png",
     "plugin-install-plan.png",
+    "extension-actions.png",
     "extension-actions.png",
     "organizer-panel.png",
     "organizer-applied.png",

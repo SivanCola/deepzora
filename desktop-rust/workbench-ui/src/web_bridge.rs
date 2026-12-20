@@ -2467,6 +2467,10 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                     if modules_id != 0 {
                         state.modules_request_id = modules_id;
                     }
+                    let actions_id = crate::web_bridge::extension_actions(&state.active_tab_id);
+                    if actions_id != 0 {
+                        state.extension_actions_request_id = actions_id;
+                    }
                     state.status = status;
                 }
                 Err(error) => {

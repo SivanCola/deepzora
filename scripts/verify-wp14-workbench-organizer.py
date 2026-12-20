@@ -296,6 +296,23 @@ def main() -> int:
                 {"installFrames": install_frames, "recorded": recorded_plugin, "installed": installed.exists()},
             )
             click("Close plugin install form")
+            click("Disable")
+            wait_text("Plugin docs-organizer updated")
+            page.wait_for_function(
+                "() => !document.body.innerText.includes('Run /docs-organizer:organize')",
+                timeout=30000,
+                polling=100,
+            )
+            click("Enable")
+            wait_text("Run /docs-organizer:organize")
+            wait_text("Run /docs-organizer:apply")
+            wait_text("Run /docs-organizer:cancel")
+            screenshot("extension-actions.png")
+            record(
+                "plugin_toggle_refreshes_extension_actions",
+                True,
+                "disable hid extension actions; enable restored them",
+            )
             wait_text("Extension actions")
             extension_actions_requests = [f for f in sent_frames if f.get("method") == "ExtensionActions"]
             record(
