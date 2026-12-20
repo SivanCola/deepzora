@@ -561,8 +561,8 @@ func (c *Center) buildPlan(ctx context.Context, repo Repository, req InstallRequ
 			return planBuild{}, fmt.Errorf("%w: %s has no valid manifest", ErrInvalidDescriptor, desc.ID)
 		}
 		if previous, ok := pkgByName[desc.Name]; ok {
-			if authorized := previous.AuthorizedPermissionTier(); authorized != "" && !previous.AuthorizationCovers(pkg.PermissionTier()) {
-				line := fmt.Sprintf("%s: installed authorization %q does not cover permission tier %q; approving this plan re-authorizes the plugin", desc.ID, authorized, pkg.PermissionTier())
+			if previous.HasRecordedAuthorization() && !previous.AuthorizationCovers(pkg.PermissionTier()) {
+				line := fmt.Sprintf("%s: installed authorization %q does not cover permission tier %q; approving this plan re-authorizes the plugin", desc.ID, previous.AuthorizedTier, pkg.PermissionTier())
 				if !seenWarnings[line] {
 					seenWarnings[line] = true
 					warnings = append(warnings, line)

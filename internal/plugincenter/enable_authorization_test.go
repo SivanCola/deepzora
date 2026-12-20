@@ -27,6 +27,17 @@ func TestSetEnabledRequiresAuthorizationCoverage(t *testing.T) {
 	if err := center.SetEnabled(context.Background(), art.desc.ID, true); err == nil || !strings.Contains(err.Error(), "reinstall to approve") {
 		t.Fatalf("enable with insufficient authorization = %v, want reinstall to approve", err)
 	}
+	st.Plugins[0].AuthorizedTier = "bogus"
+	if err := pluginpkg.SaveState(center.home, st); err != nil {
+		t.Fatal(err)
+	}
+	if err := center.SetEnabled(context.Background(), art.desc.ID, true); err == nil || !strings.Contains(err.Error(), "reinstall to approve") {
+		t.Fatalf("enable with unknown authorization = %v, want reinstall to approve", err)
+	}
+	st.Plugins[0].AuthorizedTier = "basic"
+	if err := pluginpkg.SaveState(center.home, st); err != nil {
+		t.Fatal(err)
+	}
 	entries, err := center.Installed()
 	if err != nil || len(entries) != 1 || entries[0].Enabled {
 		t.Fatalf("center lock after rejected enable = %+v, %v", entries, err)

@@ -85,4 +85,7 @@ func TestInstalledPluginAuthorizationCoversTiers(t *testing.T) {
 	if !(InstalledPackage{Installed: InstalledPlugin{AuthorizedTier: "full_trust"}, Package: runtimePkg}).AuthorizationSatisfied() {
 		t.Fatal("recorded full_trust authorization must load a runtime package")
 	}
+	if (InstalledPackage{Installed: InstalledPlugin{AuthorizedTier: "bogus"}, Package: Package{}}).AuthorizationSatisfied() {
+		t.Fatal("non-empty unknown authorization must fail closed")
+	}
 }

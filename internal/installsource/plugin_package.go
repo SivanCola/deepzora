@@ -387,9 +387,9 @@ func (t *installSourceTool) pluginPackageAction(req request, pkg pluginpkg.Packa
 				if installed.Name != name {
 					continue
 				}
-				if authorized := installed.AuthorizedPermissionTier(); authorized != "" && !installed.AuthorizationCovers(pkg.PermissionTier()) {
+				if installed.HasRecordedAuthorization() && !installed.AuthorizationCovers(pkg.PermissionTier()) {
 					a.RiskLevel = RiskHigh
-					a.RiskReasons = append(a.RiskReasons, fmt.Sprintf("installed authorization %q does not cover permission tier %q; applying this plan re-authorizes the plugin", authorized, pkg.PermissionTier()))
+					a.RiskReasons = append(a.RiskReasons, fmt.Sprintf("installed authorization %q does not cover permission tier %q; applying this plan re-authorizes the plugin", installed.AuthorizedTier, pkg.PermissionTier()))
 				}
 				break
 			}

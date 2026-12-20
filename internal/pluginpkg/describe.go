@@ -86,8 +86,8 @@ func InstalledShowText(deepzoraHome, name string) (string, error) {
 	var b strings.Builder
 	fmt.Fprintf(&b, "plugin %s [%s]\n", p.Name, state)
 	authorization := "unrecorded (legacy)"
-	if authorized := p.AuthorizedPermissionTier(); authorized != "" {
-		authorization = authorized.String()
+	if p.HasRecordedAuthorization() {
+		authorization = strings.TrimSpace(p.AuthorizedTier)
 		if !pkg.AuthorizationSatisfiedBy(p) {
 			authorization += " (does not cover " + pkg.PermissionTier().String() + ")"
 		}

@@ -225,7 +225,7 @@ func (a *App) Plugins() []PluginView {
 		}
 		if pkg, warnings, err := pluginpkg.ParseDir(view.Root); err == nil {
 			applyPluginPackageDetails(&view, pkg, warnings)
-			if authorized := p.AuthorizedPermissionTier(); authorized != "" && !pkg.AuthorizationSatisfiedBy(p) {
+			if p.HasRecordedAuthorization() && !pkg.AuthorizationSatisfiedBy(p) {
 				view.Warnings = append(view.Warnings, fmt.Sprintf("installed authorization %q does not cover current permission tier %q; reinstall to approve", p.AuthorizedTier, pkg.PermissionTier()))
 			}
 			decoratePluginCommandConflicts(&view, activeCommands)

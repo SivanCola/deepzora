@@ -85,3 +85,10 @@
 ## CLI 插件列表授权提示
 
 - `pluginpkg.InstalledListText` 对启用但授权不覆盖当前等级的插件显示 `enabled; reinstall required`；`TestInstalledListTextFlagsReinstallRequired` 覆盖。
+
+## 非空未知授权等级失败关闭
+
+- 问题：`InstalledPlugin.AuthorizedPermissionTier()` 对未知非空值返回空，`AuthorizationSatisfied()` 将空值视为 legacy 放行；桌面插件告警、安装计划风险、插件中心启用/计划检查也在 `AuthorizedPermissionTier() != ""` 条件下跳过未知值。
+- 修复：新增 `InstalledPlugin.HasRecordedAuthorization()`（仅真正空字符串为 legacy）；`AuthorizationSatisfied()` 对任何非空记录都要求 `AuthorizationCovers` 覆盖。`describe.go`、desktop `Plugins()`、`installsource` 计划风险、`plugincenter` 启用与计划警告统一按原始 `AuthorizedTier` 判断并显示，未知值失败关闭。
+- 测试：`TestInstalledPluginAuthorizationCoversTiers` 增加 unknown 断言；`TestDesktopPluginViewsSurfaceAuthorizationMismatch` 增加 `bogus` 告警断言；`TestSetEnabledRequiresAuthorizationCoverage`（plugincenter）增加未知等级拒绝断言。
+- 验证：`go test ./internal/pluginpkg ./internal/plugincenter ./internal/installsource ./desktop -run 'TestPermissionTierClassifiesDeclarations|TestInstalledPluginAuthorizationCoversTiers|TestSetEnabledRequiresAuthorizationCoverage|TestDesktopPluginViewsSurfaceAuthorizationMismatch|TestPluginThemeDiscoverySkipsUnauthorizedPlugin|TestPluginRuntimeApplyRecordsAuthorizedTier|TestPluginPlan' -count=1 -timeout=180s -v` 通过。

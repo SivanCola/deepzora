@@ -374,8 +374,8 @@ func (c *Center) SetEnabled(ctx context.Context, id string, enabled bool) error 
 			if record.Name != entry.Descriptor.Name || record.Source != officialSource(id) {
 				continue
 			}
-			if authorized := record.AuthorizedPermissionTier(); authorized != "" && !record.AuthorizationCovers(pkg.PermissionTier()) {
-				return fmt.Errorf("plugincenter: enable %s: installed authorization %q does not cover permission tier %q; reinstall to approve", id, authorized, pkg.PermissionTier())
+			if record.HasRecordedAuthorization() && !record.AuthorizationCovers(pkg.PermissionTier()) {
+				return fmt.Errorf("plugincenter: enable %s: installed authorization %q does not cover permission tier %q; reinstall to approve", id, record.AuthorizedTier, pkg.PermissionTier())
 			}
 			break
 		}

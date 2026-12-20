@@ -47,6 +47,13 @@ func (p InstalledPlugin) AuthorizedPermissionTier() PermissionTier {
 	}
 }
 
+// HasRecordedAuthorization reports whether the installed record carries a
+// non-empty authorization value. Only truly empty legacy records are exempt
+// from tier coverage; non-empty unknown values must fail closed.
+func (p InstalledPlugin) HasRecordedAuthorization() bool {
+	return strings.TrimSpace(p.AuthorizedTier) != ""
+}
+
 // AuthorizationCovers reports whether the recorded approval covers tier.
 // Unrecorded or unknown authorization tiers never cover any tier.
 func (p InstalledPlugin) AuthorizationCovers(tier PermissionTier) bool {
@@ -66,7 +73,7 @@ func (p Package) AuthorizationSatisfiedBy(installed InstalledPlugin) bool {
 // current highest tier (for example after an in-place manifest upgrade) fails
 // closed until the user approves the package again.
 func (p InstalledPackage) AuthorizationSatisfied() bool {
-	if p.Installed.AuthorizedPermissionTier() == "" {
+	if !p.Installed.HasRecordedAuthorization() {
 		return true
 	}
 	return p.Package.AuthorizationSatisfiedBy(p.Installed)

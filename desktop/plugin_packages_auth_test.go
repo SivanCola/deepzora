@@ -49,6 +49,15 @@ func TestDesktopPluginViewsSurfaceAuthorizationMismatch(t *testing.T) {
 		t.Fatalf("PluginDoctor() = %+v, want retained authorization warning", doctor)
 	}
 
+	entry.AuthorizedTier = "bogus"
+	if err := pluginpkg.Upsert(home, entry); err != nil {
+		t.Fatal(err)
+	}
+	views = NewApp().Plugins()
+	if len(views) != 1 || !strings.Contains(strings.Join(views[0].Warnings, "\n"), "does not cover current permission tier") {
+		t.Fatalf("unknown authorization Plugins() warnings = %+v, want mismatch", views)
+	}
+
 	entry.AuthorizedTier = "full_trust"
 	if err := pluginpkg.Upsert(home, entry); err != nil {
 		t.Fatal(err)

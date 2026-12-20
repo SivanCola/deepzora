@@ -239,6 +239,12 @@
 - 测试：`internal/pluginpkg/permission_test.go` 覆盖全部等级与组合；`internal/installsource/plugin_runtime_test.go` 断言 runtime=`full_trust`、skills-only=`basic` 及风险原因；`engine/fulltrust_test.go` 验证 SDK 引擎启用 `DisableFullTrustPlugins` 后配置的本地 stdio MCP 不启动；`go test ./internal/pluginpkg ./internal/installsource -count=1`、`go test ./internal/cli -run Plugin -count=1`、`go test ./engine -run TestEngineDisableFullTrustPluginsBlocksConfiguredLocalMCP -count=1` 通过；记录见 `evidence/permission-tiers.md`。
 - 限定：桌面 `PluginView` 字段未此次加入以避免改动当前桌面契约摘要；逐用户授权同意账本与桌面/React 展示仍待后续。
 
+## 非空未知授权等级失败关闭（2026-12-21）
+
+- `InstalledPlugin.HasRecordedAuthorization()` 仅把真正空 `authorizedTier` 认作 legacy；`AuthorizationSatisfied()` 对任何非空记录要求 `AuthorizationCovers`，未知值（如 `bogus`）失败关闭。
+- `pluginpkg` 描述、桌面 `Plugins()`/`PluginDoctor`、`installsource` 计划风险、`plugincenter` 启用与计划检查统一使用原始 `AuthorizedTier` 判断并展示，不再把未知非空值当成 legacy 跳过。
+- 新增/扩展跨包断言；`pluginpkg`、`plugincenter`、`installsource` 与桌面授权测试通过。记录见 `evidence/permission-tiers.md`。
+
 ## 桌面 MCP OAuth 授权入口受服务端准入门禁约束（2026-12-20）
 
 - `desktop/mcp_oauth.go` 的 `AuthenticateMCPServer` 在确认服务端配置存在后、OAuth 可用性检查与授权发现/浏览器打开之前，检查活动控制器可选接口 `MCPServerAvailable(name)`（会话预设 ∩ 实例 `ToolCeiling` 且本会话启用）；被排除时立即返回包含 `excluded by the active session preset or instance tool ceiling` 的错误，不发起 discovery 或打开授权页。
