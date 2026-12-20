@@ -10,6 +10,7 @@
 
 use std::env;
 use std::io::Write;
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
@@ -64,6 +65,163 @@ fn set_title(handle: &rune::AppHandle<UiState>, title: String) {
         tx.instant();
     });
     handle.wake();
+}
+
+fn dialog_options(params: &Value) -> rune::FileDialogOptions {
+    let title = params
+        .get("title")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    let directory = params
+        .get("defaultDirectory")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from);
+    let file_name = params
+        .get("defaultFilename")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_string);
+    let mut filters = Vec::new();
+    if let Some(items) = params.get("filters").and_then(Value::as_array) {
+        for item in items {
+            let label = item
+                .get("displayName")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let pattern = item.get("pattern").and_then(Value::as_str).unwrap_or_default();
+            let extensions: Vec<String> = pattern
+                .split(';')
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .map(str::to_string)
+                .collect();
+            if !extensions.is_empty() {
+                filters.push((label, extensions));
+            }
+        }
+    }
+    rune::FileDialogOptions {
+        title,
+        directory,
+        file_name,
+        filters,
+        ..Default::default()
+    }
+}
+
+type DialogOutcome = Result<Vec<String>, String>;
+
+fn wait_dialog(waited: mpsc::Receiver<DialogOutcome>) -> Result<Vec<String>, HostCallError> {
+    match waited.recv() {
+        Ok(Ok(paths)) => Ok(paths),
+        Ok(Err(message)) => Err(HostCallError::internal(format!(
+            "native dialog failed: {message}"
+        ))),
+        Err(_) => Err(HostCallError::internal(
+            "native dialog window closed before answering",
+        )),
+    }
+}
+
+fn open_directory_dialog(
+    handle: &rune::AppHandle<UiState>,
+    params: &Value,
+) -> Result<Value, HostCallError> {
+    let options = dialog_options(params);
+    let (done, waited) = mpsc::channel();
+    handle.update(move |_, tx| {
+        tx.open_folder(
+            options,
+            move |_state: &mut UiState, result, _tx| {
+                let outcome = match result {
+                    Ok(Some(path)) => Ok(vec![path.to_string_lossy().into_owned()]),
+                    Ok(None) => Ok(Vec::new()),
+                    Err(error) => Err(error.to_string()),
+                };
+                let _ = done.send(outcome);
+            },
+        );
+        tx.instant();
+    });
+    handle.wake();
+    let paths = wait_dialog(waited)?;
+    Ok(json!({"path": paths.into_iter().next().unwrap_or_default()}))
+}
+
+fn open_file_dialog(
+    handle: &rune::AppHandle<UiState>,
+    params: &Value,
+) -> Result<Value, HostCallError> {
+    let options = dialog_options(params);
+    let multiple = params
+        .get("multiple")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let (done, waited) = mpsc::channel();
+    handle.update(move |_, tx| {
+        let done_for_answer = done.clone();
+        if multiple {
+            tx.open_files(
+                options,
+                move |_state: &mut UiState, result, _tx| {
+                    let outcome = match result {
+                        Ok(Some(paths)) => Ok(paths
+                            .into_iter()
+                            .map(|path| path.to_string_lossy().into_owned())
+                            .collect()),
+                        Ok(None) => Ok(Vec::new()),
+                        Err(error) => Err(error.to_string()),
+                    };
+                    let _ = done_for_answer.send(outcome);
+                },
+            );
+        } else {
+            tx.open_file(
+                options,
+                move |_state: &mut UiState, result, _tx| {
+                    let outcome = match result {
+                        Ok(Some(path)) => Ok(vec![path.to_string_lossy().into_owned()]),
+                        Ok(None) => Ok(Vec::new()),
+                        Err(error) => Err(error.to_string()),
+                    };
+                    let _ = done_for_answer.send(outcome);
+                },
+            );
+        }
+        tx.instant();
+    });
+    handle.wake();
+    Ok(json!({"paths": wait_dialog(waited)?}))
+}
+
+fn save_file_dialog(
+    handle: &rune::AppHandle<UiState>,
+    params: &Value,
+) -> Result<Value, HostCallError> {
+    let options = dialog_options(params);
+    let (done, waited) = mpsc::channel();
+    handle.update(move |_, tx| {
+        tx.save_file(
+            options,
+            move |_state: &mut UiState, result, _tx| {
+                let outcome = match result {
+                    Ok(Some(path)) => Ok(vec![path.to_string_lossy().into_owned()]),
+                    Ok(None) => Ok(Vec::new()),
+                    Err(error) => Err(error.to_string()),
+                };
+                let _ = done.send(outcome);
+            },
+        );
+        tx.instant();
+    });
+    handle.wake();
+    let paths = wait_dialog(waited)?;
+    Ok(json!({"path": paths.into_iter().next().unwrap_or_default()}))
 }
 
 fn open_external(handle: &rune::AppHandle<UiState>, url: String) -> Result<(), HostCallError> {
@@ -157,6 +315,9 @@ fn rune_host_calls(
                 open_external(&handle, url)?;
                 Ok(baseline)
             }
+            "host/dialog.openDirectory" => open_directory_dialog(&handle, params),
+            "host/dialog.openFile" => open_file_dialog(&handle, params),
+            "host/dialog.saveFile" => save_file_dialog(&handle, params),
             "host/screen.list" => {
                 let screens: Vec<Value> = rune::displays()
                     .into_iter()
