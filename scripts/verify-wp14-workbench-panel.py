@@ -258,11 +258,12 @@ class Handler(BaseHTTPRequestHandler):
                         {"method": method, "args": args, "at": time.time()}
                     )
                 name = str(args[1]) if len(args) > 1 else ""
-                message = (
-                    "Cancelled; no files written."
-                    if name.endswith(":cancel")
-                    else "Summary written: organize-summary.md"
-                )
+                if name.endswith(":cancel"):
+                    message = "Cancelled; no files written."
+                elif name.endswith(":refresh"):
+                    message = "Card refreshed."
+                else:
+                    message = "Summary written: organize-summary.md"
                 self.send_ws({"id": req_id, "value": message})
                 if name.endswith(":apply"):
                     self.send_ws(
@@ -282,6 +283,9 @@ class Handler(BaseHTTPRequestHandler):
                                         "card": {
                                             "title": "Organizer summary",
                                             "markdown": "Summary ready for review",
+                                            "actions": [
+                                                {"actionId": "refresh", "label": "Refresh"}
+                                            ],
                                         },
                                     },
                                 }
@@ -484,6 +488,12 @@ def main() -> int:
                 timeout=10000,
             )
             checks["ask_option_submits_answer"] = True
+            click_button(page, r"^Refresh$")
+            page.wait_for_function(
+                "() => document.body.innerText.includes('Card refreshed.')",
+                timeout=10000,
+            )
+            checks["card_action_reply_rendered"] = True
 
             with server.lock:
                 actions = list(server.actions)
@@ -509,9 +519,19 @@ def main() -> int:
                 checks["ask_resolve_command_shape"] = False
             details["actions"] = actions
             details["unknownMethods"] = unknown
-            if len(actions) >= 2:
+            if len(actions) >= 3:
                 apply_action = actions[0]
                 cancel_action = actions[1]
+                card_action = actions[2]
+                card_args = card_action["args"]
+                checks["card_action_command_shape"] = (
+                    card_action["method"] == "InvokeExtensionAction"
+                    and isinstance(card_args, list)
+                    and len(card_args) == 3
+                    and card_args[0] == "tab-1"
+                    and card_args[1] == "/docs-organizer:refresh"
+                    and card_args[2] == {}
+                )
                 apply_args = apply_action["args"]
                 cancel_args = cancel_action["args"]
                 checks["apply_command_shape"] = (
@@ -545,6 +565,7 @@ def main() -> int:
                 checks["apply_command_shape"] = False
                 checks["apply_items_carry_cycled_assignment"] = False
                 checks["cancel_command_shape"] = False
+                checks["card_action_command_shape"] = False
             checks["no_unknown_commands"] = not unknown
             checks["no_page_errors"] = not errors
             checks["no_failed_requests"] = not failed_requests

@@ -48,16 +48,16 @@
       "app_bg.wasm": {
         "status": 200,
         "contentType": "application/wasm",
-        "bytes": 19272188,
-        "contentLength": "19272188",
-        "expectedBytes": 19272188
+        "bytes": 19278700,
+        "contentLength": "19278700",
+        "expectedBytes": 19278700
       }
     },
     "wasmResources": [
       {
-        "name": "http://127.0.0.1:62084/app_bg.wasm?v=847ddaea5ef85734",
-        "transferSize": 19272488,
-        "decodedBodySize": 19272188
+        "name": "http://127.0.0.1:65198/app_bg.wasm?v=c5a49a82ad88888d",
+        "transferSize": 19279000,
+        "decodedBodySize": 19278700
       }
     ],
     "offlineResources": {

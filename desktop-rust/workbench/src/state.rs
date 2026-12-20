@@ -2,8 +2,8 @@
 //! owner of credentials, approval decisions and write results; this layer only
 //! keeps input drafts, selection and re-playable presentation state.
 use deepzora_host_contract::{
-    EventwireApproval, EventwireAsk, EventwireEvent, EventwireExtensionPanel,
-    EventwireExtensionSurface,
+    EventwireApproval, EventwireAsk, EventwireEvent, EventwireExtensionCard,
+    EventwireExtensionPanel, EventwireExtensionSurface,
 };
 use std::collections::BTreeMap;
 
@@ -165,6 +165,14 @@ pub enum Decision {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct ExtensionCardState {
+    pub plugin_id: String,
+    pub surface_id: String,
+    pub generation: i64,
+    pub card: EventwireExtensionCard,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct ExtensionPanelState {
     pub plugin_id: String,
     pub surface_id: String,
@@ -181,6 +189,7 @@ pub struct SessionState {
     pub pending_approval: Option<ApprovalView>,
     pub pending_ask: Option<AskView>,
     pub panels: BTreeMap<String, ExtensionPanelState>,
+    pub extension_cards: BTreeMap<String, ExtensionCardState>,
     pub running: bool,
     pub last_sequence: i64,
 }
@@ -686,11 +695,12 @@ fn apply_tool_event(state: &mut SessionState, event: &EventwireEvent) {
 fn apply_extension_surface(state: &mut SessionState, surface: &EventwireExtensionSurface) {
     let key = format!("{}:{}", surface.plugin_id, surface.surface_id);
     if let Some(generation) = surface.generation {
-        if state
+        let existing = state
             .panels
             .get(&key)
-            .is_some_and(|existing| generation < existing.generation)
-        {
+            .map(|panel| panel.generation)
+            .or_else(|| state.extension_cards.get(&key).map(|card| card.generation));
+        if existing.is_some_and(|existing| generation < existing) {
             return;
         }
     }
@@ -702,7 +712,7 @@ fn apply_extension_surface(state: &mut SessionState, surface: &EventwireExtensio
             .map(|item| (item.id.clone(), item.bucket.clone().unwrap_or_default()))
             .collect();
         state.panels.insert(
-            key,
+            key.clone(),
             ExtensionPanelState {
                 plugin_id: surface.plugin_id.clone(),
                 surface_id: surface.surface_id.clone(),
@@ -711,7 +721,19 @@ fn apply_extension_surface(state: &mut SessionState, surface: &EventwireExtensio
                 assignments,
             },
         );
+        state.extension_cards.remove(&key);
+    } else if let Some(card) = &surface.card {
+        state.extension_cards.insert(
+            key,
+            ExtensionCardState {
+                plugin_id: surface.plugin_id.clone(),
+                surface_id: surface.surface_id.clone(),
+                generation: surface.generation.unwrap_or(0),
+                card: card.clone(),
+            },
+        );
     } else {
         state.panels.remove(&key);
+        state.extension_cards.remove(&key);
     }
 }

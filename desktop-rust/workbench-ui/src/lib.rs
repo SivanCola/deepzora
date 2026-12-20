@@ -718,6 +718,28 @@ fn advance_ask(state: &mut UiState, session_id: &str) {
     }
 }
 
+fn invoke_card_action(state: &mut UiState, plugin_id: &str, action_id: &str) {
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let name = format!("/{plugin_id}:{action_id}");
+        let request_id = if state.active_tab_id.trim().is_empty() {
+            0
+        } else {
+            web_bridge::invoke_extension_action(&state.active_tab_id, &name, "{}")
+        };
+        if request_id == 0 {
+            state.status = "Card action not sent: Web service target unavailable".into();
+            return;
+        }
+        state.panel_action_request_id = request_id;
+        state.panel_action_name = name;
+        state.status = format!("Sending card action {action_id}");
+        return;
+    }
+    let _ = plugin_id;
+    state.status = format!("Card action {action_id} requested");
+}
+
 fn approve(state: &mut UiState, decision: Decision, tx: &mut Tx) {
     let Some(session) = state.workbench.active_session().map(str::to_string) else {
         return;
@@ -2191,6 +2213,78 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
                     .child(buttons),
             );
         }
+        for (key, card) in &session.extension_cards {
+            let surface_id = card.surface_id.clone();
+            let plugin_id = card.plugin_id.clone();
+            let title = card
+                .card
+                .title
+                .clone()
+                .filter(|title| !title.trim().is_empty())
+                .unwrap_or_else(|| key.clone());
+            let mut body = col()
+                .key(format!("extension-card-{}", surface_id))
+                .w_full()
+                .gap(6.0)
+                .padding(14.0)
+                .radius(12.0)
+                .fill(t.card)
+                .child(text(title).font(type_::SECTION).color(t.text));
+            if let Some(markdown) = card
+                .card
+                .markdown
+                .clone()
+                .filter(|markdown| !markdown.trim().is_empty())
+            {
+                body = body.child(text(markdown).font(type_::BODY).color(t.text));
+            } else if let Some(text_body) = card
+                .card
+                .text
+                .clone()
+                .filter(|text_body| !text_body.trim().is_empty())
+            {
+                body = body.child(text(text_body).font(type_::BODY).color(t.text));
+            }
+            if let Some(fields) = &card.card.fields {
+                for field in fields {
+                    body = body.child(
+                        text(format!("{}: {}", field.key, field.value))
+                            .font(type_::LABEL)
+                            .color(t.text_secondary),
+                    );
+                }
+            }
+            if let Some(actions) = &card.card.actions {
+                for action in actions {
+                    let plugin_id = plugin_id.clone();
+                    let action_id = action.action_id.clone();
+                    let label = if action.label.trim().is_empty() {
+                        action.action_id.clone()
+                    } else {
+                        action.label.clone()
+                    };
+                    body = body.child(
+                        el().key(format!(
+                            "extension-card-action-{surface_id}-{}",
+                            action.action_id
+                        ))
+                        .role("button")
+                        .label(label.clone())
+                        .focusable(true)
+                        .h(34.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.card)
+                        .child(text(label).font(type_::LABEL).color(t.text))
+                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                            invoke_card_action(s, &plugin_id, &action_id);
+                        }),
+                    );
+                }
+            }
+            messages = messages.child(body);
+        }
     } else {
         messages = messages.child(
             text("No session selected")
@@ -2802,6 +2896,20 @@ mod tests {
             .and_then(|session| session.pending_ask.as_ref())
             .is_none());
         assert_eq!(rt.state.status, "Answer submitted");
+    }
+
+
+    #[test]
+    fn extension_card_renders_and_invokes_declared_action() {
+        let raw = r#"{"kind":"extension_surface","sessionId":"s-a","seq":6,"extension":{"pluginId":"alpha","surfaceId":"card-1","generation":2,"kind":"card","card":{"title":"Alpha status","markdown":"Ready to review","fields":[{"key":"mode","value":"safe"}],"actions":[{"actionId":"refresh","label":"Refresh"}]}}}"#;
+        let event: EventwireEvent = serde_json::from_str(raw).unwrap();
+        let mut state = seeded();
+        state.workbench.apply_event(&event);
+        let mut rt = runtime(state);
+        assert!(rt.find("extension-card-card-1").is_some());
+        assert!(rt.find("extension-card-action-card-1-refresh").is_some());
+        click(&mut rt, "extension-card-action-card-1-refresh");
+        assert_eq!(rt.state.status, "Card action refresh requested");
     }
 
     #[test]

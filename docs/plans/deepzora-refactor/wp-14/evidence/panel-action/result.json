@@ -13,7 +13,9 @@
     "extension_surfaces_visible_in_inbox": true,
     "ask_prompt_rendered": true,
     "ask_option_submits_answer": true,
+    "card_action_reply_rendered": true,
     "ask_resolve_command_shape": true,
+    "card_action_command_shape": true,
     "apply_command_shape": true,
     "apply_items_carry_cycled_assignment": true,
     "cancel_command_shape": true,
@@ -21,8 +23,8 @@
     "no_page_errors": true,
     "no_failed_requests": true
   },
-  "checkCount": 18,
-  "passedCount": 18,
+  "checkCount": 20,
+  "passedCount": 20,
   "errors": [],
   "failedRequests": [],
   "promptAnswers": [
@@ -45,7 +47,7 @@
           ]
         }
       ],
-      "at": 1797774475.733969
+      "at": 1797775102.157012
     }
   ],
   "actions": [
@@ -59,7 +61,7 @@
           "surfaceId": "p1"
         }
       ],
-      "at": 1797774474.4511418
+      "at": 1797775100.6886778
     },
     {
       "method": "InvokeExtensionAction",
@@ -71,7 +73,16 @@
           "surfaceId": "p1"
         }
       ],
-      "at": 1797774474.713778
+      "at": 1797775100.948389
+    },
+    {
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab-1",
+        "/docs-organizer:refresh",
+        {}
+      ],
+      "at": 1797775102.468975
     }
   ],
   "unknownMethods": []
