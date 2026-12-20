@@ -238,6 +238,61 @@ mod tests {
     }
 
     #[test]
+    fn long_conversation_input_and_scroll_replay_p95() {
+        use std::time::Instant;
+
+        let mut state = State::default();
+        for i in 0..120 {
+            state.messages.push(format!(
+                "第 {i} 条跟进消息：长会话性能回放，保留中文与 Markdown **强调**，并附带较长的说明文字模拟真实会话。"
+            ));
+        }
+        let mut rt = runtime_with(state);
+        let (cx, cy) = rt.find("composer").expect("composer is present");
+        rt.pointer_down(cx, cy);
+        rt.pointer_up(cx, cy);
+        rt.frame(1.0 / 60.0);
+
+        let mut input_ms = Vec::with_capacity(100);
+        for _ in 0..100 {
+            let started = Instant::now();
+            rt.key(KeyEvent { key: Key::Text("a".to_string()), mods: Mods::default() });
+            rt.frame(1.0 / 60.0);
+            input_ms.push(started.elapsed().as_secs_f64() * 1000.0);
+        }
+        assert_eq!(rt.state.draft.text.len(), 100, "all replayed input events reached the composer");
+
+        let mut scroll_ms = Vec::with_capacity(100);
+        for i in 0..100 {
+            let started = Instant::now();
+            let dy = if i % 2 == 0 { 120.0 } else { -120.0 };
+            rt.wheel(360.0, 380.0, dy);
+            rt.frame(1.0 / 60.0);
+            scroll_ms.push(started.elapsed().as_secs_f64() * 1000.0);
+        }
+
+        let percentile = |mut values: Vec<f64>, p: f64| {
+            values.sort_by(f64::total_cmp);
+            let index = ((values.len() as f64 * p).ceil() as usize).clamp(1, values.len()) - 1;
+            values[index]
+        };
+        let input_p95 = percentile(input_ms.clone(), 0.95);
+        let scroll_p95 = percentile(scroll_ms.clone(), 0.95);
+        let input_max = input_ms.iter().copied().fold(0.0_f64, f64::max);
+        let scroll_max = scroll_ms.iter().copied().fold(0.0_f64, f64::max);
+        println!(
+            "wp02-long-conversation-p95 messages={} input_events=100 scroll_events=100 input_p95_ms={:.2} scroll_p95_ms={:.2} input_max_ms={:.2} scroll_max_ms={:.2}",
+            rt.state.messages.len(),
+            input_p95,
+            scroll_p95,
+            input_max,
+            scroll_max,
+        );
+        assert!(input_p95 < 250.0, "input p95 {input_p95:.2} ms exceeds 250 ms budget");
+        assert!(scroll_p95 < 250.0, "scroll p95 {scroll_p95:.2} ms exceeds 250 ms budget");
+    }
+
+    #[test]
     fn tab_focus_order_reaches_copy_stream_and_composer() {
         let mut rt = runtime();
         let pressed = |rt: &mut Runtime<State>, key: Key| {
