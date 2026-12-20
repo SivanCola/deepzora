@@ -93,6 +93,11 @@
 - 扩展 `TestDesktopBrowserModuleGatesHostExecutorsAndPreview` 并更新 loopback 预览测试安装 Browser 模块；`go test ./desktop -run 'Preview|Presented' -count=1 -timeout=180s` 通过（43.345s）。记录见 [evidence/desktop-browser-preview-create-gates.md](evidence/desktop-browser-preview-create-gates.md)。
 - `BrowserTeamAgentForTab` 首行接入 `requireBrowserModule` 与 `requireTeamModule`，未安装/被收窄时返回空而不暴露 Team 作用域；新增 `TestBrowserTeamAgentForTabRequiresBrowserAndTeamModules` 并更新团队真实运行时夹具安装 Browser 模块。记录见 [evidence/browser-team-agent-module-gate.md](evidence/browser-team-agent-module-gate.md)。
 
+## 模块解析检查官方插件授权等级（2026-12-21）
+
+- `modules.ResolveAt` 对带非空 `authorizedTier` 的官方模块记录解析插件清单并要求 `AuthorizationSatisfied()`（清单不可解析时至少覆盖 `basic`）；无效授权使模块 `Enabled=false`，不触发后台服务。
+- 新增 `TestResolveDisablesModuleWithInvalidRecordedAuthorization`；`internal/modules` 与 `internal/boot` 模块解析测试通过。记录见 [evidence/module-authorization-filter.md](evidence/module-authorization-filter.md)。
+
 ## 未完成 / 限制
 
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。

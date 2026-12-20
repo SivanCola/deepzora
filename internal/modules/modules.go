@@ -171,6 +171,15 @@ func ResolveAt(home, stateDir string, cfg *config.Config) Selection {
 		if p, ok := installed[id]; ok {
 			state.Installed = true
 			state.Enabled = p.Enabled
+			if state.Enabled && p.HasRecordedAuthorization() {
+				satisfied := p.AuthorizationCovers(pluginpkg.PermissionBasic)
+				if pkg, _, err := pluginpkg.ParseDir(pluginpkg.ResolveRoot(home, p.Root)); err == nil {
+					satisfied = (pluginpkg.InstalledPackage{Package: pkg, Installed: p}).AuthorizationSatisfied()
+				}
+				if !satisfied {
+					state.Enabled = false
+				}
+			}
 			state.Source = p.Source
 		} else if id != Coding && pluginStateOK && tombstonesOK && !removed[OfficialArtifactID(id)] && legacyUsed(home, stateDir, cfg, id) {
 			// Existing installations keep modules they already used after the

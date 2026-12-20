@@ -71,6 +71,34 @@ func TestResolveConfigCanOnlyNarrow(t *testing.T) {
 	}
 }
 
+func TestResolveDisablesModuleWithInvalidRecordedAuthorization(t *testing.T) {
+	home := t.TempDir()
+	state := t.TempDir()
+	installOfficialModule(t, home, "team", true)
+	setAuth := func(tier string) {
+		st, err := pluginpkg.LoadState(home)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := range st.Plugins {
+			if st.Plugins[i].Name == "team" {
+				st.Plugins[i].AuthorizedTier = tier
+			}
+		}
+		if err := pluginpkg.SaveState(home, st); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setAuth("bogus")
+	if sel := ResolveAt(home, state, nil); sel.TeamEnabled() {
+		t.Fatalf("invalid recorded authorization enabled Team: %+v", sel.State(Team))
+	}
+	setAuth("basic")
+	if sel := ResolveAt(home, state, nil); !sel.TeamEnabled() {
+		t.Fatalf("basic recorded authorization disabled Team: %+v", sel.State(Team))
+	}
+}
+
 func TestResolveBotsRequiresSharedTeamIdentity(t *testing.T) {
 	home := t.TempDir()
 	state := t.TempDir()
