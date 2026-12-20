@@ -82,7 +82,11 @@ func (a *App) SaveClipboardImageForComposerTarget(target ComposerTarget) (string
 	if err != nil {
 		return "", err
 	}
-	return control.SaveClipboardImageInRootWithEnv(root, workspaceSecretsProcessEnv(root))
+	processEnv, err := workspaceSecretsProcessEnv(root)
+	if err != nil {
+		return "", err
+	}
+	return control.SaveClipboardImageInRootWithEnv(root, processEnv)
 }
 
 func decodeBase64(value string) ([]byte, error) {

@@ -178,14 +178,18 @@ func (a *App) TerminalOutputForTab(tabID, sessionID string) (string, error) {
 // file or directory. Files resolve to their parent directory after an os.Stat;
 // symlinked directories are checked against the canonical workspace root.
 // workspaceSecretsProcessEnv returns the instance subprocess environment for a
-// workspace config, or nil when the config cannot be loaded (callers fall back
-// to the legacy process environment).
-func workspaceSecretsProcessEnv(root string) func() []string {
+// workspace config. A config load failure or missing policy fails closed so the
+// terminal never falls back to the process-global secrets environment.
+func workspaceSecretsProcessEnv(root string) (func() []string, error) {
 	cfg, err := config.LoadForRootReadOnly(root)
-	if err != nil || cfg == nil {
-		return nil
+	if err != nil {
+		return nil, fmt.Errorf("load terminal secret policy: %w", err)
 	}
-	return desktopSecretPolicy(cfg).ProcessEnv
+	policy := desktopSecretPolicy(cfg)
+	if policy == nil {
+		return nil, errors.New("load terminal secret policy: config unavailable")
+	}
+	return policy.ProcessEnv, nil
 }
 
 func (a *App) CreateTerminalForTab(tabID, rel, shellID string) (TerminalSessionView, error) {
@@ -219,9 +223,9 @@ func (a *App) CreateTerminalForTab(tabID, rel, shellID string) (TerminalSessionV
 	if a.terminals == nil {
 		return TerminalSessionView{}, errTerminalManagerOff
 	}
-	processEnv := workspaceSecretsProcessEnv(target.workspaceRoot)
-	if processEnv == nil {
-		processEnv = func() []string { return secrets.ProcessEnv() }
+	processEnv, err := workspaceSecretsProcessEnv(target.workspaceRoot)
+	if err != nil {
+		return TerminalSessionView{}, err
 	}
 	return a.terminals.createWithEnv(target.tabID, target.workspaceKey, dir, command, processEnv)
 }
