@@ -66,3 +66,8 @@
 ## 限定
 
 - 这是分类/展示所需的权限等级模型，不是逐用户/逐插件授权同意账本；桌面/React 插件中心尚未渲染该字段；Windows/Linux 未运行验证。
+
+## 旧版未记录授权兼容修复
+
+- `pluginpkg.SetEnabled` 使用 `InstalledPackage.AuthorizationSatisfied()`：legacy 空 `authorizedTier` 兼容启用，已记录但不覆盖当前等级继续失败关闭；桌面 `Plugins()` 仅对已记录且不覆盖的等级告警。
+- 测试：`TestSetEnabledRequiresAuthorizationCoverage` 追加 legacy 启用段，`TestDesktopPluginViewsSurfaceAuthorizationMismatch` 追加 legacy 无警告断言；定向测试通过。

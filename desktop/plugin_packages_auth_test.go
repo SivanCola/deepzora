@@ -57,4 +57,13 @@ func TestDesktopPluginViewsSurfaceAuthorizationMismatch(t *testing.T) {
 	if len(views) != 1 || strings.Contains(strings.Join(views[0].Warnings, "\n"), "does not cover current permission tier") {
 		t.Fatalf("approved Plugins() warnings = %+v", views)
 	}
+
+	entry.AuthorizedTier = ""
+	if err := pluginpkg.Upsert(home, entry); err != nil {
+		t.Fatal(err)
+	}
+	views = NewApp().Plugins()
+	if len(views) != 1 || strings.Contains(strings.Join(views[0].Warnings, "\n"), "does not cover current permission tier") {
+		t.Fatalf("legacy unrecorded authorization must not warn: %+v", views)
+	}
 }

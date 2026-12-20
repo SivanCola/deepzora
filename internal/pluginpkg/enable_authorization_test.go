@@ -51,4 +51,22 @@ func TestSetEnabledRequiresAuthorizationCoverage(t *testing.T) {
 	if err := SetEnabled(home, "guarded", false); err != nil {
 		t.Fatalf("disable must stay allowed when authorization is insufficient: %v", err)
 	}
+
+	// Legacy records written before authorization tiers existed have no
+	// recorded tier; they stay loadable and enableable for compatibility.
+	st, err = LoadState(home)
+	if err != nil || len(st.Plugins) != 1 {
+		t.Fatalf("state before legacy enable = %+v, %v", st.Plugins, err)
+	}
+	st.Plugins[0].AuthorizedTier = ""
+	if err := SaveState(home, st); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetEnabled(home, "guarded", true); err != nil {
+		t.Fatalf("SetEnabled for unrecorded legacy authorization: %v", err)
+	}
+	st, err = LoadState(home)
+	if err != nil || !st.Plugins[0].Enabled {
+		t.Fatalf("state after legacy enable = %+v, %v", st.Plugins, err)
+	}
 }
