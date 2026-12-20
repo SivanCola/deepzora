@@ -85,6 +85,7 @@
 - 新增 `scripts/verify-wp11-workbench-window.py`：现场构建 Go host 与 Rust 示例，准备带 `plugincenter:official/browser` 模块的临时 home，运行 `workbench_window --self-test --snapshot-out <html>`；8/8 断言通过：进程退出 0、hello 协议 11/摘要匹配、原生窗口 `visible=true` 无 window_error、初始/更新模块数 5 且 browser 来源为 `plugincenter:official/browser`、`updateRan=true`、静态快照 4,394 字节/51 元素/960×760 含 `Modules`/`coding · installed · enabled · builtin`/`browser · installed · enabled · plugincenter:official/browser`、`desktop/shutdown` completed/Go host 退出 0/无 ERROR 或 panic、反向调用全部成功。
 - 证据：`evidence/workbench-window/`（`result.json`、`window-summary.json`、`native-window-snapshot.html`、`rust-example-stdout.txt`、`rust-example-stderr.txt`、`verify.log`）；`cargo test --workspace --offline` 全部通过。
 - **限定说明**：该窗口自测验证真实原生窗口打开/可见、真实 Go host 状态注入、后台线程状态更新调用与干净关闭；在当前无聚焦会话环境中 `handle.update` 后布局重建计数未增长（快照仍为首帧布局），因此未宣称已通过真实 OS 指针/键盘输入操作该窗口；平台 `host/*` 真实窗口/对话框/托盘副作用、完整交互路径与内嵌浏览器仍待。
+- 覆盖窗口诊断（2026-12-20）：CoreGraphics 窗口列表显示当前桌面被 `loginwindow`（layer 2004，全屏 1728×1117）锁定覆盖，测试窗口虽 `onscreen=true`、`visible=true` 仍被 AppKit 判定为 covered；Rune 对 covered 窗口按设计延后普通更新后的视图重建（`covered_wake` 只做非绘制提交，且需要辅助功能适配器/聚焦请求等条件），因此 `viewCallsAfterUpdate` 仍为 2 是锁屏无绘制环境的结果，不是工作台状态更新丢失。后续帧重建与 20+ 帧循环由 headless 运行时用例 `workbench-live` 覆盖；真实 OS 输入与锁屏外原生窗口重绘仍待解锁的桌面会话验证。
 
 ## 未完成（WP-11 验收前必须补齐）
 
