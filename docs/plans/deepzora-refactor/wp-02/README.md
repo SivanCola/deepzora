@@ -68,7 +68,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 2. **跨块选区复制与系统剪贴板**：按钮复制与内存剪贴板已验证；Markdown 表格跨块拖选复制、浏览器/系统剪贴板权限与 HTML 复本未验证。
 3. **读屏器实测**：无障碍树文本、程序化聚焦 + Enter 激活、真实 `Tab` 焦点顺序（copy-last → stream-next → composer）已验证；尚未用 VoiceOver/NVDA 实测读屏播报与激活。
 4. **长会话性能**：已验证 82 条消息滚轮上滚移动内容；新增 122 条消息长会话下固定回放 100 次输入事件 + 100 次滚动事件（每次后调用 `frame(1/60)`）的 headless Runtime release P95：输入 0.97 ms（最大 1.65 ms）、滚动 0.09 ms（最大 0.19 ms），测试设 250 ms headless 预算（证据 [evidence/long-conversation-perf.txt](evidence/long-conversation-perf.txt)）；尚未测真实显示/GPU 帧耗时、大量消息下的边缘跟随、虚拟化策略或真实 OS 输入延迟。
-5. **独立窗口 / 自定义面板**：内嵌网页面板的焦点、崩溃回收与用户接管尚未验证；探针未覆盖。
+5. **独立窗口 / 自定义面板**：Rune 原生窗口首帧已由 WP-10/WP-11 的 `workbench_window` 连接真实 Go 宿主与 `docs-organizer` 面板快照覆盖（`verify-wp10-rust-organizer-window.py` 13/13、`verify-wp11-workbench-window.py` 9/9），headless Runtime 覆盖面板交互与自定义组件；当前桌面被锁屏，真实 OS 窗口焦点/指针/键盘/拖拽、内嵌网页面板与崩溃接管仍未验证（探针未覆盖内嵌网页）。
 6. **跨平台**：仅在 macOS ARM64 上原生构建与截图；Windows、Linux 原生构建/运行未验证。Web 仅验证无头 Chromium；Safari、Firefox、Edge 与真实 GPU/WebGL2 路径未验证。
 7. **发布渠道与许可证归档**：已跑 `--size` 与 `--dual-gpu`（WebGPU 18.7 MB raw / 7.18 MB gzip / 6.74 MB brotli(q4)；WebGL 变体 +12 KB raw/+4.5 KB gzip，brotli 6.75 MB；无 GPU 时加载 WebGL 变体并回退 CPU），已归档 Rune/Deepzora 许可证与 96 个锁定 Rust 包许可证清单；真实 GPU/WebGL2 路径与正式发布渠道未验证。Rune 上游不接受 PR，仅 issue 驱动。
 8. **原生窗口截图**：`native-first-screen.png` 为 Rune 官方 headless `--snap` 输出，不是实机窗口截屏；需在后续真实窗口中复核。
