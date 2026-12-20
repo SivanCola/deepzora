@@ -1,0 +1,122 @@
+{
+  "scenario": "WP-14-workbench-shared-web-organizer",
+  "commit": "ea96dde62",
+  "checks": {
+    "build-sidecar": {
+      "ok": true,
+      "detail": ""
+    },
+    "plugin-installed": {
+      "ok": true,
+      "detail": {
+        "planId": "hmac-v1:6a2a4d4a4fed82f6dabec371d01676c82871b10da0743bf090e2bac34fcd80a9",
+        "applyOk": true,
+        "installed": true
+      }
+    },
+    "service-started": {
+      "ok": true,
+      "detail": "http://127.0.0.1:65422/#token=<token>"
+    },
+    "authenticated_web_ui": {
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    "extension_actions_listed": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1002,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_d1b2220ad5385dc117ca612d7263934f"
+          ]
+        }
+      ]
+    },
+    "organize_panel_rendered": {
+      "ok": true,
+      "detail": true
+    },
+    "panel_bucket_cycled": {
+      "ok": true,
+      "detail": "notes.md Archive -> Guides"
+    },
+    "apply_wrote_summary_once": {
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
+        "mode": "0o600"
+      }
+    },
+    "repeat_apply_no_duplicate": {
+      "ok": true,
+      "detail": {
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
+      }
+    },
+    "cancel_no_write": {
+      "ok": true,
+      "detail": {
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
+      }
+    },
+    "invoke_action_command_shapes": {
+      "ok": true,
+      "detail": {
+        "names": [
+          "/docs-organizer:organize",
+          "/docs-organizer:apply",
+          "/docs-organizer:apply",
+          "/docs-organizer:cancel"
+        ],
+        "applyArgs": {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
+          "surfaceId": "organizer-panel"
+        },
+        "tabs": [
+          "tab_d1b2220ad5385dc117ca612d7263934f",
+          "tab_d1b2220ad5385dc117ca612d7263934f",
+          "tab_d1b2220ad5385dc117ca612d7263934f",
+          "tab_d1b2220ad5385dc117ca612d7263934f"
+        ]
+      }
+    },
+    "no_page_errors_or_failed_assets": {
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "url": "http://127.0.0.1:65422/"
+      }
+    },
+    "service_exited": {
+      "ok": true,
+      "detail": {
+        "returncode": 0
+      }
+    }
+  },
+  "passed": true,
+  "screenshots": [
+    "connected.png",
+    "extension-actions.png",
+    "organizer-panel.png",
+    "organizer-applied.png"
+  ],
+  "summaryFile": {
+    "path": "workspace/organize-summary.md",
+    "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
+    "bytes": 123
+  },
+  "consoleTail": [
+    "warning: No available adapters.",
+    "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
+    "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ]
+}

@@ -1,26 +1,26 @@
 {
   "scenario": "WP-14-workbench-web-build",
-  "commit": "worktree (MCP OAuth sign-in loopback and auth diagnosis)",
+  "commit": "7bf4ec5af (shared workbench ExtensionActions + organizer verification)",
   "platform": "macOS arm64 (aarch64-apple-darwin)",
   "buildCommand": "cd desktop-rust && RUNE_SOURCE=/tmp/rune-ref RUNE_WEB_PYTHON=python3.12 ../scripts/build-workbench-web.sh",
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19374631,
-      "sha256": "ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83",
-      "gzipBytes": 7384289
+      "bytes": 19379093,
+      "sha256": "178a1d1173a157fc09915b2d6b81f961c2c0adac51e5de84f251d1fbdb5c31cb",
+      "gzipBytes": 7385274
     },
     "app.js": {
-      "bytes": 140266,
-      "sha256": "faab3730b062e987e57f9f601d74ab32c5e94249deb48ccd6d43aedfefe73ea2"
+      "bytes": 140474,
+      "sha256": "c9855f5327cf4020f7425cdfb745383ea1b17cfa808189eb4434e8cf4264535b"
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "47c748c70493b649f78c679f11cb90cd6862eb4f286d619d371846c561ac601f"
+      "sha256": "5ac7bb675d5c7cc4b9ef1a507aa65b107f3ddef60b5133d4c6ee5967952e3512"
     },
     "assets.json": {
       "bytes": 5759,
-      "sha256": "d98fb56e57968e3361aed645142b73f1764ebc69068105019deef944f1cda41b",
+      "sha256": "8f35b6f786a0da76ccc7186daacaf22df725d05e5a4cc7662024db27de0c2fd5",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -44,7 +44,7 @@
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json",
-      "wasmSha256": "ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83"
+      "wasmSha256": "178a1d1173a157fc09915b2d6b81f961c2c0adac51e5de84f251d1fbdb5c31cb"
     },
     "chrome": {
       "version": "159.0.8154.108",
@@ -52,7 +52,7 @@
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json",
-      "wasmSha256": "ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83"
+      "wasmSha256": "178a1d1173a157fc09915b2d6b81f961c2c0adac51e5de84f251d1fbdb5c31cb"
     },
     "msedge": {
       "version": "159.0.4402.55",
@@ -60,14 +60,14 @@
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json",
-      "wasmSha256": "ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83"
+      "wasmSha256": "178a1d1173a157fc09915b2d6b81f961c2c0adac51e5de84f251d1fbdb5c31cb"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json",
-      "wasmSha256": "ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83"
+      "wasmSha256": "178a1d1173a157fc09915b2d6b81f961c2c0adac51e5de84f251d1fbdb5c31cb"
     }
   },
   "notes": [
@@ -102,11 +102,12 @@
     "All four browser engines (Chromium 148, Google Chrome 159, Microsoft Edge 159, Playwright WebKit 26.4) were re-run against shared WASM sha256 ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83; each recorded 57/57 checks.",
     "Shared Rune WASM MCP interaction card: renders bounded form elicitation fields (text, integer/number, boolean, oneOf enum, array anyOf multi-enum), fail-closed validation and unsupported-schema notice, URL-mode elicitation details, and accept/decline/cancel/ResolvePromptForTab {action, content} commands; scripts/verify-wp14-workbench-mcp-interaction.py passes 17/17 checks in headless Chromium.",
     "Real Go service end-to-end MCP MRTR elicitation: a configured stdio MCP server (wp14elicit, Python stdlib MRTR) exposes ask_metadata; the mock provider invokes use_capability mcp-tool:wp14elicit/ask_metadata, the service forwards the elicitation as mcp_interaction, the shared WASM form submits ResolvePromptForTab {action:accept, content:{title:Notes,bucket:archive,archived:true}}, the SDK retries tools/call with inputResponses and the UI renders the completed tool card plus MCP_DONE; all four browser engines pass 47/50 checks (screenshots mcp-interaction.png and mcp-interaction-reply.png).",
-    "Real-service MCP URL-mode decline and legacy-schema cancel checks: ask_url returns a URL elicitation input request (card shows wp14elicit \u00b7 URL, example.com host and full URL) and Decline sends ResolvePromptForTab {action:decline, content:null} completing url-elicitation:decline; ask_legacy returns a legacy enum schema the shared card marks unsupported, blocks Submit without sending ResolvePromptForTab, then Cancel sends {action:cancel, content:null} completing legacy-elicitation:cancel; all four browser engines pass 49/50 checks (screenshots mcp-url.png, mcp-url-reply.png, mcp-legacy.png, mcp-legacy-cancel.png).",
+    "Real-service MCP URL-mode decline and legacy-schema cancel checks: ask_url returns a URL elicitation input request (card shows wp14elicit · URL, example.com host and full URL) and Decline sends ResolvePromptForTab {action:decline, content:null} completing url-elicitation:decline; ask_legacy returns a legacy enum schema the shared card marks unsupported, blocks Submit without sending ResolvePromptForTab, then Cancel sends {action:cancel, content:null} completing legacy-elicitation:cancel; all four browser engines pass 49/50 checks (screenshots mcp-url.png, mcp-url-reply.png, mcp-legacy.png, mcp-legacy-cancel.png).",
     "Shared WASM Plugins page MCP servers section: calls the real MCPServers command alongside Plugins()/Modules(), renders each configured/installed server with transport, status, tool count and error, and toggles via SetMCPServerEnabled(name, enabled), reconnects via ReconnectMCPServer(name), removes via an inline-confirmed RemoveMCPServer(name), adds via the collapsed Add MCP server form sending InstallMCPServer({name, transport, command, args, url, env, headers}), and edits configured servers via Edit <name> prefilling Name/Transport/Command/Args/URL and sending UpdateMCPServer(name, {name, transport, command, args, url, ...}) with refresh; real service verification lists wp14elicit stdio tools 3, disables/re-enables it, reconnects it, removes it after the confirm button (config.toml no longer declares wp14elicit, row disappears), opens the add form to create wp14added (config.toml persists wp14added, row shows wp14added · stdio), then opens Edit wp14added, replaces args with '<script> --edited' via Meta+A, saves and asserts UpdateMCPServer args, config.toml contains --edited, status MCP server wp14added updated and 7 MCPServers list requests; then clicks Show tools wp14added, verifies the parsed toolList renders ask_metadata description and the button toggles to Hide tools, hides it again and verifies the description disappears; then clicks Clear auth wp14auth on a URL-token HTTP server, observes ClearMCPServerAuthentication('wp14auth'), fixture token removal from config.toml, status MCP server wp14auth authentication cleared, row keeps wp14auth · http and Auth: configured disappears, in all four engines (55/55 checks, screenshots mcp-servers-added/editing/edited/tools/auth-cleared.png).",
     "Shared WASM MCP add/edit forms now include Env and Headers JSON object inputs (blank keeps existing values on edit; values must be JSON objects with string values) and show parsed envKeys/headerKeys in server rows; the real-service flow adds wp14added with Env {WP14_KEY:one}, asserts InstallMCPServer env and Env: WP14_KEY in the row, then edits with Env {WP14_KEY:two, WP14_SECOND:x}, asserts UpdateMCPServer env and Env: WP14_KEY,WP14_SECOND persisted in config.toml, all four engines pass 55/55. New WASM sha256 349407eeb99ac3754d0ce317562e770536fc65eac08447c0ee51734b3ebb82b2.",
     "Shared WASM MCP marketplace: Plugins heading has Open MCP marketplace, the panel searches MCPMarketplace(query), renders cached warning and installable/unavailable entries; clicking Install first calls MCPMarketplaceResolve(registryName) and only then sends InstallMCPServer with the resolved suggestedName/transport/command/args/url (never installing a cached entry directly). The real service run uses DEEPZORA_MCP_REGISTRY_URL pointing at a local fixture registry and HTTP MCP server for live search/resolve/install of io.example/wp14market as wp14market (config.toml persistence, UI wp14market · http) and a prepopulated cache entry for io.example/cached where search shows a cached warning but Resolve fails and the UI reports MCP marketplace io.example/cached resolve failed with no config/row write; all four engines pass 57/57 with 9 MCPServers list requests. New WASM sha256 ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83.",
-    "Local Web MCP OAuth sign-in now uses the instance-scoped host browser opener from deepzora web (RunWeb injects openWebBrowser; missing opener fails closed), validates credential-free http(s) authorization URLs, keeps desktop nativeHost routing, and reconnects the captured tab/controller/workspace so a tab switch during authorization cannot reconnect another workspace; mcpdiag recognizes the MCP OAuth SDK's MCP OAuth authorization is required failure as AuthRequired so the shared workbench renders Sign in. The real-service fixture adds wp14oauth with protected-resource/authorization-server discovery, dynamic registration, PKCE S256, token and bearer MCP; a temporary PATH POSIX fake browser opens the authorization URL and hits the loopback callback; clicking Sign in sends AuthenticateMCPServer('wp14oauth'), displays MCP server wp14oauth authenticated and wp14oauth · http · connected · tools 1 with Auth: required removed, keeps token out of config.toml, and all four engines pass 58/58 (screenshots mcp-servers-auth-cleared.png, mcp-servers-oauth-signed-in.png). Shared WASM unchanged (sha256 ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83); Go binary sha256 d2e0a1ca298c1e7e42483d1a90338052f61e8618b0168c68f1363d1e3c120ff0."
+    "Local Web MCP OAuth sign-in now uses the instance-scoped host browser opener from deepzora web (RunWeb injects openWebBrowser; missing opener fails closed), validates credential-free http(s) authorization URLs, keeps desktop nativeHost routing, and reconnects the captured tab/controller/workspace so a tab switch during authorization cannot reconnect another workspace; mcpdiag recognizes the MCP OAuth SDK's MCP OAuth authorization is required failure as AuthRequired so the shared workbench renders Sign in. The real-service fixture adds wp14oauth with protected-resource/authorization-server discovery, dynamic registration, PKCE S256, token and bearer MCP; a temporary PATH POSIX fake browser opens the authorization URL and hits the loopback callback; clicking Sign in sends AuthenticateMCPServer('wp14oauth'), displays MCP server wp14oauth authenticated and wp14oauth · http · connected · tools 1 with Auth: required removed, keeps token out of config.toml, and all four engines pass 58/58 (screenshots mcp-servers-auth-cleared.png, mcp-servers-oauth-signed-in.png). Shared WASM unchanged (sha256 ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83); Go binary sha256 d2e0a1ca298c1e7e42483d1a90338052f61e8618b0168c68f1363d1e3c120ff0.",
+    "The shared Web workbench Plugins page now requests ExtensionActions(tabId) alongside Plugins/Modules/MCPServers, renders Extension actions rows with Run /<plugin>:<action> buttons, and invokes InvokeExtensionAction through the authenticated socket; local unit test extension_actions_render_and_invoke_locally covers the intent. WASM app_bg.wasm is 19,379,093 bytes sha256 178a1d1173a157fc09915b2d6b81f961c2c0adac51e5de84f251d1fbdb5c31cb; all four browser engine service runs (58/58 each), static smoke 14/14, panel 20/20 and MCP interaction 17/17 were refreshed."
   ],
   "panelActionCommand": "python3 scripts/verify-wp14-workbench-panel.py --evidence docs/plans/deepzora-refactor/wp-14/evidence/panel-action",
   "panelActionPassed": true,

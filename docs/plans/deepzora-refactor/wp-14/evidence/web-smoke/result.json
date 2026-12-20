@@ -25,8 +25,8 @@
     "consoleWarnings": [
       "warning: No available adapters.",
       "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-      "warning: [.WebGL-0x11c004ec800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "warning: [.WebGL-0x11c004ec800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "warning: [.WebGL-0x134004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x134004ebc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     ],
     "bodyText": "Deepzora Workbench\n\nWeb connection error\n\nToggle tray\nChat\nDiff\nTerminal\nSettings\nPlugins\nUpdates\nInbox (2)\n\nWeb connection error: Open the access URL printed in the terminal.\n\nReload\n\nRecovered unsent draft for session s-a\n\nRecover\nDiscard\nNew session\n\nNo session selected\n\nSend",
     "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
@@ -41,23 +41,23 @@
       "app.js": {
         "status": 200,
         "contentType": "text/javascript",
-        "bytes": 140266,
-        "contentLength": "140266",
-        "expectedBytes": 140266
+        "bytes": 140474,
+        "contentLength": "140474",
+        "expectedBytes": 140474
       },
       "app_bg.wasm": {
         "status": 200,
         "contentType": "application/wasm",
-        "bytes": 19374631,
-        "contentLength": "19374631",
-        "expectedBytes": 19374631
+        "bytes": 19379093,
+        "contentLength": "19379093",
+        "expectedBytes": 19379093
       }
     },
     "wasmResources": [
       {
-        "name": "http://127.0.0.1:57728/app_bg.wasm?v=ad3ea42755aa2a79",
-        "transferSize": 19374931,
-        "decodedBodySize": 19374631
+        "name": "http://127.0.0.1:65052/app_bg.wasm?v=178a1d1173a157fc",
+        "transferSize": 19379393,
+        "decodedBodySize": 19379093
       }
     ],
     "offlineResources": {
