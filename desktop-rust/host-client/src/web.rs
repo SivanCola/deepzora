@@ -591,6 +591,10 @@ pub struct McpServerSummary {
     pub enabled: bool,
     pub tools: u64,
     pub error: String,
+    pub configured: bool,
+    pub command: String,
+    pub args: Vec<String>,
+    pub url: String,
 }
 
 /// Parse the MCPServers command response into renderer-safe server rows.
@@ -626,6 +630,23 @@ pub fn parse_mcp_servers(value: &Value) -> Result<Vec<McpServerSummary>, String>
                 .unwrap_or(false),
             tools: item.get("tools").and_then(Value::as_u64).unwrap_or(0),
             error: text("error"),
+            configured: item
+                .get("configured")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            command: text("command"),
+            args: item
+                .get("args")
+                .and_then(Value::as_array)
+                .map(|items| {
+                    items
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_string)
+                        .collect()
+                })
+                .unwrap_or_default(),
+            url: text("url"),
         });
     }
     Ok(out)
@@ -1175,9 +1196,9 @@ mod tests {
         assert!(parse_modules(&json!({})).is_err());
 
         let servers = parse_mcp_servers(&json!([
-            {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3},
+            {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": ""},
             {"transport": "http", "enabled": false},
-            {"name": "remote", "transport": "http", "status": "failed", "enabled": false, "tools": 0, "error": "offline"}
+            {"name": "remote", "transport": "http", "status": "failed", "enabled": false, "tools": 0, "error": "offline", "url": "https://example.test/mcp"}
         ]))
         .unwrap();
         assert_eq!(servers.len(), 2);
@@ -1186,8 +1207,13 @@ mod tests {
         assert_eq!(servers[0].status, "connected");
         assert!(servers[0].enabled);
         assert_eq!(servers[0].tools, 3);
+        assert!(servers[0].configured);
+        assert_eq!(servers[0].command, "/usr/bin/python3");
+        assert_eq!(servers[0].args, vec!["-u", "server.py"]);
         assert_eq!(servers[1].name, "remote");
         assert_eq!(servers[1].error, "offline");
+        assert!(!servers[1].configured);
+        assert_eq!(servers[1].url, "https://example.test/mcp");
         assert!(parse_mcp_servers(&json!([])).unwrap().is_empty());
         assert!(parse_mcp_servers(&json!({})).is_err());
 

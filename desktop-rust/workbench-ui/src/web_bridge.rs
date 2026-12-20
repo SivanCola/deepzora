@@ -301,6 +301,32 @@ export function webInstallMcpServer(name, transport, command, argsJson, url) {
   } catch { return 0; }
 }
 
+export function webUpdateMcpServer(name, transport, command, argsJson, url) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  let args = [];
+  try {
+    const parsed = JSON.parse(String(argsJson));
+    if (Array.isArray(parsed)) args = parsed.map(String);
+  } catch {}
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "UpdateMCPServer",
+      args: [String(name), {
+        name: String(name),
+        transport: String(transport),
+        command: String(command),
+        args,
+        url: String(url),
+        env: null,
+        headers: null,
+      }],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webSetPluginEnabled(name, enabled) {
   if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
   const id = nextTurnRequestId++;
@@ -615,6 +641,8 @@ extern "C" {
     fn js_remove_mcp_server(name: &str) -> u32;
     #[wasm_bindgen(js_name = webInstallMcpServer)]
     fn js_install_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u32;
+    #[wasm_bindgen(js_name = webUpdateMcpServer)]
+    fn js_update_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u32;
     #[wasm_bindgen(js_name = webSetPluginEnabled)]
     fn js_set_plugin_enabled(name: &str, enabled: bool) -> u32;
     #[wasm_bindgen(js_name = webRemovePlugin)]
@@ -1696,6 +1724,10 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                                 enabled: server.enabled,
                                 tools: server.tools,
                                 error: server.error,
+                                configured: server.configured,
+                                command: server.command,
+                                args: server.args,
+                                url: server.url,
                             })
                             .collect();
                     }
@@ -1722,6 +1754,33 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                         "MCP server {name} {}",
                         if enabled { "enabled" } else { "disabled" }
                     );
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server update failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("MCP server update failed: {}", error.message);
+                }
+            }
+            let refresh_id = crate::web_bridge::mcp_servers();
+            if refresh_id != 0 {
+                state.mcp_servers_request_id = refresh_id;
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.mcp_update_request_id => {
+            state.mcp_update_request_id = 0;
+            let name = std::mem::take(&mut state.mcp_update_name);
+            match result {
+                Ok(_) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server {name} updated");
+                    state.mcp_edit_name.clear();
+                    state.mcp_add_open = false;
+                    state.mcp_add_name.clear();
+                    state.mcp_add_transport.clear();
+                    state.mcp_add_command.clear();
+                    state.mcp_add_args.clear();
+                    state.mcp_add_url.clear();
                 }
                 Err(error) => {
                     state.plugins.pending_action = None;
@@ -2272,6 +2331,9 @@ pub fn start(handle: AppHandle<UiState>) {
         state.mcp_remove_confirm.clear();
         state.mcp_add_request_id = 0;
         state.mcp_add_pending_name.clear();
+        state.mcp_update_request_id = 0;
+        state.mcp_update_name.clear();
+        state.mcp_edit_name.clear();
         state.mcp_add_open = false;
         state.mcp_add_name.clear();
         state.mcp_add_transport.clear();
@@ -2479,6 +2541,10 @@ pub fn remove_mcp_server(name: &str) -> u64 {
 
 pub fn install_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u64 {
     js_install_mcp_server(name, transport, command, args_json, url) as u64
+}
+
+pub fn update_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u64 {
+    js_update_mcp_server(name, transport, command, args_json, url) as u64
 }
 
 pub fn set_plugin_enabled(name: &str, enabled: bool) -> u64 {

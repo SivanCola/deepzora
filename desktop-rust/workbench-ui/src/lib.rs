@@ -200,6 +200,10 @@ pub struct McpServerItem {
     pub enabled: bool,
     pub tools: u64,
     pub error: String,
+    pub configured: bool,
+    pub command: String,
+    pub args: Vec<String>,
+    pub url: String,
 }
 
 pub struct PluginState {
@@ -374,6 +378,9 @@ pub struct UiState {
     pub mcp_remove_confirm: String,
     pub mcp_add_request_id: u64,
     pub mcp_add_pending_name: String,
+    pub mcp_update_request_id: u64,
+    pub mcp_update_name: String,
+    pub mcp_edit_name: String,
     pub mcp_add_open: bool,
     pub mcp_add_name: TextEdit,
     pub mcp_add_transport: TextEdit,
@@ -463,6 +470,9 @@ impl Default for UiState {
             mcp_remove_confirm: String::new(),
             mcp_add_request_id: 0,
             mcp_add_pending_name: String::new(),
+            mcp_update_request_id: 0,
+            mcp_update_name: String::new(),
+            mcp_edit_name: String::new(),
             mcp_add_open: false,
             mcp_add_name: TextEdit::new(""),
             mcp_add_transport: TextEdit::new(""),
@@ -1260,23 +1270,65 @@ fn remove_mcp_server(state: &mut UiState, name: &str) {
     state.status = format!("MCP server {name} remove requested");
 }
 
-fn toggle_mcp_add_form(state: &mut UiState) {
-    state.mcp_add_open = !state.mcp_add_open;
-    state.status = if state.mcp_add_open {
-        "Add MCP server form opened".into()
-    } else {
-        "Add MCP server form closed".into()
-    };
-}
-
-fn cancel_mcp_add_form(state: &mut UiState) {
-    state.mcp_add_open = false;
+fn clear_mcp_form(state: &mut UiState) {
+    state.mcp_edit_name.clear();
     state.mcp_add_name.clear();
     state.mcp_add_transport.clear();
     state.mcp_add_command.clear();
     state.mcp_add_args.clear();
     state.mcp_add_url.clear();
+}
+
+fn toggle_mcp_add_form(state: &mut UiState) {
+    if state.mcp_add_open {
+        state.mcp_add_open = false;
+        clear_mcp_form(state);
+        state.status = "Add MCP server form closed".into();
+    } else {
+        state.mcp_add_open = true;
+        state.mcp_edit_name.clear();
+        state.status = "Add MCP server form opened".into();
+    }
+}
+
+fn cancel_mcp_add_form(state: &mut UiState) {
+    state.mcp_add_open = false;
+    clear_mcp_form(state);
     state.status = "Add MCP server cancelled".into();
+}
+
+fn edit_mcp_server(state: &mut UiState, name: &str) {
+    let Some((name, transport, command, args, url)) = state
+        .plugins
+        .servers
+        .iter()
+        .find(|server| server.name == name)
+        .map(|server| {
+            (
+                server.name.clone(),
+                server.transport.clone(),
+                server.command.clone(),
+                server.args.clone(),
+                server.url.clone(),
+            )
+        })
+    else {
+        return;
+    };
+    state.mcp_remove_confirm.clear();
+    state.mcp_edit_name = name.clone();
+    state.mcp_add_open = true;
+    state.mcp_add_name = TextEdit::new(name.clone());
+    state.mcp_add_transport = TextEdit::new(transport);
+    state.mcp_add_command = TextEdit::new(command);
+    let args_text = if args.is_empty() {
+        String::new()
+    } else {
+        serde_json::to_string(&args).unwrap_or_default()
+    };
+    state.mcp_add_args = TextEdit::new(args_text);
+    state.mcp_add_url = TextEdit::new(url);
+    state.status = format!("Editing MCP server {name}");
 }
 
 fn parse_mcp_add_args(raw: &str) -> Vec<String> {
@@ -1296,9 +1348,14 @@ fn parse_mcp_add_args(raw: &str) -> Vec<String> {
 }
 
 fn add_mcp_server(state: &mut UiState) {
+    let editing = state.mcp_edit_name.trim().to_string();
     let name = state.mcp_add_name.text.trim().to_string();
     if name.is_empty() {
         state.status = "MCP server name is required".into();
+        return;
+    }
+    if !editing.is_empty() && name != editing {
+        state.status = "Renaming MCP servers is not supported; remove and add a new server".into();
         return;
     }
     let transport_raw = state.mcp_add_transport.text.trim().to_lowercase();
@@ -1321,7 +1378,9 @@ fn add_mcp_server(state: &mut UiState) {
         state.status = "MCP server URL is required".into();
         return;
     }
-    if state.plugins.servers.iter().any(|server| server.name == name) {
+    if editing.is_empty()
+        && state.plugins.servers.iter().any(|server| server.name == name)
+    {
         state.status = format!("MCP server {name} is already configured");
         return;
     }
@@ -1330,19 +1389,53 @@ fn add_mcp_server(state: &mut UiState) {
     #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let args_json = serde_json::to_string(&args).unwrap_or_else(|_| "[]".into());
-        let request_id =
-            web_bridge::install_mcp_server(&name, &transport, &command, &args_json, &url);
+        let request_id = if editing.is_empty() {
+            web_bridge::install_mcp_server(&name, &transport, &command, &args_json, &url)
+        } else {
+            web_bridge::update_mcp_server(&editing, &transport, &command, &args_json, &url)
+        };
         if request_id == 0 {
-            state.status = "MCP server add not sent: Web service target unavailable".into();
+            state.status = if editing.is_empty() {
+                "MCP server add not sent: Web service target unavailable".into()
+            } else {
+                "MCP server update not sent: Web service target unavailable".into()
+            };
             return;
         }
-        state.mcp_add_request_id = request_id;
-        state.mcp_add_pending_name = name.clone();
-        state.plugins.pending_action = Some(format!("mcp-add:{name}"));
-        state.status = format!("Adding MCP server {name}");
+        if editing.is_empty() {
+            state.mcp_add_request_id = request_id;
+            state.mcp_add_pending_name = name.clone();
+            state.plugins.pending_action = Some(format!("mcp-add:{name}"));
+            state.status = format!("Adding MCP server {name}");
+        } else {
+            state.mcp_update_request_id = request_id;
+            state.mcp_update_name = editing.clone();
+            state.plugins.pending_action = Some(format!("mcp-update:{editing}"));
+            state.status = format!("Updating MCP server {editing}");
+        }
         return;
     }
-    let _ = (args, command, url);
+    if !editing.is_empty() {
+        if let Some(server) = state
+            .plugins
+            .servers
+            .iter_mut()
+            .find(|server| server.name == editing)
+        {
+            server.transport = transport;
+            server.status = "connected".into();
+            server.enabled = true;
+            server.error.clear();
+            server.command = command;
+            server.args = args;
+            server.url = url;
+        }
+        state.mcp_add_open = false;
+        clear_mcp_form(state);
+        state.plugins.pending_action = Some(format!("mcp-update:{editing}"));
+        state.status = format!("MCP server {editing} update requested");
+        return;
+    }
     state.plugins.servers.push(McpServerItem {
         name: name.clone(),
         transport,
@@ -1350,13 +1443,13 @@ fn add_mcp_server(state: &mut UiState) {
         enabled: true,
         tools: 0,
         error: String::new(),
+        configured: true,
+        command,
+        args,
+        url,
     });
     state.mcp_add_open = false;
-    state.mcp_add_name.clear();
-    state.mcp_add_transport.clear();
-    state.mcp_add_command.clear();
-    state.mcp_add_args.clear();
-    state.mcp_add_url.clear();
+    clear_mcp_form(state);
     state.plugins.pending_action = Some(format!("mcp-add:{name}"));
     state.status = format!("MCP server {name} add requested");
 }
@@ -3159,6 +3252,24 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                     reconnect_mcp_server(s, &reconnect_id);
                 }),
         );
+        if server.configured {
+            let edit_id = server.name.clone();
+            actions = actions.child(
+                el().key(format!("mcp-server-edit-{}", server.name))
+                    .role("button")
+                    .label(format!("Edit {}", server.name))
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text("Edit").font(type_::LABEL).color(t.text))
+                    .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                        edit_mcp_server(s, &edit_id);
+                    }),
+            );
+        }
         let remove_id = server.name.clone();
         let confirming = state.mcp_remove_confirm == server.name;
         let remove_label = if confirming { "Confirm remove" } else { "Remove" };
@@ -4037,6 +4148,10 @@ mod tests {
             enabled: true,
             tools: 3,
             error: String::new(),
+            configured: true,
+            command: "/usr/bin/python3".into(),
+            args: vec!["server.py".into()],
+            url: String::new(),
         }];
         let mut rt = runtime(state);
         click(&mut rt, "nav-plugins");
@@ -4065,6 +4180,10 @@ mod tests {
             enabled: true,
             tools: 3,
             error: String::new(),
+            configured: true,
+            command: "/usr/bin/python3".into(),
+            args: vec!["server.py".into()],
+            url: String::new(),
         }];
         let mut rt = runtime(state);
         click(&mut rt, "nav-plugins");
@@ -4132,6 +4251,57 @@ mod tests {
         assert!(rt.state.plugins.servers.iter().any(|server| server.name == "bad"));
         assert_eq!(parse_mcp_add_args("[\"-u\", \"server.py\"]"), vec!["-u", "server.py"]);
         assert_eq!(parse_mcp_add_args("-u server.py"), vec!["-u", "server.py"]);
+    }
+
+    #[test]
+    fn mcp_edit_form_prefills_and_updates_locally() {
+        let mut state = seeded();
+        state.plugins.servers = vec![McpServerItem {
+            name: "wp14added".into(),
+            transport: "stdio".into(),
+            status: "connected".into(),
+            enabled: true,
+            tools: 3,
+            error: String::new(),
+            configured: true,
+            command: "/usr/bin/python3".into(),
+            args: vec!["-u".into(), "server.py".into()],
+            url: String::new(),
+        }];
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        click(&mut rt, "mcp-server-edit-wp14added");
+        assert_eq!(rt.state.mcp_edit_name, "wp14added");
+        assert!(rt.state.mcp_add_open);
+        assert_eq!(rt.state.mcp_add_name.text, "wp14added");
+        assert_eq!(rt.state.mcp_add_command.text, "/usr/bin/python3");
+        assert_eq!(rt.state.mcp_add_args.text, "[\"-u\",\"server.py\"]");
+        assert_eq!(rt.state.status, "Editing MCP server wp14added");
+        rt.state.mcp_add_name = TextEdit::new("renamed");
+        click(&mut rt, "mcp-add-submit");
+        assert_eq!(
+            rt.state.status,
+            "Renaming MCP servers is not supported; remove and add a new server"
+        );
+        rt.state.mcp_add_name = TextEdit::new("wp14added");
+        rt.state.mcp_add_args = TextEdit::new("-u server2.py");
+        click(&mut rt, "mcp-add-submit");
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("mcp-update:wp14added")
+        );
+        assert_eq!(rt.state.status, "MCP server wp14added update requested");
+        assert!(!rt.state.mcp_add_open);
+        assert!(rt.state.mcp_edit_name.is_empty());
+        assert_eq!(
+            rt.state.plugins.servers[0].args,
+            vec!["-u".to_string(), "server2.py".to_string()]
+        );
+        click(&mut rt, "mcp-server-edit-wp14added");
+        assert_eq!(rt.state.mcp_edit_name, "wp14added");
+        click(&mut rt, "mcp-add-cancel");
+        assert!(rt.state.mcp_edit_name.is_empty());
+        assert!(!rt.state.mcp_add_open);
     }
 
     #[test]
