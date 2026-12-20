@@ -60,6 +60,7 @@
 - 在旧版桌面服务保持运行（两轮会话完成后、shutdown 前）时直接执行 `deepzora-migrate -action run`：迁移器返回非零并输出 `legacy writer is still active: legacy lock held: …ownership.lock, …writer.lock, …team.lock`，未创建目标目录；随后 shutdown 旧服务并重新运行迁移正常到达 `completed`（证据 `running-legacy-guard.json`）。
 - 当前 Electron 壳在迁移后的新 home 上启动：自动恢复旧版桌面会话 tab（`sessionId=desktop-manual-…`），两轮旧历史 `LEGACY_DESKTOP_REPLY_1`/`_2` 在真实渲染器可见；继续提交 `MIGRATED_AFTER prompt` 得到回复 `LEGACY_DESKTOP_AFTER_REPLY`，总计 3 次模型请求、无 pageerror、壳关闭后 Go 子进程退出。18 项断言全部通过。
 - 证据：`evidence/legacy-desktop-v0016/`（`result.json`、`legacy-plan.json`、`manifest.json`、`migration-stdout.json`、`old-home-files.json`、`model-requests.json`、`migrated-history.png`、`migrated-new-turn.png` 等）。
+- 同一脚本支持 `--packaged-app`；2026-12-20 在重建本地未签名候选（提交 `8daedb67d`、567 commands、合同摘要 `sha256:fafeb862…`）上重跑，18/18 断言通过，证据 `evidence/legacy-desktop-v0016/packaged-app/`。
 - **限定说明**：旧 home 由真实 v0.0.16 桌面服务通过 host RPC 生成（未启动旧版 Electron 渲染窗口）；恢复端是当前 Electron 壳而非 Rust 候选；真实旧版 Electron GUI 点击路径、桌面启动无感升级编排、旧写者真实参与锁协议与三平台仍未验证。
 
 ## 真实 v0.0.16 Electron GUI 迁移与恢复（2026-12-20）
