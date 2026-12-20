@@ -60,5 +60,5 @@
 
 - Windows 真实外部程序复核 SDK 不启动第二个宿主（监听辅助进程）尚未执行。
 - 临时模块代理验证的是当前 HEAD 的 `v0.0.0` 快照，不代表已发布公开版本；发布后再用正式版本复跑。
-- SDK 已支持显式 `ConfigPath` 与自动 `DataDir/config.toml`，并以只读方式加载 `DataDir/.env` 作为凭据回退（不写进程环境）；进程环境只在未注入 `LookupEnv` 时使用。公开 MCP 扩展装配（`Options.MCPServers`）与本地工具装配（`Options.ExtraTools`）已提供；`Options.DisableFullTrustPlugins` 可由独立应用禁止加载配置/插件声明的 v2 runtime sidecar、命令 hooks 与本地 stdio MCP（远程 MCP 与显式 `MCPServers` 保留）；可选模块装载等其他公开配置项待后续补齐。
+- SDK 已支持显式 `ConfigPath` 与自动 `DataDir/config.toml`，并以只读方式加载 `DataDir/.env` 作为凭据回退（不写进程环境）；进程环境只在未注入 `LookupEnv` 时使用。公开 MCP 扩展装配（`Options.MCPServers`）与本地工具装配（`Options.ExtraTools`）已提供；`Options.DisableFullTrustPlugins` 可由独立应用禁止加载配置/插件声明的 v2 runtime sidecar、命令 hooks 与本地 stdio MCP（远程 MCP 与显式 `MCPServers` 保留），仓库外示例自检也验证启用该选项后本地 stdio MCP 不会启动（输出 `external SDK disabled full-trust plugin processes`）；可选模块装载等其他公开配置项待后续补齐。
 - 其他未跑：全仓 `go test ./...` 与三平台打包。

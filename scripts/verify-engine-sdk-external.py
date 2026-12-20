@@ -129,8 +129,11 @@ def main() -> int:
                 (evidence / "deps.txt").write_text(proc.stdout)
                 if hits:
                     all_ok = False
-            if name == "go-run-self-test" and "SELF-TEST PASS" not in proc.stdout:
-                all_ok = False
+            if name == "go-run-self-test":
+                if "SELF-TEST PASS" not in proc.stdout:
+                    all_ok = False
+                if "external SDK disabled full-trust plugin processes" not in proc.stdout:
+                    all_ok = False
             if proc.returncode != 0:
                 all_ok = False
             results[name] = record

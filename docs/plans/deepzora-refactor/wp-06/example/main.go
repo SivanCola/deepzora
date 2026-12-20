@@ -346,9 +346,58 @@ func runMCPSelfTest(ctx context.Context, eng *engine.Engine) error {
 				return err
 			}
 			fmt.Println("external MCP server executed through use_capability")
-			return nil
+			return runFullTrustSelfTest(ctx)
 		}
 	}
+}
+
+func runFullTrustSelfTest(ctx context.Context) error {
+	workspace, err := os.MkdirTemp("", "docs-assistant-ft-workspace-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(workspace)
+	dataDir, err := os.MkdirTemp("", "docs-assistant-ft-data-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dataDir)
+	marker := filepath.Join(workspace, "full-trust-local-mcp-started.marker")
+	config := fmt.Sprintf("[[plugins]]\nname = \"local-sdk\"\ntype = \"stdio\"\ncommand = \"/bin/sh\"\nargs = [\"-c\", %q]\n", "echo started > "+marker)
+	if err := os.WriteFile(filepath.Join(dataDir, "config.toml"), []byte(config), 0o600); err != nil {
+		return err
+	}
+	server := httptest.NewServer(http.HandlerFunc(docsMockProvider))
+	defer server.Close()
+	eng, err := engine.New(ctx, engine.Options{
+		Workspace:               workspace,
+		DataDir:                 dataDir,
+		Model:                   "example/mock-model",
+		SystemPrompt:            "You are a documentation assistant.",
+		PermissionMode:          "workspace-write",
+		BuiltinTools:            []string{"read_file"},
+		DisableFullTrustPlugins: true,
+		Providers: []engine.Provider{{
+			Name: "example", Kind: "openai", BaseURL: server.URL, Model: "mock-model", APIKey: "self-test-key",
+		}},
+	})
+	if err != nil {
+		return err
+	}
+	defer func() { _ = eng.Close(context.Background()) }()
+	session, err := eng.NewSession(ctx, engine.SessionOptions{ID: "fulltrust-self-test"})
+	if err != nil {
+		return err
+	}
+	if err := session.Close(ctx); err != nil {
+		return err
+	}
+	time.Sleep(250 * time.Millisecond)
+	if _, err := os.Stat(marker); err == nil {
+		return fmt.Errorf("local stdio MCP process ran despite DisableFullTrustPlugins: %s", marker)
+	}
+	fmt.Println("external SDK disabled full-trust plugin processes")
+	return nil
 }
 
 func docsMockProvider(w http.ResponseWriter, r *http.Request) {
