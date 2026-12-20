@@ -97,9 +97,17 @@
 - 结果：18/18 断言通过，证据 `evidence/legacy-electron-gui-v0016-official-modules/`（`result.json`、`legacy-plan.json`、`manifest.json`、`modules.json`、`migration-stdout.json`、`migration-stderr.txt` 为空、前后截图等）。
 - **限定说明**：模块使用标记为合成文件（叠加在真实旧 GUI 旧 home 上）；本场景由迁移 CLI 显式编排，不是桌面启动自动检测；未运行打包候选版本或三平台。
 
+## 升级启动编排入口（2026-12-20）
+
+- 新增 `internal/migration/upgrade.go`：`LegacyDataPresent` 判断旧根是否含非锁普通文件；`Upgrade(ctx, UpgradeOptions)` 提供幂等启动编排决策（`skipped`/`migrated`/`resumed`/`completed`/`rolled_back`），无 manifest 且无旧数据时跳过且不创建目标/工作目录，无 manifest 但目标已存在非空数据时返回 `ErrTargetNotEmpty` 拒绝覆盖无主目标；已有 manifest 时续跑，完成后按 usage 自动安装官方模块。
+- 成功编排写入 `WorkDir/upgrade-receipt.json`（0600，原子写入）：包含 outcome、stage、源/目标根、记录时间与已安装模块 ID/版本/启用状态；中断时不会写成功回执。
+- 新增 `internal/migration/upgrade_test.go`：覆盖空旧数据跳过、拒绝无主非空目标、`after-rename` 注入中断后 `resumed` 完成并安装 4 个官方模块、重复执行 `completed` 不重复安装且回执 0600。
+- `deepzora-migrate` 新增 `-action upgrade`，共用 `-official-repo/-official-public-keys/-official-engine-version/-official-result`，输出 `UpgradeResult` JSON；`scripts/verify-wp12-official-modules.py` 增加首次 `migrated`、重复 `completed` 与空源 `skipped` 三项检查，现 **11/11** 通过。
+- **限定说明**：该编排入口已在库与 CLI 层验证；桌面壳启动前自动调用/安装器接线仍待完成。
+
 ## 未完成 / 限制
 
-- 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后按 usage 自动安装官方模块的库/CLI 路径已落地；尚未接入桌面启动时无感升级编排、最终 Rust 桌面恢复与旧写者锁协议。
+- 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后自动安装官方模块及幂等 `Upgrade` 编排入口已在库/CLI 层落地；尚未接入桌面壳启动前自动检测/调用与安装器接线、最终 Rust 桌面恢复与旧写者锁协议。
 - 尚未验证真实系统断电、真实磁盘满/权限异常、旧版与新版本并发写入进程间的完整交接；已通过旧写者锁、工作目录迁移锁并发拒绝、故障注入与 staging/回退备份复制期间磁盘满模拟覆盖关键步骤（staging 失败不产生目标/manifest/staging、源不变；回退备份与兼容副本失败均不标记 rolled_back 且目标不变；两者重试均可完成）。
 - 浏览器旧分区真实 Chromium 数据、加密团队密钥跨平台解密、三平台升级/回退演练尚未完成。
 - WP-12 依赖 WP-11 完整桌面接管流程，该部分仍在进行中。

@@ -203,6 +203,68 @@ def main() -> int:
             {"exit": bad.returncode, "stderr": bad.stderr.strip()},
         )
 
+        upgrade_target = tmp_path / "upgrade-home"
+        upgrade_work = tmp_path / "upgrade-work"
+        upgrade_result = tmp_path / "upgrade-result.json"
+        upgrade_base = [
+            str(migrate), "-source", str(source), "-target", str(upgrade_target), "-work", str(upgrade_work),
+            "-action", "upgrade", "-official-repo", str(repo_dir),
+            "-official-public-keys", str(pub_path), "-official-engine-version", "0.1.0",
+            "-official-result", str(upgrade_result),
+        ]
+        first_upgrade = run(upgrade_base, repo, clean_env)
+        first_upgrade_doc = json.loads(first_upgrade.stdout) if first_upgrade.returncode == 0 else {}
+        cli_log.append(f"$ deepzora-migrate upgrade-first\n{first_upgrade.stdout}{first_upgrade.stderr}")
+        receipt_path = upgrade_work / "upgrade-receipt.json"
+        receipt = json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
+        first_upgrade_ids = sorted(entry["descriptor"]["id"] for entry in first_upgrade_doc.get("modules", []))
+        record(
+            "upgrade-orchestration-migrates",
+            first_upgrade.returncode == 0
+            and first_upgrade_doc.get("outcome") == "migrated"
+            and first_upgrade_doc.get("manifest", {}).get("stage") == "completed"
+            and first_upgrade_ids == expected_ids
+            and receipt.get("outcome") == "migrated"
+            and receipt.get("stage") == "completed"
+            and sorted(module["id"] for module in receipt.get("modules", [])) == expected_ids
+            and receipt_path.exists()
+            and stat.S_IMODE(receipt_path.stat().st_mode) == 0o600
+            and stat.S_IMODE(upgrade_result.stat().st_mode) == 0o600,
+            {"outcome": first_upgrade_doc.get("outcome"), "ids": first_upgrade_ids, "stderr": first_upgrade.stderr.strip()},
+        )
+        second_upgrade = run(upgrade_base, repo, clean_env)
+        second_upgrade_doc = json.loads(second_upgrade.stdout) if second_upgrade.returncode == 0 else {}
+        cli_log.append(f"$ deepzora-migrate upgrade-repeat\n{second_upgrade.stdout}{second_upgrade.stderr}")
+        repeat_receipt = json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
+        record(
+            "upgrade-orchestration-is-idempotent",
+            second_upgrade.returncode == 0
+            and second_upgrade_doc.get("outcome") == "completed"
+            and sorted(entry["descriptor"]["id"] for entry in second_upgrade_doc.get("modules", [])) == expected_ids
+            and repeat_receipt.get("outcome") == "completed"
+            and sorted(module["id"] for module in repeat_receipt.get("modules", [])) == expected_ids,
+            {"outcome": second_upgrade_doc.get("outcome")},
+        )
+
+        empty_source = tmp_path / "empty-home"
+        empty_source.mkdir()
+        empty_target = tmp_path / "empty-target"
+        empty_work = tmp_path / "empty-work"
+        skipped = run(
+            [str(migrate), "-source", str(empty_source), "-target", str(empty_target), "-work", str(empty_work), "-action", "upgrade"],
+            repo, clean_env,
+        )
+        skipped_doc = json.loads(skipped.stdout) if skipped.returncode == 0 else {}
+        cli_log.append(f"$ deepzora-migrate upgrade-empty\n{skipped.stdout}{skipped.stderr}")
+        record(
+            "upgrade-orchestration-skips-no-legacy-data",
+            skipped.returncode == 0
+            and skipped_doc.get("outcome") == "skipped"
+            and not empty_target.exists()
+            and not empty_work.exists(),
+            skipped_doc,
+        )
+
         (evidence / "migration-cli.txt").write_text("\n".join(cli_log))
         summary = {
             "commit": commit,
