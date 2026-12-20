@@ -171,7 +171,7 @@ type PluginPackageInfo struct {
 	Themes   int      `json:"themes,omitempty"`
 	Runtime  bool     `json:"runtime,omitempty"`
 	Warnings []string `json:"warnings,omitempty"`
-	Status   string   `json:"status"` // ok | missing_root | invalid_manifest | disabled
+	Status   string   `json:"status"` // ok | missing_root | invalid_manifest | disabled | unauthorized
 }
 
 // MCPReport covers merged MCP server configuration and optional live/runtime state.

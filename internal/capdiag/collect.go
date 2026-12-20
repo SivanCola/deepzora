@@ -1,6 +1,7 @@
 package capdiag
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -459,6 +460,18 @@ func collectPlugins(deepzoraHome string, disp func(string) string) (PluginPackag
 		info.Runtime = pkg.Manifest.Runtime != nil
 		if p.ManifestKind == "" {
 			info.ManifestKind = pkg.ManifestKind
+		}
+		if !(pluginpkg.InstalledPackage{Package: pkg, Installed: p}).AuthorizationSatisfied() {
+			info.Status = "unauthorized"
+			message := fmt.Sprintf("installed authorization %q does not cover current permission tier %q; reinstall to approve", p.AuthorizedTier, pkg.PermissionTier())
+			info.Warnings = append(info.Warnings, message)
+			issues = append(issues, Issue{
+				Severity: "warning", Code: "plugin.authorization_mismatch", Subsystem: "plugins",
+				Name: p.Name, Source: disp(root),
+				Message:     message,
+				Remediation: "Reinstall the plugin and approve its current permission tier",
+				SettingsTab: "plugins",
+			})
 		}
 		for _, w := range warnings {
 			info.Warnings = append(info.Warnings, w)

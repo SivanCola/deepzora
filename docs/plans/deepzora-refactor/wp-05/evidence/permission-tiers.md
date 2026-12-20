@@ -76,3 +76,8 @@
 
 - `desktop/theme_plugin.go` `discoverPluginThemes` 跳过 `AuthorizationSatisfied()` 为 false 的插件并追加警告；新增 `TestPluginThemeDiscoverySkipsUnauthorizedPlugin`。
 - 验证：`go test ./desktop -run 'TestPluginTheme|TestParsePluginThemeID' -count=1` 通过。
+
+## 能力诊断授权状态
+
+- `internal/capdiag/collect.go` `collectPlugins` 对授权不覆盖当前清单等级的插件包标记 `status=unauthorized` 并生成 `plugin.authorization_mismatch` 警告问题；类型注释与 `TestCollectPluginAuthorizationMismatch` 覆盖。
+- 验证：`go test ./internal/capdiag -run 'TestCollectPluginAuthorizationMismatch|TestCollectStaticNoNetworkSideEffects' -count=1` 通过。
