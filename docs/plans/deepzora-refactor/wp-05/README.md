@@ -245,6 +245,11 @@
 - 加载消费点全部接入门禁：`config.MergeInstalledPluginPackagesAt` 跳过未授权包并追加 `installed authorization ... does not cover current permission tier ...; reinstall to approve` 警告（技能/代理/MCP 均不合并）；`pluginPackageCommandRootsForHome` 跳过未授权包的命令目录；`extension/sidecar.LoadRuntimePackages` 跳过未授权包且不启动 runtime（警告 `runtime not started`）；`hook.appendPluginHooks` 与 `hook.appendPluginInspect` 跳过未授权包。
 - 测试：新增 `internal/config/plugin_packages_auth_test.go`、`internal/extension/sidecar/authorization_test.go`、`internal/hook/authorization_test.go` 与 `pluginpkg/permission_test.go` 授权检查断言；`go test ./internal/pluginpkg ./internal/config ./internal/extension/sidecar ./internal/hook ./internal/installsource ./internal/plugincenter -count=1` 全部通过；记录见 `evidence/permission-tiers.md`。
 
+## 桌面插件视图展示授权不匹配（2026-12-20）
+
+- `desktop/plugin_packages_app.go` 的 `Plugins()` 在解析插件清单后检查 `pkg.AuthorizationSatisfiedBy(p)`；已记录授权不覆盖当前最高等级时，把 `installed authorization "<recorded>" does not cover current permission tier "<tier>"; reinstall to approve` 追加到既有 `PluginView.Warnings`（不改桌面契约字段/摘要），`PluginDoctor()` 保留该警告。React `CapabilitiesPanel` 已按 `plugin.warnings` 展示警告数量与详情。
+- 测试：新增 `desktop/plugin_packages_auth_test.go`（`TestDesktopPluginViewsSurfaceAuthorizationMismatch`）覆盖 basic 授权加载 full_trust 包时 Plugins/PluginDoctor 均带警告、批准 full_trust 后警告消失；`go test ./desktop -run TestDesktopPluginViewsSurfaceAuthorizationMismatch -count=1` 通过（0.914s）。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测（应用级禁止完全信任进程选项已落地，见上）；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。

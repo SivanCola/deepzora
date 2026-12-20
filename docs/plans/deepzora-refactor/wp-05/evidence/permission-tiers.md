@@ -32,6 +32,12 @@
 - 测试：`internal/pluginpkg/permission_test.go`（legacy/basic/full_trust 判定）、`internal/config/plugin_packages_auth_test.go`（MCP 合并拒绝仅留警告，批准 full_trust 后合并）、`internal/extension/sidecar/authorization_test.go`（runtime 不启动/批准后启动）、`internal/hook/authorization_test.go`（basic 不加载 hook，升级记录 full_trust 后加载）。
 - 验证：`go test ./internal/pluginpkg ./internal/config ./internal/extension/sidecar ./internal/hook ./internal/installsource ./internal/plugincenter -count=1` 通过。
 
+## 桌面视图暴露授权不匹配
+
+- `desktop/plugin_packages_app.go` `Plugins()`：解析成功后若 `!pkg.AuthorizationSatisfiedBy(p)`，向 `PluginView.Warnings` 追加与 CLI 相同的授权不匹配说明；不改动 `PluginView` 结构/桌面契约摘要。`PluginDoctor()` 基于 `Plugins()` 结果并保留该警告。
+- 前端 `CapabilitiesPanel` 已按 `plugin.warnings` 展示警告计数与详情，因此 React 插件页可见该拒绝原因。
+- 测试：`desktop/plugin_packages_auth_test.go` `TestDesktopPluginViewsSurfaceAuthorizationMismatch`；`go test ./desktop -run TestDesktopPluginViewsSurfaceAuthorizationMismatch -count=1` 通过。
+
 ## 限定
 
 - 这是分类/展示所需的权限等级模型，不是逐用户/逐插件授权同意账本；桌面/React 插件中心尚未渲染该字段；Windows/Linux 未运行验证。
