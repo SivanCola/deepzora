@@ -1,6 +1,6 @@
 # WP-15 切换 Web 并清理旧依赖
 
-状态：**进行中（Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎均通过同一真实 CLI 服务流程；本地构建 CLI 在无 Node/Electron 的空 PATH 下四引擎均能启动并加载共享 WASM 页面；Firefox 在本机沙箱未能启动、真实 Safari 应用与 OS 输入法/读屏/焦点/无硬件加速大文件加载、正式发布切换尚未完成）**。
+状态：**进行中（Chromium、Chrome 159、Edge 159 与 WebKit 26.4 引擎均通过同一真实 CLI 服务流程，并各通过 organizer 安装/启停/组织面板/Apply/Cancel/卸载 16/16 与官方插件中心发现/预览/安装/卸载 9/9；本地构建 CLI 在无 Node/Electron 的空 PATH 下四引擎均能启动并加载共享 WASM 页面；Firefox 在本机沙箱未能启动、真实 Safari 应用与 OS 输入法/读屏/焦点/无硬件加速大文件加载、正式发布切换尚未完成）**。
 
 ## 已完成
 
