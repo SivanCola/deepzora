@@ -28,6 +28,9 @@ func (a *App) teamPresetPending(tab *WorkspaceTab, ctrl control.SessionAPI) (boo
 	if seat == nil {
 		return false, nil
 	}
+	if err := a.requireTeamModule(); err != nil {
+		return false, err
+	}
 	actual, ok := ctrl.(interface{ TeamPresetFingerprint() string })
 	if !ok {
 		return false, errors.New("team runtime has no applied configuration identity")

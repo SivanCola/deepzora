@@ -7,8 +7,26 @@ import (
 	"testing"
 
 	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/plugin"
 	"github.com/SivanCola/deepzora/internal/teamroster"
 )
+
+type disabledTeamSeat struct{}
+
+func (disabledTeamSeat) TeamIdentity() (string, string) { return "agent-1", "group-1" }
+
+func TestTeamPresetPendingRejectsDisabledModuleForBoundSeat(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	ctrl := control.New(control.Options{Host: plugin.NewHost()})
+	t.Cleanup(ctrl.Close)
+	tab := &WorkspaceTab{ID: "team-seat", teamSeat: disabledTeamSeat{}}
+	pending, err := app.teamPresetPending(tab, ctrl)
+	if !errors.Is(err, ErrDesktopModuleDisabled) || pending {
+		t.Fatalf("teamPresetPending without team module = (%v, %v), want ErrDesktopModuleDisabled", pending, err)
+	}
+}
 
 func TestDesktopTeamModuleGatesDirectHostActions(t *testing.T) {
 	isolateDesktopUserDirs(t)

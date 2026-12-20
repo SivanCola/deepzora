@@ -29,6 +29,11 @@
 - `go test ./desktop -run 'TestHeartbeatTickSkipsWhenSchedulerModuleNarrowed|TestTeamBackgroundLoopsSkipWhenTeamModuleNarrowed|TestBotReceiveStopsWhenBotsModuleNarrowed' -count=1 -timeout=120s -v` 通过。
 - `go test ./desktop -run 'TestHeartbeat|TestTeam|TestBot|TestDesktopModule|TestStartModuleBackground' -count=1 -timeout=300s` 通过（29.295s）。
 
+## 补充：前台 Team 成员回合的收窄门禁
+
+- `desktop/team_configuration_apply.go` 的 `teamPresetPending` 在检测到标签绑定 Team 座位后先调用 `requireTeamModule`；模块在运行期被收窄后，已打开的 Team 成员标签提交前台回合会被拒绝，不再读取 roster 或应用 Team 预设。
+- 新增 `TestTeamPresetPendingRejectsDisabledModuleForBoundSeat`；`go test ./desktop -run 'Team' -count=1 -timeout=300s` 通过（20.002s）。
+
 ## 限定
 
 - 运行期收窄统一在循环边界/消息入口检查，不保证正在执行的单个已开始任务被立即中止；停止正在进行的工作仍走现有取消/停止接口。
