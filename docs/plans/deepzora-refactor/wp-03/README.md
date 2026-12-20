@@ -33,7 +33,7 @@
 | CI 脚本测试 | `node --test scripts/ci-windows-root.test.mjs scripts/ci-collect.test.mjs` | **通过** |
 | 全量 Go 测试（2026-12-20，排除本机已知 `internal/sandbox` `mavis-trash` 失败包） | `go list ./... \| grep -v internal/sandbox \| xargs go test -p 4 -timeout=30m -count=1` | **通过**：161 通过 / 19 无测试文件 / 0 失败，见 [evidence/full-go-test-2026-12-20.md](evidence/full-go-test-2026-12-20.md) |
 | 全量 Go 测试（2026-12-21，最终树 `cb2872d45`） | `go test -p 2 -timeout=30m -count=1 ./...` | 退出码 1：**161 通过 / 19 无测试文件 / 仅 `internal/sandbox` 已知本机 `mavis-trash` OSStatus -5000/-2700 失败**；`desktop` 795.566s 通过，见 [evidence/full-go-test-2026-12-21.md](evidence/full-go-test-2026-12-21.md) |
-| 近期改动包 race 测试（2026-12-21） | `go test -race ./internal/pluginpkg ./internal/plugincenter ./internal/installsource ./internal/memory ./internal/capdiag ./internal/modules ./internal/acp -count=1` | **通过**（exit 0），见 [evidence/race-tests-2026-12-21.md](evidence/race-tests-2026-12-21.md) |
+| 近期改动包 race 测试（2026-12-21） | `go test -race ./internal/pluginpkg ./internal/plugincenter ./internal/installsource ./internal/memory ./internal/capdiag ./internal/modules ./internal/acp -count=1`；`go test -race ./desktop -run 'Test(BrowserTeamAgent|MCPOpenApp|MCPApp|AvailableSubagent|TrySubagent|TeamMemoryReview|TeamPresetPending|BotRunning|BotReceive|DesktopPluginViews|PluginTheme|DesktopTeamModuleGates|DesktopBrowserModuleGates|DesktopBotsModuleGates|CapabilityDiagnostics)' -count=1` | **通过**（exit 0；desktop 5.450s），见 [evidence/race-tests-2026-12-21.md](evidence/race-tests-2026-12-21.md) |
 
 ## 本地 macOS arm64 未签名打包与打包应用启动（2026-12-20）
 
