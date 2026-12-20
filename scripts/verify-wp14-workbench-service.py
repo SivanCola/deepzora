@@ -4526,6 +4526,7 @@ for line in sys.stdin:
                             ("MCP server transport", "stdio"),
                             ("MCP server command", sys.executable),
                             ("MCP server args", str(mcp_server_path)),
+                            ("MCP server env", '{"WP14_KEY":"one"}'),
                         ]:
                             field_box = page.get_by_role(
                                 "textbox", name=field_label, exact=True
@@ -4556,6 +4557,7 @@ for line in sys.stdin:
                                 lambda: (
                                     "MCP server wp14added added" in page.locator("body").inner_text()
                                     and "wp14added · stdio" in page.locator("body").inner_text()
+                                    and "Env: WP14_KEY" in page.locator("body").inner_text()
                                 ),
                                 timeout=30,
                             )
@@ -4592,6 +4594,15 @@ for line in sys.stdin:
                                 page.keyboard.press("Backspace")
                                 page.keyboard.type(f"{mcp_server_path} --edited")
                                 mcp_edit_modified = True
+                            env_box = page.get_by_role(
+                                "textbox", name="MCP server env", exact=True
+                            ).bounding_box()
+                            if env_box:
+                                page.mouse.click(
+                                    env_box["x"] + env_box["width"] / 2,
+                                    env_box["y"] + env_box["height"] / 2,
+                                )
+                                page.keyboard.type('{"WP14_KEY":"two","WP14_SECOND":"x"}')
                             page.wait_for_timeout(100)
                             page.screenshot(path=str(screenshot_dir / "mcp-servers-editing.png"))
                             save_edit_box = page.get_by_role(
@@ -4604,8 +4615,11 @@ for line in sys.stdin:
                                 )
                                 mcp_edit_submitted = True
                                 mcp_edit_roundtrip = wait_until(
-                                    lambda: "--edited" in (home / "config.toml").read_text(
-                                        encoding="utf-8"
+                                    lambda: (
+                                        "--edited" in (home / "config.toml").read_text(encoding="utf-8")
+                                        and "WP14_SECOND"
+                                        in (home / "config.toml").read_text(encoding="utf-8")
+                                        and '\"two\"' in (home / "config.toml").read_text(encoding="utf-8")
                                     ),
                                     timeout=30,
                                 )
@@ -4613,6 +4627,8 @@ for line in sys.stdin:
                                     lambda: (
                                         "MCP server wp14added updated" in page.locator("body").inner_text()
                                         and "wp14added · stdio" in page.locator("body").inner_text()
+                                        and "Env: WP14_KEY,WP14_SECOND"
+                                        in page.locator("body").inner_text()
                                     ),
                                     timeout=30,
                                 )
@@ -4741,6 +4757,8 @@ for line in sys.stdin:
                     and add_input.get("command") == sys.executable
                     and add_input.get("args") == [str(mcp_server_path)]
                     and add_input.get("url") == ""
+                    and add_input.get("env") == {"WP14_KEY": "one"}
+                    and add_input.get("headers") is None
                     and len(update_commands) == 1
                     and len(update_args) == 2
                     and update_args[0] == "wp14added"
@@ -4749,6 +4767,8 @@ for line in sys.stdin:
                     and update_input.get("command") == sys.executable
                     and update_input.get("args") == [str(mcp_server_path), "--edited"]
                     and update_input.get("url") == ""
+                    and update_input.get("env") == {"WP14_KEY": "two", "WP14_SECOND": "x"}
+                    and update_input.get("headers") is None
                     and len(clear_auth_commands) == 1
                     and clear_auth_commands[0].get("args") == ["wp14auth"]
                     and len(list_commands) >= 8

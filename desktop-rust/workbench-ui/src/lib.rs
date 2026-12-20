@@ -215,6 +215,8 @@ pub struct McpServerItem {
     pub auth_status: String,
     pub auth_url: String,
     pub auth_configured: bool,
+    pub env_keys: Vec<String>,
+    pub header_keys: Vec<String>,
     pub tool_list: Vec<McpToolItem>,
 }
 
@@ -404,6 +406,8 @@ pub struct UiState {
     pub mcp_add_command: TextEdit,
     pub mcp_add_args: TextEdit,
     pub mcp_add_url: TextEdit,
+    pub mcp_add_env: TextEdit,
+    pub mcp_add_headers: TextEdit,
     pub module_toggle_request_id: u64,
     pub module_toggle_name: String,
     pub module_toggle_enabled: bool,
@@ -501,6 +505,8 @@ impl Default for UiState {
             mcp_add_command: TextEdit::new(""),
             mcp_add_args: TextEdit::new(""),
             mcp_add_url: TextEdit::new(""),
+            mcp_add_env: TextEdit::new(""),
+            mcp_add_headers: TextEdit::new(""),
             module_toggle_request_id: 0,
             module_toggle_name: String::new(),
             module_toggle_enabled: false,
@@ -1309,6 +1315,8 @@ fn clear_mcp_form(state: &mut UiState) {
     state.mcp_add_command.clear();
     state.mcp_add_args.clear();
     state.mcp_add_url.clear();
+    state.mcp_add_env.clear();
+    state.mcp_add_headers.clear();
 }
 
 fn toggle_mcp_add_form(state: &mut UiState) {
@@ -1360,6 +1368,8 @@ fn edit_mcp_server(state: &mut UiState, name: &str) {
     };
     state.mcp_add_args = TextEdit::new(args_text);
     state.mcp_add_url = TextEdit::new(url);
+    state.mcp_add_env.clear();
+    state.mcp_add_headers.clear();
     state.status = format!("Editing MCP server {name}");
 }
 
@@ -1377,6 +1387,31 @@ fn parse_mcp_add_args(raw: &str) -> Vec<String> {
             .collect();
     }
     trimmed.split_whitespace().map(str::to_string).collect()
+}
+
+fn parse_mcp_object_map(
+    raw: &str,
+) -> Result<Option<std::collections::BTreeMap<String, String>>, String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Ok(None);
+    }
+    let value: serde_json::Value =
+        serde_json::from_str(trimmed).map_err(|err| format!("is invalid JSON: {err}"))?;
+    let Some(object) = value.as_object() else {
+        return Err("must be a JSON object of string values".into());
+    };
+    let mut out = std::collections::BTreeMap::new();
+    for (key, value) in object {
+        if key.trim().is_empty() {
+            return Err("must not contain an empty key".into());
+        }
+        let Some(text) = value.as_str() else {
+            return Err(format!("value for {key} must be a string"));
+        };
+        out.insert(key.clone(), text.to_string());
+    }
+    Ok(Some(out))
 }
 
 fn add_mcp_server(state: &mut UiState) {
@@ -1417,14 +1452,52 @@ fn add_mcp_server(state: &mut UiState) {
         return;
     }
     let args = parse_mcp_add_args(&state.mcp_add_args.text);
+    let env = match parse_mcp_object_map(&state.mcp_add_env.text) {
+        Ok(value) => value,
+        Err(error) => {
+            state.status = format!("MCP server env {error}");
+            return;
+        }
+    };
+    let headers = match parse_mcp_object_map(&state.mcp_add_headers.text) {
+        Ok(value) => value,
+        Err(error) => {
+            state.status = format!("MCP server headers {error}");
+            return;
+        }
+    };
     state.mcp_remove_confirm.clear();
     #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let args_json = serde_json::to_string(&args).unwrap_or_else(|_| "[]".into());
+        let env_json = env
+            .as_ref()
+            .and_then(|value| serde_json::to_string(value).ok())
+            .unwrap_or_default();
+        let headers_json = headers
+            .as_ref()
+            .and_then(|value| serde_json::to_string(value).ok())
+            .unwrap_or_default();
         let request_id = if editing.is_empty() {
-            web_bridge::install_mcp_server(&name, &transport, &command, &args_json, &url)
+            web_bridge::install_mcp_server(
+                &name,
+                &transport,
+                &command,
+                &args_json,
+                &url,
+                &env_json,
+                &headers_json,
+            )
         } else {
-            web_bridge::update_mcp_server(&editing, &transport, &command, &args_json, &url)
+            web_bridge::update_mcp_server(
+                &editing,
+                &transport,
+                &command,
+                &args_json,
+                &url,
+                &env_json,
+                &headers_json,
+            )
         };
         if request_id == 0 {
             state.status = if editing.is_empty() {
@@ -1461,6 +1534,12 @@ fn add_mcp_server(state: &mut UiState) {
             server.command = command;
             server.args = args;
             server.url = url;
+            if let Some(values) = &env {
+                server.env_keys = values.keys().cloned().collect();
+            }
+            if let Some(values) = &headers {
+                server.header_keys = values.keys().cloned().collect();
+            }
         }
         state.mcp_add_open = false;
         clear_mcp_form(state);
@@ -1482,6 +1561,10 @@ fn add_mcp_server(state: &mut UiState) {
         auth_status: String::new(),
         auth_url: String::new(),
         auth_configured: false,
+        env_keys: env.map(|values| values.keys().cloned().collect()).unwrap_or_default(),
+        header_keys: headers
+            .map(|values| values.keys().cloned().collect())
+            .unwrap_or_default(),
         tool_list: Vec::new(),
     });
     state.mcp_add_open = false;
@@ -3318,6 +3401,12 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
         } else if server.auth_configured {
             line.push_str(" · Auth: configured");
         }
+        if !server.env_keys.is_empty() {
+            line.push_str(&format!(" · Env: {}", server.env_keys.join(",")));
+        }
+        if !server.header_keys.is_empty() {
+            line.push_str(&format!(" · Headers: {}", server.header_keys.join(",")));
+        }
         if !server.error.trim().is_empty() {
             line.push_str(&format!(" · Error: {}", server.error.trim()));
         }
@@ -3636,7 +3725,39 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                     ),
             );
         form = form.child(
-            text("Use Command+Args for stdio or URL for http/sse.")
+            row()
+                .key("mcp-add-row-maps")
+                .w_full()
+                .gap(8.0)
+                .child(
+                    text_input(&state.mcp_add_env, type_::BODY)
+                        .key("mcp-add-env")
+                        .label("MCP server env")
+                        .placeholder("Env JSON object", t.text_secondary)
+                        .color(t.text)
+                        .grow(1.0)
+                        .h(36.0)
+                        .padding(8.0)
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .on_edit(|s: &mut UiState| &mut s.mcp_add_env),
+                )
+                .child(
+                    text_input(&state.mcp_add_headers, type_::BODY)
+                        .key("mcp-add-headers")
+                        .label("MCP server headers")
+                        .placeholder("Headers JSON object", t.text_secondary)
+                        .color(t.text)
+                        .grow(1.0)
+                        .h(36.0)
+                        .padding(8.0)
+                        .radius(8.0)
+                        .fill(t.control_off)
+                        .on_edit(|s: &mut UiState| &mut s.mcp_add_headers),
+                ),
+        );
+        form = form.child(
+            text("Use Command+Args for stdio or URL for http/sse; blank Env/Headers keeps existing on edit.")
                 .font(type_::LABEL)
                 .color(t.text_secondary),
         );
@@ -4351,6 +4472,8 @@ mod tests {
             auth_status: String::new(),
             auth_url: String::new(),
             auth_configured: false,
+            env_keys: Vec::new(),
+            header_keys: Vec::new(),
             tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);
@@ -4387,6 +4510,8 @@ mod tests {
             auth_status: String::new(),
             auth_url: String::new(),
             auth_configured: false,
+            env_keys: Vec::new(),
+            header_keys: Vec::new(),
             tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);
@@ -4458,6 +4583,31 @@ mod tests {
     }
 
     #[test]
+    fn mcp_env_headers_json_validation_and_keys_locally() {
+        let mut rt = runtime(seeded());
+        click(&mut rt, "nav-plugins");
+        click(&mut rt, "mcp-add-toggle");
+        rt.state.mcp_add_name = TextEdit::new("wp14env");
+        rt.state.mcp_add_command = TextEdit::new("/usr/bin/python3");
+        rt.state.mcp_add_env = TextEdit::new("[]");
+        click(&mut rt, "mcp-add-submit");
+        assert_eq!(rt.state.status, "MCP server env must be a JSON object of string values");
+        rt.state.mcp_add_env = TextEdit::new(r#"{"API_KEY":"one"}"#);
+        rt.state.mcp_add_headers = TextEdit::new(r#"{"Authorization":"Bearer token"}"#);
+        click(&mut rt, "mcp-add-submit");
+        let server = rt
+            .state
+            .plugins
+            .servers
+            .iter()
+            .find(|server| server.name == "wp14env")
+            .expect("added server");
+        assert_eq!(server.env_keys, vec!["API_KEY".to_string()]);
+        assert_eq!(server.header_keys, vec!["Authorization".to_string()]);
+        assert!(rt.find("mcp-server-row-wp14env").is_some());
+    }
+
+    #[test]
     fn mcp_edit_form_prefills_and_updates_locally() {
         let mut state = seeded();
         state.plugins.servers = vec![McpServerItem {
@@ -4474,6 +4624,8 @@ mod tests {
             auth_status: String::new(),
             auth_url: String::new(),
             auth_configured: false,
+            env_keys: Vec::new(),
+            header_keys: Vec::new(),
             tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);
@@ -4529,6 +4681,8 @@ mod tests {
             auth_status: String::new(),
             auth_url: String::new(),
             auth_configured: false,
+            env_keys: Vec::new(),
+            header_keys: Vec::new(),
             tool_list: vec![
                 McpToolItem {
                     name: "ask_metadata".into(),
@@ -4579,6 +4733,8 @@ mod tests {
             auth_status: "required".into(),
             auth_url: "http://127.0.0.1:8787/mcp".into(),
             auth_configured: true,
+            env_keys: Vec::new(),
+            header_keys: Vec::new(),
             tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);

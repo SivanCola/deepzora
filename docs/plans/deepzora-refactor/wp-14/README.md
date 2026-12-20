@@ -113,6 +113,14 @@
 - 刷新共享 WASM 产物：`app_bg.wasm` 19,354,290 字节 gzip 7,377,255 SHA-256 `151ab9df…`；`app.js` 139,649 字节 SHA-256 `9a9c233a…`；`index.html` 920 字节 SHA-256 `8e834ca6…`；`assets.json` 26 文件 SHA-256 `b5f25f0b…`（已同步 `evidence/web-build.json`）。
 - 验证：四引擎真实服务流程均 **55/55**（新增 `mcp_server_clear_auth_complete`：测试配置 `wp14auth` HTTP URL 带 `access_token=fixture-token`，UI 显示 `Auth: configured` 与 Clear auth 按钮，点击后发送精确 `ClearMCPServerAuthentication("wp14auth")`，断言临时 `config.toml` 不再含 `fixture-token`、状态显示 `MCP server wp14auth authentication cleared`、行保留 `wp14auth · http` 且 `Auth: configured` 消失，共 8 次 `MCPServers` 请求，截图 `mcp-servers-auth-cleared.png`）；静态 smoke 14/14、面板 20/20、MCP 交互伪服务 17/17；WP-15 空 PATH 无 Node/Electron 四引擎均 5/5（wasm `151ab9df…`，binary `535083f9…`）。
 
+## 共享 WASM 工作台 MCP Env/Headers 表单（2026-12-20）
+
+- `desktop-rust/host-client/src/web.rs` 扩展 `McpServerSummary` 解析 `envKeys/headerKeys` 并补充解析单测。
+- `desktop-rust/workbench-ui/src/web_bridge.rs`：`webInstallMcpServer` / `webUpdateMcpServer` 新增 `envJson`/`headersJson` 参数并解析为 JSON 对象（空串/非法 JSON 发送 null），映射 envKeys/headerKeys 到行状态。
+- `desktop-rust/workbench-ui/src/lib.rs`：添加/编辑表单新增 Env JSON 与 Headers JSON 输入（要求字符串值对象，空表示编辑时保留原值），服务端行显示 `Env: key1,key2` 与 `Headers: ...`；本地新增 `mcp_env_headers_json_validation_and_keys_locally` 单测（workbench-ui 23 项通过）。
+- 刷新共享 WASM 产物：`app_bg.wasm` 19,360,271 字节 gzip 7,379,712 SHA-256 `349407ee…`；`app.js` 139,841 字节 SHA-256 `10a486ff…`；`index.html` 920 字节 SHA-256 `212cc734…`；`assets.json` 26 文件 SHA-256 `26b13f01…`（已同步 `evidence/web-build.json`）。
+- 验证：四引擎真实服务流程均 **55/55**（添加 `wp14added` 时提交 Env `{"WP14_KEY":"one"}`，断言 `InstallMCPServer` env 与 UI `Env: WP14_KEY`；编辑时提交 Env `{"WP14_KEY":"two","WP14_SECOND":"x"}`，断言 `UpdateMCPServer` env、`config.toml` 持久化 `WP14_SECOND`/`two` 与 UI `Env: WP14_KEY,WP14_SECOND`）；静态 smoke 14/14、面板 20/20、MCP 交互伪服务 17/17；WP-15 空 PATH 无 Node/Electron 四引擎均 5/5（wasm `349407ee…`，binary `535083f9…`）。
+
 ## 尚未完成（WP-14 验收前）
 
 - 其余完整桌面协议命令与默认切换仍待补齐；目前真实服务已接通认证、契约握手、`Version`、工作区/会话索引投影、历史读取与非空消息渲染、真实工作区差异与设置读取、真实插件列表与启停、真实更新检查、真实事件通知、终端能力探测、RunShell 流式输出与交互式 PTY 新建/写入/刷新/关闭、消息提交与 `agent:event` 流式更新与真实工具卡片、具有设置写回的真实 Settings、Allow once / Allow session / Deny 真实工具审批、MCP interaction 表单/URL 交互、Stop 取消流式回合与 provider 失败恢复、连接恢复。

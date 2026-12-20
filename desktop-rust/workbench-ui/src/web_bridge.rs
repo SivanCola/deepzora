@@ -275,7 +275,19 @@ export function webRemoveMcpServer(name) {
   } catch { return 0; }
 }
 
-export function webInstallMcpServer(name, transport, command, argsJson, url) {
+function parseMcpStringMap(value) {
+  try {
+    const parsed = JSON.parse(String(value));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const out = {};
+      for (const [key, item] of Object.entries(parsed)) out[String(key)] = String(item);
+      return out;
+    }
+  } catch {}
+  return null;
+}
+
+export function webInstallMcpServer(name, transport, command, argsJson, url, envJson, headersJson) {
   if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
   const id = nextTurnRequestId++;
   let args = [];
@@ -293,8 +305,8 @@ export function webInstallMcpServer(name, transport, command, argsJson, url) {
         command: String(command),
         args,
         url: String(url),
-        env: null,
-        headers: null,
+        env: parseMcpStringMap(envJson),
+        headers: parseMcpStringMap(headersJson),
       }],
     }));
     return id;
@@ -327,7 +339,7 @@ export function webAuthenticateMcpServer(name) {
   } catch { return 0; }
 }
 
-export function webUpdateMcpServer(name, transport, command, argsJson, url) {
+export function webUpdateMcpServer(name, transport, command, argsJson, url, envJson, headersJson) {
   if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
   const id = nextTurnRequestId++;
   let args = [];
@@ -345,8 +357,8 @@ export function webUpdateMcpServer(name, transport, command, argsJson, url) {
         command: String(command),
         args,
         url: String(url),
-        env: null,
-        headers: null,
+        env: parseMcpStringMap(envJson),
+        headers: parseMcpStringMap(headersJson),
       }],
     }));
     return id;
@@ -666,9 +678,9 @@ extern "C" {
     #[wasm_bindgen(js_name = webRemoveMcpServer)]
     fn js_remove_mcp_server(name: &str) -> u32;
     #[wasm_bindgen(js_name = webInstallMcpServer)]
-    fn js_install_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u32;
+    fn js_install_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str, env_json: &str, headers_json: &str) -> u32;
     #[wasm_bindgen(js_name = webUpdateMcpServer)]
-    fn js_update_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u32;
+    fn js_update_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str, env_json: &str, headers_json: &str) -> u32;
     #[wasm_bindgen(js_name = webClearMcpServerAuth)]
     fn js_clear_mcp_server_auth(name: &str) -> u32;
     #[wasm_bindgen(js_name = webAuthenticateMcpServer)]
@@ -1761,6 +1773,8 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                                 auth_status: server.auth_status,
                                 auth_url: server.auth_url,
                                 auth_configured: server.auth_configured,
+                                env_keys: server.env_keys,
+                                header_keys: server.header_keys,
                                 tool_list: server
                                     .tool_list
                                     .into_iter()
@@ -2628,12 +2642,12 @@ pub fn remove_mcp_server(name: &str) -> u64 {
     js_remove_mcp_server(name) as u64
 }
 
-pub fn install_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u64 {
-    js_install_mcp_server(name, transport, command, args_json, url) as u64
+pub fn install_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str, env_json: &str, headers_json: &str) -> u64 {
+    js_install_mcp_server(name, transport, command, args_json, url, env_json, headers_json) as u64
 }
 
-pub fn update_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u64 {
-    js_update_mcp_server(name, transport, command, args_json, url) as u64
+pub fn update_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str, env_json: &str, headers_json: &str) -> u64 {
+    js_update_mcp_server(name, transport, command, args_json, url, env_json, headers_json) as u64
 }
 
 pub fn clear_mcp_server_auth(name: &str) -> u64 {

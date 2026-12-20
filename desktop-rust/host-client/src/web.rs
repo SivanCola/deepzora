@@ -607,6 +607,8 @@ pub struct McpServerSummary {
     pub auth_status: String,
     pub auth_url: String,
     pub auth_configured: bool,
+    pub env_keys: Vec<String>,
+    pub header_keys: Vec<String>,
     pub tool_list: Vec<McpToolSummary>,
 }
 
@@ -666,6 +668,16 @@ pub fn parse_mcp_servers(value: &Value) -> Result<Vec<McpServerSummary>, String>
                 .get("authConfigured")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            env_keys: item
+                .get("envKeys")
+                .and_then(Value::as_array)
+                .map(|keys| keys.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                .unwrap_or_default(),
+            header_keys: item
+                .get("headerKeys")
+                .and_then(Value::as_array)
+                .map(|keys| keys.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                .unwrap_or_default(),
             tool_list: item
                 .get("toolList")
                 .and_then(Value::as_array)
@@ -1251,7 +1263,7 @@ mod tests {
         assert!(parse_modules(&json!({})).is_err());
 
         let servers = parse_mcp_servers(&json!([
-            {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": "", "authStatus": "required", "authUrl": "https://auth.example.test", "authConfigured": true, "toolList": [{"name": "ask", "description": "Ask user", "readOnlyHint": true}, {"name": "", "description": "skip"}, {"name": "write", "description": "Write doc", "destructiveHint": true, "schemaError": "bad schema"}]},
+            {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": "", "authStatus": "required", "authUrl": "https://auth.example.test", "authConfigured": true, "envKeys": ["API_KEY"], "headerKeys": ["Authorization"], "toolList": [{"name": "ask", "description": "Ask user", "readOnlyHint": true}, {"name": "", "description": "skip"}, {"name": "write", "description": "Write doc", "destructiveHint": true, "schemaError": "bad schema"}]},
             {"transport": "http", "enabled": false},
             {"name": "remote", "transport": "http", "status": "failed", "enabled": false, "tools": 0, "error": "offline", "url": "https://example.test/mcp"}
         ]))
@@ -1268,6 +1280,8 @@ mod tests {
         assert_eq!(servers[0].auth_status, "required");
         assert_eq!(servers[0].auth_url, "https://auth.example.test");
         assert!(servers[0].auth_configured);
+        assert_eq!(servers[0].env_keys, vec!["API_KEY"]);
+        assert_eq!(servers[0].header_keys, vec!["Authorization"]);
         assert_eq!(servers[0].tool_list.len(), 2);
         assert_eq!(servers[0].tool_list[0].name, "ask");
         assert!(servers[0].tool_list[0].read_only);
