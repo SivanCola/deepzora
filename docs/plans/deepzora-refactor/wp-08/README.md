@@ -62,6 +62,6 @@
 ## 未完成 / 限制
 
 - 尚未签发并配置正式官方插件的生产公钥与线上制品索引；已新增构建期注入变量 `plugincenter.BuiltinPublicKey`（可通过 `-ldflags "-X github.com/SivanCola/deepzora/internal/plugincenter.BuiltinPublicKey=<公钥文本或文件路径>"` 写入发布二进制）与统一入口 `plugincenter.TrustedPublicKeys`（合并内置公钥、`DEEPZORA_PLUGIN_PUBLIC_KEYS`、显式参数并支持内联文本或文件路径），CLI、桌面插件中心与 `deepzora-migrate` 共用该入口，`TestTrustedPublicKeysMergesBuiltinEnvAndFiles` 与桌面官方插件发现/安装回归通过；正式密钥材料、签名发布流程与线上索引托管仍待配置。
-- 官方插件中心已在真实未打包 Electron 开发壳完成发现/预览/安装 GUI 端到端验收（13 项断言，见上）；签名/打包候选安装包上的端到端 GUI 操作验收仍未完成。
+- 官方插件中心已在真实未打包 Electron 开发壳与本地未签名打包候选（重建候选 `8daedb67d`，`packaged-app/` 13/13，含 `authorizedTier=full_trust` 记录）完成发现/预览/安装 GUI 端到端验收；正式签名/公证发布包上的 GUI 操作验收仍未完成。
 - Linux/Windows 平台与真实离线包安装尚未验收；本轮仅在 macOS arm64 运行。
 - 官方模块的具体资源/独立程序拆分与预装编程模块迁移由 WP-09 继续。
