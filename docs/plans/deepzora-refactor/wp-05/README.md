@@ -245,6 +245,12 @@
 - 新增 `TestAuthenticateMCPServerRejectsExcludedServerBeforeBrowser`（`desktop/mcp_oauth_test.go`）：通过 `agent.NewMCPCapabilityRuntime` 的 `SetServerAdmission` 排除服务端，断言 `AuthenticateMCPServer` 返回准入错误且 `desktopAuthorizeHTTPMCP` 桩未被调用。
 - 验证：`go test ./desktop -run 'TestAuthenticateMCPServer' -count=1 -timeout=120s -v` 通过；记录见 `evidence/mcp-oauth-admission.md`。
 
+## 桌面 MCP 变更入口准入前置门禁（2026-12-20）
+
+- `desktop/mcp_configuration.go` 新增 `ensureMCPServerAdmitted`（可选接口 `MCPServerAdmitted`，即会话预设 ∩ 实例 `ToolCeiling`，不要求本会话启用）；`reconnectMCPServerForRuntime` 在 `RecordExplicitStart` 与断开/重连前拒绝被排除服务端，`UpdateMCPServer` 在启用路径的启动 spec/项目启动授权前拒绝，`SetMCPServerEnabled(true)` 在写激活存储与提前 bump 代次前拒绝；禁用、卸载与清理认证入口保持可用于收敛权限。
+- 新增 `desktop/mcp_admission_gate_test.go` 三项回归，断言无显式启动记录、配置字节不变、无项目启动授权文件与仅一次锁结束代次递增。
+- 验证：定向 10 项 MCP 相关桌面测试全部通过；记录见 `evidence/mcp-entry-admission.md`。
+
 ## 插件授权等级加载门禁（2026-12-20）
 
 - `pluginpkg.InstalledPackage.AuthorizationSatisfied()` 统一判断已安装包能否在记录授权下加载：legacy 未记录 `authorizedTier` 保持兼容可加载；已记录授权但不覆盖当前清单最高等级（例如原地升级清单提高等级）时失败关闭，必须重新安装批准。

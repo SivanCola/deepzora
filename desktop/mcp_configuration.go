@@ -195,6 +195,9 @@ func (a *App) UpdateMCPServer(name string, in MCPServerInput) error {
 	if !enabled {
 		return a.saveDesktopMCPServerAndBump(root, updated)
 	}
+	if err := ensureMCPServerAdmitted(ctrl, name); err != nil {
+		return err
+	}
 	spec, specErr := a.mcpLaunchSpecForEntry(root, updated)
 	if specErr != nil {
 		return specErr
@@ -313,6 +316,9 @@ func (a *App) reconnectMCPServerForRuntime(tab *WorkspaceTab, ctrl control.Sessi
 	if !found {
 		return fmt.Errorf("no configured MCP server named %q", name)
 	}
+	if err := ensureMCPServerAdmitted(ctrl, name); err != nil {
+		return err
+	}
 	if err := config.RecordExplicitStart(entry, root); err != nil {
 		return err
 	}
@@ -360,6 +366,11 @@ func (a *App) SetMCPServerEnabled(name string, enabled bool) error {
 	}
 	if !hasConfiguredEntry {
 		return fmt.Errorf("no configured MCP server named %q", name)
+	}
+	if enabled {
+		if err := ensureMCPServerAdmitted(ctrl, name); err != nil {
+			return err
+		}
 	}
 	activationStore := config.DefaultMCPActivationStore()
 	scope, workspaceFP, source, owner := config.ActivationIdentity(configuredEntry, root)
@@ -468,6 +479,13 @@ func (a *App) saveDesktopMCPServer(root string, entry config.PluginEntry) error 
 	}
 	_, err := config.UpsertPluginKeepingDecision(root, entry)
 	return err
+}
+
+func ensureMCPServerAdmitted(ctrl control.SessionAPI, name string) error {
+	if gate, ok := ctrl.(interface{ MCPServerAdmitted(string) bool }); ok && !gate.MCPServerAdmitted(name) {
+		return fmt.Errorf("MCP server %q is excluded by the active session preset or instance tool ceiling", name)
+	}
+	return nil
 }
 
 func ensureMCPServerDirectlyWritable(root, name string) error {
