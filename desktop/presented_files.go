@@ -164,6 +164,9 @@ func readPresentedTextPage(resolved, displayPath string, offset int64, expectedV
 // validated preview resource. The browser never receives file:// or the app's
 // privileged resource origin.
 func (a *App) CreateWorkspaceBrowserPreviewForTab(tabID, rel string) (string, error) {
+	if err := a.requireBrowserModule(); err != nil {
+		return "", err
+	}
 	preview := a.ReadFileForTab(tabID, rel)
 	if preview.Err != "" {
 		return "", errors.New(preview.Err)
@@ -180,6 +183,9 @@ func (a *App) CreateWorkspaceBrowserPreviewForTab(tabID, rel string) (string, er
 }
 
 func (a *App) CreatePresentedBrowserPreviewForTab(tabID, toolCallID, path string) (string, error) {
+	if err := a.requireBrowserModule(); err != nil {
+		return "", err
+	}
 	preview := a.ReadPresentedFileForTab(tabID, toolCallID, path)
 	if preview.Err != "" {
 		return "", errors.New(preview.Err)

@@ -46,6 +46,12 @@ func TestDesktopBrowserModuleGatesHostExecutorsAndPreview(t *testing.T) {
 	if _, err := app.OpenFileBrowserPreviewForTab(tab.ID, request); !errors.Is(err, ErrDesktopModuleDisabled) {
 		t.Fatalf("preview without the browser module = %v, want ErrDesktopModuleDisabled", err)
 	}
+	if _, err := app.CreateWorkspaceBrowserPreviewForTab(tab.ID, "index.html"); !errors.Is(err, ErrDesktopModuleDisabled) {
+		t.Fatalf("workspace browser preview without the browser module = %v, want ErrDesktopModuleDisabled", err)
+	}
+	if _, err := app.CreatePresentedBrowserPreviewForTab(tab.ID, "call-1", "index.html"); !errors.Is(err, ErrDesktopModuleDisabled) {
+		t.Fatalf("presented browser preview without the browser module = %v, want ErrDesktopModuleDisabled", err)
+	}
 	if len(app.filePreviews.bindings) != 0 {
 		t.Fatalf("disabled browser module left %d preview bindings", len(app.filePreviews.bindings))
 	}

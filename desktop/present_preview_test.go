@@ -129,6 +129,7 @@ func TestHTMLPreviewFailsBeforePublishingIncompleteBundle(t *testing.T) {
 
 func TestWorkspaceBrowserPreviewUsesRevocableLoopbackOrigin(t *testing.T) {
 	withPreviewWorkspace(t)
+	enableDesktopBrowserModuleForTest(t)
 	if err := os.WriteFile("index.html", []byte("<!doctype html><title>preview</title>"), 0o644); err != nil {
 		t.Fatal(err)
 	}
