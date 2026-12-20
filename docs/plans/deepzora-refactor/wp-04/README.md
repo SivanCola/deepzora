@@ -836,6 +836,10 @@
 
 - 新增 `internal/skill/skillwatch/helper_concurrency_test.go` `TestConcurrentHelperServicesUseInstanceEnvAndExitCleanly`：两个真实 `ForceHelper` 服务各自注入不同 `HOME`/`DEEPZORA_WATCH_INSTANCE` 环境启动 helper 子进程，断言不同 PID、环境不泄漏宿主哨兵与兄弟实例值、事件只投递所属根、并发 `Close` 后两个进程均退出无残留。`go test ./internal/skill/skillwatch -run 'TestConcurrentHelperServicesUseInstanceEnvAndExitCleanly|TestHelperProcessEnvUsesInjectedEnvironment|TestDefaultHelperCommandServesTheRealBinaryEntry' -count=1` 通过。记录见 `evidence/helper-process-concurrency.md`。
 
+## LSP 辅助进程双实例并发隔离与退出（2026-12-20）
+
+- 新增 `internal/lsp/helper_process_test.go` `TestConcurrentManagersSpawnIsolatedLSPHelpersAndExit` 与 `internal/lsp/main_test.go` 测试辅助入口：两个 `lsp.Manager` 通过注入环境启动真实 LSP 辅助进程，验证不同 PID、仅含本实例环境、并发 `Close` 后均退出无残留。`go test ./internal/lsp -run 'TestConcurrentManagersSpawnIsolatedLSPHelpersAndExit|TestManagerUsesInjectedProcessEnv|TestManagerResolvesServerCommandThroughInjectedEnv' -count=1` 通过。记录见 `evidence/helper-process-concurrency.md`。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

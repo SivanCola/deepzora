@@ -16,3 +16,10 @@ WP-04 剩余项要求对扩展 sidecar 之外的宿主辅助进程进行跨实�
 ## 限定
 
 - 覆盖技能监听 helper 子进程；LSP/浏览器/渠道辅助进程的跨实例并发运行验证仍待补。Windows/Linux 未运行验证。
+
+
+## LSP 管理器双实例并发隔离（补充）
+
+- 新增 `internal/lsp/helper_process_test.go` 的 `TestConcurrentManagersSpawnIsolatedLSPHelpersAndExit`：两个 `lsp.Manager` 以注入环境启动真实 LSP 测试辅助进程（`DEEPZORA_LSP_INSTANCE=A|B`、不同 `HOME`），宿主环境设置哨兵 `DEEPZORA_LSP_HOST_ONLY`；断言初始化握手成功、两个不同 PID、环境不含宿主哨兵与兄弟实例标记，并发 `Close` 后两个进程 `ProcessState` 均已设置。
+- 新增 `internal/lsp/main_test.go` 的测试辅助进程入口（仅 `DEEPZORA_LSP_TEST_HELPER=1` 时进入最小 LSP JSON-RPC 服务，不改变普通测试 goleak 校验）。
+- 验证命令：`go test ./internal/lsp -run 'TestConcurrentManagersSpawnIsolatedLSPHelpersAndExit|TestManagerUsesInjectedProcessEnv|TestManagerResolvesServerCommandThroughInjectedEnv' -count=1` 通过（0.474s）。
