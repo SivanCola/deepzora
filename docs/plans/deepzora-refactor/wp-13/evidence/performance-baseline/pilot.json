@@ -1,48 +1,65 @@
 {
   "scenario": "WP-13-performance-baseline-pilot",
-  "commit": "55593a333",
+  "commit": "6432699b4",
   "app": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/MacOS/Deepzora",
   "platform": "darwin arm64",
   "acceptanceReady": false,
   "runs": 1,
   "idleSeconds": 2,
+  "replayEvents": 200,
   "samples": [
     {
       "index": 0,
-      "startupMs": 6414,
+      "startupMs": 6572,
       "idleSeconds": 2,
       "createdSession": true,
-      "rssMb": 628,
+      "rssMb": 626.3,
       "processCount": 5,
-      "shellPid": 69474,
+      "shellPid": 46936,
       "children": [
         {
-          "pid": 69496,
+          "pid": 46937,
           "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Frameworks/Deepzora"
         },
         {
-          "pid": 69497,
+          "pid": 46938,
           "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Frameworks/Deepzora"
         },
         {
-          "pid": 69498,
+          "pid": 46939,
           "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Resources/service/deepzora-desktop"
         },
         {
-          "pid": 69499,
+          "pid": 46940,
           "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Frameworks/Deepzora"
         }
       ],
+      "replay": {
+        "inputEvents": 100,
+        "scrollEvents": 100,
+        "scrollHeight": 5029,
+        "clientHeight": 445,
+        "maxScroll": 4584,
+        "inputP95Ms": 0.6,
+        "scrollP95Ms": 0.1,
+        "inputMaxMs": 1.4,
+        "scrollMaxMs": 0.1,
+        "inputTotalMs": 40.8,
+        "scrollTotalMs": 3.4
+      },
       "childrenExited": true
     }
   ],
   "medians": {
-    "startupMs": 6414,
-    "rssMb": 628
+    "startupMs": 6572,
+    "rssMb": 626.3,
+    "inputP95Ms": 0.6,
+    "scrollP95Ms": 0.1
   },
   "notes": [
-    "This harness measures packaged Electron startup to composer visibility and process-tree RSS.",
-    "A pilot run with fewer than 10 runs or under 300 s idle is tooling verification only, not WP-13 acceptance.",
+    "This harness measures packaged Electron startup to composer visibility, idle process-tree RSS, and a fixed DOM replay of 100 input + 100 scroll events against real composer/transcript elements.",
+    "The replay transcript is seeded after the idle sample with a local mock OpenAI-compatible SSE response; model latency is excluded from UI timings (dispatch through synchronous React update and layout read).",
+    "A pilot run with fewer than 10 runs, under 300 s idle, or fewer than 200 replay events is tooling verification only, not WP-13 acceptance.",
     "A native Rune candidate measurement still requires the completed WP-11/13 native client."
   ]
 }

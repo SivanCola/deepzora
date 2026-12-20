@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Reproducible startup/memory baseline harness for WP-13.
-// Defaults match the acceptance sizes (10 starts, 300 s idle); pass smaller
-// --runs/--idle-seconds for a quick smoke only.
+// Reproducible startup/memory/input-replay baseline harness for WP-13.
+// Defaults match the acceptance sizes (10 starts, 300 s idle, 200 replay
+// events); pass smaller --runs/--idle-seconds for a quick smoke only.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -16,22 +17,42 @@ const { _electron: electron } = requireElectron("playwright");
 function parseArgs() {
   let runs = 10;
   let idleSeconds = 300;
+  let replayEvents = 200;
   let evidence = resolve(repo, "docs/plans/deepzora-refactor/wp-13/evidence/performance-baseline");
   let app = resolve(repo, "desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/MacOS/Deepzora");
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === "--runs") runs = Math.max(1, Number(args[++i]) || 1);
     else if (args[i] === "--idle-seconds") idleSeconds = Math.max(0, Number(args[++i]) || 0);
+    else if (args[i] === "--replay-events") replayEvents = Math.max(0, Number(args[++i]) || 0);
     else if (args[i] === "--evidence") evidence = resolve(args[++i]);
     else if (args[i] === "--app") app = resolve(args[++i]);
     else throw new Error("unknown argument: " + args[i]);
   }
-  return { runs, idleSeconds, evidence, app };
+  return { runs, idleSeconds, replayEvents, evidence, app };
 }
 
-const { runs, idleSeconds, evidence, app } = parseArgs();
+const { runs, idleSeconds, replayEvents, evidence, app } = parseArgs();
 if (!existsSync(app)) throw new Error("app executable not found: " + app);
 mkdirSync(evidence, { recursive: true });
+
+// Local OpenAI-compatible SSE fixture used only after the startup/idle sample
+// to seed a long, scrollable transcript for the fixed input/scroll replay.
+const longReply = ["PERF_REPLAY_SENTINEL", ...Array.from({ length: 120 }, (_, i) => `Paragraph ${i + 1}: fixed replay transcript content for scroll latency measurement.`)].join("\n\n");
+const providerServer = createServer(async (request, response) => {
+  if (request.method !== "POST") {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify({ data: [{ id: "perf-fixture", object: "model" }] }));
+    return;
+  }
+  for await (const _chunk of request) { /* drain request body */ }
+  response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "Connection": "close" });
+  response.write("data: " + JSON.stringify({ id: "perf-replay", object: "chat.completion.chunk", choices: [{ index: 0, delta: { role: "assistant", content: longReply }, finish_reason: "stop" }] }) + "\n\n");
+  response.write("data: " + JSON.stringify({ id: "perf-replay", object: "chat.completion.chunk", choices: [], usage: { prompt_tokens: 8, completion_tokens: 120, total_tokens: 128 } }) + "\n\n");
+  response.end("data: [DONE]\n\n");
+});
+await new Promise((done) => providerServer.listen(0, "127.0.0.1", done));
+const providerBaseUrl = `http://127.0.0.1:${providerServer.address().port}/v1`;
 
 function processRows() {
   if (process.platform === "win32") return [];
@@ -78,7 +99,10 @@ async function runOnce(index) {
   const workspace = join(root, "workspace");
   const user = join(root, "user");
   for (const dir of [home, workspace, user, join(root, "cache"), join(root, "state"), join(root, "config"), join(root, "xdg-cache")]) mkdirSync(dir, { recursive: true });
-  writeFileSync(join(home, "config.toml"), 'default_model = "perf-fixture/test"\n[desktop]\nlanguage = "en"\ncheck_updates = false\ntelemetry = false\nmetrics = false\n[[providers]]\nname = "perf-fixture"\nkind = "openai"\nbase_url = "http://127.0.0.1:9/v1"\nmodels = ["test"]\napi_key_env = "DEEPZORA_PERF_KEY"\n');
+  writeFileSync(
+    join(home, "config.toml"),
+    'default_model = "perf-fixture/test"\n[desktop]\nlanguage = "en"\ncheck_updates = false\ntelemetry = false\nmetrics = false\n[[providers]]\nname = "perf-fixture"\nkind = "openai"\nbase_url = "' + providerBaseUrl + '"\nmodels = ["test"]\napi_key_env = "DEEPZORA_PERF_KEY"\n',
+  );
   writeFileSync(join(home, ".env"), "DEEPZORA_PERF_KEY=fixture-only\n");
   const env = {
     ...process.env,
@@ -107,6 +131,7 @@ async function runOnce(index) {
     await until(async () => { try { return typeof (await invoke("Version")) === "string"; } catch { return false; } }, 90000);
     const composer = page.locator("#composer-input");
     let createdSession = false;
+    let activeTabId = "";
     try {
       await composer.waitFor({ state: "visible", timeout: 5000 });
     } catch {
@@ -121,8 +146,13 @@ async function runOnce(index) {
       }, 60000);
       const tab = (await invoke("ListTabs")).find((item) => item.sessionId === creation.ref.sessionId);
       if (!tab) throw new Error("created session tab missing");
+      activeTabId = tab.id;
       await invoke("SetActiveTab", [tab.id]);
       await composer.waitFor({ state: "visible", timeout: 60000 });
+    }
+    if (!activeTabId) {
+      const tabs = await invoke("ListTabs");
+      activeTabId = (tabs.find((item) => item.active) ?? tabs[0])?.id ?? "";
     }
     const startupMs = Math.round(performance.now() - started);
     if (idleSeconds > 0) await sleep(idleSeconds * 1000);
@@ -141,6 +171,64 @@ async function runOnce(index) {
       shellPid,
       children: tree.map((child) => ({ pid: child.pid, comm: child.comm })),
     };
+    let replay = null;
+    if (replayEvents > 0) {
+      await composer.fill("PERF_REPLAY_PROMPT");
+      await page.locator(".composer__btn--send").click();
+      await page.waitForFunction(() => (document.querySelector(".chat-flow-scroll")?.innerText || "").includes("PERF_REPLAY_SENTINEL"), null, { timeout: 90000 });
+      if (activeTabId) {
+        await until(async () => !(await invoke("ListTabs")).find((item) => item.id === activeTabId)?.running, 90000);
+      }
+      const inputEvents = Math.floor(replayEvents / 2);
+      const scrollEvents = replayEvents - inputEvents;
+      replay = await page.evaluate(async ({ inputEvents, scrollEvents }) => {
+        const composerEl = document.querySelector("#composer-input");
+        const scroller = document.querySelector(".chat-flow-scroll");
+        if (!composerEl || !scroller) return { error: "missing replay elements" };
+        const setValue = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
+        const inputLatencies = [];
+        composerEl.focus();
+        for (let i = 0; i < inputEvents; i += 1) {
+          const t0 = performance.now();
+          if (setValue) setValue.call(composerEl, composerEl.value + "a");
+          else composerEl.value += "a";
+          composerEl.dispatchEvent(new Event("input", { bubbles: true }));
+          await Promise.resolve();
+          composerEl.getBoundingClientRect();
+          inputLatencies.push(performance.now() - t0);
+        }
+        const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        const scrollLatencies = [];
+        for (let i = 0; i < scrollEvents; i += 1) {
+          const t0 = performance.now();
+          scroller.scrollTop = maxScroll > 0 ? Math.floor(((i % 11) / 10) * maxScroll) : i;
+          scroller.dispatchEvent(new Event("scroll"));
+          await Promise.resolve();
+          void scroller.scrollTop;
+          scrollLatencies.push(performance.now() - t0);
+        }
+        const rounded = (value) => Number(value.toFixed(3));
+        const p95 = (values) => {
+          if (!values.length) return 0;
+          const ordered = [...values].sort((a, b) => a - b);
+          return ordered[Math.max(0, Math.ceil(0.95 * ordered.length) - 1)];
+        };
+        return {
+          inputEvents,
+          scrollEvents,
+          scrollHeight: scroller.scrollHeight,
+          clientHeight: scroller.clientHeight,
+          maxScroll,
+          inputP95Ms: rounded(p95(inputLatencies)),
+          scrollP95Ms: rounded(p95(scrollLatencies)),
+          inputMaxMs: rounded(Math.max(...inputLatencies)),
+          scrollMaxMs: rounded(Math.max(...scrollLatencies)),
+          inputTotalMs: rounded(inputLatencies.reduce((sum, value) => sum + value, 0)),
+          scrollTotalMs: rounded(scrollLatencies.reduce((sum, value) => sum + value, 0)),
+        };
+      }, { inputEvents, scrollEvents });
+      sample.replay = replay;
+    }
     const childPids = tree.map((child) => child.pid);
     await shell.close();
     shell = null;
@@ -162,25 +250,34 @@ const median = (values) => {
   const mid = Math.floor(values2.length / 2);
   return values2.length % 2 ? values2[mid] : (values2[mid - 1] + values2[mid]) / 2;
 };
+await new Promise((done) => providerServer.close(done));
+const replaySamples = samples.map((sample) => sample.replay).filter((replay) => replay && !replay.error);
+const replayMedian = (key) => replaySamples.length === samples.length ? Number(median(replaySamples.map((replay) => replay[key])).toFixed(3)) : null;
+const acceptanceReady = runs >= 10 && idleSeconds >= 300 && replayEvents >= 200
+  && replaySamples.length === samples.length && replaySamples.every((replay) => replay.maxScroll > 0);
 const result = {
   scenario: "WP-13-performance-baseline-pilot",
   commit: execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim(),
   app,
   platform: process.platform + " " + process.arch,
-  acceptanceReady: runs >= 10 && idleSeconds >= 300,
+  acceptanceReady,
   runs,
   idleSeconds,
+  replayEvents,
   samples,
   medians: {
     startupMs: median(samples.map((sample) => sample.startupMs)),
     rssMb: Number(median(samples.map((sample) => sample.rssMb)).toFixed(1)),
+    inputP95Ms: replayMedian("inputP95Ms"),
+    scrollP95Ms: replayMedian("scrollP95Ms"),
   },
   notes: [
-    "This harness measures packaged Electron startup to composer visibility and process-tree RSS.",
-    "A pilot run with fewer than 10 runs or under 300 s idle is tooling verification only, not WP-13 acceptance.",
+    "This harness measures packaged Electron startup to composer visibility, idle process-tree RSS, and a fixed DOM replay of 100 input + 100 scroll events against real composer/transcript elements.",
+    "The replay transcript is seeded after the idle sample with a local mock OpenAI-compatible SSE response; model latency is excluded from UI timings (dispatch through synchronous React update and layout read).",
+    "A pilot run with fewer than 10 runs, under 300 s idle, or fewer than 200 replay events is tooling verification only, not WP-13 acceptance.",
     "A native Rune candidate measurement still requires the completed WP-11/13 native client."
   ],
 };
-const output = join(evidence, runs >= 10 && idleSeconds >= 300 ? "result.json" : "pilot.json");
+const output = join(evidence, acceptanceReady ? "result.json" : "pilot.json");
 writeFileSync(output, JSON.stringify(result, null, 2) + "\n");
 console.log(JSON.stringify(result, null, 2));

@@ -11,9 +11,9 @@
 
 ## 新增性能基线测量脚本
 
-- 新增 `scripts/refactor-performance-baseline.mjs`：用 Playwright Electron 启动打包应用，隔离临时 user-data/home/workspace，等待 `deepzora://app/index.html`、`window.deepzoraDesktop`、`Version` 及 composer 可输入（无初始会话时创建手动项目会话并激活），记录启动到可输入毫秒数、空闲指定秒数后进程树 RSS/进程数、子进程退出结果；默认参数为 `--runs 10 --idle-seconds 300`（验收规模），可传较小值快速冒烟。
-- 冒烟验证：`node scripts/refactor-performance-baseline.mjs --runs 1 --idle-seconds 2 --evidence docs/plans/deepzora-refactor/wp-13/evidence/performance-baseline` 通过，输出 `evidence/performance-baseline/pilot.json`（打包 Electron 候选：启动到可输入 6414 ms、2 秒空闲进程树 RSS 628 MB、5 个进程、壳关闭后子进程全部退出）。`acceptanceReady=false`，仅为脚本冒烟，不是性能验收或阈值冻结依据。
-- 正式验收仍待：同机同数据 10 次启动中位数（启动到可输入与空闲 5 分钟进程树内存）、固定回放至少 200 次输入/滚动事件 P95 延迟、以及与稳定版的 30% 改善/5% 不退化比较；Rust 原生候选尚未完成，尚无法替换 Electron 测量。
+- 新增 `scripts/refactor-performance-baseline.mjs`：用 Playwright Electron 启动打包应用，隔离临时 user-data/home/workspace，等待 `deepzora://app/index.html`、`window.deepzoraDesktop`、`Version` 及 composer 可输入（无初始会话时创建手动项目会话并激活），记录启动到可输入毫秒数、空闲指定秒数后进程树 RSS/进程数、子进程退出结果；随后用脚本内置本地 OpenAI 兼容 SSE 夹具经 UI 发送一条长回复种子消息，确认 `.chat-flow-scroll` 可滚动后，在真实 `#composer-input` 与 transcript 上固定回放 `--replay-events`（默认 200，一半输入事件 + 一半滚动事件），逐事件记录从 DOM 事件派发经同步 React 更新与强制布局读取的延迟并计算 P95；默认参数为 `--runs 10 --idle-seconds 300 --replay-events 200`（验收规模），可传较小 runs/idle 快速冒烟，模型等待时间不计入界面延迟。
+- 冒烟验证（2026-12-21 复跑）：`node scripts/refactor-performance-baseline.mjs --runs 1 --idle-seconds 2 --evidence docs/plans/deepzora-refactor/wp-13/evidence/performance-baseline` 通过，输出 `evidence/performance-baseline/pilot.json`（打包 Electron 候选：启动到可输入 6572 ms、2 秒空闲进程树 RSS 626.3 MB、5 个进程、壳关闭后子进程全部退出；回放 200 事件 = 100 输入 + 100 滚动，`scrollHeight=5029`、`clientHeight=445`、`maxScroll=4584`，输入 P95 0.6 ms（最大 1.4 ms）、滚动 P95 0.1 ms（最大 0.1 ms））。`acceptanceReady=false`，仅为脚本冒烟，不是性能验收或阈值冻结依据。
+- 正式验收仍待：同机同数据 10 次启动中位数（启动到可输入与空闲 5 分钟进程树内存）、固定回放至少 200 次输入/滚动事件 P95 延迟（脚本与验收门槛已就绪：`runs>=10 && idleSeconds>=300 && replayEvents>=200` 且每轮均测得可滚动 transcript）、以及与稳定版的 30% 改善/5% 不退化比较；Rust 原生候选尚未完成，尚无法替换 Electron 测量。
 
 ## 验收缺口
 
