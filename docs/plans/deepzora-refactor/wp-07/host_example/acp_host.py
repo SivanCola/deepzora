@@ -400,6 +400,45 @@ You organize project documents into concise summaries.
 ''')
     (workspace / "docs").mkdir(parents=True, exist_ok=True)
     (workspace / "docs" / "guide.md").write_text("# Guide\n\nAlpha beta documentation.\n")
+    for rel in ("guides/intro.md", "reference/api.md", "misc/notes.md"):
+        target = workspace / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("# " + target.stem.title() + "\n\nOrganizer fixture.\n")
+
+
+def install_organizer_fixture(repo: Path, home: Path) -> None:
+    root = home / "plugins" / "docs-organizer"
+    (root / "bin").mkdir(parents=True, exist_ok=True)
+    build = subprocess.run(
+        ["go", "build", "-o", str(root / "bin" / "docs-organizer"), "./examples/docs-organizer"],
+        cwd=str(repo), text=True, capture_output=True, timeout=180,
+    )
+    if build.returncode != 0:
+        raise RuntimeError("docs-organizer sidecar build failed: " + build.stderr.strip()[-1000:])
+    shutil.copytree(repo / "examples" / "docs-organizer" / "skills", root / "skills", dirs_exist_ok=True)
+    shutil.copy2(repo / "examples" / "docs-organizer" / "deepzora-plugin.json", root / "deepzora-plugin.json")
+    (home / "plugin-packages.json").write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "plugins": [
+                    {
+                        "name": "docs-organizer",
+                        "source": str(repo / "examples" / "docs-organizer"),
+                        "root": "plugins/docs-organizer",
+                        "version": "0.1.0",
+                        "description": "Portable document organizer example",
+                        "manifestKind": "deepzora",
+                        "enabled": True,
+                        "authorizedTier": "full_trust",
+                    }
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
 
 def child_env(home: Path) -> dict[str, str]:
@@ -474,6 +513,7 @@ def main() -> int:
     home.mkdir()
     workspace.mkdir()
     write_host_fixture(home, workspace, provider.url)
+    install_organizer_fixture(repo, home)
     env = child_env(home)
     summary_path = workspace / "summary.md"
     denied_path = workspace / "denied.md"
@@ -490,7 +530,8 @@ def main() -> int:
                         "applicationConfig": {"supported": True, "schemaVersion": 1, "required": True},
                         "presets": {"supported": True, "schemaVersion": 1, "required": True},
                         "modules": {"supported": True, "schemaVersion": 1, "required": True},
-                        "ui": {"supported": True, "schemaVersion": 1, "required": True, "surfaces": ["text", "tool_cards"]},
+                        "ui": {"supported": True, "schemaVersion": 1, "required": True, "surfaces": ["text", "tool_cards", "extension_surface"]},
+                        "extensionSurface": {"supported": True, "schemaVersion": 1},
                     }
                 }
             },
@@ -499,6 +540,11 @@ def main() -> int:
         checks["initialize_advertises_new_capabilities"] = all(
             (caps.get(name) or {}).get("supported") is True
             for name in ("applicationConfig", "presets", "modules", "ui")
+        )
+        surface_capability = caps.get("extensionSurface") or {}
+        checks["initialize_advertises_extension_surface"] = (
+            surface_capability.get("supported") is True
+            and surface_capability.get("schemaVersion") == 1
         )
         details["agentCapabilities"] = caps
 
@@ -515,7 +561,7 @@ def main() -> int:
                         "modules": {"browser": False, "team": False},
                         "permissionMode": "workspace-write",
                     },
-                    "ui": {"surfaces": ["text", "tool_cards"]},
+                    "ui": {"surfaces": ["text", "tool_cards", "extension_surface"]},
                 }
             },
         })
@@ -534,6 +580,61 @@ def main() -> int:
             and [opt.get("value") for opt in approval_option.get("options") or []]
             == ["read-only", "workspace-write"]
         )
+
+        # Extension command discovery and structured panel output for the
+        # portable docs-organizer sidecar through the same restricted session.
+        organizer_advertised = False
+        deadline = time.time() + 20
+        while time.time() < deadline and not organizer_advertised:
+            with client.cond:
+                for note in client.notifications:
+                    if note.get("method") != "session/update":
+                        continue
+                    params = note.get("params") or {}
+                    if params.get("sessionId") != session_id:
+                        continue
+                    update = params.get("update") or {}
+                    if update.get("sessionUpdate") != "available_commands_update":
+                        continue
+                    for cmd in update.get("availableCommands") or []:
+                        if cmd.get("name") == "docs-organizer:organize":
+                            organizer_advertised = True
+            if not organizer_advertised:
+                time.sleep(0.1)
+        checks["extension_action_command_advertised"] = organizer_advertised
+        organizer_start = client.notification_count()
+        organizer_result, _ = prompt_text(client, session_id, "/docs-organizer:organize")
+        organizer_panel = None
+        organizer_text = ""
+        for note in client.notifications[organizer_start:]:
+            if note.get("method") != "session/update":
+                continue
+            params = note.get("params") or {}
+            if params.get("sessionId") != session_id:
+                continue
+            update = params.get("update") or {}
+            if update.get("sessionUpdate") == "_deepzora.com/extension_surface":
+                surface = ((update.get("_meta") or {}).get("deepzora.com") or {}).get("extensionSurface") or {}
+                if surface.get("pluginId") == "docs-organizer" and surface.get("surfaceId") == "organizer-panel" and surface.get("kind") == "panel":
+                    organizer_panel = surface
+            if update.get("sessionUpdate") == "agent_message_chunk":
+                content = update.get("content") or {}
+                if content.get("type") == "text":
+                    organizer_text += str(content.get("text") or "")
+        panel_items = (organizer_panel or {}).get("panel", {}).get("items") or []
+        panel_actions = [a.get("actionId") for a in ((organizer_panel or {}).get("panel", {}).get("actions") or []) if isinstance(a, dict)]
+        checks["extension_action_prompt_end_turn"] = organizer_result.get("stopReason") == "end_turn"
+        checks["extension_panel_structured_notification"] = (
+            organizer_panel is not None
+            and len(panel_items) == 4
+            and sorted(item.get("id") for item in panel_items if isinstance(item, dict))
+            == ["docs/guide.md", "guides/intro.md", "misc/notes.md", "reference/api.md"]
+            and panel_actions == ["apply", "cancel"]
+            and (organizer_panel or {}).get("panel", {}).get("title") == "Organize documents"
+            and (organizer_panel or {}).get("panel", {}).get("draggable") is True
+        )
+        checks["extension_panel_text_fallback"] = "Organize documents" in organizer_text
+        details["organizerPanel"] = organizer_panel
 
         # 1) Same docs task as WP-06: read the doc, then write summary after approval.
         client.set_permission_allow(True)
