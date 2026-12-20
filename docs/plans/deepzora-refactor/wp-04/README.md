@@ -881,7 +881,7 @@
 ## ACP 状态文本与错误响应的实例密钥策略（2026-12-21）
 
 - `control.Controller` 新增 `SecretPolicy()` 访问器；ACP 通过可选接口读取并绑定到 `statusTelemetry`（创建、恢复、控制器替换时更新）：`status_text.go` 增加策略变体，在模式级脱敏后叠加 `secrets.MaskerFor` 值掩码，并保护既有 `[secret:LABEL]` 标记不被再次模式脱敏破坏；`finishTurn`、快照、持久化、恢复、目标文本与 `promptStopReason` 错误响应均使用策略版本。
-- 新增 `TestACPStatusTextUsesInstanceSecretPolicy` 与 `TestControllerSecretPolicyAccessor`；`go test ./internal/acp ./internal/acpcommand -count=1` 通过。记录见 `evidence/acp-status-instance-secret-policy.md`。
+- 新增 `TestACPStatusTextUsesInstanceSecretPolicy` 与 `TestControllerSecretPolicyAccessor`；`go test ./internal/acp ./internal/acpcommand -count=1` 通过；后续补充 `acpGoalRuntime` 对 `LastReason`/`StopCause` 的实例策略裁剪与测试断言。记录见 `evidence/acp-status-instance-secret-policy.md`。
 
 ## 记忆自动写入低风险判定的实例密钥策略（2026-12-21）
 

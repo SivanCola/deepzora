@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
@@ -66,6 +67,15 @@ func TestACPStatusTextUsesInstanceSecretPolicy(t *testing.T) {
 		t.Fatal("promptStopReasonWithPolicy returned nil error")
 	}
 	assertInstancePolicyMasked(t, err.Error(), valueA, valueB)
+
+	goalRuntime := acpGoalRuntime(control.GoalRuntimeView{
+		TurnsUsed: 3, LastReason: raw, StopCause: summary,
+	}, policy)
+	if goalRuntime.TurnsUsed != 3 {
+		t.Fatalf("goal runtime counter = %d, want 3", goalRuntime.TurnsUsed)
+	}
+	assertInstancePolicyMasked(t, goalRuntime.LastReason, valueA, valueB)
+	assertInstancePolicyMasked(t, goalRuntime.StopCause, valueA, valueB)
 }
 
 func assertInstancePolicyMasked(t *testing.T, text string, own, sibling secrets.Labeled) {

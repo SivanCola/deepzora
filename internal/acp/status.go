@@ -674,6 +674,20 @@ func (s *service) publishStatus(sess *acpSession, eventName string) {
 	})
 }
 
+func acpGoalRuntime(rt control.GoalRuntimeView, policy *secrets.Policy) *DeepzoraGoalRuntime {
+	return &DeepzoraGoalRuntime{
+		TurnsUsed:        rt.TurnsUsed,
+		TokensUsed:       rt.TokensUsed,
+		RequestsUsed:     rt.RequestsUsed,
+		WorkDurationMs:   rt.WorkDurationMs,
+		TokensLimit:      rt.TokensLimit,
+		NoProgressTurns:  rt.NoProgressTurns,
+		LastReason:       clipStatusTextWithPolicy(rt.LastReason, 2_048, policy),
+		StopCause:        clipStatusTextWithPolicy(rt.StopCause, 512, policy),
+		BudgetExtensions: rt.BudgetExtensions,
+	}
+}
+
 func (s *acpSession) statusSnapshot() DeepzoraSessionStatus {
 	s.mu.Lock()
 	id := s.id
@@ -699,18 +713,7 @@ func (s *acpSession) statusSnapshot() DeepzoraSessionStatus {
 		goalStatus = normalizeGoalStatus(ctrl.GoalStatus())
 		goalObjective = clipStatusTextWithPolicy(ctrl.Goal(), 16_384, policy)
 		if strings.TrimSpace(goalObjective) != "" {
-			rt := ctrl.GoalRuntime()
-			goalRuntime = &DeepzoraGoalRuntime{
-				TurnsUsed:        rt.TurnsUsed,
-				TokensUsed:       rt.TokensUsed,
-				RequestsUsed:     rt.RequestsUsed,
-				WorkDurationMs:   rt.WorkDurationMs,
-				TokensLimit:      rt.TokensLimit,
-				NoProgressTurns:  rt.NoProgressTurns,
-				LastReason:       rt.LastReason,
-				StopCause:        rt.StopCause,
-				BudgetExtensions: rt.BudgetExtensions,
-			}
+			goalRuntime = acpGoalRuntime(ctrl.GoalRuntime(), policy)
 		}
 	}
 	if t.goalOverride != "" {

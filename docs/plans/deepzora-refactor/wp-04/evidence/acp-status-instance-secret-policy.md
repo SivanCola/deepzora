@@ -26,3 +26,8 @@
 ## 限定
 
 - 策略来自控制器实例；ACP 测试桩/旧控制器未实现 `SecretPolicy()` 时仍只有模式级脱敏。未登记为宿主密钥源的值只能依赖模式级脱敏；Windows/Linux 未运行验证。
+
+## 补充：Goal runtime 文本字段
+
+- `acpGoalRuntime` 对 `GoalRuntimeView.LastReason`（裁剪 2048）与 `StopCause`（裁剪 512）使用同一实例策略裁剪；`statusSnapshot` 通过该辅助函数构造状态中的 Goal runtime。
+- `TestACPStatusTextUsesInstanceSecretPolicy` 追加 Goal runtime 断言（计数保留、A 值遮蔽、B 值保留）；`go test ./internal/acp -count=1 -timeout=180s` 通过。
