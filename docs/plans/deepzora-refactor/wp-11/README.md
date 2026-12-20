@@ -78,8 +78,16 @@
 - 新增 `scripts/verify-wp11-workbench-live.py`：构建真实 Go host 与 Rust 示例，运行 14 项断言全部通过（hello 协议/摘要、Version、初始/禁用/卸载模块状态、实时输入提交、帧循环渲染、最终状态文件、shutdown、host 退出 0、stderr 无 ERROR/panic），证据 `evidence/workbench-live/`。
 - 仍待：真实平台窗口（而非 headless runtime）的操作系统事件循环、窗口/对话框/托盘/外链等 `host/*` 真实副作用与内嵌浏览器；当前 `host/*` 仅在 host-client 分发器与 turn 示例中按 Electron 契约响应。
 
+## 真实 Rune 原生窗口与本机 NativeHost（2026-12-20）
+
+- 新增 `desktop-rust/host-client/src/native.rs`（非 wasm 条件编译）：可复用 `NativeHost` 启动真实 Go `--host-rpc` 子进程，完成生成契约的 hello 校验、发送 `desktop/invoke`/顶层命令、读取 `desktop/event` 与反向 `host/*` 请求、记录 reverse call、等待响应并优雅 `desktop/shutdown`（读取退出码/stderr）。
+- 新增 `desktop-rust/workbench-ui/examples/workbench_window.rs`：打开真实 Rune 原生窗口（`rune::App::new(...).run()`，非 headless runtime），用 `NativeHost` 完成 hello、`desktop/start`、`Version`/`Plugins`/`Modules`，以真实 Go host 返回的版本、插件与 5 个模块状态初始化共享 `UiState`（Plugins 页）。`on_ready` 后台线程经真实 `Modules` RPC 再次读取状态并通过 `AppHandle::update` 写入共享状态（`updateRan=true`，快照回调读到 browser enabled 与 Plugins surface）。
+- 新增 `scripts/verify-wp11-workbench-window.py`：现场构建 Go host 与 Rust 示例，准备带 `plugincenter:official/browser` 模块的临时 home，运行 `workbench_window --self-test --snapshot-out <html>`；8/8 断言通过：进程退出 0、hello 协议 11/摘要匹配、原生窗口 `visible=true` 无 window_error、初始/更新模块数 5 且 browser 来源为 `plugincenter:official/browser`、`updateRan=true`、静态快照 4,394 字节/51 元素/960×760 含 `Modules`/`coding · installed · enabled · builtin`/`browser · installed · enabled · plugincenter:official/browser`、`desktop/shutdown` completed/Go host 退出 0/无 ERROR 或 panic、反向调用全部成功。
+- 证据：`evidence/workbench-window/`（`result.json`、`window-summary.json`、`native-window-snapshot.html`、`rust-example-stdout.txt`、`rust-example-stderr.txt`、`verify.log`）；`cargo test --workspace --offline` 全部通过。
+- **限定说明**：该窗口自测验证真实原生窗口打开/可见、真实 Go host 状态注入、后台线程状态更新调用与干净关闭；在当前无聚焦会话环境中 `handle.update` 后布局重建计数未增长（快照仍为首帧布局），因此未宣称已通过真实 OS 指针/键盘输入操作该窗口；平台 `host/*` 真实窗口/对话框/托盘副作用、完整交互路径与内嵌浏览器仍待。
+
 ## 未完成（WP-11 验收前必须补齐）
 
-- Rust host-client 已对真实 Go `--host-rpc` 进程完成 hello 契约握手、`desktop/invoke Version`、真实回合输入与审批回写、`agent:event` 状态投影与 `desktop/shutdown`（`live_host`/`workbench_host`/`workbench_turn` 示例）；尚未把该通信接入真实 Rune 窗口的实时输入/渲染事件循环与平台 `host/*` 反向请求处理，也未实现内嵌浏览器与模块安装能力协商。
+- Rust host-client 已对真实 Go `--host-rpc` 进程完成 hello 契约握手、`desktop/invoke Version`、真实回合输入与审批回写、`agent:event` 状态投影与 `desktop/shutdown`（`live_host`/`workbench_host`/`workbench_turn` 示例），并新增原生窗口自测（`workbench_window`）验证真实窗口打开、真实 host 状态注入、后台 `AppHandle::update` 与快照；尚未把全部交互路径接入真实 Rune 窗口的实时输入/渲染事件循环与平台 `host/*` 反向请求副作用，也未实现内嵌浏览器与桌面模块安装动作。
 - 模块安装能力协商、真实 OS 输入法、长表格复制、VoiceOver/NVDA 等平台交互仍依赖 WP-02 的进一步验证；滚动与 3×32 历史窗口契约已由 `deepzora-workbench-state` 测试覆盖。
 - 尚未替换 Electron 或完成三平台构建/发布验收。

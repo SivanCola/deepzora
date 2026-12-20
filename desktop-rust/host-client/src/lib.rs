@@ -5,6 +5,8 @@
 #![forbid(unsafe_code)]
 
 pub mod host_calls;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod native;
 pub mod web;
 
 use deepzora_host_contract::{CONTRACT_DIGEST, PROTOCOL_VERSION};
