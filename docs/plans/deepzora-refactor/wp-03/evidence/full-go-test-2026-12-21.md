@@ -18,3 +18,10 @@
 - 主要耗时：`desktop` 795.566s、`internal/control` 253.151s、`internal/boot` 169.751s、`internal/cli` 96.039s、`internal/acp` 17.605s、`internal/memory` 5.401s、`internal/pluginpkg` 1.619s、`internal/capdiag` 0.929s、`internal/plugincenter` 0.877s。
 - 唯一失败仍为本机回收站环境问题：`internal/sandbox` / `TestSeatbeltCoversSubmoduleGitDirsByPattern` 报 `mavis-trash` OSStatus -5000 (-2700)；无其他失败、panic 或超时。
 - 日志位于本机 `/tmp/deepzora-full-go-test.log`（未纳入仓库）。
+## 第三轮（`7084399dd`，含 WP-09 Team stop 门禁顺序修复与最新 WP-14/共享工作台改动）
+- 被测 HEAD：`7084399dd`（Go 代码含 `ce556fae3` 的 `StopTeamSeat`/`StopTeamGroup` 门禁前移及此前 WP-04/05/09/14 全部改动）。
+- 命令：`go test -p 2 -timeout=30m -count=1 ./...`
+- 结果：退出码 1；**161 个包 `ok`，19 个包无测试文件，仅 `internal/sandbox` 失败**（1 个失败包）。
+- 主要耗时：`desktop` 884.470s、`internal/control` 305.411s、`internal/boot` 183.805s、`internal/cli` 102.503s、`internal/acp` 16.467s、`internal/memory` 4.897s、`internal/pluginpkg` 1.459s、`internal/capdiag` 0.864s、`internal/plugincenter` 0.996s、`internal/sandbox` 11.260s。
+- 唯一失败仍为本机回收站环境问题：`internal/sandbox` / `TestSeatbeltCoversSubmoduleGitDirsByPattern` 报 `mavis-trash` OSStatus -5000 (-2700)；无其他失败、panic 或超时。
+- 日志位于本机 `/tmp/deepzora-full-go-test.log`（未纳入仓库）。
