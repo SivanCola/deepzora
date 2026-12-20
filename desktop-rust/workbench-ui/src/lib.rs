@@ -313,6 +313,8 @@ pub struct UiState {
     pub composer: TextEdit,
     pub decision: Option<Decision>,
     pub panel_assignment: Option<String>,
+    pub panel_action_request_id: u64,
+    pub panel_action_name: String,
     pub submitted: Vec<String>,
     pub status: String,
     pub service: ServiceConnection,
@@ -381,6 +383,8 @@ impl Default for UiState {
             composer: TextEdit::new(""),
             decision: None,
             panel_assignment: None,
+            panel_action_request_id: 0,
+            panel_action_name: String::new(),
             submitted: Vec::new(),
             status: "Ready".into(),
             service: ServiceConnection::Local,
@@ -1583,6 +1587,103 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
         )
 }
 
+fn cycle_panel_bucket(state: &mut UiState, session_id: &str, surface_key: &str, item_id: &str) {
+    let Some(session) = state.workbench.session_mut(session_id) else {
+        return;
+    };
+    let Some(panel) = session.panels.get_mut(surface_key) else {
+        return;
+    };
+    if panel.panel.draggable == Some(false) {
+        return;
+    }
+    let Some(buckets) = panel.panel.buckets.as_ref() else {
+        return;
+    };
+    if buckets.len() < 2 {
+        return;
+    }
+    let current = panel
+        .assignments
+        .get(item_id)
+        .cloned()
+        .or_else(|| {
+            panel
+                .panel
+                .items
+                .iter()
+                .find(|item| item.id == item_id)
+                .and_then(|item| item.bucket.clone())
+        })
+        .unwrap_or_default();
+    let index = buckets
+        .iter()
+        .position(|bucket| bucket.id == current)
+        .map(|position| (position + 1) % buckets.len())
+        .unwrap_or(0);
+    let bucket_id = buckets[index].id.clone();
+    let label = buckets[index]
+        .label
+        .clone()
+        .filter(|label| !label.trim().is_empty())
+        .unwrap_or_else(|| bucket_id.clone());
+    panel.assignments.insert(item_id.to_string(), bucket_id);
+    state.status = format!("Panel item bucket: {label}");
+}
+
+fn panel_action_args_for(state: &UiState, session_id: &str, surface_key: &str) -> Option<String> {
+    let panel = state
+        .workbench
+        .session(session_id)?
+        .panels
+        .get(surface_key)?;
+    let items: Vec<serde_json::Value> = panel
+        .panel
+        .items
+        .iter()
+        .map(|item| {
+            let bucket = panel
+                .assignments
+                .get(&item.id)
+                .cloned()
+                .or_else(|| item.bucket.clone())
+                .unwrap_or_default();
+            serde_json::json!({"id": item.id, "bucket": bucket})
+        })
+        .collect();
+    let items = serde_json::to_string(&items).ok()?;
+    Some(serde_json::json!({"surfaceId": panel.surface_id, "items": items}).to_string())
+}
+
+fn invoke_panel_action(
+    state: &mut UiState,
+    session_id: &str,
+    surface_key: &str,
+    plugin_id: &str,
+    action_id: &str,
+) {
+    state.panel_assignment = Some(action_id.to_string());
+    let Some(args) = panel_action_args_for(state, session_id, surface_key) else {
+        state.status = "Panel unavailable".into();
+        return;
+    };
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let name = format!("/{plugin_id}:{action_id}");
+        let request_id = web_bridge::invoke_extension_action(&state.active_tab_id, &name, &args);
+        if request_id == 0 {
+            state.status = "Panel action not sent: Web service target unavailable".into();
+            return;
+        }
+        state.panel_action_request_id = request_id;
+        state.panel_action_name = name;
+        state.status = format!("Sending panel action {action_id}");
+        return;
+    }
+    let _ = (args, plugin_id);
+    state.status = format!("Panel action {action_id} requested");
+}
+
 fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
     let mut session_row = row().key("sessions").w_full().gap(8.0);
     for (index, id) in state.workbench.session_order().iter().enumerate() {
@@ -1631,6 +1732,7 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
         .as_deref()
         .and_then(|id| state.workbench.session(id));
     let mut messages = col().w_full().gap(12.0).py(12.0);
+    let active_session_id = active_id.clone().unwrap_or_default();
     if let Some(session) = active {
         for (index, message) in session.messages.iter().enumerate() {
             if let Some(tool) = &message.tool {
@@ -1771,33 +1873,103 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
             );
         }
         for (key, panel) in &session.panels {
+            let surface_key = key.clone();
+            let surface_id = panel.surface_id.clone();
+            let plugin_id = panel.plugin_id.clone();
             let title = panel.panel.title.clone().unwrap_or_else(|| key.clone());
+            let buckets = panel.panel.buckets.clone().unwrap_or_default();
+            let draggable = panel.panel.draggable.unwrap_or(false);
+            let bucket_label = |id: &str| -> String {
+                buckets
+                    .iter()
+                    .find(|bucket| bucket.id == id)
+                    .and_then(|bucket| bucket.label.clone())
+                    .filter(|label| !label.trim().is_empty())
+                    .unwrap_or_else(|| id.to_string())
+            };
             let mut list = col()
-                .key(format!("panel-{}", panel.surface_id))
+                .key(format!("panel-{}", surface_id))
                 .w_full()
                 .gap(4.0);
             for (index, item) in panel.panel.items.iter().enumerate() {
-                let bucket = panel.assignments.get(&item.id).cloned().unwrap_or_default();
-                list = list.child(
-                    text(format!(
-                        "{}. {} [{}]",
-                        index + 1,
-                        item.label.clone().unwrap_or_else(|| item.id.clone()),
-                        bucket
-                    ))
-                    .font(type_::BODY)
-                    .color(t.text),
+                let bucket = panel
+                    .assignments
+                    .get(&item.id)
+                    .cloned()
+                    .or_else(|| item.bucket.clone())
+                    .unwrap_or_default();
+                let row_text = format!(
+                    "{}. {} [{}]",
+                    index + 1,
+                    item.label.clone().unwrap_or_else(|| item.id.clone()),
+                    bucket_label(&bucket)
+                );
+                if draggable && buckets.len() > 1 {
+                    let session_id = active_session_id.clone();
+                    let surface_key = surface_key.clone();
+                    let item_id = item.id.clone();
+                    list = list.child(
+                        el().key(format!("panel-item-{surface_id}-{index}"))
+                            .role("button")
+                            .label(row_text.clone())
+                            .focusable(true)
+                            .w_full()
+                            .h(30.0)
+                            .px(8.0)
+                            .radius(6.0)
+                            .fill(t.card)
+                            .child(text(row_text).font(type_::BODY).color(t.text))
+                            .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                                cycle_panel_bucket(s, &session_id, &surface_key, &item_id);
+                            }),
+                    );
+                } else {
+                    list = list.child(text(row_text).font(type_::BODY).color(t.text));
+                }
+            }
+            let actions: Vec<(String, String)> = match &panel.panel.actions {
+                Some(list) if !list.is_empty() => list
+                    .iter()
+                    .map(|action| {
+                        let label = if action.label.trim().is_empty() {
+                            action.action_id.clone()
+                        } else {
+                            action.label.clone()
+                        };
+                        (action.action_id.clone(), label)
+                    })
+                    .collect(),
+                _ => vec![("apply".to_string(), "Apply".to_string())],
+            };
+            let mut buttons = col().w_full().gap(6.0);
+            for (action_id, label) in actions {
+                let session_id = active_session_id.clone();
+                let surface_key = surface_key.clone();
+                let plugin_id = plugin_id.clone();
+                let key = if action_id == "apply" {
+                    "panel-apply".to_string()
+                } else {
+                    format!("panel-action-{surface_id}-{action_id}")
+                };
+                buttons = buttons.child(
+                    el().key(key)
+                        .role("button")
+                        .label(label.clone())
+                        .focusable(true)
+                        .h(34.0)
+                        .px(10.0)
+                        .center()
+                        .radius(8.0)
+                        .fill(t.card)
+                        .child(text(label).font(type_::LABEL).color(t.text))
+                        .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                            invoke_panel_action(s, &session_id, &surface_key, &plugin_id, &action_id);
+                        }),
                 );
             }
-            let apply = panel
-                .panel
-                .actions
-                .as_ref()
-                .and_then(|a| a.first().map(|x| x.action_id.clone()))
-                .unwrap_or_else(|| "apply".into());
             messages = messages.child(
                 col()
-                    .key(format!("panel-card-{}", panel.surface_id))
+                    .key(format!("panel-card-{}", surface_id))
                     .w_full()
                     .gap(6.0)
                     .padding(14.0)
@@ -1805,21 +1977,7 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
                     .fill(t.card)
                     .child(text(title).font(type_::SECTION).color(t.text))
                     .child(list)
-                    .child(
-                        el().key("panel-apply")
-                            .role("button")
-                            .label("Apply")
-                            .focusable(true)
-                            .h(34.0)
-                            .px(10.0)
-                            .center()
-                            .radius(8.0)
-                            .fill(t.card)
-                            .child(text("Apply").font(type_::LABEL).color(t.text))
-                            .on_press(move |s: &mut UiState, _tx: &mut Tx| {
-                                s.panel_assignment = Some(apply.clone());
-                            }),
-                    ),
+                    .child(buttons),
             );
         }
     } else {
@@ -2413,6 +2571,34 @@ mod tests {
         assert!(rt.find("panel-card-organizer-panel").is_some());
         click(&mut rt, "panel-apply");
         assert_eq!(rt.state.panel_assignment.as_deref(), Some("apply"));
+    }
+
+    #[test]
+    fn panel_items_cycle_buckets_and_action_args_carry_assignments() {
+        let raw = r#"{"kind":"extension_surface","sessionId":"s-a","seq":4,"extension":{"pluginId":"docs-organizer","surfaceId":"p1","generation":2,"kind":"panel","panel":{"title":"Organize","draggable":true,"buckets":[{"id":"guides","label":"Guides"},{"id":"reference","label":"Reference"},{"id":"archive","label":"Archive"}],"items":[{"id":"docs/intro.md","label":"intro.md","bucket":"guides"},{"id":"misc/notes.md","label":"notes.md","bucket":"archive"}],"actions":[{"actionId":"apply","label":"Apply"},{"actionId":"cancel","label":"Cancel"}]}}}"#;
+        let event: EventwireEvent = serde_json::from_str(raw).unwrap();
+        let mut state = seeded();
+        state.workbench.apply_event(&event);
+        let mut rt = runtime(state);
+        assert!(rt.find("panel-card-p1").is_some());
+        assert!(rt.find("panel-action-p1-cancel").is_some());
+        click(&mut rt, "panel-item-p1-1");
+        let session = rt.state.workbench.session("s-a").unwrap();
+        let panel = session.panels.get("docs-organizer:p1").unwrap();
+        assert_eq!(
+            panel.assignments.get("misc/notes.md").map(String::as_str),
+            Some("guides")
+        );
+        let args = panel_action_args_for(&rt.state, "s-a", "docs-organizer:p1").unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&args).unwrap();
+        assert_eq!(parsed["surfaceId"], "p1");
+        let items: Vec<serde_json::Value> =
+            serde_json::from_str(parsed["items"].as_str().unwrap()).unwrap();
+        assert_eq!(items[1]["id"], "misc/notes.md");
+        assert_eq!(items[1]["bucket"], "guides");
+        click(&mut rt, "panel-action-p1-cancel");
+        assert_eq!(rt.state.panel_assignment.as_deref(), Some("cancel"));
+        assert!(rt.state.status.contains("cancel"));
     }
 
     #[test]

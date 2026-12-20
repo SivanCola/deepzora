@@ -208,12 +208,20 @@ func TestLocalWebRealBindingsEventsAndReload(t *testing.T) {
 		t.Fatal(err)
 	}
 	var failed struct {
-		Error struct {
-			Code int `json:"code"`
-		} `json:"error"`
+		Error map[string]json.RawMessage `json:"error"`
 	}
-	if err := conn.ReadJSON(&failed); err != nil || failed.Error.Code != -32601 {
-		t.Fatalf("unknown command = %+v, %v", failed, err)
+	if err := conn.ReadJSON(&failed); err != nil {
+		t.Fatalf("unknown command reply: %v", err)
+	}
+	if _, ok := failed.Error["Code"]; ok {
+		t.Fatalf("Web error frame used capitalized RPCError fields: %+v", failed.Error)
+	}
+	var code int
+	if raw, ok := failed.Error["code"]; !ok || json.Unmarshal(raw, &code) != nil || code != -32601 {
+		t.Fatalf("unknown command code = %s, want -32601 (all=%+v)", failed.Error["code"], failed.Error)
+	}
+	if raw, ok := failed.Error["message"]; !ok || len(raw) == 0 {
+		t.Fatalf("unknown command message missing from %+v", failed.Error)
 	}
 	s.emit(context.Background(), "agent:event", map[string]string{"kind": "test"})
 	var event struct {

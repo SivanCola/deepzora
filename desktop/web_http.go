@@ -36,6 +36,16 @@ type localWeb struct {
 	client             *webClient
 }
 
+// webRPCError keeps the WebSocket error object in the lowercase JSON shape
+// consumed by the generated Rust/TypeScript clients. rpcwire.RPCError itself
+// has exported fields without JSON tags (used as an internal Go error), so
+// placing it in the reply map directly would serialize Code/Message/Data.
+type webRPCError struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+	Data    any    `json:"data,omitempty"`
+}
+
 const (
 	webSocketProtocol  = "deepzora-web"
 	webSocketKeyPrefix = "deepzora-web-key."
@@ -263,7 +273,7 @@ func (s *localWeb) socket(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				rpcErr := &rpcwire.RPCError{Code: -32000, Message: secrets.RedactErrorFor(s.policy, err)}
 				_ = errors.As(err, &rpcErr)
-				reply["error"] = rpcErr
+				reply["error"] = webRPCError{Code: rpcErr.Code, Message: secrets.RedactErrorFor(s.policy, rpcErr), Data: rpcErr.Data}
 			}
 			client.send(reply)
 		}()

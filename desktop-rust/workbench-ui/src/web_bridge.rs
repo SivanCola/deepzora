@@ -113,6 +113,22 @@ export function webSetActiveTab(tabId) {
   activeTabId = typeof tabId === "string" && tabId ? tabId : null;
 }
 
+export function webInvokeExtensionAction(tabId, name, argsJson) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  let args = {};
+  try { args = JSON.parse(String(argsJson)); } catch { return 0; }
+  const id = nextTurnRequestId++;
+  const target = String(tabId || activeTabId || "");
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "InvokeExtensionAction",
+      args: [target, String(name), args],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webSubmitMessage(input) {
   if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return false;
   const id = nextTurnRequestId++;
@@ -446,6 +462,8 @@ extern "C" {
     fn js_send(payload: &str) -> bool;
     #[wasm_bindgen(js_name = webSetActiveTab)]
     fn js_set_active_tab(tab_id: &str);
+    #[wasm_bindgen(js_name = webInvokeExtensionAction)]
+    fn js_invoke_extension_action(tab_id: &str, name: &str, args_json: &str) -> u32;
     #[wasm_bindgen(js_name = webSubmitMessage)]
     fn js_submit_message(input: &str) -> bool;
     #[wasm_bindgen(js_name = webLoadOlderHistory)]
@@ -1806,6 +1824,23 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 }
             }
         }
+        WebFrame::Reply { id, result } if id != 0 && id == state.panel_action_request_id => {
+            state.panel_action_request_id = 0;
+            let name = std::mem::take(&mut state.panel_action_name);
+            match result {
+                Ok(Value::String(message)) if !message.trim().is_empty() => {
+                    state.status = message;
+                }
+                Ok(_) => {
+                    state.status = format!("Extension action completed: {name}");
+                }
+                Err(error) => {
+                    state.status = format!("Extension action failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("Extension action failed: {}", error.message);
+                }
+            }
+        }
         WebFrame::Reply { result: Err(error), .. } => {
             state.workspace_summary = format!("Service data unavailable: {}", error.message);
         }
@@ -1870,6 +1905,9 @@ pub fn start(handle: AppHandle<UiState>) {
         state.shell_turn_active = false;
         state.terminal_output_buffer.clear();
         state.terminal.service_loaded = false;
+        state.panel_assignment = None;
+        state.panel_action_request_id = 0;
+        state.panel_action_name.clear();
     });
 
     let client = Arc::new(Mutex::new(WebClient::new()));
@@ -1918,6 +1956,10 @@ pub fn start(handle: AppHandle<UiState>) {
 
 pub fn submit_message(input: &str) -> bool {
     js_submit_message(input)
+}
+
+pub fn invoke_extension_action(tab_id: &str, name: &str, args_json: &str) -> u64 {
+    js_invoke_extension_action(tab_id, name, args_json) as u64
 }
 
 pub fn resolve_prompt(

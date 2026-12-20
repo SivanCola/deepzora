@@ -1,0 +1,49 @@
+{
+  "scenario": "WP-14-workbench-extension-panel-action",
+  "passed": true,
+  "checks": {
+    "panel_rendered_after_runtime_handshake": true,
+    "initial_bucket_visible": true,
+    "cancel_action_visible": true,
+    "item_click_cycles_bucket": true,
+    "apply_reply_rendered": true,
+    "cancel_reply_rendered": true,
+    "apply_command_shape": true,
+    "apply_items_carry_cycled_assignment": true,
+    "cancel_command_shape": true,
+    "no_unknown_commands": true,
+    "no_page_errors": true,
+    "no_failed_requests": true
+  },
+  "checkCount": 12,
+  "passedCount": 12,
+  "errors": [],
+  "failedRequests": [],
+  "actions": [
+    {
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab-1",
+        "/docs-organizer:apply",
+        {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"docs/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"}]",
+          "surfaceId": "p1"
+        }
+      ],
+      "at": 1797771199.696589
+    },
+    {
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab-1",
+        "/docs-organizer:cancel",
+        {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"docs/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"}]",
+          "surfaceId": "p1"
+        }
+      ],
+      "at": 1797771199.9597068
+    }
+  ],
+  "unknownMethods": []
+}
