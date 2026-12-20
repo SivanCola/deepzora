@@ -27,6 +27,7 @@ import (
 	"github.com/SivanCola/deepzora/internal/persistentshell"
 	"github.com/SivanCola/deepzora/internal/plugin"
 	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/session"
 	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"github.com/SivanCola/deepzora/internal/sessiontemp"
@@ -274,6 +275,19 @@ type acpController interface {
 // acpSession is one open session: its controller, the on-disk transcript path
 // (empty when persistence is off), and the cancel func of the in-flight turn
 // (nil when idle) so session/cancel can abort it.
+// secretPolicyController is implemented by the concrete controller, which owns
+// the instance secret policy used for subprocesses and event masking.
+type secretPolicyController interface {
+	SecretPolicy() *secrets.Policy
+}
+
+func acpSecretPolicy(ctrl acpController) *secrets.Policy {
+	if p, ok := ctrl.(secretPolicyController); ok {
+		return p.SecretPolicy()
+	}
+	return nil
+}
+
 type acpSession struct {
 	id         string
 	ctrl       acpController
@@ -663,7 +677,7 @@ func (s *service) sessionNew(ctx context.Context, raw json.RawMessage) (any, err
 		application:      cloneApplicationConfig(appConfig),
 		ui:               cloneUIConfig(uiConfig),
 		runtimeState:     runtimeState,
-		status:           newStatusTelemetry(),
+		status:           newStatusTelemetryWithPolicy(acpSecretPolicy(ctrl)),
 		modeID:           sessionModeNormal,
 		createdAt:        now,
 		updatedAt:        now,
@@ -1000,7 +1014,7 @@ func (s *service) openExistingSession(ctx context.Context, method, id, cwdParam 
 		application:      cloneApplicationConfig(effectiveApp),
 		ui:               cloneUIConfig(reqUI),
 		runtimeState:     runtimeState,
-		status:           restoreStatusTelemetry(saved.Status),
+		status:           restoreStatusTelemetryWithPolicy(saved.Status, acpSecretPolicy(ctrl)),
 		modeID:           modeID,
 		goalDraftMode:    goalDraftMode,
 		title:            meta.Title,
@@ -1075,7 +1089,7 @@ func (s *service) sessionPrompt(ctx context.Context, raw json.RawMessage) (any, 
 	}
 	beginTurn := func() {
 		if sess.status == nil {
-			sess.status = newStatusTelemetry()
+			sess.status = newStatusTelemetryWithPolicy(acpSecretPolicy(sess.currentCtrl()))
 		}
 		sess.status.beginTurn()
 		s.publishStatus(sess, "phase")
@@ -1113,7 +1127,7 @@ func (s *service) sessionPrompt(ctx context.Context, raw json.RawMessage) (any, 
 	// the transcript and the same sequence/usage/outcome snapshot.
 	sess.persistAfterTurn(text)
 
-	stop, warning, promptErr := promptStopReason(runErr, cancelled, p.SessionID)
+	stop, warning, promptErr := promptStopReasonWithPolicy(runErr, cancelled, p.SessionID, acpSecretPolicy(sess.currentCtrl()))
 	if promptErr != nil {
 		return nil, promptErr
 	}
@@ -1311,7 +1325,11 @@ func (s *service) reloadSessionExtensionsLocked(ctx context.Context, sess *acpSe
 	if sess.metaPath != "" {
 		_ = saveACPMeta(sess.metaPath, sess.metaLocked())
 	}
+	telemetry := sess.status
 	sess.mu.Unlock()
+	if telemetry != nil {
+		telemetry.setPolicy(acpSecretPolicy(newCtrl))
+	}
 	newCtrl.ActivateGoalDriverAfterRebuild()
 	sink.bindControllerPrompts(newCtrl, rebuildParams.MCPInteractions)
 
@@ -1683,7 +1701,11 @@ func (s *service) rebuildSessionLocked(ctx context.Context, sess *acpSession, cf
 	if sess.metaPath != "" {
 		_ = saveACPMeta(sess.metaPath, sess.metaLocked())
 	}
+	telemetry := sess.status
 	sess.mu.Unlock()
+	if telemetry != nil {
+		telemetry.setPolicy(acpSecretPolicy(newCtrl))
+	}
 	newCtrl.ActivateGoalDriverAfterRebuild()
 	sink.bindControllerPrompts(newCtrl, rebuildParams.MCPInteractions)
 

@@ -878,6 +878,11 @@
 - `internal/capdiag.Options` 新增 `SecretPolicy`；`Collect` 在静态发现与运行时合并完成后通过 `secrets.MaskerFor` 与 `secrets.ProjectWithMask` 对整份报告叠加实例密钥值投影，保留原模式级脱敏。桌面 `CapabilityDiagnostics` 传入 `a.secretMaskPolicy()`，使 MCP 失败文本绑定当前实例宿主密钥命名空间。
 - 新增 `TestCollectMasksOnlyInstanceSecretValues`（仅掩码本实例 A 值、保留兄弟实例 B 值并带实例标记）与 `TestCapabilityDiagnosticsMasksInstanceSecretValues`；`go test ./internal/capdiag -count=1` 与桌面能力诊断测试通过。记录见 `evidence/capdiag-instance-secret-policy.md`。
 
+## ACP 状态文本与错误响应的实例密钥策略（2026-12-21）
+
+- `control.Controller` 新增 `SecretPolicy()` 访问器；ACP 通过可选接口读取并绑定到 `statusTelemetry`（创建、恢复、控制器替换时更新）：`status_text.go` 增加策略变体，在模式级脱敏后叠加 `secrets.MaskerFor` 值掩码，并保护既有 `[secret:LABEL]` 标记不被再次模式脱敏破坏；`finishTurn`、快照、持久化、恢复、目标文本与 `promptStopReason` 错误响应均使用策略版本。
+- 新增 `TestACPStatusTextUsesInstanceSecretPolicy` 与 `TestControllerSecretPolicyAccessor`；`go test ./internal/acp ./internal/acpcommand -count=1` 通过。记录见 `evidence/acp-status-instance-secret-policy.md`。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

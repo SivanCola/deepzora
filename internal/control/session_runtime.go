@@ -7,6 +7,16 @@ import (
 	"github.com/SivanCola/deepzora/internal/session"
 )
 
+// SecretPolicy returns this controller's instance secret policy for host
+// adapters that mask their own status/error envelopes. A nil controller has
+// no policy.
+func (c *Controller) SecretPolicy() *secrets.Policy {
+	if c == nil {
+		return nil
+	}
+	return c.secretPolicy
+}
+
 // secretContext attaches this controller's instance secret policy for session
 // event masking. A nil context falls back to Background, never panics.
 func (c *Controller) secretContext(ctx context.Context) context.Context {
