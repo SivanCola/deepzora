@@ -1,0 +1,119 @@
+{
+  "scenario": "WP-14-workbench-shared-web-organizer",
+  "commit": "230a332e8",
+  "checks": {
+    "build-sidecar": {
+      "ok": true,
+      "detail": ""
+    },
+    "plugin-installed": {
+      "ok": true,
+      "detail": {
+        "planId": "hmac-v1:3e3499567fd6f2680a4bbb8d65443f9c69e2b5c974e796ec5378d73cf07d5d06",
+        "applyOk": true,
+        "installed": true
+      }
+    },
+    "service-started": {
+      "ok": true,
+      "detail": "http://127.0.0.1:51392/#token=<token>"
+    },
+    "authenticated_web_ui": {
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    "extension_actions_listed": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1002,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_7fd893a1d1f9a001205534babdd40f89"
+          ]
+        }
+      ]
+    },
+    "organize_panel_rendered": {
+      "ok": true,
+      "detail": true
+    },
+    "panel_bucket_cycled": {
+      "ok": true,
+      "detail": "notes.md Archive -> Guides"
+    },
+    "apply_wrote_summary_once": {
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
+        "mode": "0o600"
+      }
+    },
+    "repeat_apply_no_duplicate": {
+      "ok": true,
+      "detail": {
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
+      }
+    },
+    "cancel_no_write": {
+      "ok": true,
+      "detail": {
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
+      }
+    },
+    "invoke_action_command_shapes": {
+      "ok": true,
+      "detail": {
+        "names": [
+          "/docs-organizer:organize",
+          "/docs-organizer:apply",
+          "/docs-organizer:apply",
+          "/docs-organizer:cancel"
+        ],
+        "applyArgs": {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
+          "surfaceId": "organizer-panel"
+        },
+        "tabs": [
+          "tab_7fd893a1d1f9a001205534babdd40f89",
+          "tab_7fd893a1d1f9a001205534babdd40f89",
+          "tab_7fd893a1d1f9a001205534babdd40f89",
+          "tab_7fd893a1d1f9a001205534babdd40f89"
+        ]
+      }
+    },
+    "no_page_errors_or_failed_assets": {
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "url": "http://127.0.0.1:51392/"
+      }
+    },
+    "service_exited": {
+      "ok": true,
+      "detail": {
+        "returncode": 0
+      }
+    }
+  },
+  "passed": true,
+  "screenshots": [
+    "connected.png",
+    "extension-actions.png",
+    "organizer-panel.png",
+    "organizer-applied.png"
+  ],
+  "summaryFile": {
+    "path": "workspace/organize-summary.md",
+    "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
+    "bytes": 123
+  },
+  "consoleTail": [
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "verbose: [DOM] Input elements should have autocomplete attributes (suggested: \"username\"): (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

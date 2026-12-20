@@ -1,0 +1,479 @@
+{
+  "sent": [
+    {
+      "args": [],
+      "id": 1,
+      "method": "Version"
+    },
+    {
+      "args": [],
+      "id": 2,
+      "method": "GetWorkspaceSnapshot"
+    },
+    {
+      "args": [],
+      "id": 3,
+      "method": "ListSessions"
+    },
+    {
+      "args": [
+        {
+          "hostId": "local",
+          "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c"
+        },
+        "",
+        32
+      ],
+      "id": 4,
+      "method": "ReadSessionHistory"
+    },
+    {
+      "args": [],
+      "id": 5,
+      "method": "GetRuntimeStateSnapshot"
+    },
+    {
+      "id": 1000,
+      "method": "Plugins",
+      "args": []
+    },
+    {
+      "id": 1001,
+      "method": "Modules",
+      "args": []
+    },
+    {
+      "id": 1002,
+      "method": "ExtensionActions",
+      "args": [
+        "tab_c0dca79b956886c7af60b479986f177d"
+      ]
+    },
+    {
+      "id": 1003,
+      "method": "MCPServers",
+      "args": []
+    },
+    {
+      "id": 1004,
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab_c0dca79b956886c7af60b479986f177d",
+        "/docs-organizer:organize",
+        {}
+      ]
+    },
+    {
+      "id": 1005,
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab_c0dca79b956886c7af60b479986f177d",
+        "/docs-organizer:apply",
+        {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
+          "surfaceId": "organizer-panel"
+        }
+      ]
+    },
+    {
+      "id": 1006,
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab_c0dca79b956886c7af60b479986f177d",
+        "/docs-organizer:apply",
+        {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
+          "surfaceId": "organizer-panel"
+        }
+      ]
+    },
+    {
+      "id": 1007,
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab_c0dca79b956886c7af60b479986f177d",
+        "/docs-organizer:cancel",
+        {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
+          "surfaceId": "organizer-panel"
+        }
+      ]
+    }
+  ],
+  "received": [
+    {
+      "digest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+      "protocolVersion": 11,
+      "ready": true
+    },
+    {
+      "id": 1,
+      "value": "dev"
+    },
+    {
+      "id": 2,
+      "value": {
+        "generation": 5,
+        "workspaces": [
+          {
+            "id": "project-644d0d44fe1c44d153786be2",
+            "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/workspace",
+            "title": "workspace",
+            "sessionIds": [
+              "desktop-4f5018cf99a41e139faf1a983a27e10c"
+            ],
+            "visible": true,
+            "createdAt": 1797804053226,
+            "updatedAt": 1797804053420
+          }
+        ],
+        "archivedSessionIds": [],
+        "pendingCreates": []
+      }
+    },
+    {
+      "id": 3,
+      "value": [
+        {
+          "path": "session-id:desktop-4f5018cf99a41e139faf1a983a27e10c",
+          "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c",
+          "hostId": "local",
+          "codec": "deepzora.session.linear/v4",
+          "preview": "",
+          "turns": 0,
+          "turnsState": "valid",
+          "createdAt": 1797804053276,
+          "lastActivityAt": 1797804053705,
+          "current": true,
+          "open": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "value": {
+        "messages": [],
+        "startTurn": 0,
+        "endTurn": 0,
+        "totalTurns": 0,
+        "hasOlder": false,
+        "digest": "4ba56a1cc8000218deabe133176d86010fc2bf40bcb3868adee42c83abe3bef1"
+      }
+    },
+    {
+      "id": 5,
+      "value": {
+        "epoch": "projection_b750b91125cf83f06f3fdd20",
+        "revision": 3,
+        "sessions": [
+          {
+            "tabId": "tab_c0dca79b956886c7af60b479986f177d",
+            "scope": "project",
+            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/workspace",
+            "topicId": "topic_20261220-220053_144f2e6969bba190",
+            "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c",
+            "sessionPath": "session-id:desktop-4f5018cf99a41e139faf1a983a27e10c",
+            "sessionGeneration": 0,
+            "open": true,
+            "freshness": "synced",
+            "state": {
+              "schemaVersion": 1,
+              "hostId": "local",
+              "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c",
+              "sessionCodec": "deepzora.session.linear/v4",
+              "projectionEpoch": "dd446456e6a6bddc8496a8b685273328",
+              "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2",
+              "activityRevision": 2,
+              "revision": 1,
+              "phase": "idle",
+              "running": false,
+              "turnId": "",
+              "turnStatus": "",
+              "turnEventSeq": 0,
+              "committedEventSeq": 2,
+              "durableEventSeq": 2,
+              "persistenceStatus": "ready",
+              "pendingPrompt": false,
+              "pendingInteractions": [],
+              "todos": [],
+              "todoWritten": false,
+              "cancelRequested": false,
+              "cancellable": false,
+              "backgroundJobs": 0,
+              "activity": ""
+            }
+          }
+        ],
+        "topics": [
+          {
+            "scope": "project",
+            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/workspace",
+            "node": {
+              "identityAliases": [
+                "topic\u0000topic_20261220-220053_144f2e6969bba190",
+                "tab\u0000local\u0000tab_c0dca79b956886c7af60b479986f177d"
+              ],
+              "lifecycleGeneration": 5,
+              "tabId": "tab_c0dca79b956886c7af60b479986f177d",
+              "session": {
+                "hostId": "local",
+                "sessionId": "desktop-4f5018cf99a41e139faf1a983a27e10c"
+              },
+              "key": "canonical_desktop-4f5018cf99a41e139faf1a983a27e10c",
+              "kind": "topic",
+              "label": "New session",
+              "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/workspace",
+              "topicId": "topic_20261220-220053_144f2e6969bba190",
+              "sessionPath": "session-id:desktop-4f5018cf99a41e139faf1a983a27e10c",
+              "turnsState": "unknown",
+              "health": "healthy",
+              "open": true,
+              "sortOrder": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 1002,
+      "value": [
+        {
+          "plugin": "docs-organizer",
+          "action": "apply",
+          "slash": "/docs-organizer:apply",
+          "description": "Apply"
+        },
+        {
+          "plugin": "docs-organizer",
+          "action": "cancel",
+          "slash": "/docs-organizer:cancel",
+          "description": "Cancel"
+        },
+        {
+          "plugin": "docs-organizer",
+          "action": "organize",
+          "slash": "/docs-organizer:organize",
+          "description": "Organize documents"
+        }
+      ]
+    },
+    {
+      "id": 1000,
+      "value": [
+        {
+          "name": "docs-organizer",
+          "version": "0.1.0",
+          "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/packages/docs-organizer",
+          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/home/plugins/docs-organizer",
+          "manifestKind": "deepzora",
+          "enabled": true,
+          "skills": 1,
+          "commands": 0,
+          "hooks": 0,
+          "mcpServers": 0,
+          "compatibility": "full",
+          "mappedCapabilities": [
+            "skills"
+          ],
+          "skillDetails": [
+            {
+              "name": "docs-organizer-guide",
+              "description": "Organize documents with the portable example plugin: /docs-organizer:organize, drag in the host panel, then apply or cancel.",
+              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ai45vf_o/home/plugins/docs-organizer/skills/docs-organizer-guide/SKILL.md",
+              "invocation": "/docs-organizer:docs-organizer-guide",
+              "runAs": "inline"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1003,
+      "value": []
+    },
+    {
+      "id": 1001,
+      "value": [
+        {
+          "id": "coding",
+          "installed": true,
+          "enabled": true,
+          "source": "builtin"
+        },
+        {
+          "id": "browser",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "team",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "scheduler",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "bots",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        }
+      ]
+    },
+    {
+      "args": [
+        {
+          "kind": "extension_surface",
+          "extension": {
+            "pluginId": "docs-organizer",
+            "surfaceId": "organizer-panel",
+            "sessionId": "boot-1",
+            "generation": 1,
+            "kind": "panel",
+            "panel": {
+              "title": "Organize documents",
+              "description": "Drag documents into buckets in the host panel, then apply or cancel.",
+              "items": [
+                {
+                  "id": "guides/intro.md",
+                  "label": "intro.md",
+                  "detail": "guides/intro.md",
+                  "bucket": "guides"
+                },
+                {
+                  "id": "misc/notes.md",
+                  "label": "notes.md",
+                  "detail": "misc/notes.md",
+                  "bucket": "archive"
+                },
+                {
+                  "id": "reference/api.md",
+                  "label": "api.md",
+                  "detail": "reference/api.md",
+                  "bucket": "reference"
+                }
+              ],
+              "buckets": [
+                {
+                  "id": "guides",
+                  "label": "Guides"
+                },
+                {
+                  "id": "reference",
+                  "label": "Reference"
+                },
+                {
+                  "id": "archive",
+                  "label": "Archive"
+                }
+              ],
+              "draggable": true,
+              "actions": [
+                {
+                  "actionId": "apply",
+                  "label": "Apply"
+                },
+                {
+                  "actionId": "cancel",
+                  "label": "Cancel"
+                }
+              ]
+            }
+          },
+          "tabId": "tab_c0dca79b956886c7af60b479986f177d",
+          "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2"
+        }
+      ],
+      "event": "agent:event"
+    },
+    {
+      "id": 1004,
+      "value": "Organizer panel ready with 3 documents."
+    },
+    {
+      "args": [
+        {
+          "kind": "extension_surface",
+          "extension": {
+            "pluginId": "docs-organizer",
+            "surfaceId": "organizer-result",
+            "sessionId": "boot-1",
+            "generation": 1,
+            "kind": "notification",
+            "notification": {
+              "title": "Documents organized",
+              "body": "Summary written once to organize-summary.md.",
+              "severity": "info"
+            }
+          },
+          "tabId": "tab_c0dca79b956886c7af60b479986f177d",
+          "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2"
+        }
+      ],
+      "event": "agent:event"
+    },
+    {
+      "id": 1005,
+      "value": "Summary written once to organize-summary.md."
+    },
+    {
+      "args": [
+        {
+          "kind": "extension_surface",
+          "extension": {
+            "pluginId": "docs-organizer",
+            "surfaceId": "organizer-result",
+            "sessionId": "boot-1",
+            "generation": 1,
+            "kind": "notification",
+            "notification": {
+              "title": "Documents organized",
+              "body": "Summary already exists; no duplicate write.",
+              "severity": "info"
+            }
+          },
+          "tabId": "tab_c0dca79b956886c7af60b479986f177d",
+          "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2"
+        }
+      ],
+      "event": "agent:event"
+    },
+    {
+      "id": 1006,
+      "value": "Summary already exists; no duplicate write."
+    },
+    {
+      "args": [
+        {
+          "kind": "extension_surface",
+          "extension": {
+            "pluginId": "docs-organizer",
+            "surfaceId": "organizer-result",
+            "sessionId": "boot-1",
+            "generation": 1,
+            "kind": "notification",
+            "notification": {
+              "title": "Organisation canceled",
+              "body": "No files were written.",
+              "severity": "info"
+            }
+          },
+          "tabId": "tab_c0dca79b956886c7af60b479986f177d",
+          "runtimeEpoch": "24cc548e7c9e06d2b151d45cdccdf8d2"
+        }
+      ],
+      "event": "agent:event"
+    },
+    {
+      "id": 1007,
+      "value": "Cancelled; no files written."
+    }
+  ]
+}

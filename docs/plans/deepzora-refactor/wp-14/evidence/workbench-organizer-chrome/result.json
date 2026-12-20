@@ -1,0 +1,119 @@
+{
+  "scenario": "WP-14-workbench-shared-web-organizer",
+  "commit": "230a332e8",
+  "checks": {
+    "build-sidecar": {
+      "ok": true,
+      "detail": ""
+    },
+    "plugin-installed": {
+      "ok": true,
+      "detail": {
+        "planId": "hmac-v1:c985ab1b13c2d6266ae2cea1bbfd327c642920db62953fabdb192befa073f348",
+        "applyOk": true,
+        "installed": true
+      }
+    },
+    "service-started": {
+      "ok": true,
+      "detail": "http://127.0.0.1:51314/#token=<token>"
+    },
+    "authenticated_web_ui": {
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    "extension_actions_listed": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1002,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_b75d969fcfd621f70c7ae5ed04125895"
+          ]
+        }
+      ]
+    },
+    "organize_panel_rendered": {
+      "ok": true,
+      "detail": true
+    },
+    "panel_bucket_cycled": {
+      "ok": true,
+      "detail": "notes.md Archive -> Guides"
+    },
+    "apply_wrote_summary_once": {
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
+        "mode": "0o600"
+      }
+    },
+    "repeat_apply_no_duplicate": {
+      "ok": true,
+      "detail": {
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
+      }
+    },
+    "cancel_no_write": {
+      "ok": true,
+      "detail": {
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
+      }
+    },
+    "invoke_action_command_shapes": {
+      "ok": true,
+      "detail": {
+        "names": [
+          "/docs-organizer:organize",
+          "/docs-organizer:apply",
+          "/docs-organizer:apply",
+          "/docs-organizer:cancel"
+        ],
+        "applyArgs": {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
+          "surfaceId": "organizer-panel"
+        },
+        "tabs": [
+          "tab_b75d969fcfd621f70c7ae5ed04125895",
+          "tab_b75d969fcfd621f70c7ae5ed04125895",
+          "tab_b75d969fcfd621f70c7ae5ed04125895",
+          "tab_b75d969fcfd621f70c7ae5ed04125895"
+        ]
+      }
+    },
+    "no_page_errors_or_failed_assets": {
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "url": "http://127.0.0.1:51314/"
+      }
+    },
+    "service_exited": {
+      "ok": true,
+      "detail": {
+        "returncode": 0
+      }
+    }
+  },
+  "passed": true,
+  "screenshots": [
+    "connected.png",
+    "extension-actions.png",
+    "organizer-panel.png",
+    "organizer-applied.png"
+  ],
+  "summaryFile": {
+    "path": "workspace/organize-summary.md",
+    "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
+    "bytes": 123
+  },
+  "consoleTail": [
+    "verbose: [DOM] Input elements should have autocomplete attributes (suggested: \"username\"): (More info: https://goo.gl/9p2vKq) %o",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

@@ -1,0 +1,13 @@
+[PASS] build-sidecar: 
+[PASS] plugin-installed: {'planId': 'hmac-v1:3e3499567fd6f2680a4bbb8d65443f9c69e2b5c974e796ec5378d73cf07d5d06', 'applyOk': True, 'installed': True}
+[PASS] service-started: http://127.0.0.1:51392/#token=<token>
+[PASS] authenticated_web_ui: {'status': 200}
+[PASS] extension_actions_listed: [{'id': 1002, 'method': 'ExtensionActions', 'args': ['tab_7fd893a1d1f9a001205534babdd40f89']}]
+[PASS] organize_panel_rendered: True
+[PASS] panel_bucket_cycled: notes.md Archive -> Guides
+[PASS] apply_wrote_summary_once: {'exists': True, 'sha256': '828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296', 'mode': '0o600'}
+[PASS] repeat_apply_no_duplicate: {'sha256': '828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296'}
+[PASS] cancel_no_write: {'sha256': '828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296'}
+[PASS] invoke_action_command_shapes: {'names': ['/docs-organizer:organize', '/docs-organizer:apply', '/docs-organizer:apply', '/docs-organizer:cancel'], 'applyArgs': {'items': '[{"bucket":"guides","id":"guides/intro.md"},{"bucket":"guides","id":"misc/notes.md"},{"bucket":"reference","id":"reference/api.md"}]', 'surfaceId': 'organizer-panel'}, 'tabs': ['tab_7fd893a1d1f9a001205534babdd40f89', 'tab_7fd893a1d1f9a001205534babdd40f89', 'tab_7fd893a1d1f9a001205534babdd40f89', 'tab_7fd893a1d1f9a001205534babdd40f89']}
+[PASS] no_page_errors_or_failed_assets: {'errors': [], 'url': 'http://127.0.0.1:51392/'}
+[PASS] service_exited: {'returncode': 0}

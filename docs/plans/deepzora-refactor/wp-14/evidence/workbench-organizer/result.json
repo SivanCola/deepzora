@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "ea96dde62",
+  "commit": "230a332e8",
   "checks": {
     "build-sidecar": {
       "ok": true,
@@ -9,14 +9,14 @@
     "plugin-installed": {
       "ok": true,
       "detail": {
-        "planId": "hmac-v1:6a2a4d4a4fed82f6dabec371d01676c82871b10da0743bf090e2bac34fcd80a9",
+        "planId": "hmac-v1:2961003ec22d46923b047a817253eae268fab3505798df74f6abdbb9cd77acca",
         "applyOk": true,
         "installed": true
       }
     },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:65422/#token=<token>"
+      "detail": "http://127.0.0.1:51293/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
@@ -31,7 +31,7 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_d1b2220ad5385dc117ca612d7263934f"
+            "tab_4749173725acd816e7ad50835fd34c2a"
           ]
         }
       ]
@@ -78,10 +78,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_d1b2220ad5385dc117ca612d7263934f",
-          "tab_d1b2220ad5385dc117ca612d7263934f",
-          "tab_d1b2220ad5385dc117ca612d7263934f",
-          "tab_d1b2220ad5385dc117ca612d7263934f"
+          "tab_4749173725acd816e7ad50835fd34c2a",
+          "tab_4749173725acd816e7ad50835fd34c2a",
+          "tab_4749173725acd816e7ad50835fd34c2a",
+          "tab_4749173725acd816e7ad50835fd34c2a"
         ]
       }
     },
@@ -89,7 +89,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:65422/"
+        "url": "http://127.0.0.1:51293/"
       }
     },
     "service_exited": {
@@ -114,9 +114,9 @@
   "consoleTail": [
     "warning: No available adapters.",
     "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
-    "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "warning: [.WebGL-0x114004eb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    "warning: [.WebGL-0x124004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x124004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x124004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x124004ec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
   ]
 }

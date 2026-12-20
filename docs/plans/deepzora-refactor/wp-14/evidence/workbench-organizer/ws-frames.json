@@ -19,7 +19,7 @@
       "args": [
         {
           "hostId": "local",
-          "sessionId": "desktop-49b427b86890a54c22d181db70d129a4"
+          "sessionId": "desktop-d36892dbb3fd5987a87d15dc4abda1c2"
         },
         "",
         32
@@ -46,7 +46,7 @@
       "id": 1002,
       "method": "ExtensionActions",
       "args": [
-        "tab_d1b2220ad5385dc117ca612d7263934f"
+        "tab_4749173725acd816e7ad50835fd34c2a"
       ]
     },
     {
@@ -58,7 +58,7 @@
       "id": 1004,
       "method": "InvokeExtensionAction",
       "args": [
-        "tab_d1b2220ad5385dc117ca612d7263934f",
+        "tab_4749173725acd816e7ad50835fd34c2a",
         "/docs-organizer:organize",
         {}
       ]
@@ -67,7 +67,7 @@
       "id": 1005,
       "method": "InvokeExtensionAction",
       "args": [
-        "tab_d1b2220ad5385dc117ca612d7263934f",
+        "tab_4749173725acd816e7ad50835fd34c2a",
         "/docs-organizer:apply",
         {
           "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
@@ -79,7 +79,7 @@
       "id": 1006,
       "method": "InvokeExtensionAction",
       "args": [
-        "tab_d1b2220ad5385dc117ca612d7263934f",
+        "tab_4749173725acd816e7ad50835fd34c2a",
         "/docs-organizer:apply",
         {
           "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
@@ -91,7 +91,7 @@
       "id": 1007,
       "method": "InvokeExtensionAction",
       "args": [
-        "tab_d1b2220ad5385dc117ca612d7263934f",
+        "tab_4749173725acd816e7ad50835fd34c2a",
         "/docs-organizer:cancel",
         {
           "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
@@ -116,15 +116,15 @@
         "generation": 5,
         "workspaces": [
           {
-            "id": "project-aad45b1595d3850c758c10fa",
-            "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-latdzor0/workspace",
+            "id": "project-c0b57ebdfe4bc86d42e3792d",
+            "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-iuvmom4_/workspace",
             "title": "workspace",
             "sessionIds": [
-              "desktop-49b427b86890a54c22d181db70d129a4"
+              "desktop-d36892dbb3fd5987a87d15dc4abda1c2"
             ],
             "visible": true,
-            "createdAt": 1797803594816,
-            "updatedAt": 1797803594989
+            "createdAt": 1797804029481,
+            "updatedAt": 1797804029661
           }
         ],
         "archivedSessionIds": [],
@@ -135,15 +135,15 @@
       "id": 3,
       "value": [
         {
-          "path": "session-id:desktop-49b427b86890a54c22d181db70d129a4",
-          "sessionId": "desktop-49b427b86890a54c22d181db70d129a4",
+          "path": "session-id:desktop-d36892dbb3fd5987a87d15dc4abda1c2",
+          "sessionId": "desktop-d36892dbb3fd5987a87d15dc4abda1c2",
           "hostId": "local",
           "codec": "deepzora.session.linear/v4",
           "preview": "",
           "turns": 0,
           "turnsState": "valid",
-          "createdAt": 1797803594864,
-          "lastActivityAt": 1797803595566,
+          "createdAt": 1797804029531,
+          "lastActivityAt": 1797804030194,
           "current": true,
           "open": true
         }
@@ -163,26 +163,26 @@
     {
       "id": 5,
       "value": {
-        "epoch": "projection_b07db7cce685da538ed4edad",
+        "epoch": "projection_96928157d36c454435c54dc2",
         "revision": 3,
         "sessions": [
           {
-            "tabId": "tab_d1b2220ad5385dc117ca612d7263934f",
+            "tabId": "tab_4749173725acd816e7ad50835fd34c2a",
             "scope": "project",
-            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-latdzor0/workspace",
-            "topicId": "topic_20261220-215314_fd46090a8e5d3fbb",
-            "sessionId": "desktop-49b427b86890a54c22d181db70d129a4",
-            "sessionPath": "session-id:desktop-49b427b86890a54c22d181db70d129a4",
+            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-iuvmom4_/workspace",
+            "topicId": "topic_20261220-220029_91a7950f7d37aa4e",
+            "sessionId": "desktop-d36892dbb3fd5987a87d15dc4abda1c2",
+            "sessionPath": "session-id:desktop-d36892dbb3fd5987a87d15dc4abda1c2",
             "sessionGeneration": 0,
             "open": true,
             "freshness": "synced",
             "state": {
               "schemaVersion": 1,
               "hostId": "local",
-              "sessionId": "desktop-49b427b86890a54c22d181db70d129a4",
+              "sessionId": "desktop-d36892dbb3fd5987a87d15dc4abda1c2",
               "sessionCodec": "deepzora.session.linear/v4",
-              "projectionEpoch": "7f64894bd54334b09665c8b04152a5f2",
-              "runtimeEpoch": "f00490695a534ac8bcfe97c9e81f0cc9",
+              "projectionEpoch": "f321736b9ad0f0dc046db9ce22ad11eb",
+              "runtimeEpoch": "1eac935250fc77718595d31ea32673d5",
               "activityRevision": 2,
               "revision": 1,
               "phase": "idle",
@@ -207,24 +207,24 @@
         "topics": [
           {
             "scope": "project",
-            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-latdzor0/workspace",
+            "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-iuvmom4_/workspace",
             "node": {
               "identityAliases": [
-                "topic\u0000topic_20261220-215314_fd46090a8e5d3fbb",
-                "tab\u0000local\u0000tab_d1b2220ad5385dc117ca612d7263934f"
+                "topic\u0000topic_20261220-220029_91a7950f7d37aa4e",
+                "tab\u0000local\u0000tab_4749173725acd816e7ad50835fd34c2a"
               ],
               "lifecycleGeneration": 5,
-              "tabId": "tab_d1b2220ad5385dc117ca612d7263934f",
+              "tabId": "tab_4749173725acd816e7ad50835fd34c2a",
               "session": {
                 "hostId": "local",
-                "sessionId": "desktop-49b427b86890a54c22d181db70d129a4"
+                "sessionId": "desktop-d36892dbb3fd5987a87d15dc4abda1c2"
               },
-              "key": "canonical_desktop-49b427b86890a54c22d181db70d129a4",
+              "key": "canonical_desktop-d36892dbb3fd5987a87d15dc4abda1c2",
               "kind": "topic",
               "label": "New session",
-              "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-latdzor0/workspace",
-              "topicId": "topic_20261220-215314_fd46090a8e5d3fbb",
-              "sessionPath": "session-id:desktop-49b427b86890a54c22d181db70d129a4",
+              "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-iuvmom4_/workspace",
+              "topicId": "topic_20261220-220029_91a7950f7d37aa4e",
+              "sessionPath": "session-id:desktop-d36892dbb3fd5987a87d15dc4abda1c2",
               "turnsState": "unknown",
               "health": "healthy",
               "open": true,
@@ -264,8 +264,8 @@
           "name": "docs-organizer",
           "version": "0.1.0",
           "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-latdzor0/packages/docs-organizer",
-          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-latdzor0/home/plugins/docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-iuvmom4_/packages/docs-organizer",
+          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-iuvmom4_/home/plugins/docs-organizer",
           "manifestKind": "deepzora",
           "enabled": true,
           "skills": 1,
@@ -280,17 +280,13 @@
             {
               "name": "docs-organizer-guide",
               "description": "Organize documents with the portable example plugin: /docs-organizer:organize, drag in the host panel, then apply or cancel.",
-              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-latdzor0/home/plugins/docs-organizer/skills/docs-organizer-guide/SKILL.md",
+              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-iuvmom4_/home/plugins/docs-organizer/skills/docs-organizer-guide/SKILL.md",
               "invocation": "/docs-organizer:docs-organizer-guide",
               "runAs": "inline"
             }
           ]
         }
       ]
-    },
-    {
-      "id": 1003,
-      "value": []
     },
     {
       "id": 1001,
@@ -326,6 +322,10 @@
           "source": "missing"
         }
       ]
+    },
+    {
+      "id": 1003,
+      "value": []
     },
     {
       "args": [
@@ -387,8 +387,8 @@
               ]
             }
           },
-          "tabId": "tab_d1b2220ad5385dc117ca612d7263934f",
-          "runtimeEpoch": "f00490695a534ac8bcfe97c9e81f0cc9"
+          "tabId": "tab_4749173725acd816e7ad50835fd34c2a",
+          "runtimeEpoch": "1eac935250fc77718595d31ea32673d5"
         }
       ],
       "event": "agent:event"
@@ -413,8 +413,8 @@
               "severity": "info"
             }
           },
-          "tabId": "tab_d1b2220ad5385dc117ca612d7263934f",
-          "runtimeEpoch": "f00490695a534ac8bcfe97c9e81f0cc9"
+          "tabId": "tab_4749173725acd816e7ad50835fd34c2a",
+          "runtimeEpoch": "1eac935250fc77718595d31ea32673d5"
         }
       ],
       "event": "agent:event"
@@ -439,8 +439,8 @@
               "severity": "info"
             }
           },
-          "tabId": "tab_d1b2220ad5385dc117ca612d7263934f",
-          "runtimeEpoch": "f00490695a534ac8bcfe97c9e81f0cc9"
+          "tabId": "tab_4749173725acd816e7ad50835fd34c2a",
+          "runtimeEpoch": "1eac935250fc77718595d31ea32673d5"
         }
       ],
       "event": "agent:event"
@@ -465,8 +465,8 @@
               "severity": "info"
             }
           },
-          "tabId": "tab_d1b2220ad5385dc117ca612d7263934f",
-          "runtimeEpoch": "f00490695a534ac8bcfe97c9e81f0cc9"
+          "tabId": "tab_4749173725acd816e7ad50835fd34c2a",
+          "runtimeEpoch": "1eac935250fc77718595d31ea32673d5"
         }
       ],
       "event": "agent:event"
