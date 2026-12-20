@@ -32,7 +32,7 @@
 | CLI 构建与 Web 嵌入 | `make build` + `python3 scripts/test-web-workspace.py bin/deepzora --evidence /tmp/wp03-web-smoke` | **通过**：7 项 Web 工作台断言通过，证明迁移后的嵌入资源可正常服务 |
 | CI 脚本测试 | `node --test scripts/ci-windows-root.test.mjs scripts/ci-collect.test.mjs` | **通过** |
 | 全量 Go 测试（2026-12-20，排除本机已知 `internal/sandbox` `mavis-trash` 失败包） | `go list ./... \| grep -v internal/sandbox \| xargs go test -p 4 -timeout=30m -count=1` | **通过**：161 通过 / 19 无测试文件 / 0 失败，见 [evidence/full-go-test-2026-12-20.md](evidence/full-go-test-2026-12-20.md) |
-| 全量 Go 测试（2026-12-21，最终树 `e075165d9`） | `go test -p 2 -timeout=30m -count=1 ./...` | 退出码 1：**161 通过 / 19 无测试文件 / 仅 `internal/sandbox` 已知本机 `mavis-trash` OSStatus -5000/-2700 失败**；`desktop` 778.861s 通过，见 [evidence/full-go-test-2026-12-21.md](evidence/full-go-test-2026-12-21.md) |
+| 全量 Go 测试（2026-12-21，最终树 `cb2872d45`） | `go test -p 2 -timeout=30m -count=1 ./...` | 退出码 1：**161 通过 / 19 无测试文件 / 仅 `internal/sandbox` 已知本机 `mavis-trash` OSStatus -5000/-2700 失败**；`desktop` 795.566s 通过，见 [evidence/full-go-test-2026-12-21.md](evidence/full-go-test-2026-12-21.md) |
 
 ## 本地 macOS arm64 未签名打包与打包应用启动（2026-12-20）
 
