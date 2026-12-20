@@ -248,6 +248,31 @@ func TestBotReceiveStopsWhenBotsModuleNarrowed(t *testing.T) {
 	}
 }
 
+func TestBotRunningChannelStopsWhenBotsModuleNarrowed(t *testing.T) {
+	app, r := botTestRuntime(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	r.cancel = cancel
+	adapter := &blockedBotAdapter{ready: make(chan struct{}), sendStarted: make(chan struct{})}
+	go func() { defer close(r.done); app.runBotChannel(ctx, r, adapter) }()
+	select {
+	case <-adapter.ready:
+	case <-time.After(5 * time.Second):
+		t.Fatal("blocked bot adapter did not become ready")
+	}
+	writeDesktopModuleConfigForTest(t, "[modules]\nbots = false\n")
+	select {
+	case <-r.done:
+	case <-time.After(3 * time.Second):
+		t.Fatal("narrowed bots module did not stop the running channel")
+	}
+	r.mu.Lock()
+	status := r.status
+	r.mu.Unlock()
+	if status != "stopped" {
+		t.Fatalf("narrowed running bot status = %q, want stopped", status)
+	}
+}
+
 func TestDesktopBotsModuleGatesChannelAPIs(t *testing.T) {
 	isolateDesktopUserDirs(t)
 	t.Setenv("DEEPZORA_HOME", t.TempDir())

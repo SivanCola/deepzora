@@ -84,8 +84,8 @@
 
 ## 模块配置运行期收窄与后台循环门禁（2026-12-21）
 
-- 后台循环在运行期执行模块门禁：`HeartbeatEngine.tick` 检查 Scheduler（legacy 无 App 引擎保持旧行为）；Team host 循环跳过 `h.Tick`/密钥清理恢复/日程/预设同步/inbox 通知，`tickTeamSchedules` 与 `teamMemoryReviews.run` 首行门禁且不启动 Team host；`teamPresetPending` 对已绑定 Team 座位的标签在模块收窄后拒绝前台回合；`receiveBotMessage` 与 Bot run ticker 在 Bots 收窄后停止接收/发送并取消 run。
-- 新增 `TestHeartbeatTickSkipsWhenSchedulerModuleNarrowed`、`TestTeamBackgroundLoopsSkipWhenTeamModuleNarrowed`、`TestBotReceiveStopsWhenBotsModuleNarrowed` 与 `TestTeamPresetPendingRejectsDisabledModuleForBoundSeat`；`go test ./desktop -run 'TestHeartbeat|TestTeam|TestBot|TestDesktopModule|TestStartModuleBackground' -count=1 -timeout=300s` 通过（29.295s），`go test ./desktop -run 'Team' -count=1 -timeout=300s` 通过（20.002s）。记录见 [evidence/background-module-narrowing.md](evidence/background-module-narrowing.md)。
+- 后台循环在运行期执行模块门禁：`HeartbeatEngine.tick` 检查 Scheduler（legacy 无 App 引擎保持旧行为）；Team host 循环跳过 `h.Tick`/密钥清理恢复/日程/预设同步/inbox 通知，`tickTeamSchedules` 与 `teamMemoryReviews.run` 首行门禁且不启动 Team host；`teamPresetPending` 对已绑定 Team 座位的标签在模块收窄后拒绝前台回合；`receiveBotMessage`、Bot 适配器重连循环、输出 worker 发送前与 Bot run ticker 在 Bots 收窄后停止接收/发送并取消 run，渠道恢复循环每项启动前复检模块。
+- 新增 `TestHeartbeatTickSkipsWhenSchedulerModuleNarrowed`、`TestTeamBackgroundLoopsSkipWhenTeamModuleNarrowed`、`TestBotReceiveStopsWhenBotsModuleNarrowed`、`TestBotRunningChannelStopsWhenBotsModuleNarrowed` 与 `TestTeamPresetPendingRejectsDisabledModuleForBoundSeat`；`go test ./desktop -run 'TestHeartbeat|TestTeam|TestBot|TestDesktopModule|TestStartModuleBackground' -count=1 -timeout=300s` 通过（29.295s），`go test ./desktop -run 'Team' -count=1 -timeout=300s` 通过（20.002s）。记录见 [evidence/background-module-narrowing.md](evidence/background-module-narrowing.md)。
 
 ## 桌面 Browser 预览创建入口模块门禁（2026-12-21）
 

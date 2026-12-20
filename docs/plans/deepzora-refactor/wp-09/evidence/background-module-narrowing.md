@@ -34,6 +34,12 @@
 - `desktop/team_configuration_apply.go` 的 `teamPresetPending` 在检测到标签绑定 Team 座位后先调用 `requireTeamModule`；模块在运行期被收窄后，已打开的 Team 成员标签提交前台回合会被拒绝，不再读取 roster 或应用 Team 预设。
 - 新增 `TestTeamPresetPendingRejectsDisabledModuleForBoundSeat`；`go test ./desktop -run 'Team' -count=1 -timeout=300s` 通过（20.002s）。
 
+## 补充：运行中 Bot 渠道的退出检查
+
+- `desktop/bot_channels.go`：适配器重连循环与输出 worker 发送前增加 `requireBotsModule` 检查，收窄时置 `stopped` 并取消 run；`desktop/bot_lifecycle.go` 的 `restoreEnabledBotChannels` 恢复循环每项启动前复检。
+- 新增 `TestBotRunningChannelStopsWhenBotsModuleNarrowed`：真实启动阻塞适配器后写入 `[modules] bots=false`，断言运行在 3 秒内停止且状态为 `stopped`。
+- 验证：`go test ./desktop -run 'TestBotRunningChannelStopsWhenBotsModuleNarrowed|TestBotReceiveStopsWhenBotsModuleNarrowed|TestBotDisconnectJoinsReceiveAndBlockedSend|TestBotApprovalKeepsExactIdentityAndRejectsStaleReply' -count=1 -timeout=180s -v` 通过。
+
 ## 限定
 
 - 运行期收窄统一在循环边界/消息入口检查，不保证正在执行的单个已开始任务被立即中止；停止正在进行的工作仍走现有取消/停止接口。

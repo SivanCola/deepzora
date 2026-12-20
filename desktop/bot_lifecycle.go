@@ -132,6 +132,9 @@ func (a *App) restoreEnabledBotChannels() {
 		return
 	} // List surfaces configuration read failures to the user.
 	for _, entry := range entries {
+		if a.requireBotsModule() != nil {
+			return
+		}
 		if entry.MemberID == "" && errMigration != nil {
 			continue
 		}

@@ -406,6 +406,11 @@ func (a *App) runBotChannel(ctx context.Context, r *botChannelRun, adapter botch
 	var readyOnce sync.Once
 	workers.Go(func() {
 		for retry := 0; ctx.Err() == nil; retry++ {
+			if a.requireBotsModule() != nil {
+				r.setStatus("stopped", "")
+				r.cancel()
+				return
+			}
 			err := adapter.Run(ctx, func(m botchannels.Incoming) error { return a.receiveBotMessage(ctx, r, m) }, func(status string) {
 				r.setStatus(status, "")
 				if status == "connected" {
@@ -446,6 +451,11 @@ func (a *App) runBotChannel(ctx context.Context, r *botChannelRun, adapter botch
 				case <-ready:
 				}
 				if ctx.Err() != nil {
+					return
+				}
+				if a.requireBotsModule() != nil {
+					r.setStatus("stopped", "")
+					r.cancel()
 					return
 				}
 				if !a.botBindingValid(r) {
