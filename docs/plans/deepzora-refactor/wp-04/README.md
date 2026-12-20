@@ -873,6 +873,11 @@
 - `WriteColdSessionDiagnostics` 在导出附带 `extra` 字段时改用 `secrets.MaskerFor(secrets.PolicyFromContext(ctx))` 叠加模式级脱敏，避免携带实例密钥值的诊断字段漏过该实例策略（持久化 commits 已由 `StreamExportCommits` 按 context 策略掩码）。
 - 新增 `TestWriteColdSessionDiagnosticsMasksOnlyInstanceSecrets` 证明实例 A 密钥被掩码、兄弟实例 B 值不被误掩码且输出为合法 JSON；聚焦测试通过（2.368s）。记录见 [evidence/cold-diagnostics-policy.md](evidence/cold-diagnostics-policy.md)。
 
+## 能力诊断报告的实例密钥策略投影（2026-12-21）
+
+- `internal/capdiag.Options` 新增 `SecretPolicy`；`Collect` 在静态发现与运行时合并完成后通过 `secrets.MaskerFor` 与 `secrets.ProjectWithMask` 对整份报告叠加实例密钥值投影，保留原模式级脱敏。桌面 `CapabilityDiagnostics` 传入 `a.secretMaskPolicy()`，使 MCP 失败文本绑定当前实例宿主密钥命名空间。
+- 新增 `TestCollectMasksOnlyInstanceSecretValues`（仅掩码本实例 A 值、保留兄弟实例 B 值并带实例标记）与 `TestCapabilityDiagnosticsMasksInstanceSecretValues`；`go test ./internal/capdiag -count=1` 与桌面能力诊断测试通过。记录见 `evidence/capdiag-instance-secret-policy.md`。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

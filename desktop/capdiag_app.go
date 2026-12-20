@@ -11,7 +11,7 @@ import (
 // started, and no controller rebuild or session snapshot is triggered.
 func (a *App) CapabilityDiagnostics(includeSessionRuntime bool) capdiag.Report {
 	root, host, allowed := a.activeDiagSnapshot(includeSessionRuntime)
-	opts := capdiag.Options{Root: root, Live: false}
+	opts := capdiag.Options{Root: root, Live: false, SecretPolicy: a.secretMaskPolicy()}
 
 	if !includeSessionRuntime {
 		return capdiag.Collect(opts)

@@ -119,6 +119,9 @@ func Collect(opts Options) Report {
 		Issues:        issues,
 	}
 	report.Summary = buildSummary(report)
+	if mask := secrets.MaskerFor(opts.SecretPolicy); mask != nil {
+		report = secrets.ProjectWithMask(report, mask)
+	}
 	return report
 }
 

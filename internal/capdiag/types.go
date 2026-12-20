@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/SivanCola/deepzora/internal/tool"
 )
 
@@ -29,6 +30,10 @@ type Options struct {
 	// active session may access (controller admission ∩ enabled). Nil keeps
 	// every host server.
 	RuntimeServerAllowed func(string) bool
+	// SecretPolicy projects the finished report through one instance's secret
+	// mask (exact values from that instance's host secret namespaces) after the
+	// existing pattern redaction. Nil keeps the pattern-only behavior.
+	SecretPolicy *secrets.Policy
 	// HomeDir and DeepzoraHomeDir override discovery roots (tests).
 	HomeDir         string
 	DeepzoraHomeDir string
