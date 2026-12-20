@@ -524,3 +524,30 @@ func TestActivateThemePackRejectsMalformedPluginID(t *testing.T) {
 		t.Fatal("plugin theme id must keep themePackIDRe on the inner id")
 	}
 }
+
+func TestPluginThemeDiscoverySkipsUnauthorizedPlugin(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", home)
+	root := installPluginThemeFixture(t, home, "themery", true, []pluginThemeFixture{
+		{fileName: "neon.deepzora-theme", manifest: testPluginThemeManifest("neon-dusk", "Neon Dusk")},
+	})
+	manifest := `{"apiVersion":"deepzora.com/plugin/v2","name":"themery","version":"1.0.0","contributes":{"themes":["themes/*.deepzora-theme"],"mcpServers":{"helper":{"command":"bin/helper"}}}}`
+	if err := os.WriteFile(filepath.Join(root, pluginpkg.NativeManifest), []byte(manifest), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st, err := pluginpkg.LoadState(home)
+	if err != nil || len(st.Plugins) != 1 {
+		t.Fatalf("state = %+v, %v", st.Plugins, err)
+	}
+	st.Plugins[0].AuthorizedTier = "basic"
+	if err := pluginpkg.SaveState(home, st); err != nil {
+		t.Fatal(err)
+	}
+	themes, warnings := discoverPluginThemes()
+	if len(themes) != 0 {
+		t.Fatalf("unauthorized plugin contributed themes: %+v", themes)
+	}
+	if !strings.Contains(strings.Join(warnings, "\n"), "does not cover current permission tier") || !strings.Contains(strings.Join(warnings, "\n"), "full_trust") {
+		t.Fatalf("warnings = %v, want authorization mismatch", warnings)
+	}
+}

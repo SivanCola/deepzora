@@ -71,3 +71,8 @@
 
 - `pluginpkg.SetEnabled` 使用 `InstalledPackage.AuthorizationSatisfied()`：legacy 空 `authorizedTier` 兼容启用，已记录但不覆盖当前等级继续失败关闭；桌面 `Plugins()` 仅对已记录且不覆盖的等级告警。
 - 测试：`TestSetEnabledRequiresAuthorizationCoverage` 追加 legacy 启用段，`TestDesktopPluginViewsSurfaceAuthorizationMismatch` 追加 legacy 无警告断言；定向测试通过。
+
+## 插件主题发现授权门禁
+
+- `desktop/theme_plugin.go` `discoverPluginThemes` 跳过 `AuthorizationSatisfied()` 为 false 的插件并追加警告；新增 `TestPluginThemeDiscoverySkipsUnauthorizedPlugin`。
+- 验证：`go test ./desktop -run 'TestPluginTheme|TestParsePluginThemeID' -count=1` 通过。

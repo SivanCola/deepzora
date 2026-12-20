@@ -288,6 +288,11 @@
 - 桌面 `Plugins()` 只在 `AuthorizedPermissionTier()` 非空且不覆盖当前清单等级时追加授权不匹配警告，legacy 空记录不再误报。
 - 测试：`internal/pluginpkg/enable_authorization_test.go` 补充 legacy 空授权启用成功且状态写入 enabled；`desktop/plugin_packages_auth_test.go` 补充 legacy 空授权 `Plugins()` 无警告；`go test ./internal/pluginpkg ./desktop -run 'TestSetEnabledRequiresAuthorizationCoverage|TestDesktopPluginViewsSurfaceAuthorizationMismatch|TestLocalWebRealBindingsEventsAndReload' -count=1` 通过。记录见 `evidence/permission-tiers.md`。
 
+## 插件主题发现接入授权门禁（2026-12-20）
+
+- `desktop/theme_plugin.go` 的 `discoverPluginThemes` 对每个启用插件检查 `InstalledPackage.AuthorizationSatisfied()`；已记录授权不覆盖当前清单最高等级时跳过该插件全部主题并追加 `themes not loaded` 警告，legacy 空授权保持兼容。
+- 新增 `desktop/theme_plugin_test.go` `TestPluginThemeDiscoverySkipsUnauthorizedPlugin`：主题插件清单加入本地 MCP 使最高等级升为 full_trust、记录授权 basic，断言主题列表为空且警告包含授权不匹配与 full_trust；`go test ./desktop -run 'TestPluginTheme|TestParsePluginThemeID' -count=1` 通过。记录见 `evidence/permission-tiers.md`。
+
 ## 尚未完成（WP-05 验收前）
 
 1. 更多组合矩阵：模块启用/卸载状态、插件授权、会话权限与预设/应用上限的交叉组合继续补测（应用级禁止完全信任进程选项已落地，见上）；当前已覆盖预设∩应用上限∩模块移除注册与 provider 边界三层交集、MCP 服务端准入与工具上限取交、MCP App 直接宿主调用门禁、缺失预设回落、工具代理/子代理派生注册表与重载保留，其余直接宿主入口与子代理边界仍继续审计。
