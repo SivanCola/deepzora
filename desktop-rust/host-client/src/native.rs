@@ -68,6 +68,8 @@ fn write_frame(stdin: &Arc<Mutex<ChildStdin>>, frame: &Frame) -> Result<(), Stri
         .map_err(|e| e.to_string())
 }
 
+type HostCallDispatch = Box<dyn FnMut(&str, &Value) -> Result<Value, HostCallError> + Send>;
+
 /// One logged reverse host/* request dispatched by the shell.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ReverseCall {
@@ -87,6 +89,7 @@ pub struct NativeHost {
     session: HostSession,
     pending: HashMap<String, Result<Value, String>>,
     reverse: Vec<ReverseCall>,
+    host_calls: HostCallDispatch,
 }
 
 impl NativeHost {
@@ -132,6 +135,7 @@ impl NativeHost {
             session: HostSession::new(),
             pending: HashMap::new(),
             reverse: Vec::new(),
+            host_calls: Box::new(dispatch_host_call),
         };
         let params = HelloParams::shell(
             "dev",
@@ -166,6 +170,15 @@ impl NativeHost {
 
     pub fn reverse_calls(&self) -> &[ReverseCall] {
         &self.reverse
+    }
+
+    /// Replaces the shell-side dispatcher for Go host/* reverse requests while
+    /// keeping the headless validator available to platform handlers.
+    pub fn set_host_calls(
+        &mut self,
+        dispatch: impl FnMut(&str, &Value) -> Result<Value, HostCallError> + Send + 'static,
+    ) {
+        self.host_calls = Box::new(dispatch);
     }
 
     pub fn send(&self, id: &str, method: &str, params: Value) -> Result<(), String> {
@@ -203,7 +216,7 @@ impl NativeHost {
                 id,
                 method,
                 params,
-            } => match dispatch_host_call(&method, &params) {
+            } => match (self.host_calls)(&method, &params) {
                 Ok(result) => {
                     self.reverse.push(ReverseCall {
                         method,

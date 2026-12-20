@@ -16,6 +16,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
+use deepzora_host_client::host_calls::{dispatch_host_call, HostCallError};
 use deepzora_host_client::native::NativeHost;
 use deepzora_host_client::web::{parse_modules, parse_plugins};
 use deepzora_workbench_ui::{ModuleItem, PluginItem, ServiceConnection, Surface, UiState, view};
@@ -27,6 +28,162 @@ static VIEW_CALLS: AtomicUsize = AtomicUsize::new(0);
 fn counted_view(state: &UiState, cx: &mut rune::Cx<UiState>) -> rune::El {
     VIEW_CALLS.fetch_add(1, Ordering::SeqCst);
     view(state, cx)
+}
+
+fn query_maximized(handle: &rune::AppHandle<UiState>) -> bool {
+    let (done, waited) = mpsc::channel();
+    handle.update(move |_, tx| {
+        let _ = done.send(tx.window_maximized());
+        tx.instant();
+    });
+    handle.wake();
+    waited.recv_timeout(Duration::from_secs(2)).unwrap_or(false)
+}
+
+fn set_maximized(handle: &rune::AppHandle<UiState>, maximized: bool) {
+    handle.update(move |_, tx| {
+        if tx.window_maximized() != maximized {
+            tx.toggle_maximized();
+        }
+        tx.instant();
+    });
+    handle.wake();
+}
+
+fn center_window(handle: &rune::AppHandle<UiState>) {
+    handle.update(|_, tx| {
+        tx.center_window();
+        tx.instant();
+    });
+    handle.wake();
+}
+
+fn set_title(handle: &rune::AppHandle<UiState>, title: String) {
+    handle.update(move |_, tx| {
+        tx.set_title(title);
+        tx.instant();
+    });
+    handle.wake();
+}
+
+fn open_external(handle: &rune::AppHandle<UiState>, url: String) -> Result<(), HostCallError> {
+    let (done, waited) = mpsc::channel();
+    handle.update(move |_, tx| {
+        let outcome = tx.open_url(&url).map_err(|error| format!("{error:?}"));
+        let _ = done.send(outcome);
+        tx.instant();
+    });
+    handle.wake();
+    match waited.recv_timeout(Duration::from_secs(2)) {
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(message)) => Err(HostCallError::internal(format!(
+            "open external URL failed: {message}"
+        ))),
+        Err(_) => Err(HostCallError::internal("open external URL timed out")),
+    }
+}
+
+fn rune_host_calls(
+    handle: rune::AppHandle<UiState>,
+) -> impl FnMut(&str, &Value) -> Result<Value, HostCallError> + Send + 'static {
+    move |method, params| {
+        // Keep the headless validator as the parameter/response contract and
+        // apply real platform effects for the methods Rune can drive.
+        let baseline = dispatch_host_call(method, params)?;
+        match method {
+            "host/window.show" => {
+                handle.show();
+                handle.focus();
+                Ok(baseline)
+            }
+            "host/window.hide" => {
+                handle.hide();
+                Ok(baseline)
+            }
+            "host/app.hide" => {
+                handle.hide_app();
+                Ok(baseline)
+            }
+            "host/window.minimise" => {
+                handle.minimize();
+                Ok(baseline)
+            }
+            "host/window.unminimise" => {
+                handle.open();
+                Ok(baseline)
+            }
+            "host/window.maximise" => {
+                set_maximized(&handle, true);
+                Ok(baseline)
+            }
+            "host/window.unmaximise" => {
+                set_maximized(&handle, false);
+                Ok(baseline)
+            }
+            "host/window.toggleMaximise" => {
+                let maximized = query_maximized(&handle);
+                set_maximized(&handle, !maximized);
+                Ok(baseline)
+            }
+            "host/window.center" => {
+                center_window(&handle);
+                Ok(baseline)
+            }
+            "host/window.isMaximised" => Ok(json!({"value": query_maximized(&handle)})),
+            "host/window.isMinimised" => {
+                Ok(json!({"value": handle.is_minimized().unwrap_or(false)}))
+            }
+            "host/window.setPosition" => {
+                let x = params.get("x").and_then(Value::as_f64).unwrap_or(0.0).round() as i32;
+                let y = params.get("y").and_then(Value::as_f64).unwrap_or(0.0).round() as i32;
+                handle.set_position((x, y));
+                Ok(baseline)
+            }
+            "host/window.setTitle" => {
+                let title = params
+                    .get("title")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_string();
+                set_title(&handle, title);
+                Ok(baseline)
+            }
+            "host/shell.openExternal" => {
+                let url = params
+                    .get("url")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_string();
+                open_external(&handle, url)?;
+                Ok(baseline)
+            }
+            "host/screen.list" => {
+                let screens: Vec<Value> = rune::displays()
+                    .into_iter()
+                    .map(|display| {
+                        json!({
+                            "x": display.position.0,
+                            "y": display.position.1,
+                            "width": display.size.0,
+                            "height": display.size.1,
+                            "scale": display.scale,
+                            "primary": display.primary,
+                        })
+                    })
+                    .collect();
+                Ok(json!({"screens": screens}))
+            }
+            "host/app.quit" => {
+                handle.quit();
+                Ok(baseline)
+            }
+            "host/app.relaunch" => {
+                handle.relaunch();
+                Ok(baseline)
+            }
+            _ => Ok(baseline),
+        }
+    }
 }
 
 fn module_items(value: &Value) -> Result<Vec<ModuleItem>, String> {
@@ -167,6 +324,18 @@ fn self_test_summary(
     let snapshot_bytes = fragment.len();
     let update_ran = updated.load(std::sync::atomic::Ordering::SeqCst);
     let view_calls_after = VIEW_CALLS.load(Ordering::SeqCst);
+    // Exercise one real host/* reverse request through the installed native
+    // platform dispatcher: ConfirmAction asks the shell for a message dialog.
+    let confirm_action = host.call_desktop(
+        "native-window-confirm",
+        "ConfirmAction",
+        json!([{
+            "title": "Native host check",
+            "message": "Native host check",
+            "confirmLabel": "OK",
+            "cancelLabel": "Cancel"
+        }]),
+    )?;
     let host_events: Vec<Value> = host
         .session()
         .events()
@@ -206,6 +375,7 @@ fn self_test_summary(
             "containsCoding": contains_coding,
             "containsBrowser": contains_browser,
         },
+        "confirmAction": confirm_action,
         "hostEvents": host_events,
         "reverseCalls": reverse_calls,
         "shutdown": shutdown,
@@ -253,7 +423,12 @@ fn main() -> ExitCode {
             return ExitCode::from(1);
         }
     };
-    let Initial { state, hello, version, host } = initial;
+    let Initial {
+        state,
+        hello,
+        version,
+        mut host,
+    } = initial;
     let initial_modules = state.plugins.modules.len();
     let initial_browser_enabled = state
         .plugins
@@ -265,6 +440,7 @@ fn main() -> ExitCode {
     let spec = rune::AppSpec::new("Deepzora Workbench", (960.0, 760.0), UiState::default, counted_view);
     let app = rune::App::new(spec);
     let handle = app.handle();
+    host.set_host_calls(rune_host_calls(handle.clone()));
     let app = app.init(move || state);
     if self_test {
         let ready_handle = handle.clone();

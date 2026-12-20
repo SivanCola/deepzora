@@ -222,8 +222,10 @@ def main() -> int:
         reverse = summary.get("reverseCalls") or []
         record(
             "native-window-reverse-calls-answered",
-            all(isinstance(call, dict) and call.get("ok") is True for call in reverse),
-            reverse,
+            all(isinstance(call, dict) and call.get("ok") is True for call in reverse)
+            and any(isinstance(call, dict) and call.get("method") == "host/dialog.message" for call in reverse)
+            and summary.get("confirmAction") is False,
+            {"reverseCalls": reverse, "confirmAction": summary.get("confirmAction")},
         )
         (EVIDENCE / "result.json").write_text(
             json.dumps(

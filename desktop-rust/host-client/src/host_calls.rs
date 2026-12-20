@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 
 pub const INVALID_PARAMS: i64 = -32602;
 pub const METHOD_NOT_FOUND: i64 = -32601;
+pub const INTERNAL_ERROR: i64 = -32603;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HostCallError {
@@ -26,6 +27,14 @@ impl HostCallError {
         Self {
             code: METHOD_NOT_FOUND,
             message: format!("unknown host method: {method}"),
+        }
+    }
+
+    /// A platform operation that the shell understood but could not complete.
+    pub fn internal(message: impl Into<String>) -> Self {
+        Self {
+            code: INTERNAL_ERROR,
+            message: message.into(),
         }
     }
 }

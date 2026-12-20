@@ -87,6 +87,14 @@
 - **限定说明**：该窗口自测验证真实原生窗口打开/可见、真实 Go host 状态注入、后台线程状态更新调用与干净关闭；在当前无聚焦会话环境中 `handle.update` 后布局重建计数未增长（快照仍为首帧布局），因此未宣称已通过真实 OS 指针/键盘输入操作该窗口；平台 `host/*` 真实窗口/对话框/托盘副作用、完整交互路径与内嵌浏览器仍待。
 - 覆盖窗口诊断（2026-12-20）：CoreGraphics 窗口列表显示当前桌面被 `loginwindow`（layer 2004，全屏 1728×1117）锁定覆盖，测试窗口虽 `onscreen=true`、`visible=true` 仍被 AppKit 判定为 covered；Rune 对 covered 窗口按设计延后普通更新后的视图重建（`covered_wake` 只做非绘制提交，且需要辅助功能适配器/聚焦请求等条件），因此 `viewCallsAfterUpdate` 仍为 2 是锁屏无绘制环境的结果，不是工作台状态更新丢失。后续帧重建与 20+ 帧循环由 headless 运行时用例 `workbench-live` 覆盖；真实 OS 输入与锁屏外原生窗口重绘仍待解锁的桌面会话验证。
 
+## 原生窗口 host/* 平台分发器与真实反向调用（2026-12-20）
+
+- `desktop-rust/host-client/src/native.rs` 新增 `NativeHost::set_host_calls` 注入缝，默认仍为无平台 `dispatch_host_call`；`host_calls.rs` 新增 `HostCallError::internal`（-32603）。
+- `desktop-rust/workbench-ui/examples/workbench_window.rs` 安装 Rune 支持的平台分发器：`host/window.show|hide|minimise|unminimise|maximise|unmaximise|toggleMaximise|center|isMaximised|isMinimised|setPosition|setTitle` 经 `AppHandle`/`Tx` 驱动真实窗口（`show/focus/hide/minimize/open/toggle_maximized/center_window/set_position/set_title`），`host/screen.list` 返回 `rune::displays()` 的屏幕几何，`host/shell.openExternal` 经 `Tx::open_url`，`host/app.quit|relaunch` 调真实退出/重启；所有方法先经无平台校验器检查参数与 URL 协议，对话框/托盘/DevTools 仍走安全默认（取消/不可用）。
+- 自测扩展：通过真实 Go host 调用桌面命令 `ConfirmAction`，触发 `host/dialog.message` 反向请求，由注入分发器应答并返回 `false`；`verify-wp11-workbench-window.py` 新增断言要求反向调用包含 `host/dialog.message` 且 `ok=true`、`confirmAction=false`。
+- 验证：`verify-wp11-workbench-window.py` 通过（窗口自测 8/8 并含新增反向调用检查）；`cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --workspace --offline` 全部通过（含 workbench-ui 11 项）。
+- 限定：主机桌面被 `loginwindow` 锁屏覆盖，窗口 show/hide/maximise 等真实平台效果仍无法在解锁桌面观察；外部链接打开未在测试中执行以免拉起浏览器；对话框与托盘的真实原生实现仍待。
+
 ## 未完成（WP-11 验收前必须补齐）
 
 - Rust host-client 已对真实 Go `--host-rpc` 进程完成 hello 契约握手、`desktop/invoke Version`、真实回合输入与审批回写、`agent:event` 状态投影与 `desktop/shutdown`（`live_host`/`workbench_host`/`workbench_turn` 示例），并新增原生窗口自测（`workbench_window`）验证真实窗口打开、真实 host 状态注入、后台 `AppHandle::update` 与快照；尚未把全部交互路径接入真实 Rune 窗口的实时输入/渲染事件循环与平台 `host/*` 反向请求副作用，也未实现内嵌浏览器与桌面模块安装动作。
