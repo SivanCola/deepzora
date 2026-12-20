@@ -67,6 +67,10 @@
 - Scheduler 模块未安装或 `[modules] scheduler = false` 时：心跳任务列表/重载返回空且不读盘，`HeartbeatSaveTasks`/`HeartbeatSaveConfig` 返回 `ErrDesktopModuleDisabled` 且不创建 `heartbeat-tasks.json`，`HeartbeatTriggerNow` 保持不执行。
 - 测试夹具泛化为 `enableDesktopModuleForTest(t, id)`；新增 `desktop/optional_module_gates_test.go` 覆盖缺失/收窄/安装恢复与已构造执行器中途禁用失败关闭。聚焦测试（模块门禁/浏览器/心跳/Team/Bot/标签页/运行时/会话/Settings）与 `go build ./...` 通过。记录见 [evidence/desktop-browser-scheduler-module-gates.md](evidence/desktop-browser-scheduler-module-gates.md)。
 
+## 真实服务进程级模块门禁（2026-12-21）
+
+- 新增 `scripts/verify-wp09-module-process-gate.py`：真实 `deepzora web --no-open` 全新 home + `[browser] enabled=true` + 假 Chrome 路径 + 卸载墓碑（阻止旧数据自动迁移补装），同时放置启用的心跳任务；验证服务可启动、Chrome 未启动、无 Chrome/假浏览器子进程、配置/心跳文件未改写、墓碑保留、SIGTERM 退出 0。8/8 检查通过，证据见 `evidence/process-module-gate/`。
+
 ## 未完成 / 限制
 
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。
