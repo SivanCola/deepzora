@@ -11,6 +11,9 @@
     "extension_notification_added_to_inbox": true,
     "extension_status_rendered": true,
     "extension_surfaces_visible_in_inbox": true,
+    "ask_prompt_rendered": true,
+    "ask_option_submits_answer": true,
+    "ask_resolve_command_shape": true,
     "apply_command_shape": true,
     "apply_items_carry_cycled_assignment": true,
     "cancel_command_shape": true,
@@ -18,10 +21,33 @@
     "no_page_errors": true,
     "no_failed_requests": true
   },
-  "checkCount": 15,
-  "passedCount": 15,
+  "checkCount": 18,
+  "passedCount": 18,
   "errors": [],
   "failedRequests": [],
+  "promptAnswers": [
+    {
+      "method": "ResolvePromptForTab",
+      "args": [
+        "tab-1",
+        "ask-1",
+        "turn-1",
+        "epoch-1",
+        "ask",
+        {
+          "questions": [
+            {
+              "questionId": "q1",
+              "selected": [
+                "Guides"
+              ]
+            }
+          ]
+        }
+      ],
+      "at": 1797774475.733969
+    }
+  ],
   "actions": [
     {
       "method": "InvokeExtensionAction",
@@ -33,7 +59,7 @@
           "surfaceId": "p1"
         }
       ],
-      "at": 1797772861.563935
+      "at": 1797774474.4511418
     },
     {
       "method": "InvokeExtensionAction",
@@ -45,7 +71,7 @@
           "surfaceId": "p1"
         }
       ],
-      "at": 1797772861.815802
+      "at": 1797774474.713778
     }
   ],
   "unknownMethods": []

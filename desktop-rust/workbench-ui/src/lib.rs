@@ -6,7 +6,7 @@
 #[cfg(target_arch = "wasm32")]
 mod web_bridge;
 
-use deepzora_workbench_state::{Decision, MessageRole, WorkbenchState};
+use deepzora_workbench_state::{AskView, Decision, MessageRole, WorkbenchState};
 #[cfg(test)]
 use deepzora_workbench_state::ToolCard;
 use rune::tok::{self, type_};
@@ -592,6 +592,129 @@ impl UiState {
             self.submitted.push(text);
             tx.scroll_to_bottom("messages");
         }
+    }
+}
+
+fn ask_answers_json(ask: &AskView) -> String {
+    let answers: Vec<serde_json::Value> = ask
+        .questions
+        .iter()
+        .enumerate()
+        .map(|(index, question)| {
+            serde_json::json!({
+                "questionId": question.id,
+                "selected": ask.selected.get(index).cloned().unwrap_or_default(),
+            })
+        })
+        .collect();
+    serde_json::to_string(&answers).unwrap_or_else(|_| "[]".to_string())
+}
+
+fn ask_ready(ask: &AskView) -> bool {
+    ask.questions
+        .iter()
+        .enumerate()
+        .all(|(index, _)| ask.selected.get(index).is_some_and(|selected| !selected.is_empty()))
+}
+
+fn submit_ask(state: &mut UiState, session_id: &str) {
+    let Some(ask) = state
+        .workbench
+        .session(session_id)
+        .and_then(|session| session.pending_ask.clone())
+    else {
+        return;
+    };
+    if !ask_ready(&ask) {
+        state.status = "Answer every question before submitting".into();
+        return;
+    }
+    let questions_json = ask_answers_json(&ask);
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        if state.active_tab_id.trim().is_empty()
+            || !web_bridge::resolve_ask(
+                &ask.prompt_id,
+                &ask.turn_id,
+                &ask.runtime_epoch,
+                &ask.kind,
+                &questions_json,
+            )
+        {
+            state.status = "Answer not sent: Web service target unavailable".into();
+            return;
+        }
+    }
+    let _ = &questions_json;
+    if let Some(session) = state.workbench.session_mut(session_id) {
+        session.pending_ask = None;
+    }
+    state.status = "Answer submitted".into();
+}
+
+fn choose_ask_option(state: &mut UiState, session_id: &str, question_index: usize, label: &str) {
+    let submit = {
+        let Some(session) = state.workbench.session_mut(session_id) else {
+            return;
+        };
+        let Some(ask) = session.pending_ask.as_mut() else {
+            return;
+        };
+        let Some(question) = ask.questions.get(question_index) else {
+            return;
+        };
+        if question.multi {
+            let selected = &mut ask.selected[question_index];
+            if let Some(position) = selected.iter().position(|item| item == label) {
+                selected.remove(position);
+            } else {
+                selected.push(label.to_string());
+            }
+            false
+        } else {
+            ask.selected[question_index] = vec![label.to_string()];
+            if question_index + 1 < ask.questions.len() {
+                ask.active = question_index + 1;
+                false
+            } else {
+                true
+            }
+        }
+    };
+    if submit {
+        submit_ask(state, session_id);
+    } else {
+        state.status = "Answer selected".into();
+    }
+}
+
+fn advance_ask(state: &mut UiState, session_id: &str) {
+    let next = {
+        let Some(session) = state.workbench.session_mut(session_id) else {
+            return;
+        };
+        let Some(ask) = session.pending_ask.as_mut() else {
+            return;
+        };
+        if ask.questions.is_empty() {
+            return;
+        }
+        let index = ask.active.min(ask.questions.len() - 1);
+        if ask.questions[index].multi && index + 1 < ask.questions.len() {
+            if ask.selected.get(index).is_none_or(|selected| selected.is_empty()) {
+                state.status = "Select at least one option".into();
+                return;
+            }
+            ask.active = index + 1;
+            None
+        } else {
+            Some(())
+        }
+    };
+    if next.is_some() {
+        submit_ask(state, session_id);
+    } else {
+        state.status = "Answer selected".into();
     }
 }
 
@@ -1872,6 +1995,94 @@ fn chat_view(state: &UiState, t: tok::Theme, k: Kit) -> El {
                     ),
             );
         }
+        if let Some(ask) = &session.pending_ask {
+            if !ask.questions.is_empty() {
+                let index = ask.active.min(ask.questions.len() - 1);
+                let question = &ask.questions[index];
+                let title = question
+                    .header
+                    .clone()
+                    .filter(|header| !header.trim().is_empty())
+                    .unwrap_or_else(|| format!("Question {} of {}", index + 1, ask.questions.len()));
+                let mut card = col()
+                    .key("ask-card")
+                    .w_full()
+                    .gap(8.0)
+                    .padding(14.0)
+                    .radius(12.0)
+                    .fill(t.card)
+                    .child(text(title).font(type_::SECTION).color(t.text))
+                    .child(text(question.prompt.clone()).font(type_::BODY).color(t.text));
+                let selected = ask.selected.get(index).cloned().unwrap_or_default();
+                for (option_index, option) in question.options.iter().enumerate() {
+                    let label = option.label.clone();
+                    let is_selected = selected.iter().any(|item| item == &label);
+                    let text_label = if is_selected {
+                        format!("✓ {}", option.label)
+                    } else {
+                        option.label.clone()
+                    };
+                    let session_id = active_session_id.clone();
+                    card = card.child(
+                        el().key(format!("ask-option-{index}-{option_index}"))
+                            .role("button")
+                            .label(label.clone())
+                            .focusable(true)
+                            .w_full()
+                            .h(32.0)
+                            .px(10.0)
+                            .radius(8.0)
+                            .fill(if is_selected { t.control_off } else { t.card })
+                            .child(text(text_label).font(type_::LABEL).color(t.text))
+                            .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                                choose_ask_option(s, &session_id, index, &label);
+                            }),
+                    );
+                    if let Some(description) = option
+                        .description
+                        .clone()
+                        .filter(|description| !description.trim().is_empty())
+                    {
+                        card = card.child(
+                            text(description)
+                                .font(type_::LABEL)
+                                .color(t.text_secondary),
+                        );
+                    }
+                }
+                let needs_confirm = question.multi || ask.questions.len() > 1;
+                if needs_confirm {
+                    let session_id = active_session_id.clone();
+                    let last = index + 1 >= ask.questions.len();
+                    let label = if question.multi && !last {
+                        "Next question"
+                    } else {
+                        "Submit answer"
+                    };
+                    let key = if question.multi && !last {
+                        "ask-next"
+                    } else {
+                        "ask-submit"
+                    };
+                    card = card.child(
+                        el().key(key)
+                            .role("button")
+                            .label(label)
+                            .focusable(true)
+                            .h(34.0)
+                            .px(10.0)
+                            .center()
+                            .radius(8.0)
+                            .fill(t.card)
+                            .child(text(label).font(type_::LABEL).color(t.text))
+                            .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                                advance_ask(s, &session_id);
+                            }),
+                    );
+                }
+                messages = messages.child(card);
+            }
+        }
         for (key, panel) in &session.panels {
             let surface_key = key.clone();
             let surface_id = panel.surface_id.clone();
@@ -2558,6 +2769,39 @@ mod tests {
         assert_eq!(rt.state.submitted, vec!["hello from rust".to_string()]);
         assert!(rt.state.composer.text.is_empty());
         assert_eq!(rt.state.workbench.draft("s-a"), "");
+    }
+
+
+    #[test]
+    fn ask_prompt_options_select_and_submit() {
+        let raw = r#"{"kind":"ask_request","sessionId":"s-a","seq":5,"promptId":"ask-1","turnId":"turn-1","runtimeEpoch":"epoch-1","promptKind":"ask","ask":{"id":"ask-1","questions":[{"id":"q1","header":"Bucket","prompt":"Where should notes go?","multi":true,"options":[{"label":"Guides","description":"Guides bucket"},{"label":"Archive"}]}]}}"#;
+        let event: EventwireEvent = serde_json::from_str(raw).unwrap();
+        let mut state = seeded();
+        state.workbench.apply_event(&event);
+        let mut rt = runtime(state);
+        assert!(rt.find("ask-card").is_some());
+        assert!(rt.find("ask-option-0-0").is_some());
+        assert!(rt.find("ask-submit").is_some());
+        click(&mut rt, "ask-option-0-0");
+        click(&mut rt, "ask-option-0-1");
+        let ask = rt
+            .state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_ask.clone())
+            .expect("pending ask");
+        assert_eq!(ask.selected[0], vec!["Guides".to_string(), "Archive".to_string()]);
+        let answers = ask_answers_json(&ask);
+        assert!(answers.contains("\"questionId\":\"q1\""));
+        assert!(answers.contains("Guides") && answers.contains("Archive"));
+        click(&mut rt, "ask-submit");
+        assert!(rt
+            .state
+            .workbench
+            .session("s-a")
+            .and_then(|session| session.pending_ask.as_ref())
+            .is_none());
+        assert_eq!(rt.state.status, "Answer submitted");
     }
 
     #[test]

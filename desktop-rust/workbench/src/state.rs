@@ -2,7 +2,8 @@
 //! owner of credentials, approval decisions and write results; this layer only
 //! keeps input drafts, selection and re-playable presentation state.
 use deepzora_host_contract::{
-    EventwireApproval, EventwireEvent, EventwireExtensionPanel, EventwireExtensionSurface,
+    EventwireApproval, EventwireAsk, EventwireEvent, EventwireExtensionPanel,
+    EventwireExtensionSurface,
 };
 use std::collections::BTreeMap;
 
@@ -81,6 +82,81 @@ impl From<&EventwireApproval> for ApprovalView {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AskOptionView {
+    pub label: String,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AskQuestionView {
+    pub id: String,
+    pub header: Option<String>,
+    pub prompt: String,
+    pub options: Vec<AskOptionView>,
+    pub multi: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AskView {
+    pub id: String,
+    pub prompt_id: String,
+    pub turn_id: String,
+    pub runtime_epoch: String,
+    pub kind: String,
+    pub questions: Vec<AskQuestionView>,
+    pub selected: Vec<Vec<String>>,
+    pub active: usize,
+}
+
+impl AskView {
+    fn from_wire(ask: &EventwireAsk, event: &EventwireEvent) -> Self {
+        let questions: Vec<AskQuestionView> = ask
+            .questions
+            .iter()
+            .map(|question| AskQuestionView {
+                id: question.id.clone(),
+                header: question.header.clone(),
+                prompt: question.prompt.clone(),
+                options: question
+                    .options
+                    .iter()
+                    .map(|option| AskOptionView {
+                        label: option.label.clone(),
+                        description: option.description.clone(),
+                    })
+                    .collect(),
+                multi: question.multi.unwrap_or(false),
+            })
+            .collect();
+        let selected = vec![Vec::new(); questions.len()];
+        Self {
+            id: ask.id.clone(),
+            prompt_id: event
+                .prompt_id
+                .clone()
+                .map(|id| id.trim().to_string())
+                .filter(|id| !id.is_empty())
+                .unwrap_or_else(|| ask.id.clone()),
+            turn_id: event
+                .turn_id
+                .clone()
+                .or_else(|| ask.turn_id.clone())
+                .unwrap_or_default(),
+            runtime_epoch: event.runtime_epoch.clone().unwrap_or_default(),
+            kind: event
+                .prompt_kind
+                .clone()
+                .map(|kind| kind.trim().to_string())
+                .filter(|kind| !kind.is_empty())
+                .unwrap_or_else(|| "ask".to_string()),
+            questions,
+            selected,
+            active: 0,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Decision {
     AllowOnce,
@@ -103,6 +179,7 @@ pub struct SessionState {
     pub title: String,
     pub messages: Vec<Message>,
     pub pending_approval: Option<ApprovalView>,
+    pub pending_ask: Option<AskView>,
     pub panels: BTreeMap<String, ExtensionPanelState>,
     pub running: bool,
     pub last_sequence: i64,
@@ -415,10 +492,23 @@ impl WorkbenchState {
                     state.running = true;
                 }
             }
+            "ask_request" => {
+                if let Some(ask) = &event.ask {
+                    state.pending_ask = Some(AskView::from_wire(ask, event));
+                    state.running = true;
+                }
+            }
             "prompt_answered" => {
                 if let Some(id) = &event.prompt_id {
                     if state.pending_approval.as_ref().is_some_and(|a| &a.id == id) {
                         state.pending_approval = None;
+                    }
+                    if state
+                        .pending_ask
+                        .as_ref()
+                        .is_some_and(|a| &a.id == id || &a.prompt_id == id)
+                    {
+                        state.pending_ask = None;
                     }
                 }
             }
@@ -441,6 +531,7 @@ impl WorkbenchState {
             }
             "turn_done" => {
                 state.running = false;
+                state.pending_ask = None;
                 for message in state.messages.iter_mut().rev() {
                     if message.role == MessageRole::Assistant && message.streaming {
                         message.streaming = false;

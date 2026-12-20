@@ -399,6 +399,21 @@ export function webResolvePrompt(promptId, turnId, runtimeEpoch, kind, allow, se
   } catch { return false; }
 }
 
+export function webResolveAsk(promptId, turnId, runtimeEpoch, kind, questionsJson) {
+  if (!socket || socket.readyState !== WebSocket.OPEN || !activeTabId) return false;
+  let questions = [];
+  try { questions = JSON.parse(String(questionsJson)); } catch { return false; }
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "ResolvePromptForTab",
+      args: [activeTabId, String(promptId), String(turnId), String(runtimeEpoch), String(kind), { questions }],
+    }));
+    return true;
+  } catch { return false; }
+}
+
 export function webSelectSession(sessionId) {
   if (!socket || socket.readyState !== WebSocket.OPEN || !sessionId) return 0;
   const id = nextTurnRequestId++;
@@ -520,6 +535,14 @@ extern "C" {
         kind: &str,
         allow: bool,
         session_wide: bool,
+    ) -> bool;
+    #[wasm_bindgen(js_name = webResolveAsk)]
+    fn js_resolve_ask(
+        prompt_id: &str,
+        turn_id: &str,
+        runtime_epoch: &str,
+        kind: &str,
+        questions_json: &str,
     ) -> bool;
     #[wasm_bindgen(js_name = webClose)]
     fn js_close();
@@ -2045,6 +2068,19 @@ pub fn resolve_prompt(
         return false;
     }
     js_resolve_prompt(prompt_id, turn_id, runtime_epoch, kind, allow, session_wide)
+}
+
+pub fn resolve_ask(
+    prompt_id: &str,
+    turn_id: &str,
+    runtime_epoch: &str,
+    kind: &str,
+    questions_json: &str,
+) -> bool {
+    if prompt_id.trim().is_empty() || turn_id.trim().is_empty() {
+        return false;
+    }
+    js_resolve_ask(prompt_id, turn_id, runtime_epoch, kind, questions_json)
 }
 
 pub fn load_older_history(session_id: &str, cursor: &str) -> u64 {

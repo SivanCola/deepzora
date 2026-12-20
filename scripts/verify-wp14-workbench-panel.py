@@ -37,6 +37,7 @@ class Server(ThreadingHTTPServer):
         self.dist = dist
         self.lock = threading.Lock()
         self.actions: list[dict[str, object]] = []
+        self.prompt_answers: list[dict[str, object]] = []
         self.unknown_methods: list[str] = []
 
 
@@ -245,6 +246,12 @@ class Handler(BaseHTTPRequestHandler):
                         },
                     }
                     self.send_ws({"event": "agent:event", "args": [event]})
+            elif method == "ResolvePromptForTab":
+                with self.server.lock:
+                    self.server.prompt_answers.append(
+                        {"method": method, "args": args, "at": time.time()}
+                    )
+                self.send_ws({"id": req_id, "value": None})
             elif method == "InvokeExtensionAction":
                 with self.server.lock:
                     self.server.actions.append(
@@ -324,6 +331,43 @@ class Handler(BaseHTTPRequestHandler):
                                             "label": "Organizer canceled",
                                             "detail": "No files were written.",
                                         },
+                                    },
+                                }
+                            ],
+                        }
+                    )
+                    self.send_ws(
+                        {
+                            "event": "agent:event",
+                            "args": [
+                                {
+                                    "kind": "ask_request",
+                                    "sessionId": "s1",
+                                    "seq": 11,
+                                    "promptId": "ask-1",
+                                    "turnId": "turn-1",
+                                    "runtimeEpoch": "epoch-1",
+                                    "promptKind": "ask",
+                                    "ask": {
+                                        "id": "ask-1",
+                                        "turnId": "turn-1",
+                                        "questions": [
+                                            {
+                                                "id": "q1",
+                                                "header": "Bucket",
+                                                "prompt": "Where should notes go?",
+                                                "options": [
+                                                    {
+                                                        "label": "Guides",
+                                                        "description": "Guides bucket",
+                                                    },
+                                                    {
+                                                        "label": "Archive",
+                                                        "description": "Archive bucket",
+                                                    },
+                                                ],
+                                            }
+                                        ],
                                     },
                                 }
                             ],
@@ -428,9 +472,41 @@ def main() -> int:
             )
             checks["extension_surfaces_visible_in_inbox"] = True
 
+            click_button(page, r"^Chat$")
+            page.wait_for_function(
+                "() => document.body.innerText.includes('Where should notes go?')",
+                timeout=10000,
+            )
+            checks["ask_prompt_rendered"] = True
+            click_button(page, r"^Guides$")
+            page.wait_for_function(
+                "() => document.body.innerText.includes('Answer submitted')",
+                timeout=10000,
+            )
+            checks["ask_option_submits_answer"] = True
+
             with server.lock:
                 actions = list(server.actions)
+                answers = list(server.prompt_answers)
                 unknown = list(server.unknown_methods)
+            details["promptAnswers"] = answers
+            if answers:
+                answer_args = answers[0]["args"]
+                checks["ask_resolve_command_shape"] = (
+                    answers[0]["method"] == "ResolvePromptForTab"
+                    and isinstance(answer_args, list)
+                    and len(answer_args) == 6
+                    and answer_args[0] == "tab-1"
+                    and answer_args[1] == "ask-1"
+                    and answer_args[2] == "turn-1"
+                    and answer_args[3] == "epoch-1"
+                    and answer_args[4] == "ask"
+                    and isinstance(answer_args[5], dict)
+                    and answer_args[5].get("questions")
+                    == [{"questionId": "q1", "selected": ["Guides"]}]
+                )
+            else:
+                checks["ask_resolve_command_shape"] = False
             details["actions"] = actions
             details["unknownMethods"] = unknown
             if len(actions) >= 2:
