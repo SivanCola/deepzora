@@ -71,6 +71,7 @@
 - 共享 WASM 同步重建；WP-14 四引擎与静态 smoke 证据刷新，见 WP-14 文档。
 - 2026-12-21 复跑 `python3 scripts/verify-wp11-workbench-host.py --evidence docs/plans/deepzora-refactor/wp-11/evidence/workbench-host`（评估提交 `48e492cd8`）：27/27 断言通过，快照 159,311 字节、SHA-256 `c6542bc3b00b77370f1891fbba845f19db643a684abc2679e8e7f9369d237aec`、runtimeGeneration `g-90a6bd2bbbb5d7a8`，证据已刷新。
 - 2026-12-21 共享 `deepzora-workbench-state` 修复真实扩展事件归属：`WorkbenchState.apply_event` 在顶层 `sessionId` 缺失时回退扩展载荷的 `sessionId`，并新增 Rust 回放测试；`workbench_organizer` 示例进一步按真实宿主事件的顶层 `tabId` 将会话绑定到实际项目会话（宿主扩展发布内的 `boot-N` 仅为代际占位），通过真实 Go host + docs-organizer sidecar 验证面板渲染、条目分组、Apply 一次写入/重复幂等与 Cancel 不写（WP-10 证据 `wp-10/evidence/rust-organizer/`，23/23）。`evidence/rust-workbench-state-test.txt` 已刷新（replay 5 项通过）。
+- 2026-12-21 共享 UI 新增扩展动作区段后复跑 WP-11 真实宿主脚本：`verify-wp11-workbench-host.py` 27/27、`verify-wp11-workbench-live.py` 14/14、`verify-wp11-workbench-window.py` 9/9 全部通过，`evidence/workbench-host/`、`evidence/workbench-live/`、`evidence/workbench-window/` 已刷新（window 仍按锁屏/首帧限制记录）。
 - 2026-12-21 共享工作台扩展动作入口：`host-client::web::parse_extension_actions` 解析 `ExtensionActions(tabId)` 响应，Plugins 页列出并触发 `/<plugin>:<action>`（真实 Web 走 `InvokeExtensionAction`）；新增 Rust 单测后 `cargo test --offline -p deepzora-host-client`（13+4+2 项）与 `-p deepzora-workbench-ui`（25 项）通过，`evidence/rust-host-client-test.txt`/`rust-workbench-ui-test.txt` 已刷新。
 
 ## 无头实时 Rune 渲染/输入事件循环（2026-12-20）
