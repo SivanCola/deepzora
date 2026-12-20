@@ -604,6 +604,9 @@ pub struct McpServerSummary {
     pub command: String,
     pub args: Vec<String>,
     pub url: String,
+    pub auth_status: String,
+    pub auth_url: String,
+    pub auth_configured: bool,
     pub tool_list: Vec<McpToolSummary>,
 }
 
@@ -657,6 +660,12 @@ pub fn parse_mcp_servers(value: &Value) -> Result<Vec<McpServerSummary>, String>
                 })
                 .unwrap_or_default(),
             url: text("url"),
+            auth_status: text("authStatus"),
+            auth_url: text("authUrl"),
+            auth_configured: item
+                .get("authConfigured")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
             tool_list: item
                 .get("toolList")
                 .and_then(Value::as_array)
@@ -1242,7 +1251,7 @@ mod tests {
         assert!(parse_modules(&json!({})).is_err());
 
         let servers = parse_mcp_servers(&json!([
-            {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": "", "toolList": [{"name": "ask", "description": "Ask user", "readOnlyHint": true}, {"name": "", "description": "skip"}, {"name": "write", "description": "Write doc", "destructiveHint": true, "schemaError": "bad schema"}]},
+            {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": "", "authStatus": "required", "authUrl": "https://auth.example.test", "authConfigured": true, "toolList": [{"name": "ask", "description": "Ask user", "readOnlyHint": true}, {"name": "", "description": "skip"}, {"name": "write", "description": "Write doc", "destructiveHint": true, "schemaError": "bad schema"}]},
             {"transport": "http", "enabled": false},
             {"name": "remote", "transport": "http", "status": "failed", "enabled": false, "tools": 0, "error": "offline", "url": "https://example.test/mcp"}
         ]))
@@ -1256,6 +1265,9 @@ mod tests {
         assert!(servers[0].configured);
         assert_eq!(servers[0].command, "/usr/bin/python3");
         assert_eq!(servers[0].args, vec!["-u", "server.py"]);
+        assert_eq!(servers[0].auth_status, "required");
+        assert_eq!(servers[0].auth_url, "https://auth.example.test");
+        assert!(servers[0].auth_configured);
         assert_eq!(servers[0].tool_list.len(), 2);
         assert_eq!(servers[0].tool_list[0].name, "ask");
         assert!(servers[0].tool_list[0].read_only);

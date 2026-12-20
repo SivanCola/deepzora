@@ -301,6 +301,32 @@ export function webInstallMcpServer(name, transport, command, argsJson, url) {
   } catch { return 0; }
 }
 
+export function webClearMcpServerAuth(name) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "ClearMCPServerAuthentication",
+      args: [String(name)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
+export function webAuthenticateMcpServer(name) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
+  const id = nextTurnRequestId++;
+  try {
+    socket.send(JSON.stringify({
+      id,
+      method: "AuthenticateMCPServer",
+      args: [String(name)],
+    }));
+    return id;
+  } catch { return 0; }
+}
+
 export function webUpdateMcpServer(name, transport, command, argsJson, url) {
   if (!socket || socket.readyState !== WebSocket.OPEN) return 0;
   const id = nextTurnRequestId++;
@@ -643,6 +669,10 @@ extern "C" {
     fn js_install_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u32;
     #[wasm_bindgen(js_name = webUpdateMcpServer)]
     fn js_update_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u32;
+    #[wasm_bindgen(js_name = webClearMcpServerAuth)]
+    fn js_clear_mcp_server_auth(name: &str) -> u32;
+    #[wasm_bindgen(js_name = webAuthenticateMcpServer)]
+    fn js_authenticate_mcp_server(name: &str) -> u32;
     #[wasm_bindgen(js_name = webSetPluginEnabled)]
     fn js_set_plugin_enabled(name: &str, enabled: bool) -> u32;
     #[wasm_bindgen(js_name = webRemovePlugin)]
@@ -1728,6 +1758,9 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                                 command: server.command,
                                 args: server.args,
                                 url: server.url,
+                                auth_status: server.auth_status,
+                                auth_url: server.auth_url,
+                                auth_configured: server.auth_configured,
                                 tool_list: server
                                     .tool_list
                                     .into_iter()
@@ -1771,6 +1804,46 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                     state.status = format!("MCP server update failed: {}", error.message);
                     state.workspace_summary =
                         format!("MCP server update failed: {}", error.message);
+                }
+            }
+            let refresh_id = crate::web_bridge::mcp_servers();
+            if refresh_id != 0 {
+                state.mcp_servers_request_id = refresh_id;
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.mcp_clear_auth_request_id => {
+            state.mcp_clear_auth_request_id = 0;
+            let name = std::mem::take(&mut state.mcp_clear_auth_name);
+            match result {
+                Ok(_) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server {name} authentication cleared");
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server auth clear failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("MCP server auth clear failed: {}", error.message);
+                }
+            }
+            let refresh_id = crate::web_bridge::mcp_servers();
+            if refresh_id != 0 {
+                state.mcp_servers_request_id = refresh_id;
+            }
+        }
+        WebFrame::Reply { id, result } if id != 0 && id == state.mcp_auth_request_id => {
+            state.mcp_auth_request_id = 0;
+            let name = std::mem::take(&mut state.mcp_auth_name);
+            match result {
+                Ok(_) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server {name} authenticated");
+                }
+                Err(error) => {
+                    state.plugins.pending_action = None;
+                    state.status = format!("MCP server authentication failed: {}", error.message);
+                    state.workspace_summary =
+                        format!("MCP server authentication failed: {}", error.message);
                 }
             }
             let refresh_id = crate::web_bridge::mcp_servers();
@@ -2344,6 +2417,10 @@ pub fn start(handle: AppHandle<UiState>) {
         state.mcp_add_pending_name.clear();
         state.mcp_update_request_id = 0;
         state.mcp_update_name.clear();
+        state.mcp_clear_auth_request_id = 0;
+        state.mcp_clear_auth_name.clear();
+        state.mcp_auth_request_id = 0;
+        state.mcp_auth_name.clear();
         state.mcp_edit_name.clear();
         state.mcp_tools_open.clear();
         state.mcp_add_open = false;
@@ -2557,6 +2634,14 @@ pub fn install_mcp_server(name: &str, transport: &str, command: &str, args_json:
 
 pub fn update_mcp_server(name: &str, transport: &str, command: &str, args_json: &str, url: &str) -> u64 {
     js_update_mcp_server(name, transport, command, args_json, url) as u64
+}
+
+pub fn clear_mcp_server_auth(name: &str) -> u64 {
+    js_clear_mcp_server_auth(name) as u64
+}
+
+pub fn authenticate_mcp_server(name: &str) -> u64 {
+    js_authenticate_mcp_server(name) as u64
 }
 
 pub fn set_plugin_enabled(name: &str, enabled: bool) -> u64 {

@@ -563,7 +563,12 @@ for line in sys.stdin:
         'name = "wp14elicit"\n'
         f"command = {json.dumps(sys.executable)}\n"
         f"args = [{json.dumps(str(mcp_server_path))}]\n"
-        "auto_start = true\n",
+        "auto_start = true\n"
+        "[[plugins]]\n"
+        'name = "wp14auth"\n'
+        'type = "http"\n'
+        'url = "http://127.0.0.1:1/mcp?access_token=fixture-token"\n'
+        "auto_start = false\n",
         encoding="utf-8",
     )
     (home / ".env").write_text(f"DEEPZORA_WP14_KEY={model_secret}\n", encoding="utf-8")
@@ -4392,6 +4397,9 @@ for line in sys.stdin:
             mcp_tools_clicked = False
             mcp_tools_visible = False
             mcp_tools_hidden = False
+            mcp_clear_auth_clicked = False
+            mcp_clear_auth_roundtrip = False
+            mcp_clear_auth_done = False
             mcp_servers_commands_ok = False
             mcp_servers_frame_start = len(ws_frames)
             if plugins_nav_box:
@@ -4650,6 +4658,32 @@ for line in sys.stdin:
                                     ),
                                     timeout=15,
                                 )
+                        clear_auth_box = page.get_by_role(
+                            "button", name="Clear auth wp14auth", exact=True
+                        ).first.bounding_box()
+                        if clear_auth_box:
+                            page.mouse.click(
+                                clear_auth_box["x"] + clear_auth_box["width"] / 2,
+                                clear_auth_box["y"] + clear_auth_box["height"] / 2,
+                            )
+                            mcp_clear_auth_clicked = True
+                            mcp_clear_auth_roundtrip = wait_until(
+                                lambda: "fixture-token"
+                                not in (home / "config.toml").read_text(encoding="utf-8"),
+                                timeout=30,
+                            )
+                            mcp_clear_auth_done = wait_until(
+                                lambda: (
+                                    "MCP server wp14auth authentication cleared"
+                                    in page.locator("body").inner_text()
+                                    and "wp14auth · http" in page.locator("body").inner_text()
+                                    and "Auth: configured"
+                                    not in page.locator("body").inner_text()
+                                ),
+                                timeout=30,
+                            )
+                        page.wait_for_timeout(150)
+                        page.screenshot(path=str(screenshot_dir / "mcp-servers-auth-cleared.png"))
                 mcp_servers_frames = parse_frames([
                     entry for entry in ws_frames[mcp_servers_frame_start:]
                     if entry.get("direction") == "sent"
@@ -4689,6 +4723,10 @@ for line in sys.stdin:
                     else []
                 )
                 update_input = update_args[1] if len(update_args) == 2 and isinstance(update_args[1], dict) else {}
+                clear_auth_commands = [
+                    frame for frame in mcp_servers_frames
+                    if isinstance(frame, dict) and frame.get("method") == "ClearMCPServerAuthentication"
+                ]
                 mcp_servers_commands_ok = (
                     len(set_commands) == 2
                     and set_commands[0].get("args") == ["wp14elicit", False]
@@ -4711,7 +4749,9 @@ for line in sys.stdin:
                     and update_input.get("command") == sys.executable
                     and update_input.get("args") == [str(mcp_server_path), "--edited"]
                     and update_input.get("url") == ""
-                    and len(list_commands) >= 7
+                    and len(clear_auth_commands) == 1
+                    and clear_auth_commands[0].get("args") == ["wp14auth"]
+                    and len(list_commands) >= 8
                 )
                 data["mcpServers"] = {
                     "clicked": mcp_servers_clicked,
@@ -4737,11 +4777,15 @@ for line in sys.stdin:
                     "toolsClicked": mcp_tools_clicked,
                     "toolsVisible": mcp_tools_visible,
                     "toolsHidden": mcp_tools_hidden,
+                    "clearAuthClicked": mcp_clear_auth_clicked,
+                    "clearAuthRoundtrip": mcp_clear_auth_roundtrip,
+                    "clearAuthDone": mcp_clear_auth_done,
                     "setCommands": set_commands[:4],
                     "reconnectCommands": reconnect_commands[:2],
                     "removeCommands": remove_commands[:2],
                     "addCommands": add_commands[:2],
                     "updateCommands": update_commands[:2],
+                    "clearAuthCommands": clear_auth_commands[:2],
                     "listRequests": len(list_commands),
                 }
             checks["mcp_servers_list_and_toggle_complete"] = (
@@ -4775,6 +4819,11 @@ for line in sys.stdin:
             )
             checks["mcp_server_tool_details_complete"] = (
                 mcp_tools_clicked and mcp_tools_visible and mcp_tools_hidden
+            )
+            checks["mcp_server_clear_auth_complete"] = (
+                mcp_clear_auth_clicked
+                and mcp_clear_auth_roundtrip
+                and mcp_clear_auth_done
             )
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0

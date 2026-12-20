@@ -212,6 +212,9 @@ pub struct McpServerItem {
     pub command: String,
     pub args: Vec<String>,
     pub url: String,
+    pub auth_status: String,
+    pub auth_url: String,
+    pub auth_configured: bool,
     pub tool_list: Vec<McpToolItem>,
 }
 
@@ -389,6 +392,10 @@ pub struct UiState {
     pub mcp_add_pending_name: String,
     pub mcp_update_request_id: u64,
     pub mcp_update_name: String,
+    pub mcp_clear_auth_request_id: u64,
+    pub mcp_clear_auth_name: String,
+    pub mcp_auth_request_id: u64,
+    pub mcp_auth_name: String,
     pub mcp_edit_name: String,
     pub mcp_tools_open: String,
     pub mcp_add_open: bool,
@@ -482,6 +489,10 @@ impl Default for UiState {
             mcp_add_pending_name: String::new(),
             mcp_update_request_id: 0,
             mcp_update_name: String::new(),
+            mcp_clear_auth_request_id: 0,
+            mcp_clear_auth_name: String::new(),
+            mcp_auth_request_id: 0,
+            mcp_auth_name: String::new(),
             mcp_edit_name: String::new(),
             mcp_tools_open: String::new(),
             mcp_add_open: false,
@@ -1468,12 +1479,81 @@ fn add_mcp_server(state: &mut UiState) {
         command,
         args,
         url,
+        auth_status: String::new(),
+        auth_url: String::new(),
+        auth_configured: false,
         tool_list: Vec::new(),
     });
     state.mcp_add_open = false;
     clear_mcp_form(state);
     state.plugins.pending_action = Some(format!("mcp-add:{name}"));
     state.status = format!("MCP server {name} add requested");
+}
+
+fn mcp_can_clear_auth(server: &McpServerItem) -> bool {
+    if !server.configured {
+        return false;
+    }
+    if server.auth_configured
+        || !server.auth_status.trim().is_empty()
+    {
+        return true;
+    }
+    matches!(
+        server.transport.trim().to_lowercase().as_str(),
+        "http" | "streamable-http" | "streamable_http"
+    )
+}
+
+fn authenticate_mcp_server(state: &mut UiState, name: &str) {
+    if !state.plugins.servers.iter().any(|server| server.name == name) {
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::authenticate_mcp_server(name);
+        if request_id == 0 {
+            state.status = "MCP authentication not sent: Web service target unavailable".into();
+            return;
+        }
+        state.mcp_auth_request_id = request_id;
+        state.mcp_auth_name = name.to_string();
+        state.plugins.pending_action = Some(format!("mcp-auth:{name}"));
+        state.status = format!("Authenticating MCP server {name}");
+        return;
+    }
+    if let Some(server) = state.plugins.servers.iter_mut().find(|server| server.name == name) {
+        server.auth_status.clear();
+        server.auth_url.clear();
+    }
+    state.plugins.pending_action = Some(format!("mcp-auth:{name}"));
+    state.status = format!("MCP server {name} authentication requested");
+}
+
+fn clear_mcp_server_auth(state: &mut UiState, name: &str) {
+    if !state.plugins.servers.iter().any(|server| server.name == name) {
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if !matches!(state.service, ServiceConnection::Local) {
+        let request_id = web_bridge::clear_mcp_server_auth(name);
+        if request_id == 0 {
+            state.status = "MCP auth clear not sent: Web service target unavailable".into();
+            return;
+        }
+        state.mcp_clear_auth_request_id = request_id;
+        state.mcp_clear_auth_name = name.to_string();
+        state.plugins.pending_action = Some(format!("mcp-clear-auth:{name}"));
+        state.status = format!("Clearing MCP server {name} authentication");
+        return;
+    }
+    if let Some(server) = state.plugins.servers.iter_mut().find(|server| server.name == name) {
+        server.auth_configured = false;
+        server.auth_status.clear();
+        server.auth_url.clear();
+    }
+    state.plugins.pending_action = Some(format!("mcp-clear-auth:{name}"));
+    state.status = format!("MCP server {name} authentication cleared");
 }
 
 fn module_manageable(module: &ModuleItem) -> bool {
@@ -3233,6 +3313,11 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
             "{} · {} · {} · tools {}",
             server.name, server.transport, status, server.tools
         );
+        if !server.auth_status.trim().is_empty() {
+            line.push_str(&format!(" · Auth: {}", server.auth_status.trim()));
+        } else if server.auth_configured {
+            line.push_str(" · Auth: configured");
+        }
         if !server.error.trim().is_empty() {
             line.push_str(&format!(" · Error: {}", server.error.trim()));
         }
@@ -3299,6 +3384,42 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                     reconnect_mcp_server(s, &reconnect_id);
                 }),
         );
+        if server.auth_status.trim() == "required" {
+            let auth_id = server.name.clone();
+            actions = actions.child(
+                el().key(format!("mcp-server-auth-{}", server.name))
+                    .role("button")
+                    .label(format!("Sign in {}", server.name))
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text("Sign in").font(type_::LABEL).color(t.text))
+                    .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                        authenticate_mcp_server(s, &auth_id);
+                    }),
+            );
+        }
+        if mcp_can_clear_auth(server) {
+            let clear_auth_id = server.name.clone();
+            actions = actions.child(
+                el().key(format!("mcp-server-clear-auth-{}", server.name))
+                    .role("button")
+                    .label(format!("Clear auth {}", server.name))
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text("Clear auth").font(type_::LABEL).color(t.text))
+                    .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                        clear_mcp_server_auth(s, &clear_auth_id);
+                    }),
+            );
+        }
         if server.configured {
             let edit_id = server.name.clone();
             actions = actions.child(
@@ -4227,6 +4348,9 @@ mod tests {
             command: "/usr/bin/python3".into(),
             args: vec!["server.py".into()],
             url: String::new(),
+            auth_status: String::new(),
+            auth_url: String::new(),
+            auth_configured: false,
             tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);
@@ -4260,6 +4384,9 @@ mod tests {
             command: "/usr/bin/python3".into(),
             args: vec!["server.py".into()],
             url: String::new(),
+            auth_status: String::new(),
+            auth_url: String::new(),
+            auth_configured: false,
             tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);
@@ -4344,6 +4471,9 @@ mod tests {
             command: "/usr/bin/python3".into(),
             args: vec!["-u".into(), "server.py".into()],
             url: String::new(),
+            auth_status: String::new(),
+            auth_url: String::new(),
+            auth_configured: false,
             tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);
@@ -4396,6 +4526,9 @@ mod tests {
             command: "/usr/bin/python3".into(),
             args: Vec::new(),
             url: String::new(),
+            auth_status: String::new(),
+            auth_url: String::new(),
+            auth_configured: false,
             tool_list: vec![
                 McpToolItem {
                     name: "ask_metadata".into(),
@@ -4427,6 +4560,47 @@ mod tests {
         assert!(rt.state.mcp_tools_open.is_empty());
         assert!(rt.find("mcp-server-tools-list-wp14added").is_none());
         assert_eq!(rt.state.status, "Hid tools for MCP server wp14added");
+    }
+
+    #[test]
+    fn mcp_authentication_actions_update_locally() {
+        let mut state = seeded();
+        state.plugins.servers = vec![McpServerItem {
+            name: "wp14auth".into(),
+            transport: "http".into(),
+            status: "failed".into(),
+            enabled: true,
+            tools: 0,
+            error: "401 unauthorized".into(),
+            configured: true,
+            command: String::new(),
+            args: Vec::new(),
+            url: "http://127.0.0.1:8787/mcp".into(),
+            auth_status: "required".into(),
+            auth_url: "http://127.0.0.1:8787/mcp".into(),
+            auth_configured: true,
+            tool_list: Vec::new(),
+        }];
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        assert!(rt.find("mcp-server-auth-wp14auth").is_some());
+        assert!(rt.find("mcp-server-clear-auth-wp14auth").is_some());
+        click(&mut rt, "mcp-server-auth-wp14auth");
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("mcp-auth:wp14auth")
+        );
+        assert_eq!(rt.state.status, "MCP server wp14auth authentication requested");
+        assert!(rt.state.plugins.servers[0].auth_status.is_empty());
+        assert!(rt.find("mcp-server-auth-wp14auth").is_none());
+        click(&mut rt, "mcp-server-clear-auth-wp14auth");
+        assert_eq!(
+            rt.state.plugins.pending_action.as_deref(),
+            Some("mcp-clear-auth:wp14auth")
+        );
+        assert_eq!(rt.state.status, "MCP server wp14auth authentication cleared");
+        assert!(!rt.state.plugins.servers[0].auth_configured);
+        assert!(!mcp_can_clear_auth(&rt.state.plugins.servers[0]) || rt.state.plugins.servers[0].transport == "http");
     }
 
     #[test]
