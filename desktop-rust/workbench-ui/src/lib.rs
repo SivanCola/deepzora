@@ -193,6 +193,14 @@ pub struct ModuleItem {
     pub source: String,
 }
 
+pub struct McpToolItem {
+    pub name: String,
+    pub description: String,
+    pub read_only: bool,
+    pub destructive: bool,
+    pub schema_error: String,
+}
+
 pub struct McpServerItem {
     pub name: String,
     pub transport: String,
@@ -204,6 +212,7 @@ pub struct McpServerItem {
     pub command: String,
     pub args: Vec<String>,
     pub url: String,
+    pub tool_list: Vec<McpToolItem>,
 }
 
 pub struct PluginState {
@@ -381,6 +390,7 @@ pub struct UiState {
     pub mcp_update_request_id: u64,
     pub mcp_update_name: String,
     pub mcp_edit_name: String,
+    pub mcp_tools_open: String,
     pub mcp_add_open: bool,
     pub mcp_add_name: TextEdit,
     pub mcp_add_transport: TextEdit,
@@ -473,6 +483,7 @@ impl Default for UiState {
             mcp_update_request_id: 0,
             mcp_update_name: String::new(),
             mcp_edit_name: String::new(),
+            mcp_tools_open: String::new(),
             mcp_add_open: false,
             mcp_add_name: TextEdit::new(""),
             mcp_add_transport: TextEdit::new(""),
@@ -1270,6 +1281,16 @@ fn remove_mcp_server(state: &mut UiState, name: &str) {
     state.status = format!("MCP server {name} remove requested");
 }
 
+fn toggle_mcp_server_tools(state: &mut UiState, name: &str) {
+    if state.mcp_tools_open == name {
+        state.mcp_tools_open.clear();
+        state.status = format!("Hid tools for MCP server {name}");
+    } else {
+        state.mcp_tools_open = name.to_string();
+        state.status = format!("Showing tools for MCP server {name}");
+    }
+}
+
 fn clear_mcp_form(state: &mut UiState) {
     state.mcp_edit_name.clear();
     state.mcp_add_name.clear();
@@ -1447,6 +1468,7 @@ fn add_mcp_server(state: &mut UiState) {
         command,
         args,
         url,
+        tool_list: Vec::new(),
     });
     state.mcp_add_open = false;
     clear_mcp_form(state);
@@ -3236,6 +3258,31 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                     toggle_mcp_server(s, &toggle_id);
                 }),
         );
+        if !server.tool_list.is_empty() {
+            let tools_id = server.name.clone();
+            let expanded = state.mcp_tools_open == server.name;
+            let tools_accessible = if expanded {
+                format!("Hide tools {}", server.name)
+            } else {
+                format!("Show tools {}", server.name)
+            };
+            let tools_label = if expanded { "Hide tools" } else { "Tools" };
+            actions = actions.child(
+                el().key(format!("mcp-server-tools-{}", server.name))
+                    .role("button")
+                    .label(tools_accessible)
+                    .focusable(true)
+                    .h(32.0)
+                    .px(10.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(t.control_off)
+                    .child(text(tools_label).font(type_::LABEL).color(t.text))
+                    .on_press(move |s: &mut UiState, _tx: &mut Tx| {
+                        toggle_mcp_server_tools(s, &tools_id);
+                    }),
+            );
+        }
         let reconnect_id = server.name.clone();
         actions = actions.child(
             el().key(format!("mcp-server-reconnect-{}", server.name))
@@ -3306,17 +3353,45 @@ fn plugins_view(state: &UiState, t: tok::Theme) -> El {
                     }),
             );
         }
-        list = list.child(
-            col()
-                .key(format!("mcp-server-row-{}", server.name))
+        let mut card = col()
+            .key(format!("mcp-server-row-{}", server.name))
+            .w_full()
+            .gap(6.0)
+            .padding(10.0)
+            .radius(8.0)
+            .fill(t.card)
+            .child(text(line).font(type_::BODY).color(t.text))
+            .child(actions);
+        if state.mcp_tools_open == server.name && !server.tool_list.is_empty() {
+            let mut tools_col = col()
+                .key(format!("mcp-server-tools-list-{}", server.name))
                 .w_full()
-                .gap(6.0)
-                .padding(10.0)
-                .radius(8.0)
-                .fill(t.card)
-                .child(text(line).font(type_::BODY).color(t.text))
-                .child(actions),
-        );
+                .gap(4.0);
+            for (index, tool) in server.tool_list.iter().enumerate() {
+                let mut detail = if tool.description.trim().is_empty() {
+                    tool.name.clone()
+                } else {
+                    format!("{} — {}", tool.name, tool.description.trim())
+                };
+                if tool.read_only {
+                    detail.push_str(" [read-only]");
+                }
+                if tool.destructive {
+                    detail.push_str(" [destructive]");
+                }
+                if !tool.schema_error.trim().is_empty() {
+                    detail.push_str(&format!(" [schema error: {}]", tool.schema_error.trim()));
+                }
+                tools_col = tools_col.child(
+                    text(detail)
+                        .key(format!("mcp-server-tool-{}-{}", server.name, index))
+                        .font(type_::LABEL)
+                        .color(t.text_secondary),
+                );
+            }
+            card = card.child(tools_col);
+        }
+        list = list.child(card);
     }
     if state.mcp_add_open {
         let mut form = col()
@@ -4152,6 +4227,7 @@ mod tests {
             command: "/usr/bin/python3".into(),
             args: vec!["server.py".into()],
             url: String::new(),
+            tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);
         click(&mut rt, "nav-plugins");
@@ -4184,6 +4260,7 @@ mod tests {
             command: "/usr/bin/python3".into(),
             args: vec!["server.py".into()],
             url: String::new(),
+            tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);
         click(&mut rt, "nav-plugins");
@@ -4267,6 +4344,7 @@ mod tests {
             command: "/usr/bin/python3".into(),
             args: vec!["-u".into(), "server.py".into()],
             url: String::new(),
+            tool_list: Vec::new(),
         }];
         let mut rt = runtime(state);
         click(&mut rt, "nav-plugins");
@@ -4302,6 +4380,53 @@ mod tests {
         click(&mut rt, "mcp-add-cancel");
         assert!(rt.state.mcp_edit_name.is_empty());
         assert!(!rt.state.mcp_add_open);
+    }
+
+    #[test]
+    fn mcp_server_tools_details_toggle_locally() {
+        let mut state = seeded();
+        state.plugins.servers = vec![McpServerItem {
+            name: "wp14added".into(),
+            transport: "stdio".into(),
+            status: "connected".into(),
+            enabled: true,
+            tools: 2,
+            error: String::new(),
+            configured: true,
+            command: "/usr/bin/python3".into(),
+            args: Vec::new(),
+            url: String::new(),
+            tool_list: vec![
+                McpToolItem {
+                    name: "ask_metadata".into(),
+                    description: "Ask the user for document metadata".into(),
+                    read_only: true,
+                    destructive: false,
+                    schema_error: String::new(),
+                },
+                McpToolItem {
+                    name: "write_doc".into(),
+                    description: "Write a document".into(),
+                    read_only: false,
+                    destructive: true,
+                    schema_error: "bad schema".into(),
+                },
+            ],
+        }];
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-plugins");
+        assert!(rt.find("mcp-server-tools-wp14added").is_some());
+        assert!(rt.find("mcp-server-tools-list-wp14added").is_none());
+        click(&mut rt, "mcp-server-tools-wp14added");
+        assert_eq!(rt.state.mcp_tools_open, "wp14added");
+        assert!(rt.find("mcp-server-tools-list-wp14added").is_some());
+        assert!(rt.find("mcp-server-tool-wp14added-0").is_some());
+        assert!(rt.find("mcp-server-tool-wp14added-1").is_some());
+        assert_eq!(rt.state.status, "Showing tools for MCP server wp14added");
+        click(&mut rt, "mcp-server-tools-wp14added");
+        assert!(rt.state.mcp_tools_open.is_empty());
+        assert!(rt.find("mcp-server-tools-list-wp14added").is_none());
+        assert_eq!(rt.state.status, "Hid tools for MCP server wp14added");
     }
 
     #[test]

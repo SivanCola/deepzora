@@ -1728,6 +1728,17 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                                 command: server.command,
                                 args: server.args,
                                 url: server.url,
+                                tool_list: server
+                                    .tool_list
+                                    .into_iter()
+                                    .map(|tool| crate::McpToolItem {
+                                        name: tool.name,
+                                        description: tool.description,
+                                        read_only: tool.read_only,
+                                        destructive: tool.destructive,
+                                        schema_error: tool.schema_error,
+                                    })
+                                    .collect(),
                             })
                             .collect();
                     }
@@ -2334,6 +2345,7 @@ pub fn start(handle: AppHandle<UiState>) {
         state.mcp_update_request_id = 0;
         state.mcp_update_name.clear();
         state.mcp_edit_name.clear();
+        state.mcp_tools_open.clear();
         state.mcp_add_open = false;
         state.mcp_add_name.clear();
         state.mcp_add_transport.clear();

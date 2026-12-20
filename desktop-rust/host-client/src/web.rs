@@ -584,6 +584,15 @@ pub fn parse_modules(value: &Value) -> Result<Vec<ModuleSummary>, String> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct McpToolSummary {
+    pub name: String,
+    pub description: String,
+    pub read_only: bool,
+    pub destructive: bool,
+    pub schema_error: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct McpServerSummary {
     pub name: String,
     pub transport: String,
@@ -595,6 +604,7 @@ pub struct McpServerSummary {
     pub command: String,
     pub args: Vec<String>,
     pub url: String,
+    pub tool_list: Vec<McpToolSummary>,
 }
 
 /// Parse the MCPServers command response into renderer-safe server rows.
@@ -647,6 +657,42 @@ pub fn parse_mcp_servers(value: &Value) -> Result<Vec<McpServerSummary>, String>
                 })
                 .unwrap_or_default(),
             url: text("url"),
+            tool_list: item
+                .get("toolList")
+                .and_then(Value::as_array)
+                .map(|tools| {
+                    tools
+                        .iter()
+                        .filter_map(|tool| {
+                            let name = tool
+                                .get("name")
+                                .and_then(Value::as_str)
+                                .map(str::trim)
+                                .filter(|name| !name.is_empty())?;
+                            let text = |key: &str| {
+                                tool.get(key)
+                                    .and_then(Value::as_str)
+                                    .map(str::trim)
+                                    .unwrap_or("")
+                                    .to_string()
+                            };
+                            Some(McpToolSummary {
+                                name: name.to_string(),
+                                description: text("description"),
+                                read_only: tool
+                                    .get("readOnlyHint")
+                                    .and_then(Value::as_bool)
+                                    .unwrap_or(false),
+                                destructive: tool
+                                    .get("destructiveHint")
+                                    .and_then(Value::as_bool)
+                                    .unwrap_or(false),
+                                schema_error: text("schemaError"),
+                            })
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
         });
     }
     Ok(out)
@@ -1196,7 +1242,7 @@ mod tests {
         assert!(parse_modules(&json!({})).is_err());
 
         let servers = parse_mcp_servers(&json!([
-            {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": ""},
+            {"name": " docs ", "transport": "stdio", "status": "connected", "enabled": true, "tools": 3, "configured": true, "command": "/usr/bin/python3", "args": ["-u", "server.py", 7], "url": "", "toolList": [{"name": "ask", "description": "Ask user", "readOnlyHint": true}, {"name": "", "description": "skip"}, {"name": "write", "description": "Write doc", "destructiveHint": true, "schemaError": "bad schema"}]},
             {"transport": "http", "enabled": false},
             {"name": "remote", "transport": "http", "status": "failed", "enabled": false, "tools": 0, "error": "offline", "url": "https://example.test/mcp"}
         ]))
@@ -1210,6 +1256,12 @@ mod tests {
         assert!(servers[0].configured);
         assert_eq!(servers[0].command, "/usr/bin/python3");
         assert_eq!(servers[0].args, vec!["-u", "server.py"]);
+        assert_eq!(servers[0].tool_list.len(), 2);
+        assert_eq!(servers[0].tool_list[0].name, "ask");
+        assert!(servers[0].tool_list[0].read_only);
+        assert_eq!(servers[0].tool_list[1].name, "write");
+        assert!(servers[0].tool_list[1].destructive);
+        assert_eq!(servers[0].tool_list[1].schema_error, "bad schema");
         assert_eq!(servers[1].name, "remote");
         assert_eq!(servers[1].error, "offline");
         assert!(!servers[1].configured);

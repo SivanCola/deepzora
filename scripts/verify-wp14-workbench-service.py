@@ -4389,6 +4389,9 @@ for line in sys.stdin:
             mcp_edit_submitted = False
             mcp_edit_roundtrip = False
             mcp_edit_done = False
+            mcp_tools_clicked = False
+            mcp_tools_visible = False
+            mcp_tools_hidden = False
             mcp_servers_commands_ok = False
             mcp_servers_frame_start = len(ws_frames)
             if plugins_nav_box:
@@ -4607,6 +4610,46 @@ for line in sys.stdin:
                                 )
                         page.wait_for_timeout(150)
                         page.screenshot(path=str(screenshot_dir / "mcp-servers-edited.png"))
+                        if mcp_edit_done:
+                            tools_box = page.get_by_role(
+                                "button", name="Show tools wp14added", exact=True
+                            ).first.bounding_box()
+                            if tools_box:
+                                page.mouse.click(
+                                    tools_box["x"] + tools_box["width"] / 2,
+                                    tools_box["y"] + tools_box["height"] / 2,
+                                )
+                                mcp_tools_clicked = True
+                                mcp_tools_visible = wait_until(
+                                    lambda: (
+                                        "Ask the user for document metadata"
+                                        in page.locator("body").inner_text()
+                                        and page.get_by_role(
+                                            "button", name="Hide tools wp14added", exact=True
+                                        ).count() > 0
+                                    ),
+                                    timeout=15,
+                                )
+                            page.wait_for_timeout(150)
+                            page.screenshot(path=str(screenshot_dir / "mcp-servers-tools.png"))
+                            hide_box = page.get_by_role(
+                                "button", name="Hide tools wp14added", exact=True
+                            ).first.bounding_box()
+                            if hide_box:
+                                page.mouse.click(
+                                    hide_box["x"] + hide_box["width"] / 2,
+                                    hide_box["y"] + hide_box["height"] / 2,
+                                )
+                                mcp_tools_hidden = wait_until(
+                                    lambda: (
+                                        "Ask the user for document metadata"
+                                        not in page.locator("body").inner_text()
+                                        and page.get_by_role(
+                                            "button", name="Show tools wp14added", exact=True
+                                        ).count() > 0
+                                    ),
+                                    timeout=15,
+                                )
                 mcp_servers_frames = parse_frames([
                     entry for entry in ws_frames[mcp_servers_frame_start:]
                     if entry.get("direction") == "sent"
@@ -4691,6 +4734,9 @@ for line in sys.stdin:
                     "editSubmitted": mcp_edit_submitted,
                     "editRoundtrip": mcp_edit_roundtrip,
                     "edited": mcp_edit_done,
+                    "toolsClicked": mcp_tools_clicked,
+                    "toolsVisible": mcp_tools_visible,
+                    "toolsHidden": mcp_tools_hidden,
                     "setCommands": set_commands[:4],
                     "reconnectCommands": reconnect_commands[:2],
                     "removeCommands": remove_commands[:2],
@@ -4726,6 +4772,9 @@ for line in sys.stdin:
                 and mcp_edit_submitted
                 and mcp_edit_roundtrip
                 and mcp_edit_done
+            )
+            checks["mcp_server_tool_details_complete"] = (
+                mcp_tools_clicked and mcp_tools_visible and mcp_tools_hidden
             )
             second_exit = stop_service()
             checks["clean_service_shutdowns"] = first_exit == 0 and second_exit == 0
