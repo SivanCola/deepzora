@@ -69,7 +69,7 @@
 - 旧 GUI 真实生成 124 个旧 home 文件：`desktop-sessions-v5/by-id/<session>/`、`desktop/session-ui-v1.sqlite`、`desktop/workspace-state-v1.json`、`desktop-tabs.json`、`.env`、`config.toml` 及旧会话内容索引/缓存；无任何合成模块状态文件。
 - 当前迁移器 `-action plan` 识别 GUI 旧布局路径（含 `desktop-tabs.json` 为 sessions），六个可选模块使用标记全部 false；`-action run` 复制 107 个文件，逐字节/权限一致，跳过 17 个锁文件（会话/内容索引/查询缓存/统计/团队锁等）；源数据未变，仅新增隐藏写者锁。
 - 当前 Electron 壳（566 个命令、契约摘要不同）在迁移后的新 home 启动，恢复旧 GUI 会话 tab 并显示两轮旧历史；提交 `MIGRATED_AFTER prompt` 得到 `LEGACY_GUI_AFTER_REPLY`，总计 3 次模型请求、旧/当前渲染器均无 pageerror、当前服务子进程随壳退出。16 项断言全部通过。
-- 同一脚本支持 `--packaged-app`，对本地未签名候选 `Deepzora.app` 重跑完整流程（旧 GUI 创建真实旧 home → 迁移 107 文件/跳 17 锁 → 打包候选壳恢复旧会话两轮历史并继续新回合）：16/16 断言通过、`packaged=true`，证据 `evidence/legacy-electron-gui-v0016/packaged-app/`。
+- 同一脚本支持 `--packaged-app`，对本地未签名候选 `Deepzora.app` 重跑完整流程（旧 GUI 创建真实旧 home → 迁移 107 文件/跳 17 锁 → 打包候选壳恢复旧会话两轮历史并继续新回合）：16/16 断言通过、`packaged=true`；2026-12-20 在重建候选（提交 `8daedb67d`、567 commands、合同摘要 `sha256:fafeb862…`）上重跑仍为 16/16，证据 `evidence/legacy-electron-gui-v0016/packaged-app/`。
 - 证据：`evidence/legacy-electron-gui-v0016/`（`result.json`、`legacy-plan.json`、`manifest.json`、`old-home-files.json`、`model-requests.json`、`old-session.png`、`migrated-history.png`、`migrated-new-turn.png` 与 `packaged-app/` 等）。
 - **限定说明**：旧版由 tag 源码构建并以当前 Electron 45.6.2 二进制运行旧壳源码（不是旧版签名安装包）；恢复端是当前 Electron 源壳而非最终 Rust 候选；未验证旧版打包安装器、桌面启动无感升级编排、旧写者真实参与迁移锁协议与三平台。
 
@@ -95,7 +95,7 @@
 - 扩展 `scripts/verify-wp12-legacy-electron-gui-v0016.mjs` 支持 `--official-modules`：在真实 v0.0.16 Electron GUI 生成的两轮会话旧 home 上加入合成的非空 `team/roster.json`、`bot-channels/connections.json`(0600)、`heartbeat-tasks.json`、`browser/profile/Default/Cookies` 使用标记，计划阶段识别四项可选模块；现场构建 `build-official-modules` 临时签名仓库并带 `-official-repo/-official-public-keys/-official-engine-version 0.1.0/-official-result` 执行迁移。
 - 迁移 `stage=completed` 并自动安装 `official/{bots,browser,scheduler,team}`（不安装未使用的 `coding`）：`plugin-center.lock.json`/`plugin-packages.json` 来源为 `plugincenter:official/<name>`、资源落盘、`-official-result` 正确；当前 Electron 启动后恢复旧会话历史并继续新回合，同时真实 `Modules` 命令返回 coding builtin 启用与四个官方模块 installed/enabled、来源 `plugincenter:official/<name>`。
 - 结果：18/18 断言通过，证据 `evidence/legacy-electron-gui-v0016-official-modules/`（`result.json`、`legacy-plan.json`、`manifest.json`、`modules.json`、`migration-stdout.json`、`migration-stderr.txt` 为空、前后截图等）。
-- 同一脚本支持 `--packaged-app`：在最新本地未签名候选 `Deepzora.app`（提交 `0c4cde4d8`、567 commands、合同摘要 `sha256:fafeb862…`）上重跑 `--official-modules` 完整流程，`packaged=true`，18/18 断言通过，证据 `evidence/legacy-electron-gui-v0016-official-modules/packaged-app/`。
+- 同一脚本支持 `--packaged-app`：在本地未签名候选 `Deepzora.app` 上重跑 `--official-modules` 完整流程：2026-12-20 在重建候选（提交 `8daedb67d`、567 commands、合同摘要 `sha256:fafeb862…`）上再次 18/18 断言通过，`packaged=true`，证据 `evidence/legacy-electron-gui-v0016-official-modules/packaged-app/`。
 - **限定说明**：模块使用标记为合成文件（叠加在真实旧 GUI 旧 home 上）；本场景由迁移 CLI 显式编排，不是桌面启动自动检测；未运行打包候选版本或三平台。
 
 ## 升级启动编排入口（2026-12-20）
