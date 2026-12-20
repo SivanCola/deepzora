@@ -21,6 +21,8 @@ def main() -> int:
     parser.add_argument("--binary", type=Path, default=Path("bin/deepzora"))
     parser.add_argument("--dist", type=Path, default=Path("desktop-rust/target/wp-14-web-release"))
     parser.add_argument("--evidence", type=Path, default=Path("docs/plans/deepzora-refactor/wp-14/evidence/workbench-official-plugin"))
+    parser.add_argument("--browser", choices=("chromium", "chrome", "msedge", "webkit"), default="chromium")
+    parser.add_argument("--webkit-executable", type=Path, default=None)
     args = parser.parse_args()
     repo = Path(__file__).resolve().parent.parent
     binary = (args.binary if args.binary.is_absolute() else repo / args.binary).resolve()
@@ -120,7 +122,23 @@ def main() -> int:
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
+            if args.browser == "chrome":
+                browser = playwright.chromium.launch(headless=True, channel="chrome")
+            elif args.browser == "msedge":
+                browser = playwright.chromium.launch(headless=True, channel="msedge")
+            elif args.browser == "webkit":
+                if args.webkit_executable is not None:
+                    browser = playwright.webkit.launch(headless=True, executable_path=str(args.webkit_executable))
+                else:
+                    try:
+                        browser = playwright.webkit.launch(headless=True)
+                    except Exception:
+                        candidates = sorted(Path.home().glob("Library/Caches/ms-playwright/webkit-*/pw_run.sh"))
+                        if not candidates:
+                            raise
+                        browser = playwright.webkit.launch(headless=True, executable_path=str(candidates[-1]))
+            else:
+                browser = playwright.chromium.launch(headless=True)
             context = browser.new_context(viewport={"width": 960, "height": 760}, device_scale_factor=2)
             page = context.new_page()
             page.on("pageerror", lambda error: errors.append(str(error)))
