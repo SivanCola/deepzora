@@ -1266,6 +1266,9 @@ func TestHelperProcess(t *testing.T) {
 	}
 	defer os.Exit(0)
 	incrementHelperCounter(os.Getenv("GO_WANT_HELPER_START_COUNT"))
+	if pidFile := strings.TrimSpace(os.Getenv("GO_WANT_HELPER_PID_FILE")); pidFile != "" {
+		_ = os.WriteFile(pidFile, []byte(strconv.Itoa(os.Getpid())), 0o600)
+	}
 	if msg := os.Getenv("GO_WANT_HELPER_STARTUP_STDERR"); msg != "" {
 		_, _ = os.Stderr.WriteString(msg + "\n")
 	}
@@ -1331,7 +1334,11 @@ func TestHelperProcess(t *testing.T) {
 				} `json:"arguments"`
 			}
 			_ = json.Unmarshal(params, &call)
-			result = map[string]any{"content": []map[string]any{{"type": "text", "text": "echo: " + call.Arguments.Msg}}}
+			text := "echo: " + call.Arguments.Msg
+			if label := strings.TrimSpace(os.Getenv("GO_WANT_HELPER_LABEL")); label != "" {
+				text = label + ": " + text
+			}
+			result = map[string]any{"content": []map[string]any{{"type": "text", "text": text}}}
 		}
 		response := map[string]any{"jsonrpc": "2.0", "id": id, "result": result}
 		body, _ := json.Marshal(response)
@@ -1364,10 +1371,14 @@ func TestHelperProcess(t *testing.T) {
 	}
 }
 
+var helperCounterMu sync.Mutex
+
 func incrementHelperCounter(path string) int {
 	if strings.TrimSpace(path) == "" {
 		return 0
 	}
+	helperCounterMu.Lock()
+	defer helperCounterMu.Unlock()
 	value := 0
 	if body, err := os.ReadFile(path); err == nil {
 		value, _ = strconv.Atoi(strings.TrimSpace(string(body)))

@@ -840,9 +840,13 @@
 
 - 新增 `internal/lsp/helper_process_test.go` `TestConcurrentManagersSpawnIsolatedLSPHelpersAndExit` 与 `internal/lsp/main_test.go` 测试辅助入口：两个 `lsp.Manager` 通过注入环境启动真实 LSP 辅助进程，验证不同 PID、仅含本实例环境、并发 `Close` 后均退出无残留。`go test ./internal/lsp -run 'TestConcurrentManagersSpawnIsolatedLSPHelpersAndExit|TestManagerUsesInjectedProcessEnv|TestManagerResolvesServerCommandThroughInjectedEnv' -count=1` 通过。记录见 `evidence/helper-process-concurrency.md`。
 
+## MCP stdio 辅助进程双实例并发隔离与退出（2026-12-20）
+
+- 新增 `internal/plugin/helper_concurrency_test.go` `TestConcurrentStdioHostsIsolateProcessesAndExitCleanly`：两个独立 `plugin.Host` 同时通过真实 `TestHelperProcess` 启动 MCP stdio 辅助子进程，各注入不同 `StateDir`、`GO_WANT_HELPER_LABEL` 与计数/PID 文件；断言不同 PID、工具命名空间仅含本实例服务器、并发工具调用由对应进程应答且计数不串、Phase B prompts 事件仅投递所属 sink、并发 `Close` 及时返回且两个子进程均被回收（辅助 liveness 检查分 unix/windows 构建）。`go test ./internal/plugin -count=1`（16.492s）及 `GOOS=windows GOARCH=amd64 go test -c ./internal/plugin` 通过。记录见 `evidence/helper-process-concurrency.md`。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
 2. `NewProjectProgram` 无显式根目录时不再读取进程 home 的 host cache（仅 workspace 与临时目录，新增回归断言进程与注入 host cache 文件均不进入旧构造器 digest）；`HostWritableDirs()` 公共入口仍保留供 legacy 调用，`config` 实例路径继续通过注入根；`Config.writableRoots` 与 `Config.newProjectProgram`（providers/browser/LSP 程序摘要）、builtin 的 `confine.sensitiveReadPath`/`protected_dirs_darwin` 与 sandbox `Spec` 宿主缓存目录已注入实例 home（见上），注入缓存目录已纳入首次路径钉扎（`injectedHostWritePins` 进程内只增不删）。
 3. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
-4. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。
+4. 扩展 sidecar、技能监听、LSP 与 MCP stdio 之外更多宿主辅助进程（浏览器/渠道等）跨实例并发启动/关闭的运行验证与残留进程审计。

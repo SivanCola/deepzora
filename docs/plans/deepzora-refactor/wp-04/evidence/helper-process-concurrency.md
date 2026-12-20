@@ -23,3 +23,10 @@ WP-04 剩余项要求对扩展 sidecar 之外的宿主辅助进程进行跨实�
 - 新增 `internal/lsp/helper_process_test.go` 的 `TestConcurrentManagersSpawnIsolatedLSPHelpersAndExit`：两个 `lsp.Manager` 以注入环境启动真实 LSP 测试辅助进程（`DEEPZORA_LSP_INSTANCE=A|B`、不同 `HOME`），宿主环境设置哨兵 `DEEPZORA_LSP_HOST_ONLY`；断言初始化握手成功、两个不同 PID、环境不含宿主哨兵与兄弟实例标记，并发 `Close` 后两个进程 `ProcessState` 均已设置。
 - 新增 `internal/lsp/main_test.go` 的测试辅助进程入口（仅 `DEEPZORA_LSP_TEST_HELPER=1` 时进入最小 LSP JSON-RPC 服务，不改变普通测试 goleak 校验）。
 - 验证命令：`go test ./internal/lsp -run 'TestConcurrentManagersSpawnIsolatedLSPHelpersAndExit|TestManagerUsesInjectedProcessEnv|TestManagerResolvesServerCommandThroughInjectedEnv' -count=1` 通过（0.474s）。
+
+## MCP stdio 宿主双实例并发隔离（补充）
+
+- 新增 `internal/plugin/helper_concurrency_test.go` 的 `TestConcurrentStdioHostsIsolateProcessesAndExitCleanly`：两个独立 `plugin.Host` 并发调用 `StartAll` 启动真实 MCP stdio 辅助子进程（同一测试二进制 `TestHelperProcess`），各自注入独立 `StateDir`、`GO_WANT_HELPER_LABEL=alpha|beta-instance-env`、PID/启动/调用计数文件与 prompts 能力。
+- 断言：两个子进程 PID 不同且启动后存活；每个 Host 仅暴露自身 `mcp__alpha__*`/`mcp__beta__*` 工具；每实例 6 个并发 `echo` 调用分别由对应进程应答（返回文本带本实例 label），计数文件各为 1 次启动/6 次调用，无跨实例串用；`StartPhaseB` 的 `MCPSurfaceReady` 事件与 prompts 列表仅出现在所属 Host；并发 `Host.Close()` 在 10 秒内返回且两个子进程均被回收（`helperProcessAlive` 在 unix 用 `syscall.Kill(pid,0)`/ESRCH，Windows 用 `PROCESS_QUERY_LIMITED_INFORMATION` 退出码检查）。
+- 辅助改动：`TestHelperProcess` 新增可选 `GO_WANT_HELPER_PID_FILE`（写入自身 PID）与 `GO_WANT_HELPER_LABEL`（前缀 `tools/call` 返回文本），`incrementHelperCounter` 加进程内互斥避免并发调用丢失计数；未设置这些变量的既有测试行为不变。
+- 验证命令：`go test ./internal/plugin -run TestConcurrentStdioHostsIsolateProcessesAndExitCleanly -count=3` 通过、`go test ./internal/plugin -count=1` 通过（16.492s）、`GOOS=windows GOARCH=amd64 go test -c ./internal/plugin` 交叉编译通过。Windows/Linux 实际运行未验证。
