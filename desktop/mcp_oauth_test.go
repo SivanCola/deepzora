@@ -18,6 +18,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/plugin"
@@ -429,6 +430,36 @@ func TestAuthenticateMCPServerReconnectStaysOnStartingWorkspace(t *testing.T) {
 	}
 	if leaked, ok := findMCPServerView(ctrlB, "oauth"); ok {
 		t.Fatalf("reconnect leaked into newly active workspace: %+v", leaked)
+	}
+}
+
+func TestAuthenticateMCPServerRejectsExcludedServerBeforeBrowser(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	dir := robustTempDir(t)
+	t.Chdir(dir)
+	entry := config.PluginEntry{Name: "excluded", Type: "http", URL: "https://mcp.example.test/mcp", Source: config.MCPSourceUserConfig}
+	if _, err := config.InstallUserPluginForRoot(dir, entry, true); err != nil {
+		t.Fatal(err)
+	}
+	host := plugin.NewHost()
+	runtime := agent.NewMCPCapabilityRuntime(context.Background(), host, nil, nil, nil)
+	runtime.SetServerAdmission(func(string) bool { return false })
+	previous := desktopAuthorizeHTTPMCP
+	authorized := false
+	desktopAuthorizeHTTPMCP = func(context.Context, plugin.Spec, func(string) error) error {
+		authorized = true
+		return nil
+	}
+	t.Cleanup(func() { desktopAuthorizeHTTPMCP = previous })
+	app := NewApp()
+	app.setTestCtrl(control.New(control.Options{Host: host, CapabilityRuntime: runtime}), "")
+	defer app.activeCtrl().Close()
+	err := app.AuthenticateMCPServer("excluded")
+	if err == nil || !strings.Contains(err.Error(), "excluded by the active session preset") {
+		t.Fatalf("AuthenticateMCPServer error = %v, want admission refusal", err)
+	}
+	if authorized {
+		t.Fatal("excluded MCP server reached OAuth discovery/browser flow")
 	}
 }
 

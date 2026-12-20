@@ -86,6 +86,9 @@ func (a *App) AuthenticateMCPServer(name string) error {
 	if !found {
 		return fmt.Errorf("no configured MCP server named %q", name)
 	}
+	if gate, ok := ctrl.(interface{ MCPServerAvailable(string) bool }); ok && !gate.MCPServerAvailable(name) {
+		return fmt.Errorf("MCP server %q is excluded by the active session preset or instance tool ceiling", name)
+	}
 	if !mcpdiag.CanUseHTTPMCPOAuth(entry.Type, entry.URL, mcpdiag.HasAuthConfig(entry.Headers, entry.Env, entry.URL)) {
 		return fmt.Errorf("MCP OAuth is only available for Streamable HTTP MCP servers without configured authentication")
 	}

@@ -239,6 +239,12 @@
 - 测试：`internal/pluginpkg/permission_test.go` 覆盖全部等级与组合；`internal/installsource/plugin_runtime_test.go` 断言 runtime=`full_trust`、skills-only=`basic` 及风险原因；`engine/fulltrust_test.go` 验证 SDK 引擎启用 `DisableFullTrustPlugins` 后配置的本地 stdio MCP 不启动；`go test ./internal/pluginpkg ./internal/installsource -count=1`、`go test ./internal/cli -run Plugin -count=1`、`go test ./engine -run TestEngineDisableFullTrustPluginsBlocksConfiguredLocalMCP -count=1` 通过；记录见 `evidence/permission-tiers.md`。
 - 限定：桌面 `PluginView` 字段未此次加入以避免改动当前桌面契约摘要；逐用户授权同意账本与桌面/React 展示仍待后续。
 
+## 桌面 MCP OAuth 授权入口受服务端准入门禁约束（2026-12-20）
+
+- `desktop/mcp_oauth.go` 的 `AuthenticateMCPServer` 在确认服务端配置存在后、OAuth 可用性检查与授权发现/浏览器打开之前，检查活动控制器可选接口 `MCPServerAvailable(name)`（会话预设 ∩ 实例 `ToolCeiling` 且本会话启用）；被排除时立即返回包含 `excluded by the active session preset or instance tool ceiling` 的错误，不发起 discovery 或打开授权页。
+- 新增 `TestAuthenticateMCPServerRejectsExcludedServerBeforeBrowser`（`desktop/mcp_oauth_test.go`）：通过 `agent.NewMCPCapabilityRuntime` 的 `SetServerAdmission` 排除服务端，断言 `AuthenticateMCPServer` 返回准入错误且 `desktopAuthorizeHTTPMCP` 桩未被调用。
+- 验证：`go test ./desktop -run 'TestAuthenticateMCPServer' -count=1 -timeout=120s -v` 通过；记录见 `evidence/mcp-oauth-admission.md`。
+
 ## 插件授权等级加载门禁（2026-12-20）
 
 - `pluginpkg.InstalledPackage.AuthorizationSatisfied()` 统一判断已安装包能否在记录授权下加载：legacy 未记录 `authorizedTier` 保持兼容可加载；已记录授权但不覆盖当前清单最高等级（例如原地升级清单提高等级）时失败关闭，必须重新安装批准。
