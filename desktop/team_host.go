@@ -108,6 +108,9 @@ func (a *App) teamBindingForCanonicalSession(id string) (control.TeamSeat, error
 }
 
 func (a *App) localTeamHost() (*teamhost.Host, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return nil, err
+	}
 	a.ensureTeamSecretMasking()
 	a.teamState.mu.Lock()
 	defer a.teamState.mu.Unlock()
