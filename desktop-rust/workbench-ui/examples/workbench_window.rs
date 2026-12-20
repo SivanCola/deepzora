@@ -20,6 +20,8 @@ use std::time::Duration;
 use deepzora_host_client::host_calls::{dispatch_host_call, HostCallError};
 use deepzora_host_client::native::NativeHost;
 use deepzora_host_client::web::{parse_modules, parse_plugins};
+use deepzora_host_contract::EventwireEvent;
+use deepzora_workbench_state::WorkbenchState;
 use deepzora_workbench_ui::{ModuleItem, PluginItem, ServiceConnection, Surface, UiState, view};
 use serde_json::{Value, json};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -583,9 +585,190 @@ struct Initial {
     hello: deepzora_host_client::HelloResult,
     version: String,
     host: NativeHost,
+    organizer: Option<Value>,
 }
 
-fn connect(binary: &str, home: &str) -> Result<Initial, String> {
+fn drain_organizer_events(
+    host: &NativeHost,
+    applied: &mut usize,
+    workbench: &mut WorkbenchState,
+    tab_id: &str,
+    session_id: &str,
+) {
+    let events = host.session().events();
+    while *applied < events.len() {
+        let event = &events[*applied];
+        *applied += 1;
+        if event.name != "agent:event" {
+            continue;
+        }
+        let Some(payload) = event.args.first() else {
+            continue;
+        };
+        let event_tab = payload.get("tabId").and_then(Value::as_str);
+        if event_tab.is_some_and(|tab| tab != tab_id) {
+            continue;
+        }
+        if let Ok(mut wire) = serde_json::from_value::<EventwireEvent>(payload.clone()) {
+            if event_tab.is_some() {
+                wire.session_id = Some(session_id.to_string());
+            }
+            workbench.apply_event(&wire);
+        }
+    }
+}
+
+fn connect_organizer(
+    host: &mut NativeHost,
+    workspace: &str,
+) -> Result<(String, String, WorkbenchState, Value), String> {
+    host.send("native-window-dom-ready", "desktop/domReady", json!({}))?;
+    host.wait("native-window-dom-ready")?;
+    let operation_id = "wp10-native-window-organizer";
+    host.call_desktop(
+        "native-window-organizer-create",
+        "BeginManualSessionCreation",
+        json!([{
+            "operationId": operation_id,
+            "scope": "project",
+            "workspaceRoot": workspace,
+        }]),
+    )?;
+    let mut creation = Value::Null;
+    for attempt in 0..600 {
+        creation = host.call_desktop(
+            &format!("native-window-organizer-create-poll-{attempt}"),
+            "GetManualSessionCreation",
+            json!([operation_id]),
+        )?;
+        match creation.get("phase").and_then(Value::as_str) {
+            Some("ready") => break,
+            Some("failed") => {
+                return Err(format!(
+                    "manual session creation failed: {}",
+                    creation.get("error").and_then(Value::as_str).unwrap_or("")
+                ))
+            }
+            _ => thread::sleep(Duration::from_millis(100)),
+        }
+    }
+    if creation.get("phase").and_then(Value::as_str) != Some("ready") {
+        return Err(format!("manual session creation did not become ready: {creation}"));
+    }
+    let session_id = creation
+        .pointer("/ref/sessionId")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    if session_id.is_empty() {
+        return Err(format!("creation missing session id: {creation}"));
+    }
+    let tabs = host.call_desktop("native-window-organizer-tabs", "ListTabs", json!([]))?;
+    let tab_id = tabs
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|tab| tab.get("sessionId").and_then(Value::as_str) == Some(session_id.as_str()))
+        .and_then(|tab| tab.get("id").and_then(Value::as_str))
+        .unwrap_or("")
+        .to_string();
+    if tab_id.is_empty() {
+        return Err(format!("tab missing for organizer session {session_id}"));
+    }
+    host.call_desktop("native-window-organizer-tab", "SetActiveTab", json!([tab_id]))?;
+    let mut workbench = WorkbenchState::new();
+    workbench.select_session(&session_id);
+    let mut applied = 0usize;
+    let mut request_counter = 0usize;
+    let mut registered = false;
+    for _ in 0..600 {
+        request_counter += 1;
+        let actions = host.call_desktop(
+            &format!("native-window-organizer-actions-{request_counter}"),
+            "ExtensionActions",
+            json!([tab_id]),
+        )?;
+        drain_organizer_events(host, &mut applied, &mut workbench, &tab_id, &session_id);
+        if actions.as_array().is_some_and(|items| {
+            items.iter().any(|item| {
+                item.get("slash")
+                    .and_then(Value::as_str)
+                    .is_some_and(|slash| slash.contains("docs-organizer:organize"))
+            })
+        }) {
+            registered = true;
+            break;
+        }
+        thread::sleep(Duration::from_millis(100));
+    }
+    if !registered {
+        return Err("organizer ui action was not registered".to_string());
+    }
+    let organize_message = host
+        .call_desktop(
+            "native-window-organizer-organize",
+            "InvokeExtensionAction",
+            json!([tab_id, "/docs-organizer:organize", {}]),
+        )?
+        .as_str()
+        .unwrap_or("")
+        .to_string();
+    if !organize_message.contains("Organizer panel ready with 3 documents") {
+        return Err(format!("unexpected organize message: {organize_message}"));
+    }
+    let mut panel = Value::Null;
+    for _ in 0..300 {
+        request_counter += 1;
+        let _ = host.call_desktop(
+            &format!("native-window-organizer-pull-{request_counter}"),
+            "ExtensionActions",
+            json!([tab_id]),
+        )?;
+        drain_organizer_events(host, &mut applied, &mut workbench, &tab_id, &session_id);
+        if let Some(state) = workbench
+            .session(&session_id)
+            .and_then(|session| session.panels.get("docs-organizer:organizer-panel"))
+        {
+            let items: Vec<Value> = state
+                .panel
+                .items
+                .iter()
+                .map(|item| {
+                    let bucket = state
+                        .assignments
+                        .get(&item.id)
+                        .cloned()
+                        .or_else(|| item.bucket.clone())
+                        .unwrap_or_default();
+                    json!({"id": item.id, "label": item.label, "bucket": bucket})
+                })
+                .collect();
+            let actions: Vec<Value> = state
+                .panel
+                .actions
+                .clone()
+                .unwrap_or_default()
+                .into_iter()
+                .map(|action| json!({"actionId": action.action_id, "label": action.label}))
+                .collect();
+            panel = json!({
+                "surfaceId": state.surface_id,
+                "title": state.panel.title,
+                "items": items,
+                "actions": actions,
+                "organizeMessage": organize_message,
+            });
+            break;
+        }
+        thread::sleep(Duration::from_millis(100));
+    }
+    if panel.is_null() {
+        return Err("organizer panel event did not reach shared workbench state".to_string());
+    }
+    Ok((session_id, tab_id, workbench, panel))
+}
+
+fn connect(binary: &str, home: &str, organizer_workspace: Option<&str>) -> Result<Initial, String> {
     let (mut host, hello) = NativeHost::start(binary, home)?;
     host.send("native-window-start", "desktop/start", json!({}))?;
     host.wait("native-window-start")?;
@@ -609,17 +792,30 @@ fn connect(binary: &str, home: &str) -> Result<Initial, String> {
     state.workbench.select_session("native-window");
     state.surface = Surface::Plugins;
     state.crash_recovery.pending = None;
+    let mut organizer = None;
+    if let Some(workspace) = organizer_workspace {
+        let (session_id, tab_id, workbench, panel) = connect_organizer(&mut host, workspace)?;
+        state.workbench = workbench;
+        state.workbench.select_session(&session_id);
+        state.active_tab_id = tab_id;
+        state.workspace_summary = "Workspace · organizer".into();
+        state.surface = Surface::Chat;
+        state.status = format!("Connected · Deepzora {version}");
+        state.crash_recovery.pending = None;
+        organizer = Some(panel);
+    }
     Ok(Initial {
         state,
         hello,
         version,
         host,
+        organizer,
     })
 }
 
 fn capture_static(
     handle: &rune::AppHandle<UiState>,
-) -> Result<(String, usize, (f32, f32), bool, bool), String> {
+) -> Result<(String, usize, (f32, f32), bool, bool, bool), String> {
     let (snap_tx, snap_rx) = mpsc::channel();
     handle.snapshot_static_html(rune::StaticHtmlOptions::default(), move |state: &mut UiState, result, _tx: &mut rune::Tx| {
         let state_browser_enabled = state
@@ -630,8 +826,9 @@ fn capture_static(
             .map(|module| module.enabled)
             .unwrap_or(true);
         let state_surface_plugins = state.surface == Surface::Plugins;
+        let state_surface_chat = state.surface == Surface::Chat;
         let outcome = match result {
-            Ok(snapshot) => Ok((snapshot.to_fragment(), snapshot.element_count, snapshot.viewport, state_browser_enabled, state_surface_plugins)),
+            Ok(snapshot) => Ok((snapshot.to_fragment(), snapshot.element_count, snapshot.viewport, state_browser_enabled, state_surface_plugins, state_surface_chat)),
             Err(error) => Err(format!("{error:?}")),
         };
         let _ = snap_tx.send(outcome);
@@ -649,7 +846,9 @@ fn self_test_summary(
     handle: &rune::AppHandle<UiState>,
     mut host: NativeHost,
     snapshot_out: Option<&str>,
+    organizer: Option<Value>,
 ) -> Result<Value, String> {
+    let organizer_mode = organizer.is_some();
     thread::sleep(Duration::from_millis(800));
     handle.open();
     thread::sleep(Duration::from_millis(500));
@@ -666,7 +865,9 @@ fn self_test_summary(
     let updated_flag = updated.clone();
     handle.update(move |state, tx| {
         state.plugins.modules = modules;
-        state.surface = Surface::Plugins;
+        if !organizer_mode {
+            state.surface = Surface::Plugins;
+        }
         state.status = "Native window live host update".into();
         state.crash_recovery.pending = None;
         updated_flag.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -675,13 +876,19 @@ fn self_test_summary(
     });
     let _warm = capture_static(handle)?;
     thread::sleep(Duration::from_millis(500));
-    let (fragment, elements, viewport, state_browser_enabled, state_surface_plugins) = capture_static(handle)?;
+    let (fragment, elements, viewport, state_browser_enabled, state_surface_plugins, state_surface_chat) = capture_static(handle)?;
     if let Some(path) = snapshot_out {
         std::fs::write(path, &fragment).map_err(|e| format!("write snapshot: {e}"))?;
     }
     let contains_modules = fragment.contains("Modules");
     let contains_coding = fragment.contains("coding · installed · enabled · builtin");
     let contains_browser = fragment.contains("browser · installed · enabled · plugincenter:official/browser");
+    let contains_organizer = fragment.contains("Organize documents")
+        && fragment.contains("intro.md [Guides]")
+        && fragment.contains("notes.md [Archive]")
+        && fragment.contains("api.md [Reference]")
+        && fragment.contains("Apply")
+        && fragment.contains("Cancel");
     let snapshot_bytes = fragment.len();
     let update_ran = updated.load(std::sync::atomic::Ordering::SeqCst);
     let view_calls_after = VIEW_CALLS.load(Ordering::SeqCst);
@@ -709,8 +916,29 @@ fn self_test_summary(
         .map(|call| json!({"method": call.method, "ok": call.ok, "code": call.code}))
         .collect();
     let (shutdown, exit_code, stderr) = host.shutdown("native-window-shutdown")?;
+    let mode_ok = if organizer_mode {
+        state_surface_chat
+            && contains_organizer
+            && organizer
+                .as_ref()
+                .and_then(|panel| panel.get("title"))
+                .and_then(Value::as_str)
+                == Some("Organize documents")
+    } else {
+        contains_modules
+            && contains_coding
+            && contains_browser
+            && updated_modules == 5
+            && browser_source == "plugincenter:official/browser"
+            && initial_browser_enabled
+            && browser_enabled
+            && state_browser_enabled
+            && state_surface_plugins
+    };
     Ok(json!({
-        "ok": window_visible && window_error.is_none() && update_ran && contains_modules && contains_coding && contains_browser && updated_modules == 5 && browser_source == "plugincenter:official/browser" && initial_browser_enabled && browser_enabled && state_browser_enabled && state_surface_plugins,
+        "ok": window_visible && window_error.is_none() && update_ran && mode_ok,
+        "organizerMode": organizer_mode,
+        "organizerPanel": organizer,
         "hello": {
             "protocolVersion": hello.protocol_version,
             "contractDigest": hello.contract_digest,
@@ -728,6 +956,7 @@ fn self_test_summary(
         "viewCallsAfterUpdate": view_calls_after,
         "snapshotStateBrowserEnabled": state_browser_enabled,
         "snapshotStateSurfacePlugins": state_surface_plugins,
+        "snapshotStateSurfaceChat": state_surface_chat,
         "snapshot": {
             "bytes": snapshot_bytes,
             "elements": elements,
@@ -735,6 +964,7 @@ fn self_test_summary(
             "containsModules": contains_modules,
             "containsCoding": contains_coding,
             "containsBrowser": contains_browser,
+            "containsOrganizer": contains_organizer,
         },
         "confirmAction": confirm_action,
         "hostEvents": host_events,
@@ -757,11 +987,20 @@ fn main() -> ExitCode {
     };
     let mut self_test = false;
     let mut snapshot_out: Option<String> = None;
+    let mut organizer_workspace: Option<String> = None;
     let remaining: Vec<String> = args.collect();
     let mut i = 0;
     while i < remaining.len() {
         match remaining[i].as_str() {
             "--self-test" => self_test = true,
+            "--organizer-workspace" => {
+                i += 1;
+                if i >= remaining.len() {
+                    eprintln!("--organizer-workspace requires a path");
+                    return ExitCode::from(2);
+                }
+                organizer_workspace = Some(remaining[i].clone());
+            }
             "--snapshot-out" => {
                 i += 1;
                 if i >= remaining.len() {
@@ -777,7 +1016,7 @@ fn main() -> ExitCode {
         }
         i += 1;
     }
-    let initial = match connect(&binary, &home) {
+    let initial = match connect(&binary, &home, organizer_workspace.as_deref()) {
         Ok(initial) => initial,
         Err(error) => {
             eprintln!("connect host: {error}");
@@ -789,6 +1028,7 @@ fn main() -> ExitCode {
         hello,
         version,
         mut host,
+        organizer,
     } = initial;
     let initial_modules = state.plugins.modules.len();
     let initial_browser_enabled = state
@@ -808,16 +1048,16 @@ fn main() -> ExitCode {
     let app = app.init(move || state);
     if self_test {
         let ready_handle = handle.clone();
-        let resources: Arc<Mutex<Option<(deepzora_host_client::HelloResult, String, NativeHost, Option<String>)>>> =
-            Arc::new(Mutex::new(Some((hello, version, host, snapshot_out.clone()))));
+        let resources: Arc<Mutex<Option<(deepzora_host_client::HelloResult, String, NativeHost, Option<String>, Option<Value>)>>> =
+            Arc::new(Mutex::new(Some((hello, version, host, snapshot_out.clone(), organizer))));
         let app = app.on_ready(move |_| {
             let taken = resources.lock().ok().and_then(|mut slot| slot.take());
-            let Some((hello, version, host, snapshot_path)) = taken else {
+            let Some((hello, version, host, snapshot_path, organizer)) = taken else {
                 return;
             };
             let handle = ready_handle.clone();
             thread::spawn(move || {
-                let outcome = self_test_summary(&hello, &version, initial_modules, initial_browser_enabled, &handle, host, snapshot_path.as_deref());
+                let outcome = self_test_summary(&hello, &version, initial_modules, initial_browser_enabled, &handle, host, snapshot_path.as_deref(), organizer);
                 let summary = match outcome {
                     Ok(summary) => summary,
                     Err(error) => json!({"ok": false, "error": error}),

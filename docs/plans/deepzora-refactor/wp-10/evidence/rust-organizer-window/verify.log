@@ -1,0 +1,19 @@
+[PASS] build-sidecar: 
+[PASS] build-cli: 
+[PASS] plugin-installed: {'planId': 'hmac-v1:38cda1c8e22d57546c1f1ed4b7c0c00d8dd386578b5cb5a92b6689f1f1d48beb', 'applyOk': True}
+[PASS] build-go-host: 
+[PASS] build-rust-window: Compiling deepzora-workbench-ui v0.0.0 (/Users/work/Desktop/deepzora/desktop-rust/workbench-ui)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-workbench-ui` (example "workbench_window") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.29s
+[PASS] native-window-example-exit-zero: {'returncode': 0, 'ok': True, 'organizerMode': True, 'stderrTail': 'rune: first frame took 1861 ms (setup 1457 ms, init 0 ms, first view 67 ms, window and GPU 337 ms); the slowest is setup in `main` before `run`: start slow work from `on_ready`. (debug builds only; RUNE_PERF_WARN=0 silences)'}
+[PASS] native-window-hello-contract: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-858872e9f47aa0ee'}}
+[PASS] native-window-visible: {'error': None, 'visible': True}
+[PASS] organizer-panel-state: {'actions': [{'actionId': 'apply', 'label': 'Apply'}, {'actionId': 'cancel', 'label': 'Cancel'}], 'items': [{'bucket': 'guides', 'id': 'guides/intro.md', 'label': 'intro.md'}, {'bucket': 'archive', 'id': 'misc/notes.md', 'label': 'notes.md'}, {'bucket': 'reference', 'id': 'reference/api.md', 'label': 'api.md'}], 'organizeMessage': 'Organizer panel ready with 3 documents.', 'surfaceId': 'organizer-panel', 'title': 'Organize documents'}
+[PASS] native-window-organizer-snapshot-rendered: {'bytes': 5184, 'containsBrowser': False, 'containsCoding': False, 'containsModules': False, 'containsOrganizer': True, 'elements': 52, 'viewport': [960.0, 760.0]}
+[PASS] native-window-reverse-calls: {'reverseCalls': [{'code': None, 'method': 'host/window.show', 'ok': True}, {'code': None, 'method': 'host/window.show', 'ok': True}, {'code': None, 'method': 'host/window.unminimise', 'ok': True}, {'code': None, 'method': 'host/dialog.message', 'ok': True}], 'confirmAction': False}
+[PASS] native-window-clean-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-20T22:12:02.633554Z'}, 'hostExitCode': 0, 'updateRan': True}
+[PASS] environment-unchanged: True

@@ -61,6 +61,13 @@
 - 证据：`evidence/electron-organizer/`（`result.json`、`organize-summary.md`、`plugin-installed.png`、`organizer-panel.png`、`organizer-dragged.png`、`organizer-applied.png`、`browser-errors.json`、`console.txt` 与 `packaged-app/`）。
 - **限定说明**：原生目录选择对话框由测试桩返回 staged 目录，未进行真实 OS 文件对话框点击；拖拽由 Playwright `dragTo` 驱动而非人工鼠标；未打包 Electron 开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选或 Rust 窗口验收，仍仅 macOS arm64。
 
+## 原生 Rune 窗口渲染 organizer 面板（2026-12-21）
+
+- `workbench_window` 新增 `--organizer-workspace <dir>` 模式：连接真实 Go `desktop --host-rpc`，执行 `desktop/domReady`、`BeginManualSessionCreation`/`GetManualSessionCreation` 建项目会话、`SetActiveTab`，轮询 `ExtensionActions(tabId)` 直到 `/docs-organizer:organize` 注册，调用真实 `InvokeExtensionAction` 发布 panel，经 `agent:event` 顶层 `tabId` 把 `extension_surface` 投影到项目会话的 `WorkbenchState`，再把它注入真实原生 Rune 窗口并在首帧静态快照中渲染。
+- 新增 `scripts/verify-wp10-rust-organizer-window.py`（Makefile `verify-wp10-rust-organizer-window`）：真实 CLI 安装 `docs-organizer` 到临时 home，工作区含 `guides/intro.md`/`misc/notes.md`/`reference/api.md`，启动真实原生 Rune 窗口自测。**13/13** 断言通过，证据 `evidence/rust-organizer-window/`（`result.json`、`window-organizer-summary.json`、`native-window-organizer.html`、stdout/stderr、`verify.log`）：面板状态 title `Organize documents`、surfaceId `organizer-panel`、初始条目 GUIDES/reference/archive 与 Apply/Cancel 动作正确，原生窗口快照 5,184 字节/52 元素/960×760 包含标题、`intro.md [Guides]`、`notes.md [Archive]`、`api.md [Reference]`、Apply 与 Cancel；窗口 visible 无错误、反向调用（含 `host/dialog.message`）全部成功、`desktop/shutdown` completed 与 host 退出 0。
+- 回归：原有 `verify-wp11-workbench-window.py` 在 organizer 模式未启用时仍 **9/9** 通过（Plugins 页模块快照路径未受影响），`evidence/workbench-window/` 已刷新。
+- **限定说明**：主机处于锁屏状态，仅验证真实原生窗口首帧渲染 organizer 面板；面板条目点击、Apply/Cancel 交互仍由 `workbench_organizer` 的无头 Rune Runtime 用例验证，真实窗口点击与人工拖拽未验证。
+
 ## 未完成 / 限制
 
 - 已在真实 Electron 窗口自动完成 GUI 安装、面板发布、拖拽与 Apply/Cancel 端到端（10 项断言，见上）；尚未进行人工鼠标拖拽，也未在 Rust 窗口验证。
