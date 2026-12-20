@@ -1,12 +1,12 @@
-$ deepzora-migrate run-with-official-repo -action run -official-engine-version 0.1.0 -official-public-keys /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/module.pub -official-result /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/official-result.json
+$ deepzora-migrate run-with-official-repo -action run -official-engine-version 0.1.0 -official-public-keys /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/module.pub -official-result /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/official-result.json
 {
   "version": 1,
-  "transactionId": "bb858fd1bd02f2fb23fb8c37e6fd4e7b49b01c770493593b5cc7a24b1a1f12e3",
-  "createdAt": "2026-12-19T22:56:27Z",
+  "transactionId": "08fe70d322b4e1e1dde31e9fa35200429ebca2fcab08bd0e72e7f9190c4be32a",
+  "createdAt": "2026-12-20T00:14:27Z",
   "stage": "completed",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/migration-work",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/migration-work",
   "items": [
     {
       "path": ".env",
@@ -70,15 +70,15 @@ $ deepzora-migrate run-with-official-repo -action run -official-engine-version 0
 $ deepzora plugin disable browser
 disabled browser
 
-$ deepzora-migrate repeat-after-manual-disable -action run -official-engine-version 0.1.0 -official-public-keys /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/module.pub -official-result /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/official-result-repeat.json
+$ deepzora-migrate repeat-after-manual-disable -action run -official-engine-version 0.1.0 -official-public-keys /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/module.pub -official-result /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/official-result-repeat.json
 {
   "version": 1,
-  "transactionId": "bb858fd1bd02f2fb23fb8c37e6fd4e7b49b01c770493593b5cc7a24b1a1f12e3",
-  "createdAt": "2026-12-19T22:56:27Z",
+  "transactionId": "08fe70d322b4e1e1dde31e9fa35200429ebca2fcab08bd0e72e7f9190c4be32a",
+  "createdAt": "2026-12-20T00:14:27Z",
   "stage": "completed",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-12q4ov59/migration-work",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/migration-work",
   "items": [
     {
       "path": ".env",
@@ -141,3 +141,364 @@ $ deepzora-migrate repeat-after-manual-disable -action run -official-engine-vers
 
 $ deepzora-migrate run-missing-public-keys
 plugincenter: no trusted signing key
+
+$ deepzora-migrate upgrade-first
+{
+  "outcome": "migrated",
+  "manifest": {
+    "version": 1,
+    "transactionId": "134cad3a319417fbe1baf29b2200b2783913f79a662c7ce66ffb111eab1a227f",
+    "createdAt": "2026-12-20T00:14:29Z",
+    "stage": "completed",
+    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/old-home",
+    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/upgrade-home",
+    "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/upgrade-work",
+    "items": [
+      {
+        "path": ".env",
+        "kind": "credentials",
+        "size": 24,
+        "mode": 384,
+        "sha256": "093d7b8e1abe51ba73d50a53f80e2a79fca97b0e6fc624ab93ccf5ea3778c76e",
+        "legacyCompatible": true,
+        "secret": true
+      },
+      {
+        "path": "bot-channels/connections.json",
+        "kind": "channels",
+        "size": 52,
+        "mode": 384,
+        "sha256": "96f2a0e9b6e7c8bfad9c4f0a481bc882e4f3fb7b1b250d9f56a88b3eb7592f6b",
+        "legacyCompatible": true,
+        "secret": true
+      },
+      {
+        "path": "browser/profile/Default/Cookies",
+        "kind": "browser",
+        "size": 11,
+        "mode": 420,
+        "sha256": "449d9b494711e279a4bb23a46d518808ca72b889dbd3c7841b65a5387bc0618b",
+        "legacyCompatible": true
+      },
+      {
+        "path": "config.toml",
+        "kind": "config",
+        "size": 20,
+        "mode": 420,
+        "sha256": "d0cc98122f48200a10dcbaf7f33b1f40f1979aae4c46245c40bab0022f7b204f",
+        "legacyCompatible": true
+      },
+      {
+        "path": "heartbeat-tasks.json",
+        "kind": "scheduler",
+        "size": 43,
+        "mode": 420,
+        "sha256": "c2ff4604d385545673b629fa5176844ab503253b6ae6c5276e0c735283e617f9",
+        "legacyCompatible": true
+      },
+      {
+        "path": "team/roster.json",
+        "kind": "team",
+        "size": 38,
+        "mode": 420,
+        "sha256": "74dd8d82c55435d0436be0e5212217fe8854260bb6205d89ee0bec655cd3a2a5",
+        "legacyCompatible": true
+      }
+    ],
+    "usage": {
+      "teamRoster": true,
+      "botChannels": true,
+      "heartbeatTasks": true,
+      "browserProfile": true
+    }
+  },
+  "modules": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/bots",
+        "name": "bots",
+        "version": "0.1.0",
+        "description": "Optional messaging channel bots sharing Team member identity.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA4NkVEMEYwOTE0Mzg2RDAxClJXUUJiVGdVQ1EvdGh2aDdUalMvcitKb3BrMFp5QjIwTldZZ0lXTXNDK3BudCtFbjAvdnUzRk5nNDdGamZsZVR4WndiMHJLTSt3Y2FDNSs2WGROSENHcVhHYWtGYmVFMmFBMD0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyNTY2Nwp2a3F3MEhCQ3llakZ6c1BwWWNDUitJUC81bUlEWG5vV2F4Z0tOUDk1UGJLOHNCdHNLWk5LeGlFS0RoNGc2VFFiYnpEb0ZPZFV2MW9MNUFPRjNITm1BQT09Cg==",
+        "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
+        "dependencies": [
+          {
+            "id": "official/team",
+            "version": "=0.1.0"
+          }
+        ]
+      },
+      "enabled": true
+    },
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/browser",
+        "name": "browser",
+        "version": "0.1.0",
+        "description": "Optional built-in browser tools with host-managed tabs and user grants.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA4NkVEMEYwOTE0Mzg2RDAxClJXUUJiVGdVQ1EvdGhnanhBZCtTOU9oVzNyajhDWEptMGRzNW5KUjdrUXFDbStoWlB6eEpqRUplbkpXYU9PK2IzUFV5eWtBa0lzM09Hbms1TGZXS2xIemozV2Z4MGhmL3JRMD0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyNTY2Nwpoc0xOaFJLc0JzNlp3Y0pNeVJjYjE2dHRUMWxCSFQ4aUQyQUErZm1ZR3VLNXQvNlFQOWFWbUdnMitRc3hzZUM0alNuZU9tbWV1bEdtODRpTUFMZkJBdz09Cg==",
+        "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    },
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/scheduler",
+        "name": "scheduler",
+        "version": "0.1.0",
+        "description": "Optional ordinary scheduled tasks (heartbeat) independent of Team.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA4NkVEMEYwOTE0Mzg2RDAxClJXUUJiVGdVQ1EvdGhtMjV1NVpNS0dZVkNYNmRDYXI1eTdCdk84cW1mLzlrU2plUUFlaDlVbVVKcXBsOGpHZkJBKzl0TEFMU09oRTJhZFFjVlF2WkFBMUtiRXVKODBsaXFRaz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyNTY2Nwo5WDMreU5ldFczWms4UnVwTVdUU283RFFoOUVqcWZQWmVjV2xOZnB2YUR0S1g4cXF5RFhmZzA4NVJTZlJqeDAzOHgrTTVNa1FwRnM3UVh0WWVvY3ZCUT09Cg==",
+        "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    },
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/team",
+        "name": "team",
+        "version": "0.1.0",
+        "description": "Optional team roster, shared member identity, group turns, and team schedules.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA4NkVEMEYwOTE0Mzg2RDAxClJXUUJiVGdVQ1EvdGhpNWJtQUQ2MFJ3Z01odGpuR1RBTlM1WWNDMHZMdUxWVzN1TFJ4ODJnK0xFWVFOZ20wZi8rdUpSOGRaRDdGeURjcEsvZXhKTHpYZEVEZytnNElpVFVRST0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyNTY2Nwo3UFNOaGdobnllL3kzbTNJM0kxQVhFbG5lZDZMNzA1dkRkaGZBUDlxSytWYmZmdUptRUlicUZNZWZSRXRWc2xmQXc2ZlFLWmQ2SjNpVlJvTmtzejFEdz09Cg==",
+        "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    }
+  ],
+  "receipt": {
+    "schemaVersion": 1,
+    "outcome": "migrated",
+    "stage": "completed",
+    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/old-home",
+    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/upgrade-home",
+    "recordedAt": "2026-12-20T00:14:29Z",
+    "modules": [
+      {
+        "id": "official/bots",
+        "version": "0.1.0",
+        "enabled": true
+      },
+      {
+        "id": "official/browser",
+        "version": "0.1.0",
+        "enabled": true
+      },
+      {
+        "id": "official/scheduler",
+        "version": "0.1.0",
+        "enabled": true
+      },
+      {
+        "id": "official/team",
+        "version": "0.1.0",
+        "enabled": true
+      }
+    ]
+  }
+}
+
+$ deepzora-migrate upgrade-repeat
+{
+  "outcome": "completed",
+  "manifest": {
+    "version": 1,
+    "transactionId": "134cad3a319417fbe1baf29b2200b2783913f79a662c7ce66ffb111eab1a227f",
+    "createdAt": "2026-12-20T00:14:29Z",
+    "stage": "completed",
+    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/old-home",
+    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/upgrade-home",
+    "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/upgrade-work",
+    "items": [
+      {
+        "path": ".env",
+        "kind": "credentials",
+        "size": 24,
+        "mode": 384,
+        "sha256": "093d7b8e1abe51ba73d50a53f80e2a79fca97b0e6fc624ab93ccf5ea3778c76e",
+        "legacyCompatible": true,
+        "secret": true
+      },
+      {
+        "path": "bot-channels/connections.json",
+        "kind": "channels",
+        "size": 52,
+        "mode": 384,
+        "sha256": "96f2a0e9b6e7c8bfad9c4f0a481bc882e4f3fb7b1b250d9f56a88b3eb7592f6b",
+        "legacyCompatible": true,
+        "secret": true
+      },
+      {
+        "path": "browser/profile/Default/Cookies",
+        "kind": "browser",
+        "size": 11,
+        "mode": 420,
+        "sha256": "449d9b494711e279a4bb23a46d518808ca72b889dbd3c7841b65a5387bc0618b",
+        "legacyCompatible": true
+      },
+      {
+        "path": "config.toml",
+        "kind": "config",
+        "size": 20,
+        "mode": 420,
+        "sha256": "d0cc98122f48200a10dcbaf7f33b1f40f1979aae4c46245c40bab0022f7b204f",
+        "legacyCompatible": true
+      },
+      {
+        "path": "heartbeat-tasks.json",
+        "kind": "scheduler",
+        "size": 43,
+        "mode": 420,
+        "sha256": "c2ff4604d385545673b629fa5176844ab503253b6ae6c5276e0c735283e617f9",
+        "legacyCompatible": true
+      },
+      {
+        "path": "team/roster.json",
+        "kind": "team",
+        "size": 38,
+        "mode": 420,
+        "sha256": "74dd8d82c55435d0436be0e5212217fe8854260bb6205d89ee0bec655cd3a2a5",
+        "legacyCompatible": true
+      }
+    ],
+    "usage": {
+      "teamRoster": true,
+      "botChannels": true,
+      "heartbeatTasks": true,
+      "browserProfile": true
+    }
+  },
+  "modules": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/bots",
+        "name": "bots",
+        "version": "0.1.0",
+        "description": "Optional messaging channel bots sharing Team member identity.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA4NkVEMEYwOTE0Mzg2RDAxClJXUUJiVGdVQ1EvdGh2aDdUalMvcitKb3BrMFp5QjIwTldZZ0lXTXNDK3BudCtFbjAvdnUzRk5nNDdGamZsZVR4WndiMHJLTSt3Y2FDNSs2WGROSENHcVhHYWtGYmVFMmFBMD0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyNTY2Nwp2a3F3MEhCQ3llakZ6c1BwWWNDUitJUC81bUlEWG5vV2F4Z0tOUDk1UGJLOHNCdHNLWk5LeGlFS0RoNGc2VFFiYnpEb0ZPZFV2MW9MNUFPRjNITm1BQT09Cg==",
+        "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
+        "dependencies": [
+          {
+            "id": "official/team",
+            "version": "=0.1.0"
+          }
+        ]
+      },
+      "enabled": true
+    },
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/browser",
+        "name": "browser",
+        "version": "0.1.0",
+        "description": "Optional built-in browser tools with host-managed tabs and user grants.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA4NkVEMEYwOTE0Mzg2RDAxClJXUUJiVGdVQ1EvdGhnanhBZCtTOU9oVzNyajhDWEptMGRzNW5KUjdrUXFDbStoWlB6eEpqRUplbkpXYU9PK2IzUFV5eWtBa0lzM09Hbms1TGZXS2xIemozV2Z4MGhmL3JRMD0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyNTY2Nwpoc0xOaFJLc0JzNlp3Y0pNeVJjYjE2dHRUMWxCSFQ4aUQyQUErZm1ZR3VLNXQvNlFQOWFWbUdnMitRc3hzZUM0alNuZU9tbWV1bEdtODRpTUFMZkJBdz09Cg==",
+        "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    },
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/scheduler",
+        "name": "scheduler",
+        "version": "0.1.0",
+        "description": "Optional ordinary scheduled tasks (heartbeat) independent of Team.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA4NkVEMEYwOTE0Mzg2RDAxClJXUUJiVGdVQ1EvdGhtMjV1NVpNS0dZVkNYNmRDYXI1eTdCdk84cW1mLzlrU2plUUFlaDlVbVVKcXBsOGpHZkJBKzl0TEFMU09oRTJhZFFjVlF2WkFBMUtiRXVKODBsaXFRaz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyNTY2Nwo5WDMreU5ldFczWms4UnVwTVdUU283RFFoOUVqcWZQWmVjV2xOZnB2YUR0S1g4cXF5RFhmZzA4NVJTZlJqeDAzOHgrTTVNa1FwRnM3UVh0WWVvY3ZCUT09Cg==",
+        "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    },
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/team",
+        "name": "team",
+        "version": "0.1.0",
+        "description": "Optional team roster, shared member identity, group turns, and team schedules.",
+        "platform": "darwin",
+        "arch": "arm64",
+        "engineVersion": "\u003e=0.1.0",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA4NkVEMEYwOTE0Mzg2RDAxClJXUUJiVGdVQ1EvdGhpNWJtQUQ2MFJ3Z01odGpuR1RBTlM1WWNDMHZMdUxWVzN1TFJ4ODJnK0xFWVFOZ20wZi8rdUpSOGRaRDdGeURjcEsvZXhKTHpYZEVEZytnNElpVFVRST0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzcyNTY2Nwo3UFNOaGdobnllL3kzbTNJM0kxQVhFbG5lZDZMNzA1dkRkaGZBUDlxSytWYmZmdUptRUlicUZNZWZSRXRWc2xmQXc2ZlFLWmQ2SjNpVlJvTmtzejFEdz09Cg==",
+        "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
+      },
+      "enabled": true
+    }
+  ],
+  "receipt": {
+    "schemaVersion": 1,
+    "outcome": "completed",
+    "stage": "completed",
+    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/old-home",
+    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-scbg1pnr/upgrade-home",
+    "recordedAt": "2026-12-20T00:14:29Z",
+    "modules": [
+      {
+        "id": "official/bots",
+        "version": "0.1.0",
+        "enabled": true
+      },
+      {
+        "id": "official/browser",
+        "version": "0.1.0",
+        "enabled": true
+      },
+      {
+        "id": "official/scheduler",
+        "version": "0.1.0",
+        "enabled": true
+      },
+      {
+        "id": "official/team",
+        "version": "0.1.0",
+        "enabled": true
+      }
+    ]
+  }
+}
+
+$ deepzora-migrate upgrade-empty
+{
+  "outcome": "skipped"
+}

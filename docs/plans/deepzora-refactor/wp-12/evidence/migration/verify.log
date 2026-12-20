@@ -7,4 +7,4 @@
 [PASS] protected-team-bot-scheduler-files-preserved: {'.env': {'present': True, 'mode': '0o600', 'bytesEqual': True}, 'team/secrets.enc': {'present': True, 'mode': '0o600', 'bytesEqual': True}, 'bot-channels/connections.json': {'present': True, 'mode': '0o600', 'bytesEqual': True}, 'heartbeat-tasks.json': {'present': True, 'mode': '0o644', 'bytesEqual': True}}
 [PASS] rollback-disk-full-keeps-target-and-retries: completed
 [PASS] rollback-saves-new-and-legacy-copy: rolled_back
-[PASS] unreadable-credential-fails-closed: migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-n792beec/bad-home/.env: permission denied
+[PASS] unreadable-credential-fails-closed: migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-7foudo4u/bad-home/.env: permission denied
