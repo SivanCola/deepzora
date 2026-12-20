@@ -883,6 +883,11 @@
 - `control.Controller` 新增 `SecretPolicy()` 访问器；ACP 通过可选接口读取并绑定到 `statusTelemetry`（创建、恢复、控制器替换时更新）：`status_text.go` 增加策略变体，在模式级脱敏后叠加 `secrets.MaskerFor` 值掩码，并保护既有 `[secret:LABEL]` 标记不被再次模式脱敏破坏；`finishTurn`、快照、持久化、恢复、目标文本与 `promptStopReason` 错误响应均使用策略版本。
 - 新增 `TestACPStatusTextUsesInstanceSecretPolicy` 与 `TestControllerSecretPolicyAccessor`；`go test ./internal/acp ./internal/acpcommand -count=1` 通过。记录见 `evidence/acp-status-instance-secret-policy.md`。
 
+## 记忆自动写入低风险判定的实例密钥策略（2026-12-21）
+
+- `memory.AssessRememberWriteWithPolicy` 在模式规则外叠加 `secrets.MaskerFor(policy)` 值检测；控制器 `allowLowRiskRemember` 传入 `c.secretPolicy`，本实例密钥值不会被无确认自动写入，兄弟实例值不误伤。
+- 新增 `TestAssessRememberWriteWithPolicyRejectsInstanceSecrets` 与 `TestLowRiskRememberUsesControllerSecretPolicy`；`internal/memory`、控制器聚焦测试通过。记录见 `evidence/remember-auto-allow-secret-policy.md`。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

@@ -27,6 +27,12 @@ type RememberAssessment struct {
 // creates. Global facts, preferences, feedback, updates, and potential
 // duplicates remain explicit user decisions.
 func AssessRememberWrite(store Store, args json.RawMessage) RememberAssessment {
+	return AssessRememberWriteWithPolicy(store, args, nil)
+}
+
+// AssessRememberWriteWithPolicy applies one instance's secret policy when
+// deciding whether memory content may be auto-approved without confirmation.
+func AssessRememberWriteWithPolicy(store Store, args json.RawMessage, policy *secrets.Policy) RememberAssessment {
 	in, err := parseRememberRequest(args)
 	if err != nil {
 		return RememberAssessment{Reason: "invalid remember request"}
@@ -73,7 +79,7 @@ func AssessRememberWrite(store Store, args json.RawMessage) RememberAssessment {
 		assessment.Reason = "memory body exceeds the automatic-write budget"
 		return assessment
 	}
-	if rememberRequestSensitive(in) {
+	if rememberRequestSensitiveWithPolicy(in, policy) {
 		assessment.Reason = "memory may contain sensitive information"
 		return assessment
 	}
@@ -87,9 +93,18 @@ func AssessRememberWrite(store Store, args json.RawMessage) RememberAssessment {
 }
 
 func rememberRequestSensitive(in rememberRequest) bool {
+	return rememberRequestSensitiveWithPolicy(in, nil)
+}
+
+func rememberRequestSensitiveWithPolicy(in rememberRequest, policy *secrets.Policy) bool {
 	text := strings.Join([]string{in.Name, in.Title, in.Description, in.Body}, "\n")
 	if secrets.Redact(text) != text || rememberEmailPattern.MatchString(text) {
 		return true
+	}
+	if policy != nil {
+		if mask := secrets.MaskerFor(policy); mask != nil && mask.String(text) != text {
+			return true
+		}
 	}
 	upper := strings.ToUpper(text)
 	return strings.Contains(upper, "BEGIN PRIVATE KEY") || strings.Contains(upper, "BEGIN OPENSSH PRIVATE KEY")

@@ -2154,7 +2154,7 @@ func (c *Controller) newInteractiveGate() *permission.Gate {
 func (c *Controller) allowLowRiskRemember(args json.RawMessage) bool {
 	mem := c.Memory()
 	if mem != nil {
-		if assessment := memory.AssessRememberWrite(mem.Store, args); assessment.AutoAllow {
+		if assessment := memory.AssessRememberWriteWithPolicy(mem.Store, args, c.secretPolicy); assessment.AutoAllow {
 			c.memory.authorizeAutoRemember(args)
 			return true
 		}
