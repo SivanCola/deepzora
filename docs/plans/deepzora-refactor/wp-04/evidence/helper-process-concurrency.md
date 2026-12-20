@@ -48,3 +48,11 @@ WP-04 剩余项要求对扩展 sidecar 之外的宿主辅助进程进行跨实�
 - 新增 `internal/notify/sender_concurrency_unix_test.go` 的 `TestConcurrentPlatformSendersIsolateEnvAndReapChildren`（`darwin || linux` 构建标签）：在临时 PATH 放置假 `osascript`（darwin）或 `notify-send`（linux）脚本，两个 `NewPlatformSenderWithEnv` 并发送通知，各自注入独立 `NOTIFY_TEST_OUT` 与 `NOTIFY_TEST_MARKER=INSTANCE_ALPHA|BETA`，宿主环境设置 `NOTIFY_HOST_SENTINEL` 与 `NOTIFY_SIBLING_SENTINEL`。
 - 断言：两个通知子进程并发完成并各自写独立输出；输出仅含本实例 marker、不含兄弟 marker/输出路径与宿主/兄弟哨兵；等待每个子进程 `syscall.Kill(pid,0)` 返回 ESRCH（已由 `cmd.Wait` 回收），无残留进程；进程环境哨兵未变。
 - 验证命令：`go test ./internal/notify -run 'TestConcurrentPlatformSendersIsolateEnvAndReapChildren' -count=3 -v -timeout=120s` 通过（0.805s）；`go test ./internal/notify -count=1` 通过。Windows 平台无操作 sender，未在本平台实测。
+
+## CLI MCP 授权/URL 诱骗外部打开器校验与回收（补充）
+
+- 新增 `internal/cli/open_url.go`：`validatedExternalHTTPURL` 仅接受无 userinfo 的 http(s) URL；`startMCPOpenTarget`/`startMCPOpenCommand` 启动平台打开器后由后台 goroutine `Wait` 回收，避免交互式会话累积僵尸进程。
+- `internal/cli/mcp_oauth.go` 的 `openMCPAuthorizationURL` 先用该白名单校验授权 URL，再经可注入 `mcpAuthBrowserOpen` 启动；`internal/cli/elicit.go` 的 `openElicitURL` 同样校验后再打开。
+- 测试：`internal/cli/open_url_test.go`（合法/危险 URL）、`internal/cli/open_url_unix_test.go` 的 `TestStartMCPOpenCommandReapsExitedChild`（真实 `sh -c exit 0` 子进程退出后 `syscall.Kill(pid,0)` 返回 ESRCH）、`internal/cli/mcp_oauth_test.go` 的 `TestOpenMCPAuthorizationURLValidatesAndStarts`（拒绝 `javascript:`/`file:`/userinfo/无主机 URL，启动器失败原样返回）。
+- 验证命令：`go test ./internal/cli -count=1 -timeout=240s` 通过（84.689s）；Windows 未实测（`open_url_unix_test.go` 仅非 Windows）。
+

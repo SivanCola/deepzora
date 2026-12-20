@@ -66,12 +66,16 @@ func mcpAuthCLI(args []string) int {
 	return 0
 }
 
+var mcpAuthBrowserOpen = func(target string) error {
+	return startMCPOpenTarget(target)
+}
+
 func openMCPAuthorizationURL(rawURL string) error {
-	cmd, err := mcpOpenCommand(rawURL)
+	target, err := validatedExternalHTTPURL(rawURL, "MCP authorization page")
 	if err != nil {
 		return err
 	}
-	return cmd.Start()
+	return mcpAuthBrowserOpen(target)
 }
 
 var mcpProbeForInstall = probeMCPReadiness

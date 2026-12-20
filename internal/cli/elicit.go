@@ -243,9 +243,11 @@ func (m chatTUI) elicitAnswer(action, id string) (tea.Model, tea.Cmd) {
 // openElicitURL opens a url-mode target in the system browser; the card shows
 // the server and host before this ever runs.
 func openElicitURL(raw string) {
-	if cmd, err := mcpOpenCommand(raw); err == nil {
-		_ = cmd.Start()
+	target, err := validatedExternalHTTPURL(raw, "MCP elicitation URL")
+	if err != nil {
+		return
 	}
+	_ = startMCPOpenTarget(target)
 }
 
 // renderElicit draws the pinned elicitation card.
