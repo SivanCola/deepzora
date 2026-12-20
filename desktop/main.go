@@ -65,6 +65,10 @@ func RunDesktop() {
 	}
 	capturePreviousFatalCrash()
 	installFatalCrashOutput()
+	if err := runLegacyUpgradeBeforeShell(); err != nil {
+		fmt.Fprintln(os.Stderr, "deepzora-desktop: legacy data upgrade failed:", err)
+		os.Exit(1)
+	}
 	exitIfHostLaunchMode(os.Args[1:])
 	if maybeRelaunchIfSuperseded() {
 		return

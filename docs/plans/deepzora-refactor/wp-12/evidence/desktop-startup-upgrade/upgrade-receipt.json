@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "outcome": "migrated",
+  "stage": "completed",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-8r7zetx8/case1/legacy-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-8r7zetx8/case1/new-home",
+  "recordedAt": "2026-12-20T00:50:14Z",
+  "modules": [
+    {
+      "id": "official/bots",
+      "version": "0.1.0",
+      "enabled": true
+    },
+    {
+      "id": "official/browser",
+      "version": "0.1.0",
+      "enabled": true
+    },
+    {
+      "id": "official/scheduler",
+      "version": "0.1.0",
+      "enabled": true
+    },
+    {
+      "id": "official/team",
+      "version": "0.1.0",
+      "enabled": true
+    }
+  ]
+}

@@ -159,6 +159,21 @@ func Upgrade(ctx context.Context, opts UpgradeOptions) (*UpgradeResult, error) {
 		} else if prior.Stage == StageRolledBack {
 			outcome = UpgradeRolledBack
 		}
+		if outcome == UpgradeRolledBack {
+			now := time.Now
+			if opts.Now != nil {
+				now = opts.Now
+			}
+			receipt := &UpgradeReceipt{
+				SchemaVersion: 1, Outcome: outcome, Stage: prior.Stage,
+				SourceRoot: source, TargetRoot: target,
+				RecordedAt: now().UTC().Format(time.RFC3339),
+			}
+			if err := writeUpgradeReceipt(work, receipt); err != nil {
+				return nil, err
+			}
+			return &UpgradeResult{Outcome: outcome, Manifest: prior, Receipt: receipt}, nil
+		}
 	}
 	manifest, err := migrator.Run(ctx)
 	if err != nil {
