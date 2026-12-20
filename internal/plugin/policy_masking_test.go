@@ -2,10 +2,12 @@ package plugin
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/SivanCola/deepzora/internal/secrets"
 )
@@ -65,5 +67,48 @@ func TestStdioTransportStderrMaskingUsesSpecSecretPolicy(t *testing.T) {
 	gotLegacy := run(nil)
 	if strings.Contains(gotLegacy, valueA.Value) || strings.Contains(gotLegacy, valueB.Value) {
 		t.Fatalf("legacy stderr = %q", gotLegacy)
+	}
+}
+
+func TestStartupFailureUsesSpecSecretPolicy(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "mcp-fail-a", "bot-channels")
+	dirB := filepath.Join(root, "mcp-fail-b", "team")
+	for _, p := range []string{dirA, dirB} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	keyB := "team:" + dirB
+	valueA := secrets.Labeled{Label: "MCP_FAIL_A", Value: "alphainstancesecretvalue"}
+	valueB := secrets.Labeled{Label: "MCP_FAIL_B", Value: "betainstancesecretvalue"}
+	t.Cleanup(func() {
+		secrets.UnwatchValues(keyA)
+		secrets.UnwatchValues(keyB)
+		secrets.ForgetValues([]secrets.Labeled{valueA, valueB})
+	})
+	secrets.WatchValuesChecked(keyA, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueA}, nil })
+	secrets.WatchValuesChecked(keyB, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueB}, nil })
+	policyA := secrets.NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	cause := errors.New("initialize rejected " + valueA.Value + " " + valueB.Value)
+	err := newStartupFailure("initialize", time.Now(), "stderr "+valueA.Value+" "+valueB.Value, policyA, cause)
+	if err == nil {
+		t.Fatal("newStartupFailure returned nil")
+	}
+	message := err.Error()
+	if strings.Contains(message, valueA.Value) || !strings.Contains(message, valueB.Value) {
+		t.Fatalf("policy-scoped startup failure message = %q", message)
+	}
+	if !strings.Contains(message, "[secret:MCP_FAIL_A]") {
+		t.Fatalf("startup failure missing policy mask marker: %q", message)
+	}
+	var failure *startupFailure
+	if !errors.As(err, &failure) || failure.Policy != policyA {
+		t.Fatalf("startup failure did not retain instance policy: %+v", failure)
+	}
+	if !errors.Is(err, cause) {
+		t.Fatal("startup failure lost cause identity")
 	}
 }

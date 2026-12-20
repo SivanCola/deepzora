@@ -31,12 +31,6 @@ func reviewCommand(args []string) int {
 	if code, ok := parseCommandFlags(fs, args); !ok {
 		return code
 	}
-	// This one-shot runner bypasses Build; it still owns the same credential
-	// protection before any hook, tool or provider work can start.
-	releaseCredentials := botcredentials.Install(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
-	defer releaseCredentials()
-	_ = secrets.Masker()
-
 	// 1. Get the diff.
 	diff, err := getReviewDiff(*base, *commit)
 	if err != nil {
@@ -73,6 +67,16 @@ func reviewCommand(args []string) int {
 		return 1
 	}
 
+	// This one-shot runner bypasses Build; it still owns the same credential
+	// protection before any hook, tool or provider work can start, scoped to
+	// one instance policy instead of process-wide registry mutations.
+	reviewCfg := reviewToolConfig()
+	policy := reviewSecretPolicy(reviewCfg)
+	releaseCredentials := botcredentials.InstallWithPolicy(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"), policy)
+	defer releaseCredentials()
+	_ = secrets.MaskerFor(policy)
+	ctx := secrets.WithPolicy(context.Background(), policy)
+
 	// 3. Create provider.
 	prov, err := boot.NewProviderWithProxy(entry, cfg.NetworkProxySpec())
 	if err != nil {
@@ -96,14 +100,12 @@ func reviewCommand(args []string) int {
 
 	// 5. Build a review-scoped sub-agent registry from the user's own config:
 	// the checkout's deepzora.toml may not choose a binary or a sandbox here.
-	secrets.RegisterCredentialEnvKeys(cfg.CredentialEnvNames())
-	reg := buildReviewSubagentRegistry(reviewSk, reviewToolConfig(), root)
+	reg := buildReviewSubagentRegistryWithPolicy(reviewSk, reviewCfg, root, policy)
 
 	// 6. Prepare the review prompt.
 	task := buildReviewTask(diff, *instructions)
 
 	// 7. Run the review subagent.
-	ctx := context.Background()
 	// This one-shot entry retains its selected CLI model, user-only hooks and
 	// twelve-step budget, while sharing child execution and terminal handling.
 	hooks := reviewHookRunner(root)
@@ -124,7 +126,21 @@ func reviewCommand(args []string) int {
 	return 0
 }
 
+func reviewSecretPolicy(cfg *config.Config) *secrets.Policy {
+	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	policy.CredentialPath = config.UserCredentialsPath()
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		policy.UserHomeDir = home
+	}
+	policy.HostHomeInjected = true
+	return policy
+}
+
 func buildReviewSubagentRegistry(reviewSk skill.Skill, cfg *config.Config, root string) *tool.Registry {
+	return buildReviewSubagentRegistryWithPolicy(reviewSk, cfg, root, nil)
+}
+
+func buildReviewSubagentRegistryWithPolicy(reviewSk skill.Skill, cfg *config.Config, root string, policy *secrets.Policy) *tool.Registry {
 	// The shared helper strips subagent-unavailable background capabilities while
 	// preserving foreground bash. This direct CLI path does not go through boot,
 	// so it first builds the small parent set from the review skill allow-list.
@@ -141,7 +157,7 @@ func buildReviewSubagentRegistry(reviewSk skill.Skill, cfg *config.Config, root 
 	// [sandbox] config, so `deepzora review` previously read forbid_read
 	// paths a normal session would refuse.
 	writeRoots := cfg.WriteRootsForRoot(root)
-	forbidReadRoots := boot.RuntimeForbidReadRoots(cfg, root)
+	forbidReadRoots := boot.RuntimeForbidReadRootsWithPolicy(cfg, root, policy)
 	guard := builtin.NewSessionDataGuard(config.MemoryUserDir(), cfg.AllowWriteRoots())
 	bashSpec := sandbox.Spec{
 		Mode:            cfg.BashMode(),
@@ -155,6 +171,9 @@ func buildReviewSubagentRegistry(reviewSk skill.Skill, cfg *config.Config, root 
 		builtin.ConfineSearch(searchSpec, bashSpec, forbidReadRoots))
 	for _, tl := range confined {
 		if _, ok := parentReg.Get(tl.Name()); ok {
+			if bound, ok := builtin.BindSecretPolicy(tl, policy); ok {
+				tl = bound
+			}
 			parentReg.Add(tl)
 		}
 	}

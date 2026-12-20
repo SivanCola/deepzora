@@ -406,7 +406,7 @@ func Start(ctx context.Context, specs []Spec, p StartPolicy) (*Host, []tool.Tool
 					h.bgWrites.Go(func() { ; _ = RecordStartupAt(h.CacheDir(), spec.Name, phaseADur) })
 				}
 				c.close()
-				err = newStartupFailure("tools/list", phaseAStart, c.startupStderr(), err)
+				err = newStartupFailure("tools/list", phaseAStart, c.startupStderr(), spec.SecretPolicy, err)
 				ch <- result{idx: idx, spec: spec, err: fmt.Errorf("list tools from %q: %w", spec.Name, err)}
 				return
 			}
@@ -983,7 +983,7 @@ func (h *Host) EnsureConnectedInBackground(lifeCtx context.Context, s Spec) <-ch
 		tools, err := h.EnsureConnectedWithLifecycle(lifeCtx, startupCtx, s, generation)
 		cancelStartup()
 		if err != nil {
-			err = newStartupFailure("connect", started, "", err)
+			err = newStartupFailure("connect", started, "", s.SecretPolicy, err)
 			if !errors.Is(err, context.Canceled) && !errors.Is(err, ErrDeferredSpawnCancelled) {
 				h.RecordFailure(s, err)
 			}
@@ -1335,7 +1335,7 @@ func (h *Host) addConnectedWithLifecycle(lifeCtx, callCtx context.Context, s Spe
 	ts, err := c.listTools(callCtx)
 	if err != nil {
 		c.close()
-		err = newStartupFailure("tools/list", startupStarted, c.startupStderr(), err)
+		err = newStartupFailure("tools/list", startupStarted, c.startupStderr(), s.SecretPolicy, err)
 		return nil, fmt.Errorf("list tools: %w", err)
 	}
 	h.mu.Lock()
@@ -1444,18 +1444,19 @@ var ErrDeferredSpawnCancelled = errors.New("deferred MCP spawn cancelled")
 // the same ctx for both.
 func start(lifeCtx, callCtx context.Context, s Spec, profile HostProfile) (*Client, error) {
 	started := time.Now()
+	policy := s.SecretPolicy
 	var err error
 	s, err = applyStoredLauncherLock(s)
 	if err != nil {
-		return nil, newStartupFailure("launch", started, "", err)
+		return nil, newStartupFailure("launch", started, "", policy, err)
 	}
 	s, err = resolveProjectLaunchAuthorization(callCtx, s)
 	if err != nil {
-		return nil, newStartupFailure("authorization", started, "", err)
+		return nil, newStartupFailure("authorization", started, "", policy, err)
 	}
 	t, err := newTransport(lifeCtx, s, profile)
 	if err != nil {
-		return nil, newStartupFailure("launch", started, "", err)
+		return nil, newStartupFailure("launch", started, "", policy, err)
 	}
 	tt := strings.ToLower(strings.TrimSpace(s.Type))
 	if tt == "" {
@@ -1479,7 +1480,7 @@ func start(lifeCtx, callCtx context.Context, s Spec, profile HostProfile) (*Clie
 	}
 	if err := c.initialize(callCtx); err != nil {
 		c.close()
-		err = newStartupFailure("initialize", started, c.startupStderr(), err)
+		err = newStartupFailure("initialize", started, c.startupStderr(), policy, err)
 		return nil, err
 	}
 	return c, nil

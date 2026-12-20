@@ -10,6 +10,7 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/historywork"
 	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Query is the read model shared by desktop, CLI, Serve, ACP and bots. It uses
@@ -229,7 +230,7 @@ func (q *Query) History(ctx context.Context, ref SessionRef) ([]provider.Message
 	if err != nil {
 		return nil, err
 	}
-	return provider.MaskMessages(append([]provider.Message(nil), snapshot.Projection.Messages...), provider.SignedProjection{}), nil
+	return provider.MaskMessagesWithPolicy(append([]provider.Message(nil), snapshot.Projection.Messages...), provider.SignedProjection{}, secrets.PolicyFromContext(ctx)), nil
 }
 
 // Stat returns one header-backed metadata observation without opening event

@@ -37,6 +37,9 @@ type startupFailure struct {
 	Elapsed time.Duration
 	Stderr  string
 	Err     error
+	// Policy scopes error and stderr masking to the engine instance that
+	// started this server. Nil keeps the process-wide compatibility masker.
+	Policy *secrets.Policy
 }
 
 func (e *startupFailure) Error() string {
@@ -47,7 +50,7 @@ func (e *startupFailure) Error() string {
 	if stage == "" {
 		stage = "unknown"
 	}
-	msg := fmt.Sprintf("MCP startup %s failed after %s: %v", stage, formatElapsed(e.Elapsed), e.Err)
+	msg := fmt.Sprintf("MCP startup %s failed after %s: %s", stage, formatElapsed(e.Elapsed), secrets.RedactErrorFor(e.Policy, e.Err))
 	if stderr := strings.TrimSpace(e.Stderr); stderr != "" {
 		msg += "; stderr: " + stderr
 	}
@@ -61,7 +64,7 @@ func (e *startupFailure) Unwrap() error {
 	return e.Err
 }
 
-func newStartupFailure(stage string, started time.Time, stderr string, err error) error {
+func newStartupFailure(stage string, started time.Time, stderr string, policy *secrets.Policy, err error) error {
 	if err == nil {
 		return nil
 	}
@@ -70,11 +73,13 @@ func newStartupFailure(stage string, started time.Time, stderr string, err error
 		return err
 	}
 	elapsed := max(time.Since(started), 0)
+	redactedStderr := secrets.RedactCredentials(strings.TrimSpace(stderr))
 	return &startupFailure{
 		Stage:   strings.TrimSpace(stage),
 		Elapsed: elapsed,
-		Stderr:  secrets.RedactCredentials(strings.TrimSpace(stderr)),
+		Stderr:  secrets.MaskerFor(policy).String(redactedStderr),
 		Err:     err,
+		Policy:  policy,
 	}
 }
 

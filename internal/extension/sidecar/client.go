@@ -203,7 +203,7 @@ func StartClient(ctx context.Context, opts ClientOptions) (*Client, error) {
 		case <-c.serveExited:
 		case <-time.After(closeWaitBudget):
 		}
-		return nil, newStartupFailure("handshake", started, p.stderr.String(), err)
+		return nil, newStartupFailure("handshake", started, p.stderr.String(), opts.SecretPolicy, err)
 	}
 	return c, nil
 }

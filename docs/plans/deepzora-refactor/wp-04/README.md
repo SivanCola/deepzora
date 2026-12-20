@@ -810,11 +810,20 @@
 - `internal/team.ReviewMemory` 与 `internal/teamctl.validateSharedMemoryRequest` 改为从上下文取实例策略；桌面 Team review 在 `reviewWithWriter` 绑定 `secrets.WithPolicy`。
 - 验证：`go build ./...`、`go test ./internal/secrets ./internal/team ./internal/teamctl ./desktop/internal/hostrpc ./desktop/internal/botchannels -count=1`、`go test ./desktop -run '(Team|Bot|Secret|Transcript|Wire|TabEvent|Review)' -count=1`（45.738s）全部通过。
 - 追加策略化：控制器 `WriteSessionDiagnostics`/`WriteColdSessionDiagnostics` 诊断错误使用 `RedactErrorFor(ctx policy)`，`team.Seat.CommandSecretEnvironment` 预热使用 `MaskerFor(ctx policy)`，扩展 sidecar `OnCrash` 日志使用上下文 `RedactErrorFor`；`go build ./...`、`go test ./internal/team ./internal/extension/sidecar -count=1` 与 `internal/control` 诊断定向测试通过。
-- 仍存在：进程级 `secrets.Masker()`/`registered` 快照与 held 值继续为 legacy 兼容包装与 CLI 宿主保留；剩余非实例化边界（`internal/cli/review.go` 单次 CLI 预热、sidecar `startupFailure` 构造等）仍使用全局 `RedactError`/`Masker`；桌面 `App` 策略按单机 home 环境构造并缓存，跨 home 同进程实例仍需后续实例化。
+- 仍存在：进程级 `secrets.Masker()`/`registered` 快照与 held 值继续为无上下文 legacy 兼容包装保留；`internal/cli/review.go`、sidecar/plugin `startupFailure` 与 `Query.History` 已在下一节改为实例策略；桌面 `App` 策略按单机 home 环境构造并缓存，跨 home 同进程实例仍需后续实例化。
+
+## CLI review、sidecar/plugin 启动失败与会话历史查询策略化（2026-12-20）
+
+- `internal/cli/review.go`：单次 review 不再在读取配置前调用全局 `botcredentials.Install`/`secrets.Masker()`/`secrets.RegisterCredentialEnvKeys`；配置校验后以用户级 `reviewToolConfig()` 构造 `reviewSecretPolicy`（含 `CredentialPath` 与实际用户 home），经 `botcredentials.InstallWithPolicy` 挂到实例策略并预热 `MaskerFor(policy)`；`ctx = secrets.WithPolicy(...)` 贯穿 provider 出站、hook 子进程与子代理工具；`buildReviewSubagentRegistryWithPolicy` 使用 `RuntimeForbidReadRootsWithPolicy` 与 `builtin.BindSecretPolicy` 绑定读/写/搜索工具；保留 3 参 `buildReviewSubagentRegistry` 作为无策略兼容包装供既有夹具。
+- `internal/extension/sidecar`：`startupFailure` 保存 `Policy`，`Error()` 使用 `RedactErrorFor(policy, err)`，`newStartupFailure` 对 stderr 使用 `MaskerFor(policy).String(RedactCredentials(...))`；`startProcess` 与 `StartClient` 传递实例策略。新增 `TestStartupFailureUsesInstancePolicyForCauseAndStderr`（策略 A 只脱敏自有值、保留兄弟实例值与 `errors.Is` 原因身份）。
+- `internal/plugin`：`startupFailure` 同样保存 `Policy` 并按实例脱敏 cause/stderr，`lazy.go`/`plugin.go` 全部创建点传入 `Spec.SecretPolicy`；新增 `TestStartupFailureUsesSpecSecretPolicy`。
+- `internal/session/query.go`：`Query.History` 改用 `provider.MaskMessagesWithPolicy(..., secrets.PolicyFromContext(ctx))`；新增 `TestQueryHistoryUsesInstanceSecretPolicy`（策略 A/B 只脱敏各自来源、legacy 上下文全部脱敏）。
+- 验证：`go test ./internal/extension/sidecar -count=1`（8.389s）、`go test ./internal/plugin -count=1`（19.366s）、`go test ./internal/cli -count=1`（83.490s）、`go test ./internal/botcredentials ./internal/secrets -count=1`、`go test ./internal/session ./internal/agent -count=1`（134.633s / 24.616s）全部通过；记录见 `evidence/startup-masking-policy.md`。
+- 仍存在：进程级 `secrets.Masker()`/`registered` 快照与 held 值继续为无上下文 legacy 包装（agent/session/provider/desktop 无上下文兼容包装与测试夹具）保留；`RuntimeForbidReadRoots` 无策略入口仍注册宿主秘密路径；桌面 `App` 策略按单机 home 环境构造并缓存，跨 home 同进程实例仍需后续实例化；Windows/Linux 运行与真实多进程验收未完成。
 
 ## 尚未完成（WP-04 验收前）
 
-1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给 legacy 包装与 CLI/非宿主入口（桌面与引擎生产路径已改用 `MaskerFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
+1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。
 2. `HostWritableDirs()` legacy 入口与公共 `NewProjectProgram`/`workspaceFilesNamed` 包装仍按进程 home；`Config.writableRoots` 与 `Config.newProjectProgram`（providers/browser/LSP 程序摘要）、builtin 的 `confine.sensitiveReadPath`/`protected_dirs_darwin` 与 sandbox `Spec` 宿主缓存目录已注入实例 home（见上），注入缓存目录已纳入首次路径钉扎（`injectedHostWritePins` 进程内只增不删）。
 3. Windows/Linux 上的同进程双实例隔离、不同语言/凭据/数据目录与并发关闭运行验证；当前仅在 macOS arm64 实测。
 4. 扩展 sidecar 之外更多宿主辅助进程（LSP/浏览器/渠道）跨实例并发启动/关闭的运行验证与残留进程审计。
