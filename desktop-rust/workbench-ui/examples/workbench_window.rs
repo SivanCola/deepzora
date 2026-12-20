@@ -402,6 +402,34 @@ fn ensure_tray(
     }
 }
 
+fn screen_list(handle: &rune::AppHandle<UiState>) -> Result<Value, HostCallError> {
+    let (done, waited) = mpsc::channel();
+    handle.update(move |_, tx| {
+      let screens: Vec<Value> = rune::displays()
+        .into_iter()
+        .map(|display| {
+          json!({
+            "x": display.position.0,
+            "y": display.position.1,
+            "width": display.size.0,
+            "height": display.size.1,
+            "scale": display.scale,
+            "primary": display.primary,
+          })
+        })
+        .collect();
+      let _ = done.send(json!({"screens": screens}));
+      tx.instant();
+    });
+    handle.wake();
+    match waited.recv() {
+      Ok(result) => Ok(result),
+      Err(_) => Err(HostCallError::internal(
+        "screen list request dropped before the UI thread answered",
+      )),
+    }
+}
+
 fn open_external(handle: &rune::AppHandle<UiState>, url: String) -> Result<(), HostCallError> {
     let (done, waited) = mpsc::channel();
     handle.update(move |_, tx| {
@@ -505,22 +533,7 @@ fn rune_host_calls(
                 guard.take();
                 Ok(baseline)
             }
-            "host/screen.list" => {
-                let screens: Vec<Value> = rune::displays()
-                    .into_iter()
-                    .map(|display| {
-                        json!({
-                            "x": display.position.0,
-                            "y": display.position.1,
-                            "width": display.size.0,
-                            "height": display.size.1,
-                            "scale": display.scale,
-                            "primary": display.primary,
-                        })
-                    })
-                    .collect();
-                Ok(json!({"screens": screens}))
-            }
+            "host/screen.list" => screen_list(&handle),
             "host/app.quit" => {
                 handle.quit();
                 Ok(baseline)
