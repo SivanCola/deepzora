@@ -63,6 +63,15 @@ func (a *App) desktopModuleEnabled(id modules.ID) bool {
 	return a.desktopModuleSelection().Enabled(id)
 }
 
+// requireTeamModule makes every direct desktop Team action fail closed when
+// the optional Team module is missing or narrowed off in configuration.
+func (a *App) requireTeamModule() error {
+	if !a.desktopModuleEnabled(modules.Team) {
+		return ErrDesktopModuleDisabled
+	}
+	return nil
+}
+
 // startModuleBackgroundServices starts only background tasks owned by
 // installed and enabled modules: ordinary scheduled tasks require scheduler,
 // the team host requires team, and bot channels require bots (and the shared

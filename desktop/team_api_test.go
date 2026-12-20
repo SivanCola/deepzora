@@ -13,6 +13,7 @@ func TestTeamAgentCopiesSelectedProjectPresetIntoIndependentDirectory(t *testing
 		for _, legacyID := range []bool{false, true} {
 			t.Run(targetDirectory+map[bool]string{false: "/snapshot", true: "/snapshot-with-id"}[legacyID], func(t *testing.T) {
 				isolateDesktopUserDirs(t)
+				enableDesktopTeamModuleForTest(t)
 				a := NewApp()
 				a.ctx = t.Context()
 				installNoopRuntimeEvents(a)
@@ -64,6 +65,7 @@ func TestTeamAgentCopiesSelectedProjectPresetIntoIndependentDirectory(t *testing
 
 func TestDesktopTeamConfigurationCASRetryAndPresetCopy(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopTeamModuleForTest(t)
 	a := NewApp()
 	a.ctx = t.Context()
 	installNoopRuntimeEvents(a)

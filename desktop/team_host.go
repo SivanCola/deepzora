@@ -71,6 +71,11 @@ func (a *App) teamBindingForCanonicalSession(id string) (control.TeamSeat, error
 	if !strings.HasPrefix(id, "desktop-team-") {
 		return nil, nil
 	}
+	// A disabled Team module must not bind a seat or wake the Team host even
+	// when an older Team session route is reopened.
+	if err := a.requireTeamModule(); err != nil {
+		return nil, nil
+	}
 	r, err := desktopTeamStore().Load()
 	if err != nil {
 		return nil, err

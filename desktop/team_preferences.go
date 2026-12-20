@@ -53,6 +53,9 @@ func (a *App) ReadTeamGroupDraft(groupID string) (TeamGroupDraftView, error) {
 }
 
 func (a *App) SaveTeamGroupDraft(req SaveTeamGroupDraftRequest) (TeamGroupDraftResult, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return TeamGroupDraftResult{Outcome: "rejected"}, err
+	}
 	if len(req.Draft.Text) > 128*1024 || len(req.Draft.Mentions) > teamroster.MaxMembers {
 		return TeamGroupDraftResult{Outcome: "rejected", Reason: "invalid"}, nil
 	}
@@ -141,6 +144,9 @@ var errTeamHistoryStale = errors.New("stale_cursor")
 // MarkTeamGroupRead binds the watermark to the history snapshot actually
 // presented. A late acknowledgement cannot mark a replacement log as read.
 func (a *App) MarkTeamGroupRead(groupID, snapshotID string, sequence int64) error {
+	if err := a.requireTeamModule(); err != nil {
+		return err
+	}
 	a.teamState.preferencesMu.Lock()
 	defer a.teamState.preferencesMu.Unlock()
 	a.teamState.historyMu.Lock()

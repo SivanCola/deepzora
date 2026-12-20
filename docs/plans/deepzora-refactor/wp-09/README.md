@@ -56,6 +56,11 @@
 - 验证：`node_modules/.bin/tsx src/__tests__/module-settings-page.test.tsx`、`official-plugin-center.test.tsx`、`plugin-settings-actions.test.tsx` 与 `tsc --noEmit -p tsconfig.test.json` 均通过（工作目录 `desktop/frontend`）。证据：[evidence/desktop-modules-page-install.md](evidence/desktop-modules-page-install.md)。
 - 真实 Electron GUI 端到端：新增 `scripts/verify-wp09-electron-modules.mjs`。现场重建 renderer 与桌面服务（`-X main.version=v0.1.0`），用 `cmd/build-official-modules` 生成临时签名官方模块仓库（公钥经 `DEEPZORA_PLUGIN_PUBLIC_KEYS` 注入），在真实 Electron 壳进入 Settings → Plugins → Modules：确认 browser 为 Not installed、无仓库源时 Preview plan 禁用；填入离线仓库源并 Preview 得到 planId 且尚未写盘；点击 Install plan 后 UI 显示 Official plugin installed，browser 行刷新为 Installed/Enabled/Source plugincenter:official/browser，模块摘要变为 2 of 2 installed modules enabled；`plugin-packages.json` 记录来源与 `authorizedTier=basic`；桌面 `Modules` 命令报告 installed/enabled/source，`Plugins` 命令列出 browser；无 pageerror，壳关闭后服务子进程退出。**13/13 断言通过**（10.0s）。证据：[evidence/electron-modules/](evidence/electron-modules/)。
 
+## 桌面 Team 直接宿主入口模块门禁（2026-12-20）
+
+- `desktop/modules.go` 新增 `requireTeamModule()`；`withTeamWriter`/`mutateTeam` 与直接入口（`SendTeamGroupMessage`、`ContinueTeamGroup`、`StopTeamSeat`、`StopTeamGroup`、`SaveTeamSchedule`、`RunTeamSchedule`、`SaveTeamSecret`、`SaveTeamMemory`/`GetTeamMemory`、`SaveTeamGroupDraft`、`MarkTeamGroupRead`、`OpenTeamAgent`、`PrepareTeamAgentSession` 等）在 Team 模块未安装或配置 `team = false` 时返回 `ErrDesktopModuleDisabled`，不创建 Team host、不写 roster/schedule/secret/memory 或打开成员运行时；禁用时旧 Team 会话路由不再绑定 Team 座位。
+- 新增 `desktop/team_module_gate_test.go` `TestDesktopTeamModuleGatesDirectHostActions`；测试夹具新增 `enableDesktopTeamModuleForTest` 记录官方 Team 安装并更新 Team 相关 setup。`go test ./desktop -run 'TestDesktopTeamModuleGatesDirectHostActions' -count=1`、桌面模块/Team/Bot 聚焦测试（56.050s）与 `go build ./...` 通过。记录见 [evidence/desktop-team-module-gate.md](evidence/desktop-team-module-gate.md)。
+
 ## 未完成 / 限制
 
 - 可选模块实现（team/browser/scheduler/bots 的宿主集成代码）仍编译在完整桌面/CLI 宿主中并按安装状态在运行时门禁；公开 `engine`/`internal/boot`/`internal/control` 不链接这些可选模块。尚未为每个模块生成独立常驻进程或独立宿主二进制。

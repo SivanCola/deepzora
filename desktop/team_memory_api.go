@@ -64,6 +64,9 @@ func teamUserMemoryStore(r teamroster.Roster, target TeamMemoryTarget) (memory.S
 }
 
 func (a *App) GetTeamMemory(target TeamMemoryTarget) (TeamMemoryView, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return TeamMemoryView{}, err
+	}
 	r, err := desktopTeamStore().Load()
 	if err != nil {
 		return TeamMemoryView{}, err
@@ -93,6 +96,9 @@ func (a *App) GetTeamMemory(target TeamMemoryTarget) (TeamMemoryView, error) {
 
 func (a *App) SaveTeamMemory(req SaveTeamMemoryRequest) (TeamMemoryResult, error) {
 	result := TeamMemoryResult{Outcome: "rejected"}
+	if err := a.requireTeamModule(); err != nil {
+		return result, err
+	}
 	h, err := a.localTeamHost()
 	if err != nil {
 		return result, err

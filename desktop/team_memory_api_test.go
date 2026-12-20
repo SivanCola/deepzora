@@ -14,6 +14,7 @@ import (
 func newMemoryTeamApp(t *testing.T) (*App, string) {
 	t.Helper()
 	isolateDesktopUserDirs(t)
+	enableDesktopTeamModuleForTest(t)
 	a := NewApp()
 	a.ctx = t.Context()
 	installNoopRuntimeEvents(a)

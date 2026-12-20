@@ -4,6 +4,7 @@ import "testing"
 
 func TestDesktopTeamArchiveRestoresStableIdentityAndNeverRestoresDeletedMember(t *testing.T) {
 	isolateDesktopUserDirs(t)
+	enableDesktopTeamModuleForTest(t)
 	a := NewApp()
 	a.ctx = t.Context()
 	installNoopRuntimeEvents(a)

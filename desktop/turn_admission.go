@@ -260,6 +260,9 @@ func (a *App) beforeInboxDispatch(ctrl *control.Controller) (func(), error) {
 		return nil, control.ErrInboxRuntimeUnpublished
 	}
 	if teamBound {
+		if err := a.requireTeamModule(); err != nil {
+			return nil, control.ErrInboxRuntimeUnpublished
+		}
 		h, err := a.localTeamHost()
 		if err != nil || !h.Ready() {
 			return nil, control.ErrInboxRuntimeUnpublished

@@ -51,6 +51,9 @@ func validTeamScheduleTarget(r teamroster.Roster, sc teamroster.Schedule) error 
 }
 func (a *App) SaveTeamSchedule(req SaveTeamScheduleRequest) (TeamScheduleResult, error) {
 	result := TeamScheduleResult{Outcome: "rejected"}
+	if err := a.requireTeamModule(); err != nil {
+		return result, err
+	}
 	err := a.withTeamWriter(func(ctx context.Context, svc *team.Service) error {
 		return svc.Configure(ctx, func() error {
 			if len(req.RequestID) < 8 || len(req.RequestID) > 128 {
@@ -135,6 +138,9 @@ type RunTeamScheduleRequest struct {
 // any future sensitive tool, mutate member permissions or resume a Goal.
 func (a *App) RunTeamSchedule(req RunTeamScheduleRequest) (TeamScheduleResult, error) {
 	result := TeamScheduleResult{Outcome: "rejected"}
+	if err := a.requireTeamModule(); err != nil {
+		return result, err
+	}
 	err := a.withTeamWriter(func(ctx context.Context, svc *team.Service) error {
 		return svc.WithScheduleAdmission(ctx, func() error {
 			if len(req.RequestID) < 8 || len(req.RequestID) > 128 {

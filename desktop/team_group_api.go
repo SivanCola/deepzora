@@ -23,6 +23,9 @@ type TeamGroupPostResult struct {
 
 func (a *App) SendTeamGroupMessage(req TeamGroupPostRequest) (TeamGroupPostResult, error) {
 	result := TeamGroupPostResult{Outcome: "rejected"}
+	if err := a.requireTeamModule(); err != nil {
+		return result, err
+	}
 	if len(req.RequestID) < 8 || len(req.RequestID) > 128 {
 		result.Reason = "invalid"
 		result.Message = "A stable submission request identity is required"
@@ -60,6 +63,9 @@ func (a *App) SendTeamGroupMessage(req TeamGroupPostRequest) (TeamGroupPostResul
 }
 
 func (a *App) withTeamWriter(fn func(context.Context, *team.Service) error) error {
+	if err := a.requireTeamModule(); err != nil {
+		return err
+	}
 	h, err := a.localTeamHost()
 	if err != nil {
 		return err

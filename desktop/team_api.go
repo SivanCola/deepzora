@@ -205,6 +205,9 @@ func teamMutationReason(err error) string {
 var errTeamBusy = errors.New("team target has active work or unconsumed exchanges")
 
 func (a *App) mutateTeam(revision uint64, key string, request any, mutate func(context.Context, *teamroster.Roster) (string, error)) (TeamMutationResult, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return TeamMutationResult{}, err
+	}
 	var resultTarget string
 	h, err := a.localTeamHost()
 	if err != nil {
@@ -348,6 +351,9 @@ func (a *App) SaveTeamGroup(req SaveTeamGroupRequest) (TeamMutationResult, error
 }
 
 func (a *App) OpenTeamAgent(agentID, groupID string) (TabMeta, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return TabMeta{}, err
+	}
 	h, err := a.localTeamHost()
 	if err != nil {
 		return TabMeta{}, err
@@ -377,6 +383,9 @@ func (a *App) OpenTeamAgent(agentID, groupID string) (TabMeta, error) {
 // PrepareTeamAgentSession creates or recovers a background seat. The existing
 // Desktop navigation transaction decides whether its result may gain focus.
 func (a *App) PrepareTeamAgentSession(agentID string) (session.SessionRef, error) {
+	if err := a.requireTeamModule(); err != nil {
+		return session.SessionRef{}, err
+	}
 	h, err := a.localTeamHost()
 	if err != nil {
 		return session.SessionRef{}, err

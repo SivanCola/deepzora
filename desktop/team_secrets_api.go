@@ -108,6 +108,9 @@ func (a *App) TeamSecretSeatForTab(tabID string) TeamSecretSeatView {
 
 func (a *App) SaveTeamSecret(req SaveTeamSecretRequest) (TeamSecretResult, error) {
 	result := TeamSecretResult{Outcome: "rejected"}
+	if err := a.requireTeamModule(); err != nil {
+		return result, err
+	}
 	if !teamSecretMaskingReady() {
 		result.Reason = "unavailable"
 		result.Message = team.ErrSecretsUnavailable.Error()
