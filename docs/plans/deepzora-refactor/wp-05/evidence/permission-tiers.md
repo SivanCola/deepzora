@@ -81,3 +81,7 @@
 
 - `internal/capdiag/collect.go` `collectPlugins` 对授权不覆盖当前清单等级的插件包标记 `status=unauthorized` 并生成 `plugin.authorization_mismatch` 警告问题；类型注释与 `TestCollectPluginAuthorizationMismatch` 覆盖。
 - 验证：`go test ./internal/capdiag -run 'TestCollectPluginAuthorizationMismatch|TestCollectStaticNoNetworkSideEffects' -count=1` 通过。
+
+## CLI 插件列表授权提示
+
+- `pluginpkg.InstalledListText` 对启用但授权不覆盖当前等级的插件显示 `enabled; reinstall required`；`TestInstalledListTextFlagsReinstallRequired` 覆盖。

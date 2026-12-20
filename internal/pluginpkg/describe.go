@@ -35,11 +35,14 @@ func InstalledListText(deepzoraHome string) (string, error) {
 	fmt.Fprintf(&b, "plugins (%d):\n", len(st.Plugins))
 	for _, p := range st.Plugins {
 		state := "disabled"
+		summary := p.Description
+		counts, authorized := pluginCapabilityText(deepzoraHome, p)
 		if p.Enabled {
 			state = "enabled"
+			if !authorized {
+				state = "enabled; reinstall required"
+			}
 		}
-		summary := p.Description
-		counts := pluginCapabilityText(deepzoraHome, p)
 		if summary != "" && counts != "" {
 			summary = counts + " - " + oneLine(summary)
 		} else if counts != "" {
@@ -118,12 +121,13 @@ func FindInstalled(deepzoraHome, name string) (InstalledPlugin, bool, error) {
 	return InstalledPlugin{}, false, nil
 }
 
-func pluginCapabilityText(deepzoraHome string, p InstalledPlugin) string {
+func pluginCapabilityText(deepzoraHome string, p InstalledPlugin) (string, bool) {
 	root := ResolveRoot(deepzoraHome, p.Root)
 	pkg, _, err := ParseDir(root)
 	if err != nil {
-		return "invalid: " + err.Error()
+		return "invalid: " + err.Error(), true
 	}
+	authorized := InstalledPackage{Package: pkg, Installed: p}.AuthorizationSatisfied()
 	summary := pkg.CapabilitySummary()
 	parts := []string{}
 	if summary.Skills > 0 {
@@ -148,9 +152,9 @@ func pluginCapabilityText(deepzoraHome string, p InstalledPlugin) string {
 		parts = append(parts, "FULL TRUST runtime")
 	}
 	if len(parts) == 0 {
-		return "no exported capabilities"
+		return "no exported capabilities", authorized
 	}
-	return strings.Join(parts, " / ")
+	return strings.Join(parts, " / "), authorized
 }
 
 // RuntimeTrustText renders the prominent FULL TRUST block for a package that

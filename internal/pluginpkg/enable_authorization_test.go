@@ -70,3 +70,34 @@ func TestSetEnabledRequiresAuthorizationCoverage(t *testing.T) {
 		t.Fatalf("state after legacy enable = %+v, %v", st.Plugins, err)
 	}
 }
+
+func TestInstalledListTextFlagsReinstallRequired(t *testing.T) {
+	home := t.TempDir()
+	root := filepath.Join(home, "plugins", "guarded")
+	if err := os.MkdirAll(root, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	manifest := `{"apiVersion":"deepzora.com/plugin/v2","name":"guarded","version":"1.0.0","contributes":{"mcpServers":{"helper":{"command":"bin/helper"}}}}`
+	if err := os.WriteFile(filepath.Join(root, NativeManifest), []byte(manifest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	entry := InstalledPlugin{
+		Name: "guarded", Root: "plugins/guarded", Version: "1.0.0",
+		ManifestKind: "deepzora", Enabled: true, AuthorizedTier: "basic",
+	}
+	if err := Upsert(home, entry); err != nil {
+		t.Fatal(err)
+	}
+	list, err := InstalledListText(home)
+	if err != nil || !strings.Contains(list, "guarded [enabled; reinstall required]") {
+		t.Fatalf("unauthorized list = %q, %v", list, err)
+	}
+	entry.AuthorizedTier = "full_trust"
+	if err := Upsert(home, entry); err != nil {
+		t.Fatal(err)
+	}
+	list, err = InstalledListText(home)
+	if err != nil || !strings.Contains(list, "guarded [enabled]") || strings.Contains(list, "reinstall required") {
+		t.Fatalf("approved list = %q, %v", list, err)
+	}
+}
