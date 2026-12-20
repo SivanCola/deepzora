@@ -1200,6 +1200,7 @@ export const zh: Record<DictKey, string> = {
   "official.empty": "未发现官方制品",
   "official.planId": "计划 ID",
   "official.installed": "官方插件已安装",
+  "official.permissionTier": "权限等级",
   "official.deps": "依赖",
   "official.none": "无",
   "market.empty": "没有匹配的插件",

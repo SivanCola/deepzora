@@ -39,6 +39,7 @@ type OfficialAction = {
   operation: string;
   enabled: boolean;
   manifestKind?: string;
+  permissionTier?: string;
   execution?: string[];
   descriptor: OfficialDescriptor;
 };
@@ -386,6 +387,7 @@ export function PluginMarket({
           {officialPlan.actions.map((action) => (
             <div key={action.id} className="drawer__summary">
               {action.operation} · {action.name} {action.id}@{action.version}
+              {action.permissionTier ? " · " + t("official.permissionTier") + ": " + action.permissionTier : ""}
               {action.enabled ? "" : " · " + t("official.disabled")} · {t("official.deps")}:{" "}
               {action.descriptor.dependencies?.length
                 ? action.descriptor.dependencies.map((dep) => dep.id + " " + dep.version).join(", ")

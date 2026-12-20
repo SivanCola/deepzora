@@ -49,7 +49,7 @@ function ok(value: unknown, message: string) {
         rootId: id,
         actions: [{
           id, name: descriptor.name, version: descriptor.version, operation: "install",
-          enabled: !disabled, manifestKind: "official", descriptor,
+          enabled: !disabled, manifestKind: "official", permissionTier: "full_trust", descriptor,
         }],
         locks: [],
         warnings: ["review dependency"],
@@ -115,6 +115,7 @@ function ok(value: unknown, message: string) {
   ok(planCalls === 1 && planArgs[0]?.[1] === "official/browser", "plan called with selected artifact");
   ok(document.body.textContent?.includes("review dependency"), "plan warning shown");
   ok(document.body.textContent?.includes("official/team ^1.0.0"), "plan dependency shown");
+  ok(document.body.textContent?.includes("Permission tier: full_trust"), "plan permission tier shown");
   const install = findButton("Install plan");
   if (!install || install.disabled) throw new Error("install button unavailable");
   await act(async () => {

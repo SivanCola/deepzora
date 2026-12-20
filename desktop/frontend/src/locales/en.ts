@@ -1199,6 +1199,7 @@ export const en = {
   "official.empty": "No official artifacts found",
   "official.planId": "Plan ID",
   "official.installed": "Official plugin installed",
+  "official.permissionTier": "Permission tier",
   "official.deps": "Dependencies",
   "official.none": "None",
   "market.empty": "No matching plugins",

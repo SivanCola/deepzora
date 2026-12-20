@@ -247,7 +247,7 @@
 
 ## 桌面插件视图展示授权不匹配（2026-12-20）
 
-- `desktop/plugin_packages_app.go` 的 `Plugins()` 在解析插件清单后检查 `pkg.AuthorizationSatisfiedBy(p)`；已记录授权不覆盖当前最高等级时，把 `installed authorization "<recorded>" does not cover current permission tier "<tier>"; reinstall to approve` 追加到既有 `PluginView.Warnings`（不改桌面契约字段/摘要），`PluginDoctor()` 保留该警告。React `CapabilitiesPanel` 已按 `plugin.warnings` 展示警告数量与详情。
+- `desktop/plugin_packages_app.go` 的 `Plugins()` 在解析插件清单后检查 `pkg.AuthorizationSatisfiedBy(p)`；已记录授权不覆盖当前最高等级时，把 `installed authorization "<recorded>" does not cover current permission tier "<tier>"; reinstall to approve` 追加到既有 `PluginView.Warnings`（不改桌面契约字段/摘要），`PluginDoctor()` 保留该警告。React `CapabilitiesPanel` 已按 `plugin.warnings` 展示警告数量与详情；`PluginMarket` 的官方安装计划动作现展示 `permissionTier`（`official.permissionTier` en/zh），在批准 planId 前可见所需权限等级。
 - 测试：新增 `desktop/plugin_packages_auth_test.go`（`TestDesktopPluginViewsSurfaceAuthorizationMismatch`）覆盖 basic 授权加载 full_trust 包时 Plugins/PluginDoctor 均带警告、批准 full_trust 后警告消失；`go test ./desktop -run TestDesktopPluginViewsSurfaceAuthorizationMismatch -count=1` 通过（0.914s）。
 
 ## 官方模块计划暴露权限等级与重新批准提示（2026-12-20）

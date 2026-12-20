@@ -59,6 +59,10 @@
 - `plugincenter.Center.SetEnabled` 启用前校验描述符与落盘包，并检查已安装记录的 `authorizedTier` 覆盖当前等级；拒绝时锁与状态保持原样。
 - 测试：`internal/pluginpkg/enable_authorization_test.go`、`internal/plugincenter/enable_authorization_test.go`；受影响包测试全部通过。
 
+## React 官方插件中心计划展示权限等级
+
+- `desktop/frontend/src/components/PluginMarket.tsx` 的 `OfficialAction` 读取 `permissionTier`，计划详情行展示 `Permission tier: <tier>`（en/zh locale 键 `official.permissionTier`）；官方 `official-plugin-center.test.tsx` 断言计划预览显示 `Permission tier: full_trust` 并通过 `tsc --noEmit -p tsconfig.test.json`。
+
 ## 限定
 
 - 这是分类/展示所需的权限等级模型，不是逐用户/逐插件授权同意账本；桌面/React 插件中心尚未渲染该字段；Windows/Linux 未运行验证。
