@@ -1,5 +1,5 @@
 {
-  "commit": "48e492cd8c657d10141eca804f2ad7651c4830ce",
+  "commit": "23d07c8756e929e5d8a53a5ca2e53fe78c23c863",
   "platform": {
     "system": "Darwin",
     "machine": "arm64"
@@ -66,7 +66,7 @@
     },
     "organizer-go-tests": {
       "ok": true,
-      "detail": "ok  \tgithub.com/SivanCola/deepzora/examples/docs-organizer\t0.376s"
+      "detail": "ok  \tgithub.com/SivanCola/deepzora/examples/docs-organizer\t0.496s"
     },
     "build-cli-install": {
       "ok": true,
@@ -75,7 +75,7 @@
     "plugin-install-dry-run-apply": {
       "ok": true,
       "detail": {
-        "planId": "hmac-v1:37f6c9e9edbf8bea2bbaaf4707b8e66da949ec883ee202e7c2ead338e36f77aa",
+        "planId": "hmac-v1:4749d2bad4b293e12a03cc6963d67b0216b3976a0c3d447f1a5573f22e8b286a",
         "dryApplied": false,
         "dryAction": {
           "action": "install_plugin_package",
@@ -118,7 +118,7 @@
         "installedExecutable": true,
         "recorded": {
           "name": "docs-organizer",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-_m9f2q1m/packages/docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-7f_27qtl/packages/docs-organizer",
           "root": "plugins/docs-organizer",
           "version": "0.1.0",
           "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
@@ -126,7 +126,7 @@
           "enabled": true,
           "authorizedTier": "full_trust"
         },
-        "list": "docs-organizer\tenabled\t0.1.0\t/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-_m9f2q1m/packages/docs-organizer"
+        "list": "docs-organizer\tenabled\t0.1.0\t/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-7f_27qtl/packages/docs-organizer"
       }
     },
     "manifest-ui-actions": {

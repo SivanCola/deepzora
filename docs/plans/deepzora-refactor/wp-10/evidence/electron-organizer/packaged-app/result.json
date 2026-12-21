@@ -1,7 +1,7 @@
 {
   "scenario": "WP-10-electron-docs-organizer",
   "surface": "desktop-electron (real Electron shell + Go desktop service + organizer sidecar)",
-  "duration_s": 12.97,
+  "duration_s": 13.09,
   "checks": {
     "electron_shell_window": true,
     "no_renderer_node_globals": true,
@@ -16,7 +16,7 @@
   },
   "passed": true,
   "summaryHash": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
-  "planText": "Install plan\nplanned\ninstall_plugin_package · docs-organizer\nplanned\nFully compatible\n/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp10-electron-4P1F1q/packages/docs-organizer\nMapped: skills\nFULL TRUST runtime\nCommand\n${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer\nCapabilities\nui\nThis plugin runs a code extension inside Deepzora: it can read the full session and environment, bypass permissions, and operate this machine directly.",
+  "planText": "Install plan\nplanned\ninstall_plugin_package · docs-organizer\nplanned\nFully compatible\n/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp10-electron-6xylXI/packages/docs-organizer\nMapped: skills\nFULL TRUST runtime\nCommand\n${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer\nCapabilities\nui\nThis plugin runs a code extension inside Deepzora: it can read the full session and environment, bypass permissions, and operate this machine directly.",
   "sidecarProcesses": 1,
   "shell": {
     "url": "deepzora://app/index.html",

@@ -1,16 +1,35 @@
 [PASS] build-sidecar: 
 [PASS] build-cli: 
-[PASS] plugin-installed: {'dryOk': True, 'applyOk': True, 'recorded': {'name': 'docs-organizer', 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-rust-organizer-9rez1719/packages/docs-organizer', 'root': 'plugins/docs-organizer', 'version': '0.1.0', 'description': 'Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.', 'manifestKind': 'deepzora', 'enabled': True, 'authorizedTier': 'full_trust'}}
+[PASS] plugin-installed: {'dryOk': True, 'applyOk': True, 'recorded': {'name': 'docs-organizer', 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-rust-organizer-ln4g80ju/packages/docs-organizer', 'root': 'plugins/docs-organizer', 'version': '0.1.0', 'description': 'Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.', 'manifestKind': 'deepzora', 'enabled': True, 'authorizedTier': 'full_trust'}}
 [PASS] build-go-host: 
-[PASS] build-rust-organizer-example: warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+[PASS] build-rust-organizer-example: warning: unused variable: `version`
+    --> workbench-ui/src/lib.rs:1364:9
+     |
+1364 |     let version = state.plugins.official_selected_version.trim().to_string();
+     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_version`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3725:13
+     |
+3725 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `deepzora-workbench-ui` (lib) generated 2 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 2 suggestions)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-workbench-ui` (example "workbench_organizer") generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
 [PASS] example-exit-zero: {'returncode': 0, 'stderrTail': ''}
-[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-c209e1a898c6b3a1'}}
-[PASS] session-created: {'sessionId': 'desktop-manual-d117dca112d685c7ce3208c9d646c019', 'tabId': 'tab_05c39a638d11a92cb6ceb147e92c41fe'}
+[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-e3220c774decec66'}}
+[PASS] session-created: {'sessionId': 'desktop-manual-d117dca112d685c7ce3208c9d646c019', 'tabId': 'tab_ada45272b544550d22742b5c1c5e4ab0'}
 [PASS] browser-module-absent-offline: [{'enabled': True, 'id': 'coding', 'installed': True, 'source': 'builtin'}, {'enabled': False, 'id': 'browser', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'team', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'scheduler', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'bots', 'installed': False, 'source': 'missing'}]
 [PASS] source-documents-unchanged: ['guides/intro.md', 'misc/notes.md', 'reference/api.md']
 [PASS] extension-actions-registered: ['/docs-organizer:apply', '/docs-organizer:cancel', '/docs-organizer:organize']
@@ -23,6 +42,6 @@ warning: `deepzora-workbench-ui` (example "workbench_organizer") generated 1 war
 [PASS] real-host-extension-events: {'eventKinds': {'extension_surface': 4}, 'parseErrors': []}
 [PASS] host-event-stream: {'count': 27}
 [PASS] host-reverse-calls-dispatched: [{'method': 'host/window.show', 'ok': True, 'response': {}}, {'method': 'host/window.show', 'ok': True, 'response': {}}, {'method': 'host/window.unminimise', 'ok': True, 'response': {}}]
-[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'wb-org-1', 'retryable': False, 'updatedAt': '2026-12-20T22:06:44.27045Z'}
+[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'wb-org-1', 'retryable': False, 'updatedAt': '2026-12-21T00:25:24.337423Z'}
 [PASS] host-no-error-or-panic: 58
 [PASS] environment-unchanged: True
