@@ -162,10 +162,6 @@ func loadCCSwitchMCPDBWithEnv(path string, processEnv func() []string) ([]Plugin
 	return ccSwitchRowsToPlugins(rows)
 }
 
-func ccSwitchDBHasDeepzoraColumn(sqlite, path string) (bool, error) {
-	return ccSwitchDBHasDeepzoraColumnEnv(sqlite, path, nil)
-}
-
 func ccSwitchDBHasDeepzoraColumnEnv(sqlite, path string, processEnv func() []string) (bool, error) {
 	const query = `SELECT COUNT(*) FROM pragma_table_info('mcp_servers') WHERE name = 'enabled_deepzora'`
 	cmd := proc.Command(sqlite, "-readonly", path, query)

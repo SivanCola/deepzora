@@ -140,11 +140,6 @@ func fillServerNegotiation(s *ServerStatus, profile HostProfile, c *Client) {
 	s.AppsNegotiated = profile.Capabilities().AppsUI && c.capabilities.appsUI()
 }
 
-// snapshotClients copies the host's client list under its lock.
-func (h *Host) snapshotClients() []*Client {
-	return h.snapshotClientsFor(nil)
-}
-
 func (h *Host) snapshotClientsFor(allowed func(string) bool) []*Client {
 	h.mu.RLock()
 	clients := append([]*Client(nil), h.clients...)

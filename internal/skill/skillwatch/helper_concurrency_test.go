@@ -57,7 +57,7 @@ func TestConcurrentHelperServicesUseInstanceEnvAndExitCleanly(t *testing.T) {
 	})
 
 	helpers := map[string]*execHelper{}
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		select {
 		case helper := <-started:
 			env := strings.Join(helper.cmd.Env, "\n")

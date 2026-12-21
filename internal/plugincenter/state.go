@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
-	"sync"
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/filelock"
@@ -63,8 +63,6 @@ func loadCenterState(home string) (CenterState, error) {
 	return st, nil
 }
 
-var centerStateFileMu sync.RWMutex
-
 func saveCenterState(home string, st CenterState) error {
 	if st.Version == 0 {
 		st.Version = centerStateVersion
@@ -115,10 +113,8 @@ func (st *CenterState) upsert(entry LockEntry) {
 }
 
 func (st *CenterState) markRemoved(id string) {
-	for _, existing := range st.Removed {
-		if existing == id {
-			return
-		}
+	if slices.Contains(st.Removed, id) {
+		return
 	}
 	st.Removed = append(st.Removed, id)
 }

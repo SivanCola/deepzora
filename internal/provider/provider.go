@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"slices"
@@ -932,9 +933,7 @@ func (r *Registry) Clone() *Registry {
 	}
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	for kind, f := range r.factories {
-		out.factories[kind] = f
-	}
+	maps.Copy(out.factories, r.factories)
 	return out
 }
 

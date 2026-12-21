@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -103,7 +104,7 @@ func normalizeInstallRequest(req InstallRequest) (InstallRequest, error) {
 	}
 	if req.Version != "" {
 		if _, err := parseConstraint(req.Version); err != nil {
-			return req, fmt.Errorf("%w: version constraint: %v", ErrInvalidDescriptor, err)
+			return req, fmt.Errorf("%w: version constraint: %w", ErrInvalidDescriptor, err)
 		}
 	}
 	return req, nil
@@ -265,9 +266,7 @@ func (c *Center) candidates(ctx context.Context, repo Repository, cache availabl
 
 func cloneSelection(in map[string]Descriptor) map[string]Descriptor {
 	out := make(map[string]Descriptor, len(in))
-	for k, v := range in {
-		out[k] = v
-	}
+	maps.Copy(out, in)
 	return out
 }
 
@@ -285,7 +284,7 @@ func (c *Center) resolve(ctx context.Context, repo Repository, req InstallReques
 		rootRange = "*"
 	}
 	if _, err := parseConstraint(rootRange); err != nil {
-		return nil, nil, fmt.Errorf("%w: %v", ErrInvalidDescriptor, err)
+		return nil, nil, fmt.Errorf("%w: %w", ErrInvalidDescriptor, err)
 	}
 	initialConstraints := map[string][]string{req.ID: {rootRange}}
 	cache := availableCache{}

@@ -934,10 +934,6 @@ func ClearPluginAuthenticationInSourceForRoot(root, name string) (PluginEntry, b
 	return updated, changed, path, nil
 }
 
-func pluginTOMLSourcePathForRoot(root, name string) string {
-	return pluginTOMLSourcePathForRootAt(root, "", name)
-}
-
 func pluginTOMLSourcePathForRootAt(root, deepzoraHome, name string) string {
 	projectTOML := "deepzora.toml"
 	if resolved := resolveRoot(root); resolved != "." {

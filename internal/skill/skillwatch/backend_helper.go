@@ -59,13 +59,6 @@ func newHelperClient(start func(ctx context.Context) (helperProcess, error), svc
 	return c
 }
 
-// defaultHelperCommand re-enters this executable through the internal helper
-// entry. The helper is the same binary, so the protocol can never drift
-// between host and helper.
-func defaultHelperCommand(ctx context.Context) (helperProcess, error) {
-	return defaultHelperCommandWithEnv(ctx, nil)
-}
-
 func helperStarter(opts Options) func(ctx context.Context) (helperProcess, error) {
 	if opts.HelperCommand != nil {
 		return opts.HelperCommand

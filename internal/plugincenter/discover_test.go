@@ -3,6 +3,7 @@ package plugincenter
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -35,7 +36,7 @@ func TestCenterDiscoverListsVerifiedDescriptors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := untrusted.Discover(context.Background(), repo); err != ErrUntrustedKey {
+	if _, err := untrusted.Discover(context.Background(), repo); !errors.Is(err, ErrUntrustedKey) {
 		t.Fatalf("untrusted discover error = %v, want ErrUntrustedKey", err)
 	}
 	tampered := staticRepo(demo)

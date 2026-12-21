@@ -67,7 +67,7 @@ func extractBundle(data []byte, dest string) error {
 			if err := os.MkdirAll(target, 0o755); err != nil {
 				return err
 			}
-		case tar.TypeReg, tar.TypeRegA:
+		case tar.TypeReg:
 			files++
 			if files > maxArtifactFiles {
 				return errors.New("plugincenter: artifact has too many files")

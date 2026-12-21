@@ -9,10 +9,6 @@ import (
 	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
-func clipStatusText(value string, limit int) string {
-	return clipStatusTextWithPolicy(value, limit, nil)
-}
-
 func redactStatusPattern(value string, credentials bool) string {
 	redact := secrets.Redact
 	if credentials {
@@ -49,10 +45,6 @@ func clipStatusTextWithPolicy(value string, limit int, policy *secrets.Policy) s
 	return clipStatusValue(value, limit)
 }
 
-func clipStatusCredentialText(value string, limit int) string {
-	return clipStatusCredentialTextWithPolicy(value, limit, nil)
-}
-
 func clipStatusCredentialTextWithPolicy(value string, limit int, policy *secrets.Policy) string {
 	value = strings.TrimSpace(redactStatusPattern(value, true))
 	if policy != nil {
@@ -76,10 +68,6 @@ func clipStatusValue(value string, limit int) string {
 		end--
 	}
 	return value[:end]
-}
-
-func clipStatusError(err error, limit int) string {
-	return clipStatusErrorWithPolicy(err, limit, nil)
 }
 
 func clipStatusErrorWithPolicy(err error, limit int, policy *secrets.Policy) string {

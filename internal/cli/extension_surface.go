@@ -191,7 +191,7 @@ func extensionPanelLines(pluginID string, panel *event.ExtensionPanelView) []str
 	}
 	lines := []string{accent("◆ " + title)}
 	if strings.TrimSpace(panel.Description) != "" {
-		for _, ln := range strings.Split(strings.TrimRight(panel.Description, "\n"), "\n") {
+		for ln := range strings.SplitSeq(strings.TrimRight(panel.Description, "\n"), "\n") {
 			if ln != "" {
 				lines = append(lines, dim("  │ "+ln))
 			}

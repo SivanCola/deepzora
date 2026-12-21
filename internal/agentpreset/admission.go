@@ -2,6 +2,7 @@ package agentpreset
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -78,10 +79,8 @@ func ToolCeilingAdmitsMCPServer(entries []string, mcpPrefix func(server string) 
 			return true
 		}
 		prefix := mcpPrefix(strings.TrimSpace(server))
-		for _, admitted := range prefixes {
-			if admitted == prefix {
-				return true
-			}
+		if slices.Contains(prefixes, prefix) {
+			return true
 		}
 		for _, tool := range exact {
 			if len(tool) > len(prefix) && strings.HasPrefix(tool, prefix) {

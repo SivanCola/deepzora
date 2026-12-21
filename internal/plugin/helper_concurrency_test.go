@@ -103,7 +103,7 @@ func TestConcurrentStdioHostsIsolateProcessesAndExitCleanly(t *testing.T) {
 			t.Fatalf("%s pid file = %q", inst.name, body)
 		}
 		pids[i] = pid
-		for j := 0; j < i; j++ {
+		for j := range i {
 			if pids[j] == pid {
 				t.Fatalf("%s and %s share helper pid %d", instances[j].name, inst.name, pid)
 			}
@@ -134,7 +134,7 @@ func TestConcurrentStdioHostsIsolateProcessesAndExitCleanly(t *testing.T) {
 	errCh := make(chan error, len(instances)*callsPerInstance)
 	var callWG sync.WaitGroup
 	for i := range instances {
-		for n := 0; n < callsPerInstance; n++ {
+		for n := range callsPerInstance {
 			callWG.Add(1)
 			go func(idx, seq int) {
 				defer callWG.Done()

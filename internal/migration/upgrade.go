@@ -154,9 +154,10 @@ func Upgrade(ctx context.Context, opts UpgradeOptions) (*UpgradeResult, error) {
 			return nil, loadErr
 		}
 		outcome = UpgradeResumed
-		if prior.Stage == StageCompleted {
+		switch prior.Stage {
+		case StageCompleted:
 			outcome = UpgradeCompleted
-		} else if prior.Stage == StageRolledBack {
+		case StageRolledBack:
 			outcome = UpgradeRolledBack
 		}
 		if outcome == UpgradeRolledBack {

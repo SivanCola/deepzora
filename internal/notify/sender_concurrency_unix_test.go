@@ -115,9 +115,9 @@ mv "$tmp" "$NOTIFY_TEST_OUT"
 			t.Fatalf("%s inherited host/sibling sentinel: %q", f.marker, out)
 		}
 		pid := 0
-		for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
-			if strings.HasPrefix(line, "PID=") {
-				pid, _ = strconv.Atoi(strings.TrimPrefix(line, "PID="))
+		for line := range strings.SplitSeq(strings.TrimSpace(out), "\n") {
+			if after, ok := strings.CutPrefix(line, "PID="); ok {
+				pid, _ = strconv.Atoi(after)
 			}
 		}
 		if pid <= 0 {

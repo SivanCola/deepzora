@@ -92,10 +92,6 @@ func AssessRememberWriteWithPolicy(store Store, args json.RawMessage, policy *se
 	return assessment
 }
 
-func rememberRequestSensitive(in rememberRequest) bool {
-	return rememberRequestSensitiveWithPolicy(in, nil)
-}
-
 func rememberRequestSensitiveWithPolicy(in rememberRequest, policy *secrets.Policy) bool {
 	text := strings.Join([]string{in.Name, in.Title, in.Description, in.Body}, "\n")
 	if secrets.Redact(text) != text || rememberEmailPattern.MatchString(text) {

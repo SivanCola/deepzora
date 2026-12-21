@@ -8,10 +8,6 @@ import (
 	"github.com/SivanCola/deepzora/internal/provider"
 )
 
-func authenticationStateForModelEntry(entry *config.ProviderEntry, modelRef string) control.AuthenticationState {
-	return authenticationStateForModelEntryAt(entry, modelRef, config.CredentialStoreRevision())
-}
-
 func authenticationStateForModelEntryAt(entry *config.ProviderEntry, modelRef, credentialRevision string) control.AuthenticationState {
 	if entry == nil || !entry.RequiresAPIKey() || entry.APIKey() != "" {
 		return control.AuthenticationState{Status: control.AuthenticationReady}
@@ -30,12 +26,6 @@ func authenticationStateForModelEntryAt(entry *config.ProviderEntry, modelRef, c
 		KeyEnv:       entry.APIKeyEnv,
 		Code:         code,
 	}
-}
-
-// Capture absence as well as presence once. A request must never reread keys
-// changed by another process in the middle of the runtime's current turn.
-func authenticationReader(cfg *config.Config, external provider.Resolver) func(string) control.AuthenticationState {
-	return authenticationReaderWithRevision(cfg, external, config.CredentialStoreRevision())
 }
 
 func authenticationReaderWithRevision(cfg *config.Config, external provider.Resolver, credentialRevision string) func(string) control.AuthenticationState {

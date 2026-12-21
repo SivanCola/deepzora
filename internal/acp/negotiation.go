@@ -3,7 +3,9 @@ package acp
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/config"
@@ -121,9 +123,7 @@ func cloneApplicationConfig(in *SessionApplicationConfig) *SessionApplicationCon
 	}
 	if in.Modules != nil {
 		out.Modules = make(map[string]bool, len(in.Modules))
-		for k, v := range in.Modules {
-			out.Modules[k] = v
-		}
+		maps.Copy(out.Modules, in.Modules)
 	}
 	return &out
 }
@@ -172,13 +172,7 @@ func normalizeApplicationConfig(cfg *SessionApplicationConfig) (*SessionApplicat
 	}
 	out.PermissionMode = mode
 	for name := range out.Modules {
-		known := false
-		for _, knownName := range agentModules {
-			if name == knownName {
-				known = true
-				break
-			}
-		}
+		known := slices.Contains(agentModules, name)
 		if !known {
 			return nil, fmt.Errorf("unsupported module %q", name)
 		}
@@ -200,12 +194,7 @@ func normalizeUIConfig(ui *SessionUIConfig) (*SessionUIConfig, error) {
 }
 
 func stringInSlice(value string, list []string) bool {
-	for _, item := range list {
-		if item == value {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, value)
 }
 
 func parseSessionNegotiationMeta(meta map[string]json.RawMessage) (*SessionApplicationConfig, *SessionUIConfig, error) {
@@ -360,9 +349,7 @@ func negotiatedSessionMeta(app *SessionApplicationConfig, ui *SessionUIConfig) m
 		}
 		if len(app.Modules) > 0 {
 			modules := map[string]bool{}
-			for k, v := range app.Modules {
-				modules[k] = v
-			}
+			maps.Copy(modules, app.Modules)
 			entry["modules"] = modules
 		}
 		payload["applicationConfig"] = entry

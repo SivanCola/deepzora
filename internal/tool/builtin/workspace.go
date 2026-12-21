@@ -325,13 +325,6 @@ var vendorDirs = map[string]bool{
 	"__pycache__": true, ".mypy_cache": true, ".pytest_cache": true,
 }
 
-// skipWalkDir reports whether a directory should be pruned from a recursive walk
-// rooted at root. The root itself is never pruned, so explicitly targeting a
-// vendor dir still works.
-func skipWalkDir(root, path, name string) bool {
-	return skipWalkDirFor(root, path, name, nil)
-}
-
 func skipWalkDirFor(root, path, name string, policy *secrets.Policy) bool {
 	if path == root {
 		return false

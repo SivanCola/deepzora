@@ -185,16 +185,12 @@ func (m *Migrator) Plan() (*Manifest, error) {
 		sum, err := fileSHA256(path)
 		if err != nil {
 			if isSecretPath(rel) {
-				return fmt.Errorf("%w: %s: %v", ErrCredentialUnreadable, rel, err)
+				return fmt.Errorf("%w: %s: %w", ErrCredentialUnreadable, rel, err)
 			}
 			return fmt.Errorf("migration: read %s: %w", rel, err)
 		}
 		kind := classify(rel)
 		secret := isSecretPath(rel)
-		if secret && info.Mode().Perm()&0o077 != 0 {
-			// Record the loose mode but keep the file; callers may tighten it
-			// before copy. We never rewrite a credential file as plaintext.
-		}
 		items = append(items, Item{
 			Path: rel, Kind: kind, Size: info.Size(), Mode: uint32(info.Mode().Perm()),
 			SHA256: sum, LegacyCompatible: legacyCompatible(rel), Secret: secret,
@@ -246,7 +242,7 @@ func (m *Migrator) Prepare(ctx context.Context) (*Manifest, error) {
 	}
 	if err := verifyItems(staging, manifest.Items); err != nil {
 		_ = os.RemoveAll(staging)
-		return nil, fmt.Errorf("%w: staged copy: %v", ErrVerification, err)
+		return nil, fmt.Errorf("%w: staged copy: %w", ErrVerification, err)
 	}
 	if err := m.fault("prepared"); err != nil {
 		return nil, err
@@ -328,7 +324,7 @@ func (m *Migrator) ensureNoLegacyRuntimeLocks() error {
 		}
 		// A lock file that cannot be inspected is treated as active rather
 		// than silently allowing a second writer.
-		return fmt.Errorf("%w: %s: %v", ErrOldWriterActive, path, lockErr)
+		return fmt.Errorf("%w: %s: %w", ErrOldWriterActive, path, lockErr)
 	})
 	if err != nil {
 		return err
@@ -345,7 +341,7 @@ func (m *Migrator) acquireLegacyWriterLock(ctx context.Context) (func(), error) 
 	defer cancel()
 	releaseOld, err := filelock.Acquire(lockCtx, m.opts.OldWriterLock)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrOldWriterActive, err)
+		return nil, fmt.Errorf("%w: %w", ErrOldWriterActive, err)
 	}
 	return releaseOld, nil
 }
@@ -381,7 +377,7 @@ func (m *Migrator) VerifyCopy(ctx context.Context) (*Manifest, error) {
 		return nil, fmt.Errorf("%w: verify from %q", ErrInvalidState, manifest.Stage)
 	}
 	if err := verifyItems(m.stagingDir(), manifest.Items); err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrVerification, err)
+		return nil, fmt.Errorf("%w: %w", ErrVerification, err)
 	}
 	if err := m.fault("verified"); err != nil {
 		return nil, err
@@ -493,7 +489,7 @@ func (m *Migrator) Complete(ctx context.Context) (*Manifest, error) {
 func (m *Migrator) Run(ctx context.Context) (*Manifest, error) {
 	manifest, err := m.loadManifest()
 	if errors.Is(err, ErrManifestMissing) {
-		manifest, err = m.Prepare(ctx)
+		_, err = m.Prepare(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -501,7 +497,7 @@ func (m *Migrator) Run(ctx context.Context) (*Manifest, error) {
 		return nil, err
 	} else if manifest.Stage == StagePrepared {
 		if matchErr := m.sourceMatchesManifest(manifest); errors.Is(matchErr, ErrSourceChanged) {
-			manifest, err = m.Prepare(ctx)
+			_, err = m.Prepare(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -511,7 +507,7 @@ func (m *Migrator) Run(ctx context.Context) (*Manifest, error) {
 	}
 	manifest, err = m.StopOld(ctx)
 	if errors.Is(err, ErrSourceChanged) {
-		manifest, err = m.Prepare(ctx)
+		_, err = m.Prepare(ctx)
 		if err != nil {
 			return nil, err
 		}

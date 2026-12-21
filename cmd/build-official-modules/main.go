@@ -263,8 +263,8 @@ func buildBundle(dir string, spec moduleSpec) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	gz.Header.ModTime = time.Unix(0, 0).UTC()
-	gz.Header.OS = 255
+	gz.ModTime = time.Unix(0, 0).UTC()
+	gz.OS = 255
 	tw := tar.NewWriter(gz)
 	for _, name := range names {
 		body := files[name]

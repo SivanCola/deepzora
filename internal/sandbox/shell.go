@@ -498,7 +498,7 @@ func lookPathInProcessEnv(goos, file string, processEnv func() []string) (string
 			pathext = ".COM;.EXE;.BAT;.CMD"
 		}
 		exts = exts[:0]
-		for _, ext := range strings.Split(pathext, ";") {
+		for ext := range strings.SplitSeq(pathext, ";") {
 			if ext = strings.TrimSpace(ext); ext != "" {
 				exts = append(exts, ext)
 			}

@@ -42,14 +42,14 @@ func parseConstraint(raw string) (parsedConstraint, error) {
 		return parsedConstraint{}, nil
 	}
 	var result parsedConstraint
-	for _, part := range strings.Split(raw, "||") {
+	for part := range strings.SplitSeq(raw, "||") {
 		part = strings.TrimSpace(part)
 		if part == "" {
 			return parsedConstraint{}, fmt.Errorf("empty constraint alternative")
 		}
 		var c constraint
-		fields := strings.Fields(strings.ReplaceAll(part, ",", " "))
-		for _, field := range fields {
+		fields := strings.FieldsSeq(strings.ReplaceAll(part, ",", " "))
+		for field := range fields {
 			term, err := parseTerm(field)
 			if err != nil {
 				return parsedConstraint{}, err
@@ -76,7 +76,7 @@ func parseTerm(field string) (versionTerm, error) {
 	}
 	ver, err := normalizeVersion(field)
 	if err != nil {
-		return versionTerm{}, fmt.Errorf("bad constraint %q: %v", field, err)
+		return versionTerm{}, fmt.Errorf("bad constraint %q: %w", field, err)
 	}
 	if op == "" {
 		op = "="

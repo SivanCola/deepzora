@@ -236,17 +236,6 @@ func (g SessionDataGuard) CommandHint(workDir, command string) string {
 	return ""
 }
 
-// sessionHintNeedles precomputes the lowercase, slash-normalized textual forms
-// of the guarded trees as they may appear in a command: under the state root as
-// given, its symlink-resolved form, and abbreviated variants ("~/", "$HOME/",
-// "${HOME}/", and on the config-dir side "%APPDATA%"/"$env:APPDATA") when a
-// form sits under the respective base. A tree wholly covered by an allow_write
-// root is skipped — the user sanctioned raw access there, so warnings would
-// only nag.
-func sessionHintNeedles(rawRoot, realRoot string, allowRoots []string) []string {
-	return sessionHintNeedlesWithEnv(rawRoot, realRoot, allowRoots, nil)
-}
-
 func sessionHintNeedlesWithEnv(rawRoot, realRoot string, allowRoots []string, lookupEnv func(string) string) []string {
 	prefixes := map[string]bool{}
 	addPrefix := func(p string) {

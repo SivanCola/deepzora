@@ -62,7 +62,7 @@ func (r StaticRepository) Fetch(ctx context.Context, desc Descriptor) ([]byte, e
 func LoadDescriptor(data []byte) (Descriptor, error) {
 	var desc Descriptor
 	if err := json.Unmarshal(data, &desc); err != nil {
-		return Descriptor{}, fmt.Errorf("%w: %v", ErrInvalidDescriptor, err)
+		return Descriptor{}, fmt.Errorf("%w: %w", ErrInvalidDescriptor, err)
 	}
 	if err := normalizeDescriptor(&desc); err != nil {
 		return Descriptor{}, err

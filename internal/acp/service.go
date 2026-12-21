@@ -2055,30 +2055,6 @@ func normalizeACPCollaborationMode(mode string) string {
 	}
 }
 
-func withToolApprovalConfig(state SessionConfigState, mode string) SessionConfigState {
-	mode = normalizeACPToolApprovalMode(mode)
-	option := SessionConfigOption{
-		ID:           "tool_approval",
-		Name:         "Permissions",
-		Category:     "tool_approval",
-		Type:         "select",
-		CurrentValue: mode,
-		Options: []SessionConfigSelectOption{
-			{Value: control.ToolApprovalReadOnly, Name: "Read only", Description: "Read files; ask before writes and external side effects"},
-			{Value: control.ToolApprovalWorkspaceWrite, Name: "Workspace access", Description: "Write inside the workspace and private session temp directory"},
-			{Value: control.ToolApprovalDangerFullAccess, Name: "Full access", Description: "Skip ordinary prompts while explicit deny rules remain active"},
-		},
-	}
-	for i := range state.ConfigOptions {
-		if normalizeConfigID(state.ConfigOptions[i].ID) == option.ID {
-			state.ConfigOptions[i] = option
-			return state
-		}
-	}
-	state.ConfigOptions = append(state.ConfigOptions, option)
-	return state
-}
-
 func findConfigOption(options []SessionConfigOption, id string) (SessionConfigOption, bool) {
 	id = normalizeConfigID(id)
 	for _, opt := range options {

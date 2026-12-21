@@ -428,9 +428,6 @@ func (c *Center) SetEnabled(ctx context.Context, id string, enabled bool) error 
 
 // PlanUninstall reports dependency impact and affected paths without writing.
 func (c *Center) PlanUninstall(ctx context.Context, req UninstallRequest) (UninstallPlan, error) {
-	if ctx == nil {
-		ctx = context.Background()
-	}
 	req.ID = strings.TrimSpace(req.ID)
 	st, err := loadCenterState(c.home)
 	if err != nil {

@@ -7,6 +7,7 @@ package tool
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -278,9 +279,7 @@ func (c *Catalog) Clone() *Catalog {
 	}
 	c.mu.RLock()
 	defer c.mu.RUnlock()
-	for name, t := range c.tools {
-		out.tools[name] = t
-	}
+	maps.Copy(out.tools, c.tools)
 	return out
 }
 

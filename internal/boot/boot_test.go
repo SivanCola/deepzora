@@ -361,15 +361,6 @@ func requestToolSchemaContains(req provider.Request, name, want string) bool {
 	return false
 }
 
-func requestHasToolPrefix(req provider.Request, prefix string) bool {
-	for _, schema := range req.Tools {
-		if strings.HasPrefix(schema.Name, prefix) {
-			return true
-		}
-	}
-	return false
-}
-
 func toolSchemaNames(tools []provider.ToolSchema) []string {
 	names := make([]string, 0, len(tools))
 	for _, schema := range tools {

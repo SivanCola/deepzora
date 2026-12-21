@@ -367,13 +367,6 @@ func bashCandidatesFromGitBinary(bin string) []string {
 	return out
 }
 
-// windowsStandardGitRoots lists directories that contain a "Git" subdirectory
-// (winget/msi defaults and per-user installs) plus roots that already sit at a
-// Git install tree (Scoop, Chocolatey).
-func windowsStandardGitRoots() []string {
-	return windowsStandardGitRootsWithEnv(nil)
-}
-
 func windowsStandardGitRootsWithEnv(processEnv func() []string) []string {
 	var withGitSubdir []string
 	for _, env := range []string{"ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"} {

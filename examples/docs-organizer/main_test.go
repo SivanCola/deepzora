@@ -96,10 +96,8 @@ func TestOrganizerConcurrentApplyWritesSummaryOnce(t *testing.T) {
 	var wg sync.WaitGroup
 	var wroteCount atomic.Int32
 	errs := make(chan error, workers)
-	for i := 0; i < workers; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range workers {
+		wg.Go(func() {
 			<-start
 			_, wrote, err := o.writeSummary(assignments)
 			if err != nil {
@@ -109,7 +107,7 @@ func TestOrganizerConcurrentApplyWritesSummaryOnce(t *testing.T) {
 			if wrote {
 				wroteCount.Add(1)
 			}
-		}()
+		})
 	}
 	close(start)
 	wg.Wait()

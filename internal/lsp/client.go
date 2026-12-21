@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/proc"
-	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // docState tracks what we last sent the server for a document, so ensureSynced
@@ -41,10 +40,6 @@ type Diagnostic struct {
 	Severity int    `json:"severity"`
 	Message  string `json:"message"`
 	Source   string `json:"source"`
-}
-
-func startClient(ctx context.Context, bin string, args []string, env map[string]string, langID, root string) (*client, error) {
-	return startClientWithEnv(ctx, bin, args, env, langID, root, secrets.ProcessEnv())
 }
 
 func startClientWithEnv(ctx context.Context, bin string, args []string, env map[string]string, langID, root string, baseEnv []string) (*client, error) {

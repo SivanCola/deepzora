@@ -20,7 +20,7 @@ func TestProtectedDirsArePruned(t *testing.T) {
 		if !isProtectedDir(abs) {
 			t.Errorf("isProtectedDir(%q) = false, want true", abs)
 		}
-		if skipWalkDir(home, abs, name) != true {
+		if skipWalkDirFor(home, abs, name, nil) != true {
 			t.Errorf("skipWalkDir did not prune protected %q", abs)
 		}
 	}
@@ -36,7 +36,7 @@ func TestProtectedMatchIsByAbsPathNotBasename(t *testing.T) {
 	if isProtectedDir(projMusic) {
 		t.Errorf("a project's own Music dir %q must not be protected", projMusic)
 	}
-	if skipWalkDir(root, projMusic, "Music") {
+	if skipWalkDirFor(root, projMusic, "Music", nil) {
 		t.Errorf("skipWalkDir wrongly pruned a project dir named Music")
 	}
 }
@@ -47,7 +47,7 @@ func TestProtectedRootItselfIsNotPruned(t *testing.T) {
 		t.Skip("no home dir")
 	}
 	music := filepath.Join(home, "Music")
-	if skipWalkDir(music, music, "Music") {
+	if skipWalkDirFor(music, music, "Music", nil) {
 		t.Error("explicitly targeting ~/Music as the walk root must not be pruned")
 	}
 }

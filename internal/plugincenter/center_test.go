@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -66,9 +67,7 @@ func makeBundle(t *testing.T, name, version string, extra map[string]string) []b
 		"skills/demo/SKILL.md":   "---\nname: demo\ndescription: demo skill\n---\nUse the demo skill.\n",
 		"bin/runner":             "#!/bin/sh\necho runner\n",
 	}
-	for k, v := range extra {
-		files[k] = v
-	}
+	maps.Copy(files, extra)
 	var buf bytes.Buffer
 	gz := gzip.NewWriter(&buf)
 	tw := tar.NewWriter(gz)
@@ -431,8 +430,7 @@ func TestOfflineImportAndHTTPRepositoryWithoutGit(t *testing.T) {
 
 	// HTTP repository test (loopback HTTP allowed) with no Git invocation.
 	httpArt := makeArtifact(t, priv, "official/http", "httpart", "1.0.0")
-	var server *httptest.Server
-	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/index.json":
 			doc := map[string]any{"schemaVersion": 1, "artifacts": []Descriptor{httpArt.desc}}

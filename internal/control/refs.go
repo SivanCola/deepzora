@@ -877,12 +877,6 @@ func readFileRefWithVisionEnv(path, baseDir string, vision bool, processEnv func
 	return string(data), false, nil
 }
 
-// readFileRefUnscoped is the legacy readFileRef body kept for CLI single-workspace
-// compatibility, where no controller-scoped sandbox is in effect.
-func readFileRefUnscoped(path string, vision bool) (content string, isDir bool, err error) {
-	return readFileRefUnscopedEnv(path, vision, nil)
-}
-
 func readFileRefUnscopedEnv(path string, vision bool, processEnv func() []string) (content string, isDir bool, err error) {
 	info, err := os.Stat(path)
 	if err != nil {
@@ -1039,8 +1033,6 @@ func resolveAbsRef(path, baseDir string) (absPath, absBase string, ok bool) {
 	return cleaned, absBase, true
 }
 
-func readPDFRef(path string, size int64) string { return readPDFRefEnv(path, size, nil) }
-
 func readPDFRefEnv(path string, size int64, processEnv func() []string) string {
 	var result pdfExtractResult
 	var err error
@@ -1102,10 +1094,6 @@ func extractPDFTextDefaultEnv(path string, processEnv func() []string) (pdfExtra
 	return pdfExtractResult{text: text, tool: "Python PDF library", truncated: truncated}, nil
 }
 
-func findPython() (string, error) {
-	return findPythonWithLookup(exec.LookPath)
-}
-
 func findPythonWithLookup(lookup func(string) (string, error)) (string, error) {
 	for _, name := range []string{"python3", "python", "py"} {
 		if p, err := lookup(name); err == nil {
@@ -1133,7 +1121,7 @@ func lookPathInProcessEnv(name string, processEnv func() []string) (string, erro
 			pathext = ".COM;.EXE;.BAT;.CMD"
 		}
 		exts = exts[:0]
-		for _, ext := range strings.Split(pathext, ";") {
+		for ext := range strings.SplitSeq(pathext, ";") {
 			if ext = strings.TrimSpace(ext); ext != "" {
 				exts = append(exts, ext)
 			}

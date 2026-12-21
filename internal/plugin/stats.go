@@ -213,10 +213,6 @@ func loadStats(path string) StartupStats {
 	return s
 }
 
-func loadStatsForOwner(name string) StartupStats {
-	return loadStatsForOwnerAt(config.CacheDir(), name)
-}
-
 func loadStatsForOwnerAt(cacheDir, name string) StartupStats {
 	s := loadStats(statsPathAt(cacheDir, name))
 	if s.Version != statsVersion || s.Name != name {

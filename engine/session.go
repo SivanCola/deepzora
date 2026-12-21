@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -399,8 +400,8 @@ func (s *Session) runTask(task *Task, input string) {
 }
 
 func lastAssistantText(messages []provider.Message) string {
-	for i := len(messages) - 1; i >= 0; i-- {
-		m := messages[i]
+	for _, v := range slices.Backward(messages) {
+		m := v
 		if m.Role == provider.RoleUser {
 			return ""
 		}

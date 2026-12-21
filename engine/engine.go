@@ -168,12 +168,6 @@ type MCPServer struct {
 	Dir string
 }
 
-type engineConfig struct {
-	cfg      *config.Config
-	modelRef string
-	mode     string
-}
-
 // Engine is one isolated in-process Deepzora runtime.
 type Engine struct {
 	opts       Options

@@ -154,7 +154,7 @@ func normalizeDescriptor(d *Descriptor) error {
 	}
 	ver, err := normalizeVersion(d.Version)
 	if err != nil {
-		return fmt.Errorf("%w: version: %v", ErrInvalidDescriptor, err)
+		return fmt.Errorf("%w: version: %w", ErrInvalidDescriptor, err)
 	}
 	d.Version = ver
 	if d.Platform == "" || !platformToken.MatchString(d.Platform) {
@@ -165,7 +165,7 @@ func normalizeDescriptor(d *Descriptor) error {
 	}
 	if d.EngineVersion != "" {
 		if _, err := parseConstraint(d.EngineVersion); err != nil {
-			return fmt.Errorf("%w: engineVersion: %v", ErrInvalidDescriptor, err)
+			return fmt.Errorf("%w: engineVersion: %w", ErrInvalidDescriptor, err)
 		}
 	}
 	if d.HostProtocol == "" {
@@ -187,7 +187,7 @@ func normalizeDescriptor(d *Descriptor) error {
 		}
 		if dep.Version != "" {
 			if _, err := parseConstraint(dep.Version); err != nil {
-				return fmt.Errorf("%w: dependency %s version: %v", ErrInvalidDescriptor, dep.ID, err)
+				return fmt.Errorf("%w: dependency %s version: %w", ErrInvalidDescriptor, dep.ID, err)
 			}
 		}
 		if seen[dep.ID] {

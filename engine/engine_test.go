@@ -90,9 +90,6 @@ func (m *mockProvider) serve(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	if strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
-		// non-streaming fallback
-	}
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	flusher, _ := w.(http.Flusher)
@@ -490,7 +487,7 @@ func TestEngineTwoInstancesStayIsolated(t *testing.T) {
 		go func(s *engine.Session, in string) {
 			defer wg.Done()
 			if res, err := s.Run(context.Background(), in); err != nil || res.Status != engine.TaskCompleted {
-				errs <- fmt.Errorf("%s: %+v, %v", in, res, err)
+				errs <- fmt.Errorf("%s: %+v, %w", in, res, err)
 			}
 		}(pair.s, pair.in)
 	}

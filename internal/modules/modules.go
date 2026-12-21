@@ -5,6 +5,7 @@ package modules
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -185,7 +186,6 @@ func ResolveAt(home, stateDir string, cfg *config.Config) Selection {
 // optional module implementations.
 func legacyUsed(home, stateDir string, cfg *config.Config, id ID) bool {
 	stateDir = strings.TrimSpace(stateDir)
-	home = strings.TrimSpace(home)
 	switch id {
 	case Scheduler:
 		if stateDir == "" {
@@ -245,9 +245,7 @@ func legacyJSONCollectionNonEmpty(path string, fields ...string) bool {
 // Disabling an uninstalled module keeps it disabled; enabling never installs.
 func (s Selection) WithEnabled(id ID, enabled bool) Selection {
 	out := make(map[ID]State, len(s.states)+1)
-	for k, v := range s.states {
-		out[k] = v
-	}
+	maps.Copy(out, s.states)
 	st := out[id]
 	st.ID = id
 	if st.Source == "" {

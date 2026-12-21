@@ -529,10 +529,6 @@ func (t *statusTelemetry) snapshot() statusTelemetrySnapshot {
 	}
 }
 
-func redactTurnOutcome(outcome DeepzoraTurnOutcome) DeepzoraTurnOutcome {
-	return redactTurnOutcomeWithPolicy(outcome, nil)
-}
-
 func redactTurnOutcomeWithPolicy(outcome DeepzoraTurnOutcome, policy *secrets.Policy) DeepzoraTurnOutcome {
 	outcome.Reason = clipStatusCredentialTextWithPolicy(outcome.Reason, 2_048, policy)
 	return outcome
@@ -569,10 +565,6 @@ func normalizeGoalStatus(value string) string {
 	default:
 		return "none"
 	}
-}
-
-func redactStatusTexts(values []string, limit int) []string {
-	return redactStatusTextsWithPolicy(values, limit, nil)
 }
 
 func redactStatusTextsWithPolicy(values []string, limit int, policy *secrets.Policy) []string {

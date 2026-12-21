@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -15,8 +16,8 @@ import (
 func lastUserContent(t *testing.T, body map[string]any) string {
 	t.Helper()
 	messages, _ := body["messages"].([]any)
-	for index := len(messages) - 1; index >= 0; index-- {
-		message, ok := messages[index].(map[string]any)
+	for _, v := range slices.Backward(messages) {
+		message, ok := v.(map[string]any)
 		if !ok {
 			continue
 		}

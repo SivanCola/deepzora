@@ -270,7 +270,7 @@ func (o *organizer) scanDocuments(explicit string) []panelItem {
 	}
 	var paths []string
 	if strings.TrimSpace(explicit) != "" {
-		for _, value := range strings.Split(explicit, ",") {
+		for value := range strings.SplitSeq(explicit, ",") {
 			value = strings.TrimSpace(value)
 			if value == "" {
 				continue
