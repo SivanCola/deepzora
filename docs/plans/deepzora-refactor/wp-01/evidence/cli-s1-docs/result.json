@@ -1,7 +1,7 @@
 {
   "scenario": "S1-no-git-docs",
   "surface": "cli-run-preset",
-  "duration_s": 1.44,
+  "duration_s": 2.28,
   "exit_code": 0,
   "checks": {
     "exit_zero": true,

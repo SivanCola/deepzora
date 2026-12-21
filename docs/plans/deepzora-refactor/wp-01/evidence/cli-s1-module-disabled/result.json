@@ -1,7 +1,7 @@
 {
   "scenario": "S1-no-git-docs-module-disabled",
   "surface": "cli-module-disabled",
-  "duration_s": 1.21,
+  "duration_s": 1.62,
   "exit_code": 0,
   "checks": {
     "exit_zero": true,

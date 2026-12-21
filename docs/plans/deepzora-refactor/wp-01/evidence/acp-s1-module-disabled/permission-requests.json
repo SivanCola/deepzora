@@ -1,18 +1,18 @@
 [
   {
-    "sessionId": "02c38738-3a41-4899-97de-39e046be23ed",
+    "sessionId": "a9839972-fde5-4a30-a1fa-52e34cff23ba",
     "toolCall": {
       "toolCallId": "gate-1",
-      "title": "write_file /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-s1acp-d72uzh7b/docs-workspace/summary.md",
+      "title": "write_file /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-s1acp-iaho79vv/docs-workspace/summary.md",
       "kind": "edit",
       "status": "pending",
       "rawInput": {
-        "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-s1acp-d72uzh7b/docs-workspace/summary.md",
+        "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-s1acp-iaho79vv/docs-workspace/summary.md",
         "content": "# 会议摘要\n\n- 会议 A：确定资料整理范围，保留源文件。\n- 会议 B：摘要写入前不修改原始记录。\n"
       },
       "locations": [
         {
-          "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-s1acp-d72uzh7b/docs-workspace/summary.md"
+          "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-s1acp-iaho79vv/docs-workspace/summary.md"
         }
       ],
       "_meta": {
@@ -20,7 +20,7 @@
           "approvalId": "1",
           "fresh": false,
           "reason": "Matched permission rule: ask write_file",
-          "subject": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-s1acp-d72uzh7b/docs-workspace/summary.md",
+          "subject": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-s1acp-iaho79vv/docs-workspace/summary.md",
           "tool": "write_file"
         }
       }
