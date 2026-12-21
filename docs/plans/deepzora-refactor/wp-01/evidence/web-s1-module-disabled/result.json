@@ -1,7 +1,7 @@
 {
   "scenario": "S1-no-git-docs-module-disabled-web",
   "surface": "web",
-  "duration_s": 3.85,
+  "duration_s": 4.46,
   "checks": {
     "pending_write_absent": true,
     "summary_written": true,
@@ -37,5 +37,5 @@
   ],
   "requests": 4,
   "summary_sha256": "92a32c0e81649e70f36abcc5e8b6c703e37e7b800382a7375406b9022ebb8359",
-  "protocol_frames": 407
+  "protocol_frames": 415
 }
