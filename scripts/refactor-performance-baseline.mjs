@@ -37,8 +37,9 @@ if (!existsSync(app)) throw new Error("app executable not found: " + app);
 mkdirSync(evidence, { recursive: true });
 
 // Local OpenAI-compatible SSE fixture used only after the startup/idle sample
-// to seed a long, scrollable transcript for the fixed input/scroll replay.
-const longReply = ["PERF_REPLAY_SENTINEL", ...Array.from({ length: 120 }, (_, i) => `Paragraph ${i + 1}: fixed replay transcript content for scroll latency measurement.`)].join("\n\n");
+// to seed a long, scrollable transcript and to measure first-chunk UI turnaround.
+const replayIntro = "PERF_REPLAY_SENTINEL\n\n";
+const replayBody = Array.from({ length: 120 }, (_, i) => `Paragraph ${i + 1}: fixed replay transcript content for scroll latency measurement.`).join("\n\n");
 const providerServer = createServer(async (request, response) => {
   if (request.method !== "POST") {
     response.writeHead(200, { "Content-Type": "application/json" });
@@ -47,7 +48,9 @@ const providerServer = createServer(async (request, response) => {
   }
   for await (const _chunk of request) { /* drain request body */ }
   response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "Connection": "close" });
-  response.write("data: " + JSON.stringify({ id: "perf-replay", object: "chat.completion.chunk", choices: [{ index: 0, delta: { role: "assistant", content: longReply }, finish_reason: "stop" }] }) + "\n\n");
+  response.write("data: " + JSON.stringify({ id: "perf-replay", object: "chat.completion.chunk", choices: [{ index: 0, delta: { role: "assistant", content: replayIntro }, finish_reason: null }] }) + "\n\n");
+  await new Promise((done) => setTimeout(done, 25));
+  response.write("data: " + JSON.stringify({ id: "perf-replay", object: "chat.completion.chunk", choices: [{ index: 0, delta: { content: replayBody }, finish_reason: "stop" }] }) + "\n\n");
   response.write("data: " + JSON.stringify({ id: "perf-replay", object: "chat.completion.chunk", choices: [], usage: { prompt_tokens: 8, completion_tokens: 120, total_tokens: 128 } }) + "\n\n");
   response.end("data: [DONE]\n\n");
 });
@@ -174,8 +177,10 @@ async function runOnce(index) {
     let replay = null;
     if (replayEvents > 0) {
       await composer.fill("PERF_REPLAY_PROMPT");
+      const seedStarted = performance.now();
       await page.locator(".composer__btn--send").click();
       await page.waitForFunction(() => (document.querySelector(".chat-flow-scroll")?.innerText || "").includes("PERF_REPLAY_SENTINEL"), null, { timeout: 90000 });
+      sample.firstReplyMs = Math.round(performance.now() - seedStarted);
       if (activeTabId) {
         await until(async () => !(await invoke("ListTabs")).find((item) => item.id === activeTabId)?.running, 90000);
       }
@@ -252,9 +257,11 @@ const median = (values) => {
 };
 await new Promise((done) => providerServer.close(done));
 const replaySamples = samples.map((sample) => sample.replay).filter((replay) => replay && !replay.error);
+const firstReplySamples = samples.map((sample) => sample.firstReplyMs).filter((value) => Number.isFinite(value));
 const replayMedian = (key) => replaySamples.length === samples.length ? Number(median(replaySamples.map((replay) => replay[key])).toFixed(3)) : null;
 const acceptanceReady = runs >= 10 && idleSeconds >= 300 && replayEvents >= 200
-  && replaySamples.length === samples.length && replaySamples.every((replay) => replay.maxScroll > 0);
+  && replaySamples.length === samples.length && replaySamples.every((replay) => replay.maxScroll > 0)
+  && firstReplySamples.length === samples.length;
 const result = {
   scenario: "WP-13-performance-baseline-pilot",
   commit: execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim(),
@@ -270,10 +277,11 @@ const result = {
     rssMb: Number(median(samples.map((sample) => sample.rssMb)).toFixed(1)),
     inputP95Ms: replayMedian("inputP95Ms"),
     scrollP95Ms: replayMedian("scrollP95Ms"),
+    firstReplyMs: firstReplySamples.length ? median(firstReplySamples) : null,
   },
   notes: [
-    "This harness measures packaged Electron startup to composer visibility, idle process-tree RSS, and a fixed DOM replay of 100 input + 100 scroll events against real composer/transcript elements.",
-    "The replay transcript is seeded after the idle sample with a local mock OpenAI-compatible SSE response; model latency is excluded from UI timings (dispatch through synchronous React update and layout read).",
+    "This harness measures packaged Electron startup to composer visibility, idle process-tree RSS, first-chunk UI turnaround, and a fixed DOM replay of 100 input + 100 scroll events against real composer/transcript elements.",
+    "The replay transcript is seeded after the idle sample with a local mock OpenAI-compatible SSE response that sends the first chunk immediately and the remaining body after 25 ms; the local fixture latency is included only in firstReplyMs, while DOM replay timings cover dispatch through synchronous React update and layout read.",
     "A pilot run with fewer than 10 runs, under 300 s idle, or fewer than 200 replay events is tooling verification only, not WP-13 acceptance.",
     "A native Rune candidate measurement still requires the completed WP-11/13 native client."
   ],
