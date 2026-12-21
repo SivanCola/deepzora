@@ -89,6 +89,12 @@ def main() -> int:
         cache.mkdir()
         empty_bin = temp / "empty-bin"
         empty_bin.mkdir()
+        helper_marker = temp / "helper-invoked.marker"
+        helper_script = '#!/bin/sh\nprintf invoked > "$WP08_HELPER_MARKER"\nexit 99\n'
+        for helper_name in ("git", "npm", "sh", "node", "curl"):
+            helper_path = empty_bin / helper_name
+            helper_path.write_text(helper_script, encoding="utf-8")
+            helper_path.chmod(0o755)
         env = os.environ.copy()
         for key in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy", "DEEPZORA_PLUGIN_PUBLIC_KEYS"):
             env.pop(key, None)
@@ -100,6 +106,7 @@ def main() -> int:
             "DEEPZORA_CACHE_HOME": str(cache),
             "DEEPZORA_LANG": "en",
             "PATH": str(empty_bin),
+            "WP08_HELPER_MARKER": str(helper_marker),
         })
 
         def cli(*cli_args: str) -> subprocess.CompletedProcess:
@@ -197,7 +204,13 @@ def main() -> int:
         checks["plugin_list_shows_artifact"] = (
             listed.returncode == 0 and "official-demo" in listed.stdout
         )
-        checks["offline_cli_without_git_path"] = all(entry.is_dir() for entry in [empty_bin]) and str(empty_bin) in env["PATH"]
+        checks["offline_cli_without_helper_exec"] = (
+            str(empty_bin) in env["PATH"]
+            and all((empty_bin / name).is_file() for name in ("git", "npm", "sh", "node", "curl"))
+            and not helper_marker.exists()
+        )
+        details["fakeHelpers"] = ["git", "npm", "sh", "node", "curl"]
+        details["helperMarkerPresent"] = helper_marker.exists()
 
         passed = all(checks.values())
         commit_proc = run(["git", "rev-parse", "HEAD"], cwd=repo, timeout=30)
