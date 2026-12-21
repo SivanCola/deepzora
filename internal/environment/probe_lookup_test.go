@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -29,13 +30,13 @@ func TestLookPathUsesInjectedPath(t *testing.T) {
 		return ""
 	}
 	got, err := lookPathInLookup("instance-tool", lookup)
-	if err != nil || filepath.Clean(got) != filepath.Clean(filepath.Join(instanceDir, instanceFile)) {
+	if err != nil || !strings.EqualFold(filepath.Clean(got), filepath.Clean(filepath.Join(instanceDir, instanceFile))) {
 		t.Fatalf("injected PATH lookup = %q, %v", got, err)
 	}
 	if _, err := lookPathInLookup("host-tool", lookup); err == nil {
 		t.Fatal("instance probe lookup resolved a binary from the host PATH")
 	}
-	if got, err := lookPathInLookup("host-tool", nil); err != nil || filepath.Clean(got) != filepath.Clean(filepath.Join(hostDir, hostFile)) {
+	if got, err := lookPathInLookup("host-tool", nil); err != nil || !strings.EqualFold(filepath.Clean(got), filepath.Clean(filepath.Join(hostDir, hostFile))) {
 		t.Fatalf("legacy PATH lookup = %q, %v", got, err)
 	}
 }

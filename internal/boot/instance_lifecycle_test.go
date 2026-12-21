@@ -34,6 +34,7 @@ func TestTwoInstancesCloseConcurrentlyWithoutLeakingSidecars(t *testing.T) {
 	isolateConfigHome(t)
 	homeA, homeB := t.TempDir(), t.TempDir()
 	wsA, wsB := robustTempDir(t), robustTempDir(t)
+	t.Cleanup(func() { closeBootTestHistoryCatalog(t) })
 	pidA := filepath.Join(homeA, "sidecar-a.pid")
 	pidB := filepath.Join(homeB, "sidecar-b.pid")
 	installBootFakePlugin(t, homeA, "sidecar-a", map[string]any{
@@ -59,7 +60,6 @@ func TestTwoInstancesCloseConcurrentlyWithoutLeakingSidecars(t *testing.T) {
 	}
 	resA := buildOne(pathsA, wsA, instanceLifecycleConfig(kind))
 	resB := buildOne(pathsB, wsB, instanceLifecycleConfig(kind))
-	t.Cleanup(func() { closeBootTestHistoryCatalog(t) })
 	t.Cleanup(func() { resA.Controller.Close(); resB.Controller.Close() })
 	if resA.Extensions == nil || resB.Extensions == nil {
 		t.Fatal("sidecar extension manager missing")

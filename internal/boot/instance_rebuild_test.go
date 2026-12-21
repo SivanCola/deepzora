@@ -23,6 +23,7 @@ func TestInstanceRebuildSubgraphUsesInstanceHomeForSidecars(t *testing.T) {
 	isolateConfigHome(t)
 	home := t.TempDir()
 	workspace := robustTempDir(t)
+	t.Cleanup(func() { closeBootTestHistoryCatalog(t) })
 	paths := config.NewInstancePaths(home)
 	pidBefore := filepath.Join(home, "sidecar-before.pid")
 	pidAfter := filepath.Join(home, "sidecar-after.pid")
@@ -41,7 +42,6 @@ func TestInstanceRebuildSubgraphUsesInstanceHomeForSidecars(t *testing.T) {
 	if err != nil {
 		t.Fatalf("BuildRuntime: %v", err)
 	}
-	t.Cleanup(func() { closeBootTestHistoryCatalog(t) })
 	t.Cleanup(func() {
 		if oldRes.Controller != nil {
 			oldRes.Controller.Close()

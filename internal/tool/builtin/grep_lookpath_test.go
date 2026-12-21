@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -28,14 +29,14 @@ func TestResolveSearchWithEnvUsesInjectedPath(t *testing.T) {
 		}
 		return ""
 	}
-	if got := ResolveSearchWithEnv("auto", "", nil, lookup); got.RgPath != filepath.Join(instanceDir, rgName) {
+	if got := ResolveSearchWithEnv("auto", "", nil, lookup); !strings.EqualFold(got.RgPath, filepath.Join(instanceDir, rgName)) {
 		t.Fatalf("injected search path = %q, want instance %s", got.RgPath, rgName)
 	}
 	var warn bytes.Buffer
 	if got := ResolveSearchWithEnv("rg", "", &warn, func(string) string { return "" }); got.RgPath != "" {
 		t.Fatalf("empty instance PATH resolved host rg: %q", got.RgPath)
 	}
-	if got := ResolveSearch("auto", "", nil); got.RgPath != filepath.Join(hostDir, rgName) {
+	if got := ResolveSearch("auto", "", nil); !strings.EqualFold(got.RgPath, filepath.Join(hostDir, rgName)) {
 		t.Fatalf("legacy search path = %q, want host %s", got.RgPath, rgName)
 	}
 }

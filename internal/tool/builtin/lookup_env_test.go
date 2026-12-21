@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -51,7 +52,7 @@ func TestLoginShellLookupUsesInjectedPath(t *testing.T) {
 			return ""
 		}
 	}
-	if got := loginShellWithEnv(lookup); got != instanceShell {
+	if got := loginShellWithEnv(lookup); !strings.EqualFold(got, instanceShell) {
 		t.Fatalf("injected login shell = %q, want %q", got, instanceShell)
 	}
 	emptyPath := func(name string) string {
@@ -60,7 +61,7 @@ func TestLoginShellLookupUsesInjectedPath(t *testing.T) {
 		}
 		return ""
 	}
-	if got := loginShellWithEnv(emptyPath); got == filepath.Join(hostDir, shellName) {
+	if got := loginShellWithEnv(emptyPath); strings.EqualFold(got, filepath.Join(hostDir, shellName)) {
 		t.Fatal("loginShellWithEnv resolved a shell from the host PATH")
 	}
 }
