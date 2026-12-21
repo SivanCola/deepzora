@@ -2,6 +2,135 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.0.17",
+      "releaseId": "0.0.17",
+      "baseVersion": "0.0.17",
+      "previousRelease": "0.0.16",
+      "date": "2026-12-21",
+      "channel": "stable",
+      "status": "reviewed",
+      "targetingVersion": 1,
+      "builds": {
+        "cli": "v0.0.17",
+        "desktop": "v0.0.17",
+        "npm": "0.0.17"
+      },
+      "title": {
+        "en": "Focused coding workspace refactor",
+        "zh": "聚焦编程工作区的重构"
+      },
+      "summary": {
+        "en": "Removes the built-in browser, Team collaboration, and Bots features, unifies the Desktop and CLI Go module, and refreshes the workspace contracts and website.",
+        "zh": "移除内置浏览器、团队协作和 Bots 功能，统一桌面端与 CLI 的 Go 模块，并刷新工作区契约与官网内容。"
+      },
+      "surfaces": [
+        "desktop",
+        "cli"
+      ],
+      "guides": [],
+      "highlights": [
+        {
+          "kind": "improved",
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "A leaner, focused workspace",
+            "zh": "更精简的工作区"
+          },
+          "body": {
+            "en": "The built-in browser, Team collaboration, Bots, and the browser prototype are removed. File browsing and previews remain in the workspace panel, and official modules are limited to Coding and Scheduler.",
+            "zh": "移除内置浏览器、团队协作、Bots 及浏览器原型。工作区面板继续提供文件浏览与预览，官方模块保留 Coding 与 Scheduler。"
+          },
+          "refs": [
+            233
+          ]
+        }
+      ],
+      "changes": {
+        "new": [],
+        "improved": [
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Unified Go module and refreshed contracts",
+              "zh": "统一 Go 模块并刷新契约"
+            },
+            "body": {
+              "en": "Desktop, CLI, and shared services now build from one root Go module with regenerated desktop contracts and inventory.",
+              "zh": "桌面端、CLI 与共享服务统一从根 Go 模块构建，并重新生成桌面契约与清单。"
+            },
+            "refs": [
+              233
+            ]
+          },
+          {
+            "targets": [
+              "desktop"
+            ],
+            "title": {
+              "en": "Updated website and menus",
+              "zh": "更新官网与菜单"
+            },
+            "body": {
+              "en": "The website and desktop remove team templates and browser entries while keeping workspace file browsing and previews.",
+              "zh": "官网与桌面端移除团队模板和浏览器入口，同时保留工作区文件浏览与预览。"
+            },
+            "refs": [
+              233
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "targets": [
+              "desktop",
+              "cli"
+            ],
+            "title": {
+              "en": "Cross-platform test and CI stability",
+              "zh": "跨平台测试与 CI 稳定性"
+            },
+            "body": {
+              "en": "CI workflows, Windows path and permission tests, and repository lint checks now pass consistently on Windows, macOS, and Linux.",
+              "zh": "CI 工作流、Windows 路径与权限测试以及仓库 lint 检查现在在 Windows、macOS 和 Linux 上保持一致通过。"
+            },
+            "refs": [
+              233
+            ]
+          }
+        ]
+      },
+      "upgrade": [
+        {
+          "level": "info",
+          "targets": [
+            "desktop",
+            "cli"
+          ],
+          "title": {
+            "en": "Removed features",
+            "zh": "已移除功能"
+          },
+          "body": {
+            "en": "Built-in browser, Team collaboration, and Bots are no longer available. Existing legacy bot credentials remain protected from reads, and legacy team sessions stay hidden.",
+            "zh": "内置浏览器、团队协作和 Bots 不再提供。旧的 bot 凭据继续受读取保护，旧团队会话保持隐藏。"
+          }
+        }
+      ],
+      "risks": [],
+      "links": {
+        "github": "https://github.com/SivanCola/deepzora/releases/tag/v0.0.17",
+        "compare": "https://github.com/SivanCola/deepzora/compare/v0.0.16...v0.0.17",
+        "download": "https://deepzora.app/#download"
+      },
+      "contributors": []
+    },
+    {
       "version": "0.0.16",
       "releaseId": "0.0.16",
       "baseVersion": "0.0.16",
