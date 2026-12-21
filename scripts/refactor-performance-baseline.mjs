@@ -3,7 +3,7 @@
 // Defaults match the acceptance sizes (10 starts, 300 s idle, 200 replay
 // events); pass smaller --runs/--idle-seconds for a quick smoke only.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -35,6 +35,25 @@ function parseArgs() {
 const { runs, idleSeconds, replayEvents, evidence, app } = parseArgs();
 if (!existsSync(app)) throw new Error("app executable not found: " + app);
 mkdirSync(evidence, { recursive: true });
+
+function treeStats(root) {
+  let bytes = 0;
+  let files = 0;
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile()) {
+        bytes += statSync(full).size;
+        files += 1;
+      }
+    }
+  };
+  walk(root);
+  return { bytes, files };
+}
+const bundleRoot = app.endsWith(join("Contents", "MacOS", "Deepzora")) ? resolve(app, "../../..") : app;
+const appBundleStats = existsSync(bundleRoot) ? treeStats(bundleRoot) : null;
 
 // Local OpenAI-compatible SSE fixture used only after the startup/idle sample
 // to seed a long, scrollable transcript and to measure first-chunk UI turnaround.
@@ -266,6 +285,7 @@ const result = {
   scenario: "WP-13-performance-baseline-pilot",
   commit: execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim(),
   app,
+  appBundle: appBundleStats ? { root: bundleRoot, bytes: appBundleStats.bytes, files: appBundleStats.files } : null,
   platform: process.platform + " " + process.arch,
   acceptanceReady,
   runs,
@@ -280,7 +300,7 @@ const result = {
     firstReplyMs: firstReplySamples.length ? median(firstReplySamples) : null,
   },
   notes: [
-    "This harness measures packaged Electron startup to composer visibility, idle process-tree RSS, first-chunk UI turnaround, and a fixed DOM replay of 100 input + 100 scroll events against real composer/transcript elements.",
+    "This harness measures packaged Electron bundle size, startup to composer visibility, idle process-tree RSS, first-chunk UI turnaround, and a fixed DOM replay of 100 input + 100 scroll events against real composer/transcript elements.",
     "The replay transcript is seeded after the idle sample with a local mock OpenAI-compatible SSE response that sends the first chunk immediately and the remaining body after 25 ms; the local fixture latency is included only in firstReplyMs, while DOM replay timings cover dispatch through synchronous React update and layout read.",
     "A pilot run with fewer than 10 runs, under 300 s idle, or fewer than 200 replay events is tooling verification only, not WP-13 acceptance.",
     "A native Rune candidate measurement still requires the completed WP-11/13 native client."
