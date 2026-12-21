@@ -85,6 +85,7 @@ pub struct NativeHost {
     child: Child,
     stdin: Arc<Mutex<ChildStdin>>,
     reader: Option<thread::JoinHandle<()>>,
+    stderr_reader: Option<thread::JoinHandle<String>>,
     rx: Receiver<Frame>,
     session: HostSession,
     pending: HashMap<String, Result<Value, RpcError>>,
@@ -105,6 +106,13 @@ impl NativeHost {
             .map_err(|e| format!("spawn host: {e}"))?;
         let stdin = Arc::new(Mutex::new(child.stdin.take().ok_or("missing host stdin")?));
         let stdout = child.stdout.take().ok_or("missing host stdout")?;
+        let stderr_pipe = child.stderr.take().ok_or("missing host stderr")?;
+        let stderr_reader = thread::spawn(move || {
+            let mut reader = BufReader::new(stderr_pipe);
+            let mut text = String::new();
+            let _ = reader.read_to_string(&mut text);
+            text
+        });
         let (tx, rx) = mpsc::channel();
         let reader = thread::spawn(move || {
             let mut reader = BufReader::new(stdout);
@@ -131,6 +139,7 @@ impl NativeHost {
             child,
             stdin,
             reader: Some(reader),
+            stderr_reader: Some(stderr_reader),
             rx,
             session: HostSession::new(),
             pending: HashMap::new(),
@@ -271,6 +280,13 @@ impl NativeHost {
                     data: None,
                 });
             }
+            if let Ok(Some(status)) = self.child.try_wait() {
+                return Err(RpcError {
+                    code: -32000,
+                    message: format!("host exited ({status}) before response {id}"),
+                    data: None,
+                });
+            }
             match self.rx.recv_timeout(Duration::from_millis(50)) {
                 Ok(frame) => {
                     self.ingest(frame)
@@ -321,16 +337,18 @@ impl NativeHost {
             "desktop/shutdown",
             json!({"requestId": "native-host-shutdown", "reason": "user_quit"}),
         )?;
-        let result = self.wait(id)?;
+        let result = self.wait(id);
         drop(self.stdin);
         let status = self.child.wait().map_err(|e| format!("wait host: {e}"))?;
         if let Some(reader) = self.reader.take() {
             let _ = reader.join();
         }
-        let mut stderr = String::new();
-        if let Some(mut err) = self.child.stderr.take() {
-            let _ = err.read_to_string(&mut stderr);
-        }
+        let stderr = self
+            .stderr_reader
+            .take()
+            .and_then(|reader| reader.join().ok())
+            .unwrap_or_default();
+        let result = result?;
         Ok((result, status.code(), stderr))
     }
 }

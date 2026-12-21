@@ -921,6 +921,35 @@ pub(crate) fn apply_native_error(state: &mut UiState, message: String) {
     fail(state, message);
 }
 
+fn apply_runtime_snapshot_reply(state: &mut UiState, result: Result<Value, deepzora_host_client::RpcError>) {
+    match result {
+        Ok(value) => {
+            let preferred = state.workbench.active_session().map(str::to_string);
+            match parse_runtime_target(&value, preferred.as_deref()) {
+                Ok(Some(target)) => {
+                    state.active_tab_id = target.tab_id.clone();
+                    js_set_active_tab(&target.tab_id);
+                    if preferred.is_none() && !target.session_id.is_empty() {
+                        state.workbench.select_session(&target.session_id);
+                    }
+                }
+                Ok(None) => {
+                    state.active_tab_id.clear();
+                    js_set_active_tab("");
+                }
+                Err(error) => {
+                    state.workspace_summary = format!("Runtime target unavailable: {error}");
+                }
+            }
+        }
+        Err(error) => {
+            state.active_tab_id.clear();
+            js_set_active_tab("");
+            state.workspace_summary = format!("Runtime target unavailable: {}", error.message);
+        }
+    }
+}
+
 fn sanitize_terminal_output(raw: &str) -> String {
     let mut out = String::new();
     let mut chars = raw.chars().peekable();
@@ -1337,6 +1366,10 @@ pub(crate) fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<We
             }
         }
         WebFrame::Reply { id: 4, result } => {
+            if state.workbench.active_session().is_none() {
+                apply_runtime_snapshot_reply(state, result);
+                return;
+            }
             state.history_request_id = 0;
             state.history_loading = false;
             match result {
@@ -1367,32 +1400,7 @@ pub(crate) fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<We
                 let _ = js_send(&payload);
             }
         }
-        WebFrame::Reply { id: 5, result } => match result {
-            Ok(value) => {
-                let preferred = state.workbench.active_session().map(str::to_string);
-                match parse_runtime_target(&value, preferred.as_deref()) {
-                    Ok(Some(target)) => {
-                        state.active_tab_id = target.tab_id.clone();
-                        js_set_active_tab(&target.tab_id);
-                        if preferred.is_none() && !target.session_id.is_empty() {
-                            state.workbench.select_session(&target.session_id);
-                        }
-                    }
-                    Ok(None) => {
-                        state.active_tab_id.clear();
-                        js_set_active_tab("");
-                    }
-                    Err(error) => {
-                        state.workspace_summary = format!("Runtime target unavailable: {error}");
-                    }
-                }
-            }
-            Err(error) => {
-                state.active_tab_id.clear();
-                js_set_active_tab("");
-                state.workspace_summary = format!("Runtime target unavailable: {}", error.message);
-            }
-        },
+        WebFrame::Reply { id: 5, result } => apply_runtime_snapshot_reply(state, result),
         WebFrame::Reply { id, result } if id != 0 && id == state.workspace_snapshot_request_id => {
             state.workspace_snapshot_request_id = 0;
             match result {

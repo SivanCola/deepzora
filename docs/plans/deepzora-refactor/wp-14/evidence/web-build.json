@@ -6,9 +6,9 @@
   "buildResult": "exit 0, wasm-opt unavailable (skipped -Oz pass)",
   "artifacts": {
     "app_bg.wasm": {
-      "bytes": 19402685,
-      "sha256": "3678969d464534cc40690724a072129bd2d1556939f2c388a554f55b543e734a",
-      "gzipBytes": 7390856
+      "bytes": 19402616,
+      "sha256": "89a08dc06733dc800b0701f057268245600110ff75a5e61dbc3440215e03f101",
+      "gzipBytes": 7390844
     },
     "app.js": {
       "bytes": 141814,
@@ -16,11 +16,11 @@
     },
     "index.html": {
       "bytes": 920,
-      "sha256": "0cacd5c4f683d453c5e09c7c681b373256ba01ba518e46a6339df2e191be7ec2"
+      "sha256": "53440a70fe931849b4f1cbf87677d102492ac35ea8594f7bfefe02c6b02baf95"
     },
     "assets.json": {
       "bytes": 5759,
-      "sha256": "aba6cd7b633433c859b3195b28efb80018f2c8e77e60afbc6eaee7bec6af8b7e",
+      "sha256": "4ba8591fe4bfbaf94beafb6b0393ea2a96b6497259e4501c2ee724c7bea3590d",
       "files": 26
     },
     "spell.06bf3b3954bf.wasm": {
@@ -44,7 +44,7 @@
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web/result.json",
-      "wasmSha256": "3678969d464534cc40690724a072129bd2d1556939f2c388a554f55b543e734a"
+      "wasmSha256": "89a08dc06733dc800b0701f057268245600110ff75a5e61dbc3440215e03f101"
     },
     "chrome": {
       "version": "159.0.8154.108",
@@ -52,7 +52,7 @@
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-chrome/result.json",
-      "wasmSha256": "3678969d464534cc40690724a072129bd2d1556939f2c388a554f55b543e734a"
+      "wasmSha256": "89a08dc06733dc800b0701f057268245600110ff75a5e61dbc3440215e03f101"
     },
     "msedge": {
       "version": "159.0.4402.55",
@@ -60,14 +60,14 @@
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-edge/result.json",
-      "wasmSha256": "3678969d464534cc40690724a072129bd2d1556939f2c388a554f55b543e734a"
+      "wasmSha256": "89a08dc06733dc800b0701f057268245600110ff75a5e61dbc3440215e03f101"
     },
     "webkit": {
       "engine": "Playwright WebKit 26.4 (cached webkit-2336)",
       "passed": true,
       "checks": 58,
       "evidence": "docs/plans/deepzora-refactor/wp-14/evidence/service-web-webkit/result.json",
-      "wasmSha256": "3678969d464534cc40690724a072129bd2d1556939f2c388a554f55b543e734a"
+      "wasmSha256": "89a08dc06733dc800b0701f057268245600110ff75a5e61dbc3440215e03f101"
     }
   },
   "notes": [
@@ -112,10 +112,10 @@
     "Shared Web Plugins page now exposes a collapsible Install plugin form that calls PlanPluginInstall(source,{dryRun:true}), renders planId/action/warning counts and applies InstallPlugin(source,{dryRun:false,planId}); new WASM app_bg.wasm is 19,386,970 bytes sha256 6cec550d33a4a0999ef6fc129aa180e97ce45e385100cbc7da5d13f184cf1337 and all four engines pass the real-service organizer flow (14/14) including UI install, plus 58/58 core service, 14/14 static smoke, 20/20 panel, 17/17 MCP interaction and 5/5 no-node.",
     "Shared Web plugin rows now expose a two-step RemovePlugin confirmation; organizer service flow installs via UI, runs organize/apply/cancel and removes via UI (15/15 across Chromium/Chrome/Edge/WebKit, RemovePlugin frame args docs-organizer and plugin-packages record/files removed). New WASM app_bg.wasm 19,389,812 bytes sha256 560cf9c2c9c6583d8f861d3bd26e7d1c7e6ef9e2f9ec10fd7b73a7507bf61216; static smoke 14/14, panel 20/20, MCP 17/17, service 58/58 four engines and no-node 5/5 four engines refreshed.",
     "Plugin disable/enable now refreshes ExtensionActions(tabId) so disabled actions disappear and re-enable restores them; organizer real-service flow covers install, disable/enable action refresh, organize/apply/cancel and remove (16/16 across Chromium/Chrome/Edge/WebKit). New WASM app_bg.wasm 19,389,844 bytes sha256 a5e10eb6867bb730c2b7835b57ff7ae52cf3f13ec6855ca41acd16810d21cb29.",
-    "Shared Web Plugins page now includes a collapsible Official plugin center calling DiscoverOfficialPlugins(source), PlanOfficialPlugin(source,id,\"\",false,false) and InstallOfficialPlugin(source,id,planId,\"\",false,false); a real signed offline fixture (resource-only) verifies discovery, plan preview and install (8/8) with plugincenter:official/demo, enabled basic authorization and skill files. New WASM app_bg.wasm 19,402,685 bytes sha256 3678969d464534cc40690724a072129bd2d1556939f2c388a554f55b543e734a; all four-engine service/organizer/no-node plus smoke/panel/MCP refreshed.",
+    "Shared Web Plugins page now includes a collapsible Official plugin center calling DiscoverOfficialPlugins(source), PlanOfficialPlugin(source,id,\"\",false,false) and InstallOfficialPlugin(source,id,planId,\"\",false,false); a real signed offline fixture (resource-only) verifies discovery, plan preview and install (8/8) with plugincenter:official/demo, enabled basic authorization and skill files. New WASM app_bg.wasm 19,402,616 bytes sha256 89a08dc06733dc800b0701f057268245600110ff75a5e61dbc3440215e03f101; all four-engine service/organizer/no-node plus smoke/panel/MCP refreshed.",
     "Official plugin center real-service discovery/plan/install flow passes 8/8 in Chromium, Chrome 159, Edge 159 and WebKit 26.4; evidence workbench-official-plugin*/ directories.",
     "Official plugin center real-service lifecycle now covers discovery, plan, install and two-step UI RemovePlugin (plugin-packages, plugin files and plugin-center.lock removed tombstone) 9/9 in four engines.",
-    "2026-12-21 native stdio bridge shared WASM rebuild: app_bg.wasm 19,402,685 bytes SHA-256 3678969d464534cc40690724a072129bd2d1556939f2c388a554f55b543e734a, app.js SHA-256 515df46a..., index.html SHA-256 0cacd5c4..., assets.json 5,759 bytes / 26 files; native bridge + empty-workspace runtime target fix included."
+    "2026-12-21 native stdio bridge shared WASM rebuild (final): app_bg.wasm 19,402,616 bytes SHA-256 89a08dc06733dc800b0701f057268245600110ff75a5e61dbc3440215e03f101, app.js SHA-256 515df46a..., index.html SHA-256 53440a70..., assets.json 5,759 bytes / 26 files; native stdio bridge, empty-workspace runtime reply routing fix and startup ordering fix included."
   ],
   "panelActionCommand": "python3 scripts/verify-wp14-workbench-panel.py --evidence docs/plans/deepzora-refactor/wp-14/evidence/panel-action",
   "panelActionPassed": true,

@@ -347,11 +347,38 @@ fn run(binary: &str, home: &str) -> Result<Value, String> {
     click(&mut rt, "nav-updater")?;
     rt.frame(FRAME_DT);
     let updater_check = rt.find("updater-check");
-    let updater_clicked = rt.accessibility_action("updater-check", rune::a11y::Action::Click, None);
-    rt.frame(FRAME_DT);
+    let mut pointer_clicked = false;
+    let mut pointer_attempts: Vec<Value> = Vec::new();
+    if let Some((x, y)) = updater_check {
+        for (dx, dy) in [(0.0, 0.0), (0.0, -10.0), (0.0, 10.0), (-20.0, 0.0), (20.0, 0.0), (0.0, -18.0), (0.0, 18.0)] {
+            rt.pointer_down(x + dx, y + dy);
+            rt.pointer_up(x + dx, y + dy);
+            rt.frame(FRAME_DT);
+            let hit = rt.state.updater_request_id != 0;
+            pointer_attempts.push(json!({"dx": dx, "dy": dy, "hit": hit}));
+            if hit {
+                pointer_clicked = true;
+                break;
+            }
+        }
+    }
+    let pointer_status = rt.state.status.clone();
+    let pointer_status_after = rt.state.updater.status.clone();
+    let updater_clicked = if pointer_clicked {
+        true
+    } else {
+        let clicked = rt.accessibility_action("updater-check", rune::a11y::Action::Click, None);
+        rt.frame(FRAME_DT);
+        clicked
+    };
     let updater_after_click = json!({
         "surface": format!("{:?}", rt.state.surface),
         "checkButton": updater_check.is_some(),
+        "checkPoint": updater_check.map(|(x, y)| json!([x, y])),
+        "pointerClicked": pointer_clicked,
+        "pointerAttempts": pointer_attempts,
+        "pointerStatus": pointer_status,
+        "pointerUpdaterStatus": pointer_status_after,
         "clicked": updater_clicked,
         "requestId": rt.state.updater_request_id,
         "pendingAction": rt.state.updater.pending_action,

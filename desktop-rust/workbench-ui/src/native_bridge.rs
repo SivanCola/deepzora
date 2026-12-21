@@ -179,16 +179,19 @@ fn worker(mut host: NativeHost, handle: AppHandle<UiState>, client: Arc<Mutex<We
             return;
         }
     }
-    deliver_frame(
-        &handle,
-        &client,
-        json!({"ready": true, "protocolVersion": PROTOCOL_VERSION, "digest": CONTRACT_DIGEST}).to_string(),
-    );
+    // Mark the transport connected before the UI thread can observe the
+    // ready frame, otherwise the initial Version/Snapshot commands would race
+    // and fail with "Web connection closed".
     if let Ok(shared) = bridge_slot().lock() {
         if let Some(existing) = shared.as_ref() {
             existing.connected.store(true, Ordering::SeqCst);
         }
     }
+    deliver_frame(
+        &handle,
+        &client,
+        json!({"ready": true, "protocolVersion": PROTOCOL_VERSION, "digest": CONTRACT_DIGEST}).to_string(),
+    );
     let mut request_seq = 0u64;
     loop {
         match rx.recv_timeout(WORKER_TICK) {

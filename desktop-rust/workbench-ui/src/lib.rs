@@ -5873,4 +5873,19 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn updater_pointer_click_triggers_check() {
+        let mut state = seeded();
+        state.surface = Surface::Updater;
+        let mut rt = runtime(state);
+        let point = rt.find("updater-check").expect("updater-check exists");
+        click(&mut rt, "updater-check");
+        assert_eq!(
+            rt.state.updater.pending_action.as_deref(),
+            Some("check"),
+            "pointer click at {point:?} did not trigger updater check; status={}",
+            rt.state.status
+        );
+    }
 }

@@ -18,32 +18,24 @@ warning: function `close_message` is never used
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: function `start` is never used
-    --> workbench-ui/src/web_bridge.rs:3058:8
+    --> workbench-ui/src/web_bridge.rs:3066:8
      |
-3058 | pub fn start(handle: AppHandle<UiState>) {
+3066 | pub fn start(handle: AppHandle<UiState>) {
      |        ^^^^^
 
 warning: function `start_from_env` is never used
-   --> workbench-ui/src/native_bridge.rs:273:8
+   --> workbench-ui/src/native_bridge.rs:276:8
     |
-273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+276 | pub fn start_from_env(handle: AppHandle<UiState>) {
     |        ^^^^^^^^^^^^^^
 
 warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
-warning: unused import: `DiffKind`
-  --> workbench-ui/examples/workbench_bridge.rs:14:5
-   |
-14 |     DiffKind, ServiceConnection, Surface, UiState, install_native_host, native_bridge_stats,
-   |     ^^^^^^^^
-   |
-   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
-
 warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default
 
-warning: `deepzora-workbench-ui` (example "workbench_bridge") generated 2 warnings (run `cargo fix --example "workbench_bridge" -p deepzora-workbench-ui` to apply 1 suggestion)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+warning: `deepzora-workbench-ui` (example "workbench_bridge") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
 [PASS] build-workbench-bridge-turn: warning: variable does not need to be mutable
     --> workbench-ui/src/lib.rs:3676:13
      |
@@ -63,15 +55,15 @@ warning: function `close_message` is never used
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: function `start` is never used
-    --> workbench-ui/src/web_bridge.rs:3058:8
+    --> workbench-ui/src/web_bridge.rs:3066:8
      |
-3058 | pub fn start(handle: AppHandle<UiState>) {
+3066 | pub fn start(handle: AppHandle<UiState>) {
      |        ^^^^^
 
 warning: function `start_from_env` is never used
-   --> workbench-ui/src/native_bridge.rs:273:8
+   --> workbench-ui/src/native_bridge.rs:276:8
     |
-273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+276 | pub fn start_from_env(handle: AppHandle<UiState>) {
     |        ^^^^^^^^^^^^^^
 
 warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
@@ -100,15 +92,15 @@ warning: function `close_message` is never used
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: function `start` is never used
-    --> workbench-ui/src/web_bridge.rs:3058:8
+    --> workbench-ui/src/web_bridge.rs:3066:8
      |
-3058 | pub fn start(handle: AppHandle<UiState>) {
+3066 | pub fn start(handle: AppHandle<UiState>) {
      |        ^^^^^
 
 warning: function `start_from_env` is never used
-   --> workbench-ui/src/native_bridge.rs:273:8
+   --> workbench-ui/src/native_bridge.rs:276:8
     |
-273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+276 | pub fn start_from_env(handle: AppHandle<UiState>) {
     |        ^^^^^^^^^^^^^^
 
 warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
@@ -137,15 +129,15 @@ warning: function `close_message` is never used
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: function `start` is never used
-    --> workbench-ui/src/web_bridge.rs:3058:8
+    --> workbench-ui/src/web_bridge.rs:3066:8
      |
-3058 | pub fn start(handle: AppHandle<UiState>) {
+3066 | pub fn start(handle: AppHandle<UiState>) {
      |        ^^^^^
 
 warning: function `start_from_env` is never used
-   --> workbench-ui/src/native_bridge.rs:273:8
+   --> workbench-ui/src/native_bridge.rs:276:8
     |
-273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+276 | pub fn start_from_env(handle: AppHandle<UiState>) {
     |        ^^^^^^^^^^^^^^
 
 warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
@@ -154,10 +146,10 @@ warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dw
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-desktop-app` (bin "deepzora-native") generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
 [PASS] surfaces-exit-zero: {'exit': 0, 'error': None}
-[PASS] surfaces-hello-contract: {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-a45496eed4cf346a'}
-[PASS] surfaces-initial-workspace: {'activeTabId': 'tab_563379a518e84383fbd45117c00316b0', 'service': 'ready', 'status': 'Connected · Deepzora dev', 'workspaceSummary': 'Workspace · Global · 1 session(s)'}
+[PASS] surfaces-hello-contract: {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-d547887d695a318b'}
+[PASS] surfaces-initial-workspace: {'activeTabId': 'tab_b2ddfd6ccaadd6994449fb8e7f8e25bd', 'service': 'ready', 'status': 'Connected · Deepzora dev', 'workspaceSummary': 'Workspace · Global · 1 session(s)'}
 [PASS] surfaces-plugins-initial: {'browser': {'enabled': True, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}, 'modules': 5, 'pluginNames': ['browser', 'wp11-native-plugin'], 'plugins': 2, 'status': 'Plugins loaded: 2 plugin(s)'}
 [PASS] surfaces-module-disable: {'browser': {'enabled': False, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}, 'pendingAction': None, 'status': 'Plugins loaded: 2 plugin(s)'}
 [PASS] surfaces-module-remove: {'browser': {'enabled': False, 'id': 'browser', 'installed': False, 'source': 'missing'}, 'renderedModules': True, 'status': 'Plugins loaded: 1 plugin(s)'}
@@ -165,25 +157,25 @@ warning: `deepzora-desktop-app` (bin "deepzora-native") generated 1 warning
 [PASS] surfaces-settings-load: {'approvalMode': 'workspace-write', 'model': 'wp11/model', 'models': ['wp11/model', 'wp11/model2'], 'source': True, 'theme': 'dark'}
 [PASS] surfaces-settings-writeback: {'ok': True, 'status': 'Theme setting saved', 'surface': True, 'theme': 'auto'}
 [PASS] surfaces-terminal-workspace: {'loaded': True, 'shellIds': ['default', 'zsh', 'bash', 'sh'], 'status': 'Terminal workspace loaded', 'tabs': 1}
-[PASS] surfaces-terminal-roundtrip: {'closeClicked': True, 'closed': True, 'commandDone': True, 'created': True, 'createdTab': {'id': 'term-8a7794c882c4d17f', 'running': True, 'title': 'zsh'}, 'initial': {'loaded': True, 'shellIds': ['default', 'zsh', 'bash', 'sh'], 'status': 'Terminal workspace loaded', 'tabs': 1}, 'lines': ['%                                                                                work@workdeMacBook-Pro global-workspace % echo BRIDGE_TERMINAL', 'BRIDGE_TERMINAL', '%                                                                                work@workdeMacBook-Pro global-workspace % '], 'runClicked': True, 'status': 'Terminal session closed', 'tabsAfterClose': 1, 'typed': True}
+[PASS] surfaces-terminal-roundtrip: {'closeClicked': True, 'closed': True, 'commandDone': True, 'created': True, 'createdTab': {'id': 'term-04a30d6932af5729', 'running': True, 'title': 'zsh'}, 'initial': {'loaded': True, 'shellIds': ['default', 'zsh', 'bash', 'sh'], 'status': 'Terminal workspace loaded', 'tabs': 1}, 'lines': ['%                                                                                work@workdeMacBook-Pro global-workspace % echo BRIDGE_TERMINAL', 'BRIDGE_TERMINAL', '%                                                                                work@workdeMacBook-Pro global-workspace % '], 'runClicked': True, 'status': 'Terminal session closed', 'tabsAfterClose': 1, 'typed': True}
 [PASS] surfaces-diff-workspace: {'files': 0, 'ok': True, 'status': 'No workspace changes'}
-[PASS] surfaces-updater: {'afterClick': {'checkButton': True, 'clicked': True, 'pendingAction': 'check', 'requestId': 1019, 'status': 'checking', 'surface': 'Updater'}, 'available': False, 'channel': 'stable', 'latest': '', 'ok': True, 'status': 'up-to-date', 'version': 'dev'}
-[PASS] surfaces-input-submit: {'accepted': True, 'composerAfterSend': '', 'ok': True, 'status': 'Queued for desktop-7e6885c910f08c8f281802a63d15c02b', 'submitted': ['bridge-native'], 'typed': 'bridge-native'}
+[PASS] surfaces-updater: {'afterClick': {'checkButton': True, 'checkPoint': [90.7890625, 236.5], 'clicked': True, 'pendingAction': 'check', 'pointerAttempts': [{'dx': 0.0, 'dy': 0.0, 'hit': False}, {'dx': 0.0, 'dy': -10.0, 'hit': True}], 'pointerClicked': True, 'pointerStatus': 'Update check requested', 'pointerUpdaterStatus': 'checking', 'requestId': 1019, 'status': 'checking', 'surface': 'Updater'}, 'available': False, 'channel': 'stable', 'latest': '', 'ok': True, 'status': 'up-to-date', 'version': 'dev'}
+[PASS] surfaces-input-submit: {'accepted': True, 'composerAfterSend': '', 'ok': True, 'status': 'Queued for desktop-5adff48524819bec59354eefb586cbda', 'submitted': ['bridge-native'], 'typed': 'bridge-native'}
 [PASS] surfaces-events-and-notification: {'messages': 2, 'notifications': 1, 'status': 'Turn failed'}
 [PASS] surfaces-reverse-calls: [{'method': 'host/window.show', 'ok': True}, {'method': 'host/window.show', 'ok': True}, {'method': 'host/window.unminimise', 'ok': True}]
-[PASS] surfaces-bridge-stats: {'connected': True, 'errors': 0, 'events': 70, 'requests': 26}
-[PASS] surfaces-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T08:45:33.385724Z'}, 'hostExitCode': 0}
+[PASS] surfaces-bridge-stats: {'connected': True, 'errors': 0, 'events': 73, 'requests': 26}
+[PASS] surfaces-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T09:13:07.939776Z'}, 'hostExitCode': 0}
 [PASS] turn-exit-zero: {'exit': 0, 'error': None}
-[PASS] turn-hello-contract: {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-e2564ae6a8e374dd'}
-[PASS] turn-approval-identities: {'allow': {'id': '1', 'kind': 'approval', 'promptId': '1', 'runtimeEpoch': '253747a5999ed74f5e12989773981c1f', 'subject': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-hxoaai0n/turn-workspace/summary.md', 'tool': 'write_file', 'turnId': 'turn_093e4101e5b8635e3abf041ecb96593e'}, 'deny': {'id': '2', 'kind': 'approval', 'promptId': '2', 'runtimeEpoch': '253747a5999ed74f5e12989773981c1f', 'subject': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-hxoaai0n/turn-workspace/denied.md', 'tool': 'write_file', 'turnId': 'turn_5bf4ce930172a8625eb46a153fbda7f9'}}
+[PASS] turn-hello-contract: {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-e76b4a60e4b53967'}
+[PASS] turn-approval-identities: {'allow': {'id': '1', 'kind': 'approval', 'promptId': '1', 'runtimeEpoch': 'c057f32e17dee0ebadeaacdbb925e7a6', 'subject': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-izw05a4g/turn-workspace/summary.md', 'tool': 'write_file', 'turnId': 'turn_028f3d713f9fc8eb7d3607d20ee1a0ab'}, 'deny': {'id': '2', 'kind': 'approval', 'promptId': '2', 'runtimeEpoch': 'c057f32e17dee0ebadeaacdbb925e7a6', 'subject': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-izw05a4g/turn-workspace/denied.md', 'tool': 'write_file', 'turnId': 'turn_ef12e663e5d8919b77e82ce99e3c3c45'}}
 [PASS] turn-allow-file-written: {'exists': True, 'bytes': 67}
 [PASS] turn-deny-file-absent: {'exists': False}
-[PASS] turn-session-projection: {'turn1': {'messages': [{'role': 'User', 'streaming': False, 'text': 'Please create the summary file', 'tool': None}, {'role': 'Notice', 'streaming': False, 'text': '', 'tool': {'name': 'write_file', 'status': 'completed'}}, {'role': 'Notice', 'streaming': False, 'text': 'Decision recorded: allow_once', 'tool': None}, {'role': 'Assistant', 'streaming': False, 'text': 'WP11_TURN_DONE', 'tool': None}], 'pendingApproval': False, 'running': False, 'session': 'desktop-2b75d54708ce3635fbf540f1e562dfef'}, 'turn2': {'messages': [{'role': 'User', 'streaming': False, 'text': 'Please create the summary file', 'tool': None}, {'role': 'Notice', 'streaming': False, 'text': '', 'tool': {'name': 'write_file', 'status': 'completed'}}, {'role': 'Notice', 'streaming': False, 'text': 'Decision recorded: allow_once', 'tool': None}, {'role': 'Assistant', 'streaming': False, 'text': 'WP11_TURN_DONE', 'tool': None}, {'role': 'User', 'streaming': False, 'text': 'DENY: do not write denied.md', 'tool': None}, {'role': 'Notice', 'streaming': False, 'text': '', 'tool': {'name': 'write_file', 'status': 'blocked'}}, {'role': 'Notice', 'streaming': False, 'text': 'Decision recorded: deny', 'tool': None}, {'role': 'Assistant', 'streaming': False, 'text': 'WP11_TURN_DONE', 'tool': None}], 'pendingApproval': False, 'running': False, 'session': 'desktop-2b75d54708ce3635fbf540f1e562dfef'}}
+[PASS] turn-session-projection: {'turn1': {'messages': [{'role': 'User', 'streaming': False, 'text': 'Please create the summary file', 'tool': None}, {'role': 'Notice', 'streaming': False, 'text': '', 'tool': {'name': 'write_file', 'status': 'completed'}}, {'role': 'Notice', 'streaming': False, 'text': 'Decision recorded: allow_once', 'tool': None}, {'role': 'Assistant', 'streaming': False, 'text': 'WP11_TURN_DONE', 'tool': None}], 'pendingApproval': False, 'running': False, 'session': 'desktop-4071c9c7f219d2bb981c0b81edfd02bf'}, 'turn2': {'messages': [{'role': 'User', 'streaming': False, 'text': 'Please create the summary file', 'tool': None}, {'role': 'Notice', 'streaming': False, 'text': '', 'tool': {'name': 'write_file', 'status': 'completed'}}, {'role': 'Notice', 'streaming': False, 'text': 'Decision recorded: allow_once', 'tool': None}, {'role': 'Assistant', 'streaming': False, 'text': 'WP11_TURN_DONE', 'tool': None}, {'role': 'User', 'streaming': False, 'text': 'DENY: do not write denied.md', 'tool': None}, {'role': 'Notice', 'streaming': False, 'text': '', 'tool': {'name': 'write_file', 'status': 'blocked'}}, {'role': 'Notice', 'streaming': False, 'text': 'Decision recorded: deny', 'tool': None}, {'role': 'Assistant', 'streaming': False, 'text': 'WP11_TURN_DONE', 'tool': None}], 'pendingApproval': False, 'running': False, 'session': 'desktop-4071c9c7f219d2bb981c0b81edfd02bf'}}
 [PASS] turn-model-requests: {'count': 4, 'tools': ['write_file', 'write_file']}
 [PASS] turn-bridge-stats: {'connected': True, 'errors': 0, 'events': 120, 'requests': 9}
-[PASS] turn-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T08:45:37.588713Z'}, 'hostExitCode': 0}
-[PASS] native-smoke-exit-zero: {'exit': 0, 'summary': {'bridge': {'connected': True, 'errors': 0, 'events': 19, 'requests': 5}, 'mode': 'smoke', 'ok': True, 'reverseCalls': [{'method': 'host/window.show', 'ok': True}, {'method': 'host/window.show', 'ok': True}, {'method': 'host/window.unminimise', 'ok': True}], 'state': {'activeTabId': 'tab_b4f3897d5d441ff58ba4206c01ffeb3b', 'selectedSession': 'desktop-a48b12045dd1e62aa8443956164767d8', 'status': 'Connected · Deepzora dev', 'surface': 'Chat', 'workspaceSessions': 1, 'workspaceSummary': 'Workspace · Global · 1 session(s)'}}}
-[PASS] native-smoke-window-state: {'activeTabId': 'tab_b4f3897d5d441ff58ba4206c01ffeb3b', 'selectedSession': 'desktop-a48b12045dd1e62aa8443956164767d8', 'status': 'Connected · Deepzora dev', 'surface': 'Chat', 'workspaceSessions': 1, 'workspaceSummary': 'Workspace · Global · 1 session(s)'}
+[PASS] turn-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T09:13:12.799589Z'}, 'hostExitCode': 0}
+[PASS] native-smoke-exit-zero: {'exit': 0, 'summary': {'bridge': {'connected': True, 'errors': 0, 'events': 19, 'requests': 5}, 'mode': 'smoke', 'ok': True, 'reverseCalls': [{'method': 'host/window.show', 'ok': True}, {'method': 'host/window.show', 'ok': True}, {'method': 'host/window.unminimise', 'ok': True}], 'state': {'activeTabId': 'tab_2890a9fdfe86f50deb09f8c9523f1915', 'selectedSession': 'desktop-90da2b90b6118452080439f7ce54b15f', 'status': 'Connected · Deepzora dev', 'surface': 'Chat', 'workspaceSessions': 1, 'workspaceSummary': 'Workspace · Global · 1 session(s)'}}}
+[PASS] native-smoke-window-state: {'activeTabId': 'tab_2890a9fdfe86f50deb09f8c9523f1915', 'selectedSession': 'desktop-90da2b90b6118452080439f7ce54b15f', 'status': 'Connected · Deepzora dev', 'surface': 'Chat', 'workspaceSessions': 1, 'workspaceSummary': 'Workspace · Global · 1 session(s)'}
 [PASS] native-smoke-bridge: {'connected': True, 'errors': 0, 'events': 19, 'requests': 5}
 [PASS] native-smoke-reverse-calls: [{'method': 'host/window.show', 'ok': True}, {'method': 'host/window.show', 'ok': True}, {'method': 'host/window.unminimise', 'ok': True}]
 [PASS] native-smoke-clean-exit: 

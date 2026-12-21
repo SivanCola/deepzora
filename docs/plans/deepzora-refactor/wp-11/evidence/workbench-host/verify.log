@@ -18,15 +18,15 @@ warning: function `close_message` is never used
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: function `start` is never used
-    --> workbench-ui/src/web_bridge.rs:3058:8
+    --> workbench-ui/src/web_bridge.rs:3066:8
      |
-3058 | pub fn start(handle: AppHandle<UiState>) {
+3066 | pub fn start(handle: AppHandle<UiState>) {
      |        ^^^^^
 
 warning: function `start_from_env` is never used
-   --> workbench-ui/src/native_bridge.rs:273:8
+   --> workbench-ui/src/native_bridge.rs:276:8
     |
-273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+276 | pub fn start_from_env(handle: AppHandle<UiState>) {
     |        ^^^^^^^^^^^^^^
 
 warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
@@ -35,16 +35,16 @@ warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dw
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-workbench-ui` (example "workbench_host") generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
-[PASS] example-exit-zero: {'returncode': 0, 'stderrTail': 'rune: 1 frames at 60 fps, gpu init 151.7 ms, first frame 81.31 ms, frame cpu mean 81.308 ms p50 81.308 p95 81.308 max 81.308, 606 instances\nrune: frame cpu p99 81.308 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)\nrune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 74, glyphs 562'}
-[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'diagnosticsEnabled': False, 'protocolVersion': 11, 'runtimeGeneration': 'g-026841de5a0aa380'}}
-[PASS] hello-runtime-generation: g-026841de5a0aa380
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+[PASS] example-exit-zero: {'returncode': 0, 'stderrTail': 'rune: 1 frames at 60 fps, gpu init 194.1 ms, first frame 88.23 ms, frame cpu mean 88.233 ms p50 88.233 p95 88.233 max 88.233, 606 instances\nrune: frame cpu p99 88.233 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)\nrune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 74, glyphs 562'}
+[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'diagnosticsEnabled': False, 'protocolVersion': 11, 'runtimeGeneration': 'g-86236e386a95a094'}}
+[PASS] hello-runtime-generation: g-86236e386a95a094
 [PASS] version-invoke: dev
 [PASS] ui-uses-live-host-state: {'moduleCount': 5, 'modules': [{'enabled': True, 'id': 'coding', 'installed': True, 'source': 'builtin'}, {'enabled': True, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}, {'enabled': False, 'id': 'team', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'scheduler', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'bots', 'installed': False, 'source': 'missing'}], 'pluginCount': 2, 'pluginNames': ['browser', 'wp11-native-plugin'], 'plugins': [{'capabilities': 'no capabilities', 'enabled': True, 'error': '', 'name': 'browser', 'version': '0.1.0'}, {'capabilities': 'skills 1', 'enabled': True, 'error': '', 'name': 'wp11-native-plugin', 'version': '2.0.0'}], 'serviceLabel': 'Connected · Deepzora dev', 'serviceStatus': 'Connected · Deepzora dev', 'settings': {'approvalMode': 'danger-full-access', 'fingerprintPresent': True, 'loadedFromService': True, 'model': 'wp11/model', 'models': ['wp11/model', 'wp11/model2'], 'theme': 'light', 'themeStyle': ''}, 'surface': 'Plugins', 'updater': {'available': False, 'channel': 'stable', 'latest': '', 'status': 'up-to-date', 'version': 'dev'}, 'workspaceSummary': 'Workspace · 0 session(s)'}
 [PASS] workspace-invoke-live-host: {'workspaceInvoke': {'archivedSessionIds': [], 'generation': 0, 'pendingCreates': [], 'workspaces': []}, 'sessionsInvoke': [], 'workspace': {'sessionIds': [], 'sessionTitles': [], 'summary': 'Workspace · 0 session(s)', 'title': '', 'uiSummary': 'Workspace · 0 session(s)'}}
 [PASS] ui-workspace-summary-live-state: Workspace · 0 session(s)
 [PASS] update-check-live-host: {'updateInvoke': {'assetSize': 0, 'available': False, 'canSelfUpdate': False, 'channel': 'stable', 'current': 'dev', 'downloadUrl': '', 'downloaded': False, 'installMode': '', 'latest': '', 'notes': ''}, 'update': {'available': False, 'channel': 'stable', 'current': 'dev', 'error': '', 'latest': ''}, 'uiUpdater': {'available': False, 'channel': 'stable', 'latest': '', 'status': 'up-to-date', 'version': 'dev'}}
-[PASS] plugins-invoke-live-host: {'commands': 0, 'compatibility': 'full', 'description': 'WP-11 native host plugin fixture', 'enabled': True, 'hooks': 0, 'manifestKind': 'codex', 'mappedCapabilities': ['skills'], 'mcpServers': 0, 'name': 'wp11-native-plugin', 'root': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-5ugkk5ps/home/plugins/wp11-native-plugin', 'skillDetails': [{'description': 'WP-11 native host plugin fixture', 'invocation': '/wp11-native-plugin:plan', 'name': 'plan', 'path': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-5ugkk5ps/home/plugins/wp11-native-plugin/skills/plan/SKILL.md', 'runAs': 'inline'}], 'skills': 1, 'version': '2.0.0'}
+[PASS] plugins-invoke-live-host: {'commands': 0, 'compatibility': 'full', 'description': 'WP-11 native host plugin fixture', 'enabled': True, 'hooks': 0, 'manifestKind': 'codex', 'mappedCapabilities': ['skills'], 'mcpServers': 0, 'name': 'wp11-native-plugin', 'root': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-16rq6dxt/home/plugins/wp11-native-plugin', 'skillDetails': [{'description': 'WP-11 native host plugin fixture', 'invocation': '/wp11-native-plugin:plan', 'name': 'plan', 'path': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-host-16rq6dxt/home/plugins/wp11-native-plugin/skills/plan/SKILL.md', 'runAs': 'inline'}], 'skills': 1, 'version': '2.0.0'}
 [PASS] ui-plugins-live-state: {'surface': 'Plugins', 'plugins': [{'capabilities': 'no capabilities', 'enabled': True, 'error': '', 'name': 'browser', 'version': '0.1.0'}, {'capabilities': 'skills 1', 'enabled': True, 'error': '', 'name': 'wp11-native-plugin', 'version': '2.0.0'}]}
 [PASS] modules-invoke-live-host: [{'enabled': True, 'id': 'coding', 'installed': True, 'source': 'builtin'}, {'enabled': True, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}, {'enabled': False, 'id': 'team', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'scheduler', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'bots', 'installed': False, 'source': 'missing'}]
 [PASS] ui-modules-live-state: {'moduleCount': 5, 'modules': [{'enabled': True, 'id': 'coding', 'installed': True, 'source': 'builtin'}, {'enabled': True, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}, {'enabled': False, 'id': 'team', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'scheduler', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'bots', 'installed': False, 'source': 'missing'}]}
@@ -53,11 +53,11 @@ warning: `deepzora-workbench-ui` (example "workbench_host") generated 1 warning
 [PASS] settings-invoke-live-host: {'approvalMode': 'workspace-write', 'defaultModel': 'wp11/model', 'fingerprintPresent': True, 'models': ['wp11/model', 'wp11/model2'], 'theme': 'dark', 'themeStyle': ''}
 [PASS] settings-write-live-host: {'write': {'appearance': None, 'approval': None}, 'after': {'approvalMode': 'danger-full-access', 'defaultModel': 'wp11/model', 'fingerprintPresent': True, 'models': ['wp11/model', 'wp11/model2'], 'theme': 'light', 'themeStyle': ''}, 'configHasApproval': True, 'configHasTheme': True}
 [PASS] ui-settings-live-state: {'approvalMode': 'danger-full-access', 'fingerprintPresent': True, 'loadedFromService': True, 'model': 'wp11/model', 'models': ['wp11/model', 'wp11/model2'], 'theme': 'light', 'themeStyle': ''}
-[PASS] host-events-observed: [{'generation': 'g-026841de5a0aa380', 'name': 'history-index:changed-v1', 'seq': 1}, {'generation': 'g-026841de5a0aa380', 'name': 'history-index:changed-v1', 'seq': 2}]
-[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'workbench-host-1', 'retryable': False, 'updatedAt': '2026-12-21T08:47:25.206152Z'}
+[PASS] host-events-observed: [{'generation': 'g-86236e386a95a094', 'name': 'history-index:changed-v1', 'seq': 1}, {'generation': 'g-86236e386a95a094', 'name': 'history-index:changed-v1', 'seq': 2}]
+[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'workbench-host-1', 'retryable': False, 'updatedAt': '2026-12-21T09:13:52.201379Z'}
 [PASS] host-exit-zero: {'hostExitCode': 0, 'exampleExit': 0}
 [PASS] host-no-error-or-panic: 50
 [PASS] snapshot-created: 166495
 [PASS] png-2x-workbench-size: {'width': 1920, 'height': 1520}
-[PASS] rune-logged-frame: ['rune: 1 frames at 60 fps, gpu init 151.7 ms, first frame 81.31 ms, frame cpu mean 81.308 ms p50 81.308 p95 81.308 max 81.308, 606 instances', 'rune: frame cpu p99 81.308 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)', 'rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 74, glyphs 562']
+[PASS] rune-logged-frame: ['rune: 1 frames at 60 fps, gpu init 194.1 ms, first frame 88.23 ms, frame cpu mean 88.233 ms p50 88.233 p95 88.233 max 88.233, 606 instances', 'rune: frame cpu p99 88.233 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)', 'rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 74, glyphs 562']
 [PASS] environment-unchanged: True

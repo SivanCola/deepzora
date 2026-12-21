@@ -114,7 +114,8 @@
   - turn：本地 SSE mock provider 两轮 `write_file` 审批；UI 点击 allow once/deny 经 `ResolvePromptForTab` 回写，真实文件 `summary.md` 字节精确生成、`denied.md` 不存在，事件投影出 completed/blocked 工具卡片与两次 `WP11_TURN_DONE`，4 次模型请求，桥接 0 错误，干净退出。
   - native-smoke：`deepzora-native --smoke` 打开真实 Rune 窗口，经真实 Go 宿主加载 `Connected · Deepzora dev`、`Workspace · Global · 1 session(s)`、真实 activeTabId，5 次桥接请求/19 事件、0 错误，`host/window.show/unminimise` 全部 ok。
   - platform：真实窗口探针 `workbench_platform` 验证 2 块真实显示器、窗口最大化/还原状态、`hide`/`show` 可见性变化、`setTitle/center/setPosition`、真实托盘 `tray.ensure` 两次 `ready:true` 与 `tray.destroy`、非法外链（`file:`/`javascript:`）`-32602` 拒绝与未知方法 `-32601`。
-- 2026-12-21 回归：`cargo test --workspace --offline` 全部通过（host-client 13+4、contract 3、probe 12、workbench-state 2+5、workbench-ui 29）；现有 WP-11 脚本 `live-host-rpc` 12/12、`workbench-native` 5/5、`workbench-host` 27/27、`workbench-live` 14/14、`workbench-turn` 24/24、`workbench-window` 11/11、`verify-wp10-rust-organizer-window.py` 13/13 重跑通过；共享 WASM 重建并刷新 WP-14/15 证据（见 WP-14/15 README）。
+- 2026-12-21 回归：`cargo test --workspace --offline` 全部通过（host-client 13+4、contract 3、probe 12、workbench-state 2+5、workbench-ui 30）；现有 WP-11 脚本 `live-host-rpc` 12/12、`workbench-native` 5/5、`workbench-host` 27/27、`workbench-live` 14/14、`workbench-turn` 24/24、`workbench-window` 11/11、`verify-wp10-rust-organizer-window.py` 13/13 重跑通过；共享 WASM 重建并刷新 WP-14/15 证据（见 WP-14/15 README）。
+- 复核修正：原生桥接在投递 ready 帧前先置 connected 状态，消除初始 Version/Snapshot 命令竞态；空工作区时 `GetRuntimeStateSnapshot` 复用历史请求 id 4 的回执按“无活动会话即运行时快照”路由并抽出共享 `apply_runtime_snapshot_reply`，不再写入虚假的 History unavailable；`NativeHost` 用独立线程持续排空宿主 stderr（避免长会话日志填满管道阻塞子进程）、在 `wait_rpc` 检测子进程提前退出；新增 `updater_pointer_click_triggers_check` 单测，`workbench_bridge` 记录到 updater-check 中心点指针未命中而纵向上移 10px 命中（测试保留中心点与偏移尝试并记录 `pointerAttempts`），更新器 RPC 回执与 up-to-date 状态验证通过。
 - **限定**：主机桌面仍被 loginwindow 锁屏，真实 OS 指针/键盘/拖拽/输入法/读屏与真实模态文件/消息对话框点击、托盘菜单点击、系统通知点击未在解锁桌面实测；这些仍保持“未验证”。
 
 ## 未完成（WP-11 验收前必须补齐）
