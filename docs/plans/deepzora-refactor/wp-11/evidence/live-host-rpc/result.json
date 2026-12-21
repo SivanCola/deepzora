@@ -7,7 +7,7 @@
     },
     "build-rust-live-example": {
       "ok": true,
-      "detail": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s"
+      "detail": "Compiling deepzora-host-client v0.0.0 (/Users/work/Desktop/deepzora/desktop-rust/host-client)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s"
     },
     "example-exit-zero": {
       "ok": true,
@@ -20,33 +20,33 @@
       "ok": true,
       "detail": {
         "expectedProtocol": 11,
-        "expectedDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
+        "expectedDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
         "hello": {
-          "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
+          "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
           "diagnosticsEnabled": false,
           "protocolVersion": 11,
-          "runtimeGeneration": "g-a02e6d8851718e7f"
+          "runtimeGeneration": "g-cbe4bf89ad178988"
         }
       }
     },
     "hello-runtime-generation": {
       "ok": true,
-      "detail": "g-a02e6d8851718e7f"
+      "detail": "g-cbe4bf89ad178988"
     },
     "service-build-and-pid": {
       "ok": true,
       "detail": {
         "channel": "stable",
-        "commit": "654a899c1f7f8013c9d67880aeab61d2ca8b1d19",
-        "pid": 32201,
+        "commit": "cffe1e21a46a958e05a02891ddb8b75b8641c49c",
+        "pid": 16929,
         "version": "dev"
       }
     },
     "resource-origin-token": {
       "ok": true,
       "detail": {
-        "origin": "http://127.0.0.1:64296",
-        "token": "13c2309192096363b5a0e5c189142aa4e5ff7b1da79cce253a61d38a6ce12620"
+        "origin": "http://127.0.0.1:60641",
+        "token": "7533f86d2ea3cf2f5e6248254c4aaabecda7e0e3d4e1d9535c2ceb7a78b4c471"
       }
     },
     "version-invoke": {
@@ -62,7 +62,7 @@
         "reason": "user_quit",
         "requestId": "live-host-1",
         "retryable": false,
-        "updatedAt": "2026-12-18T15:17:24.178071Z"
+        "updatedAt": "2026-12-21T02:56:41.50848Z"
       }
     },
     "host-exit-zero": {
