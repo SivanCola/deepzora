@@ -888,6 +888,12 @@
 - `memory.AssessRememberWriteWithPolicy` 在模式规则外叠加 `secrets.MaskerFor(policy)` 值检测；控制器 `allowLowRiskRemember` 传入 `c.secretPolicy`，本实例密钥值不会被无确认自动写入，兄弟实例值不误伤。
 - 新增 `TestAssessRememberWriteWithPolicyRejectsInstanceSecrets` 与 `TestLowRiskRememberUsesControllerSecretPolicy`；`internal/memory`、控制器聚焦测试通过。记录见 `evidence/remember-auto-allow-secret-policy.md`。
 
+## npm 插件启动器解析子进程双实例并发隔离（2026-12-21）
+
+- 新增 `internal/plugin/launcher_env_concurrency_test.go` `TestConcurrentLauncherResolutionsUseInstanceBaseEnvAndReap`：两个独立 `Spec`（`Command: npx`，`BaseEnv` 注入各自临时 PATH/HOME/SHELL/实例标记）并发调用 `resolveNPMPackage`；临时 PATH 中的假 `npm` 先写 PID 并等待彼此启动屏障后写环境与 JSON。断言两个真实子进程重叠运行且 PID 不同、解析结果 digest 不同、环境文件仅含本实例标记/HOME 且不含宿主哨兵或兄弟实例值，解析返回后两个子进程均已回收（ESRCH）。
+- 验证：`go test ./internal/plugin -run TestConcurrentLauncherResolutionsUseInstanceBaseEnvAndReap -count=1 -v` 通过（0.35s）；提交 `48fc9ef20`。记录见 [evidence/helper-process-concurrency.md](evidence/helper-process-concurrency.md)。
+- 限定：POSIX 临时假 `npm` 脚本；未覆盖 Windows 或真实 npm registry/网络。
+
 ## 尚未完成（WP-04 验收前）
 
 1. 进程级 `secrets.Masker()`/`secrets.registered` 快照与 held 值仍为跨实例共享，保留给无上下文 legacy 包装（桌面、引擎与 CLI review、sidecar/plugin `startupFailure`、`Query.History` 等生产路径已改用 `MaskerFor`/`RedactErrorFor` 实例策略，见上；failed source 阻塞判定已按实例策略过滤）；`internal/config/paths.go` 等 legacy 全局入口、旧 `confineRead`/`RuntimeForbidReadRoots`/无策略 secrets API 保留宿主机兼容回退。

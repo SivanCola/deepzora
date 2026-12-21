@@ -56,3 +56,9 @@ WP-04 剩余项要求对扩展 sidecar 之外的宿主辅助进程进行跨实�
 - 测试：`internal/cli/open_url_test.go`（合法/危险 URL）、`internal/cli/open_url_unix_test.go` 的 `TestStartMCPOpenCommandReapsExitedChild`（真实 `sh -c exit 0` 子进程退出后 `syscall.Kill(pid,0)` 返回 ESRCH）、`internal/cli/mcp_oauth_test.go` 的 `TestOpenMCPAuthorizationURLValidatesAndStarts`（拒绝 `javascript:`/`file:`/userinfo/无主机 URL，启动器失败原样返回）。
 - 验证命令：`go test ./internal/cli -count=1 -timeout=240s` 通过（84.689s）；Windows 未实测（`open_url_unix_test.go` 仅非 Windows）。
 
+## npm 插件启动器解析子进程双实例并发隔离（补充，2026-12-21）
+
+- 新增 `internal/plugin/launcher_env_concurrency_test.go` 的 `TestConcurrentLauncherResolutionsUseInstanceBaseEnvAndReap`（`!windows`）：两个 `Spec` 以 `npx` 启动器并发调用 `resolveNPMPackage`，各自 `BaseEnv` 仅含本实例 `PATH`/`HOME`/`SHELL` 与 `INSTANCE_MARKER`；临时 PATH 中假 `npm` 写 PID 后等待彼此启动屏障，再 `env | sort` 写环境文件并输出 JSON。
+- 断言：两个真实子进程 PID 不同且均在彼此启动屏障处重叠存在；解析版本均为 `fixture-pkg@1.2.3` 但 integrity digest 不同；每个环境文件包含自己的标记与 HOME，不含宿主 `DEEPZORA_LAUNCHER_HOST_SENTINEL` 或兄弟实例标记；解析返回后 `helperProcessAlive(pid)` 均为 false（已回收）。
+- 验证命令：`go test ./internal/plugin -run TestConcurrentLauncherResolutionsUseInstanceBaseEnvAndReap -count=1 -v` 通过（0.35s）。Windows/Linux 实际运行未验证。
+
