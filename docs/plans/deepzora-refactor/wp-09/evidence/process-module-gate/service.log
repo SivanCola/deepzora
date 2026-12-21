@@ -1,53 +1,53 @@
-Deepzora Web: http://127.0.0.1:63373/#token=103ea1a3be4c5c4eedfceb339c856869a04f64af83b945d7c73045fe7da11f29
-Project: /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-module-gate-ja7hai6a/workspace
+Deepzora Web: http://127.0.0.1:57568/#token=53a9e182ab638629b83041bc2ae781d5b73e361816bb880b239dab1c35cb1bfd
+Project: /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp09-module-gate-y3oufmfw/workspace
 Press Ctrl-C to stop.
-2026/12/21 06:51:51 INFO desktop: shutdown step step=creation-admission outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=creation-admission outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=cancel-session-navigation outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=cancel-session-navigation outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=cancel-tab-builds outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=cancel-tab-builds outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=manual-session-creation outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=manual-session-creation outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=cancel-session-exports outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=cancel-session-exports outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=runtime-projections outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=runtime-projections outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=tab-layout outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=tab-layout outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=session-catalog outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=session-catalog outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=bot-channels outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=bot-channels outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=team-host outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=team-host outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=session-ui outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=session-ui outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=workspace-preview outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=workspace-preview outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=workspace-hub outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=workspace-hub outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=deferred-rebuild outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=deferred-rebuild outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=heartbeat outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=heartbeat outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=tray outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=tray outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=terminals outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=terminals outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=window-state outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=window-state outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=autosave:tab_f7f1cbfab076d8e8d6797d720a75c977 outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=autosave:tab_f7f1cbfab076d8e8d6797d720a75c977 outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=controller-finalization outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=controller-finalization outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=update-health outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=shared-hosts outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=derived-state outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=2
-2026/12/21 06:51:51 INFO desktop: shutdown step step=session-services outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0
-2026/12/21 06:51:51 INFO desktop: shutdown step step=skill-watch-service outcome=started
-2026/12/21 06:51:51 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=creation-admission outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=creation-admission outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=cancel-session-navigation outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=cancel-session-navigation outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=cancel-tab-builds outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=cancel-tab-builds outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=manual-session-creation outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=manual-session-creation outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=cancel-session-exports outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=cancel-session-exports outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=runtime-projections outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=runtime-projections outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=tab-layout outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=tab-layout outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=session-catalog outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=session-catalog outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=bot-channels outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=bot-channels outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=team-host outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=team-host outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=session-ui outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=session-ui outcome=completed duration_ms=1
+2026/12/21 10:48:10 INFO desktop: shutdown step step=workspace-preview outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=workspace-preview outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=workspace-hub outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=workspace-hub outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=deferred-rebuild outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=deferred-rebuild outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=heartbeat outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=heartbeat outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=tray outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=tray outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=terminals outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=terminals outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=window-state outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=window-state outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=autosave:tab_c5ed714d6662abb898191674095bc06a outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=autosave:tab_c5ed714d6662abb898191674095bc06a outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=controller-finalization outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=controller-finalization outcome=completed duration_ms=1
+2026/12/21 10:48:10 INFO desktop: shutdown step step=update-health outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=shared-hosts outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=derived-state outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=2
+2026/12/21 10:48:10 INFO desktop: shutdown step step=session-services outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0
+2026/12/21 10:48:10 INFO desktop: shutdown step step=skill-watch-service outcome=started
+2026/12/21 10:48:10 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0

@@ -48,6 +48,7 @@
   - 引擎依赖门禁 `packages=477 violations=0`（`./engine ./internal/boot ./internal/control ./internal/eventwire ./internal/config`）。
   - CLI 离线预览 `official/bots` 拉取 `team+bots` 两个动作；无 `--plan-id` 安装被拒绝；应用后状态源为 `plugincenter:official/<name>`，包资源落盘；安装 browser/scheduler；禁用/启用 browser 切换 `enabled`；卸载 team 因 bots 依赖被拒绝；卸载 browser 后锁文件仅剩 team/scheduler/bots。
 - 2026-12-21 在 `5e86100a8` 重跑 `python3 scripts/verify-wp09-modules.py`：5 个官方模块制品/描述符、`repository-index`、依赖门禁 `packages=477 violations=0`、CLI 预览/安装/启停/依赖卸载全部通过，证据 `evidence/official-modules/evidence.json` 已刷新。
+- 2026-12-21 在当前树再次重跑 `verify-wp09-modules.py`：**15/15** 全部通过（临时签名仓库/索引、5 模块制品、依赖门禁、CLI 离线预览/安装/启停/依赖卸载），证据 `evidence/official-modules/` 已刷新。
 - 证据文件：`evidence/modules-test.txt`、`config-modules-test.txt`、`boot-modules-test.txt`、`boot-full-test.txt`、`engine-modules-test.txt`、`acp-modules-test.txt`、`desktop-modules-test.txt`、`official-modules-test.txt`、`cli-plugin-test.txt`、`plugincenter-test.txt`、`core-packages-test.txt`。
 
 ## 桌面模块页直接安装动作（2026-12-20）
@@ -70,7 +71,7 @@
 
 ## 真实服务进程级模块门禁（2026-12-21）
 
-- 新增 `scripts/verify-wp09-module-process-gate.py`：真实 `deepzora web --no-open` 全新 home + `[browser] enabled=true` + 假 Chrome 路径 + 卸载墓碑（阻止旧数据自动迁移补装），同时放置启用的心跳任务与旧格式已启用 bot 连接；验证服务可启动、Chrome 未启动、无 Chrome/假浏览器子进程、配置/心跳/旧 bot 连接文件未改写、旧 bot 连接未迁移也不创建 `team/roster.json`、四个可选模块墓碑保留且未安装任一可选模块、SIGTERM 退出 0。11/11 检查通过，证据见 `evidence/process-module-gate/`（2026-12-21 最新二进制 `645950f5…` 重跑通过；此前 `720a0552…`、`6ed2ece8…`、`2b46f8a4…`、初版 `726567cf…`）。
+- 新增 `scripts/verify-wp09-module-process-gate.py`：真实 `deepzora web --no-open` 全新 home + `[browser] enabled=true` + 假 Chrome 路径 + 卸载墓碑（阻止旧数据自动迁移补装），同时放置启用的心跳任务与旧格式已启用 bot 连接；验证服务可启动、Chrome 未启动、无 Chrome/假浏览器子进程、配置/心跳/旧 bot 连接文件未改写、旧 bot 连接未迁移也不创建 `team/roster.json`、四个可选模块墓碑保留且未安装任一可选模块、SIGTERM 退出 0。11/11 检查通过，证据见 `evidence/process-module-gate/`（2026-12-21 最新二进制 `26876e5c…` 重跑 11/11 通过；此前 `645950f5…`、`720a0552…`、`6ed2ece8…`、`2b46f8a4…`、初版 `726567cf…`）。
 
 ## 桌面 Bots / 消息渠道直接宿主入口模块门禁（2026-12-21）
 
