@@ -1,5 +1,5 @@
 WP-02 long-conversation input/scroll replay P95
-commit: d668fccbf
+commit: 566e68272 (edge-follow test) / d668fccbf (P95 test)
 date: 2026-12-21
 platform: darwin arm64
 command: cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --release --offline -p deepzora-ui-probe long_conversation_input_and_scroll_replay_p95 -- --nocapture
@@ -8,9 +8,15 @@ result:
 wp02-long-conversation-p95 messages=122 input_events=100 scroll_events=100 input_p95_ms=0.97 scroll_p95_ms=0.09 input_max_ms=1.65 scroll_max_ms=0.19
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.13s
 
-debug suite:
-cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --offline -p deepzora-ui-probe
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; finished in 3.54s
+release full probe suite:
+cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --release --offline -p deepzora-ui-probe
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; finished in 0.15s
+
+edge-follow regression (commit 566e68272):
+--- PASS: long_conversation_stream_append_follows_bottom
+wp02-edge-follow initial_y=596.61 scrolled_y=1076.61 followed_y=585.71
+- 122-message transcript; 4 wheel-up steps move the last message down to y=1076.61; one stream append + scroll_to_bottom (30 frames at 1/60 s) returns it to y=585.71 inside the 720x760 viewport.
+- The test asserts followed_y < scrolled_y and 0 <= followed_y < 760.
 
 notes:
 - Rune headless Runtime release build, 720x760 view with 122 messages (2 default + 120 additional long Chinese/Markdown messages).
