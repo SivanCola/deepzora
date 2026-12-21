@@ -586,6 +586,7 @@ struct Initial {
     version: String,
     host: NativeHost,
     organizer: Option<Value>,
+    installed_plugin: Value,
 }
 
 fn drain_organizer_events(
@@ -768,7 +769,7 @@ fn connect_organizer(
     Ok((session_id, tab_id, workbench, panel))
 }
 
-fn connect(binary: &str, home: &str, organizer_workspace: Option<&str>) -> Result<Initial, String> {
+fn connect(binary: &str, home: &str, organizer_workspace: Option<&str>, plugin_source: Option<&str>) -> Result<Initial, String> {
     let (mut host, hello) = NativeHost::start(binary, home)?;
     host.send("native-window-start", "desktop/start", json!({}))?;
     host.wait("native-window-start")?;
@@ -777,7 +778,37 @@ fn connect(binary: &str, home: &str, organizer_workspace: Option<&str>) -> Resul
         .as_str()
         .unwrap_or("dev")
         .to_string();
+    let mut installed_plugin = Value::Null;
+    if let Some(source) = plugin_source {
+        let plan_raw = host.call_desktop(
+            "native-window-plugin-plan",
+            "PlanPluginInstall",
+            json!([source, {"dryRun": true}]),
+        )?;
+        let plan_text = plan_raw
+            .as_str()
+            .ok_or_else(|| format!("plugin install plan is not a JSON string: {plan_raw}"))?;
+        let plan: Value = serde_json::from_str(plan_text)
+            .map_err(|error| format!("parse plugin install plan: {error}: {plan_text}"))?;
+        let plan_id = plan.get("planId").and_then(Value::as_str).unwrap_or("").to_string();
+        if plan_id.is_empty() {
+            return Err(format!("plugin install plan missing planId: {plan_text}"));
+        }
+        let install_raw = host.call_desktop(
+            "native-window-plugin-install",
+            "InstallPlugin",
+            json!([source, {"dryRun": false, "planId": plan_id}]),
+        )?;
+        let install: Value = install_raw
+            .as_str()
+            .and_then(|text| serde_json::from_str(text).ok())
+            .unwrap_or_else(|| install_raw.clone());
+        installed_plugin = json!({"planId": plan_id, "install": install});
+    }
     let plugins_result = host.call_desktop("native-window-plugins", "Plugins", json!([]))?;
+    if !installed_plugin.is_null() {
+        installed_plugin["plugins"] = plugins_result.clone();
+    }
     let modules_result = host.call_desktop("native-window-modules-initial", "Modules", json!([]))?;
     let mut state = UiState::default();
     state.status = format!("Connected · Deepzora {version}");
@@ -810,6 +841,7 @@ fn connect(binary: &str, home: &str, organizer_workspace: Option<&str>) -> Resul
         version,
         host,
         organizer,
+        installed_plugin,
     })
 }
 
@@ -847,6 +879,7 @@ fn self_test_summary(
     mut host: NativeHost,
     snapshot_out: Option<&str>,
     organizer: Option<Value>,
+    installed_plugin: Value,
 ) -> Result<Value, String> {
     let organizer_mode = organizer.is_some();
     thread::sleep(Duration::from_millis(800));
@@ -883,6 +916,7 @@ fn self_test_summary(
     let contains_modules = fragment.contains("Modules");
     let contains_coding = fragment.contains("coding · installed · enabled · builtin");
     let contains_browser = fragment.contains("browser · installed · enabled · plugincenter:official/browser");
+    let contains_plugin = fragment.contains("wp11-live-plugin v0.1.0 · enabled · skills 1");
     let contains_organizer = fragment.contains("Organize documents")
         && fragment.contains("intro.md [Guides]")
         && fragment.contains("notes.md [Archive]")
@@ -935,10 +969,13 @@ fn self_test_summary(
             && state_browser_enabled
             && state_surface_plugins
     };
+    let plugin_ok = installed_plugin.is_null() || contains_plugin;
     Ok(json!({
-        "ok": window_visible && window_error.is_none() && update_ran && mode_ok,
+        "ok": window_visible && window_error.is_none() && update_ran && mode_ok && plugin_ok,
         "organizerMode": organizer_mode,
         "organizerPanel": organizer,
+        "installedPlugin": installed_plugin,
+        "containsPlugin": contains_plugin,
         "hello": {
             "protocolVersion": hello.protocol_version,
             "contractDigest": hello.contract_digest,
@@ -988,6 +1025,7 @@ fn main() -> ExitCode {
     let mut self_test = false;
     let mut snapshot_out: Option<String> = None;
     let mut organizer_workspace: Option<String> = None;
+    let mut plugin_source: Option<String> = None;
     let remaining: Vec<String> = args.collect();
     let mut i = 0;
     while i < remaining.len() {
@@ -1009,6 +1047,14 @@ fn main() -> ExitCode {
                 }
                 snapshot_out = Some(remaining[i].clone());
             }
+            "--plugin-source" => {
+                i += 1;
+                if i >= remaining.len() {
+                    eprintln!("--plugin-source requires a path");
+                    return ExitCode::from(2);
+                }
+                plugin_source = Some(remaining[i].clone());
+            }
             other => {
                 eprintln!("unknown argument {other}");
                 return ExitCode::from(2);
@@ -1016,7 +1062,7 @@ fn main() -> ExitCode {
         }
         i += 1;
     }
-    let initial = match connect(&binary, &home, organizer_workspace.as_deref()) {
+    let initial = match connect(&binary, &home, organizer_workspace.as_deref(), plugin_source.as_deref()) {
         Ok(initial) => initial,
         Err(error) => {
             eprintln!("connect host: {error}");
@@ -1029,6 +1075,7 @@ fn main() -> ExitCode {
         version,
         mut host,
         organizer,
+        installed_plugin,
     } = initial;
     let initial_modules = state.plugins.modules.len();
     let initial_browser_enabled = state
@@ -1048,16 +1095,16 @@ fn main() -> ExitCode {
     let app = app.init(move || state);
     if self_test {
         let ready_handle = handle.clone();
-        let resources: Arc<Mutex<Option<(deepzora_host_client::HelloResult, String, NativeHost, Option<String>, Option<Value>)>>> =
-            Arc::new(Mutex::new(Some((hello, version, host, snapshot_out.clone(), organizer))));
+        let resources: Arc<Mutex<Option<(deepzora_host_client::HelloResult, String, NativeHost, Option<String>, Option<Value>, Value)>>> =
+            Arc::new(Mutex::new(Some((hello, version, host, snapshot_out.clone(), organizer, installed_plugin))));
         let app = app.on_ready(move |_| {
             let taken = resources.lock().ok().and_then(|mut slot| slot.take());
-            let Some((hello, version, host, snapshot_path, organizer)) = taken else {
+            let Some((hello, version, host, snapshot_path, organizer, installed_plugin)) = taken else {
                 return;
             };
             let handle = ready_handle.clone();
             thread::spawn(move || {
-                let outcome = self_test_summary(&hello, &version, initial_modules, initial_browser_enabled, &handle, host, snapshot_path.as_deref(), organizer);
+                let outcome = self_test_summary(&hello, &version, initial_modules, initial_browser_enabled, &handle, host, snapshot_path.as_deref(), organizer, installed_plugin);
                 let summary = match outcome {
                     Ok(summary) => summary,
                     Err(error) => json!({"ok": false, "error": error}),

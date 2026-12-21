@@ -88,6 +88,30 @@ def write_module_fixture(home: Path) -> None:
     )
 
 
+def write_plugin_fixture(root: Path) -> Path:
+    plugin = root / "live-plugin"
+    (plugin / "skills" / "demo").mkdir(parents=True, exist_ok=True)
+    (plugin / "deepzora-plugin.json").write_text(
+        json.dumps(
+            {
+                "apiVersion": "deepzora.com/plugin/v2",
+                "name": "wp11-live-plugin",
+                "version": "0.1.0",
+                "description": "WP-11 native window live plugin fixture",
+                "contributes": {"skills": ["skills"]},
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (plugin / "skills" / "demo" / "SKILL.md").write_text(
+        "---\nname: wp11-live\ndescription: WP-11 native window plugin skill\n---\nUse the live plugin fixture.\n",
+        encoding="utf-8",
+    )
+    return plugin
+
+
 def main() -> int:
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     protocol, digest = contract_facts()
@@ -129,6 +153,7 @@ def main() -> int:
         for directory in (home, tmp_path / "state", tmp_path / "cache", tmp_path / "user", tmp_path / "xdg-config", tmp_path / "xdg-cache"):
             directory.mkdir(parents=True, exist_ok=True)
         write_module_fixture(home)
+        plugin_source = write_plugin_fixture(tmp_path)
         env = {key: value for key, value in os.environ.items() if not key.startswith("DEEPZORA_")}
         env.update(
             {
@@ -145,7 +170,7 @@ def main() -> int:
         if snapshot_path.exists():
             snapshot_path.unlink()
         proc = subprocess.run(
-            [str(example), str(host_bin), str(home), "--self-test", "--snapshot-out", str(snapshot_path)],
+            [str(example), str(host_bin), str(home), "--self-test", "--snapshot-out", str(snapshot_path), "--plugin-source", str(plugin_source)],
             cwd=REPO, env=env, text=True, capture_output=True, timeout=90,
         )
         (EVIDENCE / "rust-example-stdout.txt").write_text(proc.stdout, encoding="utf-8")
@@ -226,6 +251,44 @@ def main() -> int:
             and any(isinstance(call, dict) and call.get("method") == "host/dialog.message" for call in reverse)
             and summary.get("confirmAction") is False,
             {"reverseCalls": reverse, "confirmAction": summary.get("confirmAction")},
+        )
+        installed_record = {}
+        state_path = home / "plugin-packages.json"
+        if state_path.exists():
+            try:
+                state = json.loads(state_path.read_text(encoding="utf-8"))
+                installed_record = next(
+                    (item for item in state.get("plugins") or [] if item.get("name") == "wp11-live-plugin"),
+                    {},
+                )
+            except Exception:
+                installed_record = {}
+        installed_root = home / "plugins" / "wp11-live-plugin"
+        record(
+            "native-window-plugin-installed-via-host",
+            summary.get("installedPlugin", {}).get("planId") not in (None, "")
+            and isinstance(summary.get("installedPlugin", {}).get("plugins"), list)
+            and any(
+                isinstance(item, dict) and item.get("name") == "wp11-live-plugin"
+                for item in summary.get("installedPlugin", {}).get("plugins", [])
+            )
+            and installed_record.get("version") == "0.1.0"
+            and installed_record.get("enabled") is True
+            and installed_record.get("authorizedTier") == "basic"
+            and (installed_root / "deepzora-plugin.json").is_file()
+            and (installed_root / "skills" / "demo" / "SKILL.md").is_file(),
+            {
+                "installedPlugin": summary.get("installedPlugin"),
+                "record": installed_record,
+                "installedRoot": str(installed_root),
+            },
+        )
+        plugin_html = snapshot_path.read_text(encoding="utf-8") if snapshot_path.exists() else ""
+        record(
+            "native-window-plugin-snapshot-rendered",
+            summary.get("containsPlugin") is True
+            and "wp11-live-plugin v0.1.0 · enabled · skills 1" in plugin_html,
+            {"containsPlugin": summary.get("containsPlugin"), "htmlBytes": len(plugin_html)},
         )
         (EVIDENCE / "result.json").write_text(
             json.dumps(
