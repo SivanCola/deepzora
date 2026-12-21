@@ -103,8 +103,23 @@
 - 验证：`verify-wp11-workbench-window.py` 通过（窗口自测 8/8 并含新增反向调用检查）；`cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --workspace --offline` 全部通过（含 workbench-ui 11 项）。
 - 限定：主机桌面被 `loginwindow` 锁屏覆盖，窗口 show/hide/maximise、原生文件对话框、原生消息框与托盘图标等真实平台效果仍无法在解锁桌面点击观察（`--self-test` 对 `host/dialog.message` 使用非交互默认应答以免模态阻塞）；外部链接打开未在测试中执行以免拉起浏览器；DevTools 原生实现仍待。
 
+## 原生 stdio 桥接与真实 Rune 桌面应用（2026-12-21）
+
+- `web_bridge` 帧状态机跨平台复用：wasm 端的 JS WebSocket 命令层在原生端由 `desktop-rust/workbench-ui/src/native_bridge.rs` 同名 `js_*` 函数替换，将 `WebClient`/共享 UI 生成的同一命令信封经 `deepzora_host_client::native::NativeHost` 的 `desktop/invoke` 发往真实 Go `--host-rpc` 子进程；回复、`desktop/event` 与合成 ready 帧（protocol 11 / digest `sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82`）回灌 `web_bridge::handle_frame`，复用全部既有解析与状态投影。`NativeHost` 新增 `wait_rpc`/`call_desktop_rpc` 保留结构化 JSON-RPC 错误码/消息/data。
+- 共享 UI `lib.rs` 中所有原本只在 wasm 可用的真实动作解除平台限制：会话/草稿/审批/Ask/MCP 交互、卡片/面板扩展动作、差异/终端/设置/插件/MCP/更新器/通知/托盘切换等，在 `ServiceConnection::Local` 下保持既有本地演示测试语义，在已接线服务下全部经原生桥接调用真实宿主；`web_bridge` 在 `ListSessions` 返回空工作区时仍请求 `GetRuntimeStateSnapshot`，原生 worker 在新的 home 上先以 `EnsureBlankSurface(scope, workspace)` 建立真实空白会话/运行时目标。
+- 新增真实 Rune 桌面应用 `desktop-rust/app`（二进制 `deepzora-native`）：`on_ready` 启动真实 Go 宿主、安装 `native_shell::host_calls` 平台分发器（窗口显示/隐藏/最小化/最大化/还原/居中/位置/标题、屏幕枚举、外链协议白名单、原生文件/目录/保存/消息对话框、托盘创建/销毁/菜单、应用退出/重启），经 `install_native_host` 接入共享桥接，退出后完成 `desktop/shutdown` 并等待宿主退出。原生通知通过 `rune-notify` 注册与 `set_notification_hook` 把真实扩展通知推送到系统通知（未打包 .app 时 macOS 可能跳过投递）。
+- 原生窗口 `workbench_window <host> <home>` 的非自测模式改为真实交互事件循环：打开窗口后连接 Go 宿主并安装原生桥接，由共享 UI 动作驱动宿主；`--self-test` 仍保留首帧静态快照、插件安装与 organizer 场景。
+- 新增 `workbench_bridge`、`workbench_bridge_turn`、`workbench_platform` 示例与 `scripts/verify-wp11-native-bridge.py`（**43/43** 断言，证据 `evidence/native-bridge/`）：
+  - surfaces：真实宿主握手、空工作区自动会话、插件页加载 2 插件/5 模块、`SetPluginEnabled("browser", false)`、两步 `RemovePlugin("browser")`、`plugin-packages.json` 移除与 `plugin-center.lock.json` `removed:["official/browser"]`、`Settings` 读取模型/审批/主题/模型候选并 `SetDesktopAppearance` 写回 `auto`、`TerminalWorkspaceForTab`、真实创建 zsh 终端执行 `echo BRIDGE_TERMINAL` 刷新输出并关闭、`WorkspaceChanges` 空工作区、`CheckUpdate("stable")`→`up-to-date`、输入框无障碍 `SetValue` + 发送 `SubmitToTabWithID` 产生真实失败回合与扩展通知、`host/window.show|unminimise` 反向调用、桥接计数 0 错误、`desktop/shutdown` completed、宿主退出 0 且无 ERROR/panic。
+  - turn：本地 SSE mock provider 两轮 `write_file` 审批；UI 点击 allow once/deny 经 `ResolvePromptForTab` 回写，真实文件 `summary.md` 字节精确生成、`denied.md` 不存在，事件投影出 completed/blocked 工具卡片与两次 `WP11_TURN_DONE`，4 次模型请求，桥接 0 错误，干净退出。
+  - native-smoke：`deepzora-native --smoke` 打开真实 Rune 窗口，经真实 Go 宿主加载 `Connected · Deepzora dev`、`Workspace · Global · 1 session(s)`、真实 activeTabId，5 次桥接请求/19 事件、0 错误，`host/window.show/unminimise` 全部 ok。
+  - platform：真实窗口探针 `workbench_platform` 验证 2 块真实显示器、窗口最大化/还原状态、`hide`/`show` 可见性变化、`setTitle/center/setPosition`、真实托盘 `tray.ensure` 两次 `ready:true` 与 `tray.destroy`、非法外链（`file:`/`javascript:`）`-32602` 拒绝与未知方法 `-32601`。
+- 2026-12-21 回归：`cargo test --workspace --offline` 全部通过（host-client 13+4、contract 3、probe 12、workbench-state 2+5、workbench-ui 29）；现有 WP-11 脚本 `live-host-rpc` 12/12、`workbench-native` 5/5、`workbench-host` 27/27、`workbench-live` 14/14、`workbench-turn` 24/24、`workbench-window` 11/11、`verify-wp10-rust-organizer-window.py` 13/13 重跑通过；共享 WASM 重建并刷新 WP-14/15 证据（见 WP-14/15 README）。
+- **限定**：主机桌面仍被 loginwindow 锁屏，真实 OS 指针/键盘/拖拽/输入法/读屏与真实模态文件/消息对话框点击、托盘菜单点击、系统通知点击未在解锁桌面实测；这些仍保持“未验证”。
+
 ## 未完成（WP-11 验收前必须补齐）
 
-- Rust host-client 已对真实 Go `--host-rpc` 进程完成 hello 契约握手、`desktop/invoke Version`、真实回合输入与审批回写、`agent:event` 状态投影与 `desktop/shutdown`（`live_host`/`workbench_host`/`workbench_turn` 示例），并新增原生窗口自测（`workbench_window`）验证真实窗口打开、真实 host 状态注入、后台 `AppHandle::update` 与快照；尚未把全部交互路径接入真实 Rune 窗口的实时输入/渲染事件循环与平台 `host/*` 反向请求副作用，也未实现内嵌浏览器与桌面模块安装动作。
-- 模块安装能力协商、真实 OS 输入法、长表格复制、VoiceOver/NVDA 等平台交互仍依赖 WP-02 的进一步验证；滚动与 3×32 历史窗口契约已由 `deepzora-workbench-state` 测试覆盖。
-- 尚未替换 Electron 或完成三平台构建/发布验收。
+- **内嵌浏览器尚未实现**：Electron 的 `desktop/electron/src/main/browser/browserRuntime.native` 及 `host/browser.*` 反向接口（tabs.open/navigate/close、capabilities、snapshot/act/screenshot/downloads、grant/revoke/cancel、exportDiagnostics、evidence 录制等）没有 Rust 原生等价实现；Rune `NativeView` 内嵌 Web 引擎（macOS WKWebView / Windows WebView2 / Linux）未接入，共享 UI 也没有浏览器页签/面板；browser 模块在原生壳中会按宿主能力缺失降级。
+- **完整使用路径仍有缺口**：内置浏览器、devtools.toggle、`host/team.key` 凭据保护、原生应用菜单/全局快捷键/协议深链/文件关联/单实例转发/Dock 徽标等 Electron 能力尚未在 Rust 壳全部接入；插件“官方安装/更新/诊断/自定义页面”等原生窗口交互只覆盖了模块启停/卸载与本地资源型安装，官方仓库安装流程与 WP-10 面板拖拽仍只在 Web/无头 Rune 验证。
+- **真实 OS 交互未验证**：主机桌面被 loginwindow 锁屏（`CGSSessionScreenIsLocked=true`），真实 OS 指针/键盘/拖拽/输入法/读屏、真实模态文件/消息对话框点击、托盘菜单点击、系统通知点击与解锁后的持续重绘未实测；仅 headless Rune Runtime 指针/无障碍动作与原生窗口首帧/平台探针已验证。
+- **Rust 原生桌面替换 Electron 的切换与验收未完成**：`scripts/desktop-build.sh` 与打包流程仍构建 Electron 壳；没有签名/公证/装订的 Rust 原生 `.app`/安装器/更新器，三平台安装升级、WP-12 迁移/更新器接线与 WP-13 性能基线和切换门槛未执行；Windows/Linux 原生运行未验证（仅 Rust 交叉编译/编译检查）。默认 Web UI 仍为 React，共享 WASM 通过显式开关选择。

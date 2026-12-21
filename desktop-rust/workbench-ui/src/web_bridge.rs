@@ -15,14 +15,19 @@ use deepzora_host_contract::EventwireEvent;
 use deepzora_workbench_state::{Message, MessageRole};
 use rune::AppHandle;
 use serde_json::{Value, json};
+#[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::native_bridge::js::*;
 
 use crate::{
     DiffFile, DiffKind, DiffLine, ExtensionActionItem, McpServerItem, ModuleItem,
     OfficialPluginItem, PluginItem, ServiceConnection, TerminalTab, UiState,
 };
 
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen(inline_js = r#"
 const keyName = "deepzora-web-socket-key";
 let socket = null;
@@ -897,6 +902,8 @@ fn push_notification(state: &mut UiState, id: String, title: &str, body: String)
     if state.notifications.items.iter().any(|item| item.id == id) {
         return;
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::native_bridge::notify(&id, title, &body);
     state.notifications.items.push(crate::NotificationItem {
         id,
         title: title.to_string(),
@@ -908,6 +915,10 @@ fn push_notification(state: &mut UiState, id: String, title: &str, body: String)
 fn fail(state: &mut UiState, message: String) {
     state.status = "Web connection error".to_string();
     state.service = ServiceConnection::Failed(message);
+}
+
+pub(crate) fn apply_native_error(state: &mut UiState, message: String) {
+    fail(state, message);
 }
 
 fn sanitize_terminal_output(raw: &str) -> String {
@@ -1177,7 +1188,7 @@ fn apply_agent_event(state: &mut UiState, payload: &Value) {
     }
 }
 
-fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) {
+pub(crate) fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) {
     let frame = match parse_frame(raw) {
         Ok(frame) => frame,
         Err(_) => {
@@ -1312,6 +1323,16 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
                 } else {
                     state.workspace_summary =
                         "History unavailable: command encoding failed".to_string();
+                }
+            } else {
+                // An empty workspace still has a runtime target (for example a
+                // newly ensured blank surface); resolve it before user input.
+                let next = client
+                    .lock()
+                    .ok()
+                    .and_then(|mut client| client.command_text("GetRuntimeStateSnapshot", &[]).ok());
+                if let Some(payload) = next {
+                    let _ = js_send(&payload);
                 }
             }
         }
@@ -2877,6 +2898,7 @@ fn handle_frame(state: &mut UiState, raw: &str, client: &Arc<Mutex<WebClient>>) 
     }
 }
 
+#[cfg(target_arch = "wasm32")]
 pub fn start(handle: AppHandle<UiState>) {
     handle.update(|state, _tx| {
         state.service = ServiceConnection::Connecting;
@@ -3030,6 +3052,11 @@ pub fn start(handle: AppHandle<UiState>) {
     on_frame.forget();
     on_close.forget();
     on_error.forget();
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn start(handle: AppHandle<UiState>) {
+    crate::native_bridge::start_from_env(handle);
 }
 
 pub fn submit_message(input: &str) -> bool {

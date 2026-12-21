@@ -1,36 +1,218 @@
-WP-11 Rust workspace test run
-commit: 890fbad3e (includes probe tests ac6534900)
-date: 2026-12-21
-command: cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --workspace --offline
-exit_code: 0
+warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
+     |
+3676 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3058:8
+     |
+3058 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:273:8
+    |
+273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:5837:13
+     |
+5837 |         let mut rt = runtime(state);
+     |             ----^^
+     |             |
+     |             help: remove this `mut`
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+warning: `deepzora-workbench-ui` (lib test) generated 5 warnings (4 duplicates) (run `cargo fix --lib -p deepzora-workbench-ui --tests` to apply 1 suggestion)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-workbench-ui` (example "workbench_host") generated 1 warning
+warning: `deepzora-workbench-ui` (example "workbench_bridge_turn") generated 1 warning (1 duplicate)
+warning: `deepzora-workbench-ui` (example "workbench_bridge") generated 1 warning (1 duplicate)
+warning: `deepzora-workbench-ui` (example "workbench_window") generated 1 warning (1 duplicate)
+warning: `deepzora-workbench-ui` (example "workbench_turn") generated 1 warning (1 duplicate)
+warning: `deepzora-workbench-ui` (example "workbench_platform") generated 1 warning (1 duplicate)
+warning: `deepzora-workbench-ui` (example "workbench_organizer") generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.57s
+     Running unittests src/main.rs (target/debug/deps/deepzora_native-84ead0eb8c632d75)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running unittests src/lib.rs (target/debug/deps/deepzora_host_client-7e1e755ad70b3e75)
+
+running 13 tests
+test web::tests::parses_session_history_entries ... ok
+test web::tests::parses_history_page_turn_window ... ok
+test web::tests::parses_update_check_response ... ok
+test web::tests::parses_open_runtime_target_by_preferred_session_or_fallback ... ok
+test web::tests::parses_plugin_list_and_error_placeholder ... ok
+test web::tests::parses_terminal_workspace_shape ... ok
+test web::tests::parses_real_workspace_and_session_shapes ... ok
+test web::tests::commands_use_positive_ids_and_keep_argument_shapes ... ok
+test web::tests::parses_ready_event_and_reply_frames ... ok
+test web::tests::parses_workspace_changes_detail_and_settings ... ok
+test web::tests::ready_matches_generated_contract ... ok
+test web::tests::ready_rejects_protocol_and_digest_mismatch ... ok
+test web::tests::parses_modules_shape ... ok
+
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
      Running tests/host_calls.rs (target/debug/deps/host_calls-07ec2d8c443276a2)
+
+running 4 tests
+test malformed_params_and_unknown_methods_are_rejected ... ok
+test external_urls_are_restricted_to_safe_protocols ... ok
+test window_and_lifecycle_calls_match_electron_response_shapes ... ok
+test headless_tray_and_dialogs_degrade_to_cancelled_or_unavailable ... ok
+
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
      Running tests/replay.rs (target/debug/deps/replay-22332bd2647a7910)
+
+running 2 tests
+test hello_request_uses_generated_contract_and_validates_result ... ok
+test recorded_host_frames_replay_events_and_reverse_requests ... ok
+
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
      Running unittests src/lib.rs (target/debug/deps/deepzora_host_contract-234aaf41b56c92fb)
+
+running 3 tests
+test tests::contract_metadata_is_exposed ... ok
+test tests::billing_valuation_round_trips_json ... ok
+test tests::recorded_panel_event_replays_into_rust_types ... ok
+
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
      Running unittests src/lib.rs (target/debug/deps/deepzora_ui_probe-b855ddbc2c3a39bf)
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.88s
+
+running 12 tests
+test tests::accessibility_tree_exposes_chinese_labels_and_table_text ... ok
+test tests::copy_button_writes_last_message_to_clipboard ... ok
+test tests::cross_block_drag_selection_copies_markdown_blocks ... ok
+test tests::long_conversation_wheel_scroll_moves_messages ... ok
+test tests::chinese_ime_composition_commits_into_composer ... ok
+test tests::send_button_appends_draft_and_clears_composer ... ok
+test tests::focused_stream_button_activates_from_keyboard ... ok
+test tests::many_stream_chunks_keep_appending_to_last_message ... ok
+test tests::long_conversation_stream_append_follows_bottom ... ok
+test tests::stream_button_appends_markdown_chunk_and_keeps_table ... ok
+test tests::tab_focus_order_reaches_copy_stream_and_composer ... ok
+test tests::long_conversation_input_and_scroll_replay_p95 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.16s
+
      Running unittests src/main.rs (target/debug/deps/deepzora_ui_probe-503e22b57e072a52)
+
+running 0 tests
+
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
      Running unittests src/lib.rs (target/debug/deps/deepzora_workbench_state-e57b9e1e86bab070)
+
+running 0 tests
+
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
      Running tests/history.rs (target/debug/deps/history-d470a62922634f1c)
+
+running 2 tests
+test bidirectional_paging_loads_newer_page_and_recycles_older_pages ... ok
+test baseline_window_keeps_three_pages_of_32_and_stops_following_on_small_scroll ... ok
+
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
      Running tests/replay.rs (target/debug/deps/replay-1576c51b168a14e0)
+
+running 5 tests
+test prepend_messages_adds_older_page_without_duplicating_ids ... ok
+test reset_session_clears_state_for_fresh_tab_session ... ok
+test replace_sessions_preserves_matching_state_and_removes_stale_sessions ... ok
+test extension_surface_uses_extension_session_id_when_event_session_is_absent ... ok
+test event_replay_keeps_sessions_drafts_approvals_and_panels_isolated ... ok
+
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
      Running unittests src/lib.rs (target/debug/deps/deepzora_workbench_ui-7c1e522b21c0ffce)
-test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+running 29 tests
+test native_bridge::tests::parse_string_map_matches_js_behavior ... ok
+test tests::extension_card_renders_and_invokes_declared_action ... ok
+test tests::extension_actions_render_and_invoke_locally ... ok
+test tests::ask_prompt_options_select_and_submit ... ok
+test tests::mcp_authentication_actions_update_locally ... ok
+test tests::mcp_interaction_form_options_validate_and_submit ... ok
+test tests::mcp_env_headers_json_validation_and_keys_locally ... ok
+test tests::mcp_edit_form_prefills_and_updates_locally ... ok
+test tests::diff_terminal_and_settings_paths_are_interactive ... ok
+test tests::approval_buttons_record_host_intent_and_clear_prompt ... ok
+test tests::mcp_server_tools_details_toggle_locally ... ok
+test tests::mcp_marketplace_renders_and_installs_locally ... ok
+test tests::mcp_servers_render_and_toggle_through_plugins_page ... ok
+test tests::new_session_button_requires_connected_service_locally ... ok
+test tests::mcp_add_form_validates_and_creates_server_locally ... ok
+test tests::mcp_servers_reconnect_and_confirm_remove ... ok
+test tests::plugin_remove_requires_confirmation_and_updates_locally ... ok
+test tests::official_module_actions_toggle_and_confirm_uninstall ... ok
+test tests::send_clears_composer_and_queues_draft ... ok
+test tests::turn_done_surfaces_failure_and_cancellation_notices ... ok
+test tests::mcp_interaction_url_and_unsupported_schema_paths_fail_closed ... ok
+test tests::official_plugin_center_plans_and_installs_locally ... ok
+test tests::panel_apply_button_uses_declared_action ... ok
+test tests::panel_items_cycle_buckets_and_action_args_carry_assignments ... ok
+test tests::plugin_install_preview_and_apply_update_locally ... ok
+test tests::session_switch_preserves_per_session_drafts ... ok
+test tests::tool_cards_render_arguments_output_and_blocked_state ... ok
+test tests::stop_button_appears_while_running_and_stops_local_turn ... ok
+test tests::plugin_updater_notifications_tray_and_crash_recovery_are_interactive ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
    Doc-tests deepzora_host_client
+
+running 0 tests
+
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
    Doc-tests deepzora_host_contract
+
+running 0 tests
+
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
    Doc-tests deepzora_ui_probe
+
+running 0 tests
+
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
    Doc-tests deepzora_workbench_state
+
+running 0 tests
+
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
    Doc-tests deepzora_workbench_ui
+
+running 0 tests
+
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

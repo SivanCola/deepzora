@@ -1,0 +1,163 @@
+{
+  "afterDisable": {
+    "browser": {
+      "enabled": false,
+      "id": "browser",
+      "installed": true,
+      "source": "plugincenter:official/browser"
+    },
+    "pendingAction": null,
+    "status": "Plugins loaded: 2 plugin(s)"
+  },
+  "afterRemove": {
+    "browser": {
+      "enabled": false,
+      "id": "browser",
+      "installed": false,
+      "source": "missing"
+    },
+    "renderedModules": true,
+    "status": "Plugins loaded: 1 plugin(s)"
+  },
+  "diff": {
+    "files": 0,
+    "ok": true,
+    "status": "No workspace changes"
+  },
+  "hello": {
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "protocolVersion": 11,
+    "runtimeGeneration": "g-a45496eed4cf346a"
+  },
+  "hostExitCode": 0,
+  "initial": {
+    "activeTabId": "tab_563379a518e84383fbd45117c00316b0",
+    "service": "ready",
+    "status": "Connected · Deepzora dev",
+    "workspaceSummary": "Workspace · Global · 1 session(s)"
+  },
+  "input": {
+    "accepted": true,
+    "composerAfterSend": "",
+    "ok": true,
+    "status": "Queued for desktop-7e6885c910f08c8f281802a63d15c02b",
+    "submitted": [
+      "bridge-native"
+    ],
+    "typed": "bridge-native"
+  },
+  "ok": true,
+  "pluginsInitial": {
+    "browser": {
+      "enabled": true,
+      "id": "browser",
+      "installed": true,
+      "source": "plugincenter:official/browser"
+    },
+    "modules": 5,
+    "pluginNames": [
+      "browser",
+      "wp11-native-plugin"
+    ],
+    "plugins": 2,
+    "status": "Plugins loaded: 2 plugin(s)"
+  },
+  "postTurn": {
+    "messages": 2,
+    "notifications": 1,
+    "status": "Turn failed"
+  },
+  "reverseCalls": [
+    {
+      "method": "host/window.show",
+      "ok": true
+    },
+    {
+      "method": "host/window.show",
+      "ok": true
+    },
+    {
+      "method": "host/window.unminimise",
+      "ok": true
+    }
+  ],
+  "settingsAfter": {
+    "ok": true,
+    "status": "Theme setting saved",
+    "surface": true,
+    "theme": "auto"
+  },
+  "settingsInitial": {
+    "approvalMode": "workspace-write",
+    "model": "wp11/model",
+    "models": [
+      "wp11/model",
+      "wp11/model2"
+    ],
+    "source": true,
+    "theme": "dark"
+  },
+  "shutdown": {
+    "completed": true,
+    "outcome": "success",
+    "phase": "completed",
+    "reason": "user_quit",
+    "requestId": "native-host-shutdown",
+    "retryable": false,
+    "updatedAt": "2026-12-21T08:45:33.385724Z"
+  },
+  "stats": {
+    "connected": true,
+    "errors": 0,
+    "events": 70,
+    "requests": 26
+  },
+  "stderr": "2026/12/21 16:45:33 INFO desktop: shutdown step step=creation-admission outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=creation-admission outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=cancel-session-navigation outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=cancel-session-navigation outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=cancel-tab-builds outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=cancel-tab-builds outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=manual-session-creation outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=manual-session-creation outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=cancel-session-exports outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=cancel-session-exports outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=runtime-projections outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=runtime-projections outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=tab-layout outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=tab-layout outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=session-catalog outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=session-catalog outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=bot-channels outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=bot-channels outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=team-host outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=team-host outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=session-ui outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=session-ui outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=workspace-preview outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=workspace-preview outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=shell-coordinator outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=shell-coordinator outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=workspace-hub outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=workspace-hub outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=deferred-rebuild outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=deferred-rebuild outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=heartbeat outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=heartbeat outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=tray outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=tray outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=terminals outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=terminals outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=window-state outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=window-state outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=autosave:tab_563379a518e84383fbd45117c00316b0 outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=autosave:tab_563379a518e84383fbd45117c00316b0 outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=controller-finalization outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=controller-finalization outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=update-health outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=shared-hosts outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=derived-state outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=2\n2026/12/21 16:45:33 INFO desktop: shutdown step step=session-services outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/21 16:45:33 INFO desktop: shutdown step step=skill-watch-service outcome=started\n2026/12/21 16:45:33 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\n",
+  "terminal": {
+    "closeClicked": true,
+    "closed": true,
+    "commandDone": true,
+    "created": true,
+    "createdTab": {
+      "id": "term-8a7794c882c4d17f",
+      "running": true,
+      "title": "zsh"
+    },
+    "initial": {
+      "loaded": true,
+      "shellIds": [
+        "default",
+        "zsh",
+        "bash",
+        "sh"
+      ],
+      "status": "Terminal workspace loaded",
+      "tabs": 1
+    },
+    "lines": [
+      "%                                                                                work@workdeMacBook-Pro global-workspace % echo BRIDGE_TERMINAL",
+      "BRIDGE_TERMINAL",
+      "%                                                                                work@workdeMacBook-Pro global-workspace % "
+    ],
+    "runClicked": true,
+    "status": "Terminal session closed",
+    "tabsAfterClose": 1,
+    "typed": true
+  },
+  "updater": {
+    "afterClick": {
+      "checkButton": true,
+      "clicked": true,
+      "pendingAction": "check",
+      "requestId": 1019,
+      "status": "checking",
+      "surface": "Updater"
+    },
+    "available": false,
+    "channel": "stable",
+    "latest": "",
+    "ok": true,
+    "status": "up-to-date",
+    "version": "dev"
+  }
+}

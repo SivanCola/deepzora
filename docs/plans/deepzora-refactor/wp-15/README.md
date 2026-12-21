@@ -39,3 +39,4 @@
 - 真实 OS 输入法、读屏（VoiceOver/NVDA）、焦点顺序、系统剪贴板跨块复制、无硬件加速与错版握手浏览器实测（大文件 WASM 的 HTTP 传输与浏览器解码已由静态 smoke 14 项及四引擎真实服务运行覆盖）。
 - 正式签名 CLI 发布包（无 Node/Electron）的启动与页面可用仍待验收；GoReleaser/npm/候选构建/CI 与共享 WASM 产物统一尚未完成（本地构建 CLI 已通过空 PATH 验证）。
 - 通过验收后停止发布旧 React 工作台，更新官网、双语文档、SDK 示例、插件迁移指南与发布说明，并保留回退方案。
+- 2026-12-21 原生 stdio 桥接共享 WASM 重建后，用当前 CLI（SHA-256 `e26797b476c7c2f3608d42879f56db9becf6061e0a6e79c1d9126efddde2f961`）与 WASM `3678969d464534cc40690724a072129bd2d1556939f2c388a554f55b543e734a`（19,402,685 字节）重跑空 PATH 四引擎（Chromium、Chrome 159、Edge 159、WebKit 26.4）各 **5/5** 通过，`evidence/no-node-runtime*/result.json` 与 `service.log` 已刷新。

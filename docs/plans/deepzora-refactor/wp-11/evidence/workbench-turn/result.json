@@ -1,6 +1,6 @@
 {
   "scenario": "WP-11-workbench-native-real-turn-approval",
-  "commit": "cffe1e21a",
+  "commit": "3506bcd85",
   "checks": {
     "build-go-host": {
       "ok": true,
@@ -8,13 +8,13 @@
     },
     "build-rust-workbench-example": {
       "ok": true,
-      "detail": "warning: unused variable: `version`\n    --> workbench-ui/src/lib.rs:1364:9\n     |\n1364 |     let version = state.plugins.official_selected_version.trim().to_string();\n     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_version`\n     |\n     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3725:13\n     |\n3725 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `deepzora-workbench-ui` (lib) generated 2 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 2 suggestions)\n   Compiling deepzora-workbench-ui v0.0.0 (/Users/work/Desktop/deepzora/desktop-rust/workbench-ui)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_turn\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.28s"
+      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3058:8\n     |\n3058 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:273:8\n    |\n273 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_turn\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s"
     },
     "example-exit-zero": {
       "ok": true,
       "detail": {
         "returncode": 0,
-        "stderrTail": "rune: 1 frames at 60 fps, gpu init 169.4 ms, first frame 107.32 ms, frame cpu mean 107.317 ms p50 107.317 p95 107.317 max 107.317, 612 instances\nrune: frame cpu p99 107.317 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)\nrune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 66, glyphs 580"
+        "stderrTail": "rune: 1 frames at 60 fps, gpu init 157.2 ms, first frame 102.38 ms, frame cpu mean 102.378 ms p50 102.378 p95 102.378 max 102.378, 611 instances\nrune: frame cpu p99 102.378 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)\nrune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 66, glyphs 579"
       }
     },
     "hello-protocol-digest": {
@@ -25,13 +25,13 @@
         "hello": {
           "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
           "protocolVersion": 11,
-          "runtimeGeneration": "g-7fd236326e3d0d99"
+          "runtimeGeneration": "g-9558080fe28cfff1"
         }
       }
     },
     "hello-runtime-generation": {
       "ok": true,
-      "detail": "g-7fd236326e3d0d99"
+      "detail": "g-9558080fe28cfff1"
     },
     "module-capability-negotiation": {
       "ok": true,
@@ -72,7 +72,7 @@
       "ok": true,
       "detail": {
         "sessionId": "desktop-manual-759f99d2c0e11792d9389cc74ca961a7",
-        "tabId": "tab_846556cd9f0522694b0974e5834c7e59"
+        "tabId": "tab_3f7857ac82830dde7034cb171411496d"
       }
     },
     "model-requests-and-tools": {
@@ -175,9 +175,9 @@
           },
           "kind": "approval",
           "promptId": "1",
-          "runtimeEpoch": "988031fb5cbd68052e2f55c0eb1a5fc5",
+          "runtimeEpoch": "eddfa264da8624a922a77559feee003b",
           "turn": 1,
-          "turnId": "turn_115c23edd9af758a917016a42e15fa6f"
+          "turnId": "turn_bc33a980418e99a9806adb9405f0075b"
         },
         {
           "answer": {
@@ -187,9 +187,9 @@
           },
           "kind": "approval",
           "promptId": "2",
-          "runtimeEpoch": "988031fb5cbd68052e2f55c0eb1a5fc5",
+          "runtimeEpoch": "eddfa264da8624a922a77559feee003b",
           "turn": 2,
-          "turnId": "turn_30fb27c9338e91b26b56eaa60b19626e"
+          "turnId": "turn_40a34519c103b86f54b5278663c79e84"
         }
       ]
     },
@@ -254,15 +254,15 @@
         "messageCount": 8,
         "toolCards": [
           {
-            "args": "{\"path\": \"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-sn_oote6/workspace/summary.md\", \"content\": \"# WP-11 summary\\n\\nApproved write from the Rust workbench host turn.\\n\"}",
+            "args": "{\"path\": \"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-plq5w703/workspace/summary.md\", \"content\": \"# WP-11 summary\\n\\nApproved write from the Rust workbench host turn.\\n\"}",
             "error": "",
             "id": "wp11-turn-write-allow",
             "name": "write_file",
-            "output": "wrote 67 bytes to /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-sn_oote6/workspace/summary.md",
+            "output": "wrote 67 bytes to /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-plq5w703/workspace/summary.md",
             "status": "completed"
           },
           {
-            "args": "{\"path\": \"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-sn_oote6/workspace/denied.md\", \"content\": \"this denied write must never reach disk\\n\"}",
+            "args": "{\"path\": \"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-plq5w703/workspace/denied.md\", \"content\": \"this denied write must never reach disk\\n\"}",
             "error": "blocked by permission policy",
             "id": "wp11-turn-write-deny",
             "name": "write_file",
@@ -313,7 +313,7 @@
     "ui-uses-live-host-state": {
       "ok": true,
       "detail": {
-        "activeTabId": "tab_846556cd9f0522694b0974e5834c7e59",
+        "activeTabId": "tab_3f7857ac82830dde7034cb171411496d",
         "serviceStatus": "Connected · Deepzora dev",
         "surface": "Chat"
       }
@@ -327,7 +327,7 @@
         "reason": "user_quit",
         "requestId": "wb-turn-1",
         "retryable": false,
-        "updatedAt": "2026-12-21T02:56:33.811361Z"
+        "updatedAt": "2026-12-21T08:47:40.736341Z"
       }
     },
     "host-exit-zero": {
@@ -343,7 +343,7 @@
     },
     "snapshot-created": {
       "ok": true,
-      "detail": 152431
+      "detail": 152669
     },
     "png-2x-workbench-size": {
       "ok": true,
@@ -355,9 +355,9 @@
     "rune-logged-frame": {
       "ok": true,
       "detail": [
-        "rune: 1 frames at 60 fps, gpu init 169.4 ms, first frame 107.32 ms, frame cpu mean 107.317 ms p50 107.317 p95 107.317 max 107.317, 612 instances",
-        "rune: frame cpu p99 107.317 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)",
-        "rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 66, glyphs 580"
+        "rune: 1 frames at 60 fps, gpu init 157.2 ms, first frame 102.38 ms, frame cpu mean 102.378 ms p50 102.378 p95 102.378 max 102.378, 611 instances",
+        "rune: frame cpu p99 102.378 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)",
+        "rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 66, glyphs 579"
       ]
     },
     "environment-unchanged": {
@@ -368,8 +368,8 @@
   "passed": true,
   "snapshot": {
     "path": "docs/plans/deepzora-refactor/wp-11/evidence/workbench-turn/workbench-turn.png",
-    "bytes": 152431,
-    "sha256": "ba0ac7f788574960c404322b0ee8af3fa7e71e4119d476e2c60a6337235fbe94",
+    "bytes": 152669,
+    "sha256": "d83def4db69d373f571d773d3a96d8caf1a1938dec98d92ffff9dbf632467102",
     "width": 1920,
     "height": 1520
   },
@@ -394,768 +394,768 @@
     "hello": {
       "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
       "protocolVersion": 11,
-      "runtimeGeneration": "g-7fd236326e3d0d99"
+      "runtimeGeneration": "g-9558080fe28cfff1"
     },
     "hostEvents": [
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 1
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 2
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 3
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 4
       },
       {
         "args": 0,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:changed",
         "seq": 5
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:changed-v2",
         "seq": 6
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 7
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 8
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 9
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 10
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 11
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 12
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 13
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 14
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 15
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:ready",
         "seq": 16
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:changed-v2",
         "seq": 17
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 18
       },
       {
-        "args": 0,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:changed",
+        "args": 1,
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 19
       },
       {
-        "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:changed-v2",
+        "args": 0,
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:changed",
         "seq": 20
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 21
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 22
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 23
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 24
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 25
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 26
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 27
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 28
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 29
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 30
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 31
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 32
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 33
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 34
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 35
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 36
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 37
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 38
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 39
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 40
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 41
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 42
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 43
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 44
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 45
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 46
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 47
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 48
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 49
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 50
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 51
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 52
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 53
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 54
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 55
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 56
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 57
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 58
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 59
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 60
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 61
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 62
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 63
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 64
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 65
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 66
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 67
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 68
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 69
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 70
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 71
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 72
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 73
       },
       {
-        "args": 0,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:changed",
+        "args": 1,
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 74
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:changed-v2",
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 75
       },
       {
-        "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "history-index:changed-v1",
+        "args": 0,
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:changed",
         "seq": 76
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "history-index:changed-v1",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:changed-v2",
         "seq": 77
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 78
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "history-index:changed-v1",
         "seq": 79
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "history-index:changed-v1",
         "seq": 80
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 81
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 82
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 83
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 84
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 85
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 86
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 87
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 88
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 89
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 90
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 91
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 92
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 93
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 94
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 95
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 96
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 97
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 98
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 99
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 100
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 101
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 102
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 103
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 104
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 105
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 106
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 107
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 108
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 109
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "project-tree:runtime-changed",
         "seq": 110
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "agent:event",
+        "generation": "g-9558080fe28cfff1",
+        "name": "runtime-state:changed",
         "seq": 111
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "project-tree:runtime-changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 112
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
-        "name": "runtime-state:changed",
+        "generation": "g-9558080fe28cfff1",
+        "name": "agent:event",
         "seq": 113
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 114
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 115
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 116
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 117
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "agent:event",
         "seq": 118
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 119
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 120
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:runtime-changed",
         "seq": 121
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "runtime-state:changed",
         "seq": 122
       },
       {
         "args": 0,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:changed",
         "seq": 123
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "project-tree:changed-v2",
         "seq": 124
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 125
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 126
       },
       {
         "args": 1,
-        "generation": "g-7fd236326e3d0d99",
+        "generation": "g-9558080fe28cfff1",
         "name": "history-index:changed-v1",
         "seq": 127
       }
@@ -1195,8 +1195,8 @@
     ],
     "parseErrors": [],
     "paths": {
-      "denied": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-sn_oote6/workspace/denied.md",
-      "summary": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-sn_oote6/workspace/summary.md"
+      "denied": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-plq5w703/workspace/denied.md",
+      "summary": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-plq5w703/workspace/summary.md"
     },
     "promptRecords": [
       {
@@ -1207,9 +1207,9 @@
         },
         "kind": "approval",
         "promptId": "1",
-        "runtimeEpoch": "988031fb5cbd68052e2f55c0eb1a5fc5",
+        "runtimeEpoch": "eddfa264da8624a922a77559feee003b",
         "turn": 1,
-        "turnId": "turn_115c23edd9af758a917016a42e15fa6f"
+        "turnId": "turn_bc33a980418e99a9806adb9405f0075b"
       },
       {
         "answer": {
@@ -1219,9 +1219,9 @@
         },
         "kind": "approval",
         "promptId": "2",
-        "runtimeEpoch": "988031fb5cbd68052e2f55c0eb1a5fc5",
+        "runtimeEpoch": "eddfa264da8624a922a77559feee003b",
         "turn": 2,
-        "turnId": "turn_30fb27c9338e91b26b56eaa60b19626e"
+        "turnId": "turn_40a34519c103b86f54b5278663c79e84"
       }
     ],
     "reverseResponses": [
@@ -1249,10 +1249,10 @@
       "reason": "user_quit",
       "requestId": "wb-turn-1",
       "retryable": false,
-      "updatedAt": "2026-12-21T02:56:33.811361Z"
+      "updatedAt": "2026-12-21T08:47:40.736341Z"
     },
-    "stderr": "2026/12/21 10:56:30 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=16533 attempt=1 generation=0 revision=2 stage=waiting_runtime status=running elapsed_ms=0\n2026/12/21 10:56:30 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=16533 attempt=1 generation=0 revision=2 stage=preparing_storage status=running elapsed_ms=0\n2026/12/21 10:56:30 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=16533 attempt=1 generation=0 revision=2 stage=building_runtime status=running elapsed_ms=0\n2026/12/21 10:56:31 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=16533 attempt=1 generation=1 revision=2 stage=publishing_controller status=running elapsed_ms=0\n2026/12/21 10:56:31 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=16533 attempt=1 generation=1 revision=2 stage=persisting_result status=running elapsed_ms=0\n2026/12/21 10:56:31 INFO desktop: manual creation attempt finished operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=16533 attempt=1 generation=1 revision=3 stage=persisting_result status=completed elapsed_ms=1 error_code=\"\"\n2026/12/21 10:56:33 INFO desktop: shutdown step step=creation-admission outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=creation-admission outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=cancel-session-navigation outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=cancel-session-navigation outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=cancel-tab-builds outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=cancel-tab-builds outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=manual-session-creation outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=manual-session-creation outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=cancel-session-exports outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=cancel-session-exports outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=runtime-projections outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=runtime-projections outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=tab-layout outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=tab-layout outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=session-catalog outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=session-catalog outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=bot-channels outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=bot-channels outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=team-host outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=team-host outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=session-ui outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=session-ui outcome=completed duration_ms=2\n2026/12/21 10:56:33 INFO desktop: shutdown step step=workspace-preview outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=workspace-preview outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=shell-coordinator outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=shell-coordinator outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=workspace-hub outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=workspace-hub outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=deferred-rebuild outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=deferred-rebuild outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=heartbeat outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=heartbeat outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=tray outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=tray outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=terminals outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=terminals outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=window-state outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=window-state outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=autosave:tab_846556cd9f0522694b0974e5834c7e59 outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=autosave:tab_846556cd9f0522694b0974e5834c7e59 outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=controller-finalization outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=controller-finalization outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=update-health outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=shared-hosts outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=derived-state outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=1\n2026/12/21 10:56:33 INFO desktop: shutdown step step=session-services outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/21 10:56:33 INFO desktop: shutdown step step=skill-watch-service outcome=started\n2026/12/21 10:56:33 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\n",
-    "tabId": "tab_846556cd9f0522694b0974e5834c7e59",
+    "stderr": "2026/12/21 16:47:37 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=62393 attempt=1 generation=0 revision=2 stage=waiting_runtime status=running elapsed_ms=0\n2026/12/21 16:47:37 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=62393 attempt=1 generation=0 revision=2 stage=preparing_storage status=running elapsed_ms=0\n2026/12/21 16:47:37 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=62393 attempt=1 generation=0 revision=2 stage=building_runtime status=running elapsed_ms=0\n2026/12/21 16:47:38 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=62393 attempt=1 generation=1 revision=2 stage=publishing_controller status=running elapsed_ms=0\n2026/12/21 16:47:38 INFO desktop: manual creation stage operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=62393 attempt=1 generation=1 revision=2 stage=persisting_result status=running elapsed_ms=0\n2026/12/21 16:47:38 INFO desktop: manual creation attempt finished operation=wp11-workbench-turn session=desktop-manual-759f99d2c0e11792d9389cc74ca961a7 pid=62393 attempt=1 generation=1 revision=3 stage=persisting_result status=completed elapsed_ms=0 error_code=\"\"\n2026/12/21 16:47:40 INFO desktop: shutdown step step=creation-admission outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=creation-admission outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=cancel-session-navigation outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=cancel-session-navigation outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=cancel-tab-builds outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=cancel-tab-builds outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=manual-session-creation outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=manual-session-creation outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=cancel-session-exports outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=cancel-session-exports outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=runtime-projections outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=runtime-projections outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=tab-layout outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=tab-layout outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=session-catalog outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=session-catalog outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=bot-channels outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=bot-channels outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=team-host outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=team-host outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=session-ui outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=session-ui outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=workspace-preview outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=workspace-preview outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=shell-coordinator outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=shell-coordinator outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=workspace-hub outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=workspace-hub outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=deferred-rebuild outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=deferred-rebuild outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=heartbeat outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=heartbeat outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=tray outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=tray outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=terminals outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=terminals outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=window-state outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=window-state outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=autosave:tab_3f7857ac82830dde7034cb171411496d outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=autosave:tab_3f7857ac82830dde7034cb171411496d outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=controller-finalization outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=controller-finalization outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=update-health outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=shared-hosts outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=derived-state outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=2\n2026/12/21 16:47:40 INFO desktop: shutdown step step=session-services outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/21 16:47:40 INFO desktop: shutdown step step=skill-watch-service outcome=started\n2026/12/21 16:47:40 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\n",
+    "tabId": "tab_3f7857ac82830dde7034cb171411496d",
     "turnRecords": [
       {
         "allowed": true,
@@ -1274,7 +1274,7 @@
       }
     ],
     "ui": {
-      "activeTabId": "tab_846556cd9f0522694b0974e5834c7e59",
+      "activeTabId": "tab_3f7857ac82830dde7034cb171411496d",
       "serviceStatus": "Connected · Deepzora dev",
       "surface": "Chat"
     },
@@ -1284,7 +1284,7 @@
       "lastSequence": 43,
       "messages": [
         {
-          "id": "01MAB8EZ09D9XJDY49XPTAT7D3",
+          "id": "01MABWHWC4VXTD4J0ZPZ16M7NY",
           "role": "User",
           "text": "WP11_ALLOW_TURN: write the summary file through the approval prompt",
           "tool": null
@@ -1294,11 +1294,11 @@
           "role": "Notice",
           "text": "",
           "tool": {
-            "args": "{\"path\": \"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-sn_oote6/workspace/summary.md\", \"content\": \"# WP-11 summary\\n\\nApproved write from the Rust workbench host turn.\\n\"}",
+            "args": "{\"path\": \"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-plq5w703/workspace/summary.md\", \"content\": \"# WP-11 summary\\n\\nApproved write from the Rust workbench host turn.\\n\"}",
             "error": "",
             "id": "wp11-turn-write-allow",
             "name": "write_file",
-            "output": "wrote 67 bytes to /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-sn_oote6/workspace/summary.md",
+            "output": "wrote 67 bytes to /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-plq5w703/workspace/summary.md",
             "status": "completed"
           }
         },
@@ -1315,7 +1315,7 @@
           "tool": null
         },
         {
-          "id": "01MAB8EZP8T7SZF8QRB3D9T9HP",
+          "id": "01MABWHX34T36SE8GA5711Z09B",
           "role": "User",
           "text": "WP11_DENY_TURN: attempt a write that must be denied",
           "tool": null
@@ -1325,7 +1325,7 @@
           "role": "Notice",
           "text": "",
           "tool": {
-            "args": "{\"path\": \"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-sn_oote6/workspace/denied.md\", \"content\": \"this denied write must never reach disk\\n\"}",
+            "args": "{\"path\": \"/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-workbench-turn-plq5w703/workspace/denied.md\", \"content\": \"this denied write must never reach disk\\n\"}",
             "error": "blocked by permission policy",
             "id": "wp11-turn-write-deny",
             "name": "write_file",

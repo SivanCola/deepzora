@@ -73,6 +73,8 @@
 - 回归：原有 `verify-wp11-workbench-window.py` 在 organizer 模式未启用时仍 **9/9** 通过（Plugins 页模块快照路径未受影响），`evidence/workbench-window/` 已刷新。
 - **限定说明**：主机处于锁屏状态，仅验证真实原生窗口首帧渲染 organizer 面板；面板条目点击、Apply/Cancel 交互仍由 `workbench_organizer` 的无头 Rune Runtime 用例验证，真实窗口点击与人工拖拽未验证。
 
+- 2026-12-21 原生桥接改造后复跑 `verify-wp10-rust-organizer-window.py`：**13/13** 通过，`evidence/rust-organizer-window/` 已刷新（原生窗口静态快照仍含 organizer 面板与 host/dialog.message 反向调用）；共享 WASM 重建后四引擎 organizer Web 流程各 **16/16** 已刷新（见 WP-14 README）。
+
 ## 未完成 / 限制
 
 - 已在真实 Electron 窗口自动完成 GUI 安装、面板发布、拖拽与 Apply/Cancel 端到端（10 项断言，见上）；尚未进行人工鼠标拖拽，也未在 Rust 窗口验证。

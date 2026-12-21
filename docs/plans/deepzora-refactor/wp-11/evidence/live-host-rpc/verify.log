@@ -1,13 +1,12 @@
 [PASS] build-go-host: 
-[PASS] build-rust-live-example: Compiling deepzora-host-client v0.0.0 (/Users/work/Desktop/deepzora/desktop-rust/host-client)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+[PASS] build-rust-live-example: Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
 [PASS] example-exit-zero: {'returncode': 0, 'stderr': ''}
-[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'diagnosticsEnabled': False, 'protocolVersion': 11, 'runtimeGeneration': 'g-cbe4bf89ad178988'}}
-[PASS] hello-runtime-generation: g-cbe4bf89ad178988
-[PASS] service-build-and-pid: {'channel': 'stable', 'commit': 'cffe1e21a46a958e05a02891ddb8b75b8641c49c', 'pid': 16929, 'version': 'dev'}
-[PASS] resource-origin-token: {'origin': 'http://127.0.0.1:60641', 'token': '7533f86d2ea3cf2f5e6248254c4aaabecda7e0e3d4e1d9535c2ceb7a78b4c471'}
+[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'diagnosticsEnabled': False, 'protocolVersion': 11, 'runtimeGeneration': 'g-ae55c473956bee89'}}
+[PASS] hello-runtime-generation: g-ae55c473956bee89
+[PASS] service-build-and-pid: {'channel': 'stable', 'commit': '3506bcd85f751c90b877dcb52bb01051cd971961', 'pid': 61511, 'version': 'dev'}
+[PASS] resource-origin-token: {'origin': 'http://127.0.0.1:63846', 'token': 'b9e38e1de95f18d65f882ac4c619f344d5de02e31c949276ec106be05b101b5c'}
 [PASS] version-invoke: dev
-[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'live-host-1', 'retryable': False, 'updatedAt': '2026-12-21T02:56:41.50848Z'}
+[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'live-host-1', 'retryable': False, 'updatedAt': '2026-12-21T08:46:50.230694Z'}
 [PASS] host-exit-zero: {'hostExitCode': 0, 'exampleExit': 0}
 [PASS] host-no-error-or-panic: 48
 [PASS] environment-unchanged: True

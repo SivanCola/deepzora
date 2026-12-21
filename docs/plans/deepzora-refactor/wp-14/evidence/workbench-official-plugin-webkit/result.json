@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-shared-web-official-plugin",
-  "commit": "6450b9f0f",
+  "commit": "3506bcd85",
   "checks": {
     "signed-fixture-generated": {
       "ok": true,
@@ -10,7 +10,7 @@
     },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:64375/#token=<token>"
+      "detail": "http://127.0.0.1:51237/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
@@ -25,7 +25,7 @@
           "id": 1004,
           "method": "DiscoverOfficialPlugins",
           "args": [
-            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-7mzj6a7h/official-repo"
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-8tgpj8x7/official-repo"
           ]
         }
       ]
@@ -37,7 +37,7 @@
           "id": 1005,
           "method": "PlanOfficialPlugin",
           "args": [
-            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-7mzj6a7h/official-repo",
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-8tgpj8x7/official-repo",
             "official/demo",
             "",
             false,
@@ -54,9 +54,9 @@
             "id": 1006,
             "method": "InstallOfficialPlugin",
             "args": [
-              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-7mzj6a7h/official-repo",
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-8tgpj8x7/official-repo",
               "official/demo",
-              "a065cacfe16c94500795e8371ebba88c523dea7ab54846f38a784e4705244040",
+              "9d5e0b0219641376c0a4b64c814ac763e462e4362d30cb89dfd6460d25d02646",
               "",
               false,
               false
@@ -74,7 +74,7 @@
           "enabled": true,
           "authorizedTier": "basic"
         },
-        "installedRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-7mzj6a7h/home/plugins/official-demo"
+        "installedRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-8tgpj8x7/home/plugins/official-demo"
       }
     },
     "official_plugin_removed_via_ui": {
@@ -103,7 +103,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:64375/"
+        "url": "http://127.0.0.1:51237/"
       }
     },
     "service_exited": {

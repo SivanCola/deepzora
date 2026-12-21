@@ -1,9 +1,9 @@
 [PASS] signed-fixture-generated: {'stderr': ''}
-[PASS] service-started: http://127.0.0.1:64375/#token=<token>
+[PASS] service-started: http://127.0.0.1:51237/#token=<token>
 [PASS] authenticated_web_ui: {'status': 200}
-[PASS] official_plugins_discovered: [{'id': 1004, 'method': 'DiscoverOfficialPlugins', 'args': ['/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-7mzj6a7h/official-repo']}]
-[PASS] official_plan_previewed: [{'id': 1005, 'method': 'PlanOfficialPlugin', 'args': ['/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-7mzj6a7h/official-repo', 'official/demo', '', False, False]}]
-[PASS] official_plugin_installed: {'installFrames': [{'id': 1006, 'method': 'InstallOfficialPlugin', 'args': ['/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-7mzj6a7h/official-repo', 'official/demo', 'a065cacfe16c94500795e8371ebba88c523dea7ab54846f38a784e4705244040', '', False, False]}], 'recorded': {'channel': 'official', 'name': 'official-demo', 'source': 'plugincenter:official/demo', 'root': 'plugins/official-demo', 'version': '1.0.0', 'description': 'Electron official plugin center fixture', 'manifestKind': 'deepzora', 'enabled': True, 'authorizedTier': 'basic'}, 'installedRoot': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-7mzj6a7h/home/plugins/official-demo'}
+[PASS] official_plugins_discovered: [{'id': 1004, 'method': 'DiscoverOfficialPlugins', 'args': ['/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-8tgpj8x7/official-repo']}]
+[PASS] official_plan_previewed: [{'id': 1005, 'method': 'PlanOfficialPlugin', 'args': ['/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-8tgpj8x7/official-repo', 'official/demo', '', False, False]}]
+[PASS] official_plugin_installed: {'installFrames': [{'id': 1006, 'method': 'InstallOfficialPlugin', 'args': ['/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-8tgpj8x7/official-repo', 'official/demo', '9d5e0b0219641376c0a4b64c814ac763e462e4362d30cb89dfd6460d25d02646', '', False, False]}], 'recorded': {'channel': 'official', 'name': 'official-demo', 'source': 'plugincenter:official/demo', 'root': 'plugins/official-demo', 'version': '1.0.0', 'description': 'Electron official plugin center fixture', 'manifestKind': 'deepzora', 'enabled': True, 'authorizedTier': 'basic'}, 'installedRoot': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-8tgpj8x7/home/plugins/official-demo'}
 [PASS] official_plugin_removed_via_ui: {'removeFrames': [{'id': 1010, 'method': 'RemovePlugin', 'args': ['official-demo']}], 'stateAfterRemove': {'version': 1, 'plugins': []}, 'removed': ['official/demo'], 'installed': False}
-[PASS] no_page_errors: {'errors': [], 'url': 'http://127.0.0.1:64375/'}
+[PASS] no_page_errors: {'errors': [], 'url': 'http://127.0.0.1:51237/'}
 [PASS] service_exited: {'returncode': 0}

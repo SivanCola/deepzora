@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "6450b9f0f",
+  "commit": "3506bcd85",
   "checks": {
     "build-sidecar": {
       "ok": true,
@@ -8,7 +8,7 @@
     },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:64190/#token=<token>"
+      "detail": "http://127.0.0.1:51113/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
@@ -23,7 +23,7 @@
           "id": 1004,
           "method": "PlanPluginInstall",
           "args": [
-            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-pzfyd5_a/packages/docs-organizer",
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-mw7ra1sv/packages/docs-organizer",
             {
               "dryRun": true
             }
@@ -39,17 +39,17 @@
             "id": 1005,
             "method": "InstallPlugin",
             "args": [
-              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-pzfyd5_a/packages/docs-organizer",
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-mw7ra1sv/packages/docs-organizer",
               {
                 "dryRun": false,
-                "planId": "hmac-v1:ba2eee6676355cb33cce8c2bd9b8ea56f8bb93ca38ec6226f30e6773bdcfd969"
+                "planId": "hmac-v1:7ab4ac3a006f554aea3b1b150b64399ed54be08d31656e383ff0c1b92bc34e61"
               }
             ]
           }
         ],
         "recorded": {
           "name": "docs-organizer",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-pzfyd5_a/packages/docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-mw7ra1sv/packages/docs-organizer",
           "root": "plugins/docs-organizer",
           "version": "0.1.0",
           "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
@@ -71,28 +71,28 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_45480406316dfb80979dcea3ce1b9d0d"
+            "tab_4c8d903def930718102fe2df74462015"
           ]
         },
         {
           "id": 1008,
           "method": "ExtensionActions",
           "args": [
-            "tab_45480406316dfb80979dcea3ce1b9d0d"
+            "tab_4c8d903def930718102fe2df74462015"
           ]
         },
         {
           "id": 1012,
           "method": "ExtensionActions",
           "args": [
-            "tab_45480406316dfb80979dcea3ce1b9d0d"
+            "tab_4c8d903def930718102fe2df74462015"
           ]
         },
         {
           "id": 1016,
           "method": "ExtensionActions",
           "args": [
-            "tab_45480406316dfb80979dcea3ce1b9d0d"
+            "tab_4c8d903def930718102fe2df74462015"
           ]
         }
       ]
@@ -158,10 +158,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_45480406316dfb80979dcea3ce1b9d0d",
-          "tab_45480406316dfb80979dcea3ce1b9d0d",
-          "tab_45480406316dfb80979dcea3ce1b9d0d",
-          "tab_45480406316dfb80979dcea3ce1b9d0d"
+          "tab_4c8d903def930718102fe2df74462015",
+          "tab_4c8d903def930718102fe2df74462015",
+          "tab_4c8d903def930718102fe2df74462015",
+          "tab_4c8d903def930718102fe2df74462015"
         ]
       }
     },
@@ -169,7 +169,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:64190/"
+        "url": "http://127.0.0.1:51113/"
       }
     },
     "service_exited": {

@@ -1,0 +1,86 @@
+[
+  {
+    "index": 0,
+    "step": 0,
+    "tools": [
+      "ask",
+      "bash",
+      "compress",
+      "create_goal",
+      "edit_file",
+      "get_goal",
+      "job_kill",
+      "job_output",
+      "read_file",
+      "todo_write",
+      "update_goal",
+      "use_capability",
+      "view_image",
+      "write_file"
+    ],
+    "userText": "Please create the summary file"
+  },
+  {
+    "index": 1,
+    "step": 1,
+    "tools": [
+      "ask",
+      "bash",
+      "compress",
+      "create_goal",
+      "edit_file",
+      "get_goal",
+      "job_kill",
+      "job_output",
+      "read_file",
+      "todo_write",
+      "update_goal",
+      "use_capability",
+      "view_image",
+      "write_file"
+    ],
+    "userText": "Please create the summary file"
+  },
+  {
+    "index": 2,
+    "step": 0,
+    "tools": [
+      "ask",
+      "bash",
+      "compress",
+      "create_goal",
+      "edit_file",
+      "get_goal",
+      "job_kill",
+      "job_output",
+      "read_file",
+      "todo_write",
+      "update_goal",
+      "use_capability",
+      "view_image",
+      "write_file"
+    ],
+    "userText": "DENY: do not write denied.md"
+  },
+  {
+    "index": 3,
+    "step": 1,
+    "tools": [
+      "ask",
+      "bash",
+      "compress",
+      "create_goal",
+      "edit_file",
+      "get_goal",
+      "job_kill",
+      "job_output",
+      "read_file",
+      "todo_write",
+      "update_goal",
+      "use_capability",
+      "view_image",
+      "write_file"
+    ],
+    "userText": "DENY: do not write denied.md"
+  }
+]

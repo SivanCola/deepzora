@@ -1,35 +1,47 @@
 [PASS] build-go-host: 
-[PASS] build-rust-workbench-window: warning: unused variable: `version`
-    --> workbench-ui/src/lib.rs:1364:9
+[PASS] build-rust-workbench-window: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
      |
-1364 |     let version = state.plugins.official_selected_version.trim().to_string();
-     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_version`
-     |
-     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
-
-warning: variable does not need to be mutable
-    --> workbench-ui/src/lib.rs:3725:13
-     |
-3725 |         let mut plugin_row = row()
+3676 |         let mut plugin_row = row()
      |             ----^^^^^^^^^^
      |             |
      |             help: remove this `mut`
      |
      = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
-warning: `deepzora-workbench-ui` (lib) generated 2 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 2 suggestions)
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3058:8
+     |
+3058 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:273:8
+    |
+273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
 warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-workbench-ui` (example "workbench_window") generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
-[PASS] native-window-example-exit-zero: {'returncode': 0, 'stdout': 'op: shutdown step step=session-services outcome=started\\n2026/12/21 08:34:49 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\\n2026/12/21 08:34:49 INFO desktop: shutdown step step=skill-watch-service outcome=started\\n2026/12/21 08:34:49 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\\n","updateRan":true,"updatedModules":5,"version":"dev","viewCallsAfterUpdate":1,"viewCallsBeforeUpdate":1,"window":{"error":null,"visible":true}}', 'stderr': 'rune: first frame took 1295 ms (setup 850 ms, init 0 ms, first view 54 ms, window and GPU 391 ms); the slowest is setup in `main` before `run`: start slow work from `on_ready`. (debug builds only; RUNE_PERF_WARN=0 silences)'}
-[PASS] native-window-hello-contract: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-50fdfe77389edbb3'}}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+[PASS] native-window-example-exit-zero: {'returncode': 0, 'stdout': 'op: shutdown step step=session-services outcome=started\\n2026/12/21 16:47:09 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\\n2026/12/21 16:47:09 INFO desktop: shutdown step step=skill-watch-service outcome=started\\n2026/12/21 16:47:09 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\\n","updateRan":true,"updatedModules":5,"version":"dev","viewCallsAfterUpdate":4,"viewCallsBeforeUpdate":2,"window":{"error":null,"visible":true}}', 'stderr': 'rune: first frame took 1279 ms (setup 624 ms, init 0 ms, first view 56 ms, window and GPU 599 ms); the slowest is setup in `main` before `run`: start slow work from `on_ready`. (debug builds only; RUNE_PERF_WARN=0 silences)'}
+[PASS] native-window-hello-contract: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-6ff9c3e4435beca1'}}
 [PASS] native-window-visible: {'error': None, 'visible': True}
 [PASS] native-window-live-modules-updated: {'initialModules': 5, 'updatedModules': 5, 'initialBrowserEnabled': True, 'browserEnabledAfterUpdate': True, 'browserSource': 'plugincenter:official/browser', 'updateRan': True, 'snapshotStateBrowserEnabled': True, 'snapshotStateSurfacePlugins': True}
-[PASS] native-window-snapshot-rendered: {'bytes': 5318, 'containsBrowser': True, 'containsCoding': True, 'containsModules': True, 'containsOrganizer': False, 'elements': 69, 'viewport': [960.0, 760.0]}
-[PASS] native-window-clean-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T00:34:49.197505Z'}, 'hostExitCode': 0, 'stderrBytes': 4646}
+[PASS] native-window-snapshot-rendered: {'bytes': 5323, 'containsBrowser': True, 'containsCoding': True, 'containsModules': True, 'containsOrganizer': False, 'elements': 69, 'viewport': [960.0, 760.0]}
+[PASS] native-window-clean-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T08:47:09.735792Z'}, 'hostExitCode': 0, 'stderrBytes': 4646}
 [PASS] native-window-reverse-calls-answered: {'reverseCalls': [{'code': None, 'method': 'host/dialog.message', 'ok': True}], 'confirmAction': False}
-[PASS] native-window-plugin-installed-via-host: {'installedPlugin': {'install': {'actions': [{'action': 'install_plugin_package', 'compatibility': 'full', 'configPath': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/home/plugin-packages.json', 'kind': 'plugin', 'manifestKind': 'deepzora', 'mappedCapabilities': ['skills'], 'mode': 'copy', 'name': 'wp11-live-plugin', 'permissionTier': 'basic', 'riskLevel': 'medium', 'riskReasons': ['installs a plugin package that can add skills, commands, hooks, and MCP servers', 'permission tier: basic'], 'scope': 'global', 'skillCount': 1, 'skills': ['skills'], 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/live-plugin', 'status': 'done', 'target': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/home/plugins/wp11-live-plugin', 'version': '0.1.0'}], 'applied': True, 'kind': 'plugin', 'kinds': {'mcp': 0, 'plugin': 1, 'skill': 0}, 'mode': 'copy', 'next': 'Installed and verified.', 'ok': True, 'op': 'install', 'planId': 'hmac-v1:3525a7c123128ed9c29657a2b42c23fae0034965724b7a75fe584009ca3b267c', 'scope': 'global', 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/live-plugin', 'status': 'done'}, 'planId': 'hmac-v1:3525a7c123128ed9c29657a2b42c23fae0034965724b7a75fe584009ca3b267c', 'plugins': [{'commands': 0, 'compatibility': 'none', 'description': 'WP-11 native window official module fixture', 'enabled': True, 'hooks': 0, 'manifestKind': 'codex', 'mcpServers': 0, 'name': 'browser', 'root': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/home/plugins/browser', 'skills': 0, 'source': 'plugincenter:official/browser', 'version': '0.1.0'}, {'commands': 0, 'compatibility': 'full', 'description': 'WP-11 native window live plugin fixture', 'enabled': True, 'hooks': 0, 'manifestKind': 'deepzora', 'mappedCapabilities': ['skills'], 'mcpServers': 0, 'name': 'wp11-live-plugin', 'root': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/home/plugins/wp11-live-plugin', 'skillDetails': [{'description': 'WP-11 native window plugin skill', 'invocation': '/wp11-live-plugin:wp11-live', 'name': 'wp11-live', 'path': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/home/plugins/wp11-live-plugin/skills/demo/SKILL.md', 'runAs': 'inline'}], 'skills': 1, 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/live-plugin', 'version': '0.1.0'}]}, 'record': {'name': 'wp11-live-plugin', 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/live-plugin', 'root': 'plugins/wp11-live-plugin', 'version': '0.1.0', 'description': 'WP-11 native window live plugin fixture', 'manifestKind': 'deepzora', 'enabled': True, 'authorizedTier': 'basic'}, 'installedRoot': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-e3av5w78/home/plugins/wp11-live-plugin'}
-[PASS] native-window-plugin-snapshot-rendered: {'containsPlugin': True, 'htmlBytes': 5295}
+[PASS] native-window-plugin-installed-via-host: {'installedPlugin': {'install': {'actions': [{'action': 'install_plugin_package', 'compatibility': 'full', 'configPath': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/home/plugin-packages.json', 'kind': 'plugin', 'manifestKind': 'deepzora', 'mappedCapabilities': ['skills'], 'mode': 'copy', 'name': 'wp11-live-plugin', 'permissionTier': 'basic', 'riskLevel': 'medium', 'riskReasons': ['installs a plugin package that can add skills, commands, hooks, and MCP servers', 'permission tier: basic'], 'scope': 'global', 'skillCount': 1, 'skills': ['skills'], 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/live-plugin', 'status': 'done', 'target': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/home/plugins/wp11-live-plugin', 'version': '0.1.0'}], 'applied': True, 'kind': 'plugin', 'kinds': {'mcp': 0, 'plugin': 1, 'skill': 0}, 'mode': 'copy', 'next': 'Installed and verified.', 'ok': True, 'op': 'install', 'planId': 'hmac-v1:e24693c11247fd0d6a03052a1abb9dc13b11452a451cf392b11fc5703f854c17', 'scope': 'global', 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/live-plugin', 'status': 'done'}, 'planId': 'hmac-v1:e24693c11247fd0d6a03052a1abb9dc13b11452a451cf392b11fc5703f854c17', 'plugins': [{'commands': 0, 'compatibility': 'none', 'description': 'WP-11 native window official module fixture', 'enabled': True, 'hooks': 0, 'manifestKind': 'codex', 'mcpServers': 0, 'name': 'browser', 'root': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/home/plugins/browser', 'skills': 0, 'source': 'plugincenter:official/browser', 'version': '0.1.0'}, {'commands': 0, 'compatibility': 'full', 'description': 'WP-11 native window live plugin fixture', 'enabled': True, 'hooks': 0, 'manifestKind': 'deepzora', 'mappedCapabilities': ['skills'], 'mcpServers': 0, 'name': 'wp11-live-plugin', 'root': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/home/plugins/wp11-live-plugin', 'skillDetails': [{'description': 'WP-11 native window plugin skill', 'invocation': '/wp11-live-plugin:wp11-live', 'name': 'wp11-live', 'path': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/home/plugins/wp11-live-plugin/skills/demo/SKILL.md', 'runAs': 'inline'}], 'skills': 1, 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/live-plugin', 'version': '0.1.0'}]}, 'record': {'name': 'wp11-live-plugin', 'source': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/live-plugin', 'root': 'plugins/wp11-live-plugin', 'version': '0.1.0', 'description': 'WP-11 native window live plugin fixture', 'manifestKind': 'deepzora', 'enabled': True, 'authorizedTier': 'basic'}, 'installedRoot': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-window-t4e3aec1/home/plugins/wp11-live-plugin'}
+[PASS] native-window-plugin-snapshot-rendered: {'containsPlugin': True, 'htmlBytes': 5301}

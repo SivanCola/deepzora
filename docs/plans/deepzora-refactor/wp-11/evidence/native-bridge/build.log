@@ -1,0 +1,157 @@
+[PASS] build-go-host: 
+[PASS] build-workbench-bridge: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
+     |
+3676 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3058:8
+     |
+3058 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:273:8
+    |
+273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+warning: unused import: `DiffKind`
+  --> workbench-ui/examples/workbench_bridge.rs:14:5
+   |
+14 |     DiffKind, ServiceConnection, Surface, UiState, install_native_host, native_bridge_stats,
+   |     ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-workbench-ui` (example "workbench_bridge") generated 2 warnings (run `cargo fix --example "workbench_bridge" -p deepzora-workbench-ui` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+[PASS] build-workbench-bridge-turn: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
+     |
+3676 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3058:8
+     |
+3058 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:273:8
+    |
+273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-workbench-ui` (example "workbench_bridge_turn") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+[PASS] build-workbench-platform: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
+     |
+3676 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3058:8
+     |
+3058 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:273:8
+    |
+273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-workbench-ui` (example "workbench_platform") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+[PASS] build-deepzora-native: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
+     |
+3676 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3058:8
+     |
+3058 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:273:8
+    |
+273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-desktop-app` (bin "deepzora-native") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s

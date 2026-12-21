@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 use serde_json::{json, Value};
 
 use crate::host_calls::{dispatch_host_call, HostCallError};
-use crate::{Frame, HelloParams, HelloResult, HostSession, Inbound};
+use crate::{Frame, HelloParams, HelloResult, HostSession, Inbound, RpcError};
 
 const WAIT_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -87,7 +87,7 @@ pub struct NativeHost {
     reader: Option<thread::JoinHandle<()>>,
     rx: Receiver<Frame>,
     session: HostSession,
-    pending: HashMap<String, Result<Value, String>>,
+    pending: HashMap<String, Result<Value, RpcError>>,
     reverse: Vec<ReverseCall>,
     host_calls: HostCallDispatch,
 }
@@ -207,7 +207,7 @@ impl NativeHost {
                     return Ok(());
                 };
                 let outcome = match error {
-                    Some(err) => Err(format!("rpc error {}: {}", err.code, err.message)),
+                    Some(err) => Err(err),
                     None => Ok(result.unwrap_or(Value::Null)),
                 };
                 self.pending.insert(key.to_string(), outcome);
@@ -252,25 +252,43 @@ impl NativeHost {
     }
 
     pub fn wait(&mut self, id: &str) -> Result<Value, String> {
+        self.wait_rpc(id)
+            .map_err(|err| format!("rpc error {}: {}", err.code, err.message))
+    }
+
+    /// Waits for one response and keeps the structured JSON-RPC error so
+    /// callers can forward the same code/message/data over another transport.
+    pub fn wait_rpc(&mut self, id: &str) -> Result<Value, RpcError> {
         let deadline = Instant::now() + WAIT_TIMEOUT;
         loop {
             if let Some(outcome) = self.pending.remove(id) {
                 return outcome;
             }
             if Instant::now() >= deadline {
-                return Err(format!("timed out waiting for host response {id}"));
+                return Err(RpcError {
+                    code: -32000,
+                    message: format!("timed out waiting for host response {id}"),
+                    data: None,
+                });
             }
             match self.rx.recv_timeout(Duration::from_millis(50)) {
-                Ok(frame) => self.ingest(frame)?,
+                Ok(frame) => {
+                    self.ingest(frame)
+                        .map_err(|message| RpcError { code: -32603, message, data: None })?;
+                }
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => {
-                    return Err(format!("host closed stdout before response {id}"));
+                    return Err(RpcError {
+                        code: -32000,
+                        message: format!("host closed stdout before response {id}"),
+                        data: None,
+                    });
                 }
             }
         }
     }
 
-    pub fn take_pending(&mut self, id: &str) -> Option<Result<Value, String>> {
+    pub fn take_pending(&mut self, id: &str) -> Option<Result<Value, RpcError>> {
         self.pending.remove(id)
     }
 
@@ -278,6 +296,21 @@ impl NativeHost {
     pub fn call_desktop(&mut self, id: &str, method: &str, args: Value) -> Result<Value, String> {
         self.invoke_desktop(id, method, args)?;
         self.wait(id)
+    }
+
+    /// Invokes one desktop command and preserves structured JSON-RPC errors.
+    pub fn call_desktop_rpc(
+        &mut self,
+        id: &str,
+        method: &str,
+        args: Value,
+    ) -> Result<Value, RpcError> {
+        self.invoke_desktop(id, method, args).map_err(|message| RpcError {
+            code: -32000,
+            message,
+            data: None,
+        })?;
+        self.wait_rpc(id)
     }
 
     /// Gracefully shuts down the Go service and returns its final result, exit

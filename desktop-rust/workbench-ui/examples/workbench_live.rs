@@ -349,9 +349,10 @@ fn main() -> Result<(), String> {
 
     let mut state = UiState::default();
     state.status = format!("Connected · Deepzora {version}");
-    state.service = ServiceConnection::Ready {
-        version: Some(version.clone()),
-    };
+    // The headless loop keeps the local interaction semantics and injects
+    // real host results manually; the native stdio bridge path is covered by
+    // workbench_bridge / workbench_bridge_turn.
+    state.service = ServiceConnection::Local;
     state.workspace_summary = "Workspace · 0 session(s)".into();
     state.plugins.items = plugin_items;
     state.plugins.modules = initial_modules;

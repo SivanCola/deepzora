@@ -1,37 +1,49 @@
 [PASS] build-sidecar: 
 [PASS] build-cli: 
-[PASS] plugin-installed: {'planId': 'hmac-v1:acfdc3872427c729ccf04fcd7043dfd9366219877bd5e612e26d631a9f5f1a08', 'applyOk': True}
+[PASS] plugin-installed: {'planId': 'hmac-v1:ef9385a09d06f5c323aa041c87deb1931a7cb8af678b95bebcc981ef8c045e9c', 'applyOk': True}
 [PASS] build-go-host: 
-[PASS] build-rust-window: warning: unused variable: `version`
-    --> workbench-ui/src/lib.rs:1364:9
+[PASS] build-rust-window: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
      |
-1364 |     let version = state.plugins.official_selected_version.trim().to_string();
-     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_version`
-     |
-     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
-
-warning: variable does not need to be mutable
-    --> workbench-ui/src/lib.rs:3725:13
-     |
-3725 |         let mut plugin_row = row()
+3676 |         let mut plugin_row = row()
      |             ----^^^^^^^^^^
      |             |
      |             help: remove this `mut`
      |
      = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
-warning: `deepzora-workbench-ui` (lib) generated 2 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 2 suggestions)
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3058:8
+     |
+3058 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:273:8
+    |
+273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
 warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-workbench-ui` (example "workbench_window") generated 1 warning
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
-[PASS] native-window-example-exit-zero: {'returncode': 0, 'ok': True, 'organizerMode': True, 'stderrTail': 'rune: first frame took 1845 ms (setup 1270 ms, init 0 ms, first view 71 ms, window and GPU 504 ms); the slowest is setup in `main` before `run`: start slow work from `on_ready`. (debug builds only; RUNE_PERF_WARN=0 silences)'}
-[PASS] native-window-hello-contract: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-57343bc7472c3e50'}}
+[PASS] native-window-example-exit-zero: {'returncode': 0, 'ok': True, 'organizerMode': True, 'stderrTail': 'rune: first frame took 2157 ms (setup 1597 ms, init 0 ms, first view 68 ms, window and GPU 491 ms); the slowest is setup in `main` before `run`: start slow work from `on_ready`. (debug builds only; RUNE_PERF_WARN=0 silences)'}
+[PASS] native-window-hello-contract: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-225b580b412b761b'}}
 [PASS] native-window-visible: {'error': None, 'visible': True}
 [PASS] organizer-panel-state: {'actions': [{'actionId': 'apply', 'label': 'Apply'}, {'actionId': 'cancel', 'label': 'Cancel'}], 'items': [{'bucket': 'guides', 'id': 'guides/intro.md', 'label': 'intro.md'}, {'bucket': 'archive', 'id': 'misc/notes.md', 'label': 'notes.md'}, {'bucket': 'reference', 'id': 'reference/api.md', 'label': 'api.md'}], 'organizeMessage': 'Organizer panel ready with 3 documents.', 'surfaceId': 'organizer-panel', 'title': 'Organize documents'}
 [PASS] native-window-organizer-snapshot-rendered: {'bytes': 5189, 'containsBrowser': False, 'containsCoding': False, 'containsModules': False, 'containsOrganizer': True, 'elements': 52, 'viewport': [960.0, 760.0]}
 [PASS] native-window-reverse-calls: {'reverseCalls': [{'code': None, 'method': 'host/window.show', 'ok': True}, {'code': None, 'method': 'host/window.show', 'ok': True}, {'code': None, 'method': 'host/window.unminimise', 'ok': True}, {'code': None, 'method': 'host/dialog.message', 'ok': True}], 'confirmAction': False}
-[PASS] native-window-clean-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T03:48:37.889661Z'}, 'hostExitCode': 0, 'updateRan': True}
+[PASS] native-window-clean-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T08:48:03.662615Z'}, 'hostExitCode': 0, 'updateRan': True}
 [PASS] environment-unchanged: True

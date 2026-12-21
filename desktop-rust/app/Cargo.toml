@@ -1,0 +1,16 @@
+[package]
+name = "deepzora-desktop-app"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "deepzora-native"
+path = "src/main.rs"
+
+[dependencies]
+deepzora-host-client = { path = "../host-client" }
+deepzora-workbench-ui = { path = "../workbench-ui" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "1a448ef30f12dd184af88e7b753473687bc35b0e", default-features = true, features = ["keys-overlay"] }
+serde_json = "1"
+rune-notify = { git = "https://github.com/anomalyco/rune", rev = "1a448ef30f12dd184af88e7b753473687bc35b0e", package = "rune-notify" }

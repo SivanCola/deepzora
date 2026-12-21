@@ -1,0 +1,602 @@
+{
+  "ok": true,
+  "checks": {
+    "build-go-host": {
+      "ok": true,
+      "detail": ""
+    },
+    "build-workbench-bridge": {
+      "ok": true,
+      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3058:8\n     |\n3058 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:273:8\n    |\n273 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: unused import: `DiffKind`\n  --> workbench-ui/examples/workbench_bridge.rs:14:5\n   |\n14 |     DiffKind, ServiceConnection, Surface, UiState, install_native_host, native_bridge_stats,\n   |     ^^^^^^^^\n   |\n   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_bridge\") generated 2 warnings (run `cargo fix --example \"workbench_bridge\" -p deepzora-workbench-ui` to apply 1 suggestion)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s"
+    },
+    "build-workbench-bridge-turn": {
+      "ok": true,
+      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3058:8\n     |\n3058 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:273:8\n    |\n273 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_bridge_turn\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s"
+    },
+    "build-workbench-platform": {
+      "ok": true,
+      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3058:8\n     |\n3058 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:273:8\n    |\n273 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_platform\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s"
+    },
+    "build-deepzora-native": {
+      "ok": true,
+      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3058:8\n     |\n3058 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:273:8\n    |\n273 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-desktop-app` (bin \"deepzora-native\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s"
+    },
+    "surfaces-exit-zero": {
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "error": null
+      }
+    },
+    "surfaces-hello-contract": {
+      "ok": true,
+      "detail": {
+        "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+        "protocolVersion": 11,
+        "runtimeGeneration": "g-a45496eed4cf346a"
+      }
+    },
+    "surfaces-initial-workspace": {
+      "ok": true,
+      "detail": {
+        "activeTabId": "tab_563379a518e84383fbd45117c00316b0",
+        "service": "ready",
+        "status": "Connected · Deepzora dev",
+        "workspaceSummary": "Workspace · Global · 1 session(s)"
+      }
+    },
+    "surfaces-plugins-initial": {
+      "ok": true,
+      "detail": {
+        "browser": {
+          "enabled": true,
+          "id": "browser",
+          "installed": true,
+          "source": "plugincenter:official/browser"
+        },
+        "modules": 5,
+        "pluginNames": [
+          "browser",
+          "wp11-native-plugin"
+        ],
+        "plugins": 2,
+        "status": "Plugins loaded: 2 plugin(s)"
+      }
+    },
+    "surfaces-module-disable": {
+      "ok": true,
+      "detail": {
+        "browser": {
+          "enabled": false,
+          "id": "browser",
+          "installed": true,
+          "source": "plugincenter:official/browser"
+        },
+        "pendingAction": null,
+        "status": "Plugins loaded: 2 plugin(s)"
+      }
+    },
+    "surfaces-module-remove": {
+      "ok": true,
+      "detail": {
+        "browser": {
+          "enabled": false,
+          "id": "browser",
+          "installed": false,
+          "source": "missing"
+        },
+        "renderedModules": true,
+        "status": "Plugins loaded: 1 plugin(s)"
+      }
+    },
+    "surfaces-module-files": {
+      "ok": true,
+      "detail": {
+        "plugins": [
+          "wp11-native-plugin"
+        ],
+        "removed": [
+          "official/browser"
+        ]
+      }
+    },
+    "surfaces-settings-load": {
+      "ok": true,
+      "detail": {
+        "approvalMode": "workspace-write",
+        "model": "wp11/model",
+        "models": [
+          "wp11/model",
+          "wp11/model2"
+        ],
+        "source": true,
+        "theme": "dark"
+      }
+    },
+    "surfaces-settings-writeback": {
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "Theme setting saved",
+        "surface": true,
+        "theme": "auto"
+      }
+    },
+    "surfaces-terminal-workspace": {
+      "ok": true,
+      "detail": {
+        "loaded": true,
+        "shellIds": [
+          "default",
+          "zsh",
+          "bash",
+          "sh"
+        ],
+        "status": "Terminal workspace loaded",
+        "tabs": 1
+      }
+    },
+    "surfaces-terminal-roundtrip": {
+      "ok": true,
+      "detail": {
+        "closeClicked": true,
+        "closed": true,
+        "commandDone": true,
+        "created": true,
+        "createdTab": {
+          "id": "term-8a7794c882c4d17f",
+          "running": true,
+          "title": "zsh"
+        },
+        "initial": {
+          "loaded": true,
+          "shellIds": [
+            "default",
+            "zsh",
+            "bash",
+            "sh"
+          ],
+          "status": "Terminal workspace loaded",
+          "tabs": 1
+        },
+        "lines": [
+          "%                                                                                work@workdeMacBook-Pro global-workspace % echo BRIDGE_TERMINAL",
+          "BRIDGE_TERMINAL",
+          "%                                                                                work@workdeMacBook-Pro global-workspace % "
+        ],
+        "runClicked": true,
+        "status": "Terminal session closed",
+        "tabsAfterClose": 1,
+        "typed": true
+      }
+    },
+    "surfaces-diff-workspace": {
+      "ok": true,
+      "detail": {
+        "files": 0,
+        "ok": true,
+        "status": "No workspace changes"
+      }
+    },
+    "surfaces-updater": {
+      "ok": true,
+      "detail": {
+        "afterClick": {
+          "checkButton": true,
+          "clicked": true,
+          "pendingAction": "check",
+          "requestId": 1019,
+          "status": "checking",
+          "surface": "Updater"
+        },
+        "available": false,
+        "channel": "stable",
+        "latest": "",
+        "ok": true,
+        "status": "up-to-date",
+        "version": "dev"
+      }
+    },
+    "surfaces-input-submit": {
+      "ok": true,
+      "detail": {
+        "accepted": true,
+        "composerAfterSend": "",
+        "ok": true,
+        "status": "Queued for desktop-7e6885c910f08c8f281802a63d15c02b",
+        "submitted": [
+          "bridge-native"
+        ],
+        "typed": "bridge-native"
+      }
+    },
+    "surfaces-events-and-notification": {
+      "ok": true,
+      "detail": {
+        "messages": 2,
+        "notifications": 1,
+        "status": "Turn failed"
+      }
+    },
+    "surfaces-reverse-calls": {
+      "ok": true,
+      "detail": [
+        {
+          "method": "host/window.show",
+          "ok": true
+        },
+        {
+          "method": "host/window.show",
+          "ok": true
+        },
+        {
+          "method": "host/window.unminimise",
+          "ok": true
+        }
+      ]
+    },
+    "surfaces-bridge-stats": {
+      "ok": true,
+      "detail": {
+        "connected": true,
+        "errors": 0,
+        "events": 70,
+        "requests": 26
+      }
+    },
+    "surfaces-shutdown": {
+      "ok": true,
+      "detail": {
+        "shutdown": {
+          "completed": true,
+          "outcome": "success",
+          "phase": "completed",
+          "reason": "user_quit",
+          "requestId": "native-host-shutdown",
+          "retryable": false,
+          "updatedAt": "2026-12-21T08:45:33.385724Z"
+        },
+        "hostExitCode": 0
+      }
+    },
+    "turn-exit-zero": {
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "error": null
+      }
+    },
+    "turn-hello-contract": {
+      "ok": true,
+      "detail": {
+        "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+        "protocolVersion": 11,
+        "runtimeGeneration": "g-e2564ae6a8e374dd"
+      }
+    },
+    "turn-approval-identities": {
+      "ok": true,
+      "detail": {
+        "allow": {
+          "id": "1",
+          "kind": "approval",
+          "promptId": "1",
+          "runtimeEpoch": "253747a5999ed74f5e12989773981c1f",
+          "subject": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-hxoaai0n/turn-workspace/summary.md",
+          "tool": "write_file",
+          "turnId": "turn_093e4101e5b8635e3abf041ecb96593e"
+        },
+        "deny": {
+          "id": "2",
+          "kind": "approval",
+          "promptId": "2",
+          "runtimeEpoch": "253747a5999ed74f5e12989773981c1f",
+          "subject": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-hxoaai0n/turn-workspace/denied.md",
+          "tool": "write_file",
+          "turnId": "turn_5bf4ce930172a8625eb46a153fbda7f9"
+        }
+      }
+    },
+    "turn-allow-file-written": {
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "bytes": 67
+      }
+    },
+    "turn-deny-file-absent": {
+      "ok": true,
+      "detail": {
+        "exists": false
+      }
+    },
+    "turn-session-projection": {
+      "ok": true,
+      "detail": {
+        "turn1": {
+          "messages": [
+            {
+              "role": "User",
+              "streaming": false,
+              "text": "Please create the summary file",
+              "tool": null
+            },
+            {
+              "role": "Notice",
+              "streaming": false,
+              "text": "",
+              "tool": {
+                "name": "write_file",
+                "status": "completed"
+              }
+            },
+            {
+              "role": "Notice",
+              "streaming": false,
+              "text": "Decision recorded: allow_once",
+              "tool": null
+            },
+            {
+              "role": "Assistant",
+              "streaming": false,
+              "text": "WP11_TURN_DONE",
+              "tool": null
+            }
+          ],
+          "pendingApproval": false,
+          "running": false,
+          "session": "desktop-2b75d54708ce3635fbf540f1e562dfef"
+        },
+        "turn2": {
+          "messages": [
+            {
+              "role": "User",
+              "streaming": false,
+              "text": "Please create the summary file",
+              "tool": null
+            },
+            {
+              "role": "Notice",
+              "streaming": false,
+              "text": "",
+              "tool": {
+                "name": "write_file",
+                "status": "completed"
+              }
+            },
+            {
+              "role": "Notice",
+              "streaming": false,
+              "text": "Decision recorded: allow_once",
+              "tool": null
+            },
+            {
+              "role": "Assistant",
+              "streaming": false,
+              "text": "WP11_TURN_DONE",
+              "tool": null
+            },
+            {
+              "role": "User",
+              "streaming": false,
+              "text": "DENY: do not write denied.md",
+              "tool": null
+            },
+            {
+              "role": "Notice",
+              "streaming": false,
+              "text": "",
+              "tool": {
+                "name": "write_file",
+                "status": "blocked"
+              }
+            },
+            {
+              "role": "Notice",
+              "streaming": false,
+              "text": "Decision recorded: deny",
+              "tool": null
+            },
+            {
+              "role": "Assistant",
+              "streaming": false,
+              "text": "WP11_TURN_DONE",
+              "tool": null
+            }
+          ],
+          "pendingApproval": false,
+          "running": false,
+          "session": "desktop-2b75d54708ce3635fbf540f1e562dfef"
+        }
+      }
+    },
+    "turn-model-requests": {
+      "ok": true,
+      "detail": {
+        "count": 4,
+        "tools": [
+          "write_file",
+          "write_file"
+        ]
+      }
+    },
+    "turn-bridge-stats": {
+      "ok": true,
+      "detail": {
+        "connected": true,
+        "errors": 0,
+        "events": 120,
+        "requests": 9
+      }
+    },
+    "turn-shutdown": {
+      "ok": true,
+      "detail": {
+        "shutdown": {
+          "completed": true,
+          "outcome": "success",
+          "phase": "completed",
+          "reason": "user_quit",
+          "requestId": "native-host-shutdown",
+          "retryable": false,
+          "updatedAt": "2026-12-21T08:45:37.588713Z"
+        },
+        "hostExitCode": 0
+      }
+    },
+    "native-smoke-exit-zero": {
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "summary": {
+          "bridge": {
+            "connected": true,
+            "errors": 0,
+            "events": 19,
+            "requests": 5
+          },
+          "mode": "smoke",
+          "ok": true,
+          "reverseCalls": [
+            {
+              "method": "host/window.show",
+              "ok": true
+            },
+            {
+              "method": "host/window.show",
+              "ok": true
+            },
+            {
+              "method": "host/window.unminimise",
+              "ok": true
+            }
+          ],
+          "state": {
+            "activeTabId": "tab_b4f3897d5d441ff58ba4206c01ffeb3b",
+            "selectedSession": "desktop-a48b12045dd1e62aa8443956164767d8",
+            "status": "Connected · Deepzora dev",
+            "surface": "Chat",
+            "workspaceSessions": 1,
+            "workspaceSummary": "Workspace · Global · 1 session(s)"
+          }
+        }
+      }
+    },
+    "native-smoke-window-state": {
+      "ok": true,
+      "detail": {
+        "activeTabId": "tab_b4f3897d5d441ff58ba4206c01ffeb3b",
+        "selectedSession": "desktop-a48b12045dd1e62aa8443956164767d8",
+        "status": "Connected · Deepzora dev",
+        "surface": "Chat",
+        "workspaceSessions": 1,
+        "workspaceSummary": "Workspace · Global · 1 session(s)"
+      }
+    },
+    "native-smoke-bridge": {
+      "ok": true,
+      "detail": {
+        "connected": true,
+        "errors": 0,
+        "events": 19,
+        "requests": 5
+      }
+    },
+    "native-smoke-reverse-calls": {
+      "ok": true,
+      "detail": [
+        {
+          "method": "host/window.show",
+          "ok": true
+        },
+        {
+          "method": "host/window.show",
+          "ok": true
+        },
+        {
+          "method": "host/window.unminimise",
+          "ok": true
+        }
+      ]
+    },
+    "native-smoke-clean-exit": {
+      "ok": true,
+      "detail": ""
+    },
+    "platform-exit-zero": {
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "windowVisible": true,
+        "windowError": null
+      }
+    },
+    "platform-screen-list": {
+      "ok": true,
+      "detail": [
+        {
+          "height": 2234,
+          "primary": true,
+          "scale": 2.0,
+          "width": 3456,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "height": 1440,
+          "primary": false,
+          "scale": 1.0,
+          "width": 2560,
+          "x": 1728,
+          "y": -491
+        }
+      ]
+    },
+    "platform-window-effects": {
+      "ok": true,
+      "detail": {
+        "maximisedBefore": {
+          "value": false
+        },
+        "maximisedAfter": {
+          "value": true
+        },
+        "maximisedFinal": {
+          "value": false
+        },
+        "maximisedOk": true,
+        "visibleAfterHide": false,
+        "visibleAfterShow": true
+      }
+    },
+    "platform-tray": {
+      "ok": true,
+      "detail": {
+        "trayReady": true,
+        "trayReason": "",
+        "traySecondReady": true
+      }
+    },
+    "platform-validation": {
+      "ok": true,
+      "detail": {
+        "openExternal": {
+          "code": -32602,
+          "message": "refusing to open an external URL with an unsupported protocol",
+          "ok": false
+        },
+        "unknownMethod": {
+          "code": -32601,
+          "message": "unknown host method: host/window.explode",
+          "ok": false
+        }
+      }
+    },
+    "platform-clean-exit": {
+      "ok": true,
+      "detail": ""
+    }
+  },
+  "passed": 43,
+  "total": 43
+}

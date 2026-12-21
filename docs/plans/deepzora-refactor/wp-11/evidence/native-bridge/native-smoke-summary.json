@@ -1,0 +1,32 @@
+{
+  "bridge": {
+    "connected": true,
+    "errors": 0,
+    "events": 19,
+    "requests": 5
+  },
+  "mode": "smoke",
+  "ok": true,
+  "reverseCalls": [
+    {
+      "method": "host/window.show",
+      "ok": true
+    },
+    {
+      "method": "host/window.show",
+      "ok": true
+    },
+    {
+      "method": "host/window.unminimise",
+      "ok": true
+    }
+  ],
+  "state": {
+    "activeTabId": "tab_b4f3897d5d441ff58ba4206c01ffeb3b",
+    "selectedSession": "desktop-a48b12045dd1e62aa8443956164767d8",
+    "status": "Connected · Deepzora dev",
+    "surface": "Chat",
+    "workspaceSessions": 1,
+    "workspaceSummary": "Workspace · Global · 1 session(s)"
+  }
+}

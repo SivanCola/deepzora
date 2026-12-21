@@ -3,8 +3,13 @@
 //! credentials, approval decisions, writes and processes remain owned by Go.
 #![forbid(unsafe_code)]
 
-#[cfg(target_arch = "wasm32")]
 mod web_bridge;
+#[cfg(not(target_arch = "wasm32"))]
+mod native_bridge;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod native_shell;
+#[cfg(not(target_arch = "wasm32"))]
+pub use native_bridge::{NativeShutdown, install_native_host, native_connected, set_blank_surface, set_notification_hook, shutdown_native_host, stats as native_bridge_stats};
 
 use deepzora_workbench_state::{
     AskView, Decision, McpFieldKind, McpInteractionView, MessageRole, WorkbenchState,
@@ -637,7 +642,6 @@ impl UiState {
         }
         self.workbench.select_session(target);
         self.composer.text = self.workbench.draft(target).to_string();
-        #[cfg(target_arch = "wasm32")]
         if !matches!(self.service, ServiceConnection::Local) {
             self.history_has_older = false;
             self.history_start_turn = 0;
@@ -660,7 +664,6 @@ impl UiState {
     }
 
     pub fn start_new_session(&mut self, _tx: &mut Tx) {
-        #[cfg(target_arch = "wasm32")]
         if !matches!(self.service, ServiceConnection::Local) {
             if self.new_session_request_id != 0 || self.new_session_runtime_request_id != 0 {
                 self.status = "New session already in progress".into();
@@ -688,13 +691,10 @@ impl UiState {
     }
 
     pub fn run_terminal_command(&mut self, tx: &mut Tx) {
-        #[cfg(not(target_arch = "wasm32"))]
-        let _ = tx;
         let command = self.terminal_command.text.trim().to_string();
         if command.is_empty() {
             return;
         }
-        #[cfg(target_arch = "wasm32")]
         if !matches!(self.service, ServiceConnection::Local) {
             let interactive = self
                 .terminal
@@ -718,7 +718,6 @@ impl UiState {
                 return;
             }
         }
-        #[cfg(target_arch = "wasm32")]
         if !matches!(self.service, ServiceConnection::Local) {
             let request_id = web_bridge::run_shell_command(&command);
             if request_id == 0 {
@@ -761,7 +760,6 @@ impl UiState {
         };
         self.workbench.set_draft(&session, &self.composer.text);
         if let Some(text) = self.workbench.submit_draft(&session) {
-            #[cfg(target_arch = "wasm32")]
             if !matches!(self.service, ServiceConnection::Local)
                 && !web_bridge::submit_message(&text)
             {
@@ -812,7 +810,6 @@ fn submit_ask(state: &mut UiState, session_id: &str) {
         return;
     }
     let questions_json = ask_answers_json(&ask);
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         if state.active_tab_id.trim().is_empty()
             || !web_bridge::resolve_ask(
@@ -1010,7 +1007,6 @@ fn submit_mcp(state: &mut UiState, session_id: &str, action: &str) {
         serde_json::Value::Null
     };
     let content_json = serde_json::to_string(&content).unwrap_or_else(|_| "null".to_string());
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         if state.active_tab_id.trim().is_empty()
             || !web_bridge::resolve_mcp(
@@ -1083,7 +1079,6 @@ fn advance_ask(state: &mut UiState, session_id: &str) {
 }
 
 fn invoke_card_action(state: &mut UiState, plugin_id: &str, action_id: &str) {
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let name = format!("/{plugin_id}:{action_id}");
         let request_id = if state.active_tab_id.trim().is_empty() {
@@ -1115,7 +1110,6 @@ fn approve(state: &mut UiState, decision: Decision, tx: &mut Tx) {
     else {
         return;
     };
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let allow = decision != Decision::Deny;
         let session_wide = decision == Decision::AllowSession;
@@ -1144,7 +1138,6 @@ fn approve(state: &mut UiState, decision: Decision, tx: &mut Tx) {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
 pub(crate) fn request_workspace_changes(state: &mut UiState) {
     let request_id = web_bridge::workspace_changes();
     if request_id == 0 {
@@ -1157,7 +1150,6 @@ pub(crate) fn request_workspace_changes(state: &mut UiState) {
     state.status = "Loading workspace changes".into();
 }
 
-#[cfg(target_arch = "wasm32")]
 pub(crate) fn request_change_detail(state: &mut UiState, path: &str) {
     let request_id = web_bridge::workspace_change_detail(path);
     if request_id == 0 {
@@ -1169,7 +1161,6 @@ pub(crate) fn request_change_detail(state: &mut UiState, path: &str) {
     state.status = format!("Loading diff for {path}");
 }
 
-#[cfg(target_arch = "wasm32")]
 fn request_terminal_workspace(state: &mut UiState) {
     let request_id = web_bridge::terminal_workspace();
     if request_id == 0 {
@@ -1180,7 +1171,6 @@ fn request_terminal_workspace(state: &mut UiState) {
     state.status = "Loading terminal workspace".into();
 }
 
-#[cfg(target_arch = "wasm32")]
 fn request_create_terminal(state: &mut UiState) {
     let shell_id = state
         .terminal
@@ -1197,7 +1187,6 @@ fn request_create_terminal(state: &mut UiState) {
     state.status = "Creating terminal session".into();
 }
 
-#[cfg(target_arch = "wasm32")]
 pub(crate) fn request_terminal_output(state: &mut UiState) {
     let Some(session_id) = state
         .terminal
@@ -1218,7 +1207,6 @@ pub(crate) fn request_terminal_output(state: &mut UiState) {
     state.status = "Refreshing terminal output".into();
 }
 
-#[cfg(target_arch = "wasm32")]
 fn request_close_terminal(state: &mut UiState) {
     let Some(session_id) = state
         .terminal
@@ -1240,7 +1228,6 @@ fn request_close_terminal(state: &mut UiState) {
     state.status = "Closing terminal session".into();
 }
 
-#[cfg(target_arch = "wasm32")]
 fn request_settings(state: &mut UiState) {
     let request_id = web_bridge::settings();
     if request_id == 0 {
@@ -1251,7 +1238,6 @@ fn request_settings(state: &mut UiState) {
     state.status = "Loading settings".into();
 }
 
-#[cfg(target_arch = "wasm32")]
 fn request_plugins(state: &mut UiState) {
     let request_id = web_bridge::plugins();
     if request_id == 0 {
@@ -1280,7 +1266,6 @@ fn remove_plugin_ui(state: &mut UiState, id: &str) {
         state.status = format!("Confirm remove plugin {id}");
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::remove_plugin(id);
         if request_id == 0 {
@@ -1306,7 +1291,6 @@ fn discover_official_plugins(state: &mut UiState) {
         state.status = state.plugins.official_status.clone();
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::discover_official_plugins(&source);
         if request_id == 0 {
@@ -1336,7 +1320,6 @@ fn plan_official_plugin(state: &mut UiState, id: &str, version: &str) {
     }
     state.plugins.official_selected_id = id.to_string();
     state.plugins.official_selected_version.clear();
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::plan_official_plugin(&source, id, "");
         if request_id == 0 {
@@ -1368,7 +1351,6 @@ fn install_official_plugin(state: &mut UiState) {
         state.status = state.plugins.official_status.clone();
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::install_official_plugin(&source, &id, &plan_id, &version);
         if request_id == 0 {
@@ -1393,7 +1375,6 @@ fn preview_plugin_install(state: &mut UiState) {
         state.status = state.plugins.install_status.clone();
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::plan_plugin_install(&source);
         if request_id == 0 {
@@ -1423,7 +1404,6 @@ fn apply_plugin_install(state: &mut UiState) {
         state.status = state.plugins.install_status.clone();
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::install_plugin(&source, &plan_id);
         if request_id == 0 {
@@ -1442,7 +1422,6 @@ fn apply_plugin_install(state: &mut UiState) {
 }
 
 fn run_extension_action(state: &mut UiState, slash: &str) {
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::invoke_extension_action(&state.active_tab_id, slash, "{}");
         if request_id == 0 {
@@ -1463,7 +1442,6 @@ fn toggle_plugin(state: &mut UiState, id: &str) {
         return;
     };
     let next = !target.enabled;
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::set_plugin_enabled(id, next);
         if request_id == 0 {
@@ -1495,7 +1473,6 @@ fn toggle_mcp_server(state: &mut UiState, name: &str) {
         return;
     };
     let next = !target.enabled;
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::set_mcp_server_enabled(name, next);
         if request_id == 0 {
@@ -1529,7 +1506,6 @@ fn reconnect_mcp_server(state: &mut UiState, name: &str) {
         return;
     }
     state.mcp_remove_confirm.clear();
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::reconnect_mcp_server(name);
         if request_id == 0 {
@@ -1560,7 +1536,6 @@ fn remove_mcp_server(state: &mut UiState, name: &str) {
         state.status = format!("Confirm remove MCP server {name}");
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::remove_mcp_server(name);
         if request_id == 0 {
@@ -1748,7 +1723,6 @@ fn add_mcp_server(state: &mut UiState) {
         }
     };
     state.mcp_remove_confirm.clear();
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let args_json = serde_json::to_string(&args).unwrap_or_else(|_| "[]".into());
         let env_json = env
@@ -1866,7 +1840,6 @@ fn toggle_mcp_marketplace(state: &mut UiState) {
 fn search_mcp_marketplace(state: &mut UiState) {
     let query = state.plugins.marketplace_query.text.trim().to_string();
     state.plugins.marketplace_warning.clear();
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::mcp_marketplace(&query);
         if request_id == 0 {
@@ -1927,7 +1900,6 @@ fn install_mcp_marketplace_server(state: &mut UiState, name: &str) {
         state.status = format!("MCP server {local_name} is already configured");
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let _ = (&transport, &command, &args, &url);
         let request_id = web_bridge::mcp_marketplace_resolve(name);
@@ -1986,7 +1958,6 @@ fn authenticate_mcp_server(state: &mut UiState, name: &str) {
     if !state.plugins.servers.iter().any(|server| server.name == name) {
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::authenticate_mcp_server(name);
         if request_id == 0 {
@@ -2011,7 +1982,6 @@ fn clear_mcp_server_auth(state: &mut UiState, name: &str) {
     if !state.plugins.servers.iter().any(|server| server.name == name) {
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::clear_mcp_server_auth(name);
         if request_id == 0 {
@@ -2046,7 +2016,6 @@ fn toggle_module(state: &mut UiState, id: &str) {
         return;
     }
     let next = !target.enabled;
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::set_plugin_enabled(id, next);
         if request_id == 0 {
@@ -2089,7 +2058,6 @@ fn remove_module(state: &mut UiState, id: &str) {
         state.status = format!("Confirm uninstall module {id}");
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::remove_plugin(id);
         if request_id == 0 {
@@ -2108,7 +2076,6 @@ fn remove_module(state: &mut UiState, id: &str) {
     state.status = format!("Module {id} remove requested");
 }
 
-#[cfg(target_arch = "wasm32")]
 fn request_check_update(state: &mut UiState) {
     let channel = if state.updater.channel.trim().is_empty() {
         "stable"
@@ -2127,7 +2094,6 @@ fn request_check_update(state: &mut UiState) {
 }
 
 fn check_update(state: &mut UiState) {
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         request_check_update(state);
         return;
@@ -2137,7 +2103,6 @@ fn check_update(state: &mut UiState) {
     state.status = "Update check requested".into();
 }
 
-#[cfg(target_arch = "wasm32")]
 fn request_cycle_model(state: &mut UiState) {
     if state.settings.models.is_empty() {
         state.status = "No configured models available".into();
@@ -2165,7 +2130,6 @@ fn request_cycle_model(state: &mut UiState) {
     state.status = "Saving model setting".into();
 }
 
-#[cfg(target_arch = "wasm32")]
 fn request_cycle_approval(state: &mut UiState) {
     let next = match state.settings.approval_mode.as_str() {
         "read-only" => "workspace-write",
@@ -2182,7 +2146,6 @@ fn request_cycle_approval(state: &mut UiState) {
     state.status = "Saving approval mode setting".into();
 }
 
-#[cfg(target_arch = "wasm32")]
 fn request_cycle_theme(state: &mut UiState) {
     let next = match state.settings.theme.as_str() {
         "auto" => "light",
@@ -2203,7 +2166,6 @@ fn load_older_history(state: &mut UiState, tx: &mut Tx) {
     if state.history_loading || !state.history_has_older {
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let Some(session) = state.workbench.active_session().map(str::to_string) else {
             return;
@@ -2234,7 +2196,6 @@ fn stop_active(state: &mut UiState, tx: &mut Tx) {
     if !running {
         return;
     }
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let request_id = web_bridge::cancel_session();
         if request_id == 0 {
@@ -2309,7 +2270,6 @@ fn nav_button(key: &str, label: &str, active: bool, surface: Surface, t: tok::Th
         .child(text(label).font(type_::LABEL).color(t.text))
         .on_press(move |s: &mut UiState, _tx: &mut Tx| {
             s.surface = surface;
-            #[cfg(target_arch = "wasm32")]
             match surface {
                 Surface::Diff => request_workspace_changes(s),
                 Surface::Terminal => request_terminal_workspace(s),
@@ -2423,7 +2383,6 @@ fn service_banner(state: &UiState, t: tok::Theme) -> El {
                 .child(text("Reload").font(type_::LABEL).color(t.text))
                 .on_press(|state: &mut UiState, _tx: &mut Tx| {
                     state.status = "Reloading Web page".into();
-                    #[cfg(target_arch = "wasm32")]
                     web_bridge::reload_page();
                 }),
         );
@@ -2451,7 +2410,6 @@ fn diff_view(state: &UiState, t: tok::Theme) -> El {
                 .on_press(move |s: &mut UiState, _tx: &mut Tx| {
                     if target < s.diff.files.len() {
                         s.diff.selected = target;
-                        #[cfg(target_arch = "wasm32")]
                         if !matches!(s.service, ServiceConnection::Local) {
                             let path = s.diff.files[target].path.clone();
                             request_change_detail(s, &path);
@@ -2624,7 +2582,6 @@ fn terminal_view(state: &UiState, t: tok::Theme) -> El {
         .fill(t.card)
         .child(text("New terminal").font(type_::LABEL).color(t.text))
         .on_press(|s: &mut UiState, _tx: &mut Tx| {
-            #[cfg(target_arch = "wasm32")]
             if !matches!(s.service, ServiceConnection::Local) {
                 request_create_terminal(s);
                 return;
@@ -2643,7 +2600,6 @@ fn terminal_view(state: &UiState, t: tok::Theme) -> El {
         .fill(t.card)
         .child(text("Refresh terminal output").font(type_::LABEL).color(t.text))
         .on_press(|s: &mut UiState, _tx: &mut Tx| {
-            #[cfg(target_arch = "wasm32")]
             if !matches!(s.service, ServiceConnection::Local) {
                 request_terminal_output(s);
                 return;
@@ -2662,7 +2618,6 @@ fn terminal_view(state: &UiState, t: tok::Theme) -> El {
         .fill(t.card)
         .child(text("Close terminal").font(type_::LABEL).color(t.text))
         .on_press(|s: &mut UiState, _tx: &mut Tx| {
-            #[cfg(target_arch = "wasm32")]
             if !matches!(s.service, ServiceConnection::Local) {
                 request_close_terminal(s);
                 return;
@@ -2754,7 +2709,6 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                         .fill(t.control_off)
                         .child(text("Next model").font(type_::LABEL).color(t.text))
                         .on_press(|s: &mut UiState, _tx: &mut Tx| {
-                            #[cfg(target_arch = "wasm32")]
                             if !matches!(s.service, ServiceConnection::Local) {
                                 request_cycle_model(s);
                                 return;
@@ -2780,7 +2734,6 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                         .fill(t.control_off)
                         .child(text("Cycle approval").font(type_::LABEL).color(t.text))
                         .on_press(|s: &mut UiState, _tx: &mut Tx| {
-                            #[cfg(target_arch = "wasm32")]
                             if !matches!(s.service, ServiceConnection::Local) {
                                 request_cycle_approval(s);
                                 return;
@@ -2807,7 +2760,6 @@ fn settings_view(state: &UiState, t: tok::Theme) -> El {
                         .fill(t.control_off)
                         .child(text("Cycle theme").font(type_::LABEL).color(t.text))
                         .on_press(|s: &mut UiState, _tx: &mut Tx| {
-                            #[cfg(target_arch = "wasm32")]
                             if !matches!(s.service, ServiceConnection::Local) {
                                 request_cycle_theme(s);
                                 return;
@@ -2911,7 +2863,6 @@ fn invoke_panel_action(
         state.status = "Panel unavailable".into();
         return;
     };
-    #[cfg(target_arch = "wasm32")]
     if !matches!(state.service, ServiceConnection::Local) {
         let name = format!("/{plugin_id}:{action_id}");
         let request_id = web_bridge::invoke_extension_action(&state.active_tab_id, &name, &args);

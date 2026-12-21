@@ -21,6 +21,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "deepzora-desktop-app"
+version = "0.0.0"
+dependencies = [
+ "deepzora-host-client",
+ "deepzora-workbench-ui",
+ "rune",
+ "rune-notify",
+ "serde_json",
+]
+
+[[package]]
 name = "deepzora-host-client"
 version = "0.0.0"
 dependencies = [
@@ -534,6 +545,19 @@ dependencies = [
 name = "rune-motion"
 version = "0.1.0"
 source = "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e"
+
+[[package]]
+name = "rune-notify"
+version = "0.0.1"
+source = "git+https://github.com/anomalyco/rune?rev=1a448ef30f12dd184af88e7b753473687bc35b0e#1a448ef30f12dd184af88e7b753473687bc35b0e"
+dependencies = [
+ "js-sys",
+ "rune-core",
+ "rune-dbus",
+ "rune-objc",
+ "rune-win32",
+ "wasm-bindgen",
+]
 
 [[package]]
 name = "rune-objc"

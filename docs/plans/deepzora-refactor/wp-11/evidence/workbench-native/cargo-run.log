@@ -1,25 +1,36 @@
-warning: unused variable: `version`
-    --> workbench-ui/src/lib.rs:1364:9
-     |
-1364 |     let version = state.plugins.official_selected_version.trim().to_string();
-     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_version`
-     |
-     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
-
 warning: variable does not need to be mutable
-    --> workbench-ui/src/lib.rs:3725:13
+    --> workbench-ui/src/lib.rs:3676:13
      |
-3725 |         let mut plugin_row = row()
+3676 |         let mut plugin_row = row()
      |             ----^^^^^^^^^^
      |             |
      |             help: remove this `mut`
      |
      = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
-warning: `deepzora-workbench-ui` (lib) generated 2 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 2 suggestions)
-   Compiling deepzora-workbench-ui v0.0.0 (/Users/work/Desktop/deepzora/desktop-rust/workbench-ui)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.98s
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3058:8
+     |
+3058 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:273:8
+    |
+273 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
      Running `target/debug/examples/workbench_snap --snap /Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-11/evidence/workbench-native/workbench-native.png`
-rune: 1 frames at 60 fps, gpu init 143.6 ms, first frame 71.13 ms, frame cpu mean 71.129 ms p50 71.129 p95 71.129 max 71.129, 192 instances
-rune: frame cpu p99 71.129 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)
+rune: 1 frames at 60 fps, gpu init 176.4 ms, first frame 67.86 ms, frame cpu mean 67.856 ms p50 67.856 p95 67.856 max 67.856, 192 instances
+rune: frame cpu p99 67.856 ms, over budget 0 of 0 frames after the first (16.67 ms a frame at 60 fps)
 rune: animating frames 0 (cpu p50 0.000 p95 0.000 ms), at-rest frames 0 (the window draws none; forced cpu p50 0.000 p95 0.000 ms), layout nodes 41, glyphs 164
