@@ -1,8 +1,8 @@
 {
   "scenario": "WP-09-electron-modules-direct-install",
   "surface": "desktop-electron (real Electron shell + Go desktop service + signed official module offline repo)",
-  "duration_s": 9.22,
-  "planId": "aa17befcd31898b49535efacae7b4a74341d70a46826f0b2ebe77db6b380f340",
+  "duration_s": 9.69,
+  "planId": "9c549fcf3eb6466f8416b4175ac6177cd039924f96d4059ec4a189274f84752c",
   "checks": {
     "electron_shell_window": true,
     "no_renderer_node_globals": true,
