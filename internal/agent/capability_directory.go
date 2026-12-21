@@ -2,8 +2,8 @@ package agent
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/plugin"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // listServerTools renders the live tool directory of a connected server and

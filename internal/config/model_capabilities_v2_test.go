@@ -1,8 +1,8 @@
 package config
 
 import (
-	"github.com/SivanCola/deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"os"
 	"path/filepath"
 	"reflect"

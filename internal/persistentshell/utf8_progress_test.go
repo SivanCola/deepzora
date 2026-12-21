@@ -1,8 +1,8 @@
 package persistentshell
 
 import (
-	"github.com/SivanCola/deepzora/internal/shellrun"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/shellrun"
 	"strings"
 	"testing"
 	"unicode/utf8"

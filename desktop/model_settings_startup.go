@@ -2,10 +2,10 @@ package service
 
 import (
 	"context"
+	"errors"
 	"github.com/SivanCola/deepzora/internal/boot"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/session"
-	"errors"
 )
 
 // Runtime settings belong to the runtime owner, including a detached owner.

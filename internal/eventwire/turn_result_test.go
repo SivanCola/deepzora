@@ -1,9 +1,9 @@
 package eventwire
 
 import (
+	"encoding/json"
 	"github.com/SivanCola/deepzora/internal/checkpoint"
 	"github.com/SivanCola/deepzora/internal/event"
-	"encoding/json"
 	"testing"
 )
 

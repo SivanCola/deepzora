@@ -1,9 +1,9 @@
 package cli
 
 import (
+	"fmt"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/i18n"
-	"fmt"
 	"strings"
 	"time"
 )

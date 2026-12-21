@@ -1,8 +1,8 @@
 package provider
 
 import (
-	"github.com/SivanCola/deepzora/internal/attachment"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/attachment"
 	"reflect"
 	"strings"
 	"testing"

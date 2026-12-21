@@ -2,9 +2,9 @@ package service
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/session"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/session"
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/control"

@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 	"errors"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 // Replay only current, explicitly requested session archive operations.

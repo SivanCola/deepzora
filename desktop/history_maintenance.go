@@ -1,9 +1,9 @@
 package service
 
 import (
+	"encoding/json"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/provider"
-	"encoding/json"
 )
 
 func maintenanceHistoryRow(op *event.SessionOperationInfo) HistoryMessage {

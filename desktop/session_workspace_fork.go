@@ -2,9 +2,9 @@ package service
 
 import (
 	"context"
+	"errors"
 	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 	"github.com/SivanCola/deepzora/internal/session"
-	"errors"
 	"slices"
 	"strings"
 )

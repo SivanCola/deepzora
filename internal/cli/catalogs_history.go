@@ -2,11 +2,11 @@ package cli
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/historycatalog"
-	"github.com/SivanCola/deepzora/internal/session"
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/session"
 	"os"
 )
 

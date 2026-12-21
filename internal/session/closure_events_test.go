@@ -2,8 +2,8 @@ package session
 
 import (
 	"bytes"
-	"github.com/SivanCola/deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"reflect"
 	"testing"
 )

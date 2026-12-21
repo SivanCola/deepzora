@@ -2,8 +2,8 @@ package control
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"maps"
 	"strings"
 )

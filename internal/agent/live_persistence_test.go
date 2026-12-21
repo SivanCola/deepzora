@@ -3,9 +3,9 @@
 package agent
 
 import (
+	"encoding/json"
 	"github.com/SivanCola/deepzora/internal/agent/testutil"
 	"github.com/SivanCola/deepzora/internal/provider"
-	"encoding/json"
 	"path/filepath"
 	"testing"
 )

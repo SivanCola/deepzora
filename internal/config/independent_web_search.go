@@ -1,8 +1,8 @@
 package config
 
 import (
-	"github.com/SivanCola/deepzora/internal/provider"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"slices"
 	"strings"
 )

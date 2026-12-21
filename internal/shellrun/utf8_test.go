@@ -2,8 +2,8 @@ package shellrun
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/proc"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/proc"
 	"os/exec"
 	"strings"
 	"sync"

@@ -2,11 +2,11 @@ package service
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/event"
-	"github.com/SivanCola/deepzora/internal/provider"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"os"
 	"path/filepath"
 	"strconv"

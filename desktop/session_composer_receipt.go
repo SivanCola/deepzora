@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // A queued follow-up has an inbox receipt before it has any user-message row.

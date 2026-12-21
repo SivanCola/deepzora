@@ -2,8 +2,8 @@ package imageinput
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/event"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/event"
 	"testing"
 	"time"
 )

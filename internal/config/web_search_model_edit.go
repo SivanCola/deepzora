@@ -1,8 +1,8 @@
 package config
 
 import (
-	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 	"fmt"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 	"os"
 )
 

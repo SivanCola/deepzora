@@ -2,8 +2,8 @@ package boot
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/session"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/session"
 	"reflect"
 	"strings"
 	"testing"

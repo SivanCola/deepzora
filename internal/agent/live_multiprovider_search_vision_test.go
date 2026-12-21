@@ -5,11 +5,11 @@ package agent
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/tool"
-	"encoding/base64"
-	"encoding/json"
 	"image"
 	"image/color"
 	"image/png"

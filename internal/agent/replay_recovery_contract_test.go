@@ -2,11 +2,11 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"github.com/SivanCola/deepzora/internal/agent/testutil"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/tool"
-	"errors"
 	"strings"
 	"sync/atomic"
 	"testing"

@@ -2,9 +2,9 @@ package service
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/event"
 	"encoding/json"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/event"
 	"testing"
 	"time"
 

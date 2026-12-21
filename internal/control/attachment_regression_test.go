@@ -2,6 +2,7 @@ package control
 
 import (
 	"context"
+	"errors"
 	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/attachment"
 	"github.com/SivanCola/deepzora/internal/config"
@@ -9,7 +10,6 @@ import (
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"github.com/SivanCola/deepzora/internal/tool"
-	"errors"
 	"strings"
 	"sync"
 	"testing"

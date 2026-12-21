@@ -1,9 +1,9 @@
 package cli
 
 import (
-	"github.com/SivanCola/deepzora/internal/i18n"
 	"encoding/json"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/i18n"
 	"strings"
 	"testing"
 

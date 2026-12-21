@@ -2,8 +2,8 @@ package anthropic
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"io"
 	"net/http"
 	"strings"

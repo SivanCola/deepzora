@@ -3,10 +3,10 @@ package service
 import (
 	"bufio"
 	"context"
+	"fmt"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/proc"
 	"github.com/SivanCola/deepzora/internal/provider"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"

@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/SivanCola/deepzora/internal/session"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/session"
 	"os"
 	"path/filepath"
 	"reflect"

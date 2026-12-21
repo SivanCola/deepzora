@@ -1,8 +1,8 @@
 package control
 
 import (
-	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 var ErrInboxSessionChanged = errors.New("inbox session changed before submission")

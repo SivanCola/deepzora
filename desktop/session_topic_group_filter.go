@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 	"fmt"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 // Group membership comes from the same immutable organization as the canonical

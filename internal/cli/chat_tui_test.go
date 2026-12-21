@@ -2,9 +2,9 @@ package cli
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/permission"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/permission"
 	"os"
 	"os/exec"
 	"path/filepath"

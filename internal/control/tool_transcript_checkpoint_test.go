@@ -2,12 +2,12 @@ package control
 
 import (
 	"context"
+	"encoding/json"
 	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/agent/testutil"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/tool"
-	"encoding/json"
 	"strings"
 	"testing"
 	"time"

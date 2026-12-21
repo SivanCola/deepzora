@@ -1,9 +1,9 @@
 package config
 
 import (
+	"fmt"
 	"github.com/SivanCola/deepzora/internal/permission"
 	"github.com/SivanCola/deepzora/internal/permissionpreset"
-	"fmt"
 )
 
 // normalizeLoadedConfig applies post-merge compatibility repairs and validates

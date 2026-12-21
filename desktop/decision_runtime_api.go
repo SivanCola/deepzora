@@ -1,9 +1,9 @@
 package service
 
 import (
+	"fmt"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
-	"fmt"
 )
 
 // PromptAnswerView is the JSON-safe union for all interactive cards.

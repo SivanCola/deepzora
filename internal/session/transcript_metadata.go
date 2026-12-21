@@ -1,8 +1,8 @@
 package session
 
 import (
-	"github.com/SivanCola/deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Transcript metadata retains only input identities and bounded previews, never

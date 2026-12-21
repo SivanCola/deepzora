@@ -1,10 +1,10 @@
 package control
 
 import (
+	"encoding/json"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/session"
 	"github.com/SivanCola/deepzora/internal/transcript"
-	"encoding/json"
 )
 
 func mcpDisplayNoticeEvents(e event.Event) ([]session.Event, error) {

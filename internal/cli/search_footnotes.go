@@ -1,10 +1,10 @@
 package cli
 
 import (
+	"encoding/json"
 	"github.com/SivanCola/deepzora/internal/event"
 	"github.com/SivanCola/deepzora/internal/i18n"
 	"github.com/SivanCola/deepzora/internal/provider"
-	"encoding/json"
 	"strings"
 )
 

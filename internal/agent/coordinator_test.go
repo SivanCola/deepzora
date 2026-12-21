@@ -2,9 +2,9 @@ package agent
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/internal/event"
 	"encoding/json"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/event"
 	"slices"
 	"strings"
 	"testing"

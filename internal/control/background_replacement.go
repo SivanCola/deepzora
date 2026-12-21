@@ -1,8 +1,8 @@
 package control
 
 import (
-	"github.com/SivanCola/deepzora/internal/jobs"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/jobs"
 )
 
 // ReserveBackgroundReplacement supports hosts with their own candidate factory.

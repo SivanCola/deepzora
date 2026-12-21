@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/SivanCola/deepzora/internal/session"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/session"
 	"strings"
 )
 

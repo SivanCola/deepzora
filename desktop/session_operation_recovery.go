@@ -2,11 +2,11 @@ package service
 
 import (
 	"context"
-	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
-	"github.com/SivanCola/deepzora/internal/session"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
 	"slices"
 )
 

@@ -2,10 +2,10 @@ package acp
 
 import (
 	"context"
+	"fmt"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/provider"
 	"github.com/SivanCola/deepzora/internal/session"
-	"fmt"
 )
 
 func modelOnlyConfigDeltas(deltas []sessionConfigDelta) bool {

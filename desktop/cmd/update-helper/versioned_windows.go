@@ -3,9 +3,9 @@
 package main
 
 import (
+	"fmt"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/desktopinstance"
-	"fmt"
 	"path/filepath"
 	"strings"
 

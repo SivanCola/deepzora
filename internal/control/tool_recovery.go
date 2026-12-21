@@ -2,9 +2,9 @@ package control
 
 import (
 	"crypto/sha256"
-	"github.com/SivanCola/deepzora/internal/agent"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/agent"
 
 	"github.com/SivanCola/deepzora/internal/provider"
 )
