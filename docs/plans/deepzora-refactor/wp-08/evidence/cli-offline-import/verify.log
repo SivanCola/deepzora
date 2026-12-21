@@ -1,0 +1,139 @@
+build cli: 0
+
+
+build fixture: 0
+
+
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo-1.0.0.tar.gz --dry-run rc=1
+stdout=
+stderr=plugincenter: no trusted signing key
+
+
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/tampered.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key C311DD86D90EC204
+RWQEwg7Zht0Rw7m/hImDeXhtHDa9Dnr9yqAVGSaKgFHg4A8yIVwujSff
+ --dry-run rc=1
+stdout=
+stderr=plugincenter: official/demo@1.0.0: plugincenter: signature verification failed
+
+
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key C311DD86D90EC204
+RWQEwg7Zht0Rw7m/hImDeXhtHDa9Dnr9yqAVGSaKgFHg4A8yIVwujSff
+ --dry-run --engine-version 1.5.0 rc=0
+stdout={
+  "planId": "4b901b4602a942605ba1b97c0b9c1cc6155e3e76a39980fdfc668a06e3bbb315",
+  "rootId": "official/demo",
+  "actions": [
+    {
+      "id": "official/demo",
+      "name": "official-demo",
+      "version": "1.0.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "permissionTier": "basic",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/demo",
+        "name": "official-demo",
+        "version": "1.0.0",
+        "description": "Electron official plugin center fixture",
+        "platform": "darwin",
+        "arch": "arm64",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:e2bad0e31fcc4f922e35557ca376026f2bfef06263209ea0ddc256042ee3f890",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBDMzExREQ4NkQ5MEVDMjA0ClJXUUV3ZzdaaHQwUnd5b21iSlFHamNGYzRJc1ZrYXVmRmRTejJCM1VUS29TRWRtS2pPWFhwMkpIYVVscE90ODQrZ2Rla0dnWWhpRlVVWjlhRktybXdhWjZTTkZFUWU2U29BYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgxMjk2MQpjZFhmYXZZVkQrekd6YjhyMEUxTG5rcUdLczh5blppT3JFT0J1MFNXVzZsSEtGcW5LRG5zbnNLQUUwcHphV0toc1o4STlreUFPalFvVG9lNVZ5cEJCZz09Cg==",
+        "bundleUrl": "official-demo-1.0.0.tar.gz"
+      }
+    }
+  ],
+  "locks": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/demo",
+        "name": "official-demo",
+        "version": "1.0.0",
+        "description": "Electron official plugin center fixture",
+        "platform": "darwin",
+        "arch": "arm64",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:e2bad0e31fcc4f922e35557ca376026f2bfef06263209ea0ddc256042ee3f890",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBDMzExREQ4NkQ5MEVDMjA0ClJXUUV3ZzdaaHQwUnd5b21iSlFHamNGYzRJc1ZrYXVmRmRTejJCM1VUS29TRWRtS2pPWFhwMkpIYVVscE90ODQrZ2Rla0dnWWhpRlVVWjlhRktybXdhWjZTTkZFUWU2U29BYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgxMjk2MQpjZFhmYXZZVkQrekd6YjhyMEUxTG5rcUdLczh5blppT3JFT0J1MFNXVzZsSEtGcW5LRG5zbnNLQUUwcHphV0toc1o4STlreUFPalFvVG9lNVZ5cEJCZz09Cg==",
+        "bundleUrl": "official-demo-1.0.0.tar.gz"
+      },
+      "enabled": true
+    }
+  ]
+}
+
+stderr=
+
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key C311DD86D90EC204
+RWQEwg7Zht0Rw7m/hImDeXhtHDa9Dnr9yqAVGSaKgFHg4A8yIVwujSff
+ --yes --engine-version 1.5.0 rc=2
+stdout=
+stderr=official artifact install requires a preview and --plan-id
+
+
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key C311DD86D90EC204
+RWQEwg7Zht0Rw7m/hImDeXhtHDa9Dnr9yqAVGSaKgFHg4A8yIVwujSff
+ --yes --plan-id not-the-plan --engine-version 1.5.0 rc=1
+stdout=
+stderr=plugincenter: plan id mismatch; re-plan and re-approve
+
+
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-00nj8ciq/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key C311DD86D90EC204
+RWQEwg7Zht0Rw7m/hImDeXhtHDa9Dnr9yqAVGSaKgFHg4A8yIVwujSff
+ --yes --plan-id 4b901b4602a942605ba1b97c0b9c1cc6155e3e76a39980fdfc668a06e3bbb315 --engine-version 1.5.0 rc=0
+stdout={
+  "planId": "4b901b4602a942605ba1b97c0b9c1cc6155e3e76a39980fdfc668a06e3bbb315",
+  "actions": [
+    {
+      "id": "official/demo",
+      "name": "official-demo",
+      "version": "1.0.0",
+      "operation": "install",
+      "enabled": true,
+      "manifestKind": "deepzora",
+      "permissionTier": "basic",
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/demo",
+        "name": "official-demo",
+        "version": "1.0.0",
+        "description": "Electron official plugin center fixture",
+        "platform": "darwin",
+        "arch": "arm64",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:e2bad0e31fcc4f922e35557ca376026f2bfef06263209ea0ddc256042ee3f890",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBDMzExREQ4NkQ5MEVDMjA0ClJXUUV3ZzdaaHQwUnd5b21iSlFHamNGYzRJc1ZrYXVmRmRTejJCM1VUS29TRWRtS2pPWFhwMkpIYVVscE90ODQrZ2Rla0dnWWhpRlVVWjlhRktybXdhWjZTTkZFUWU2U29BYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgxMjk2MQpjZFhmYXZZVkQrekd6YjhyMEUxTG5rcUdLczh5blppT3JFT0J1MFNXVzZsSEtGcW5LRG5zbnNLQUUwcHphV0toc1o4STlreUFPalFvVG9lNVZ5cEJCZz09Cg==",
+        "bundleUrl": "official-demo-1.0.0.tar.gz"
+      }
+    }
+  ],
+  "installed": [
+    {
+      "descriptor": {
+        "schemaVersion": 1,
+        "id": "official/demo",
+        "name": "official-demo",
+        "version": "1.0.0",
+        "description": "Electron official plugin center fixture",
+        "platform": "darwin",
+        "arch": "arm64",
+        "hostProtocol": "deepzora.host/v1",
+        "digest": "sha256:e2bad0e31fcc4f922e35557ca376026f2bfef06263209ea0ddc256042ee3f890",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBDMzExREQ4NkQ5MEVDMjA0ClJXUUV3ZzdaaHQwUnd5b21iSlFHamNGYzRJc1ZrYXVmRmRTejJCM1VUS29TRWRtS2pPWFhwMkpIYVVscE90ODQrZ2Rla0dnWWhpRlVVWjlhRktybXdhWjZTTkZFUWU2U29BYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgxMjk2MQpjZFhmYXZZVkQrekd6YjhyMEUxTG5rcUdLczh5blppT3JFT0J1MFNXVzZsSEtGcW5LRG5zbnNLQUUwcHphV0toc1o4STlreUFPalFvVG9lNVZ5cEJCZz09Cg==",
+        "bundleUrl": "official-demo-1.0.0.tar.gz"
+      },
+      "enabled": true
+    }
+  ]
+}
+
+stderr=
+
+cli plugin list rc=0
+stdout=official-demo	enabled	1.0.0	plugincenter:official/demo
+
+stderr=

@@ -65,6 +65,13 @@
 - 验证：`go test ./internal/plugincenter ./internal/migration -count=1` 通过；证据 `../wp-12/evidence/interrupted-download-upgrade.txt`（提交 `6a557dbed`）。
 - **限定说明**：回环 HTTP 截断连接的可重复模拟，不等同于真实物理断网、安装器/更新器接线或 Windows/Linux 网络栈验收。
 
+## 真实 CLI 离线包导入与 planId 门禁（2026-12-21）
+
+- 新增 `scripts/verify-wp08-cli-offline.py`：现场构建 `deepzora` CLI 与临时 Ed25519 签名离线 fixture（资源型官方描述符 + bundle），把下载后的描述符/bundle 复制到独立目录后，以隔离 `DEEPZORA_HOME` 与**空 PATH**（不查找 git/shell）运行真实 `deepzora plugin import` 子进程。
+- 验证 **15/15** 通过：不可信公钥拒绝；篡改描述符拒绝；预览返回 `planId` 且不写 `plugins/`/状态/锁；`--yes` 缺少 `--plan-id` 退出 2；错误 planId 拒绝；正确 planId 安装成功并返回 installed 锁条目；`plugin-packages.json` 记录 `official-demo` 来源 `plugincenter:official/demo`、enabled、`authorizedTier=basic`；`plugin-center.lock.json` 记录 `official/demo@1.0.0` enabled；安装目录仅落清单与技能资源、无 `bin/runner` 且无残留事务目录；`plugin list` 显示 `official-demo`。
+- 证据：`evidence/cli-offline-import/result.json` 与 `verify.log`（提交 `76be01535`，提交指纹写入 result）。
+- **限定说明**：macOS arm64 本地构建 CLI 与临时测试密钥；空 PATH 证明导入路径不调用外部 git/shell，但不替代正式签名发布包、安装器集成或 Windows/Linux 验证。
+
 ## 未完成 / 限制
 
 - 尚未签发并配置正式官方插件的生产公钥与线上制品索引；已新增构建期注入变量 `plugincenter.BuiltinPublicKey`（可通过 `-ldflags "-X github.com/SivanCola/deepzora/internal/plugincenter.BuiltinPublicKey=<公钥文本或文件路径>"` 写入发布二进制）与统一入口 `plugincenter.TrustedPublicKeys`（合并内置公钥、`DEEPZORA_PLUGIN_PUBLIC_KEYS`、显式参数并支持内联文本或文件路径），CLI、桌面插件中心与 `deepzora-migrate` 共用该入口，`TestTrustedPublicKeysMergesBuiltinEnvAndFiles` 与桌面官方插件发现/安装回归通过；正式密钥材料、签名发布流程与线上索引托管仍待配置。
