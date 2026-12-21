@@ -38,6 +38,97 @@ func TestUpgradeSkipsWithoutLegacyData(t *testing.T) {
 	}
 }
 
+func TestUpgradeModuleInstallFailureWithholdsReceiptAndRetryCompletes(t *testing.T) {
+	pub, repo := officialTestRepository(t)
+	var botsDigest string
+	for _, desc := range repo.Descriptors {
+		if desc.ID == "official/bots" {
+			botsDigest = desc.Digest
+		}
+	}
+	if botsDigest == "" {
+		t.Fatal("fixture missing bots descriptor")
+	}
+	botsBundle := repo.Bundles[botsDigest]
+	delete(repo.Bundles, botsDigest)
+	root := t.TempDir()
+	source := filepath.Join(root, "legacy")
+	target := filepath.Join(root, "new-home")
+	work := filepath.Join(root, "work")
+	for rel, body := range map[string]string{
+		"config.toml":                     "default_model = \"m\"\n",
+		"browser/profile/Default/Cookies": "cookie-data",
+		"team/roster.json":                "{\"agents\":[{\"id\":\"a-1\"}],\"groups\":[]}\n",
+		"heartbeat-tasks.json":            "{\"tasks\":[{\"id\":\"t-1\",\"enabled\":true}]}\n",
+		"bot-channels/connections.json":   "[{\"id\":\"bot-1\",\"provider\":\"telegram\"}]\n",
+	} {
+		path := filepath.Join(source, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	opts := UpgradeOptions{
+		SourceRoot: source, TargetRoot: target, WorkDir: work,
+		Repository: repo, PublicKeys: []minisign.PublicKey{pub}, Host: officialTestHost(),
+		Now: func() time.Time { return time.Unix(1700000000, 0).UTC() },
+	}
+	if _, err := Upgrade(context.Background(), opts); err == nil {
+		t.Fatal("upgrade with missing module bundle unexpectedly succeeded")
+	}
+	manifestPath := filepath.Join(work, "manifest.json")
+	manifest, err := os.ReadFile(manifestPath)
+	if err != nil {
+		t.Fatalf("failed module install lost completed migration manifest: %v", err)
+	}
+	if !strings.Contains(string(manifest), `"stage": "completed"`) {
+		t.Fatalf("manifest stage after module failure = %s", manifest)
+	}
+	receiptPath := filepath.Join(work, "upgrade-receipt.json")
+	if _, err := os.Stat(receiptPath); !os.IsNotExist(err) {
+		t.Fatalf("failed module install wrote success receipt: %v", err)
+	}
+	migratedConfig, err := os.ReadFile(filepath.Join(target, "config.toml"))
+	if err != nil || string(migratedConfig) != "default_model = \"m\"\n" {
+		t.Fatalf("migrated target config after module failure = %q %v", migratedConfig, err)
+	}
+	if err := os.WriteFile(filepath.Join(target, "new-version-only.txt"), []byte("keep"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	repo.Bundles[botsDigest] = botsBundle
+	resumed, err := Upgrade(context.Background(), opts)
+	if err != nil {
+		t.Fatalf("retry upgrade after restoring module bundle: %v", err)
+	}
+	if resumed.Outcome != UpgradeCompleted || resumed.Manifest.Stage != StageCompleted {
+		t.Fatalf("retry upgrade outcome = %+v", resumed)
+	}
+	ids := make([]string, 0, len(resumed.Modules))
+	for _, entry := range resumed.Modules {
+		ids = append(ids, entry.Descriptor.ID)
+	}
+	want := "official/bots,official/browser,official/scheduler,official/team"
+	if strings.Join(ids, ",") != want {
+		t.Fatalf("retried installed module ids = %v, want %s", ids, want)
+	}
+	if resumed.Receipt == nil || resumed.Receipt.Outcome != UpgradeCompleted || resumed.Receipt.Stage != StageCompleted || len(resumed.Receipt.Modules) != 4 {
+		t.Fatalf("retry receipt = %+v", resumed.Receipt)
+	}
+	info, err := os.Stat(receiptPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Fatalf("receipt mode = %o, want 600", info.Mode().Perm())
+	}
+	if data, err := os.ReadFile(filepath.Join(target, "new-version-only.txt")); err != nil || string(data) != "keep" {
+		t.Fatalf("retry upgrade overwrote new-version data: %q %v", data, err)
+	}
+}
+
 func TestUpgradeRefusesUnownedNonEmptyTarget(t *testing.T) {
 	root := t.TempDir()
 	source := filepath.Join(root, "legacy")
