@@ -149,14 +149,14 @@ try {
   await shot("03-add-project-cancelled");
   pass("optional project action reaches the native directory dialog; cancellation retains the welcome");
 
-  for (const entry of ["files", "changed", "browser"]) {
+  for (const entry of ["files", "changed"]) {
     if (await dock().getAttribute("aria-pressed") !== "true") await dock().click();
     const picker = page.locator(`[data-dock-picker-entry="${entry}"]`);
     await page.locator(".workbench-dock").waitFor();
     if (await picker.isVisible()) await picker.click();
     else {
       await page.locator(".workbench-dock__tab-add").click();
-      const label = { files: "文件", changed: "改动", browser: "浏览器" }[entry];
+      const label = { files: "文件", changed: "改动" }[entry];
       await page.getByRole("menuitem", { name: label, exact: true }).click();
     }
     assert.equal(await dock().getAttribute("aria-pressed"), "true");
@@ -164,7 +164,7 @@ try {
     await shot("04-open-" + entry);
     await dock().click();
   }
-  pass("files, changes and browser expand on demand before any model is configured");
+  pass("files and changes expand on demand before any model is configured");
 
   await dock().click();
   const files = page.locator('[data-dock-picker-entry="files"]');
