@@ -1,5 +1,5 @@
 WP-11 Rust workspace test run
-commit: 9e9821695 (includes probe tests 566e68272)
+commit: 890fbad3e (includes probe tests ac6534900)
 date: 2026-12-21
 command: cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --workspace --offline
 exit_code: 0
@@ -13,7 +13,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (target/debug/deps/deepzora_host_contract-234aaf41b56c92fb)
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running unittests src/lib.rs (target/debug/deps/deepzora_ui_probe-b855ddbc2c3a39bf)
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.88s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.88s
      Running unittests src/main.rs (target/debug/deps/deepzora_ui_probe-503e22b57e072a52)
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running unittests src/lib.rs (target/debug/deps/deepzora_workbench_state-e57b9e1e86bab070)
@@ -23,7 +23,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/replay.rs (target/debug/deps/replay-1576c51b168a14e0)
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running unittests src/lib.rs (target/debug/deps/deepzora_workbench_ui-7c1e522b21c0ffce)
-test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
    Doc-tests deepzora_host_client
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
    Doc-tests deepzora_host_contract
