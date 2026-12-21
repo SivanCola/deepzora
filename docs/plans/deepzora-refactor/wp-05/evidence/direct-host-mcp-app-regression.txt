@@ -1,0 +1,23 @@
+WP-05 MCP App direct-host gate regression
+commit: 54b39f298
+date: 2026-12-21
+commands:
+  go test ./internal/control -run TestMCPAppCallToolEnforcesControllerGates -count=1 -v
+  go test ./desktop -run 'TestMCPAppBindingSurvivesActiveTabSwitchAndClosesOriginalHost|TestMCPAppResourceDigestForTab' -count=1 -v
+exit_code: 0
+
+=== RUN   TestMCPAppCallToolEnforcesControllerGates
+=== RUN   TestMCPAppCallToolEnforcesControllerGates/authorized_installed_app_tool_executes
+=== RUN   TestMCPAppCallToolEnforcesControllerGates/boot_admission_predicate_allows_unregistered_app-only_tool
+=== RUN   TestMCPAppCallToolEnforcesControllerGates/tool_admission_refusal_skips_dispatch
+=== RUN   TestMCPAppCallToolEnforcesControllerGates/server_admission_refusal_skips_dispatch
+=== RUN   TestMCPAppCallToolEnforcesControllerGates/disabled_server_refusal_skips_dispatch
+=== RUN   TestMCPAppCallToolEnforcesControllerGates/unauthorized_server_refusal_skips_dispatch
+=== RUN   TestMCPAppCallToolEnforcesControllerGates/explicit_permission_deny_skips_dispatch
+--- PASS: TestMCPAppCallToolEnforcesControllerGates (0.02s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/control	0.572s
+=== RUN   TestMCPAppBindingSurvivesActiveTabSwitchAndClosesOriginalHost
+--- PASS: TestMCPAppBindingSurvivesActiveTabSwitchAndClosesOriginalHost (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/desktop	0.784s
