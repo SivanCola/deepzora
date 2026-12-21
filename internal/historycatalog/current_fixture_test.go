@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func testRoot(t *testing.T, root Root) Root {

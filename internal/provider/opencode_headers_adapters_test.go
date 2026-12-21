@@ -2,10 +2,10 @@ package provider_test
 
 import (
 	"context"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/anthropic"
-	"deepzora/internal/provider/openai"
-	"deepzora/internal/provider/responses"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/anthropic"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/provider/responses"
 	"net/http"
 	"net/http/httptest"
 	"testing"

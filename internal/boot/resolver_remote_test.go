@@ -3,8 +3,8 @@ package boot
 import (
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestRemoteResolverMetadataOverridesHostProviderWithSameRef(t *testing.T) {

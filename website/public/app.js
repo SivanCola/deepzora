@@ -34,7 +34,7 @@
   };
   const syncAnchor = () => {
     const hash = location.hash;
-    const section = ["#demo", "#templates"].includes(hash) ? document.querySelector(hash) : null;
+    const section = hash === "#demo" ? document.querySelector(hash) : null;
     if (hash === "#download" || hash === "#ways") {
       language.hash = downloadHash();
       return;
@@ -113,9 +113,8 @@
     if (id !== "workflow") download.scrollIntoView({ block: "start" });
   }
   const selectDemo = setupTabs(document.querySelector("#demo"), "tab-code");
-  setupTabs(document.querySelector("#templates"), "template-review");
   document.querySelector("[data-tour]").addEventListener("click", () => {
-    const start = document.getElementById("tab-team");
+    const start = document.getElementById("tab-code");
     selectDemo(start);
     start.focus({ preventScroll: true });
   });

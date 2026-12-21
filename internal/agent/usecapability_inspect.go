@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const maxInspectBytes = 16 << 10

@@ -6,10 +6,10 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Recorder is a passthrough event.Sink that snapshots token usage (event.Usage)
@@ -187,6 +187,16 @@ func NewRecorder(inner event.Sink, dir, source string) *Recorder {
 	}
 }
 
+// NewRecorderWithoutCatalog wraps inner with JSONL usage recording only.
+// Embedded instances use it so recording never consults the process-global
+// stats directory or starts the shared usage rollup catalog.
+func NewRecorderWithoutCatalog(inner event.Sink, dir, source string) *Recorder {
+	writer := NewWriter(dir)
+	return &Recorder{
+		inner: inner, writer: writer, dispatcher: dispatcherFor(writer), source: strings.TrimSpace(source),
+	}
+}
+
 // Emit forwards user-visible events unchanged, then queues any usage/turn
 // record without waiting for filesystem I/O. Request-only usage is internal
 // accounting for failed provider calls, so it is persisted without surfacing a
@@ -199,7 +209,7 @@ func (r *Recorder) Emit(e event.Event) {
 	if r != nil && r.writer != nil && e.Kind == event.Usage {
 		r.recordUsage(e)
 	} else if r != nil && r.writer != nil && e.Kind == event.GuardianAssessment && e.Guardian.Usage != nil {
-		r.recordProviderUsage(e.ModelRef, e.Guardian.Usage, nil, "", e.Team)
+		r.recordProviderUsage(e.ModelRef, e.Guardian.Usage, nil, "")
 	} else if r != nil && r.writer != nil && e.Kind == event.TurnDone {
 		r.recordTurnCompletion()
 	}
@@ -301,10 +311,10 @@ func (r *Recorder) RecordSubagentLifecycle(info event.SubagentLifecycleInfo) {
 }
 
 func (r *Recorder) recordUsage(e event.Event) {
-	r.recordProviderUsage(e.ModelRef, e.Usage, e.CostQuote, e.UsageSource, e.Team)
+	r.recordProviderUsage(e.ModelRef, e.Usage, e.CostQuote, e.UsageSource)
 }
 
-func (r *Recorder) recordProviderUsage(modelRef string, usage *provider.Usage, quote *billing.CostQuote, usageSource string, owners ...*event.TeamUsageAttribution) {
+func (r *Recorder) recordProviderUsage(modelRef string, usage *provider.Usage, quote *billing.CostQuote, usageSource string) {
 	if usage == nil || (usage.TotalTokens <= 0 && usage.RequestCount <= 0) {
 		return
 	}
@@ -322,9 +332,6 @@ func (r *Recorder) recordProviderUsage(modelRef string, usage *provider.Usage, q
 		Total:       usage.TotalTokens,
 		Requests:    usageRequestCount(usage),
 		UsageSource: strings.TrimSpace(usageSource),
-	}
-	if len(owners) > 0 && owners[0] != nil {
-		rec.AgentID, rec.GroupID, rec.SeatID = owners[0].AgentID, owners[0].GroupID, owners[0].SeatID
 	}
 	if quote != nil {
 		rec.CostAmount = quote.Original.Amount

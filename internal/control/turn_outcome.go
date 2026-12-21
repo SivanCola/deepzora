@@ -3,8 +3,8 @@ package control
 import (
 	"errors"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // turnOutcome maps a finished run's typed pause onto the TurnDone outcome

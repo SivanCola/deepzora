@@ -1,6 +1,6 @@
 package recovery
 
-import "deepzora/internal/extension"
+import "github.com/SivanCola/deepzora/internal/extension"
 
 // AssessRuntimeResume returns whether checkpoint/session resume can claim a
 // clean rollback for the published (or given) runtime generation.

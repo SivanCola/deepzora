@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestProjectTopicReadCancellationStopsMetadataWorkAndAllowsRetry(t *testing.T) {

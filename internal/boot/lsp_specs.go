@@ -1,8 +1,8 @@
 package boot
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/lsp"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/lsp"
 )
 
 // LSPSpecs returns the language → server map: the built-in defaults overlaid

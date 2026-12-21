@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 func readFileUTF8(path string) ([]byte, error) {

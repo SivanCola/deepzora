@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ProfileDefinition is the delegation-facing narrowing of a stored Skill: what

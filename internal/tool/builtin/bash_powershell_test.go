@@ -10,8 +10,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func powershellPath(t *testing.T) string {

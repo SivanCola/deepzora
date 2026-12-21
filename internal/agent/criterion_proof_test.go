@@ -1,9 +1,9 @@
 package agent
 
 import (
-	"deepzora/internal/completion"
-	"deepzora/internal/evidence"
-	"deepzora/internal/plancontract"
+	"github.com/SivanCola/deepzora/internal/completion"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/plancontract"
 	"testing"
 )
 

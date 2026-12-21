@@ -1,12 +1,14 @@
 package boot
 
 import (
-	"deepzora/internal/control"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func (opts *Options) inheritSessionBinding(old *control.Controller) {
-	opts.TeamSeat = old.BoundTeamSeat()
+	if opts.Paths == nil {
+		opts.Paths = old.Paths()
+	}
 	opts.SessionCreateService = old.SessionCreationService()
 	if old.UsesExclusiveSession() {
 		opts.SessionService = old.SessionService()

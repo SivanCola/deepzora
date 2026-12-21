@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"sort"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func toolIdentity(reg *tool.Registry, ctx context.Context) ([]string, string) {

@@ -5,7 +5,7 @@ import (
 	"io"
 	"testing"
 
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 )
 
 // A package test binary must never spawn a watcher helper: one per test would

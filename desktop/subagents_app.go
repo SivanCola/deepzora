@@ -9,16 +9,20 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/hook"
-	"deepzora/internal/permission"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/modules"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // SubagentProfileInput is the desktop-bound shape for authoring a subagent
@@ -106,10 +110,8 @@ func (a *App) CreateSubagentProfile(input SubagentProfileInput) (string, error) 
 	for _, command := range ctrl.Commands() {
 		occupied = append(occupied, command.Name)
 	}
-	if host := ctrl.Host(); host != nil {
-		for _, prompt := range host.Prompts() {
-			occupied = append(occupied, prompt.Name)
-		}
+	for _, prompt := range controllerMCPPrompts(ctrl) {
+		occupied = append(occupied, prompt.Name)
 	}
 	if err := skill.ValidateSubagentProfileName(name, occupied); err != nil {
 		return "", err
@@ -323,15 +325,21 @@ func (a *App) TrySubagentProfile(input SubagentProfileInput, task string) (strin
 	// Snapshot under the lock: WorkspaceRoot is rewritten under a.mu (spelling
 	// normalization, session-binding redirects) and must not be read bare.
 	root := ""
+	var limits control.RuntimeLimits
 	a.mu.RLock()
 	if tab := a.activeTabLocked(); tab != nil {
 		root = tab.WorkspaceRoot
+		limits = trySubagentRuntimeLimits(tab.Ctrl)
 	}
 	a.mu.RUnlock()
 	cfg, err := config.LoadForRoot(root)
 	if err != nil {
 		return "", err
 	}
+	// Bind the desktop instance secret policy to the run context: provider
+	// outbound masking, hook subprocess environments and tool results must use
+	// this host's namespaces rather than the process-wide legacy registry.
+	runCtx = secrets.WithPolicy(runCtx, desktopSecretPolicy(cfg))
 	modelRef := strings.TrimSpace(input.Model)
 	if modelRef == "" {
 		modelRef = strings.TrimSpace(cfg.Agent.SubagentModel)
@@ -360,8 +368,10 @@ func (a *App) TrySubagentProfile(input SubagentProfileInput, task string) (strin
 	}
 
 	// Let the shared runner validate and narrow the profile whitelist. Filtering
-	// it here would silently discard misspelled entries before preflight.
-	reg := trySubagentWorkspaceToolRegistry(cfg, root)
+	// it here would silently discard misspelled entries before preflight. The
+	// registry still honors application-wide tool selection, module availability
+	// and any instance tool ceiling so this direct host entry cannot widen them.
+	reg := trySubagentWorkspaceToolRegistryWith(cfg, root, desktopConfigModules(cfg), limits)
 
 	// The headless gate enforces the user's configured permission rules. A
 	// subagent has no UI to answer an Ask decision, so deny and ask both block.
@@ -397,7 +407,7 @@ func trySubagentPermissionGate(policy permission.Policy) agent.Gate {
 // and user alike, since the try run reads the user's own open workspace. Each
 // run is its own hook session.
 func trySubagentHookRunner(cfg *config.Config, root string) *hook.Runner {
-	load := hook.LoadOptions{ProjectRoot: root}
+	load := hook.LoadOptions{ProjectRoot: root, WritableRoots: cfg.ProgramWritableRoots(root)}
 	return boot.NewCommandHookRunner(cfg.Tools.Shell, load, os.Stderr).ForSession("try-subagent:" + rand.Text())
 }
 
@@ -425,9 +435,32 @@ func trySubagentToolRegistry(cfg *config.Config, root string, allowedTools []str
 	return agent.ReadOnlySubagentToolRegistry(trySubagentWorkspaceToolRegistry(cfg, root), allowedTools)
 }
 
+// trySubagentRuntimeLimits reads the active controller's application-wide tool
+// limits without consulting its per-session preset: a try run is an isolated
+// settings preview, but the application ceiling and built-in tool selection
+// still apply to every entry point on this instance.
+func trySubagentRuntimeLimits(ctrl control.SessionAPI) control.RuntimeLimits {
+	provider, ok := ctrl.(interface{ RuntimeLimits() control.RuntimeLimits })
+	if !ok {
+		return control.RuntimeLimits{}
+	}
+	return provider.RuntimeLimits()
+}
+
 func trySubagentWorkspaceToolRegistry(cfg *config.Config, root string) *tool.Registry {
+	return trySubagentWorkspaceToolRegistryWith(cfg, root, modules.LegacySelection(), control.RuntimeLimits{})
+}
+
+func trySubagentWorkspaceToolRegistryWith(cfg *config.Config, root string, selection modules.Selection, limits control.RuntimeLimits) *tool.Registry {
+	enabled := cfg.Tools.Enabled
+	explicitEmpty := false
+	if limits.HasBuiltinTools {
+		enabled = append([]string(nil), limits.BuiltinTools...)
+		explicitEmpty = len(enabled) == 0
+	}
 	writeRoots := cfg.WriteRootsForRoot(root)
-	forbidReadRoots := boot.RuntimeForbidReadRoots(cfg, root)
+	secretPolicy := desktopSecretPolicy(cfg)
+	forbidReadRoots := boot.RuntimeForbidReadRootsWithPolicy(cfg, root, secretPolicy)
 	bashSpec := sandbox.Spec{
 		Mode:            cfg.BashMode(),
 		WriteRoots:      writeRoots,
@@ -443,11 +476,19 @@ func trySubagentWorkspaceToolRegistry(cfg *config.Config, root string) *tool.Reg
 		Search:          builtin.ResolveSearch(cfg.Tools.Search.Engine, cfg.Tools.Search.RgPath, io.Discard),
 		ProxySpec:       cfg.NetworkProxySpec(),
 		ReadPaths:       builtin.NewPathResolver(),
+		Secrets:         secretPolicy,
 		SessionGuard:    builtin.NewSessionDataGuard(config.MemoryUserDir(), cfg.AllowWriteRoots()),
 		ManagedConfig:   builtin.NewManagedConfigPaths(config.DeepzoraManagedConfigPaths()),
+		ExplicitEmpty:   explicitEmpty,
 	}
 	parentReg := tool.NewRegistry()
-	for _, tl := range ws.Tools() {
+	if limits.HasToolCeiling {
+		parentReg.RestrictAdmission(agentpreset.ToolCeilingAdmission(limits.ToolCeiling, plugin.ToolPrefix))
+	}
+	for _, tl := range ws.Tools(enabled...) {
+		if !selection.CodingEnabled() && (tl.Name() == "code_index" || tl.Name() == "delete_symbol") {
+			continue
+		}
 		parentReg.Add(tl)
 	}
 	return parentReg

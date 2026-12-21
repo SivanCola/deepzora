@@ -1,0 +1,373 @@
+$ deepzora-migrate -action plan
+{
+  "version": 1,
+  "transactionId": "75728237c94ba541fd88485f5f65e8afa30b1e1a3ce653b598ffecc71adebc36",
+  "createdAt": "2026-12-21T02:26:47Z",
+  "stage": "",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/migration-work",
+  "items": [
+    {
+      "path": ".env",
+      "kind": "credentials",
+      "size": 24,
+      "mode": 384,
+      "sha256": "093d7b8e1abe51ba73d50a53f80e2a79fca97b0e6fc624ab93ccf5ea3778c76e",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "bot-channels/connections.json",
+      "kind": "channels",
+      "size": 52,
+      "mode": 384,
+      "sha256": "96f2a0e9b6e7c8bfad9c4f0a481bc882e4f3fb7b1b250d9f56a88b3eb7592f6b",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "browser/profile/Default/Cookies",
+      "kind": "browser",
+      "size": 11,
+      "mode": 420,
+      "sha256": "449d9b494711e279a4bb23a46d518808ca72b889dbd3c7841b65a5387bc0618b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "config.toml",
+      "kind": "config",
+      "size": 20,
+      "mode": 420,
+      "sha256": "d0cc98122f48200a10dcbaf7f33b1f40f1979aae4c46245c40bab0022f7b204f",
+      "legacyCompatible": true
+    },
+    {
+      "path": "heartbeat-tasks.json",
+      "kind": "scheduler",
+      "size": 43,
+      "mode": 420,
+      "sha256": "c2ff4604d385545673b629fa5176844ab503253b6ae6c5276e0c735283e617f9",
+      "legacyCompatible": true
+    },
+    {
+      "path": "memory/facts.json",
+      "kind": "memory",
+      "size": 13,
+      "mode": 420,
+      "sha256": "ea8f8aa764cc08b3a61c9716dceb60e995c3b27eae17e4d1d9fefa169f53029a",
+      "legacyCompatible": true
+    },
+    {
+      "path": "plugin-packages.json",
+      "kind": "plugins",
+      "size": 14,
+      "mode": 420,
+      "sha256": "ca220a4fef7f7c73305ba5cdb0ecc7cc3ba6ebf98c66990085183850438b5e3c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "plugins/legacy/deepzora-plugin.json",
+      "kind": "plugins",
+      "size": 17,
+      "mode": 420,
+      "sha256": "f81f864d195453c24707290c66d87cfe96f275dfc2830bdf4e5765e63b4816af",
+      "legacyCompatible": true
+    },
+    {
+      "path": "sessions/s1/inbox-pending.json",
+      "kind": "sessions",
+      "size": 17,
+      "mode": 420,
+      "sha256": "add6cd418061a73f901c33298adf7e54c7155216c107773080f72e1b33b32d09",
+      "legacyCompatible": true
+    },
+    {
+      "path": "sessions/s1/transcript.jsonl",
+      "kind": "sessions",
+      "size": 28,
+      "mode": 420,
+      "sha256": "ef3b250d37ab86a384a0d150250831e24db45748b372e08830c54aa206f3a9f6",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/roster.json",
+      "kind": "team",
+      "size": 38,
+      "mode": 420,
+      "sha256": "74dd8d82c55435d0436be0e5212217fe8854260bb6205d89ee0bec655cd3a2a5",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/secrets.enc",
+      "kind": "credentials",
+      "size": 21,
+      "mode": 384,
+      "sha256": "ee245321d37607118e37c693a70470294b2004c7931fdf728d408ab7e1a6f0d6",
+      "legacyCompatible": true,
+      "secret": true
+    }
+  ],
+  "usage": {
+    "teamRoster": true,
+    "botChannels": true,
+    "heartbeatTasks": true,
+    "browserProfile": true,
+    "plugins": true,
+    "pendingApprovals": true
+  }
+}
+
+$ deepzora-migrate -action run -fault-step copy:.env
+injected fault at copy:.env
+
+$ deepzora-migrate -action run -fault-step after-rename
+injected fault at after-rename
+
+$ deepzora-migrate -action resume
+{
+  "version": 1,
+  "transactionId": "75728237c94ba541fd88485f5f65e8afa30b1e1a3ce653b598ffecc71adebc36",
+  "createdAt": "2026-12-21T02:26:47Z",
+  "stage": "completed",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/migration-work",
+  "items": [
+    {
+      "path": ".env",
+      "kind": "credentials",
+      "size": 24,
+      "mode": 384,
+      "sha256": "093d7b8e1abe51ba73d50a53f80e2a79fca97b0e6fc624ab93ccf5ea3778c76e",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "bot-channels/connections.json",
+      "kind": "channels",
+      "size": 52,
+      "mode": 384,
+      "sha256": "96f2a0e9b6e7c8bfad9c4f0a481bc882e4f3fb7b1b250d9f56a88b3eb7592f6b",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "browser/profile/Default/Cookies",
+      "kind": "browser",
+      "size": 11,
+      "mode": 420,
+      "sha256": "449d9b494711e279a4bb23a46d518808ca72b889dbd3c7841b65a5387bc0618b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "config.toml",
+      "kind": "config",
+      "size": 20,
+      "mode": 420,
+      "sha256": "d0cc98122f48200a10dcbaf7f33b1f40f1979aae4c46245c40bab0022f7b204f",
+      "legacyCompatible": true
+    },
+    {
+      "path": "heartbeat-tasks.json",
+      "kind": "scheduler",
+      "size": 43,
+      "mode": 420,
+      "sha256": "c2ff4604d385545673b629fa5176844ab503253b6ae6c5276e0c735283e617f9",
+      "legacyCompatible": true
+    },
+    {
+      "path": "memory/facts.json",
+      "kind": "memory",
+      "size": 13,
+      "mode": 420,
+      "sha256": "ea8f8aa764cc08b3a61c9716dceb60e995c3b27eae17e4d1d9fefa169f53029a",
+      "legacyCompatible": true
+    },
+    {
+      "path": "plugin-packages.json",
+      "kind": "plugins",
+      "size": 14,
+      "mode": 420,
+      "sha256": "ca220a4fef7f7c73305ba5cdb0ecc7cc3ba6ebf98c66990085183850438b5e3c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "plugins/legacy/deepzora-plugin.json",
+      "kind": "plugins",
+      "size": 17,
+      "mode": 420,
+      "sha256": "f81f864d195453c24707290c66d87cfe96f275dfc2830bdf4e5765e63b4816af",
+      "legacyCompatible": true
+    },
+    {
+      "path": "sessions/s1/inbox-pending.json",
+      "kind": "sessions",
+      "size": 17,
+      "mode": 420,
+      "sha256": "add6cd418061a73f901c33298adf7e54c7155216c107773080f72e1b33b32d09",
+      "legacyCompatible": true
+    },
+    {
+      "path": "sessions/s1/transcript.jsonl",
+      "kind": "sessions",
+      "size": 28,
+      "mode": 420,
+      "sha256": "ef3b250d37ab86a384a0d150250831e24db45748b372e08830c54aa206f3a9f6",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/roster.json",
+      "kind": "team",
+      "size": 38,
+      "mode": 420,
+      "sha256": "74dd8d82c55435d0436be0e5212217fe8854260bb6205d89ee0bec655cd3a2a5",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/secrets.enc",
+      "kind": "credentials",
+      "size": 21,
+      "mode": 384,
+      "sha256": "ee245321d37607118e37c693a70470294b2004c7931fdf728d408ab7e1a6f0d6",
+      "legacyCompatible": true,
+      "secret": true
+    }
+  ],
+  "usage": {
+    "teamRoster": true,
+    "botChannels": true,
+    "heartbeatTasks": true,
+    "browserProfile": true,
+    "plugins": true,
+    "pendingApprovals": true
+  }
+}
+
+$ deepzora-migrate -action rollback -fault-step rollback-copy:rust-desktop/new-state.json
+injected fault at rollback-copy:rust-desktop/new-state.json
+
+$ deepzora-migrate -action rollback
+{
+  "version": 1,
+  "transactionId": "75728237c94ba541fd88485f5f65e8afa30b1e1a3ce653b598ffecc71adebc36",
+  "createdAt": "2026-12-21T02:26:47Z",
+  "stage": "rolled_back",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/migration-work",
+  "items": [
+    {
+      "path": ".env",
+      "kind": "credentials",
+      "size": 24,
+      "mode": 384,
+      "sha256": "093d7b8e1abe51ba73d50a53f80e2a79fca97b0e6fc624ab93ccf5ea3778c76e",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "bot-channels/connections.json",
+      "kind": "channels",
+      "size": 52,
+      "mode": 384,
+      "sha256": "96f2a0e9b6e7c8bfad9c4f0a481bc882e4f3fb7b1b250d9f56a88b3eb7592f6b",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "browser/profile/Default/Cookies",
+      "kind": "browser",
+      "size": 11,
+      "mode": 420,
+      "sha256": "449d9b494711e279a4bb23a46d518808ca72b889dbd3c7841b65a5387bc0618b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "config.toml",
+      "kind": "config",
+      "size": 20,
+      "mode": 420,
+      "sha256": "d0cc98122f48200a10dcbaf7f33b1f40f1979aae4c46245c40bab0022f7b204f",
+      "legacyCompatible": true
+    },
+    {
+      "path": "heartbeat-tasks.json",
+      "kind": "scheduler",
+      "size": 43,
+      "mode": 420,
+      "sha256": "c2ff4604d385545673b629fa5176844ab503253b6ae6c5276e0c735283e617f9",
+      "legacyCompatible": true
+    },
+    {
+      "path": "memory/facts.json",
+      "kind": "memory",
+      "size": 13,
+      "mode": 420,
+      "sha256": "ea8f8aa764cc08b3a61c9716dceb60e995c3b27eae17e4d1d9fefa169f53029a",
+      "legacyCompatible": true
+    },
+    {
+      "path": "plugin-packages.json",
+      "kind": "plugins",
+      "size": 14,
+      "mode": 420,
+      "sha256": "ca220a4fef7f7c73305ba5cdb0ecc7cc3ba6ebf98c66990085183850438b5e3c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "plugins/legacy/deepzora-plugin.json",
+      "kind": "plugins",
+      "size": 17,
+      "mode": 420,
+      "sha256": "f81f864d195453c24707290c66d87cfe96f275dfc2830bdf4e5765e63b4816af",
+      "legacyCompatible": true
+    },
+    {
+      "path": "sessions/s1/inbox-pending.json",
+      "kind": "sessions",
+      "size": 17,
+      "mode": 420,
+      "sha256": "add6cd418061a73f901c33298adf7e54c7155216c107773080f72e1b33b32d09",
+      "legacyCompatible": true
+    },
+    {
+      "path": "sessions/s1/transcript.jsonl",
+      "kind": "sessions",
+      "size": 28,
+      "mode": 420,
+      "sha256": "ef3b250d37ab86a384a0d150250831e24db45748b372e08830c54aa206f3a9f6",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/roster.json",
+      "kind": "team",
+      "size": 38,
+      "mode": 420,
+      "sha256": "74dd8d82c55435d0436be0e5212217fe8854260bb6205d89ee0bec655cd3a2a5",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/secrets.enc",
+      "kind": "credentials",
+      "size": 21,
+      "mode": 384,
+      "sha256": "ee245321d37607118e37c693a70470294b2004c7931fdf728d408ab7e1a6f0d6",
+      "legacyCompatible": true,
+      "secret": true
+    }
+  ],
+  "usage": {
+    "teamRoster": true,
+    "botChannels": true,
+    "heartbeatTasks": true,
+    "browserProfile": true,
+    "plugins": true,
+    "pendingApprovals": true
+  },
+  "rollback": {
+    "completedAt": "2026-12-21T02:26:48Z",
+    "newVersionBackup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/migration-work/rollback/new-version",
+    "legacyCompatibleCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/migration-work/rollback/legacy-compatible"
+  }
+}

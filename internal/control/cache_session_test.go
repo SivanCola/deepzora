@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestCurrentProviderCacheIdentitySurvivesControllerReopen(t *testing.T) {

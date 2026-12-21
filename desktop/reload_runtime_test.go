@@ -5,9 +5,9 @@ import (
 	"os"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // reloadRuntimeFixture writes the config the ReloadRuntime tests share (one

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestCaptureSearchKeepsRankingAcrossUnrelatedWrites(t *testing.T) {

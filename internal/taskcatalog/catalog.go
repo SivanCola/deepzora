@@ -18,9 +18,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 const (

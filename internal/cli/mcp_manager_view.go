@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/mcpdiag"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/mcpdiag"
 )
 
 func (m chatTUI) renderMCPManager() string {

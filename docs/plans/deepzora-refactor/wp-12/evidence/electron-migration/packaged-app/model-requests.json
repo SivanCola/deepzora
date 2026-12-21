@@ -1,0 +1,17 @@
+[
+  {
+    "index": 0,
+    "marker": "MIGRATE_BEFORE",
+    "messageCount": 3
+  },
+  {
+    "index": 1,
+    "marker": "MIGRATE_BEFORE_SECOND",
+    "messageCount": 5
+  },
+  {
+    "index": 2,
+    "marker": "MIGRATE_AFTER",
+    "messageCount": 8
+  }
+]

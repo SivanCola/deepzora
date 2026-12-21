@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // upsertDotEnv stores KEY=value in Deepzora's global .env and applies it to the

@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // runtimeProjectionContractViolation mirrors the frontend's acceptance rule

@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 func TestDesktopBundleCannotSelfUpdate(t *testing.T) {

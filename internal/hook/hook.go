@@ -28,12 +28,12 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/proc"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Event is a point in the agent loop a hook can fire at.
@@ -226,6 +226,14 @@ type LoadOptions struct {
 	// runs against a checkout it must not take commands from. Global settings
 	// and installed plugins still load; ProjectRoot still sets their workspace.
 	SkipProject bool
+	// FailClosedGlobalHome disables the legacy fallback to the process Deepzora
+	// home or OS user home when DeepzoraHomeDir is empty. Embedded instances set
+	// it so a partial instance with no home never reads host hooks.
+	FailClosedGlobalHome bool
+	// WritableRoots is the instance's writable roots for project-program
+	// digests (for example an injected host home caches and allow_write roots).
+	// Empty keeps the legacy process-home roots.
+	WritableRoots []string
 }
 
 // Load resolves hooks: project first, then global; within a scope,
@@ -241,12 +249,16 @@ func Load(opts LoadOptions) []ResolvedHook {
 	}
 	deepzoraHomeDir := deepzoraHomeForOptions(opts)
 	appendPluginHooks(&out, deepzoraHomeDir, opts.ProjectRoot)
-	g := filepath.Join(deepzoraHomeDir, SettingsFilename)
-	if deepzoraHomeDir == "" {
+	g := ""
+	if deepzoraHomeDir != "" {
+		g = filepath.Join(deepzoraHomeDir, SettingsFilename)
+	} else if !opts.FailClosedGlobalHome {
 		g = GlobalSettingsPath(opts.HomeDir)
 	}
-	if s := readSettings(g); s != nil {
-		appendResolved(&out, s, ScopeGlobal, g)
+	if g != "" {
+		if s := readSettings(g); s != nil {
+			appendResolved(&out, s, ScopeGlobal, g)
+		}
 	}
 	return out
 }
@@ -300,6 +312,9 @@ func appendPluginHooks(out *[]ResolvedHook, deepzoraHomeDir, projectRoot string)
 	}
 	installed, _ := pluginpkg.LoadInstalled(deepzoraHomeDir)
 	for _, item := range installed {
+		if !item.AuthorizationSatisfied() {
+			continue
+		}
 		pkg := item.Package
 		events := make([]string, 0, len(pkg.Manifest.Hooks))
 		for event := range pkg.Manifest.Hooks {
@@ -976,6 +991,10 @@ type SpawnInput struct {
 // It is runtime-only and never changes persisted Hook configuration.
 type RuntimeOptions struct {
 	BashPath string
+	// ProcessEnv optionally binds a hook runner to an instance-scoped
+	// subprocess environment even when callers invoke hooks with a bare
+	// context.Background (session events, lifecycle teardown).
+	ProcessEnv func() []string
 }
 
 // RuntimeOptionsForShell carries an explicitly configured Bash path into Hook
@@ -1199,6 +1218,20 @@ func NewDefaultSpawner(options RuntimeOptions) Spawner {
 	}
 }
 
+func hookProcessEnv(ctx context.Context) []string {
+	if policy := secrets.PolicyFromContext(ctx); policy != nil {
+		return policy.ProcessEnv()
+	}
+	return secrets.ProcessEnv()
+}
+
+func hookRuntimeEnv(ctx context.Context, options RuntimeOptions) []string {
+	if options.ProcessEnv != nil {
+		return options.ProcessEnv()
+	}
+	return hookProcessEnv(ctx)
+}
+
 func defaultSpawner(ctx context.Context, in SpawnInput, options RuntimeOptions) SpawnResult {
 	in = normalizeWindowsHookSpawnInputForPlatform(in, runtime.GOOS)
 	cctx, cancel := context.WithTimeout(ctx, in.Timeout)
@@ -1210,7 +1243,7 @@ func defaultSpawner(ctx context.Context, in SpawnInput, options RuntimeOptions) 
 	}
 	proc.HideWindow(cmd)
 	cmd.Dir = in.Cwd
-	env := secrets.ProcessEnv()
+	env := hookRuntimeEnv(ctx, options)
 	if len(in.Env) > 0 {
 		keys := make([]string, 0, len(in.Env))
 		for k := range in.Env {
@@ -1272,17 +1305,24 @@ func spawnCommand(ctx context.Context, command string, mode ExecutionMode, shell
 
 func spawnExecCommand(ctx context.Context, command string, args []string, options RuntimeOptions) (*exec.Cmd, error) {
 	if runtime.GOOS == "windows" {
-		if cmd, matched := windowsBatchArgvCommand(ctx, command, args); matched {
+		if cmd, matched := windowsBatchArgvCommandWithEnv(ctx, command, args, options.ProcessEnv); matched {
 			return cmd, nil
 		}
 		if resolvedShell, resolvedArgs, matched, err := windowsPOSIXShellArgvInvocationWith(command, args, func() (string, error) {
-			return resolveWindowsHookBash(options.BashPath)
+			return resolveWindowsHookBashWithEnv(options.BashPath, options.ProcessEnv)
 		}); matched {
 			if err != nil {
 				return nil, err
 			}
 			return proc.CommandContext(ctx, resolvedShell, resolvedArgs...), nil
 		}
+	}
+	if options.ProcessEnv != nil {
+		resolved, err := sandbox.LookPathWithEnv(command, options.ProcessEnv)
+		if err != nil {
+			return nil, fmt.Errorf("hook executable %q is not available in the instance environment", command)
+		}
+		command = resolved
 	}
 	return proc.CommandContext(ctx, command, args...), nil
 }
@@ -1295,37 +1335,42 @@ func spawnShellCommand(ctx context.Context, command, preferred string, options R
 			// Retain the established #6668 compatibility path for the common
 			// quoted .cmd/.bat hook shape. More complex scripts continue to
 			// the selected shell without being parsed or re-rendered.
-			if cmd, matched := windowsBatchCommand(ctx, command); matched {
+			if cmd, matched := windowsBatchCommandWithEnv(ctx, command, options.ProcessEnv); matched {
 				return cmd, nil
 			}
-			sh, err := cachedWindowsDefaultHookShell()
+			sh, err := hookDefaultShell(options)
 			if err != nil {
 				return nil, err
 			}
-			return rawShellCommand(ctx, sh, command)
+			return rawShellCommandWithEnv(ctx, sh, command, options.ProcessEnv)
 		}
-		return proc.CommandContext(ctx, "sh", "-c", command), nil
+		return hookPOSIXShellCommand(ctx, "sh", command, options)
 	case "bash":
 		if runtime.GOOS == "windows" {
-			path, err := resolveWindowsHookBash(options.BashPath)
+			path, err := resolveWindowsHookBashWithEnv(options.BashPath, options.ProcessEnv)
 			if err != nil {
 				return nil, err
 			}
 			return proc.CommandContext(ctx, path, "-c", command), nil
 		}
-		return proc.CommandContext(ctx, "bash", "-c", command), nil
+		return hookPOSIXShellCommand(ctx, "bash", command, options)
 	case "powershell", "pwsh":
-		sh := sandbox.ResolveShell(preferred, "", nil)
+		var sh sandbox.Shell
+		if options.ProcessEnv != nil {
+			sh = sandbox.ResolveShellWithEnv(preferred, "", nil, options.ProcessEnv)
+		} else {
+			sh = sandbox.ResolveShell(preferred, "", nil)
+		}
 		if sh.Kind != sandbox.ShellPowerShell {
 			return nil, fmt.Errorf("hook requires %s, but no usable PowerShell was found", preferred)
 		}
-		path, err := resolvedHookShellPath(sh)
+		path, err := resolvedHookShellPathWithEnv(sh, options.ProcessEnv)
 		if err != nil {
 			return nil, err
 		}
 		return powerShellCommand(ctx, path, command), nil
 	case "cmd":
-		if cmd, ok := windowsCmdShellCommand(ctx, command); ok {
+		if cmd, ok := windowsCmdShellCommandWithEnv(ctx, command, options.ProcessEnv); ok {
 			return cmd, nil
 		}
 		return nil, errors.New("hook shell \"cmd\" is only available on Windows")
@@ -1334,9 +1379,65 @@ func spawnShellCommand(ctx context.Context, command, preferred string, options R
 	}
 }
 
+func hookPOSIXShellCommand(ctx context.Context, name, command string, options RuntimeOptions) (*exec.Cmd, error) {
+	if options.ProcessEnv == nil {
+		return proc.CommandContext(ctx, name, "-c", command), nil
+	}
+	path, err := sandbox.LookPathWithEnv(name, options.ProcessEnv)
+	if err != nil {
+		return nil, fmt.Errorf("hook requires %s, but no usable %s was found in the instance environment", name, name)
+	}
+	return proc.CommandContext(ctx, path, "-c", command), nil
+}
+
+func hookDefaultShell(options RuntimeOptions) (sandbox.Shell, error) {
+	if options.ProcessEnv == nil {
+		return cachedWindowsDefaultHookShell()
+	}
+	sh := sandbox.ResolveShellWithEnv("", "", nil, options.ProcessEnv)
+	path, err := resolvedHookShellPathWithEnv(sh, options.ProcessEnv)
+	if err != nil {
+		return sandbox.Shell{}, errors.New("hook requires a shell on Windows, but neither Git Bash nor PowerShell is usable")
+	}
+	sh.Path = path
+	return sh, nil
+}
+
+func resolvedHookShellPathWithEnv(shell sandbox.Shell, processEnv func() []string) (string, error) {
+	if processEnv == nil {
+		return resolvedHookShellPath(shell)
+	}
+	path := strings.TrimSpace(shell.Path)
+	if path == "" {
+		path = shell.Kind.String()
+	}
+	if resolved, err := sandbox.LookPathWithEnv(path, processEnv); err == nil {
+		return resolved, nil
+	}
+	return "", fmt.Errorf("hook shell %q is not executable", path)
+}
+
+func rawShellCommandWithEnv(ctx context.Context, sh sandbox.Shell, command string, processEnv func() []string) (*exec.Cmd, error) {
+	path, err := resolvedHookShellPathWithEnv(sh, processEnv)
+	if err != nil {
+		return nil, err
+	}
+	if sh.Kind == sandbox.ShellPowerShell {
+		return powerShellCommand(ctx, path, command), nil
+	}
+	return proc.CommandContext(ctx, path, "-c", command), nil
+}
+
 // CheckRuntime reports an unavailable host dependency without running a Hook.
 func CheckRuntime(config HookConfig, options RuntimeOptions) error {
-	return checkRuntimeForPlatform(config, options, runtime.GOOS, resolveWindowsHookBash)
+	resolveBash := resolveWindowsHookBash
+	if options.ProcessEnv != nil {
+		processEnv := options.ProcessEnv
+		resolveBash = func(preferred string) (string, error) {
+			return resolveWindowsHookBashWithEnv(preferred, processEnv)
+		}
+	}
+	return checkRuntimeForPlatform(config, options, runtime.GOOS, resolveBash)
 }
 
 func checkRuntimeForPlatform(config HookConfig, options RuntimeOptions, goos string, resolveBash func(string) (string, error)) error {
@@ -1422,6 +1523,9 @@ func deepzoraHome(override string) string {
 func deepzoraHomeForOptions(opts LoadOptions) string {
 	if dir := strings.TrimSpace(opts.DeepzoraHomeDir); dir != "" {
 		return filepath.Clean(dir)
+	}
+	if opts.FailClosedGlobalHome {
+		return ""
 	}
 	return deepzoraHome(opts.HomeDir)
 }

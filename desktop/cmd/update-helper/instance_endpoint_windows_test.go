@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
 )
 
 // This worker owns the same named-pipe endpoint the desktop service exposes.

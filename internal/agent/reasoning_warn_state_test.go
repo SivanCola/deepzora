@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/filelock"
 )
 
 func warningFingerprint(label string) string {

@@ -2,12 +2,12 @@ package boot
 
 import (
 	"context"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
 	"encoding/base64"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"

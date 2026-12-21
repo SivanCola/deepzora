@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 func TestModelConfigRevisionUsesStableKeyedDigest(t *testing.T) {

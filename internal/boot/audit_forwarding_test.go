@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/notify"
-	"deepzora/internal/stats"
-	"deepzora/internal/trajectory"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/notify"
+	"github.com/SivanCola/deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/trajectory"
 )
 
 // The shared forwarder is why a new capability no longer has to be repeated at

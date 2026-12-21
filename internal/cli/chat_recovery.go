@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"deepzora/internal/event"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/event"
 	"time"
 )
 

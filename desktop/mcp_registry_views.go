@@ -3,14 +3,16 @@ package service
 import (
 	"context"
 	"maps"
+	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/mcpdiag"
-	"deepzora/internal/mcpregistry"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/mcpdiag"
+	"github.com/SivanCola/deepzora/internal/mcpregistry"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 type MCPMarketplaceEntryView struct {
@@ -41,7 +43,7 @@ type MCPMarketplaceView struct {
 func (a *App) MCPMarketplace(query string) (MCPMarketplaceView, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	result, err := mcpregistry.New(mcpRegistryCachePath()).Search(ctx, query, 50)
+	result, err := a.mcpRegistryClient().Search(ctx, query, 50)
 	if err != nil {
 		return MCPMarketplaceView{Servers: []MCPMarketplaceEntryView{}}, err
 	}
@@ -62,7 +64,7 @@ func (a *App) MCPMarketplace(query string) (MCPMarketplaceView, error) {
 func (a *App) MCPMarketplaceResolve(registryName string) (MCPMarketplaceEntryView, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	entry, _, err := mcpregistry.New(mcpRegistryCachePath()).Resolve(ctx, registryName)
+	entry, _, err := a.mcpRegistryClient().Resolve(ctx, registryName)
 	if err != nil {
 		return MCPMarketplaceEntryView{}, err
 	}
@@ -70,6 +72,17 @@ func (a *App) MCPMarketplaceResolve(registryName string) (MCPMarketplaceEntryVie
 		return MCPMarketplaceEntryView{}, err
 	}
 	return mcpMarketplaceEntryView(entry), nil
+}
+
+// mcpRegistryClient builds the official registry client. An explicit
+// DEEPZORA_MCP_REGISTRY_URL selects a private/test registry endpoint without
+// changing the default official registry.
+func (a *App) mcpRegistryClient() *mcpregistry.Client {
+	client := mcpregistry.New(mcpRegistryCachePath())
+	if base := strings.TrimSpace(os.Getenv("DEEPZORA_MCP_REGISTRY_URL")); base != "" {
+		client.BaseURL = base
+	}
+	return client
 }
 
 func mcpRegistryCachePath() string {
@@ -134,51 +147,49 @@ func (a *App) mcpServersView() []ServerView {
 	connected := map[string]bool{}
 	retainedDisabled := map[string]ServerView{}
 	configuredEntries, configured, managedByPlugin := configuredMCPServers(workspaceRoot)
-	if h := ctrl.Host(); h != nil {
-		for _, s := range h.Servers() {
-			if disabledView, ok := disabled[s.Name]; ok {
-				disabledView.Status = "disabled"
-				disabledView.RuntimeState = "idle"
-				disabledView.Error = ""
-				if p, ok := configured[s.Name]; ok {
-					disabledView = withPluginConfigInWorkspace(disabledView, p, workspaceRoot)
-				}
-				out = append(out, disabledView)
-				retainedDisabled[s.Name] = disabledView
-				seen[s.Name] = true
-				delete(disabled, s.Name)
-				continue
-			}
-			seen[s.Name] = true
-			connected[s.Name] = true
-			view := pluginServerToView(s)
+	for _, s := range controllerMCPServers(ctrl) {
+		if disabledView, ok := disabled[s.Name]; ok {
+			disabledView.Status = "disabled"
+			disabledView.RuntimeState = "idle"
+			disabledView.Error = ""
 			if p, ok := configured[s.Name]; ok {
-				view = withPluginConfigInWorkspace(view, p, workspaceRoot)
+				disabledView = withPluginConfigInWorkspace(disabledView, p, workspaceRoot)
 			}
-			out = append(out, view)
+			out = append(out, disabledView)
+			retainedDisabled[s.Name] = disabledView
+			seen[s.Name] = true
+			delete(disabled, s.Name)
+			continue
 		}
-		for _, f := range h.Failures() {
-			seen[f.Name] = true
-			view := ServerView{
-				Name: f.Name, Transport: f.Transport, Status: "failed", RuntimeState: "issue", Error: f.Error,
-				RequiresLaunchApproval: f.RequiresLaunchApproval,
-			}
-			if p, ok := configured[f.Name]; ok {
-				view = withPluginConfigInWorkspace(view, p, workspaceRoot)
-			}
-			out = append(out, view)
+		seen[s.Name] = true
+		connected[s.Name] = true
+		view := pluginServerToView(s)
+		if p, ok := configured[s.Name]; ok {
+			view = withPluginConfigInWorkspace(view, p, workspaceRoot)
 		}
-		for _, name := range h.ConnectingServers() {
-			if seen[name] {
-				continue
-			}
-			seen[name] = true
-			view := ServerView{Name: name, Status: "initializing", RuntimeState: "connecting"}
-			if p, ok := configured[name]; ok {
-				view = withPluginConfigInWorkspace(view, p, workspaceRoot)
-			}
-			out = append(out, view)
+		out = append(out, view)
+	}
+	for _, f := range controllerMCPFailures(ctrl) {
+		seen[f.Name] = true
+		view := ServerView{
+			Name: f.Name, Transport: f.Transport, Status: "failed", RuntimeState: "issue", Error: f.Error,
+			RequiresLaunchApproval: f.RequiresLaunchApproval,
 		}
+		if p, ok := configured[f.Name]; ok {
+			view = withPluginConfigInWorkspace(view, p, workspaceRoot)
+		}
+		out = append(out, view)
+	}
+	for _, name := range controllerMCPConnectingServers(ctrl) {
+		if seen[name] {
+			continue
+		}
+		seen[name] = true
+		view := ServerView{Name: name, Status: "initializing", RuntimeState: "connecting"}
+		if p, ok := configured[name]; ok {
+			view = withPluginConfigInWorkspace(view, p, workspaceRoot)
+		}
+		out = append(out, view)
 	}
 	// Configured servers that are neither connected, connecting, nor failed are
 	// idle: disabled/off or automatic background startup waiting for its next kick.

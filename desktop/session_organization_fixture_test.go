@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func canonicalOrganizationFixture(t *testing.T, ids ...string) (*App, string, map[string]session.SessionRef) {

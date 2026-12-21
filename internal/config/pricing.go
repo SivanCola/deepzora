@@ -3,8 +3,8 @@ package config
 import (
 	"strings"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 func deepSeekV4FlashPriceCNY() *provider.Pricing {

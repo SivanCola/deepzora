@@ -4,6 +4,7 @@ node_modules
 # the first build.
 dist/*
 !dist/.gitkeep
+.deepzora-web-ui-artifact.json
 
 *.local
 

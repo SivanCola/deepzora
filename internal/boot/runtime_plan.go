@@ -3,12 +3,11 @@ package boot
 import (
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/extensioncontract"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // SystemPromptPolicy selects whether assembly refreshes the prompt or retains
@@ -204,7 +203,11 @@ func planForPreflight(opts Options, toGen uint64) *extension.RuntimePlan {
 	if opts.Extensions == nil && opts.Graph == nil {
 		return nil
 	}
-	toGraph, err := buildRuntimeGraph(config.DeepzoraHomeDir(), nil)
+	home := opts.homeDir()
+	if home == "" {
+		return nil
+	}
+	toGraph, err := buildRuntimeGraph(home, nil)
 	if err != nil {
 		return nil
 	}
@@ -220,12 +223,14 @@ func planForPreflight(opts Options, toGen uint64) *extension.RuntimePlan {
 
 // finalizeBuildResult attaches the cold-start RuntimePlan and status, then
 // publishes the generation so stale traffic from prior runtimes is dropped.
-func finalizeBuildResult(res *BuildResult, publish bool) *BuildResult {
+func finalizeBuildResult(res *BuildResult, publish bool, home string) *BuildResult {
 	if res == nil {
 		return nil
 	}
-	if graph, err := buildRuntimeGraph(config.DeepzoraHomeDir(), nil); err == nil {
-		attachPlanAndStatus(res, nil, graph, 0, nil)
+	if home != "" {
+		if graph, err := buildRuntimeGraph(home, nil); err == nil {
+			attachPlanAndStatus(res, nil, graph, 0, nil)
+		}
 	}
 	if publish {
 		publishBuildResult(res)

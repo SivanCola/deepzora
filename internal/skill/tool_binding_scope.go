@@ -3,7 +3,7 @@ package skill
 import (
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ToolBindingsForSkill applies the same ownership boundary to invocation and

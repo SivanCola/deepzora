@@ -4,8 +4,8 @@
 package main
 
 import (
-	"deepzora/internal/config"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/config"
 	"os"
 )
 

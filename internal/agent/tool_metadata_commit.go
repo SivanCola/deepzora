@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"slices"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Caller holds toolMetadataMu across the edit and this commit. Parallel tool

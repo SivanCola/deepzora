@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/proc"
-	"deepzora/internal/tool"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // DefaultWaitDelay mirrors the shell tool's child-process wait grace.

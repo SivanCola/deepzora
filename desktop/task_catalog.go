@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/taskcatalog"
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/taskcatalog"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 type TaskPageRequest struct {

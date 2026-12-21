@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // UpdateApplyFailure records that an update installer failed after the desktop

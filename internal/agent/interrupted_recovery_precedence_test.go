@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const wantPrecedence = "The user's new message takes precedence. If it is unrelated to the interrupted task, do not resume that task."

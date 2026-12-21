@@ -6,7 +6,7 @@ import (
 	"errors"
 	"time"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // Selecting a persisted creation's own tab must not build another controller

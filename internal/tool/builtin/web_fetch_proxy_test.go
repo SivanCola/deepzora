@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 func startCONNECTProxy(t *testing.T) string {

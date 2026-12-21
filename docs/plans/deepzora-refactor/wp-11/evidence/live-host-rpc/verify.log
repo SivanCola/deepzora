@@ -1,0 +1,12 @@
+[PASS] build-go-host: 
+[PASS] build-rust-live-example: Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+[PASS] example-exit-zero: {'returncode': 0, 'stderr': ''}
+[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'diagnosticsEnabled': False, 'protocolVersion': 11, 'runtimeGeneration': 'g-bc10895a23381074'}}
+[PASS] hello-runtime-generation: g-bc10895a23381074
+[PASS] service-build-and-pid: {'channel': 'stable', 'commit': '332a077cb832bb9184df30a5f4cc8ed6d1bfb272', 'pid': 28656, 'version': 'dev'}
+[PASS] resource-origin-token: {'origin': 'http://127.0.0.1:56725', 'token': '502bd12e9bed7fa5b25a26348fbdb153045bbdc440246998af34fc621b1b2b5b'}
+[PASS] version-invoke: dev
+[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'live-host-1', 'retryable': False, 'updatedAt': '2026-12-21T09:13:35.185376Z'}
+[PASS] host-exit-zero: {'hostExitCode': 0, 'exampleExit': 0}
+[PASS] host-no-error-or-panic: 48
+[PASS] environment-unchanged: True

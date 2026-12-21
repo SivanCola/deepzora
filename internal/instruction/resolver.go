@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 type Scope string
@@ -58,6 +58,11 @@ type ResolveOptions struct {
 	WorkspaceRoot string
 	TargetDir     string
 	UserDir       string
+	// SkipUserHomeConventions confines user-level instruction imports to
+	// UserDir. Embedded engine instances enable it so their prompts never
+	// resolve or import files from the host user's ~/.deepzora, ~/.claude or
+	// sibling convention directories.
+	SkipUserHomeConventions bool
 }
 
 type candidate struct {
@@ -92,6 +97,7 @@ func Resolve(opts ResolveOptions) Resolution {
 		target = root
 	}
 
+	skipUserHome := opts.SkipUserHomeConventions
 	var candidates []candidate
 	appendDir := func(dir, boundary string, importBoundaries []string, names []string, scope Scope, depth, priority int) {
 		for _, name := range names {
@@ -110,7 +116,7 @@ func Resolve(opts ResolveOptions) Resolution {
 			identity := physicalIdentity(path, info)
 			imports := []Import{}
 			state := importState{active: map[string]bool{identity: true}, expanded: map[string]bool{}}
-			body = resolveDocumentImports(body, path, importBoundaries, 0, state, &imports, &result.Diagnostics)
+			body = resolveDocumentImports(body, path, importBoundaries, 0, state, &imports, &result.Diagnostics, skipUserHome)
 			candidates = append(candidates, candidate{
 				doc:      Document{Path: path, Scope: scope, Directory: dir, Body: body, Imports: imports, Depth: depth},
 				priority: priority,
@@ -119,7 +125,7 @@ func Resolve(opts ResolveOptions) Resolution {
 	}
 
 	if userDir := absolutePath(opts.UserDir); userDir != "" {
-		appendDir(userDir, userDir, userInstructionImportRoots(userDir), DocumentNames, ScopeUser, -1, 0)
+		appendDir(userDir, userDir, userInstructionImportRoots(userDir, skipUserHome), DocumentNames, ScopeUser, -1, 0)
 	}
 	chain := directoryChain(root, target)
 	for depth, dir := range chain {
@@ -205,7 +211,7 @@ func readConfinedDocument(path, boundary, escapeCode string) (string, os.FileInf
 	return body, info, ok, ""
 }
 
-func resolveDocumentImports(body, sourcePath string, boundaries []string, depth int, state importState, imports *[]Import, diagnostics *[]Diagnostic) string {
+func resolveDocumentImports(body, sourcePath string, boundaries []string, depth int, state importState, imports *[]Import, diagnostics *[]Diagnostic, skipUserHome bool) string {
 	if depth >= MaxImportDepth {
 		return body
 	}
@@ -215,7 +221,7 @@ func resolveDocumentImports(body, sourcePath string, boundaries []string, depth 
 		if !ok {
 			continue
 		}
-		resolved, boundary, code := confinedImportPath(target, filepath.Dir(sourcePath), boundaries)
+		resolved, boundary, code := confinedImportPath(target, filepath.Dir(sourcePath), boundaries, skipUserHome)
 		if code != "" {
 			*diagnostics = append(*diagnostics, Diagnostic{
 				Code: code, Path: target, SourcePath: sourcePath, Line: i + 1,
@@ -254,7 +260,7 @@ func resolveDocumentImports(body, sourcePath string, boundaries []string, depth 
 			continue
 		}
 		state.active[identity] = true
-		expanded := resolveDocumentImports(b, resolved, boundaries, depth+1, state, imports, diagnostics)
+		expanded := resolveDocumentImports(b, resolved, boundaries, depth+1, state, imports, diagnostics, skipUserHome)
 		delete(state.active, identity)
 		state.expanded[identity] = true
 		*imports = append(*imports, Import{Path: resolved, SourcePath: sourcePath})
@@ -283,9 +289,12 @@ func parseImportTarget(line string) (string, bool) {
 	return path, true
 }
 
-func confinedImportPath(target, sourceDir string, boundaries []string) (string, string, string) {
+func confinedImportPath(target, sourceDir string, boundaries []string, skipUserHome bool) (string, string, string) {
 	pathTarget := target
 	if target == "~" || strings.HasPrefix(target, "~/") || strings.HasPrefix(target, `~\`) {
+		if skipUserHome {
+			return "", "", "import_outside_source"
+		}
 		home, err := os.UserHomeDir()
 		if err != nil || strings.TrimSpace(home) == "" {
 			return "", "", "import_outside_source"
@@ -318,11 +327,13 @@ func importBoundaryForPath(path string, boundaries []string) string {
 	return ""
 }
 
-func userInstructionImportRoots(userDir string) []string {
+func userInstructionImportRoots(userDir string, skipUserHome bool) []string {
 	roots := []string{absolutePath(userDir)}
-	if home, err := os.UserHomeDir(); err == nil && strings.TrimSpace(home) != "" {
-		for _, name := range []string{".deepzora", ".agents", ".agent", ".claude"} {
-			roots = append(roots, absolutePath(filepath.Join(home, name)))
+	if !skipUserHome {
+		if home, err := os.UserHomeDir(); err == nil && strings.TrimSpace(home) != "" {
+			for _, name := range []string{".deepzora", ".agents", ".agent", ".claude"} {
+				roots = append(roots, absolutePath(filepath.Join(home, name)))
+			}
 		}
 	}
 	out := make([]string, 0, len(roots))

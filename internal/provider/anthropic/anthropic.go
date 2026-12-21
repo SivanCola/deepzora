@@ -31,9 +31,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 const (
@@ -296,11 +296,11 @@ var bufPool = sync.Pool{
 }
 
 func (c *client) Stream(ctx context.Context, req provider.Request) (<-chan provider.Chunk, error) {
-	if err := provider.CheckSecretSignedReplay(req); err != nil {
+	if err := provider.CheckSecretSignedReplayContext(ctx, req); err != nil {
 		return nil, err
 	}
-	req = provider.MaskOutbound(req, provider.SignedProjection{Reasoning: !c.deepseek && c.replaysReceivedThinking()})
-	if err := provider.CheckSecretSignedReplay(req); err != nil {
+	req = provider.MaskOutboundContext(ctx, req, provider.SignedProjection{Reasoning: !c.deepseek && c.replaysReceivedThinking()})
+	if err := provider.CheckSecretSignedReplayContext(ctx, req); err != nil {
 		return nil, err
 	}
 	if err := c.reasoning.Validate(c.model, req.EffortOverride); err != nil {

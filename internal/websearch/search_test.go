@@ -9,7 +9,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type fakeProvider struct {

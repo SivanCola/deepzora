@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestPresentedFileDeclaredRequiresExactTrustedMetadata(t *testing.T) {

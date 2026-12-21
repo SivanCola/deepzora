@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
 
-	_ "deepzora/internal/provider/openai"
-	_ "deepzora/internal/tool/builtin"
+	_ "github.com/SivanCola/deepzora/internal/provider/openai"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // TestBuildUnknownModelErrorIsActionable: a default_model that doesn't resolve

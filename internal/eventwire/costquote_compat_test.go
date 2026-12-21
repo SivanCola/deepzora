@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Usage exposes the current quote and occurrence-time schedule metadata.

@@ -1,12 +1,20 @@
 package service
 
 import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func TestCapabilityDiagnosticsStaticUsesWorkspaceRoot(t *testing.T) {
@@ -73,12 +81,88 @@ func TestCapabilityDiagnosticsAtomicSnapshot(t *testing.T) {
 	app.activeTabID = "t1"
 	app.mu.Unlock()
 
-	gotRoot, gotHost := app.activeDiagSnapshot(true)
+	gotRoot, gotHost, gotAllowed := app.activeDiagSnapshot(true)
 	if gotRoot != root {
 		t.Fatalf("root = %q, want %q", gotRoot, root)
 	}
 	if gotHost != host {
 		t.Fatal("host mismatch from atomic snapshot")
+	}
+	if gotAllowed == nil || !gotAllowed("srv") {
+		t.Fatal("active controller server admission gate was not captured")
+	}
+}
+
+func TestCapabilityDiagnosticsFiltersRuntimeFailuresByControllerAdmission(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	host := plugin.NewHost()
+	rt := agent.NewMCPCapabilityRuntime(context.Background(), host, nil, nil, nil)
+	rt.SetServerAdmission(func(string) bool { return false })
+	ctrl := control.New(control.Options{Host: host, CapabilityRuntime: rt})
+	root := t.TempDir()
+	app.mu.Lock()
+	app.tabs = map[string]*WorkspaceTab{
+		"t1": {
+			ID: "t1", Scope: "project", WorkspaceRoot: root, Ready: true,
+			Ctrl: ctrl, disabledMCP: map[string]ServerView{},
+		},
+	}
+	app.tabOrder = []string{"t1"}
+	app.activeTabID = "t1"
+	app.mu.Unlock()
+	host.RecordFailure(plugin.Spec{Name: "denied"}, errors.New("boom"))
+
+	report := app.CapabilityDiagnostics(true)
+	for _, issue := range report.Issues {
+		if issue.Name == "denied" {
+			t.Fatalf("denied server leaked into diagnostics: %+v", issue)
+		}
+	}
+}
+
+func TestCapabilityDiagnosticsMasksInstanceSecretValues(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	dir := filepath.Join(config.DeepzoraHomeDir(), "bot-channels")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	key := "bot-channels:" + dir
+	value := secrets.Labeled{Label: "DESKTOP_DIAG", Value: "desktop-capdiag-private-value"}
+	t.Cleanup(func() {
+		secrets.UnwatchValues(key)
+		secrets.ForgetValues([]secrets.Labeled{value})
+	})
+	secrets.WatchValuesChecked(key, func() ([]secrets.Labeled, error) { return []secrets.Labeled{value}, nil })
+
+	app := NewApp()
+	host := plugin.NewHost()
+	ctrl := control.New(control.Options{Host: host})
+	t.Cleanup(ctrl.Close)
+	root := t.TempDir()
+	app.mu.Lock()
+	app.tabs = map[string]*WorkspaceTab{
+		"t1": {
+			ID: "t1", Scope: "project", WorkspaceRoot: root, Ready: true,
+			Ctrl: ctrl, disabledMCP: map[string]ServerView{},
+		},
+	}
+	app.tabOrder = []string{"t1"}
+	app.activeTabID = "t1"
+	app.mu.Unlock()
+	host.RecordFailure(plugin.Spec{Name: "secret-server"}, fmt.Errorf("transport failed with %s", value.Value))
+
+	report := app.CapabilityDiagnostics(true)
+	raw, err := json.Marshal(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(raw)
+	if strings.Contains(text, value.Value) {
+		t.Fatalf("desktop capability diagnostics leaked instance secret: %s", text)
+	}
+	if !strings.Contains(text, secrets.Mark(value.Label)) {
+		t.Fatalf("desktop capability diagnostics missing instance mark %q: %s", secrets.Mark(value.Label), text)
 	}
 }
 

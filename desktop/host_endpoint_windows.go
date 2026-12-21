@@ -3,8 +3,8 @@
 package service
 
 import (
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/internal/config"
 	"os"
 )
 

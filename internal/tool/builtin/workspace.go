@@ -6,10 +6,11 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Workspace builds a built-in tool set bound to a working directory, so several
@@ -27,6 +28,9 @@ import (
 // rejects writer-tool targets inside Deepzora's own session stores and makes
 // bash warn when a command references them (see SessionDataGuard).
 type Workspace struct {
+	// ExplicitEmpty makes an empty enabled list select no built-in tools.
+	// The zero value keeps the legacy contract where an empty list means all.
+	ExplicitEmpty   bool
 	Dir             string
 	WriteRoots      []string
 	ForbidReadRoots []string
@@ -58,6 +62,15 @@ type Workspace struct {
 	// write_file mutation. It is instance-scoped so concurrent runtimes never
 	// record into another session's recovery ledger.
 	FileWriteReceipt func(path string, hadPrior bool, prior []byte)
+	// Secrets scopes subprocess environment filtering and the sensitive-file
+	// denylist to this workspace. Nil keeps the legacy process-global policy.
+	Secrets *secrets.Policy
+	// LookupEnv overrides process environment reads (currently SHELL used by
+	// login-shell discovery). Nil reads the process environment.
+	LookupEnv func(string) string
+	// Catalog supplies the built-in tool templates for this workspace. Nil uses
+	// the process-wide default catalog; hosts can pass a cloned instance catalog.
+	Catalog *tool.Catalog
 }
 
 // Tools returns the built-in tools bound to the workspace, ready to Add to a
@@ -66,6 +79,9 @@ type Workspace struct {
 // per-workspace analogue of the cli's process-cwd assembly — a desktop driver
 // calls it once per agent instead of relying on the global working directory.
 func (w Workspace) Tools(enabled ...string) []tool.Tool {
+	if len(enabled) == 0 && w.ExplicitEmpty {
+		return nil
+	}
 	writeRoots := w.WriteRoots
 	if len(writeRoots) == 0 && w.Dir != "" {
 		writeRoots = []string{w.Dir}
@@ -77,14 +93,14 @@ func (w Workspace) Tools(enabled ...string) []tool.Tool {
 	if shell.Path == "" {
 		shell = sandbox.ResolveShell("", "", nil)
 	}
-	shellTool := bash{workDir: w.Dir, sb: w.Bash, shell: shell, timeout: w.BashTimeout, guard: w.SessionGuard, terminal: w.Terminal, sessionTemp: w.SessionTemp}
+	shellTool := bash{workDir: w.Dir, sb: w.Bash, shell: shell, timeout: w.BashTimeout, guard: w.SessionGuard, terminal: w.Terminal, sessionTemp: w.SessionTemp, secretPolicy: w.Secrets, lookupEnv: w.LookupEnv}
 	if shell.Kind == sandbox.ShellPowerShell {
 		shellTool.name = "pwsh"
 	}
 	overrides := map[string]tool.Tool{
-		"view_image":     viewImage{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots},
-		"present":        present{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots},
-		"read_file":      readFile{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, overlay: w.FileOverlay},
+		"view_image":     viewImage{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
+		"present":        present{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
+		"read_file":      readFile{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets, overlay: w.FileOverlay},
 		"write_file":     writeFile{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay, receipt: w.FileWriteReceipt},
 		"edit_file":      editFile{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
 		"multi_edit":     multiEdit{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
@@ -92,14 +108,18 @@ func (w Workspace) Tools(enabled ...string) []tool.Tool {
 		"notebook_edit":  notebookEdit{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
 		"delete_range":   deleteRange{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
 		"delete_symbol":  deleteSymbol{workDir: w.Dir, roots: roots, guard: w.SessionGuard, managed: w.ManagedConfig, overlay: w.FileOverlay},
-		"code_index":     codeIndex{workDir: w.Dir, forbidRoots: forbidRoots},
+		"code_index":     codeIndex{workDir: w.Dir, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
 		shellTool.Name(): shellTool,
-		"ls":             listDir{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots},
-		"glob":           globTool{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots},
-		"grep":           grepTool{workDir: w.Dir, paths: w.ReadPaths, rg: w.Search.RgPath, forbidRoots: forbidRoots, sb: w.Bash, sessionTemp: w.SessionTemp, overlay: w.FileOverlay},
+		"ls":             listDir{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
+		"glob":           globTool{workDir: w.Dir, paths: w.ReadPaths, forbidRoots: forbidRoots, secretPolicy: w.Secrets},
+		"grep":           grepTool{workDir: w.Dir, paths: w.ReadPaths, rg: w.Search.RgPath, forbidRoots: forbidRoots, sb: w.Bash, sessionTemp: w.SessionTemp, overlay: w.FileOverlay, secretPolicy: w.Secrets, lookupEnv: w.LookupEnv},
 		"web_fetch":      webFetch{proxySpec: w.ProxySpec},
 	}
-	all := tool.Builtins()
+	catalog := w.Catalog
+	if catalog == nil {
+		catalog = tool.DefaultCatalog()
+	}
+	all := catalog.Builtins()
 	if len(enabled) == 0 {
 		for i, t := range all {
 			if bound, ok := overrides[t.Name()]; ok {
@@ -305,19 +325,16 @@ var vendorDirs = map[string]bool{
 	"__pycache__": true, ".mypy_cache": true, ".pytest_cache": true,
 }
 
-// skipWalkDir reports whether a directory should be pruned from a recursive walk
-// rooted at root. The root itself is never pruned, so explicitly targeting a
-// vendor dir still works.
-func skipWalkDir(root, path, name string) bool {
+func skipWalkDirFor(root, path, name string, policy *secrets.Policy) bool {
 	if path == root {
 		return false
 	}
-	return vendorDirs[name] || isProtectedDir(absClean(path))
+	return vendorDirs[name] || isProtectedDirFor(absClean(path), policy)
 }
 
 // skipForbidDir reports whether a directory should be pruned from a recursive
 // walk because it is within any forbid-read root. forbidRoots are pre-resolved
 // absolute paths; empty means unconfined.
-func skipForbidDir(path string, forbidRoots []string) bool {
-	return confineRead(forbidRoots, path)
+func skipForbidDir(path string, forbidRoots []string, policy *secrets.Policy) bool {
+	return confineReadWithPolicy(forbidRoots, path, policy)
 }

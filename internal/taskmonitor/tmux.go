@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 // TmuxRunner is the narrow command surface used by Adapter. Implementations

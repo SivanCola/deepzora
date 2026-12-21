@@ -3,7 +3,7 @@ package agent
 import (
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // rollbackPlannerTurn restores the snapshot unless compaction rewrote it.

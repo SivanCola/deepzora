@@ -1,0 +1,12 @@
+{"Time":"2026-12-21T10:45:50.495129+08:00","Action":"start","Package":"github.com/SivanCola/deepzora/internal/config"}
+{"Time":"2026-12-21T10:45:50.965653+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/internal/config","Test":"TestTeamSecretSlotsNeverExportOrMutatePriorValues"}
+{"Time":"2026-12-21T10:45:50.965734+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/config","Test":"TestTeamSecretSlotsNeverExportOrMutatePriorValues","Output":"=== RUN   TestTeamSecretSlotsNeverExportOrMutatePriorValues\n"}
+{"Time":"2026-12-21T10:45:51.005752+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/config","Test":"TestTeamSecretSlotsNeverExportOrMutatePriorValues","Output":"--- PASS: TestTeamSecretSlotsNeverExportOrMutatePriorValues (0.04s)\n"}
+{"Time":"2026-12-21T10:45:51.005794+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/config","Test":"TestTeamSecretSlotsNeverExportOrMutatePriorValues","Elapsed":0.04}
+{"Time":"2026-12-21T10:45:51.005844+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/internal/config","Test":"TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback"}
+{"Time":"2026-12-21T10:45:51.00585+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/config","Test":"TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback","Output":"=== RUN   TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback\n"}
+{"Time":"2026-12-21T10:45:51.035275+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/config","Test":"TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback","Output":"--- PASS: TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback (0.03s)\n"}
+{"Time":"2026-12-21T10:45:51.035297+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/config","Test":"TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback","Elapsed":0.03}
+{"Time":"2026-12-21T10:45:51.036051+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/config","Output":"PASS\n"}
+{"Time":"2026-12-21T10:45:51.037398+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/config","Output":"ok  \tgithub.com/SivanCola/deepzora/internal/config\t0.542s\n"}
+{"Time":"2026-12-21T10:45:51.03742+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/config","Elapsed":0.542}

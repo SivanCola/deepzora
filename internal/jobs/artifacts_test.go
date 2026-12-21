@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 func TestCompletedJobPersistsOutputAndReleasesMemory(t *testing.T) {

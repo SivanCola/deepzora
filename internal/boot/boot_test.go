@@ -4,10 +4,10 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"deepzora/internal/session"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/session"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -22,27 +22,27 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/hook"
-	"deepzora/internal/memory"
-	"deepzora/internal/netclient"
-	"deepzora/internal/plugin"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 
 	// Blank import registers the provider kind the same way cmd/deepzora's main
 	// does; importing builtin above registers the built-in tools.
-	_ "deepzora/internal/provider/anthropic"
-	_ "deepzora/internal/provider/openai"
+	_ "github.com/SivanCola/deepzora/internal/provider/anthropic"
+	_ "github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 // TestBuildFoldsProjectMemoryIntoSystemPrompt is the end-to-end proof of the
@@ -356,15 +356,6 @@ func requestToolSchemaContains(req provider.Request, name, want string) bool {
 	for _, schema := range req.Tools {
 		if schema.Name == name {
 			return strings.Contains(string(schema.Parameters), want)
-		}
-	}
-	return false
-}
-
-func requestHasToolPrefix(req provider.Request, prefix string) bool {
-	for _, schema := range req.Tools {
-		if strings.HasPrefix(schema.Name, prefix) {
-			return true
 		}
 	}
 	return false
@@ -2283,7 +2274,7 @@ models = ["x"]
 func TestAddBuiltinsWithWorkspaceRootKeepsSessionTools(t *testing.T) {
 	reg := tool.NewRegistry()
 	var stderr bytes.Buffer
-	addBuiltins(reg, nil, []string{robustTempDir(t)}, nil, sandbox.Spec{}, 120*time.Second, builtin.SearchSpec{}, &stderr, robustTempDir(t), netclient.ProxySpec{}, nil, nil, builtin.SessionDataGuard{}, builtin.ManagedConfigPaths{}, nil, nil, nil, nil)
+	addBuiltins(reg, nil, false, []string{robustTempDir(t)}, nil, sandbox.Spec{}, 120*time.Second, builtin.SearchSpec{}, &stderr, robustTempDir(t), netclient.ProxySpec{}, nil, nil, builtin.SessionDataGuard{}, builtin.ManagedConfigPaths{}, nil, nil, nil, nil, nil, nil, nil)
 	for _, name := range []string{
 		"todo_write",
 		"job_output",
@@ -3110,7 +3101,7 @@ func TestAppendUniquePathsDeduplicatesSymlinkEquivalentRoots(t *testing.T) {
 	}
 }
 
-func TestRuntimeForbidReadRootsFiltersUnconfiguredStoredCredential(t *testing.T) {
+func TestLegacyRuntimeForbidReadRootsAvoidsGlobalSecretsRegistry(t *testing.T) {
 	home := isolateConfigHome(t)
 	t.Setenv("DEEPZORA_HOME", filepath.Join(home, "deepzora-home"))
 	const staleKey = "DEEPZORA_TEST_UNCONFIGURED_STORED_CREDENTIAL"
@@ -3124,9 +3115,17 @@ func TestRuntimeForbidReadRootsFiltersUnconfiguredStoredCredential(t *testing.T)
 	}
 
 	_ = runtimeForbidReadRootsForGOOS(config.Default(), ".", "windows")
-	joined := strings.Join(secrets.ProcessEnv(), "\n")
-	if strings.Contains(joined, staleKey+"=") || strings.Contains(joined, "opaque-stale-value") {
-		t.Fatalf("unconfigured stored credential survived in subprocess env")
+	legacyEnv := strings.Join(secrets.ProcessEnv(), "\n")
+	if !strings.Contains(legacyEnv, staleKey+"=") || !strings.Contains(legacyEnv, "opaque-stale-value") {
+		t.Fatal("legacy runtime forbid roots unexpectedly mutated the process-global secrets registry")
+	}
+
+	cfg := config.Default()
+	policy := secrets.NewPolicy(false, false, cfg.CredentialEnvNamesAt(credentialPath))
+	policy.CredentialPath = credentialPath
+	policyEnv := strings.Join(policy.ProcessEnv(), "\n")
+	if strings.Contains(policyEnv, staleKey+"=") || strings.Contains(policyEnv, "opaque-stale-value") {
+		t.Fatalf("explicit policy did not filter stored credential from subprocess env")
 	}
 }
 

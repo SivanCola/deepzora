@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestFetchModels(t *testing.T) {

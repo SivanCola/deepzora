@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"deepzora/internal/fileutil"
-	fileenc "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 func (s *Store) turnsDir() string {

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 type benchmarkClient struct{}

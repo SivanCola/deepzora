@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestModelSettingsEveryOperationWithoutSessionRejectsForeignFields(t *testing.T) {

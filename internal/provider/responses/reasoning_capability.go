@@ -1,6 +1,6 @@
 package responses
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 func ReasoningForConfig(cfg provider.Config) provider.ReasoningCapability {
 	cfg = provider.ApplyOpenCodeGoContract("responses", cfg)

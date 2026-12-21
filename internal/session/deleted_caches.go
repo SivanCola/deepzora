@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/sessioncontent"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 // RetirePurgedCaches catches private copies left by prior versions. Missing

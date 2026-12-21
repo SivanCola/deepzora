@@ -4,10 +4,10 @@ import (
 	"context"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/capability"
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 type invokedSkillsKey struct{}
@@ -62,6 +62,21 @@ func (c *Controller) withCapabilityRoute(ctx context.Context, composed, routeInp
 	return block + "\n\n" + composed
 }
 
+// mcpConnectionState returns only servers this controller may reach. A shared
+// plugin.Host can contain sibling sessions' servers; capability routing must
+// not mark those connected or failed for this instance.
+func (c *Controller) mcpConnectionState() (map[string]bool, map[string]string) {
+	connected := map[string]bool{}
+	for _, name := range c.mcp.serverNames() {
+		connected[name] = true
+	}
+	failed := map[string]string{}
+	for _, failure := range c.mcp.failures() {
+		failed[failure.Name] = failure.Error
+	}
+	return connected, failed
+}
+
 func (c *Controller) routeCapabilities(ctx context.Context, routeInput string) capability.RouteDecision {
 	if ctx == nil {
 		ctx = context.Background()
@@ -102,15 +117,8 @@ func (c *Controller) routeCapabilities(ctx context.Context, routeInput string) c
 	// auto_start=false servers contribute concrete mcp-tool candidates to
 	// deterministic and semantic routing before any connection exists.
 	opts.ProxyTools = proxyTools
-	if h := c.Host(); h != nil {
-		opts.Connected = map[string]bool{}
-		for _, n := range h.ServerNames() {
-			opts.Connected[n] = true
-		}
-		opts.Failed = map[string]string{}
-		for _, f := range h.Failures() {
-			opts.Failed[f.Name] = f.Error
-		}
+	if c.mcp.hostRef() != nil {
+		opts.Connected, opts.Failed = c.mcpConnectionState()
 	}
 	catalog := capability.BuildCatalog(opts)
 	if invoked := invokedSkills(ctx); len(invoked) > 0 {
@@ -162,7 +170,7 @@ func (c *Controller) WireCapabilityRouting(plugins []config.PluginEntry, specs [
 		return
 	}
 	c.pluginCfg = append([]config.PluginEntry(nil), plugins...)
-	c.capCachedTools, c.capCacheKeyOK = capability.LoadCachedToolsForSpecs(specs, c.mcpHostProfile())
+	c.capCachedTools, c.capCacheKeyOK = capability.LoadCachedToolsForSpecs(specs, c.mcpHostProfile(), c.cacheDir())
 	c.semanticRouter = router
 	c.capabilityAudit = audit
 }

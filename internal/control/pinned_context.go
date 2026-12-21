@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // controllerPromptState owns the assembled prompt and preset policy. Complete
@@ -88,11 +88,6 @@ func (c *Controller) SystemPrompt() string {
 func (c *Controller) runModelTurn(ctx context.Context, input string) error {
 	if c == nil || c.runner == nil {
 		return nil
-	}
-	var err error
-	input, err = c.withTeamTail(input)
-	if err != nil {
-		return err
 	}
 	turnID := c.RuntimeStateSnapshot().TurnID
 	c.beginProviderDiagnosticTurn(turnID)

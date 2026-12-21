@@ -11,12 +11,12 @@ import (
 	"strings"
 	"syscall"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/command"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 var setupSubagentCommand = func(ctx context.Context, modelName string, maxStepsOverride int, requireKey bool, sink event.Sink, workspaceRoot string) (*control.Controller, error) {

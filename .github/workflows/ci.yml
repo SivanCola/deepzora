@@ -4,17 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, 'codex/team-port-*']
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      team_acceptance:
-        description: Build native Team qualification artifacts without publishing
-        type: boolean
-        default: false
-      team_require_secrets:
-        description: Require the enabled secret flow in the packaged candidate
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -87,8 +78,6 @@ jobs:
     uses: ./.github/workflows/ci-checks.yml
     with:
       plan: ${{ needs.changes.outputs.plan }}
-      team_acceptance: ${{ github.event_name == 'workflow_dispatch' && inputs.team_acceptance }}
-      team_require_secrets: ${{ github.event_name != 'workflow_dispatch' || inputs.team_require_secrets }}
 
   gate:
     name: CI Gate

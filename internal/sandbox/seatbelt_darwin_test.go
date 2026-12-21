@@ -381,3 +381,45 @@ func TestAvailableFalseWhenSandboxExecMissing(t *testing.T) {
 		t.Fatal("Available() = true, want false: sandbox-exec not on PATH")
 	}
 }
+
+func TestHostWriteDirsUseInjectedHome(t *testing.T) {
+	injected := filepath.Join(t.TempDir(), "injected-home")
+	for _, sub := range []string{"Library/Caches", ".cache", ".npm", ".cargo", "go"} {
+		if err := os.MkdirAll(filepath.Join(injected, sub), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dirs := writeAllowDirsForSpec(Spec{WriteRoots: []string{"/work"}, HostHomeInjected: true, HostHomeDir: injected})
+	for _, sub := range []string{"Library/Caches", ".cache", ".npm", ".cargo", "go"} {
+		want, _ := resolveWithLinks(filepath.Join(injected, sub))
+		found := false
+		for _, d := range dirs {
+			if filepath.Clean(d) == filepath.Clean(want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("writeAllowDirsForSpec missing injected cache %q in %v", want, dirs)
+		}
+	}
+	legacyHome, err := os.UserHomeDir()
+	if err == nil && legacyHome != "" {
+		emptyDirs := writeAllowDirsForSpec(Spec{WriteRoots: []string{"/work"}, HostHomeInjected: true})
+		for _, sub := range []string{"Library/Caches", ".cache", ".npm", ".cargo", "go"} {
+			legacy := filepath.Clean(filepath.Join(legacyHome, sub))
+			for _, d := range emptyDirs {
+				if filepath.Clean(d) == legacy {
+					t.Errorf("injected empty home leaked process cache %q", legacy)
+				}
+			}
+		}
+	}
+	resolvedInjected, _ := resolveWithLinks(injected)
+	minimal := writeAllowDirsForSpec(Spec{WriteRoots: []string{"/work"}, MinimalWrites: true, HostHomeInjected: true, HostHomeDir: injected})
+	for _, d := range minimal {
+		if strings.HasPrefix(filepath.Clean(d), filepath.Clean(resolvedInjected)+string(filepath.Separator)) {
+			t.Errorf("MinimalWrites must not allow injected host cache %q", d)
+		}
+	}
+}

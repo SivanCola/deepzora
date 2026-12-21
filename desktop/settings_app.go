@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type PermissionsView struct {

@@ -6,6 +6,24 @@ import (
 	"testing"
 )
 
+func TestParseLocalWebUIOptions(t *testing.T) {
+	project := t.TempDir()
+	uiDir := t.TempDir()
+	o, err := ParseOptions([]string{"--dir", project, "--ui-dir", uiDir})
+	if err != nil || o.UIDir != uiDir {
+		t.Fatalf("options = %+v, %v", o, err)
+	}
+	file := filepath.Join(uiDir, "index.html")
+	if err := os.WriteFile(file, []byte("<!doctype html>"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"--ui-dir", file}, {"--ui-dir", filepath.Join(uiDir, "missing")}} {
+		if _, err := ParseOptions(args); err == nil {
+			t.Fatalf("accepted invalid --ui-dir: %v", args)
+		}
+	}
+}
+
 func TestParseLocalWebOptions(t *testing.T) {
 	dir := t.TempDir()
 	o, err := ParseOptions([]string{"--dir", dir, "--port", "8080", "--no-open"})

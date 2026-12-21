@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // NormalizePluginCommandLine repairs the common MCP copy/paste mistake where a

@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	filelock "deepzora/internal/identitylock"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 // The sibling staging files remain inode witnesses until publication is marked

@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func sinkKinds(evs []event.Event) []event.Kind {

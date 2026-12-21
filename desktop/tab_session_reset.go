@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // applyNewSessionDefaultModel makes a freshly rotated or reused blank session

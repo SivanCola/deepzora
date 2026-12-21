@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"sort"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // RecoverInterrupted closes persisted runtime authority that cannot survive a

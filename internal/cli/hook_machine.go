@@ -7,7 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/hook"
 )
 
 type machineHook struct {
@@ -72,10 +73,14 @@ func runHookCommand(args []string, out io.Writer) int {
 	// hook package resolves the platform Deepzora home itself (correct on
 	// every OS, including Windows where the home is %AppData%\Roaming\deepzora
 	// rather than ~/.deepzora) (#7420).
-	inspection := hook.Inspect(hook.LoadOptions{
+	loadOptions := hook.LoadOptions{
 		ProjectRoot: options.projectRoot,
 		HomeDir:     options.homeDir,
-	})
+	}
+	if cfg, err := config.LoadForRootReadOnly(options.projectRoot); err == nil {
+		loadOptions.WritableRoots = cfg.ProgramWritableRoots(options.projectRoot)
+	}
+	inspection := hook.Inspect(loadOptions)
 	if operation == "list" {
 		items := make([]machineHook, 0, len(inspection.Entries))
 		for _, entry := range inspection.Entries {

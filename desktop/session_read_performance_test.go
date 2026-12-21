@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/identitylock"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestProjectTreeSnapshotIsReadOnlyAcrossManyUnmigratedWorkspaces(t *testing.T) {

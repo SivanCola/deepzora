@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 // Verdict is the report's headline. Partial is terminal: the work is proven

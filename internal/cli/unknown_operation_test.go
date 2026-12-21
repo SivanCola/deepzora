@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 func captureErr(t *testing.T, fn func() int) (int, string) {

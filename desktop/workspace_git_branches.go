@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 func (a *App) gitWorkspaceRepoForTab(tabID, expectedRoot string) (gitcmd.Repo, error) {

@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestForkAtTurnCreatesIndependentSession(t *testing.T) {

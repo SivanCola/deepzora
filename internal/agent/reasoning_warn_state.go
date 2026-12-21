@@ -24,8 +24,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/fileutil"
-	filelock "deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 const missingReasoningWarnStateFilename = "tool-call-reasoning-warning.json"

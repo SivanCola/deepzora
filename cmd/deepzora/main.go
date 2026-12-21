@@ -5,18 +5,18 @@ import (
 	"os"
 	"runtime/debug"
 
-	"deepzora/internal/cli"
-	"deepzora/internal/config"
-	"deepzora/internal/crashreport"
-	"deepzora/internal/plugin"
-	"deepzora/internal/plugincatalog"
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/cli"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/crashreport"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/plugincatalog"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 
 	// Blank imports wire compile-time built-ins into their registries.
-	_ "deepzora/internal/provider/anthropic"
-	_ "deepzora/internal/provider/openai"
-	_ "deepzora/internal/provider/responses"
-	_ "deepzora/internal/tool/builtin"
+	_ "github.com/SivanCola/deepzora/internal/provider/anthropic"
+	_ "github.com/SivanCola/deepzora/internal/provider/openai"
+	_ "github.com/SivanCola/deepzora/internal/provider/responses"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // Build identity injected via -ldflags (see Makefile). version remains the

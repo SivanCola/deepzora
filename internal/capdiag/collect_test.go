@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/capdiag"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/capdiag"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 func TestCollectStaticNoNetworkSideEffects(t *testing.T) {
@@ -395,6 +395,193 @@ command = "`+filepath.ToSlash(ext)+`"
 		// basename of command is "tool"; parent dir name must not appear.
 		// displayPath uses base only for external: <external>/tool
 		t.Fatalf("leaked external parent path: %s", raw)
+	}
+}
+
+func TestCollectExplicitDeepzoraHomeScopesUserInstructions(t *testing.T) {
+	globalHome := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", globalHome)
+	t.Setenv("DEEPZORA_STATE_HOME", globalHome)
+	write(t, filepath.Join(globalHome, "DEEPZORA.md"), "# global sentinel\n")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "DEEPZORA.md"), "# instance instructions\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         t.TempDir(),
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	if len(report.Instructions.Docs) != 1 {
+		t.Fatalf("instructions docs = %+v, want one instance doc", report.Instructions.Docs)
+	}
+	docPath := report.Instructions.Docs[0].Path
+	if strings.Contains(docPath, globalHome) || !strings.Contains(docPath, "DEEPZORA.md") {
+		t.Fatalf("instruction doc path = %q, read global home sentinel", docPath)
+	}
+}
+
+func TestCollectExplicitDeepzoraHomeScopesCommands(t *testing.T) {
+	globalHome := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", globalHome)
+	t.Setenv("DEEPZORA_STATE_HOME", globalHome)
+	write(t, filepath.Join(globalHome, "commands", "global-only.md"), "---\ndescription: global sentinel\n---\nG\n")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "commands", "instance-only.md"), "---\ndescription: instance command\n---\nI\n")
+	hostHome := t.TempDir()
+	t.Setenv("HOME", hostHome)
+	write(t, filepath.Join(hostHome, ".claude", "commands", "host-only.md"), "---\ndescription: host sentinel\n---\nH\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         hostHome,
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	if len(report.Commands.Entries) != 1 || report.Commands.Entries[0].Name != "instance-only" {
+		t.Fatalf("commands = %+v, want only instance command", report.Commands.Entries)
+	}
+}
+
+func TestCollectExplicitDeepzoraHomeScopesConfigLoading(t *testing.T) {
+	globalHome := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", globalHome)
+	t.Setenv("DEEPZORA_STATE_HOME", globalHome)
+	write(t, filepath.Join(globalHome, "config.toml"), "[[plugins]]\nname = \"global-sentinel\"\ntype = \"stdio\"\ncommand = \"/bin/true\"\nauto_start = false\n")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "config.toml"), "[[plugins]]\nname = \"instance-sentinel\"\ntype = \"stdio\"\ncommand = \"/bin/true\"\nauto_start = false\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         t.TempDir(),
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	found := false
+	for _, server := range report.MCP.Servers {
+		switch server.Name {
+		case "global-sentinel":
+			t.Fatalf("explicit-home diagnostics read global config server: %+v", server)
+		case "instance-sentinel":
+			found = true
+			if strings.Contains(server.SourcePath, globalHome) {
+				t.Fatalf("explicit-home diagnostics leaked global source path: %+v", server)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("explicit-home diagnostics missed instance config server: %+v", report.MCP.Servers)
+	}
+}
+
+func TestCollectExplicitHomeScopesUserInstructions(t *testing.T) {
+	globalHome := t.TempDir()
+	t.Setenv("DEEPZORA_HOME", globalHome)
+	t.Setenv("DEEPZORA_STATE_HOME", globalHome)
+	write(t, filepath.Join(globalHome, "DEEPZORA.md"), "# global sentinel\n")
+	home := t.TempDir()
+	write(t, filepath.Join(home, ".deepzora", "DEEPZORA.md"), "# home instructions\n")
+	report := capdiag.Collect(capdiag.Options{Root: t.TempDir(), HomeDir: home})
+	if len(report.Instructions.Docs) != 1 {
+		t.Fatalf("instructions docs = %+v, want one home doc", report.Instructions.Docs)
+	}
+	docPath := report.Instructions.Docs[0].Path
+	if strings.Contains(docPath, globalHome) || !strings.Contains(docPath, "DEEPZORA.md") {
+		t.Fatalf("instruction doc path = %q, read global sentinel", docPath)
+	}
+}
+
+func TestCollectExplicitDeepzoraHomeScopesConventionSkills(t *testing.T) {
+	hostHome := t.TempDir()
+	write(t, filepath.Join(hostHome, ".claude", "skills", "host-only", "SKILL.md"), "---\nname: host-only\ndescription: host sentinel\n---\nbody\n")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "skills", "instance-only", "SKILL.md"), "---\nname: instance-only\ndescription: instance skill\n---\nbody\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         hostHome,
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	found := false
+	for _, entry := range report.Skills.Entries {
+		switch entry.Name {
+		case "host-only":
+			t.Fatalf("explicit-home diagnostics read host convention skill: %+v", entry)
+		case "instance-only":
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("explicit-home diagnostics missed instance skill: %+v", report.Skills.Entries)
+	}
+}
+
+func TestCollectExplicitHomeRejectsTildeInstructionImports(t *testing.T) {
+	hostHome := t.TempDir()
+	t.Setenv("HOME", hostHome)
+	write(t, filepath.Join(hostHome, "secret.md"), "# host secret\n")
+	root := t.TempDir()
+	write(t, filepath.Join(root, "AGENTS.md"), "# Agents\n@~/secret.md\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            root,
+		HomeDir:         hostHome,
+		DeepzoraHomeDir: hostHome,
+	})
+	foundImportIssue := false
+	for _, issue := range report.Issues {
+		if issue.Code == "instruction.import_outside_source" {
+			foundImportIssue = true
+		}
+	}
+	if !foundImportIssue {
+		t.Fatalf("explicit-home diagnostics did not reject @~/ import: %+v", report.Issues)
+	}
+	for _, doc := range report.Instructions.Docs {
+		if strings.Contains(doc.Path, "secret.md") {
+			t.Fatalf("explicit-home diagnostics imported host tilde doc: %+v", doc)
+		}
+	}
+}
+
+func TestCollectExplicitDeepzoraHomeScopesConfigExpansion(t *testing.T) {
+	t.Setenv("WP04_DIAG_EXPAND", "host-sentinel")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "config.toml"), "[skills]\npaths = [\"/skills/${WP04_DIAG_EXPAND}\"]\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         t.TempDir(),
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	for _, root := range report.Skills.Roots {
+		if strings.Contains(root.Path, "host-sentinel") {
+			t.Fatalf("explicit-home diagnostics expanded host env into skill root: %+v", root)
+		}
+	}
+	write(t, filepath.Join(deepzoraHome, ".env"), "WP04_DIAG_EXPAND=instance-dir\n")
+	report = capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		HomeDir:         t.TempDir(),
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	found := false
+	for _, root := range report.Skills.Roots {
+		if strings.Contains(root.Path, "instance-dir") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("explicit-home diagnostics did not use instance .env expansion: %+v", report.Skills.Roots)
+	}
+}
+
+func TestCollectExplicitDeepzoraHomeDoesNotReadHostHome(t *testing.T) {
+	hostHome := t.TempDir()
+	t.Setenv("HOME", hostHome)
+	t.Setenv("USERPROFILE", hostHome)
+	write(t, filepath.Join(hostHome, "host-skill", "SKILL.md"), "---\nname: host-skill\ndescription: host sentinel\n---\nbody\n")
+	deepzoraHome := filepath.Join(t.TempDir(), "instance-home")
+	write(t, filepath.Join(deepzoraHome, "config.toml"), "[skills]\npaths = [\"~/host-skill\"]\n")
+	report := capdiag.Collect(capdiag.Options{
+		Root:            t.TempDir(),
+		DeepzoraHomeDir: deepzoraHome,
+	})
+	for _, root := range report.Skills.Roots {
+		if strings.Contains(root.Path, hostHome) || strings.Contains(root.Path, "host-skill") {
+			t.Fatalf("explicit-home diagnostics expanded host home skill root: %+v", root)
+		}
 	}
 }
 

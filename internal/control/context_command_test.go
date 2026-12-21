@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 )
 
 // "70% full" does not tell the user whether that is close to anything, so the

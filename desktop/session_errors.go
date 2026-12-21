@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"syscall"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // Sanitized errors surfaced when a destructive or restore session operation

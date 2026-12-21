@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // fatTool returns a fixed-size blob, standing in for a real read_file / bash

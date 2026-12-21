@@ -16,7 +16,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 func TestPrepareAndCommitRoundTrip(t *testing.T) {

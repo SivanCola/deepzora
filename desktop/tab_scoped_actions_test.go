@@ -2,16 +2,16 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/event"
 	"encoding/json"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/event"
 	"testing"
 	"time"
 
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type tabScopedActionController struct {

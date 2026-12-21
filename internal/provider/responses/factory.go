@@ -1,8 +1,8 @@
 package responses
 
 import (
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func newFromConfig(cfg provider.Config) (provider.Provider, error) {

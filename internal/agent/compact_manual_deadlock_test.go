@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // recordingSharedWindowProvider logs every request before delegating to the

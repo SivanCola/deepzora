@@ -20,9 +20,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/update"
-	"deepzora/internal/installlayout"
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 func TestNormalizeVersion(t *testing.T) {

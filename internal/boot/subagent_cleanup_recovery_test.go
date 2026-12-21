@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func newCleanupParent(t *testing.T, sessionDir string) *session.Service {

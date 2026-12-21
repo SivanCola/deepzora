@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/doctor"
-	"deepzora/internal/pathidentity"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/doctor"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 const doctorSessionBundleSchemaVersion = 1

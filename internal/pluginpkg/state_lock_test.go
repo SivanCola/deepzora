@@ -4,10 +4,33 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"runtime"
 	"sync"
 	"testing"
 )
+
+func TestStatePathEmptyHomeFailsClosed(t *testing.T) {
+	if got := StatePath("   "); got != "" {
+		t.Fatalf("StatePath(blank) = %q, want empty", got)
+	}
+	if _, err := LoadState(""); !errors.Is(err, errPluginStateUnavailable) {
+		t.Fatalf("LoadState(empty) error = %v, want unavailable", err)
+	}
+	if err := SaveState("", State{}); !errors.Is(err, errPluginStateUnavailable) {
+		t.Fatalf("SaveState(empty) error = %v, want unavailable", err)
+	}
+	if err := Upsert("", InstalledPlugin{Name: "p", Root: "plugins/p"}); !errors.Is(err, errPluginStateUnavailable) {
+		t.Fatalf("Upsert(empty) error = %v, want unavailable", err)
+	}
+	if err := SetEnabled("", "p", true); !errors.Is(err, errPluginStateUnavailable) {
+		t.Fatalf("SetEnabled(empty) error = %v, want unavailable", err)
+	}
+	if installed, warnings := LoadInstalled(""); len(installed) != 0 || len(warnings) == 0 {
+		t.Fatalf("LoadInstalled(empty) = installed:%d warnings:%v, want fail-closed warning", len(installed), warnings)
+	}
+}
 
 // TestStateConcurrentUpsertAndSetEnabled pins that concurrent load-modify-save
 // cycles on the state file don't clobber each other: every plugin upserted by a
@@ -20,6 +43,16 @@ func TestStateConcurrentUpsertAndSetEnabled(t *testing.T) {
 	for i := range n {
 		name := fmt.Sprintf("plugin-%02d", i)
 		wg.Go(func() {
+			root := filepath.Join(home, "plugins", name)
+			if err := os.MkdirAll(root, 0o700); err != nil {
+				t.Errorf("MkdirAll(%s): %v", name, err)
+				return
+			}
+			manifest := fmt.Sprintf(`{"apiVersion":"deepzora.com/plugin/v2","name":%q,"version":"1.0.0"}`, name)
+			if err := os.WriteFile(filepath.Join(root, NativeManifest), []byte(manifest), 0o600); err != nil {
+				t.Errorf("WriteFile(%s): %v", name, err)
+				return
+			}
 			if err := Upsert(home, InstalledPlugin{Name: name, Root: "plugins/" + name}); err != nil {
 				t.Errorf("Upsert(%s): %v", name, err)
 				return
@@ -90,6 +123,14 @@ func TestStateConcurrentRemove(t *testing.T) {
 // behavior, not a torn file, so such reads are retried instead of failed.
 func TestStateLoadDuringSaveNeverSeesTornFile(t *testing.T) {
 	home := t.TempDir()
+	root := filepath.Join(home, "plugins", "seed")
+	if err := os.MkdirAll(root, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	manifest := `{"apiVersion":"deepzora.com/plugin/v2","name":"seed","version":"1.0.0"}`
+	if err := os.WriteFile(filepath.Join(root, NativeManifest), []byte(manifest), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if err := Upsert(home, InstalledPlugin{Name: "seed", Root: "plugins/seed", Enabled: true}); err != nil {
 		t.Fatalf("Upsert: %v", err)
 	}

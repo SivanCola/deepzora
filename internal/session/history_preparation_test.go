@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
 )
 
 func TestObsoleteHistoryPreparesWithoutBlockingAndRefreshesAfterAppend(t *testing.T) {

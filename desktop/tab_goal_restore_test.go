@@ -1,9 +1,9 @@
 package service
 
 import (
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/tool"
 	"testing"
 )
 

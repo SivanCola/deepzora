@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/config"
+import "github.com/SivanCola/deepzora/internal/config"
 
 // CredentialDiagnostics exposes the shared read-only credential report to the
 // Desktop diagnostics page. Probe performs a bounded temporary create/rename.

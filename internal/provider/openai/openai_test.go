@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // TestStreamWaitsForExplicitRetry proves direct adapter callers also fail fast.

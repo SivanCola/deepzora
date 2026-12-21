@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // RoleReasoningError retains the adapter error for errors.As while giving every
@@ -44,6 +44,32 @@ func rebindReasoningSelection(cfg *config.Config, opts Options) Options {
 }
 
 func resolveBuildSelection(root string, opts Options) (*config.Config, Options, error) {
+	if opts.Paths != nil && opts.ConfigSnapshot == nil {
+		loaded, err := config.LoadConfigFileSnapshot(opts.userConfigPath())
+		if err != nil {
+			return nil, opts, fmt.Errorf("instance config %s: %w", opts.userConfigPath(), err)
+		}
+		opts.ConfigSnapshot = loaded
+	}
+	// An instance snapshot supplied by the host must use the instance lookup
+	// for ${VAR} expansion just like a snapshot loaded here. Caller-bound
+	// lookups are preserved; an unbound snapshot never falls back to host env.
+	if opts.Paths != nil && opts.ConfigSnapshot != nil {
+		lookup := opts.ConfigSnapshot.ExpansionLookup()
+		if lookup == nil {
+			var lookupErr error
+			lookup, lookupErr = opts.expansionLookup()
+			if lookupErr != nil {
+				return nil, opts, fmt.Errorf("instance dotenv: %w", lookupErr)
+			}
+		}
+		// Re-apply even an existing lookup so plugin entries appended after the
+		// caller bound it are synchronized and never fall back to host env.
+		opts.ConfigSnapshot.SetExpansionLookup(lookup)
+		// Resolve provider api_key_env from the instance lookup/dotenv before
+		// freezing, so FreezeProviderCredentials never reads the global .env.
+		opts.ConfigSnapshot.FreezeProviderCredentialsWithLookup(lookup)
+	}
 	cfg, err := resolveBuildConfiguration(root, opts.Model, opts.ConfigSnapshot)
 	if err != nil {
 		return nil, opts, err

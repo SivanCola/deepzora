@@ -5,7 +5,7 @@ import (
 	"errors"
 	"os"
 
-	"deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
 )
 
 // PurgeSharedSource serializes removal with explicit rebuilds. The host

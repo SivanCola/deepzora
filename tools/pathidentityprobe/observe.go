@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"unicode/utf16"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 type failure struct {

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/command"
 )
 
 var (
@@ -463,6 +463,14 @@ func CommandDirsForRoot(root string) []string {
 // Plugin roots retain their package name so the loader can expose stable,
 // package-qualified command names and hidden short-name compatibility aliases.
 func CommandRootsForRoot(root string) []command.Root {
+	return CommandRootsForRootWithPaths(root, nil)
+}
+
+// CommandRootsForRootWithPaths resolves command roots for one embedded
+// instance when paths is non-nil: only that instance's plugin packages, its
+// own <HomeDir>/commands directory and the workspace conventions are read.
+// Nil keeps the legacy global user/config/support directories.
+func CommandRootsForRootWithPaths(root string, paths *InstancePaths) []command.Root {
 	root = resolveRoot(root)
 	var roots []command.Root
 	add := func(spec command.Root) {
@@ -475,6 +483,21 @@ func CommandRootsForRoot(root string) []command.Root {
 			}
 		}
 		roots = append(roots, spec)
+	}
+	if paths != nil {
+		// Any embedded instance path layout is fail-closed: a partial layout
+		// with no HomeDir keeps only workspace conventions and never falls back
+		// to global plugin packages or host convention directories.
+		if home := strings.TrimSpace(paths.HomeDir); home != "" {
+			for _, spec := range pluginPackageCommandRootsForHome(home) {
+				add(spec)
+			}
+			add(command.Root{Path: filepath.Join(home, "commands")})
+		}
+		for _, dir := range conventionSubdirsAsc(root, "commands") {
+			add(command.Root{Path: dir})
+		}
+		return roots
 	}
 	// Enabled plugin packages contribute command dirs before user/project dirs,
 	// so explicit commands still win exact canonical-name clashes.

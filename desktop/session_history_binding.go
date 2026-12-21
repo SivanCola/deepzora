@@ -5,8 +5,8 @@ import (
 	"errors"
 	"sync"
 
-	"deepzora/internal/session"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 type SessionHistoryReadHandle struct {

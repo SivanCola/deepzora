@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 func TestPluginsSlashShowsInstalledPluginDetails(t *testing.T) {

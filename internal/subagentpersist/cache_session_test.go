@@ -3,7 +3,7 @@ package subagentpersist
 import (
 	"testing"
 
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 )
 
 func TestChildCacheIdentityPersistsAndFreshChildrenHaveDistinctIdentities(t *testing.T) {

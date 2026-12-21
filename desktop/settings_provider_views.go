@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // ProviderView exposes credential availability and origin. Actual keys stay

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // Use the production writer and a single host store. Both projects have the

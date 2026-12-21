@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "channel": "official",
+      "name": "official-demo",
+      "source": "plugincenter:official/demo",
+      "root": "plugins/official-demo",
+      "version": "1.0.0",
+      "description": "Electron official plugin center fixture",
+      "manifestKind": "deepzora",
+      "enabled": true,
+      "authorizedTier": "full_trust"
+    }
+  ]
+}

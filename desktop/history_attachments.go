@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/attachment"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 func historyDisplayAttachments(inputs []attachment.ImageInput) []transcript.Attachment {

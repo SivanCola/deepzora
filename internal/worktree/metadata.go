@@ -10,8 +10,8 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 const (

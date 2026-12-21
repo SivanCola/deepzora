@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
 )
 
 // A closed-loop turn is a delivery-floor turn: the floor alone arms the

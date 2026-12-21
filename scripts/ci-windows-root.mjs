@@ -84,7 +84,7 @@ export function packageBatches(packages, limit = 12_000) {
 export function testBatches(packages) {
   // CLI's bounded shell tests and control's durable turns run before competing
   // package writers. Keep each package whole.
-  const isolated = ["deepzora/internal/cli", "deepzora/internal/control"].filter(p => packages.includes(p));
+  const isolated = ["github.com/SivanCola/deepzora/internal/cli", "github.com/SivanCola/deepzora/internal/control"].filter(p => packages.includes(p));
   return [...isolated.map(p => [p]), ...packageBatches(packages.filter(p => !isolated.includes(p)))];
 }
 

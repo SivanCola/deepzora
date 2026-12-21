@@ -12,12 +12,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
-	_ "deepzora/internal/provider/responses"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
+	_ "github.com/SivanCola/deepzora/internal/provider/responses"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestIndependentSearchWireAndMainReplay(t *testing.T) {

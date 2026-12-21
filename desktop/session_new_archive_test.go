@@ -1,10 +1,10 @@
 package service
 
 import (
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestNewBlankSessionCanBeArchived(t *testing.T) {

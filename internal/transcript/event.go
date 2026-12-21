@@ -1,11 +1,11 @@
 package transcript
 
 import (
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/provider"
-	"deepzora/internal/turnevent"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 func EventFromEnvelope(envelope turnevent.Envelope) (event.Event, bool) {

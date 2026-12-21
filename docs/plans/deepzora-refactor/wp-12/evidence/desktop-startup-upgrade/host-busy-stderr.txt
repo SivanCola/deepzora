@@ -1,0 +1,1 @@
+deepzora-desktop: legacy data upgrade failed: migration: legacy writer is still active: acquire file lock: context deadline exceeded

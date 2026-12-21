@@ -3,7 +3,7 @@ package extension
 import (
 	"testing"
 
-	"deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
 )
 
 func TestClassifySubgraphNone(t *testing.T) {

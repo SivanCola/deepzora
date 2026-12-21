@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // TestValidatePathSegment exhaustively covers the segment validator that guards

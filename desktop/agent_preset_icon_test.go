@@ -7,7 +7,7 @@ import (
 	"image/png"
 	"testing"
 
-	"deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
 )
 
 func TestAgentPresetCustomIconAuthoring(t *testing.T) {

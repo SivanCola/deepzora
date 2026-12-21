@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // inboxTransientCode is the bridge code for a transient inbox-target fence;

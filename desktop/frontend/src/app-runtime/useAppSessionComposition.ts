@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useCommittedCommand } from "../lib/useCommittedCommand";
-import { useTeamSpeaker } from "../lib/useTeamSpeaker";
-import { useTeamDecisionReturn } from "./useTeamDecisionReturn";
 import type { ToastContextValue } from "../lib/toast";
 import { projectSessionAvailability } from "../lib/sessionAvailability";
 import { activeLeaseBlockedTab } from "../lib/tabMetaRefresh";
@@ -170,7 +168,6 @@ export function useAppSessionComposition(input: AppSessionCompositionInput) {
   const insertCommands = useComposerInsertCommands({
     activeTabId,
     sessionKey: activeSessionIdentity,
-    browserSessionPath: activeTab?.sessionPath ?? state.meta?.sessionPath,
     approval: state.approval,
     operations: sessionOperations,
     t,
@@ -228,16 +225,14 @@ export function useAppSessionComposition(input: AppSessionCompositionInput) {
   const conversationView = projectConversation({ local: state,
     tab: activeTab, activeTabId, backgroundRuntimes, connectingLabel: t("status.connecting") });
   const visibleRuntimeState = conversationView.runtime;
-  const teamGroupVisible=shell.page.kind==="workspace"&&!!shell.page.teamGroupID;
-  const chatSurfaceVisible = !teamGroupVisible;
   const { dockVisible: surfaceWorkspacePanelRenderable, dockGridOpen: surfaceWorkspacePanelGridOpen,
     dockOverlay: surfaceWorkspacePanelOverlay,
     terminalOpen: terminalSurfaceOpen } = projectConversationLayout({
-    chatVisible: chatSurfaceVisible,
+    chatVisible: true,
     dockRenderable: workspacePanelRenderable, dockGridOpen: workspacePanelGridOpen, dockOverlay: workspacePanelOverlay,
     dockOpen: workspacePanelOpen, dockMaximized: workspacePanelMaximized, terminalOpen: terminalPanelOpen,
   });
-  const statusBarVisible = chatSurfaceVisible;
+  const statusBarVisible = true;
   const composerSessionKey = useMemo(() => {
     return composerDraftKeyForTab(activeTab, activeTabId);
   }, [activeTab, activeTabId]);
@@ -585,7 +580,7 @@ export function useAppSessionComposition(input: AppSessionCompositionInput) {
   });
 
   const terminalPanelCommands = useTerminalPanelCommands({
-    tabId: activeTabId, shortcutsEnabled: !managementActive&&!teamGroupVisible,
+    tabId: activeTabId, shortcutsEnabled: !managementActive,
   });
 
   const layoutStyle = useMemo(
@@ -643,19 +638,13 @@ export function useAppSessionComposition(input: AppSessionCompositionInput) {
     ports: { isNavigationIntentCurrent, activateTopic,
       ensureBlankSurface, openCanonicalSession, createIsolatedWorktree, openChannelSession, resumeSession,
       registeredNavigationIntent,
-      prepareTeamAgent:desktopBridge.prepareTeamAgent,
       listTabs: desktopBridge.listTabs, applyTabs: setTabMetas, seedTab: seedActiveTabMeta, listSessions, topicAccepted,
     },
     setTabRevealSignal, setProjectRevision, setHistory: setHistView, t, showToast,
     noteIntent: noteNavigationIntent, beginSurface: beginNavigationSurface, settleSurface: settleNavigationSurface,
     showChat: enterConversation,
   });
-  const assistantSpeaker=useTeamSpeaker(tabMetas.find(tab=>tab.id===visibleTranscriptTabId)?.teamAgentId);
-  const promptCommands = useTeamDecisionReturn(prompts, {
-    seat: activeTab?.teamGroupId,
-    group: shell.page.kind==="workspace" ? shell.page.teamGroupID : undefined,
-    tool: state.approval?.tool, t, showToast,
-  });
+  const promptCommands = prompts;
   return {
     tabMetas,
     insertCommands,
@@ -684,7 +673,6 @@ export function useAppSessionComposition(input: AppSessionCompositionInput) {
     },
     todoPanel: { showTodos, scopedTodoBatch, todos, dismissTodos, handleTodoContinue },
     transcript: {
-      assistantSpeaker,
       transcriptHydrating, emptyHero, availability,
       visibleTranscriptItems, visibleTranscriptTabId, visibleTranscriptGeometryKey,
       handleLoadOlderHistory, handleLoadNewerHistory, handleNavigateToTurn, handleSurfacePaintReady, latestGuidanceConsumed, handleTranscriptPrompt,
@@ -700,7 +688,7 @@ export function useAppSessionComposition(input: AppSessionCompositionInput) {
     surfaceWorkspacePanelOverlay,
     terminalSurfaceOpen,
     statusBarVisible,
-    chatSurfaceVisible,
+    chatSurfaceVisible: true,
     composerSessionKey,
     workspaceScopeKey,
     workspaceTreeMemoryKey,

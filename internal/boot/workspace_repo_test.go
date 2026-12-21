@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 // A session resolves its workspace's repository when it opens; a rebuild of

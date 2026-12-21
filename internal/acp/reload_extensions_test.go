@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/command"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // reloadFactory wraps configurableFactory with the SessionRebuilder seam the

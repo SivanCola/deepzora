@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // toolCallPlan is the resolved, policy-checked state owned by one executeOne.

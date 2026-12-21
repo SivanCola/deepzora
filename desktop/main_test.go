@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/skill/skillwatch"
-	"deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/testenv"
 )
 
 // TestLifecycleDiagnosticsUsePreShellOwnershipGate pins the ordering that keeps

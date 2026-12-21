@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // WaitFor polls cond until it holds or the timeout elapses.

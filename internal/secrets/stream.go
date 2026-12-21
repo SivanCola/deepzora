@@ -15,15 +15,22 @@ type Stream struct {
 	out      io.Writer
 	held     []byte
 	leftWord bool
+	policy   *Policy
 }
 
 // NewStream masks what is written to it before it reaches out.
-func NewStream(out io.Writer) *Stream { return &Stream{out: out} }
+func NewStream(out io.Writer) *Stream { return NewStreamForPolicy(out, nil) }
+
+// NewStreamForPolicy masks with one instance policy snapshot. A nil policy
+// keeps the legacy process-wide masker.
+func NewStreamForPolicy(out io.Writer, policy *Policy) *Stream {
+	return &Stream{out: out, policy: policy}
+}
 
 func (s *Stream) Write(p []byte) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	m := Masker()
+	m := MaskerFor(s.policy)
 	buf := append(s.held, p...)
 	cut := m.cut(buf)
 	if cut > 0 {
@@ -45,7 +52,7 @@ func (s *Stream) Flush() error {
 	}
 	held := s.held
 	s.held = nil
-	_, err := io.WriteString(s.out, Masker().stringBoundaries(string(held), s.leftWord, false))
+	_, err := io.WriteString(s.out, MaskerFor(s.policy).stringBoundaries(string(held), s.leftWord, false))
 	s.leftWord = word(held[len(held)-1])
 	return err
 }

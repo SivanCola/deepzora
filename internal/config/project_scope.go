@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/permission"
-	"deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
 )
 
 // heldScope is what the user granted, held across the project merge. A
@@ -24,7 +24,6 @@ type heldScope struct {
 	shell        ShellConfig
 	rgPath       string
 	lsp          map[string]LSPServer
-	browser      BrowserConfig
 	network      NetworkConfig
 	endpoints    heldEndpoints
 	// Regional display preferences: a repository must not alter how spend reads.
@@ -32,9 +31,8 @@ type heldScope struct {
 }
 
 func holdUserScope(c *Config) heldScope {
-	s, p, b := c.Sandbox, c.Permissions, c.Browser
+	s, p := c.Sandbox, c.Permissions
 	s.AllowWrite, s.ForbidRead = slices.Clone(s.AllowWrite), slices.Clone(s.ForbidRead)
-	b.ChromeArgs = slices.Clone(b.ChromeArgs)
 	p.Allow, p.Ask, p.Deny = slices.Clone(p.Allow), slices.Clone(p.Ask), slices.Clone(p.Deny)
 	return heldScope{
 		sandbox:         s,
@@ -43,7 +41,6 @@ func holdUserScope(c *Config) heldScope {
 		shell:           c.Tools.Shell,
 		rgPath:          c.Tools.Search.RgPath,
 		lsp:             maps.Clone(c.LSP.Servers),
-		browser:         b,
 		network:         c.Network,
 		endpoints:       holdUserEndpoints(c),
 		language:        c.Desktop.Language,
@@ -211,11 +208,12 @@ func (c *Config) workspacePath(ws, path string) (string, bool) {
 	return resolved, configDirectoryCovers(ws, resolved)
 }
 
-// expandSandboxPath expands ${VAR} from the process environment alone: a
-// workspace .env must not steer where writes land or which reads are refused,
-// and a project path still holding "${" is refused rather than expanded again.
+// expandSandboxPath expands ${VAR} from the instance-injected lookup when one
+// is bound, otherwise from the process environment alone: a workspace .env
+// must not steer where writes land or which reads are refused, and a project
+// path still holding "${" is refused rather than expanded again.
 func (c *Config) expandSandboxPath(path string) string {
-	return ExpandVars(path)
+	return c.expandHostVars(path)
 }
 
 // workspaceDir is root absolute and symlink-free, or "" when it cannot be

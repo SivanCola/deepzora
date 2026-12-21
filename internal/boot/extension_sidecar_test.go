@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/testutil"
 )
 
 // Boot-level fake sidecar (re-exec helper-process pattern, mirroring the

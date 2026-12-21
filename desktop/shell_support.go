@@ -5,9 +5,9 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // Shell support discovery and repair guidance. The Git.Git winget manifest may

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/jobs"
 )
 
 // SessionDestroyHandle separates cancelled-job waiting from ending the destroy

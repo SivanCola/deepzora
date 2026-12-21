@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "outcome": "resumed",
+  "stage": "completed",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/new-home",
+  "recordedAt": "2026-12-21T02:30:36Z",
+  "modules": [
+    {
+      "id": "official/bots",
+      "version": "0.1.0",
+      "enabled": true
+    },
+    {
+      "id": "official/browser",
+      "version": "0.1.0",
+      "enabled": true
+    },
+    {
+      "id": "official/scheduler",
+      "version": "0.1.0",
+      "enabled": true
+    },
+    {
+      "id": "official/team",
+      "version": "0.1.0",
+      "enabled": true
+    }
+  ]
+}

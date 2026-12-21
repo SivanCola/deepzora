@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/imageinput"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/imageinput"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type agentImageInput struct {

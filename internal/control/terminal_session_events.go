@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"log/slog"
 
-	"deepzora/internal/event"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func (c *Controller) terminalSessionEvents(e event.Event, projection session.Projection) ([]session.Event, error) {

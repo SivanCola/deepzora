@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/installlayout"
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 // relaunchThroughLauncher starts the permanent thin launcher (or the active

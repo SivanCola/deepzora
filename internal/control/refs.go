@@ -13,14 +13,15 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strings"
 	"time"
 
-	"deepzora/internal/fileref"
-	"deepzora/internal/instruction"
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/fileref"
+	"github.com/SivanCola/deepzora/internal/instruction"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // maxFileRefBytes caps how much of an @-referenced file is injected into a
@@ -742,9 +743,10 @@ func (c *Controller) resolveReferencedInstructions(r ref, baseDir string, includ
 		targetDir = filepath.Dir(absPath)
 	}
 	resolved := instruction.Resolve(instruction.ResolveOptions{
-		WorkspaceRoot: c.workspaceRoot,
-		TargetDir:     targetDir,
-		UserDir:       mem.UserDir,
+		WorkspaceRoot:           c.workspaceRoot,
+		TargetDir:               targetDir,
+		UserDir:                 mem.UserDir,
+		SkipUserHomeConventions: mem.SkipUserHomeConventions,
 	})
 	var delta []instruction.Document
 	for _, doc := range resolved.Documents {
@@ -803,12 +805,16 @@ func readFileRef(path, baseDir string) (content string, isDir bool, err error) {
 }
 
 func readFileRefWithVision(path, baseDir string, vision bool) (content string, isDir bool, err error) {
+	return readFileRefWithVisionEnv(path, baseDir, vision, nil)
+}
+
+func readFileRefWithVisionEnv(path, baseDir string, vision bool, processEnv func() []string) (content string, isDir bool, err error) {
 	absPath, absBase, ok := resolveAbsRef(path, baseDir)
 	if !ok {
 		return "", false, os.ErrNotExist
 	}
 	if absBase == "" {
-		return readFileRefUnscoped(absPath, vision)
+		return readFileRefUnscopedEnv(absPath, vision, processEnv)
 	}
 
 	root, rerr := os.OpenRoot(absBase)
@@ -843,7 +849,7 @@ func readFileRefWithVision(path, baseDir string, vision bool) (content string, i
 	}
 
 	if strings.EqualFold(filepath.Ext(rel), ".pdf") {
-		return readPDFRef(absPath, info.Size()), false, nil
+		return readPDFRefEnv(absPath, info.Size(), processEnv), false, nil
 	}
 
 	f, err := root.Open(rel)
@@ -871,9 +877,7 @@ func readFileRefWithVision(path, baseDir string, vision bool) (content string, i
 	return string(data), false, nil
 }
 
-// readFileRefUnscoped is the legacy readFileRef body kept for CLI single-workspace
-// compatibility, where no controller-scoped sandbox is in effect.
-func readFileRefUnscoped(path string, vision bool) (content string, isDir bool, err error) {
+func readFileRefUnscopedEnv(path string, vision bool, processEnv func() []string) (content string, isDir bool, err error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return "", false, err
@@ -922,7 +926,7 @@ func readFileRefUnscoped(path string, vision bool) (content string, isDir bool, 
 	}
 
 	if strings.EqualFold(filepath.Ext(path), ".pdf") {
-		return readPDFRef(path, info.Size()), false, nil
+		return readPDFRefEnv(path, info.Size(), processEnv), false, nil
 	}
 
 	f, err := os.Open(path)
@@ -1029,8 +1033,14 @@ func resolveAbsRef(path, baseDir string) (absPath, absBase string, ok bool) {
 	return cleaned, absBase, true
 }
 
-func readPDFRef(path string, size int64) string {
-	result, err := extractPDFText(path)
+func readPDFRefEnv(path string, size int64, processEnv func() []string) string {
+	var result pdfExtractResult
+	var err error
+	if processEnv != nil {
+		result, err = extractPDFTextDefaultEnv(path, processEnv)
+	} else {
+		result, err = extractPDFText(path)
+	}
 	if err != nil {
 		return fmt.Sprintf("[PDF file %s, %d bytes — text extraction unavailable: %v. If this is a scanned/image-only PDF, use OCR or an available multimodal/vision tool with this path.]", path, size, err)
 	}
@@ -1049,22 +1059,32 @@ func readPDFRef(path string, size int64) string {
 }
 
 func extractPDFTextDefault(path string) (pdfExtractResult, error) {
+	return extractPDFTextDefaultEnv(path, nil)
+}
+
+func extractPDFTextDefaultEnv(path string, processEnv func() []string) (pdfExtractResult, error) {
 	var firstErr error
-	if pdftotext, err := exec.LookPath("pdftotext"); err == nil {
-		if text, truncated, err := runPDFTextCommand(pdftotext, []string{"-enc", "UTF-8", "-layout", path, "-"}); err == nil {
+	lookup := func(name string) (string, error) {
+		if processEnv != nil {
+			return lookPathInProcessEnv(name, processEnv)
+		}
+		return exec.LookPath(name)
+	}
+	if pdftotext, err := lookup("pdftotext"); err == nil {
+		if text, truncated, err := runPDFTextCommandEnv(pdftotext, []string{"-enc", "UTF-8", "-layout", path, "-"}, processEnv); err == nil {
 			return pdfExtractResult{text: text, tool: "pdftotext", truncated: truncated}, nil
 		} else {
 			firstErr = err
 		}
 	}
-	python, err := findPython()
+	python, err := findPythonWithLookup(lookup)
 	if err != nil {
 		if firstErr != nil {
 			return pdfExtractResult{}, fmt.Errorf("pdftotext failed (%w), and Python PDF libraries are not available", firstErr)
 		}
 		return pdfExtractResult{}, fmt.Errorf("pdftotext and Python PDF libraries are not available")
 	}
-	text, truncated, err := runPDFTextCommand(python, []string{"-c", pythonPDFExtractScript, path})
+	text, truncated, err := runPDFTextCommandEnv(python, []string{"-c", pythonPDFExtractScript, path}, processEnv)
 	if err != nil {
 		if firstErr != nil {
 			return pdfExtractResult{}, fmt.Errorf("pdftotext failed (%w), Python PDF extraction failed (%w)", firstErr, err)
@@ -1074,20 +1094,100 @@ func extractPDFTextDefault(path string) (pdfExtractResult, error) {
 	return pdfExtractResult{text: text, tool: "Python PDF library", truncated: truncated}, nil
 }
 
-func findPython() (string, error) {
+func findPythonWithLookup(lookup func(string) (string, error)) (string, error) {
 	for _, name := range []string{"python3", "python", "py"} {
-		if p, err := exec.LookPath(name); err == nil {
+		if p, err := lookup(name); err == nil {
 			return p, nil
 		}
 	}
 	return "", fmt.Errorf("python not found")
 }
 
+func lookPathInProcessEnv(name string, processEnv func() []string) (string, error) {
+	if strings.ContainsAny(name, "/\\") {
+		if pdfExecutableFile(name) {
+			return name, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := processEnvValue(processEnv(), "PATH")
+	if strings.TrimSpace(pathEnv) == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" {
+		pathext := processEnvValue(processEnv(), "PATHEXT")
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for ext := range strings.SplitSeq(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			if candidate := filepath.Join(dir, name+ext); pdfExecutableFile(candidate) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
+}
+
+func processEnvValue(env []string, key string) string {
+	value := ""
+	for _, item := range env {
+		name, val, ok := strings.Cut(item, "=")
+		if !ok {
+			continue
+		}
+		matches := name == key
+		if runtime.GOOS == "windows" {
+			matches = strings.EqualFold(name, key)
+		}
+		if matches {
+			value = val
+		}
+	}
+	return value
+}
+
+func pdfExecutableFile(path string) bool {
+	info, err := os.Stat(path)
+	if err != nil || info.IsDir() {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		return true
+	}
+	return info.Mode().Perm()&0o111 != 0
+}
+
 func runPDFTextCommand(name string, args []string) (string, bool, error) {
+	return runPDFTextCommandEnv(name, args, nil)
+}
+
+func runPDFTextCommandEnv(name string, args []string, processEnv func() []string) (string, bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), pdfExtractTimeout)
 	defer cancel()
 	cmd := proc.CommandContext(ctx, name, args...)
-	cmd.Env = secrets.ProcessEnv()
+	var baseEnv []string
+	if processEnv != nil {
+		baseEnv = processEnv()
+	} else {
+		baseEnv = secrets.ProcessEnv()
+	}
+	cmd.Env = baseEnv
 	setShellKillTree(cmd)
 	cmd.WaitDelay = pdfExtractWaitDelay
 	proc.HideWindow(cmd)

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // extensionUIController fakes the extension-UI slice of control.SessionAPI:

@@ -6,8 +6,8 @@ import (
 	"sort"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // BranchInfo is the branch picker contract over the current session catalog.

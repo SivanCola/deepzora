@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/i18n"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 const (

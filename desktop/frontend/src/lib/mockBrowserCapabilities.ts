@@ -339,6 +339,20 @@ export function makeMockCapabilities() {
     async SearchPluginCatalog() {
       return JSON.stringify({ entries: [{ id: "community/review-checklist", spec: "catalog:community/review-checklist@1.0.0", name: "Review Checklist", repo: "SivanCola/deepzora-plugins", path: "packages/review-checklist", commit: "762d58f80167bdc0059eacb230afb88c32e42df3", version: "1.0.0", channel: "community", summary: { en: "Review changes and test coverage.", zh: "审阅改动与测试覆盖。" }, capabilities: ["Skills"] }] });
     },
+    async DiscoverOfficialPlugins() {
+      return JSON.stringify([{
+        schemaVersion: 1, id: "official/scheduler", name: "Scheduler", version: "0.1.0", description: "Optional scheduled tasks module.",
+        platform: "darwin", arch: "arm64", hostProtocol: "deepzora.host/v1", digest: "sha256:" + "0".repeat(64), signature: "mock",
+        dependencies: [],
+      }]);
+    },
+    async PlanOfficialPlugin(source: string, id: string) {
+      const descriptor = { schemaVersion: 1, id, name: id.split("/").pop() || id, version: "0.1.0", platform: "darwin", arch: "arm64", hostProtocol: "deepzora.host/v1", digest: "sha256:" + "0".repeat(64), signature: "mock" };
+      return JSON.stringify({ planId: "mock-official-plan", rootId: id, source, actions: [{ id, name: descriptor.name, version: "0.1.0", operation: "install", enabled: true, manifestKind: "official", descriptor }], locks: [], warnings: [] });
+    },
+    async InstallOfficialPlugin(_source: string, id: string, planId: string) {
+      return JSON.stringify({ planId, actions: [{ id, name: id.split("/").pop() || id, version: "0.1.0", operation: "install", enabled: true }], installed: [] });
+    },
     async PlanPluginInstall(source: string, options: PluginInstallOptions) {
       const name = options.name || source.split("/").filter(Boolean).pop()?.replace(/\.git$/, "") || "plugin";
       return JSON.stringify({

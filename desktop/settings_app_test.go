@@ -11,14 +11,14 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/hook"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func TestProviderViewFromEntry_FiltersNonChatModels(t *testing.T) {
@@ -1422,6 +1422,80 @@ func TestSetDesktopCheckUpdatesPersistsToUserConfig(t *testing.T) {
 	}
 	if cfg.DesktopCheckUpdates() {
 		t.Fatal("DesktopCheckUpdates() = true, want false")
+	}
+}
+
+func TestSetCloseBehaviorPersistsToUserConfig(t *testing.T) {
+	isolateDesktopUserDirs(t)
+
+	app := NewApp()
+	if err := app.SetCloseBehavior("quit"); err != nil {
+		t.Fatalf("SetCloseBehavior: %v", err)
+	}
+	if got := config.LoadForEdit(config.UserConfigPath()).DesktopCloseBehavior(); got != "quit" {
+		t.Fatalf("persisted close behavior = %q, want quit", got)
+	}
+	if err := app.SetCloseBehavior("never"); err == nil {
+		t.Fatal("SetCloseBehavior(never) unexpectedly succeeded")
+	}
+	if got := config.LoadForEdit(config.UserConfigPath()).DesktopCloseBehavior(); got != "quit" {
+		t.Fatalf("rejected update changed close behavior to %q", got)
+	}
+}
+
+func TestSetStatusBarStylePersistsToUserConfig(t *testing.T) {
+	isolateDesktopUserDirs(t)
+
+	app := NewApp()
+	if err := app.SetStatusBarStyle("text"); err != nil {
+		t.Fatalf("SetStatusBarStyle: %v", err)
+	}
+	if got := config.LoadForEdit(config.UserConfigPath()).DesktopStatusBarStyle(); got != "text" {
+		t.Fatalf("persisted status bar style = %q, want text", got)
+	}
+	if err := app.SetStatusBarStyle("emoji"); err == nil {
+		t.Fatal("SetStatusBarStyle(emoji) unexpectedly succeeded")
+	}
+	if got := config.LoadForEdit(config.UserConfigPath()).DesktopStatusBarStyle(); got != "text" {
+		t.Fatalf("rejected update changed status bar style to %q", got)
+	}
+}
+
+func TestSetStatusBarItemsPersistsToUserConfig(t *testing.T) {
+	isolateDesktopUserDirs(t)
+
+	app := NewApp()
+	if err := app.SetStatusBarItems([]string{"model", "context", "model", " ", "turn_tps"}); err != nil {
+		t.Fatalf("SetStatusBarItems: %v", err)
+	}
+	got := config.LoadForEdit(config.UserConfigPath()).DesktopStatusBarItems()
+	if !reflect.DeepEqual(got, []string{"model", "context", "turn_tps"}) {
+		t.Fatalf("persisted status bar items = %v, want [model context turn_tps]", got)
+	}
+	if err := app.SetStatusBarItems([]string{"model", "bogus"}); err == nil {
+		t.Fatal("SetStatusBarItems with an unknown item unexpectedly succeeded")
+	}
+	got = config.LoadForEdit(config.UserConfigPath()).DesktopStatusBarItems()
+	if !reflect.DeepEqual(got, []string{"model", "context", "turn_tps"}) {
+		t.Fatalf("rejected update changed status bar items to %v", got)
+	}
+}
+
+func TestSetDesktopTelemetryPersistsToUserConfig(t *testing.T) {
+	isolateDesktopUserDirs(t)
+
+	app := NewApp()
+	if err := app.SetDesktopTelemetry(false); err != nil {
+		t.Fatalf("SetDesktopTelemetry(false): %v", err)
+	}
+	if cfg := config.LoadForEdit(config.UserConfigPath()); cfg.Desktop.Telemetry == nil || *cfg.Desktop.Telemetry || cfg.DesktopTelemetry() {
+		t.Fatalf("persisted desktop.telemetry = %+v, want false", cfg.Desktop.Telemetry)
+	}
+	if err := app.SetDesktopTelemetry(true); err != nil {
+		t.Fatalf("SetDesktopTelemetry(true): %v", err)
+	}
+	if cfg := config.LoadForEdit(config.UserConfigPath()); cfg.Desktop.Telemetry == nil || !*cfg.Desktop.Telemetry || !cfg.DesktopTelemetry() {
+		t.Fatalf("persisted desktop.telemetry = %+v, want true", cfg.Desktop.Telemetry)
 	}
 }
 

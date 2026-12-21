@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestFormalComposerTargetPreservesFileBrowserAndIdentity(t *testing.T) {

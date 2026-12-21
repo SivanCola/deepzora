@@ -3,7 +3,7 @@ package control
 import (
 	"testing"
 
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func TestSlashArgItemsLazyResolvesOnlyDynamicStructuredCommands(t *testing.T) {

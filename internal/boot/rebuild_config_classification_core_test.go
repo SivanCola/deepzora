@@ -1,15 +1,15 @@
 package boot
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func runtimeConfigCoreClassification() []configTypeClassification {
 	return []configTypeClassification{
 		classifyConfigType[config.Config](configFieldClasses{
 			runtime: "DefaultModel Language Desktop Billing Agent Providers Tools Checkpoints " +
-				"Permissions Sandbox Network Environment Plugins Skills LSP Browser Secrets",
+				"Permissions Sandbox Network Environment Plugins Skills LSP Secrets Modules",
 			excluded: "ConfigVersion UI Telemetry Notifications Statusline",
 		}),
 		classifyConfigType[config.AgentConfig](configFieldClasses{
@@ -60,10 +60,8 @@ func runtimeConfigCoreClassification() []configTypeClassification {
 		}),
 		classifyConfigType[config.LSPConfig](configFieldClasses{runtime: "Enabled Servers"}),
 		classifyConfigType[config.LSPServer](configFieldClasses{runtime: "Command Args Env LanguageID Extensions InstallHint"}),
-		classifyConfigType[config.BrowserConfig](configFieldClasses{
-			runtime: "Enabled Endpoint AllowRemoteEndpoint ChromePath ChromeArgs UserDataDir Headless",
-		}),
 		classifyConfigType[config.SecretsConfig](configFieldClasses{runtime: "FilterSubprocessEnv ProtectSensitiveFiles"}),
+		classifyConfigType[config.ModulesConfig](configFieldClasses{runtime: "Coding Scheduler"}),
 		classifyConfigType[config.BillingConfig](configFieldClasses{runtime: "DisplayCurrency"}),
 	}
 }

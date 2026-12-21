@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/testenv"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestPowerShellToolUsesPwshIdentityAndConfinedLegacyAlias(t *testing.T) {
@@ -681,6 +681,35 @@ func TestConfineReadBlocksNativeGrepDirectoryRoot(t *testing.T) {
 	}
 	if out != "(no matches)" {
 		t.Fatalf("grep forbidden directory = %q, want (no matches)", out)
+	}
+}
+
+func TestSensitiveReadPathsUseInjectedPolicyHome(t *testing.T) {
+	home := t.TempDir()
+	policy := &secrets.Policy{ProtectSensitiveFiles: true, HostHomeInjected: true, UserHomeDir: home}
+	sshFile := filepath.Join(home, ".ssh", "id_rsa")
+	if err := os.MkdirAll(filepath.Dir(sshFile), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(sshFile, []byte("PRIVATE KEY"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !confineReadWithPolicy(nil, sshFile, policy) {
+		t.Fatal("injected home .ssh key must be blocked")
+	}
+	project := filepath.Join(t.TempDir(), ".ssh", "config")
+	if err := os.MkdirAll(filepath.Dir(project), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(project, []byte("Host example"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if confineReadWithPolicy(nil, project, policy) {
+		t.Fatal("a project .ssh path outside the injected home must stay readable")
+	}
+	empty := &secrets.Policy{ProtectSensitiveFiles: true, HostHomeInjected: true}
+	if !confineReadWithPolicy(nil, project, empty) {
+		t.Fatal("an injected empty home must fail closed for .ssh paths")
 	}
 }
 

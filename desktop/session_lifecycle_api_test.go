@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func lifecycleFixture(t *testing.T) (*App, session.SessionRef) {

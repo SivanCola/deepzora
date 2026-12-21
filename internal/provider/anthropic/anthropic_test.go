@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // TestBuildRequest covers the protocol conversion: system lift, tool_use /

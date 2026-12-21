@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/imageinput"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/imageinput"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // PreparedSubmission is a host-only immutable admission candidate. Its fields

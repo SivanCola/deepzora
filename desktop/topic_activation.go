@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // topic_activation.go implements the two-phase topic activation used by the

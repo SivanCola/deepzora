@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 // SchemaVersion identifies the record layout; bump on breaking changes.

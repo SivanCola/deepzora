@@ -2,8 +2,8 @@ package providerext
 
 import (
 	"context"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"testing"
 	"time"
 )

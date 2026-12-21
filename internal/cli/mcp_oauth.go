@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/mcpdiag"
-	"deepzora/internal/netclient"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/mcpdiag"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 var mcpAuthorizeForCLI = plugin.AuthorizeHTTPMCP
@@ -66,12 +66,16 @@ func mcpAuthCLI(args []string) int {
 	return 0
 }
 
+var mcpAuthBrowserOpen = func(target string) error {
+	return startMCPOpenTarget(target)
+}
+
 func openMCPAuthorizationURL(rawURL string) error {
-	cmd, err := mcpOpenCommand(rawURL)
+	target, err := validatedExternalHTTPURL(rawURL, "MCP authorization page")
 	if err != nil {
 		return err
 	}
-	return cmd.Start()
+	return mcpAuthBrowserOpen(target)
 }
 
 var mcpProbeForInstall = probeMCPReadiness

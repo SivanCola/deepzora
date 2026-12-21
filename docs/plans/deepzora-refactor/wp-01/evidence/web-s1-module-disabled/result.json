@@ -1,0 +1,41 @@
+{
+  "scenario": "S1-no-git-docs-module-disabled-web",
+  "surface": "web",
+  "duration_s": 4.46,
+  "checks": {
+    "pending_write_absent": true,
+    "summary_written": true,
+    "summary_sha256_matches_cli": true,
+    "sources_unchanged": true,
+    "no_git_created": true,
+    "general_prompt_used": true,
+    "coding_tools_disabled": true,
+    "used_tools_expected": true,
+    "requests_expected": true,
+    "no_page_errors": true
+  },
+  "exposed_tools": [
+    "ask",
+    "bash",
+    "compress",
+    "create_goal",
+    "edit_file",
+    "get_goal",
+    "job_kill",
+    "job_output",
+    "read_file",
+    "todo_write",
+    "update_goal",
+    "use_capability",
+    "view_image",
+    "write_file"
+  ],
+  "tool_names": [
+    "read_file",
+    "read_file",
+    "write_file"
+  ],
+  "requests": 4,
+  "summary_sha256": "92a32c0e81649e70f36abcc5e8b6c703e37e7b800382a7375406b9022ebb8359",
+  "protocol_frames": 415
+}

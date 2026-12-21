@@ -2,10 +2,10 @@ package plugin
 
 import (
 	"context"
-	"deepzora/internal/secrets"
-	"deepzora/internal/tool"
 	"encoding/json"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func (t *remoteTool) Execute(ctx context.Context, args json.RawMessage) (string, error) {

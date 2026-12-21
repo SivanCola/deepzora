@@ -17,8 +17,8 @@ func TestDesktopBuildLinksSharedSourceRevision(t *testing.T) {
 	for _, want := range []string{
 		`SOURCE_REVISION="$(git -C "$ROOT" rev-parse --verify HEAD)"`,
 		`SOURCE_REVISION="$SOURCE_REVISION+dirty"`,
-		`product_docs_ldflags="-X deepzora/internal/productdocs.linkedVersion=$VERSION -X deepzora/internal/productdocs.linkedRevision=$SOURCE_REVISION"`,
-		`cli_identity_ldflags="-X main.version=$VERSION -X main.gitCommit=$GIT_COMMIT -X main.buildTimeUTC=$BUILD_TIME_UTC -X deepzora/internal/cli.cliDistribution=desktop $product_docs_ldflags"`,
+		`product_docs_ldflags="-X github.com/SivanCola/deepzora/internal/productdocs.linkedVersion=$VERSION -X github.com/SivanCola/deepzora/internal/productdocs.linkedRevision=$SOURCE_REVISION"`,
+		`cli_identity_ldflags="-X main.version=$VERSION -X main.gitCommit=$GIT_COMMIT -X main.buildTimeUTC=$BUILD_TIME_UTC -X github.com/SivanCola/deepzora/internal/cli.cliDistribution=desktop $product_docs_ldflags"`,
 		`ldflags="-X main.version=$VERSION -X main.channel=$CHANNEL $product_docs_ldflags"`,
 		`-ldflags="-s -w $cli_identity_ldflags"`,
 	} {

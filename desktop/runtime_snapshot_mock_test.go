@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 // Test controllers initialize the same snapshot schema as production owners.
 func runtimeSnapshotForTest(state event.RuntimeStateSnapshot) event.RuntimeStateSnapshot {

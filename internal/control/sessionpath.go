@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // EnsureSession retains the bound identity or creates a current session before

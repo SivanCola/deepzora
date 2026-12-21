@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"sync"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // DesktopWindowState captures the window geometry to restore across launches.

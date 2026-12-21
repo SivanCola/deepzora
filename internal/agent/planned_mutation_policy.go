@@ -3,7 +3,7 @@ package agent
 import (
 	"strings"
 
-	"deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
 )
 
 // applyExecutionPreflight classifies the resolved call and applies the

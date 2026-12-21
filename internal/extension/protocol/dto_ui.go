@@ -131,6 +131,36 @@ type UIFormPayload struct {
 	Fields  []UIFormField `json:"fields"`
 }
 
+// UIPanelBucket is one destination group in a host-drawn panel surface. It
+// carries no executable content: hosts render standard widgets only.
+type UIPanelBucket struct {
+	ID    string `json:"id" validate:"nonempty"`
+	Label string `json:"label,omitempty"`
+}
+
+// UIPanelItem is one document row a host panel can group or drag between
+// buckets. Bucket is an optional initial bucket id.
+type UIPanelItem struct {
+	ID     string `json:"id" validate:"nonempty"`
+	Label  string `json:"label,omitempty"`
+	Detail string `json:"detail,omitempty"`
+	Bucket string `json:"bucket,omitempty"`
+}
+
+// UIPanelPayload is a host-drawn interactive panel. Draggable asks the host to
+// enable drag-and-drop grouping between declared buckets; every resulting
+// operation must return through the host's declared UI action (button or
+// panel state submission) rather than a panel-owned privileged interface.
+// Actions must reference actions declared in the extension handshake.
+type UIPanelPayload struct {
+	Title       string          `json:"title,omitempty"`
+	Description string          `json:"description,omitempty"`
+	Items       []UIPanelItem   `json:"items"`
+	Buckets     []UIPanelBucket `json:"buckets,omitempty"`
+	Draggable   bool            `json:"draggable,omitempty"`
+	Actions     []UIActionRef   `json:"actions,omitempty"`
+}
+
 // UINotificationPayload is a transient toast-style message.
 type UINotificationPayload struct {
 	Title    string     `json:"title" validate:"nonempty"`
@@ -154,6 +184,8 @@ func DecodeUIPublishPayload(kind UISurfaceKind, raw json.RawMessage) (any, error
 		typ = reflect.TypeFor[UIFormPayload]()
 	case UISurfaceNotification:
 		typ = reflect.TypeFor[UINotificationPayload]()
+	case UISurfacePanel:
+		typ = reflect.TypeFor[UIPanelPayload]()
 	default:
 		return nil, fmt.Errorf("protocol: unknown UI surface kind %q", kind)
 	}

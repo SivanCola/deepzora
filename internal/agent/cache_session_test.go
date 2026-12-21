@@ -2,7 +2,7 @@ package agent
 
 import (
 	"context"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"net/http"
 	"strings"
 	"testing"

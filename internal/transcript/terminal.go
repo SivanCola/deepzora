@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Terminal records belong to the authoritative snapshot, not only the live

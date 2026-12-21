@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 var (

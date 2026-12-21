@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/identitylock"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func TestPurgeRetainsPreparedAttachmentUntilLastSessionRetires(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 	"io"
 	"os"
 
-	"deepzora/internal/config"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 func (s *providerSetupSession) addPrompted(in *bufio.Scanner, w io.Writer, result providerPromptResult) bool {

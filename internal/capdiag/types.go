@@ -6,8 +6,9 @@ package capdiag
 import (
 	"time"
 
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // SchemaVersion is the JSON report version. Bump only on breaking shape changes.
@@ -25,6 +26,14 @@ type Options struct {
 	// existing Host (desktop active session). Collect never starts MCP when
 	// RuntimeHost is set unless Live is also true (desktop passes Live=false).
 	RuntimeHost *plugin.Host
+	// RuntimeServerAllowed narrows RuntimeHost status merging to servers the
+	// active session may access (controller admission ∩ enabled). Nil keeps
+	// every host server.
+	RuntimeServerAllowed func(string) bool
+	// SecretPolicy projects the finished report through one instance's secret
+	// mask (exact values from that instance's host secret namespaces) after the
+	// existing pattern redaction. Nil keeps the pattern-only behavior.
+	SecretPolicy *secrets.Policy
 	// HomeDir and DeepzoraHomeDir override discovery roots (tests).
 	HomeDir         string
 	DeepzoraHomeDir string
@@ -167,7 +176,7 @@ type PluginPackageInfo struct {
 	Themes   int      `json:"themes,omitempty"`
 	Runtime  bool     `json:"runtime,omitempty"`
 	Warnings []string `json:"warnings,omitempty"`
-	Status   string   `json:"status"` // ok | missing_root | invalid_manifest | disabled
+	Status   string   `json:"status"` // ok | missing_root | invalid_manifest | disabled | unauthorized
 }
 
 // MCPReport covers merged MCP server configuration and optional live/runtime state.

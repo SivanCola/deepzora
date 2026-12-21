@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // errPermissionSessionChanged refuses a preset choice read from a session the

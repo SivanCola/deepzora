@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/instruction"
+	"github.com/SivanCola/deepzora/internal/instruction"
 )
 
 // Set is everything memory loaded for one session: hierarchical standing docs,
@@ -22,6 +22,11 @@ type Set struct {
 	CWD                    string   // project working dir used for discovery
 	UserDir                string   // user config root (may be "")
 	InstructionDiagnostics []instruction.Diagnostic
+	// LookupEnv and SkipUserHomeConventions are retained so later reloads of
+	// this snapshot (controller memory writes) keep the same instance-scoped
+	// discovery behavior.
+	LookupEnv               func(string) string
+	SkipUserHomeConventions bool
 
 	// recall is the snapshot's prebuilt retrieval index (nil when memory is
 	// hidden or empty); Set.AutoRecall serves each turn from it without disk.
@@ -34,6 +39,13 @@ type Set struct {
 type Options struct {
 	CWD     string
 	UserDir string
+	// LookupEnv overrides process environment reads (currently the experiment
+	// kill-switch). Nil keeps os.Getenv for legacy callers.
+	LookupEnv func(string) string
+	// SkipUserHomeConventions confines instruction imports to UserDir so
+	// embedded engine instances never import from the host user's home
+	// convention directories or expand "~" against the host environment.
+	SkipUserHomeConventions bool
 	// FactStore overrides background facts only. Standing instruction discovery
 	// retains the normal workspace/user authority and never follows this path.
 	FactStore *Store
@@ -47,27 +59,38 @@ func Load(opts Options) *Set {
 	if cwd == "" {
 		cwd = "."
 	}
-	resolved := instruction.Resolve(instruction.ResolveOptions{TargetDir: cwd, UserDir: opts.UserDir})
+	resolved := instruction.Resolve(instruction.ResolveOptions{
+		TargetDir:               cwd,
+		UserDir:                 opts.UserDir,
+		SkipUserHomeConventions: opts.SkipUserHomeConventions,
+	})
 	// MemoryBench's counterfactual arm: hide the store, index, pinned
 	// guidance, and recall so paired runs measure memory's contribution.
 	// Instruction docs stay — standing instructions are not under test.
-	if os.Getenv("DEEPZORA_EXPERIMENT_NO_MEMORY") == "1" {
+	lookupEnv := opts.LookupEnv
+	if lookupEnv == nil {
+		lookupEnv = os.Getenv
+	}
+	if lookupEnv("DEEPZORA_EXPERIMENT_NO_MEMORY") == "1" {
 		return &Set{Docs: resolved.Documents, CWD: cwd, UserDir: opts.UserDir,
-			InstructionDiagnostics: resolved.Diagnostics}
+			InstructionDiagnostics: resolved.Diagnostics, LookupEnv: opts.LookupEnv,
+			SkipUserHomeConventions: opts.SkipUserHomeConventions}
 	}
 	store := StoreFor(opts.UserDir, cwd)
 	if opts.FactStore != nil {
 		store = *opts.FactStore
 	}
 	return &Set{
-		Docs:                   resolved.Documents,
-		PinnedGuidance:         store.pinnedGuidanceForProject(),
-		Store:                  store,
-		Index:                  store.Index(),
-		CWD:                    cwd,
-		UserDir:                opts.UserDir,
-		InstructionDiagnostics: resolved.Diagnostics,
-		recall:                 BuildRecallIndex(store),
+		Docs:                    resolved.Documents,
+		PinnedGuidance:          store.pinnedGuidanceForProject(),
+		Store:                   store,
+		Index:                   store.Index(),
+		CWD:                     cwd,
+		UserDir:                 opts.UserDir,
+		InstructionDiagnostics:  resolved.Diagnostics,
+		LookupEnv:               opts.LookupEnv,
+		SkipUserHomeConventions: opts.SkipUserHomeConventions,
+		recall:                  BuildRecallIndex(store),
 	}
 }
 

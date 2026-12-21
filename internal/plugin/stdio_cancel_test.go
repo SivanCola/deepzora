@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

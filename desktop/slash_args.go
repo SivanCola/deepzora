@@ -3,9 +3,9 @@ package service
 import (
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // SlashArgItem is one sub-command / argument suggestion for the composer's slash
@@ -67,9 +67,7 @@ func (a *App) SlashArgs(input string) SlashArgsResult {
 			data.CurrentProvider = m.Provider
 		}
 	}
-	if h := ctrl.Host(); h != nil {
-		data.ServerNames = h.ServerNames()
-	}
+	data.ServerNames = controllerMCPServerNames(ctrl)
 	data.MemoryRefs, data.MemoryArchives = control.MemoryCompletionData(ctrl.Memory())
 	items, from := control.SlashArgItems(input, data)
 	// Non-nil so it serializes as a JSON array, never null — the frontend filters

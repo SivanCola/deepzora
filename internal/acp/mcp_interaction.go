@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
 )
 
 const mcpInteractionMethod = "_deepzora.com/mcp/request_interaction"

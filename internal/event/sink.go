@@ -1,6 +1,6 @@
 package event
 
-import "deepzora/internal/nilutil"
+import "github.com/SivanCola/deepzora/internal/nilutil"
 
 // Sink consumes a turn's events. The agent calls Emit serially from its run
 // loop (tool execution may fan out across goroutines, but emission does not),

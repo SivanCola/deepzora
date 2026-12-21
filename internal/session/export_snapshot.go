@@ -2,10 +2,11 @@ package session
 
 import (
 	"context"
-	"deepzora/internal/projectiondb"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"slices"
 	"strings"
 	"time"
@@ -237,8 +238,9 @@ func (q *Query) StreamExportCommits(ctx context.Context, snapshot ExportSnapshot
 			return reached
 		}
 		commit.Events = slices.Clone(commit.Events)
+		mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 		for i := range commit.Events {
-			commit.Events[i].Payload = maskSessionEvent(commit.Events[i])
+			commit.Events[i].Payload = maskSessionEventWithMask(commit.Events[i], mask)
 		}
 		if err := visit(commit); err != nil {
 			return err

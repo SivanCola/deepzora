@@ -51,12 +51,12 @@ try {
   await paint("deferred-workspace", true, "session:deferred-workspace");
   assert.equal(useLayoutStore.getState().dockWidthReady, true, "visible session initializes the first-open width");
   await paint("", false, "");
-  await act(async () => commands.openRightDockMode("browser"));
+  await act(async () => commands.openRightDockMode("changed"));
   const welcomeTab = useActivityBarStore.getState().activeTabId;
   await paint(globalRoot, true);
   assert.equal(useLayoutStore.getState().workspacePanelOpen, true, "binding the first global session keeps the explicit welcome layout");
   assert.equal(loadWorkspacePanelOpen(globalRoot), true);
-  assert.equal(useActivityBarStore.getState().activeTabId, welcomeTab, "the welcome's open browser tab survives canonical binding");
+  assert.equal(useActivityBarStore.getState().activeTabId, welcomeTab, "the welcome's open dock tab survives canonical binding");
   await paint("A");
   assert.equal(useLayoutStore.getState().workspacePanelOpen, false, "another project does not inherit the welcome layout");
   await paint(globalRoot);
@@ -65,7 +65,7 @@ try {
   await paint("fresh-workspace", true);
   assert.equal(useLayoutStore.getState().workspacePanelOpen, false);
   assert.deepEqual(useActivityBarStore.getState().tabs, [], "first launch does not create a hidden default dock tab");
-  for (const mode of ["files", "changed", "browser"] as const) {
+  for (const mode of ["files", "changed"] as const) {
     await act(async () => commands.openRightDockMode(mode));
     assert.equal(useLayoutStore.getState().workspacePanelOpen, true, `${mode} opens without any configured model`);
     assert.equal(loadWorkspacePanelOpen("fresh-workspace"), true);

@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/event"
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // waitForGoalTerminal is the CLI/ACP/bot observer. It owns no Activity and
@@ -448,7 +448,7 @@ func (c *Controller) applyHostGoalMutationForRuntime(ctx context.Context, reason
 	}
 	execution := runtime.ExecutionSnapshot()
 	op := fmt.Sprintf("goal-control:%s:%d:%s", reason, execution.Session.EventSequence+1, snapshot.Epoch)
-	if _, err := runtime.Session().Append(context.Background(), session.Batch{OperationID: op, TurnID: execution.Session.Projection.TurnID,
+	if _, err := runtime.Session().Append(c.secretContext(context.Background()), session.Batch{OperationID: op, TurnID: execution.Session.Projection.TurnID,
 		Events: []session.Event{{Kind: "goal/state", Payload: payload}}}); err != nil {
 		return nil, err
 	}

@@ -10,9 +10,9 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/fileutil"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/frontmatter"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/frontmatter"
 )
 
 // DefaultID names the unmodified agent. It is never persisted to a session.

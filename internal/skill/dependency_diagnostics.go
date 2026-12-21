@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // CheckMCPRequirements keeps dependency readiness separate from tool identity.

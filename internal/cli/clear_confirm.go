@@ -6,7 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 type clearConfirm struct {

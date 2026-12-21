@@ -11,9 +11,9 @@ package providerconv
 import (
 	"errors"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // MessagesToProtocol copies provider messages into their public wire form,

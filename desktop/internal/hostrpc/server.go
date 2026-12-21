@@ -11,10 +11,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/internal/extension/rpcwire"
-	"deepzora/internal/pathidentity"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Hooks are the lifecycle owners behind the desktop/* requests. A nil hook
@@ -28,7 +28,6 @@ type Hooks struct {
 	Shutdown         func(ctx context.Context, params ShutdownParams) (ShutdownResult, error)
 	ShutdownStatus   func(ctx context.Context, params ShutdownStatusParams) (ShutdownResult, error)
 	HostEvent        func(ctx context.Context, name string, payload json.RawMessage) error
-	BrowserControl   func(ctx context.Context, enabled bool) error
 }
 
 // ServerConfig assembles one service process's identity around its registry.
@@ -39,6 +38,9 @@ type ServerConfig struct {
 	Hooks      Hooks
 	Identity   Identity
 	Generation string
+	// Policy scopes event/result/error masking to this desktop instance's
+	// credential namespaces. Nil keeps the legacy process-wide masker.
+	Policy *secrets.Policy
 }
 
 // Event is the params object of a desktop/event notification.
@@ -77,7 +79,6 @@ func NewServer(conn *rpcwire.Conn, cfg ServerConfig) *Server {
 	conn.Handle("desktop/shutdown", s.gated(s.shutdown))
 	conn.Handle("desktop/shutdownStatus", s.gated(s.shutdownStatus))
 	conn.Handle("desktop/hostEvent", s.gated(s.hostEvent))
-	conn.Handle("desktop/browserControl", s.gated(s.browserControl))
 	conn.Handle("desktop/invoke", s.gated(s.invoke))
 	return s
 }
@@ -100,7 +101,7 @@ func (s *Server) Serve(ctx context.Context) error {
 // Emit writes one desktop/event notification. Sequence numbers are assigned
 // and written under one lock, so the wire order equals the call order.
 func (s *Server) Emit(name string, args ...any) {
-	args = secrets.Project(args)
+	args = secrets.ProjectWithMask(args, secrets.MaskerFor(s.cfg.Policy))
 	if args == nil {
 		args = []any{}
 	}
@@ -256,24 +257,6 @@ func (s *Server) hostEvent(ctx context.Context, raw json.RawMessage) (any, error
 	return empty(s.cfg.Hooks.HostEvent(ctx, p.Name, p.Payload))
 }
 
-// browserControl carries the shell's capability switch for the built-in
-// browser; the shell owns the persisted value and pushes it on every change.
-func (s *Server) browserControl(ctx context.Context, raw json.RawMessage) (any, error) {
-	var p struct {
-		Enabled *bool `json:"enabled"`
-	}
-	if err := decodeParams(raw, &p); err != nil {
-		return nil, err
-	}
-	if p.Enabled == nil {
-		return nil, &rpcwire.RPCError{Code: rpcwire.ErrInvalidParams, Message: "enabled is required"}
-	}
-	if s.cfg.Hooks.BrowserControl == nil {
-		return empty(nil)
-	}
-	return empty(s.cfg.Hooks.BrowserControl(ctx, *p.Enabled))
-}
-
 func (s *Server) invoke(ctx context.Context, raw json.RawMessage) (any, error) {
 	var p struct {
 		Method string            `json:"method"`
@@ -282,6 +265,7 @@ func (s *Server) invoke(ctx context.Context, raw json.RawMessage) (any, error) {
 	if err := decodeParams(raw, &p); err != nil {
 		return nil, err
 	}
+	ctx = secrets.WithPolicy(ctx, s.cfg.Policy)
 	if s.cfg.Invoke != nil {
 		return s.cfg.Invoke(ctx, p.Method, p.Args)
 	}
@@ -291,28 +275,33 @@ func (s *Server) invoke(ctx context.Context, raw json.RawMessage) (any, error) {
 // InvokeProjected applies the same secret projection and structured errors to
 // every host transport, including the local Web workspace.
 func (r *Registry) InvokeProjected(ctx context.Context, method string, args []json.RawMessage) (any, error) {
+	policy := secrets.PolicyFromContext(ctx)
 	result, err := r.Invoke(ctx, method, args)
 	if err == nil {
-		return secrets.Project(result), nil
+		return secrets.ProjectWithMask(result, secrets.MaskerFor(policy)), nil
 	}
 	data := map[string]any{"method": method}
 	var detailed interface{ RPCErrorData() map[string]any }
 	if errors.As(err, &detailed) {
 		maps.Copy(data, detailed.RPCErrorData())
 	}
+	// Read the mask after invocation: a command may have sealed new values.
+	mask := secrets.MaskerFor(policy)
+	projected := secrets.ProjectWithMask(data, mask)
+	message := secrets.RedactErrorFor(policy, err)
 	var unknown *UnknownMethodError
 	var invalid *InvalidArgsError
 	var panicked *PanicError
 	switch {
 	case errors.As(err, &unknown):
-		return nil, &rpcwire.RPCError{Code: rpcwire.ErrMethodNotFound, Message: secrets.RedactError(err), Data: secrets.Project(data)}
+		return nil, &rpcwire.RPCError{Code: rpcwire.ErrMethodNotFound, Message: message, Data: projected}
 	case errors.As(err, &invalid):
-		return nil, &rpcwire.RPCError{Code: rpcwire.ErrInvalidParams, Message: secrets.RedactError(err), Data: secrets.Project(data)}
+		return nil, &rpcwire.RPCError{Code: rpcwire.ErrInvalidParams, Message: message, Data: projected}
 	case errors.As(err, &panicked):
-		slog.Error("desktop host: bound method panicked", "method", method, "panic", secrets.Masker().String(fmt.Sprint(panicked.Value)), "stack", secrets.Masker().String(string(panicked.Stack)))
-		return nil, &rpcwire.RPCError{Code: rpcwire.ErrInternal, Message: secrets.RedactError(err), Data: secrets.Project(data)}
+		slog.Error("desktop host: bound method panicked", "method", method, "panic", mask.String(fmt.Sprint(panicked.Value)), "stack", mask.String(string(panicked.Stack)))
+		return nil, &rpcwire.RPCError{Code: rpcwire.ErrInternal, Message: message, Data: projected}
 	}
-	return nil, &rpcwire.RPCError{Code: CodeBusiness, Message: secrets.RedactError(err), Data: secrets.Project(data)}
+	return nil, &rpcwire.RPCError{Code: CodeBusiness, Message: message, Data: projected}
 }
 
 func decodeParams(raw json.RawMessage, into any) error {

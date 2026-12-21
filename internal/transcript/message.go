@@ -3,8 +3,8 @@
 package transcript
 
 import (
-	"deepzora/internal/eventwire"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type Message struct {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 type activeForm struct {

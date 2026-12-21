@@ -7,8 +7,8 @@ import (
 	"io"
 	"sort"
 
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // WriteColdSessionDiagnostics serializes the durable evidence of a fixed
@@ -49,6 +49,7 @@ func WriteColdSessionDiagnostics(ctx context.Context, dst io.Writer, query *sess
 			return err
 		}
 	}
+	mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	names := make([]string, 0, len(extra))
 	for name := range extra {
 		names = append(names, name)
@@ -59,7 +60,7 @@ func WriteColdSessionDiagnostics(ctx context.Context, dst io.Writer, query *sess
 		if err != nil {
 			return err
 		}
-		redacted := json.RawMessage(secrets.Redact(string(encoded)))
+		redacted := json.RawMessage(mask.String(secrets.Redact(string(encoded))))
 		if !json.Valid(redacted) {
 			return errors.New("invalid redacted diagnostic field")
 		}
@@ -72,7 +73,7 @@ func WriteColdSessionDiagnostics(ctx context.Context, dst io.Writer, query *sess
 		return err
 	}
 	if traversalErr != nil {
-		unavailable = append(unavailable, "durable event traversal failed: "+secrets.RedactError(traversalErr))
+		unavailable = append(unavailable, "durable event traversal failed: "+secrets.RedactErrorFor(secrets.PolicyFromContext(ctx), traversalErr))
 	}
 	if err = writeGoalDiagnosticField(dst, "activationChanges", []goalDiagnosticTransition{}, true); err != nil {
 		return err

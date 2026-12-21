@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useCommittedCommand } from "../lib/useCommittedCommand";
 import { formatSelectionReference, type SelectedTextInsertRequest } from "../lib/selectedTextContext";
 import type { ComposerInsertRequest } from "../lib/types";
@@ -10,7 +10,6 @@ export type WorkspaceInsertTarget = "composer" | "planRevision";
 export type ComposerInsertCommandsInput = {
   activeTabId: string | undefined;
   sessionKey: string;
-  browserSessionPath?: string;
   approval: { id: string; tool: string } | undefined | null;
   operations: ReturnType<typeof useSessionOperations>;
   t: Translator;
@@ -33,18 +32,6 @@ export function useComposerInsertCommands(input: ComposerInsertCommandsInput) {
   const [composerInsertRequestsByTab, setComposerInsertRequestsByTab] = useState<Record<string, ComposerInsertRequest>>({});
   const [selectedTextRequestsByTab, setSelectedTextRequestsByTab] = useState<Record<string, SelectedTextInsertRequest>>({});
   const selectedTextRequestIdRef = useRef(0);
-  const browserRequestKey = JSON.stringify([activeTabId, input.sessionKey]);
-  useEffect(() => {
-    if (!activeTabId || !input.browserSessionPath) return;
-    let closed = false, off: (() => void) | undefined;
-    void import("./browserComposerBridge").then(module => {
-      if (!closed) off = module.attachBrowserComposer(activeTabId, input.browserSessionPath!, text => {
-        const id = ++selectedTextRequestIdRef.current;
-        setSelectedTextRequestsByTab(current => ({ ...current, [browserRequestKey]: { id, text, source: "browser" } }));
-      });
-    });
-    return () => { closed = true; off?.(); };
-  }, [activeTabId, input.browserSessionPath, browserRequestKey]);
   const [planRevisionInsertRequest, setPlanRevisionInsertRequest] = useState<{
     tabId: string;
     approvalId: string;
@@ -59,9 +46,7 @@ export function useComposerInsertCommands(input: ComposerInsertCommandsInput) {
       ? planRevisionInsertRequest.request
       : null;
   const composerInsertRequest = activeTabId ? composerInsertRequestsByTab[activeTabId] ?? null : null;
-  const browserRequest = selectedTextRequestsByTab[browserRequestKey];
-  const otherRequest = activeTabId ? selectedTextRequestsByTab[activeTabId] : undefined;
-  const selectedTextRequest = activeTabId ? ((browserRequest?.id ?? 0) > (otherRequest?.id ?? 0) ? browserRequest : otherRequest) ?? null : null;
+  const selectedTextRequest = activeTabId ? selectedTextRequestsByTab[activeTabId] ?? null : null;
 
   const setInsertTarget = useCommittedCommand((target: WorkspaceInsertTarget) => setWorkspaceInsertTarget(target));
   const handleRevisionActiveChange = useCommittedCommand((active: boolean) => {

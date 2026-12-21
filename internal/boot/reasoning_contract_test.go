@@ -1,10 +1,10 @@
 package boot
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"reflect"
 	"testing"
 )

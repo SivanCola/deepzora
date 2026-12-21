@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 type CapabilityState string
@@ -95,15 +95,33 @@ type ModelCapabilityResolver struct {
 
 // NewTransientModelCapabilityResolver isolates unsaved credential previews from disk caches.
 func NewTransientModelCapabilityResolver() *ModelCapabilityResolver {
+	return newModelCapabilityResolverWithRevision(CredentialStoreRevision())
+}
+
+func newModelCapabilityResolverWithRevision(credentialsRevision string) *ModelCapabilityResolver {
+	credentialsRevision = strings.TrimSpace(credentialsRevision)
+	if credentialsRevision == "" {
+		// Never fall back to the process-global credential store from a resolver
+		// whose revision was explicitly supplied by an isolated instance.
+		credentialsRevision = "missing"
+	}
 	return &ModelCapabilityResolver{
 		entries:             map[string]ModelCapabilityCacheEntry{},
-		credentialsRevision: CredentialStoreRevision(),
+		credentialsRevision: credentialsRevision,
 	}
 }
 
 func NewModelCapabilityResolver() *ModelCapabilityResolver {
-	r := NewTransientModelCapabilityResolver()
-	if dir := CacheDir(); dir != "" {
+	return NewModelCapabilityResolverAt(CacheDir(), CredentialStoreRevision())
+}
+
+// NewModelCapabilityResolverAt loads the disposable capability cache from an
+// explicit directory and keys entries with an explicit credential revision.
+// Embedded instances pass their own cache directory and .env revision so boot
+// never reads the host's global cache or credential file metadata.
+func NewModelCapabilityResolverAt(cacheDir, credentialsRevision string) *ModelCapabilityResolver {
+	r := newModelCapabilityResolverWithRevision(credentialsRevision)
+	if dir := strings.TrimSpace(cacheDir); dir != "" {
 		r.path = filepath.Join(dir, "model-capabilities-v2.json")
 		r.load()
 	}

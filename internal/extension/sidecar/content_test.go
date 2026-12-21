@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 // readAll pages a content ref through ReadHandler the way an extension would

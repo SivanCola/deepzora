@@ -3,7 +3,7 @@ name: Release notes
 on:
   pull_request:
     # ci.yml already validates these inputs on its supported base branches.
-    branches-ignore: [main, 'codex/team-port-*']
+    branches-ignore: [main]
     paths:
       - "release-notes/**"
       - "scripts/release-notes*.mjs"

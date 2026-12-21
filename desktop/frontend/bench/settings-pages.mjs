@@ -22,12 +22,11 @@ const findings = [];
 let cases = 0;
 const pages = [
   ["general", ".settings-field"], ["models", ".model-assignment-row"], ["providers", ".provider-connections"],
-  ["model-stats", ".usage-stats__cards"], ["mcp", ".cap-mcp-add-btn:enabled"], ["bot-channels", ".bot-provider-card:enabled"], ["agent-presets", ".agent-preset-row"],
-  ["team", ".settings-section__actions button:enabled"],
+  ["model-stats", ".usage-stats__cards"], ["mcp", ".cap-mcp-add-btn:enabled"], ["agent-presets", ".agent-preset-row"],
   ["skills", ".settings-toolbar"], ["subagents", ".subagents-profile-group"], ["plugins", ".settings-toolbar button:enabled"],
   ["memory", ".memory-tabs-row"], ["hooks", ".hooks-json-panel__textarea"], ["diagnostics", ".diag-page"],
   ["permissions", ".set-rules"], ["sandbox", ".sandbox-settings"], ["network", ".settings-save-bar"],
-  ["browser", "[role=status]"], ["appearance", ".appearance-overview"], ["shortcuts", ".settings-section"],
+  ["appearance", ".appearance-overview"], ["shortcuts", ".settings-section"],
   ["storage", ".settings-path-value"], ["updates", ".settings-field"],
 ];
 

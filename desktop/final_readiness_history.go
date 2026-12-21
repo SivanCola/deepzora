@@ -1,9 +1,9 @@
 package service
 
 import (
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"strings"
 )
 

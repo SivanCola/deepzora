@@ -3,7 +3,7 @@ package agent
 import (
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ask is deliberately absent: a planner that needs a user-owned decision asks
@@ -23,6 +23,16 @@ func PlannerToolRegistry(parent *tool.Registry) *tool.Registry {
 	exclude := append(SubagentMetaTools(), plannerNonResearchTools...)
 	base := FilterReadOnlyRegistry(parent, exclude...)
 	sub := tool.NewRegistry()
+	if parent != nil {
+		if admit := parent.Admission(); admit != nil {
+			// keep inheriting the parent ceiling, but the planner's only exit
+			// channel stays available even when a restricted preset lists only
+			// research tools.
+			sub.SetAdmission(func(name string) bool {
+				return name == "submit_plan" || admit(name)
+			})
+		}
+	}
 	sub.Add(NewSubmitPlanTool())
 	if base != nil {
 		for _, name := range base.Names() {

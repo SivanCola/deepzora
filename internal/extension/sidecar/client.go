@@ -12,11 +12,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/rpcwire"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Lifecycle budgets.
@@ -116,6 +116,10 @@ type ClientOptions struct {
 	// connection fails and the process is killed. Zero uses 10s. Without it a
 	// wedged reader would hang intercepts, provider/UI calls, and shutdown.
 	WriteStallBound time.Duration
+	// SecretPolicy scopes outbound masking for this sidecar connection. Nil
+	// falls back to the policy attached to the StartClient context, then the
+	// legacy process-wide masker.
+	SecretPolicy *secrets.Policy
 }
 
 func (o *ClientOptions) validate() error {
@@ -181,7 +185,10 @@ func StartClient(ctx context.Context, opts ClientOptions) (*Client, error) {
 	if err := opts.validate(); err != nil {
 		return nil, err
 	}
-	p, err := startProcess(opts.Package, opts.Installed)
+	if opts.SecretPolicy == nil {
+		opts.SecretPolicy = secrets.PolicyFromContext(ctx)
+	}
+	p, err := startProcess(opts.Package, opts.Installed, opts.SecretPolicy)
 	if err != nil {
 		return nil, err
 	}
@@ -196,7 +203,7 @@ func StartClient(ctx context.Context, opts ClientOptions) (*Client, error) {
 		case <-c.serveExited:
 		case <-time.After(closeWaitBudget):
 		}
-		return nil, newStartupFailure("handshake", started, p.stderr.String(), err)
+		return nil, newStartupFailure("handshake", started, p.stderr.String(), opts.SecretPolicy, err)
 	}
 	return c, nil
 }
@@ -243,7 +250,9 @@ func newClient(p *process, opts ClientOptions) *Client {
 		serveExited:      make(chan struct{}),
 	}
 	c.conn = rpcwire.NewConn(p.stdout, p.stdin, rpcwire.Options{
-		ProjectOutbound:        func(raw json.RawMessage) json.RawMessage { return secrets.Masker().JSONStrings(raw) },
+		ProjectOutbound: func(raw json.RawMessage) json.RawMessage {
+			return secrets.MaskerFor(opts.SecretPolicy).JSONStrings(raw)
+		},
 		Name:                   "extension:" + p.pluginID,
 		MaxInboundBytes:        protocol.FrameBytes,
 		MaxOutboundBytes:       protocol.FrameBytes,

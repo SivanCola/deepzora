@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/hook"
 )
 
 func TestHookMachineListRedactsCommandsAndEnablesProjectHooks(t *testing.T) {

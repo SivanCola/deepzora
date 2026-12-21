@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestServerStatusPreservesCanonicalDiagnosticBindings(t *testing.T) {

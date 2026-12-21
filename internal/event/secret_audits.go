@@ -1,38 +1,44 @@
 package event
 
 import (
-	"deepzora/internal/evidence"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
+func (s *SecretSink) projectAudit() *secrets.Mask {
+	return secrets.MaskerFor(s.policy)
+}
+
 func (s *SecretSink) RuntimeStateChanged(snapshot RuntimeStateSnapshot) {
-	PublishRuntimeState(s.Inner, secrets.Project(snapshot))
+	PublishRuntimeState(s.Inner, secrets.ProjectWithMask(snapshot, s.projectAudit()))
 }
 func (s *SecretSink) RecordAnchorSafetyAudit(a AnchorSafetyAudit) {
-	RecordAnchorSafetyAudit(s.Inner, secrets.Project(a))
+	RecordAnchorSafetyAudit(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
 }
 func (s *SecretSink) RecordContractShadow(a ContractShadowAudit) {
-	RecordContractShadow(s.Inner, secrets.Project(a))
+	RecordContractShadow(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
 }
 func (s *SecretSink) RecordMemoryRecall(a MemoryRecallAudit) {
-	RecordMemoryRecall(s.Inner, secrets.Project(a))
+	RecordMemoryRecall(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
 }
 func (s *SecretSink) RecordDelegationAdmission(a DelegationAdmissionAudit) {
-	RecordDelegationAdmission(s.Inner, secrets.Project(a))
+	RecordDelegationAdmission(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
 }
 func (s *SecretSink) RecordOutcomeProgress(a evidence.OutcomeSample) {
-	RecordOutcomeProgress(s.Inner, secrets.Project(a))
+	RecordOutcomeProgress(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
 }
 func (s *SecretSink) RecordProtocolRecovery(a ProtocolRecoveryAudit) {
-	RecordProtocolRecovery(s.Inner, secrets.Project(a))
+	RecordProtocolRecovery(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
 }
 func (s *SecretSink) RecordDelegationAudit(a evidence.DelegationAudit) {
-	RecordDelegationAudit(s.Inner, secrets.Project(a))
+	RecordDelegationAudit(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
 }
 func (s *SecretSink) RecordWorkspaceMutation(a WorkspaceMutation) {
-	RecordWorkspaceMutation(s.Inner, secrets.Project(a))
+	RecordWorkspaceMutation(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
 }
-func (s *SecretSink) RecordRunBudget(a RunBudgetSample) { RecordRunBudget(s.Inner, secrets.Project(a)) }
+func (s *SecretSink) RecordRunBudget(a RunBudgetSample) {
+	RecordRunBudget(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
+}
 func (s *SecretSink) RecordSubagentLifecycle(a SubagentLifecycleInfo) {
-	RecordSubagentLifecycle(s.Inner, secrets.Project(a))
+	RecordSubagentLifecycle(s.Inner, secrets.ProjectWithMask(a, s.projectAudit()))
 }

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // TaskBudget bounds one task on the axes its failures are reported in, and

@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/sessionui"
-	"deepzora/internal/identitylock"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func seedManualCreation(t *testing.T, a *App, id, phase string) (ManualSessionCreationView, sessionui.Record) {

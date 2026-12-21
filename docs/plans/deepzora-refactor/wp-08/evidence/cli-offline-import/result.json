@@ -1,0 +1,60 @@
+{
+  "scenario": "WP-08-cli-offline-import",
+  "commit": "80f0b0c057fe0dd3281a89c4ee6bbbd492892db0",
+  "platform": "darwin",
+  "passed": true,
+  "checks": {
+    "cli_binary_present": true,
+    "signed_fixture_built": true,
+    "signed_fixture_generated": true,
+    "untrusted_key_rejected": true,
+    "tampered_descriptor_rejected": true,
+    "offline_preview_returns_plan": true,
+    "preview_writes_nothing": true,
+    "apply_requires_plan_id": true,
+    "wrong_plan_id_rejected": true,
+    "offline_apply_succeeds": true,
+    "plugin_state_records_offline_import": true,
+    "center_lock_records_artifact": true,
+    "installed_resources_written_without_runtime": true,
+    "plugin_list_shows_artifact": true,
+    "offline_cli_without_helper_exec": true
+  },
+  "details": {
+    "fixture": {
+      "id": "official/demo",
+      "name": "official-demo",
+      "version": "1.0.0",
+      "digest": "sha256:e2bad0e31fcc4f922e35557ca376026f2bfef06263209ea0ddc256042ee3f890",
+      "bundleBytes": 293,
+      "resourceOnly": true
+    },
+    "planId": "9dc6bdedbe5492eda25bd91b580eadab93be1f2c3c44dd1b80f82526001b1e00",
+    "pluginRecord": {
+      "channel": "official",
+      "name": "official-demo",
+      "source": "plugincenter:official/demo",
+      "root": "plugins/official-demo",
+      "version": "1.0.0",
+      "description": "Electron official plugin center fixture",
+      "manifestKind": "deepzora",
+      "enabled": true,
+      "authorizedTier": "basic"
+    },
+    "fakeHelpers": [
+      "git",
+      "npm",
+      "sh",
+      "node",
+      "curl"
+    ],
+    "helperMarkerPresent": false
+  },
+  "homeFiles": [
+    ".plugin-market.lock",
+    "plugin-center.lock.json",
+    "plugin-packages.json",
+    "plugins/official-demo/deepzora-plugin.json",
+    "plugins/official-demo/skills/demo/SKILL.md"
+  ]
+}

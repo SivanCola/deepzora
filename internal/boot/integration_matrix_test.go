@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
 )
 
 func TestIntegrationNoOpDoesNotBuildNewController(t *testing.T) {

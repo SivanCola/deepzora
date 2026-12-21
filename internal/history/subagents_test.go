@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
-	"deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
 )
 
 func TestSearchSubagentsUsesCurrentHistoryAndParentMembership(t *testing.T) {

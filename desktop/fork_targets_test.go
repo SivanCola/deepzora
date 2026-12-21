@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // forkTargetsStubController is a control.SessionAPI fake that also satisfies

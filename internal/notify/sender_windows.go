@@ -8,7 +8,7 @@ import (
 	"git.sr.ht/~jackmordaunt/go-toast/v2"
 	"golang.org/x/sys/windows/registry"
 
-	"deepzora/internal/appidentity"
+	"github.com/SivanCola/deepzora/internal/appidentity"
 )
 
 // PlatformSender delivers notifications through the Windows Toast API.
@@ -18,6 +18,12 @@ type PlatformSender struct{}
 func NewPlatformSender() PlatformSender {
 	_ = registerDesktopNotifications(toast.SetAppData, setNotificationDisplayName)
 	return PlatformSender{}
+}
+
+// NewPlatformSenderWithEnv returns the Windows toast sender; env injection is
+// not used because Push does not launch a subprocess.
+func NewPlatformSenderWithEnv(func() []string) PlatformSender {
+	return NewPlatformSender()
 }
 
 func (PlatformSender) Send(m Message) error {

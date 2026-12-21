@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/testutil"
 )
 
 func TestCloseCanBeAwaitedAfterCanceledCaller(t *testing.T) {

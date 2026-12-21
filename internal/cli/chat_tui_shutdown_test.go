@@ -9,8 +9,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type shutdownSnapshotSpy struct {

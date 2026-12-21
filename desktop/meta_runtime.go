@@ -4,10 +4,10 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func (a *App) metaForTab(tabID string) Meta {

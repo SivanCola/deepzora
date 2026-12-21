@@ -13,9 +13,9 @@ import (
 
 	bolt "go.etcd.io/bbolt"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 // A receipt for an older purge can outlive its event log. Recover only exact

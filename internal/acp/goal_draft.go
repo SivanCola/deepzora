@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func loadedGoalDraftMode(goal string) bool {

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // Run the Windows byte-stream transport on every host with Bash installed.

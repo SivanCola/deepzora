@@ -8,7 +8,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 const mcpMaxItemsPerSection = 6

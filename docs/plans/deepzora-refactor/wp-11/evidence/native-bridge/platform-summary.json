@@ -1,0 +1,130 @@
+{
+  "calls": {
+    "host/screen.list": {
+      "ok": true,
+      "value": {
+        "screens": [
+          {
+            "height": 2234,
+            "primary": true,
+            "scale": 2.0,
+            "width": 3456,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "height": 1440,
+            "primary": false,
+            "scale": 1.0,
+            "width": 2560,
+            "x": 1728,
+            "y": -491
+          }
+        ]
+      }
+    },
+    "host/shell.openExternal": {
+      "code": -32602,
+      "message": "refusing to open an external URL with an unsupported protocol",
+      "ok": false
+    },
+    "host/tray.destroy": {
+      "ok": true,
+      "value": {}
+    },
+    "host/tray.ensure": {
+      "ok": true,
+      "value": {
+        "ready": true,
+        "reason": ""
+      }
+    },
+    "host/window.center": {
+      "ok": true,
+      "value": {}
+    },
+    "host/window.explode": {
+      "code": -32601,
+      "message": "unknown host method: host/window.explode",
+      "ok": false
+    },
+    "host/window.hide": {
+      "ok": true,
+      "value": {}
+    },
+    "host/window.isMaximised": {
+      "ok": true,
+      "value": {
+        "value": false
+      }
+    },
+    "host/window.isMinimised": {
+      "ok": true,
+      "value": {
+        "value": false
+      }
+    },
+    "host/window.maximise": {
+      "ok": true,
+      "value": {}
+    },
+    "host/window.setPosition": {
+      "ok": true,
+      "value": {}
+    },
+    "host/window.setTitle": {
+      "ok": true,
+      "value": {}
+    },
+    "host/window.show": {
+      "ok": true,
+      "value": {}
+    },
+    "host/window.unmaximise": {
+      "ok": true,
+      "value": {}
+    }
+  },
+  "maximisedAfter": {
+    "value": true
+  },
+  "maximisedBefore": {
+    "value": false
+  },
+  "maximisedFinal": {
+    "value": false
+  },
+  "maximisedOk": true,
+  "minimisedBefore": {
+    "value": false
+  },
+  "ok": true,
+  "screenList": {
+    "screens": [
+      {
+        "height": 2234,
+        "primary": true,
+        "scale": 2.0,
+        "width": 3456,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "height": 1440,
+        "primary": false,
+        "scale": 1.0,
+        "width": 2560,
+        "x": 1728,
+        "y": -491
+      }
+    ]
+  },
+  "screens": 2,
+  "trayReady": true,
+  "trayReason": "",
+  "traySecondReady": true,
+  "visibleAfterHide": false,
+  "visibleAfterShow": true,
+  "windowError": null,
+  "windowVisible": true
+}

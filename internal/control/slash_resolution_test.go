@@ -3,8 +3,8 @@ package control
 import (
 	"testing"
 
-	"deepzora/internal/command"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func TestResolvedBuiltinDocsSlashNameMatchesRuntimeOwner(t *testing.T) {

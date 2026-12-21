@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // assertConfigUntouched proves the repair API contract on every branch: the

@@ -5,7 +5,7 @@ package agent
 // ledger; this mirror only gives a running executor immediate semantic access.
 
 import (
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 // SeedTodoState is a test/compatibility helper for constructing an in-memory

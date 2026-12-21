@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 const ownersDir = ".owners-v1"

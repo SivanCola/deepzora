@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 type fakeSandboxEscapeApprover struct {

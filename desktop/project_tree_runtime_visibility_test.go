@@ -2,8 +2,8 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/event"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/event"
 	"os"
 	"strings"
 	"testing"

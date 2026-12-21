@@ -9,9 +9,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 func TestCompactionDeadlineSurvivesSSEHeartbeats(t *testing.T) {

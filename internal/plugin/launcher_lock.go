@@ -14,10 +14,9 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/mcplaunch"
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 type launcherLocator struct {
@@ -212,8 +211,12 @@ func resolveNPMPackage(ctx context.Context, spec Spec, locator string) (string, 
 	if name == "" {
 		return "", "", fmt.Errorf("unsupported npm package locator %q", locator)
 	}
-	env := mergeEnv(secrets.ProcessEnv(), spec.Env)
-	env = enrichStdioShellPATH(ctx, env)
+	env := mergeEnv(specProcessEnv(spec), spec.Env)
+	if spec.BaseEnv != nil {
+		env = enrichStdioShellPATHFor(ctx, env)
+	} else {
+		env = enrichStdioShellPATH(ctx, env)
+	}
 	npm, ok := lookPathInEnv("npm", env)
 	if !ok {
 		return "", "", fmt.Errorf("npm is required to lock %q", locator)
@@ -332,8 +335,12 @@ func resolveGitLocator(ctx context.Context, spec Spec, locator string) (string, 
 		commit := strings.ToLower(ref)
 		return commit, digestText(commit), nil
 	}
-	env := mergeEnv(secrets.ProcessEnv(), spec.Env)
-	env = enrichStdioShellPATH(ctx, env)
+	env := mergeEnv(specProcessEnv(spec), spec.Env)
+	if spec.BaseEnv != nil {
+		env = enrichStdioShellPATHFor(ctx, env)
+	} else {
+		env = enrichStdioShellPATH(ctx, env)
+	}
 	git, ok := lookPathInEnv("git", env)
 	if !ok {
 		return "", "", fmt.Errorf("git is required to resolve %q", locator)
@@ -349,7 +356,9 @@ func resolveGitLocator(ctx context.Context, spec Spec, locator string) (string, 
 	// The launcher's own environment may carry GIT_* settings that name a
 	// program; ls-remote takes gitcmd's environment and only PATH from it.
 	path, _ := envValue(env, "PATH")
-	cmd.Env = setEnvValue(gitcmd.Env(), "PATH", path)
+	// ls-remote gets gitcmd's environment plus only PATH: spec.Env is for the
+	// plugin process and must not configure git itself.
+	cmd.Env = setEnvValue(gitcmd.EnvFrom(specProcessEnv(spec)), "PATH", path)
 	cleanup, err := gitcmd.Detached(cmd)
 	if err != nil {
 		return "", "", fmt.Errorf("resolve git ref %q: %w", locator, err)

@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // Decision is the outcome of evaluating a tool call against a Policy.
@@ -165,6 +165,20 @@ func New(mode string, allow, ask, deny []string) Policy {
 // for writers). SessionAllow sits between deny and configured ask rules.
 func (p Policy) Decide(toolName string, readOnly bool, args json.RawMessage) Decision {
 	return p.DecideSubjects(toolName, readOnly, Subjects(args))
+}
+
+// DeniesTool reports whether any configured deny rule targets toolName
+// (including shell aliases). Host entry points that open an interactive shell
+// without a concrete command use it to fail closed when command permission was
+// revoked at the tool level.
+func (p Policy) DeniesTool(toolName string) bool {
+	canonical := canonicalRuleTool(toolName)
+	for _, rule := range p.Deny {
+		if canonicalRuleTool(rule.Tool) == canonical {
+			return true
+		}
+	}
+	return false
 }
 
 // ExplicitlyDenies reports only configured deny-rule matches. It deliberately

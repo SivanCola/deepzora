@@ -5,7 +5,7 @@ package openai
 import (
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // configuredThinkingType reads the optional explicit `thinking` config field —

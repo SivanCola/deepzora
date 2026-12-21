@@ -3,9 +3,9 @@ package session
 import (
 	"bytes"
 	"context"
-	"deepzora/internal/secrets"
-	"deepzora/internal/sessioncontent"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 	"io"
 	"path/filepath"
 	"sync"
@@ -25,7 +25,7 @@ var secretHistoryCache struct {
 }
 
 func projectHistoryContent(ctx context.Context, root string, ref sessioncontent.Ref) (sessioncontent.Ref, error) {
-	mask := secrets.Masker()
+	mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	if mask == nil {
 		return ref, nil
 	}

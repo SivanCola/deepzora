@@ -3,10 +3,11 @@ package session
 import (
 	"bytes"
 	"context"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
-	"deepzora/internal/sessioncontent"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -79,5 +80,60 @@ func TestLegacyHistoryAndSearchMaskFirstRegistrationWithoutRewritingLogs(t *test
 	outline, err := query.ReadHistoryOutline(t.Context(), ref, HistoryOutlineRequest{})
 	if err != nil || len(outline.Entries) != 1 || strings.Contains(outline.Entries[0].Prompt, value) {
 		t.Fatalf("outline leaked: %+v %v", outline, err)
+	}
+}
+
+func TestQueryHistoryUsesInstanceSecretPolicy(t *testing.T) {
+	root := t.TempDir()
+	service, err := NewService("local", NewFilesystemPersistence(filepath.Join(root, "sessions")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = service.CloseAll(context.Background()) })
+	runtime, err := service.Create(t.Context(), CreateOptions{SessionID: "policy-history"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	valueA := secrets.Labeled{Label: "HISTORY_A", Value: "alphahistorysecretvalue"}
+	valueB := secrets.Labeled{Label: "HISTORY_B", Value: "betahistorysecretvalue"}
+	raw, _ := json.Marshal(map[string]any{"message": provider.Message{ID: "policy-user", Role: provider.RoleUser, Content: valueA.Value + " " + valueB.Value}})
+	if _, err := runtime.Session().Append(t.Context(), Batch{OperationID: "policy-history-write", Events: []Event{{Kind: "message/complete", Payload: raw}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runtime.Session().Flush(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	dirA := filepath.Join(root, "instance-a", "bot-channels")
+	dirB := filepath.Join(root, "instance-b", "team")
+	for _, dir := range []string{dirA, dirB} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	keyB := "team:" + dirB
+	t.Cleanup(func() {
+		secrets.UnwatchValues(keyA)
+		secrets.UnwatchValues(keyB)
+		secrets.ForgetValues([]secrets.Labeled{valueA, valueB})
+	})
+	secrets.WatchValuesChecked(keyA, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueA}, nil })
+	secrets.WatchValuesChecked(keyB, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueB}, nil })
+	policyA := secrets.NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	policyB := secrets.NewPolicy(false, false, nil)
+	policyB.AddHostSecretPaths(dirB)
+
+	historyA, err := service.Query().History(secrets.WithPolicy(context.Background(), policyA), runtime.Ref())
+	if err != nil || len(historyA) != 1 || strings.Contains(historyA[0].Content, valueA.Value) || !strings.Contains(historyA[0].Content, valueB.Value) {
+		t.Fatalf("policy A history = %+v %v", historyA, err)
+	}
+	historyB, err := service.Query().History(secrets.WithPolicy(context.Background(), policyB), runtime.Ref())
+	if err != nil || len(historyB) != 1 || strings.Contains(historyB[0].Content, valueB.Value) || !strings.Contains(historyB[0].Content, valueA.Value) {
+		t.Fatalf("policy B history = %+v %v", historyB, err)
+	}
+	legacy, err := service.Query().History(context.Background(), runtime.Ref())
+	if err != nil || len(legacy) != 1 || strings.Contains(legacy[0].Content, valueA.Value) || strings.Contains(legacy[0].Content, valueB.Value) {
+		t.Fatalf("legacy history = %+v %v", legacy, err)
 	}
 }

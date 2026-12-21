@@ -7,14 +7,15 @@ package tool
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
 
-	"deepzora/internal/diff"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/diff"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Tool is a capability the model can invoke.
@@ -254,39 +255,105 @@ func HasNonDestructiveMCPExecutionIntent(ctx context.Context) bool {
 	return intent
 }
 
-// process-global built-in set (populated by builtin subpackage init)
-
-var builtins = map[string]Tool{}
-
-// RegisterBuiltin registers a compile-time built-in tool. Intended for init().
-// It panics on a duplicate name, which is a compile-time wiring mistake.
-func RegisterBuiltin(t Tool) {
-	name := t.Name()
-	if _, dup := builtins[name]; dup {
-		panic("tool: duplicate built-in " + name)
-	}
-	builtins[name] = t
+// Catalog is an instance-scoped built-in tool catalog. Hosts can clone the
+// default catalog to remove or add templates for one engine without changing
+// another engine's tool surface. The package-level helpers delegate to
+// DefaultCatalog for compatibility with builtin subpackage init() wiring.
+type Catalog struct {
+	mu    sync.RWMutex
+	tools map[string]Tool
 }
 
-// Builtins returns all registered built-in tools, sorted by name.
-func Builtins() []Tool {
-	names := make([]string, 0, len(builtins))
-	for n := range builtins {
+// NewCatalog returns an empty tool catalog.
+func NewCatalog() *Catalog { return &Catalog{tools: map[string]Tool{}} }
+
+// DefaultCatalog returns the process-wide compatibility catalog populated by
+// builtin subpackage init(). Call Clone to derive an independent instance.
+func DefaultCatalog() *Catalog { return defaultCatalog }
+
+// Clone returns an independent copy of this catalog.
+func (c *Catalog) Clone() *Catalog {
+	out := NewCatalog()
+	if c == nil {
+		return out
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	maps.Copy(out.tools, c.tools)
+	return out
+}
+
+// Register adds a tool template under its name. It panics on a duplicate,
+// which is a compile-time wiring mistake.
+func (c *Catalog) Register(t Tool) {
+	if c == nil {
+		panic("tool: nil catalog")
+	}
+	name := t.Name()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, dup := c.tools[name]; dup {
+		panic("tool: duplicate built-in " + name)
+	}
+	c.tools[name] = t
+}
+
+// Remove deletes a tool template from this catalog and reports whether it
+// existed. Cloned catalogs let one instance drop a built-in without touching
+// the default catalog.
+func (c *Catalog) Remove(name string) bool {
+	if c == nil {
+		return false
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, ok := c.tools[name]; !ok {
+		return false
+	}
+	delete(c.tools, name)
+	return true
+}
+
+// Builtins returns all registered tools, sorted by name.
+func (c *Catalog) Builtins() []Tool {
+	if c == nil {
+		return defaultCatalog.Builtins()
+	}
+	c.mu.RLock()
+	names := make([]string, 0, len(c.tools))
+	for n := range c.tools {
 		names = append(names, n)
 	}
 	sort.Strings(names)
 	out := make([]Tool, 0, len(names))
 	for _, n := range names {
-		out = append(out, builtins[n])
+		out = append(out, c.tools[n])
 	}
+	c.mu.RUnlock()
 	return out
 }
 
-// LookupBuiltin returns a registered built-in by name.
-func LookupBuiltin(name string) (Tool, bool) {
-	t, ok := builtins[name]
+// Lookup returns a registered tool by name.
+func (c *Catalog) Lookup(name string) (Tool, bool) {
+	if c == nil {
+		return defaultCatalog.Lookup(name)
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	t, ok := c.tools[name]
 	return t, ok
 }
+
+var defaultCatalog = NewCatalog()
+
+// RegisterBuiltin registers a compile-time built-in in the default catalog.
+func RegisterBuiltin(t Tool) { defaultCatalog.Register(t) }
+
+// Builtins returns all tools in the default catalog, sorted by name.
+func Builtins() []Tool { return defaultCatalog.Builtins() }
+
+// LookupBuiltin returns a tool from the default catalog by name.
+func LookupBuiltin(name string) (Tool, bool) { return defaultCatalog.Lookup(name) }
 
 // per-run registry instance
 
@@ -325,6 +392,60 @@ func (r *Registry) SetAdmission(admit func(name string) bool) {
 	kept := r.order[:0]
 	for _, name := range r.order {
 		if admit(name) {
+			kept = append(kept, name)
+			continue
+		}
+		delete(r.tools, name)
+		delete(r.canon, name)
+		delete(r.providerVisible, name)
+	}
+	r.order = kept
+	r.schemaRev.Add(1)
+}
+
+// Admission returns the current combined admission predicate (nil when no
+// restriction was installed). Derived registries use it to inherit the parent
+// instance's ceiling/preset filters for any tools they add later.
+func (r *Registry) Admission() func(string) bool {
+	if r == nil {
+		return nil
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.admit
+}
+
+// Admitted reports whether the current combined admission predicate admits
+// name. It does not require the tool to be registered.
+func (r *Registry) Admitted(name string) bool {
+	if r == nil {
+		return false
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.admittedLocked(name)
+}
+
+// RestrictAdmission narrows the registry's existing admission predicate by
+// ANDing admit into it and dropping any registered tool the combined
+// predicate refuses. A nil admit is a no-op. Later registration and execution
+// lookups consult the combined predicate, so presets, modules, plugins or
+// callers can only narrow an application ceiling, never widen it.
+func (r *Registry) RestrictAdmission(admit func(name string) bool) {
+	if r == nil || admit == nil {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	prev := r.admit
+	if prev == nil {
+		r.admit = admit
+	} else {
+		r.admit = func(name string) bool { return prev(name) && admit(name) }
+	}
+	kept := r.order[:0]
+	for _, name := range r.order {
+		if r.admit(name) {
 			kept = append(kept, name)
 			continue
 		}
@@ -523,13 +644,21 @@ func (r *Registry) ResumePrefix(prefix string) {
 	delete(r.suspended, prefix)
 }
 
-// Get looks up a tool by name.
+func (r *Registry) admittedLocked(name string) bool {
+	return r.admit == nil || r.admit(name)
+}
+
+// Get looks up a tool by name. The admission filter is re-checked at lookup
+// time so a session preset can never regain a tool after registration.
 func (r *Registry) Get(name string) (Tool, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
 	t, ok := r.tools[name]
-	return t, ok
+	if !ok || !r.admittedLocked(name) {
+		return nil, false
+	}
+	return t, true
 }
 
 // MCPBindings returns live MCP capability bindings in canonical-name order.
@@ -554,11 +683,14 @@ func (r *Registry) ResolveCall(name string) (resolved Tool, canonical string, ca
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	if t, ok := r.tools[name]; ok {
+	if t, ok := r.tools[name]; ok && r.admittedLocked(name) {
 		return t, name, nil
 	}
 	matches := map[string]Tool{}
 	for canonicalName, t := range r.tools {
+		if !r.admittedLocked(canonicalName) {
+			continue
+		}
 		b, ok := mcpBinding(t)
 		if !ok {
 			continue

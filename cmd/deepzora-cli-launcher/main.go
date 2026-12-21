@@ -11,7 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 func main() {

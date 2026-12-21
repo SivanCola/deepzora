@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 func publishTestForm(t *testing.T, h *Hub, handler UIHandler, surfaceID string) string {

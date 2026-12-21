@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func effectiveWriteRoots(ctx context.Context, set *sandbox.WritableRootSet, fallback []string) []string {

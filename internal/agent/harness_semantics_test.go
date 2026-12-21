@@ -10,13 +10,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/fileops"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/testutil"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/fileops"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestSameBatchReadEditBashEditUsesExecutionOrder(t *testing.T) {

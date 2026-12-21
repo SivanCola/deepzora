@@ -13,15 +13,15 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/provider"
-	"deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/testutil"
 )
 
 // First-boot coverage for extension-hosted providers (stage 7 follow-up):
@@ -204,14 +204,12 @@ func TestBootStartsExtensionPackagesOncePerBuild(t *testing.T) {
 	installBootFakePlugin(t, config.DeepzoraHomeDir(), "counted", map[string]any{})
 
 	calls := 0
-	orig := startExtensionPackages
-	startExtensionPackages = func(ctx context.Context, home string, sessionCtx protocol.SessionContext, ui sidecar.UIHandler, previous *sidecar.Manager, plan *extension.RuntimePlan) (*sidecar.Manager, []string, error) {
+	starter := func(ctx context.Context, home string, sessionCtx protocol.SessionContext, ui sidecar.UIHandler, previous *sidecar.Manager, plan *extension.RuntimePlan) (*sidecar.Manager, []string, error) {
 		calls++
-		return orig(ctx, home, sessionCtx, ui, previous, plan)
+		return sidecar.StartPackagesWithPlan(ctx, home, sessionCtx, ui, previous, plan)
 	}
-	t.Cleanup(func() { startExtensionPackages = orig })
 
-	res, err := BuildRuntime(context.Background(), withTestSession(t, Options{}))
+	res, err := BuildRuntime(context.Background(), withTestSession(t, Options{startExtensionPackages: starter}))
 	if err != nil {
 		t.Fatalf("BuildRuntime: %v", err)
 	}
@@ -232,19 +230,17 @@ func TestBootRedactsExtensionStartupWarnings(t *testing.T) {
 	writeRuntimeFixture(t, dir)
 	installBootFakePlugin(t, config.DeepzoraHomeDir(), "warning-source", map[string]any{})
 
-	orig := startExtensionPackages
-	startExtensionPackages = func(ctx context.Context, home string, sessionCtx protocol.SessionContext, ui sidecar.UIHandler, previous *sidecar.Manager, plan *extension.RuntimePlan) (*sidecar.Manager, []string, error) {
-		manager, warnings, err := orig(ctx, home, sessionCtx, ui, previous, plan)
+	starter := func(ctx context.Context, home string, sessionCtx protocol.SessionContext, ui sidecar.UIHandler, previous *sidecar.Manager, plan *extension.RuntimePlan) (*sidecar.Manager, []string, error) {
+		manager, warnings, err := sidecar.StartPackagesWithPlan(ctx, home, sessionCtx, ui, previous, plan)
 		return manager, append(warnings, "sidecar rejected api_key="+secret), err
 	}
-	t.Cleanup(func() { startExtensionPackages = orig })
 
 	var notices []string
 	res, err := BuildRuntime(context.Background(), withTestSession(t, Options{Sink: event.FuncSink(func(ev event.Event) {
 		if ev.Kind == event.Notice {
 			notices = append(notices, ev.Text)
 		}
-	})}))
+	}), startExtensionPackages: starter}))
 	if err != nil {
 		t.Fatalf("BuildRuntime: %v", err)
 	}

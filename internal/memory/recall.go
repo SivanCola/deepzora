@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/retrieval"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/retrieval"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const (

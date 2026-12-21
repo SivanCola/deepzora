@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 func TestCompactionPrepareCannotExpandAutomaticSummaryPastWindow(t *testing.T) {

@@ -11,8 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/mcpregistry"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/mcpregistry"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // mcp.go holds the MCP server-management surface shared by the `deepzora mcp`
@@ -587,8 +588,20 @@ func mcpUpdateCLI(args []string) int {
 	return 0
 }
 
+// ccSwitchImportEnv builds the instance subprocess environment from the user's
+// loaded config so the sqlite3 helper does not inherit process-global secrets
+// filtering state from another configuration.
+func ccSwitchImportEnv() func() []string {
+	cfg, err := config.LoadUserConfigReadOnly()
+	if err != nil || cfg == nil {
+		return nil
+	}
+	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	return policy.ProcessEnv
+}
+
 func mcpImportCLI() int {
-	total, added, updated, err := config.ImportCCSwitchMCP()
+	total, added, updated, err := config.ImportCCSwitchMCPWithEnv(ccSwitchImportEnv())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1

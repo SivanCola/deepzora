@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func capsuleForSpec(t *testing.T, spec SubagentSpec) ContextCapsule {

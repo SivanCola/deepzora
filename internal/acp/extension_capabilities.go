@@ -13,4 +13,12 @@ type DeepzoraExtensionCapabilities struct {
 	// ExtensionSurface advertises structured extension-UI surface support:
 	// the agent publishes surfaces as vendor session/update payloads.
 	ExtensionSurface *ExtensionSurfaceCapability `json:"extensionSurface,omitempty"`
+	// ApplicationConfig advertises optional per-session restriction negotiation.
+	ApplicationConfig *ApplicationConfigCapability `json:"applicationConfig,omitempty"`
+	// Presets advertises optional agent preset selection.
+	Presets *PresetCapability `json:"presets,omitempty"`
+	// Modules advertises optional module allow/deny restrictions.
+	Modules *ModuleCapability `json:"modules,omitempty"`
+	// UI advertises interface surface capabilities.
+	UI *UICapability `json:"ui,omitempty"`
 }

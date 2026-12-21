@@ -7,15 +7,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/command"
-	"deepzora/internal/hook"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 
 	// Registers the compile-time built-ins the adapter wraps.
-	_ "deepzora/internal/tool/builtin"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // contribute is a small harness: run one contributor and return its

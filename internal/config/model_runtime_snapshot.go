@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"strings"
 )
 
 // Model fingerprints are process-local opaque values. Including credentials in
@@ -47,6 +48,28 @@ func (c *Config) FreezeProviderCredentials() {
 	for i := range c.Providers {
 		p := &c.Providers[i]
 		p.resolvedAPIKey = p.APIKey()
+		p.credentialsFrozen = true
+	}
+}
+
+// FreezeProviderCredentialsWithLookup is the instance-scoped counterpart:
+// unresolved api_key_env references resolve through the caller's lookup and
+// never consult the process-wide credential store. Keys already pinned by the
+// caller (for example the SDK's Provider.APIKey) are preserved.
+func (c *Config) FreezeProviderCredentialsWithLookup(lookup func(string) string) {
+	if c == nil {
+		return
+	}
+	for i := range c.Providers {
+		p := &c.Providers[i]
+		if !p.credentialsFrozen && p.resolvedAPIKey == "" && lookup != nil {
+			if env := strings.TrimSpace(p.APIKeyEnv); env != "" {
+				if value := strings.TrimSpace(lookup(env)); value != "" {
+					p.resolvedAPIKey = value
+					p.resolvedSource = CredentialSource{Kind: CredentialSourceEnvironment, Label: "instance environment"}
+				}
+			}
+		}
 		p.credentialsFrozen = true
 	}
 }

@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // deferredRebuildRetryInterval is how often pending runtime changes retry.
@@ -295,8 +295,8 @@ func (a *App) retryDeferredRebuild(tabID string, request deferredRebuildRequest)
 		}
 		a.mu.Unlock()
 	}
-	slog.Warn("desktop: deferred settings rebuild failed", "setting", setting, "tab", tabID, "err", secrets.RedactError(err))
-	a.warnForTab(tabID, fmt.Sprintf("%s was saved but the session could not refresh: %s", setting, secrets.RedactError(err)))
+	slog.Warn("desktop: deferred settings rebuild failed", "setting", setting, "tab", tabID, "err", a.redactError(err))
+	a.warnForTab(tabID, fmt.Sprintf("%s was saved but the session could not refresh: %s", setting, a.redactError(err)))
 }
 
 // retryDeferredRuntimeReload retries an idle runtime. Busy turns and writer
@@ -382,7 +382,7 @@ func (a *App) retryDeferredStartupBuild(tabID string, tab *WorkspaceTab, queuedS
 		return
 	}
 	a.clearDeferredRebuildVersion(tabID, sequence)
-	slog.Warn("desktop: deferred session startup failed", "tab", tabID, "err", secrets.RedactError(err))
+	slog.Warn("desktop: deferred session startup failed", "tab", tabID, "err", a.redactError(err))
 }
 
 func (a *App) tabHasRetryableStartupLeaseError(tab *WorkspaceTab) bool {

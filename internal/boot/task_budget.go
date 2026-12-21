@@ -3,8 +3,8 @@ package boot
 import (
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // taskBudgetFromConfig maps the configured spend gate onto the agent budget.

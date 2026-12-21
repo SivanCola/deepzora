@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestSessionTempWriteDoesNotRequestScopeExpansion(t *testing.T) {

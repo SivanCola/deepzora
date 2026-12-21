@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type SessionOperationMode int

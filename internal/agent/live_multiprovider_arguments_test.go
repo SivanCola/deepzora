@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const liveArgumentLabel = "中文🙂\nsecond line"

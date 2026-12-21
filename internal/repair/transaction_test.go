@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestReadLastRepairAcceptsLegacyTransactionWithoutJournalFields(t *testing.T) {

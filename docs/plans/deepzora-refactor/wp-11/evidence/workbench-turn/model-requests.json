@@ -1,0 +1,86 @@
+[
+  {
+    "index": 0,
+    "step": 0,
+    "tools": [
+      "ask",
+      "bash",
+      "compress",
+      "create_goal",
+      "edit_file",
+      "get_goal",
+      "job_kill",
+      "job_output",
+      "read_file",
+      "todo_write",
+      "update_goal",
+      "use_capability",
+      "view_image",
+      "write_file"
+    ],
+    "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nWP11_ALLOW_TURN: write the summary file through the approval prompt"
+  },
+  {
+    "index": 1,
+    "step": 1,
+    "tools": [
+      "ask",
+      "bash",
+      "compress",
+      "create_goal",
+      "edit_file",
+      "get_goal",
+      "job_kill",
+      "job_output",
+      "read_file",
+      "todo_write",
+      "update_goal",
+      "use_capability",
+      "view_image",
+      "write_file"
+    ],
+    "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nWP11_ALLOW_TURN: write the summary file through the approval prompt"
+  },
+  {
+    "index": 2,
+    "step": 0,
+    "tools": [
+      "ask",
+      "bash",
+      "compress",
+      "create_goal",
+      "edit_file",
+      "get_goal",
+      "job_kill",
+      "job_output",
+      "read_file",
+      "todo_write",
+      "update_goal",
+      "use_capability",
+      "view_image",
+      "write_file"
+    ],
+    "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nWP11_DENY_TURN: attempt a write that must be denied"
+  },
+  {
+    "index": 3,
+    "step": 1,
+    "tools": [
+      "ask",
+      "bash",
+      "compress",
+      "create_goal",
+      "edit_file",
+      "get_goal",
+      "job_kill",
+      "job_output",
+      "read_file",
+      "todo_write",
+      "update_goal",
+      "use_capability",
+      "view_image",
+      "write_file"
+    ],
+    "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nWP11_DENY_TURN: attempt a write that must be denied"
+  }
+]

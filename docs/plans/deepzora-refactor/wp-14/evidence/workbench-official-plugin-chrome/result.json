@@ -1,0 +1,122 @@
+{
+  "scenario": "WP-14-workbench-shared-web-official-plugin",
+  "commit": "332a077cb",
+  "checks": {
+    "signed-fixture-generated": {
+      "ok": true,
+      "detail": {
+        "stderr": ""
+      }
+    },
+    "service-started": {
+      "ok": true,
+      "detail": "http://127.0.0.1:55948/#token=<token>"
+    },
+    "authenticated_web_ui": {
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    "official_plugins_discovered": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1004,
+          "method": "DiscoverOfficialPlugins",
+          "args": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-9kksz5hq/official-repo"
+          ]
+        }
+      ]
+    },
+    "official_plan_previewed": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1005,
+          "method": "PlanOfficialPlugin",
+          "args": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-9kksz5hq/official-repo",
+            "official/demo",
+            "",
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    "official_plugin_installed": {
+      "ok": true,
+      "detail": {
+        "installFrames": [
+          {
+            "id": 1006,
+            "method": "InstallOfficialPlugin",
+            "args": [
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-9kksz5hq/official-repo",
+              "official/demo",
+              "43d2c37062dc4174ec4b3b87217fd1476414d6731be4c8726d1fc93756388b9a",
+              "",
+              false,
+              false
+            ]
+          }
+        ],
+        "recorded": {
+          "channel": "official",
+          "name": "official-demo",
+          "source": "plugincenter:official/demo",
+          "root": "plugins/official-demo",
+          "version": "1.0.0",
+          "description": "Electron official plugin center fixture",
+          "manifestKind": "deepzora",
+          "enabled": true,
+          "authorizedTier": "basic"
+        },
+        "installedRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-official-9kksz5hq/home/plugins/official-demo"
+      }
+    },
+    "official_plugin_removed_via_ui": {
+      "ok": true,
+      "detail": {
+        "removeFrames": [
+          {
+            "id": 1010,
+            "method": "RemovePlugin",
+            "args": [
+              "official-demo"
+            ]
+          }
+        ],
+        "stateAfterRemove": {
+          "version": 1,
+          "plugins": []
+        },
+        "removed": [
+          "official/demo"
+        ],
+        "installed": false
+      }
+    },
+    "no_page_errors": {
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "url": "http://127.0.0.1:55948/"
+      }
+    },
+    "service_exited": {
+      "ok": true,
+      "detail": {
+        "returncode": 0
+      }
+    }
+  },
+  "passed": true,
+  "fixture": {
+    "id": "official/demo",
+    "name": "official-demo",
+    "version": "1.0.0"
+  }
+}

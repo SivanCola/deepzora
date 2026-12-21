@@ -1,6 +1,6 @@
 package event
 
-import "deepzora/internal/nilutil"
+import "github.com/SivanCola/deepzora/internal/nilutil"
 
 // WorkspaceMutation is a host-only resource invalidation produced immediately
 // after one concrete writer finishes. It is separate from ToolResult ordering

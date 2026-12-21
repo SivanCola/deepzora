@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/packagegrant"
+	"github.com/SivanCola/deepzora/internal/packagegrant"
 )
 
 const (

@@ -3,10 +3,10 @@ package session
 import (
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/transcript"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 func TestRuntimeTranscriptCoverageIncludesNonVisibleBusinessCommits(t *testing.T) {

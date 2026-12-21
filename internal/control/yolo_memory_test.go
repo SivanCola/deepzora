@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
 )
 
 func TestMemoryApprovalStillPromptsUnderAsk(t *testing.T) {

@@ -3,7 +3,7 @@ package cli
 import (
 	"fmt"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func (m *chatTUI) noteWatchdogRunning() {

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // Inspect the disposable store itself, since deleting a session can make leaked

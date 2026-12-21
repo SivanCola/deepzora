@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/jobs"
-	"deepzora/internal/planmode"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/planmode"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // job_output / job_kill operate background jobs registered by shell and task

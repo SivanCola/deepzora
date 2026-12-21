@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestNewProviderBuildsSCNetOpenAIDeepSeekRequestContract(t *testing.T) {

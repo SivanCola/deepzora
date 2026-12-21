@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // ResolvePlanDecision answers the Plan card without collapsing revise and exit.

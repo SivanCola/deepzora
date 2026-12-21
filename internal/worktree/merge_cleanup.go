@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 type cleanupRetention struct {

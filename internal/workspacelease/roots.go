@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/filelock"
 )
 
 type rootLockDomain struct {

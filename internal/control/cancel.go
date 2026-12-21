@@ -1,7 +1,7 @@
 package control
 
 import (
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // CancelReceipt acknowledges a session-scoped Stop request. Accepted means the

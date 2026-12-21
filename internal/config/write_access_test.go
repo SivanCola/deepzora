@@ -29,6 +29,26 @@ func TestPersistWorkspaceWriteAccessRecordsBothGrants(t *testing.T) {
 	}
 }
 
+func TestPersistWorkspaceWriteAccessAtUsesExplicitUserHome(t *testing.T) {
+	deepzoraHome, root := t.TempDir(), t.TempDir()
+	explicitHome := t.TempDir()
+	grantDir := filepath.Join(explicitHome, "granted")
+	if err := os.MkdirAll(grantDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", t.TempDir())
+	if err := PersistWorkspaceWriteAccessAt(deepzoraHome, explicitHome, root, []string{grantDir}, ""); err != nil {
+		t.Fatal(err)
+	}
+	grant, err := NewProjectGrantStore(deepzoraHome).Grant(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(grant.AllowWrite, []string{"${HOME}/granted"}) {
+		t.Fatalf("allow_write = %v, want explicit-home relative path", grant.AllowWrite)
+	}
+}
+
 func TestPersistWorkspaceWriteAccessDoesNotDuplicateAncestor(t *testing.T) {
 	home, root := t.TempDir(), t.TempDir()
 	parent := filepath.Join(t.TempDir(), "home")

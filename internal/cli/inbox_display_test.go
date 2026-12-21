@@ -6,8 +6,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/control"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 // A durable snapshot can wait on the filesystem and recover pending work.

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // TestProviderModel sends a bounded, tool-free probe through the configured

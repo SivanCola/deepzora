@@ -1,7 +1,7 @@
 package control
 
 import (
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 	"sync"
 	"time"
 )

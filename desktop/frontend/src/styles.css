@@ -25949,7 +25949,7 @@ body > .mermaid-diagram--fullscreen {
 
 .sidebar--workbench .sidebar__utility-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -33796,8 +33796,7 @@ body > .mermaid-diagram--fullscreen {
 
 .tab-container__content > .context-panel,
 .tab-container__content > .workspace-panel,
-.tab-container__content > .terminal-panel,
-.tab-container__content > .browser-panel {
+.tab-container__content > .terminal-panel {
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -34372,3 +34371,27 @@ body > .mermaid-diagram--fullscreen {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* ── Extension panel (host-drawn drag-and-drop panel surface) ── */
+.extension-panel {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg-dim);
+  background: color-mix(in srgb, var(--bg-soft) 76%, var(--bg-elev));
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+}
+.extension-panel__header { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.extension-panel__description { margin: 0; color: var(--fg-dim); }
+.extension-panel__buckets { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.extension-panel__bucket { min-width: 0; padding: 6px; border: 1px dashed var(--border-soft); border-radius: 6px; }
+.extension-panel__bucket-title { margin: 0 0 4px; font-size: 12px; color: var(--fg-faint); }
+.extension-panel__list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.extension-panel__item { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px; background: var(--bg-elev); }
+.extension-panel__grip { flex: 0 0 auto; color: var(--fg-faint); cursor: grab; }
+.extension-panel__label { min-width: 0; color: var(--fg); word-break: break-word; }
+.extension-panel__detail { min-width: 0; margin-left: auto; color: var(--fg-faint); font-size: 11px; }
+.extension-panel__summary { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--fg-faint); }

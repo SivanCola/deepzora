@@ -104,6 +104,28 @@ func TestPlanRefusesAHostDirectoryWhoseOwnEntryBecameALink(t *testing.T) {
 	}
 }
 
+func TestPlanRefusesInjectedHostCacheWhoseEntryBecameALink(t *testing.T) {
+	outsideHostDirs(t)
+	base := t.TempDir()
+	ws := planDir(t, filepath.Join(base, "ws"))
+	home := filepath.Join(base, "home")
+	cache := planDir(t, filepath.Join(home, ".cache"))
+	agents := planDir(t, filepath.Join(home, "Library", "LaunchAgents"))
+	pinned := []string{cache}
+	first := planWriteRootsWithPinned([]string{ws}, []string{cache}, "", pinned)
+	if !slices.Contains(first.dirs, cache) || len(first.refused) != 0 {
+		t.Fatalf("first injected cache plan = %+v, want cache allowed", first)
+	}
+	if err := os.Rename(cache, cache+"-old"); err != nil {
+		t.Fatal(err)
+	}
+	planLink(t, agents, cache)
+	second := planWriteRootsWithPinned([]string{ws}, []string{cache}, "", pinned)
+	if slices.Contains(second.dirs, agents) || len(second.refused) != 1 {
+		t.Fatalf("re-pointed injected cache plan = %+v, want refused", second)
+	}
+}
+
 func TestHostWriteDirectoriesPinOnlyTheirPath(t *testing.T) {
 	for key, id := range pinHostWriteDirs() {
 		if id.info != nil {

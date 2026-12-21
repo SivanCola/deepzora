@@ -22,10 +22,10 @@ import (
 	"syscall"
 	"time"
 
-	"deepzora/desktop/internal/hostrpc"
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/internal/config"
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 const (
@@ -33,6 +33,7 @@ const (
 	emitContractFlag = "-emit-contract"
 	contractTSFile   = "desktopContract.generated.ts"
 	contractJSONFile = "desktopContract.generated.json"
+	contractRustFile = "hostContract.generated.rs"
 
 	desktopWindowMinWidth       = 760
 	desktopWindowMinHeight      = 480
@@ -91,11 +92,14 @@ func emitHostContract(dir, ownersDir string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	var ts, js bytes.Buffer
+	var ts, js, rs bytes.Buffer
 	if err := hostrpc.WriteTypeScript(&ts, contract); err != nil {
 		return err
 	}
 	if err := hostrpc.WriteJSON(&js, contract); err != nil {
+		return err
+	}
+	if err := hostrpc.WriteRust(&rs, contract); err != nil {
 		return err
 	}
 	ownerJSON, err := json.MarshalIndent(owners, "", "  ")
@@ -108,7 +112,10 @@ func emitHostContract(dir, ownersDir string) error {
 	if err := os.WriteFile(filepath.Join(dir, contractTSFile), ts.Bytes(), 0o644); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(dir, contractJSONFile), js.Bytes(), 0o644)
+	if err := os.WriteFile(filepath.Join(dir, contractJSONFile), js.Bytes(), 0o644); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, contractRustFile), rs.Bytes(), 0o644)
 }
 
 func runEmitContract(dir string) int {
@@ -189,6 +196,7 @@ func runHostRPC(app *App, stdin io.Reader, stdout io.Writer) int {
 		Hooks:      hostRPCHooks(appCtx, service, bridge, hostrpc.Resources{Origin: origin, Token: token}),
 		Identity:   hostIdentity(),
 		Generation: "g-" + generation,
+		Policy:     app.secretMaskPolicy(),
 	})
 	bridge.server = server
 	app.hostShell = bridge
@@ -281,10 +289,6 @@ func hostRPCHooks(ctx context.Context, service *Service, bridge *hostShellBridge
 			return hostRPCShutdownResult(app.shutdownStatus(params.RequestID)), nil
 		},
 		HostEvent: bridge.handleHostEvent,
-		BrowserControl: func(_ context.Context, enabled bool) error {
-			app.setBrowserControlEnabled(enabled)
-			return nil
-		},
 	}
 }
 

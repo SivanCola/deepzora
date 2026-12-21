@@ -13,9 +13,9 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 const (
@@ -376,6 +376,25 @@ func (t *installSourceTool) pluginPackageAction(req request, pkg pluginpkg.Packa
 		RiskLevel:           RiskMedium,
 		RiskReasons:         []string{"installs a plugin package that can add skills, commands, hooks, and MCP servers"},
 	}
+	a.PermissionTier = pkg.PermissionTier().String()
+	a.RiskReasons = append(a.RiskReasons, "permission tier: "+a.PermissionTier)
+	if pkg.PermissionTier() != pluginpkg.PermissionBasic {
+		a.RiskLevel = RiskHigh
+	}
+	if t.deepzoraHome != "" {
+		if state, err := pluginpkg.LoadState(t.deepzoraHome); err == nil {
+			for _, installed := range state.Plugins {
+				if installed.Name != name {
+					continue
+				}
+				if installed.HasRecordedAuthorization() && !installed.AuthorizationCovers(pkg.PermissionTier()) {
+					a.RiskLevel = RiskHigh
+					a.RiskReasons = append(a.RiskReasons, fmt.Sprintf("installed authorization %q does not cover permission tier %q; applying this plan re-authorizes the plugin", installed.AuthorizedTier, pkg.PermissionTier()))
+				}
+				break
+			}
+		}
+	}
 	if a.Mode == "link" {
 		a.RiskReasons = append(a.RiskReasons, "links a plugin package from a mutable local directory")
 	}
@@ -481,7 +500,10 @@ func (t *installSourceTool) applyInstallPluginPackage(ctx context.Context, req r
 		Description:  pkg.Manifest.Description,
 		ManifestKind: pkg.ManifestKind,
 		Enabled:      true,
-		Commit:       strings.ToLower(strings.TrimSpace(commit)),
+		// Applying the approved plan is the user's authorization for the
+		// package's highest declared permission tier.
+		AuthorizedTier: pkg.PermissionTier().String(),
+		Commit:         strings.ToLower(strings.TrimSpace(commit)),
 	}
 	if act.Mode == "link" {
 		installed.Root = sourceRoot
@@ -552,6 +574,9 @@ func (t *installSourceTool) preparePluginSource(ctx context.Context, source, mod
 		return root, commit, func() { _ = os.RemoveAll(tmp) }, nil
 	}
 	path := t.resolvePath(source)
+	if path == "" {
+		return "", "", func() {}, newErr(ErrSourceUnreadable, "source %q is not a readable local path, URL, or supported package name", source)
+	}
 	if mode == "link" {
 		return path, "", func() {}, nil
 	}
@@ -707,7 +732,7 @@ func (t *installSourceTool) applyRemovePluginPackage(_ request, act *action) err
 	if err != nil || !ok {
 		return err
 	}
-	if err := repairPluginModelRefs(act.Name); err != nil {
+	if err := t.repairPluginModelRefs(act.Name); err != nil {
 		return err
 	}
 	root := pluginpkg.ResolveRoot(t.deepzoraHome, installed.Root)
@@ -735,8 +760,8 @@ func (t *installSourceTool) applyRemovePluginPackage(_ request, act *action) err
 // repairPluginModelRefs moves user-config model refs off a removed plugin,
 // since boot rejects an unknown default_model. Project configs are left alone:
 // a project naming a plugin model made that choice itself.
-func repairPluginModelRefs(pluginID string) error {
-	path := config.UserConfigPath()
+func (t *installSourceTool) repairPluginModelRefs(pluginID string) error {
+	path := t.configPath("global")
 	if strings.TrimSpace(path) == "" {
 		return nil
 	}
@@ -745,11 +770,11 @@ func repairPluginModelRefs(pluginID string) error {
 	}
 	// A strict read-only probe leaves an unaffected or malformed file untouched;
 	// credentials load so the fallback is a provider the user can reach.
-	probe, err := config.LoadForEditReadOnlyStrict(path)
+	probe, err := t.loadConfigForEditStrict(path)
 	if err != nil || probe == nil || !probe.RemovePluginModelRefs(pluginID) {
 		return nil
 	}
-	if err := config.EditConfigFile(path, func(fresh *config.Config) error {
+	if err := t.editConfigFile(path, func(fresh *config.Config) error {
 		fresh.RemovePluginModelRefs(pluginID)
 		return nil
 	}); err != nil {

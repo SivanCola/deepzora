@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
 )
 
 type failingPromptAnswerSink struct{ err error }

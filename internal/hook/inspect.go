@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/pluginpkg"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // SourceStatus describes one hooks settings file for diagnostics.
@@ -72,9 +72,14 @@ func Inspect(opts LoadOptions) Inspection {
 	deepzoraHomeDir := deepzoraHomeForOptions(opts)
 	appendPluginInspect(&out, deepzoraHomeDir, opts.ProjectRoot)
 
-	g := filepath.Join(deepzoraHomeDir, SettingsFilename)
-	if deepzoraHomeDir == "" {
+	g := ""
+	if deepzoraHomeDir != "" {
+		g = filepath.Join(deepzoraHomeDir, SettingsFilename)
+	} else if !opts.FailClosedGlobalHome {
 		g = GlobalSettingsPath(opts.HomeDir)
+	}
+	if g == "" {
+		return out
 	}
 	st := inspectSettingsFile(g, ScopeGlobal)
 
@@ -181,6 +186,9 @@ func appendPluginInspect(out *Inspection, deepzoraHomeDir, projectRoot string) {
 	}
 	installed, _ := pluginpkg.LoadInstalled(deepzoraHomeDir)
 	for _, item := range installed {
+		if !item.AuthorizationSatisfied() {
+			continue
+		}
 		pkg := item.Package
 		src := filepath.Join(pkg.Root, pluginpkg.ManifestPath(pkg.ManifestKind))
 		count := 0

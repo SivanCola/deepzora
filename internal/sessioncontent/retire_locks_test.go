@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 func TestRetireErasesOnlyUnusedPublicationLocks(t *testing.T) {

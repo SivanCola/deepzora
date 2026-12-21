@@ -3,7 +3,7 @@ package session
 import (
 	"reflect"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func detachMessages(messages []provider.Message) []provider.Message {

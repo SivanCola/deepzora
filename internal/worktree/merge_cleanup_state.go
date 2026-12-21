@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 const (

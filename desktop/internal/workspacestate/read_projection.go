@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 // WorkspaceIndex resolves every persisted workspace root once and reuses the

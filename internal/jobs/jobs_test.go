@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/testutil"
 )
 
 type recordingSink struct {

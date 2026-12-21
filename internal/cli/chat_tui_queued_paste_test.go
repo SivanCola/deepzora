@@ -1,14 +1,14 @@
 package cli
 
 import (
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestQueuedFoldedPasteExpandsBeforeInterjectSend(t *testing.T) {

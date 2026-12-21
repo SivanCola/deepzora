@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // stateRootFor builds a fake Deepzora state root with the two guarded session

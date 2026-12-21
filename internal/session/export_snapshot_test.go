@@ -2,10 +2,10 @@ package session
 
 import (
 	"context"
-	"deepzora/internal/provider"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"io"
 	"path/filepath"
 	"slices"

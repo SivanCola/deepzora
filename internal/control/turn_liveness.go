@@ -5,7 +5,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // turnStallThreshold is the silence after which a running turn is reported as

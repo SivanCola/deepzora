@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestGlobalWorkspaceSurvivesWindowsUpdateEnvironment(t *testing.T) {

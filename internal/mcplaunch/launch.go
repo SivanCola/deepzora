@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 const (

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isAbsoluteDisplayPath, formatWorkspaceSource } from "../lib/workspacePanelFormat";
 import type { WorkspaceChangeRevealRequest, WorkspaceVerificationRevealRequest, WorkspaceFileListRequest, WorkspaceChangeListRequest, WorkspaceChangeListEntry } from "../lib/dockDelivery";
 import type { FileResourceRef } from "../lib/fileResource";
-import { fileNavigationOwner, isHTMLResource, openResource } from "../lib/fileNavigationCommands";
+import { fileNavigationOwner } from "../lib/fileNavigationCommands";
 import type { FileNavigationOwner } from "../lib/fileNavigationOwner";
 import { useFileNavigationRecord } from "../app-shell/useFileNavigation";
 import { useWorkspaceFilePreview } from "./useWorkspaceFilePreview";
@@ -581,7 +581,6 @@ export function WorkspacePanel({
   const openFile = useCallback(
     (path: string, view: "files" | "changed" = "files") => {
       const ref: FileResourceRef = { source: "workspace", tabId: workspaceTabId, path };
-      if (isHTMLResource(ref)) return void openResource(ref, { view: "preview" });
       // This panel owns tree clicks, so it must not ask the activity bar which dock to open.
       void Promise.resolve(fileNavigation.openIn(fileScope, { ref, params: { action: "preview", view } }));
     },

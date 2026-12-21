@@ -3,22 +3,22 @@ package boot
 import (
 	"fmt"
 	"io"
-	"os"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/hook"
-	"deepzora/internal/lsp"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/lsp"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
-func newBootHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, sink event.Sink) *hook.Runner {
-	if held, pending := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root}); pending {
+func newBootHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, sink event.Sink, home string, failClosedGlobalHome bool, writableRoots []string, policy *secrets.Policy) *hook.Runner {
+	if held, pending := hook.PendingProjectHooks(hook.LoadOptions{ProjectRoot: root, DeepzoraHomeDir: home, FailClosedGlobalHome: failClosedGlobalHome, WritableRoots: writableRoots}); pending {
 		sink.Emit(projectHooksHeldEvent(held))
 	}
 	return newHookRunner(resolved, root, shell,
-		func(msg string) { sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelWarn, Text: msg}) })
+		func(msg string) { sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelWarn, Text: msg}) }, policy)
 }
 
 // NewCommandHookRunner resolves hooks for a command that drives an agent
@@ -31,23 +31,21 @@ func NewCommandHookRunner(shellCfg config.ShellConfig, load hook.LoadOptions, wa
 		func(msg string) { _, _ = fmt.Fprintln(warn, msg) })
 }
 
-func newHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, notify func(string)) *hook.Runner {
+func newHookRunner(resolved []hook.ResolvedHook, root string, shell sandbox.Shell, notify func(string), policy ...*secrets.Policy) *hook.Runner {
 	runtime := hook.RuntimeOptions{}
+	if len(policy) > 0 && policy[0] != nil {
+		runtime.ProcessEnv = policy[0].ProcessEnv
+	}
 	if shell.Kind == sandbox.ShellBash {
 		runtime.BashPath = shell.Path
 	}
 	return hook.NewRunner(resolved, root, hook.NewDefaultSpawner(runtime), notify)
 }
 
-func projectWriteAccessPersister(root string) control.PersistWriteAccessFunc {
+func projectWriteAccessPersister(root, home, userHome string) control.PersistWriteAccessFunc {
 	return func(dirs []string, permRule string) error {
-		return config.PersistWorkspaceWriteAccess(config.DeepzoraHomeDir(), root, dirs, permRule)
+		return config.PersistWorkspaceWriteAccessAt(home, userHome, root, dirs, permRule)
 	}
-}
-
-func userHomeDir() string {
-	home, _ := os.UserHomeDir()
-	return home
 }
 
 // projectHooksHeldEvent says which project hooks did not load and how to let them.

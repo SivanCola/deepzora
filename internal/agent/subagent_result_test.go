@@ -7,8 +7,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestSubagentResultToolContractIsStableAndReadOnly(t *testing.T) {

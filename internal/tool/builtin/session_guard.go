@@ -30,6 +30,13 @@ type SessionDataGuard struct {
 // resolved to absolute, symlink-free paths once here, mirroring realRoots.
 // An empty stateRoot yields an unconfined guard.
 func NewSessionDataGuard(stateRoot string, allowRoots []string) SessionDataGuard {
+	return NewSessionDataGuardWithEnv(stateRoot, allowRoots, nil)
+}
+
+// NewSessionDataGuardWithEnv builds the guard with an explicit environment
+// lookup for the user-facing path abbreviations. Embedded instances pass their
+// injected lookup so guard construction never reads the host process home.
+func NewSessionDataGuardWithEnv(stateRoot string, allowRoots []string, lookupEnv func(string) string) SessionDataGuard {
 	g := SessionDataGuard{}
 	if strings.TrimSpace(stateRoot) == "" {
 		return g
@@ -40,7 +47,7 @@ func NewSessionDataGuard(stateRoot string, allowRoots []string) SessionDataGuard
 	}
 	g.stateRoot = real
 	g.allowRoots = realRoots(allowRoots)
-	g.hintNeedles = sessionHintNeedles(stateRoot, real, g.allowRoots)
+	g.hintNeedles = sessionHintNeedlesWithEnv(stateRoot, real, g.allowRoots, lookupEnv)
 	return g
 }
 
@@ -229,14 +236,7 @@ func (g SessionDataGuard) CommandHint(workDir, command string) string {
 	return ""
 }
 
-// sessionHintNeedles precomputes the lowercase, slash-normalized textual forms
-// of the guarded trees as they may appear in a command: under the state root as
-// given, its symlink-resolved form, and abbreviated variants ("~/", "$HOME/",
-// "${HOME}/", and on the config-dir side "%APPDATA%"/"$env:APPDATA") when a
-// form sits under the respective base. A tree wholly covered by an allow_write
-// root is skipped — the user sanctioned raw access there, so warnings would
-// only nag.
-func sessionHintNeedles(rawRoot, realRoot string, allowRoots []string) []string {
+func sessionHintNeedlesWithEnv(rawRoot, realRoot string, allowRoots []string, lookupEnv func(string) string) []string {
 	prefixes := map[string]bool{}
 	addPrefix := func(p string) {
 		if p == "" {
@@ -248,8 +248,7 @@ func sessionHintNeedles(rawRoot, realRoot string, allowRoots []string) []string 
 	}
 	addPrefix(rawRoot)
 	addPrefix(realRoot)
-	home, _ := os.UserHomeDir()
-	cfgDir, _ := os.UserConfigDir()
+	home, cfgDir := sessionHintBases(lookupEnv)
 
 	var needles []string
 	abbreviate := func(base, tree string, forms ...string) {
@@ -288,4 +287,22 @@ func sessionHintNeedles(rawRoot, realRoot string, allowRoots []string) []string 
 		}
 	}
 	return needles
+}
+
+func sessionHintBases(lookupEnv func(string) string) (home, cfgDir string) {
+	if lookupEnv == nil {
+		home, _ = os.UserHomeDir()
+		cfgDir, _ = os.UserConfigDir()
+		return home, cfgDir
+	}
+	home = strings.TrimSpace(lookupEnv("HOME"))
+	if home == "" {
+		home = strings.TrimSpace(lookupEnv("USERPROFILE"))
+	}
+	if xdg := strings.TrimSpace(lookupEnv("XDG_CONFIG_HOME")); xdg != "" {
+		cfgDir = xdg
+	} else if appData := strings.TrimSpace(lookupEnv("APPDATA")); appData != "" {
+		cfgDir = appData
+	}
+	return home, cfgDir
 }

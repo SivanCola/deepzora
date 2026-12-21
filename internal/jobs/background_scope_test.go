@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 type scopeEventSink struct{ emit func(event.Event) }

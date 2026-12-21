@@ -17,7 +17,6 @@ var hostEventNames = []string{
 	"runtime:rebuilt",
 	"session_deleted",
 	"tab:meta",
-	"team:changed",
 	"terminal:exit",
 	"terminal:output",
 	"topic:activation",

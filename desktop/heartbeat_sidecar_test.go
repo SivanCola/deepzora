@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 func TestHeartbeatRunHistorySidecarTrimmedOnSave(t *testing.T) {

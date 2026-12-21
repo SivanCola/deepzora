@@ -3,7 +3,7 @@ package doctor
 import (
 	"testing"
 
-	"deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/testenv"
 )
 
 func TestMain(m *testing.M) {

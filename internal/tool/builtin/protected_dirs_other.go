@@ -2,4 +2,6 @@
 
 package builtin
 
-func isProtectedDir(string) bool { return false }
+import "github.com/SivanCola/deepzora/internal/secrets"
+
+func isProtectedDirFor(string, *secrets.Policy) bool { return false }

@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/command"
-	"deepzora/internal/control"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func TestCommandsDocsShowsOnlyRuntimeWinner(t *testing.T) {

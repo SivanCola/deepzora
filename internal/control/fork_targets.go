@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // ForkTargets reports the fork state of this controller's current session: the

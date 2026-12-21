@@ -9,11 +9,11 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 type ComposerTarget struct {
@@ -223,7 +223,11 @@ func (a *App) SaveClipboardImageForTarget(token string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return control.SaveClipboardImageInRoot(target.root, a.finishAttachmentWrite(target))
+	processEnv, err := workspaceSecretsProcessEnv(target.root)
+	if err != nil {
+		return "", err
+	}
+	return control.SaveClipboardImageInRootWithEnv(target.root, processEnv, a.finishAttachmentWrite(target))
 }
 
 func (a *App) AttachmentDataURLForTarget(token, path string) (string, error) {

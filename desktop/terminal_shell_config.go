@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // terminalCommandFromConfig follows the shell tool's configured-path safety

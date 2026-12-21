@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider/responses"
+	"github.com/SivanCola/deepzora/internal/provider/responses"
 )
 
 // Fixtures exercise the real Responses adapter and Agent without a live model.

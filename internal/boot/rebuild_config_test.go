@@ -1,16 +1,16 @@
 package boot
 
 import (
-	"deepzora/internal/session"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/session"
 	"path/filepath"
 	"reflect"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func TestRebuildFromCompactRatioRefreshesActiveSession(t *testing.T) {

@@ -9,9 +9,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // fakeProgressClock drives the merger's pacing deterministically: tests advance

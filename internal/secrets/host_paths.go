@@ -1,7 +1,7 @@
 package secrets
 
 import (
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -38,18 +38,20 @@ func HostSecretPaths() []string {
 }
 func HostSecretPath(path string) bool {
 	protectedHostPaths.RLock()
-	empty := len(protectedHostPaths.paths) == 0
+	paths := slices.Clone(protectedHostPaths.paths)
 	protectedHostPaths.RUnlock()
-	if empty {
+	return hostSecretPathIn(paths, path)
+}
+
+func hostSecretPathIn(paths []string, path string) bool {
+	if len(paths) == 0 {
 		return false
 	}
 	resolved, err := pathidentity.Resolve(path, pathidentity.Options{FollowLeaf: true})
 	if err != nil {
 		return false
 	}
-	protectedHostPaths.RLock()
-	defer protectedHostPaths.RUnlock()
-	for _, root := range protectedHostPaths.paths {
+	for _, root := range paths {
 		rel, err := filepath.Rel(root, resolved.PhysicalPath)
 		if err == nil && (rel == "." || rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)) {
 			return true
@@ -61,13 +63,18 @@ func HostSecretPath(path string) bool {
 // HostSecretTree reports overlap with a protected namespace. Recursive readers
 // must enforce protection in-process when an external walker cannot do so.
 func HostSecretTree(path string) bool {
+	protectedHostPaths.RLock()
+	paths := slices.Clone(protectedHostPaths.paths)
+	protectedHostPaths.RUnlock()
+	return hostSecretTreeIn(paths, path)
+}
+
+func hostSecretTreeIn(paths []string, path string) bool {
 	resolved, err := pathidentity.Resolve(path, pathidentity.Options{FollowLeaf: true})
 	if err != nil {
 		return true
 	}
-	protectedHostPaths.RLock()
-	defer protectedHostPaths.RUnlock()
-	for _, root := range protectedHostPaths.paths {
+	for _, root := range paths {
 		for _, pair := range [][2]string{{root, resolved.PhysicalPath}, {resolved.PhysicalPath, root}} {
 			rel, err := filepath.Rel(pair[0], pair[1])
 			if err == nil && (rel == "." || rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)) {

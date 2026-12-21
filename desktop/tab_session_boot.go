@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/plugin"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type tabControllerBootResult struct {
@@ -23,14 +23,11 @@ type tabControllerBootResult struct {
 }
 
 func (a *App) bindSessionOpenTarget(options boot.Options, ref session.SessionRef, cfg *config.Config) (boot.Options, error) {
-	// Options initially describe the source surface. Resolve both identities
-	// from the target, so leaving a Team seat cannot copy its member persona.
-	seat, err := a.teamBindingForCanonicalSession(ref.SessionID)
-	options.TeamSeat, options.AgentPresetSource = seat, &ref
+	options.AgentPresetSource = &ref
 	if options.Model == "" {
 		options.Model, _, _ = cfg.ResolveDesktopNewSessionModel()
 	}
-	return options, err
+	return options, nil
 }
 
 func (a *App) sessionOpenBootOptions(
@@ -42,20 +39,19 @@ func (a *App) sessionOpenBootOptions(
 	root, model string,
 ) boot.Options {
 	return boot.Options{
-		TeamSeat:                snap.teamSeat,
 		Model:                   model,
 		RequireKey:              false,
 		StatsSource:             "desktop",
+		ModuleResolver:          a.moduleResolver(),
 		TaskStore:               a.taskStore(),
 		OnConfigLoadWarnings:    a.configLoadWarningsHandler(),
-		Sink:                    a.desktopControllerSink(snap.sink, cfg.Notifications),
+		Sink:                    a.desktopControllerSinkForConfig(snap.sink, cfg),
 		WorkspaceRoot:           root,
 		SessionDir:              sessionDirForSnapshot(snap),
 		SessionService:          service,
 		EffortOverride:          cloneStringPtr(snap.effort),
 		EffortModel:             snap.model,
 		SharedHost:              sharedHost,
-		BrowserExecutor:         a.browserExecutorForRuntime(tab.ID, snap.sink),
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		MCPHostProfile:          plugin.HostProfileDesktopApps,
 		PinnedContextLoader:     pinnedContextLoader(root),

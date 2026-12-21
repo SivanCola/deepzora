@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/diff"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/diff"
+	"github.com/SivanCola/deepzora/internal/tool"
 	udiff "github.com/aymanbagabas/go-udiff"
 )
 

@@ -14,9 +14,9 @@ import (
 	"path/filepath"
 	"sync"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
-	"deepzora/internal/sessionexport"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessionexport"
 )
 
 type SessionExportHandle struct {
@@ -52,7 +52,6 @@ type sessionExportJob struct {
 	query          *session.Query
 	controller     *control.Controller
 	observation    json.RawMessage
-	browserScope   string // Fixed with the export source, before the save dialog.
 	prepared       bool
 	records, pages int
 	pageOffset     int64
@@ -408,7 +407,6 @@ func (a *App) captureSessionExportSource(job *sessionExportJob, selector Session
 	}
 	job.query = a.desktopSessionService("").Query()
 	job.controller = target.Controller
-	job.browserScope = browserDiagnosticScope(localDesktopHostID, target.SessionRef.SessionID)
 	job.workspaceRoot = target.WorkspaceRoot
 	if format == "diagnostic" {
 		job.handle.Snapshot, err = job.query.CaptureDiagnosticSnapshot(ctx, target.SessionRef)

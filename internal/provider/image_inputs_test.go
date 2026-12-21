@@ -3,8 +3,8 @@ package provider
 import (
 	"testing"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 func TestMessageRejectsCombinedImageFields(t *testing.T) {

@@ -177,10 +177,14 @@ func gitMetadataRoots(spec Spec) []string { return linuxWritePlan(spec).callers 
 // host caches bwrap binds beside them.
 func linuxWritePlan(spec Spec) writeRootPlan {
 	var extras []string
+	var pinnedExtras []string
 	if !spec.MinimalWrites {
-		extras = hostWriteDirCandidates()
+		extras = hostWriteDirCandidatesForSpec(spec)
+		if spec.HostHomeInjected && strings.TrimSpace(spec.HostHomeDir) != "" {
+			pinnedExtras = linuxHostCacheDirs(spec.HostHomeDir)
+		}
 	}
-	return planWriteRoots(spec.WriteRoots, extras, spec.SessionTemp)
+	return planWriteRootsWithPinned(spec.WriteRoots, extras, spec.SessionTemp, pinnedExtras)
 }
 
 // bwrapWriteBinds are the outermost existing resolved directories: a nested
@@ -385,15 +389,33 @@ func pathWithin(path, root string) bool {
 	return err == nil && rel != "." && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
-func hostWriteDirCandidates() []string {
+func hostWriteDirCandidates() []string { return hostWriteDirCandidatesForSpec(Spec{}) }
+
+func hostWriteDirCandidatesForSpec(spec Spec) []string {
 	dirs := []string{}
 	if td := os.TempDir(); td != "" && td != "/tmp" {
 		dirs = append(dirs, td)
 	}
-	if home, err := os.UserHomeDir(); err == nil {
-		for _, sub := range []string{".cache", ".cargo", ".npm", "go"} {
-			dirs = append(dirs, filepath.Join(home, sub))
-		}
+	home := ""
+	if spec.HostHomeInjected {
+		home = strings.TrimSpace(spec.HostHomeDir)
+	} else if resolved, err := os.UserHomeDir(); err == nil {
+		home = resolved
+	}
+	if home != "" {
+		dirs = append(dirs, linuxHostCacheDirs(home)...)
+	}
+	return dirs
+}
+
+func linuxHostCacheDirs(home string) []string {
+	home = strings.TrimSpace(home)
+	if home == "" {
+		return nil
+	}
+	dirs := make([]string, 0, 4)
+	for _, sub := range []string{".cache", ".cargo", ".npm", "go"} {
+		dirs = append(dirs, filepath.Join(home, sub))
 	}
 	return dirs
 }
@@ -429,3 +451,7 @@ func dirExists(path string) bool {
 // besides its write roots: toolchain caches, and TMPDIR when it is not /tmp.
 // A cache not created yet is listed too, since the next command binds it.
 func HostWritableDirs() []string { return hostWriteDirCandidates() }
+
+// HostWritableDirsForSpec lists the host cache/temp directories for a launch
+// spec, honoring an instance-injected HostHomeDir instead of the process home.
+func HostWritableDirsForSpec(spec Spec) []string { return hostWriteDirCandidatesForSpec(spec) }

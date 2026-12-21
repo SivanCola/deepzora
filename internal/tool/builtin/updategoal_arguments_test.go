@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/tool"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestUpdateGoalLifecycleActionsAcceptInactiveFields(t *testing.T) {

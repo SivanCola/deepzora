@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/fileutil"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type SubagentStatus string

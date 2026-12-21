@@ -1,6 +1,6 @@
 package stats
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 func (r *Recorder) RuntimeStateChanged(snapshot event.RuntimeStateSnapshot) {
 	if r != nil {

@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"os"
 
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 // supersededDesktopNeedsRelaunch reports whether this executable is a retained

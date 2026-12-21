@@ -6,7 +6,7 @@ import (
 	"go/token"
 	"testing"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 // taskCarryOver names the fields restartLedger hands to the next task in the

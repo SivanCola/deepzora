@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/shellrun"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/shellrun"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // connector is the Claude-style "⎿" gutter that ties a continuation block (tool

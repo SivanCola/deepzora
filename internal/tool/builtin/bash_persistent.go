@@ -9,11 +9,11 @@ import (
 
 	"mvdan.cc/sh/v3/syntax"
 
-	"deepzora/internal/persistentshell"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/shellparse"
-	"deepzora/internal/shellrun"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/persistentshell"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellrun"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // shellResetNotice tells the model that session shell state is gone. Without it

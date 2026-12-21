@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // probeResult captures the cache-relevant numbers from one real completion.

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontext"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontext"
 )
 
 func TestBuildRequestRestoresSessionContextBlockAndUsesThreeBreakpoints(t *testing.T) {

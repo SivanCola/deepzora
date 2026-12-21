@@ -1,9 +1,9 @@
 package service
 
 import (
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
 	"strings"
 )
 

@@ -7,8 +7,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"deepzora/internal/config"
-	"deepzora/internal/usagecatalog"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/usagecatalog"
 )
 
 type usageManager struct {

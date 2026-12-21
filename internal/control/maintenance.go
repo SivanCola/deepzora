@@ -8,10 +8,11 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/extension"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 var (
@@ -57,6 +58,7 @@ func (c *Controller) beginMaintenance(parent context.Context, kind string) (*con
 	if parent == nil {
 		parent = context.Background()
 	}
+	parent = secrets.WithPolicy(parent, c.secretPolicy)
 	if err := c.ensureWriteAuthorityReady(); err != nil {
 		return nil, nil, err
 	}

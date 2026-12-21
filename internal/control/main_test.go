@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/testenv"
 
 	"go.uber.org/goleak"
 )

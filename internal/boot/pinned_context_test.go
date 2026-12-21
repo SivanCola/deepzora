@@ -2,16 +2,16 @@ package boot
 
 import (
 	"context"
-	"deepzora/internal/session"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/session"
 	"reflect"
 	"strings"
 	"sync"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const bootPinnedContextProviderKind = "boot-pinned-context-test"

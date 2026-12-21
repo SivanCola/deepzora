@@ -9,13 +9,13 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 func TestHistoryMessagesIncludeAssistantReasoning(t *testing.T) {

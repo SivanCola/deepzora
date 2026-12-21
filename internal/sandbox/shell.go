@@ -5,14 +5,15 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	pathpkg "path"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // psUTF8Prologue makes captured output UTF-8 rather than the console code page
@@ -78,11 +79,41 @@ func ResolveShell(prefer, path string, warn io.Writer) Shell {
 	return resolveShell(prefer, path, warn, snap.goos, snap.lookPath, snap.exists, snap.bashCands, snap.psCands, snap.probe, snap.isWSL)
 }
 
+// ResolveShellWithEnv resolves the shell without using the process-wide
+// inventory cache, probing candidates with processEnv when non-nil so an engine
+// instance's secrets policy does not leak into probe subprocesses.
+func ResolveShellWithEnv(prefer, path string, warn io.Writer, processEnv func() []string) Shell {
+	if processEnv == nil {
+		return ResolveShell(prefer, path, warn)
+	}
+	snap := buildShellSnapshotWithEnv(runtime.GOOS, prefer, path, processEnv)
+	return resolveShell(prefer, path, warn, snap.goos, snap.lookPath, snap.exists, snap.bashCands, snap.psCands, snap.probe, snap.isWSL)
+}
+
 // ResolveExplicitBash preserves the dialect of user-authored POSIX hooks.
 // Agent interpreter policy must not reinterpret an explicit hook command.
 func ResolveExplicitBash(path string) (Shell, bool) {
 	snap := defaultShellInventory.snapshot(runtime.GOOS, "bash", path)
 	return resolveExplicitBash(snap, path)
+}
+
+// ResolveExplicitBashWithEnv resolves an explicit Bash hook interpreter through
+// an instance-scoped subprocess environment instead of the host shell inventory.
+func ResolveExplicitBashWithEnv(path string, processEnv func() []string) (Shell, bool) {
+	if processEnv == nil {
+		return ResolveExplicitBash(path)
+	}
+	snap := buildShellSnapshotWithEnv(runtime.GOOS, "bash", path, processEnv)
+	return resolveExplicitBash(snap, path)
+}
+
+// LookPathWithEnv resolves a bare executable name using an explicit subprocess
+// environment's PATH/PATHEXT. Nil falls back to the host process PATH.
+func LookPathWithEnv(file string, processEnv func() []string) (string, error) {
+	if processEnv == nil {
+		return exec.LookPath(file)
+	}
+	return lookPathInProcessEnv(runtime.GOOS, file, processEnv)
 }
 
 func resolveExplicitBash(snap *shellSnapshot, path string) (Shell, bool) {
@@ -232,12 +263,24 @@ func warnMissingShell(warn io.Writer, prefer string) {
 // aliases. They can pass the health probe but run in a Linux distro, whose path
 // and environment contracts do not match a native Windows workspace.
 func isWindowsWSLBash(path string) bool {
-	if runtime.GOOS != "windows" || path == "" {
+	return isWindowsWSLBashWithEnv(path, runtime.GOOS, nil)
+}
+
+func isWindowsWSLBashWithEnv(path, goos string, processEnv func() []string) bool {
+	if goos != "windows" || path == "" {
 		return false
 	}
-	win := os.Getenv("SystemRoot")
-	if win == "" {
-		win = os.Getenv("windir")
+	win := ""
+	if processEnv != nil {
+		win = windowsEnvValue(processEnv, "SystemRoot")
+		if win == "" {
+			win = windowsEnvValue(processEnv, "windir")
+		}
+	} else {
+		win = os.Getenv("SystemRoot")
+		if win == "" {
+			win = os.Getenv("windir")
+		}
 	}
 	return isWindowsWSLBashPath(path, win)
 }
@@ -266,11 +309,15 @@ func isWindowsWSLBashPath(path, windowsRoot string) bool {
 // Windows ships a bash.exe launcher stub in %SystemRoot% that opens the WSL
 // install prompt instead of running anything, so confirm bash actually works
 // before trusting it. Timeout-bounded in case the stub blocks on that prompt.
-func probeBash(path string) bool {
-	if runtime.GOOS != "windows" {
-		return true
+func probeBash(path string) bool { return probeBashWithEnv(nil)(path) }
+
+func probeBashWithEnv(processEnv func() []string) func(string) bool {
+	return func(path string) bool {
+		if runtime.GOOS != "windows" {
+			return true
+		}
+		return probeExecutableWithEnv(path, processEnv, "-c", "true")
 	}
-	return probeExecutable(path, "-c", "true")
 }
 
 // executableProbeTimeout must outlast a cold start: the first launch of MSYS
@@ -279,10 +326,20 @@ func probeBash(path string) bool {
 const executableProbeTimeout = 15 * time.Second
 
 func probeExecutable(path string, args ...string) bool {
+	return probeExecutableWithEnv(path, nil, args...)
+}
+
+func probeExecutableWithEnv(path string, processEnv func() []string, args ...string) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), executableProbeTimeout)
 	defer cancel()
 	cmd := proc.CommandContext(ctx, path, args...)
-	cmd.Env = secrets.ProcessEnv()
+	var env []string
+	if processEnv != nil {
+		env = processEnv()
+	} else {
+		env = secrets.ProcessEnv()
+	}
+	cmd.Env = env
 	proc.HideWindow(cmd)
 	return cmd.Run() == nil
 }
@@ -391,9 +448,17 @@ func sanitizeWindowsBashPath(path string, exists func(string) bool) string {
 // windowsPowerShellCandidates lists common PowerShell executables that are not
 // always present on PATH: PowerShell 7's MSI path, then the Store's execution alias.
 func windowsPowerShellCandidates() []string {
+	return windowsPowerShellCandidatesWithEnv(nil)
+}
+
+// windowsPowerShellCandidatesWithEnv is windowsPowerShellCandidates using an
+// injected subprocess environment instead of the process environment. Embedded
+// instances pass their instance policy env so host Program Files/LOCALAPPDATA
+// values never steer shell discovery.
+func windowsPowerShellCandidatesWithEnv(processEnv func() []string) []string {
 	var roots []string
 	for _, env := range []string{"ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"} {
-		if v := os.Getenv(env); v != "" {
+		if v := windowsEnvValue(processEnv, env); v != "" {
 			roots = append(roots, v)
 		}
 	}
@@ -401,15 +466,83 @@ func windowsPowerShellCandidates() []string {
 	for _, r := range roots {
 		out = append(out, filepath.Join(r, "PowerShell", "7", "pwsh.exe"))
 	}
-	if v := os.Getenv("LOCALAPPDATA"); v != "" {
+	if v := windowsEnvValue(processEnv, "LOCALAPPDATA"); v != "" {
 		out = append(out, filepath.Join(v, "Microsoft", "WindowsApps", "pwsh.exe"))
 	}
-	if v := os.Getenv("SystemRoot"); v != "" {
+	if v := windowsEnvValue(processEnv, "SystemRoot"); v != "" {
 		out = append(out, filepath.Join(v, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"))
-	} else if v := os.Getenv("windir"); v != "" {
+	} else if v := windowsEnvValue(processEnv, "windir"); v != "" {
 		out = append(out, filepath.Join(v, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"))
 	}
 	return out
+}
+
+// lookPathInProcessEnv resolves a bare executable name using the injected
+// environment's PATH/PATHEXT instead of the host process PATH. Embedded
+// instances must not discover or execute host-only interpreters.
+func lookPathInProcessEnv(goos, file string, processEnv func() []string) (string, error) {
+	if strings.ContainsAny(file, "/\\") {
+		if shellExecutableFile(file, goos) {
+			return file, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := strings.TrimSpace(windowsEnvValue(processEnv, "PATH"))
+	if pathEnv == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if goos == "windows" {
+		pathext := strings.TrimSpace(windowsEnvValue(processEnv, "PATHEXT"))
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for ext := range strings.SplitSeq(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			if candidate := filepath.Join(dir, file+ext); shellExecutableFile(candidate, goos) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
+}
+
+func shellExecutableFile(path, goos string) bool {
+	info, err := os.Stat(path)
+	if err != nil || info.IsDir() {
+		return false
+	}
+	if goos == "windows" {
+		return true
+	}
+	return info.Mode().Perm()&0o111 != 0
+}
+
+func windowsEnvValue(processEnv func() []string, key string) string {
+	if processEnv == nil {
+		return os.Getenv(key)
+	}
+	for _, entry := range processEnv() {
+		name, value, ok := strings.Cut(entry, "=")
+		if ok && strings.EqualFold(name, key) {
+			return value
+		}
+	}
+	return ""
 }
 
 // normalizeNullRedirects rewrites null-device redirect aliases to sink

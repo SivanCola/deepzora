@@ -3,21 +3,33 @@
 package notify
 
 import (
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"os/exec"
 	"strings"
 )
 
 // PlatformSender delivers notifications through the host OS.
-type PlatformSender struct{}
+type PlatformSender struct{ processEnv func() []string }
 
 // NewPlatformSender returns the best-effort sender for the current platform.
 func NewPlatformSender() PlatformSender { return PlatformSender{} }
 
-func (PlatformSender) Send(m Message) error {
+// NewPlatformSenderWithEnv uses processEnv instead of the process-global
+// secrets.ProcessEnv when non-nil.
+func NewPlatformSenderWithEnv(processEnv func() []string) PlatformSender {
+	return PlatformSender{processEnv: processEnv}
+}
+
+func (s PlatformSender) Send(m Message) error {
 	script := `display notification "` + appleScriptString(m.Body) + `" with title "` + appleScriptString(m.Title) + `"`
 	cmd := exec.Command("osascript", "-e", script)
-	cmd.Env = secrets.ProcessEnv()
+	var env []string
+	if s.processEnv != nil {
+		env = s.processEnv()
+	} else {
+		env = secrets.ProcessEnv()
+	}
+	cmd.Env = env
 	if err := cmd.Start(); err != nil {
 		return err
 	}

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/i18n"
-	"deepzora/internal/productdocs"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/productdocs"
 )
 
 // DocsCommandOverviewFor keeps local help aligned with the invocation selected

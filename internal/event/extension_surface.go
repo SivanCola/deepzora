@@ -9,6 +9,7 @@ const (
 	ExtensionSurfaceCard         = "card"
 	ExtensionSurfaceForm         = "form"
 	ExtensionSurfaceNotification = "notification"
+	ExtensionSurfacePanel        = "panel"
 	ExtensionSurfaceRequest      = "request"
 )
 
@@ -30,6 +31,7 @@ type ExtensionSurfacePayload struct {
 	Card           *ExtensionCardView
 	Form           *ExtensionFormView
 	Notification   *ExtensionNotificationView
+	Panel          *ExtensionPanelView
 }
 
 // ExtensionStatusView is a one-line status contribution (mirrors the
@@ -88,4 +90,28 @@ type ExtensionNotificationView struct {
 	Title    string
 	Body     string
 	Severity string // info | warn | error
+}
+
+// ExtensionPanelBucket is one destination group in a host-drawn panel.
+type ExtensionPanelBucket struct {
+	ID    string
+	Label string
+}
+
+// ExtensionPanelItem is one row in a host-drawn panel (mirrors UIPanelItem).
+type ExtensionPanelItem struct {
+	ID     string
+	Label  string
+	Detail string
+	Bucket string
+}
+
+// ExtensionPanelView is a host-drawn interactive panel (mirrors UIPanelPayload).
+type ExtensionPanelView struct {
+	Title       string
+	Description string
+	Items       []ExtensionPanelItem
+	Buckets     []ExtensionPanelBucket
+	Draggable   bool
+	Actions     []ExtensionActionRef
 }

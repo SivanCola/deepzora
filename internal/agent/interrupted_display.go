@@ -2,9 +2,9 @@ package agent
 
 import (
 	"context"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"strings"
 )
 

@@ -12,7 +12,7 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 const (

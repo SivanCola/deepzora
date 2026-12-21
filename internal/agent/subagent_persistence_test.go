@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // The Agent tests exercise invocation policy through an explicit recorder.

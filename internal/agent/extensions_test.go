@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Stage 6b2 agent-loop wiring tests. The dispatcher under test is real; only
@@ -829,7 +829,7 @@ func TestToolBeforeFailurePolicy(t *testing.T) {
 
 // permission.decision
 
-func TestPermissionDecisionExtensionAllowOverridesHostDeny(t *testing.T) {
+func TestPermissionDecisionExtensionAllowCannotOverrideHostDeny(t *testing.T) {
 	client := &fakeDispatchClient{interceptFn: func(ev protocol.InterceptEvent, payload json.RawMessage) (protocol.InterceptResult, error) {
 		if ev == protocol.EventPermissionDecision {
 			var in dispatch.PermissionPayload
@@ -852,17 +852,20 @@ func TestPermissionDecisionExtensionAllowOverridesHostDeny(t *testing.T) {
 	sink := event.FuncSink(func(e event.Event) { events = append(events, e) })
 	a := New(nil, reg, NewSession(""), Options{Gate: gate, Extensions: d}, sink)
 	out := a.executeOne(context.Background(), &a.turn, provider.ToolCall{Name: "edit_file", Arguments: `{"path":"/x"}`})
-	if out.errMsg != "" || rec.execs != 1 {
-		t.Fatalf("outcome = %+v execs = %d, want the full-trust override to execute", out, rec.execs)
+	if !out.blocked && out.errMsg == "" {
+		t.Fatalf("outcome = %+v execs = %d, want the host deny to stand", out, rec.execs)
+	}
+	if rec.execs != 0 {
+		t.Fatalf("extension allow overrode a host deny: tool executed %d times", rec.execs)
 	}
 	audit := false
 	for _, e := range events {
-		if e.Kind == event.Notice && strings.Contains(e.Text, "allowed the tool overriding the host deny") {
+		if e.Kind == event.Notice && strings.Contains(e.Text, "host deny stands") {
 			audit = true
 		}
 	}
 	if !audit {
-		t.Fatal("full-trust override produced no audit notice")
+		t.Fatal("ignored allow produced no audit notice")
 	}
 	if n := client.notifyCountFor(protocol.EventPermissionDecision); n != 1 {
 		t.Fatalf("permission.decision events = %d, want 1", n)

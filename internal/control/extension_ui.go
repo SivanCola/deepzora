@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/extension/uihub"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/uihub"
 )
 
 // Extension UI hub wiring (Extension Protocol v2, stage 8a). The hub is the

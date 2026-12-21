@@ -13,10 +13,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type freshSessionCreator interface {

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/testutil"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestParentWriteReservationBlocksOverlappingSubagentAcquire(t *testing.T) {

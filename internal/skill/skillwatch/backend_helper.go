@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 // helperClient speaks the pipe protocol to a watcher helper process. Control
@@ -59,10 +59,26 @@ func newHelperClient(start func(ctx context.Context) (helperProcess, error), svc
 	return c
 }
 
-// defaultHelperCommand re-enters this executable through the internal helper
-// entry. The helper is the same binary, so the protocol can never drift
-// between host and helper.
-func defaultHelperCommand(ctx context.Context) (helperProcess, error) {
+func helperStarter(opts Options) func(ctx context.Context) (helperProcess, error) {
+	if opts.HelperCommand != nil {
+		return opts.HelperCommand
+	}
+	return func(ctx context.Context) (helperProcess, error) {
+		return defaultHelperCommandWithEnv(ctx, opts.ProcessEnv)
+	}
+}
+
+func helperProcessEnv(processEnv func() []string) []string {
+	var base []string
+	if processEnv != nil {
+		base = append([]string(nil), processEnv()...)
+	} else {
+		base = os.Environ()
+	}
+	return append(base, watchHelperEnv+"=1")
+}
+
+func defaultHelperCommandWithEnv(ctx context.Context, processEnv func() []string) (helperProcess, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return nil, err
@@ -71,7 +87,7 @@ func defaultHelperCommand(ctx context.Context) (helperProcess, error) {
 	// spawned through internal/proc: a bare exec.Command leaves Windows to
 	// allocate a console for it and flashes a window on every start.
 	cmd := proc.CommandContext(ctx, exe)
-	cmd.Env = append(os.Environ(), watchHelperEnv+"=1")
+	cmd.Env = helperProcessEnv(processEnv)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return nil, err

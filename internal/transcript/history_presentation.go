@@ -6,9 +6,9 @@ import (
 	"regexp"
 	"strings"
 
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 var pastedLabel = regexp.MustCompile(`^\[(?:已粘贴文本|已貼上文字|Pasted text) #[0-9]+ · [0-9]+ (?:行|lines)\]$`)

@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 var gitNoOptionalLocks = []string{"GIT_OPTIONAL_LOCKS=0"}

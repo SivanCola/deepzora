@@ -168,7 +168,7 @@ func newForwarder(dir string, fn *ast.FuncDecl, imports map[string]string) *forw
 		return nil
 	}
 	p, ok := imports[id.Name]
-	if !ok || !strings.HasPrefix(p, "deepzora/") {
+	if !ok || !strings.HasPrefix(p, "github.com/SivanCola/deepzora/") {
 		return nil
 	}
 	return &forwarder{pkgDir: dir, name: fn.Name.Name, target: p, callee: sel.Sel.Name}
@@ -251,7 +251,7 @@ func reportWrapperTests(tests []*testFunc, forwarders []*forwarder) {
 		ownTests[t.pkgDir] = append(ownTests[t.pkgDir], t.name)
 		testsByDir[t.pkgDir] = append(testsByDir[t.pkgDir], t)
 	}
-	dirOfImport := func(imp string) string { return strings.TrimPrefix(imp, "deepzora/") }
+	dirOfImport := func(imp string) string { return strings.TrimPrefix(imp, "github.com/SivanCola/deepzora/") }
 
 	fmt.Println("== wrapper tests (advisory) ==")
 	found := 0

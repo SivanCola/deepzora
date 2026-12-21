@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Built-in skills ship with Deepzora and back the dedicated subagent tools

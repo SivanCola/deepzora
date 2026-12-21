@@ -3,7 +3,7 @@ package imageinput
 import (
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func clone(v *provider.VisionSummary) *provider.VisionSummary {

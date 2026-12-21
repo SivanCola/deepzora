@@ -4,8 +4,8 @@ import (
 	"context"
 	"crypto/sha256"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // readDelivery contains no source text. References always name an original

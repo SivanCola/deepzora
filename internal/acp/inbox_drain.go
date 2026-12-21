@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 type acpInboxController interface {

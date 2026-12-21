@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/taskcatalog"
+	"github.com/SivanCola/deepzora/internal/taskcatalog"
 )
 
 func init() {

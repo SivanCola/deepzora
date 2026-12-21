@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // Measures the existing runtime-lock scope as well as elapsed deletion time.

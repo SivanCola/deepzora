@@ -11,8 +11,8 @@ import (
 	"maps"
 	"slices"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 var ErrProtocolRecoveryUnavailable = errors.New("protocol recovery is unavailable or stale")

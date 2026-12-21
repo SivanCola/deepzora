@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"io"
 	"os"
@@ -13,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 const (
@@ -39,6 +40,16 @@ type stdioTransport struct {
 	releaseSlot func() // returns a bounded instance slot (e.g. CodeGraph) on close; nil when unbounded
 }
 
+// specProcessEnv returns the inherited environment for a plugin subprocess.
+// Instance-built specs carry BaseEnv from their secrets policy snapshot; specs
+// built without one keep the legacy process-global environment.
+func specProcessEnv(s Spec) []string {
+	if s.BaseEnv != nil {
+		return s.BaseEnv
+	}
+	return secrets.ProcessEnv()
+}
+
 func newStdioTransport(ctx context.Context, s Spec) (*stdioTransport, error) {
 	if strings.TrimSpace(s.Command) == "" {
 		return nil, fmt.Errorf("stdio plugin %q: command is required", s.Name)
@@ -58,7 +69,7 @@ func newStdioTransport(ctx context.Context, s Spec) (*stdioTransport, error) {
 			releaseSlot()
 		}
 	}()
-	env := mergeEnv(secrets.ProcessEnv(), s.Env)
+	env := mergeEnv(specProcessEnv(s), s.Env)
 	exe, env, err := resolveStdioExecutable(ctx, s, env)
 	if err != nil {
 		return nil, err
@@ -96,7 +107,7 @@ func newStdioTransport(ctx context.Context, s Spec) (*stdioTransport, error) {
 	if s.Stderr != nil {
 		cmd.Stderr = io.MultiWriter(stderr, s.Stderr)
 	}
-	stderrMask := secrets.NewStream(cmd.Stderr)
+	stderrMask := secrets.NewStreamForPolicy(cmd.Stderr, s.SecretPolicy)
 	cmd.Stderr = stderrMask
 
 	stdin, err := cmd.StdinPipe()
@@ -232,7 +243,11 @@ func resolveStdioExecutable(ctx context.Context, s Spec, env []string) (string, 
 	// Unconditionally enrich PATH with the user's shell PATH so every
 	// subprocess—including wrapper scripts that invoke npx, uvx, etc.—
 	// inherits the expected tool locations even under a GUI launch.
-	env = enrichStdioShellPATH(ctx, env)
+	if s.BaseEnv != nil {
+		env = enrichStdioShellPATHFor(ctx, env)
+	} else {
+		env = enrichStdioShellPATH(ctx, env)
+	}
 
 	if hasPathSeparator(s.Command) {
 		exe := s.Command
@@ -294,6 +309,91 @@ func enrichStdioShellPATH(ctx context.Context, env []string) []string {
 		}
 	}
 	return env
+}
+
+// enrichStdioShellPATHFor is the per-spec variant of enrichStdioShellPATH: it
+// reads SHELL/PATH from the already-resolved instance environment instead of
+// the process environment and runs the login-shell probe with that environment.
+func enrichStdioShellPATHFor(ctx context.Context, env []string) []string {
+	currentPath, _ := envValue(env, "PATH")
+	shell, _ := envValue(env, "SHELL")
+	shell = strings.TrimSpace(shell)
+	if shell == "" {
+		shell = fallbackStdioShell()
+	} else if !hasPathSeparator(shell) {
+		if exe, ok := lookPathInEnv(shell, env); ok {
+			shell = exe
+		}
+	} else if !isExecutableFile(shell) {
+		shell = fallbackStdioShell()
+	}
+	if shell == "" || runtime.GOOS == "windows" {
+		return env
+	}
+	key := stdioShellPATHCacheKey(shell, currentPath, env)
+	if cached, ok := stdioShellPATHForCache.Load(key); ok {
+		if shellPath := cached.(string); shellPath != "" {
+			if merged := mergePathLists(currentPath, shellPath); merged != currentPath {
+				env = setEnvValue(env, "PATH", merged)
+			}
+		}
+		return env
+	}
+	const marker = "__DEEPZORA_PATH__="
+	script := "printf '\\n" + marker + "%s\\n' \"$PATH\""
+	shellPath := ""
+	for _, args := range [][]string{
+		{"-l", "-i", "-c", script},
+		{"-l", "-c", script},
+		{"-c", script},
+	} {
+		out := runShellPATHCommandWithEnv(ctx, shell, args, env)
+		if path := parseShellPATH(out, marker); path != "" {
+			shellPath = path
+			break
+		}
+	}
+	if ctx.Err() == nil {
+		stdioShellPATHForCache.Store(key, shellPath)
+	}
+	if shellPath != "" {
+		if merged := mergePathLists(currentPath, shellPath); merged != currentPath {
+			env = setEnvValue(env, "PATH", merged)
+		}
+	}
+	return env
+}
+
+func fallbackStdioShell() string {
+	for _, shell := range []string{"/bin/zsh", "/bin/bash", "/bin/sh"} {
+		if isExecutableFile(shell) {
+			return shell
+		}
+	}
+	return ""
+}
+
+var stdioShellPATHForCache sync.Map
+
+// stdioShellPATHCacheKey fingerprints the full instance environment so two
+// instances with the same SHELL/PATH but different HOME/ZDOTDIR/XDG values
+// never share a login-shell probe result.
+func stdioShellPATHCacheKey(shell, currentPath string, env []string) string {
+	sorted := slices.Clone(env)
+	slices.Sort(sorted)
+	sum := sha256.Sum256([]byte(shell + "\x00" + currentPath + "\x00" + strings.Join(sorted, "\x00")))
+	return fmt.Sprintf("%x", sum[:])
+}
+
+func runShellPATHCommandWithEnv(parent context.Context, shell string, args, env []string) []byte {
+	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
+	defer cancel()
+	cmd := proc.CommandContext(ctx, shell, args...)
+	cmd.Env = append([]string(nil), env...)
+	prepareStdioShellPATHProbe(cmd)
+	cmd.Stdin = strings.NewReader("")
+	out, _ := cmd.CombinedOutput()
+	return out
 }
 
 func hasPathSeparator(s string) bool {

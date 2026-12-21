@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // ExtensionActionView is the JSON twin of control.ExtensionActionView for the

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/mcplaunch"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type destructiveLazyTarget struct {

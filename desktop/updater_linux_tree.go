@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 // stageLinuxShellRelease expands only the signed release unit. The bounded

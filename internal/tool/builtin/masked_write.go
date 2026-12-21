@@ -1,9 +1,9 @@
 package builtin
 
 import (
-	"deepzora/internal/secrets"
-	"deepzora/internal/tool"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func rejectMaskedWrite(args json.RawMessage) error {

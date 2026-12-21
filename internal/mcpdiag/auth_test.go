@@ -12,6 +12,22 @@ func TestDiagnoseAuthRequiredFromFailure(t *testing.T) {
 	}
 }
 
+func TestDiagnoseAuthRequiredFromMCPOAuthSDKFailure(t *testing.T) {
+	got := DiagnoseAuth(
+		"http",
+		"failed",
+		"MCP startup initialize failed: calling \"initialize\": sending \"initialize\": rejected by transport: MCP OAuth authorization is required; authorize this MCP server",
+		"https://mcp.example.com/mcp",
+		false,
+	)
+	if got.Status != AuthRequired {
+		t.Fatalf("status = %q, want %q", got.Status, AuthRequired)
+	}
+	if got.URL != "https://mcp.example.com/mcp" {
+		t.Fatalf("url = %q", got.URL)
+	}
+}
+
 func TestDiagnoseAuthPossibleForDeferredHTTPWithoutAuthConfig(t *testing.T) {
 	got := DiagnoseAuth("streamable-http", "deferred", "", "https://mcp.example.com/mcp", false)
 	if got.Status != AuthPossible {

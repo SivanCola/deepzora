@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"io"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/providerconv"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/providerconv"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Host payload DTOs: one struct per intercept point. These are the host-side
@@ -179,9 +179,9 @@ func (p *ToolAfterPayload) Validate() error {
 }
 
 // PermissionPayload is the permission.decision payload. HostDecision is the
-// verdict the host reached on its own ("allow" or "deny"); an extension's
-// allow may override a host deny (the dispatcher records an audit note),
-// never the reverse without the caller's combination rule.
+// verdict the host reached on its own ("allow" or "deny"); an extension may
+// narrow it (deny/block after allow) but an allow never overrides a host deny
+// (the dispatcher ignores that attempt and records an audit note).
 type PermissionPayload struct {
 	Name         string `json:"name,omitempty"`
 	Arguments    string `json:"arguments,omitempty"`

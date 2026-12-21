@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 4,
+  "codec": "deepzora.session.linear/v4",
+  "storageRevision": 3,
+  "contentRoot": "../.content-v1",
+  "sessionId": "96f298ccc188555830fe4640340ef201",
+  "createdAt": "2026-12-21T02:39:39.280061Z",
+  "writerGeneration": 4,
+  "kind": "headless-run"
+}

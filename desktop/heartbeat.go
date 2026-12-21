@@ -12,9 +12,9 @@ package service
 
 import (
 	"crypto/sha256"
-	"deepzora/internal/event"
 	"encoding/hex"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/event"
 	"log"
 	"math/rand"
 	"os"
@@ -22,10 +22,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/config"
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/config"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
 )
 
 // ── Data model ──────────────────────────────────────────────────────────────
@@ -207,6 +206,9 @@ func (e *HeartbeatEngine) loop() {
 // then merges results (topicId, lastRunAt) rather than replacing the full
 // list, so concurrent HeartbeatSaveTasks edits are not lost.
 func (e *HeartbeatEngine) tick() {
+	if e == nil || (e.app != nil && e.app.requireSchedulerModule() != nil) {
+		return
+	}
 	e.mu.Lock()
 	e.adoptExternalEditsLocked()
 	tasks := append([]HeartbeatTask(nil), e.tasks...)
@@ -402,7 +404,7 @@ func (e *HeartbeatEngine) executeTaskOwned(t HeartbeatTask) HeartbeatTask {
 		tabMeta, err = e.app.openGlobalTabInactive(topicID)
 	}
 	if err != nil {
-		log.Printf("[heartbeat] OpenTab(%q): %s", t.Title, secrets.RedactError(err))
+		log.Printf("[heartbeat] OpenTab(%q): %s", t.Title, e.app.redactError(err))
 		t.LastRunAt = time.Now().UnixMilli()
 		return t
 	}
@@ -601,7 +603,7 @@ func (e *HeartbeatEngine) TriggerNow(id string) {
 
 // HeartbeatListTasks returns all heartbeat tasks.
 func (a *App) HeartbeatListTasks() []HeartbeatTask {
-	if a.heartbeat == nil {
+	if a.requireSchedulerModule() != nil || a.heartbeat == nil {
 		return []HeartbeatTask{}
 	}
 	return a.heartbeat.ListTasks()
@@ -609,7 +611,7 @@ func (a *App) HeartbeatListTasks() []HeartbeatTask {
 
 // HeartbeatReloadTasks reloads tasks from disk and returns them.
 func (a *App) HeartbeatReloadTasks() []HeartbeatTask {
-	if a.heartbeat == nil {
+	if a.requireSchedulerModule() != nil || a.heartbeat == nil {
 		return []HeartbeatTask{}
 	}
 	return a.heartbeat.ReloadTasks()
@@ -617,7 +619,7 @@ func (a *App) HeartbeatReloadTasks() []HeartbeatTask {
 
 // HeartbeatReloadConfig returns tasks with the CAS token used by current UIs.
 func (a *App) HeartbeatReloadConfig() HeartbeatConfigView {
-	if a.heartbeat == nil {
+	if a.requireSchedulerModule() != nil || a.heartbeat == nil {
 		return HeartbeatConfigView{Tasks: []HeartbeatTask{}}
 	}
 	return a.heartbeat.ReloadConfig()
@@ -625,6 +627,9 @@ func (a *App) HeartbeatReloadConfig() HeartbeatConfigView {
 
 // HeartbeatSaveTasks replaces the full task list and persists it.
 func (a *App) HeartbeatSaveTasks(tasks []HeartbeatTask) error {
+	if err := a.requireSchedulerModule(); err != nil {
+		return err
+	}
 	if a.heartbeat == nil {
 		return nil
 	}
@@ -634,6 +639,9 @@ func (a *App) HeartbeatSaveTasks(tasks []HeartbeatTask) error {
 // HeartbeatSaveConfig replaces tasks only when the frontend's revision and
 // ETag still match the exact file it loaded.
 func (a *App) HeartbeatSaveConfig(update HeartbeatConfigUpdate) (HeartbeatConfigView, error) {
+	if err := a.requireSchedulerModule(); err != nil {
+		return HeartbeatConfigView{Tasks: []HeartbeatTask{}}, err
+	}
 	if a.heartbeat == nil {
 		return HeartbeatConfigView{Tasks: []HeartbeatTask{}}, nil
 	}
@@ -642,7 +650,7 @@ func (a *App) HeartbeatSaveConfig(update HeartbeatConfigUpdate) (HeartbeatConfig
 
 // HeartbeatTriggerNow immediately executes the task with the given ID.
 func (a *App) HeartbeatTriggerNow(id string) {
-	if a.heartbeat == nil {
+	if a.heartbeat == nil || a.requireSchedulerModule() != nil {
 		return
 	}
 	a.heartbeat.TriggerNow(id)

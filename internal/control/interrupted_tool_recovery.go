@@ -1,6 +1,6 @@
 package control
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 type interruptedTailEvidence struct {
 	turnID string

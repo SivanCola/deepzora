@@ -10,8 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 // docState tracks what we last sent the server for a document, so ensureSynced
@@ -43,11 +42,11 @@ type Diagnostic struct {
 	Source   string `json:"source"`
 }
 
-func startClient(ctx context.Context, bin string, args []string, env map[string]string, langID, root string) (*client, error) {
+func startClientWithEnv(ctx context.Context, bin string, args []string, env map[string]string, langID, root string, baseEnv []string) (*client, error) {
 	cmd := proc.CommandContext(ctx, bin, args...)
 	proc.HideWindow(cmd)
 	cmd.Dir = root
-	cmd.Env = append(secrets.ProcessEnv(), envSlice(env)...)
+	cmd.Env = append(baseEnv, envSlice(env)...)
 	cmd.Stderr = io.Discard
 
 	stdin, err := cmd.StdinPipe()

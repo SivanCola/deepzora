@@ -2,15 +2,15 @@ package agent
 
 import (
 	"context"
-	"deepzora/internal/event"
 	"encoding/json"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/event"
 	"slices"
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // mockProvider replays preset chunks and records the last request it received.

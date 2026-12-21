@@ -1,8 +1,8 @@
 package eventwire
 
 import (
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // CompletionReceipt is the JSON form of event.CompletionReceipt: what the host

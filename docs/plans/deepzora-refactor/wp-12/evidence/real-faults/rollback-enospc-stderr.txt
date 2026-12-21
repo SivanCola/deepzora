@@ -1,0 +1,1 @@
+write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-axjyada1/mnt/work/rollback/new-version/projects/payload-001.bin: no space left on device

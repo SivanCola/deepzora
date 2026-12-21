@@ -1,8 +1,8 @@
 package boot
 
 import (
-	"deepzora/internal/agent"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func registerInteractiveAgentTools(reg *tool.Registry) {

@@ -1,0 +1,30 @@
+=== RUN   TestDescriptorSignatureDigestAndTamper
+--- PASS: TestDescriptorSignatureDigestAndTamper (0.00s)
+=== RUN   TestPlatformEngineProtocolCompatibility
+=== RUN   TestPlatformEngineProtocolCompatibility/platform
+=== RUN   TestPlatformEngineProtocolCompatibility/arch
+=== RUN   TestPlatformEngineProtocolCompatibility/host-protocol
+=== RUN   TestPlatformEngineProtocolCompatibility/engine-range
+=== RUN   TestPlatformEngineProtocolCompatibility/unknown-engine
+--- PASS: TestPlatformEngineProtocolCompatibility (0.00s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/platform (0.00s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/arch (0.00s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/host-protocol (0.00s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/engine-range (0.00s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/unknown-engine (0.00s)
+=== RUN   TestDependencyResolutionConflictAndCycle
+--- PASS: TestDependencyResolutionConflictAndCycle (0.00s)
+=== RUN   TestInstallPlanLockDependenciesAndPreview
+--- PASS: TestInstallPlanLockDependenciesAndPreview (0.04s)
+=== RUN   TestOfflineImportAndHTTPRepositoryWithoutGit
+--- PASS: TestOfflineImportAndHTTPRepositoryWithoutGit (0.05s)
+=== RUN   TestNameConflictAndNoAuthorizationTakeover
+--- PASS: TestNameConflictAndNoAuthorizationTakeover (0.03s)
+=== RUN   TestUpdatePreservesDisabledStateAndEnableDisable
+--- PASS: TestUpdatePreservesDisabledStateAndEnableDisable (0.11s)
+=== RUN   TestInterruptedUpdateAndUninstallRecover
+--- PASS: TestInterruptedUpdateAndUninstallRecover (0.07s)
+=== RUN   TestUninstallDependencyImpactAndConfigPreserved
+--- PASS: TestUninstallDependencyImpactAndConfigPreserved (0.05s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/plugincenter	0.492s

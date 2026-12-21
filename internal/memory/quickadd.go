@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/fileutil"
-	fileencoding "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // quickAddHeading marks the section quick-added notes accumulate under, so

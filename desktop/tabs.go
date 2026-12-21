@@ -4,24 +4,25 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/agent"
-	"deepzora/internal/billing"
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/fileutil"
-	"deepzora/internal/notify"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/sessiontitle"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/notify"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessiontitle"
 	"log/slog"
 	"maps"
 	"os"
@@ -55,7 +56,6 @@ func resolveDraftCreateModelStrict(cfg *config.Config, model string) (string, er
 // memory, permissions) scoped to a workspace root, so multiple projects and
 // topics can be active concurrently without interfering.
 type WorkspaceTab struct {
-	teamSeat                 control.TeamSeat           // host-owned, never accepted from renderer input
 	ID                       string                     // stable random id
 	Scope                    string                     // "project" | "global"
 	WorkspaceRoot            string                     // project root dir (empty for global)
@@ -425,7 +425,6 @@ func cloneDetachedRuntimeTab(tab *WorkspaceTab, key, path string) *WorkspaceTab 
 	pinnedFiles := tab.pinnedFilesState()
 
 	detached := &WorkspaceTab{
-		teamSeat:            tab.teamSeat,
 		ID:                  detachedRuntimeTabID(key),
 		Scope:               tab.Scope,
 		WorkspaceRoot:       tab.WorkspaceRoot,
@@ -493,7 +492,7 @@ func (a *App) detachRuntimeForReplacementLocked(tab *WorkspaceTab) bool {
 	if tab.removed || a.tabs[tab.ID] != tab {
 		return false
 	}
-	// An asynchronous Team close retains this owner until finalization. A
+	// An asynchronous close retains this owner until finalization. A
 	// navigation clone must not move its controller/resources to another tab.
 	if a.sessionRuntimeViewLocked(tab).Phase == sessionRuntimeClosing {
 		return false
@@ -531,11 +530,6 @@ func applyRuntimeTab(target, source *WorkspaceTab, path string, appCtx context.C
 	if target == nil || source == nil {
 		return
 	}
-	if app != nil && target.ID != source.ID {
-		// Detached owners can acquire browser grants too. Retire the previous
-		// surface's grant before publishing the runtime's new binding.
-		app.forgetBrowserExecutorLocked(source.ID)
-	}
 	source.telemMu.Lock()
 	readTelemetry := append([]readFileRecord(nil), source.readTelemetry...)
 	usageTelemetry := cloneSessionUsageStats(source.usageTelemetry)
@@ -553,7 +547,6 @@ func applyRuntimeTab(target, source *WorkspaceTab, path string, appCtx context.C
 	}
 
 	target.Ctrl = source.Ctrl
-	target.teamSeat = source.teamSeat
 	target.modelApplication.failure = source.modelApplication.failure
 	target.lastBuildResult = source.lastBuildResult
 	target.sink = source.sink
@@ -1018,9 +1011,6 @@ func (s *tabEventSink) Emit(e event.Event) {
 		s.mu.Unlock()
 	}
 	tabID, app := s.binding()
-	if app != nil {
-		app.publishBotEvent(s, e)
-	}
 	var turnStartedAt int64
 	if app != nil {
 		if e.Kind == event.TurnDone {
@@ -1041,7 +1031,7 @@ func (s *tabEventSink) Emit(e event.Event) {
 			persistMetricsEvent(app, m, tabID, e)
 		}
 	}
-	s.emitRuntimeEvent(eventChannel, toWireTabWithSubmission(e, tabID, s.runtimeEpochSnapshot(), s.submissionIDSnapshot(), turnStartedAt, s.sessionGenerationSnapshot()))
+	s.emitRuntimeEvent(eventChannel, toWireTabWithSubmissionAndMask(e, tabID, s.runtimeEpochSnapshot(), s.submissionIDSnapshot(), turnStartedAt, eventMaskFor(app), s.sessionGenerationSnapshot()))
 	if app != nil {
 		if status, update := topicActivityStatusFromEvent(e); update {
 			changed := app.setTabActivityStatus(tabID, status)
@@ -1050,7 +1040,6 @@ func (s *tabEventSink) Emit(e event.Event) {
 				// Publish it directly so a turn never fans out into one catalog read
 				// per expanded project folder.
 				app.emitProjectTreeRuntimeChanged()
-				app.emitTeamRuntimeChangedForTab(tabID)
 			}
 		}
 	}
@@ -1061,7 +1050,6 @@ func (s *tabEventSink) Emit(e event.Event) {
 	// Persist after each turn so a force-kill loses at most the in-flight prompt.
 	if e.Kind == event.TurnDone && app != nil {
 		app.scheduleTabSnapshot(tabID)
-		app.scheduleTeamMemoryReviewForTab(tabID)
 	}
 	if e.Kind == event.TurnDone {
 		s.mu.Lock()
@@ -1467,10 +1455,11 @@ func (s *tabEventSink) telemetryTab() (*WorkspaceTab, string) {
 // wire event with tab
 
 func toWireTab(e event.Event, tabID string, runtimeEpoch ...string) wireEventTab {
+	return toWireTabWithMask(e, tabID, eventMaskFor(nil), runtimeEpoch...)
+}
+
+func toWireTabWithMask(e event.Event, tabID string, mask *secrets.Mask, runtimeEpoch ...string) wireEventTab {
 	w := eventwire.ToWire(e)
-	if w.Approval != nil {
-		w.Approval.TeamReview = teamReviewFields(e.Approval)
-	}
 	epoch := ""
 	if len(runtimeEpoch) > 0 {
 		epoch = runtimeEpoch[0]
@@ -1545,10 +1534,6 @@ func (a *App) tabMeta(tab *WorkspaceTab, active bool) TabMeta {
 	}
 	if repo, ok := sessionWorkspaceRepo(tab.Ctrl, tab.WorkspaceRoot); ok {
 		m.repo = repo
-	}
-	if tab.teamSeat != nil {
-		_, ref := tab.teamSeat.Team()
-		m.TeamAgentID, m.TeamGroupID = ref.Agent, ref.Group
 	}
 	if strings.TrimSpace(tab.SessionID) != "" {
 		m.Session = &session.SessionRef{HostID: "local", SessionID: strings.TrimSpace(tab.SessionID)}
@@ -2097,7 +2082,7 @@ func (a *App) blankTabMatchesTargetLocked(tab *WorkspaceTab, scope, workspaceRoo
 		// read through the session service after binding, never via a file probe.
 		return tab.SessionID == ""
 	}
-	if tab.hasActiveRuntimeWork() || a.botOwnsController(tab.Ctrl) {
+	if tab.hasActiveRuntimeWork() {
 		return false
 	}
 	return !messagesHaveConversationContent(tab.Ctrl.History())
@@ -2241,7 +2226,7 @@ func (a *App) closeTabRuntime(tabID string, allowDetach bool) error {
 		a.mu.Unlock()
 		return fmt.Errorf("task still has active work")
 	}
-	if tab.Ctrl == nil || (!tab.hasActiveRuntimeWork() && tab.teamSeat == nil && !(allowDetach && a.botOwnsController(tab.Ctrl))) {
+	if tab.Ctrl == nil || !tab.hasActiveRuntimeWork() {
 		a.markTabRemovedLocked(tab)
 	}
 
@@ -2281,7 +2266,7 @@ func (a *App) closeTabRuntime(tabID string, allowDetach bool) error {
 	// Tear down outside App.mu while retaining the lifecycle barrier acquired
 	// before the tab binding was removed.
 	if closeCtrl != nil {
-		if allowDetach && (tab.teamSeat != nil || a.preserveRuntimeForNavigation(closeCtrl)) && a.detachSessionRuntime(tab) {
+		if allowDetach && a.preserveRuntimeForNavigation(closeCtrl) && a.detachSessionRuntime(tab) {
 			// Detached runtimes retain their current writer and keep saving.
 			return nil
 		}
@@ -2334,7 +2319,7 @@ func (a *App) removeVisibleTabRuntimeAdmissionHeld(tab *WorkspaceTab) {
 	a.mu.RLock()
 	ctrl := tab.Ctrl
 	a.mu.RUnlock()
-	if ctrl != nil && (tab.teamSeat != nil || a.preserveRuntimeForNavigation(ctrl)) && a.detachSessionRuntime(tab) {
+	if ctrl != nil && a.preserveRuntimeForNavigation(ctrl) && a.detachSessionRuntime(tab) {
 		return
 	}
 	if err := a.snapshotTab(tab); err != nil {
@@ -2519,6 +2504,20 @@ func (a *App) desktopNotificationSender() notify.Sender {
 	return a.notificationSender
 }
 
+// desktopControllerSinkForConfig builds a notification sink whose platform
+// sender uses the workspace configuration's secrets policy instead of the
+// process-global environment. Tests can still inject a.notificationSender.
+func (a *App) desktopControllerSinkForConfig(inner event.Sink, cfg *config.Config) event.Sink {
+	if cfg == nil || !cfg.Notifications.Enabled {
+		return inner
+	}
+	if a != nil && a.notificationSender != nil {
+		return notify.NewSink(inner, a.notificationSender, cfg.Notifications)
+	}
+	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	return notify.NewSink(inner, notify.NewPlatformSenderWithEnv(policy.ProcessEnv), cfg.Notifications)
+}
+
 func (a *App) desktopControllerSink(inner event.Sink, cfg config.NotificationsConfig) event.Sink {
 	if !cfg.Enabled {
 		return inner
@@ -2685,7 +2684,6 @@ func (a *App) buildTabControllerWithContextCore(tab *WorkspaceTab, loadedSession
 	buildToolApprovalMode := tab.toolApprovalMode
 	buildGoal := tab.goal
 	buildSink := tab.sink
-	buildTeamSeat := tab.teamSeat
 	a.saveTabsLocked()
 	a.mu.Unlock()
 	buildRuntime := (tabRuntimeSnapshot{
@@ -2699,24 +2697,24 @@ func (a *App) buildTabControllerWithContextCore(tab *WorkspaceTab, loadedSession
 	// resurrecting removed tools on the shared host.
 	extensionGen := a.currentExtensionGeneration()
 	sharedHost := a.acquireSharedHost(rootKey)
-	sink := a.desktopControllerSink(buildSink, cfg.Notifications)
+	sink := a.desktopControllerSinkForConfig(buildSink, cfg)
 	booted := a.bootTabControllerWithModelFallback(buildCtx, tab, cfg, sharedHost, boot.Options{
-		Model:                model,
-		RequireKey:           false,
-		StatsSource:          "desktop",
-		TaskStore:            a.taskStore(),
-		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
-		Sink:                 sink,
-		WorkspaceRoot:        root,
-		SessionDir:           sessionDir,
-		SessionService:       buildSessionService,
-		AgentPresetSource:    desktopAgentPresetSource(buildCtx, buildSessionService, tabSessionID),
-		EffortOverride:       cloneStringPtr(buildEffort),
-		SharedHost:           sharedHost, BrowserExecutor: a.browserExecutorForRuntime(tab.ID, buildSink),
+		Model:                 model,
+		RequireKey:            false,
+		StatsSource:           "desktop",
+		ModuleResolver:        a.moduleResolver(),
+		TaskStore:             a.taskStore(),
+		OnConfigLoadWarnings:  a.configLoadWarningsHandler(),
+		Sink:                  sink,
+		WorkspaceRoot:         root,
+		SessionDir:            sessionDir,
+		SessionService:        buildSessionService,
+		AgentPresetSource:     desktopAgentPresetSource(buildCtx, buildSessionService, tabSessionID),
+		EffortOverride:        cloneStringPtr(buildEffort),
+		SharedHost:            sharedHost,
 		PinnedContextLoader:   pinnedContextLoader(root),
 		BeforeInboxDispatch:   a.beforeInboxDispatch,
 		OnSessionTitleChanged: a.onSessionTitleChanged,
-		TeamSeat:              buildTeamSeat,
 	}, extensionGen, buildGeneration, tabSessionID, requestedModel)
 	buildCtx, registration := booted.ctx, booted.registration
 	defer func() { registration.rollback() }()
@@ -2763,14 +2761,7 @@ func (a *App) buildTabControllerWithContextCore(tab *WorkspaceTab, loadedSession
 		// Local Desktop restores its canonical session choice from the Desktop
 		// preset store. OpenSession publishes the session default, so restore the
 		// selected preset after binding the target identity.
-		teamMode, err := teamPermissionForController(ctrl, buildRuntime.toolApprovalMode)
-		if err != nil {
-			registration.rollback()
-			a.abandonSupersededBuild(ctrl, rootKey)
-			return
-		}
-		buildRuntime.toolApprovalMode = teamMode
-		applyTabToolApprovalModeToController(ctrl, teamMode)
+		applyTabToolApprovalModeToController(ctrl, buildRuntime.toolApprovalMode)
 		tab.replaceTelemetry(loadTelemetryFor(sessionRoute(bound.ref.SessionID)), sessionRuntimeKey(sessionIDRoutePrefix+bound.ref.SessionID))
 	}
 
@@ -3064,9 +3055,6 @@ func (a *App) saveTabsCollectLocked() (string, []desktopTabEntry, string, uint64
 	var entries []desktopTabEntry
 	for _, id := range a.orderedTabIDsLocked() {
 		if tab := a.tabs[id]; tab != nil {
-			if tab.teamSeat != nil {
-				continue
-			}
 			if a.suppressTabStartupRestoreLocked(tab) {
 				continue
 			}

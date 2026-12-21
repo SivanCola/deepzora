@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/identitylock"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestArchiveRuntimeMutationOutlastsBriefBackgroundHolders(t *testing.T) {

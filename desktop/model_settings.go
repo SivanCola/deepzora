@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
 )
 
 var errModelSettingsSuperseded = errors.New("model settings changed while building the session")

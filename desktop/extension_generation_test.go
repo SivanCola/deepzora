@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/taskcatalog"
+	"github.com/SivanCola/deepzora/internal/taskcatalog"
 )
 
 func TestExtensionGenerationBumpsOnMCPMutationSites(t *testing.T) {

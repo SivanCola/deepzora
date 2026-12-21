@@ -8,7 +8,6 @@ import { parseMarkdownToBlocks } from "../lib/markdownPipeline";
 import { hastBlockToJsx } from "../lib/hastJsx";
 import { createComponents } from "../components/markdownComponents";
 import { LocaleProvider } from "../lib/i18n";
-import { useBrowserPanelStore } from "../lib/browserPanelStore";
 
 const dom = new JSDOM("<!doctype html><html><body><div id=\"root\"></div></body></html>", { url: "http://localhost/" });
 Object.assign(globalThis, {
@@ -23,12 +22,7 @@ let resolveReferences!: (value: {
 }) => void;
 let pendingCandidates: Array<{ key: string; path: string }> = [];
 let nativeOpens = 0;
-const previewCalls: string[] = [];
-const browserTab = {
-  id: "html-tab", taskId: "tab-a", url: "http://127.0.0.1/preview", title: "index.html",
-  loading: false, canGoBack: false, canGoForward: false, temporary: false,
-  mode: "agent" as const, epoch: 0, zoom: 1, error: null,
-};
+const resolvedPaths: string[] = [];
 
 const stub = installDesktopHostStub(({
   main: { App: {
@@ -36,20 +30,17 @@ const stub = installDesktopHostStub(({
       pendingCandidates = candidates;
       return new Promise((resolve) => { resolveReferences = resolve; });
     },
-    OpenFileBrowserPreviewForTab: async (_tabId: string, request: { path: string }) => {
-      previewCalls.push(request.path);
-      return { tabId: browserTab.id, url: browserTab.url, status: "opened", sessionGeneration: 1 };
+    ResolveReferencePathForTab: async (_tabId: string, path: string) => {
+      resolvedPaths.push(path);
+      return `/repo/${path}`;
     },
     OpenLocalPath: async () => { nativeOpens += 1; },
   } as Partial<AppBindings> as AppBindings },
 }).main.App);
 
-useBrowserPanelStore.setState({
-  host: {
-    list: async () => [browserTab], activate: async () => {}, close: async () => {},
-  } as unknown as NonNullable<ReturnType<typeof useBrowserPanelStore.getState>["host"]>,
-  taskId: "tab-a", tabs: [], shown: [], visible: true,
-});
+const { useActivityBarStore } = await import("../store/activityBar");
+const { fileNavigationOwner } = await import("../lib/fileNavigationCommands");
+const { fileNavigationKey } = await import("../lib/fileNavigationOwner");
 
 const blocks = parseMarkdownToBlocks("[Open the page](file:///repo/out/index.html)");
 const components = createComponents(false);
@@ -79,22 +70,26 @@ await act(async () => {
   pendingLink.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }));
 });
 assert.equal(nativeOpens, 0, "the first click never falls through to the OS opener");
-assert.equal(previewCalls.length, 0, "opening waits for host verification");
+assert.deepEqual(resolvedPaths, [], "opening waits for host verification");
 
 await act(async () => {
   resolveReferences({
     turnKey: "turn-a",
     references: pendingCandidates.map((candidate) => ({
       key: candidate.key, path: candidate.path, status: "resolved", displayPath: "out/index.html",
-      kind: "html", actions: ["preview", "source", "browser", "reveal-tree", "copy-path", "save-copy"],
+      kind: "html", actions: ["preview", "source", "reveal-tree", "copy-path", "save-copy"],
     })),
   });
   await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+  await Promise.resolve(); await Promise.resolve();
 });
 
-assert.deepEqual(previewCalls, ["out/index.html"], "the queued first click opens the host-verified HTML in the built-in browser");
+const dockTabId = useActivityBarStore.getState().activeTabId;
+const dockTab = useActivityBarStore.getState().tabs.find((tab) => tab.id === dockTabId);
+assert.equal(dockTab?.type, "file", "the verified preview opens in the file dock instead of a built-in browser");
+const snapshot = dockTabId ? fileNavigationOwner().getSnapshot(fileNavigationKey({ sessionTabId: "tab-a", dockTabId })) : null;
+assert.equal(snapshot?.selected?.resource.identityPath, "/repo/out/index.html", "the verified local file becomes the selected preview");
 assert.equal(nativeOpens, 0);
-assert.equal(useBrowserPanelStore.getState().activeTabId, browserTab.id);
 
 await act(async () => { root.unmount(); });
 stub.uninstall();

@@ -2,8 +2,8 @@ package session
 
 import (
 	"context"
-	"deepzora/internal/sessioncontent"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 func indexTurnEvent(ctx context.Context, content *sessioncontent.Store, state *historyBuildState, event Event) error {

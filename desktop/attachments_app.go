@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 type attachmentTarget struct {
@@ -168,7 +168,11 @@ func (a *App) SaveClipboardImage() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return control.SaveClipboardImageInRoot(target.root, a.finishAttachmentWrite(target))
+	processEnv, err := workspaceSecretsProcessEnv(target.root)
+	if err != nil {
+		return "", err
+	}
+	return control.SaveClipboardImageInRootWithEnv(target.root, processEnv, a.finishAttachmentWrite(target))
 }
 
 func (a *App) SaveClipboardImageForTab(tabID string) (string, error) {
@@ -176,7 +180,11 @@ func (a *App) SaveClipboardImageForTab(tabID string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return control.SaveClipboardImageInRoot(target.root, a.finishAttachmentWrite(target))
+	processEnv, err := workspaceSecretsProcessEnv(target.root)
+	if err != nil {
+		return "", err
+	}
+	return control.SaveClipboardImageInRootWithEnv(target.root, processEnv, a.finishAttachmentWrite(target))
 }
 
 // SavePastedFile stores a dropped non-image file (the browser exposes its bytes

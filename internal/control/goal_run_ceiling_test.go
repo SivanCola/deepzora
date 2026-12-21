@@ -7,9 +7,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // workingGoalTool is a writer, so every round counts as acting on the

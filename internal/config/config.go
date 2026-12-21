@@ -19,10 +19,10 @@ import (
 	"slices"
 	"strings"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/netclient"
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/provider"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 var validSkillName = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$`)
@@ -64,13 +64,16 @@ type Config struct {
 	Skills        SkillsConfig        `toml:"skills"`
 	Statusline    StatuslineConfig    `toml:"statusline"`
 	LSP           LSPConfig           `toml:"lsp"`
-	Browser       BrowserConfig       `toml:"browser"`
 	Secrets       SecretsConfig       `toml:"secrets"`
+	Modules       ModulesConfig       `toml:"modules"`
 
 	systemPromptFileSource   promptFileSource
 	providerSources          map[string]providerSourceScope
 	shadowedProjectProviders []ProviderEntry
 	expansionEnv             map[string]string
+	expansionLookup          func(string) string
+	hostHome                 string
+	hostHomeInjected         bool
 	pluginPackageOwners      map[string]string
 	pluginPackageSkillOwners map[string][]string
 	pluginPackageAgentOwners map[string][]string
@@ -643,13 +646,13 @@ type NetworkProxyConfig struct {
 func (c *Config) NetworkProxySpec() netclient.ProxySpec {
 	return netclient.ProxySpec{
 		Mode:        c.Network.ProxyMode,
-		URL:         ExpandVars(c.Network.ProxyURL),
-		NoProxy:     ExpandVars(c.Network.NoProxy),
+		URL:         c.expandHostVars(c.Network.ProxyURL),
+		NoProxy:     c.expandHostVars(c.Network.NoProxy),
 		Type:        c.Network.Proxy.Type,
-		Server:      ExpandVars(c.Network.Proxy.Server),
+		Server:      c.expandHostVars(c.Network.Proxy.Server),
 		Port:        c.Network.Proxy.Port,
-		Username:    ExpandVars(c.Network.Proxy.Username),
-		Password:    ExpandVars(c.Network.Proxy.Password),
+		Username:    c.expandHostVars(c.Network.Proxy.Username),
+		Password:    c.expandHostVars(c.Network.Proxy.Password),
 		DirectHosts: c.directProxyHosts(),
 	}
 }
@@ -1324,6 +1327,27 @@ type ShellConfig struct {
 // rule matches ("ask" | "allow" | "deny"; default "ask"); read-only tools always
 // fall back to allow. Allow/Ask/Deny are rule lists of the form "ToolName" or
 // "ToolName(glob)". Precedence: deny > ask > allow > fallback.
+// ModulesConfig controls product module enablement. Nil keeps the default
+// (coding preinstalled; optional official modules require installation).
+type ModulesConfig struct {
+	Coding    *bool `toml:"coding,omitempty"`
+	Scheduler *bool `toml:"scheduler,omitempty"`
+}
+
+// cloneModulesConfig deep-copies module switches. TOML decoding into an
+// existing pointer field writes through the pointer, so restoring a shallow
+// struct copy after project merge would not recover the user-global value.
+func cloneModulesConfig(m ModulesConfig) ModulesConfig {
+	clone := func(v *bool) *bool {
+		if v == nil {
+			return nil
+		}
+		cp := *v
+		return &cp
+	}
+	return ModulesConfig{Coding: clone(m.Coding), Scheduler: clone(m.Scheduler)}
+}
+
 type PermissionsConfig struct {
 	Mode  string   `toml:"mode"`
 	Allow []string `toml:"allow"`
@@ -1395,6 +1419,12 @@ func (c *Config) EnabledPlugins(workspace string, activation *MCPActivationStore
 
 // DefaultSystemPrompt is used when config provides none.
 const DefaultSystemPrompt = `You are Deepzora, a coding agent.
+Use the available tools when they help you complete the user's request.
+Keep changes focused and responses concise.`
+
+// GeneralSystemPrompt replaces the default coding-agent prompt when the coding
+// module is disabled and the user has not configured a custom prompt.
+const GeneralSystemPrompt = `You are Deepzora, a general-purpose AI agent.
 Use the available tools when they help you complete the user's request.
 Keep changes focused and responses concise.`
 
@@ -1680,7 +1710,16 @@ func (e *ProviderEntry) ResolveAPIKeyFromProcessEnvForProbe() {
 }
 
 func (e *ProviderEntry) APIKeySourceLabel() string {
-	if e == nil || strings.TrimSpace(e.APIKeyEnv) == "" {
+	if e == nil {
+		return ""
+	}
+	if e.credentialsFrozen {
+		if e.resolvedAPIKey == "" {
+			return ""
+		}
+		return credentialSourceLabel(e.resolvedSource)
+	}
+	if strings.TrimSpace(e.APIKeyEnv) == "" {
 		return ""
 	}
 	if e.resolvedAPIKey != "" {
@@ -1747,6 +1786,13 @@ func (c *Config) ResolveSystemPrompt() (string, error) {
 // inherited from user config may fall back to Deepzora home, while a path chosen
 // by project config is confined to the workspace and never probes user files.
 func (c *Config) ResolveSystemPromptForRoot(root string) (string, error) {
+	return c.ResolveSystemPromptForRootWithHome(root, DeepzoraHomeDir())
+}
+
+// ResolveSystemPromptForRootWithHome resolves the configured prompt file using
+// an explicit Deepzora home fallback instead of the process-global home. An
+// empty home disables the fallback; embedded instances pass their own home.
+func (c *Config) ResolveSystemPromptForRootWithHome(root, deepzoraHome string) (string, error) {
 	path := c.Agent.SystemPromptFile
 	if path == "" {
 		return c.InlineSystemPrompt(), nil
@@ -1773,7 +1819,7 @@ func (c *Config) ResolveSystemPromptForRoot(root string) (string, error) {
 	}
 
 	candidates := []string{filepath.Join(resolveRoot(root), path)}
-	if home := DeepzoraHomeDir(); home != "" {
+	if home := deepzoraHome; home != "" {
 		homeCandidate := filepath.Join(home, path)
 		if filepath.Clean(homeCandidate) != filepath.Clean(candidates[0]) {
 			candidates = append(candidates, homeCandidate)
@@ -1826,6 +1872,16 @@ func newSystemPromptFileError(configured string, candidates []string, readErrors
 		errors:     append([]error(nil), readErrors...),
 		allMissing: allMissing,
 	}
+}
+
+// UsesDefaultSystemPrompt reports whether no explicit inline or file system
+// prompt is configured, so module selection may choose the neutral default.
+func (c *Config) UsesDefaultSystemPrompt() bool {
+	if c == nil || strings.TrimSpace(c.Agent.SystemPromptFile) != "" {
+		return false
+	}
+	prompt := strings.TrimSpace(c.Agent.SystemPrompt)
+	return prompt == "" || prompt == strings.TrimSpace(DefaultSystemPrompt)
 }
 
 // InlineSystemPrompt returns the configured system_prompt, or DefaultSystemPrompt

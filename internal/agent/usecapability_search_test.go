@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/plugin"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestSearchCapabilitiesRanksDeterministicallyAndStaysLocal(t *testing.T) {

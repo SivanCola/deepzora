@@ -1,8 +1,8 @@
 package event
 
 import (
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/nilutil"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/nilutil"
 )
 
 // Todo is the v2 execution protocol's complete current-turn todo item. It is

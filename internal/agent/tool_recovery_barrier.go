@@ -3,10 +3,10 @@ package agent
 import (
 	"context"
 	"crypto/rand"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func (a *Agent) emitToolStarted(c provider.ToolCall) error {

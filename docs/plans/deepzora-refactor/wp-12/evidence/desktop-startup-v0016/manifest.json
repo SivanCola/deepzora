@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "transactionId": "bf2fa1d44ae4d99ae6063a813c69399644e20daa5939ee6f1f3ea8d3be44f342",
+  "createdAt": "2026-12-21T02:30:36Z",
+  "stage": "completed",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/.deepzora-migration",
+  "items": [
+    {
+      "path": ".env",
+      "kind": "credentials",
+      "size": 41,
+      "mode": 384,
+      "sha256": "a768628c83bb2cf35e430de8423a891db3ea9b12b86af8750145554463931faa",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "bot-channels/connections.json",
+      "kind": "channels",
+      "size": 39,
+      "mode": 384,
+      "sha256": "b2927fca4aaf4b2df2a3a082908508241c9735d88a870d6aec3c87eff390de4f",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "browser/profile/Default/Cookies",
+      "kind": "browser",
+      "size": 11,
+      "mode": 420,
+      "sha256": "449d9b494711e279a4bb23a46d518808ca72b889dbd3c7841b65a5387bc0618b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "config.toml",
+      "kind": "config",
+      "size": 8689,
+      "mode": 384,
+      "sha256": "7f67f4b8baec42495c6317d1978dbf5f0e6451f626f79e90934f6fe4f84abba3",
+      "legacyCompatible": true
+    },
+    {
+      "path": "crash-fatal/70383.log",
+      "kind": "crash-fatal",
+      "size": 0,
+      "mode": 384,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.query-cache/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/catalog-metadata.json",
+      "kind": "sessions",
+      "size": 322,
+      "mode": 384,
+      "sha256": "a3f85a1e53b442d8bb1c6586582f54c5edf20f968fffa51ab066b11428618f5c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.recovery-cache/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/recent-v1.json",
+      "kind": "sessions",
+      "size": 7872,
+      "mode": 384,
+      "sha256": "bf12943d0fb871a68c7ed214c09b9315e1859143831948dc9a9b8c33784d3188",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/.recovery-cache/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/recovery-v1.bolt",
+      "kind": "sessions",
+      "size": 262144,
+      "mode": 384,
+      "sha256": "e12b5bd1b2827354284dc080e3e0fd3e88a7aedef5a8a05afc5af658970182c2",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/events.frames",
+      "kind": "sessions",
+      "size": 23593,
+      "mode": 384,
+      "sha256": "48e315c6710f9872aa8c5059c379d0e7add1285ec9e2a07919fadfc83e741f9b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/events.offset-index.json",
+      "kind": "sessions",
+      "size": 255,
+      "mode": 384,
+      "sha256": "53565f8297e19e0707b748280598df7d84f2c9da1f809843812ec69405b084cf",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/file-checkpoints/turns/0/meta.json",
+      "kind": "sessions",
+      "size": 263,
+      "mode": 420,
+      "sha256": "64d8713373a2083c3b3eea5a1856d1a5726bc89c7a53e251fb2cb7908b8d2c25",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/file-checkpoints/turns/1/meta.json",
+      "kind": "sessions",
+      "size": 380,
+      "mode": 420,
+      "sha256": "13566d09a1eaa93daada68182c047b5f75d59bab9e740bf058efd35bc3b903f1",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/header.json",
+      "kind": "sessions",
+      "size": 243,
+      "mode": 384,
+      "sha256": "fcba2441a98f7991e9eb96b31d78111eb8a27553b487f6e8410f1d855a058517",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/manifest.json",
+      "kind": "sessions",
+      "size": 262,
+      "mode": 384,
+      "sha256": "aa6df35049e26f36ce7b21ad8950bb4ae233174d9e40549848d97a88169ca6c2",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/storage.identity.json",
+      "kind": "sessions",
+      "size": 251,
+      "mode": 384,
+      "sha256": "e7557886e2f7f66a3371078bb2549f4d3859290d1ff3ada0fd6730ad74398281",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop-tabs.json",
+      "kind": "sessions",
+      "size": 553,
+      "mode": 420,
+      "sha256": "a2ac515a2a42a9c81d4bbdf498c9548f0ca3683cdca7d1365e05f99fc4962707",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop/session-ui-v1.sqlite",
+      "kind": "sessions",
+      "size": 24576,
+      "mode": 420,
+      "sha256": "034d83c1dc942c154edb7978fb19a6d908b729f2ceb5f87066d9608fdae0af54",
+      "legacyCompatible": true
+    },
+    {
+      "path": "desktop/workspace-state-v1.json",
+      "kind": "sessions",
+      "size": 788,
+      "mode": 384,
+      "sha256": "162aae3b39ddbd75ec69f08f353a517bce8310aaaa0edb03495936946e30fd99",
+      "legacyCompatible": true
+    },
+    {
+      "path": "heartbeat-tasks.json",
+      "kind": "scheduler",
+      "size": 40,
+      "mode": 420,
+      "sha256": "371f755f5e6716e47edbed57107ce77b875bc7e0cee59e57b531eec76029ea4b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "session-telemetry/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3.telemetry.json",
+      "kind": "session-telemetry",
+      "size": 248,
+      "mode": 420,
+      "sha256": "6453af6518bdf65095b85498531f759f36d2147d20d9b71b66809a411bd81d1c",
+      "legacyCompatible": true
+    },
+    {
+      "path": "stats/2026-12-21.jsonl",
+      "kind": "stats",
+      "size": 674,
+      "mode": 384,
+      "sha256": "16c8917a2e86519b6cc8557f3d83a002bc9cb8d445ff9d910c602b8a00b4636d",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/roster.json",
+      "kind": "team",
+      "size": 38,
+      "mode": 420,
+      "sha256": "74dd8d82c55435d0436be0e5212217fe8854260bb6205d89ee0bec655cd3a2a5",
+      "legacyCompatible": true
+    }
+  ],
+  "usage": {
+    "teamRoster": true,
+    "botChannels": true,
+    "heartbeatTasks": true,
+    "browserProfile": true
+  }
+}

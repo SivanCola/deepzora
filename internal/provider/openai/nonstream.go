@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // sseProbe watches the stream's lines so an incomplete stream can say whether

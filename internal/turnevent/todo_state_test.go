@@ -1,7 +1,7 @@
 package turnevent
 
 import (
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 	"testing"
 )
 

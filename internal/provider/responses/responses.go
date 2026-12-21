@@ -19,9 +19,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 const (
@@ -234,11 +234,11 @@ func (c *client) ResetContext() {
 }
 
 func (c *client) Stream(ctx context.Context, req provider.Request) (<-chan provider.Chunk, error) {
-	if err := provider.CheckSecretSignedReplay(req); err != nil {
+	if err := provider.CheckSecretSignedReplayContext(ctx, req); err != nil {
 		return nil, err
 	}
-	req = provider.MaskOutbound(req, provider.SignedProjection{Items: []string{"reasoning"}})
-	if err := provider.CheckSecretSignedReplay(req); err != nil {
+	req = provider.MaskOutboundContext(ctx, req, provider.SignedProjection{Items: []string{"reasoning"}})
+	if err := provider.CheckSecretSignedReplayContext(ctx, req); err != nil {
 		return nil, err
 	}
 	if c.effort != "auto" && c.effort != "off" {

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func (a *Agent) dispatchResolvedTool(ctx context.Context, plan *toolCallPlan) (result string, images []string, execution *tool.ShellExecution, err error) {

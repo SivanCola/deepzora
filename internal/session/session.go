@@ -11,9 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 // Session owns the live business state for one session identity: sequence
@@ -207,8 +208,9 @@ func (s *Session) PrepareBatchContext(ctx context.Context, operationID string, b
 	if err != nil {
 		return PreparedBatch{}, err
 	}
+	mask := secrets.MaskerFor(secrets.PolicyFromContext(ctx))
 	for i := range events {
-		events[i].Payload = maskSessionEvent(events[i])
+		events[i].Payload = maskSessionEventWithMask(events[i], mask)
 	}
 	prior, found, err := s.lookupOperation(operationID)
 	if err != nil {

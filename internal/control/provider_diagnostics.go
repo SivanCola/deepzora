@@ -3,7 +3,7 @@ package control
 import (
 	"sync"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type providerDiagnostic struct {

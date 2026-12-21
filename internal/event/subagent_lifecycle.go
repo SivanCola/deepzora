@@ -1,6 +1,6 @@
 package event
 
-import "deepzora/internal/nilutil"
+import "github.com/SivanCola/deepzora/internal/nilutil"
 
 // SubagentLifecycleInfo is content-free host telemetry for one child
 // transition. It intentionally excludes prompts, reasoning, tool output, and

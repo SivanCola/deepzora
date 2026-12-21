@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestPurgeRemovesDeletedSearchTermsFromOpenCatalog(t *testing.T) {

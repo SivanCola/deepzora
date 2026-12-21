@@ -3,7 +3,7 @@ package control
 import (
 	"context"
 
-	"deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/attachment"
 )
 
 func (c *Controller) RebindDraftImage(ctx context.Context, id string) (attachment.DraftCredential, error) {

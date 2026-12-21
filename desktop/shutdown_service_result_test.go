@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type busyShutdownExecution struct{}

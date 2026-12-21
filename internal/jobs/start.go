@@ -2,11 +2,11 @@ package jobs
 
 import (
 	"context"
-	"deepzora/internal/event"
-	"deepzora/internal/nilutil"
-	"deepzora/internal/secrets"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"io"
 	"strings"
 )
@@ -77,6 +77,10 @@ func (m *Manager) startForSession(parentSession, kind, label string, lifetime Li
 		artifactComplete: artifactErr == "",
 		artifactErr:      artifactErr,
 	}
+	m.bindingMu.RLock()
+	secretPolicy := m.secretPolicy
+	m.bindingMu.RUnlock()
+	ctx = secrets.WithPolicy(ctx, secretPolicy)
 	ctx = WithSession(ctx, parentSession)
 	ctx = context.WithValue(ctx, jobCtxKey{}, j)
 	key := jobKey(parentSession, id)
@@ -113,12 +117,14 @@ func (m *Manager) startForSession(parentSession, kind, label string, lifetime Li
 
 func (m *Manager) runJob(ctx context.Context, j *Job, run func(context.Context, io.Writer) (string, error)) {
 	defer m.wg.Done()
-	masked := secrets.NewStream(jobWriter{j})
+	secretPolicy := secrets.PolicyFromContext(ctx)
+	masked := secrets.NewStreamForPolicy(jobWriter{j}, secretPolicy)
 	result, err := runRecovered(ctx, masked, run)
 	if flushErr := masked.Flush(); err == nil {
 		err = flushErr
 	}
-	result = secrets.Masker().String(result)
+	mask := secrets.MaskerFor(secretPolicy)
+	result = mask.String(result)
 	j.mu.Lock()
 	j.outcome.returned = true
 	j.mu.Unlock()
@@ -136,7 +142,7 @@ func (m *Manager) runJob(ctx context.Context, j *Job, run func(context.Context, 
 		st = Done
 	}
 	finishedAt := nowMs()
-	result = secrets.Masker().String(result)
+	result = mask.String(result)
 	if result != "" {
 		j.mu.Lock()
 		if j.artifactFile != nil {

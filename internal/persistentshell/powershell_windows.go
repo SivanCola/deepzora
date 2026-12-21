@@ -6,8 +6,8 @@ import (
 	"net"
 	"os/exec"
 
-	"deepzora/internal/proc"
 	"github.com/Microsoft/go-winio"
+	"github.com/SivanCola/deepzora/internal/proc"
 	"golang.org/x/sys/windows"
 )
 

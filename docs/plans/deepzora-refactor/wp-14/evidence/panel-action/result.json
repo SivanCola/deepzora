@@ -1,0 +1,89 @@
+{
+  "scenario": "WP-14-workbench-extension-panel-action",
+  "passed": true,
+  "checks": {
+    "panel_rendered_after_runtime_handshake": true,
+    "initial_bucket_visible": true,
+    "cancel_action_visible": true,
+    "item_click_cycles_bucket": true,
+    "apply_reply_rendered": true,
+    "extension_card_added_to_inbox": true,
+    "extension_notification_added_to_inbox": true,
+    "extension_status_rendered": true,
+    "extension_surfaces_visible_in_inbox": true,
+    "ask_prompt_rendered": true,
+    "ask_option_submits_answer": true,
+    "card_action_reply_rendered": true,
+    "ask_resolve_command_shape": true,
+    "card_action_command_shape": true,
+    "apply_command_shape": true,
+    "apply_items_carry_cycled_assignment": true,
+    "cancel_command_shape": true,
+    "no_unknown_commands": true,
+    "no_page_errors": true,
+    "no_failed_requests": true
+  },
+  "checkCount": 20,
+  "passedCount": 20,
+  "errors": [],
+  "failedRequests": [],
+  "promptAnswers": [
+    {
+      "method": "ResolvePromptForTab",
+      "args": [
+        "tab-1",
+        "ask-1",
+        "turn-1",
+        "epoch-1",
+        "ask",
+        {
+          "questions": [
+            {
+              "questionId": "q1",
+              "selected": [
+                "Guides"
+              ]
+            }
+          ]
+        }
+      ],
+      "at": 1797843967.824585
+    }
+  ],
+  "actions": [
+    {
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab-1",
+        "/docs-organizer:apply",
+        {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"docs/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"}]",
+          "surfaceId": "p1"
+        }
+      ],
+      "at": 1797843966.315968
+    },
+    {
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab-1",
+        "/docs-organizer:cancel",
+        {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"docs/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"}]",
+          "surfaceId": "p1"
+        }
+      ],
+      "at": 1797843966.5716631
+    },
+    {
+      "method": "InvokeExtensionAction",
+      "args": [
+        "tab-1",
+        "/docs-organizer:refresh",
+        {}
+      ],
+      "at": 1797843968.127372
+    }
+  ],
+  "unknownMethods": []
+}

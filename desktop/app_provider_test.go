@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func providerPresetViewByID(t *testing.T, view SettingsView, id string) ProviderPresetView {

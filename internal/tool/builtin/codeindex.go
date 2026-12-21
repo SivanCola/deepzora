@@ -14,14 +14,16 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func init() { tool.RegisterBuiltin(codeIndex{}) }
 
 type codeIndex struct {
-	workDir     string
-	forbidRoots []string
+	workDir      string
+	forbidRoots  []string
+	secretPolicy *secrets.Policy
 }
 
 func (codeIndex) Name() string { return "code_index" }
@@ -110,7 +112,7 @@ func (c codeIndex) Execute(ctx context.Context, args json.RawMessage) (string, e
 }
 
 func (c codeIndex) collect(ctx context.Context, root string, limit int, outline bool) ([]codeSymbol, bool, error) {
-	if confineRead(c.forbidRoots, root) {
+	if confineReadWithPolicy(c.forbidRoots, root, c.secretPolicy) {
 		return nil, false, nil
 	}
 	info, err := os.Stat(root)
@@ -131,7 +133,7 @@ func (c codeIndex) collect(ctx context.Context, root string, limit int, outline 
 				return nil
 			}
 			if d.IsDir() {
-				if skipForbidDir(path, c.forbidRoots) {
+				if skipForbidDir(path, c.forbidRoots, c.secretPolicy) {
 					return filepath.SkipDir
 				}
 				if path != root && skipCodeIndexDir(d.Name()) {
@@ -139,7 +141,7 @@ func (c codeIndex) collect(ctx context.Context, root string, limit int, outline 
 				}
 				return nil
 			}
-			if supportedCodeIndexFile(path) && !confineRead(c.forbidRoots, path) {
+			if supportedCodeIndexFile(path) && !confineReadWithPolicy(c.forbidRoots, path, c.secretPolicy) {
 				files = append(files, path)
 				if len(files) >= codeIndexMaxFiles {
 					return filepath.SkipAll

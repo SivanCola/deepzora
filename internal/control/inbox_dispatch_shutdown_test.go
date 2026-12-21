@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func TestControllerShutdownJoinsInboxScanBeforeReturning(t *testing.T) {

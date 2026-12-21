@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/command"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // mergeInstalledPluginPackages overlays enabled plugin package capabilities onto
@@ -16,11 +16,18 @@ import (
 // in <Deepzora home>/plugin-packages.json so uninstall/disable can remove the
 // entire bundle without editing user-authored config.
 func mergeInstalledPluginPackages(cfg *Config, root string) []string {
+	return MergeInstalledPluginPackagesAt(cfg, DeepzoraHomeDir(), root)
+}
+
+// MergeInstalledPluginPackagesAt overlays enabled plugin packages from an
+// explicit Deepzora home onto the in-memory config. Embedded instances pass
+// their own home so globally installed desktop plugins are never merged.
+func MergeInstalledPluginPackagesAt(cfg *Config, deepzoraHome, root string) []string {
 	if cfg == nil {
 		return nil
 	}
-	deepzoraHome := DeepzoraHomeDir()
-	if strings.TrimSpace(deepzoraHome) == "" {
+	deepzoraHome = strings.TrimSpace(deepzoraHome)
+	if deepzoraHome == "" {
 		return nil
 	}
 	installed, warnings := pluginpkg.LoadInstalled(deepzoraHome)
@@ -31,6 +38,10 @@ func mergeInstalledPluginPackages(cfg *Config, root string) []string {
 		pkg := item.Package
 		for _, warning := range item.Warnings {
 			warnings = append(warnings, fmt.Sprintf("%s: %s", item.Installed.Name, warning))
+		}
+		if !item.AuthorizationSatisfied() {
+			warnings = append(warnings, fmt.Sprintf("%s: installed authorization %q does not cover current permission tier %q; reinstall to approve", item.Installed.Name, item.Installed.AuthorizedTier, pkg.PermissionTier()))
+			continue
 		}
 		for _, skillRoot := range pkg.SkillRoots() {
 			cfg.addPluginSkillRoot(skillRoot, item.Installed.Name, false)
@@ -67,17 +78,18 @@ func mergeInstalledPluginPackages(cfg *Config, root string) []string {
 			cfg.pluginPackageOwners[name] = item.Installed.Name
 		}
 	}
+	cfg.syncExpansionLookup()
 	return warnings
 }
 
 func (c *Config) addPluginSkillRoot(root, plugin string, agent bool) {
-	if !stringSliceContainsPath(c.Skills.Paths, root) {
+	if !c.stringSliceContainsPath(c.Skills.Paths, root) {
 		c.Skills.Paths = append(c.Skills.Paths, root)
 	}
 	if c.pluginPackageSkillOwners == nil {
 		c.pluginPackageSkillOwners = map[string][]string{}
 	}
-	key := CanonicalSkillPath(root)
+	key := c.canonicalSkillPath(root)
 	if !containsString(c.pluginPackageSkillOwners[key], plugin) {
 		c.pluginPackageSkillOwners[key] = append(c.pluginPackageSkillOwners[key], plugin)
 	}
@@ -125,13 +137,20 @@ func (c *Config) PluginPackageAgentOwners() map[string][]string {
 // commands win exact canonical-name clashes; LoadInstalled filters to enabled
 // packages.
 func pluginPackageCommandRoots() []command.Root {
-	deepzoraHome := DeepzoraHomeDir()
-	if strings.TrimSpace(deepzoraHome) == "" {
+	return pluginPackageCommandRootsForHome(DeepzoraHomeDir())
+}
+
+func pluginPackageCommandRootsForHome(deepzoraHome string) []command.Root {
+	deepzoraHome = strings.TrimSpace(deepzoraHome)
+	if deepzoraHome == "" {
 		return nil
 	}
 	installed, _ := pluginpkg.LoadInstalled(deepzoraHome)
 	var out []command.Root
 	for _, item := range installed {
+		if !item.AuthorizationSatisfied() {
+			continue
+		}
 		for _, root := range item.Package.CommandRoots() {
 			out = append(out, command.Root{Path: root, Plugin: item.Installed.Name})
 		}
@@ -260,7 +279,28 @@ func pluginPackageEntriesEqual(a, b PluginEntry) bool {
 	return reflect.DeepEqual(a, b)
 }
 
-func stringSliceContainsPath(paths []string, path string) bool {
+func (c *Config) stringSliceContainsPath(paths []string, path string) bool {
+	if c != nil && c.expansionLookup != nil {
+		// Instance configs canonicalize both sides with the injected lookup:
+		// never let a candidate or existing entry read host env or the OS home
+		// through the process-wide CanonicalSkillPath.
+		canon := c.canonicalSkillPath(path)
+		for _, existing := range paths {
+			existingCanon := c.canonicalSkillPath(existing)
+			if canon != "" && existingCanon != "" {
+				if existingCanon == canon {
+					return true
+				}
+				continue
+			}
+			// Unresolvable host-home tilde or empty paths fall back to an exact
+			// raw comparison so nothing is guessed from process state.
+			if strings.TrimSpace(existing) == strings.TrimSpace(path) {
+				return true
+			}
+		}
+		return false
+	}
 	canon := CanonicalSkillPath(path)
 	for _, existing := range paths {
 		if CanonicalSkillPath(ExpandVars(existing)) == canon {

@@ -18,11 +18,11 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
-	_ "deepzora/internal/provider/openai" // registers the "openai" provider kind
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
+	_ "github.com/SivanCola/deepzora/internal/provider/openai" // registers the "openai" provider kind
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type liveFactory struct{ prov provider.Provider }

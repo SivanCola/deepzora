@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // PlanGuard hard-blocks writes while Plan mode is active, including YOLO.

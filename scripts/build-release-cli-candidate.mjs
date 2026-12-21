@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isReleaseEntrypoint } from "./release-entrypoint.mjs";
-import { buildWebUI } from "./build-web-ui.mjs";
+import { prepareWebUI } from "./prepare-web-ui.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..");
@@ -150,13 +150,13 @@ export function buildCandidate(version, output, env = process.env) {
   mkdirSync(cliDirectory); mkdirSync(npmDirectory); mkdirSync(binaries);
   const work = mkdtempSync(path.join(tmpdir(), "deepzora-cli-candidate-"));
   try {
-    buildWebUI();
+    prepareWebUI({ root: ROOT, env });
     for (const target of targets) {
       const filename = target.goos === "windows" ? "deepzora.exe" : "deepzora";
       const directory = path.join(binaries, target.key);
       mkdirSync(directory);
       const binary = path.join(directory, filename);
-      const ldflags = `-s -w -X main.version=v${version} -X main.gitCommit=${candidateSha.slice(0, 12)} -X main.buildTimeUTC=${buildTime} -X deepzora/internal/productdocs.linkedVersion=v${version} -X deepzora/internal/productdocs.linkedRevision=${candidateSha}`;
+      const ldflags = `-s -w -X main.version=v${version} -X main.gitCommit=${candidateSha.slice(0, 12)} -X main.buildTimeUTC=${buildTime} -X github.com/SivanCola/deepzora/internal/productdocs.linkedVersion=v${version} -X github.com/SivanCola/deepzora/internal/productdocs.linkedRevision=${candidateSha}`;
       run("go", ["build", "-trimpath", "-ldflags", ldflags, "-o", binary, "./cmd/deepzora"], {
         cwd: ROOT, env: { ...env, CGO_ENABLED: "0", GOOS: target.goos, GOARCH: target.goarch },
       });

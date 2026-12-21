@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
 )
 
 func TestBashSharesSessionTempAcrossCalls(t *testing.T) {

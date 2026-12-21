@@ -10,11 +10,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // mcpHostSessionStub is a minimal Streamable-HTTP MCP server: enough to complete

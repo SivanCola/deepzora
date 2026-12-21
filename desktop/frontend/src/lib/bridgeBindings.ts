@@ -1,10 +1,8 @@
-import type { BotChannelBindings } from "./botChannels";
 import type { SessionExportBindings } from "./sessionExportBridge";
 import type { AttachmentBindings } from "./attachmentBindings";
 import type { SessionLifecycleBindings } from "./sessionLifecycleBindings";
 import type { ModelSettingsBindings } from "./modelSettingsBridge";
 import type { AgentPresetBindings } from "./agentPresets";
-import type { TeamHostBindings } from "./teamBindings";
 import type {
   BackgroundJobInspection,
   SubagentRunView,
@@ -14,8 +12,6 @@ import type {
   DesktopCommandName,
   HistoryWindowPage,
   HistoryWindowRequest,
-  FileBrowserPreviewRequest,
-  FileBrowserPreviewResult,
   MarkdownSVGView,
   MessageFieldPage,
   MessageHistoryPage,
@@ -139,7 +135,6 @@ import type { SessionUIBindings } from "./sessionUIBindings";
 
 // Only type declarations belong here. The native host and browser preview
 // implement the same command surface without loading one another.
-export type { FileBrowserPreviewRequest, FileBrowserPreviewResult } from "../generated/desktopContract.generated";
 
 export interface DesktopShellStatusView {
   trayState: "probing" | "ready" | "unavailable";
@@ -174,8 +169,6 @@ interface DesktopWindowState {
 export interface AppBindings extends
   SessionUIBindings,
   AgentPresetBindings,
-  BotChannelBindings,
-  TeamHostBindings,
   AttachmentBindings,
   SessionExportBindings,
   SessionLifecycleBindings,
@@ -376,7 +369,11 @@ export interface AppBindings extends
   RetryAuthenticationForTab(tabId: string): Promise<NonNullable<TabMeta["authentication"]>>;
   RuntimeDoctor(): Promise<RuntimeDoctorReport>;
   Plugins(): Promise<PluginView[]>;
+  Modules(): Promise<import("../generated/desktopContract.generated").ModuleView[]>;
   SearchPluginCatalog(query: string, topics: boolean): Promise<string>;
+  DiscoverOfficialPlugins(source: string): Promise<string>;
+  PlanOfficialPlugin(source: string, id: string, version: string, replace: boolean, disabled: boolean): Promise<string>;
+  InstallOfficialPlugin(source: string, id: string, planId: string, version: string, replace: boolean, disabled: boolean): Promise<string>;
   PlanPluginInstall(source: string, options: PluginInstallOptions): Promise<string>;
   InstallPlugin(source: string, options: PluginInstallOptions): Promise<string>;
   RemovePlugin(name: string): Promise<void>;
@@ -427,10 +424,6 @@ export interface AppBindings extends
   ReadReferenceFileForTab(tabID: string, path: string): Promise<FilePreview>;
   ReadReferenceFileSourceForTab(tabID: string, path: string): Promise<FilePreview>;
   SanitizeMarkdownSVG(content: string): Promise<MarkdownSVGView>;
-  CreateWorkspaceBrowserPreviewForTab(tabID: string, rel: string): Promise<string>;
-  CreatePresentedBrowserPreviewForTab(tabID: string, toolCallID: string, path: string): Promise<string>;
-  OpenFileBrowserPreviewForTab?(tabID: string, request: FileBrowserPreviewRequest): Promise<FileBrowserPreviewResult>;
-  RevokeWorkspaceBrowserPreview(url: string): Promise<void>;
   RevokeWorkspaceMediaPreview(url: string): Promise<void>;
   ResolveMarkdownImageForTab(tabID: string, source: string): Promise<MarkdownImageView>;
   WorkspaceRevisionForTab(tabID: string): Promise<{ revisions: WorkspaceRevisions; watchState: "active" | "degraded" | "unavailable" }>;

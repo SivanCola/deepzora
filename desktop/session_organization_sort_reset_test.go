@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 func TestResetManualSessionOrderKeepsSavedOrderAndGroups(t *testing.T) {

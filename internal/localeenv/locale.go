@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 var hostDefault = sync.OnceValue(discoverUTF8)

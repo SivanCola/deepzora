@@ -7,11 +7,11 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
-	"deepzora/internal/worktree"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/worktree"
 )
 
 const rewindForkAttachError = "conversation fork was created but could not be opened; open the recovery branch from session history"

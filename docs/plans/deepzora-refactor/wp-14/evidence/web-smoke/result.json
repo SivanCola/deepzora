@@ -1,0 +1,91 @@
+{
+  "scenario": "WP-14-workbench-web-smoke",
+  "checks": {
+    "http_200": true,
+    "rune_canvas_visible": true,
+    "no_page_errors": true,
+    "title_deepzora": true,
+    "ui_accessible_text": true,
+    "sdk_and_desktop_do_not_embed_frontend": true,
+    "slim_engine_has_no_frontend": true,
+    "desktop_service_has_no_frontend": true,
+    "offline_assets_intact": true,
+    "build_manifest_matches_artifacts": true,
+    "offline_no_external_requests": true,
+    "mime_types_correct": true,
+    "large_wasm_served_and_decoded": true,
+    "software_fallback_canvas_visible": true
+  },
+  "passed": true,
+  "data": {
+    "httpStatus": 200,
+    "title": "Deepzora Workbench",
+    "canvasCount": 1,
+    "pageErrors": [],
+    "consoleWarnings": [
+      "warning: No available adapters.",
+      "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): No suitable graphics adapter found; noop not requested, vulkan not requested, metal not requested, dx12 not requested, gl not requested, webgpu found no adapters)",
+      "warning: [.WebGL-0x12c004bbc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x12c004bbc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    ],
+    "bodyText": "Deepzora Workbench\n\nWeb connection error\n\nToggle tray\nChat\nDiff\nTerminal\nSettings\nPlugins\nUpdates\nInbox (2)\n\nWeb connection error: Open the access URL printed in the terminal.\n\nReload\n\nRecovered unsent draft for session s-a\n\nRecover\nDiscard\nNew session\n\nNo session selected\n\nSend",
+    "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-14/evidence/web-runtime.png",
+    "assetHeaders": {
+      "index.html": {
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 920,
+        "contentLength": "920",
+        "expectedBytes": 920
+      },
+      "app.js": {
+        "status": 200,
+        "contentType": "text/javascript",
+        "bytes": 141814,
+        "contentLength": "141814",
+        "expectedBytes": 141814
+      },
+      "app_bg.wasm": {
+        "status": 200,
+        "contentType": "application/wasm",
+        "bytes": 19402616,
+        "contentLength": "19402616",
+        "expectedBytes": 19402616
+      }
+    },
+    "wasmResources": [
+      {
+        "name": "http://127.0.0.1:53383/app_bg.wasm?v=89a08dc06733dc80",
+        "transferSize": 19402916,
+        "decodedBodySize": 19402616
+      }
+    ],
+    "offlineResources": {
+      "files": 26,
+      "bad": [],
+      "relativeRefsOk": true,
+      "requestCount": 18,
+      "externalRequests": [],
+      "failedRequests": []
+    },
+    "softwareFallback": {
+      "httpStatus": 200,
+      "canvasCount": 1,
+      "pageErrors": [],
+      "requestCount": 18,
+      "externalRequests": [],
+      "failedRequests": []
+    },
+    "frontendDependencyIsolation": {
+      "engine": false,
+      "slim_engine": false,
+      "desktop_service": false,
+      "cli": true
+    },
+    "buildManifest": {
+      "path": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-14/evidence/web-build.json",
+      "artifactsChecked": 5,
+      "mismatches": []
+    }
+  }
+}

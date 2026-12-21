@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 
 test("shared Web changes exercise CLI, service, frontend and real browser checks", () => {
-  for (const path of ["scripts/build-web-ui.mjs", "scripts/test-web-workspace.py", "desktop/service.go", "desktop/web_http.go", "internal/cli/web.go", "internal/weboptions/options.go"]) {
+  for (const path of ["scripts/build-web-ui.mjs", "scripts/prepare-web-ui.mjs", "scripts/build-workbench-web.sh", "scripts/test-web-workspace.py", "desktop/service.go", "desktop/web_http.go", "internal/cli/web.go", "internal/weboptions/options.go"]) {
     const result = classifyPaths([path]);
     assert.deepEqual(result.unknown, [], path);
     for (const flag of ["code", "desktop_go", "frontend", "browser"]) assert.equal(result.flags[flag], true, `${path}: ${flag}`);

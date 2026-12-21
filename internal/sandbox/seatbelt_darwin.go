@@ -233,21 +233,43 @@ func gitMetadataRoots(spec Spec) []string {
 // allows beside them; the session temp stays writable under MinimalWrites.
 func darwinWritePlan(spec Spec) writeRootPlan {
 	extras := []string{"/dev", spec.SessionTemp}
+	var pinnedExtras []string
 	if !spec.MinimalWrites {
-		extras = append(extras, hostWriteDirs()...)
+		extras = append(extras, hostWriteDirsForSpec(spec)...)
+		if spec.HostHomeInjected && strings.TrimSpace(spec.HostHomeDir) != "" {
+			pinnedExtras = darwinHostCacheDirs(spec.HostHomeDir)
+		}
 	}
-	return planWriteRoots(spec.WriteRoots, extras, spec.SessionTemp)
+	return planWriteRootsWithPinned(spec.WriteRoots, extras, spec.SessionTemp, pinnedExtras)
 }
 
 // hostWriteDirs are the temp and toolchain cache directories a non-minimal
 // launch may write: go build/test use Library/Caches and go, pip and others
 // .cache, and npm and cargo their own.
-func hostWriteDirs() []string {
+func hostWriteDirs() []string { return hostWriteDirsForSpec(Spec{}) }
+
+func hostWriteDirsForSpec(spec Spec) []string {
 	dirs := []string{"/tmp", "/private/tmp", "/private/var/folders", os.TempDir()}
-	if home, err := os.UserHomeDir(); err == nil {
-		for _, sub := range []string{"Library/Caches", ".cache", ".npm", ".cargo", "go"} {
-			dirs = append(dirs, filepath.Join(home, sub))
-		}
+	home := ""
+	if spec.HostHomeInjected {
+		home = strings.TrimSpace(spec.HostHomeDir)
+	} else if resolved, err := os.UserHomeDir(); err == nil {
+		home = resolved
+	}
+	if home != "" {
+		dirs = append(dirs, darwinHostCacheDirs(home)...)
+	}
+	return dirs
+}
+
+func darwinHostCacheDirs(home string) []string {
+	home = strings.TrimSpace(home)
+	if home == "" {
+		return nil
+	}
+	dirs := make([]string, 0, 5)
+	for _, sub := range []string{"Library/Caches", ".cache", ".npm", ".cargo", "go"} {
+		dirs = append(dirs, filepath.Join(home, sub))
 	}
 	return dirs
 }
@@ -287,3 +309,7 @@ func forbidReadDirs(roots []string) []string {
 // HostWritableDirs lists the host directories any jailed command may write
 // besides its write roots: temporary directories and toolchain caches.
 func HostWritableDirs() []string { return writeAllowDirsForSpec(Spec{}) }
+
+// HostWritableDirsForSpec lists the host cache/temp directories for a launch
+// spec, honoring an instance-injected HostHomeDir instead of the process home.
+func HostWritableDirsForSpec(spec Spec) []string { return writeAllowDirsForSpec(spec) }

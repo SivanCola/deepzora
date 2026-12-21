@@ -2,9 +2,8 @@ import type { HistoryWindowRequestView } from "./types";
 import type { Action, State } from "./useController";
 import { getTranscriptStore } from "./transcriptStore";
 import { hydrateIdentityCurrent, transcriptSessionPath } from "./sessionIdentity";
-import type { TeamDeliveryTarget } from "./teamNavigation";
 
-export type TurnNavigationTarget = { messageId: string; generation?: string; snapshotSequence?: number; delivery?: TeamDeliveryTarget };
+export type TurnNavigationTarget = { messageId: string; generation?: string; snapshotSequence?: number };
 export type TurnNavigationOutcome = "loaded" | "cancelled" | "stale" | "unavailable";
 export type NavigateToTurn = (target: TurnNavigationTarget, current: () => boolean) => Promise<TurnNavigationOutcome>;
 

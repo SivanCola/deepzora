@@ -1,0 +1,20 @@
+[package]
+name = "deepzora-workbench-ui"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+deepzora-workbench-state = { path = "../workbench" }
+deepzora-host-contract = { path = "../contract" }
+deepzora-host-client = { path = "../host-client" }
+serde_json = "1"
+rune = { git = "https://github.com/anomalyco/rune", rev = "1a448ef30f12dd184af88e7b753473687bc35b0e", default-features = true, features = ["keys-overlay"] }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "1a448ef30f12dd184af88e7b753473687bc35b0e", package = "rune-kit", default-features = false, features = ["markdown"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.129"
+js-sys = "0.3.106"

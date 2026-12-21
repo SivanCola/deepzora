@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"slices"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/transcript"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 // Transcript is owned by the runtime, not a replaceable controller. The
@@ -86,7 +86,7 @@ func (s *Session) acceptTranscriptCommit(commit Commit) {
 
 // Caller holds s.mu; live commits and reopened sessions use the same identities.
 func (s *Session) transcriptRows(messages []provider.Message) []transcript.Message {
-	rows := transcript.History(messages, transcript.HistoryOptions{ShowTeamInputs: true})
+	rows := transcript.History(messages, transcript.HistoryOptions{})
 	for i := range rows {
 		if rows[i].Role != "user" {
 			continue

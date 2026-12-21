@@ -1,7 +1,7 @@
 package config
 
 import (
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"maps"
 	"reflect"
 )

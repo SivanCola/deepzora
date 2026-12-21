@@ -37,14 +37,14 @@ function isEmbeddedDoc(path) {
 const ROOT_TOOLING = /^(?:Makefile|\.golangci[^/]*)$/;
 const GO_INPUT = /(?:\.go|(?:^|\/)go\.(?:mod|sum|work|work\.sum))$/;
 const SHARED_SERVICE_GO = /^desktop\/(?:[^/]+\.go|go\.(?:mod|sum)$|internal\/)/;
-const WEB_SURFACE = /^(?:scripts\/(?:build-web-ui\.mjs|test-web-workspace\.py)|desktop\/(?:web[^/]*\.go|service(?:_test)?\.go)|internal\/(?:weboptions\/|cli\/web\.go))/;
+const WEB_SURFACE = /^(?:scripts\/(?:build-web-ui\.mjs|prepare-web-ui(?:\.test)?\.mjs|build-workbench-web\.sh|test-web-workspace\.py)|desktop\/(?:web[^/]*\.go|service(?:_test)?\.go)|internal\/(?:weboptions\/|cli\/web\.go))/;
 const FRONTEND = /^desktop\/frontend\//;
 const DESKTOP_MANIFEST = /^(?:desktop\/(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc)|desktop\/frontend\/(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.node-version|vite\.config\.[cm]?[jt]s|tsconfig[^/]*\.json))$/;
 const ELECTRON = /^(?:desktop\/electron\/|desktop\/(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$)/;
 const PACKAGING = /^(?:desktop\/(?:packaging\/|build\/|internal\/upgradefixture\/|cmd\/windows-upgrade-fixture\/)|scripts\/(?:desktop-build|package-windows-desktop|install-nsis|check-windows-uninstaller|finalize-windows-signed-candidate|test-windows-(?:installer-startup|startup-recovery|upgrade-startup|legacy-update)|windows-(?:upgrade-ui-evidence|acceptance-environment))\b)/;
 const RELEASE_CONTROL = [
   /^(?:npm\/|\.goreleaser\.yaml$)/,
-  /^scripts\/(?:build-release-cli-candidate|publish-homebrew-cask|finalize-npm-official-release|decide-cli-release-publication|resolve-(?:cli|npm)-release|validate-cli-release-manifest)/,
+  /^scripts\/(?:build-release-cli-candidate|prepare-web-ui(?:\.test)?\.mjs|publish-homebrew-cask|finalize-npm-official-release|decide-cli-release-publication|resolve-(?:cli|npm)-release|validate-cli-release-manifest)/,
   /^\.github\/(?:release-signing|workflows\/(?:release[^/]*|certum-signing-smoke|macos-signing-check|apple-notary-log))\.yml$/,
   /^scripts\/(?:fixtures\/desktop-release|release-|resolve-release-candidate|validate-release-|verify-release-|reconcile-release-publication|fetch-stable-release-manifest|check-release-public-access|test-release-control-contracts)/,
   /^scripts\/(?:publish-github-update-pointer|publish-desktop-github-release|desktop-release-(?:artifacts|files)|desktop-downloads|finalize-windows-signed-candidate|verify-stable-release-artifacts)/,

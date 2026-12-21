@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/hostrpc"
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 // fakeShell answers host/* requests from the Go side and records them.

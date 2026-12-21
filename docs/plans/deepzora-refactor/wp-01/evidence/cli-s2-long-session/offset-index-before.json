@@ -1,0 +1,14 @@
+{
+  "codec": "deepzora.session.offset-index/v1",
+  "logSize": 346684,
+  "logModTimeNs": 1797820786160382416,
+  "logIdentity": "9ea4ff508e23f18b545c6a3fbd7b7d703dde15b6c310cdccf28bdd837a8100de",
+  "lastSequence": 234,
+  "commitCount": 209,
+  "entries": [
+    {
+      "firstSequence": 1,
+      "offset": 0
+    }
+  ]
+}

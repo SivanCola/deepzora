@@ -9,7 +9,7 @@ import (
 
 	"strings"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 func (s *Store) Create(name string, scope Scope) (string, error) {
@@ -31,6 +31,9 @@ func (s *Store) CreateWithContent(name string, scope Scope, content string) (str
 		root = filepath.Join(s.projectRoot, ".deepzora", SkillsDirname)
 	default:
 		root = s.globalSkillsRoot()
+	}
+	if strings.TrimSpace(root) == "" {
+		return "", fmt.Errorf("global skill scope requires an explicit Deepzora home")
 	}
 	folder := filepath.Join(root, name, SkillFile)
 
@@ -179,10 +182,18 @@ func (s *Store) Delete(name string, scope Scope) error {
 }
 
 func (s *Store) globalSkillsRoot() string {
-	if s.deepzoraHomeDir != "" {
+	if strings.TrimSpace(s.deepzoraHomeDir) != "" {
 		return filepath.Join(s.deepzoraHomeDir, SkillsDirname)
 	}
-	return filepath.Join(s.homeDir, ".deepzora", SkillsDirname)
+	// Instance stores skip host home conventions; an injected user HomeDir is
+	// only for "~" expansion in custom paths, never a global skill write root.
+	if s.skipHomeConventions {
+		return ""
+	}
+	if strings.TrimSpace(s.homeDir) != "" {
+		return filepath.Join(s.homeDir, ".deepzora", SkillsDirname)
+	}
+	return ""
 }
 
 // loadBodyWithReferences appends a directory-layout skill's sibling

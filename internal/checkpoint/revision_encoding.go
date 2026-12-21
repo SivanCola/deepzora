@@ -1,8 +1,8 @@
 package checkpoint
 
 import (
-	fileenc "deepzora/internal/fileutil/encoding"
 	"fmt"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // encodeRevisionContent restores the captured encoding, independent of later

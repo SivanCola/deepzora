@@ -1,0 +1,2220 @@
+{
+  "scenario": "WP-14-workbench-real-service",
+  "browser": "chrome",
+  "checks": {
+    "real_cli_serves_rust_web_bundle": true,
+    "rune_canvas_visible": true,
+    "no_page_errors": true,
+    "token_removed_from_url": true,
+    "token_not_leaked_to_page_or_storage": true,
+    "model_credentials_stay_on_server": true,
+    "auth_cookie_is_httponly_and_distinct": true,
+    "socket_key_scoped_to_session_storage": true,
+    "ready_frame_validated": true,
+    "authenticated_version_rpc_replied": true,
+    "real_workspace_and_session_loaded": true,
+    "seed_turn_created": true,
+    "real_session_history_loaded": true,
+    "service_hides_local_demo_state": true,
+    "session_selection_reloads_history_and_rebinds_tab": true,
+    "real_session_history_paginates_older_page": true,
+    "real_message_submit_streams_reply": true,
+    "real_tool_approval_roundtrip": true,
+    "real_tool_approval_deny_blocks_write": true,
+    "real_tool_approval_allow_session_runs_next_write": true,
+    "real_tool_cards_render_arguments_results_and_blocked_state": true,
+    "real_cancel_stops_streaming_turn_and_recovers": true,
+    "real_provider_failure_surfaces_and_recovers": true,
+    "keyboard_enter_submits_message": true,
+    "real_event_notifications_update_inbox": true,
+    "real_workspace_diff_loaded_from_service": true,
+    "real_diff_file_switching": true,
+    "real_settings_loaded_from_service": true,
+    "real_settings_theme_write_persists": true,
+    "real_settings_approval_mode_write_persists": true,
+    "real_settings_model_write_persists": true,
+    "real_settings_model_reloads_fingerprint_across_saves": true,
+    "real_terminal_workspace_and_shell_output": true,
+    "real_interactive_terminal_session_roundtrip": true,
+    "single_page_control_handover": true,
+    "live_turn_persisted_after_reload": true,
+    "wrong_access_token_rejected": true,
+    "wrong_handshake_rejected": true,
+    "service_shutdown_surfaces_disconnect": true,
+    "service_restart_reconnects_without_leaking_token": true,
+    "settings_persist_across_service_restart": true,
+    "real_updater_check_from_service": true,
+    "real_plugins_loaded_and_toggled": true,
+    "real_modules_managed_in_web_ui": true,
+    "new_session_rotates_tab_clears_history_and_accepts_prompt": true,
+    "mcp_interaction_form_and_mrtr_tool_complete": true,
+    "mcp_url_elicitation_decline_completes": true,
+    "mcp_legacy_schema_blocks_accept_and_cancel_completes": true,
+    "mcp_servers_list_and_toggle_complete": true,
+    "mcp_server_reconnect_and_remove_complete": true,
+    "mcp_server_add_complete": true,
+    "mcp_server_edit_complete": true,
+    "mcp_server_tool_details_complete": true,
+    "mcp_server_clear_auth_complete": true,
+    "mcp_server_oauth_sign_in_complete": true,
+    "mcp_marketplace_search_install_complete": true,
+    "mcp_marketplace_cached_install_fails_closed": true,
+    "clean_service_shutdowns": true
+  },
+  "passed": true,
+  "data": {
+    "httpStatus": 200,
+    "canvasCount": 1,
+    "connectedText": "Connected · Deepzora dev",
+    "readyFrames": [
+      {
+        "digest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+        "protocolVersion": 11,
+        "ready": true
+      }
+    ],
+    "sentCommands": [
+      {
+        "args": [],
+        "id": 1,
+        "method": "Version"
+      },
+      {
+        "args": [],
+        "id": 2,
+        "method": "GetWorkspaceSnapshot"
+      },
+      {
+        "args": [],
+        "id": 3,
+        "method": "ListSessions"
+      },
+      {
+        "args": [
+          {
+            "hostId": "local",
+            "sessionId": "desktop-26df99d18f65f2c5416b97999ef203f5"
+          },
+          "",
+          32
+        ],
+        "id": 4,
+        "method": "ReadSessionHistory"
+      }
+    ],
+    "versionReplies": [
+      {
+        "id": 1,
+        "value": "dev"
+      }
+    ],
+    "historyReplies": [
+      {
+        "id": 4,
+        "value": {
+          "messages": [
+            {
+              "messageId": "01MABXP8B8CGPFE3A698XBRC16",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 00",
+              "createdAt": 1797844050299
+            },
+            {
+              "messageId": "01MABXP8BWGP7RKSNTA1Z8B6GZ",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 63
+            },
+            {
+              "messageId": "01MABXP8M904XJVY6E16DKBP3J",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 01",
+              "createdAt": 1797844050583
+            },
+            {
+              "messageId": "01MABXP8MR3BC7S7XCXFF694FC",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 74
+            },
+            {
+              "messageId": "01MABXP8Z4S4VW2RVZ1DRMNX34",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 02",
+              "createdAt": 1797844050932
+            },
+            {
+              "messageId": "01MABXP8ZMBMR4TK5PJ27H35C1",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 59
+            },
+            {
+              "messageId": "01MABXP98NED7F5DYGCYGMWMGA",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 03",
+              "createdAt": 1797844051234
+            },
+            {
+              "messageId": "01MABXP994XCTRWKNZ2DJ2C5WY",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 63
+            },
+            {
+              "messageId": "01MABXP9JFS4Z3W3VGAQ9ZVNR9",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 04",
+              "createdAt": 1797844051551
+            },
+            {
+              "messageId": "01MABXP9K16W7AHJ67ED2NMS28",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 64
+            },
+            {
+              "messageId": "01MABXP9VFP1NFWY36HV1KR51N",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 05",
+              "createdAt": 1797844051837
+            },
+            {
+              "messageId": "01MABXP9VZA6N60HQBDYM32XSZ",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 76
+            },
+            {
+              "messageId": "01MABXPA614RABMYDN8VJ3WQR4",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 06",
+              "createdAt": 1797844052188
+            },
+            {
+              "messageId": "01MABXPA6XK3CBNP7MYVK3DD81",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 68
+            },
+            {
+              "messageId": "01MABXPAG7FPFE4HFY99YAVWEE",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 07",
+              "createdAt": 1797844052503
+            },
+            {
+              "messageId": "01MABXPAGRTCH09NB104KZQ119",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 64
+            },
+            {
+              "messageId": "01MABXPAT9D7ZYAAJH3APG5D94",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 08",
+              "createdAt": 1797844052826
+            },
+            {
+              "messageId": "01MABXPATVS6SPCQEZ8K2N8Z5W",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 69
+            },
+            {
+              "messageId": "01MABXPB3FVH2QRA8R13SHR672",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 09",
+              "createdAt": 1797844053118
+            },
+            {
+              "messageId": "01MABXPB40NM6786Q5TVYQWQQY",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 73
+            },
+            {
+              "messageId": "01MABXPBDQNV6Y19SFHSD5MV6G",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 10",
+              "createdAt": 1797844053449
+            },
+            {
+              "messageId": "01MABXPBEA6G47W4VF9XA487E7",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 59
+            },
+            {
+              "messageId": "01MABXPBPSNJA7FRX9HA7NKVG8",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 11",
+              "createdAt": 1797844053748
+            },
+            {
+              "messageId": "01MABXPBQN5P7EHZ7RPZP3EE8C",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 64
+            },
+            {
+              "messageId": "01MABXPC3AK9WZGEV6T6RX7BB5",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 12",
+              "createdAt": 1797844054141
+            },
+            {
+              "messageId": "01MABXPC3Y760F7J64ACH3G9PB",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 75
+            },
+            {
+              "messageId": "01MABXPCD1HTDKGYJ5X6H31RCW",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 13",
+              "createdAt": 1797844054466
+            },
+            {
+              "messageId": "01MABXPCE2907XZ2Y24MVWM27F",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 76
+            },
+            {
+              "messageId": "01MABXPCQVVD8E406MNPGXMSRT",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 14",
+              "createdAt": 1797844054798
+            },
+            {
+              "messageId": "01MABXPCRFCNYKN70D5JYHK6RZ",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 64
+            },
+            {
+              "messageId": "01MABXPD1R57MZY42X8HYHN74C",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 15",
+              "createdAt": 1797844055114
+            },
+            {
+              "messageId": "01MABXPD2D138XJNK6VNVPNYQC",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 63
+            },
+            {
+              "messageId": "01MABXPDAPF7TMNAP5VWPYF85H",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 16",
+              "createdAt": 1797844055399
+            },
+            {
+              "messageId": "01MABXPDB854NGHXDRH191TZE4",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 60
+            },
+            {
+              "messageId": "01MABXPDMGAXXQCC4BG2RHHEZ6",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 17",
+              "createdAt": 1797844055712
+            },
+            {
+              "messageId": "01MABXPDN1BFKEK9RH5X0WZRHA",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 78
+            },
+            {
+              "messageId": "01MABXPDY4KX3Y8TJMW2STXEPY",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 18",
+              "createdAt": 1797844056033
+            },
+            {
+              "messageId": "01MABXPDZ28Q1Q0N0DH6FTQ9PE",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 58
+            },
+            {
+              "messageId": "01MABXPE8CX17MCAQ2BKTV4MCZ",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 19",
+              "createdAt": 1797844056347
+            },
+            {
+              "messageId": "01MABXPE8WSX3K3QZSAWG9492Q",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 64
+            },
+            {
+              "messageId": "01MABXPEJ2MRGD7WY8JZCMZA85",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 20",
+              "createdAt": 1797844056665
+            },
+            {
+              "messageId": "01MABXPEJT56SM6KNNAN80WSA2",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 59
+            },
+            {
+              "messageId": "01MABXPEV1YNV9PWMHMFQ19ZH4",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 21",
+              "createdAt": 1797844056948
+            },
+            {
+              "messageId": "01MABXPEVNKBKW9KWN2TVQQJQB",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 133
+            },
+            {
+              "messageId": "01MABXPF789NDJT26RTMJHKM10",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 22",
+              "createdAt": 1797844057338
+            },
+            {
+              "messageId": "01MABXPF7V1AJ6DRYGEAJ5KHYW",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 62
+            },
+            {
+              "messageId": "01MABXPFJ01FN5TXFQXPGCA9C1",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 23",
+              "createdAt": 1797844057682
+            },
+            {
+              "messageId": "01MABXPFJMCRK31JAJWYJBG16H",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 65
+            },
+            {
+              "messageId": "01MABXPFVDMP6917GF2M98HNJ0",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 24",
+              "createdAt": 1797844057982
+            },
+            {
+              "messageId": "01MABXPFVZCC742K10Z6N5QWR0",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 84
+            },
+            {
+              "messageId": "01MABXPG6A5TEGHJVJZK93R0ZW",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 25",
+              "createdAt": 1797844058333
+            },
+            {
+              "messageId": "01MABXPG6ZX25PHM4A5CD8759F",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 70
+            },
+            {
+              "messageId": "01MABXPGGHGE1DDB5628NGNE6H",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 26",
+              "createdAt": 1797844058662
+            },
+            {
+              "messageId": "01MABXPGH7WPX5BTWVDK6GS0ER",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 65
+            },
+            {
+              "messageId": "01MABXPGTSHTJAA73QHNPP4VVT",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 27",
+              "createdAt": 1797844058984
+            },
+            {
+              "messageId": "01MABXPGVA7FRYKP70Z7APPQV1",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 69
+            },
+            {
+              "messageId": "01MABXPH3PJ9595VFZ051N5J9T",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 28",
+              "createdAt": 1797844059271
+            },
+            {
+              "messageId": "01MABXPH482536H3H7BBJCKBKP",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 70
+            },
+            {
+              "messageId": "01MABXPHDJMZDJMS1T79REJ2NY",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 29",
+              "createdAt": 1797844059598
+            },
+            {
+              "messageId": "01MABXPHEFW5R6TG3FWKJKCZQ1",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 66
+            },
+            {
+              "messageId": "01MABXPHRF0ZFMTRERBKCGK31X",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 30",
+              "createdAt": 1797844059939
+            },
+            {
+              "messageId": "01MABXPHS4PFQJXCESMEBT4495",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 92
+            },
+            {
+              "messageId": "01MABXPJ3WYX121NPPEQMGZBM5",
+              "role": "user",
+              "content": "SEEDED_PROMPT filler 31",
+              "createdAt": 1797844060299
+            },
+            {
+              "messageId": "01MABXPJ4E5PD10S34EQVA3YP1",
+              "role": "assistant",
+              "content": "SEEDED_REPLY",
+              "workDurationMs": 67
+            }
+          ],
+          "startTurn": 2,
+          "endTurn": 34,
+          "totalTurns": 34,
+          "hasOlder": true,
+          "digest": "4e72aff03a63928dca87edf4fe8b424dae7478dd7ffdaf5ca4f59ceb1a9afd77"
+        }
+      }
+    ],
+    "historyRequests": [
+      {
+        "args": [
+          {
+            "hostId": "local",
+            "sessionId": "desktop-26df99d18f65f2c5416b97999ef203f5"
+          },
+          "",
+          32
+        ],
+        "id": 4,
+        "method": "ReadSessionHistory"
+      }
+    ],
+    "oldReactAssetsRequested": [],
+    "providerRequests": [],
+    "urlAfterAuth": "http://127.0.0.1:54092/",
+    "sessionStorageKeys": [
+      "deepzora-web-socket-key"
+    ],
+    "localStorageKeys": [],
+    "documentCookieVisibleToScript": false,
+    "authCookie": {
+      "present": true,
+      "httpOnly": true,
+      "sameSite": "Strict",
+      "distinctFromToken": true,
+      "distinctFromSocketKey": true,
+      "distinctFromModelSecret": true
+    },
+    "tokenInUrl": false,
+    "tokenInHtml": false,
+    "tokenInStorage": false,
+    "modelSecretInHtml": false,
+    "modelSecretInStorage": false,
+    "socketKeyPresent": true,
+    "socketKeyDistinctFromToken": true,
+    "socketKeyDistinctFromModelSecret": true,
+    "pageUrlRedacted": "http://127.0.0.1:54092/",
+    "workspaceSummaryVisible": true,
+    "sessionEntryVisible": true,
+    "localDemoBannerVisible": false,
+    "initialInboxEmptyVisible": true,
+    "sentMethods": [
+      "Version",
+      "GetWorkspaceSnapshot",
+      "ListSessions",
+      "ReadSessionHistory",
+      "GetRuntimeStateSnapshot"
+    ],
+    "seedTurn": {
+      "created": true,
+      "serviceExit": 0,
+      "providerRequestCount": 34,
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "seed",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "seed",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "seed",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "seed",
+          "toolResults": 0
+        }
+      ]
+    },
+    "historyMessageCount": 64,
+    "sessionSelection": {
+      "initialSessionId": "desktop-26df99d18f65f2c5416b97999ef203f5",
+      "clicked": true,
+      "historyRequests": [
+        {
+          "id": 1000,
+          "method": "ReadSessionHistory",
+          "args": [
+            {
+              "hostId": "local",
+              "sessionId": "desktop-26df99d18f65f2c5416b97999ef203f5"
+            },
+            "",
+            32
+          ]
+        }
+      ],
+      "historyReply": {
+        "startTurn": 2,
+        "hasOlder": true
+      },
+      "runtimeRequests": [
+        {
+          "id": 1001,
+          "method": "GetRuntimeStateSnapshot",
+          "args": []
+        }
+      ],
+      "runtimeSessions": [
+        {
+          "tabId": "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+          "scope": "project",
+          "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-i1j2nln8/workspace",
+          "topicId": "topic_20261221-090728_5e7321fa08980582",
+          "sessionId": "desktop-26df99d18f65f2c5416b97999ef203f5",
+          "sessionPath": "session-id:desktop-26df99d18f65f2c5416b97999ef203f5",
+          "sessionGeneration": 0,
+          "open": true,
+          "freshness": "synced",
+          "state": {
+            "schemaVersion": 1,
+            "hostId": "local",
+            "sessionId": "desktop-26df99d18f65f2c5416b97999ef203f5",
+            "sessionCodec": "deepzora.session.linear/v4",
+            "projectionEpoch": "6d3f74800c52e37f199183e42e2b7c07",
+            "runtimeEpoch": "d219e02d9b59a52ddfdb14ddb83513d6",
+            "activityRevision": 2,
+            "revision": 1,
+            "phase": "idle",
+            "running": false,
+            "turnId": "",
+            "turnStatus": "",
+            "turnEventSeq": 0,
+            "committedEventSeq": 208,
+            "durableEventSeq": 208,
+            "persistenceStatus": "ready",
+            "pendingPrompt": false,
+            "pendingInteractions": [],
+            "todos": [],
+            "todoWritten": false,
+            "cancelRequested": false,
+            "cancellable": false,
+            "backgroundJobs": 0,
+            "activity": ""
+          }
+        }
+      ]
+    },
+    "historyPagination": {
+      "initialPage": {
+        "startTurn": 2,
+        "endTurn": 34,
+        "totalTurns": 34,
+        "hasOlder": true,
+        "messageCount": 64
+      },
+      "olderAbsentBeforeClick": true,
+      "buttonVisible": true,
+      "clicked": true,
+      "olderMessagesVisible": true,
+      "buttonGoneAfterLoad": true,
+      "olderRequests": [
+        {
+          "id": 1002,
+          "method": "ReadSessionHistory",
+          "args": [
+            {
+              "hostId": "local",
+              "sessionId": "desktop-26df99d18f65f2c5416b97999ef203f5"
+            },
+            "2",
+            32
+          ]
+        }
+      ],
+      "olderReply": {
+        "startTurn": 0,
+        "endTurn": 2,
+        "totalTurns": 34,
+        "hasOlder": false,
+        "messageCount": 5,
+        "displayableCount": 4
+      },
+      "statusVisible": true,
+      "systemPromptHidden": true
+    },
+    "liveTurn": {
+      "submitted": true,
+      "replyVisible": true,
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "live",
+          "toolResults": 0
+        }
+      ]
+    },
+    "approvalTurn": {
+      "submitted": true,
+      "allowOnceClicked": true,
+      "doneVisible": true,
+      "absentBeforeClick": true,
+      "fileWritten": true,
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "approval_call",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "approval_done",
+          "toolResults": 1
+        }
+      ]
+    },
+    "denyTurn": {
+      "submitted": true,
+      "denyClicked": true,
+      "doneVisible": true,
+      "absentBeforeClick": true,
+      "fileWritten": false,
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "deny_call",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "deny_done",
+          "toolResults": 1
+        }
+      ]
+    },
+    "sessionTurn": {
+      "submitted": true,
+      "allowSessionClicked": true,
+      "doneVisible": true,
+      "absentBeforeClick": true,
+      "firstFileWritten": true,
+      "secondFileWritten": true,
+      "resolveCommands": [
+        {
+          "id": 1009,
+          "method": "ResolvePromptForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "3",
+            "turn_73141e827dda90d912f5754e73183148",
+            "d219e02d9b59a52ddfdb14ddb83513d6",
+            "approval",
+            {
+              "allow": true,
+              "session": true
+            }
+          ]
+        }
+      ],
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "session_call_one",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "session_call_two",
+          "toolResults": 1
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "session_done",
+          "toolResults": 2
+        }
+      ]
+    },
+    "toolCards": {
+      "approvalCompletedCards": 1,
+      "approvalHasArgs": true,
+      "approvalHasOutput": true,
+      "denyBlockedCards": 1,
+      "denyHasError": true,
+      "denyHasBlockedOutput": true,
+      "sessionCompletedCards": 3,
+      "sessionHasOne": true,
+      "sessionHasTwo": true
+    },
+    "cancelTurn": {
+      "submitted": true,
+      "stopVisible": true,
+      "stopClicked": true,
+      "stoppedNoticeVisible": true,
+      "stopHiddenAfterDone": true,
+      "interruptedTurnDone": true,
+      "cancelCommands": [
+        {
+          "id": 1011,
+          "method": "CancelSessionForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb"
+          ]
+        }
+      ],
+      "partialChunkVisible": true,
+      "completedChunkUnexpected": false,
+      "recoveryReplyVisible": true,
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "slow",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "recover",
+          "toolResults": 0
+        }
+      ],
+      "abortedStreams": [
+        "slow"
+      ]
+    },
+    "failureTurn": {
+      "submitted": true,
+      "failureNoticeVisible": true,
+      "stopHiddenAfterFailure": true,
+      "failureTurnDoneEvent": true,
+      "providerErrorMessageVisible": true,
+      "retryReplyVisible": true,
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "fail",
+          "toolResults": 0
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "retry",
+          "toolResults": 0
+        }
+      ]
+    },
+    "keyboardSubmit": {
+      "typed": true,
+      "submitted": true,
+      "replyVisible": true,
+      "promptVisible": true,
+      "submitCommands": [
+        {
+          "id": 1015,
+          "method": "SubmitToTabWithID",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "KEYBOARD_PROMPT submit with enter",
+            "rust-web-1015"
+          ]
+        }
+      ],
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "keyboard",
+          "toolResults": 0
+        }
+      ]
+    },
+    "notifications": {
+      "approvalEvents": 3,
+      "interruptedEvents": 1,
+      "failedEvents": 1,
+      "expectedUnread": 5,
+      "clicked": true,
+      "surfaceLoaded": true,
+      "dismissClicked": true,
+      "dismissedCountVisible": true,
+      "cleared": true,
+      "fakeUpdateRemoved": true
+    },
+    "workspaceDiff": {
+      "clicked": true,
+      "filesVisible": true,
+      "detailLoaded": true,
+      "approvedWriteVisible": true,
+      "staticDemoHidden": true,
+      "changeRequests": [
+        {
+          "id": 1016,
+          "method": "WorkspaceChanges",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb"
+          ]
+        }
+      ],
+      "detailRequests": [
+        {
+          "id": 1017,
+          "method": "WorkspaceChangeDetail",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "rust-approval.txt"
+          ]
+        },
+        {
+          "id": 1018,
+          "method": "WorkspaceChangeDetail",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "rust-approval.txt"
+          ]
+        },
+        {
+          "id": 1019,
+          "method": "WorkspaceChangeDetail",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "session-two.txt"
+          ]
+        }
+      ],
+      "filesReply": [
+        {
+          "path": "rust-approval.txt",
+          "sources": [
+            "session"
+          ],
+          "turns": [
+            35
+          ],
+          "latestPrompt": "APPROVAL_PROMPT write approval file",
+          "latestTime": 1797844064369,
+          "canSessionRevert": true
+        },
+        {
+          "path": "session-one.txt",
+          "sources": [
+            "session"
+          ],
+          "turns": [
+            37
+          ],
+          "latestPrompt": "SESSION_PROMPT write two session files",
+          "latestTime": 1797844066231,
+          "canSessionRevert": true
+        },
+        {
+          "path": "session-two.txt",
+          "sources": [
+            "session"
+          ],
+          "turns": [
+            37
+          ],
+          "latestPrompt": "SESSION_PROMPT write two session files",
+          "latestTime": 1797844066231,
+          "canSessionRevert": true
+        }
+      ],
+      "detailReply": {
+        "source": "session",
+        "diffHasApprovedWrite": true
+      },
+      "switching": {
+        "clicked": true,
+        "loaded": true,
+        "sessionTwoVisible": true,
+        "approvedWriteRemoved": true,
+        "requests": [
+          {
+            "id": 1017,
+            "method": "WorkspaceChangeDetail",
+            "args": [
+              "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+              "rust-approval.txt"
+            ]
+          },
+          {
+            "id": 1018,
+            "method": "WorkspaceChangeDetail",
+            "args": [
+              "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+              "rust-approval.txt"
+            ]
+          },
+          {
+            "id": 1019,
+            "method": "WorkspaceChangeDetail",
+            "args": [
+              "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+              "session-two.txt"
+            ]
+          }
+        ],
+        "replyHasSessionTwo": true
+      }
+    },
+    "settings": {
+      "clicked": true,
+      "loaded": true,
+      "modelVisible": true,
+      "approvalModeVisible": true,
+      "sourceVisible": true,
+      "requests": [
+        {
+          "id": 1020,
+          "method": "Settings",
+          "args": []
+        }
+      ],
+      "reply": {
+        "defaultModel": "wp14/model",
+        "defaultToolApprovalMode": "workspace-write"
+      }
+    },
+    "settingsWrite": {
+      "clicked": true,
+      "saved": true,
+      "themeVisible": true,
+      "sourceVisible": true,
+      "requests": [
+        {
+          "id": 1021,
+          "method": "SetDesktopAppearance",
+          "args": [
+            "light",
+            ""
+          ]
+        }
+      ],
+      "replyCount": 1,
+      "errorReplies": [],
+      "configPersisted": true
+    },
+    "settingsApprovalWrite": {
+      "clicked": true,
+      "saved": true,
+      "modeVisible": true,
+      "sourceVisible": true,
+      "requests": [
+        {
+          "id": 1022,
+          "method": "SetDefaultToolApprovalMode",
+          "args": [
+            "danger-full-access"
+          ]
+        }
+      ],
+      "replyCount": 1,
+      "errorReplies": [],
+      "configPersisted": true
+    },
+    "settingsModelWrite": {
+      "clicked": true,
+      "saved": true,
+      "modelVisible": true,
+      "revisionVisible": true,
+      "requests": [
+        {
+          "id": 1023,
+          "method": "ApplyModelSettings",
+          "args": [
+            {
+              "kind": "preference",
+              "requestId": "rust-web-model-1023",
+              "expectedFingerprint": "0227a8a0f50f1a633dcb521fb084c556576448355f227b85e3aaad10793bc225",
+              "field": "default",
+              "ref": "wp14/model2"
+            }
+          ]
+        }
+      ],
+      "reply": {
+        "persisted": true,
+        "issues": []
+      },
+      "errorReplies": [],
+      "configPersisted": true
+    },
+    "settingsModelCycle": {
+      "clicked": true,
+      "done": true,
+      "uiUpdated": true,
+      "requests": [
+        {
+          "id": 1025,
+          "method": "ApplyModelSettings",
+          "args": [
+            {
+              "kind": "preference",
+              "requestId": "rust-web-model-1025",
+              "expectedFingerprint": "43fd53c4c8b27d4a108c6c873bcbe66660b2b8f8fe342d15a67766c4e28660d1",
+              "field": "default",
+              "ref": "wp14/model"
+            }
+          ]
+        }
+      ],
+      "fingerprintChanged": true,
+      "reply": {
+        "persisted": true,
+        "issues": []
+      },
+      "configPersisted": true
+    },
+    "terminal": {
+      "clicked": true,
+      "workspaceLoaded": true,
+      "availableText": true,
+      "shellSubmitted": true,
+      "outputVisible": true,
+      "idleAfterCommand": true,
+      "commandVisible": true,
+      "terminalRequests": [
+        {
+          "id": 1027,
+          "method": "TerminalWorkspaceForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb"
+          ]
+        }
+      ],
+      "shellRequests": [
+        {
+          "id": 1028,
+          "method": "RunShellForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "printf 'TERM_%s\\n' OK"
+          ]
+        }
+      ],
+      "workspaceReply": {
+        "available": true,
+        "shells": [
+          {
+            "id": "default",
+            "label": "Default shell"
+          },
+          {
+            "id": "zsh",
+            "label": "zsh"
+          },
+          {
+            "id": "bash",
+            "label": "bash"
+          },
+          {
+            "id": "sh",
+            "label": "sh"
+          }
+        ]
+      },
+      "shellOutputEvents": [
+        {
+          "kind": "tool_progress",
+          "output": "TERM_OK\n"
+        },
+        {
+          "kind": "tool_result",
+          "output": "TERM_OK\n"
+        }
+      ]
+    },
+    "interactiveTerminal": {
+      "newTerminalClicked": true,
+      "sessionCreated": true,
+      "sessionId": "term-f62461398d7fe2d5",
+      "commandSubmitted": true,
+      "outputVisible": true,
+      "outputRoundtripped": true,
+      "closed": true,
+      "outputRemovedAfterClose": true,
+      "createRequests": [
+        {
+          "id": 1029,
+          "method": "CreateTerminalForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            ".",
+            "default"
+          ]
+        }
+      ],
+      "writeRequests": [
+        {
+          "id": 1031,
+          "method": "WriteTerminalForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "term-f62461398d7fe2d5",
+            "printf 'PTY_%s\\n' OK\n"
+          ]
+        }
+      ],
+      "outputRequests": [
+        {
+          "id": 1030,
+          "method": "TerminalOutputForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "term-f62461398d7fe2d5"
+          ]
+        },
+        {
+          "id": 1032,
+          "method": "TerminalOutputForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "term-f62461398d7fe2d5"
+          ]
+        },
+        {
+          "id": 1033,
+          "method": "TerminalOutputForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "term-f62461398d7fe2d5"
+          ]
+        },
+        {
+          "id": 1034,
+          "method": "TerminalOutputForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "term-f62461398d7fe2d5"
+          ]
+        }
+      ],
+      "closeRequests": [
+        {
+          "id": 1036,
+          "method": "CloseTerminalForTab",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "term-f62461398d7fe2d5"
+          ]
+        }
+      ]
+    },
+    "singlePageControl": {
+      "secondConnectedFirstDisconnected": true,
+      "firstReloadReconnectedFromSession": true
+    },
+    "wrongToken": {
+      "rejectedMessageVisible": true,
+      "hashRemoved": true,
+      "pageErrors": []
+    },
+    "handshakeMismatch": {
+      "expectedProtocolVersion": 11,
+      "expectedDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+      "version": {
+        "httpStatus": 200,
+        "errorVisible": true,
+        "message": true,
+        "authRequests": 1,
+        "socketRequests": 1,
+        "protocolVersion": 12,
+        "digest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+        "offeredProtocol": "deepzora-web, deepzora-web-key.handshake-mock-key",
+        "hashRemoved": true,
+        "pageErrors": []
+      },
+      "digest": {
+        "httpStatus": 200,
+        "errorVisible": true,
+        "message": true,
+        "authRequests": 1,
+        "socketRequests": 1,
+        "protocolVersion": 11,
+        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "offeredProtocol": "deepzora-web, deepzora-web-key.handshake-mock-key",
+        "hashRemoved": true,
+        "pageErrors": []
+      }
+    },
+    "firstShutdownExit": 0,
+    "restarted": {
+      "connected": true,
+      "tokenInUrl": false,
+      "tokenInStorage": false
+    },
+    "restartSettings": {
+      "clicked": true,
+      "loaded": true,
+      "requests": [
+        {
+          "id": 1000,
+          "method": "Settings",
+          "args": []
+        }
+      ],
+      "reply": {
+        "defaultModel": "wp14/model",
+        "defaultToolApprovalMode": "danger-full-access",
+        "desktopTheme": "light"
+      },
+      "themeVisible": true,
+      "approvalVisible": true,
+      "modelVisible": true
+    },
+    "updater": {
+      "clicked": true,
+      "versionVisible": true,
+      "expectedVersion": "dev",
+      "checkClicked": true,
+      "settled": true,
+      "requests": [
+        {
+          "id": 1001,
+          "method": "CheckUpdate",
+          "args": [
+            "stable"
+          ]
+        }
+      ],
+      "reply": {
+        "current": "dev",
+        "channel": "stable",
+        "available": false
+      },
+      "statusText": true,
+      "installHiddenWithoutUpdate": true
+    },
+    "modules": {
+      "disableClicked": true,
+      "disableRoundtrip": true,
+      "disabledUi": true,
+      "removeClicked": true,
+      "confirmClicked": true,
+      "removeRoundtrip": true,
+      "removedUi": true,
+      "toggleRequests": [
+        {
+          "id": 1014,
+          "method": "SetPluginEnabled",
+          "args": [
+            "browser",
+            false
+          ]
+        }
+      ],
+      "removeRequests": [
+        {
+          "id": 1017,
+          "method": "RemovePlugin",
+          "args": [
+            "browser"
+          ]
+        }
+      ],
+      "finalModules": [
+        {
+          "id": "coding",
+          "installed": true,
+          "enabled": true,
+          "source": "builtin"
+        },
+        {
+          "id": "browser",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "team",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "scheduler",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "bots",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        }
+      ],
+      "finalPlugins": [
+        {
+          "name": "wp14-demo",
+          "version": "1.2.0",
+          "description": "WP-14 plugin toggle fixture",
+          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-i1j2nln8/home/plugins/wp14-demo",
+          "manifestKind": "codex",
+          "enabled": true,
+          "skills": 1,
+          "commands": 0,
+          "hooks": 0,
+          "mcpServers": 0,
+          "compatibility": "full",
+          "mappedCapabilities": [
+            "skills"
+          ],
+          "skillDetails": [
+            {
+              "name": "plan",
+              "description": "WP-14 plugin toggle fixture",
+              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-i1j2nln8/home/plugins/wp14-demo/skills/plan/SKILL.md",
+              "invocation": "/wp14-demo:plan",
+              "runAs": "inline"
+            }
+          ]
+        }
+      ]
+    },
+    "plugins": {
+      "clicked": true,
+      "loaded": true,
+      "requests": [
+        {
+          "id": 1002,
+          "method": "Plugins",
+          "args": []
+        }
+      ],
+      "initialList": [
+        {
+          "name": "browser",
+          "version": "0.1.0",
+          "description": "WP-14 official module fixture",
+          "source": "plugincenter:official/browser",
+          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-i1j2nln8/home/plugins/browser",
+          "manifestKind": "codex",
+          "enabled": true,
+          "skills": 0,
+          "commands": 0,
+          "hooks": 0,
+          "mcpServers": 0,
+          "compatibility": "none"
+        },
+        {
+          "name": "wp14-demo",
+          "version": "1.2.0",
+          "description": "WP-14 plugin toggle fixture",
+          "root": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-i1j2nln8/home/plugins/wp14-demo",
+          "manifestKind": "codex",
+          "enabled": true,
+          "skills": 1,
+          "commands": 0,
+          "hooks": 0,
+          "mcpServers": 0,
+          "compatibility": "full",
+          "mappedCapabilities": [
+            "skills"
+          ],
+          "skillDetails": [
+            {
+              "name": "plan",
+              "description": "WP-14 plugin toggle fixture",
+              "path": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-i1j2nln8/home/plugins/wp14-demo/skills/plan/SKILL.md",
+              "invocation": "/wp14-demo:plan",
+              "runAs": "inline"
+            }
+          ]
+        }
+      ],
+      "modulesLoaded": true,
+      "moduleRequests": [
+        {
+          "id": 1003,
+          "method": "Modules",
+          "args": []
+        }
+      ],
+      "initialModules": [
+        {
+          "id": "coding",
+          "installed": true,
+          "enabled": true,
+          "source": "builtin"
+        },
+        {
+          "id": "browser",
+          "installed": true,
+          "enabled": true,
+          "source": "plugincenter:official/browser"
+        },
+        {
+          "id": "team",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "scheduler",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "bots",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        }
+      ],
+      "moduleRefreshReplyCount": 3,
+      "finalModules": [
+        {
+          "id": "coding",
+          "installed": true,
+          "enabled": true,
+          "source": "builtin"
+        },
+        {
+          "id": "browser",
+          "installed": true,
+          "enabled": true,
+          "source": "plugincenter:official/browser"
+        },
+        {
+          "id": "team",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "scheduler",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        },
+        {
+          "id": "bots",
+          "installed": false,
+          "enabled": false,
+          "source": "missing"
+        }
+      ],
+      "disableClicked": true,
+      "disableRoundtrip": true,
+      "disabledUi": true,
+      "enabledClicked": true,
+      "enableRoundtrip": true,
+      "enabledUi": true,
+      "toggleRequests": [
+        {
+          "id": 1006,
+          "method": "SetPluginEnabled",
+          "args": [
+            "wp14-demo",
+            false
+          ]
+        },
+        {
+          "id": 1010,
+          "method": "SetPluginEnabled",
+          "args": [
+            "wp14-demo",
+            true
+          ]
+        }
+      ],
+      "refreshReplyCount": 3,
+      "stateEnabled": true
+    },
+    "newSession": {
+      "clicked": true,
+      "chatClicked": true,
+      "oldVisible": true,
+      "oldTabId": "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+      "oldSessionId": "desktop-26df99d18f65f2c5416b97999ef203f5",
+      "tabArg": "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+      "command": {
+        "id": 1020,
+        "method": "NewSessionForTab",
+        "args": [
+          "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb"
+        ]
+      },
+      "replyOk": true,
+      "replyError": "",
+      "runtimeSessions": [
+        {
+          "tabId": "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+          "scope": "project",
+          "workspaceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-i1j2nln8/workspace",
+          "topicId": "topic_20261221-090808_e5a110a9b08e6908",
+          "sessionId": "desktop-3c14b1da94c4f1e31f007f49503b4174",
+          "sessionPath": "session-id:desktop-3c14b1da94c4f1e31f007f49503b4174",
+          "sessionGeneration": 1,
+          "open": true,
+          "freshness": "synced",
+          "state": {
+            "schemaVersion": 1,
+            "hostId": "local",
+            "sessionId": "desktop-3c14b1da94c4f1e31f007f49503b4174",
+            "sessionCodec": "deepzora.session.linear/v4",
+            "projectionEpoch": "68e54845dffa3f2132a5db9df397c232",
+            "runtimeEpoch": "f50a79c20edeefada66af155c557f259",
+            "activityRevision": 2,
+            "revision": 1,
+            "phase": "idle",
+            "running": false,
+            "turnId": "",
+            "turnStatus": "",
+            "turnEventSeq": 0,
+            "committedEventSeq": 2,
+            "durableEventSeq": 2,
+            "persistenceStatus": "ready",
+            "pendingPrompt": false,
+            "pendingInteractions": [],
+            "todos": [],
+            "todoWritten": false,
+            "cancelRequested": false,
+            "cancellable": false,
+            "backgroundJobs": 0,
+            "activity": ""
+          }
+        }
+      ],
+      "newSessionId": "desktop-3c14b1da94c4f1e31f007f49503b4174",
+      "statusVisible": true,
+      "oldMessagesHidden": true,
+      "workspaceRequest": {
+        "id": 1022,
+        "method": "GetWorkspaceSnapshot",
+        "args": []
+      },
+      "workspaceSessions": [
+        "desktop-26df99d18f65f2c5416b97999ef203f5",
+        "desktop-3c14b1da94c4f1e31f007f49503b4174"
+      ],
+      "workspaceSummary": "Workspace · workspace · 2 session(s)",
+      "historyRequest": {
+        "id": 1023,
+        "method": "ReadSessionHistory",
+        "args": [
+          {
+            "hostId": "local",
+            "sessionId": "desktop-3c14b1da94c4f1e31f007f49503b4174"
+          },
+          "",
+          32
+        ]
+      },
+      "historyReply": {
+        "startTurn": 0,
+        "totalTurns": 0,
+        "messageCount": 0
+      },
+      "promptSubmitted": true,
+      "promptReplyVisible": true,
+      "submitCommands": [
+        {
+          "id": 1025,
+          "method": "SubmitToTabWithID",
+          "args": [
+            "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+            "NEWSESSION_PROMPT fresh conversation",
+            "rust-web-1025"
+          ]
+        }
+      ],
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "newsession",
+          "toolResults": 0
+        }
+      ]
+    },
+    "mcpInteraction": {
+      "promptSubmitted": true,
+      "formVisible": true,
+      "eventSeen": true,
+      "command": {
+        "id": 1027,
+        "method": "ResolvePromptForTab",
+        "args": [
+          "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+          "1",
+          "turn_157af1ab9379e3f0fa350f8f6345be2c",
+          "f50a79c20edeefada66af155c557f259",
+          "mcp",
+          {
+            "action": "accept",
+            "content": {
+              "archived": true,
+              "bucket": "archive",
+              "title": "Notes"
+            }
+          }
+        ]
+      },
+      "replyError": "",
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "mcp_call",
+          "toolResults": 0,
+          "toolNames": [
+            "ask",
+            "bash",
+            "compress",
+            "create_goal",
+            "edit_file",
+            "get_goal",
+            "job_kill",
+            "job_output",
+            "read_file",
+            "todo_write",
+            "update_goal",
+            "use_capability",
+            "view_image",
+            "write_file"
+          ]
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "mcp_done",
+          "toolResults": 1,
+          "toolNames": [
+            "ask",
+            "bash",
+            "compress",
+            "create_goal",
+            "edit_file",
+            "get_goal",
+            "job_kill",
+            "job_output",
+            "read_file",
+            "todo_write",
+            "update_goal",
+            "use_capability",
+            "view_image",
+            "write_file"
+          ]
+        }
+      ],
+      "replyVisible": true
+    },
+    "mcpUrlInteraction": {
+      "promptSubmitted": true,
+      "urlVisible": true,
+      "urlRendered": true,
+      "command": {
+        "id": 1029,
+        "method": "ResolvePromptForTab",
+        "args": [
+          "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+          "2",
+          "turn_3a925017583230db48d425886d4510f1",
+          "f50a79c20edeefada66af155c557f259",
+          "mcp",
+          {
+            "action": "decline",
+            "content": null
+          }
+        ]
+      },
+      "replyError": "",
+      "replyVisible": true,
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "mcp_url_call",
+          "toolResults": 0,
+          "toolNames": [
+            "ask",
+            "bash",
+            "compress",
+            "create_goal",
+            "edit_file",
+            "get_goal",
+            "job_kill",
+            "job_output",
+            "read_file",
+            "todo_write",
+            "update_goal",
+            "use_capability",
+            "view_image",
+            "write_file"
+          ]
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "mcp_url_done",
+          "toolResults": 1,
+          "toolNames": [
+            "ask",
+            "bash",
+            "compress",
+            "create_goal",
+            "edit_file",
+            "get_goal",
+            "job_kill",
+            "job_output",
+            "read_file",
+            "todo_write",
+            "update_goal",
+            "use_capability",
+            "view_image",
+            "write_file"
+          ]
+        }
+      ]
+    },
+    "mcpLegacyInteraction": {
+      "promptSubmitted": true,
+      "formVisible": true,
+      "unsupportedShown": true,
+      "blockedSubmit": true,
+      "submitSentCommand": false,
+      "cancelClicked": true,
+      "command": {
+        "id": 1031,
+        "method": "ResolvePromptForTab",
+        "args": [
+          "tab_3813ab5a1ba4a7aa7b9efa7cc9ae0abb",
+          "3",
+          "turn_c6b7f360ec73e88f6f948b6885ae3a8f",
+          "f50a79c20edeefada66af155c557f259",
+          "mcp",
+          {
+            "action": "cancel",
+            "content": null
+          }
+        ]
+      },
+      "replyError": "",
+      "replyVisible": true,
+      "providerRequests": [
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "mcp_cancel_call",
+          "toolResults": 0,
+          "toolNames": [
+            "ask",
+            "bash",
+            "compress",
+            "create_goal",
+            "edit_file",
+            "get_goal",
+            "job_kill",
+            "job_output",
+            "read_file",
+            "todo_write",
+            "update_goal",
+            "use_capability",
+            "view_image",
+            "write_file"
+          ]
+        },
+        {
+          "path": "/v1/chat/completions",
+          "authorized": true,
+          "model": "model",
+          "kind": "mcp_cancel_done",
+          "toolResults": 1,
+          "toolNames": [
+            "ask",
+            "bash",
+            "compress",
+            "create_goal",
+            "edit_file",
+            "get_goal",
+            "job_kill",
+            "job_output",
+            "read_file",
+            "todo_write",
+            "update_goal",
+            "use_capability",
+            "view_image",
+            "write_file"
+          ]
+        }
+      ]
+    },
+    "mcpServers": {
+      "clicked": true,
+      "visible": true,
+      "disabled": true,
+      "enabled": true,
+      "reconnectClicked": true,
+      "reconnected": true,
+      "removeClicked": true,
+      "removeConfirmVisible": true,
+      "removeConfirmClicked": true,
+      "removeRoundtrip": true,
+      "removed": true,
+      "addClicked": true,
+      "addSubmitted": true,
+      "addRoundtrip": true,
+      "added": true,
+      "editClicked": true,
+      "editModified": true,
+      "editSubmitted": true,
+      "editRoundtrip": true,
+      "edited": true,
+      "toolsClicked": true,
+      "toolsVisible": true,
+      "toolsHidden": true,
+      "clearAuthClicked": true,
+      "clearAuthRoundtrip": true,
+      "clearAuthDone": true,
+      "oauthSignInClicked": true,
+      "oauthSignInRoundtrip": true,
+      "oauthSignInDone": true,
+      "oauthBrowser": {
+        "path": "/authorize",
+        "method": "S256",
+        "resource": "http://127.0.0.1:53966/mcp",
+        "hasChallenge": true
+      },
+      "oauthFixture": {
+        "registeredRedirect": "http://127.0.0.1:54358/oauth/callback",
+        "tokenRequests": 1,
+        "authorizedRequests": 4
+      },
+      "authenticateCommands": [
+        {
+          "id": 1050,
+          "method": "AuthenticateMCPServer",
+          "args": [
+            "wp14oauth"
+          ]
+        }
+      ],
+      "marketplaceToggleClicked": true,
+      "marketplaceSearchClicked": true,
+      "marketplaceSearchDone": true,
+      "marketplaceInstallClicked": true,
+      "marketplaceInstallRoundtrip": true,
+      "marketplaceInstallDone": true,
+      "marketplaceCachedSearchDone": true,
+      "marketplaceCachedFailDone": true,
+      "setCommands": [
+        {
+          "id": 1036,
+          "method": "SetMCPServerEnabled",
+          "args": [
+            "wp14elicit",
+            false
+          ]
+        },
+        {
+          "id": 1038,
+          "method": "SetMCPServerEnabled",
+          "args": [
+            "wp14elicit",
+            true
+          ]
+        }
+      ],
+      "reconnectCommands": [
+        {
+          "id": 1040,
+          "method": "ReconnectMCPServer",
+          "args": [
+            "wp14elicit"
+          ]
+        }
+      ],
+      "removeCommands": [
+        {
+          "id": 1042,
+          "method": "RemoveMCPServer",
+          "args": [
+            "wp14elicit"
+          ]
+        }
+      ],
+      "addCommands": [
+        {
+          "id": 1044,
+          "method": "InstallMCPServer",
+          "args": [
+            {
+              "name": "wp14added",
+              "transport": "stdio",
+              "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "args": [
+                "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-i1j2nln8/wp14_elicit_mcp.py"
+              ],
+              "url": "",
+              "env": {
+                "WP14_KEY": "one"
+              },
+              "headers": null
+            }
+          ]
+        }
+      ],
+      "updateCommands": [
+        {
+          "id": 1046,
+          "method": "UpdateMCPServer",
+          "args": [
+            "wp14added",
+            {
+              "name": "wp14added",
+              "transport": "stdio",
+              "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "args": [
+                "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-service-i1j2nln8/wp14_elicit_mcp.py",
+                "--edited"
+              ],
+              "url": "",
+              "env": {
+                "WP14_KEY": "two",
+                "WP14_SECOND": "x"
+              },
+              "headers": null
+            }
+          ]
+        }
+      ],
+      "clearAuthCommands": [
+        {
+          "id": 1048,
+          "method": "ClearMCPServerAuthentication",
+          "args": [
+            "wp14auth"
+          ]
+        }
+      ],
+      "marketplaceCommands": [
+        {
+          "id": 1052,
+          "method": "MCPMarketplace",
+          "args": [
+            "wp14"
+          ]
+        },
+        {
+          "id": 1056,
+          "method": "MCPMarketplace",
+          "args": [
+            "cached"
+          ]
+        }
+      ],
+      "marketplaceResolveCommands": [
+        {
+          "id": 1053,
+          "method": "MCPMarketplaceResolve",
+          "args": [
+            "io.example/wp14market"
+          ]
+        },
+        {
+          "id": 1057,
+          "method": "MCPMarketplaceResolve",
+          "args": [
+            "io.example/cached"
+          ]
+        }
+      ],
+      "marketplaceInstallCommands": [
+        {
+          "id": 1054,
+          "method": "InstallMCPServer",
+          "args": [
+            {
+              "name": "wp14market",
+              "transport": "http",
+              "command": "",
+              "args": [],
+              "url": "http://127.0.0.1:53963/mcp",
+              "env": null,
+              "headers": null
+            }
+          ]
+        }
+      ],
+      "listRequests": 10
+    },
+    "secondShutdownExit": 0,
+    "requests": [
+      "http://127.0.0.1:54092/",
+      "http://127.0.0.1:54092/app.js?v=515df46a41ec26ab",
+      "http://127.0.0.1:54092/snippets/deepzora-workbench-ui-52cfcac3599d21ae/inline0.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:54092/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:54092/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:54092/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:54092/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:54092/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:54092/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:54092/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:54092/app_bg.wasm?v=89a08dc06733dc80",
+      "http://127.0.0.1:54092/web/auth",
+      "http://127.0.0.1:54092/Inter-Regular.ttf",
+      "http://127.0.0.1:54092/Inter-Medium.ttf",
+      "http://127.0.0.1:54092/Inter-SemiBold.ttf",
+      "http://127.0.0.1:54092/",
+      "http://127.0.0.1:54092/app.js?v=515df46a41ec26ab",
+      "http://127.0.0.1:54092/snippets/deepzora-workbench-ui-52cfcac3599d21ae/inline0.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:54092/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:54092/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:54092/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:54092/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:54092/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:54092/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:54092/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:54092/app_bg.wasm?v=89a08dc06733dc80",
+      "http://127.0.0.1:54092/web/auth",
+      "http://127.0.0.1:54092/",
+      "http://127.0.0.1:54092/app.js?v=515df46a41ec26ab",
+      "http://127.0.0.1:54092/snippets/deepzora-workbench-ui-52cfcac3599d21ae/inline0.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:54092/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:54092/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:54092/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:54092/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:54092/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:54092/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:54092/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:54092/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:54092/app_bg.wasm?v=89a08dc06733dc80",
+      "http://127.0.0.1:54286/",
+      "http://127.0.0.1:54286/app.js?v=515df46a41ec26ab",
+      "http://127.0.0.1:54286/snippets/deepzora-workbench-ui-52cfcac3599d21ae/inline0.js",
+      "http://127.0.0.1:54286/snippets/rune-5ae15643763c840a/src/platform/web/bridge.js",
+      "http://127.0.0.1:54286/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas.js",
+      "http://127.0.0.1:54286/snippets/rune-5ae15643763c840a/src/platform/web/cpu_canvas_gl.js",
+      "http://127.0.0.1:54286/snippets/rune-5ae15643763c840a/src/platform/web/health.js",
+      "http://127.0.0.1:54286/snippets/rune-5ae15643763c840a/src/platform/web/pipelines.js",
+      "http://127.0.0.1:54286/snippets/rune-5ae15643763c840a/src/platform/web/platform.js",
+      "http://127.0.0.1:54286/snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "http://127.0.0.1:54286/snippets/rune-image-3950c42d701d833f/src/from_url.js",
+      "http://127.0.0.1:54286/snippets/rune-spell-9f26356939819120/src/web.js",
+      "http://127.0.0.1:54286/snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "http://127.0.0.1:54286/snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "http://127.0.0.1:54286/snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "http://127.0.0.1:54286/snippets/rune-window-76afe33f46884a63/inline0.js",
+      "http://127.0.0.1:54286/snippets/rune-5ae15643763c840a/src/platform/web/service_worker.js",
+      "http://127.0.0.1:54286/app_bg.wasm?v=89a08dc06733dc80",
+      "http://127.0.0.1:54286/web/auth",
+      "http://127.0.0.1:54286/Inter-Regular.ttf",
+      "http://127.0.0.1:54286/Inter-Medium.ttf"
+    ],
+    "consoleWarnings": [
+      "primary error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "primary error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "primary error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "primary error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "binarySha256": "e26797b476c7c2f3608d42879f56db9becf6061e0a6e79c1d9126efddde2f961",
+    "wasmSha256": "89a08dc06733dc800b0701f057268245600110ff75a5e61dbc3440215e03f101"
+  },
+  "pageErrors": []
+}

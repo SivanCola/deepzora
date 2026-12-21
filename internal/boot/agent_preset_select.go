@@ -7,14 +7,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/plugin"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // AgentPresetDirs are the preset roots for a workspace.
@@ -30,11 +30,6 @@ func AgentPresetDirs(root string) agentpreset.Dirs {
 // Explicit overrides apply only before any turn; a missing recorded definition
 // keeps its id while temporarily running the default agent.
 func resolveAgentPreset(ctx context.Context, root string, opts Options, sink event.Sink) (agentpreset.Preset, error) {
-	if source, ok := opts.TeamSeat.(interface {
-		PresetDefinition() (agentpreset.Preset, error)
-	}); ok {
-		return source.PresetDefinition()
-	}
 	id, recorded := agentpreset.NormalizeID(opts.AgentPreset), false
 	var projection *session.Projection
 	if opts.AgentPresetSource != nil {
@@ -59,7 +54,7 @@ func resolveAgentPreset(ctx context.Context, root string, opts Options, sink eve
 		}
 		id, recorded = agentpreset.NormalizeID(*opts.AgentPresetOverride), false
 	}
-	preset, err := agentpreset.Resolve(AgentPresetDirs(root), id)
+	preset, err := agentpreset.Resolve(opts.agentPresetDirs(root), id)
 	switch {
 	case err == nil:
 		return preset, nil
@@ -79,10 +74,6 @@ func agentPresetFingerprint(p agentpreset.Preset) string {
 	return p.ID + "\x00" + agentpreset.Render(p)
 }
 
-// TeamPresetFingerprint lets the Desktop owner compare saved and applied
-// definitions without reading system prompt or tool bytes from the renderer.
-func TeamPresetFingerprint(p agentpreset.Preset) string { return agentPresetFingerprint(p) }
-
 // presetID is the form recorded on controllers and sessions: empty = default.
 func presetID(p agentpreset.Preset) string {
 	if p.IsDefault() {
@@ -98,11 +89,35 @@ func applyAgentPresetTools(p agentpreset.Preset, reg *tool.Registry) {
 	reg.SetAdmission(p.ToolAdmission(plugin.ToolPrefix))
 }
 
-func applyAgentPresetMCP(p agentpreset.Preset, runtime *agent.MCPCapabilityRuntime) {
-	if p.Unrestricted() {
-		return
+// effectiveMCPServerAdmission returns the combined whole-server allowlist for
+// a controller: the session preset and the application ToolCeiling can only
+// narrow each other. Nil means neither layer restricts servers. The predicate
+// gates eager connections, background catalog discovery and the capability
+// runtime, so a server refused by either layer never starts a process, is
+// never attached to a shared host client, and never enters the catalog.
+func effectiveMCPServerAdmission(p agentpreset.Preset, ceiling []string) func(string) bool {
+	if p.Unrestricted() && ceiling == nil {
+		return nil
 	}
-	runtime.SetServerAdmission(p.AdmitsMCPServer)
+	var ceilingAdmit func(string) bool
+	if ceiling != nil {
+		ceilingAdmit = agentpreset.ToolCeilingAdmitsMCPServer(ceiling, plugin.ToolPrefix)
+	}
+	return func(server string) bool {
+		if !p.Unrestricted() && !p.AdmitsMCPServer(server) {
+			return false
+		}
+		if ceilingAdmit != nil && !ceilingAdmit(server) {
+			return false
+		}
+		return true
+	}
+}
+
+func applyAgentPresetMCP(p agentpreset.Preset, ceiling []string, runtime *agent.MCPCapabilityRuntime) {
+	if admit := effectiveMCPServerAdmission(p, ceiling); admit != nil {
+		runtime.SetServerAdmission(admit)
+	}
 }
 
 func reportUnmatchedPresetTools(p agentpreset.Preset, reg *tool.Registry, sink event.Sink) {

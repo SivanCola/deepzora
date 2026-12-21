@@ -1,0 +1,91 @@
+{
+  "scenario": "S2-electron-history-pagination",
+  "surface": "desktop-electron (real Electron shell + Go desktop service + local SSE fixture)",
+  "turns": 100,
+  "pageEntries": 32,
+  "windowMaxPages": 3,
+  "maxRetainedTurns": 48,
+  "duration_s": 54.91,
+  "ranges": [
+    "Turns 86–100 of 100",
+    "Turns 70–100 of 100",
+    "Turns 54–100 of 100",
+    "Turns 38–84 of 100",
+    "Turns 22–68 of 100",
+    "Turns 6–52 of 100",
+    "Turns 2–36 of 100",
+    "Turns 22–68 of 100",
+    "Turns 86–100 of 100"
+  ],
+  "steps": [
+    {
+      "step": "after-app-restart",
+      "range": "Turns 86–100 of 100"
+    },
+    {
+      "step": "older-click-1",
+      "range": "Turns 70–100 of 100"
+    },
+    {
+      "step": "older-click-2",
+      "range": "Turns 54–100 of 100"
+    },
+    {
+      "step": "older-click-3",
+      "range": "Turns 38–84 of 100"
+    },
+    {
+      "step": "older-click-4",
+      "range": "Turns 22–68 of 100"
+    },
+    {
+      "step": "older-click-5",
+      "range": "Turns 6–52 of 100"
+    },
+    {
+      "step": "older-click-6",
+      "range": "Turns 2–36 of 100"
+    },
+    {
+      "step": "newer-click-1",
+      "range": "Turns 22–68 of 100"
+    },
+    {
+      "step": "reload",
+      "range": "Turns 86–100 of 100"
+    }
+  ],
+  "providerRequestCount": 100,
+  "olderClicks": 6,
+  "checks": {
+    "electron_shell_window": true,
+    "no_renderer_node_globals": true,
+    "app_restart_restores_session_and_latest": true,
+    "initial_page_is_entry_bounded_newest": true,
+    "older_button_visible": true,
+    "no_newer_controls_initially": true,
+    "transcript_in_reader_mode": true,
+    "first_older_page_extends_window": true,
+    "second_older_page_extends_window": true,
+    "third_page_retains_3_page_cap": true,
+    "newest_page_evicted_from_window": true,
+    "older_exhaustion_reaches_turn_one": true,
+    "older_paging_keeps_3_page_cap": true,
+    "newer_page_moves_toward_latest": true,
+    "reload_restores_newest_page": true,
+    "no_duplicate_provider_requests": true,
+    "no_page_errors": true,
+    "history_has_no_older_after_reload_latest": true,
+    "desktop_service_child_exits_with_shell": true
+  },
+  "passed": true,
+  "shell": {
+    "url": "deepzora://app/index.html",
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "commands": 567,
+    "protocolVersion": 11,
+    "hasNodeGlobals": false,
+    "packaged": true,
+    "childProcesses": 4
+  }
+}

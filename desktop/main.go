@@ -7,14 +7,14 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 
 	// Blank imports wire compile-time built-ins into their registries, exactly as
 	// cmd/deepzora does — boot.Build resolves providers/tools from these registries.
-	_ "deepzora/internal/provider/anthropic"
-	_ "deepzora/internal/provider/openai"
-	_ "deepzora/internal/provider/responses"
-	_ "deepzora/internal/tool/builtin"
+	_ "github.com/SivanCola/deepzora/internal/provider/anthropic"
+	_ "github.com/SivanCola/deepzora/internal/provider/openai"
+	_ "github.com/SivanCola/deepzora/internal/provider/responses"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // Executable entry points pass their linked identity through ConfigureBuildIdentity.
@@ -62,6 +62,13 @@ func RunDesktop() {
 	// The detached macOS self-update child must run before any shell starts.
 	if handled, exitCode := maybeRunMacUpdateHandoff(os.Args[1:]); handled {
 		os.Exit(exitCode)
+	}
+	// Legacy migration must run before crash capture creates files under the
+	// target home, otherwise the unowned non-empty target guard would refuse a
+	// first upgrade.
+	if err := runLegacyUpgradeBeforeShell(); err != nil {
+		fmt.Fprintln(os.Stderr, "deepzora-desktop: legacy data upgrade failed:", err)
+		os.Exit(1)
 	}
 	capturePreviousFatalCrash()
 	installFatalCrashOutput()

@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ProviderPreset is a curated, editable provider starter template. Presets are

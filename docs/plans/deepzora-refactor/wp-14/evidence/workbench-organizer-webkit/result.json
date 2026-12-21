@@ -1,0 +1,200 @@
+{
+  "scenario": "WP-14-workbench-shared-web-organizer",
+  "commit": "332a077cb",
+  "checks": {
+    "build-sidecar": {
+      "ok": true,
+      "detail": ""
+    },
+    "service-started": {
+      "ok": true,
+      "detail": "http://127.0.0.1:55891/#token=<token>"
+    },
+    "authenticated_web_ui": {
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    "plugin_install_plan_preview": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1004,
+          "method": "PlanPluginInstall",
+          "args": [
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-2eae3rh6/packages/docs-organizer",
+            {
+              "dryRun": true
+            }
+          ]
+        }
+      ]
+    },
+    "plugin_installed_via_ui": {
+      "ok": true,
+      "detail": {
+        "installFrames": [
+          {
+            "id": 1005,
+            "method": "InstallPlugin",
+            "args": [
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-2eae3rh6/packages/docs-organizer",
+              {
+                "dryRun": false,
+                "planId": "hmac-v1:9dab05c92de3fc073d648b7268a4665774575fd91b9a12f9b79e6c9f4b24f50e"
+              }
+            ]
+          }
+        ],
+        "recorded": {
+          "name": "docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-2eae3rh6/packages/docs-organizer",
+          "root": "plugins/docs-organizer",
+          "version": "0.1.0",
+          "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
+          "manifestKind": "deepzora",
+          "enabled": true,
+          "authorizedTier": "full_trust"
+        },
+        "installed": true
+      }
+    },
+    "plugin_toggle_refreshes_extension_actions": {
+      "ok": true,
+      "detail": "disable hid extension actions; enable restored them"
+    },
+    "extension_actions_listed": {
+      "ok": true,
+      "detail": [
+        {
+          "id": 1002,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_d8ee46b42530ba77f88ed5bdbe1556aa"
+          ]
+        },
+        {
+          "id": 1008,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_d8ee46b42530ba77f88ed5bdbe1556aa"
+          ]
+        },
+        {
+          "id": 1012,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_d8ee46b42530ba77f88ed5bdbe1556aa"
+          ]
+        },
+        {
+          "id": 1016,
+          "method": "ExtensionActions",
+          "args": [
+            "tab_d8ee46b42530ba77f88ed5bdbe1556aa"
+          ]
+        }
+      ]
+    },
+    "organize_panel_rendered": {
+      "ok": true,
+      "detail": true
+    },
+    "panel_bucket_cycled": {
+      "ok": true,
+      "detail": "notes.md Archive -> Guides"
+    },
+    "apply_wrote_summary_once": {
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
+        "mode": "0o600"
+      }
+    },
+    "repeat_apply_no_duplicate": {
+      "ok": true,
+      "detail": {
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
+      }
+    },
+    "cancel_no_write": {
+      "ok": true,
+      "detail": {
+        "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296"
+      }
+    },
+    "plugin_removed_via_ui": {
+      "ok": true,
+      "detail": {
+        "removeFrames": [
+          {
+            "id": 1025,
+            "method": "RemovePlugin",
+            "args": [
+              "docs-organizer"
+            ]
+          }
+        ],
+        "stateAfterRemove": {
+          "version": 1,
+          "plugins": []
+        },
+        "installed": false
+      }
+    },
+    "invoke_action_command_shapes": {
+      "ok": true,
+      "detail": {
+        "names": [
+          "/docs-organizer:organize",
+          "/docs-organizer:apply",
+          "/docs-organizer:apply",
+          "/docs-organizer:cancel"
+        ],
+        "applyArgs": {
+          "items": "[{\"bucket\":\"guides\",\"id\":\"guides/intro.md\"},{\"bucket\":\"guides\",\"id\":\"misc/notes.md\"},{\"bucket\":\"reference\",\"id\":\"reference/api.md\"}]",
+          "surfaceId": "organizer-panel"
+        },
+        "tabs": [
+          "tab_d8ee46b42530ba77f88ed5bdbe1556aa",
+          "tab_d8ee46b42530ba77f88ed5bdbe1556aa",
+          "tab_d8ee46b42530ba77f88ed5bdbe1556aa",
+          "tab_d8ee46b42530ba77f88ed5bdbe1556aa"
+        ]
+      }
+    },
+    "no_page_errors_or_failed_assets": {
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "url": "http://127.0.0.1:55891/"
+      }
+    },
+    "service_exited": {
+      "ok": true,
+      "detail": {
+        "returncode": 0
+      }
+    }
+  },
+  "passed": true,
+  "screenshots": [
+    "connected.png",
+    "plugin-install-plan.png",
+    "extension-actions.png",
+    "extension-actions.png",
+    "organizer-panel.png",
+    "organizer-applied.png",
+    "plugin-remove-confirm.png"
+  ],
+  "summaryFile": {
+    "path": "workspace/organize-summary.md",
+    "sha256": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
+    "bytes": 123
+  },
+  "consoleTail": [
+    "warning: rune: the page draws on the CPU (WebGPU adapter unavailable (HTTPS and WebGPU are required): navigator.gpu unavailable)"
+  ]
+}

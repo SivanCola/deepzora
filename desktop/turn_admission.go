@@ -3,7 +3,7 @@ package service
 import (
 	"fmt"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 type imageCapabilitySnapshot interface{ ImageCapabilityChanged() bool }
@@ -123,13 +123,6 @@ func (a *App) beginRuntimeTurnWithModelChoice(tabID string, reclaim, detached bo
 		if err := a.validateTabControllerWorkspace(tab); err != nil {
 			return nil, nil, err
 		}
-		if applied, err := a.applyTeamPresetIfIdle(a.bootContext(), tab); err != nil {
-			return nil, nil, err
-		} else if applied {
-			continue
-		}
-		a.lifecycleCheckpoint("team-turn-before-admission")
-
 		a.runtimeAdmissionMu.RLock()
 		abort := func() {
 			tab.turnStartMu.Unlock()
@@ -227,18 +220,6 @@ func (a *App) checkRuntimeTurnBoundary(tab *WorkspaceTab, ctrl control.SessionAP
 		abort()
 		return false, control.ErrTurnRunning
 	}
-	// A roster commit can win after the optimistic apply. Recheck configuration
-	// and directory bindings inside the final foreground/inbox admission fence.
-	pending, err := a.teamPresetPending(tab, ctrl)
-	if err != nil {
-		abort()
-		return false, err
-	}
-	if pending {
-		busy := rebuildControllerActiveWorkErrorFor(ctrl, "team preset")
-		abort()
-		return busy == nil, busy
-	}
 	return false, nil
 }
 
@@ -247,23 +228,15 @@ func (a *App) checkRuntimeTurnBoundary(tab *WorkspaceTab, ctrl control.SessionAP
 func (a *App) beforeInboxDispatch(ctrl *control.Controller) (func(), error) {
 	a.mu.RLock()
 	var owner *WorkspaceTab
-	teamBound := false
 	for _, tab := range a.runtimeTabsLocked() {
 		if tab.Ctrl == ctrl {
 			owner = tab
-			teamBound = tab.teamSeat != nil
 			break
 		}
 	}
 	a.mu.RUnlock()
 	if owner == nil {
 		return nil, control.ErrInboxRuntimeUnpublished
-	}
-	if teamBound {
-		h, err := a.localTeamHost()
-		if err != nil || !h.Ready() {
-			return nil, control.ErrInboxRuntimeUnpublished
-		}
 	}
 	admission, current, err := a.beginRuntimeTurn(owner.ID, false, true)
 	if err != nil {

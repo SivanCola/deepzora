@@ -3,10 +3,10 @@ package service
 import (
 	"runtime"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 func desktopStartupSettingsFromConfig(cfg *config.Config) DesktopStartupSettingsView {

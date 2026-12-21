@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // The shape a reasoning-only turn takes on the Message event: Reasoning holds

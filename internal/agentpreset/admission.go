@@ -2,6 +2,7 @@ package agentpreset
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -42,10 +43,59 @@ func (p Preset) ToolAdmission(mcpPrefix func(server string) string) func(string)
 	if p.Unrestricted() {
 		return nil
 	}
+	return toolAdmissionFor(p.Tools, mcpPrefix, alwaysAdmitted)
+}
+
+// ToolCeilingAdmission builds a strict host/application admission predicate
+// over the same entry syntax as presets (exact names, globs, mcp:<server>,
+// mcp:*). Unlike presets it grants no implicitly-always-admitted routing tools:
+// only the listed entries pass.
+func ToolCeilingAdmission(entries []string, mcpPrefix func(server string) string) func(string) bool {
+	return toolAdmissionFor(entries, mcpPrefix, nil)
+}
+
+// ToolCeilingAdmitsMCPServer derives a strict whole-server admission predicate
+// from the same entries as ToolCeilingAdmission. A server may start or enter
+// the capability catalog only when the ceiling names it with mcp:<server> or
+// mcp:*, or names at least one canonical mcp__<server>__<tool> entry directly.
+// Globs never match MCP tools in ToolCeilingAdmission (which checks the mcp__
+// namespace before patterns), so they do not admit servers either. An empty
+// list admits no server.
+func ToolCeilingAdmitsMCPServer(entries []string, mcpPrefix func(server string) string) func(server string) bool {
+	allMCP := false
+	var prefixes, exact []string
+	for _, entry := range entries {
+		switch {
+		case entry == "mcp:*":
+			allMCP = true
+		case strings.HasPrefix(entry, "mcp:"):
+			prefixes = append(prefixes, mcpPrefix(strings.TrimPrefix(entry, "mcp:")))
+		case strings.HasPrefix(entry, "mcp__") && !strings.ContainsAny(entry, "*?["):
+			exact = append(exact, entry)
+		}
+	}
+	return func(server string) bool {
+		if allMCP {
+			return true
+		}
+		prefix := mcpPrefix(strings.TrimSpace(server))
+		if slices.Contains(prefixes, prefix) {
+			return true
+		}
+		for _, tool := range exact {
+			if len(tool) > len(prefix) && strings.HasPrefix(tool, prefix) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+func toolAdmissionFor(entries []string, mcpPrefix func(server string) string, always map[string]bool) func(string) bool {
 	exact := map[string]bool{}
 	var patterns, mcpPrefixes []string
 	allMCP := false
-	for _, entry := range p.Tools {
+	for _, entry := range entries {
 		switch {
 		case entry == "mcp:*":
 			allMCP = true
@@ -61,7 +111,7 @@ func (p Preset) ToolAdmission(mcpPrefix func(server string) string) func(string)
 		}
 	}
 	return func(name string) bool {
-		if exact[name] || alwaysAdmitted[name] {
+		if exact[name] || (always != nil && always[name]) {
 			return true
 		}
 		if strings.HasPrefix(name, "mcp__") {

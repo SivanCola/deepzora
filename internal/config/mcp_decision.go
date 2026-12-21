@@ -103,7 +103,16 @@ func (s *MCPActivationStore) IsEnabled(entry PluginEntry, workspace string) (boo
 // MCPServerDecision resolves entry against the default store; an unreadable
 // store leaves a project-declared server awaiting the user.
 func MCPServerDecision(entry PluginEntry, workspace string) MCPDecision {
-	d, _ := DefaultMCPActivationStore().Decision(entry, workspace)
+	return MCPServerDecisionWithStore(entry, workspace, DefaultMCPActivationStore())
+}
+
+// MCPServerDecisionWithStore resolves entry against an explicit activation
+// store so embedded instances never consult the process Deepzora home.
+func MCPServerDecisionWithStore(entry PluginEntry, workspace string, store *MCPActivationStore) MCPDecision {
+	if store == nil {
+		store = DefaultMCPActivationStore()
+	}
+	d, _ := store.Decision(entry, workspace)
 	return d
 }
 
@@ -115,10 +124,19 @@ func MCPServerEnabled(entry PluginEntry, workspace string) bool {
 // RecordExplicitStart records the user's approval when they start a
 // project-declared server by hand, so the choice outlives the session.
 func RecordExplicitStart(entry PluginEntry, workspace string) error {
-	if !RepositoryDeclared(entry) || MCPServerDecision(entry, workspace) == MCPDecisionOn {
+	return RecordExplicitStartWithStore(entry, workspace, DefaultMCPActivationStore())
+}
+
+// RecordExplicitStartWithStore records approval in an explicit activation
+// store so embedded instances never write the process Deepzora home.
+func RecordExplicitStartWithStore(entry PluginEntry, workspace string, store *MCPActivationStore) error {
+	if store == nil {
+		store = DefaultMCPActivationStore()
+	}
+	if !RepositoryDeclared(entry) || MCPServerDecisionWithStore(entry, workspace, store) == MCPDecisionOn {
 		return nil
 	}
-	return DefaultMCPActivationStore().SetServerEnabled(entry, workspace, true)
+	return store.SetServerEnabled(entry, workspace, true)
 }
 
 // MCPLaunchLine renders what a server would run, for a person deciding on it.

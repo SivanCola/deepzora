@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func desktopSessionDir(root string) string {

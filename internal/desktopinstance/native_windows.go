@@ -16,7 +16,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 var user32 = windows.NewLazySystemDLL("user32.dll")

@@ -11,9 +11,9 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/appidentity"
-	"deepzora/internal/installlayout"
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/appidentity"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 // Run resolves and starts the current desktop process.

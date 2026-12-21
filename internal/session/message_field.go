@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 // Per-field message body reading (history-window-v1 companion): a client

@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // The gate pauses a real projection read after App bindings were copied. Its

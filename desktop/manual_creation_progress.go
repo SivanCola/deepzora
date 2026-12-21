@@ -8,7 +8,7 @@ import (
 	"sort"
 	"time"
 
-	"deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
 )
 
 // ManualCreationProgress is local observational state, never a lease or a

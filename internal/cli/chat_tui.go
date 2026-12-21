@@ -21,23 +21,23 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/billing"
-	"deepzora/internal/boot"
-	"deepzora/internal/command"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/i18n"
-	"deepzora/internal/memory"
-	"deepzora/internal/outputstyle"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessioninbox"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/outputstyle"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // chatTUI is a bubbletea Model that normally owns the terminal with an
@@ -47,6 +47,7 @@ import (
 type chatTUI struct {
 	turnSettingsIntent *controllerTurnIntent
 	ctrl               control.SessionAPI
+	pasteEnv           func() []string
 	shutdownErr        error // final save's failure; reported after terminal release
 	label              string
 	missing            string // missing-key warning surfaced once in the banner, "" when ready
@@ -1093,7 +1094,7 @@ func (m chatTUI) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.hideComposer() {
 				return m, nil
 			}
-			cmds = append(cmds, pasteMiddleClick())
+			cmds = append(cmds, pasteMiddleClickWithEnv(m.pasteEnv))
 			return m, finalize(m, cmds)
 		}
 		if msg.Button == tea.MouseRight && m.validComposerSelection() && !m.composerSel.empty() {

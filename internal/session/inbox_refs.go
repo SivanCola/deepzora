@@ -2,8 +2,8 @@ package session
 
 import (
 	"context"
-	"deepzora/internal/sessioncontent"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 	"path/filepath"
 )
 

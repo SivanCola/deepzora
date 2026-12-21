@@ -17,9 +17,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/filelock"
-	"deepzora/internal/fileutil"
-	"deepzora/internal/workspaceid"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/workspaceid"
 )
 
 // A project file can name programs the host runs: hooks, language servers,
@@ -40,7 +40,6 @@ const (
 	ProjectProgramLSP     ProjectProgramKind = "lsp"
 	ProjectProgramRipgrep ProjectProgramKind = "rg_path"
 	ProjectProgramShell   ProjectProgramKind = "shell_path"
-	ProjectProgramBrowser ProjectProgramKind = "browser"
 )
 
 // ErrProjectProgramsUnavailable is a record that could not be read or written.
@@ -61,6 +60,20 @@ type ProjectProgram struct {
 // NewProjectProgram digests decl together with every word in words that names
 // a regular file inside ws (relative words resolve against base).
 func NewProjectProgram(kind ProjectProgramKind, name, detail, ws, base string, decl any, words []string) ProjectProgram {
+	return newProjectProgramWithRoots(kind, name, detail, ws, base, decl, words, nil)
+}
+
+// NewProjectProgramWithRoots digests a project program using explicit writable
+// roots instead of the legacy process-home roots.
+func NewProjectProgramWithRoots(kind ProjectProgramKind, name, detail, ws, base string, decl any, words, writableRoots []string) ProjectProgram {
+	return newProjectProgramWithRoots(kind, name, detail, ws, base, decl, words, writableRoots)
+}
+
+func (c *Config) newProjectProgram(kind ProjectProgramKind, name, detail, ws, base string, decl any, words []string) ProjectProgram {
+	return newProjectProgramWithRoots(kind, name, detail, ws, base, decl, words, c.writableRoots(ws))
+}
+
+func newProjectProgramWithRoots(kind ProjectProgramKind, name, detail, ws, base string, decl any, words []string, writableRoots []string) ProjectProgram {
 	body, _ := json.Marshal(struct {
 		Kind ProjectProgramKind
 		Name string
@@ -69,7 +82,7 @@ func NewProjectProgram(kind ProjectProgramKind, name, detail, ws, base string, d
 	if strings.TrimSpace(detail) == "" {
 		detail = name
 	}
-	p := ProjectProgram{Kind: kind, Name: name, Detail: detail, Declaration: string(body), Files: workspaceFilesNamed(ws, base, words)}
+	p := ProjectProgram{Kind: kind, Name: name, Detail: detail, Declaration: string(body), Files: workspaceFilesNamedWithRoots(ws, base, words, writableRoots)}
 	p.Digest = p.currentDigest()
 	return p
 }
@@ -91,24 +104,33 @@ func (p ProjectProgram) currentDigest() string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-// workspaceFilesNamed lists the files words name that what runs in the
-// workspace could rewrite: any relative path, taken as the OS resolves it
+// workspaceFilesNamedWithRoots lists the files words name that what runs in
+// the workspace could rewrite: any relative path, taken as the OS resolves it
 // (a link, then ".."), and any absolute one in the workspace or a directory
 // the bash jail leaves writable. A path missing now is still listed, so
-// creating it later changes the digest.
-func workspaceFilesNamed(ws, base string, words []string) []string {
+// creating it later changes the digest. Empty words never read host caches.
+func workspaceFilesNamedWithRoots(ws, base string, words []string, writableRoots []string) []string {
 	if ws == "" {
+		return nil
+	}
+	words = namedWords(words)
+	if len(words) == 0 {
 		return nil
 	}
 	if base == "" {
 		base = ws
 	}
+	if writableRoots == nil {
+		// Legacy callers without explicit roots only see the workspace and temp
+		// directory; never inspect the process user's host cache/home paths.
+		writableRoots = []string{ws, os.TempDir()}
+	}
 	var out []string
-	for _, word := range namedWords(words) {
+	for _, word := range words {
 		path := word
 		if !filepath.IsAbs(path) {
 			path = base + string(filepath.Separator) + word
-		} else if !strings.Contains(word, "..") && !inRoots(path, append([]string{ws, os.TempDir()}, hostWritableDirs()...)) {
+		} else if !strings.Contains(word, "..") && !inRoots(path, writableRoots) {
 			continue
 		}
 		info, err := os.Stat(path)
@@ -288,7 +310,6 @@ func (h heldScope) gatePrograms(c *Config, store *ProjectProgramStore, ws string
 	}{
 		{ProjectProgramShell, "tools.shell.path", &c.Tools.Shell.Path, h.shell.Path},
 		{ProjectProgramRipgrep, "tools.search.rg_path", &c.Tools.Search.RgPath, h.rgPath},
-		{ProjectProgramBrowser, "browser.chrome_path", &c.Browser.ChromePath, h.browser.ChromePath},
 	}
 	for _, one := range singles {
 		if *one.v == one.held {
@@ -306,13 +327,6 @@ func (h heldScope) gatePrograms(c *Config, store *ProjectProgramStore, ws string
 			*one.v = one.held
 		}
 	}
-	if launch, held := browserLaunch(c.Browser), browserLaunch(h.browser); !reflect.DeepEqual(launch, held) {
-		p := NewProjectProgram(ProjectProgramBrowser, "browser", c.Browser.ChromePath, ws, ws, launch, c.Browser.ChromeArgs)
-		if !c.admit(store, ws, "browser", p) {
-			c.Browser.Endpoint, c.Browser.AllowRemoteEndpoint = h.browser.Endpoint, h.browser.AllowRemoteEndpoint
-			c.Browser.ChromeArgs, c.Browser.UserDataDir = h.browser.ChromeArgs, h.browser.UserDataDir
-		}
-	}
 	servers := maps.Clone(h.lsp)
 	for _, lang := range slices.Sorted(maps.Keys(c.LSP.Servers)) {
 		srv := c.LSP.Servers[lang]
@@ -320,7 +334,7 @@ func (h heldScope) gatePrograms(c *Config, store *ProjectProgramStore, ws string
 			continue
 		}
 		detail := strings.TrimSpace(strings.Join(append([]string{srv.Command}, srv.Args...), " ") + EnvSummary(srv.Env))
-		p := NewProjectProgram(ProjectProgramLSP, lang, detail, ws, ws, srv, append([]string{srv.Command}, srv.Args...))
+		p := c.newProjectProgram(ProjectProgramLSP, lang, detail, ws, ws, srv, append([]string{srv.Command}, srv.Args...))
 		if c.admit(store, ws, "lsp.servers."+lang, p) {
 			if servers == nil {
 				servers = map[string]LSPServer{}
@@ -353,10 +367,4 @@ func EnvSummary(env map[string]string) string {
 		fmt.Fprintf(&b, " %s=%s", k, env[k])
 	}
 	return b.String()
-}
-
-// browserLaunch is what decides which browser runs, or which one is driven.
-func browserLaunch(b BrowserConfig) BrowserConfig {
-	b.Enabled, b.Headless, b.ChromePath = false, false, ""
-	return b
 }

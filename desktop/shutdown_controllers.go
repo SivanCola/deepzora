@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 type shutdownControllerClose struct {

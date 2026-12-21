@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func TestSlashArgsEffortUsesActiveTabCapability(t *testing.T) {

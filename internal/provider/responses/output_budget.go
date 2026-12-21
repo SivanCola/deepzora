@@ -1,6 +1,6 @@
 package responses
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 func (c *client) ContextBudgetPolicy() provider.ContextBudgetPolicy {
 	if lim, ok := provider.OpenCodeGoRequestLimits("responses", c.baseURL, c.requestURL, c.model, c.modelInfo); ok {

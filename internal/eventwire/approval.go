@@ -1,6 +1,6 @@
 package eventwire
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 // Approval is the JSON form of an event.Approval.
 type Approval struct {
@@ -11,17 +11,9 @@ type Approval struct {
 	Fresh              bool                 `json:"fresh,omitempty"`
 	Kind               string               `json:"kind,omitempty"` // tool | plan | write_access
 	WriteAccess        *WriteAccessApproval `json:"write_access,omitempty"`
-	TeamReview         []TeamReviewField    `json:"teamReview,omitempty"`
 	TurnID             string               `json:"turnId,omitempty"`
 	Generation         uint64               `json:"generation,omitempty"`
 	PermissionRevision uint64               `json:"permissionRevision,omitempty"`
-}
-
-// TeamReviewField is a presentation-only, allowlisted field of a pending
-// desktop decision. Raw approval arguments are never serialized here.
-type TeamReviewField struct {
-	Key   string `json:"key"`
-	Value string `json:"value" externalizable:"true"`
 }
 
 type WriteAccessApproval struct {

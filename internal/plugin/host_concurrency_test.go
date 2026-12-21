@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // TestHostConcurrentAccess hammers the Host's mutable state from many goroutines:

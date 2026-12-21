@@ -1,8 +1,8 @@
 package notify
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // Message is the user-visible payload sent to the platform notifier.

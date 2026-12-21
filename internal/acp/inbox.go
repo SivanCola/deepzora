@@ -2,12 +2,12 @@ package acp
 
 import (
 	"context"
-	"deepzora/internal/session"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/session"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func (s *service) sessionAPI(ctx context.Context, sess *acpSession) (control.SessionAPI, error) {

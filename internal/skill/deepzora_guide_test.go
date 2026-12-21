@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func TestDeepzoraGuideBuiltinRegistered(t *testing.T) {

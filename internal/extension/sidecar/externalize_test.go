@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // bigInputPayload builds an input.receive payload whose text is size bytes.

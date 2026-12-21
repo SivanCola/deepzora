@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // MCPServerInput is the drawer's "add server" form. Transport is "stdio" (Command
@@ -195,6 +195,9 @@ func (a *App) UpdateMCPServer(name string, in MCPServerInput) error {
 	if !enabled {
 		return a.saveDesktopMCPServerAndBump(root, updated)
 	}
+	if err := ensureMCPServerAdmitted(ctrl, name); err != nil {
+		return err
+	}
 	spec, specErr := a.mcpLaunchSpecForEntry(root, updated)
 	if specErr != nil {
 		return specErr
@@ -289,6 +292,15 @@ func (a *App) ReconnectMCPServer(name string) error {
 	defer a.lockMCPMutation("reconnect")()
 
 	tab, ctrl, root := a.activeMCPRuntime()
+	err := a.reconnectMCPServerForRuntime(tab, ctrl, root, name)
+	a.bumpExtensionGeneration()
+	return err
+}
+
+// reconnectMCPServerForRuntime reconnects a server for an already-captured
+// runtime. The caller holds lockMCPMutation. It never re-reads the active tab so
+// callers that wait for user interaction (OAuth) keep their original workspace.
+func (a *App) reconnectMCPServerForRuntime(tab *WorkspaceTab, ctrl control.SessionAPI, root, name string) error {
 	if tab == nil || ctrl == nil {
 		return fmt.Errorf("no active session")
 	}
@@ -303,6 +315,9 @@ func (a *App) ReconnectMCPServer(name string) error {
 	}
 	if !found {
 		return fmt.Errorf("no configured MCP server named %q", name)
+	}
+	if err := ensureMCPServerAdmitted(ctrl, name); err != nil {
+		return err
 	}
 	if err := config.RecordExplicitStart(entry, root); err != nil {
 		return err
@@ -351,6 +366,11 @@ func (a *App) SetMCPServerEnabled(name string, enabled bool) error {
 	}
 	if !hasConfiguredEntry {
 		return fmt.Errorf("no configured MCP server named %q", name)
+	}
+	if enabled {
+		if err := ensureMCPServerAdmitted(ctrl, name); err != nil {
+			return err
+		}
 	}
 	activationStore := config.DefaultMCPActivationStore()
 	scope, workspaceFP, source, owner := config.ActivationIdentity(configuredEntry, root)
@@ -461,6 +481,13 @@ func (a *App) saveDesktopMCPServer(root string, entry config.PluginEntry) error 
 	return err
 }
 
+func ensureMCPServerAdmitted(ctrl control.SessionAPI, name string) error {
+	if gate, ok := ctrl.(interface{ MCPServerAdmitted(string) bool }); ok && !gate.MCPServerAdmitted(name) {
+		return fmt.Errorf("MCP server %q is excluded by the active session preset or instance tool ceiling", name)
+	}
+	return nil
+}
+
 func ensureMCPServerDirectlyWritable(root, name string) error {
 	cfg, err := config.LoadForRoot(root)
 	if err != nil {
@@ -516,10 +543,7 @@ func cloneStringIntMap(values map[string]int) map[string]int {
 }
 
 func mcpConnected(ctrl control.SessionAPI, name string) bool {
-	if ctrl == nil || ctrl.Host() == nil {
-		return false
-	}
-	for _, s := range ctrl.Host().Servers() {
+	for _, s := range controllerMCPServers(ctrl) {
 		if s.Name == name {
 			return true
 		}
@@ -529,6 +553,9 @@ func mcpConnected(ctrl control.SessionAPI, name string) bool {
 
 func recordMCPFailure(ctrl control.SessionAPI, e config.PluginEntry, err error) {
 	if ctrl == nil || ctrl.Host() == nil || err == nil {
+		return
+	}
+	if gate, ok := ctrl.(interface{ MCPServerAdmitted(string) bool }); ok && !gate.MCPServerAdmitted(e.Name) {
 		return
 	}
 	exp := e.ExpandedPlugin()
@@ -544,15 +571,12 @@ func recordMCPFailure(ctrl control.SessionAPI, e config.PluginEntry, err error) 
 }
 
 func findMCPServerView(ctrl control.SessionAPI, name string) (ServerView, bool) {
-	if ctrl == nil || ctrl.Host() == nil {
-		return ServerView{}, false
-	}
-	for _, s := range ctrl.Host().Servers() {
+	for _, s := range controllerMCPServers(ctrl) {
 		if s.Name == name {
 			return pluginServerToView(s), true
 		}
 	}
-	for _, f := range ctrl.Host().Failures() {
+	for _, f := range controllerMCPFailures(ctrl) {
 		if f.Name == name {
 			return ServerView{
 				Name: f.Name, Transport: f.Transport, Status: "failed", Error: f.Error,

@@ -3,7 +3,7 @@ package agent
 import (
 	"time"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 type phaseClock struct {

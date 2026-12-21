@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 )
 
 // ActiveWorkView is the structured Desktop contract for work that prevents a

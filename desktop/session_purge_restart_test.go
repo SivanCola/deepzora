@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 func TestPurgeCommandCrashRestart(t *testing.T) {

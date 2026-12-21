@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // writeRuntimePlugin writes a Manifest v2 plugin package with a runtime
@@ -65,6 +67,12 @@ func TestPluginRuntimePlanCarriesFullTrust(t *testing.T) {
 	if !fullTrust {
 		t.Fatalf("RiskReasons = %v, want a FULL TRUST: entry", act.RiskReasons)
 	}
+	if act.PermissionTier != "full_trust" {
+		t.Fatalf("PermissionTier = %q, want full_trust", act.PermissionTier)
+	}
+	if !strings.Contains(strings.Join(act.RiskReasons, "\n"), "permission tier: full_trust") {
+		t.Fatalf("RiskReasons missing permission tier: %v", act.RiskReasons)
+	}
 	rt := act.Runtime
 	if rt == nil {
 		t.Fatal("action.Runtime is nil, want the runtime plan info")
@@ -100,6 +108,39 @@ func TestPluginRuntimePlanCarriesFullTrust(t *testing.T) {
 	}
 }
 
+func TestPluginRuntimeApplyRecordsAuthorizedTier(t *testing.T) {
+	src := t.TempDir()
+	writeRuntimePlugin(t, src)
+	project := t.TempDir()
+	home := t.TempDir()
+	tl := NewTool(Options{ProjectRoot: project, HomeDir: home})
+	resp := execInstall(t, tl, map[string]any{
+		"source": src,
+		"kind":   "plugin",
+		"apply":  true,
+	})
+	if !resp.OK || len(resp.Actions) != 1 || resp.Actions[0].Status != "done" {
+		t.Fatalf("apply response = %+v", resp)
+	}
+	st, err := pluginpkg.LoadState(filepath.Join(home, ".deepzora"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var installed *pluginpkg.InstalledPlugin
+	for i := range st.Plugins {
+		if st.Plugins[i].Name == "rtsync" {
+			installed = &st.Plugins[i]
+			break
+		}
+	}
+	if installed == nil {
+		t.Fatalf("installed state missing rtsync: %+v", st.Plugins)
+	}
+	if installed.AuthorizedTier != "full_trust" || !installed.AuthorizationCovers(pluginpkg.PermissionFullTrust) {
+		t.Fatalf("AuthorizedTier = %q, want recorded full_trust", installed.AuthorizedTier)
+	}
+}
+
 func TestPluginLegacyPlanOmitsRuntimeFields(t *testing.T) {
 	src := t.TempDir()
 	// v2 without runtime: skills-only package has no Runtime plan fields.
@@ -132,6 +173,12 @@ func TestPluginLegacyPlanOmitsRuntimeFields(t *testing.T) {
 	}
 	if act.RiskLevel != RiskMedium {
 		t.Fatalf("RiskLevel = %q, want medium for a plain legacy package", act.RiskLevel)
+	}
+	if act.PermissionTier != "basic" {
+		t.Fatalf("PermissionTier = %q, want basic for a skills-only package", act.PermissionTier)
+	}
+	if !strings.Contains(strings.Join(act.RiskReasons, "\n"), "permission tier: basic") {
+		t.Fatalf("RiskReasons missing permission tier: %v", act.RiskReasons)
 	}
 	raw, err := json.Marshal(act)
 	if err != nil {

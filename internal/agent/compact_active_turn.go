@@ -3,7 +3,7 @@ package agent
 import (
 	"slices"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // activeTurnKeepRounds is how many of the active turn's newest assistant

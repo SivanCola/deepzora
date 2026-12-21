@@ -3,7 +3,7 @@ package boot
 import (
 	"testing"
 
-	"deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension"
 )
 
 func TestShouldReuseDiscoveryKinds(t *testing.T) {

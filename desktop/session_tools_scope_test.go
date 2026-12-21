@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/session"
-	"deepzora/internal/tool/sessiontool"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool/sessiontool"
 )
 
 func TestSessionToolsFollowWorkspaceMembershipAndArchive(t *testing.T) {

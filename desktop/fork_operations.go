@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 const forkOperationsSchemaVersion = 1

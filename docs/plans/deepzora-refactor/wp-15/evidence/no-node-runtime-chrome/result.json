@@ -1,0 +1,35 @@
+{
+  "scenario": "WP-15-local-cli-without-node-or-electron",
+  "browser": "chrome",
+  "checks": {
+    "node_and_electron_absent_from_service_path": true,
+    "service_starts_without_node_or_electron": true,
+    "wasm_workbench_loads_and_connects_without_node": true,
+    "service_stops_cleanly": true,
+    "no_uncaught_driver_error": true
+  },
+  "passed": true,
+  "data": {
+    "binarySha256": "e26797b476c7c2f3608d42879f56db9becf6061e0a6e79c1d9126efddde2f961",
+    "wasmSha256": "89a08dc06733dc800b0701f057268245600110ff75a5e61dbc3440215e03f101",
+    "servicePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp15-node-free-hwsslkeo/empty-bin",
+    "nodeOnServicePath": false,
+    "electronOnServicePath": false,
+    "connected": true,
+    "canvasVisible": true,
+    "tokenStripped": true,
+    "pageErrors": [],
+    "externalRequests": [],
+    "oldReactAssets": [],
+    "consoleWarnings": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "screenshot": "/Users/work/Desktop/deepzora/docs/plans/deepzora-refactor/wp-15/evidence/no-node-runtime-chrome/connected.png",
+    "browserError": "",
+    "errors": [],
+    "exitCode": 0,
+    "releasePackageVerified": false,
+    "note": "Local go build binary; signed release packages remain pending."
+  }
+}

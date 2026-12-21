@@ -32,6 +32,8 @@ mem.prof
 /desktop/frontend/.deepzora-frontend-artifact.json
 /desktop/frontend/sourcemaps/
 /desktop/electron/dist/
+/desktop-rust/target/
+/desktop-rust/browser-engine/target/
 
 # Environment / local config (deepzora.example.toml is the shared template)
 .env

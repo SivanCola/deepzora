@@ -9,9 +9,9 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/responses"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/responses"
 )
 
 const responsesToolWithoutReasoningSSE = `data: {"type":"response.output_item.added","item":{"id":"fc_1","type":"function_call","call_id":"call_1","name":"echo"}}

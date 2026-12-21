@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/hook"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const tryHookProbeKind = "desktop-try-hook-probe"

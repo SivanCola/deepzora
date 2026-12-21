@@ -6,8 +6,8 @@ import (
 
 	"mvdan.cc/sh/v3/syntax"
 
-	"deepzora/internal/config"
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // IssueAwaitingApproval marks a project hook held back until the user approves
@@ -17,15 +17,21 @@ const IssueAwaitingApproval = "awaiting_approval"
 // ProjectHooksProgram is the project's hooks file as one program the user
 // approves: the declarations plus every workspace file a command names.
 func ProjectHooksProgram(projectRoot string) (config.ProjectProgram, bool) {
+	return ProjectHooksProgramWithWritableRoots(projectRoot, nil)
+}
+
+// ProjectHooksProgramWithWritableRoots computes the project-hooks program
+// digest with explicit instance writable roots.
+func ProjectHooksProgramWithWritableRoots(projectRoot string, writableRoots []string) (config.ProjectProgram, bool) {
 	path := ProjectSettingsPath(projectRoot)
 	s := readSettings(path)
 	if s == nil {
 		return config.ProjectProgram{}, false
 	}
-	return projectHooksProgram(projectRoot, path, s)
+	return projectHooksProgram(projectRoot, path, s, writableRoots)
 }
 
-func projectHooksProgram(root, path string, s *Settings) (config.ProjectProgram, bool) {
+func projectHooksProgram(root, path string, s *Settings, writableRoots []string) (config.ProjectProgram, bool) {
 	var hooks []ResolvedHook
 	appendResolved(&hooks, s, ScopeProject, path)
 	if len(hooks) == 0 {
@@ -58,7 +64,7 @@ func projectHooksProgram(root, path string, s *Settings) (config.ProjectProgram,
 		commands = append(commands, line+config.EnvSummary(h.Env))
 	}
 	detail := strings.Join(commands, "; ")
-	return config.NewProjectProgram(config.ProjectProgramHooks, SettingsDirname+"/"+SettingsFilename, detail, ws, ws, s.Hooks, words), true
+	return config.NewProjectProgramWithRoots(config.ProjectProgramHooks, SettingsDirname+"/"+SettingsFilename, detail, ws, ws, s.Hooks, words, writableRoots), true
 }
 
 // commandWords lists the static words of every command in a hook line. A line
@@ -86,7 +92,7 @@ func PendingProjectHooks(opts LoadOptions) (config.ProjectProgram, bool) {
 	if opts.ProjectRoot == "" {
 		return config.ProjectProgram{}, false
 	}
-	program, ok := ProjectHooksProgram(opts.ProjectRoot)
+	program, ok := ProjectHooksProgramWithWritableRoots(opts.ProjectRoot, opts.WritableRoots)
 	if !ok || projectProgramApproved(opts, program) {
 		return config.ProjectProgram{}, false
 	}
@@ -97,7 +103,7 @@ func PendingProjectHooks(opts LoadOptions) (config.ProjectProgram, bool) {
 // whatever the file holds afterwards: a write that lands in between is then a
 // different declaration, and stays unapproved.
 func ApproveProjectHooksAs(opts LoadOptions, settings Settings) error {
-	program, ok := projectHooksProgram(opts.ProjectRoot, ProjectSettingsPath(opts.ProjectRoot), &settings)
+	program, ok := projectHooksProgram(opts.ProjectRoot, ProjectSettingsPath(opts.ProjectRoot), &settings, opts.WritableRoots)
 	if !ok {
 		return nil
 	}
@@ -106,7 +112,7 @@ func ApproveProjectHooksAs(opts LoadOptions, settings Settings) error {
 
 // ApproveProjectHooks records the project's hooks as they stand now.
 func ApproveProjectHooks(opts LoadOptions) error {
-	program, ok := ProjectHooksProgram(opts.ProjectRoot)
+	program, ok := ProjectHooksProgramWithWritableRoots(opts.ProjectRoot, opts.WritableRoots)
 	if !ok {
 		return nil
 	}
@@ -116,7 +122,7 @@ func ApproveProjectHooks(opts LoadOptions) error {
 // appendApprovedProjectHooks adds the project's hooks only when approved as
 // they stand, each carrying the approval so it is checked again before it runs.
 func appendApprovedProjectHooks(out *[]ResolvedHook, opts LoadOptions, path string, s *Settings) {
-	program, ok := projectHooksProgram(opts.ProjectRoot, path, s)
+	program, ok := projectHooksProgram(opts.ProjectRoot, path, s, opts.WritableRoots)
 	if ok && !projectProgramApproved(opts, program) {
 		return
 	}

@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/uihub"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/uihub"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // Extension structured-UI rendering (Extension Protocol v2). The
@@ -74,6 +74,8 @@ func extensionSurfaceLines(p *event.ExtensionSurfacePayload, width int) []string
 		return extensionCardLines(p.PluginID, p.Card, width)
 	case p.Form != nil:
 		return extensionFormLines(p.PluginID, p.Form)
+	case p.Panel != nil:
+		return extensionPanelLines(p.PluginID, p.Panel)
 	}
 	return nil
 }
@@ -177,4 +179,56 @@ func extensionActionHint(a control.ExtensionActionView) string {
 		return source
 	}
 	return source + " · " + a.Label
+}
+
+// extensionPanelLines renders a host-drawn panel surface as a numbered list.
+// Hosts without drag-and-drop (TUI/ACP) still expose every item and bucket by
+// index, and actions remain ordinary /<plugin>:<action> slash invocations.
+func extensionPanelLines(pluginID string, panel *event.ExtensionPanelView) []string {
+	title := panel.Title
+	if title == "" {
+		title = pluginID
+	}
+	lines := []string{accent("◆ " + title)}
+	if strings.TrimSpace(panel.Description) != "" {
+		for ln := range strings.SplitSeq(strings.TrimRight(panel.Description, "\n"), "\n") {
+			if ln != "" {
+				lines = append(lines, dim("  │ "+ln))
+			}
+		}
+	}
+	labels := map[string]string{}
+	for _, bucket := range panel.Buckets {
+		label := bucket.Label
+		if label == "" {
+			label = bucket.ID
+		}
+		labels[bucket.ID] = label
+	}
+	for index, item := range panel.Items {
+		label := item.Label
+		if label == "" {
+			label = item.ID
+		}
+		line := fmt.Sprintf("  %d. %s", index+1, label)
+		if item.Detail != "" {
+			line += " — " + item.Detail
+		}
+		if item.Bucket != "" {
+			bucketLabel := labels[item.Bucket]
+			if bucketLabel == "" {
+				bucketLabel = item.Bucket
+			}
+			line += " [" + bucketLabel + "]"
+		}
+		lines = append(lines, line)
+	}
+	for _, action := range panel.Actions {
+		hint := fmt.Sprintf(i18n.M.ExtRunActionFmt, uihub.SlashName(pluginID, action.ActionID))
+		if action.Label != "" {
+			hint = action.Label + " — " + hint
+		}
+		lines = append(lines, dim("  │ → "+hint))
+	}
+	return lines
 }

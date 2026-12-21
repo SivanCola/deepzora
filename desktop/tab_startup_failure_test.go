@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestTerminalStartupFailureImmediatelyLeavesRestoreSnapshot(t *testing.T) {

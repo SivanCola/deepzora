@@ -1,0 +1,28 @@
+# WP-14 本地 Web MCP OAuth 浏览器授权回环验证
+
+- 平台：macOS arm64（aarch64-apple-darwin），本地构建 CLI
+- 共享 WASM：`ad3ea42755aa2a79c134d0c1a13f871f73619e3202292799ec5c6b0918b03b83`（本轮未改动 WASM）
+- 服务二进制：`d2e0a1ca298c1e7e42483d1a90338052f61e8618b0168c68f1363d1e3c120ff0`（`/tmp/wp14-deepzora`）
+- 变更：
+  - `desktop/service.go` / `desktop/app.go` / `desktop/web_enabled.go`：实例级 `OpenExternalURL`；`RunWeb` 注入 `openWebBrowser`；缺失打开器失败关闭。
+  - `desktop/mcp_oauth.go`：凭据无关 http(s) URL 校验；本地 Web 模式用实例打开器，桌面仍走 nativeHost；`AuthenticateMCPServer` 授权完成后重连捕获的起始 tab/ctrl/root。
+  - `desktop/mcp_configuration.go`：`reconnectMCPServerForRuntime` 供公开重连与 OAuth 完成路径共用；`ReconnectMCPServer` 保留显式 `bumpExtensionGeneration()` 以维持源码扫描回归测试与运行时发布栅栏。
+  - `internal/mcpdiag/auth.go`：识别 `MCP OAuth authorization is required…` 为 `AuthRequired`；新增测试。
+  - `desktop/mcp_oauth_test.go`：Web OAuth 全流程（发现/注册/PKCE/token/回环/私有状态/重连）、打开器失败快速失败、标签切换仍重连起始工作区、URL 校验与路由、缺失浏览器启动器错误。
+  - `scripts/verify-wp14-workbench-service.py`：新增 `wp14oauth` OAuth MCP 夹具与临时 PATH 假浏览器启动器，真实服务 UI 点击 Sign in 完成回环，校验命令/列呈现/持久化/不写 token 到 config。
+- 命令与结果：
+  - `go test ./desktop -run 'TestAuthenticateMCPServer|TestMCPAuthorizationURLOpenerValidationAndRouting|TestOpenWebBrowserReturnsMissingLauncherError' -count=1`：通过（含既有 OAuth 测试）。
+  - `go test ./internal/mcpdiag -count=1`：通过。
+  - `python3 scripts/verify-wp14-workbench-service.py --binary /tmp/wp14-deepzora --browser {chromium,chrome,msedge,webkit}`：四引擎均 **58/58** 通过；新增检查 `mcp_server_oauth_sign_in_complete`。
+  - `python3 scripts/verify-wp15-no-node-runtime.py --binary /tmp/wp14-deepzora --browser {chromium,chrome,msedge,webkit}`：四引擎均 5/5 通过。
+  - `python3 scripts/verify-wp09-module-process-gate.py --binary /tmp/wp14-deepzora --evidence docs/plans/deepzora-refactor/wp-09/evidence/process-module-gate`：8/8 通过。
+- 真实服务证据字段（service-web*/result.json）：
+  - `oauthSignInClicked/Roundtrip/Done = true`
+  - `authenticateCommands = [{"method":"AuthenticateMCPServer","args":["wp14oauth"]}]`
+  - `oauthBrowser = {path:"/authorize", method:"S256", resource: <fixture /mcp>, hasChallenge:true}`
+  - `oauthFixture = {registeredRedirect:"http://127.0.0.1:<port>/oauth/callback", tokenRequests:1, authorizedRequests:>=1}`
+  - 截图：`service-web*/mcp-servers-auth-cleared.png`（Auth: required + Sign in）、`service-web*/mcp-servers-oauth-signed-in.png`（connected tools 1，Auth: required 消失）。
+- 限定/未验证：
+  - 使用 POSIX 假 `open`/`xdg-open` 启动器模拟浏览器，不启动真实 OS 浏览器；真实系统浏览器、远程/无 GUI 或浏览器启动失败的用户体验未实测。
+  - 未验证 Windows/Linux 浏览器启动器；未验证真实第三方 OAuth 服务商。
+- 回退：删除 `ServiceOptions.OpenExternalURL` 注入并恢复 `mcp_oauth.go` 的 nativeHost 直连、恢复 `AuthenticateMCPServer` 调用 `ReconnectMCPServer`、恢复 `mcpdiag.IsAuthFailure` 词表，即可回到之前行为；共享 WASM 与本轮无关无需回退。

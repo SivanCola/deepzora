@@ -2,13 +2,13 @@ package agent
 
 import (
 	"context"
-	"deepzora/internal/event"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/event"
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // stubGate denies any call whose tool name is in deny; everything else allows.

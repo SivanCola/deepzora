@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/diff"
-	fileenc "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/diff"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // TurnChangesBudget bounds retained patches and the content processed per turn.

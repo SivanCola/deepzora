@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const defaultMissingGrace = 30 * time.Second

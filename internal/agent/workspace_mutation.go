@@ -5,9 +5,9 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type workspaceEffectiveCall struct {
@@ -75,9 +75,6 @@ func workspaceMutationForCall(toolID, toolName string, args json.RawMessage, rea
 }
 
 func workspaceHostStateOnlyTool(toolName string) bool {
-	if evidence.IsTeamStateTool(toolName) {
-		return true
-	}
 	if strings.HasPrefix(toolName, "mcp_connect__") {
 		return true
 	}

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 // The probe must not spawn a background daemon that opens a console of its own

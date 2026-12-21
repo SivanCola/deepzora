@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // Plugin themes are .deepzora-theme packs contributed by ENABLED installed
@@ -79,6 +79,10 @@ func discoverPluginThemes() ([]pluginTheme, []string) {
 	seen := map[string]bool{}
 	for i := range pkgs {
 		pluginName := pkgs[i].Installed.Name
+		if !pkgs[i].AuthorizationSatisfied() {
+			warnings = append(warnings, fmt.Sprintf("plugin %s: installed authorization %q does not cover current permission tier %q; themes not loaded", pluginName, pkgs[i].Installed.AuthorizedTier, pkgs[i].Package.PermissionTier()))
+			continue
+		}
 		pluginWarningsStart := len(warnings)
 		// Parse-level theme issues (missing paths, unmatched globs) computed by
 		// pluginpkg ride along too; other capability warnings stay with the

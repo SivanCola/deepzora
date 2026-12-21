@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 func TestRebuildReplacesStaleTaskProjection(t *testing.T) {

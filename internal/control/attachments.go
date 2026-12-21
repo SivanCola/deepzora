@@ -18,9 +18,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 const maxImageAttachmentBytes = 64 * 1024 * 1024
@@ -272,19 +272,44 @@ func SaveClipboardImage() (string, error) {
 }
 
 func SaveClipboardImageInRoot(root string, commit ...AttachmentCommit) (string, error) {
+	return SaveClipboardImageInRootWithEnv(root, nil, commit...)
+}
+
+// SaveClipboardImageInRootWithEnv is SaveClipboardImageInRoot using processEnv
+// for the platform clipboard helper when non-nil.
+func SaveClipboardImageInRootWithEnv(root string, processEnv func() []string, commit ...AttachmentCommit) (string, error) {
 	switch runtime.GOOS {
 	case "darwin":
-		return saveDarwinClipboardImageInRoot(root, commit...)
+		return saveDarwinClipboardImageInRoot(root, processEnv, commit...)
 	case "windows":
-		return saveWindowsClipboardImageInRoot(root, commit...)
+		return saveWindowsClipboardImageInRoot(root, processEnv, commit...)
 	case "linux":
-		return saveLinuxClipboardImageInRoot(root, commit...)
+		return saveLinuxClipboardImageInRoot(root, processEnv, commit...)
 	default:
 		return "", fmt.Errorf("clipboard image paste is not supported on %s yet", runtime.GOOS)
 	}
 }
 
-func saveWindowsClipboardImageInRoot(root string, commit ...AttachmentCommit) (string, error) {
+func clipboardProcessEnv(processEnv func() []string) []string {
+	if processEnv != nil {
+		return processEnv()
+	}
+	return secrets.ProcessEnv()
+}
+
+func runClipboardToolWithEnv(processEnv func() []string, path string, args ...string) ([]byte, []byte, error) {
+	if processEnv == nil {
+		return runClipboardTool(path, args...)
+	}
+	cmd := proc.Command(path, args...)
+	cmd.Env = processEnv()
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	return out, stderr.Bytes(), err
+}
+
+func saveWindowsClipboardImageInRoot(root string, processEnv func() []string, commit ...AttachmentCommit) (string, error) {
 	// Windows PowerShell 5.1 (preinstalled) reaches the GUI clipboard; pwsh (Core)
 	// lacks Get-Clipboard -Format Image, so invoke powershell.exe. The PNG is
 	// returned as base64 on stdout so no temp file is involved.
@@ -295,7 +320,7 @@ $ms = New-Object System.IO.MemoryStream
 $img.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
 [Convert]::ToBase64String($ms.ToArray())`
 	cmd := proc.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", script)
-	cmd.Env = secrets.ProcessEnv()
+	cmd.Env = clipboardProcessEnv(processEnv)
 	proc.HideWindow(cmd)
 	out, err := cmd.Output()
 	if err != nil {
@@ -324,10 +349,10 @@ func clipboardImageReadArgs(tool, mime string) []string {
 }
 
 func saveLinuxClipboardImage() (string, error) {
-	return saveLinuxClipboardImageInRoot(".")
+	return saveLinuxClipboardImageInRoot(".", nil)
 }
 
-func saveLinuxClipboardImageInRoot(root string, commit ...AttachmentCommit) (string, error) {
+func saveLinuxClipboardImageInRoot(root string, processEnv func() []string, commit ...AttachmentCommit) (string, error) {
 	type clipboardTool struct {
 		name      string
 		typesArgs []string
@@ -340,12 +365,18 @@ func saveLinuxClipboardImageInRoot(root string, commit ...AttachmentCommit) (str
 	confirmedNoImage := false
 	var probeFailures, readFailures []error
 	for _, tool := range tools {
-		path, err := lookClipboardTool(tool.name)
+		var path string
+		var err error
+		if processEnv != nil {
+			path, err = lookPathInProcessEnv(tool.name, processEnv)
+		} else {
+			path, err = lookClipboardTool(tool.name)
+		}
 		if err != nil {
 			continue
 		}
 		foundTool = true
-		types, stderr, err := runClipboardTool(path, tool.typesArgs...)
+		types, stderr, err := runClipboardToolWithEnv(processEnv, path, tool.typesArgs...)
 		if err != nil {
 			if clipboardProbeMeansNoImage(tool.name, stderr) {
 				confirmedNoImage = true
@@ -369,7 +400,7 @@ func saveLinuxClipboardImageInRoot(root string, commit ...AttachmentCommit) (str
 			confirmedNoImage = true
 			continue
 		}
-		out, _, err := runClipboardTool(path, clipboardImageReadArgs(tool.name, mime)...)
+		out, _, err := runClipboardToolWithEnv(processEnv, path, clipboardImageReadArgs(tool.name, mime)...)
 		if err != nil {
 			readFailures = append(readFailures, fmt.Errorf("read clipboard image with %s: %w", tool.name, err))
 			continue
@@ -598,9 +629,9 @@ func validateAttachmentDirectories(base string) error {
 	return nil
 }
 
-func saveDarwinClipboardImageInRoot(root string, commit ...AttachmentCommit) (string, error) {
+func saveDarwinClipboardImageInRoot(root string, processEnv func() []string, commit ...AttachmentCommit) (string, error) {
 	return saveDarwinClipboardImageWith(func(class string) (string, error) {
-		return saveDarwinClipboardClassInRoot(root, class, commit...)
+		return saveDarwinClipboardClassInRoot(root, class, processEnv, commit...)
 	})
 }
 
@@ -617,7 +648,7 @@ func saveDarwinClipboardImageWith(readClass func(string) (string, error)) (strin
 	return "", ErrNoClipboardImage
 }
 
-func saveDarwinClipboardClassInRoot(root, class string, commit ...AttachmentCommit) (string, error) {
+func saveDarwinClipboardClassInRoot(root, class string, processEnv func() []string, commit ...AttachmentCommit) (string, error) {
 	// AppleScript reopens its output by path, so keep that output in a private
 	// temporary directory and publish validated bytes through the bounded writer.
 	temporary, err := os.MkdirTemp("", "deepzora-clipboard-*")
@@ -651,7 +682,7 @@ on error errMsg
 end try
 	`, class, noImageMarker, abs, class)
 	clip := proc.Command("osascript", "-e", script)
-	clip.Env = secrets.ProcessEnv()
+	clip.Env = clipboardProcessEnv(processEnv)
 	out, runErr := clip.CombinedOutput()
 	if err := classifyDarwinClipboardResult(out, runErr, noImageMarker); err != nil {
 		return "", err

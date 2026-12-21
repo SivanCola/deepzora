@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // NewSession snapshots the current conversation and rotates to a fresh one.
@@ -133,6 +133,11 @@ func (a *App) syncTabSessionIdentity(tab *WorkspaceTab, ctrl control.SessionAPI)
 	}
 	a.mu.Unlock()
 	if rebound {
+		// The controller rotated to a new session runtime with its own epoch.
+		// Bind that exact epoch to the tab sink and transcript before any turn
+		// admission stamps routing metadata, otherwise the first submission is
+		// rejected by the transcript projection identity check.
+		a.advanceSessionRuntimeEpochLocked(tab)
 		a.adoptSessionPreset(tab, ctrl, ref.SessionID)
 	}
 	a.saveTabs()

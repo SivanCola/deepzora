@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 func TestResolveWorkspacePathForTab(t *testing.T) {

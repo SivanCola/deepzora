@@ -3,15 +3,15 @@
 package main
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/desktopinstance"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/desktopinstance"
 	"path/filepath"
 	"strings"
 
-	"deepzora/desktop/internal/update"
-	"deepzora/internal/installlayout"
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 // activateVersionedWindowsFromStaging publishes the versioned-v1 layout from a

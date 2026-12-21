@@ -21,7 +21,7 @@ import (
 	"strings"
 	"syscall"
 
-	"deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
 )
 
 // Stable exit codes observed by the desktop installer.

@@ -9,11 +9,11 @@ import (
 	"reflect"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 func (c *Controller) seedSessionEventsFromExecutor(reason string) error {
@@ -61,6 +61,7 @@ func (c *Controller) restoreExecutorFromSessionEvents() {
 // rewriting the UI transcript. The exact serialized model context becomes a
 // typed event, while the original messages remain available for history.
 func (c *Controller) replaceSessionModelContext(ctx context.Context, messages []provider.Message, reason string) error {
+	ctx = c.secretContext(ctx)
 	store := c.sessionEventStore()
 	if store == nil {
 		return errors.New("exclusive v3 controller has no session store")

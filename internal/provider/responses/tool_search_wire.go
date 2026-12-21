@@ -3,7 +3,7 @@ package responses
 import (
 	"encoding/json"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func encodeResponsesTools(c *client, req provider.Request) []map[string]any {

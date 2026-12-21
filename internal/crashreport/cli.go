@@ -22,9 +22,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/netclient"
-	"deepzora/internal/reporttransport"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/reporttransport"
 )
 
 const (

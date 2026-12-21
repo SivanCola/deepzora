@@ -1,0 +1,96 @@
+{
+  "scenario": "WP-12-legacy-v016-desktop-migration",
+  "surface": "legacy v0.0.16 desktop service (host RPC) + current deepzora-migrate CLI + current Electron shell + local SSE fixture",
+  "packaged": false,
+  "duration_s": 29.16,
+  "checks": {
+    "legacy_service_built_and_contract_emitted": true,
+    "legacy_host_rpc_hello": true,
+    "legacy_desktop_created_two_turn_session": true,
+    "migration_refuses_running_legacy_desktop_lock": true,
+    "legacy_desktop_shutdown_completed": true,
+    "legacy_service_exited": true,
+    "legacy_desktop_wrote_real_v016_layout": true,
+    "migration_plan_classifies_real_desktop_layout": true,
+    "migration_plan_unused_modules_not_flagged": true,
+    "migration_completed": true,
+    "copy_preserves_bytes_modes_skips_locks": true,
+    "legacy_source_untouched_except_expected_writer_lock": true,
+    "electron_new_home_launched": true,
+    "migrated_legacy_history_visible": true,
+    "migrated_legacy_session_accepts_new_turn": true,
+    "requests_expected": true,
+    "no_page_errors": true,
+    "desktop_service_child_exits_with_shell": true
+  },
+  "passed": true,
+  "legacy": {
+    "tag": "desktop-v0.0.16",
+    "commit": "6255cb938201a430a8de36fe23229ab8b444f220",
+    "protocolVersion": 11,
+    "contractDigest": "sha256:8c616b161a4e487feb9736e7e52fa9b2f963e7b62cca029fccd4fb460a29e6e1",
+    "sessionId": "desktop-manual-25ad41ccd640e0103412f822ddeb8f73",
+    "tabId": "tab_023cfeaa21b8c2f43ea2493759021f65",
+    "layoutFiles": [
+      "desktop-sessions-v5/by-id/desktop-manual-25ad41ccd640e0103412f822ddeb8f73/events.frames",
+      "desktop-sessions-v5/by-id/desktop-manual-25ad41ccd640e0103412f822ddeb8f73/manifest.json",
+      "desktop/session-ui-v1.sqlite",
+      "desktop/workspace-state-v1.json",
+      "desktop-tabs.json",
+      ".env",
+      "config.toml"
+    ],
+    "shutdown": {
+      "requestId": "wp12-legacy-desktop-shutdown",
+      "reason": "connection_lost",
+      "phase": "completed",
+      "outcome": "success",
+      "completed": true,
+      "retryable": false,
+      "updatedAt": "2026-12-19T22:11:41.392484Z"
+    },
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "stderrTail": [
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0\n2026/12/20 06:11:41 INFO desktop: shutdown step step=shared-hosts outcome=started\n",
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0\n2026/12/20 06:11:41 INFO desktop: shutdown step step=derived-state outcome=started\n",
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=1\n2026/12/20 06:11:41 INFO desktop: shutdown step step=session-services outcome=started\n",
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/20 06:11:41 INFO desktop: shutdown step step=skill-watch-service outcome=started\n",
+      "2026/12/20 06:11:41 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\n"
+    ]
+  },
+  "migration": {
+    "stage": "completed",
+    "copiedFiles": 18,
+    "skippedLocks": [
+      "desktop/manual-creation-locks/desktop-manual-25ad41ccd640e0103412f822ddeb8f73.lock",
+      "desktop/workspace-state-v1.json.lock",
+      "desktop-sessions-v5/by-id/.desktop-manual-25ad41ccd640e0103412f822ddeb8f73.ownership.lock",
+      "desktop-sessions-v5/by-id/desktop-manual-25ad41ccd640e0103412f822ddeb8f73/inbox/transaction.lock",
+      "desktop-sessions-v5/by-id/desktop-manual-25ad41ccd640e0103412f822ddeb8f73/writer.lock",
+      "stats/.append.lock",
+      "team/schedules.json.lock",
+      "team/secrets.json.lock",
+      "team/team.lock"
+    ],
+    "sourceFiles": 27,
+    "planUsage": {
+      "teamRoster": false,
+      "botChannels": false,
+      "heartbeatTasks": false,
+      "browserProfile": false,
+      "plugins": false,
+      "pendingApprovals": false
+    }
+  },
+  "requests": 3,
+  "shell": {
+    "url": "deepzora://app/index.html",
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "commands": 567,
+    "protocolVersion": 11,
+    "hasNodeGlobals": false
+  }
+}

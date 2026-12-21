@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/jobs"
-	"deepzora/internal/session"
-	"deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
 )
 
 func TestTaskMachineListUsesContentFreePersistedMetadata(t *testing.T) {

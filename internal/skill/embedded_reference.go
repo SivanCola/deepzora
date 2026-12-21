@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/skill/builtincontent"
+	"github.com/SivanCola/deepzora/internal/skill/builtincontent"
 )
 
 func renderEmbeddedReference(sk Skill, reference string) (string, error) {

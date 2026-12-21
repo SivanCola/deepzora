@@ -4,9 +4,9 @@ package eventwire
 import (
 	"encoding/json"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // CompletionSummary is the JSON form of event.CompletionSummaryInfo.
@@ -607,6 +607,7 @@ type ExtensionSurface struct {
 	Card           *ExtensionCard         `json:"card,omitempty"`
 	Form           *ExtensionForm         `json:"form,omitempty"`
 	Notification   *ExtensionNotification `json:"notification,omitempty"`
+	Panel          *ExtensionPanel        `json:"panel,omitempty"`
 }
 
 // ExtensionStatus is the JSON form of an event.ExtensionStatusView.
@@ -663,6 +664,28 @@ type ExtensionNotification struct {
 	Title    string `json:"title"`
 	Body     string `json:"body,omitempty" externalizable:"true"`
 	Severity string `json:"severity,omitempty"`
+}
+
+// ExtensionPanel is the JSON form of an event.ExtensionPanelView.
+type ExtensionPanel struct {
+	Title       string                 `json:"title,omitempty"`
+	Description string                 `json:"description,omitempty"`
+	Items       []ExtensionPanelItem   `json:"items"`
+	Buckets     []ExtensionPanelBucket `json:"buckets,omitempty"`
+	Draggable   bool                   `json:"draggable,omitempty"`
+	Actions     []ExtensionActionRef   `json:"actions,omitempty"`
+}
+
+type ExtensionPanelItem struct {
+	ID     string `json:"id"`
+	Label  string `json:"label,omitempty"`
+	Detail string `json:"detail,omitempty"`
+	Bucket string `json:"bucket,omitempty"`
+}
+
+type ExtensionPanelBucket struct {
+	ID    string `json:"id"`
+	Label string `json:"label,omitempty"`
 }
 
 // ToWireExtensionSurface converts an event.ExtensionSurfacePayload into its
@@ -722,6 +745,19 @@ func ToWireExtensionSurface(p *event.ExtensionSurfacePayload) *ExtensionSurface 
 	}
 	if n := p.Notification; n != nil {
 		out.Notification = &ExtensionNotification{Title: n.Title, Body: n.Body, Severity: n.Severity}
+	}
+	if panel := p.Panel; panel != nil {
+		wirePanel := &ExtensionPanel{Title: panel.Title, Description: panel.Description, Draggable: panel.Draggable}
+		for _, item := range panel.Items {
+			wirePanel.Items = append(wirePanel.Items, ExtensionPanelItem{ID: item.ID, Label: item.Label, Detail: item.Detail, Bucket: item.Bucket})
+		}
+		for _, bucket := range panel.Buckets {
+			wirePanel.Buckets = append(wirePanel.Buckets, ExtensionPanelBucket{ID: bucket.ID, Label: bucket.Label})
+		}
+		for _, action := range panel.Actions {
+			wirePanel.Actions = append(wirePanel.Actions, ExtensionActionRef{ActionID: action.ActionID, Label: action.Label})
+		}
+		out.Panel = wirePanel
 	}
 	return out
 }

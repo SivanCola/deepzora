@@ -7,7 +7,7 @@ package memory
 import (
 	"strings"
 
-	"deepzora/internal/retrieval"
+	"github.com/SivanCola/deepzora/internal/retrieval"
 )
 
 // RecallIndex is the prebuilt retrieval state for one immutable Set snapshot.

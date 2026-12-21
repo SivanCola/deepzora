@@ -6,8 +6,8 @@ import (
 	"log"
 	"path/filepath"
 
-	"deepzora/internal/config"
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // Revision/previous make the two-file commit consistent.

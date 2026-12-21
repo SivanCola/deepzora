@@ -19,7 +19,7 @@ import (
 	"strings"
 	"unicode"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 const (

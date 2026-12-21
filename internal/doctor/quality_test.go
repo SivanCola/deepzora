@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/goal"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestCollectQualityProducesPublicSafeSummary(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // parseToolResultWithSchema keeps output-schema validation advisory. Third-party

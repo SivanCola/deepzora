@@ -57,7 +57,7 @@ export class ChatTurnJump {
           // Preserve identity across a rewrite; never reinterpret the ordinal.
           await this.deps.refresh();
           if (!current()) return;
-          resolved = { messageId: resolved.messageId, ...(resolved.delivery && { delivery: resolved.delivery }) };
+          resolved = { ...resolved, messageId: resolved.messageId };
           outcome = await this.deps.navigate(resolved, current);
         }
         if (!current()) return;

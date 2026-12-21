@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestRecoveryIdentityPersistsOnlyFirstWriter(t *testing.T) {

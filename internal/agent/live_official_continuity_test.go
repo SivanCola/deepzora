@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Six consecutive user turns reuse real reasoning and tool history. A save/load

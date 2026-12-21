@@ -3,7 +3,7 @@ package cli
 import (
 	"strings"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func (m *chatTUI) collapseFinalToolOutput(tool event.Tool) {

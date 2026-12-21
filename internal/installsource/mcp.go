@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // mcpEntryAction assembles the DTO for a single MCP server install. The
@@ -24,6 +24,13 @@ func (t *installSourceTool) mcpEntryAction(req request, e config.PluginEntry, so
 		e.Source = config.MCPSourceProjectConfig
 	} else {
 		e.Source = config.MCPSourceUserConfig
+	}
+	if t.instance {
+		lookup := t.lookupEnv
+		if lookup == nil {
+			lookup = func(string) string { return "" }
+		}
+		e = e.WithExpansionLookup(lookup)
 	}
 	var normalizedCommand bool
 	e, normalizedCommand = config.NormalizePluginCommandLine(e)

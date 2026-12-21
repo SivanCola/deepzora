@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/nilutil"
 )
 
 // ReasoningState distinguishes observed empty output from absent and unsafe output.

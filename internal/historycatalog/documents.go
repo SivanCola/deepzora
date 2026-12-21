@@ -4,9 +4,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
-	"deepzora/internal/retrieval"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/retrieval"
 )
 
 const (

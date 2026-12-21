@@ -7,11 +7,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/fileops"
-	"deepzora/internal/fileutil"
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/fileops"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func init() { tool.RegisterBuiltin(writeFile{}) }

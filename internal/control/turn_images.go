@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 )
 
 // resolveTurnImages resolves each user attachment once. Text-only parents keep

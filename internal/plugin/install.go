@@ -90,7 +90,9 @@ func (h *Host) InstallAndConnectWithLifecycle(lifeCtx, callCtx context.Context, 
 		return InstallResultForError(name, err), err
 	}
 	// Persist schema so the next session registers tools without reconnect UX.
-	_ = SaveCachedSchema(spec.Name, CachedSchema{
+	// Use this Host's cache scope/profile: an instance Host must never fall back
+	// to the process-wide user cache, and an empty scoped cache fails closed.
+	_ = SaveCachedSchemaForProfileAt(h.CacheDir(), h.Profile(), spec.Name, CachedSchema{
 		CacheKey:     SchemaCacheKey(spec),
 		Capabilities: map[string]bool{"tools": len(tools) > 0},
 		Tools:        cacheableToolsOf(tools),

@@ -7,11 +7,11 @@ import (
 	"bufio"
 	"context"
 	"crypto/sha1"
-	"deepzora/internal/session"
 	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/session"
 	"io"
 	"log/slog"
 	"math"
@@ -25,20 +25,22 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/i18n"
-	"deepzora/internal/netclient"
-	"deepzora/internal/notify"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider/openai"
-	"deepzora/internal/telemetry"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/modules"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/notify"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/telemetry"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"github.com/spf13/pflag"
 	"golang.org/x/term"
 )
@@ -61,6 +63,7 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 	// crash; sweep it in the background so no tool output waits on icacls.
 	info = info.withDefaults()
 	version := info.Version
+	cliRuntimeVersion = version
 	// Usage recording is asynchronous so provider/UI paths never wait on disk.
 	// Drain accepted records and fence the projection worker before returning.
 	// An embedded Run may outlive one invocation and remove its CacheDir.
@@ -88,8 +91,7 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 		cmd = ""
 	}
 	doctorRepair := isDoctorRepairCommand(args)
-	// Reading the local team roster needs no project config or startup upgrades.
-	if !doctorRepair && cmd != "team" {
+	if !doctorRepair {
 		if cfg, err := config.Load(); err == nil {
 			if cfg.Language != "" {
 				i18n.DetectLanguage(cfg.Language)
@@ -140,8 +142,6 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 		return pluginCommand(rest)
 	case "preset":
 		return presetCommand(rest)
-	case "team":
-		return teamCommand(rest)
 	case "subagent":
 		configureCLIThemeFromConfigForTTYOutput()
 		return subagentCommand(rest)
@@ -257,13 +257,17 @@ func setupProfileWithOverrides(ctx context.Context, modelName string, maxStepsOv
 func cliProfileBuildOptions(modelName string, maxStepsOverride int, requireKey bool, sink event.Sink, overrides cliBuildOverrides) boot.Options {
 	sessionDir := resolveCLISessionDir()
 	opts := boot.Options{
-		Model:                modelName,
-		MaxSteps:             maxStepsOverride,
-		MaxStepsKey:          "--max-steps",
-		RequireKey:           requireKey,
-		Sink:                 sink,
-		SessionDir:           sessionDir,
-		SessionService:       cliSessionService(sessionDir),
+		Model:          modelName,
+		MaxSteps:       maxStepsOverride,
+		MaxStepsKey:    "--max-steps",
+		RequireKey:     requireKey,
+		Sink:           sink,
+		SessionDir:     sessionDir,
+		SessionService: cliSessionService(sessionDir),
+		ModuleResolver: func(cfg *config.Config) *modules.Selection {
+			s := modules.Resolve(config.DeepzoraHomeDir(), cfg)
+			return &s
+		},
 		HistorySources:       cliHistorySources(),
 		WorkspaceRoot:        overrides.WorkspaceRoot,
 		AgentPreset:          overrides.AgentPreset,
@@ -379,14 +383,17 @@ func workspaceRootForDir(dir string) (string, error) {
 	return wd, nil
 }
 
-var newNotificationSender = func() notify.Sender { return notify.NewPlatformSender() }
+var newNotificationSender = func(cfg *config.Config) notify.Sender {
+	policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+	return notify.NewPlatformSenderWithEnv(policy.ProcessEnv)
+}
 
 // withNotifications adds system notifications to CLI event streams when configured.
 func withNotifications(sink event.Sink, cfg *config.Config) event.Sink {
 	if cfg == nil || !cfg.Notifications.Enabled {
 		return sink
 	}
-	return notify.NewSink(sink, newNotificationSender(), cfg.Notifications)
+	return notify.NewSink(sink, newNotificationSender(cfg), cfg.Notifications)
 }
 
 // registerContinueFlag registers --continue with its -c shorthand. The
@@ -590,7 +597,7 @@ func runAgent(args []string, version string) int {
 	runErr := ctrl.Run(ctx, prompt)
 	completion := classifyRunCompletion(runErr)
 	if cfg != nil {
-		notify.SendEvent(newNotificationSender(), cfg.Notifications, event.Event{
+		notify.SendEvent(newNotificationSender(cfg), cfg.Notifications, event.Event{
 			Kind:    event.TurnDone,
 			Err:     runErr,
 			Outcome: completion.outcome,
@@ -807,6 +814,10 @@ func chatREPL(args []string, version string) int {
 	applyPermissionMode(ctrl, permissions)
 
 	m := newChatTUI(ctrl, missing, eventCh, termW)
+	if cfg != nil {
+		policy := secrets.NewPolicy(cfg.Secrets.FilterSubprocessEnv, cfg.Secrets.ProtectSensitiveFiles, cfg.CredentialEnvNames())
+		m.pasteEnv = policy.ProcessEnv
+	}
 	m.diagnostics = diagnostics
 	m.updateWatchdogStatusProvider()
 	m.planMode = permissions.plan

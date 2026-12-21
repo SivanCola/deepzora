@@ -3,9 +3,9 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/notify"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/notify"
 )
 
 type desktopRecordSink struct {
@@ -65,5 +65,22 @@ func TestDesktopControllerSinkSkipsSystemNotificationsWhenDisabled(t *testing.T)
 	}
 	if len(sender.messages) != 0 {
 		t.Fatalf("notifications = %d, want 0", len(sender.messages))
+	}
+}
+
+func TestDesktopControllerSinkForConfigUsesConfiguredPolicyPath(t *testing.T) {
+	inner := &desktopRecordSink{}
+	sender := &desktopRecordSender{}
+	app := &App{notificationSender: sender}
+	cfg := config.Default()
+	cfg.Notifications.Enabled = true
+	cfg.Notifications.TurnDone = true
+	sink := app.desktopControllerSinkForConfig(inner, cfg)
+	sink.Emit(event.Event{Kind: event.TurnDone})
+	if len(inner.events) != 1 || len(sender.messages) != 1 {
+		t.Fatalf("events=%v messages=%d, want forwarded event and one notification", inner.events, len(sender.messages))
+	}
+	if got := app.desktopControllerSinkForConfig(inner, nil); got != inner {
+		t.Fatal("nil config should return the inner sink")
 	}
 }

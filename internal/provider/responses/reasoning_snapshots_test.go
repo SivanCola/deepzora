@@ -1,8 +1,8 @@
 package responses
 
 import (
-	"deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"reflect"

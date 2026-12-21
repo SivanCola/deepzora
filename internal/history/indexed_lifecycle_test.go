@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
 )
 
 func TestIndexedCatalogManagerCloseFencesOpenAndAllowsRestart(t *testing.T) {

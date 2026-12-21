@@ -9,8 +9,8 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/desktop/internal/update"
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 // updater_app.go is the auto-updater's bound command surface — the App methods the

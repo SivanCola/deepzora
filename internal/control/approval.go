@@ -9,16 +9,22 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
-	"deepzora/internal/permission"
-	"deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
 )
 
 // Approve answers a pending ApprovalRequest by ID. It remains the compatibility
 // bridge for clients that do not yet call the scope-aware resolver directly.
 func (c *Controller) Approve(id string, allow, session, persist bool) {
 	_ = c.approveChecked(id, allow, session, persist)
+}
+
+// ApproveChecked is the error-reporting form of Approve used by embedded
+// hosts that need to distinguish a rejected decision from an accepted one.
+func (c *Controller) ApproveChecked(id string, allow, session, persist bool) error {
+	return c.approveChecked(id, allow, session, persist)
 }
 
 func (c *Controller) approveChecked(id string, allow, session, persist bool) error {
@@ -749,7 +755,7 @@ func normalizeToolApprovalMode(mode string) string {
 // memory store may still auto-allow a bounded create-only project memory.
 func RequiresFreshHumanApprovalTool(tool string) bool {
 	switch tool {
-	case planApprovalTool, memoryRememberTool, memoryForgetTool, SandboxEscapeApprovalTool, ManagedConfigWriteApprovalTool, TeamChangeApprovalTool, TeamMemoryApprovalTool:
+	case planApprovalTool, memoryRememberTool, memoryForgetTool, SandboxEscapeApprovalTool, ManagedConfigWriteApprovalTool:
 		return true
 	default:
 		return false

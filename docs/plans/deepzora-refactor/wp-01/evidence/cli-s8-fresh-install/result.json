@@ -1,0 +1,112 @@
+{
+  "scenario": "S8-fresh-install",
+  "surface": "cli-empty-home-offline",
+  "cases": [
+    {
+      "name": "fresh",
+      "exit_zero": true,
+      "run_done_ok": true,
+      "requests": 3,
+      "events": 26,
+      "exposed_tools": [
+        "ask",
+        "bash",
+        "compress",
+        "create_goal",
+        "edit_file",
+        "get_goal",
+        "job_kill",
+        "job_output",
+        "read_file",
+        "todo_write",
+        "update_goal",
+        "use_capability",
+        "view_image",
+        "write_file"
+      ],
+      "search_code_index": "{\n  \"query\": \"code_index\",\n  \"results\": [\n    {\n      \"capability_id\": \"tool:code_index\",\n      \"kind\": \"tool\",\n      \"name\": \"code_index\",\n      \"description\": \"Lightweight built-in code symbol index. Prefer lsp_* for language semantics and installed code graph MCP tools for call graph, impact, and architecture relationships; use this as the local fallback for file outlines and symbol definition...\",\n      \"status\": \"ready\",\n      \"read_only\": true,\n      \"argument_names\": [\n        \"action\",\n        \"kind\",\n        \"limit\",\n        \"path\",\n        \"query\"\n      ]\n    },\n    {\n      \"capability_id\": \"tool:notebook_edit\",\n      \"kind\": \"tool\",\n      \"name\": \"notebook_edit\",\n      \"description\": \"Edit one cell of a Jupyter notebook (.ipynb). Target a cell by 0-based cell_number (or cell_id). edit_mode: \\\"replace\\\" (default) swaps the cell's source; \\\"insert\\\" adds a new cell after cell_number (use -1 to prepend at the top), taking ce...\",\n      \"status\": \"ready\",\n      \"read_only\": fals",
+      "search_browser": "{\n  \"query\": \"browser\",\n  \"results\": [\n    {\n      \"capability_id\": \"tool:bash\",\n      \"kind\": \"tool\",\n      \"name\": \"bash\",\n      \"description\": \"Execute a command in the shell and return combined stdout/stderr. To write outside the workspace, pass additional_write_dirs with the smallest concrete directories (no globs; absolute, workspace-relative, ~, or ${HOME}) and a justificati...\",\n      \"status\": \"ready\",\n      \"read_only\": false,\n      \"argument_names\": [\n        \"additional_write_dirs\",\n        \"command\",\n        \"denial_id\",\n        \"justification\",\n        \"preserve_background_processes\",\n        \"run_in_background\",\n        \"sandbox_permissions\",\n        \"timeout_ms\"\n      ]\n    }\n  ],\n  \"catalog_version\": \"b2f6efa1c1db9100\",\n  \"truncated\": false,\n  \"snapshot_stale\": false,\n  \"incomplete\": false,\n  \"note\": \"Local catalog search only; no MCP process, network request, or tools/list call was made. Inspect one exact capability_id before calling when its argument contract is unfa",
+      "module_state_snapshot": {
+        "plugin_packages": false,
+        "plugins_dir": false,
+        "plugin_center_lock": false
+      },
+      "chrome_launched": false
+    },
+    {
+      "name": "disabled-browser",
+      "exit_zero": true,
+      "run_done_ok": true,
+      "requests": 3,
+      "events": 26,
+      "exposed_tools": [
+        "ask",
+        "bash",
+        "compress",
+        "create_goal",
+        "edit_file",
+        "get_goal",
+        "job_kill",
+        "job_output",
+        "read_file",
+        "todo_write",
+        "update_goal",
+        "use_capability",
+        "view_image",
+        "write_file"
+      ],
+      "search_code_index": "{\n  \"query\": \"code_index\",\n  \"results\": [\n    {\n      \"capability_id\": \"tool:code_index\",\n      \"kind\": \"tool\",\n      \"name\": \"code_index\",\n      \"description\": \"Lightweight built-in code symbol index. Prefer lsp_* for language semantics and installed code graph MCP tools for call graph, impact, and architecture relationships; use this as the local fallback for file outlines and symbol definition...\",\n      \"status\": \"ready\",\n      \"read_only\": true,\n      \"argument_names\": [\n        \"action\",\n        \"kind\",\n        \"limit\",\n        \"path\",\n        \"query\"\n      ]\n    },\n    {\n      \"capability_id\": \"tool:notebook_edit\",\n      \"kind\": \"tool\",\n      \"name\": \"notebook_edit\",\n      \"description\": \"Edit one cell of a Jupyter notebook (.ipynb). Target a cell by 0-based cell_number (or cell_id). edit_mode: \\\"replace\\\" (default) swaps the cell's source; \\\"insert\\\" adds a new cell after cell_number (use -1 to prepend at the top), taking ce...\",\n      \"status\": \"ready\",\n      \"read_only\": fals",
+      "search_browser": "{\n  \"query\": \"browser\",\n  \"results\": [\n    {\n      \"capability_id\": \"tool:bash\",\n      \"kind\": \"tool\",\n      \"name\": \"bash\",\n      \"description\": \"Execute a command in the shell and return combined stdout/stderr. To write outside the workspace, pass additional_write_dirs with the smallest concrete directories (no globs; absolute, workspace-relative, ~, or ${HOME}) and a justificati...\",\n      \"status\": \"ready\",\n      \"read_only\": false,\n      \"argument_names\": [\n        \"additional_write_dirs\",\n        \"command\",\n        \"denial_id\",\n        \"justification\",\n        \"preserve_background_processes\",\n        \"run_in_background\",\n        \"sandbox_permissions\",\n        \"timeout_ms\"\n      ]\n    }\n  ],\n  \"catalog_version\": \"b2f6efa1c1db9100\",\n  \"truncated\": false,\n  \"snapshot_stale\": false,\n  \"incomplete\": false,\n  \"note\": \"Local catalog search only; no MCP process, network request, or tools/list call was made. Inspect one exact capability_id before calling when its argument contract is unfa",
+      "module_state_snapshot": {
+        "plugin_packages": true,
+        "plugins_dir": false,
+        "plugin_center_lock": false
+      },
+      "chrome_launched": false
+    },
+    {
+      "name": "uninstalled-browser",
+      "exit_zero": true,
+      "run_done_ok": true,
+      "requests": 3,
+      "events": 26,
+      "exposed_tools": [
+        "ask",
+        "bash",
+        "compress",
+        "create_goal",
+        "edit_file",
+        "get_goal",
+        "job_kill",
+        "job_output",
+        "read_file",
+        "todo_write",
+        "update_goal",
+        "use_capability",
+        "view_image",
+        "write_file"
+      ],
+      "search_code_index": "{\n  \"query\": \"code_index\",\n  \"results\": [\n    {\n      \"capability_id\": \"tool:code_index\",\n      \"kind\": \"tool\",\n      \"name\": \"code_index\",\n      \"description\": \"Lightweight built-in code symbol index. Prefer lsp_* for language semantics and installed code graph MCP tools for call graph, impact, and architecture relationships; use this as the local fallback for file outlines and symbol definition...\",\n      \"status\": \"ready\",\n      \"read_only\": true,\n      \"argument_names\": [\n        \"action\",\n        \"kind\",\n        \"limit\",\n        \"path\",\n        \"query\"\n      ]\n    },\n    {\n      \"capability_id\": \"tool:notebook_edit\",\n      \"kind\": \"tool\",\n      \"name\": \"notebook_edit\",\n      \"description\": \"Edit one cell of a Jupyter notebook (.ipynb). Target a cell by 0-based cell_number (or cell_id). edit_mode: \\\"replace\\\" (default) swaps the cell's source; \\\"insert\\\" adds a new cell after cell_number (use -1 to prepend at the top), taking ce...\",\n      \"status\": \"ready\",\n      \"read_only\": fals",
+      "search_browser": "{\n  \"query\": \"browser\",\n  \"results\": [\n    {\n      \"capability_id\": \"tool:bash\",\n      \"kind\": \"tool\",\n      \"name\": \"bash\",\n      \"description\": \"Execute a command in the shell and return combined stdout/stderr. To write outside the workspace, pass additional_write_dirs with the smallest concrete directories (no globs; absolute, workspace-relative, ~, or ${HOME}) and a justificati...\",\n      \"status\": \"ready\",\n      \"read_only\": false,\n      \"argument_names\": [\n        \"additional_write_dirs\",\n        \"command\",\n        \"denial_id\",\n        \"justification\",\n        \"preserve_background_processes\",\n        \"run_in_background\",\n        \"sandbox_permissions\",\n        \"timeout_ms\"\n      ]\n    }\n  ],\n  \"catalog_version\": \"b2f6efa1c1db9100\",\n  \"truncated\": false,\n  \"snapshot_stale\": false,\n  \"incomplete\": false,\n  \"note\": \"Local catalog search only; no MCP process, network request, or tools/list call was made. Inspect one exact capability_id before calling when its argument contract is unfa",
+      "module_state_snapshot": {
+        "plugin_packages": true,
+        "plugins_dir": false,
+        "plugin_center_lock": true
+      },
+      "chrome_launched": false
+    }
+  ],
+  "checks": {
+    "fresh_exit_zero": true,
+    "fresh_requests_expected": true,
+    "fresh_coding_capability_available": true,
+    "fresh_no_browser_capability": true,
+    "fresh_no_optional_module_state": true,
+    "offline_base_functional": true,
+    "disabled_module_not_reenabled_by_config": true,
+    "uninstalled_module_tombstone_not_revived": true,
+    "no_fake_chrome_launched": true,
+    "environment_unchanged": true
+  },
+  "note": "disabled/tombstone cases intentionally enable [browser] and point chrome_path at a fake marker script to detect any revival or external Chrome launch."
+}

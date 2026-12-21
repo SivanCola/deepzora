@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // A checkout's hooks run on the first event of the first session, so they wait

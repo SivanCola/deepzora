@@ -9,10 +9,10 @@ import (
 	"reflect"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // ModelSettingsChange is a closed set of model operations, never a replacement

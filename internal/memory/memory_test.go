@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // TestComposeEmptyIsIdentity is the cache-first invariant: with no memory at

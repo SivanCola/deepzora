@@ -9,8 +9,8 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/internal/evidence"
-	fileenc "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // Fingerprint is the identity of a path as observed on disk.

@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // builtinSlashSpec is the single source of truth for a built-in command's

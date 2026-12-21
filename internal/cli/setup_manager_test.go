@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func setupTestConfig() *config.Config {

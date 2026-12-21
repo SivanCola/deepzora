@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 )
 
 // ContextReport renders the current context state as a one-line summary plus

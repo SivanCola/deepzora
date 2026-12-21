@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/desktop/internal/workspacestate"
 	"fmt"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 	"os"
 	"strings"
 	"testing"

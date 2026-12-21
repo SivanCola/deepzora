@@ -9,9 +9,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Compaction is a low-frequency cache-reset point: the prompt grows append-only

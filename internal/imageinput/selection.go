@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ErrNoModel means no image understanding model can be chosen for a model that

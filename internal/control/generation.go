@@ -1,8 +1,8 @@
 package control
 
 import (
-	"deepzora/internal/event"
-	"deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension"
 )
 
 // RuntimePhase is the observable publish/drain phase for this controller.

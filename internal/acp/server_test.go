@@ -11,16 +11,16 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/command"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/hook"
-	"deepzora/internal/jobs"
-	"deepzora/internal/provider"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // fakes: a Factory wrapping a behavior-driven runner in a real Controller
@@ -125,6 +125,9 @@ func (f *configurableFactory) NewSession(_ context.Context, p SessionParams) (*c
 		EffortOverride: cloneStringPtr(p.EffortOverride),
 		FileOverlay:    p.FileOverlay,
 		Terminal:       p.Terminal,
+		SessionID:      p.SessionID,
+		Application:    cloneApplicationConfig(p.Application),
+		UI:             cloneUIConfig(p.UI),
 	})
 	onBuild := f.onBuild
 	f.mu.Unlock()

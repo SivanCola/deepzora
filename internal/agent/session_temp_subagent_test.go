@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
 )
 
 func TestWithSubagentSessionTempIsIndependent(t *testing.T) {

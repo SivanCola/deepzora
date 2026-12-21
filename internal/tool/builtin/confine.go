@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/persistentshell"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/persistentshell"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ConfineBash returns the bash built-in bound to an OS-sandbox spec, overriding
@@ -55,6 +55,50 @@ func BindSessionTemp(tl tool.Tool, m *sessiontemp.Manager) (tool.Tool, bool) {
 	default:
 		return nil, false
 	}
+}
+
+// BindSecretPolicy attaches an instance-scoped secrets policy to a bash or
+// grep tool. ok is false for other tool types (and wrappers that do not unwrap).
+func BindSecretPolicy(tl tool.Tool, policy *secrets.Policy) (tool.Tool, bool) {
+	switch t := tl.(type) {
+	case bash:
+		t.secretPolicy = policy
+		return t, true
+	case grepTool:
+		t.secretPolicy = policy
+		return t, true
+	case listDir:
+		t.secretPolicy = policy
+		return t, true
+	case globTool:
+		t.secretPolicy = policy
+		return t, true
+	case readFile:
+		t.secretPolicy = policy
+		return t, true
+	case viewImage:
+		t.secretPolicy = policy
+		return t, true
+	case codeIndex:
+		t.secretPolicy = policy
+		return t, true
+	case present:
+		t.secretPolicy = policy
+		return t, true
+	default:
+		return nil, false
+	}
+}
+
+// BindLookupEnv attaches an environment lookup used by login-shell discovery
+// (currently SHELL). ok is false for tools other than bash.
+func BindLookupEnv(tl tool.Tool, lookup func(string) string) (tool.Tool, bool) {
+	b, ok := tl.(bash)
+	if !ok {
+		return nil, false
+	}
+	b.lookupEnv = lookup
+	return b, true
 }
 
 // BindPersistentShell attaches a session-scoped PTY manager to a bash tool.
@@ -148,10 +192,23 @@ func ConfineReaders(forbidRoots []string) []tool.Tool {
 // case-insensitive platforms (see withinFold): a case-variant of a forbidden
 // path reaches the same bytes there.
 func confineRead(forbidRoots []string, target string) bool {
-	if secrets.HostSecretPath(target) {
+	return confineReadWithPolicy(forbidRoots, target, nil)
+}
+
+// confineReadWithPolicy applies confineRead using an instance-scoped secrets
+// policy when non-nil. A nil policy keeps the legacy process-global toggle.
+func confineReadWithPolicy(forbidRoots []string, target string, policy *secrets.Policy) bool {
+	if policy != nil {
+		if policy.HostSecretPath(target) {
+			return true
+		}
+	} else if secrets.HostSecretPath(target) {
 		return true
 	}
 	protect := secrets.ProtectSensitiveFiles()
+	if policy != nil {
+		protect = policy.ProtectsSensitiveFiles()
+	}
 	if len(forbidRoots) == 0 && !protect {
 		return false
 	}
@@ -159,7 +216,7 @@ func confineRead(forbidRoots []string, target string) bool {
 	if err != nil {
 		return false // can't resolve -> let the caller's normal error path handle it
 	}
-	if protect && sensitiveReadPath(abs) {
+	if protect && sensitiveReadPathWithPolicy(abs, policy) {
 		return true
 	}
 	for _, r := range forbidRoots {
@@ -178,7 +235,7 @@ func ReadPathForbidden(forbidRoots []string, target string) bool {
 	return confineRead(realRoots(forbidRoots), target)
 }
 
-func sensitiveReadPath(abs string) bool {
+func sensitiveReadPathWithPolicy(abs string, policy *secrets.Policy) bool {
 	clean := filepath.Clean(abs)
 	name := strings.ToLower(filepath.Base(clean))
 	switch name {
@@ -190,11 +247,31 @@ func sensitiveReadPath(abs string) bool {
 			return true
 		}
 	}
-	home, err := os.UserHomeDir()
-	if err == nil && home != "" {
+	home, injected := "", false
+	if policy != nil {
+		home, injected = strings.TrimSpace(policy.UserHomeDir), policy.HostHomeInjected
+	}
+	if home != "" {
 		if withinFold(filepath.Join(home, ".ssh"), clean) {
 			return true
 		}
+		if resolved, err := realPath(home); err == nil && resolved != home {
+			return withinFold(filepath.Join(resolved, ".ssh"), clean)
+		}
+		return false
+	}
+	if injected {
+		// An instance that injected no home must not probe the process
+		// environment; deny any .ssh path segment as the fail-closed stance.
+		for segment := range strings.SplitSeq(filepath.ToSlash(clean), "/") {
+			if strings.EqualFold(segment, ".ssh") {
+				return true
+			}
+		}
+		return false
+	}
+	if resolved, err := os.UserHomeDir(); err == nil && resolved != "" {
+		return withinFold(filepath.Join(resolved, ".ssh"), clean)
 	}
 	return false
 }

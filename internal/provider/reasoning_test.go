@@ -9,10 +9,10 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/provider"
-	_ "deepzora/internal/provider/anthropic"
-	_ "deepzora/internal/provider/openai"
-	_ "deepzora/internal/provider/responses"
+	"github.com/SivanCola/deepzora/internal/provider"
+	_ "github.com/SivanCola/deepzora/internal/provider/anthropic"
+	_ "github.com/SivanCola/deepzora/internal/provider/openai"
+	_ "github.com/SivanCola/deepzora/internal/provider/responses"
 )
 
 func TestAdapterReasoningExactSelectionBeforeIO(t *testing.T) {

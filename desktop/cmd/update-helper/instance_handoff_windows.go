@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/internal/desktopinstance"
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/internal/desktopinstance"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 var (

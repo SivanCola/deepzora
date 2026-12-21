@@ -9,17 +9,19 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // Bound encoded payload size consistently with MCP image results.
 const viewImageMaxBytes = 3 << 20
 
 type viewImage struct {
-	workDir     string
-	paths       *PathResolver
-	forbidRoots []string
+	workDir      string
+	paths        *PathResolver
+	forbidRoots  []string
+	secretPolicy *secrets.Policy
 }
 
 func init()                    { tool.RegisterBuiltin(viewImage{}) }
@@ -52,7 +54,7 @@ func (v viewImage) ExecuteWithImages(ctx context.Context, args json.RawMessage) 
 		return "", nil, err
 	}
 	rp := resolveReadablePath(v.workDir, p.Path, v.paths)
-	if confineRead(v.forbidRoots, rp.Path) {
+	if confineReadWithPolicy(v.forbidRoots, rp.Path, v.secretPolicy) {
 		return "", nil, fmt.Errorf("read %s: file not found", rp.DisplayPath)
 	}
 	info, err := os.Stat(rp.Path)

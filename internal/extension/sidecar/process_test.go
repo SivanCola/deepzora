@@ -3,12 +3,15 @@ package sidecar
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
 
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func TestResolveRuntimeCommandContract(t *testing.T) {
@@ -81,7 +84,7 @@ func TestStartupFailureRedactsAndBoundsStderr(t *testing.T) {
 func TestStartupFailureRedactsCauseWithoutLosingIdentity(t *testing.T) {
 	const secret = "sk-abcdef1234567890SECRETKEY"
 	cause := errors.New("initialize rejected api_key=" + secret)
-	err := newStartupFailure("handshake", time.Now(), "", cause)
+	err := newStartupFailure("handshake", time.Now(), "", nil, cause)
 	if strings.Contains(err.Error(), secret) {
 		t.Fatalf("startup failure leaked its cause: %q", err)
 	}
@@ -117,5 +120,48 @@ func TestRuntimeEnvFullTrustContract(t *testing.T) {
 	}
 	if values[envPluginRoot] != root || values[envPluginName] != "p" || values[envPluginVersion] != "1.0.0" {
 		t.Fatalf("plugin identity env = %q %q %q", values[envPluginRoot], values[envPluginName], values[envPluginVersion])
+	}
+}
+
+func TestStartupFailureUsesInstancePolicyForCauseAndStderr(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "instance-a", "bot-channels")
+	dirB := filepath.Join(root, "instance-b", "team")
+	for _, p := range []string{dirA, dirB} {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	keyA := "bot-channels:" + dirA
+	keyB := "team:" + dirB
+	valueA := secrets.Labeled{Label: "SIDECAR_FAIL_A", Value: "alphainstancesecretvalue"}
+	valueB := secrets.Labeled{Label: "SIDECAR_FAIL_B", Value: "betainstancesecretvalue"}
+	t.Cleanup(func() {
+		secrets.UnwatchValues(keyA)
+		secrets.UnwatchValues(keyB)
+		secrets.ForgetValues([]secrets.Labeled{valueA, valueB})
+	})
+	secrets.WatchValuesChecked(keyA, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueA}, nil })
+	secrets.WatchValuesChecked(keyB, func() ([]secrets.Labeled, error) { return []secrets.Labeled{valueB}, nil })
+	policyA := secrets.NewPolicy(false, false, nil)
+	policyA.AddHostSecretPaths(dirA)
+	cause := errors.New("handshake failed " + valueA.Value + " " + valueB.Value)
+	err := newStartupFailure("handshake", time.Now(), "stderr "+valueA.Value+" "+valueB.Value, policyA, cause)
+	if err == nil {
+		t.Fatal("newStartupFailure returned nil")
+	}
+	message := err.Error()
+	if strings.Contains(message, valueA.Value) || !strings.Contains(message, valueB.Value) {
+		t.Fatalf("policy-scoped startup failure message = %q", message)
+	}
+	if !strings.Contains(message, "[secret:SIDECAR_FAIL_A]") {
+		t.Fatalf("startup failure missing policy mask marker: %q", message)
+	}
+	var failure *startupFailure
+	if !errors.As(err, &failure) || failure.Policy != policyA {
+		t.Fatalf("startup failure did not retain instance policy: %+v", failure)
+	}
+	if !errors.Is(err, cause) {
+		t.Fatal("startup failure lost cause identity")
 	}
 }

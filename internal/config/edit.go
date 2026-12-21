@@ -13,13 +13,13 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/fileutil"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/mcpdiag"
-	"deepzora/internal/netclient"
-	"deepzora/internal/permission"
-	"deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/mcpdiag"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
 )
 
 var validDesktopExternalOpenerID = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
@@ -633,6 +633,32 @@ func (c *Config) ruleList(list string) (*[]string, error) {
 	}
 }
 
+// canonicalSkillPath resolves a comparison key using the config's bound
+// expansion lookup when present. Instance configs never read host environment
+// or the OS home for "~"; unresolved tilde paths return "" (comparison skipped).
+func (c *Config) canonicalSkillPath(path string) string {
+	if c == nil || c.expansionLookup == nil {
+		return CanonicalSkillPath(path)
+	}
+	path = strings.TrimSpace(c.expandVars(path))
+	if path == "" || path == "~" || strings.HasPrefix(path, "~/") || strings.HasPrefix(path, `~\`) {
+		return ""
+	}
+	if !filepath.IsAbs(path) {
+		if abs, err := filepath.Abs(path); err == nil {
+			path = abs
+		}
+	}
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		path = resolved
+	}
+	path = filepath.Clean(path)
+	if runtime.GOOS == "windows" {
+		return strings.ToLower(path)
+	}
+	return path
+}
+
 // AddSkillPath appends a custom skill root, deduping by its expanded absolute
 // path while preserving the caller's original spelling in the config file.
 func (c *Config) AddSkillPath(path string) error {
@@ -640,10 +666,12 @@ func (c *Config) AddSkillPath(path string) error {
 	if path == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
-	c.removeExcludedSkillPath(want)
+	want := c.canonicalSkillPath(path)
+	if want != "" {
+		c.removeExcludedSkillPath(want)
+	}
 	for _, existing := range c.Skills.Paths {
-		if CanonicalSkillPath(existing) == want {
+		if (want != "" && c.canonicalSkillPath(existing) == want) || (want == "" && strings.TrimSpace(existing) == path) {
 			return nil
 		}
 	}
@@ -658,9 +686,9 @@ func (c *Config) RemoveSkillPath(path string) (bool, error) {
 	if path == "" {
 		return false, fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
+	want := c.canonicalSkillPath(path)
 	for i, existing := range c.Skills.Paths {
-		if CanonicalSkillPath(existing) == want {
+		if c.canonicalSkillPath(existing) == want {
 			c.Skills.Paths = append(c.Skills.Paths[:i], c.Skills.Paths[i+1:]...)
 			return true, nil
 		}
@@ -674,7 +702,7 @@ func (c *Config) RestoreSkillPath(path string) error {
 	if path == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
+	want := c.canonicalSkillPath(path)
 	if want == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
@@ -689,12 +717,12 @@ func (c *Config) ExcludeSkillPath(path string) error {
 	if path == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
+	want := c.canonicalSkillPath(path)
 	if want == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
 	for _, existing := range c.Skills.ExcludedPaths {
-		if CanonicalSkillPath(existing) == want {
+		if c.canonicalSkillPath(existing) == want {
 			return nil
 		}
 	}
@@ -710,7 +738,7 @@ func (c *Config) SetSkillPathEnabled(path string, enabled bool) error {
 	if path == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
-	want := CanonicalSkillPath(path)
+	want := c.canonicalSkillPath(path)
 	if want == "" {
 		return fmt.Errorf("skill path: empty path")
 	}
@@ -724,7 +752,7 @@ func (c *Config) SetSkillPathEnabled(path string, enabled bool) error {
 func (c *Config) removeExcludedSkillPath(want string) {
 	next := c.Skills.ExcludedPaths[:0]
 	for _, existing := range c.Skills.ExcludedPaths {
-		if CanonicalSkillPath(existing) != want {
+		if c.canonicalSkillPath(existing) != want {
 			next = append(next, existing)
 		}
 	}
@@ -906,17 +934,28 @@ func ClearPluginAuthenticationInSourceForRoot(root, name string) (PluginEntry, b
 	return updated, changed, path, nil
 }
 
-func pluginTOMLSourcePathForRoot(root, name string) string {
+func pluginTOMLSourcePathForRootAt(root, deepzoraHome, name string) string {
 	projectTOML := "deepzora.toml"
 	if resolved := resolveRoot(root); resolved != "." {
 		projectTOML = filepath.Join(resolved, "deepzora.toml")
 	}
-	paths := append([]string{projectTOML}, userConfigCandidatePaths()...)
+	paths := []string{projectTOML}
+	home := strings.TrimSpace(deepzoraHome)
+	if home != "" {
+		paths = append(paths, filepath.Join(home, "config.toml"))
+	} else {
+		paths = append(paths, userConfigCandidatePaths()...)
+	}
 	for _, path := range paths {
 		if strings.TrimSpace(path) == "" {
 			continue
 		}
-		cfg := LoadForEdit(path)
+		var cfg *Config
+		if home != "" {
+			cfg = LoadForEditWithoutCredentials(path)
+		} else {
+			cfg = LoadForEdit(path)
+		}
 		for _, p := range cfg.Plugins {
 			if p.Name == name {
 				return path
@@ -931,7 +970,15 @@ func pluginTOMLSourcePathForRoot(root, name string) string {
 // instead of saving the merged Config back to whichever file happens to have
 // the highest priority.
 func MCPConfigPathForEntry(root string, entry PluginEntry) string {
+	return MCPConfigPathForEntryAt(root, "", entry)
+}
+
+// MCPConfigPathForEntryAt is MCPConfigPathForEntry with an explicit Deepzora
+// home for user-scoped provenance, so explicit-home diagnostics never resolve
+// the process-global user config path.
+func MCPConfigPathForEntryAt(root, deepzoraHome string, entry PluginEntry) string {
 	resolvedRoot := resolveRoot(root)
+	home := strings.TrimSpace(deepzoraHome)
 	projectTOML := "deepzora.toml"
 	projectMCPJSON := mcpJSONFile
 	if resolvedRoot != "." {
@@ -944,6 +991,9 @@ func MCPConfigPathForEntry(root string, entry PluginEntry) string {
 	case MCPSourceProjectMCPJSON:
 		return projectMCPJSON
 	case MCPSourceUserConfig:
+		if home != "" {
+			return filepath.Join(home, "config.toml")
+		}
 		for _, path := range userConfigCandidatePaths() {
 			cfg := LoadForEditWithoutCredentials(path)
 			if _, ok := pluginEntryByName(cfg.Plugins, entry.Name); ok {
@@ -954,11 +1004,14 @@ func MCPConfigPathForEntry(root string, entry PluginEntry) string {
 	case MCPSourcePluginPackage:
 		return ""
 	}
-	if path := pluginTOMLSourcePathForRoot(root, entry.Name); path != "" {
+	if path := pluginTOMLSourcePathForRootAt(root, home, entry.Name); path != "" {
 		return path
 	}
 	if _, found, err := LoadMCPJSONPlugin(projectMCPJSON, entry.Name); err == nil && found {
 		return projectMCPJSON
+	}
+	if home != "" {
+		return filepath.Join(home, "config.toml")
 	}
 	return UserConfigPath()
 }

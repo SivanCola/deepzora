@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type historyTool struct {
@@ -24,6 +24,14 @@ type historySearcher interface {
 // returns the already indexed subset and an explicit progress notice.
 func NewIndexedTool(opts Options) tool.Tool {
 	return historyTool{searcher: NewIndexedSearcher(opts)}
+}
+
+// Close releases a private history projection when this tool owns one.
+func (t historyTool) Close(ctx context.Context) error {
+	if closer, ok := t.searcher.(interface{ Close(context.Context) error }); ok {
+		return closer.Close(ctx)
+	}
+	return nil
 }
 
 func (historyTool) Name() string { return tool.HostHistory }

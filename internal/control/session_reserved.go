@@ -2,9 +2,9 @@ package control
 
 import (
 	"context"
-	"deepzora/internal/agent"
-	"deepzora/internal/session"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // InitializeEmptySession gives a current cold empty session the ordinary

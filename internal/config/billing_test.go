@@ -3,8 +3,8 @@ package config
 import (
 	"testing"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestDisplayCurrencyIndependentOfListPrices(t *testing.T) {

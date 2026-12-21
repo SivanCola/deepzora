@@ -3,31 +3,38 @@ package boot
 import (
 	"fmt"
 	"strings"
-	"sync"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension"
 )
 
-// projectMCPNoticesShown keeps the notice to once per process for each
-// declaration, so rebuilding a controller does not repeat it.
-var projectMCPNoticesShown sync.Map
-
 // emitProjectMCPDecisionNotice tells the user which project-declared servers are
-// off pending their decision, with what each would run.
-func emitProjectMCPDecisionNotice(sink event.Sink, cfg *config.Config, root string) {
+// off pending their decision, with what each would run. Suppression is scoped to
+// the runtime owner (one controller lineage), so independent engine instances
+// each see their own notice while a rebuild of the same lineage stays quiet.
+func emitProjectMCPDecisionNotice(sink event.Sink, cfg *config.Config, root, home string, owner *extension.RuntimeOwner) {
 	if sink == nil || cfg == nil {
 		return
 	}
 	var lines []string
+	local := map[string]struct{}{}
+	store := config.NewMCPActivationStore(home)
 	for _, p := range cfg.Plugins {
-		d := config.MCPServerDecision(p, root)
+		d := config.MCPServerDecisionWithStore(p, root, store)
 		if !d.AwaitsUser() {
 			continue
 		}
-		key := strings.Join([]string{config.DeepzoraHomeDir(), root, p.Name, d.Code(), config.MCPLaunchLine(p)}, "\x00")
-		if _, seen := projectMCPNoticesShown.LoadOrStore(key, true); seen {
-			continue
+		key := strings.Join([]string{home, root, p.Name, d.Code(), config.MCPLaunchLine(p)}, "\x00")
+		if owner != nil {
+			if !owner.MarkNoticeOnce("project-mcp-decision\x00" + key) {
+				continue
+			}
+		} else {
+			if _, seen := local[key]; seen {
+				continue
+			}
+			local[key] = struct{}{}
 		}
 		lines = append(lines, fmt.Sprintf("  %s [%s]: %s", p.Name, d.Code(), config.MCPLaunchLine(p)))
 	}

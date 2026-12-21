@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // WithCatalogFacts applies live Go facts to a private runtime copy. Explicit

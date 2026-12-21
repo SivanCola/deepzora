@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/filelock"
 )
 
 func TestHeartbeatRunCompletionObservesDeletionBeforeNextTick(t *testing.T) {

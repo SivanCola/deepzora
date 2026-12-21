@@ -8,9 +8,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func (m *chatTUI) inboxSnap() sessioninbox.InboxSnapshot {

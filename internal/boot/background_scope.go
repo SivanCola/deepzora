@@ -1,21 +1,23 @@
 package boot
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/jobs"
-	"deepzora/internal/session"
-	"deepzora/internal/workspacelease"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 	"time"
 )
 
-func acquireBackgroundScope(scope *jobs.SessionBackgroundScope, root string, sink event.Sink, stalledSeconds int) (*jobs.SessionBackgroundScope, error) {
+func acquireBackgroundScope(scope *jobs.SessionBackgroundScope, root string, sink event.Sink, stalledSeconds int, policy *secrets.Policy) (*jobs.SessionBackgroundScope, error) {
 	if scope != nil {
 		if err := scope.Acquire(); err != nil {
 			return nil, err
 		}
+		scope.Manager.SetSecretPolicy(policy)
 		return scope, nil
 	}
 	lease, err := workspacelease.New(root, config.WorkspaceLeaseDir(), func() {
@@ -34,7 +36,8 @@ func acquireBackgroundScope(scope *jobs.SessionBackgroundScope, root string, sin
 	scope = jobs.NewSessionBackgroundScope(jobs.NewManager(sink,
 		jobs.WithStalledWarningAfter(time.Duration(stalledSeconds)*time.Second),
 		jobs.WithSessionOwnershipProbe(session.WriterHeldByCurrentRuntime),
-		jobs.WithJobStartObserver(lease.RetainUntil)), lease)
+		jobs.WithJobStartObserver(lease.RetainUntil),
+		jobs.WithSecretPolicy(policy)), lease)
 	return scope, nil
 }
 

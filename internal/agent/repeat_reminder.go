@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // applyRepeatReminders is advisory only. It never changes execution state,

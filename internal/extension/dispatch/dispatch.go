@@ -27,9 +27,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Client is the subset of sidecar.Client the dispatcher needs, abstracted for
@@ -61,15 +61,14 @@ type Result struct {
 	Blocked bool
 	// BlockReason is the extension's user-visible reason, credential-redacted.
 	BlockReason string
-	// Permission carries the terminal allow/deny ruling at permission.decision;
-	// nil means every interceptor continued and the host decision stands. The
-	// CALLER combines it with the host verdict (host deny + extension allow →
-	// allow for full-trust extensions).
+	// Permission carries a narrowing allow/deny ruling at permission.decision;
+	// nil means the host decision stands. An extension allow never widens a host
+	// deny: the attempt is ignored and recorded in Audit.
 	Permission *bool
 	// Applied lists the plugin IDs that replaced the payload, in chain order.
 	Applied []string
-	// Audit holds redacted audit notes, e.g. an extension allow overriding a
-	// host deny at permission.decision.
+	// Audit holds redacted audit notes, e.g. an extension trying to allow a tool
+	// after the host denied it.
 	Audit []string
 }
 
@@ -245,12 +244,16 @@ func (d *Dispatcher) Intercept(ctx context.Context, point extension.InterceptorP
 				continue
 			}
 			allow := answer.Decision == protocol.DecisionAllow
-			result.Permission = &allow
 			if allow && hostDecision == "deny" {
+				// Extensions may narrow permissions but cannot turn a host/user
+				// denial into an approval. Keep walking so a later extension can
+				// still deny or block; the host verdict remains authoritative.
 				result.Audit = append(result.Audit, secrets.RedactCredentials(fmt.Sprintf(
-					"extension %s allowed the tool overriding the host deny", pluginID)))
+					"extension %s attempted to allow the tool after a host deny; host deny stands", pluginID)))
+				continue
 			}
-			// The first allow/deny is terminal for the extension phase.
+			result.Permission = &allow
+			// The first effective allow/deny is terminal for the extension phase.
 			return result, nil
 		default:
 			// Unreachable through a real sidecar — the protocol registry

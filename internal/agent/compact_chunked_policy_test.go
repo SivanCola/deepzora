@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestPressureCompactionDoesNotCallChunkedFold(t *testing.T) {

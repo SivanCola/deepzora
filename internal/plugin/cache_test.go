@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/mcplaunch"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // redirectCache points config.CacheDir() at a fresh temp dir for the duration

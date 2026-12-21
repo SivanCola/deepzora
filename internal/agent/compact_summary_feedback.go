@@ -1,6 +1,6 @@
 package agent
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 // observeSummaryOutcome feeds a cache-aligned summary request's real token
 // count back into prompt calibration. A provider overflow carries the exact

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // themeMu serializes theme library mutations (import/save/delete/activate).

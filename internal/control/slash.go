@@ -6,10 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/i18n"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // SlashItem is one slash-completion suggestion. Insert is the token text placed
@@ -464,7 +463,7 @@ func (c *Controller) managementNotice(trimmed string) bool {
 		}
 		switch sub {
 		case "", "list", "ls":
-			text, err := pluginpkg.InstalledListText(config.DeepzoraHomeDir())
+			text, err := pluginpkg.InstalledListText(c.homeDir())
 			if err != nil {
 				c.notice("plugins: " + err.Error())
 			} else {
@@ -475,7 +474,7 @@ func (c *Controller) managementNotice(trimmed string) bool {
 				c.notice("usage: /plugins show <name>")
 				return true
 			}
-			text, err := pluginpkg.InstalledShowText(config.DeepzoraHomeDir(), fields[2])
+			text, err := pluginpkg.InstalledShowText(c.homeDir(), fields[2])
 			if err != nil {
 				c.notice("plugins: " + err.Error())
 			} else {
@@ -524,7 +523,7 @@ func (c *Controller) managementNotice(trimmed string) bool {
 }
 
 func (c *Controller) modelListText() string {
-	cfg, err := config.Load()
+	cfg, err := c.commandConfig()
 	if err != nil {
 		return "model: " + err.Error()
 	}
@@ -544,7 +543,7 @@ func (c *Controller) modelListText() string {
 }
 
 func (c *Controller) providerListText() string {
-	cfg, err := config.Load()
+	cfg, err := c.commandConfig()
 	if err != nil {
 		return "provider: " + err.Error()
 	}
@@ -574,7 +573,7 @@ func (c *Controller) providerListText() string {
 }
 
 func (c *Controller) providerSwitchText(name string) string {
-	cfg, err := config.Load()
+	cfg, err := c.commandConfig()
 	if err != nil {
 		return "provider: " + err.Error()
 	}

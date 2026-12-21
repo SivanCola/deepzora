@@ -1,0 +1,24 @@
+{
+  "scenario": "WP-09-module-process-gate",
+  "binarySha256": "26876e5cb929dda9ec9dcb50183a48b53804521ddd3057744708425270a18f40",
+  "passed": true,
+  "checks": {
+    "service_started": true,
+    "browser_module_not_installed": true,
+    "fake_chrome_not_started": true,
+    "no_child_processes_including_chrome": true,
+    "config_unchanged": true,
+    "heartbeat_tasks_unchanged": true,
+    "legacy_bot_connections_unchanged": true,
+    "disabled_bots_not_migrated_to_team_roster": true,
+    "tombstones_preserved": true,
+    "optional_modules_not_installed": true,
+    "clean_service_shutdown": true
+  },
+  "data": {
+    "accessUrlPresent": true,
+    "children": [],
+    "fakeChromeMarkerExists": false,
+    "exitCode": 0
+  }
+}

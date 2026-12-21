@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"testing"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestRunForegroundExecutesRequestedCommandOnce(t *testing.T) {

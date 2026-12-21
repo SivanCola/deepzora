@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // persistMaintenanceOperation has its own durability barrier: maintenance is

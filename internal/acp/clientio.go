@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // requester is the slice of Conn that clientIO drives: agent → client requests.

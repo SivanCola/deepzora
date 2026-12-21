@@ -1,8 +1,8 @@
 package history
 
 import (
-	"deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"strings"
 	"testing"
 )

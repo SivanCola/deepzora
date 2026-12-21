@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/filelock"
 )
 
 func windowsEntryRequest(t *testing.T, root, version, body string) ActivationRequest {

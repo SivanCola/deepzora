@@ -1,0 +1,382 @@
+{
+  "applyClick": {
+    "assignment": "apply",
+    "status": "Panel action apply requested"
+  },
+  "applyMessage": "Summary written once to organize-summary.md.",
+  "cancelClick": {
+    "assignment": "cancel",
+    "status": "Panel action cancel requested"
+  },
+  "cancelMessage": "Cancelled; no files written.",
+  "eventKinds": {
+    "extension_surface": 4
+  },
+  "extensionActions": [
+    {
+      "action": "apply",
+      "description": "Apply",
+      "plugin": "docs-organizer",
+      "slash": "/docs-organizer:apply"
+    },
+    {
+      "action": "cancel",
+      "description": "Cancel",
+      "plugin": "docs-organizer",
+      "slash": "/docs-organizer:cancel"
+    },
+    {
+      "action": "organize",
+      "description": "Organize documents",
+      "plugin": "docs-organizer",
+      "slash": "/docs-organizer:organize"
+    }
+  ],
+  "frames": 4,
+  "hello": {
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "protocolVersion": 11,
+    "runtimeGeneration": "g-501c6bae3b16d8ee"
+  },
+  "hostEvents": [
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 1
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 2
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "project-tree:runtime-changed",
+      "seq": 3
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "runtime-state:changed",
+      "seq": 4
+    },
+    {
+      "args": 0,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "project-tree:changed",
+      "seq": 5
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "project-tree:changed-v2",
+      "seq": 6
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 7
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 8
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 9
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 10
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 11
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 12
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 13
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 14
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 15
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "agent:ready",
+      "seq": 16
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "project-tree:changed-v2",
+      "seq": 17
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "project-tree:runtime-changed",
+      "seq": 18
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "runtime-state:changed",
+      "seq": 19
+    },
+    {
+      "args": 0,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "project-tree:changed",
+      "seq": 20
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 21
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 22
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "history-index:changed-v1",
+      "seq": 23
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "agent:event",
+      "seq": 24
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "agent:event",
+      "seq": 25
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "agent:event",
+      "seq": 26
+    },
+    {
+      "args": 1,
+      "generation": "g-501c6bae3b16d8ee",
+      "name": "agent:event",
+      "seq": 27
+    }
+  ],
+  "hostExitCode": 0,
+  "modulesInvoke": [
+    {
+      "enabled": true,
+      "id": "coding",
+      "installed": true,
+      "source": "builtin"
+    },
+    {
+      "enabled": false,
+      "id": "browser",
+      "installed": false,
+      "source": "missing"
+    },
+    {
+      "enabled": false,
+      "id": "team",
+      "installed": false,
+      "source": "missing"
+    },
+    {
+      "enabled": false,
+      "id": "scheduler",
+      "installed": false,
+      "source": "missing"
+    },
+    {
+      "enabled": false,
+      "id": "bots",
+      "installed": false,
+      "source": "missing"
+    }
+  ],
+  "organizeMessage": "Organizer panel ready with 3 documents.",
+  "panelAfterActions": {
+    "actions": [
+      {
+        "actionId": "apply",
+        "label": "Apply"
+      },
+      {
+        "actionId": "cancel",
+        "label": "Cancel"
+      }
+    ],
+    "draggable": true,
+    "items": [
+      {
+        "bucket": "guides",
+        "id": "guides/intro.md",
+        "label": "intro.md"
+      },
+      {
+        "bucket": "guides",
+        "id": "misc/notes.md",
+        "label": "notes.md"
+      },
+      {
+        "bucket": "reference",
+        "id": "reference/api.md",
+        "label": "api.md"
+      }
+    ],
+    "pluginId": "docs-organizer",
+    "surfaceId": "organizer-panel",
+    "title": "Organize documents"
+  },
+  "panelAfterClick": {
+    "actions": [
+      {
+        "actionId": "apply",
+        "label": "Apply"
+      },
+      {
+        "actionId": "cancel",
+        "label": "Cancel"
+      }
+    ],
+    "draggable": true,
+    "items": [
+      {
+        "bucket": "guides",
+        "id": "guides/intro.md",
+        "label": "intro.md"
+      },
+      {
+        "bucket": "guides",
+        "id": "misc/notes.md",
+        "label": "notes.md"
+      },
+      {
+        "bucket": "reference",
+        "id": "reference/api.md",
+        "label": "api.md"
+      }
+    ],
+    "pluginId": "docs-organizer",
+    "surfaceId": "organizer-panel",
+    "title": "Organize documents"
+  },
+  "panelInitial": {
+    "actions": [
+      {
+        "actionId": "apply",
+        "label": "Apply"
+      },
+      {
+        "actionId": "cancel",
+        "label": "Cancel"
+      }
+    ],
+    "draggable": true,
+    "items": [
+      {
+        "bucket": "guides",
+        "id": "guides/intro.md",
+        "label": "intro.md"
+      },
+      {
+        "bucket": "archive",
+        "id": "misc/notes.md",
+        "label": "notes.md"
+      },
+      {
+        "bucket": "reference",
+        "id": "reference/api.md",
+        "label": "api.md"
+      }
+    ],
+    "pluginId": "docs-organizer",
+    "surfaceId": "organizer-panel",
+    "title": "Organize documents"
+  },
+  "panelItemClickStatus": "Panel item bucket: Guides",
+  "parseErrors": [],
+  "renderProbe": {
+    "apply": true,
+    "cancel": true,
+    "card": true,
+    "item": true
+  },
+  "repeatApplyMessage": "Summary already exists; no duplicate write.",
+  "reverseResponses": [
+    {
+      "method": "host/window.show",
+      "ok": true,
+      "response": {}
+    },
+    {
+      "method": "host/window.show",
+      "ok": true,
+      "response": {}
+    },
+    {
+      "method": "host/window.unminimise",
+      "ok": true,
+      "response": {}
+    }
+  ],
+  "sessionId": "desktop-manual-d117dca112d685c7ce3208c9d646c019",
+  "shutdown": {
+    "completed": true,
+    "outcome": "success",
+    "phase": "completed",
+    "reason": "user_quit",
+    "requestId": "wb-org-1",
+    "retryable": false,
+    "updatedAt": "2026-12-21T03:48:18.422212Z"
+  },
+  "statusAfterActions": "Panel action cancel requested",
+  "stderr": "2026/12/21 11:48:17 INFO desktop: manual creation stage operation=wp10-rust-organizer session=desktop-manual-d117dca112d685c7ce3208c9d646c019 pid=89015 attempt=1 generation=0 revision=2 stage=waiting_runtime status=running elapsed_ms=0\n2026/12/21 11:48:17 INFO desktop: manual creation stage operation=wp10-rust-organizer session=desktop-manual-d117dca112d685c7ce3208c9d646c019 pid=89015 attempt=1 generation=0 revision=2 stage=preparing_storage status=running elapsed_ms=0\n2026/12/21 11:48:17 INFO desktop: manual creation stage operation=wp10-rust-organizer session=desktop-manual-d117dca112d685c7ce3208c9d646c019 pid=89015 attempt=1 generation=0 revision=2 stage=building_runtime status=running elapsed_ms=0\n2026/12/21 11:48:18 INFO desktop: manual creation stage operation=wp10-rust-organizer session=desktop-manual-d117dca112d685c7ce3208c9d646c019 pid=89015 attempt=1 generation=1 revision=2 stage=publishing_controller status=running elapsed_ms=0\n2026/12/21 11:48:18 INFO desktop: manual creation stage operation=wp10-rust-organizer session=desktop-manual-d117dca112d685c7ce3208c9d646c019 pid=89015 attempt=1 generation=1 revision=2 stage=persisting_result status=running elapsed_ms=0\n2026/12/21 11:48:18 INFO desktop: manual creation attempt finished operation=wp10-rust-organizer session=desktop-manual-d117dca112d685c7ce3208c9d646c019 pid=89015 attempt=1 generation=1 revision=3 stage=persisting_result status=completed elapsed_ms=0 error_code=\"\"\n2026/12/21 11:48:18 INFO desktop: shutdown step step=creation-admission outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=creation-admission outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=cancel-session-navigation outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=cancel-session-navigation outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=cancel-tab-builds outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=cancel-tab-builds outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=manual-session-creation outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=manual-session-creation outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=cancel-session-exports outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=cancel-session-exports outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=runtime-projections outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=runtime-projections outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=tab-layout outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=tab-layout outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=session-catalog outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=session-catalog outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=bot-channels outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=bot-channels outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=team-host outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=team-host outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=session-ui outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=session-ui outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=workspace-preview outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=workspace-preview outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=shell-coordinator outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=shell-coordinator outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=workspace-hub outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=workspace-hub outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=deferred-rebuild outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=deferred-rebuild outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=heartbeat outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=heartbeat outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=tray outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=tray outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=terminals outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=terminals outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=window-state outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=window-state outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=autosave:tab_69d7c9eccb0f0507aa22416bae82d08e outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=autosave:tab_69d7c9eccb0f0507aa22416bae82d08e outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=controller-finalization outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=controller-finalization outcome=completed duration_ms=1\n2026/12/21 11:48:18 INFO desktop: shutdown step step=update-health outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=shared-hosts outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=derived-state outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=1\n2026/12/21 11:48:18 INFO desktop: shutdown step step=session-services outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0\n2026/12/21 11:48:18 INFO desktop: shutdown step step=skill-watch-service outcome=started\n2026/12/21 11:48:18 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0\n",
+  "summaryAfterApply": "# Document organization summary\n\n## Guides\n- guides/intro.md\n- misc/notes.md\n\n## Reference\n- reference/api.md\n\n## Archive\n\n",
+  "summaryAfterCancel": "# Document organization summary\n\n## Guides\n- guides/intro.md\n- misc/notes.md\n\n## Reference\n- reference/api.md\n\n## Archive\n\n",
+  "summaryAfterRepeatApply": "# Document organization summary\n\n## Guides\n- guides/intro.md\n- misc/notes.md\n\n## Reference\n- reference/api.md\n\n## Archive\n\n",
+  "summaryPath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-rust-organizer-hzd129y7/workspace/organize-summary.md",
+  "tabId": "tab_69d7c9eccb0f0507aa22416bae82d08e",
+  "versionInvoke": "dev"
+}

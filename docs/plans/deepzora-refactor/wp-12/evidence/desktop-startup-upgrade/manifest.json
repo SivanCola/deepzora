@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "transactionId": "1d5435987bd6e3716064e4c07d889ed0cb73e13f940315cfbd01c47264284f88",
+  "createdAt": "2026-12-21T02:28:20Z",
+  "stage": "completed",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-z6eys8ut/case1/legacy-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-z6eys8ut/case1/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-z6eys8ut/case1/.deepzora-migration",
+  "items": [
+    {
+      "path": ".env",
+      "kind": "credentials",
+      "size": 24,
+      "mode": 384,
+      "sha256": "093d7b8e1abe51ba73d50a53f80e2a79fca97b0e6fc624ab93ccf5ea3778c76e",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "bot-channels/connections.json",
+      "kind": "channels",
+      "size": 39,
+      "mode": 384,
+      "sha256": "b2927fca4aaf4b2df2a3a082908508241c9735d88a870d6aec3c87eff390de4f",
+      "legacyCompatible": true,
+      "secret": true
+    },
+    {
+      "path": "browser/profile/Default/Cookies",
+      "kind": "browser",
+      "size": 11,
+      "mode": 420,
+      "sha256": "449d9b494711e279a4bb23a46d518808ca72b889dbd3c7841b65a5387bc0618b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "config.toml",
+      "kind": "config",
+      "size": 20,
+      "mode": 420,
+      "sha256": "d0cc98122f48200a10dcbaf7f33b1f40f1979aae4c46245c40bab0022f7b204f",
+      "legacyCompatible": true
+    },
+    {
+      "path": "heartbeat-tasks.json",
+      "kind": "scheduler",
+      "size": 40,
+      "mode": 420,
+      "sha256": "371f755f5e6716e47edbed57107ce77b875bc7e0cee59e57b531eec76029ea4b",
+      "legacyCompatible": true
+    },
+    {
+      "path": "team/roster.json",
+      "kind": "team",
+      "size": 38,
+      "mode": 420,
+      "sha256": "74dd8d82c55435d0436be0e5212217fe8854260bb6205d89ee0bec655cd3a2a5",
+      "legacyCompatible": true
+    }
+  ],
+  "usage": {
+    "teamRoster": true,
+    "botChannels": true,
+    "heartbeatTasks": true,
+    "browserProfile": true
+  }
+}

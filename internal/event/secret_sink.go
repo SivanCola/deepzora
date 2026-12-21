@@ -2,8 +2,8 @@ package event
 
 import (
 	"bytes"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"sync"
 )
 
@@ -20,16 +20,23 @@ type SecretSink struct {
 	AuditForwarder
 	mu     sync.Mutex
 	deltas map[secretDeltaKey]*secretDelta
+	policy *secrets.Policy
 }
 
 func NewSecretSink(inner Sink) *SecretSink {
-	return &SecretSink{AuditForwarder: AuditForwarder{Inner: inner}, deltas: map[secretDeltaKey]*secretDelta{}}
+	return NewSecretSinkForPolicy(inner, nil)
+}
+
+// NewSecretSinkForPolicy scopes masking to one instance policy. A nil policy
+// keeps the legacy process-wide masker.
+func NewSecretSinkForPolicy(inner Sink, policy *secrets.Policy) *SecretSink {
+	return &SecretSink{AuditForwarder: AuditForwarder{Inner: inner}, deltas: map[secretDeltaKey]*secretDelta{}, policy: policy}
 }
 func (s *SecretSink) Emit(e Event) { _ = s.EmitChecked(e) }
 func (s *SecretSink) EmitChecked(e Event) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	mask := secrets.Masker()
+	mask := secrets.MaskerFor(s.policy)
 	if mask == nil && len(s.deltas) == 0 {
 		return EmitChecked(s.Inner, e)
 	}
@@ -38,7 +45,7 @@ func (s *SecretSink) EmitChecked(e Event) error {
 		delta := s.deltas[key]
 		if delta == nil {
 			delta = &secretDelta{template: e}
-			delta.stream = secrets.NewStream(&delta.buffer)
+			delta.stream = secrets.NewStreamForPolicy(&delta.buffer, s.policy)
 			s.deltas[key] = delta
 		}
 		delta.template = e
@@ -74,17 +81,17 @@ func (s *SecretSink) EmitChecked(e Event) error {
 				} else {
 					tail.Text = delta.buffer.String()
 				}
-				if err := EmitChecked(s.Inner, maskStreamEvent(tail)); err != nil {
+				if err := EmitChecked(s.Inner, maskStreamEvent(tail, mask)); err != nil {
 					return err
 				}
 			}
 			delete(s.deltas, key)
 		}
 	}
-	return EmitChecked(s.Inner, maskStreamEvent(e))
+	return EmitChecked(s.Inner, maskStreamEvent(e, mask))
 }
-func maskStreamEvent(e Event) Event {
-	projected := maskEvent(e)
+func maskStreamEvent(e Event, mask *secrets.Mask) Event {
+	projected := maskEvent(e, mask)
 	// These fields have already been projected by the stream, with its
 	// original cross-block word boundaries. Re-masking the isolated delta
 	// would turn an ordinary short-token suffix into a false secret hit.
@@ -108,8 +115,8 @@ func secretDeltaFinished(key secretDeltaKey, e Event) bool {
 	}
 	return e.Kind == Message && key.kind != ToolProgress && (e.MessageID == "" || key.message == e.MessageID)
 }
-func maskEvent(e Event) Event {
-	projected := secrets.Project(e)
+func maskEvent(e Event, mask *secrets.Mask) Event {
+	projected := secrets.ProjectWithMask(e, mask)
 	// These are host routing/accounting identities, not free-form content.
 	// Masking a public protocol word such as "notice" must not change the
 	// event kind or invalidate an exact session/prompt binding.
@@ -118,9 +125,9 @@ func maskEvent(e Event) Event {
 	projected.MessageID, projected.AttemptID, projected.SessionID = e.MessageID, e.AttemptID, e.SessionID
 	projected.RuntimeEpoch, projected.SubmissionID, projected.TurnID = e.RuntimeEpoch, e.SubmissionID, e.TurnID
 	projected.PromptKind, projected.ModelRef = e.PromptKind, e.ModelRef
-	projected.DomainPayload = secrets.Masker().JSONStrings(e.DomainPayload)
+	projected.DomainPayload = mask.JSONStrings(e.DomainPayload)
 	if e.CommittedMessage != nil {
-		messages := provider.MaskMessages([]provider.Message{*e.CommittedMessage}, provider.SignedProjection{})
+		messages := provider.MaskMessagesWithMask([]provider.Message{*e.CommittedMessage}, provider.SignedProjection{}, mask)
 		projected.CommittedMessage = &messages[0]
 	}
 	return projected

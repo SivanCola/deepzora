@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestEnsureCostQuoteDoesNotUseRuntimeFX(t *testing.T) {

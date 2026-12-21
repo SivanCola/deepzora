@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 // pastedPathCandidates returns literal filesystem paths without executing a

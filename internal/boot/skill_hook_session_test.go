@@ -2,15 +2,15 @@ package boot
 
 import (
 	"context"
-	"deepzora/internal/session"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/session"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/hook"
 )
 
 func TestBuildFreshSkillsHaveIndependentHookSessions(t *testing.T) {

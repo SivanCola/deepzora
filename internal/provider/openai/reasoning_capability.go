@@ -1,7 +1,7 @@
 package openai
 
 import (
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ReasoningForConfig is pure: capability discovery never reads credentials or

@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-const modulePrefix = "deepzora/"
+const modulePrefix = "github.com/SivanCola/deepzora/"
 
 // Transport-agnostic control.Controller sits behind every frontend; nothing
 // below it may reach up. See DEEPZORA.md.
@@ -29,7 +29,6 @@ var leaves = []string{
 	"internal/fileutil",
 	"internal/fileutil/encoding",
 	"internal/frontmatter",
-	"internal/hostframe",
 	"internal/i18n",
 	"internal/mcpdiag",
 	"internal/nilutil",

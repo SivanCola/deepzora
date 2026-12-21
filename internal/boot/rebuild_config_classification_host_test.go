@@ -1,6 +1,6 @@
 package boot
 
-import "deepzora/internal/config"
+import "github.com/SivanCola/deepzora/internal/config"
 
 func runtimeConfigHostClassification() []configTypeClassification {
 	return []configTypeClassification{

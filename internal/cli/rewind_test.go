@@ -7,10 +7,10 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/control"
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type rewindConfirmationController struct {

@@ -7,10 +7,10 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/nilutil"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 const (
@@ -232,6 +232,9 @@ func (a *Agent) workspaceRoot() string {
 func (a *Agent) homeDir() string {
 	if a != nil && a.svc.homeDir != "" {
 		return a.svc.homeDir
+	}
+	if a != nil && a.svc.disableUserHomeFallback {
+		return ""
 	}
 	home, _ := os.UserHomeDir()
 	return home

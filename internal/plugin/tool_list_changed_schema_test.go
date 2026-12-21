@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type schemaShiftTransport struct {

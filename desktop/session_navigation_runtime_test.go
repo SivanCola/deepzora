@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestForkRuntimeLookupDoesNotRegisterSourcePathAlias(t *testing.T) {

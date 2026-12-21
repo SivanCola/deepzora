@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ContractEntry is the provider-visible contract for a tool schema snapshot.

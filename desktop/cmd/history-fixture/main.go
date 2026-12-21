@@ -12,10 +12,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func main() {

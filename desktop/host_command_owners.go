@@ -4,7 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 
-	"deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
 )
 
 // The shipped contract names this package's DTOs main.*, from when the

@@ -11,9 +11,9 @@ import (
 	"testing"
 	"testing/fstest"
 
-	productcontent "deepzora/docs"
-	"deepzora/internal/provider"
-	releasenotes "deepzora/release-notes"
+	productcontent "github.com/SivanCola/deepzora/docs"
+	"github.com/SivanCola/deepzora/internal/provider"
+	releasenotes "github.com/SivanCola/deepzora/release-notes"
 )
 
 func embeddedReleaseVersionForTest(t *testing.T) string {
@@ -57,18 +57,6 @@ func TestEmbeddedCatalogLoadsDeterministically(t *testing.T) {
 	}
 	if _, ok := first.byPath["GUIDE.md"]; !ok {
 		t.Fatal("English guide is missing from the embedded catalog")
-	}
-}
-
-func TestTeamQuickStartSearch(t *testing.T) {
-	for query, path := range map[string]string{
-		"create a team member and group": "docs/TEAM.md",
-		"团队新建成员和群组":                      "docs/TEAM.zh-CN.md",
-	} {
-		results, err := SearchEmbedded(t.Context(), query)
-		if err != nil || !strings.Contains(results, "path="+path) {
-			t.Errorf("search %q missing %s: %v\n%s", query, path, err, results)
-		}
 	}
 }
 

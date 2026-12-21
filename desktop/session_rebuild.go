@@ -3,9 +3,9 @@ package service
 import (
 	"fmt"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // sessionBinding is intentionally smaller than the public desktop control

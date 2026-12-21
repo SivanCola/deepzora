@@ -1,0 +1,74 @@
+{
+  "commit": "48ad7bf9c72593a7a672b701057424de7153ab71",
+  "checks": {
+    "build": {
+      "ok": true,
+      "detail": ""
+    },
+    "plan-readonly-usage": {
+      "ok": true,
+      "detail": {
+        "teamRoster": true,
+        "botChannels": true,
+        "heartbeatTasks": true,
+        "browserProfile": true,
+        "plugins": true,
+        "pendingApprovals": true
+      }
+    },
+    "disk-full-staging-cleans-and-resumes": {
+      "ok": true,
+      "detail": "injected fault at copy:.env"
+    },
+    "interrupt-after-rename": {
+      "ok": true,
+      "detail": "injected fault at after-rename"
+    },
+    "resume-to-completed": {
+      "ok": true,
+      "detail": "completed"
+    },
+    "secret-mode-preserved": {
+      "ok": true,
+      "detail": "0o600"
+    },
+    "protected-team-bot-scheduler-files-preserved": {
+      "ok": true,
+      "detail": {
+        ".env": {
+          "present": true,
+          "mode": "0o600",
+          "bytesEqual": true
+        },
+        "team/secrets.enc": {
+          "present": true,
+          "mode": "0o600",
+          "bytesEqual": true
+        },
+        "bot-channels/connections.json": {
+          "present": true,
+          "mode": "0o600",
+          "bytesEqual": true
+        },
+        "heartbeat-tasks.json": {
+          "present": true,
+          "mode": "0o644",
+          "bytesEqual": true
+        }
+      }
+    },
+    "rollback-disk-full-keeps-target-and-retries": {
+      "ok": true,
+      "detail": "completed"
+    },
+    "rollback-saves-new-and-legacy-copy": {
+      "ok": true,
+      "detail": "rolled_back"
+    },
+    "unreadable-credential-fails-closed": {
+      "ok": true,
+      "detail": "migration: credential file is unreadable; refusing plaintext fallback: .env: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-09skxbrq/bad-home/.env: permission denied"
+    }
+  },
+  "passed": true
+}

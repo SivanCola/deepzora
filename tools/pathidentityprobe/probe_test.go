@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 func TestInspectDoesNotReadContentOrCreateMissingTail(t *testing.T) {

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 func (r *MCPCapabilityRuntime) serverRegistered(server string) bool {
@@ -37,11 +37,11 @@ func mcpServerOffMessage(server string, decision config.MCPDecision) string {
 }
 
 // serverDecision resolves why entry is off; an enabled server is simply on.
-func serverDecision(entry config.PluginEntry, spec plugin.Spec, enabled bool) config.MCPDecision {
+func serverDecision(entry config.PluginEntry, spec plugin.Spec, enabled bool, store *config.MCPActivationStore) config.MCPDecision {
 	if enabled {
 		return config.MCPDecisionOn
 	}
-	if d := config.MCPServerDecision(entry, spec.WorkspaceRoot); d.AwaitsUser() {
+	if d := config.MCPServerDecisionWithStore(entry, spec.WorkspaceRoot, store); d.AwaitsUser() {
 		return d
 	}
 	return config.MCPDecisionOff

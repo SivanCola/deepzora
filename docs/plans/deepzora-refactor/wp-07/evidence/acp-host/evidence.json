@@ -1,0 +1,294 @@
+{
+  "commit": "5295afa9c9d27bf8575da3d408149be988a79e83",
+  "platform": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64"
+  },
+  "python": "3.9.6",
+  "engine_binary": {
+    "path": "/private/tmp/wp07/deepzora-engine",
+    "sha256": "77761839a0ef62792a6bdb1e8a3861527c46b910e517d64cf0b76564b7a06314",
+    "bytes": 44732658
+  },
+  "checks": {
+    "initialize_advertises_new_capabilities": true,
+    "initialize_advertises_extension_surface": true,
+    "restricted_session_created": true,
+    "session_new_reports_applied_restrictions": true,
+    "permission_selector_capped": true,
+    "extension_action_command_advertised": true,
+    "extension_action_prompt_end_turn": true,
+    "extension_panel_structured_notification": true,
+    "extension_panel_text_fallback": true,
+    "extension_action_cancel_no_write": true,
+    "extension_action_apply_writes_summary_once": true,
+    "extension_action_repeat_apply_is_idempotent": true,
+    "read_task_end_turn": true,
+    "read_task_streamed_answer": true,
+    "write_task_end_turn": true,
+    "summary_written_once": true,
+    "write_required_approval": true,
+    "deny_task_end_turn": true,
+    "denied_file_absent": true,
+    "deny_reported_declined": true,
+    "repeat_task_end_turn": true,
+    "repeat_file_unchanged": true,
+    "repeat_text_stable": true,
+    "cancel_saw_streamed_text": true,
+    "cancel_stop_reason_cancelled": true,
+    "session_usable_after_cancel": true,
+    "cannot_widen_permission_cap": true,
+    "restricted_session_reload_ok": true,
+    "reload_preserves_permission_cap": true,
+    "unknown_module_rejected": true,
+    "malformed_meta_rejected": true,
+    "provider_auth_from_isolated_home": true,
+    "provider_tools_restricted": true,
+    "preset_applied": true,
+    "old_editor_initialize": true,
+    "old_editor_new_session_defaults": true,
+    "old_editor_prompt_works": true,
+    "old_editor_extension_command_advertised": true,
+    "old_editor_extension_panel_text_fallback": true,
+    "restricted_session_reopen_preserves_meta": true,
+    "restricted_session_reopen_keeps_cap": true,
+    "reopened_session_cannot_widen": true,
+    "reopen_conflicting_restrictions_rejected": true,
+    "reopened_session_still_works": true,
+    "reopened_session_replayed_history": true,
+    "unsupported_required_capability_failed_before_session": true,
+    "unsupported_required_capability_rejected": true,
+    "final_summary_matches_wp06": true,
+    "final_denied_absent": true
+  },
+  "details": {
+    "agentCapabilities": {
+      "mcpInteraction": {
+        "supported": true,
+        "schemaVersion": 1,
+        "method": "_deepzora.com/mcp/request_interaction"
+      },
+      "sessionSteer": {
+        "method": "_deepzora.com/session/steer"
+      },
+      "sessionInbox": {
+        "schemaVersion": 1,
+        "methods": {
+          "delete": "_deepzora.com/session/inbox/delete",
+          "enqueue": "_deepzora.com/session/inbox/enqueue",
+          "get": "_deepzora.com/session/inbox/get",
+          "list": "_deepzora.com/session/inbox/list",
+          "move": "_deepzora.com/session/inbox/move",
+          "refresh": "_deepzora.com/session/inbox/refresh",
+          "retry": "_deepzora.com/session/inbox/retry",
+          "setPaused": "_deepzora.com/session/inbox/setPaused",
+          "update": "_deepzora.com/session/inbox/update"
+        }
+      },
+      "sessionReloadExtensions": {
+        "method": "_deepzora.com/session/reloadExtensions"
+      },
+      "extensionSurface": {
+        "supported": true,
+        "schemaVersion": 1
+      },
+      "applicationConfig": {
+        "supported": true,
+        "schemaVersion": 1
+      },
+      "presets": {
+        "supported": true,
+        "schemaVersion": 1
+      },
+      "modules": {
+        "supported": true,
+        "schemaVersion": 1,
+        "known": [
+          "coding",
+          "browser",
+          "team",
+          "scheduler",
+          "bots"
+        ]
+      },
+      "ui": {
+        "supported": true,
+        "schemaVersion": 1,
+        "surfaces": [
+          "text",
+          "tool_cards",
+          "plan",
+          "extension_surface"
+        ]
+      }
+    },
+    "sessionNewMeta": {
+      "deepzora.com": {
+        "applicationConfig": {
+          "applied": true,
+          "builtinTools": [
+            "read_file",
+            "write_file"
+          ],
+          "modules": {
+            "browser": false,
+            "team": false
+          },
+          "permissionMode": "workspace-write",
+          "preset": "docs-assistant",
+          "schemaVersion": 1,
+          "toolCeiling": [
+            "read_file",
+            "write_file"
+          ]
+        },
+        "ui": {
+          "surfaces": [
+            "text",
+            "tool_cards",
+            "extension_surface"
+          ]
+        }
+      }
+    },
+    "organizerPanel": {
+      "pluginId": "docs-organizer",
+      "surfaceId": "organizer-panel",
+      "sessionId": "boot-1",
+      "generation": 1,
+      "kind": "panel",
+      "panel": {
+        "title": "Organize documents",
+        "description": "Drag documents into buckets in the host panel, then apply or cancel.",
+        "items": [
+          {
+            "id": "docs/guide.md",
+            "label": "guide.md",
+            "detail": "docs/guide.md",
+            "bucket": "guides"
+          },
+          {
+            "id": "guides/intro.md",
+            "label": "intro.md",
+            "detail": "guides/intro.md",
+            "bucket": "guides"
+          },
+          {
+            "id": "misc/notes.md",
+            "label": "notes.md",
+            "detail": "misc/notes.md",
+            "bucket": "archive"
+          },
+          {
+            "id": "reference/api.md",
+            "label": "api.md",
+            "detail": "reference/api.md",
+            "bucket": "reference"
+          }
+        ],
+        "buckets": [
+          {
+            "id": "guides",
+            "label": "Guides"
+          },
+          {
+            "id": "reference",
+            "label": "Reference"
+          },
+          {
+            "id": "archive",
+            "label": "Archive"
+          }
+        ],
+        "draggable": true,
+        "actions": [
+          {
+            "actionId": "apply",
+            "label": "Apply"
+          },
+          {
+            "actionId": "cancel",
+            "label": "Cancel"
+          }
+        ]
+      }
+    },
+    "organizedSummary": {
+      "sha256": "e8d0aafb460db18ddbc39548f623cdaa0b414f14a54d5512f2d717dd631b322e",
+      "bytes": 139,
+      "mode": "0o600"
+    },
+    "summaryContent": "# Summary\n\nOrganized docs.\n",
+    "summarySha256": "0bb9b120b6b68037f95fdeeead9bd309c0408745b10658ce8dffc16c53b9017a",
+    "providerToolsSeen": [
+      "read_file",
+      "write_file"
+    ],
+    "providerRequestCount": 14,
+    "permissionRequestCount": 3,
+    "permissionRequests": [
+      {
+        "title": "write_file summary.md",
+        "kind": "edit",
+        "options": [
+          "allow_once",
+          "allow_always",
+          "reject_once"
+        ]
+      },
+      {
+        "title": "write_file denied.md",
+        "kind": "edit",
+        "options": [
+          "allow_once",
+          "allow_always",
+          "reject_once"
+        ]
+      },
+      {
+        "title": "write_file summary.md",
+        "kind": "edit",
+        "options": [
+          "allow_once",
+          "allow_always",
+          "reject_once"
+        ]
+      }
+    ]
+  },
+  "permission_requests": [
+    {
+      "title": "write_file summary.md",
+      "kind": "edit",
+      "options": [
+        "allow_once",
+        "allow_always",
+        "reject_once"
+      ]
+    },
+    {
+      "title": "write_file denied.md",
+      "kind": "edit",
+      "options": [
+        "allow_once",
+        "allow_always",
+        "reject_once"
+      ]
+    },
+    {
+      "title": "write_file summary.md",
+      "kind": "edit",
+      "options": [
+        "allow_once",
+        "allow_always",
+        "reject_once"
+      ]
+    }
+  ],
+  "passed": true,
+  "known_limits": [
+    "Linux and Windows ACP host runs are not exercised by this macOS evidence.",
+    "The mock provider replays fixed SSE responses; no live vendor model endpoint is called."
+  ]
+}

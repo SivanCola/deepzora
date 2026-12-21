@@ -2,8 +2,8 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/history"
-	"deepzora/internal/taskcatalog"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/taskcatalog"
 	"log/slog"
 )
 

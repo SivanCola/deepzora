@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/memory"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestMemorySuggestionsReturnsNonNilArraysBeforeStartup(t *testing.T) {

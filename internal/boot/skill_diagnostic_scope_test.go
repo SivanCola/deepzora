@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/plugin"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestSkillDiagnosticsFollowRuntimeBindingScope(t *testing.T) {

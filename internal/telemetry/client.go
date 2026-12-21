@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 var endpoint = os.Getenv("DEEPZORA_TELEMETRY_ENDPOINT")

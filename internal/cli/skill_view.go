@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 const skillShowMaxLines = 80

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const interruptedRecoveryTag = "interrupted-turn-recovery"

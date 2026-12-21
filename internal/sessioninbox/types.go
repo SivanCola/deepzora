@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/attachment"
 )
 
 // SchemaVersion is the on-disk format version. Unknown higher versions load

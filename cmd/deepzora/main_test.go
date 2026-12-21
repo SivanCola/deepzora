@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/crashreport"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/crashreport"
 )
 
 func TestRunWithCrashCaptureRecordsAndReraises(t *testing.T) {

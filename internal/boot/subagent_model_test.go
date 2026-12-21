@@ -3,11 +3,11 @@ package boot
 import (
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type staticResolver struct {

@@ -2,12 +2,12 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/event"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/event"
 	"testing"
 	"time"
 
-	"deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/billing"
 )
 
 type billingRuntimeController struct {

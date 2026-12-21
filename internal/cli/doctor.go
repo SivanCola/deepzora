@@ -8,9 +8,9 @@ import (
 	"os"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/doctor"
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/doctor"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 func doctorBillingCommand(args []string) int {

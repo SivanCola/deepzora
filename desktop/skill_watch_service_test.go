@@ -5,7 +5,7 @@ import (
 	"io"
 	"testing"
 
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 )
 
 // The host owns one watcher for its whole lifetime: a second service would be a

@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/session"
-	"deepzora/internal/worktree"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/worktree"
 )
 
 func TestForkWorktreeForTabCreatesIsolatedWorkspace(t *testing.T) {

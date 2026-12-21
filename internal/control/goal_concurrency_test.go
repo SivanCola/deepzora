@@ -4,8 +4,8 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // Current Goal updates serialize through the host event log while runtime

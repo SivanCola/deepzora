@@ -1,0 +1,17 @@
+{
+  "scenario": "WP-02-license-archive",
+  "packages": 96,
+  "summary": {
+    "MIT OR Apache-2.0": 23,
+    "Zlib OR Apache-2.0 OR MIT": 1,
+    "Deepzora workspace crate (see deepzora-LICENSE.txt)": 5,
+    "Unlicense OR MIT": 1,
+    "Apache-2.0 OR MIT": 1,
+    "MIT": 61,
+    "MIT OR Apache-2.0 OR Zlib": 1,
+    "MIT AND BSD-3-Clause": 1,
+    "MIT AND OFL-1.1": 1,
+    "(MIT OR Apache-2.0) AND Unicode-3.0": 1
+  },
+  "evidence": "docs/plans/deepzora-refactor/wp-02/evidence/licenses"
+}

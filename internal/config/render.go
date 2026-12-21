@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type RenderScope string
@@ -369,7 +369,9 @@ func RenderTOMLForScope(c *Config, scope RenderScope) string {
 	}
 
 	renderLSPConfig(&b, c.LSP)
-	renderBrowserConfig(&b, c.Browser)
+	if scope != RenderScopeProject {
+		renderModulesConfig(&b, c.Modules)
+	}
 
 	b.WriteString("[skills]\n")
 	if len(c.Skills.Paths) > 0 {
@@ -816,11 +818,6 @@ func RenderTOMLProjectDelta(c *Config) string {
 	// [lsp]
 	if !reflect.DeepEqual(c.LSP, d.LSP) {
 		renderLSPConfig(&b, c.LSP)
-	}
-
-	// [browser]
-	if !reflect.DeepEqual(c.Browser, d.Browser) {
-		renderBrowserConfig(&b, c.Browser)
 	}
 
 	// [skills]

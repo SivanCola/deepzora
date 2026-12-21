@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // Platform errnos for the blocked-file classes. Windows values follow the

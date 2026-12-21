@@ -9,7 +9,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/hook"
 )
 
 // statuslineMsg carries the latest custom status-line output (one line, ""

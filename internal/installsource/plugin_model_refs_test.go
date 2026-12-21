@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 const testPluginConfig = `default_model = "plugin/commandcode/commandcode/deepseek-v4-flash"

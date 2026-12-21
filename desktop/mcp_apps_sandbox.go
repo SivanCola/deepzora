@@ -15,8 +15,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // mcpAppsSandbox serves MCP Apps resources from per-server loopback origins:

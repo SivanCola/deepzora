@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ReasoningReplayFailure classifies why an assistant turn could not safely be

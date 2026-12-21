@@ -2,8 +2,8 @@ package responses
 
 import (
 	"context"
-	"deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type responseReasoningSnapshots struct{ items []json.RawMessage }

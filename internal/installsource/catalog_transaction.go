@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/fileutil"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // One writer holds the market lock. Keep both trees on the same filesystem;

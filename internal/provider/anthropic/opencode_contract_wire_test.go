@@ -3,8 +3,8 @@ package anthropic
 import (
 	"bytes"
 	"context"
-	"deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"testing"
 )
 

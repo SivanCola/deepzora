@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/retrieval"
+	"github.com/SivanCola/deepzora/internal/retrieval"
 )
 
 func (c *Catalog) Search(ctx context.Context, req SearchRequest) (SearchResult, error) {

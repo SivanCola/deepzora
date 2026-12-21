@@ -6,11 +6,11 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/config"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // AuxiliaryProviderRequest describes a bounded provider-only operation that
@@ -22,6 +22,12 @@ type AuxiliaryProviderRequest struct {
 	WorkspaceRoot string
 	ModelRef      string
 	OnWarning     func(string)
+	// HomeDir selects the plugin package root for an embedded instance. Empty
+	// keeps the legacy process-wide Deepzora home.
+	HomeDir string
+	// Registry overrides the provider kind registry for this auxiliary request.
+	// Nil keeps the process-wide default registry.
+	Registry *provider.Registry
 }
 
 // AuxiliaryProviderHandle owns the resolver and any provider sidecars started
@@ -61,10 +67,19 @@ func AcquireAuxiliaryProvider(ctx context.Context, request AuxiliaryProviderRequ
 		return nil, fmt.Errorf("auxiliary provider target identity is required")
 	}
 	generation := nextRuntimeGeneration()
-	base := NewLocalProviderResolverWithCapabilities(
+	home := strings.TrimSpace(request.HomeDir)
+	capabilities := config.NewModelCapabilityResolver()
+	if home != "" {
+		capabilities = config.NewModelCapabilityResolverAt(
+			config.NewInstancePaths(home).CacheDir,
+			config.CredentialsRevisionAt(config.NewInstancePaths(home).CredentialsPath),
+		)
+	}
+	base := NewLocalProviderResolverWithCapabilitiesAndRegistry(
 		request.Config,
 		request.Config.NetworkProxySpec(),
-		config.NewModelCapabilityResolver(),
+		capabilities,
+		request.Registry,
 	)
 	modelRef := strings.TrimSpace(request.ModelRef)
 	if modelRef == "" {
@@ -80,7 +95,10 @@ func AcquireAuxiliaryProvider(ctx context.Context, request AuxiliaryProviderRequ
 	if pluginName == "" {
 		return nil, fmt.Errorf("auxiliary provider model %q is unavailable", modelRef)
 	}
-	manager, warnings, err := sidecar.StartPackagesByName(ctx, config.DeepzoraHomeDir(), protocol.SessionContext{
+	if home == "" {
+		home = config.DeepzoraHomeDir()
+	}
+	manager, warnings, err := sidecar.StartPackagesByName(ctx, home, protocol.SessionContext{
 		SessionID: sessionID, WorkspaceRoot: root, Generation: generation,
 	}, nil, pluginName)
 	for _, warning := range warnings {

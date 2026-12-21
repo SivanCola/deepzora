@@ -3,8 +3,8 @@ package installsource
 import (
 	"encoding/json"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 // request mirrors the public schema. Fields stay exported because Execute
@@ -75,6 +75,7 @@ type action struct {
 	Status              string                         `json:"status"`    // planned|done|failed
 	RiskLevel           RiskLevel                      `json:"riskLevel"` // low|medium|high
 	RiskReasons         []string                       `json:"riskReasons,omitempty"`
+	PermissionTier      string                         `json:"permissionTier,omitempty"`
 	Name                string                         `json:"name,omitempty"`
 	Source              string                         `json:"source,omitempty"`
 	Target              string                         `json:"target,omitempty"`
@@ -185,7 +186,7 @@ func publicActions(in []action) []action {
 		// internal config entry, environment, or headers cannot reach JSON output.
 		out[i] = action{
 			Catalog: a.Catalog, Kind: a.Kind, Action: a.Action, Status: a.Status,
-			RiskLevel: a.RiskLevel, RiskReasons: a.RiskReasons,
+			RiskLevel: a.RiskLevel, RiskReasons: a.RiskReasons, PermissionTier: a.PermissionTier,
 			Name: a.Name, Source: a.Source, Target: a.Target, ConfigPath: a.ConfigPath,
 			Scope: a.Scope, Mode: a.Mode, Transport: a.Transport, URL: a.URL,
 			Command: a.Command, Args: a.Args,

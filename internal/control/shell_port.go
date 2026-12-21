@@ -1,6 +1,6 @@
 package control
 
-import "deepzora/internal/sandbox"
+import "github.com/SivanCola/deepzora/internal/sandbox"
 
 // BoundShell reports the interpreter this controller generation resolved at
 // build time — the same shell the bash tool and "!" commands run under. Hosts

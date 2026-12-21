@@ -13,7 +13,6 @@ import type { CancelOutcome } from "../lib/inboxCancel";
 import type { ControllerLiveStore } from "../lib/useController";
 import type { RecoveryRetry } from "../lib/recoveryStatus";
 import type { ComposerWorkspaceContext } from "./ComposerWorkspaceContextBar";
-import type { TeamPrivateIdentity } from "./TeamPrivateIdentity";
 import type { SessionRef } from "../lib/sessionRef";
 import type { SessionIdentity } from "../lib/sessionIdentity";
 import type { ComposerTarget } from "../generated/desktopContract.generated";
@@ -155,7 +154,6 @@ export type ComposerProps = {
   balance?: BalanceInfo;
   pinnedFiles?: import("../lib/pinnedContextBridge").PinnedFileInfo[];
   workspaceContext?: ComposerWorkspaceContext;
-  teamMember?: TeamPrivateIdentity;
   persistentDraft?: PersistentComposerTarget;
   formalSessionRef?: SessionRef;
   sessionIdentity?: SessionIdentity;

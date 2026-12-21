@@ -5,8 +5,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/hook"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // TestCloseIsIdempotent guards the desktop tab-lifecycle contract: rebind,

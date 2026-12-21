@@ -15,7 +15,7 @@
 #   e.g. scripts/desktop-build.sh darwin/arm64 v1.1.0
 #
 # Requirements:
-#   - Go toolchain matching desktop/go.mod (>= 1.25; the `toolchain` directive
+#   - Go toolchain matching go.mod (>= 1.25; the `toolchain` directive
 #     auto-downloads when GOTOOLCHAIN=auto)
 #   - Node >= 24 and pnpm 10 (the same major versions used by CI and releases)
 #   - A pnpm-installed desktop workspace (this script runs
@@ -53,8 +53,8 @@ fi
 # Short commit + real UTC build clock for CLI `version --verbose/--json`.
 GIT_COMMIT="$(git -C "$ROOT" rev-parse --short=12 HEAD 2>/dev/null || echo unknown)"
 BUILD_TIME_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-product_docs_ldflags="-X deepzora/internal/productdocs.linkedVersion=$VERSION -X deepzora/internal/productdocs.linkedRevision=$SOURCE_REVISION"
-cli_identity_ldflags="-X main.version=$VERSION -X main.gitCommit=$GIT_COMMIT -X main.buildTimeUTC=$BUILD_TIME_UTC -X deepzora/internal/cli.cliDistribution=desktop $product_docs_ldflags"
+product_docs_ldflags="-X github.com/SivanCola/deepzora/internal/productdocs.linkedVersion=$VERSION -X github.com/SivanCola/deepzora/internal/productdocs.linkedRevision=$SOURCE_REVISION"
+cli_identity_ldflags="-X main.version=$VERSION -X main.gitCommit=$GIT_COMMIT -X main.buildTimeUTC=$BUILD_TIME_UTC -X github.com/SivanCola/deepzora/internal/cli.cliDistribution=desktop $product_docs_ldflags"
 
 cleanup() {
 	if [ -n "$windows_resource_tool_dir" ]; then
@@ -131,7 +131,7 @@ fi
 
 # Build the browser-safe UI before either Go executable embeds it. Electron
 # packaging subsequently builds its renderer with native drag regions.
-node "$ROOT/scripts/build-web-ui.mjs"
+node "$ROOT/scripts/prepare-web-ui.mjs"
 
 # Service ldflags carry version + channel; the shell reads the same identity
 # from resources/build.json written by package.mjs. macOS Developer ID builds
@@ -139,7 +139,7 @@ node "$ROOT/scripts/build-web-ui.mjs"
 service_ldflags="-X main.version=$VERSION -X main.channel=$CHANNEL $product_docs_ldflags"
 update_key_ldflags=""
 if [ -n "${MINISIGN_PUBLIC_KEY:-}" ]; then
-	update_key_ldflags="-X deepzora/desktop/internal/update.publicKey=$MINISIGN_PUBLIC_KEY"
+	update_key_ldflags="-X github.com/SivanCola/deepzora/desktop/internal/update.publicKey=$MINISIGN_PUBLIC_KEY"
 	service_ldflags="$service_ldflags $update_key_ldflags"
 fi
 [ "$os" = "darwin" ] && [ "${HAS_APPLE_CERT:-}" = "true" ] && service_ldflags="$service_ldflags -X main.macSelfUpdate=true"

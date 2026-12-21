@@ -1,0 +1,31 @@
+WP-02 long-conversation input/scroll replay P95
+commit: ac6534900 (cross-block selection copy) / 566e68272 (edge-follow) / d668fccbf (P95)
+date: 2026-12-21
+platform: darwin arm64
+command: cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --release --offline -p deepzora-ui-probe long_conversation_input_and_scroll_replay_p95 -- --nocapture
+
+result:
+wp02-long-conversation-p95 messages=122 input_events=100 scroll_events=100 input_p95_ms=0.97 scroll_p95_ms=0.09 input_max_ms=1.65 scroll_max_ms=0.19
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.13s
+
+release full probe suite:
+cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --release --offline -p deepzora-ui-probe
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; finished in 0.18s
+
+cross-block selection copy (commit ac6534900):
+--- PASS: cross_block_drag_selection_copies_markdown_blocks
+- Dragged pointer from the Markdown heading (`会议记录摘要`) across the list block to the table cell (`仅生成摘要`), pressed Cmd+C, and read Rune's memory clipboard.
+- Clipboard text contained heading, list (`资料检索完成`) and table row (`仅生成摘要`) in one selection, proving cross-block selection and copy semantics in headless Runtime.
+
+edge-follow regression (commit 566e68272):
+--- PASS: long_conversation_stream_append_follows_bottom
+wp02-edge-follow initial_y=596.61 scrolled_y=1076.61 followed_y=585.71
+- 122-message transcript; 4 wheel-up steps move the last message down to y=1076.61; one stream append + scroll_to_bottom (30 frames at 1/60 s) returns it to y=585.71 inside the 720x760 viewport.
+- The test asserts followed_y < scrolled_y and 0 <= followed_y < 760.
+
+notes:
+- Rune headless Runtime release build, 720x760 view with 122 messages (2 default + 120 additional long Chinese/Markdown messages).
+- Input replay sends 100 Key::Text("a") events to the focused composer, each followed by frame(1/60); all 100 characters reach state.draft.
+- Scroll replay sends 100 wheel events (+/-120 px) over the message scroller, each followed by frame(1/60).
+- Latency covers event dispatch plus the Rune frame(1/60) call; it excludes real display vsync, GPU paint and OS IME input. The test asserts a 250 ms headless budget; this is not a real-display acceptance threshold freeze.
+- Still unverified: real-display/GPU frame timing, virtualization/edge-follow under very large histories, and real OS input methods or screen readers.

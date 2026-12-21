@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/jobs"
 )
 
 func awaitTaskJobs(t *testing.T, manager *jobs.Manager, sessionID string, ids []string) []jobs.Result {

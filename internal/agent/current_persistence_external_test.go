@@ -3,9 +3,9 @@ package agent_test
 import (
 	"context"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/session"
-	"deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
 )
 
 func init() {

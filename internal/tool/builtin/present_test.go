@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	toolpkg "deepzora/internal/tool"
+	toolpkg "github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestPresentValidatesAllFilesBeforePublishing(t *testing.T) {

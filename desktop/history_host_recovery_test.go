@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestHistoryMessagesHideHostRecoverySteer(t *testing.T) {

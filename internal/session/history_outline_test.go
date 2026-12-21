@@ -2,10 +2,10 @@ package session
 
 import (
 	"context"
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/provider"
 	"encoding/json"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"path/filepath"
 	"strings"
 	"testing"

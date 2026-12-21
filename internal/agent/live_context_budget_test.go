@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 type liveOutputFieldCacheResult struct {

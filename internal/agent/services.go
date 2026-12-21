@@ -4,17 +4,17 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/jobs"
-	"deepzora/internal/mcpinteraction"
-	"deepzora/internal/memory"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 )
 
 // agentServices are the collaborators an Agent talks to, separated from the
@@ -59,11 +59,12 @@ type agentServices struct {
 	writeAccess WriteAccessGate
 	// writeAccessExpandable is false for sub-agents: they inherit roots but
 	// cannot request new directories.
-	writeAccessExpandable bool
-	workspaceRoot         string
-	sessionTemp           *sessiontemp.Manager
-	homeDir               string
-	stateRoot             string
+	writeAccessExpandable   bool
+	workspaceRoot           string
+	sessionTemp             *sessiontemp.Manager
+	homeDir                 string
+	stateRoot               string
+	disableUserHomeFallback bool
 	// hooks fires PreToolUse / PostToolUse shell hooks around each tool call.
 	hooks ToolHooks
 	// asker lets the `ask` tool put questions to the user; nil in headless runs.
@@ -116,29 +117,30 @@ func newAgentServices(
 	configWrite tool.ConfigWriteApprover, hooks ToolHooks, opts Options,
 ) agentServices {
 	return agentServices{
-		prov:                  prov,
-		tools:                 tools,
-		pricing:               opts.Pricing,
-		quoteContext:          opts.QuoteContext,
-		sink:                  sink,
-		gate:                  gate,
-		extensions:            opts.Extensions,
-		sandboxEscape:         sandboxEscape,
-		configWrite:           configWrite,
-		hooks:                 hooks,
-		jobs:                  opts.Jobs,
-		memQueue:              opts.MemoryQueue,
-		sessionCheckpointer:   opts.SessionCheckpointer,
-		writeScheduler:        opts.WriteScheduler,
-		workspaceLease:        opts.WorkspaceLease,
-		warnState:             missingReasoningWarnStateFor(opts.MissingReasoningWarnStateDir),
-		mutationObserver:      opts.MutationObserver,
-		writeRoots:            opts.WriteRoots,
-		writeAccess:           opts.WriteAccessGate,
-		writeAccessExpandable: opts.SubagentDepth == 0 && !opts.DisableWriteAccessExpand,
-		workspaceRoot:         strings.TrimSpace(opts.WriteWorkspaceRoot),
-		sessionTemp:           opts.SessionTemp,
-		homeDir:               strings.TrimSpace(opts.HomeDir),
-		stateRoot:             strings.TrimSpace(opts.StateRoot),
+		prov:                    prov,
+		tools:                   tools,
+		pricing:                 opts.Pricing,
+		quoteContext:            opts.QuoteContext,
+		sink:                    sink,
+		gate:                    gate,
+		extensions:              opts.Extensions,
+		sandboxEscape:           sandboxEscape,
+		configWrite:             configWrite,
+		hooks:                   hooks,
+		jobs:                    opts.Jobs,
+		memQueue:                opts.MemoryQueue,
+		sessionCheckpointer:     opts.SessionCheckpointer,
+		writeScheduler:          opts.WriteScheduler,
+		workspaceLease:          opts.WorkspaceLease,
+		warnState:               missingReasoningWarnStateFor(opts.MissingReasoningWarnStateDir),
+		mutationObserver:        opts.MutationObserver,
+		writeRoots:              opts.WriteRoots,
+		writeAccess:             opts.WriteAccessGate,
+		writeAccessExpandable:   opts.SubagentDepth == 0 && !opts.DisableWriteAccessExpand,
+		workspaceRoot:           strings.TrimSpace(opts.WriteWorkspaceRoot),
+		sessionTemp:             opts.SessionTemp,
+		homeDir:                 strings.TrimSpace(opts.HomeDir),
+		stateRoot:               strings.TrimSpace(opts.StateRoot),
+		disableUserHomeFallback: opts.DisableUserHomeFallback,
 	}
 }

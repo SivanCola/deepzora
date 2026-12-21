@@ -1,8 +1,8 @@
 package agent
 
 import (
-	"deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // replayRecoveryFacts restores authoritative local execution states only while

@@ -1,0 +1,79 @@
+{
+  "scenario": "WP-14-workbench-mcp-interaction",
+  "passed": true,
+  "checks": {
+    "form_interaction_rendered": true,
+    "form_actions_visible": true,
+    "mcp_interaction_added_to_inbox": true,
+    "empty_required_form_blocks_submit": true,
+    "form_controls_update_values": true,
+    "form_accept_submits": true,
+    "url_interaction_rendered": true,
+    "url_decline_submits": true,
+    "unsupported_schema_rendered": true,
+    "unsupported_schema_blocks_submit": true,
+    "unsupported_form_cancel_submits": true,
+    "accept_resolve_command_shape": true,
+    "decline_resolve_command_shape": true,
+    "cancel_resolve_command_shape": true,
+    "no_unknown_commands": true,
+    "no_page_errors": true,
+    "no_failed_requests": true
+  },
+  "checkCount": 17,
+  "passedCount": 17,
+  "errors": [],
+  "failedRequests": [],
+  "answers": [
+    {
+      "method": "ResolvePromptForTab",
+      "args": [
+        "tab-1",
+        "mcp-1",
+        "turn-1",
+        "epoch-1",
+        "mcp",
+        {
+          "action": "accept",
+          "content": {
+            "archived": true,
+            "bucket": "archive",
+            "title": "Notes"
+          }
+        }
+      ],
+      "at": 1797843970.616642
+    },
+    {
+      "method": "ResolvePromptForTab",
+      "args": [
+        "tab-1",
+        "mcp-url",
+        "turn-2",
+        "epoch-1",
+        "mcp",
+        {
+          "action": "decline",
+          "content": null
+        }
+      ],
+      "at": 1797843970.871765
+    },
+    {
+      "method": "ResolvePromptForTab",
+      "args": [
+        "tab-1",
+        "mcp-bad",
+        "turn-3",
+        "epoch-1",
+        "mcp",
+        {
+          "action": "cancel",
+          "content": null
+        }
+      ],
+      "at": 1797843971.335208
+    }
+  ],
+  "unknownMethods": []
+}

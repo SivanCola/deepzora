@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 type desktopAuthenticationRunner struct{ calls atomic.Int32 }

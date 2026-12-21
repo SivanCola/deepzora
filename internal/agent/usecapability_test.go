@@ -13,17 +13,17 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/mcplaunch"
-	"deepzora/internal/permission"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/skill"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type denyAllGate struct{}

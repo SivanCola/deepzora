@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/session"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // goalLifecycleFromProjection restores only the current goal document.

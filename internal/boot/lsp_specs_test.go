@@ -3,7 +3,7 @@ package boot
 import (
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestLSPSpecsExplicitCommandDoesNotInheritDefaultFallbacks(t *testing.T) {

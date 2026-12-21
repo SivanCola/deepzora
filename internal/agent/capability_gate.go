@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // capabilityGateState is one user turn's gate memory, scoped to the same turn

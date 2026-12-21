@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 func cleanDesktopPath(path string) string {

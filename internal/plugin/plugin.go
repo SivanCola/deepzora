@@ -22,11 +22,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/mcplaunch"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // MCPProcessMode selects how a local stdio MCP process is launched.
@@ -71,8 +71,15 @@ type Spec struct {
 	Command string
 	Args    []string
 	Env     map[string]string
-	URL     string
-	Headers map[string]string
+	// BaseEnv, when non-nil, is the inherited environment for stdio subprocesses
+	// (normally a per-instance secrets policy snapshot). Nil uses the
+	// process-global environment. It is host-only and excluded from fingerprints.
+	BaseEnv []string
+	// SecretPolicy scopes stderr masking for this stdio server. Nil keeps the
+	// legacy process-wide masker. It is host-only and excluded from fingerprints.
+	SecretPolicy *secrets.Policy
+	URL          string
+	Headers      map[string]string
 	// DefaultStartupTimeout is the background initialize + tools/list safety cap
 	// for this server. Zero keeps Deepzora's built-in default.
 	DefaultStartupTimeout time.Duration
@@ -195,6 +202,11 @@ type Host struct {
 	// profile is the host's semantic client-capability surface, fixed at
 	// creation; cache identity and the capability matrix derive from it.
 	profile HostProfile
+	// cacheDir scopes schema snapshots and startup stats to one engine instance;
+	// cacheDirScoped marks an explicit instance scope so an empty cacheDir fails
+	// closed instead of falling back to the legacy process-wide user cache.
+	cacheDir       string
+	cacheDirScoped bool
 
 	// appInstances is the bounded MCP Apps instance registry, built with the
 	// Host and never nil.
@@ -251,6 +263,9 @@ type StartPolicy struct {
 	// Use for read-only live probes (capability diagnostics) that must not
 	// write MCP stats or schema cache files under Deepzora home.
 	SkipPersistence bool
+	// CacheDir overrides the cache base for schema snapshots and startup stats.
+	// Empty keeps the legacy process-wide user cache directory.
+	CacheDir string
 }
 
 // defaultStartConcurrency caps parallel handshakes for the batch-start wrappers.
@@ -345,7 +360,7 @@ func Start(ctx context.Context, specs []Spec, p StartPolicy) (*Host, []tool.Tool
 	ch := make(chan result, len(specs))
 
 	// Created before the fan-out so the detached cache writers can join bgWrites.
-	h := &Host{}
+	h := &Host{cacheDir: strings.TrimSpace(p.CacheDir)}
 
 	for i, s := range specs {
 		go func(idx int, spec Spec) {
@@ -377,7 +392,7 @@ func Start(ctx context.Context, specs []Spec, p StartPolicy) (*Host, []tool.Tool
 				phaseADur := recordedPhaseADur()
 				cancelStartup()
 				if !p.SkipPersistence {
-					h.bgWrites.Go(func() { ; _ = RecordStartup(spec.Name, phaseADur) })
+					h.bgWrites.Go(func() { ; _ = RecordStartupAt(h.CacheDir(), spec.Name, phaseADur) })
 				}
 				ch <- result{idx: idx, spec: spec, err: fmt.Errorf("start plugin %q: %w", spec.Name, err)}
 				return
@@ -388,10 +403,10 @@ func Start(ctx context.Context, specs []Spec, p StartPolicy) (*Host, []tool.Tool
 				phaseADur := recordedPhaseADur()
 				cancelStartup()
 				if !p.SkipPersistence {
-					h.bgWrites.Go(func() { ; _ = RecordStartup(spec.Name, phaseADur) })
+					h.bgWrites.Go(func() { ; _ = RecordStartupAt(h.CacheDir(), spec.Name, phaseADur) })
 				}
 				c.close()
-				err = newStartupFailure("tools/list", phaseAStart, c.startupStderr(), err)
+				err = newStartupFailure("tools/list", phaseAStart, c.startupStderr(), spec.SecretPolicy, err)
 				ch <- result{idx: idx, spec: spec, err: fmt.Errorf("list tools from %q: %w", spec.Name, err)}
 				return
 			}
@@ -402,8 +417,8 @@ func Start(ctx context.Context, specs []Spec, p StartPolicy) (*Host, []tool.Tool
 			cancelStartup()
 			if !p.SkipPersistence {
 				h.bgWrites.Go(func() {
-					_ = RecordStartup(spec.Name, phaseADur)
-					_ = SaveCachedSchemaForProfile(h.profile, spec.Name, CachedSchema{
+					_ = RecordStartupAt(h.CacheDir(), spec.Name, phaseADur)
+					_ = SaveCachedSchemaForProfileAt(h.CacheDir(), h.profile, spec.Name, CachedSchema{
 						CacheKey: SchemaCacheKey(spec),
 						Capabilities: map[string]bool{
 							"tools":     c.capabilities.tools,
@@ -753,10 +768,34 @@ func requiresLaunchApproval(err error) bool {
 
 // Servers returns a status summary per connected server, in connection order.
 func (h *Host) Servers() []ServerStatus {
+	return h.ServersFor(nil)
+}
+
+// ServersFor is Servers restricted to servers allowed by allowed. Nil keeps
+// every connected server. Per-controller views on a shared host pass their
+// admission/enabled predicate so sibling sessions stay out of this instance's
+// status surface.
+func (h *Host) ServersFor(allowed func(string) bool) []ServerStatus {
+	var allow map[string]bool
+	if allowed != nil {
+		h.mu.RLock()
+		names := make([]string, len(h.clients))
+		for i, c := range h.clients {
+			names[i] = c.name
+		}
+		h.mu.RUnlock()
+		allow = make(map[string]bool, len(names))
+		for _, name := range names {
+			allow[name] = allowed(name)
+		}
+	}
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	out := make([]ServerStatus, 0, len(h.clients))
 	for _, c := range h.clients {
+		if allowed != nil && !allow[c.name] {
+			continue
+		}
 		c.toolsMu.RLock()
 		s := ServerStatus{
 			Name:         c.name,
@@ -859,6 +898,12 @@ func NewHostWithProfile(profile HostProfile) *Host {
 	return &Host{profile: profile.Normalize(), appInstances: newAppInstanceRegistry()}
 }
 
+// NewHostWithProfileAndCacheDir returns an empty Host bound to one engine's
+// cache base so schema snapshots and startup stats never touch the global cache.
+func NewHostWithProfileAndCacheDir(profile HostProfile, cacheDir string) *Host {
+	return &Host{profile: profile.Normalize(), cacheDir: strings.TrimSpace(cacheDir), cacheDirScoped: true, appInstances: newAppInstanceRegistry()}
+}
+
 // Profile returns the host's semantic capability profile, fixed at creation.
 func (h *Host) Profile() HostProfile { return h.profile.Normalize() }
 
@@ -938,7 +983,7 @@ func (h *Host) EnsureConnectedInBackground(lifeCtx context.Context, s Spec) <-ch
 		tools, err := h.EnsureConnectedWithLifecycle(lifeCtx, startupCtx, s, generation)
 		cancelStartup()
 		if err != nil {
-			err = newStartupFailure("connect", started, "", err)
+			err = newStartupFailure("connect", started, "", s.SecretPolicy, err)
 			if !errors.Is(err, context.Canceled) && !errors.Is(err, ErrDeferredSpawnCancelled) {
 				h.RecordFailure(s, err)
 			}
@@ -1290,7 +1335,7 @@ func (h *Host) addConnectedWithLifecycle(lifeCtx, callCtx context.Context, s Spe
 	ts, err := c.listTools(callCtx)
 	if err != nil {
 		c.close()
-		err = newStartupFailure("tools/list", startupStarted, c.startupStderr(), err)
+		err = newStartupFailure("tools/list", startupStarted, c.startupStderr(), s.SecretPolicy, err)
 		return nil, fmt.Errorf("list tools: %w", err)
 	}
 	h.mu.Lock()
@@ -1399,18 +1444,19 @@ var ErrDeferredSpawnCancelled = errors.New("deferred MCP spawn cancelled")
 // the same ctx for both.
 func start(lifeCtx, callCtx context.Context, s Spec, profile HostProfile) (*Client, error) {
 	started := time.Now()
+	policy := s.SecretPolicy
 	var err error
 	s, err = applyStoredLauncherLock(s)
 	if err != nil {
-		return nil, newStartupFailure("launch", started, "", err)
+		return nil, newStartupFailure("launch", started, "", policy, err)
 	}
 	s, err = resolveProjectLaunchAuthorization(callCtx, s)
 	if err != nil {
-		return nil, newStartupFailure("authorization", started, "", err)
+		return nil, newStartupFailure("authorization", started, "", policy, err)
 	}
 	t, err := newTransport(lifeCtx, s, profile)
 	if err != nil {
-		return nil, newStartupFailure("launch", started, "", err)
+		return nil, newStartupFailure("launch", started, "", policy, err)
 	}
 	tt := strings.ToLower(strings.TrimSpace(s.Type))
 	if tt == "" {
@@ -1434,7 +1480,7 @@ func start(lifeCtx, callCtx context.Context, s Spec, profile HostProfile) (*Clie
 	}
 	if err := c.initialize(callCtx); err != nil {
 		c.close()
-		err = newStartupFailure("initialize", started, c.startupStderr(), err)
+		err = newStartupFailure("initialize", started, c.startupStderr(), policy, err)
 		return nil, err
 	}
 	return c, nil

@@ -3,12 +3,12 @@ package agent
 import (
 	"context"
 
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/event"
-	"deepzora/internal/imageinput"
-	"deepzora/internal/provider"
-	"deepzora/internal/runtimepolicy"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/imageinput"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // NewSubagentRunner is the internal standard constructor for SubagentRunner.
@@ -20,24 +20,27 @@ func NewSubagentRunner(opts SubagentRunnerOptions) *SubagentRunner {
 		sysPrompt = DefaultTaskSystemPrompt
 	}
 	return &SubagentRunner{
-		scheduler:       NewSubagentScheduler(DefaultMaxSubagentConcurrency, 1),
-		imageInput:      opts.ImageInput,
-		prov:            opts.Provider,
-		pricing:         opts.Pricing,
-		quoteContext:    opts.QuoteContext,
-		parentReg:       opts.ParentRegistry,
-		maxSteps:        opts.MaxSteps,
-		contextWindow:   opts.ContextWindow,
-		compaction:      compactionThreshold{opts.CompactRatio, opts.CompactRatioSource},
-		temperature:     opts.Temperature,
-		archiveDir:      opts.ArchiveDir,
-		sysPrompt:       sysPrompt,
-		gate:            opts.Gate,
-		subagentModel:   opts.SubagentModel,
-		subagentEffort:  opts.SubagentEffort,
-		resolveProvider: opts.ResolveProvider,
-		imageResolver:   opts.ImageRequestResolver,
-		hooksForSession: opts.HooksForSession,
+		scheduler:               NewSubagentScheduler(DefaultMaxSubagentConcurrency, 1),
+		imageInput:              opts.ImageInput,
+		prov:                    opts.Provider,
+		pricing:                 opts.Pricing,
+		quoteContext:            opts.QuoteContext,
+		parentReg:               opts.ParentRegistry,
+		maxSteps:                opts.MaxSteps,
+		contextWindow:           opts.ContextWindow,
+		compaction:              compactionThreshold{opts.CompactRatio, opts.CompactRatioSource},
+		temperature:             opts.Temperature,
+		archiveDir:              opts.ArchiveDir,
+		sysPrompt:               sysPrompt,
+		gate:                    opts.Gate,
+		subagentModel:           opts.SubagentModel,
+		subagentEffort:          opts.SubagentEffort,
+		resolveProvider:         opts.ResolveProvider,
+		imageResolver:           opts.ImageRequestResolver,
+		hooksForSession:         opts.HooksForSession,
+		homeDir:                 opts.HomeDir,
+		stateRoot:               opts.StateRoot,
+		disableUserHomeFallback: opts.DisableUserHomeFallback,
 	}
 }
 
@@ -68,6 +71,9 @@ func (t *SubagentRunner) subagentOptions(ctx context.Context, maxSteps int, pric
 		DisableWriteAccessExpand: true,
 		WriteWorkspaceRoot:       t.workspaceRoot,
 		ImageRequestResolver:     t.imageResolver,
+		HomeDir:                  t.homeDir,
+		StateRoot:                t.stateRoot,
+		DisableUserHomeFallback:  t.disableUserHomeFallback,
 	}
 	if t.hooksForSession != nil {
 		opts.Hooks = t.hooksForSession(recoveryTaskID)
@@ -113,4 +119,9 @@ type SubagentRunnerOptions struct {
 	SubagentModel         string
 	SubagentEffort        string
 	ResolveProvider       func(string, string) (provider.Provider, *provider.Pricing, int, error)
+	HomeDir               string
+	StateRoot             string
+	// DisableUserHomeFallback keeps an empty HomeDir empty for instance-only
+	// child agents instead of reading os.UserHomeDir().
+	DisableUserHomeFallback bool
 }

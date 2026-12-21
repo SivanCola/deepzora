@@ -1,6 +1,6 @@
 package control
 
-import "deepzora/internal/jobs"
+import "github.com/SivanCola/deepzora/internal/jobs"
 
 // ModelApplicationDetails contains only user-facing state; never credentials,
 // request bodies, internal paths, or mutable resolver configuration.

@@ -2,8 +2,8 @@ package responses
 
 import (
 	"bytes"
-	"deepzora/internal/provider"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"testing"
 )
 

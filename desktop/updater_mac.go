@@ -18,7 +18,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 const (

@@ -1,0 +1,5 @@
+docs assistant wrote summary.md after approval
+external host tool executed once through use_capability
+external MCP server executed through use_capability
+external SDK disabled full-trust plugin processes
+SELF-TEST PASS

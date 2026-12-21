@@ -8,10 +8,10 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 const (
@@ -57,9 +57,14 @@ func LoadRuntimePackages(home string) ([]pluginpkg.InstalledPackage, []string) {
 	installed, warnings := pluginpkg.LoadInstalled(home)
 	var out []pluginpkg.InstalledPackage
 	for _, item := range installed {
-		if item.Package.Manifest.Runtime != nil {
-			out = append(out, item)
+		if item.Package.Manifest.Runtime == nil {
+			continue
 		}
+		if !item.AuthorizationSatisfied() {
+			warnings = append(warnings, fmt.Sprintf("%s: installed authorization %q does not cover current permission tier %q; runtime not started", item.Installed.Name, item.Installed.AuthorizedTier, item.Package.PermissionTier()))
+			continue
+		}
+		out = append(out, item)
 	}
 	return out, warnings
 }
@@ -165,7 +170,7 @@ func startLoadedPackages(ctx context.Context, packages []pluginpkg.InstalledPack
 			Session:   sessionCtx,
 			UI:        clientUI,
 			OnCrash: func(err error) {
-				slog.Warn("extension sidecar crashed", "plugin", pluginID, "err", secrets.RedactError(err))
+				slog.Warn("extension sidecar crashed", "plugin", pluginID, "err", secrets.RedactErrorFor(secrets.PolicyFromContext(ctx), err))
 				if binder != nil {
 					binder.ClientCrashed(pluginID)
 				}

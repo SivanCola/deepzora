@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
 )
 
 func TestManualCreationManagerProcess(t *testing.T) {

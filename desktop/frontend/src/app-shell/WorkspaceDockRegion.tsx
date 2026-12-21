@@ -15,7 +15,6 @@ import { useDockViewRequests } from "./useDockViewRequests";
 const TabContainer = lazy(() => import("../components/TabContainer/TabContainer").then((module) => ({ default: module.TabContainer })));
 
 const ContextPanel = lazy(() => import("../components/ContextPanel").then((module) => ({ default: module.ContextPanel })));
-const BrowserSurface = lazy(() => import("../components/BrowserPanelEntry"));
 const WorkspacePanel = lazy(async () => {
   const [module] = await Promise.all([
     import("../components/WorkspacePanel"),
@@ -73,8 +72,6 @@ export function WorkspaceDockRegion(props: WorkspaceDockRegionProps) {
         return <WorkspacePanel key={`${props.workspaceKey}::${tab.id}`} {...props.workspace} {...requests}
           dockTabId={tab.id} fileNavigation={fileNavigation}
           workspaceMemoryKey={workspaceViewMemoryKey(props.workspaceKey, tab.id)} workspaceMemoryVisitId={0} />;
-      case "browser":
-        return <BrowserSurface surface="panel" taskId={props.workspace.tabId} />;
       default:
         return (
           <WorkspacePanel

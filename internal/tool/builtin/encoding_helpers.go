@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/fileutil"
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // readFileEncoded reads a file and decodes its encoding to UTF-8.

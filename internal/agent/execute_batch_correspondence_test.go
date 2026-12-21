@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestBatchToolResultCorrespondencePreservesOrderAndCallIDs(t *testing.T) {

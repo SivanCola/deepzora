@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestBashForegroundTimeoutConfig(t *testing.T) {

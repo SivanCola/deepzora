@@ -8,8 +8,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
 )
 
 const (

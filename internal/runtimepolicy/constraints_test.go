@@ -3,7 +3,7 @@ package runtimepolicy
 import (
 	"testing"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 func TestParseConstraintsNeverBansMutationFromProse(t *testing.T) {

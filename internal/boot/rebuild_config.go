@@ -7,9 +7,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 // Config can contain proxy passwords, headers, and service tokens. Keep its
@@ -38,12 +38,12 @@ func reusableRuntimeConfiguration(previous *BuildResult, opts Options) (*config.
 	if selectionErr != nil || previous.selection != selection {
 		return nil, false, nil
 	}
-	fingerprint := runtimeConfigFingerprint(cfg, root)
+	fingerprint := runtimeConfigFingerprintForOptions(cfg, opts, root)
 	return cfg, fingerprint != "" && fingerprint == previous.configFingerprint, nil
 }
 
 func withRuntimeConfiguration(res *BuildResult, cfg *config.Config, live *liveRuntimeSettings, opts Options) *BuildResult {
-	res.configFingerprint = runtimeConfigFingerprint(cfg, res.Controller.WorkspaceRoot())
+	res.configFingerprint = runtimeConfigFingerprintForOptions(cfg, opts, res.Controller.WorkspaceRoot())
 	res.liveSettings, res.selection = live, runtimeSelectionFrom(opts)
 	res.selection.model = res.Controller.ModelRef()
 	return res
@@ -65,7 +65,6 @@ type runtimeConfigDependencies struct {
 	Plugins                                                      []config.PluginEntry
 	Skills                                                       config.SkillsConfig
 	LSP                                                          config.LSPConfig
-	Browser                                                      config.BrowserConfig
 	Secrets                                                      config.SecretsConfig
 	CredentialEnvNames                                           []string
 	PluginOwners                                                 map[string]string
@@ -78,6 +77,18 @@ type runtimeProviderMetadata struct {
 }
 
 func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
+	return runtimeConfigFingerprintWithPaths(cfg, config.DeepzoraHomeDir(), config.UserCredentialsPath(), config.CredentialStoreRevision(), roots...)
+}
+
+func runtimeConfigFingerprintForOptions(cfg *config.Config, opts Options, roots ...string) string {
+	home := opts.homeDir()
+	if opts.Paths == nil {
+		home = config.DeepzoraHomeDir()
+	}
+	return runtimeConfigFingerprintWithPaths(cfg, home, opts.credentialsPath(), opts.credentialRevision(), roots...)
+}
+
+func runtimeConfigFingerprintWithPaths(cfg *config.Config, deepzoraHome, credentialsPath, credentialRevision string, roots ...string) string {
 	if cfg == nil {
 		return ""
 	}
@@ -85,7 +96,7 @@ func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
 	if len(roots) > 0 {
 		root = roots[0]
 	}
-	prompt, err := cfg.ResolveSystemPromptForRoot(root)
+	prompt, err := cfg.ResolveSystemPromptForRootWithHome(root, deepzoraHome)
 	if err != nil {
 		return "" // Let full assembly report the ordinary prompt resolution error.
 	}
@@ -93,7 +104,7 @@ func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
 	if modelAccess == "" {
 		return ""
 	}
-	deps := projectRuntimeConfig(cfg, root)
+	deps := projectRuntimeConfig(cfg, root, credentialRevision, credentialsPath)
 	deps.SystemPrompt, deps.ModelAccess = prompt, modelAccess
 	data, err := json.Marshal(deps)
 	if err != nil {
@@ -104,7 +115,7 @@ func runtimeConfigFingerprint(cfg *config.Config, roots ...string) string {
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
-func projectRuntimeConfig(cfg *config.Config, root string) runtimeConfigDependencies {
+func projectRuntimeConfig(cfg *config.Config, root, credentialRevision, credentialsPath string) runtimeConfigDependencies {
 	// ModelRuntimeFingerprint owns provider credentials, access, role models and
 	// effort/concurrency settings. Keep only the remaining captured agent options.
 	a := cfg.Agent
@@ -128,8 +139,8 @@ func projectRuntimeConfig(cfg *config.Config, root string) runtimeConfigDependen
 			DisabledSkills: cfg.DisabledSkillNames(), MaxDepth: cfg.SkillMaxDepth(),
 			DisableImplicitInvocation: !cfg.ImplicitSkillInvocationEnabled(),
 		},
-		LSP: cfg.LSP, Browser: cfg.Browser, Secrets: cfg.Secrets,
-		CredentialEnvNames: cfg.CredentialEnvNames(), PluginOwners: pluginPackageOwners(cfg),
+		LSP: cfg.LSP, Secrets: cfg.Secrets,
+		CredentialEnvNames: cfg.CredentialEnvNamesAt(credentialsPath), PluginOwners: pluginPackageOwners(cfg),
 		SkillOwners: cfg.PluginPackageSkillOwners(), AgentOwners: cfg.PluginPackageAgentOwners(),
 	}
 	// These are deliberately outside the model digest, but boot captures them for
@@ -138,7 +149,7 @@ func projectRuntimeConfig(cfg *config.Config, root string) runtimeConfigDependen
 		p := &cfg.Providers[i]
 		deps.Providers = append(deps.Providers, runtimeProviderMetadata{
 			BalanceURL: p.BalanceURL, APIKeyEnv: p.APIKeyEnv,
-			Authentication: authenticationStateForModelEntry(p, ""),
+			Authentication: authenticationStateForModelEntryAt(p, "", credentialRevision),
 		})
 	}
 	return deps

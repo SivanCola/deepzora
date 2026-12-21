@@ -30,6 +30,7 @@ import {
 } from "../lib/useController";
 import { ExtensionCard } from "../components/ExtensionCard";
 import { ExtensionFormDialog } from "../components/ExtensionFormDialog";
+import { ExtensionPanel } from "../components/ExtensionPanel";
 import { installDesktopHostStub } from "./desktopHostStub";
 
 let passed = 0;
@@ -165,6 +166,32 @@ ok(acceptsExtensionGeneration(5, undefined), "events without a generation always
   ok(next === s, "unknown surface kinds leave state untouched");
   const missingPayload = reducer(s, { type: "event", e: { kind: "extension_surface" } });
   ok(missingPayload === s, "events without an extension payload leave state untouched");
+}
+
+{
+  let s: ControllerState = { ...initialState };
+  s = reducer(s, { type: "event", e: surfaceEvent({
+    kind: "panel", surfaceId: "p1", generation: 4,
+    panel: {
+      title: "Organize docs", description: "Drag into buckets", draggable: true,
+      buckets: [{ id: "guide", label: "Guides" }],
+      items: [{ id: "intro", label: "intro.md", detail: "Overview", bucket: "guide" }],
+      actions: [{ actionId: "apply", label: "Apply" }],
+    },
+  }) });
+  const panelItems = extensionItems(s);
+  ok(panelItems.length === 1 && panelItems[0].panel?.items[0].id === "intro" && panelItems[0].card === undefined, "panel reduces to a transcript extension item");
+  s = reducer(s, { type: "event", e: surfaceEvent({
+    kind: "panel", surfaceId: "p1", generation: 4,
+    panel: { title: "Organize docs", draggable: true, items: [{ id: "intro", bucket: "archive" }] },
+  }) });
+  ok(extensionItems(s).length === 1 && extensionItems(s)[0].panel?.items[0].bucket === "archive", "republished panel replaces in place");
+  s = reducer(s, { type: "event", e: surfaceEvent({
+    kind: "panel", surfaceId: "p1", generation: 3, panel: { items: [] },
+  }) });
+  ok(extensionItems(s)[0].panel?.items[0].id === "intro", "stale panel generation is rejected");
+  s = reducer(s, { type: "controller_rebuilt" });
+  ok(Object.keys(s.extensionGenerations).length === 0, "controller rebuild resets the panel generation fence");
 }
 
 // ── Components ───────────────────────────────────────────────────────────────
@@ -365,6 +392,39 @@ const cardItem: ExtensionItem = {
   });
   ok(container.querySelector<HTMLInputElement>(".extension-form__input")?.value === "", "a replacement instance resets form field state");
 
+  await act(async () => root.unmount());
+  container.remove();
+}
+
+
+{
+  invokeCalls.length = 0;
+  invokeResult = "Summary written once.";
+  const panelItem: ExtensionItem = {
+    kind: "extension", id: "x9", surfaceKey: "docs-organizer:p1", pluginId: "docs-organizer",
+    surfaceId: "p1", generation: 4,
+    panel: {
+      title: "Organize documents", description: "Drag documents", draggable: true,
+      buckets: [{ id: "guides", label: "Guides" }, { id: "archive", label: "Archive" }],
+      items: [{ id: "intro.md", label: "intro.md", detail: "docs/intro.md", bucket: "guides" }],
+      actions: [{ actionId: "apply", label: "Apply" }, { actionId: "cancel", label: "Cancel" }],
+    },
+  };
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(<LocaleProvider><ExtensionPanel item={panelItem} tabId="tab-2" /></LocaleProvider>);
+    await flush(80);
+  });
+  ok(container.textContent?.includes("Organize documents") === true, "panel renders host-drawn title");
+  ok(container.querySelectorAll(".extension-panel__bucket").length === 2, "panel renders declared buckets");
+  ok(container.querySelector(".extension-panel__item")?.getAttribute("draggable") === "true", "draggable panel marks items draggable");
+  const applyButton = Array.from(container.querySelectorAll<HTMLButtonElement>(".extension-panel .extension-card__actions button")).find((b) => b.textContent === "Apply");
+  await act(async () => { applyButton?.click(); await flush(); });
+  ok(invokeCalls.length === 1 && invokeCalls[0].name === "/docs-organizer:apply" && invokeCalls[0].args.surfaceId === "p1", "panel apply uses declared controlled action");
+  ok(invokeCalls[0].args.items?.includes("intro.md") && invokeCalls[0].args.items?.includes("guides"), "panel sends bucket assignments as action args");
+  ok(container.textContent?.includes("Summary written once.") === true, "panel shows action result inline");
   await act(async () => root.unmount());
   container.remove();
 }

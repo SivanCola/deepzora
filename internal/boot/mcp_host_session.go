@@ -3,8 +3,8 @@ package boot
 import (
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // capabilityServerInventory adds explicitly supplied host-session servers to

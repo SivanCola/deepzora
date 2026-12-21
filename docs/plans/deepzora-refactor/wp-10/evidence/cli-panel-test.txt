@@ -1,0 +1,4 @@
+=== RUN   TestExtensionPanelLinesNumberedList
+--- PASS: TestExtensionPanelLinesNumberedList (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/cli	0.709s

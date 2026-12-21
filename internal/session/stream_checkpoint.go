@@ -3,7 +3,7 @@ package session
 import (
 	"encoding/json"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // StreamCheckpointKind carries the output a still-open stream has produced,

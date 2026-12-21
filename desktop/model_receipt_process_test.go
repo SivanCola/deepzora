@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestAuditDurableReceiptAcrossProcessRestart(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 const (

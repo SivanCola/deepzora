@@ -3,7 +3,7 @@ package responses
 import (
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestNativeToolSearchRequiresFirstPartyResponsesAndKnownModel(t *testing.T) {

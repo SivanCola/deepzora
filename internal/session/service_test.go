@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestServiceForkAndRewindUsePersistedTurnBoundaries(t *testing.T) {

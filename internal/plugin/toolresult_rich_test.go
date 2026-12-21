@@ -1,9 +1,9 @@
 package plugin
 
 import (
-	"deepzora/internal/testutil"
 	"encoding/base64"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/testutil"
 	"strings"
 	"testing"
 )

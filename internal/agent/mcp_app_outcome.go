@@ -1,8 +1,8 @@
 package agent
 
 import (
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // toProviderMCPApp lifts the collected Apps presentation onto the outcome.

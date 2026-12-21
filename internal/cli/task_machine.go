@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/jobs"
-	"deepzora/internal/session"
-	"deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
 )
 
 type machineTask struct {

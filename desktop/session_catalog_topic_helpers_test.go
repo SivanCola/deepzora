@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/history"
 	"testing"
 	"time"
 )

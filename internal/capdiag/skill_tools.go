@@ -1,10 +1,10 @@
 package capdiag
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
-	_ "deepzora/internal/tool/builtin" // Initialize compile-time tool identities.
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin" // Initialize compile-time tool identities.
 )
 
 func skillToolIssues(store *skill.Store, cfg *config.Config, mcp MCPReport, sanitize func(string) string) []Issue {

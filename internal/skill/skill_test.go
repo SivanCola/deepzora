@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 func writeSkill(t *testing.T, base, rel, content string) string {
@@ -1043,5 +1043,37 @@ func TestCreateRefusesOverwrite(t *testing.T) {
 	writeSkill(t, home, ".deepzora/skills/legacy.md", "---\ndescription: legacy\n---\nbody")
 	if _, err := st.Create("legacy", ScopeGlobal); err != nil {
 		t.Fatalf("historical flat file blocked current skill creation: %v", err)
+	}
+}
+
+func TestSkipUserHomeConventionsKeepsInstanceSkillsOnly(t *testing.T) {
+	t.Setenv("DEEPZORA_HOME", "")
+	userHome := t.TempDir()
+	instanceHome := t.TempDir()
+	workspace := t.TempDir()
+	writeSkill(t, userHome, ".claude/skills/global-sentinel.md", "---\ndescription: global sentinel\n---\nbody")
+	writeSkill(t, instanceHome, "skills/instance-scoped.md", "---\ndescription: instance\n---\nbody")
+	writeSkill(t, workspace, ".deepzora/skills/project-scoped.md", "---\ndescription: project\n---\nbody")
+
+	isolated := New(Options{
+		HomeDir:                 userHome,
+		DeepzoraHomeDir:         instanceHome,
+		ProjectRoot:             workspace,
+		DisableBuiltins:         true,
+		SkipUserHomeConventions: true,
+	})
+	list := isolated.List()
+	if _, ok := find(list, "global-sentinel"); ok {
+		t.Fatalf("isolated store discovered OS home skill: %+v", list)
+	}
+	if _, ok := find(list, "instance-scoped"); !ok {
+		t.Fatalf("isolated store missed instance skill: %+v", list)
+	}
+	if _, ok := find(list, "project-scoped"); !ok {
+		t.Fatalf("isolated store missed project skill: %+v", list)
+	}
+	legacy := New(Options{HomeDir: userHome, DeepzoraHomeDir: instanceHome, ProjectRoot: workspace, DisableBuiltins: true})
+	if _, ok := find(legacy.List(), "global-sentinel"); !ok {
+		t.Fatal("legacy store should still discover OS home convention skills")
 	}
 }

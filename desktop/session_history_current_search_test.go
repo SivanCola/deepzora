@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func currentBoundSearch(t *testing.T, a *App, id, text, cursor string, limit int) session.SearchHistoryPage {

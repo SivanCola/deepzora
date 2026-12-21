@@ -1,14 +1,15 @@
 package service
 
 import (
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 )
 
 func rebuildTabRuntime(a *App, tab *WorkspaceTab, old *control.Controller, opts boot.Options) (*boot.BuildResult, error) {
 	opts.SessionToolScope = a.sessionToolScope(opts.SessionDir)
 	opts.HistorySources = a.globalHistorySources(opts.SessionDir)
+	a.applyDesktopSessionRotationDefault(&opts)
 	var res *boot.BuildResult
 	var err error
 	previous := a.tabBuildResultForController(tab, old)

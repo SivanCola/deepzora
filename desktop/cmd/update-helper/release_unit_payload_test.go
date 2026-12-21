@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
 )
 
 func TestStagedWindowsPayloadMembersBindSignedDigests(t *testing.T) {

@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // fakeOverlay serves a fixed path→content map and records writes.

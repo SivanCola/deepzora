@@ -3,7 +3,7 @@ package boot
 import (
 	"testing"
 
-	"deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
 )
 
 func TestAgentPresetIconsDoNotChangeRuntimeFingerprintOrPrompt(t *testing.T) {

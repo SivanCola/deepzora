@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // resolvedShellLabel preserves the cache-stable kind label when the user did

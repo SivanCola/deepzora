@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/filelock"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func TestInboxSnapshotRecoversUnownedInFlightItem(t *testing.T) {

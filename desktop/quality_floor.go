@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/worktree"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/worktree"
 )
 
 func tabUsesIsolatedWorktree(tab *WorkspaceTab) bool {

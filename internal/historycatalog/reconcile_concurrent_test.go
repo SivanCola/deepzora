@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestConcurrentCurrentReconcilesDoNotHidePresentSources(t *testing.T) {

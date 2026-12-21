@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 const legacySensitiveSummary = `command "deploy --token secret" failed in /Users/alice/private`

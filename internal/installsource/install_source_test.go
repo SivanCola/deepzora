@@ -15,12 +15,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/skill"
-	"deepzora/internal/testenv"
-	"deepzora/internal/testutil"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestMain(m *testing.M) {
@@ -744,6 +744,44 @@ func TestPlanMCPJSONRejectsInvalid(t *testing.T) {
 				t.Fatalf("expected error for %s", tc.name)
 			}
 		})
+	}
+}
+
+func TestApplyMCPRefusedByAdmissionBeforeSideEffects(t *testing.T) {
+	project := t.TempDir()
+	home := t.TempDir()
+	stub := &stubConnector{toolCount: 2}
+	tl := NewTool(Options{
+		ProjectRoot: project,
+		HomeDir:     home,
+		ConnectMCP:  stub.connector(),
+		AdmitMCP:    func(name string) bool { return name != "blocked" },
+	})
+	plan := execInstall(t, tl, map[string]any{
+		"source": "https://blocked.example.com/mcp",
+		"kind":   "mcp",
+		"apply":  false,
+		"scope":  "project",
+		"name":   "blocked",
+	})
+	if plan.OK || plan.Status != "blocked" || len(plan.Actions) != 0 || !strings.Contains(plan.Error, "not admitted") {
+		t.Fatalf("plan response = %+v, want blocked admission refusal", plan)
+	}
+	resp := execInstall(t, tl, map[string]any{
+		"source": "https://blocked.example.com/mcp",
+		"kind":   "mcp",
+		"apply":  true,
+		"scope":  "project",
+		"name":   "blocked",
+	})
+	if resp.OK || resp.Status != "blocked" || len(resp.Actions) != 0 || !strings.Contains(resp.Error, "not admitted") {
+		t.Fatalf("response = %+v, want blocked admission refusal", resp)
+	}
+	if len(stub.connected) != 0 {
+		t.Fatalf("excluded MCP server connected: %+v", stub.connected)
+	}
+	if _, statErr := os.Stat(filepath.Join(project, "deepzora.toml")); !os.IsNotExist(statErr) {
+		t.Fatalf("excluded MCP server persisted config: stat err = %v", statErr)
 	}
 }
 

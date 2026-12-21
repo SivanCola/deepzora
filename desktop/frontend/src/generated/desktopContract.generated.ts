@@ -3,7 +3,7 @@
 
 export const DESKTOP_PROTOCOL_VERSION = 11;
 
-export const DESKTOP_CONTRACT_DIGEST = "sha256:8c616b161a4e487feb9736e7e52fa9b2f963e7b62cca029fccd4fb460a29e6e1";
+export const DESKTOP_CONTRACT_DIGEST = "sha256:2a065b01d1c67576eb8c1cce7832cc57ff10a1d1d3f2d7f32b6c46fd6dfd10ef";
 
 export const DESKTOP_COMMANDS = [
   "AIRenameSessionTarget",
@@ -27,11 +27,9 @@ export const DESKTOP_COMMANDS = [
   "AppendSessionExportPage",
   "ApplyModelSettings",
   "ApplySessionLifecycle",
-  "ApplyTeamTemplate",
   "ApplyUpdateRequest",
   "ArchiveCanonicalSession",
   "ArchiveSessionTarget",
-  "ArchiveTeamAgent",
   "AttachDropped",
   "AttachDroppedForComposerTarget",
   "AttachDroppedForTab",
@@ -45,13 +43,10 @@ export const DESKTOP_COMMANDS = [
   "BackgroundRuntimes",
   "Balance",
   "BalanceForTab",
-  "BeginFeishuBotLogin",
   "BeginManualSessionCreation",
   "BeginSessionComposerSubmission",
   "BeginSessionExportForTarget",
   "BeginSessionHistoryReadForTab",
-  "BeginWeixinBotLogin",
-  "BrowserTeamAgentForTab",
   "Cancel",
   "CancelJob",
   "CancelJobForTab",
@@ -70,7 +65,6 @@ export const DESKTOP_COMMANDS = [
   "CapabilityDiagnostics",
   "CaptureAttachmentTarget",
   "CaptureInboxTarget",
-  "CheckTeamSecretStorage",
   "CheckUpdate",
   "CheckpointsForTab",
   "ClearGoalForTab",
@@ -88,34 +82,28 @@ export const DESKTOP_COMMANDS = [
   "CompactForTab",
   "CompleteSessionComposerSubmission",
   "ConfirmAction",
-  "ConnectBotChannel",
   "ConnectKey",
   "ContextPanel",
   "ContextUsageForTab",
-  "ContinueTeamGroup",
   "CopySessionTarget",
   "CopyThemePack",
   "CreateBlankProject",
   "CreateForkForTab",
   "CreateIsolatedWorktree",
-  "CreatePresentedBrowserPreviewForTab",
   "CreateSession",
   "CreateSubagentProfile",
   "CreateTerminalForTab",
   "CreateTopic",
-  "CreateWorkspaceBrowserPreviewForTab",
   "CredentialDiagnostics",
   "DeleteAgentPreset",
-  "DeleteBotConnection",
   "DeleteInboxItem",
   "DeleteProvider",
   "DeleteSessionTarget",
   "DeleteSubagentProfile",
-  "DeleteTeamTarget",
   "DeleteThemePack",
   "DesktopStartupSettings",
   "DisableThemePack",
-  "DisconnectBotChannel",
+  "DiscoverOfficialPlugins",
   "EditGoalForTab",
   "Effort",
   "EffortForTab",
@@ -160,12 +148,6 @@ export const DESKTOP_COMMANDS = [
   "GetSessionOrganization",
   "GetSessionSummary",
   "GetTaskCatalogStatus",
-  "GetTeam",
-  "GetTeamMemory",
-  "GetTeamMemoryReviewStatus",
-  "GetTeamSchedules",
-  "GetTeamSecrets",
-  "GetTeamUsage",
   "GetThemeExperience",
   "GetToolRecoveryForTab",
   "GetWorkspaceSnapshot",
@@ -191,6 +173,7 @@ export const DESKTOP_COMMANDS = [
   "InspectTopicRemoval",
   "InspectWorktreeMerge",
   "InstallMCPServer",
+  "InstallOfficialPlugin",
   "InstallPlugin",
   "InstallShellSupport",
   "InterruptTurnForTab",
@@ -200,7 +183,6 @@ export const DESKTOP_COMMANDS = [
   "Jobs",
   "JobsForTab",
   "ListAgentPresets",
-  "ListBotChannels",
   "ListDir",
   "ListDirForTab",
   "ListDirForTarget",
@@ -221,7 +203,6 @@ export const DESKTOP_COMMANDS = [
   "LocateSessionHistoryMessage",
   "LocateSessionMessageForTab",
   "LocateSessionMessageForTarget",
-  "LocateTeamDeliveryForTab",
   "LookupInboxFollowupForTarget",
   "MCPAppCallToolForTab",
   "MCPAppResourceDigest",
@@ -233,7 +214,6 @@ export const DESKTOP_COMMANDS = [
   "MCPOpenAppInstanceForTab",
   "MCPOpenAppLinkForTab",
   "MCPServers",
-  "MarkTeamGroupRead",
   "Memory",
   "MemoryForTab",
   "MemoryRevisions",
@@ -245,6 +225,7 @@ export const DESKTOP_COMMANDS = [
   "MetaForTab",
   "Models",
   "ModelsForTab",
+  "Modules",
   "MoveInboxItem",
   "MoveSessionTarget",
   "MoveWorkspace",
@@ -252,10 +233,8 @@ export const DESKTOP_COMMANDS = [
   "NeedsOnboarding",
   "NewSession",
   "NewSessionForTab",
-  "OpenBotMemberHistory",
   "OpenChannelTranscriptSessionForTab",
   "OpenDownloadPage",
-  "OpenFileBrowserPreviewForTab",
   "OpenLocalPath",
   "OpenLocalPathInExternalOpener",
   "OpenPresentedPathForTab",
@@ -264,7 +243,6 @@ export const DESKTOP_COMMANDS = [
   "OpenSession",
   "OpenTaskSessionByKey",
   "OpenTaskSessionForTab",
-  "OpenTeamAgent",
   "OpenUserConfigPath",
   "OpenWorkspaceInExternalOpenerForTab",
   "OpenWorkspacePathForTab",
@@ -275,17 +253,14 @@ export const DESKTOP_COMMANDS = [
   "PickExportFile",
   "PickPluginFolder",
   "PickSkillFolder",
-  "PickTeamDirectory",
   "PickThemeBackground",
   "PickWorkspace",
   "PinFileForTab",
+  "PlanOfficialPlugin",
   "PlanPluginInstall",
   "Platform",
   "PluginDoctor",
   "Plugins",
-  "PollFeishuBotLogin",
-  "PollWeixinBotLogin",
-  "PrepareTeamAgentSession",
   "PrepareWorktreeMerge",
   "PreviewRewindForTab",
   "PreviewSession",
@@ -309,9 +284,6 @@ export const DESKTOP_COMMANDS = [
   "ReadSessionHistoryWindow",
   "ReadSubagentHistoryForTab",
   "ReadSubagentMessageForTab",
-  "ReadTeamGroupDelivery",
-  "ReadTeamGroupDraft",
-  "ReadTeamGroupHistory",
   "RebindDraftImageForTarget",
   "RebuildHistoryIndex",
   "RebuildSessionCatalog",
@@ -349,7 +321,6 @@ export const DESKTOP_COMMANDS = [
   "RenameWorkspace",
   "ReorderProjects",
   "ReorderTabs",
-  "ReorderTeam",
   "RepairCredentials",
   "ReplayPendingPromptsForTab",
   "ReportCrash",
@@ -372,7 +343,6 @@ export const DESKTOP_COMMANDS = [
   "RestoreMemoryRevision",
   "RestoreMemoryRevisionForTab",
   "RestoreSessionTarget",
-  "RestoreTeamAgent",
   "ResumeGoalForTab",
   "ResumeTranscriptSessionForTab",
   "RetryAuthenticationForTab",
@@ -386,15 +356,12 @@ export const DESKTOP_COMMANDS = [
   "RevealWorkspacePathForTab",
   "RevealWorkspaceWriterForTab",
   "RevokePermissionGrantForTab",
-  "RevokeWorkspaceBrowserPreview",
   "RevokeWorkspaceMediaPreview",
   "RunShellForTab",
-  "RunTeamSchedule",
   "RunWorkspaceGitActionForTab",
   "RuntimeDoctor",
   "SanitizeMarkdownSVG",
   "SaveAgentPreset",
-  "SaveBotConnection",
   "SaveClipboardImage",
   "SaveClipboardImageForComposerTarget",
   "SaveClipboardImageForTab",
@@ -421,13 +388,6 @@ export const DESKTOP_COMMANDS = [
   "SaveReferencePathAsForTab",
   "SaveSessionComposerState",
   "SaveSessionMarkdownForTab",
-  "SaveTeamAgent",
-  "SaveTeamGroup",
-  "SaveTeamGroupDraft",
-  "SaveTeamMemory",
-  "SaveTeamMemoryPreferences",
-  "SaveTeamSchedule",
-  "SaveTeamSecret",
   "SaveThemePack",
   "SaveWindowState",
   "SaveWorkspacePathAsForTab",
@@ -440,7 +400,6 @@ export const DESKTOP_COMMANDS = [
   "SearchSessionHistoryForTab",
   "SearchSessionHistoryForTarget",
   "SearchSessionHistoryRead",
-  "SendTeamGroupMessage",
   "SessionHistoryContentForTab",
   "SessionHistoryContentForTarget",
   "SessionHistoryOutlineForTab",
@@ -525,8 +484,6 @@ export const DESKTOP_COMMANDS = [
   "SteerForTab",
   "SteerInboxItemForTurn",
   "StopTaskByKey",
-  "StopTeamGroup",
-  "StopTeamSeat",
   "StorageSettings",
   "SubmitDisplayToTabWithID",
   "SubmitEditedDisplayToTabWithID",
@@ -538,10 +495,8 @@ export const DESKTOP_COMMANDS = [
   "SummarizeFromForTab",
   "SummarizeUpToForTab",
   "SwitchWorkspace",
-  "TeamSecretSeatForTab",
   "TerminalOutputForTab",
   "TerminalWorkspaceForTab",
-  "TestBotModel",
   "TestProviderModel",
   "ToolResultForTab",
   "TranscriptContentForTab",
@@ -585,7 +540,6 @@ export const DESKTOP_EVENTS = [
   "runtime:rebuilt",
   "session_deleted",
   "tab:meta",
-  "team:changed",
   "terminal:exit",
   "terminal:output",
   "topic:activation",
@@ -671,32 +625,6 @@ export interface Valuation {
   asOf: string;
   rateSnapshot?: RateSnapshot | null;
   stale?: boolean;
-}
-
-export interface botchannels_View {
-  id: string;
-  name: string;
-  provider: string;
-  appId: string;
-  sessionId: string;
-  chatId: string;
-  senderId: string;
-  mode?: string;
-  modelRef?: string;
-  workspaceId?: string;
-  memberId?: string;
-  legacySessionId?: string;
-  hasSecret: boolean;
-  status: string;
-  error: string;
-  actualModel?: string;
-  modelError?: string;
-  enabled: boolean;
-  received: number;
-  sent: number;
-  lastReceivedAt?: string;
-  lastSentAt?: string;
-  memberName?: string;
 }
 
 export interface AssetEntry {
@@ -1176,7 +1104,6 @@ export interface Approval {
   fresh?: boolean;
   kind?: string;
   write_access?: WriteAccessApproval | null;
-  teamReview?: TeamReviewField[];
   turnId?: string;
   generation?: number;
   permissionRevision?: number;
@@ -1361,6 +1288,27 @@ export interface ExtensionNotification {
   severity?: string;
 }
 
+export interface ExtensionPanel {
+  title?: string;
+  description?: string;
+  items: ExtensionPanelItem[];
+  buckets?: ExtensionPanelBucket[];
+  draggable?: boolean;
+  actions?: ExtensionActionRef[];
+}
+
+export interface ExtensionPanelBucket {
+  id: string;
+  label?: string;
+}
+
+export interface ExtensionPanelItem {
+  id: string;
+  label?: string;
+  detail?: string;
+  bucket?: string;
+}
+
 export interface ExtensionStatus {
   label: string;
   detail?: string;
@@ -1379,6 +1327,7 @@ export interface ExtensionSurface {
   card?: ExtensionCard | null;
   form?: ExtensionForm | null;
   notification?: ExtensionNotification | null;
+  panel?: ExtensionPanel | null;
 }
 
 export interface Guardian {
@@ -1492,11 +1441,6 @@ export interface StreamAttempt {
   attempt?: number;
   max?: number;
   reason?: string;
-}
-
-export interface TeamReviewField {
-  key: string;
-  value: string;
 }
 
 export interface Tool {
@@ -1668,19 +1612,6 @@ export interface AgentView {
   compactRatioOverridden?: boolean;
 }
 
-export interface ApplyTeamTemplateRequest {
-  expectedRevision: number;
-  requestId: string;
-  template: string;
-  name: string;
-  notice: string;
-  members: TeamTemplateMember[];
-  folder: string;
-  mode: string;
-  adminIndex: number;
-  confirmManager: boolean;
-}
-
 export interface AttachmentTargetView {
   token: string;
   capabilities: string[];
@@ -1715,71 +1646,6 @@ export interface BalanceInfo {
   costDisplayCurrency?: string;
   multiCurrency?: boolean;
   err?: string;
-}
-
-export interface BotChannelsView {
-  connections: botchannels_View[];
-  sessions: BotSessionView[];
-  models: BotModelView[];
-  workspaces: BotWorkspaceView[];
-  members: BotMemberView[];
-}
-
-export interface BotConnectionInput {
-  id: string;
-  name: string;
-  provider: string;
-  appId: string;
-  sessionId: string;
-  chatId: string;
-  senderId: string;
-  mode?: string;
-  modelRef?: string;
-  workspaceId?: string;
-  memberId?: string;
-  legacySessionId?: string;
-  secret: string;
-  loginId: string;
-  connect?: boolean;
-}
-
-export interface BotLoginView {
-  id: string;
-  image: string;
-  status: string;
-  userId?: string;
-  chatId?: string;
-  appId?: string;
-  provider?: string;
-  interval?: number;
-}
-
-export interface BotMemberView {
-  id: string;
-  name: string;
-  model: string;
-  permission: string;
-  folder: string;
-}
-
-export interface BotModelView {
-  ref: string;
-  provider: string;
-  providerLabel: string;
-  model: string;
-  configured: boolean;
-}
-
-export interface BotSessionView {
-  id: string;
-  title: string;
-  workspace: string;
-}
-
-export interface BotWorkspaceView {
-  id: string;
-  title: string;
-  root: string;
 }
 
 export interface CapabilitiesView {
@@ -2067,23 +1933,6 @@ export interface ExternalOpenersView {
   openers: ExternalOpenerView[];
   preferred: string;
   workspaceOpenable?: boolean;
-}
-
-export interface FileBrowserPreviewRequest {
-  source: string;
-  path: string;
-  toolCallId?: string;
-  operationId: string;
-  expectedSessionGeneration?: number;
-  userInitiated?: boolean;
-}
-
-export interface FileBrowserPreviewResult {
-  tabId: string;
-  url: string;
-  status: string;
-  error?: string;
-  sessionGeneration: number;
 }
 
 export interface FilePreview {
@@ -2759,6 +2608,13 @@ export interface ModelSettingsTarget {
   desiredRevision: string;
 }
 
+export interface ModuleView {
+  id: string;
+  installed: boolean;
+  enabled: boolean;
+  source: string;
+}
+
 export interface NativeConfirmRequest {
   title: string;
   message: string;
@@ -3122,13 +2978,6 @@ export interface ReadSnapshotDiagnostics {
   reservedDiskBytes: number;
 }
 
-export interface ReorderTeamRequest {
-  agentIds: string[];
-  groupIds: string[];
-  expectedRevision: number;
-  requestId: string;
-}
-
 export interface RepairGuidanceView {
   manager: string;
   command?: string;
@@ -3170,12 +3019,6 @@ export interface RewindResultView {
   error?: string;
   conflicts?: string[];
   coverage?: string;
-}
-
-export interface RunTeamScheduleRequest {
-  id: string;
-  expectedRevision: number;
-  requestId: string;
 }
 
 export interface RuntimeDoctorReport {
@@ -3228,65 +3071,6 @@ export interface SandboxView {
   shellInstallAction?: ShellInstallActionView | null;
   shellRepairGuidance?: RepairGuidanceView | null;
   gitRepairGuidance?: RepairGuidanceView | null;
-}
-
-export interface SaveTeamAgentRequest {
-  id: string;
-  expectedRevision: number;
-  requestId: string;
-  presetId?: string | null;
-  settings: TeamAgentSettings;
-}
-
-export interface SaveTeamGroupDraftRequest {
-  groupId: string;
-  expectedRevision: number;
-  draft: TeamGroupDraft;
-}
-
-export interface SaveTeamGroupRequest {
-  id: string;
-  expectedRevision: number;
-  requestId: string;
-  settings: TeamGroupSettings;
-}
-
-export interface SaveTeamMemoryPreferencesRequest {
-  expectedRevision: number;
-  requestId: string;
-  enabled: boolean;
-  model: string;
-}
-
-export interface SaveTeamMemoryRequest {
-  target: TeamMemoryTarget;
-  expectedRosterRevision: number;
-  requestId: string;
-  fact: MemoryFact;
-  archive: boolean;
-}
-
-export interface SaveTeamScheduleRequest {
-  expectedRevision: number;
-  expectedRosterRevision: number;
-  requestId: string;
-  schedule: Schedule;
-  delete: boolean;
-}
-
-export interface SaveTeamSecretRequest {
-  expectedRevision: number;
-  expectedRosterRevision: number;
-  requestId: string;
-  operation: string;
-  storage?: string;
-  confirmMigration?: boolean;
-  name: string;
-  purpose: string;
-  value: string;
-  agents: string[];
-  secretRequestId: string;
-  confirmForget: boolean;
 }
 
 export interface ServerView {
@@ -3748,8 +3532,6 @@ export interface SubagentRunView {
 }
 
 export interface TabMeta {
-  teamAgentId?: string;
-  teamGroupId?: string;
   id: string;
   scope: string;
   workspaceRoot: string;
@@ -3835,280 +3617,6 @@ export interface TaskPageRequest {
   query: string;
   cursor: string;
   limit: number;
-}
-
-export interface TeamAgentActivity {
-  agentId: string;
-  sessionId: string;
-  resultSequence: number;
-  ready: boolean;
-}
-
-export interface TeamAgentSettings {
-  name: string;
-  role: string;
-  instructions: string;
-  avatar: Avatar;
-  initialModel: string;
-  folder: string;
-  permission: string;
-  main: boolean;
-  pinned: boolean;
-  hidden: boolean;
-  preset?: TeamPresetDefinition | null;
-}
-
-export interface TeamAgentView {
-  name: string;
-  role: string;
-  instructions: string;
-  avatar: Avatar;
-  initialModel: string;
-  folder: string;
-  permission: string;
-  main: boolean;
-  pinned: boolean;
-  hidden: boolean;
-  preset?: TeamPresetDefinition | null;
-  id: string;
-  sessionPath: string;
-  createdBy: string;
-  createdAt: string;
-  archived?: boolean;
-}
-
-export interface TeamExchangeView {
-  id: string;
-  from: string;
-  to: string;
-  group?: string;
-  parent?: string;
-  state: string;
-  replyTo: string;
-  returned: boolean;
-  at: string;
-}
-
-export interface TeamGroupDraft {
-  requestId: string;
-  text: string;
-  mentions: string[];
-  everyone: boolean;
-}
-
-export interface TeamGroupDraftResult {
-  outcome: string;
-  reason?: string;
-  view: TeamGroupDraftView;
-}
-
-export interface TeamGroupDraftView {
-  revision: number;
-  draft: TeamGroupDraft;
-}
-
-export interface TeamGroupHistoryPage {
-  status: string;
-  lines: GroupLine[];
-  olderCursor: string;
-  newerCursor: string;
-  snapshot: string;
-  maxSequence: number;
-}
-
-export interface TeamGroupPostRequest {
-  groupId: string;
-  requestId: string;
-  text: string;
-  mentions: string[];
-  everyone: boolean;
-}
-
-export interface TeamGroupPostResult {
-  outcome: string;
-  reason?: string;
-  message?: string;
-  line?: GroupLine | null;
-}
-
-export interface TeamGroupSettings {
-  name: string;
-  notice: string;
-  members: string[];
-  admin: string;
-  mode: string;
-  relayLimit: number;
-  folder: string;
-  pinned: boolean;
-  hidden: boolean;
-  archived: boolean;
-}
-
-export interface TeamGroupStatus {
-  groupId: string;
-  lastSequence: number;
-  readSequence: number;
-  unread: number;
-  speaking?: string;
-  queued?: string[];
-  working?: string[];
-  parked?: string[];
-}
-
-export interface TeamMemoryResult {
-  outcome: string;
-  reason?: string;
-  message?: string;
-  fact: MemoryFact;
-}
-
-export interface TeamMemoryReviewStatus {
-  agentId: string;
-  groupId?: string;
-  at: string;
-  outcome: string;
-  added: number;
-  edited: number;
-  archived: number;
-  error?: string;
-}
-
-export interface TeamMemoryTarget {
-  tier: string;
-  agentId?: string;
-  groupId?: string;
-}
-
-export interface TeamMemoryView {
-  rosterRevision: number;
-  facts: MemoryFact[];
-}
-
-export interface TeamMutationResult {
-  outcome: string;
-  reason?: string;
-  message?: string;
-  targetId?: string;
-  view: TeamView;
-}
-
-export interface TeamPresetDefinition {
-  id: string;
-  name: string;
-  description: string;
-  body: string;
-  icon: string;
-  iconImage: string;
-  iconColor: string;
-  keepCoding: boolean;
-  complete: boolean;
-  includeRuntimeContext: boolean;
-  restrictTools: boolean;
-  tools: string[];
-}
-
-export interface TeamRosterView {
-  schemaVersion: number;
-  revision: number;
-  agents: TeamAgentView[];
-  groups: Group[];
-  retiredAgents: TeamAgentView[];
-  retiredGroups: Group[];
-  prefs: TeamPreferences;
-}
-
-export interface TeamScheduleResult {
-  outcome: string;
-  reason?: string;
-  message?: string;
-  targetId?: string;
-  view: TeamScheduleView;
-}
-
-export interface TeamScheduleView {
-  revision: number;
-  schedules: Schedule[];
-}
-
-export interface TeamSeatView {
-  agentId: string;
-  groupId?: string;
-  tabId: string;
-  sessionId: string;
-  generation: number;
-  work: ActiveWorkView;
-  settingsPending: boolean;
-}
-
-export interface TeamSecretMetadata {
-  name: string;
-  purpose: string;
-  agents: string[];
-  updatedAt: string;
-  storage?: string;
-  expired?: boolean;
-}
-
-export interface TeamSecretResult {
-  outcome: string;
-  reason?: string;
-  message?: string;
-  view: TeamSecretsView;
-}
-
-export interface TeamSecretSeatView {
-  agentId: string;
-  groupId: string;
-}
-
-export interface TeamSecretStorageView {
-  backend: string;
-  status: string;
-}
-
-export interface TeamSecretsView {
-  available: boolean;
-  revision: number;
-  rosterRevision: number;
-  secrets: TeamSecretMetadata[];
-  requests: TeamSecretRequest[];
-  retiredCount: number;
-  pendingCleanup: number;
-  legacyCount?: number;
-  pendingMigration?: number;
-  hasProtected?: boolean;
-}
-
-export interface TeamTargetMutationRequest {
-  agentId: string;
-  groupId: string;
-  expectedRevision: number;
-  requestId: string;
-}
-
-export interface TeamTemplateMember {
-  name: string;
-  role: string;
-  instructions: string;
-  initialModel: string;
-  permission: string;
-  folder: string;
-}
-
-export interface TeamUsageRequest {
-  from: string;
-  to: string;
-  agentId: string;
-}
-
-export interface TeamView {
-  roster: TeamRosterView;
-  writable: boolean;
-  seats: TeamSeatView[];
-  groupStatus: TeamGroupStatus[];
-  agentActivity: TeamAgentActivity[];
-  exchanges?: TeamExchangeView[];
-  exchangesUnavailable?: boolean;
 }
 
 export interface TerminalSessionView {
@@ -4888,19 +4396,6 @@ export interface ProviderUsage {
   percent: number;
 }
 
-export interface TeamUsage {
-  agentId: string;
-  groupId?: string;
-  seatId?: string;
-  model: string;
-  usageSource?: string;
-  tokens: number;
-  requests: number;
-  cacheHit: number;
-  cacheMiss: number;
-  cost: CostQuote;
-}
-
 export interface EventPage {
   items: TaskEvent[];
   nextSequence: number;
@@ -4970,80 +4465,6 @@ export interface TaskSnapshot {
   updated_at: string;
   error_code?: string;
   error_summary?: string;
-}
-
-export interface Avatar {
-  glyph?: string;
-  color?: string;
-  image?: string;
-}
-
-export interface Group {
-  id: string;
-  name?: string;
-  notice?: string;
-  members: string[];
-  admin?: string;
-  mode: string;
-  relayLimit?: number;
-  folder?: string;
-  memberSessions?: Record<string, string>;
-  pinned?: boolean;
-  hidden?: boolean;
-  archived?: boolean;
-  createdBy: string;
-  createdAt: string;
-}
-
-export interface GroupLine {
-  seq: number;
-  at: string;
-  from: string;
-  kind: string;
-  text?: string;
-  length?: number;
-  mentions?: string[];
-  everyone?: boolean;
-  event?: string;
-  count?: number;
-  code?: string;
-  late?: boolean;
-  requestId?: string;
-  requestDigest?: string;
-  source?: string;
-}
-
-export interface Schedule {
-  id: string;
-  name: string;
-  agent?: string;
-  group?: string;
-  prompt: string;
-  repeat: string;
-  timezone: string;
-  clock?: string;
-  days: number[];
-  intervalMinutes?: number;
-  anchor: string;
-  enabled: boolean;
-  next: string;
-  lastOccurrence?: string;
-  lastOutcome?: string;
-  lastAt: string;
-}
-
-export interface TeamPreferences {
-  memoryReview: boolean;
-  memoryReviewStartedAt?: string;
-  memoryReviewModel?: string;
-}
-
-export interface TeamSecretRequest {
-  id: string;
-  agent: string;
-  name: string;
-  purpose: string;
-  at: string;
 }
 
 export interface ActiveAttempt {
@@ -5334,11 +4755,9 @@ export interface GeneratedDesktopCommands {
   AppendSessionExportPage(arg0: string, arg1: SessionExportPage): Promise<void>;
   ApplyModelSettings(arg0: ModelSettingsChange): Promise<ModelSettingsResult>;
   ApplySessionLifecycle(arg0: SessionLifecycleRequest): Promise<SessionLifecycleResult>;
-  ApplyTeamTemplate(arg0: ApplyTeamTemplateRequest): Promise<TeamMutationResult>;
   ApplyUpdateRequest(arg0: string, arg1: string, arg2: string): Promise<void>;
   ArchiveCanonicalSession(arg0: SessionRef): Promise<void>;
   ArchiveSessionTarget(arg0: SessionSelector): Promise<SessionMutationResult>;
-  ArchiveTeamAgent(arg0: TeamTargetMutationRequest): Promise<TeamMutationResult>;
   AttachDropped(arg0: string): Promise<DroppedItem>;
   AttachDroppedForComposerTarget(arg0: ComposerTarget, arg1: string): Promise<DroppedItem>;
   AttachDroppedForTab(arg0: string, arg1: string): Promise<DroppedItem>;
@@ -5352,13 +4771,10 @@ export interface GeneratedDesktopCommands {
   BackgroundRuntimes(): Promise<BackgroundRuntimeView[]>;
   Balance(): Promise<BalanceInfo>;
   BalanceForTab(arg0: string): Promise<BalanceInfo>;
-  BeginFeishuBotLogin(arg0: string): Promise<BotLoginView>;
   BeginManualSessionCreation(arg0: ManualSessionCreationRequest): Promise<ManualSessionCreationView>;
   BeginSessionComposerSubmission(arg0: SessionRef, arg1: string, arg2: string, arg3: string): Promise<SessionComposerState>;
   BeginSessionExportForTarget(arg0: SessionSelector, arg1: string, arg2: string, arg3: string, arg4: string): Promise<SessionExportHandle>;
   BeginSessionHistoryReadForTab(arg0: string): Promise<SessionHistoryReadHandle>;
-  BeginWeixinBotLogin(): Promise<BotLoginView>;
-  BrowserTeamAgentForTab(arg0: string): Promise<string>;
   Cancel(): Promise<void>;
   CancelJob(arg0: string): Promise<boolean>;
   CancelJobForTab(arg0: string, arg1: string): Promise<boolean>;
@@ -5377,7 +4793,6 @@ export interface GeneratedDesktopCommands {
   CapabilityDiagnostics(arg0: boolean): Promise<Report>;
   CaptureAttachmentTarget(arg0: ComposerTarget): Promise<AttachmentTargetView>;
   CaptureInboxTarget(arg0: string, arg1: string): Promise<InboxTargetView>;
-  CheckTeamSecretStorage(): Promise<TeamSecretStorageView>;
   CheckUpdate(arg0: string): Promise<UpdateInfo | null>;
   CheckpointsForTab(arg0: string): Promise<CheckpointMeta[]>;
   ClearGoalForTab(arg0: string): Promise<void>;
@@ -5395,34 +4810,28 @@ export interface GeneratedDesktopCommands {
   CompactForTab(arg0: string): Promise<void>;
   CompleteSessionComposerSubmission(arg0: SessionRef, arg1: string, arg2: string): Promise<SessionComposerState>;
   ConfirmAction(arg0: NativeConfirmRequest): Promise<boolean>;
-  ConnectBotChannel(arg0: string): Promise<void>;
   ConnectKey(arg0: string): Promise<string>;
   ContextPanel(arg0: string): Promise<ContextPanelInfo>;
   ContextUsageForTab(arg0: string): Promise<ContextInfo>;
-  ContinueTeamGroup(arg0: string): Promise<void>;
   CopySessionTarget(arg0: SessionSelector, arg1: string): Promise<SessionCreationResult>;
   CopyThemePack(arg0: string, arg1: string, arg2: string): Promise<ThemePackView>;
   CreateBlankProject(arg0: string, arg1: string): Promise<string>;
   CreateForkForTab(arg0: string, arg1: ForkAnchorView): Promise<ForkCreationView>;
   CreateIsolatedWorktree(arg0: string): Promise<IsolatedWorktreeOpenResult>;
-  CreatePresentedBrowserPreviewForTab(arg0: string, arg1: string, arg2: string): Promise<string>;
   CreateSession(arg0: string): Promise<SessionRef>;
   CreateSubagentProfile(arg0: SubagentProfileInput): Promise<string>;
   CreateTerminalForTab(arg0: string, arg1: string, arg2: string): Promise<TerminalSessionView>;
   CreateTopic(arg0: string, arg1: string, arg2: string): Promise<TopicMeta>;
-  CreateWorkspaceBrowserPreviewForTab(arg0: string, arg1: string): Promise<string>;
   CredentialDiagnostics(arg0: boolean): Promise<CredentialDiagnosticReport>;
   DeleteAgentPreset(arg0: string, arg1: string, arg2: string): Promise<void>;
-  DeleteBotConnection(arg0: string): Promise<void>;
   DeleteInboxItem(arg0: string, arg1: string): Promise<void>;
   DeleteProvider(arg0: string): Promise<void>;
   DeleteSessionTarget(arg0: SessionSelector): Promise<SessionMutationResult>;
   DeleteSubagentProfile(arg0: string, arg1: string): Promise<void>;
-  DeleteTeamTarget(arg0: TeamTargetMutationRequest): Promise<TeamMutationResult>;
   DeleteThemePack(arg0: string): Promise<void>;
   DesktopStartupSettings(): Promise<DesktopStartupSettingsView>;
   DisableThemePack(): Promise<void>;
-  DisconnectBotChannel(arg0: string): Promise<void>;
+  DiscoverOfficialPlugins(arg0: string): Promise<string>;
   EditGoalForTab(arg0: string, arg1: string, arg2: number | null): Promise<void>;
   Effort(): Promise<EffortInfo>;
   EffortForTab(arg0: string): Promise<EffortInfo>;
@@ -5467,12 +4876,6 @@ export interface GeneratedDesktopCommands {
   GetSessionOrganization(arg0: SessionOrganizationWorkspace): Promise<SessionOrganizationSnapshot>;
   GetSessionSummary(arg0: SessionRef): Promise<ProjectNode>;
   GetTaskCatalogStatus(): Promise<taskcatalog_Status>;
-  GetTeam(): Promise<TeamView>;
-  GetTeamMemory(arg0: TeamMemoryTarget): Promise<TeamMemoryView>;
-  GetTeamMemoryReviewStatus(): Promise<TeamMemoryReviewStatus[]>;
-  GetTeamSchedules(): Promise<TeamScheduleView>;
-  GetTeamSecrets(): Promise<TeamSecretsView>;
-  GetTeamUsage(arg0: TeamUsageRequest): Promise<TeamUsage[]>;
   GetThemeExperience(): Promise<ThemeExperienceView>;
   GetToolRecoveryForTab(arg0: string): Promise<ToolRecoverySnapshot>;
   GetWorkspaceSnapshot(): Promise<WorkspaceSnapshot>;
@@ -5498,6 +4901,7 @@ export interface GeneratedDesktopCommands {
   InspectTopicRemoval(arg0: TopicRemovalTarget): Promise<TopicRemovalInspection>;
   InspectWorktreeMerge(arg0: string): Promise<MergeInspection>;
   InstallMCPServer(arg0: MCPServerInput): Promise<MCPInstallResult>;
+  InstallOfficialPlugin(arg0: string, arg1: string, arg2: string, arg3: string, arg4: boolean, arg5: boolean): Promise<string>;
   InstallPlugin(arg0: string, arg1: PluginInstallOptions): Promise<string>;
   InstallShellSupport(arg0: string): Promise<ShellInstallResult>;
   InterruptTurnForTab(arg0: string, arg1: string): Promise<void>;
@@ -5507,7 +4911,6 @@ export interface GeneratedDesktopCommands {
   Jobs(): Promise<JobView[]>;
   JobsForTab(arg0: string): Promise<JobView[]>;
   ListAgentPresets(arg0: string): Promise<AgentPresetList>;
-  ListBotChannels(): Promise<BotChannelsView>;
   ListDir(arg0: string): Promise<DirEntry[]>;
   ListDirForTab(arg0: string, arg1: string): Promise<DirEntry[]>;
   ListDirForTarget(arg0: ComposerTarget, arg1: string): Promise<DirEntry[]>;
@@ -5528,7 +4931,6 @@ export interface GeneratedDesktopCommands {
   LocateSessionHistoryMessage(arg0: string, arg1: string, arg2: number): Promise<MessageLocation>;
   LocateSessionMessageForTab(arg0: string, arg1: string, arg2: number): Promise<MessageLocation>;
   LocateSessionMessageForTarget(arg0: SessionSelector, arg1: string, arg2: number): Promise<MessageLocation>;
-  LocateTeamDeliveryForTab(arg0: string, arg1: string, arg2: string, arg3: string): Promise<MessageLocation>;
   LookupInboxFollowupForTarget(arg0: InboxTargetView, arg1: string): Promise<InboxReceiptView>;
   MCPAppCallToolForTab(arg0: string, arg1: string, arg2: string, arg3: unknown): Promise<string>;
   MCPAppResourceDigest(arg0: string): Promise<string>;
@@ -5540,7 +4942,6 @@ export interface GeneratedDesktopCommands {
   MCPOpenAppInstanceForTab(arg0: string, arg1: string, arg2: string, arg3: number, arg4: string, arg5: string): Promise<MCPAppInstanceView | null>;
   MCPOpenAppLinkForTab(arg0: string, arg1: string, arg2: string): Promise<void>;
   MCPServers(): Promise<ServerView[]>;
-  MarkTeamGroupRead(arg0: string, arg1: string, arg2: number): Promise<void>;
   Memory(): Promise<MemoryView>;
   MemoryForTab(arg0: string): Promise<MemoryView>;
   MemoryRevisions(arg0: string): Promise<MemoryFact[]>;
@@ -5552,6 +4953,7 @@ export interface GeneratedDesktopCommands {
   MetaForTab(arg0: string): Promise<Meta>;
   Models(): Promise<ModelInfo[]>;
   ModelsForTab(arg0: string): Promise<ModelInfo[]>;
+  Modules(): Promise<ModuleView[]>;
   MoveInboxItem(arg0: string, arg1: string, arg2: number): Promise<void>;
   MoveSessionTarget(arg0: SessionSelector, arg1: string, arg2: string): Promise<SessionMutationResult>;
   MoveWorkspace(arg0: string, arg1: string): Promise<void>;
@@ -5559,10 +4961,8 @@ export interface GeneratedDesktopCommands {
   NeedsOnboarding(): Promise<boolean>;
   NewSession(): Promise<void>;
   NewSessionForTab(arg0: string): Promise<void>;
-  OpenBotMemberHistory(arg0: string): Promise<void>;
   OpenChannelTranscriptSessionForTab(arg0: string, arg1: string): Promise<HistorySwitchPhases>;
   OpenDownloadPage(): Promise<void>;
-  OpenFileBrowserPreviewForTab(arg0: string, arg1: FileBrowserPreviewRequest): Promise<FileBrowserPreviewResult>;
   OpenLocalPath(arg0: string): Promise<void>;
   OpenLocalPathInExternalOpener(arg0: string, arg1: string): Promise<void>;
   OpenPresentedPathForTab(arg0: string, arg1: string, arg2: string): Promise<void>;
@@ -5571,7 +4971,6 @@ export interface GeneratedDesktopCommands {
   OpenSession(arg0: SessionRef): Promise<HistoryPage>;
   OpenTaskSessionByKey(arg0: TaskOpenRequest): Promise<ControlResult>;
   OpenTaskSessionForTab(arg0: string, arg1: string): Promise<ControlResult>;
-  OpenTeamAgent(arg0: string, arg1: string): Promise<TabMeta>;
   OpenUserConfigPath(): Promise<void>;
   OpenWorkspaceInExternalOpenerForTab(arg0: string, arg1: string): Promise<void>;
   OpenWorkspacePathForTab(arg0: string, arg1: string): Promise<void>;
@@ -5582,17 +4981,14 @@ export interface GeneratedDesktopCommands {
   PickExportFile(arg0: string, arg1: string): Promise<string>;
   PickPluginFolder(): Promise<string>;
   PickSkillFolder(): Promise<string>;
-  PickTeamDirectory(arg0: string): Promise<string>;
   PickThemeBackground(): Promise<string>;
   PickWorkspace(): Promise<string>;
   PinFileForTab(arg0: string, arg1: string): Promise<PinnedFileInfo>;
+  PlanOfficialPlugin(arg0: string, arg1: string, arg2: string, arg3: boolean, arg4: boolean): Promise<string>;
   PlanPluginInstall(arg0: string, arg1: PluginInstallOptions): Promise<string>;
   Platform(): Promise<string>;
   PluginDoctor(arg0: string): Promise<PluginView>;
   Plugins(): Promise<PluginView[]>;
-  PollFeishuBotLogin(arg0: string): Promise<BotLoginView>;
-  PollWeixinBotLogin(arg0: string): Promise<BotLoginView>;
-  PrepareTeamAgentSession(arg0: string): Promise<SessionRef>;
   PrepareWorktreeMerge(arg0: string): Promise<MergeInspection>;
   PreviewRewindForTab(arg0: string, arg1: number, arg2: string): Promise<RewindPlanView>;
   PreviewSession(arg0: string): Promise<Message[]>;
@@ -5616,9 +5012,6 @@ export interface GeneratedDesktopCommands {
   ReadSessionHistoryWindow(arg0: string, arg1: HistoryWindowRequest): Promise<HistoryWindowPage>;
   ReadSubagentHistoryForTab(arg0: string, arg1: string, arg2: HistoryWindowRequest): Promise<HistoryWindowPage>;
   ReadSubagentMessageForTab(arg0: string, arg1: string, arg2: string, arg3: number, arg4: number): Promise<SubagentMessageText>;
-  ReadTeamGroupDelivery(arg0: string, arg1: string): Promise<TeamGroupHistoryPage>;
-  ReadTeamGroupDraft(arg0: string): Promise<TeamGroupDraftView>;
-  ReadTeamGroupHistory(arg0: string, arg1: string): Promise<TeamGroupHistoryPage>;
   RebindDraftImageForTarget(arg0: string, arg1: string): Promise<DraftImageView>;
   RebuildHistoryIndex(): Promise<void>;
   RebuildSessionCatalog(): Promise<void>;
@@ -5656,7 +5049,6 @@ export interface GeneratedDesktopCommands {
   RenameWorkspace(arg0: string, arg1: string): Promise<void>;
   ReorderProjects(arg0: string[]): Promise<void>;
   ReorderTabs(arg0: string[]): Promise<void>;
-  ReorderTeam(arg0: ReorderTeamRequest): Promise<TeamMutationResult>;
   RepairCredentials(arg0: boolean): Promise<CredentialDiagnosticReport>;
   ReplayPendingPromptsForTab(arg0: string): Promise<void>;
   ReportCrash(arg0: string, arg1: string): Promise<void>;
@@ -5679,7 +5071,6 @@ export interface GeneratedDesktopCommands {
   RestoreMemoryRevision(arg0: string, arg1: number): Promise<MemoryFact>;
   RestoreMemoryRevisionForTab(arg0: string, arg1: string, arg2: number): Promise<MemoryFact>;
   RestoreSessionTarget(arg0: SessionSelector): Promise<SessionMutationResult>;
-  RestoreTeamAgent(arg0: TeamTargetMutationRequest): Promise<TeamMutationResult>;
   ResumeGoalForTab(arg0: string): Promise<boolean>;
   ResumeTranscriptSessionForTab(arg0: string, arg1: string): Promise<HistorySwitchPhases>;
   RetryAuthenticationForTab(arg0: string): Promise<AuthenticationState>;
@@ -5693,15 +5084,12 @@ export interface GeneratedDesktopCommands {
   RevealWorkspacePathForTab(arg0: string, arg1: string): Promise<void>;
   RevealWorkspaceWriterForTab(arg0: string): Promise<TabMeta>;
   RevokePermissionGrantForTab(arg0: string, arg1: string, arg2: string, arg3: number): Promise<PermissionSnapshot>;
-  RevokeWorkspaceBrowserPreview(arg0: string): Promise<void>;
   RevokeWorkspaceMediaPreview(arg0: string): Promise<void>;
   RunShellForTab(arg0: string, arg1: string): Promise<void>;
-  RunTeamSchedule(arg0: RunTeamScheduleRequest): Promise<TeamScheduleResult>;
   RunWorkspaceGitActionForTab(arg0: string, arg1: string, arg2: string, arg3: string): Promise<string>;
   RuntimeDoctor(): Promise<RuntimeDoctorReport>;
   SanitizeMarkdownSVG(arg0: string): Promise<MarkdownSVGView>;
   SaveAgentPreset(arg0: string, arg1: string, arg2: string, arg3: string): Promise<Preset>;
-  SaveBotConnection(arg0: BotConnectionInput): Promise<void>;
   SaveClipboardImage(): Promise<string>;
   SaveClipboardImageForComposerTarget(arg0: ComposerTarget): Promise<string>;
   SaveClipboardImageForTab(arg0: string): Promise<string>;
@@ -5728,13 +5116,6 @@ export interface GeneratedDesktopCommands {
   SaveReferencePathAsForTab(arg0: string, arg1: string): Promise<string>;
   SaveSessionComposerState(arg0: SessionComposerSaveRequest): Promise<SessionComposerState>;
   SaveSessionMarkdownForTab(arg0: string, arg1: string, arg2: string): Promise<void>;
-  SaveTeamAgent(arg0: SaveTeamAgentRequest): Promise<TeamMutationResult>;
-  SaveTeamGroup(arg0: SaveTeamGroupRequest): Promise<TeamMutationResult>;
-  SaveTeamGroupDraft(arg0: SaveTeamGroupDraftRequest): Promise<TeamGroupDraftResult>;
-  SaveTeamMemory(arg0: SaveTeamMemoryRequest): Promise<TeamMemoryResult>;
-  SaveTeamMemoryPreferences(arg0: SaveTeamMemoryPreferencesRequest): Promise<TeamMutationResult>;
-  SaveTeamSchedule(arg0: SaveTeamScheduleRequest): Promise<TeamScheduleResult>;
-  SaveTeamSecret(arg0: SaveTeamSecretRequest): Promise<TeamSecretResult>;
   SaveThemePack(arg0: ThemeSaveInput): Promise<ThemePackView>;
   SaveWindowState(arg0: DesktopWindowState): Promise<void>;
   SaveWorkspacePathAsForTab(arg0: string, arg1: string): Promise<string>;
@@ -5747,7 +5128,6 @@ export interface GeneratedDesktopCommands {
   SearchSessionHistoryForTab(arg0: string, arg1: string, arg2: string, arg3: number): Promise<SearchHistoryPage>;
   SearchSessionHistoryForTarget(arg0: SessionSelector, arg1: string, arg2: string, arg3: number): Promise<SearchHistoryPage>;
   SearchSessionHistoryRead(arg0: string, arg1: string, arg2: string, arg3: number): Promise<SearchHistoryPage>;
-  SendTeamGroupMessage(arg0: TeamGroupPostRequest): Promise<TeamGroupPostResult>;
   SessionHistoryContentForTab(arg0: string, arg1: Ref, arg2: number): Promise<SessionHistoryContentChunk>;
   SessionHistoryContentForTarget(arg0: SessionSelector, arg1: Ref, arg2: number): Promise<SessionHistoryContentChunk>;
   SessionHistoryOutlineForTab(arg0: string, arg1: HistoryOutlineRequest): Promise<HistoryOutlinePage>;
@@ -5832,8 +5212,6 @@ export interface GeneratedDesktopCommands {
   SteerForTab(arg0: string, arg1: string): Promise<void>;
   SteerInboxItemForTurn(arg0: string, arg1: string, arg2: string): Promise<InboxReceiptView>;
   StopTaskByKey(arg0: TaskActionRequest): Promise<ControlResult>;
-  StopTeamGroup(arg0: string): Promise<void>;
-  StopTeamSeat(arg0: string, arg1: string): Promise<void>;
   StorageSettings(): Promise<StorageSettingsView>;
   SubmitDisplayToTabWithID(arg0: string, arg1: string, arg2: string, arg3: string): Promise<void>;
   SubmitEditedDisplayToTabWithID(arg0: string, arg1: string, arg2: string, arg3: string, arg4: string): Promise<void>;
@@ -5845,10 +5223,8 @@ export interface GeneratedDesktopCommands {
   SummarizeFromForTab(arg0: string, arg1: number): Promise<void>;
   SummarizeUpToForTab(arg0: string, arg1: number): Promise<void>;
   SwitchWorkspace(arg0: string): Promise<string>;
-  TeamSecretSeatForTab(arg0: string): Promise<TeamSecretSeatView>;
   TerminalOutputForTab(arg0: string, arg1: string): Promise<string>;
   TerminalWorkspaceForTab(arg0: string): Promise<TerminalWorkspaceView>;
-  TestBotModel(arg0: string): Promise<void>;
   TestProviderModel(arg0: ProviderView, arg1: string, arg2: string): Promise<void>;
   ToolResultForTab(arg0: string, arg1: string): Promise<ToolResultData | null>;
   TranscriptContentForTab(arg0: string, arg1: ContentRequest): Promise<ContentChunk>;

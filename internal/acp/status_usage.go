@@ -1,6 +1,6 @@
 package acp
 
-import "deepzora/internal/billing"
+import "github.com/SivanCola/deepzora/internal/billing"
 
 // DeepzoraUsage reports inclusive totals alongside cache and reasoning subsets.
 type DeepzoraUsage struct {

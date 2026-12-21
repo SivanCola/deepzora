@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type indexedCatalogManager struct {
@@ -26,6 +26,18 @@ type indexedCatalogManager struct {
 }
 
 var processHistoryCatalog indexedCatalogManager
+
+// newPrivateIndexedCatalogManager opens one isolated projection at path so
+// embedded instances never share or create the process-global history index.
+func newPrivateIndexedCatalogManager(path string) *indexedCatalogManager {
+	m := &indexedCatalogManager{}
+	m.open = func(ctx context.Context, opts historycatalog.Options) (*historycatalog.Catalog, error) {
+		opts.Path = path
+		opts.InMemory = false
+		return historycatalog.Open(ctx, opts)
+	}
+	return m
+}
 
 // RegisterCatalogRoots lets a host such as Desktop seed every saved project
 // without constructing a controller. Opening and scanning remain asynchronous.

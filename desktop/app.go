@@ -11,15 +11,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/desktop/internal/browserops"
-	"deepzora/desktop/internal/instanceidentity"
-	"deepzora/internal/config"
-	"deepzora/internal/historywork"
-	"deepzora/internal/notify"
-	"deepzora/internal/repair"
-	"deepzora/internal/session"
-	"deepzora/internal/skill/skillwatch"
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/historywork"
+	"github.com/SivanCola/deepzora/internal/notify"
+	"github.com/SivanCola/deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 // eventChannel is the host event name the frontend subscribes to for the
@@ -37,13 +36,13 @@ func singleInstanceID() string { return instanceidentity.ForHome(config.Deepzora
 // flow the other way: each tab's controller emits to a tabEventSink that
 // forwards events tagged with tabId to the frontend as host events.
 type App struct {
-	localWeb        bool // Web reuses session execution without starting desktop background integrations.
-	botChannels     botChannelState
-	sessionExportMu sync.Mutex
-	sessionExports  map[string]*sessionExportJob
-	ctx             context.Context
-	host            nativeHost
-	workspaceHub    *workspaceChangeHub
+	localWeb          bool // Web reuses session execution without starting desktop background integrations.
+	sessionExportMu   sync.Mutex
+	sessionExports    map[string]*sessionExportJob
+	ctx               context.Context
+	host              nativeHost
+	externalURLOpener func(string) error
+	workspaceHub      *workspaceChangeHub
 	// topicTitleMutationMu keeps the authoritative title commit and its Tab /
 	// current presentation publication in the same order for manual and automatic
 	// renames. It is never held by generic topic-state reads or other metadata.
@@ -121,7 +120,7 @@ type App struct {
 	sessionServicesMu      sync.Mutex
 	sessionServices        map[string]*session.Service
 	projectSessionServices map[string]*session.Service
-	teamState              desktopTeamState
+	secretMaskState        appSecretMask
 	// skillWatch is the one skill-watch service this host shares across every
 	// controller build, so the host owns a single watcher helper process
 	// instead of one per rebuild. Created on first use; closed, never cleared, at shutdown.
@@ -253,16 +252,6 @@ type App struct {
 	startupHealth desktopStartupHealth
 	// hostShell is non-nil only under the Electron shell (--host-rpc).
 	hostShell *hostShellBridge
-	// browserExecutors are per-tab browser grants over the shell; browserOps is
-	// the durable write ledger shared by all of them. Both lazily created.
-	browserExecMu    sync.Mutex
-	browserExecutors map[string]*hostBrowserExecutor
-	browserOps       *browserops.Ledger
-	// Browser operations and lifecycle invalidation have separate lock domains.
-	filePreviews fileBrowserPreviewRegistry
-	// browserControl is the shell-pushed switch that decides whether new
-	// sessions may drive the built-in browser at all.
-	browserControl browserControl
 }
 
 // jsProfilingMiddleware opts every asset response into the JS Self-Profiling
@@ -320,8 +309,7 @@ func (a *App) Platform() string {
 // any bound call. It stores the service-lifetime context, then kicks off the
 // initialization in a background goroutine so the page loads immediately.
 func (a *App) startup(ctx context.Context) {
-	a.ensureTeamSecretMasking()
-	a.restoreTeamSecrets(ctx)
+	startupModules := a.desktopModuleSelection()
 	a.ctx = ctx
 	a.shuttingDown.Store(false)
 	a.initializeDesktopSessionRoot()
@@ -344,15 +332,9 @@ func (a *App) startup(ctx context.Context) {
 	a.recordPreviousRunDiagnostics()
 
 	a.heartbeat = newHeartbeatEngine(a)
-	if !a.localWeb {
-		a.heartbeat.Start()
-	}
 
 	go a.restoreOrBuildTabs()
-	if !a.localWeb {
-		a.startTeamHost()
-		a.goSafe("restoreBotChannels", a.restoreEnabledBotChannels)
-	}
+	a.startModuleBackgroundServices(startupModules)
 	a.startDesktopPersistenceReconciliation()
 	a.registerHistoryIndexEvents()
 	a.startSessionCatalog()

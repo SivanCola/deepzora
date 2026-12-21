@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // SubagentPersistence is supplied by the owning host. Transcripts use its

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // withTestSession models the production host boundary explicitly. Boot no

@@ -6,10 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // ErrAgentPresetLocked refuses to run a session under a preset other than the
@@ -43,9 +45,49 @@ func (c *Controller) AgentPresetLocked() bool {
 
 func (c *Controller) checkAgentPresetMCPServer(server string) error {
 	if !c.capabilityRuntime.AdmitsServer(server) {
-		return fmt.Errorf("MCP server %q is excluded by agent preset %q", server, presetLabel(c.AgentPreset()))
+		return fmt.Errorf("MCP server %q is excluded by agent preset %q or the instance tool ceiling", server, presetLabel(c.AgentPreset()))
 	}
 	return nil
+}
+
+// mcpServerAvailable reports whether a server may be reached through direct
+// host surfaces (prompts, resources, shared-host listings) in this controller.
+// It enforces both the instance admission predicate (preset ∩ tool ceiling) and
+// the server's enabled state in this session so a shared plugin.Host cannot
+// expose another controller's server.
+func (c *Controller) mcpServerAvailable(server string) bool {
+	if c == nil {
+		return true
+	}
+	server = strings.TrimSpace(server)
+	if server == "" {
+		return false
+	}
+	if !c.capabilityRuntime.AdmitsServer(server) {
+		return false
+	}
+	return c.capabilityRuntime.ServerEnabled(server)
+}
+
+// MCPServerAvailable reports whether this controller's direct host entry points
+// may reach server: it applies instance admission (preset ∩ tool ceiling) and
+// the server's enabled state in this session.
+func (c *Controller) MCPServerAvailable(server string) bool {
+	return c.mcpServerAvailable(server)
+}
+
+// MCPServerAdmitted reports whether this controller's instance admission
+// (session preset ∩ application tool ceiling) allows server, independent of
+// whether the server is enabled in the current session.
+func (c *Controller) MCPServerAdmitted(server string) bool {
+	if c == nil {
+		return true
+	}
+	server = strings.TrimSpace(server)
+	if server == "" {
+		return false
+	}
+	return c.capabilityRuntime.AdmitsServer(server)
 }
 
 func agentPresetEvent(id string) (session.Event, error) {
@@ -86,7 +128,9 @@ func (c *Controller) agentPresetAdoptionEvents(projection session.Projection) ([
 		events = append(events, preset)
 	}
 	if c.AgentPreset() == "" && len(events) == 0 {
-		return nil, model, nil
+		if !c.refreshRestoredSystemPrompt || len(model) == 0 || !builtInDefaultSystemPrompt(model[0].Content) || !builtInDefaultSystemPrompt(c.basePrompt()) {
+			return nil, model, nil
+		}
 	}
 	replaced := c.agentPresetModelContext(model)
 	if reflect.DeepEqual(model, replaced) {
@@ -100,6 +144,7 @@ func (c *Controller) agentPresetAdoptionEvents(projection session.Projection) ([
 }
 
 func (c *Controller) prepareAgentPresetPublication(ctx context.Context, runtime *session.Runtime, projection session.Projection, prepared *agent.Session) (*session.PreparedBatch, error) {
+	ctx = c.secretContext(ctx)
 	events, model, err := c.agentPresetAdoptionEvents(projection)
 	if err != nil || len(events) == 0 {
 		return nil, err
@@ -150,6 +195,12 @@ func (c *Controller) RecordAgentPreset(ctx context.Context) error {
 	}
 	messages := c.agentPresetModelContext(projection.ModelMessages)
 	return c.replaceSessionModelContext(ctx, messages, "agent-preset")
+}
+
+func builtInDefaultSystemPrompt(content string) bool {
+	trimmed := strings.TrimSpace(content)
+	return strings.HasPrefix(trimmed, strings.TrimSpace(config.DefaultSystemPrompt)) ||
+		strings.HasPrefix(trimmed, strings.TrimSpace(config.GeneralSystemPrompt))
 }
 
 func (c *Controller) agentPresetModelContext(model []provider.Message) []provider.Message {

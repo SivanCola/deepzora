@@ -13,8 +13,8 @@ import (
 	"strconv"
 	"sync"
 
-	"deepzora/internal/sqlitepurge"
-	"deepzora/internal/sqliteuri"
+	"github.com/SivanCola/deepzora/internal/sqlitepurge"
+	"github.com/SivanCola/deepzora/internal/sqliteuri"
 
 	_ "modernc.org/sqlite"
 )

@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // TestAutoApproveToolsStillRequiresExplicitPlanApproval proves that YOLO/full

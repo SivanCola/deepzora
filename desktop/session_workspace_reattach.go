@@ -1,9 +1,9 @@
 package service
 
 import (
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // runtimeRebuildMu and the destination turnStartMu are held. Reuse the exact

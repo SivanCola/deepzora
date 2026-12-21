@@ -18,6 +18,7 @@ export function ExtensionCard({ item, tabId }: { item: ExtensionItem; tabId?: st
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [result, setResult] = useState<{ text: string; error: boolean } | null>(null);
   const { card } = item;
+  if (!card) return null;
   const progress = typeof card.progress === "number" ? Math.max(0, Math.min(1, card.progress)) : undefined;
 
   const invoke = async (actionId: string) => {
@@ -37,6 +38,8 @@ export function ExtensionCard({ item, tabId }: { item: ExtensionItem; tabId?: st
     }
   };
 
+  if (!card) return null;
+  if (!card) return null;
   return (
     <div className="extension-card" data-entrance={item.id} data-extension-surface={item.surfaceKey}>
       <div className="extension-card__header">

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type workspaceInfoReaderFunc func(context.Context, session.SessionRef) (session.SessionInfo, error)

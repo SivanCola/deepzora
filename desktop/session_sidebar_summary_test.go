@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestSessionSummaryUsesDirectoryProjectionWithoutCatalog(t *testing.T) {

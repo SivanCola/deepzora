@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/sandbox"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 var windowsHookBash struct {
@@ -246,6 +246,25 @@ func resolveWindowsHookBash(preferredPath string) (string, error) {
 		return cachedWindowsHookBash()
 	}
 	return discoverWindowsHookBash(preferredPath)
+}
+
+func resolveWindowsHookBashWithEnv(preferredPath string, processEnv func() []string) (string, error) {
+	if processEnv == nil {
+		return resolveWindowsHookBash(preferredPath)
+	}
+	return discoverWindowsHookBashWithEnv(preferredPath, processEnv)
+}
+
+func discoverWindowsHookBashWithEnv(preferredPath string, processEnv func() []string) (string, error) {
+	shell, ok := sandbox.ResolveExplicitBashWithEnv(preferredPath, processEnv)
+	if !ok {
+		return "", missingWindowsHookBashError()
+	}
+	path, err := resolvedHookShellPathWithEnv(shell, processEnv)
+	if err != nil {
+		return "", missingWindowsHookBashError()
+	}
+	return path, nil
 }
 
 func discoverWindowsHookBash(preferredPath string) (string, error) {

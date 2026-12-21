@@ -3,11 +3,9 @@
 import type { AppBindings } from "./bridge";
 import { EVENT_CHANNEL } from "./bridgeEvents";
 import { previewEvents } from "./browserPreviewEvents";
-import { makeMockBotChannels } from "./botChannels";
 import { makeMockSessionExportBindings } from "./sessionExportBridge";
 import type { AttachmentBindings } from "./attachmentBindings";
 import { makeMockSessionLifecycleBindings } from "./sessionLifecycleBindings";
-import { makeMockTeamBindings } from "./teamMock";
 import { makeMockAgentPresetBindings } from "./agentPresetMock";
 import type {
   HistoryWindowPage,
@@ -83,9 +81,8 @@ function makeMockApp(): MockAppBindings {
     mockSessionIDForNode, mockTopicRunsInScenario, mockHistoryPage, readMockHistory, benchMock,
     benchFixturesPromise, sessions, trashedSessions, mockSwitchWorkspace,
   } = workspace;
-  const mockTeamSessionAgents = new Map<string, string>();
   const mockApi: MockAppBindings = {
-    ...({} as AttachmentBindings), ...makeMockBotChannels(async () => { const team = await mockApi.GetTeam(); return team.roster.agents.map(m => ({ id: m.id, name: m.name, model: m.initialModel || "", permission: m.permission || "read-only", folder: m.folder || "" })); }),
+    ...({} as AttachmentBindings),
     ...makeLazySessionUIMock(async (scope, root, id) => {
       const tab = {
         ...workspace.tabs[0], id: `tab-${id}`, topicId: id, scope, workspaceRoot: root,
@@ -102,14 +99,6 @@ function makeMockApp(): MockAppBindings {
     ...makeMockSessionExportBindings(),
     ...makeMockSessionCatalogBindings(cloneProjectTree),
     ...makeMockBlankProjectBindings(),
-    ...makeMockTeamBindings({
-      presets: () => mockApi.ListAgentPresets(""), createSession: async agentID => {
-        const created = await mockApi.BeginManualSessionCreation({ operationId: `team-${agentID}`, workspaceId: "global", scope: "global", workspaceRoot: "" });
-        mockTeamSessionAgents.set(created.ref.sessionId, agentID);
-        workspace.tabs = workspace.tabs.map(tab => tab.sessionId === created.ref.sessionId ? { ...tab, teamAgentId: agentID } : tab);
-        return created.ref;
-      }
-    }),
     ...makeMockAgentPresetBindings({
       tabs: () => workspace.tabs,
       update: tab => { workspace.tabs = workspace.tabs.map(item => item.id === tab.id ? tab : item); },
@@ -178,8 +167,6 @@ function makeMockApp(): MockAppBindings {
       // that session reuses a surface, not the previous surface's model.
       const destination = workspace.tabs.find(tab => tab.sessionId === ref.sessionId && tab.id !== rebound.id);
       if (destination) rebound.label = destination.label;
-      rebound.teamAgentId = mockTeamSessionAgents.get(ref.sessionId);
-      rebound.teamGroupId = undefined;
       workspace.tabs = workspace.tabs.map((tab) => tab.id === rebound.id ? rebound : { ...tab, active: false });
       emitMockReady(rebound.id);
       return mockHistoryPage(await readMockHistory(rebound.id), 0, 60);

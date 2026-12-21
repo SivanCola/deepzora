@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 // TestMemoryWriteReflectsInSnapshot verifies that a memory write lands on disk

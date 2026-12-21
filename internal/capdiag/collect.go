@@ -1,20 +1,21 @@
 package capdiag
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 	"time"
 
-	"deepzora/internal/command"
-	"deepzora/internal/config"
-	"deepzora/internal/hook"
-	"deepzora/internal/memory"
-	"deepzora/internal/plugin"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/secrets"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // Collect builds a capability diagnostics report. It never writes config,
@@ -32,8 +33,8 @@ func Collect(opts Options) Report {
 		root = abs
 	}
 
-	home := opts.HomeDir
-	if home == "" {
+	home := strings.TrimSpace(opts.HomeDir)
+	if home == "" && strings.TrimSpace(opts.DeepzoraHomeDir) == "" {
 		if h, err := os.UserHomeDir(); err == nil {
 			home = h
 		}
@@ -48,7 +49,13 @@ func Collect(opts Options) Report {
 	}
 
 	// Read-only load: never rewrite legacy tier lines or other config on disk.
-	cfg, cfgErr := config.LoadForRootReadOnly(root)
+	var cfg *config.Config
+	var cfgErr error
+	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" {
+		cfg, cfgErr = config.LoadForRootReadOnlyAt(root, opts.DeepzoraHomeDir)
+	} else {
+		cfg, cfgErr = config.LoadForRootReadOnly(root)
+	}
 	if cfg == nil {
 		cfg = config.Default()
 	}
@@ -64,9 +71,18 @@ func Collect(opts Options) Report {
 
 	disp := func(p string) string { return displayPath(p, root, home, deepzoraHome) }
 
-	instr, instructionIssues := collectInstructions(root, home, disp)
-	skillsR, skillIssues, skillStore := collectSkills(root, home, deepzoraHome, cfg, disp)
-	cmdsR, cmdIssues := collectCommands(root, disp)
+	instructionUserDir := config.MemoryUserDir()
+	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" || strings.TrimSpace(opts.HomeDir) != "" {
+		instructionUserDir = deepzoraHome
+	}
+	skipUserHome := strings.TrimSpace(opts.DeepzoraHomeDir) != "" || strings.TrimSpace(opts.HomeDir) != ""
+	instr, instructionIssues := collectInstructions(root, home, instructionUserDir, skipUserHome, disp)
+	skillsR, skillIssues, skillStore := collectSkills(root, home, deepzoraHome, strings.TrimSpace(opts.DeepzoraHomeDir) != "", cfg, disp)
+	commandHome := ""
+	if strings.TrimSpace(opts.DeepzoraHomeDir) != "" {
+		commandHome = deepzoraHome
+	}
+	cmdsR, cmdIssues := collectCommands(root, commandHome, disp)
 	hooksR, hookIssues := collectHooks(root, home, deepzoraHome, cfg, disp)
 	pluginsR, pluginIssues := collectPlugins(deepzoraHome, disp)
 	mcpR, mcpIssues := collectMCP(cfg, root, home, deepzoraHome, disp)
@@ -83,7 +99,7 @@ func Collect(opts Options) Report {
 		liveIssues := probeLiveMCP(&mcpR, cfg, root, home, deepzoraHome, opts.LiveTimeout)
 		issues = append(issues, liveIssues...)
 	} else if opts.RuntimeHost != nil {
-		mergeRuntimeHost(&mcpR, opts.RuntimeHost, root, home, deepzoraHome, &issues)
+		mergeRuntimeHost(&mcpR, opts.RuntimeHost, root, home, deepzoraHome, &issues, opts.RuntimeServerAllowed)
 	}
 
 	issues = append(issues, skillToolIssues(skillStore, cfg, mcpR, func(message string) string {
@@ -103,6 +119,9 @@ func Collect(opts Options) Report {
 		Issues:        issues,
 	}
 	report.Summary = buildSummary(report)
+	if mask := secrets.MaskerFor(opts.SecretPolicy); mask != nil {
+		report = secrets.ProjectWithMask(report, mask)
+	}
 	return report
 }
 
@@ -145,17 +164,15 @@ func buildSummary(r Report) Summary {
 	return s
 }
 
-func collectInstructions(root, home string, disp func(string) string) (InstructionsReport, []Issue) {
-	userDir := config.MemoryUserDir()
-	if home != "" && (userDir == "" || strings.Contains(userDir, home)) {
-		// Prefer explicit test home when Deepzora home is under it.
-		if custom := filepath.Join(home, ".deepzora"); custom != "" {
-			if userDir == "" {
-				userDir = custom
-			}
-		}
+func collectInstructions(root, home, userDir string, skipUserHome bool, disp func(string) string) (InstructionsReport, []Issue) {
+	if userDir == "" && home != "" {
+		userDir = filepath.Join(home, ".deepzora")
 	}
-	set := memory.Load(memory.Options{CWD: root, UserDir: userDir})
+	memoryOpts := memory.Options{CWD: root, UserDir: userDir, SkipUserHomeConventions: skipUserHome}
+	if skipUserHome {
+		memoryOpts.LookupEnv = func(string) string { return "" }
+	}
+	set := memory.Load(memoryOpts)
 	out := InstructionsReport{Docs: []InstructionDoc{}}
 	if set == nil {
 		return out, nil
@@ -182,9 +199,9 @@ func collectInstructions(root, home string, disp func(string) string) (Instructi
 	return out, issues
 }
 
-func collectSkills(root, home, deepzoraHome string, cfg *config.Config, disp func(string) string) (AssetReport, []Issue, *skill.Store) {
+func collectSkills(root, home, deepzoraHome string, skipUserHome bool, cfg *config.Config, disp func(string) string) (AssetReport, []Issue, *skill.Store) {
 	var issues []Issue
-	store := skill.DiagnosticStore(root, home, deepzoraHome, cfg)
+	store := skill.DiagnosticStore(root, home, deepzoraHome, cfg, skipUserHome)
 	insp := store.Inspect()
 	rep := AssetReport{Roots: []RootInfo{}, Entries: []AssetEntry{}}
 	for _, r := range insp.Roots {
@@ -236,9 +253,16 @@ func collectSkills(root, home, deepzoraHome string, cfg *config.Config, disp fun
 	return rep, issues, store
 }
 
-func collectCommands(root string, disp func(string) string) (AssetReport, []Issue) {
+func collectCommands(root, instanceHome string, disp func(string) string) (AssetReport, []Issue) {
 	var issues []Issue
 	dirs := config.CommandDirsForRoot(root)
+	if instanceHome = strings.TrimSpace(instanceHome); instanceHome != "" {
+		roots := config.CommandRootsForRootWithPaths(root, &config.InstancePaths{HomeDir: instanceHome})
+		dirs = make([]string, 0, len(roots))
+		for _, spec := range roots {
+			dirs = append(dirs, spec.Path)
+		}
+	}
 	insp := command.Inspect(dirs...)
 	rep := AssetReport{Roots: []RootInfo{}, Entries: []AssetEntry{}}
 	for _, r := range insp.Roots {
@@ -281,11 +305,15 @@ func collectCommands(root string, disp func(string) string) (AssetReport, []Issu
 
 func collectHooks(root, home, deepzoraHome string, cfg *config.Config, disp func(string) string) (HookReport, []Issue) {
 	var issues []Issue
-	insp := hook.Inspect(hook.LoadOptions{
+	loadOptions := hook.LoadOptions{
 		ProjectRoot:     root,
 		HomeDir:         home,
 		DeepzoraHomeDir: deepzoraHome,
-	})
+	}
+	if cfg != nil {
+		loadOptions.WritableRoots = cfg.ProgramWritableRoots(root)
+	}
+	insp := hook.Inspect(loadOptions)
 	runtimeOptions := hook.RuntimeOptions{}
 	if cfg != nil {
 		runtimeOptions = hook.RuntimeOptionsForShell(cfg.Tools.Shell.Prefer, cfg.Tools.Shell.Path)
@@ -436,6 +464,18 @@ func collectPlugins(deepzoraHome string, disp func(string) string) (PluginPackag
 		if p.ManifestKind == "" {
 			info.ManifestKind = pkg.ManifestKind
 		}
+		if !(pluginpkg.InstalledPackage{Package: pkg, Installed: p}).AuthorizationSatisfied() {
+			info.Status = "unauthorized"
+			message := fmt.Sprintf("installed authorization %q does not cover current permission tier %q; reinstall to approve", p.AuthorizedTier, pkg.PermissionTier())
+			info.Warnings = append(info.Warnings, message)
+			issues = append(issues, Issue{
+				Severity: "warning", Code: "plugin.authorization_mismatch", Subsystem: "plugins",
+				Name: p.Name, Source: disp(root),
+				Message:     message,
+				Remediation: "Reinstall the plugin and approve its current permission tier",
+				SettingsTab: "plugins",
+			})
+		}
 		for _, w := range warnings {
 			info.Warnings = append(info.Warnings, w)
 			issues = append(issues, Issue{
@@ -483,7 +523,7 @@ func collectMCP(cfg *config.Config, root, home, deepzoraHome string, disp func(s
 			if info.Source == "" {
 				info.Source = guessMCPSource(root, p.Name)
 			}
-			if sourcePath := config.MCPConfigPathForEntry(root, p); strings.TrimSpace(sourcePath) != "" {
+			if sourcePath := config.MCPConfigPathForEntryAt(root, deepzoraHome, p); strings.TrimSpace(sourcePath) != "" {
 				info.SourcePath = disp(sourcePath)
 			}
 		}
@@ -568,15 +608,19 @@ func commandExists(cmd string) bool {
 	return false
 }
 
-func mergeRuntimeHost(rep *MCPReport, host *plugin.Host, root, home, deepzoraHome string, issues *[]Issue) {
+func mergeRuntimeHost(rep *MCPReport, host *plugin.Host, root, home, deepzoraHome string, issues *[]Issue, allowed func(string) bool) {
 	if host == nil {
 		return
 	}
+	allow := func(name string) bool { return allowed == nil || allowed(name) }
 	byName := map[string]int{}
 	for i, s := range rep.Servers {
 		byName[s.Name] = i
 	}
 	for _, s := range host.Servers() {
+		if !allow(s.Name) {
+			continue
+		}
 		rep.bindings = append(rep.bindings, s.ToolBindings...)
 		tools := make([]MCPToolInfo, 0, len(s.ToolList))
 		for _, t := range s.ToolList {
@@ -603,6 +647,9 @@ func mergeRuntimeHost(rep *MCPReport, host *plugin.Host, root, home, deepzoraHom
 		}
 	}
 	for _, f := range host.Failures() {
+		if !allow(f.Name) {
+			continue
+		}
 		errText := sanitizeErrTextWithPaths(f.Error, root, home, deepzoraHome)
 		if i, ok := byName[f.Name]; ok {
 			rep.Servers[i].RuntimeStatus = "failed"
@@ -619,6 +666,9 @@ func mergeRuntimeHost(rep *MCPReport, host *plugin.Host, root, home, deepzoraHom
 		})
 	}
 	for _, name := range host.ConnectingServers() {
+		if !allow(name) {
+			continue
+		}
 		if i, ok := byName[name]; ok && rep.Servers[i].RuntimeStatus == "" {
 			rep.Servers[i].RuntimeStatus = "deferred"
 		}

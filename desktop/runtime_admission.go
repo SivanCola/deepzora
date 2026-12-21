@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // lockRuntimeMutation serializes controller rebuild/teardown operations and

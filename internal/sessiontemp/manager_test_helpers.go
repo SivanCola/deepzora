@@ -1,6 +1,6 @@
 package sessiontemp
 
-import filelock "deepzora/internal/identitylock"
+import filelock "github.com/SivanCola/deepzora/internal/identitylock"
 
 func tryLockForTest(path string) (func(), error) {
 	return filelock.Acquire(nilContext(), path)

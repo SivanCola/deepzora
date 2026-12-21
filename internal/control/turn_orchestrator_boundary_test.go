@@ -1,7 +1,7 @@
 package control
 
 import (
-	"deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
 	"testing"
 )
 

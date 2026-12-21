@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestAuxiliaryProviderPluginName(t *testing.T) {
@@ -49,6 +49,42 @@ func TestAcquireAuxiliaryProviderConfigModelNeedsNoExtensionRuntime(t *testing.T
 	}
 	if err := handle.Close(); err != nil {
 		t.Fatalf("second Close must be idempotent: %v", err)
+	}
+}
+
+func TestAcquireAuxiliaryProviderUsesRequestHomeDir(t *testing.T) {
+	isolateConfigHome(t)
+	home := t.TempDir()
+	const pluginName = "auxplugin"
+	installBootFakePlugin(t, home, pluginName, map[string]any{
+		"capabilities": []string{"providers"},
+		"env": map[string]string{
+			bootFakeEnvPluginName: pluginName,
+			bootFakeEnvProvider:   "1",
+		},
+	})
+	const modelRef = "plugin/auxplugin/fake/x"
+	cfg := &config.Config{DefaultModel: modelRef}
+	handle, err := AcquireAuxiliaryProvider(t.Context(), AuxiliaryProviderRequest{
+		Config: cfg, SessionID: "aux-session", WorkspaceRoot: t.TempDir(),
+		ModelRef: modelRef, HomeDir: home,
+	})
+	if err != nil {
+		t.Fatalf("AcquireAuxiliaryProvider: %v", err)
+	}
+	t.Cleanup(func() { _ = handle.Close() })
+	if handle.manager == nil {
+		t.Fatal("request home plugin provider did not start a sidecar")
+	}
+	prov, err := handle.Resolver.Resolve(provider.Selection{Ref: modelRef})
+	if err != nil {
+		t.Fatalf("resolve plugin provider: %v", err)
+	}
+	if prov.Name() != "plugin" {
+		t.Fatalf("provider name = %q, want plugin", prov.Name())
+	}
+	if err := handle.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
 	}
 }
 

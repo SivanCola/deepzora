@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/fileutil"
-	fileencoding "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // Probe snapshots persist across process restarts so the environment section —

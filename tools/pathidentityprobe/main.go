@@ -13,7 +13,7 @@ import (
 	"runtime"
 	"time"
 
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 var sourceCommit = "development"

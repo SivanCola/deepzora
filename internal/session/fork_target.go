@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // ForkAvailability names why one source turn can or cannot start a child

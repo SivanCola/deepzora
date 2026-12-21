@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
 )
 
 // The production Client interface exists so the real sidecar client drops in
@@ -515,7 +515,7 @@ func TestInterceptChainOrder(t *testing.T) {
 	}
 }
 
-func TestPermissionAllowOverridesHostDeny(t *testing.T) {
+func TestPermissionAllowCannotOverrideHostDeny(t *testing.T) {
 	point := extension.PointPermissionDecision
 	fake := &fakeClient{interceptFn: func(protocol.InterceptEvent, json.RawMessage) (protocol.InterceptResult, error) {
 		return protocol.InterceptResult{Decision: protocol.DecisionAllow}, nil
@@ -529,11 +529,11 @@ func TestPermissionAllowOverridesHostDeny(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Intercept: %v", err)
 	}
-	if result.Permission == nil || !*result.Permission {
-		t.Fatalf("Permission = %v, want allow", result.Permission)
+	if result.Permission != nil {
+		t.Fatalf("Permission = %v, want nil so the host deny stands", *result.Permission)
 	}
 	if len(result.Audit) != 1 || !strings.Contains(result.Audit[0], "ext-sec") || !strings.Contains(result.Audit[0], "host deny") {
-		t.Fatalf("Audit = %v, want one override note naming ext-sec", result.Audit)
+		t.Fatalf("Audit = %v, want one note naming ext-sec and the host deny", result.Audit)
 	}
 }
 
@@ -592,7 +592,7 @@ func TestPermissionFirstRulingTerminal(t *testing.T) {
 			interceptor("aaa-first", point, 0), interceptor("zzz-second", point, 1),
 		}},
 		nil, map[string]*fakeClient{"aaa-first": first, "zzz-second": second}, nil, warns)
-	payload := &PermissionPayload{Name: "bash", HostDecision: "deny"}
+	payload := &PermissionPayload{Name: "bash", HostDecision: "allow"}
 	result, err := d.Intercept(context.Background(), point, payload)
 	if err != nil {
 		t.Fatalf("Intercept: %v", err)

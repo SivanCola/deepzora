@@ -3,8 +3,8 @@ package service
 import (
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/billing"
 )
 
 // ContextInfo is the prompt-vs-window gauge payload plus session totals. Used

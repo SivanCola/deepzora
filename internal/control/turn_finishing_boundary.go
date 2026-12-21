@@ -1,6 +1,6 @@
 package control
 
-import "deepzora/internal/session"
+import "github.com/SivanCola/deepzora/internal/session"
 
 // turnFinishingBoundary exposes exact execution and TurnDone fan-out
 // transitions without making observers poll scheduler-dependent state.

@@ -72,7 +72,6 @@ export function resolveFileResourcePath(ref: FileResourceRef): Promise<string> {
     : app.ResolveWorkspacePathForTab(ref.tabId, ref.path);
 }
 
-const MEDIA = new Set(["html", "htm", "pdf", "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "svg", "mp3", "wav", "ogg", "m4a", "aac", "mp4", "webm", "mov", "m4v", "ogv"]);
 // SVG is an image to the previewer and a document to the editor, so both views
 // are legitimate.
 const BINARY = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "pdf", "mp3", "wav", "ogg", "m4a", "aac", "flac", "mp4", "webm", "mov", "m4v", "ogv", "zip", "tar", "gz", "7z", "rar", "doc", "docx", "xls", "xlsx", "ppt", "pptx"]);
@@ -80,7 +79,6 @@ const BINARY = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "pdf"
 export interface FileResourceCapabilities {
   preview: boolean;
   source: boolean;
-  browser: boolean;
   revealTree: boolean;
   copyPath: boolean;
   openNative: boolean;
@@ -100,7 +98,6 @@ export function capabilityActions(actions: readonly string[]): FileResourceCapab
   return {
     preview: has("preview"),
     source: has("source"),
-    browser: has("browser"),
     revealTree: has("reveal-tree"),
     copyPath: has("copy-path"),
     openNative: has("open-native"),
@@ -116,7 +113,6 @@ export function fileResourceCapabilities(resource: FileResourceIdentity, verifie
   return {
     preview: true,
     source: !BINARY.has(ext),
-    browser: MEDIA.has(ext),
     revealTree: true,
     copyPath: true,
     openNative: true,

@@ -3,7 +3,7 @@ package agent
 import (
 	"slices"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func (a *Agent) SilentToolRecovery() bool {

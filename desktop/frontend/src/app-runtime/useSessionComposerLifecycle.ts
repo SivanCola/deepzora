@@ -10,8 +10,8 @@ declare global {
 }
 
 type ComposerExitPorts = {
-  flushInput: () => Promise<void>; flushTeam: () => Promise<void>;
-  resumeInput: () => void; resumeTeam: () => void;
+  flushInput: () => Promise<void>;
+  resumeInput: () => void;
 };
 
 // A timed-out shell request can finish after editing resumes or another quit
@@ -27,17 +27,15 @@ export function createSessionComposerLifecycle(load: () => Promise<ComposerExitP
         current();
         await ports.flushInput();
         current();
-        await ports.flushTeam();
-        current();
       } catch (error) {
-        if (owner === generation) { ports.resumeInput(); ports.resumeTeam(); }
+        if (owner === generation) ports.resumeInput();
         throw error;
       }
     },
     resume: async () => {
       const owner = ++generation;
       const ports = await load();
-      if (owner === generation) { ports.resumeInput(); ports.resumeTeam(); }
+      if (owner === generation) ports.resumeInput();
     },
   };
 }
@@ -47,9 +45,7 @@ export function useSessionComposerLifecycle() {
   useEffect(() => {
     const { flush, resume } = createSessionComposerLifecycle(async () => {
       const input = await import("../lib/sessionComposerPersistence");
-      const team = await import("../store/teamComposer");
-      return { flushInput: input.flushAllSessionComposers, flushTeam: team.flushAllTeamDrafts,
-        resumeInput: input.resumeSessionComposerEditing, resumeTeam: team.resumeTeamDraftEditing };
+      return { flushInput: input.flushAllSessionComposers, resumeInput: input.resumeSessionComposerEditing };
     });
     window.__deepzoraFlushComposerInput = flush;
     window.__deepzoraResumeComposerEditing = resume;

@@ -3,9 +3,9 @@ package control
 import (
 	"testing"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	goaldomain "deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
 )
 
 func TestCurrentRuntimeRestoresBlockedGoalWithoutConversation(t *testing.T) {

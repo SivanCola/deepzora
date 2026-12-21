@@ -1,0 +1,45 @@
+{
+  "scenario": "WP-08-electron-official-plugin-center",
+  "surface": "desktop-electron (real Electron shell + Go desktop service + signed offline fixture repo)",
+  "duration_s": 9.19,
+  "planId": "7405faf0a70b8ad3b90df6e27c3757ffcdb231fad1d4b617981513d6044c66bf",
+  "checks": {
+    "electron_shell_window": true,
+    "no_renderer_node_globals": true,
+    "settings_plugins_page_visible": true,
+    "discover_lists_signed_descriptor": true,
+    "discover_did_not_install": true,
+    "use_selects_artifact_id": true,
+    "preview_shows_plan_and_does_not_install": true,
+    "install_reports_success": true,
+    "installed_tree_matches_bundle": true,
+    "plugin_state_records_official_source": true,
+    "plugins_command_lists_installed_official": true,
+    "no_page_errors": true,
+    "desktop_service_child_exits_with_shell": true
+  },
+  "passed": true,
+  "fixture": {
+    "arch": "arm64",
+    "bundleBytes": 442,
+    "bundlePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-bxXGv4/official-repo/official-demo-1.0.0.tar.gz",
+    "bundleURL": "official-demo-1.0.0.tar.gz",
+    "descriptorPath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-bxXGv4/official-repo/official-demo.artifact.json",
+    "digest": "sha256:8eaca2f67346c03124a91de4384fdcfbbf12db82bb2aa1afd785d572aef06344",
+    "id": "official/demo",
+    "name": "official-demo",
+    "platform": "darwin",
+    "publicKey": "<ephemeral test key>",
+    "repoDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-bxXGv4/official-repo",
+    "version": "1.0.0"
+  },
+  "installedRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-bxXGv4/home/plugins/official-demo",
+  "shell": {
+    "url": "deepzora://app/index.html",
+    "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
+    "commands": 566,
+    "protocolVersion": 11,
+    "hasNodeGlobals": false,
+    "childProcesses": 4
+  }
+}

@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // Register only after boot success. Publication locks unwind before this join;

@@ -1,0 +1,249 @@
+{
+  "commit": "489d8186e520503934240582f1ade6b39085b81a",
+  "platform": {
+    "system": "Darwin",
+    "machine": "arm64"
+  },
+  "go_version": "go version go1.26.5 darwin/arm64",
+  "public_key_sha256": "722e294a93749710a4b2595cfa5bdf9c0acb37a98094bd29a17019e4293a2a00",
+  "artifacts": {
+    "coding": [
+      "deepzora-plugin.json",
+      "skills/coding-guide/SKILL.md"
+    ],
+    "coding.descriptor": {
+      "id": "official/coding",
+      "version": "0.1.0",
+      "digest": "sha256:56e76ccca2f6fe4a6c7f618d3ac3d7b212ef2484b87b2e9529806ed43b5ee01e",
+      "dependencies": [],
+      "signature_bytes": 392
+    },
+    "browser": [
+      "deepzora-plugin.json",
+      "skills/browser-guide/SKILL.md"
+    ],
+    "browser.descriptor": {
+      "id": "official/browser",
+      "version": "0.1.0",
+      "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
+      "dependencies": [],
+      "signature_bytes": 392
+    },
+    "team": [
+      "deepzora-plugin.json",
+      "skills/team-guide/SKILL.md"
+    ],
+    "team.descriptor": {
+      "id": "official/team",
+      "version": "0.1.0",
+      "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
+      "dependencies": [],
+      "signature_bytes": 392
+    },
+    "scheduler": [
+      "deepzora-plugin.json",
+      "skills/scheduler-guide/SKILL.md"
+    ],
+    "scheduler.descriptor": {
+      "id": "official/scheduler",
+      "version": "0.1.0",
+      "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
+      "dependencies": [],
+      "signature_bytes": 392
+    },
+    "bots": [
+      "deepzora-plugin.json",
+      "skills/bots-guide/SKILL.md"
+    ],
+    "bots.descriptor": {
+      "id": "official/bots",
+      "version": "0.1.0",
+      "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
+      "dependencies": [
+        {
+          "id": "official/team",
+          "version": "=0.1.0"
+        }
+      ],
+      "signature_bytes": 392
+    }
+  },
+  "checks": {
+    "build-official-modules": {
+      "ok": true,
+      "detail": [
+        "official/bots 0.1.0 digest=sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb bundle=bots-0.1.0-darwin-arm64.tar.gz",
+        "official/browser 0.1.0 digest=sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60 bundle=browser-0.1.0-darwin-arm64.tar.gz",
+        "official/coding 0.1.0 digest=sha256:56e76ccca2f6fe4a6c7f618d3ac3d7b212ef2484b87b2e9529806ed43b5ee01e bundle=coding-0.1.0-darwin-arm64.tar.gz",
+        "official/scheduler 0.1.0 digest=sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b bundle=scheduler-0.1.0-darwin-arm64.tar.gz",
+        "official/team 0.1.0 digest=sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6 bundle=team-0.1.0-darwin-arm64.tar.gz"
+      ]
+    },
+    "package-files": {
+      "ok": true,
+      "detail": {
+        "coding": [
+          "deepzora-plugin.json",
+          "skills/coding-guide/SKILL.md"
+        ],
+        "coding.descriptor": {
+          "id": "official/coding",
+          "version": "0.1.0",
+          "digest": "sha256:56e76ccca2f6fe4a6c7f618d3ac3d7b212ef2484b87b2e9529806ed43b5ee01e",
+          "dependencies": [],
+          "signature_bytes": 392
+        },
+        "browser": [
+          "deepzora-plugin.json",
+          "skills/browser-guide/SKILL.md"
+        ],
+        "browser.descriptor": {
+          "id": "official/browser",
+          "version": "0.1.0",
+          "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
+          "dependencies": [],
+          "signature_bytes": 392
+        },
+        "team": [
+          "deepzora-plugin.json",
+          "skills/team-guide/SKILL.md"
+        ],
+        "team.descriptor": {
+          "id": "official/team",
+          "version": "0.1.0",
+          "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
+          "dependencies": [],
+          "signature_bytes": 392
+        },
+        "scheduler": [
+          "deepzora-plugin.json",
+          "skills/scheduler-guide/SKILL.md"
+        ],
+        "scheduler.descriptor": {
+          "id": "official/scheduler",
+          "version": "0.1.0",
+          "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
+          "dependencies": [],
+          "signature_bytes": 392
+        },
+        "bots": [
+          "deepzora-plugin.json",
+          "skills/bots-guide/SKILL.md"
+        ],
+        "bots.descriptor": {
+          "id": "official/bots",
+          "version": "0.1.0",
+          "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
+          "dependencies": [
+            {
+              "id": "official/team",
+              "version": "=0.1.0"
+            }
+          ],
+          "signature_bytes": 392
+        }
+      }
+    },
+    "bots-depends-on-team": {
+      "ok": true,
+      "detail": {
+        "id": "official/bots",
+        "version": "0.1.0",
+        "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
+        "dependencies": [
+          {
+            "id": "official/team",
+            "version": "=0.1.0"
+          }
+        ],
+        "signature_bytes": 392
+      }
+    },
+    "repository-index": {
+      "ok": true,
+      "detail": {
+        "schemaVersion": 1,
+        "ids": [
+          "official/bots",
+          "official/browser",
+          "official/coding",
+          "official/scheduler",
+          "official/team"
+        ]
+      }
+    },
+    "engine-dependency-gate": {
+      "ok": true,
+      "detail": "packages=477 violations=0"
+    },
+    "build-cli": {
+      "ok": true,
+      "detail": ""
+    },
+    "preview-pulls-team-dependency": {
+      "ok": true,
+      "detail": [
+        "official/bots",
+        "official/team"
+      ]
+    },
+    "install-requires-plan-id": {
+      "ok": true,
+      "detail": "official artifact install requires a preview and --plan-id"
+    },
+    "apply-bots": {
+      "ok": true,
+      "detail": ""
+    },
+    "install-official/browser": {
+      "ok": true,
+      "detail": ""
+    },
+    "install-official/scheduler": {
+      "ok": true,
+      "detail": ""
+    },
+    "installed-state-sources": {
+      "ok": true,
+      "detail": {
+        "bots": "plugincenter:official/bots",
+        "browser": "plugincenter:official/browser",
+        "scheduler": "plugincenter:official/scheduler",
+        "team": "plugincenter:official/team"
+      }
+    },
+    "installed-resources": {
+      "ok": true,
+      "detail": {
+        "bots": true,
+        "team": true,
+        "browser": true,
+        "scheduler": true
+      }
+    },
+    "disable-enable-toggles-module-state": {
+      "ok": true,
+      "detail": {
+        "disabled": true,
+        "enabled": true
+      }
+    },
+    "uninstall-dependent-and-browser": {
+      "ok": true,
+      "detail": {
+        "lock_ids": [
+          "official/bots",
+          "official/scheduler",
+          "official/team"
+        ],
+        "refused_exit": 1
+      }
+    }
+  },
+  "passed": true,
+  "known_limits": [
+    "Module artifacts are signed with a temporary test key generated for this run; production signing keys and public index hosting are not configured (the generated index is verified over loopback HTTP).",
+    "Verification ran on macOS arm64 only.",
+    "Optional module implementations remain compiled into the full desktop/CLI host and are gated at runtime by installed module state; the public engine/boot/control packages exclude them."
+  ]
+}

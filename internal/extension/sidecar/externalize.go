@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 // Content-ref externalization for the intercept and event calls. The wire

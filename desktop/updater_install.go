@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"strings"
 
-	"deepzora/desktop/internal/update"
-	"deepzora/internal/releaseassets"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/internal/releaseassets"
 )
 
 // Install modes reported to the frontend and used to pick the update asset.

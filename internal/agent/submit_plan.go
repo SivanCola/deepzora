@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"deepzora/internal/plancontract"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/plancontract"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // SubmitPlanTool is the planner's structured exit: it hands the host a plan as

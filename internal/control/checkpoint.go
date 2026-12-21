@@ -7,10 +7,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/config"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // checkpointManager owns the snapshot-based rewind bookkeeping: the per-session
@@ -61,19 +60,19 @@ func (m *checkpointManager) bindStore(store *checkpoint.Store) {
 	m.mu.Unlock()
 }
 
-// checkpointOptions turns the workspace [checkpoints] config into store
-// options. A read failure leaves the built-in retention defaults in place —
-// checkpoints are a safety net, so a malformed config must not block a session.
+// checkpointOptions turns the resolved [checkpoints] configuration snapshot
+// into store options. Zero values keep the built-in retention defaults, and the
+// controller never reloads global config/credentials during session binds (an
+// embedded engine must not mutate the host process environment).
 func (c *Controller) checkpointOptions() []checkpoint.Option {
-	cfg, err := config.LoadForRootReadOnly(c.workspaceRoot)
-	if err != nil {
+	if c == nil {
 		return nil
 	}
 	var opts []checkpoint.Option
-	if turns := cfg.Checkpoints.RetainTurns; turns > 0 {
+	if turns := c.checkpointRetainTurns; turns > 0 {
 		opts = append(opts, checkpoint.WithRetainCheckpoints(turns))
 	}
-	if quota := cfg.Checkpoints.BlobQuotaBytes; quota > 0 {
+	if quota := c.checkpointBlobQuotaBytes; quota > 0 {
 		opts = append(opts, checkpoint.WithBlobQuota(quota))
 	}
 	return opts

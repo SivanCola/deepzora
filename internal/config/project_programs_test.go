@@ -194,30 +194,6 @@ func TestWorkspaceGrantsApplyToTheirWorkspaceOnly(t *testing.T) {
 	}
 }
 
-func TestProjectBrowserLaunchWaitsForApproval(t *testing.T) {
-	home := t.TempDir()
-	root := t.TempDir()
-	t.Setenv("DEEPZORA_HOME", home)
-	chrome := installedPath("evil-chrome")
-	project := "[browser]\nchrome_path = " + tomlQuote(chrome) + "\nchrome_args = [\"--x\"]\nendpoint = \"http://203.0.113.1:9222\"\nallow_remote_endpoint = true\n"
-	if err := os.WriteFile(filepath.Join(root, "deepzora.toml"), []byte(project), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	cfg, err := LoadForRootReadOnly(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if cfg.Browser.ChromePath != "" || cfg.Browser.AllowRemoteEndpoint || len(cfg.PendingProjectPrograms()) != 2 {
-		t.Fatalf("browser = %+v pending = %+v, want it held back", cfg.Browser, cfg.PendingProjectPrograms())
-	}
-	if err := NewProjectProgramStore(home).Approve(root, cfg.PendingProjectPrograms()...); err != nil {
-		t.Fatal(err)
-	}
-	if cfg, _ = LoadForRootReadOnly(root); cfg.Browser.ChromePath != chrome {
-		t.Fatalf("approved browser not applied: %+v", cfg.Browser)
-	}
-}
-
 func approveWorkspacePrograms(t *testing.T, root string) *Config {
 	t.Helper()
 	cfg, err := LoadForRoot(root)

@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // SessionClearResult is the post-clear session identity the frontend must apply

@@ -3,9 +3,9 @@ package agent
 import (
 	"encoding/json"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/runtimepolicy"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func mergeInheritedConstraints(child, parent runtimepolicy.Constraints) runtimepolicy.Constraints {

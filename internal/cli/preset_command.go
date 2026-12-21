@@ -10,11 +10,11 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/i18n"
 
 	"github.com/spf13/pflag"
 )

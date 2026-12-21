@@ -4,12 +4,11 @@
 // narrow, a card grid once it is wide enough for two or more columns.
 import { useT } from "../../lib/i18n";
 import { availableDockEntries } from "../../lib/dockEntries";
-import { desktopHost } from "../../lib/desktopHost";
 import { DOCK_ENTRY_ICONS } from "../dockEntryIcons";
 
 export function DockTabPicker({ onSelect }: { onSelect: (entryId: string) => void }) {
   const t = useT();
-  const entries = availableDockEntries(desktopHost().browser !== undefined);
+  const entries = availableDockEntries();
 
   return (
     <div className="tab-picker">

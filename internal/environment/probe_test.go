@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func TestFormatSectionSortsAndRedacts(t *testing.T) {

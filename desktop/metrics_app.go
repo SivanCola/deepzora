@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 // metrics_app.go is the aggregate desktop-metrics flush: anonymous (signal,

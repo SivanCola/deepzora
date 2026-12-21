@@ -3,10 +3,10 @@ package cli
 import (
 	"testing"
 
-	"deepzora/internal/command"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func TestSlashArgSnapshotSurvivesNoMatchWithinEditingSession(t *testing.T) {

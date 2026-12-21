@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
-	_ "deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // The real shell must exit before a cancelled writer can hand its slot to the

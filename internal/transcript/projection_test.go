@@ -9,10 +9,10 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/event"
-	"deepzora/internal/eventwire"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/eventwire"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 func TestProjectionAttachesCompletedTurnUsageAndTimingToFinalAnswer(t *testing.T) {

@@ -9,12 +9,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/hook"
-	"deepzora/internal/installsource"
-	"deepzora/internal/plugincatalog"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/secrets"
+	"aead.dev/minisign"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/installsource"
+	"github.com/SivanCola/deepzora/internal/plugincatalog"
+	"github.com/SivanCola/deepzora/internal/plugincenter"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func pluginCommand(args []string) int {
@@ -31,7 +33,15 @@ func pluginCommand(args []string) int {
 			fmt.Fprintln(os.Stderr, err)
 			return 1
 		}
+		if err := plugincenter.RecoverAt(context.Background(), config.DeepzoraHomeDir()); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
 		return 0
+	case "official":
+		return pluginOfficialCommand(args[1:])
+	case "import":
+		return pluginImportCommand(args[1:])
 	case "search", "info", "updates", "update":
 		return pluginMarketCommand(args)
 	case "install":
@@ -132,11 +142,13 @@ func pluginUsage() {
   deepzora plugin updates
   deepzora plugin update <name> --dry-run | --yes --plan-id <id>
   deepzora plugin install <source> [--yes] [--plan-id <id>] [--dry-run] [--link] [--replace]
+  deepzora plugin official <index-url-or-dir> <artifact-id> [--version <range>] [--replace] [--disabled] [--engine-version <v>] [--public-key <key-or-file>]... [--dry-run] [--yes] [--plan-id <id>]
+  deepzora plugin import <descriptor.json> <bundle.tar.gz> [--replace] [--disabled] [--engine-version <v>] [--public-key <key-or-file>]... [--dry-run] [--yes] [--plan-id <id>]
   deepzora plugin list
   deepzora plugin show <name>
   deepzora plugin enable <name>
   deepzora plugin disable <name>
-  deepzora plugin remove <name>
+  deepzora plugin remove <name> [--yes] [--cascade]
   deepzora plugin doctor <name>`)
 }
 
@@ -221,7 +233,7 @@ func parsePluginInstallArgs(args []string) (parsedPluginInstallArgs, string, err
 }
 
 func pluginRemoveCommand(args []string) int {
-	name, yes, err := parsePluginRemoveArgs(args)
+	name, yes, cascade, err := parsePluginRemoveArgs(args)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
@@ -230,30 +242,50 @@ func pluginRemoveCommand(args []string) int {
 		fmt.Fprintln(os.Stderr, "plugin remove writes files; re-run with --yes to apply")
 		return 2
 	}
+	if installed, ok, findErr := findInstalledPlugin(name); findErr == nil && ok && strings.HasPrefix(installed.Source, "plugincenter:") {
+		center, centerErr := newPluginCenter()
+		if centerErr != nil {
+			fmt.Fprintln(os.Stderr, centerErr)
+			return 1
+		}
+		result, uninstallErr := center.Uninstall(context.Background(), plugincenter.UninstallRequest{
+			ID: strings.TrimPrefix(installed.Source, "plugincenter:"), Cascade: cascade,
+		})
+		if uninstallErr != nil {
+			fmt.Fprintln(os.Stderr, uninstallErr)
+			return 1
+		}
+		if encoded, marshalErr := json.Marshal(result); marshalErr == nil {
+			fmt.Println(string(encoded))
+		}
+		return 0
+	}
 	return runInstallSourceJSON(map[string]any{"op": "uninstall", "kind": "plugin", "name": name, "scope": "global"})
 }
 
-func parsePluginRemoveArgs(args []string) (string, bool, error) {
+func parsePluginRemoveArgs(args []string) (string, bool, bool, error) {
 	var name string
-	var yes bool
+	var yes, cascade bool
 	for _, arg := range args {
 		switch arg {
 		case "--yes":
 			yes = true
+		case "--cascade":
+			cascade = true
 		default:
 			if strings.HasPrefix(arg, "-") {
-				return "", false, fmt.Errorf("unknown plugin remove flag %q", arg)
+				return "", false, false, fmt.Errorf("unknown plugin remove flag %q", arg)
 			}
 			if name != "" {
-				return "", false, fmt.Errorf("plugin remove requires a plugin name")
+				return "", false, false, fmt.Errorf("plugin remove requires a plugin name")
 			}
 			name = arg
 		}
 	}
 	if name == "" {
-		return "", false, fmt.Errorf("plugin remove requires a plugin name")
+		return "", false, false, fmt.Errorf("plugin remove requires a plugin name")
 	}
-	return name, yes, nil
+	return name, yes, cascade, nil
 }
 
 func runInstallSourceJSON(body map[string]any) int {
@@ -596,11 +628,28 @@ func pluginSetEnabledCommand(args []string, enabled bool) int {
 		fmt.Fprintln(os.Stderr, "plugin enable/disable requires a plugin name")
 		return 2
 	}
-	if err := pluginpkg.SetEnabled(config.DeepzoraHomeDir(), args[0], enabled); err != nil {
+	name := strings.TrimSpace(args[0])
+	if installed, ok, err := findInstalledPlugin(name); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	} else if ok && strings.HasPrefix(installed.Source, "plugincenter:") {
+		center, err := newPluginCenter()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		if err := center.SetEnabled(context.Background(), strings.TrimPrefix(installed.Source, "plugincenter:"), enabled); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		fmt.Printf("%s %s\n", map[bool]string{true: "enabled", false: "disabled"}[enabled], name)
+		return 0
+	}
+	if err := pluginpkg.SetEnabled(config.DeepzoraHomeDir(), name, enabled); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	fmt.Printf("%s %s\n", map[bool]string{true: "enabled", false: "disabled"}[enabled], args[0])
+	fmt.Printf("%s %s\n", map[bool]string{true: "enabled", false: "disabled"}[enabled], name)
 	return 0
 }
 
@@ -615,4 +664,193 @@ func findInstalledPlugin(name string) (pluginpkg.InstalledPlugin, bool, error) {
 		}
 	}
 	return pluginpkg.InstalledPlugin{}, false, nil
+}
+
+// cliRuntimeVersion is set by RunWithBuildInfo for host compatibility checks.
+var cliRuntimeVersion string
+
+type pluginArtifactFlags struct {
+	version       string
+	planID        string
+	engineVersion string
+	publicKeys    []string
+	replace       bool
+	disabled      bool
+	dryRun        bool
+	yes           bool
+}
+
+func parsePluginArtifactFlags(args []string) (pluginArtifactFlags, []string, error) {
+	var flags pluginArtifactFlags
+	var positional []string
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		switch {
+		case arg == "--replace":
+			flags.replace = true
+		case arg == "--disabled":
+			flags.disabled = true
+		case arg == "--dry-run":
+			flags.dryRun = true
+		case arg == "--yes":
+			flags.yes = true
+		case arg == "--version" || arg == "--plan-id" || arg == "--engine-version" || arg == "--public-key":
+			if i+1 >= len(args) {
+				return flags, nil, fmt.Errorf("%s requires a value", arg)
+			}
+			i++
+			val := args[i]
+			switch arg {
+			case "--version":
+				flags.version = val
+			case "--plan-id":
+				flags.planID = val
+			case "--engine-version":
+				flags.engineVersion = val
+			case "--public-key":
+				flags.publicKeys = append(flags.publicKeys, val)
+			}
+		case strings.HasPrefix(arg, "--version="):
+			flags.version = strings.TrimPrefix(arg, "--version=")
+		case strings.HasPrefix(arg, "--plan-id="):
+			flags.planID = strings.TrimPrefix(arg, "--plan-id=")
+		case strings.HasPrefix(arg, "--engine-version="):
+			flags.engineVersion = strings.TrimPrefix(arg, "--engine-version=")
+		case strings.HasPrefix(arg, "--public-key="):
+			flags.publicKeys = append(flags.publicKeys, strings.TrimPrefix(arg, "--public-key="))
+		case strings.HasPrefix(arg, "-"):
+			return flags, nil, fmt.Errorf("unknown plugin artifact flag %q", arg)
+		default:
+			positional = append(positional, arg)
+		}
+	}
+	return flags, positional, nil
+}
+
+func parsePluginPublicKeys(values []string) ([]minisign.PublicKey, error) {
+	return plugincenter.TrustedPublicKeys(values...)
+}
+
+func newPluginCenterWithFlags(flags pluginArtifactFlags) (*plugincenter.Center, error) {
+	keys, err := parsePluginPublicKeys(flags.publicKeys)
+	if err != nil {
+		return nil, err
+	}
+	host := plugincenter.DefaultHostEnvironment()
+	engineVersion := strings.TrimPrefix(strings.TrimSpace(flags.engineVersion), "v")
+	if engineVersion == "" {
+		engineVersion = strings.TrimPrefix(strings.TrimSpace(cliRuntimeVersion), "v")
+	}
+	host.EngineVersion = engineVersion
+	return plugincenter.New(plugincenter.Options{Home: config.DeepzoraHomeDir(), Keys: keys, Host: host})
+}
+
+func newPluginCenter() (*plugincenter.Center, error) {
+	return newPluginCenterWithFlags(pluginArtifactFlags{})
+}
+
+func runPluginCenterPlan(center *plugincenter.Center, repo plugincenter.Repository, req plugincenter.InstallRequest, flags pluginArtifactFlags) int {
+	if flags.dryRun || !flags.yes {
+		plan, err := center.Plan(context.Background(), repo, req)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		encoded, err := json.MarshalIndent(plan, "", "  ")
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		fmt.Println(string(encoded))
+		if !flags.dryRun && !flags.yes {
+			fmt.Fprintln(os.Stderr, "preview only; re-run with --yes --plan-id <id> to install")
+		}
+		return 0
+	}
+	if strings.TrimSpace(flags.planID) == "" {
+		fmt.Fprintln(os.Stderr, "official artifact install requires a preview and --plan-id")
+		return 2
+	}
+	req.PlanID = flags.planID
+	result, err := center.Apply(context.Background(), repo, req)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Println(string(encoded))
+	return 0
+}
+
+func pluginArtifactRequest(id string, flags pluginArtifactFlags) plugincenter.InstallRequest {
+	req := plugincenter.InstallRequest{ID: id, Version: flags.version, Replace: flags.replace}
+	if flags.disabled {
+		enabled := false
+		req.Enabled = &enabled
+	}
+	return req
+}
+
+func pluginOfficialCommand(args []string) int {
+	flags, positional, err := parsePluginArtifactFlags(args)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 2
+	}
+	if len(positional) != 2 {
+		fmt.Fprintln(os.Stderr, "usage: deepzora plugin official <index-url-or-dir> <artifact-id> [flags]")
+		return 2
+	}
+	source, id := positional[0], positional[1]
+	var repo plugincenter.Repository
+	if strings.HasPrefix(source, "https://") || strings.HasPrefix(source, "http://") {
+		repo = &plugincenter.HTTPRepository{IndexURL: source}
+	} else {
+		offline, openErr := plugincenter.OpenOfflineRepository(source)
+		if openErr != nil {
+			fmt.Fprintln(os.Stderr, openErr)
+			return 1
+		}
+		repo = offline
+	}
+	center, err := newPluginCenterWithFlags(flags)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	return runPluginCenterPlan(center, repo, pluginArtifactRequest(id, flags), flags)
+}
+
+func pluginImportCommand(args []string) int {
+	flags, positional, err := parsePluginArtifactFlags(args)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 2
+	}
+	if len(positional) != 2 {
+		fmt.Fprintln(os.Stderr, "usage: deepzora plugin import <descriptor.json> <bundle.tar.gz> [flags]")
+		return 2
+	}
+	descriptorPath, bundlePath := positional[0], positional[1]
+	raw, err := os.ReadFile(descriptorPath)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	desc, err := plugincenter.LoadDescriptor(raw)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	center, err := newPluginCenterWithFlags(flags)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	repo := plugincenter.SingleFileRepository{Descriptor: desc, BundlePath: bundlePath}
+	return runPluginCenterPlan(center, repo, pluginArtifactRequest(desc.ID, flags), flags)
 }

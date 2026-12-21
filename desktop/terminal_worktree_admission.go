@@ -16,6 +16,9 @@ func (a *App) WriteTerminalForTab(tabID, sessionID, data string) error {
 	if a.terminals == nil {
 		return errTerminalManagerOff
 	}
+	if toolName := a.terminals.sessionShellTool(target.workspaceKey, sessionID); toolName != "" && !a.terminalShellAllowed(target.tabID, toolName) {
+		return errTerminalShellDisabled
+	}
 	return a.terminals.write(target.workspaceKey, sessionID, []byte(data))
 }
 

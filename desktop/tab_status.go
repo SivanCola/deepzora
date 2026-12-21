@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/billing"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 func (a *App) ContextUsageForTab(tabID string) ContextInfo {

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // The arm is only a control if it removes delegation whichever tool reaches it.

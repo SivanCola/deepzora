@@ -3,8 +3,8 @@ package service
 import (
 	"sort"
 
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // CheckpointMeta summarises one rewind point (a user turn) for the desktop.

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 func TestLoadMCPJSON(t *testing.T) {

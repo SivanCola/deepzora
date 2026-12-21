@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
 )
 
 type interactionProbeSink struct {

@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func cliHistoryWithoutPinnedContextRevisions(messages []provider.Message) []provider.Message {

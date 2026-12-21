@@ -6,7 +6,7 @@ import { historyToolStatus } from "./historyToolStatus";
 // on item identity and tool call/result folding.
 import { asArray } from "./array";
 import { historicalResultNotice } from "./completionResultState";
-import { historyNoticeItems, appendNoticeItem } from "./controllerNotices";
+import { appendNoticeItem } from "./controllerNotices";
 import { appendHistoryAttachmentRefs } from "./historyAttachmentRefs";
 import { createUniqueItemIDAllocator } from "./historyItemIds";
 import { t } from "./i18n";
@@ -62,12 +62,6 @@ export function historyMessagesToItems(messages: HistoryMessage[], idPrefix: str
       continue;
     }
     if (m.role === "notice") {
-      if (m.code === "team.input") {
-        const notices=historyNoticeItems(m,recordItemId);
-        items.push(...notices);
-        seq+=notices.length;
-        continue;
-      }
       if (m.code === "read_completion") {
         const next = appendNoticeItem(items, seq, recordItemId, "info", m.content, m.detail, m.code);
         items = next.items;

@@ -3,8 +3,8 @@ package eventwire
 import (
 	"encoding/json"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Tool is the JSON form of an event.Tool.

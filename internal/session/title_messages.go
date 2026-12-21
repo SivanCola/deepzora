@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 // TitleMessages reads the first authored turns from the durable UI history.

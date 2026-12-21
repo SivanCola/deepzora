@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // SessionExtensionsVersion is the on-disk version of the sidecar state file.

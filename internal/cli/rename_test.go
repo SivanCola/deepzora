@@ -1,7 +1,7 @@
 package cli
 
 import (
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 	"strings"
 	"testing"
 )

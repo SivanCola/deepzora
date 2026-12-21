@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 var knownModelFetchCompatSuffixes = []string{

@@ -2,13 +2,13 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/session"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/session"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 const inboxBridgeErrorPrefix = "deepzora_error:"

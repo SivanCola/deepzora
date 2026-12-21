@@ -23,52 +23,52 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/agent"
-	"deepzora/internal/botcredentials"
-	"deepzora/internal/browser"
-	"deepzora/internal/capability"
-	"deepzora/internal/command"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/environment"
-	"deepzora/internal/event"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/extension/uihub"
-	"deepzora/internal/gitcmd"
-	"deepzora/internal/guardian"
-	"deepzora/internal/history"
-	"deepzora/internal/hook"
-	"deepzora/internal/imageinput"
-	"deepzora/internal/installsource"
-	"deepzora/internal/jobs"
-	"deepzora/internal/lsp"
-	"deepzora/internal/mcplaunch"
-	"deepzora/internal/memory"
-	"deepzora/internal/netclient"
-	"deepzora/internal/outputstyle"
-	"deepzora/internal/permission"
-	"deepzora/internal/persistentshell"
-	"deepzora/internal/plugin"
-	"deepzora/internal/productdocs"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioncontext"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/skill"
-	"deepzora/internal/skill/skillwatch"
-	"deepzora/internal/stats"
-	"deepzora/internal/subagentpersist"
-	"deepzora/internal/taskmonitor"
-	"deepzora/internal/tool"
-	"deepzora/internal/tool/builtin"
-	"deepzora/internal/tool/sessiontool"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/environment"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/extension/uihub"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/guardian"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/imageinput"
+	"github.com/SivanCola/deepzora/internal/installsource"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/lsp"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/modules"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/outputstyle"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/persistentshell"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/productdocs"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioncontext"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/stats"
+	"github.com/SivanCola/deepzora/internal/subagentpersist"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/tool/sessiontool"
 )
 
 // ErrUnknownModel is returned by Build when the configured model can't be
@@ -79,9 +79,45 @@ var ErrUnknownModel = errors.New("unknown model")
 // Options carries the per-run knobs a frontend chooses; everything else is
 // read from configuration. Model "" falls back to default_model; MaxSteps 0
 // uses automatic execution; RequireKey fails fast on a missing key.
+// BuiltinToolSelection overrides [tools].enabled for one engine instance.
+// A nil pointer inherits the configured list and its legacy empty-means-all
+// contract. A non-nil selection with an empty Enabled list registers no
+// built-in tools at all.
+type BuiltinToolSelection struct {
+	Enabled []string
+}
+
 type Options struct {
-	// TeamSeat is supplied only by the local Desktop Team host.
-	TeamSeat        control.TeamSeat
+	// Modules overrides module availability for this instance. Nil calls
+	// ModuleResolver (when provided) or keeps all modules enabled for direct
+	// legacy assembly callers.
+	Modules *modules.Selection
+	// ModuleResolver computes module availability after config resolution.
+	ModuleResolver func(*config.Config) *modules.Selection
+	// Paths isolates configuration, sessions, caches, memory and archives for
+	// one embedded engine instance. Nil keeps the legacy process-wide paths.
+	Paths *config.InstancePaths
+	// HostSecretPaths adds host-owned credential namespaces protected only for
+	// this engine instance. Hosts that keep secrets outside Deepzora's default
+	// home pass them here instead of mutating the process-wide secrets registry.
+	HostSecretPaths []string
+	// ToolCeiling caps every tool this instance may register or execute. Nil
+	// means no application ceiling. Entries use agent-preset syntax (exact
+	// names, globs, mcp:<server>, mcp:*); presets and modules can only narrow
+	// it further. An empty non-nil slice admits no tools at all.
+	ToolCeiling []string
+	// LookupEnv supplies environment reads used during assembly (currently the
+	// SHELL label). Nil keeps the process environment; hosts/SDKs can inject a
+	// private map so two engine instances do not depend on process env changes.
+	LookupEnv func(string) string
+	// BuiltinTools replaces the configured built-in tool selection for this
+	// engine instance. Non-nil with an empty Enabled list disables all built-in
+	// tools explicitly; non-built-in tools (MCP, plugins, modules) are separate.
+	BuiltinTools *BuiltinToolSelection
+	// ToolCatalog supplies the built-in tool templates for this engine instance.
+	// Nil uses the process-wide default catalog. Hosts can pass a cloned catalog
+	// with instance-specific tool removals/additions.
+	ToolCatalog     *tool.Catalog
 	BackgroundScope *jobs.SessionBackgroundScope
 	Model           string
 	MaxSteps        int
@@ -127,6 +163,18 @@ type Options struct {
 	// (for example ACP session/new). They are connected eagerly for this
 	// controller but are not persisted to deepzora.toml.
 	ExtraPlugins []plugin.Spec
+	// DisableFullTrustPlugins keeps an embedded application from starting
+	// plugin- or configuration-declared full-trust processes: installed v2
+	// extension runtimes, command hooks, and local stdio MCP servers. Skills,
+	// commands, prompts, themes, remote HTTP/SSE MCP servers, and explicit
+	// host-supplied ExtraPlugins/Options.MCPServers remain available.
+	DisableFullTrustPlugins bool
+	// ExtraTools are in-process tools supplied by the embedding host. They are
+	// registered under the instance's tool admission (application ToolCeiling
+	// and preset) and reached through use_capability as tool:<name>, leaving
+	// the provider-visible schema stable. Names must not shadow built-ins,
+	// host-control tools, or the mcp__ namespace.
+	ExtraTools []tool.Tool
 	// SessionDir overrides where persisted chat transcripts are written. When
 	// empty, the shared CLI/global session directory is used.
 	SessionDir string
@@ -185,13 +233,17 @@ type Options struct {
 	// schemas stay byte-identical, so the provider-visible surface is unchanged.
 	FileOverlay    builtin.FileOverlay
 	TerminalRunner builtin.TerminalRunner
-	// BrowserExecutor attaches the host's browser; nil registers nothing. Its
-	// tools are registry-only: use_capability reaches them while the provider-
-	// visible surface never changes, so the cached prompt prefix stays identical.
-	BrowserExecutor browser.Executor
+	// DisableSkillWatch suppresses OS file-watch helpers for this build. SDK
+	// hosts default to no background watcher so the library never starts a
+	// second executable for the host application.
+	DisableSkillWatch bool
 	// ProviderResolver routes every model role through a caller-owned provider
 	// catalog. Nil preserves local behavior.
 	ProviderResolver provider.Resolver
+	// ProviderRegistry is the instance-scoped provider kind registry used by the
+	// local config-backed resolver and auxiliary model factories. Nil uses the
+	// process-wide default registry (populated by adapter init functions).
+	ProviderRegistry *provider.Registry
 	// Ablation switches subsystems off for a benchmark arm, and is also the
 	// process-local hard override supervised ACP workers use to force the planner
 	// off. It wins over user/project configuration without mutating config or
@@ -212,6 +264,8 @@ type Options struct {
 	// deferPublish keeps a replacement generation private until migration and
 	// commit succeed. Cold BuildRuntime leaves this false and publishes at boot.
 	deferPublish bool
+	// startExtensionPackages overrides the sidecar launch seam for this build.
+	startExtensionPackages extensionPackageStarter
 }
 
 // build is the assembly body behind BuildRuntime (and the Build compat
@@ -220,21 +274,14 @@ type Options struct {
 // assembled. The returned controller owns plugin subprocesses; call Close
 // (via Controller.Close) to release them.
 func build(ctx context.Context, opts Options) (*BuildResult, error) {
-	releaseCredentials := botcredentials.Install(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
-	credentialsOwned := false
-	defer func() {
-		if !credentialsOwned {
-			releaseCredentials()
-		}
-	}()
-	_ = secrets.Masker()
+	secretPolicy := &secrets.Policy{}
+	_ = secrets.MaskerFor(secretPolicy)
 	ctx, opts, owner, fileWriteReceipt := bindRuntimeOwner(ctx, opts)
 	stderr := opts.Stderr
 	if stderr == nil {
 		stderr = os.Stderr
 	}
 	root := ResolveWorkspaceRoot(opts.WorkspaceRoot)
-	repo := workspaceRepo(ctx, opts.WorkspaceRepo, root)
 	additionalDirs, err := normalizeAdditionalDirs(root, opts.AdditionalDirs)
 	if err != nil {
 		return nil, err
@@ -243,18 +290,45 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if err != nil {
 		return nil, err
 	}
+	if opts.Paths != nil {
+		_ = config.MergeInstalledPluginPackagesAt(cfg, opts.homeDir(), root)
+	}
+	if opts.DisableFullTrustPlugins {
+		filtered := filterLocalProcessPluginEntries(cfg.Plugins)
+		if len(filtered) != len(cfg.Plugins) {
+			copied := *cfg
+			copied.Plugins = filtered
+			cfg = &copied
+		}
+	}
+	moduleSelection := modules.LegacySelection()
+	if opts.Modules != nil {
+		moduleSelection = *opts.Modules
+	} else if opts.ModuleResolver != nil {
+		if resolved := opts.ModuleResolver(cfg); resolved != nil {
+			moduleSelection = *resolved
+		}
+	}
+	secretPolicy.FilterSubprocessEnv = cfg.Secrets.FilterSubprocessEnv
+	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
+	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNamesAt(opts.credentialsPath())...)
+	secretPolicy.CredentialPath = opts.credentialsPath()
+	secretPolicy.UserHomeDir = opts.userHomeDir()
+	secretPolicy.HostHomeInjected = true
+	secretPolicy.AddHostSecretPaths(opts.HostSecretPaths...)
+	if opts.Paths != nil {
+		secretPolicy.AddHostSecretPaths(opts.credentialsPath())
+	}
+	ctx = secrets.WithPolicy(ctx, secretPolicy)
+	repo := workspaceRepo(ctx, opts.WorkspaceRepo, root)
 	liveSettings := newLiveRuntimeSettings(cfg.Agent.CompactRatio)
 	handleConfigLoadWarnings(opts, cfg)
 	if err := preflightRoleReasoning(cfg, opts, opts.ProviderResolver, false); err != nil {
 		return nil, err
 	}
-	// Arm the credential-protection layers from the user-global [secrets]
-	// section before any tool, hook, or plugin subprocess can spawn. Package
-	// globals are correct here because [secrets] is user-global (project
-	// deepzora.toml cannot override it), so concurrent workspaces agree.
-	secrets.SetFilterSubprocessEnv(cfg.Secrets.FilterSubprocessEnv)
-	secrets.SetProtectSensitiveFiles(cfg.Secrets.ProtectSensitiveFiles)
-	secrets.RegisterCredentialEnvKeys(cfg.CredentialEnvNames())
+	// Credential protection stays on secretPolicy: every tool, hook, plugin,
+	// LSP and subprocess launched by this build reads the instance policy, so
+	// one engine's [secrets] configuration never rewrites another's state.
 
 	// Share one synchronized sink across turns, background jobs, and extension
 	// preflight so concurrent emissions use the same channel. Session-scoped
@@ -270,18 +344,14 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	quoted := opts.Sink
 	// Record billable usage after quoting so history JSONL can store CostQuote.
 	if source := strings.TrimSpace(opts.StatsSource); source != "" {
-		quoted = stats.NewRecorder(quoted, config.StatsDir(), source)
+		if opts.Paths != nil {
+			quoted = stats.NewRecorderWithoutCatalog(quoted, opts.statsDir(), source)
+		} else {
+			quoted = stats.NewRecorder(quoted, opts.statsDir(), source)
+		}
 	}
 	quoted = event.NewCostQuoteSink(quoted, quoteCtx)
-	if opts.TeamSeat != nil {
-		_, ref := opts.TeamSeat.Team()
-		seatID := ""
-		if opts.SessionRuntime != nil {
-			seatID = opts.SessionRuntime.Ref().SessionID
-		}
-		quoted = event.NewTeamUsageSink(quoted, event.TeamUsageAttribution{AgentID: ref.Agent, GroupID: ref.Group, SeatID: seatID})
-	}
-	sink := event.Sync(event.NewSecretSink(quoted))
+	sink := event.Sync(event.NewSecretSinkForPolicy(quoted, secretPolicy))
 
 	// Both sink wraps must complete BEFORE the extension UI hub closes over the
 	// sink variable: a sidecar publish during preflight lands on this closure
@@ -345,13 +415,18 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			slog.Warn("boot: extension UI hub: "+msg, "root", root)
 		},
 	})
-	extensionMgr, err := preflightExtensionRuntimes(ctx, config.DeepzoraHomeDir(), extensionBoot{
-		session:   protocol.SessionContext{SessionID: sessionID, WorkspaceRoot: root, Generation: generation},
-		ui:        extUIHub,
-		onWarning: extWarn,
-	}, opts.Extensions, planForPreflight(opts, generation))
-	if err != nil {
-		return nil, fmt.Errorf("boot: %w", err)
+	var extensionMgr *sidecar.Manager
+	if !opts.DisableFullTrustPlugins {
+		var preflightErr error
+		extensionMgr, preflightErr = preflightExtensionRuntimes(ctx, opts.homeDir(), extensionBoot{
+			session:       protocol.SessionContext{SessionID: sessionID, WorkspaceRoot: root, Generation: generation},
+			ui:            extUIHub,
+			onWarning:     extWarn,
+			startPackages: opts.startExtensionPackages,
+		}, opts.Extensions, planForPreflight(opts, generation))
+		if preflightErr != nil {
+			return nil, fmt.Errorf("boot: %w", preflightErr)
+		}
 	}
 	// Until the RuntimeSet takes ownership at snapshot assembly, every error
 	// path between here and there must retire the preflighted sidecars — no
@@ -372,10 +447,10 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// conflict with the base catalog that lacks the plugin's claim is fatal,
 	// the same class as a required runtime that cannot start: booting without
 	// the declared provider would silently change what the session is.
-	modelCapabilities := config.NewModelCapabilityResolver()
+	modelCapabilities := opts.modelCapabilityResolver()
 	baseResolver := opts.ProviderResolver
 	if baseResolver == nil {
-		baseResolver = NewLocalProviderResolverWithCapabilities(cfg, proxySpec, modelCapabilities)
+		baseResolver = NewLocalProviderResolverWithCapabilitiesAndRegistry(cfg, proxySpec, modelCapabilities, opts.ProviderRegistry)
 	}
 	effectiveResolver := opts.ProviderResolver
 	if effectiveResolver == nil {
@@ -439,7 +514,8 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// RequireKey fails fast on a missing credential (run/serve); plugin-
 	// namespaced refs carry no config credential — the extension provider holds
 	// its own keys — so the merged resolver's resolution is their only gate.
-	authentication := authenticationStateForModelEntry(entry, modelRef)
+	credentialRevision := opts.credentialRevision()
+	authentication := authenticationStateForModelEntryAt(entry, modelRef, credentialRevision)
 	if opts.RequireKey && opts.ProviderResolver == nil && providerext.PluginRefOwner(modelName) == "" {
 		if err := cfg.Validate(modelName); err != nil {
 			if entry.RequiresAPIKey() && entry.APIKey() == "" {
@@ -460,7 +536,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			sink.Emit(event.Event{Kind: event.Notice, Text: "Selected model is missing its API key.", Detail: fmt.Sprintf("model %q is selected but its API key %s is not set — requests will fail until you set it", modelName, entry.APIKeyEnv)})
 		}
 	}
-	backgroundScope, err := acquireBackgroundScope(opts.BackgroundScope, root, sink, cfg.BackgroundJobStalledWarningSeconds())
+	backgroundScope, err := acquireBackgroundScope(opts.BackgroundScope, root, sink, cfg.BackgroundJobStalledWarningSeconds(), secretPolicy)
 	if err != nil {
 		return nil, err
 	}
@@ -475,7 +551,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	jm := backgroundScope.Manager
 	sessionDir := opts.SessionDir
 	if sessionDir == "" {
-		sessionDir = config.SessionDir()
+		sessionDir = opts.sessionDir()
 	}
 	// The host owns the final-format SessionService. Boot only attaches an
 	// Agent to the exact service/runtime it receives; constructing a service
@@ -496,7 +572,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	shell := sandbox.ResolveShell(cfg.Tools.Shell.Prefer, cfg.Tools.Shell.Path, stderr)
+	shell := sandbox.ResolveShellWithEnv(cfg.Tools.Shell.Prefer, cfg.Tools.Shell.Path, stderr, secretPolicy.ProcessEnv)
 
 	preset, err := resolveAgentPreset(ctx, root, opts, sink)
 	if err != nil {
@@ -507,7 +583,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if preset.Complete {
 		completePrompt = preset.Body
 	}
-	sysPrompt, err := cfg.ResolveSystemPromptForRoot(root)
+	sysPrompt, err := cfg.ResolveSystemPromptForRootWithHome(root, opts.homeDir())
 	if err != nil {
 		if !config.IsMissingSystemPromptFile(err) {
 			return nil, err
@@ -518,10 +594,19 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelWarn, Text: err.Error() + "; falling back to inline/default system prompt"})
 		sysPrompt = cfg.InlineSystemPrompt()
 	}
+	if !moduleSelection.CodingEnabled() && cfg.UsesDefaultSystemPrompt() {
+		sysPrompt = config.GeneralSystemPrompt
+	}
 	// Output style: fold the selected persona/tone block into the base prompt
 	// before language/memory/skills append, so a "replace" style (keep-coding
 	// false) still keeps those. Applied once, into the cache-stable prefix.
-	if st, ok := outputstyle.Resolve(cfg.Agent.OutputStyle, outputstyle.Dirs()); ok {
+	var outputStyleDirs []string
+	if opts.Paths != nil {
+		outputStyleDirs = outputstyle.DirsForRoot(root, opts.homeDir())
+	} else {
+		outputStyleDirs = outputstyle.Dirs()
+	}
+	if st, ok := outputstyle.Resolve(cfg.Agent.OutputStyle, outputStyleDirs); ok {
 		sysPrompt = outputstyle.Apply(sysPrompt, st)
 	}
 	sysPrompt = preset.Apply(sysPrompt)
@@ -531,18 +616,27 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// Execution modes no longer exist. Host obligations are fact-driven and
 	// never rewrite the cache-stable system prefix or tool schemas.
 	if cfg.EnvironmentEnabled() {
-		shellLabel := resolvedShellLabel(shell, cfg.Tools.Shell.Path, os.Getenv("SHELL"))
-		envSection := environment.FormatSection(
-			environment.RunProbesWithOptions(ctx, environment.DefaultProbes(), environment.ProbeOptions{
+		shellEnv := ""
+		if opts.LookupEnv != nil {
+			shellEnv = opts.LookupEnv("SHELL")
+		} else if opts.Paths == nil {
+			shellEnv = os.Getenv("SHELL")
+		}
+		shellLabel := resolvedShellLabel(shell, cfg.Tools.Shell.Path, shellEnv)
+		probeCtx := secrets.WithPolicy(ctx, secretPolicy)
+		envSection := environment.FormatSectionWithLookup(
+			environment.RunProbesWithOptions(probeCtx, environment.DefaultProbes(), environment.ProbeOptions{
 				Overrides: cfg.Environment.Tools,
 				DenyRoots: []string{root},
 				// Persist probe results across restarts so transient probe flaps do
 				// not generate needless session-context replacements.
-				SnapshotDir: config.CacheDir(),
+				SnapshotDir: opts.cacheDir(),
+				LookupEnv:   opts.toolLookupEnv(),
 			}),
 			runtime.GOOS+"/"+runtime.GOARCH,
 			shellLabel,
 			cfg.Environment.Tools,
+			opts.toolLookupEnv(),
 		)
 		sessionContextStatic.Environment = envSection
 	}
@@ -551,28 +645,26 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// Stable memory policy and DEEPZORA.md / AGENTS.md standing instructions
 	// enter the system prompt. Pinned facts and the background index remain in
 	// the controller-owned session-context snapshot.
-	memoryOptions := memory.Options{CWD: root, UserDir: config.MemoryUserDir()}
-	if source, ok := opts.TeamSeat.(interface {
-		PrivateMemoryStore(context.Context) (memory.Store, error)
-	}); ok {
-		store, err := source.PrivateMemoryStore(ctx)
-		if err != nil {
-			return nil, err
+	memoryOptions := memory.Options{CWD: root, UserDir: opts.memoryDir()}
+	if opts.Paths != nil {
+		memoryOptions.SkipUserHomeConventions = true
+		memoryOptions.LookupEnv = opts.LookupEnv
+		if memoryOptions.LookupEnv == nil {
+			memoryOptions.LookupEnv = func(string) string { return "" }
 		}
-		memoryOptions.FactStore = &store
 	}
 	mem := memory.Load(memoryOptions)
 	sysPrompt = memory.Compose(sysPrompt, mem)
 
 	implicitSkillInvocation := cfg.ImplicitSkillInvocationEnabled()
-	watchSkills := watchSkillsEnabled()
+	watchSkills := opts.watchSkillsEnabled()
 	// Skills: rediscovery skipped on no-op/interceptor/UI rebuilds when
 	// ReuseAssembly is retained from the previous BuildResult.
 	var skillStore *skill.Store
 	var skills []skill.Skill
 	var allSkillStore *skill.Store
 	var allSkills []skill.Skill
-	skillWatchService, hostOwnedWatch := buildSkillWatchService(opts.SharedSkillWatchService, watchSkills, opts.Stderr)
+	skillWatchService, hostOwnedWatch := buildSkillWatchService(opts.SharedSkillWatchService, watchSkills, opts.Stderr, secretPolicy.ProcessEnv)
 	skillCleanup := func() { closeSkillsWithWatcher(skillStore, allSkillStore, &skillWatchService, hostOwnedWatch) }
 	skillsOwned := false
 	defer closeUnownedSkills(&skillsOwned, skillCleanup)
@@ -581,21 +673,21 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if canReuseSkills {
 		skills = opts.ReuseAssembly.Skills
 		allSkills = skills
-		skillStore = skill.New(skill.Options{ProjectRoot: root, Stderr: io.Discard, Watch: watchSkills, WatchService: skillWatchService})
+		skillStore = skill.New(skill.Options{DeepzoraHomeDir: opts.homeDir(), HomeDir: opts.userHomeDir(), ProjectRoot: root, Stderr: io.Discard, Watch: watchSkills, WatchService: skillWatchService, SkipUserHomeConventions: opts.Paths != nil})
 		allSkillStore = skillStore
 		if s := strings.TrimSpace(opts.ReuseAssembly.SystemPrompt); s != "" {
 			sysPrompt = s
 		}
 	} else {
 		skillStore = skill.New(skill.Options{
-			ProjectRoot: root, CustomPaths: cfg.SkillCustomPaths(), PluginPaths: cfg.PluginPackageSkillOwners(),
+			DeepzoraHomeDir: opts.homeDir(), HomeDir: opts.userHomeDir(), ProjectRoot: root, CustomPaths: cfg.SkillCustomPaths(), PluginPaths: cfg.PluginPackageSkillOwners(),
 			PluginAgentPaths: cfg.PluginPackageAgentOwners(), ExcludedPaths: cfg.SkillExcludedPaths(),
-			DisabledNames: cfg.DisabledSkillNames(), MaxDepth: cfg.SkillMaxDepth(), Stderr: opts.Stderr, Watch: watchSkills,
-			WatchService: skillWatchService,
+			DisabledNames: skillDisabledNames(cfg, moduleSelection), MaxDepth: cfg.SkillMaxDepth(), Stderr: opts.Stderr, Watch: watchSkills,
+			WatchService: skillWatchService, SkipUserHomeConventions: opts.Paths != nil,
 		})
 		skillStore.ConfigureInvocationPolicy("", nil)
 		skills = skillStore.List()
-		allSkillStore = skill.New(skill.Options{ProjectRoot: root, CustomPaths: cfg.SkillCustomPaths(), PluginPaths: cfg.PluginPackageSkillOwners(), PluginAgentPaths: cfg.PluginPackageAgentOwners(), ExcludedPaths: cfg.SkillExcludedPaths(), MaxDepth: cfg.SkillMaxDepth(), Stderr: io.Discard, Watch: watchSkills, WatchService: skillWatchService})
+		allSkillStore = skill.New(skill.Options{DeepzoraHomeDir: opts.homeDir(), HomeDir: opts.userHomeDir(), ProjectRoot: root, CustomPaths: cfg.SkillCustomPaths(), PluginPaths: cfg.PluginPackageSkillOwners(), PluginAgentPaths: cfg.PluginPackageAgentOwners(), ExcludedPaths: cfg.SkillExcludedPaths(), MaxDepth: cfg.SkillMaxDepth(), Stderr: io.Discard, Watch: watchSkills, WatchService: skillWatchService, SkipUserHomeConventions: opts.Paths != nil})
 		allSkills = allSkillStore.List()
 		if implicitSkillInvocation {
 			sysPrompt += "\n\n" + skill.InvocationPolicyBlock()
@@ -605,14 +697,12 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 
 	reg := tool.NewRegistry()
 	applyAgentPresetTools(preset, reg)
-	var teamLink *tool.TeamLink
-	var teamNames []string
-	if opts.TeamSeat != nil {
-		teamLink = &tool.TeamLink{}
-		teamNames = builtin.TeamToolNames()
-		for _, t := range builtin.TeamTools(teamLink) {
-			reg.Add(t)
-		}
+	if opts.ToolCeiling != nil {
+		reg.RestrictAdmission(agentpreset.ToolCeilingAdmission(opts.ToolCeiling, plugin.ToolPrefix))
+	}
+	mcpServerAdmission := effectiveMCPServerAdmission(preset, opts.ToolCeiling)
+	admitMCPServer := func(name string) bool {
+		return mcpServerAdmission == nil || mcpServerAdmission(name)
 	}
 	writeRoots := cfg.WriteRootsForRoot(root)
 	writeRoots = appendUniquePaths(writeRoots, additionalDirs...)
@@ -627,14 +717,17 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if override := strings.TrimSpace(opts.SandboxBashOverride); override != "" {
 		bashMode = override
 	}
-	forbidReadRoots := RuntimeForbidReadRoots(cfg, root)
+	forbidReadRoots := runtimeForbidReadRootsForInstanceWithCredential(cfg, root, runtime.GOOS, secretPolicy, opts.credentialsPath())
 	// managedConfig names the Deepzora-owned config FILES (config.toml,
 	// compatibility TOMLs, legacy v0.x config.json) the file-writers gate behind
 	// a fresh per-write human approval wherever they sit, inside the roots too.
 	// The bash OS-sandbox write roots stay unwidened: config repair goes through
 	// the approval-gated file tools, not raw shell writes.
-	managedConfig := builtin.NewManagedConfigPaths(config.DeepzoraManagedConfigPaths())
-	bashSpec := sandbox.Spec{Mode: bashMode, WriteRoots: writeRoots, ForbidReadRoots: forbidReadRoots, Network: networkEnabled}
+	managedConfig := builtin.NewManagedConfigPaths(opts.managedConfigPaths())
+	bashSpec := sandbox.Spec{
+		Mode: bashMode, WriteRoots: writeRoots, ForbidReadRoots: forbidReadRoots, Network: networkEnabled,
+		HostHomeDir: opts.userHomeDir(), HostHomeInjected: true,
+	}
 	bashSpec.Shell = shell
 	// The session-data guard blocks agent writes into Deepzora's own session
 	// stores (they race the app's saves and surface as conflict-copy loops);
@@ -643,38 +736,38 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if opts.WorkspaceOnly {
 		allowWriteRoots = nil
 	}
-	sessionGuard := builtin.NewSessionDataGuard(config.MemoryUserDir(), allowWriteRoots)
+	sessionGuard := builtin.NewSessionDataGuardWithEnv(opts.memoryDir(), allowWriteRoots, opts.toolLookupEnv())
 	writeRootSet := sandbox.NewWritableRootSet(writeRoots)
-	bashSpec.ProtectedWriteRoots = sandbox.ProtectedWriteRoots(config.MemoryUserDir())
+	bashSpec.ProtectedWriteRoots = sandbox.ProtectedWriteRoots(opts.memoryDir())
 	if bashSpec.Mode == "enforce" && !sandbox.Available() {
 		fmt.Fprintln(stderr, "warning: "+sandbox.UnavailableMessage())
 	}
-	searchSpec := builtin.ResolveSearch(cfg.Tools.Search.Engine, cfg.Tools.Search.RgPath, stderr)
+	searchSpec := builtin.ResolveSearchWithEnv(cfg.Tools.Search.Engine, cfg.Tools.Search.RgPath, stderr, opts.toolLookupEnv())
 	bashTimeout := time.Duration(cfg.BashTimeoutSeconds()) * time.Second
 	enabledBuiltins := cfg.Tools.Enabled
+	explicitEmptyBuiltins := false
+	if opts.BuiltinTools != nil {
+		enabledBuiltins = append([]string(nil), opts.BuiltinTools.Enabled...)
+		explicitEmptyBuiltins = len(enabledBuiltins) == 0
+	}
 	readPathResolver := builtin.NewPathResolver()
 	sessionTemp, persistentShell := sessionManagers(opts)
 	// Register the full built-in inventory for use_capability dispatch. The
 	// provider-visible surface is narrowed later via SetProviderVisibleTools.
-	addBuiltins(reg, enabledBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt)
-	bindTeamSecretEnvironment(reg, opts.TeamSeat)
-	bindPersistentShell(reg, persistentShell)
-	addWebSearch(reg, cfg, entry, proxySpec, sink)
-	browserExec, closeBrowser := browserBackend(opts.BrowserExecutor, cfg.Browser, writeRoots)
-	if browserExec != nil {
-		for _, t := range browser.Tools(browserExec) {
-			reg.Add(t)
-		}
-		for _, t := range browser.CapabilityTools(browserExec) {
-			reg.Add(t)
+	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt, secretPolicy, opts.toolLookupEnv(), opts.ToolCatalog)
+	if !moduleSelection.CodingEnabled() {
+		for _, name := range []string{"code_index", "delete_symbol"} {
+			reg.Remove(name)
 		}
 	}
+	bindPersistentShell(reg, persistentShell)
+	addWebSearchWithRegistryAndCapabilities(reg, cfg, entry, proxySpec, sink, opts.ProviderRegistry, modelCapabilities)
 	// Use the caller-supplied shared host when set, so controllers for the same
 	// workspace root reuse running MCP processes (e.g. one CodeGraph daemon
 	// instead of one per tab). Otherwise construct a private host per controller.
 	pluginHost := opts.SharedHost
 	if pluginHost == nil {
-		pluginHost = plugin.NewHostWithProfile(opts.MCPHostProfile)
+		pluginHost = plugin.NewHostWithProfileAndCacheDir(opts.MCPHostProfile, opts.cacheDir())
 	}
 
 	// Enabled MCP servers enter the tool catalog at boot. Cached schemas
@@ -684,17 +777,20 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	pluginSpecOptions := PluginSpecOptions{
 		DefaultStartupTimeout: time.Duration(cfg.MCPStartupTimeoutSeconds()) * time.Second,
 		DefaultCallTimeout:    time.Duration(cfg.MCPCallTimeoutSeconds()) * time.Second,
-		LaunchManager:         mcplaunch.ForWorkspace(config.DeepzoraHomeDir(), root),
+		LaunchManager:         mcplaunch.ForWorkspace(opts.homeDir(), root),
 		ConfigSource:          "workspace_config",
-		StateHome:             config.DeepzoraHomeDir(),
+		StateHome:             opts.homeDir(),
 		WriterRoots:           writeRoots,
 		ForbidReadRoots:       forbidReadRoots,
 		Network:               networkEnabled,
 		PackageOwners:         pluginPackageOwners(cfg),
 		OAuthHTTPClient:       balanceClient,
+		BaseEnv:               secretPolicy.ProcessEnv(),
+		SecretPolicy:          secretPolicy,
 	}
-	autoStartEntries := cfg.EnabledPlugins(root, config.DefaultMCPActivationStore())
-	emitProjectMCPDecisionNotice(sink, cfg, root)
+	activationStore := config.NewMCPActivationStore(opts.homeDir())
+	autoStartEntries := cfg.EnabledPlugins(root, activationStore)
+	emitProjectMCPDecisionNotice(sink, cfg, root, opts.homeDir(), owner)
 	enabledMCPNames := make(map[string]bool, len(autoStartEntries))
 	for _, enabled := range autoStartEntries {
 		if name := strings.TrimSpace(enabled.Name); name != "" {
@@ -727,6 +823,17 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		applyMCPIsolation(&extraSpecs[i], root, pluginSpecOptions)
 	}
 	configSpecs := PluginSpecsForRootWithOptions(autoStartEntries, root, pluginSpecOptions)
+	if len(configSpecs) > 0 || len(extraSpecs) > 0 {
+		baseEnv := secretPolicy.ProcessEnv()
+		for i := range configSpecs {
+			configSpecs[i].BaseEnv = baseEnv
+			configSpecs[i].SecretPolicy = secretPolicy
+		}
+		for i := range extraSpecs {
+			extraSpecs[i].BaseEnv = baseEnv
+			extraSpecs[i].SecretPolicy = secretPolicy
+		}
+	}
 	if opts.Stderr != nil {
 		for i := range configSpecs {
 			configSpecs[i].Stderr = opts.Stderr
@@ -742,7 +849,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// catalog-first and process-idle until first real tool call.
 	if len(extraSpecs) > 0 {
 		for _, s := range extraSpecs {
-			if !preset.AdmitsMCPServer(s.Name) {
+			if !admitMCPServer(s.Name) {
 				continue
 			}
 			if pluginHost.HasClient(s.Name) {
@@ -766,7 +873,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 					}
 				}
 				// Leave a catalog entry for diagnostics; failures surface in /mcp.
-				cs, _ := plugin.LoadCachedSchemaForSpec(s)
+				cs, _ := plugin.LoadCachedSchemaForSpecAt(opts.cacheDir(), s)
 				for _, t := range plugin.LazyToolset(s, cs, pluginHost, reg, ctx, false) {
 					reg.Add(t)
 				}
@@ -784,7 +891,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// cache-miss servers get one background catalog discovery.
 	registerEnabledMCP := func(specs []plugin.Spec) {
 		for _, s := range specs {
-			if !preset.AdmitsMCPServer(s.Name) {
+			if !admitMCPServer(s.Name) {
 				continue
 			}
 			if pluginHost.HasClient(s.Name) {
@@ -796,7 +903,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 					continue
 				}
 			}
-			cs, _ := plugin.LoadCachedSchemaForSpec(s)
+			cs, _ := plugin.LoadCachedSchemaForSpecAt(opts.cacheDir(), s)
 			// Only kick a process for catalog discovery when no usable schema is
 			// cached. Cache-hit sessions stay process-idle until first tool call.
 			kick := cs == nil || len(cs.Tools) == 0
@@ -844,8 +951,8 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		lspToolsAdded = true
 		return addTools(reg, lsp.Tools(lspMgr))
 	}
-	if cfg.LSP.Enabled {
-		lspMgr = lsp.NewManager(root, verifiedLSPSpecs(cfg))
+	if cfg.LSP.Enabled && moduleSelection.CodingEnabled() {
+		lspMgr = lsp.NewManagerWithEnv(root, verifiedLSPSpecs(cfg), secretPolicy.ProcessEnv)
 		addLSPTools()
 		prev := cleanup
 		cleanup = func() { prev(); lspMgr.Close() }
@@ -874,13 +981,8 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	emitUnmatchableRuleNotice(sink, cfg.Permissions.Allow, cfg.Permissions.Ask, cfg.Permissions.Deny)
 	headlessGate := control.NewSharedHeadlessGate(policy, opts.HeadlessApprovalMode)
 
-	var resolvedHooks []hook.ResolvedHook
-	if opts.ReuseAssembly != nil && shouldReuseDiscovery(opts.PreviousPlan) {
-		resolvedHooks = opts.ReuseAssembly.Hooks
-	} else {
-		resolvedHooks = hook.Load(hook.LoadOptions{ProjectRoot: root})
-	}
-	hookRunner := newBootHookRunner(resolvedHooks, root, shell, sink)
+	resolvedHooks := loadBootHooks(opts, cfg, root)
+	hookRunner := newBootHookRunner(resolvedHooks, root, shell, sink, opts.homeDir(), opts.Paths != nil, cfg.ProgramWritableRoots(root), secretPolicy)
 	// The `task` tool spawns sub-agents that reuse the parent's provider and
 	// tool registry. Wired here after the built-ins / plugins are loaded so
 	// sub-agents inherit the full tool set (minus `task` itself, to keep
@@ -990,23 +1092,26 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	imageConfig := &imageinput.Config{Model: cfg.Agent.VisionModel, Resolve: visionProviderResolver, Select: visionModelSelector}
 	newSubagentRunner := func() *agent.SubagentRunner {
 		return agent.NewSubagentRunner(agent.SubagentRunnerOptions{
-			ImageInput:         imageConfig,
-			Provider:           execProv,
-			Pricing:            entry.Price,
-			QuoteContext:       quoteCtx,
-			HooksForSession:    func(id string) agent.ToolHooks { return hookRunner.ForSession(id) },
-			ParentRegistry:     reg,
-			MaxSteps:           maxSteps,
-			ContextWindow:      entry.ContextWindow,
-			CompactRatio:       cfg.Agent.CompactRatio,
-			CompactRatioSource: liveSettings.compactRatio,
-			Temperature:        cfg.Agent.Temperature,
-			ArchiveDir:         config.ArchiveDir(),
-			SysPrompt:          "",
-			Gate:               headlessGate,
-			SubagentModel:      taskModel,
-			SubagentEffort:     firstNonEmpty(cfg.Agent.SubagentEfforts["task"], subagentEffort),
-			ResolveProvider:    resolveSubagentProvider,
+			ImageInput:              imageConfig,
+			Provider:                execProv,
+			Pricing:                 entry.Price,
+			QuoteContext:            quoteCtx,
+			HooksForSession:         func(id string) agent.ToolHooks { return hookRunner.ForSession(id) },
+			ParentRegistry:          reg,
+			MaxSteps:                maxSteps,
+			ContextWindow:           entry.ContextWindow,
+			CompactRatio:            cfg.Agent.CompactRatio,
+			CompactRatioSource:      liveSettings.compactRatio,
+			Temperature:             cfg.Agent.Temperature,
+			ArchiveDir:              opts.archiveDir(),
+			SysPrompt:               "",
+			Gate:                    headlessGate,
+			SubagentModel:           taskModel,
+			SubagentEffort:          firstNonEmpty(cfg.Agent.SubagentEfforts["task"], subagentEffort),
+			ResolveProvider:         resolveSubagentProvider,
+			HomeDir:                 opts.userHomeDir(),
+			StateRoot:               opts.memoryDir(),
+			DisableUserHomeFallback: opts.Paths != nil,
 		}).
 			WithTranscripts(subagentStore, root, modelName, entry.Effort).
 			WithTranscriptIdentityResolver(subagentIdentity).
@@ -1067,7 +1172,22 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		}
 		sources := []history.Source{{Query: sessionService.Query(), Scope: "project", Membership: opts.SessionToolScope}}
 		sources = append(sources, opts.HistorySources...)
-		reg.Add(history.NewIndexedTool(history.Options{Sources: sources}))
+		historyOpts := history.Options{Sources: sources}
+		if opts.Paths != nil {
+			historyOpts.RequirePrivateCatalog = true
+			if cacheDir := strings.TrimSpace(opts.cacheDir()); cacheDir != "" {
+				historyOpts.CatalogPath = filepath.Join(cacheDir, "history-search", "v1.sqlite")
+			}
+		}
+		historyTool := history.NewIndexedTool(historyOpts)
+		reg.Add(historyTool)
+		if closer, ok := historyTool.(interface{ Close(context.Context) error }); ok {
+			previousCleanup := cleanup
+			cleanup = func() {
+				previousCleanup()
+				_ = closer.Close(context.Background())
+			}
+		}
 		return "enabled history, list_sessions, read_session."
 	}
 	memoryToolsAdded := false
@@ -1127,7 +1247,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if opts.ReuseAssembly != nil && shouldReuseDiscovery(opts.PreviousPlan) {
 		cmds = opts.ReuseAssembly.Commands
 	} else {
-		cmds, _ = command.LoadRoots(config.CommandRootsForRoot(root)...)
+		cmds, _ = command.LoadRoots(config.CommandRootsForRootWithPaths(root, opts.Paths)...)
 	}
 	slashCommandAdded := false
 	slashCommandIncludesSkills := false
@@ -1169,10 +1289,16 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			return "install_source is already enabled."
 		}
 		installSourceAdded = true
-		reg.Add(installsource.NewTool(installsource.Options{
+		installOpts := installsource.Options{
 			ProjectRoot: root,
 			HTTPClient:  balanceClient,
 			ConnectMCP: func(e config.PluginEntry) (installsource.MCPConnectResult, error) {
+				if name := strings.TrimSpace(e.Name); !admitMCPServer(name) {
+					return installsource.MCPConnectResult{}, fmt.Errorf("MCP server %q is not admitted by this instance's tool ceiling or agent preset", name)
+				}
+				if opts.DisableFullTrustPlugins && pluginEntryRequiresLocalProcess(e) {
+					return installsource.MCPConnectResult{}, fmt.Errorf("MCP server %q requires a local process and full-trust plugins are disabled for this application", e.Name)
+				}
 				spec := pluginSpecFromEntryWithOptions(e, root, pluginSpecOptions)
 				if opts.Stderr != nil {
 					spec.Stderr = opts.Stderr
@@ -1217,6 +1343,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 					Disconnect: disconnect,
 				}, nil
 			},
+			AdmitMCP: admitMCPServer,
 			OnDisconnect: func(serverName string) bool {
 				if prefix, ok := pluginHost.Remove(serverName); ok {
 					reg.RemovePrefix(prefix)
@@ -1224,7 +1351,17 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 				}
 				return false
 			},
-		}))
+		}
+		if opts.Paths != nil {
+			installOpts.Instance = true
+			installOpts.HomeDir = opts.userHomeDir()
+			installOpts.DeepzoraHomeDir = opts.homeDir()
+			installOpts.GlobalConfigPath = opts.userConfigPath()
+			if lookup, err := opts.expansionLookup(); err == nil {
+				installOpts.LookupEnv = lookup
+			}
+		}
+		reg.Add(installsource.NewTool(installOpts))
 		return "enabled install_source."
 	}
 	readOnlySkillToolsAdded := false
@@ -1273,7 +1410,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	var capLedger *capability.Ledger
 	var capAudit *capability.Audit
 	capEntries, capSpecs := capabilityServerInventory(cfg.Plugins, root, pluginSpecOptions, extraSpecs, enabledMCPNames)
-	cachedTools, cacheKeyOK := capability.LoadCachedToolsForSpecs(capSpecs, pluginHost.Profile())
+	cachedTools, cacheKeyOK := capability.LoadCachedToolsForSpecs(capSpecs, pluginHost.Profile(), opts.cacheDir())
 	skillStore.ConfigureToolBindings(func(sk skill.Skill) []tool.MCPBinding {
 		return skillMCPBindings(sk, reg, capSpecs, cachedTools, cacheKeyOK)
 	})
@@ -1311,7 +1448,8 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// Always build the capability runtime and provider-visible use_capability
 	// proxy so all three role settings share one tool schema.
 	capRuntime = agent.NewMCPCapabilityRuntime(ctx, pluginHost, capSpecs, reg, catalogFn)
-	applyAgentPresetMCP(preset, capRuntime)
+	capRuntime.SetActivationStore(activationStore)
+	applyAgentPresetMCP(preset, opts.ToolCeiling, capRuntime)
 	capRuntime.ConfigureServers(capEntries, capSpecs, enabledMCPNames)
 	capLedger = capability.NewLedger()
 	capAudit = &capability.Audit{}
@@ -1365,8 +1503,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		WriteWorkspaceRoot:           root,
 		SessionTemp:                  sessionTemp,
 		WriteRoots:                   writeRootSet,
-		HomeDir:                      userHomeDir(),
-		StateRoot:                    config.MemoryUserDir(),
+		HomeDir:                      opts.userHomeDir(),
+		StateRoot:                    opts.memoryDir(),
+		DisableUserHomeFallback:      opts.Paths != nil,
 		Ablation:                     opts.Ablation,
 		WorkspaceLease:               workspaceLease,
 		CapabilityLedger:             capLedger,
@@ -1375,11 +1514,11 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		MaxOutputTokens:              entry.MaxOutputTokens,
 		CompactRatio:                 cfg.Agent.CompactRatio,
 		CompactRatioSource:           liveSettings.compactRatio,
-		ArchiveDir:                   config.ArchiveDir(),
+		ArchiveDir:                   opts.archiveDir(),
 		ReasoningLanguage:            config.ReasoningLanguageForEntry(entry, cfg.ReasoningLanguage()),
 		SubagentDepth:                0,
 		MaxSubagentDepth:             maxSubagentDepth,
-		MissingReasoningWarnStateDir: config.MissingReasoningWarnStateDir(),
+		MissingReasoningWarnStateDir: opts.missingReasoningWarnStateDir(),
 	}, sink)
 	reg.Add(sessiontool.NewSetSessionTitleEventTool(
 		func() string {
@@ -1449,37 +1588,59 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			ContextWindow:                pe.ContextWindow,
 			CompactRatio:                 cfg.Agent.CompactRatio,
 			CompactRatioSource:           liveSettings.compactRatio,
-			ArchiveDir:                   config.ArchiveDir(),
+			ArchiveDir:                   opts.archiveDir(),
 			ReasoningLanguage:            config.ReasoningLanguageForEntry(pe, cfg.ReasoningLanguage()),
 			CapabilityLedger:             plannerLedger,
 			CapabilityAudit:              plannerAudit,
-			MissingReasoningWarnStateDir: config.MissingReasoningWarnStateDir(),
+			MissingReasoningWarnStateDir: opts.missingReasoningWarnStateDir(),
 			WriteRoots:                   writeRootSet,
-			HomeDir:                      userHomeDir(),
-			StateRoot:                    config.MemoryUserDir(),
+			HomeDir:                      opts.userHomeDir(),
+			StateRoot:                    opts.memoryDir(),
+			DisableUserHomeFallback:      opts.Paths != nil,
 		}
 		runner = agent.NewCoordinatorWithPlannerPolicy(plannerProv, plannerSess, pe.Price, plannerTools, plannerOpts, executor, cfg.Agent.Temperature, sink, control.NewPlannerPolicy())
 		label = entry.Model + " + planner " + pe.Model
 	}
 	imageEnabled := runtimeImageEnabled(execProv, modelCapabilities.Resolve(entry).AcceptsImages(cfg.Agent.VisionModel != ""))
 	imageSnapshot := config.ModelCapabilitySnapshot(cfg, modelCapabilities)
+	modelSettingsRevision := cfg.ModelRuntimeFingerprint(modelRef)
+	modelSettingsCurrent := runtimeModelSettingsReader(root, modelName, modelRef)
+	modelSettingsContinuation := runtimeModelContinuationReader(root, modelName, cfg, opts.ProviderResolver, extensionResolver)
+	imageCapabilityChanged := runtimeImageCapabilityReader(root, modelName, imageSnapshot)
+	if opts.Paths != nil {
+		modelSettingsCurrent = immutableModelSettingsReader(modelSettingsRevision)
+		modelSettingsContinuation = immutableModelContinuationReader()
+		imageCapabilityChanged = immutableImageCapabilityReader()
+	}
 	ctrlOpts := control.Options{
-		Authentication:                 authentication,
-		AuthenticationForModel:         authenticationReader(cfg, opts.ProviderResolver),
-		ModelSettingsRevision:          cfg.ModelRuntimeFingerprint(modelRef),
-		ModelSettingsCurrent:           runtimeModelSettingsReader(root, modelName, modelRef),
-		ModelSettingsContinuation:      runtimeModelContinuationReader(root, modelName, cfg, opts.ProviderResolver, extensionResolver),
-		ModelConnectionTarget:          config.SafeModelConnectionTarget(config.ProviderEffectiveRequestURL(entry)),
-		FrozenImageInput:               &imageEnabled,
-		ImageCapabilityChanged:         runtimeImageCapabilityReader(root, modelName, imageSnapshot),
-		TaskBudget:                     taskBudgetFromConfig(cfg),
-		GoalTokenBudget:                cfg.Agent.GoalTokenBudget,
-		Runner:                         runner,
-		Executor:                       executor,
-		Sink:                           sink,
-		Policy:                         policy,
+		Paths:                     opts.Paths,
+		UserHomeDir:               opts.userHomeDir(),
+		ConfigSnapshot:            cfg,
+		Authentication:            authentication,
+		AuthenticationForModel:    authenticationReaderWithRevision(cfg, opts.ProviderResolver, credentialRevision),
+		ModelSettingsRevision:     modelSettingsRevision,
+		ModelSettingsCurrent:      modelSettingsCurrent,
+		ModelSettingsContinuation: modelSettingsContinuation,
+		ModelConnectionTarget:     config.SafeModelConnectionTarget(config.ProviderEffectiveRequestURL(entry)),
+		FrozenImageInput:          &imageEnabled,
+		ImageCapabilityChanged:    imageCapabilityChanged,
+		TaskBudget:                taskBudgetFromConfig(cfg),
+		GoalTokenBudget:           cfg.Agent.GoalTokenBudget,
+		Runner:                    runner,
+		Executor:                  executor,
+		Sink:                      sink,
+		Policy:                    policy,
+		SecretPolicy:              secretPolicy,
+		ExpansionLookup:           cfg.ExpansionLookup(),
+		ToolAdmission:             reg.Admitted,
+		Limits: control.RuntimeLimits{
+			ToolCeiling:     append([]string(nil), opts.ToolCeiling...),
+			HasToolCeiling:  opts.ToolCeiling != nil,
+			BuiltinTools:    append([]string(nil), enabledBuiltins...),
+			HasBuiltinTools: opts.BuiltinTools != nil,
+			LookupEnv:       opts.LookupEnv,
+		},
 		SubagentGate:                   headlessGate,
-		Team:                           control.TeamOptions{Seat: opts.TeamSeat, Link: teamLink, PresetFingerprint: agentPresetFingerprint(preset)},
 		Label:                          label,
 		ModelRef:                       modelRef,
 		ModelIdentity:                  cfg.ModelSelectionIdentity(modelRef),
@@ -1489,6 +1650,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		VisionModelSelector:            visionModelSelector,
 		ModelCapabilityResolver:        modelCapabilities.Resolve,
 		SystemPrompt:                   sysPrompt,
+		RefreshRestoredSystemPrompt:    !moduleSelection.CodingEnabled() || opts.Modules != nil || opts.ModuleResolver != nil,
 		AgentPreset:                    presetID(preset),
 		CompleteSystemPrompt:           completePrompt,
 		DisableRuntimeContext:          !preset.IncludeRuntimeContext,
@@ -1527,17 +1689,10 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		PluginCtx:             ctx,
 		MCPDefaultCallTimeout: pluginSpecOptions.DefaultCallTimeout,
 		MCPConfigureSpec: func(spec *plugin.Spec) {
-			if spec == nil {
-				return
+			if opts.DisableFullTrustPlugins && pluginSpecRequiresLocalProcess(*spec) {
+				spec.Command = ""
 			}
-			spec.LaunchManager = pluginSpecOptions.LaunchManager
-			if strings.TrimSpace(spec.ConfigSource) == "" {
-				spec.ConfigSource = pluginSpecOptions.ConfigSource
-			}
-			if spec.DefaultStartupTimeout <= 0 {
-				spec.DefaultStartupTimeout = pluginSpecOptions.DefaultStartupTimeout
-			}
-			applyMCPIsolation(spec, root, pluginSpecOptions)
+			configureControllerMCPSpec(spec, root, pluginSpecOptions)
 		},
 		CapabilityRuntime:      capRuntime,
 		WorkspaceRoot:          root,
@@ -1551,9 +1706,9 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		Ablation:               opts.Ablation,
 		WriteRoots:             writeRootSet,
 		BashSandboxEnforced:    bashSpec.Enforce() && sandbox.Available(),
-		OnPersistWriteAccess:   projectWriteAccessPersister(root),
+		OnPersistWriteAccess:   projectWriteAccessPersister(root, opts.homeDir(), opts.userHomeDir()),
 		OnRemember: func(rule string) control.RememberResult {
-			return rememberPermissionRule(root, rule)
+			return rememberPermissionRuleAt(root, rule, opts.homeDir())
 		},
 		OnSessionRotation:   opts.OnSessionRotation,
 		BeforeInboxDispatch: opts.BeforeInboxDispatch,
@@ -1621,9 +1776,42 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	ctrl.WireCapabilityRouting(cfg.Plugins, capSpecs, router, capAudit)
 	ctrl.SetCapabilityProxyRouting(true)
 
+	if len(opts.ExtraTools) > 0 {
+		catalog := opts.ToolCatalog
+		if catalog == nil {
+			catalog = tool.DefaultCatalog()
+		}
+		reserved := map[string]bool{}
+		for _, entry := range catalog.Builtins() {
+			reserved[entry.Name()] = true
+		}
+		for _, name := range append(append([]string(nil), CoreProviderToolNames()...), HostControlToolNames()...) {
+			reserved[name] = true
+		}
+		for _, entry := range opts.ExtraTools {
+			if entry == nil {
+				continue
+			}
+			name := strings.TrimSpace(entry.Name())
+			if name == "" {
+				return nil, fmt.Errorf("extra tool name is required")
+			}
+			if strings.HasPrefix(name, tool.MCPNamePrefix) || strings.Contains(name, ":") {
+				return nil, fmt.Errorf("extra tool %q must not use the MCP namespace or capability separators", name)
+			}
+			if reserved[name] {
+				return nil, fmt.Errorf("extra tool %q conflicts with an existing tool", name)
+			}
+			if _, exists := reg.Get(name); exists {
+				return nil, fmt.Errorf("extra tool %q conflicts with an existing tool", name)
+			}
+			reg.Add(entry)
+			reserved[name] = true
+		}
+	}
 	// Provider-visible tool surface is identical for every role setting before
 	// the extension snapshot freezes registry schemas for cache diagnostics.
-	applyUnifiedProviderToolSurface(reg, teamNames...)
+	applyUnifiedProviderToolSurface(reg)
 	reportUnmatchedPresetTools(preset, reg, sink)
 
 	// Freeze the extension kernel's snapshot of exactly what this build wired.
@@ -1693,9 +1881,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if runtimeSet != nil && runtimeSet.Len() > 0 {
 		_ = extension.TrackWatcher(runtimeSet.Scope(), "skill-catalogs", func() error { skillCleanup(); return nil })
 	}
-	cleanup = wireRuntimeScopeCleanup(runtimeSet, cleanup, opts.SharedHost, pluginHost, lspMgr, opts.SessionTemp, closeBrowser)
-	previousCleanup := cleanup
-	cleanup = func() { defer releaseCredentials(); previousCleanup() }
+	cleanup = wireRuntimeScopeCleanup(runtimeSet, cleanup, opts.SharedHost, pluginHost, lspMgr, opts.SessionTemp)
 	ctrl.SetExtensions(extensionDispatcher)
 	if extensionMgr == nil {
 		extUIHub = nil
@@ -1725,8 +1911,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	}
 	skillsOwned = true
 	backgroundOwned = true
-	credentialsOwned = true
-	return finalizeBuildResult(withRuntimeConfiguration(&BuildResult{Controller: ctrl, Snapshot: snap, Runtime: runtimeSet, Owner: owner, Extensions: extensionMgr, Dispatcher: extensionDispatcher, ExtensionUI: extUIHub, ProviderResolver: providerResolver, BaseProviderResolver: baseResolver, Assembly: assembly, SkillWatchService: skillWatchService}, cfg, liveSettings, opts), !opts.deferPublish), nil
+	return finalizeBuildResult(withRuntimeConfiguration(&BuildResult{Controller: ctrl, Snapshot: snap, Runtime: runtimeSet, Owner: owner, Extensions: extensionMgr, Dispatcher: extensionDispatcher, ExtensionUI: extUIHub, ProviderResolver: providerResolver, BaseProviderResolver: baseResolver, Assembly: assembly, SkillWatchService: skillWatchService}, cfg, liveSettings, opts), !opts.deferPublish, opts.homeDir()), nil
 }
 
 // effectivePlannerModel centralizes planner precedence. Every role setting
@@ -1743,7 +1928,11 @@ func effectivePlannerModel(cfg *config.Config, opts Options) string {
 // the checkout's deepzora.toml cannot grant allow rules, since a clone could
 // have written them.
 func rememberPermissionRule(workspaceRoot, rule string) control.RememberResult {
-	store := config.NewProjectGrantStore(config.DeepzoraHomeDir())
+	return rememberPermissionRuleAt(workspaceRoot, rule, config.DeepzoraHomeDir())
+}
+
+func rememberPermissionRuleAt(workspaceRoot, rule, home string) control.RememberResult {
+	store := config.NewProjectGrantStore(home)
 	result := control.RememberResult{Rule: strings.TrimSpace(rule), Path: store.Path()}
 	root := strings.TrimSpace(workspaceRoot)
 	if root == "" {
@@ -1940,12 +2129,12 @@ func appendUniquePaths(base []string, extra ...string) []string {
 
 // RuntimeForbidReadRoots returns the configured deny roots plus Deepzora's
 // global credential file when the host can enforce that read boundary without
-// changing the caller's own ACL. It always registers the corresponding
-// credential environment names for subprocess filtering. Runtime tool
-// assemblers outside Build must use this helper instead of reading the config
-// roots directly.
+// changing the caller's own ACL. This legacy entry never mutates or consults
+// the process-wide secret registry: without a policy it protects only this
+// home's bot-channels namespace. Runtime tool assemblers should use
+// RuntimeForbidReadRootsWithPolicy with the instance secret policy.
 //
-// Bot credential namespaces are private to built-in readers on every platform,
+// Legacy credential namespaces are private to built-in readers on every platform,
 // even when the optional broad sensitive-file denylist is off. macOS/Linux also
 // hide existing host-private paths and the global credential file from shell
 // commands and MCP servers. Windows filters credential values from child
@@ -1956,13 +2145,34 @@ func RuntimeForbidReadRoots(cfg *config.Config, root string) []string {
 	return runtimeForbidReadRootsForGOOS(cfg, root, runtime.GOOS)
 }
 
+// RuntimeForbidReadRootsWithPolicy is the instance-scoped variant of
+// RuntimeForbidReadRoots. When policy is non-nil it reads only that policy's
+// host secret paths and never mutates or consults the process-wide registry.
+func RuntimeForbidReadRootsWithPolicy(cfg *config.Config, root string, policy *secrets.Policy) []string {
+	return runtimeForbidReadRootsForInstance(cfg, root, runtime.GOOS, policy)
+}
+
 func runtimeForbidReadRootsForGOOS(cfg *config.Config, root, goos string) []string {
+	return runtimeForbidReadRootsForInstance(cfg, root, goos, nil)
+}
+
+// runtimeForbidReadRootsForInstance is the boot/engine path: when policy is
+// non-nil it uses the instance's host secret paths instead of mutating and
+// reading the process-wide host registry.
+func runtimeForbidReadRootsForInstance(cfg *config.Config, root, goos string, policy *secrets.Policy) []string {
+	credentialPath := ""
+	if policy == nil {
+		credentialPath = config.UserCredentialsPath()
+	} else {
+		credentialPath = policy.CredentialPath
+	}
+	return runtimeForbidReadRootsForInstanceWithCredential(cfg, root, goos, policy, credentialPath)
+}
+
+func runtimeForbidReadRootsForInstanceWithCredential(cfg *config.Config, root, goos string, policy *secrets.Policy, credentialPath string) []string {
 	if cfg == nil {
 		return nil
 	}
-	// Direct CLI tool assemblers also use this entry without Desktop startup.
-	secrets.RegisterHostSecretPath(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"))
-	secrets.RegisterCredentialEnvKeys(cfg.CredentialEnvNames())
 	base := cfg.ForbidReadRootsForRoot(root)
 	// WRITE_RESTRICTED constrains writes only. Keep filtering credential values
 	// on Windows without denying the caller SID, which would also lock out the
@@ -1970,12 +2180,20 @@ func runtimeForbidReadRootsForGOOS(cfg *config.Config, root, goos string) []stri
 	if goos == "windows" {
 		return append([]string(nil), base...)
 	}
-	for _, path := range secrets.HostSecretPaths() {
+	var hostPaths []string
+	if policy != nil {
+		hostPaths = append([]string(nil), policy.HostSecretPaths...)
+	} else {
+		// Legacy callers without a policy still protect the legacy bot-channels
+		// credential namespace; never read or mutate the process-wide registry.
+		hostPaths = []string{filepath.Join(config.DeepzoraHomeDir(), "bot-channels")}
+	}
+	for _, path := range hostPaths {
 		if _, err := os.Stat(path); err == nil {
 			base = appendUniquePaths(base, path)
 		}
 	}
-	credentialPath := strings.TrimSpace(config.UserCredentialsPath())
+	credentialPath = strings.TrimSpace(credentialPath)
 	if credentialPath == "" {
 		return append([]string(nil), base...)
 	}
@@ -2115,26 +2333,29 @@ func subagentEffectiveIdentity(cfg *config.Config, resolver provider.Resolver, b
 // and makes bash warn when a command references them. managedConfig names the
 // Deepzora-owned config files writable outside writeRoots after a fresh
 // per-write human approval.
-func addBuiltins(reg *tool.Registry, enabled, writeRoots []string, writeRootSet *sandbox.WritableRootSet, bashSpec sandbox.Spec, bashTimeout time.Duration, searchSpec builtin.SearchSpec, stderr io.Writer, workDir string, proxySpec netclient.ProxySpec, forbidReadRoots []string, readPathResolver *builtin.PathResolver, sessionGuard builtin.SessionDataGuard, managedConfig builtin.ManagedConfigPaths, overlay builtin.FileOverlay, terminal builtin.TerminalRunner, sessionTemp *sessiontemp.Manager, fileWriteReceipt func(path string, hadPrior bool, prior []byte)) {
+func addBuiltins(reg *tool.Registry, enabled []string, explicitEmpty bool, writeRoots []string, writeRootSet *sandbox.WritableRootSet, bashSpec sandbox.Spec, bashTimeout time.Duration, searchSpec builtin.SearchSpec, stderr io.Writer, workDir string, proxySpec netclient.ProxySpec, forbidReadRoots []string, readPathResolver *builtin.PathResolver, sessionGuard builtin.SessionDataGuard, managedConfig builtin.ManagedConfigPaths, overlay builtin.FileOverlay, terminal builtin.TerminalRunner, sessionTemp *sessiontemp.Manager, fileWriteReceipt func(path string, hadPrior bool, prior []byte), secretPolicy *secrets.Policy, lookupEnv func(string) string, catalog *tool.Catalog) {
+	if catalog == nil {
+		catalog = tool.DefaultCatalog()
+	}
 	// If a workspace directory is set, use workspace-bound tools that resolve
 	// paths relative to that directory. Otherwise fall back to the process-cwd
 	// compile-time builtins.
 	if workDir != "" {
-		ws := builtin.Workspace{Dir: workDir, WriteRoots: writeRoots, WriteRootSet: writeRootSet, ForbidReadRoots: forbidReadRoots, Bash: bashSpec, BashTimeout: bashTimeout, Search: searchSpec, ProxySpec: proxySpec, ReadPaths: readPathResolver, SessionGuard: sessionGuard, ManagedConfig: managedConfig, FileOverlay: overlay, Terminal: terminal, SessionTemp: sessionTemp, FileWriteReceipt: fileWriteReceipt}
+		ws := builtin.Workspace{ExplicitEmpty: explicitEmpty && len(enabled) == 0, Dir: workDir, WriteRoots: writeRoots, WriteRootSet: writeRootSet, ForbidReadRoots: forbidReadRoots, Bash: bashSpec, BashTimeout: bashTimeout, Search: searchSpec, ProxySpec: proxySpec, ReadPaths: readPathResolver, SessionGuard: sessionGuard, ManagedConfig: managedConfig, FileOverlay: overlay, Terminal: terminal, SessionTemp: sessionTemp, FileWriteReceipt: fileWriteReceipt, Secrets: secretPolicy, LookupEnv: lookupEnv, Catalog: catalog}
 		for _, t := range ws.Tools(enabled...) {
 			reg.Add(t)
 		}
 		return
 	}
 
-	if len(enabled) == 0 {
-		for _, t := range tool.Builtins() {
+	if len(enabled) == 0 && !explicitEmpty {
+		for _, t := range catalog.Builtins() {
 			reg.Add(t)
 		}
 	} else {
 		for _, name := range enabled {
 			name = canonicalBuiltinName(name)
-			if t, ok := tool.LookupBuiltin(name); ok {
+			if t, ok := catalog.Lookup(name); ok {
 				reg.Add(t)
 			} else {
 				fmt.Fprintf(stderr, "warning: unknown built-in tool %q\n", name)
@@ -2148,9 +2369,18 @@ func addBuiltins(reg *tool.Registry, enabled, writeRoots []string, writeRootSet 
 	if rebound, ok := builtin.BindSessionTemp(bashTool, sessionTemp); ok {
 		bashTool = rebound
 	}
+	if bound, ok := builtin.BindSecretPolicy(bashTool, secretPolicy); ok {
+		bashTool = bound
+	}
+	if bound, ok := builtin.BindLookupEnv(bashTool, lookupEnv); ok {
+		bashTool = bound
+	}
 	searchTool := builtin.ConfineSearch(searchSpec, bashSpec, forbidReadRoots)
 	if rebound, ok := builtin.BindSessionTemp(searchTool, sessionTemp); ok {
 		searchTool = rebound
+	}
+	if bound, ok := builtin.BindSecretPolicy(searchTool, secretPolicy); ok {
+		searchTool = bound
 	}
 	writers := builtin.ConfineWriters(writeRoots, sessionGuard, managedConfig)
 	for i, writer := range writers {
@@ -2161,7 +2391,10 @@ func addBuiltins(reg *tool.Registry, enabled, writeRoots []string, writeRootSet 
 		builtin.ConfineWebFetch(proxySpec))
 	confined = append(confined, builtin.ConfineReaders(forbidReadRoots)...)
 	for i, tl := range confined {
-		confined[i] = builtin.BindWriteRootSet(tl, writeRootSet)
+		if bound, ok := builtin.BindSecretPolicy(tl, secretPolicy); ok {
+			confined[i] = bound
+		}
+		confined[i] = builtin.BindWriteRootSet(confined[i], writeRootSet)
 	}
 	for _, t := range confined {
 		if _, ok := reg.Get(t.Name()); ok {
@@ -2213,11 +2446,57 @@ func pluginSpecFromEntryWithOptions(e config.PluginEntry, workspaceRoot string, 
 		Authorized:            e.Source.UserAuthorized(),
 		OAuthHTTPClient:       opts.OAuthHTTPClient,
 	}, workspaceRoot)
+	if opts.BaseEnv != nil {
+		spec.BaseEnv = append([]string(nil), opts.BaseEnv...)
+	}
+	if opts.SecretPolicy != nil {
+		spec.SecretPolicy = opts.SecretPolicy
+	}
 	if e.Source.ProjectScoped() && strings.TrimSpace(spec.Dir) == "" {
 		spec.Dir = workspaceRoot
 	}
 	applyMCPIsolation(&spec, workspaceRoot, opts)
 	return spec
+}
+
+func loadBootHooks(opts Options, cfg *config.Config, root string) []hook.ResolvedHook {
+	if opts.DisableFullTrustPlugins {
+		return nil
+	}
+	if opts.ReuseAssembly != nil && shouldReuseDiscovery(opts.PreviousPlan) {
+		return opts.ReuseAssembly.Hooks
+	}
+	return hook.Load(hook.LoadOptions{ProjectRoot: root, DeepzoraHomeDir: opts.homeDir(), FailClosedGlobalHome: opts.Paths != nil, WritableRoots: cfg.ProgramWritableRoots(root)})
+}
+
+// pluginTransportIsLocal reports whether a plugin transport launches a local
+// process. Empty type defaults to stdio in the plugin runtime.
+func pluginTransportIsLocal(transport string) bool {
+	switch strings.ToLower(strings.TrimSpace(transport)) {
+	case "http", "streamable-http", "streamable_http", "sse":
+		return false
+	default:
+		return true
+	}
+}
+
+func pluginEntryRequiresLocalProcess(entry config.PluginEntry) bool {
+	return pluginTransportIsLocal(entry.Type)
+}
+
+func pluginSpecRequiresLocalProcess(spec plugin.Spec) bool {
+	return pluginTransportIsLocal(spec.Type)
+}
+
+func filterLocalProcessPluginEntries(entries []config.PluginEntry) []config.PluginEntry {
+	filtered := make([]config.PluginEntry, 0, len(entries))
+	for _, entry := range entries {
+		if pluginEntryRequiresLocalProcess(entry) {
+			continue
+		}
+		filtered = append(filtered, entry)
+	}
+	return filtered
 }
 
 func pluginPackageOwners(cfg *config.Config) map[string]string {
@@ -2364,4 +2643,14 @@ func providerNames(cfg *config.Config) string {
 		names[i] = p.Name
 	}
 	return strings.Join(names, "/")
+}
+
+// skillDisabledNames adds coding-module built-in skills when the coding module
+// is disabled, on top of user-configured disabled skills.
+func skillDisabledNames(cfg *config.Config, selection modules.Selection) []string {
+	names := append([]string(nil), cfg.DisabledSkillNames()...)
+	if !selection.CodingEnabled() {
+		names = append(names, "init", "review", "security-review", "test")
+	}
+	return names
 }

@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // MCPCapabilityRuntime is the session-shared MCP substrate: Host, boot specs,
@@ -39,6 +39,9 @@ type MCPCapabilityRuntime struct {
 	frontends   map[*UseCapabilityTool]int
 	// admitServer is the session preset's server allowlist; nil admits all.
 	admitServer func(string) bool
+	// activation resolves off-reason decisions from the instance's home; nil
+	// keeps the legacy process-wide activation store.
+	activation *config.MCPActivationStore
 }
 
 type mcpRuntimeServer struct {
@@ -127,9 +130,9 @@ func (r *MCPCapabilityRuntime) ConfigureServers(entries []config.PluginEntry, sp
 		}
 		decision := config.MCPDecisionOn
 		if ok {
-			decision = serverDecision(entry, spec, isEnabled)
+			decision = serverDecision(entry, spec, isEnabled, r.activation)
 		}
-		cached, keyOK := cachedToolsForSpec(spec, r.hostProfile())
+		cached, keyOK := cachedToolsForSpec(spec, r.hostProfile(), r.host.CacheDir())
 		next[name] = mcpRuntimeServer{
 			entry:      runtimePluginEntry(entry),
 			spec:       spec,
@@ -144,6 +147,18 @@ func (r *MCPCapabilityRuntime) ConfigureServers(entries []config.PluginEntry, sp
 	r.servers = next
 	r.mu.Unlock()
 	r.syncRegistryInventory(previous, next)
+}
+
+// SetActivationStore binds off-reason decisions to an explicit activation
+// store so embedded instances never read the process Deepzora home. Call
+// before ConfigureServers or UpsertServer.
+func (r *MCPCapabilityRuntime) SetActivationStore(store *config.MCPActivationStore) {
+	if r == nil {
+		return
+	}
+	r.dispatchMu.Lock()
+	defer r.dispatchMu.Unlock()
+	r.activation = store
 }
 
 // SetServerAdmission installs the session preset's MCP server allowlist before
@@ -187,12 +202,12 @@ func (r *MCPCapabilityRuntime) UpsertServer(entry config.PluginEntry, raw plugin
 		return
 	}
 	enabled = enabled && r.admits(name)
-	decision := serverDecision(entry, spec, enabled)
+	decision := serverDecision(entry, spec, enabled, r.activation)
 	entry = runtimePluginEntry(entry)
 	if strings.TrimSpace(entry.Name) == "" {
 		entry.Name = name
 	}
-	cached, keyOK := cachedToolsForSpec(spec, r.hostProfile())
+	cached, keyOK := cachedToolsForSpec(spec, r.hostProfile(), r.host.CacheDir())
 	r.mu.Lock()
 	r.servers[name] = mcpRuntimeServer{
 		entry:      entry,
@@ -362,8 +377,18 @@ func (r *MCPCapabilityRuntime) serverEnabled(server string) bool {
 	return ok && configured.enabled
 }
 
-func cachedToolsForSpec(spec plugin.Spec, profile plugin.HostProfile) ([]plugin.CachedTool, bool) {
-	cached, keyOK := capability.LoadCachedToolsForSpecs([]plugin.Spec{spec}, profile)
+// ServerEnabled reports whether server is enabled in this session's capability
+// runtime. Unknown servers report false. A nil runtime reports true so callers
+// without a runtime keep their own admission and authorization gates.
+func (r *MCPCapabilityRuntime) ServerEnabled(server string) bool {
+	if r == nil {
+		return true
+	}
+	return r.serverEnabled(server)
+}
+
+func cachedToolsForSpec(spec plugin.Spec, profile plugin.HostProfile, cacheDir ...string) ([]plugin.CachedTool, bool) {
+	cached, keyOK := capability.LoadCachedToolsForSpecs([]plugin.Spec{spec}, profile, cacheDir...)
 	return cloneCachedTools(cached[spec.Name]), keyOK[spec.Name]
 }
 

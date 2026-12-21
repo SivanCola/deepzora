@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

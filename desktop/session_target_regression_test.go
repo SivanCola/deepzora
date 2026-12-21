@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 	"strings"
 	"testing"
 	"time"

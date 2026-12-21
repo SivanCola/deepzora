@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"runtime"
 
-	"deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
 )
 
 // hostShellBridge is present only when the Electron shell drives this

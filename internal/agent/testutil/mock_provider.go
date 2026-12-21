@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"sync"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Turn describes one expected Stream call: the text, optional reasoning,

@@ -8,7 +8,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestCompactionPartialCommitThenBudgetFailure(t *testing.T) {

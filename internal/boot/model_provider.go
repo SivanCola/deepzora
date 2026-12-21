@@ -1,9 +1,9 @@
 package boot
 
 import (
-	"deepzora/internal/config"
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // NewProvider builds a provider.Provider from a configured entry. Exported so
@@ -28,6 +28,14 @@ func NewProviderWithProxyAndModelInfo(e *config.ProviderEntry, proxy netclient.P
 // clientSearch suppresses new native searches while retaining the adapter's
 // ability to read and replay existing native search history.
 func newProviderWithSearchMode(e *config.ProviderEntry, proxy netclient.ProxySpec, modelInfo *provider.ModelInfo, clientSearch bool) (provider.Provider, error) {
+	return newProviderWithSearchModeAndRegistry(e, proxy, modelInfo, clientSearch, nil)
+}
+
+func newProviderWithSearchModeAndRegistry(e *config.ProviderEntry, proxy netclient.ProxySpec, modelInfo *provider.ModelInfo, clientSearch bool, registry *provider.Registry) (provider.Provider, error) {
+	return newProviderWithSearchModeRegistryAndCapabilities(e, proxy, modelInfo, clientSearch, registry, nil)
+}
+
+func newProviderWithSearchModeRegistryAndCapabilities(e *config.ProviderEntry, proxy netclient.ProxySpec, modelInfo *provider.ModelInfo, clientSearch bool, registry *provider.Registry, capabilities *config.ModelCapabilityResolver) (provider.Provider, error) {
 	// Runtime callers may share the resolved config entry across role/provider
 	// factories. Repair a private copy so construction cannot race or mutate the
 	// caller while still honoring exact catalog routes.
@@ -36,7 +44,11 @@ func newProviderWithSearchMode(e *config.ProviderEntry, proxy netclient.ProxySpe
 		return nil, err
 	}
 	if modelInfo == nil {
-		resolved := config.NewModelCapabilityResolver().Resolve(e)
+		resolver := capabilities
+		if resolver == nil {
+			resolver = config.NewModelCapabilityResolver()
+		}
+		resolved := resolver.Resolve(e)
 		modelInfo = &resolved.ModelInfo
 	}
 	withFacts := e.WithCatalogFacts(*modelInfo)
@@ -45,7 +57,13 @@ func newProviderWithSearchMode(e *config.ProviderEntry, proxy netclient.ProxySpe
 	if err := reasoning.Validate(e.Model, config.EffectiveEffort(e)); err != nil {
 		return nil, err
 	}
-	return provider.New(e.Kind, provider.Config{
+	var newProvider func(string, provider.Config) (provider.Provider, error)
+	if registry != nil {
+		newProvider = registry.New
+	} else {
+		newProvider = provider.New
+	}
+	return newProvider(e.Kind, provider.Config{
 		Name: e.Name, DisplayName: e.DisplayName, Protocol: e.Kind,
 		BaseURL: e.BaseURL, Model: e.Model, APIKey: e.APIKey(), ModelInfo: modelInfo,
 		// Pass the key's env var so auth failures can name where to fix it, plus
@@ -65,7 +83,7 @@ func newProviderWithSearchMode(e *config.ProviderEntry, proxy netclient.ProxySpe
 			"extra_body":         e.ExtraBody,
 			"auth_header":        e.AuthHeader,
 			"proxy_spec":         proxy,
-			"vision":             config.EffectiveVision(e),
+			"vision":             config.EffectiveVisionWithResolver(e, capabilities),
 			"vision_detail":      e.VisionDetail,
 			"web_search":         config.EffectiveWebSearch(e),
 			"client_web_search":  clientSearch,

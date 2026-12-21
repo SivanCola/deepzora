@@ -107,29 +107,8 @@ function command(t, label, text) {
   return copyBlock(t, label, `<code>${escape(text)}</code>`);
 }
 
-function templates(t, doc) {
-  const names = ["software", "review", "design", "research"];
-  return `<section id="templates" class="templates section" aria-labelledby="templates-title">
-    <div>
-      <h2 id="templates-title">${t.templatesTitle}</h2>
-      <p>${t.templatesIntro}</p>
-      <a class="text-link" href="${doc("TEAM")}" ${newTab}>${t.teamGuide}${icon("northeast")}</a>
-    </div>
-    <div>
-      <div class="tabs" role="tablist" aria-label="${t.templatesTitle}" hidden>
-        ${names.map((name, i) => `<button type="button" role="tab" id="template-${name}" aria-controls="roles-${name}" aria-selected="false">${t.templates[i][0]}</button>`).join("")}
-      </div>
-      ${t.templates.map(([title, roles, task], i) => `<div class="roles" id="roles-${names[i]}" aria-labelledby="template-${names[i]}" tabindex="0">
-        <h3>${title}</h3>
-        <strong>${icon("team")}${roles}</strong>
-        ${example(t, task, `prompt-${names[i]}`)}
-      </div>`).join("")}
-    </div>
-  </section>`;
-}
-
 function features(t, doc) {
-  const guides = ["MODEL_SETTINGS", "TOOL_APPROVAL_MODES", "TEAM"];
+  const guides = ["MODEL_SETTINGS", "TOOL_APPROVAL_MODES", "GUIDE"];
   return `<section class="features section" id="features" aria-label="${t.featuresTitle}">
     ${t.features.map((feature, i) => `<article>
       <h2>${icon(["model", "shield", "terminal"][i])}${feature.title}</h2>
@@ -175,7 +154,7 @@ function desktop(t, release, releaseLink) {
       <a class="text-link" href="${releaseLink}" ${newTab}>${t.githubFallback}${icon("northeast")}</a>
     </div>
   </div>
-  ${instructions(t.workflowTitle, t.steps, example(t, t.templates[1][2], "example-task-text"))}`;
+  ${instructions(t.workflowTitle, t.steps, example(t, t.desktopExample, "example-task-text"))}`;
 }
 
 function cliDownloads(t, files, doc) {
@@ -275,10 +254,9 @@ ${head(t, release, stylesheetURL, scriptURL)}
   ${header(t, doc("GUIDE"))}
   <main id="main">
     ${hero(t, releaseLink, release.version, cli.length > 0)}
-    ${templates(t, doc)}
     ${features(t, doc)}
     ${download(t, release, releaseLink, cli, doc)}
-    ${faq(t, [license, privacy, doc("TEAM"), doc("CHECKPOINTS"), doc("EXTENSIONS")])}
+    ${faq(t, [license, privacy, doc("GUIDE"), doc("CHECKPOINTS"), doc("EXTENSIONS")])}
   </main>
   ${footer(t, [doc("GUIDE"), github + "/releases", github + "/issues", github + "/blob/main/CONTRIBUTING.md", privacy, license])}
 </body>

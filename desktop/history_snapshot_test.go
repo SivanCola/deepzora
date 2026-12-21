@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/history"
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestHistorySessionSnapshotKeepsOrderAndFencesRemoval(t *testing.T) {

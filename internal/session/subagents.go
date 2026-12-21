@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 const subagentCatalogDir = ".subagents"

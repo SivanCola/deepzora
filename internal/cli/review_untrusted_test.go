@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 const untrustedReviewProbeKind = "cli-review-untrusted-probe"

@@ -74,6 +74,7 @@ func IsAuthFailure(errText string) bool {
 		"login required",
 		"authentication",
 		"not authenticated",
+		"authorization is required",
 	} {
 		if strings.Contains(lower, needle) {
 			return true

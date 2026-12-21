@@ -2,10 +2,10 @@ package service
 
 import (
 	"bytes"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
 	"encoding/base64"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 	"image"
 	"image/jpeg"
 	"image/png"

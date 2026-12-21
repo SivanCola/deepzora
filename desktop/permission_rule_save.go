@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/permission"
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func validateSavedPermissionRule(list, raw string, tools []tool.ContractEntry, servers []string) error {

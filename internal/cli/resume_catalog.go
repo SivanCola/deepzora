@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // canonicalResumeScanCap bounds how many final-format catalog rows one resume

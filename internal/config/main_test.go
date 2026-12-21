@@ -1,7 +1,7 @@
 package config
 
 import (
-	"deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/testenv"
 	"os"
 	"testing"
 )

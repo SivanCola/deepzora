@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 // worktreeStateToken fingerprints the real index and dirty filesystem state

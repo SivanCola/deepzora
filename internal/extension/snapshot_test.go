@@ -8,7 +8,7 @@ import (
 	"sort"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // hashTestSnapshot builds a snapshot with two tools, an interceptor, and a

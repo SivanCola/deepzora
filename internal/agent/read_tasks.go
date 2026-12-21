@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"sync"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // readState groups the run-scoped read registry with its generation.

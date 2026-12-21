@@ -3,8 +3,8 @@ package service
 import (
 	"fmt"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // StartTurnWithModelApplication is an additive host entry point. The choice is

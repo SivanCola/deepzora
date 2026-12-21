@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 const consoleTestEnv = "DEEPZORA_LAUNCHER_CONSOLE_TEST"

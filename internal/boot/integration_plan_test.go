@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extensioncontract"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extensioncontract"
 )
 
 func TestRebuildFromNoOpPreservesCacheHash(t *testing.T) {

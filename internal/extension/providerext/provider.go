@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/providerconv"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/providerconv"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Provider is the host-side handle for one extension-hosted provider ref.
@@ -98,8 +98,8 @@ func (p *Provider) ReasoningCapability() provider.ReasoningCapability {
 }
 
 func (p *Provider) Stream(ctx context.Context, request provider.Request) (<-chan provider.Chunk, error) {
-	request = provider.MaskOutbound(request, provider.SignedProjection{})
-	if err := provider.CheckSecretSignedReplay(request); err != nil {
+	request = provider.MaskOutboundContext(ctx, request, provider.SignedProjection{})
+	if err := provider.CheckSecretSignedReplayContext(ctx, request); err != nil {
 		return nil, err
 	}
 	if err := p.ReasoningCapability().Validate(p.descriptor.Model, request.EffortOverride); err != nil {

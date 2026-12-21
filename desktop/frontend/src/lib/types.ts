@@ -325,17 +325,39 @@ export interface WireExtensionNotification {
   severity?: string; // "info" | "warn" | "error"
 }
 
+export interface WireExtensionPanelItem {
+  id: string;
+  label?: string;
+  detail?: string;
+  bucket?: string;
+}
+
+export interface WireExtensionPanelBucket {
+  id: string;
+  label?: string;
+}
+
+export interface WireExtensionPanel {
+  title?: string;
+  description?: string;
+  items: WireExtensionPanelItem[];
+  buckets?: WireExtensionPanelBucket[];
+  draggable?: boolean;
+  actions?: WireExtensionActionRef[];
+}
+
 export interface WireExtensionSurface {
   pluginId: string;
   surfaceId: string;
   sessionId?: string;
   generation?: number;
   formInstanceId?: string;
-  kind: string; // "status" | "card" | "form" | "notification"
+  kind: string; // "status" | "card" | "form" | "notification" | "panel"
   status?: WireExtensionStatus;
   card?: WireExtensionCard;
   form?: WireExtensionForm;
   notification?: WireExtensionNotification;
+  panel?: WireExtensionPanel;
 }
 
 // ExtensionActionView is one handshake-declared extension UI action, the JSON
@@ -483,8 +505,6 @@ export interface SessionRuntimeView {
 
 // Tab management types (desktop/tabs.go).
 export interface TabMeta {
-	teamAgentId?:string;
-	teamGroupId?:string;
   id: string;
   tabType?: "session" | "file";
   scope: string;
@@ -1415,7 +1435,7 @@ export interface MemoryView {
 }
 
 // SettingsTab is the top-level navigation item in the Settings Centre modal.
-export type SettingsTab = "bot-channels" | "general" | "models" | "model-stats" | "providers" | "mcp" | "skills" | "agent-presets" | "team" | "subagents" | "plugins" | "memory" | "hooks" | "diagnostics" | "shortcuts" | "permissions" | "sandbox" | "network" | "browser" | "appearance" | "storage" | "updates";
+export type SettingsTab = "general" | "models" | "model-stats" | "providers" | "mcp" | "skills" | "agent-presets" | "subagents" | "plugins" | "memory" | "hooks" | "diagnostics" | "shortcuts" | "permissions" | "sandbox" | "network" | "appearance" | "storage" | "updates";
 
 export type { RuntimeDoctorReport } from "./runtimeDoctorTypes";
 

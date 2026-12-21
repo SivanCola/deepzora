@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // A one-shot run persists a resumable store; its manifest must say it is one,

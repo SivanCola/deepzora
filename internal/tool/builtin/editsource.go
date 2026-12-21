@@ -6,9 +6,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"deepzora/internal/fileops"
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/fileops"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // editSource is the file state a read-modify-write tool works against, plus the

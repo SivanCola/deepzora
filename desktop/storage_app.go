@@ -3,8 +3,8 @@ package service
 import (
 	"os"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 type StorageSettingsView struct {

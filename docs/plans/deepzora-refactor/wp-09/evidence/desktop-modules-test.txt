@@ -1,0 +1,20 @@
+=== RUN   TestDesktopModuleSelectionDefaultsToBaseCapabilities
+--- PASS: TestDesktopModuleSelectionDefaultsToBaseCapabilities (0.00s)
+=== RUN   TestDesktopModuleSelectionMigratesLegacyMarkers
+--- PASS: TestDesktopModuleSelectionMigratesLegacyMarkers (0.00s)
+=== RUN   TestStartModuleBackgroundServicesOnlyStartsEnabledModules
+2026/12/18 21:21:15 [heartbeat] invalid config: unsupported heartbeat config schemaVersion 0; expected 2
+2026/12/18 21:21:15 [heartbeat] engine started (0 tasks)
+--- PASS: TestStartModuleBackgroundServicesOnlyStartsEnabledModules (0.00s)
+=== RUN   TestDesktopModuleResolverHonorsNarrowingConfig
+--- PASS: TestDesktopModuleResolverHonorsNarrowingConfig (0.00s)
+=== RUN   TestDesktopTeamUsesCanonicalBackgroundRuntimeAndSettlesRealInbox
+2026/12/18 21:21:15 INFO desktop: manual creation stage operation=agent-preset-default session=desktop-manual-07dd479f198608117590b41eb68c34ff pid=72991 attempt=1 generation=0 revision=2 stage=waiting_runtime status=running elapsed_ms=0
+2026/12/18 21:21:15 INFO desktop: manual creation stage operation=agent-preset-default session=desktop-manual-07dd479f198608117590b41eb68c34ff pid=72991 attempt=1 generation=0 revision=2 stage=preparing_storage status=running elapsed_ms=0
+2026/12/18 21:21:15 INFO desktop: manual creation stage operation=agent-preset-default session=desktop-manual-07dd479f198608117590b41eb68c34ff pid=72991 attempt=1 generation=0 revision=2 stage=building_runtime status=running elapsed_ms=0
+2026/12/18 21:21:15 INFO desktop: manual creation stage operation=agent-preset-default session=desktop-manual-07dd479f198608117590b41eb68c34ff pid=72991 attempt=1 generation=1 revision=2 stage=publishing_controller status=running elapsed_ms=0
+2026/12/18 21:21:15 INFO desktop: manual creation stage operation=agent-preset-default session=desktop-manual-07dd479f198608117590b41eb68c34ff pid=72991 attempt=1 generation=1 revision=2 stage=persisting_result status=running elapsed_ms=0
+2026/12/18 21:21:15 INFO desktop: manual creation attempt finished operation=agent-preset-default session=desktop-manual-07dd479f198608117590b41eb68c34ff pid=72991 attempt=1 generation=1 revision=3 stage=persisting_result status=completed elapsed_ms=0 error_code=""
+--- PASS: TestDesktopTeamUsesCanonicalBackgroundRuntimeAndSettlesRealInbox (2.51s)
+PASS
+ok  	github.com/SivanCola/deepzora/desktop	3.096s

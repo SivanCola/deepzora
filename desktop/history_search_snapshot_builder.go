@@ -7,10 +7,10 @@ import (
 	"os"
 	"time"
 
-	"deepzora/internal/history"
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/retrieval"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/retrieval"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type historySearchSnapshotBuild struct {

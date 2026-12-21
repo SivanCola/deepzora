@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestSessionActivityBaselineColdPendingMetadataIsNotComplete(t *testing.T) {

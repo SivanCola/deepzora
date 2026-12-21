@@ -1,0 +1,42 @@
+{
+  "scenario": "WP-12-electron-migrated-home",
+  "surface": "desktop-electron (real Electron shell + Go desktop service + deepzora-migrate CLI + local SSE fixture)",
+  "duration_s": 10.95,
+  "checks": {
+    "electron_shell_window_old_home": true,
+    "old_session_seeded_in_electron": true,
+    "migration_cli_completed": true,
+    "migrated_credentials_and_state_preserved": true,
+    "legacy_source_untouched": true,
+    "electron_shell_window_new_home": true,
+    "migrated_history_visible": true,
+    "migrated_session_accepts_new_turn": true,
+    "requests_expected": true,
+    "no_page_errors": true,
+    "desktop_service_child_exits_with_shell": true
+  },
+  "passed": true,
+  "sessionId": "desktop-manual-fd664dc024e6224affebc755f05ca792",
+  "requests": 3,
+  "migration": {
+    "stage": "completed",
+    "manifestPath": "manifest.json"
+  },
+  "shell": {
+    "old": {
+      "url": "deepzora://app/index.html",
+      "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
+      "commands": 566,
+      "protocolVersion": 11,
+      "hasNodeGlobals": false
+    },
+    "new": {
+      "url": "deepzora://app/index.html",
+      "contractDigest": "sha256:e6cdc0487742230a23a2b88dae46308fafb4f53cb8c0e6e13994effe2a3bfc39",
+      "commands": 566,
+      "protocolVersion": 11,
+      "hasNodeGlobals": false
+    },
+    "childProcesses": 4
+  }
+}

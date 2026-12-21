@@ -2,10 +2,10 @@ package acp
 
 import (
 	"context"
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/session"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/session"
 	"path/filepath"
 	"sync"
 	"testing"

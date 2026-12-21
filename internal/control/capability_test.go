@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type capabilityRecordingRunner struct {

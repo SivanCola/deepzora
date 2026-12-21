@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // samplingRequest is a once-prepared, frozen provider request for one model

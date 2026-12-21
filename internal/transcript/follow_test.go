@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/turnevent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/turnevent"
 )
 
 func TestRuntimeRebindResetsIdleFollowerAndRejectsStaleFrames(t *testing.T) {

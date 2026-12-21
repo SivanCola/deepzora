@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"deepzora/desktop/internal/sessionui"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestComposerReupgradeDetectsHistoryWithoutSubmissionReceipts(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/i18n"
-	"deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/memory"
 )
 
 const memoryCommandUsage = "usage: /memory [recall|subjects|pin <id-or-name>|unpin <id-or-name>|verify <id-or-name>|revisions <id-or-name>|restore <id-or-name> <revision>|archived|recover <archive-path>|instructions]"

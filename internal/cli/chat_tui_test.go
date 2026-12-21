@@ -2,9 +2,9 @@ package cli
 
 import (
 	"context"
-	"deepzora/internal/permission"
 	"errors"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/permission"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,18 +20,18 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/command"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
-	"deepzora/internal/session"
-	"deepzora/internal/skill"
-	"deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/testenv"
 )
 
 type blockingTurnRunner struct{ started chan struct{} }

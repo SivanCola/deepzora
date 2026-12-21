@@ -2,10 +2,10 @@ package control
 
 import (
 	"context"
-	"deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/attachment"
 	"strings"
 
-	"deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
 )
 
 func (c *Controller) freezeInboxReferences(ctx context.Context, submit string, explicit []string) (string, []string, []string, []ImageReferenceFailure) {

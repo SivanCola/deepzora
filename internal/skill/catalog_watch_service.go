@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 )
 
 // WatchService is the host-lifetime shared physical watcher.

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Config is frozen by boot and shared by independent per-session services.

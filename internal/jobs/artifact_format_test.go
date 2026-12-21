@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestTaskArtifactRejectsUnsupportedEvidenceWithoutRepair(t *testing.T) {

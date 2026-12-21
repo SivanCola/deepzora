@@ -1,6 +1,6 @@
 package session
 
-import "deepzora/internal/provider"
+import "github.com/SivanCola/deepzora/internal/provider"
 
 // ExecutionSnapshot exposes the current model workset and business state,
 // retaining host execution evidence until outbound request normalization. It

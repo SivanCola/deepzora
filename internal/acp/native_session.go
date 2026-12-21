@@ -5,8 +5,8 @@ import (
 	"errors"
 	"os"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func canonicalSessionExists(ctx context.Context, ctrl *control.Controller, id string) (bool, error) {

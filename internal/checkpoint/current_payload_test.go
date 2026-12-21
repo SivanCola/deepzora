@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	fileenc "deepzora/internal/fileutil/encoding"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 func TestFileRevertPreservesCapturedEncoding(t *testing.T) {

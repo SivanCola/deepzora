@@ -2,13 +2,13 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"deepzora/internal/worktree"
+	"github.com/SivanCola/deepzora/internal/worktree"
 )
 
 func TestBlankSessionCreationHonorsCleanupReservation(t *testing.T) {

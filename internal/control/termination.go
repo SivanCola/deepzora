@@ -10,10 +10,10 @@ import (
 	"sort"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 const terminationFlushTimeout = 15 * time.Second
@@ -278,6 +278,7 @@ func (c *Controller) replaceSessionAfterCancelFromScoped(before, after []provide
 // appendTerminationLocked runs under snapshotMu -> commitMu. The runtime gate
 // revalidates ownership and turn identity at acceptance, after preparation.
 func (c *Controller) appendTerminationLocked(ctx context.Context, e event.Event, store *session.Session, terminal []session.Event) error {
+	ctx = c.secretContext(ctx)
 	if c.turnEvents.finalizedTurn == e.TurnID {
 		_, err := store.Flush(ctx)
 		if err != nil {

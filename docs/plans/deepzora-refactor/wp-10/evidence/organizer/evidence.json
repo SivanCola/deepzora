@@ -1,0 +1,204 @@
+{
+  "commit": "1d27574792558274d52838f04ea8684461852983",
+  "platform": {
+    "system": "Darwin",
+    "machine": "arm64"
+  },
+  "panel": {
+    "generation": 7,
+    "kind": "panel",
+    "payload": {
+      "title": "Organize documents",
+      "description": "Drag documents into buckets in the host panel, then apply or cancel.",
+      "items": [
+        {
+          "id": "api-reference.md",
+          "label": "api-reference.md",
+          "detail": "api-reference.md",
+          "bucket": "reference"
+        },
+        {
+          "id": "docs/intro.md",
+          "label": "intro.md",
+          "detail": "docs/intro.md",
+          "bucket": "guides"
+        },
+        {
+          "id": "notes.md",
+          "label": "notes.md",
+          "detail": "notes.md",
+          "bucket": "archive"
+        }
+      ],
+      "buckets": [
+        {
+          "id": "guides",
+          "label": "Guides"
+        },
+        {
+          "id": "reference",
+          "label": "Reference"
+        },
+        {
+          "id": "archive",
+          "label": "Archive"
+        }
+      ],
+      "draggable": true,
+      "actions": [
+        {
+          "actionId": "apply",
+          "label": "Apply"
+        },
+        {
+          "actionId": "cancel",
+          "label": "Cancel"
+        }
+      ]
+    },
+    "sessionId": "sess-1",
+    "surfaceId": "organizer-panel"
+  },
+  "checks": {
+    "build-sidecar": {
+      "ok": true,
+      "detail": ""
+    },
+    "organizer-go-tests": {
+      "ok": true,
+      "detail": "ok  \tgithub.com/SivanCola/deepzora/examples/docs-organizer\t0.406s"
+    },
+    "build-cli-install": {
+      "ok": true,
+      "detail": ""
+    },
+    "plugin-install-dry-run-apply": {
+      "ok": true,
+      "detail": {
+        "planId": "hmac-v1:0eeb3440685a2eb4260ba4402a7fb4df63a9d0ec242990962c6d5f39e8bf9092",
+        "dryApplied": false,
+        "dryAction": {
+          "action": "install_plugin_package",
+          "compatibility": "full",
+          "configPath": "/var/folders/cz/****/T/****/install-home/plugin-packages.json",
+          "kind": "plugin",
+          "manifestKind": "deepzora",
+          "mappedCapabilities": [
+            "skills"
+          ],
+          "mode": "copy",
+          "name": "docs-organizer",
+          "permissionTier": "full_trust",
+          "riskLevel": "high",
+          "riskReasons": [
+            "installs a plugin package that can add skills, commands, hooks, and MCP servers",
+            "permission tier: full_trust",
+            "FULL TRUST: declares a runtime process (${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer) that runs inside Deepzora — it can read the full session and environment, bypass permissions, and operate this machine directly"
+          ],
+          "runtime": {
+            "capabilities": [
+              "ui"
+            ],
+            "command": "${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer",
+            "fullTrust": true
+          },
+          "scope": "global",
+          "skillCount": 1,
+          "skills": [
+            "skills"
+          ],
+          "source": "/var/folders/cz/****/T/****/packages/docs-organizer",
+          "status": "planned",
+          "target": "/var/folders/cz/****/T/****/install-home/plugins/docs-organizer",
+          "version": "0.1.0"
+        },
+        "applyOk": true,
+        "applyApplied": true,
+        "installedBinary": true,
+        "installedExecutable": true,
+        "recorded": {
+          "name": "docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-3_mklfy7/packages/docs-organizer",
+          "root": "plugins/docs-organizer",
+          "version": "0.1.0",
+          "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
+          "manifestKind": "deepzora",
+          "enabled": true,
+          "authorizedTier": "full_trust"
+        },
+        "list": "docs-organizer\tenabled\t0.1.0\t/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp10-3_mklfy7/packages/docs-organizer"
+      }
+    },
+    "manifest-ui-actions": {
+      "ok": true,
+      "detail": [
+        "apply",
+        "cancel",
+        "organize"
+      ]
+    },
+    "portable-no-internal-no-net": {
+      "ok": true,
+      "detail": {
+        "nonStandard": [
+          "github.com/SivanCola/deepzora/examples/docs-organizer"
+        ],
+        "netDeps": []
+      }
+    },
+    "initialize": {
+      "ok": true,
+      "detail": {
+        "declared": [
+          "apply",
+          "cancel",
+          "organize"
+        ]
+      }
+    },
+    "cancel-writes-nothing": {
+      "ok": true,
+      "detail": {
+        "accepted": true,
+        "message": "Cancelled; no files written."
+      }
+    },
+    "organize-publishes-panel": {
+      "ok": true,
+      "detail": {
+        "items": [
+          "api-reference.md",
+          "docs/intro.md",
+          "notes.md"
+        ],
+        "surface": "organizer-panel"
+      }
+    },
+    "apply-writes-one-summary": {
+      "ok": true,
+      "detail": {
+        "message": "Summary written once to organize-summary.md."
+      }
+    },
+    "repeat-apply-does-not-duplicate": {
+      "ok": true,
+      "detail": {
+        "message": "Summary already exists; no duplicate write.",
+        "sha256": "844b84b8eef0505077893d5ccf4ed1e4543336b15010903aa1e038afbbc749d5"
+      }
+    },
+    "installed-runtime-initialize": {
+      "ok": true,
+      "detail": {
+        "protocolVersion": "2",
+        "name": "docs-organizer",
+        "uiActions": [
+          "apply",
+          "cancel",
+          "organize"
+        ]
+      }
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,187 @@
+[PASS] build-go-host: 
+[PASS] build-workbench-bridge: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
+     |
+3676 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3066:8
+     |
+3066 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:276:8
+    |
+276 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-workbench-ui` (example "workbench_bridge") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+[PASS] build-workbench-bridge-turn: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
+     |
+3676 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3066:8
+     |
+3066 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:276:8
+    |
+276 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-workbench-ui` (example "workbench_bridge_turn") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+[PASS] build-workbench-platform: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
+     |
+3676 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3066:8
+     |
+3066 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:276:8
+    |
+276 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-workbench-ui` (example "workbench_platform") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+[PASS] build-deepzora-native: warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3676:13
+     |
+3676 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `close_message` is never used
+   --> workbench-ui/src/web_bridge.rs:864:4
+    |
+864 | fn close_message(code: i32) -> String {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `start` is never used
+    --> workbench-ui/src/web_bridge.rs:3066:8
+     |
+3066 | pub fn start(handle: AppHandle<UiState>) {
+     |        ^^^^^
+
+warning: function `start_from_env` is never used
+   --> workbench-ui/src/native_bridge.rs:276:8
+    |
+276 | pub fn start_from_env(handle: AppHandle<UiState>) {
+    |        ^^^^^^^^^^^^^^
+
+warning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `deepzora-desktop-app` (bin "deepzora-native") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+[PASS] surfaces-exit-zero: {'exit': 0, 'error': None}
+[PASS] surfaces-hello-contract: {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-1e27f563a864649e'}
+[PASS] surfaces-initial-workspace: {'activeTabId': 'tab_12ff0716e07c0bd49a6642b2283af7e8', 'service': 'ready', 'status': 'Connected · Deepzora dev', 'workspaceSummary': 'Workspace · Global · 1 session(s)'}
+[PASS] surfaces-plugins-initial: {'browser': {'enabled': True, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}, 'modules': 5, 'pluginNames': ['browser', 'wp11-native-plugin'], 'plugins': 2, 'status': 'Plugins loaded: 2 plugin(s)'}
+[PASS] surfaces-module-disable: {'browser': {'enabled': False, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}, 'pendingAction': None, 'status': 'Plugins loaded: 2 plugin(s)'}
+[PASS] surfaces-module-remove: {'browser': {'enabled': False, 'id': 'browser', 'installed': False, 'source': 'missing'}, 'renderedModules': True, 'status': 'Plugins loaded: 1 plugin(s)'}
+[PASS] surfaces-module-files: {'plugins': ['wp11-native-plugin'], 'removed': ['official/browser']}
+[PASS] surfaces-settings-load: {'approvalMode': 'workspace-write', 'model': 'wp11/model', 'models': ['wp11/model', 'wp11/model2'], 'source': True, 'theme': 'dark'}
+[PASS] surfaces-settings-writeback: {'ok': True, 'status': 'Theme setting saved', 'surface': True, 'theme': 'auto'}
+[PASS] surfaces-terminal-workspace: {'loaded': True, 'shellIds': ['default', 'zsh', 'bash', 'sh'], 'status': 'Terminal workspace loaded', 'tabs': 1}
+[PASS] surfaces-terminal-roundtrip: {'closeClicked': True, 'closed': True, 'commandDone': True, 'created': True, 'createdTab': {'id': 'term-8eb60cbd163fdb07', 'running': True, 'title': 'zsh'}, 'initial': {'loaded': True, 'shellIds': ['default', 'zsh', 'bash', 'sh'], 'status': 'Terminal workspace loaded', 'tabs': 1}, 'lines': ['%                                                                                work@workdeMacBook-Pro global-workspace % echo BRIDGE_TERMINAL', 'BRIDGE_TERMINAL', '%                                                                                work@workdeMacBook-Pro global-workspace % '], 'runClicked': True, 'status': 'Terminal session closed', 'tabsAfterClose': 1, 'typed': True}
+[PASS] surfaces-diff-workspace: {'files': 0, 'ok': True, 'status': 'No workspace changes'}
+[PASS] surfaces-updater: {'afterClick': {'checkButton': True, 'checkPoint': [90.7890625, 236.5], 'clicked': True, 'pendingAction': 'check', 'pointerAttempts': [{'dx': 0.0, 'dy': 0.0, 'hit': False}, {'dx': 0.0, 'dy': -10.0, 'hit': True}], 'pointerClicked': True, 'pointerStatus': 'Update check requested', 'pointerUpdaterStatus': 'checking', 'requestId': 1019, 'status': 'checking', 'surface': 'Updater'}, 'available': False, 'channel': 'stable', 'latest': '', 'ok': True, 'status': 'up-to-date', 'version': 'dev'}
+[PASS] surfaces-input-submit: {'accepted': True, 'composerAfterSend': '', 'ok': True, 'status': 'Queued for desktop-118c5e4cf37c1be02fd775852466c482', 'submitted': ['bridge-native'], 'typed': 'bridge-native'}
+[PASS] surfaces-events-and-notification: {'messages': 2, 'notifications': 1, 'status': 'Turn failed'}
+[PASS] surfaces-reverse-calls: [{'method': 'host/window.show', 'ok': True}, {'method': 'host/window.show', 'ok': True}, {'method': 'host/window.unminimise', 'ok': True}]
+[PASS] surfaces-bridge-stats: {'connected': True, 'errors': 0, 'events': 76, 'requests': 26}
+[PASS] surfaces-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T10:24:46.241577Z'}, 'hostExitCode': 0}
+[PASS] turn-exit-zero: {'exit': 0, 'error': None}
+[PASS] turn-hello-contract: {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-4f1e07c34c66b0a2'}
+[PASS] turn-approval-identities: {'allow': {'id': '1', 'kind': 'approval', 'promptId': '1', 'runtimeEpoch': '5ca62161609ea187e706adaa39bdc3c1', 'subject': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-4zprlu_k/turn-workspace/summary.md', 'tool': 'write_file', 'turnId': 'turn_101b279875eca44663b45d4e30a0354d'}, 'deny': {'id': '2', 'kind': 'approval', 'promptId': '2', 'runtimeEpoch': '5ca62161609ea187e706adaa39bdc3c1', 'subject': '/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-4zprlu_k/turn-workspace/denied.md', 'tool': 'write_file', 'turnId': 'turn_843e66c13e511acb23e2bc876bf9cadf'}}
+[PASS] turn-allow-file-written: {'exists': True, 'bytes': 67}
+[PASS] turn-deny-file-absent: {'exists': False}
+[PASS] turn-session-projection: {'turn1': {'messages': [{'role': 'User', 'streaming': False, 'text': 'Please create the summary file', 'tool': None}, {'role': 'Notice', 'streaming': False, 'text': '', 'tool': {'name': 'write_file', 'status': 'completed'}}, {'role': 'Notice', 'streaming': False, 'text': 'Decision recorded: allow_once', 'tool': None}, {'role': 'Assistant', 'streaming': False, 'text': 'WP11_TURN_DONE', 'tool': None}], 'pendingApproval': False, 'running': False, 'session': 'desktop-7431ec0bed6f56088d845d400e4cb09d'}, 'turn2': {'messages': [{'role': 'User', 'streaming': False, 'text': 'Please create the summary file', 'tool': None}, {'role': 'Notice', 'streaming': False, 'text': '', 'tool': {'name': 'write_file', 'status': 'completed'}}, {'role': 'Notice', 'streaming': False, 'text': 'Decision recorded: allow_once', 'tool': None}, {'role': 'Assistant', 'streaming': False, 'text': 'WP11_TURN_DONE', 'tool': None}, {'role': 'User', 'streaming': False, 'text': 'DENY: do not write denied.md', 'tool': None}, {'role': 'Notice', 'streaming': False, 'text': '', 'tool': {'name': 'write_file', 'status': 'blocked'}}, {'role': 'Notice', 'streaming': False, 'text': 'Decision recorded: deny', 'tool': None}, {'role': 'Assistant', 'streaming': False, 'text': 'WP11_TURN_DONE', 'tool': None}], 'pendingApproval': False, 'running': False, 'session': 'desktop-7431ec0bed6f56088d845d400e4cb09d'}}
+[PASS] turn-model-requests: {'count': 4, 'tools': ['write_file', 'write_file']}
+[PASS] turn-bridge-stats: {'connected': True, 'errors': 0, 'events': 120, 'requests': 9}
+[PASS] turn-shutdown: {'shutdown': {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'native-host-shutdown', 'retryable': False, 'updatedAt': '2026-12-21T10:24:50.588405Z'}, 'hostExitCode': 0}
+[PASS] native-smoke-exit-zero: {'exit': 0, 'summary': {'bridge': {'connected': True, 'errors': 0, 'events': 19, 'requests': 5}, 'mode': 'smoke', 'ok': True, 'reverseCalls': [{'method': 'host/window.show', 'ok': True}, {'method': 'host/window.show', 'ok': True}, {'method': 'host/window.unminimise', 'ok': True}], 'state': {'activeTabId': 'tab_7bc9a682b34bf4086e4a08a3aa82a7c0', 'selectedSession': 'desktop-31f56ea4a3369926f54984b2de671a8a', 'status': 'Connected · Deepzora dev', 'surface': 'Chat', 'workspaceSessions': 1, 'workspaceSummary': 'Workspace · Global · 1 session(s)'}}}
+[PASS] native-smoke-window-state: {'activeTabId': 'tab_7bc9a682b34bf4086e4a08a3aa82a7c0', 'selectedSession': 'desktop-31f56ea4a3369926f54984b2de671a8a', 'status': 'Connected · Deepzora dev', 'surface': 'Chat', 'workspaceSessions': 1, 'workspaceSummary': 'Workspace · Global · 1 session(s)'}
+[PASS] native-smoke-bridge: {'connected': True, 'errors': 0, 'events': 19, 'requests': 5}
+[PASS] native-smoke-reverse-calls: [{'method': 'host/window.show', 'ok': True}, {'method': 'host/window.show', 'ok': True}, {'method': 'host/window.unminimise', 'ok': True}]
+[PASS] native-smoke-clean-exit: 
+[PASS] platform-exit-zero: {'ok': True, 'windowVisible': True, 'windowError': None}
+[PASS] platform-screen-list: [{'height': 2234, 'primary': True, 'scale': 2.0, 'width': 3456, 'x': 0, 'y': 0}, {'height': 1440, 'primary': False, 'scale': 1.0, 'width': 2560, 'x': 1728, 'y': -491}]
+[PASS] platform-window-effects: {'maximisedBefore': {'value': False}, 'maximisedAfter': {'value': True}, 'maximisedFinal': {'value': False}, 'maximisedOk': True, 'visibleAfterHide': False, 'visibleAfterShow': True}
+[PASS] platform-tray: {'trayReady': True, 'trayReason': '', 'traySecondReady': True}
+[PASS] platform-validation: {'openExternal': {'code': -32602, 'message': 'refusing to open an external URL with an unsupported protocol', 'ok': False}, 'unknownMethod': {'code': -32601, 'message': 'unknown host method: host/window.explode', 'ok': False}}
+[PASS] platform-clean-exit: 

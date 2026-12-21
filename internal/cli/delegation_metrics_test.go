@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 // The instrument must be able to say, from one run, whether delegation

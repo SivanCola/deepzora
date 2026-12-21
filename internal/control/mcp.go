@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // mcpManager owns the session's live tool/plugin surface: the MCP plugin Host
@@ -31,10 +31,19 @@ type mcpManager struct {
 	// hostProfile is the fallback surface for lazily created hosts (controllers
 	// built without an injected one). An injected host's own profile wins.
 	hostProfile plugin.HostProfile
+	// cacheDir scopes lazily created MCP hosts to this engine instance's cache.
+	cacheDir string
+	// serverAllowed filters shared-host reads (prompts, resources, failures and
+	// server listings) to servers admitted and enabled for this controller.
+	serverAllowed func(string) bool
 }
 
-func newMcpManager(host *plugin.Host, reg *tool.Registry, pluginCtx context.Context, profile plugin.HostProfile) mcpManager {
-	return mcpManager{host: host, reg: reg, pluginCtx: pluginCtx, hostProfile: profile.Normalize()}
+func newMcpManager(host *plugin.Host, reg *tool.Registry, pluginCtx context.Context, profile plugin.HostProfile, cacheDir ...string) mcpManager {
+	base := ""
+	if len(cacheDir) > 0 {
+		base = cacheDir[0]
+	}
+	return mcpManager{host: host, reg: reg, pluginCtx: pluginCtx, hostProfile: profile.Normalize(), cacheDir: base}
 }
 
 // hostProfileOf returns the live host's profile, or the configured fallback
@@ -54,9 +63,60 @@ func (m *mcpManager) hostProfileOf() plugin.HostProfile {
 // status surfaces.
 func (c *Controller) MCPCapabilityViews() []plugin.CapabilityView {
 	if host := c.mcp.hostRef(); host != nil {
-		return host.CapabilityViews()
+		return host.CapabilityViewsFor(c.mcp.allowsServer)
 	}
-	return plugin.NewHostWithProfile(c.mcp.hostProfileOf()).CapabilityViews()
+	return plugin.NewHostWithProfileAndCacheDir(c.mcp.hostProfileOf(), c.mcp.cacheDir).CapabilityViews()
+}
+
+// MCPPrompts returns MCP prompts visible to this controller (admission and
+// session enablement filtered on shared hosts).
+func (c *Controller) MCPPrompts() []plugin.Prompt {
+	if c == nil {
+		return nil
+	}
+	return c.mcp.prompts()
+}
+
+// MCPServerNames returns connected MCP server names visible to this controller.
+func (c *Controller) MCPServerNames() []string {
+	if c == nil {
+		return nil
+	}
+	return c.mcp.serverNames()
+}
+
+// MCPServers returns connected MCP server status filtered to this controller's
+// admission and enabled servers. Shared hosts can contain sibling sessions'
+// clients that this instance must not expose.
+func (c *Controller) MCPServers() []plugin.ServerStatus {
+	if c == nil {
+		return nil
+	}
+	host := c.mcp.hostRef()
+	if host == nil {
+		return nil
+	}
+	return host.ServersFor(c.mcp.allowsServer)
+}
+
+// MCPFailures returns this controller's visible MCP startup failures.
+func (c *Controller) MCPFailures() []plugin.Failure {
+	if c == nil {
+		return nil
+	}
+	return c.mcp.failures()
+}
+
+// MCPConnectingServers returns this controller's visible in-flight servers.
+func (c *Controller) MCPConnectingServers() []string {
+	if c == nil {
+		return nil
+	}
+	host := c.mcp.hostRef()
+	if host == nil {
+		return nil
+	}
+	return host.ConnectingServersFor(c.mcp.allowsServer)
 }
 
 // mcpHostProfile reports the session's MCP capability profile for cache
@@ -71,13 +131,20 @@ func (m *mcpManager) hostRef() *plugin.Host {
 	return m.host
 }
 
+func (m *mcpManager) allowsServer(name string) bool {
+	if m.serverAllowed == nil {
+		return true
+	}
+	return m.serverAllowed(name)
+}
+
 // connectSpec connects (or attaches to an already-connected) MCP server and
 // registers its tools, replacing any prior tools under the same prefix. Returns
 // the tool count. The host's network/subprocess I/O runs off mu.
 func (m *mcpManager) connectSpec(s plugin.Spec) (int, error) {
 	m.mu.Lock()
 	if m.host == nil {
-		m.host = plugin.NewHostWithProfile(m.hostProfile)
+		m.host = plugin.NewHostWithProfileAndCacheDir(m.hostProfile, m.cacheDir)
 	}
 	host, ctx, reg := m.host, m.pluginCtx, m.reg
 	m.mu.Unlock()
@@ -111,7 +178,7 @@ func (m *mcpManager) connectSpec(s plugin.Spec) (int, error) {
 func (m *mcpManager) registerSpecOnDemand(s plugin.Spec) (int, error) {
 	m.mu.Lock()
 	if m.host == nil {
-		m.host = plugin.NewHostWithProfile(m.hostProfile)
+		m.host = plugin.NewHostWithProfileAndCacheDir(m.hostProfile, m.cacheDir)
 	}
 	host, ctx, reg := m.host, m.pluginCtx, m.reg
 	m.mu.Unlock()
@@ -126,7 +193,7 @@ func (m *mcpManager) registerSpecOnDemand(s plugin.Spec) (int, error) {
 			return 0, err
 		}
 	} else {
-		cached, _ := plugin.LoadCachedSchemaForSpecProfile(s, host.Profile())
+		cached, _ := plugin.LoadCachedSchemaForSpecProfileAt(host.CacheDir(), s, host.Profile())
 		tools = plugin.LazyToolset(s, cached, host, reg, ctx, false)
 	}
 	if reg != nil {
@@ -195,10 +262,18 @@ func (m *mcpManager) registry() *tool.Registry {
 
 // serverNames lists the live server names (nil when no host is connected).
 func (m *mcpManager) serverNames() []string {
-	if h := m.hostRef(); h != nil {
-		return h.ServerNames()
+	h := m.hostRef()
+	if h == nil {
+		return nil
 	}
-	return nil
+	names := h.ServerNames()
+	out := make([]string, 0, len(names))
+	for _, name := range names {
+		if m.allowsServer(name) {
+			out = append(out, name)
+		}
+	}
+	return out
 }
 
 // hasServer reports whether a server is live.
@@ -208,18 +283,34 @@ func (m *mcpManager) hasServer(name string) bool {
 
 // prompts lists the live MCP prompts (nil when no host is connected).
 func (m *mcpManager) prompts() []plugin.Prompt {
-	if h := m.hostRef(); h != nil {
-		return h.Prompts()
+	h := m.hostRef()
+	if h == nil {
+		return nil
 	}
-	return nil
+	prompts := h.Prompts()
+	out := make([]plugin.Prompt, 0, len(prompts))
+	for _, prompt := range prompts {
+		if m.allowsServer(prompt.Server) {
+			out = append(out, prompt)
+		}
+	}
+	return out
 }
 
 // failures lists the recorded MCP startup failures (nil when no host).
 func (m *mcpManager) failures() []plugin.Failure {
-	if h := m.hostRef(); h != nil {
-		return h.Failures()
+	h := m.hostRef()
+	if h == nil {
+		return nil
 	}
-	return nil
+	failures := h.Failures()
+	out := make([]plugin.Failure, 0, len(failures))
+	for _, failure := range failures {
+		if m.allowsServer(failure.Name) {
+			out = append(out, failure)
+		}
+	}
+	return out
 }
 
 // readResource reads an MCP resource. Errors when no host is connected.
@@ -227,6 +318,9 @@ func (m *mcpManager) readResource(ctx context.Context, server, uri string) (stri
 	h := m.hostRef()
 	if h == nil {
 		return "", fmt.Errorf("no MCP servers connected")
+	}
+	if !m.allowsServer(server) {
+		return "", fmt.Errorf("MCP server %q is not available in this session", server)
 	}
 	return h.ReadResource(ctx, server, uri)
 }

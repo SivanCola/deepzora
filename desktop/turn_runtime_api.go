@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // TurnStartView is the synchronous admission receipt for the frontend turn

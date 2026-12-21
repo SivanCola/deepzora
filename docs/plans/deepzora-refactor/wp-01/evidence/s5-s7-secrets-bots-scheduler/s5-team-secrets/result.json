@@ -1,0 +1,87 @@
+{
+  "scenario": "S5-team-secrets",
+  "baseline": "4cee6b17869e9744ac3f38335ef57391b702284d",
+  "surface": "cli+go-integration (migration + config + team)",
+  "started_at": "2026-12-21T02:45:48.189477+00:00",
+  "inputs": {
+    "fixture": "generated temp home with protected team vault key, encrypted slot, team/secrets.json and staged migration",
+    "model": "none (local deterministic)",
+    "secrets": "generated test-only value; never a real credential"
+  },
+  "stream_events": "not a streaming UI scenario; raw go test JSON logs capture the executed behavior",
+  "provider_requests": {
+    "count": 0,
+    "tool_names": []
+  },
+  "approvals": [],
+  "files": [],
+  "recovery": {
+    "restart": true,
+    "reopened": true,
+    "duplicate_writes": 0,
+    "result": "pass"
+  },
+  "checks": {
+    "TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked": true,
+    "TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback": true,
+    "TestTeamSecretSlotsNeverExportOrMutatePriorValues": true,
+    "TestSecretSnapshotReloadsSameLengthSlotWithRestoredMtimeAndFailsClosed": true,
+    "TestTeamSecretCommandAuthorizationReloadsEveryCallAndNeverGrantsNewMembers": true,
+    "TestTeamSecretRevokedDuringNativeUnlockIsNotHandedToCommand": true
+  },
+  "go_test_runs": [
+    {
+      "package": "./internal/migration",
+      "pattern": "TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked",
+      "command": "go test ./internal/migration -run TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked -count=1 -json",
+      "exitCode": 0,
+      "expected": [
+        "TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked"
+      ],
+      "testStatuses": {
+        "TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked": "pass"
+      },
+      "packageFailures": [],
+      "log": "go-test-1.jsonl"
+    },
+    {
+      "package": "./internal/config",
+      "pattern": "TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback|TestTeamSecretSlotsNeverExportOrMutatePriorValues",
+      "command": "go test ./internal/config -run TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback|TestTeamSecretSlotsNeverExportOrMutatePriorValues -count=1 -json",
+      "exitCode": 0,
+      "expected": [
+        "TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback",
+        "TestTeamSecretSlotsNeverExportOrMutatePriorValues"
+      ],
+      "testStatuses": {
+        "TestTeamSlotProtectionRestartTamperingAndNoPlaintextFallback": "pass",
+        "TestTeamSecretSlotsNeverExportOrMutatePriorValues": "pass"
+      },
+      "packageFailures": [],
+      "log": "go-test-2.jsonl"
+    },
+    {
+      "package": "./internal/team",
+      "pattern": "TestSecretSnapshotReloadsSameLengthSlotWithRestoredMtimeAndFailsClosed|TestTeamSecretCommandAuthorizationReloadsEveryCallAndNeverGrantsNewMembers|TestTeamSecretRevokedDuringNativeUnlockIsNotHandedToCommand",
+      "command": "go test ./internal/team -run TestSecretSnapshotReloadsSameLengthSlotWithRestoredMtimeAndFailsClosed|TestTeamSecretCommandAuthorizationReloadsEveryCallAndNeverGrantsNewMembers|TestTeamSecretRevokedDuringNativeUnlockIsNotHandedToCommand -count=1 -json",
+      "exitCode": 0,
+      "expected": [
+        "TestSecretSnapshotReloadsSameLengthSlotWithRestoredMtimeAndFailsClosed",
+        "TestTeamSecretCommandAuthorizationReloadsEveryCallAndNeverGrantsNewMembers",
+        "TestTeamSecretRevokedDuringNativeUnlockIsNotHandedToCommand"
+      ],
+      "testStatuses": {
+        "TestSecretSnapshotReloadsSameLengthSlotWithRestoredMtimeAndFailsClosed": "pass",
+        "TestTeamSecretCommandAuthorizationReloadsEveryCallAndNeverGrantsNewMembers": "pass",
+        "TestTeamSecretRevokedDuringNativeUnlockIsNotHandedToCommand": "pass"
+      },
+      "packageFailures": [],
+      "log": "go-test-3.jsonl"
+    }
+  ],
+  "result": "pass",
+  "notes": [
+    "Migration test creates a real AES-GCM protected Team secret slot, copies the home through migration.Migrator.Run to a new root, unlocks the migrated vault with the protected key host, reads back the original value, verifies 0600 modes, and checks Masker/RedactError do not expose the plaintext.",
+    "No real model request or Electron window is involved; this records the data/key upgrade and masking scenario rather than desktop UI automation."
+  ]
+}

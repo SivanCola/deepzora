@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/extension/providerext"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/extension/providerext"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ModelInfo is one (provider, model) the bottom switcher can pick. Ref ("provider/
@@ -289,18 +289,19 @@ func (a *App) buildModelReplacement(tab *WorkspaceTab, oldCtrl control.SessionAP
 	sharedHost := a.lookupSharedHost(snap.sharedHostKey)
 
 	return a.buildDesktopControllerReplacement(tab, oldCtrl, boot.Options{
-		RuntimeReload:        boot.RuntimeReload{SystemPromptPolicy: boot.PreserveSystemPrompt},
-		Model:                name,
-		RequireKey:           false,
-		StatsSource:          "desktop",
-		TaskStore:            a.taskStore(),
-		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
-		Sink:                 snap.sink,
-		WorkspaceRoot:        snap.workspaceRoot,
-		SessionDir:           sessionDirForSnapshot(snap),
-		SessionService:       a.desktopSessionService(sessionDirForSnapshot(snap)),
-		EffortOverride:       cloneStringPtr(effortOverride),
-		SharedHost:           sharedHost, BrowserExecutor: a.browserExecutorForRuntime(tab.ID, snap.sink),
+		RuntimeReload:           boot.RuntimeReload{SystemPromptPolicy: boot.PreserveSystemPrompt},
+		Model:                   name,
+		RequireKey:              false,
+		StatsSource:             "desktop",
+		ModuleResolver:          a.moduleResolver(),
+		TaskStore:               a.taskStore(),
+		OnConfigLoadWarnings:    a.configLoadWarningsHandler(),
+		Sink:                    snap.sink,
+		WorkspaceRoot:           snap.workspaceRoot,
+		SessionDir:              sessionDirForSnapshot(snap),
+		SessionService:          a.desktopSessionService(sessionDirForSnapshot(snap)),
+		EffortOverride:          cloneStringPtr(effortOverride),
+		SharedHost:              sharedHost,
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		MCPHostProfile:          plugin.HostProfileDesktopApps,
 		PinnedContextLoader:     pinnedContextLoader(snap.workspaceRoot),

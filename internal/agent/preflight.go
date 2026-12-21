@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ErrCompactionRequired is returned when the prompt exceeds the provider limit

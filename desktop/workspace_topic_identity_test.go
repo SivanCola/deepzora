@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 func TestWorkspacePlaceholderRuntimeIdentity(t *testing.T) {

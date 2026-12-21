@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"strings"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // PluginComponentID returns the dependency-graph component ID for an installed
@@ -165,7 +165,7 @@ func startOne(ctx context.Context, item pluginpkg.InstalledPackage, sessionCtx p
 		Session:   sessionCtx,
 		UI:        clientUI,
 		OnCrash: func(err error) {
-			slog.Warn("extension sidecar crashed", "plugin", pluginID, "err", secrets.RedactError(err))
+			slog.Warn("extension sidecar crashed", "plugin", pluginID, "err", secrets.RedactErrorFor(secrets.PolicyFromContext(ctx), err))
 			if binder != nil {
 				binder.ClientCrashed(pluginID)
 			}

@@ -2,15 +2,15 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 // activationEventRecorder captures "topic:activation" events through the

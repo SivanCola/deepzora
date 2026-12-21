@@ -3,7 +3,7 @@ package openai
 import (
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // canonicalKnownVendorChatURL rewrites official-vendor bases whose documented

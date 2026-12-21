@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 func existingShortcutPath(path string) (string, error) {

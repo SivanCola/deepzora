@@ -4,15 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"os"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/permission"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const writeAccessKind = event.ApprovalKindWriteAccess
@@ -50,8 +48,8 @@ func (c *Controller) CheckWriteAccess(ctx context.Context, req agent.WriteAccess
 		return agent.WriteAccessDecision{Allow: true}, nil
 	}
 	workDir := strings.TrimSpace(c.workspaceRoot)
-	home, _ := os.UserHomeDir()
-	stateRoot := config.MemoryUserDir()
+	home := c.userHomeDir()
+	stateRoot := c.stateDir()
 	abs, display, broadHome, err := sandbox.NormalizeWriteDirs(req.Declaration.Directories, workDir, home, stateRoot)
 	if err != nil {
 		return agent.WriteAccessDecision{Allow: false, Reason: err.Error()}, nil
@@ -370,7 +368,7 @@ func (c *Controller) resolveWriteAccess(pending pendingApproval, allow bool, sco
 		dirs = append([]string{}, pending.writeAccess.Directories...)
 		merge = pending.writeAccess.OrdinaryPermissionNeeded
 	}
-	stateRoot := config.MemoryUserDir()
+	stateRoot := c.stateDir()
 	verifiedDirs := make([]string, 0, len(dirs))
 	for _, dir := range dirs {
 		verified, err := sandbox.EnsureWriteDir(dir, stateRoot)

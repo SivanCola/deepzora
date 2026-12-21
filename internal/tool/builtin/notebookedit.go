@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/diff"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/diff"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func init() { tool.RegisterBuiltin(notebookEdit{}) }

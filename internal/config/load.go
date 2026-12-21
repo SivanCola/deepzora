@@ -10,8 +10,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/provider"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Load builds the configuration: defaults, then user config, then project
@@ -45,12 +45,34 @@ func LoadForRootWithoutCredentialsReadOnly(root string) (*Config, error) {
 	return loadForRoot(root, loadForRootOptions{})
 }
 
+// LoadForRootReadOnlyAt loads an explicit Deepzora home's user config plus the
+// workspace project config without touching the process-global user config,
+// credential store, dotenv credentials or host plugin package state.
+func LoadForRootReadOnlyAt(root, deepzoraHome string) (*Config, error) {
+	home := strings.TrimSpace(deepzoraHome)
+	if home == "" {
+		return LoadForRootReadOnly(root)
+	}
+	homeEnv := map[string]string{}
+	if file, ok := readDotEnvFile(filepath.Join(home, ".env")); ok {
+		homeEnv = file.Values
+	}
+	return loadForRoot(root, loadForRootOptions{
+		userConfigPath: filepath.Join(home, "config.toml"),
+		pluginHome:     home,
+		expansionLookup: func(name string) string {
+			return strings.TrimSpace(homeEnv[name])
+		},
+	})
+}
+
 // LoadUserConfigReadOnly loads only the trusted user-global config. It never
 // reads project deepzora.toml files and never performs on-disk migrations.
 // Host-owned features that may execute a configured binary should use this
 // instead of LoadForRoot so an untrusted checkout cannot choose the process.
 func LoadUserConfigReadOnly() (*Config, error) {
 	cfg := Default()
+	cfg.setHostHome(processHostHome(), true)
 	if path := userConfigLoadPath(); path != "" {
 		meta, err := mergeFileSnapshot(cfg, path)
 		if err != nil {
@@ -66,22 +88,40 @@ func LoadUserConfigReadOnly() (*Config, error) {
 
 type loadForRootOptions struct {
 	loadCredentials bool
+	userConfigPath  string
+	pluginHome      string
+	expansionLookup func(string) string
 }
 
 func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	root = resolveRoot(root)
-	expansionEnv := loadProjectDotEnvForExpansion(root)
+	credentialsPath := ""
+	if opts.userConfigPath != "" {
+		credentialsPath = filepath.Join(filepath.Dir(opts.userConfigPath), ".env")
+	} else {
+		credentialsPath = UserCredentialsPath()
+	}
+	expansionEnv := loadProjectDotEnvForExpansionExcept(root, credentialsPath)
 	if opts.loadCredentials {
 		loadCredentialStoreForRoot(root)
 	}
 	cfg := Default()
 	cfg.setExpansionEnv(expansionEnv)
+	if opts.expansionLookup != nil {
+		cfg.SetExpansionLookup(opts.expansionLookup)
+	} else {
+		cfg.setHostHome(processHostHome(), true)
+	}
 
 	projectTOML := "deepzora.toml"
 	if root != "." {
 		projectTOML = filepath.Join(root, "deepzora.toml")
 	}
-	if primary := userConfigPath(); primary != "" {
+	primary := userConfigPath()
+	if opts.userConfigPath != "" {
+		primary = opts.userConfigPath
+	}
+	if primary != "" {
 		if _, err := resolveConfigAccessPath(primary, true); err != nil {
 			return nil, err
 		}
@@ -91,22 +131,36 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	}
 
 	var tomlSources []string
-	if uc := userConfigLoadPath(); uc != "" {
+	loadPath := userConfigLoadPath()
+	if opts.userConfigPath != "" {
+		loadPath = opts.userConfigPath
+	}
+	if uc := loadPath; uc != "" {
 		tomlSources = append(tomlSources, uc)
 		meta, err := mergeFileSnapshot(cfg, uc)
 		if err != nil {
 			// Never rewrite the broken original file. Prefer the last verified
 			// snapshot in memory, then built-in defaults, and keep loading so
 			// the rest of the app stays usable.
+			recovered := false
 			lkgCfg := Default()
 			lkgCfg.setExpansionEnv(expansionEnv)
-			if lkgErr := loadLastKnownGoodUserConfig(lkgCfg); lkgErr == nil {
-				*cfg = *lkgCfg
-				cfg.addLoadWarning(fmt.Sprintf(
-					"user config %s is invalid (%v); using last-known-good snapshot in memory without modifying the original file",
-					uc, err,
-				))
+			if opts.expansionLookup != nil {
+				lkgCfg.SetExpansionLookup(opts.expansionLookup)
 			} else {
+				lkgCfg.setHostHome(cfg.hostHome, cfg.hostHomeInjected)
+			}
+			if opts.userConfigPath == "" {
+				if lkgErr := loadLastKnownGoodUserConfig(lkgCfg); lkgErr == nil {
+					*cfg = *lkgCfg
+					cfg.addLoadWarning(fmt.Sprintf(
+						"user config %s is invalid (%v); using last-known-good snapshot in memory without modifying the original file",
+						uc, err,
+					))
+					recovered = true
+				}
+			}
+			if !recovered {
 				cfg.addLoadWarning(fmt.Sprintf(
 					"user config %s is invalid (%v); using built-in defaults in memory without modifying the original file",
 					uc, err,
@@ -124,6 +178,7 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 		cfg.systemPromptFileSource = promptFileSourceUser
 	}
 	globalSecrets := cfg.Secrets
+	globalModules := cloneModulesConfig(cfg.Modules)
 	held := holdUserScope(cfg)
 	globalTelemetry, globalStatusline := cfg.Telemetry, cfg.Statusline
 
@@ -146,6 +201,7 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 	// deepzora.toml must not be able to flip on the workflow-breaking env/path
 	// protections.
 	cfg.Secrets = globalSecrets
+	cfg.Modules = globalModules
 	// Telemetry is a user-global privacy choice and the statusline a command the
 	// TUI runs unprompted: project config sets neither, even with no global value.
 	cfg.Telemetry, cfg.Statusline = globalTelemetry, globalStatusline
@@ -189,7 +245,11 @@ func loadForRoot(root string, opts loadForRootOptions) (*Config, error) {
 		cfg.mergeMCPJSON(entries)
 	}
 
-	_ = mergeInstalledPluginPackages(cfg, root)
+	if opts.pluginHome != "" {
+		_ = MergeInstalledPluginPackagesAt(cfg, opts.pluginHome, root)
+	} else {
+		_ = mergeInstalledPluginPackages(cfg, root)
+	}
 	if err := normalizeLoadedConfig(cfg); err != nil {
 		return nil, err
 	}
@@ -228,6 +288,7 @@ func (c *Config) setExpansionEnv(env map[string]string) {
 		if RepositoryDeclared(c.Plugins[i]) {
 			c.Plugins[i].expansionEnv = c.expansionEnv
 		}
+		c.Plugins[i].expansionLookup = c.expansionLookup
 	}
 }
 

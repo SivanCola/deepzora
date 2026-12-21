@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/netclient"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
-	"deepzora/internal/websearch"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/websearch"
 )
 
 // Explicitly opt in to two bounded main-model calls and one independent search.

@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 func TestWindowsExtensionlessPOSIXPluginHookUsesBash(t *testing.T) {

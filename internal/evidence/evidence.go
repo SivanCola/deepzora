@@ -14,8 +14,8 @@ import (
 
 	"mvdan.cc/sh/v3/syntax"
 
-	"deepzora/internal/shellparse"
-	"deepzora/internal/shellsafe"
+	"github.com/SivanCola/deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellsafe"
 )
 
 // TodoItem mirrors the current flat, model-managed todo_write item shape.

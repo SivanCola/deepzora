@@ -2,7 +2,7 @@ package anthropic
 
 import (
 	"context"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"testing"
 )
 

@@ -10,26 +10,28 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/extension/uihub"
-	"deepzora/internal/fileutil"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/jobs"
-	"deepzora/internal/persistentshell"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioninbox"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/extension/uihub"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/persistentshell"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioninbox"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 // SessionParams is everything a Factory needs to assemble one ACP session's
@@ -62,6 +64,14 @@ type SessionParams struct {
 	// Factories thread them into the controller's tool assembly.
 	FileOverlay builtin.FileOverlay
 	Terminal    builtin.TerminalRunner
+	// SessionID identifies an existing durable session being loaded/resumed so
+	// the factory can restore its recorded agent preset before binding.
+	SessionID string
+	// Application carries optional per-session application restrictions from
+	// _meta["deepzora.com"]["applicationConfig"]. Nil keeps legacy behavior.
+	Application *SessionApplicationConfig
+	// UI carries optional interface surface restrictions for this session.
+	UI *SessionUIConfig
 }
 
 // Factory builds the per-session controller. The composition root (the cli's
@@ -265,6 +275,19 @@ type acpController interface {
 // acpSession is one open session: its controller, the on-disk transcript path
 // (empty when persistence is off), and the cancel func of the in-flight turn
 // (nil when idle) so session/cancel can abort it.
+// secretPolicyController is implemented by the concrete controller, which owns
+// the instance secret policy used for subprocesses and event masking.
+type secretPolicyController interface {
+	SecretPolicy() *secrets.Policy
+}
+
+func acpSecretPolicy(ctrl acpController) *secrets.Policy {
+	if p, ok := ctrl.(secretPolicyController); ok {
+		return p.SecretPolicy()
+	}
+	return nil
+}
+
 type acpSession struct {
 	id         string
 	ctrl       acpController
@@ -298,6 +321,11 @@ type acpSession struct {
 	title         string
 	createdAt     time.Time
 	updatedAt     time.Time
+	// application carries the negotiated per-session restrictions. It is set at
+	// creation and never widened; nil preserves legacy unrestricted ACP behavior.
+	application *SessionApplicationConfig
+	// ui narrows interface surfaces for this session.
+	ui *SessionUIConfig
 
 	mu sync.Mutex
 	// stateChangeMu serializes controller rebuilds with collaboration/approval
@@ -492,6 +520,9 @@ func (s *acpSession) currentCtrl() acpController {
 func (s *service) initialize(_ context.Context, raw json.RawMessage) (any, error) {
 	var p InitializeParams
 	if len(raw) > 0 && json.Unmarshal(raw, &p) == nil {
+		if err := validateRequiredClientCapabilities(p.ClientCapabilities); err != nil {
+			return nil, &RPCError{Code: ErrInvalidRequest, Message: "initialize: " + err.Error()}
+		}
 		s.setClientCapabilities(p.ClientCapabilities)
 	}
 	return InitializeResult{
@@ -530,6 +561,10 @@ func (s *service) initialize(_ context.Context, raw json.RawMessage) (any, error
 					},
 					SessionReloadExtensions: &SessionReloadExtensionsCapability{Method: sessionReloadExtensionsMethod},
 					ExtensionSurface:        &ExtensionSurfaceCapability{Supported: true, SchemaVersion: deepzoraExtensionSurfaceSchemaVersion},
+					ApplicationConfig:       &ApplicationConfigCapability{Supported: true, SchemaVersion: ApplicationConfigSchemaVersion},
+					Presets:                 &PresetCapability{Supported: true, SchemaVersion: PresetsSchemaVersion},
+					Modules:                 &ModuleCapability{Supported: true, SchemaVersion: ModulesSchemaVersion, Known: append([]string(nil), agentModules...)},
+					UI:                      &UICapability{Supported: true, SchemaVersion: UISchemaVersion, Surfaces: append([]string(nil), agentUISurfaces...)},
 				},
 				sessionStatusMethod:       DeepzoraSchemaCapability{SchemaVersion: deepzoraStatusSchemaVersion},
 				sessionStatusUpdateMethod: DeepzoraSchemaCapability{SchemaVersion: deepzoraStatusSchemaVersion},
@@ -572,6 +607,10 @@ func (s *service) sessionNew(ctx context.Context, raw json.RawMessage) (any, err
 			return nil, &RPCError{Code: ErrInvalidParams, Message: "session/new: " + err.Error()}
 		}
 	}
+	appConfig, uiConfig, err := parseSessionNegotiationMeta(p.Meta)
+	if err != nil {
+		return nil, &RPCError{Code: ErrInvalidParams, Message: "session/new: " + err.Error()}
+	}
 	cwd, err := s.resolveSessionCwd(p.Cwd, "")
 	if err != nil {
 		return nil, &RPCError{Code: ErrInvalidParams, Message: "session/new: " + err.Error()}
@@ -584,7 +623,9 @@ func (s *service) sessionNew(ctx context.Context, raw json.RawMessage) (any, err
 	if err != nil {
 		return nil, &RPCError{Code: ErrInternal, Message: "session/new: " + err.Error()}
 	}
-	cfgState = withToolApprovalConfig(cfgState, control.ToolApprovalWorkspaceWrite)
+	approvalLimit := permissionModeLimit(appConfig)
+	initialApprovalMode := restrictToolApprovalMode(control.ToolApprovalWorkspaceWrite, approvalLimit)
+	cfgState = withToolApprovalConfigLimited(cfgState, initialApprovalMode, approvalLimit)
 	runtimeState, err := s.sessionRuntimeState(ctx, SessionRuntimeStateParams{
 		Cwd: cwd, Model: cfgState.Model,
 	})
@@ -599,13 +640,15 @@ func (s *service) sessionNew(ctx context.Context, raw json.RawMessage) (any, err
 
 	sink := newUpdateSink(s.conn, id)
 	sink.bindCwd(cwd)
-	sink.bindExtensionSurface(s.extensionSurfaceSupported())
+	sink.bindExtensionSurface(s.extensionSurfaceSupported() && uiAllowsExtensionSurface(uiConfig))
 	sessionParams := SessionParams{
 		Cwd:            cwd,
 		MCPServers:     mcpServers,
 		Sink:           sink,
 		Model:          cfgState.Model,
 		EffortOverride: cloneStringPtr(cfgState.EffortOverride),
+		Application:    cloneApplicationConfig(appConfig),
+		UI:             cloneUIConfig(uiConfig),
 	}
 	s.bindSessionClients(id, &sessionParams)
 	ctrl, err := s.factory.NewSession(ctx, sessionParams)
@@ -613,11 +656,12 @@ func (s *service) sessionNew(ctx context.Context, raw json.RawMessage) (any, err
 		return nil, &RPCError{Code: ErrInternal, Message: "session/new: " + err.Error()}
 	}
 	ctrl.EnableInteractiveApproval()
-	// The session metadata and advertised selector both start in workspace-write.
+	// The session metadata and advertised selector both start at the restricted
+	// initial posture (workspace-write unless the application capped it lower).
 	// Apply the same preset to the controller before admitting the first turn so
 	// a later same-value reconciliation cannot look like a permission change and
 	// cancel work that was already admitted under the advertised boundary.
-	ctrl.SetToolApprovalMode(control.ToolApprovalWorkspaceWrite)
+	ctrl.SetToolApprovalMode(initialApprovalMode)
 	sink.bindControllerPrompts(ctrl, sessionParams.MCPInteractions)
 
 	now := time.Now().UTC()
@@ -629,9 +673,11 @@ func (s *service) sessionNew(ctx context.Context, raw json.RawMessage) (any, err
 		mcpServers:       clonePluginSpecs(mcpServers),
 		model:            cfgState.Model,
 		effortOverride:   cloneStringPtr(cfgState.EffortOverride),
-		toolApprovalMode: control.ToolApprovalWorkspaceWrite,
+		toolApprovalMode: initialApprovalMode,
+		application:      cloneApplicationConfig(appConfig),
+		ui:               cloneUIConfig(uiConfig),
 		runtimeState:     runtimeState,
-		status:           newStatusTelemetry(),
+		status:           newStatusTelemetryWithPolicy(acpSecretPolicy(ctrl)),
 		modeID:           sessionModeNormal,
 		createdAt:        now,
 		updatedAt:        now,
@@ -664,6 +710,7 @@ func (s *service) sessionNew(ctx context.Context, raw json.RawMessage) (any, err
 			SessionID:     id,
 			Modes:         sessionModesState(sessionModeNormal),
 			ConfigOptions: cfgState.ConfigOptions,
+			Meta:          negotiatedSessionMeta(appConfig, uiConfig),
 		},
 		after: func() { s.sendAvailableCommands(sess) },
 	}, nil
@@ -769,12 +816,13 @@ func (s *service) sessionLoad(ctx context.Context, raw json.RawMessage) (any, er
 	if err := json.Unmarshal(raw, &p); err != nil {
 		return nil, &RPCError{Code: ErrInvalidParams, Message: "session/load: " + err.Error()}
 	}
-	cfgState, err := s.openExistingSession(ctx, "session/load", p.SessionID, p.Cwd, p.MCPServers, true)
+	cfgState, err := s.openExistingSession(ctx, "session/load", p.SessionID, p.Cwd, p.MCPServers, p.Meta, true)
 	if err != nil {
 		return nil, err
 	}
+	loadSess := s.session(p.SessionID)
 	return afterResponse{
-		result: SessionLoadResult{Modes: s.sessionModesFor(p.SessionID), ConfigOptions: cfgState.ConfigOptions},
+		result: SessionLoadResult{Modes: s.sessionModesFor(p.SessionID), ConfigOptions: cfgState.ConfigOptions, Meta: negotiatedSessionMeta(loadSess.currentApplication(), loadSess.currentUI())},
 		after:  func() { s.sendSessionProjection(s.session(p.SessionID)) },
 	}, nil
 }
@@ -796,12 +844,13 @@ func (s *service) sessionResume(ctx context.Context, raw json.RawMessage) (any, 
 	if err := json.Unmarshal(raw, &p); err != nil {
 		return nil, &RPCError{Code: ErrInvalidParams, Message: "session/resume: " + err.Error()}
 	}
-	cfgState, err := s.openExistingSession(ctx, "session/resume", p.SessionID, p.Cwd, p.MCPServers, false)
+	cfgState, err := s.openExistingSession(ctx, "session/resume", p.SessionID, p.Cwd, p.MCPServers, p.Meta, false)
 	if err != nil {
 		return nil, err
 	}
+	resumeSess := s.session(p.SessionID)
 	return afterResponse{
-		result: SessionResumeResult{Modes: s.sessionModesFor(p.SessionID), ConfigOptions: cfgState.ConfigOptions},
+		result: SessionResumeResult{Modes: s.sessionModesFor(p.SessionID), ConfigOptions: cfgState.ConfigOptions, Meta: negotiatedSessionMeta(resumeSess.currentApplication(), resumeSess.currentUI())},
 		after:  func() { s.sendSessionProjection(s.session(p.SessionID)) },
 	}, nil
 }
@@ -822,9 +871,13 @@ func (s *service) sendSessionProjection(sess *acpSession) {
 	sess.sink.send(planUpdate{SessionUpdate: "plan", Entries: planEntriesFromTodos(snapshot.Todos)})
 }
 
-func (s *service) openExistingSession(ctx context.Context, method, id, cwdParam string, servers []MCPServerSpec, replay bool) (SessionConfigState, error) {
+func (s *service) openExistingSession(ctx context.Context, method, id, cwdParam string, servers []MCPServerSpec, requestMeta map[string]json.RawMessage, replay bool) (SessionConfigState, error) {
 	if err := validateSessionID(method, id); err != nil {
 		return SessionConfigState{}, err
+	}
+	reqApp, reqUI, err := parseSessionNegotiationMeta(requestMeta)
+	if err != nil {
+		return SessionConfigState{}, &RPCError{Code: ErrInvalidParams, Message: method + ": " + err.Error()}
 	}
 	cwd, err := s.resolveSessionCwd(cwdParam, id)
 	if err != nil {
@@ -836,7 +889,12 @@ func (s *service) openExistingSession(ctx context.Context, method, id, cwdParam 
 	}
 
 	if sess := s.session(id); sess != nil {
-
+		if reqApp != nil && !applicationEqual(sess.currentApplication(), reqApp) {
+			return SessionConfigState{}, &RPCError{Code: ErrInvalidParams, Message: method + ": session restrictions cannot be changed"}
+		}
+		if reqUI != nil && !reflect.DeepEqual(sess.currentUI(), reqUI) {
+			return SessionConfigState{}, &RPCError{Code: ErrInvalidParams, Message: method + ": session interface restrictions cannot be changed"}
+		}
 		if replay {
 			ctrl := sess.currentCtrl()
 			replaySink := newUpdateSink(s.conn, id)
@@ -861,6 +919,18 @@ func (s *service) openExistingSession(ctx context.Context, method, id, cwdParam 
 		}
 		saved = meta
 	}
+	savedApp, err := normalizeApplicationConfig(saved.ApplicationConfig)
+	if err != nil {
+		return SessionConfigState{}, &RPCError{Code: ErrInternal, Message: method + ": saved session restrictions: " + err.Error()}
+	}
+	if savedApp != nil && reqApp != nil && !applicationEqual(savedApp, reqApp) {
+		return SessionConfigState{}, &RPCError{Code: ErrInvalidParams, Message: method + ": session restrictions cannot be changed"}
+	}
+	effectiveApp := reqApp
+	if savedApp != nil {
+		effectiveApp = savedApp
+	}
+	approvalLimit := permissionModeLimit(effectiveApp)
 	cfgParams := SessionConfigStateParams{
 		Cwd:            cwd,
 		Model:          saved.Model,
@@ -882,13 +952,16 @@ func (s *service) openExistingSession(ctx context.Context, method, id, cwdParam 
 
 	sink := newUpdateSink(s.conn, id)
 	sink.bindCwd(cwd)
-	sink.bindExtensionSurface(s.extensionSurfaceSupported())
+	sink.bindExtensionSurface(s.extensionSurfaceSupported() && uiAllowsExtensionSurface(reqUI))
 	sessionParams := SessionParams{
 		Cwd:            cwd,
 		MCPServers:     mcpServers,
 		Sink:           sink,
 		Model:          cfgState.Model,
 		EffortOverride: cloneStringPtr(cfgState.EffortOverride),
+		SessionID:      id,
+		Application:    cloneApplicationConfig(effectiveApp),
+		UI:             cloneUIConfig(reqUI),
 	}
 	s.bindSessionClients(id, &sessionParams)
 	ctrl, err := s.factory.NewSession(ctx, sessionParams)
@@ -917,6 +990,7 @@ func (s *service) openExistingSession(ctx context.Context, method, id, cwdParam 
 	if strings.TrimSpace(saved.ToolApprovalMode) == "" {
 		toolApprovalMode = control.ToolApprovalWorkspaceWrite
 	}
+	toolApprovalMode = restrictToolApprovalMode(toolApprovalMode, approvalLimit)
 	ctrl.SetToolApprovalMode(toolApprovalMode)
 	modeID, goalDraftMode := applyLoadedACPMode(ctrl, saved.CollaborationMode)
 
@@ -925,7 +999,8 @@ func (s *service) openExistingSession(ctx context.Context, method, id, cwdParam 
 	meta.EffortOverride = cloneStringPtr(cfgState.EffortOverride)
 	meta.ToolApprovalMode = toolApprovalMode
 	meta.CollaborationMode = modeID
-	cfgState = withToolApprovalConfig(cfgState, toolApprovalMode)
+	meta.ApplicationConfig = cloneApplicationConfig(effectiveApp)
+	cfgState = withToolApprovalConfigLimited(cfgState, toolApprovalMode, approvalLimit)
 	sess := &acpSession{
 		id:               id,
 		ctrl:             ctrl,
@@ -936,8 +1011,10 @@ func (s *service) openExistingSession(ctx context.Context, method, id, cwdParam 
 		model:            cfgState.Model,
 		effortOverride:   cloneStringPtr(cfgState.EffortOverride),
 		toolApprovalMode: toolApprovalMode,
+		application:      cloneApplicationConfig(effectiveApp),
+		ui:               cloneUIConfig(reqUI),
 		runtimeState:     runtimeState,
-		status:           restoreStatusTelemetry(saved.Status),
+		status:           restoreStatusTelemetryWithPolicy(saved.Status, acpSecretPolicy(ctrl)),
 		modeID:           modeID,
 		goalDraftMode:    goalDraftMode,
 		title:            meta.Title,
@@ -1012,7 +1089,7 @@ func (s *service) sessionPrompt(ctx context.Context, raw json.RawMessage) (any, 
 	}
 	beginTurn := func() {
 		if sess.status == nil {
-			sess.status = newStatusTelemetry()
+			sess.status = newStatusTelemetryWithPolicy(acpSecretPolicy(sess.currentCtrl()))
 		}
 		sess.status.beginTurn()
 		s.publishStatus(sess, "phase")
@@ -1050,7 +1127,7 @@ func (s *service) sessionPrompt(ctx context.Context, raw json.RawMessage) (any, 
 	// the transcript and the same sequence/usage/outcome snapshot.
 	sess.persistAfterTurn(text)
 
-	stop, warning, promptErr := promptStopReason(runErr, cancelled, p.SessionID)
+	stop, warning, promptErr := promptStopReasonWithPolicy(runErr, cancelled, p.SessionID, acpSecretPolicy(sess.currentCtrl()))
 	if promptErr != nil {
 		return nil, promptErr
 	}
@@ -1199,6 +1276,9 @@ func (s *service) reloadSessionExtensionsLocked(ctx context.Context, sess *acpSe
 		Sink:           sink,
 		Model:          model,
 		EffortOverride: effortOverride,
+		SessionID:      sess.id,
+		Application:    sess.currentApplication(),
+		UI:             sess.currentUI(),
 	}
 	s.bindSessionClients(sess.id, &rebuildParams)
 	newCtrl, err := rebuilder.RebuildSession(ctx, rebuildParams, old)
@@ -1245,7 +1325,11 @@ func (s *service) reloadSessionExtensionsLocked(ctx context.Context, sess *acpSe
 	if sess.metaPath != "" {
 		_ = saveACPMeta(sess.metaPath, sess.metaLocked())
 	}
+	telemetry := sess.status
 	sess.mu.Unlock()
+	if telemetry != nil {
+		telemetry.setPolicy(acpSecretPolicy(newCtrl))
+	}
 	newCtrl.ActivateGoalDriverAfterRebuild()
 	sink.bindControllerPrompts(newCtrl, rebuildParams.MCPInteractions)
 
@@ -1351,7 +1435,7 @@ func (s *service) resolveSessionConfigDeltas(ctx context.Context, sess *acpSessi
 	if err != nil {
 		return SessionConfigState{}, err
 	}
-	return withToolApprovalConfig(cfgState, sess.currentToolApprovalMode()), nil
+	return withToolApprovalConfigLimited(cfgState, sess.currentToolApprovalMode(), sess.toolApprovalLimit()), nil
 }
 
 func (s *service) switchSessionModel(ctx context.Context, sess *acpSession, modelID string) (SessionConfigState, error) {
@@ -1433,6 +1517,9 @@ func (s *service) switchSessionToolApproval(ctx context.Context, sess *acpSessio
 	sess.stateChangeMu.Lock()
 	defer sess.stateChangeMu.Unlock()
 	mode = normalizeACPToolApprovalMode(mode)
+	if !toolApprovalWithinLimit(mode, sess.toolApprovalLimit()) {
+		return SessionConfigState{}, &RPCError{Code: ErrInvalidParams, Message: "session/set_config_option: permission mode exceeds session application limit"}
+	}
 	ctrl := sess.currentCtrl()
 	ctrl.SetToolApprovalMode(mode)
 	sess.setToolApprovalMode(mode)
@@ -1536,6 +1623,9 @@ func (s *service) rebuildSessionLocked(ctx context.Context, sess *acpSession, cf
 		Sink:           sink,
 		Model:          cfgState.Model,
 		EffortOverride: cloneStringPtr(cfgState.EffortOverride),
+		SessionID:      sess.id,
+		Application:    sess.currentApplication(),
+		UI:             sess.currentUI(),
 	}
 	s.bindSessionClients(sess.id, &rebuildParams)
 	newCtrl, err := s.buildConfigReplacement(ctx, cur, rebuildParams, modelOnly)
@@ -1611,7 +1701,11 @@ func (s *service) rebuildSessionLocked(ctx context.Context, sess *acpSession, cf
 	if sess.metaPath != "" {
 		_ = saveACPMeta(sess.metaPath, sess.metaLocked())
 	}
+	telemetry := sess.status
 	sess.mu.Unlock()
+	if telemetry != nil {
+		telemetry.setPolicy(acpSecretPolicy(newCtrl))
+	}
 	newCtrl.ActivateGoalDriverAfterRebuild()
 	sink.bindControllerPrompts(newCtrl, rebuildParams.MCPInteractions)
 
@@ -1908,7 +2002,7 @@ func (s *service) configStateForSession(ctx context.Context, sess *acpSession) (
 	// Fold in the live controller's extension catalog so plugin/... models
 	// are discoverable on every config-state read, not only when current.
 	state = enrichStateWithExtensionModels(state, sess.currentCtrl().ProviderCatalog())
-	state = withToolApprovalConfig(state, sess.currentToolApprovalMode())
+	state = withToolApprovalConfigLimited(state, sess.currentToolApprovalMode(), sess.toolApprovalLimit())
 	return state, nil
 }
 
@@ -1928,6 +2022,24 @@ func (s *acpSession) currentToolApprovalMode() string {
 	return normalizeACPToolApprovalMode(s.toolApprovalMode)
 }
 
+func (s *acpSession) currentApplication() *SessionApplicationConfig {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return cloneApplicationConfig(s.application)
+}
+
+func (s *acpSession) currentUI() *SessionUIConfig {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return cloneUIConfig(s.ui)
+}
+
+func (s *acpSession) toolApprovalLimit() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return permissionModeLimit(s.application)
+}
+
 func normalizeACPToolApprovalMode(mode string) string {
 	return config.NormalizeToolApprovalMode(mode)
 }
@@ -1941,30 +2053,6 @@ func normalizeACPCollaborationMode(mode string) string {
 	default:
 		return sessionModeNormal
 	}
-}
-
-func withToolApprovalConfig(state SessionConfigState, mode string) SessionConfigState {
-	mode = normalizeACPToolApprovalMode(mode)
-	option := SessionConfigOption{
-		ID:           "tool_approval",
-		Name:         "Permissions",
-		Category:     "tool_approval",
-		Type:         "select",
-		CurrentValue: mode,
-		Options: []SessionConfigSelectOption{
-			{Value: control.ToolApprovalReadOnly, Name: "Read only", Description: "Read files; ask before writes and external side effects"},
-			{Value: control.ToolApprovalWorkspaceWrite, Name: "Workspace access", Description: "Write inside the workspace and private session temp directory"},
-			{Value: control.ToolApprovalDangerFullAccess, Name: "Full access", Description: "Skip ordinary prompts while explicit deny rules remain active"},
-		},
-	}
-	for i := range state.ConfigOptions {
-		if normalizeConfigID(state.ConfigOptions[i].ID) == option.ID {
-			state.ConfigOptions[i] = option
-			return state
-		}
-	}
-	state.ConfigOptions = append(state.ConfigOptions, option)
-	return state
 }
 
 func findConfigOption(options []SessionConfigOption, id string) (SessionConfigOption, bool) {
@@ -2115,6 +2203,7 @@ func (s *acpSession) metaLocked() acpSessionMeta {
 		CreatedAt:         s.createdAt,
 		UpdatedAt:         s.updatedAt,
 		Status:            s.status.persisted(),
+		ApplicationConfig: cloneApplicationConfig(s.application),
 	}
 }
 
@@ -2147,6 +2236,20 @@ func (s *service) sendAvailableCommands(sess *acpSession) {
 		SessionUpdate:     "available_commands_update",
 		AvailableCommands: cmds,
 	})
+}
+
+func availableMCPPrompts(ctrl acpController) []plugin.Prompt {
+	if ctrl == nil {
+		return nil
+	}
+	if scoped, ok := ctrl.(interface{ MCPPrompts() []plugin.Prompt }); ok {
+		return scoped.MCPPrompts()
+	}
+	host := ctrl.Host()
+	if host == nil {
+		return nil
+	}
+	return host.Prompts()
 }
 
 func availableCommandsFor(ctrl acpController) []AvailableCommand {
@@ -2188,22 +2291,20 @@ func availableCommandsFor(ctrl acpController) []AvailableCommand {
 			Input:       &AvailableCommandInput{Hint: "instructions"},
 		}
 	}
-	if host := ctrl.Host(); host != nil {
-		for _, prompt := range host.Prompts() {
-			name := strings.TrimSpace(prompt.Name)
-			if name == "" {
-				continue
-			}
-			desc := strings.TrimSpace(prompt.Description)
-			if desc == "" {
-				desc = "Run the " + name + " MCP prompt"
-			}
-			ac := AvailableCommand{Name: name, Description: desc}
-			if len(prompt.Args) > 0 {
-				ac.Input = &AvailableCommandInput{Hint: "arguments"}
-			}
-			byName[name] = ac
+	for _, prompt := range availableMCPPrompts(ctrl) {
+		name := strings.TrimSpace(prompt.Name)
+		if name == "" {
+			continue
 		}
+		desc := strings.TrimSpace(prompt.Description)
+		if desc == "" {
+			desc = "Run the " + name + " MCP prompt"
+		}
+		ac := AvailableCommand{Name: name, Description: desc}
+		if len(prompt.Args) > 0 {
+			ac.Input = &AvailableCommandInput{Hint: "arguments"}
+		}
+		byName[name] = ac
 	}
 	// Extension actions surface as "<plugin>:<action>" commands so ACP clients
 	// can discover them in the slash menu alongside commands/skills/prompts.
@@ -2301,6 +2402,7 @@ type acpSessionMeta struct {
 	CreatedAt         time.Time                 `json:"createdAt"`
 	UpdatedAt         time.Time                 `json:"updatedAt"`
 	Status            *persistedStatusTelemetry `json:"status,omitempty"`
+	ApplicationConfig *SessionApplicationConfig `json:"applicationConfig,omitempty"`
 }
 
 func (m acpSessionMeta) info(extra map[string]any) SessionInfo {

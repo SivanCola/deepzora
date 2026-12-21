@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 const stagingDir = ".staged-v1"

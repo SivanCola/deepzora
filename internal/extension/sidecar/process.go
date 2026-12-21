@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // Bounded-close budgets, mirrored from internal/plugin's stdio transport: a
@@ -53,6 +53,9 @@ type startupFailure struct {
 	Elapsed time.Duration
 	Stderr  string
 	Err     error
+	// Policy scopes error and stderr masking to the instance that started
+	// this sidecar. Nil keeps the process-wide compatibility masker.
+	Policy *secrets.Policy
 }
 
 func (e *startupFailure) Error() string {
@@ -63,7 +66,7 @@ func (e *startupFailure) Error() string {
 	if stage == "" {
 		stage = "unknown"
 	}
-	msg := fmt.Sprintf("extension sidecar startup %s failed after %s: %s", stage, formatElapsed(e.Elapsed), secrets.RedactError(e.Err))
+	msg := fmt.Sprintf("extension sidecar startup %s failed after %s: %s", stage, formatElapsed(e.Elapsed), secrets.RedactErrorFor(e.Policy, e.Err))
 	if stderr := strings.TrimSpace(e.Stderr); stderr != "" {
 		msg += "; stderr: " + stderr
 	}
@@ -77,7 +80,7 @@ func (e *startupFailure) Unwrap() error {
 	return e.Err
 }
 
-func newStartupFailure(stage string, started time.Time, stderr string, err error) error {
+func newStartupFailure(stage string, started time.Time, stderr string, policy *secrets.Policy, err error) error {
 	if err == nil {
 		return nil
 	}
@@ -86,11 +89,13 @@ func newStartupFailure(stage string, started time.Time, stderr string, err error
 		return err
 	}
 	elapsed := max(time.Since(started), 0)
+	redactedStderr := secrets.RedactCredentials(strings.TrimSpace(stderr))
 	return &startupFailure{
 		Stage:   strings.TrimSpace(stage),
 		Elapsed: elapsed,
-		Stderr:  secrets.RedactCredentials(strings.TrimSpace(stderr)),
+		Stderr:  secrets.MaskerFor(policy).String(redactedStderr),
 		Err:     err,
+		Policy:  policy,
 	}
 }
 
@@ -185,7 +190,7 @@ func runtimeEnv(rt *pluginpkg.RuntimeSpec, pkg pluginpkg.Package, installed plug
 
 // startProcess spawns the sidecar process. It never goes through a shell:
 // exec.Command takes the resolved executable and the argv vector directly.
-func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin) (*process, error) {
+func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin, policy *secrets.Policy) (*process, error) {
 	started := time.Now()
 	rt := pkg.Manifest.Runtime
 	if rt == nil {
@@ -193,7 +198,7 @@ func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin) (*
 	}
 	command, err := resolveRuntimeCommand(rt, pkg.Root)
 	if err != nil {
-		return nil, newStartupFailure("resolve", started, "", err)
+		return nil, newStartupFailure("resolve", started, "", policy, err)
 	}
 	cmd := proc.Command(command, rt.Args...)
 	cmd.Env = runtimeEnv(rt, pkg, installed)
@@ -201,19 +206,19 @@ func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin) (*
 
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
-		return nil, newStartupFailure("pipes", started, "", err)
+		return nil, newStartupFailure("pipes", started, "", policy, err)
 	}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		return nil, newStartupFailure("pipes", started, "", err)
+		return nil, newStartupFailure("pipes", started, "", policy, err)
 	}
 	stderr := &tailBuffer{limit: stderrTailBytes}
-	stderrMask := secrets.NewStream(stderr)
+	stderrMask := secrets.NewStreamForPolicy(stderr, policy)
 	cmd.Stderr = stderrMask
 
 	job, err := proc.StartTracked(cmd)
 	if err != nil {
-		return nil, newStartupFailure("spawn", started, stderr.String(), err)
+		return nil, newStartupFailure("spawn", started, stderr.String(), policy, err)
 	}
 	p := &process{
 		pluginID:   installed.Name,

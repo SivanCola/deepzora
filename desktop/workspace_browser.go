@@ -13,9 +13,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"deepzora/internal/control"
-	"deepzora/internal/fileref"
-	fileenc "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/fileref"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 // DirEntry is one entry in the "@" file-reference menu.

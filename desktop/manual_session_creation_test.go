@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"deepzora/desktop/internal/sessionui"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func newManualSessionTestApp(t *testing.T) *App {

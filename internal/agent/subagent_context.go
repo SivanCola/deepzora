@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 const defaultReviewOutputTokens = 2048
@@ -53,7 +53,7 @@ func applyReviewBudget(spec *ProfileExecSpec) {
 		return
 	}
 	switch strings.TrimSpace(spec.Worker.Profile) {
-	case "review", "security-review", "security_review", "team-architect":
+	case "review", "security-review", "security_review":
 		if spec.Sched.MaxOutputTokens <= 0 {
 			spec.Sched.MaxOutputTokens = defaultReviewOutputTokens
 		}

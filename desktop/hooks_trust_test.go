@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/hook"
 )
 
 // Hooks a checkout ships are shown as waiting, and load once approved.

@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 // removeOpenFixtureTab leaves the app with no visible surface, the state after

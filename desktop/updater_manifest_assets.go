@@ -3,8 +3,8 @@ package service
 import (
 	"fmt"
 
-	"deepzora/desktop/internal/update"
-	"deepzora/internal/releaseassets"
+	"github.com/SivanCola/deepzora/desktop/internal/update"
+	"github.com/SivanCola/deepzora/internal/releaseassets"
 )
 
 type requiredDesktopAsset struct{ group, key, filename string }

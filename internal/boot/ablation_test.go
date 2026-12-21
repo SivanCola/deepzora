@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func builtToolNames(t *testing.T, set ablation.Set) map[string]bool {

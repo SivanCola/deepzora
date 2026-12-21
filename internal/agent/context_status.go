@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // ContextMaintenanceSnapshot is a read-only view of the current provider-bound

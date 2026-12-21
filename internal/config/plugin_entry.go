@@ -28,7 +28,8 @@ type PluginEntry struct {
 	// Concurrency is "parallel" (default) or "serial"; see SPEC 3.16.
 	Concurrency string `toml:"concurrency"`
 	// AutoStart enables the server catalog. Nil uses the default enabled setting.
-	AutoStart    *bool           `toml:"auto_start"`
-	Source       MCPConfigSource `toml:"-" json:"-"`
-	expansionEnv map[string]string
+	AutoStart       *bool           `toml:"auto_start"`
+	Source          MCPConfigSource `toml:"-" json:"-"`
+	expansionEnv    map[string]string
+	expansionLookup func(string) string
 }

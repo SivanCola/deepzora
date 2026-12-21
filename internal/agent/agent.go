@@ -10,27 +10,27 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/capability"
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/fileops"
-	"deepzora/internal/i18n"
-	"deepzora/internal/imageinput"
-	"deepzora/internal/jobs"
-	"deepzora/internal/mcpinteraction"
-	"deepzora/internal/memory"
-	"deepzora/internal/nilutil"
-	"deepzora/internal/plancontract"
-	"deepzora/internal/planmode"
-	"deepzora/internal/provider"
-	"deepzora/internal/runtimepolicy"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/fileops"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/imageinput"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/plancontract"
+	"github.com/SivanCola/deepzora/internal/planmode"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/runtimepolicy"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 )
 
 // maxToolOutputBytes bounds the stable provider-visible Content. RawContent
@@ -805,6 +805,10 @@ type Options struct {
 	// HomeDir and StateRoot are used to normalize and reject write directories.
 	HomeDir   string
 	StateRoot string
+	// DisableUserHomeFallback makes an empty HomeDir stay empty instead of
+	// reading os.UserHomeDir(). Embedded instances set it so subagents never
+	// consult the host process home.
+	DisableUserHomeFallback bool
 
 	// WorkspaceLease serializes writer mutations across sessions that target
 	// the same workspace. nil preserves source compatibility for direct Agent
@@ -1748,15 +1752,7 @@ func (a *Agent) readOnlyExecutionBlock(ctx context.Context, visible tool.Tool, r
 
 func (a *Agent) blocksReadOnlyHostMutation(ctx context.Context, t tool.Tool) bool {
 	h, ok := t.(tool.ReadOnlyExecutionHostMutation)
-	return ok && h.ReadOnlyExecutionHostMutation() && !readOnlyExecutionAllowsMCPStartup(t) && !a.readOnlyCeilingAllowsTeamCoordination(ctx, t)
-}
-
-func (a *Agent) readOnlyCeilingAllowsTeamCoordination(ctx context.Context, t tool.Tool) bool {
-	if a.readOnlyExecution || SubagentDepth(ctx) > 0 || tool.ExecutionCeiling(ctx) != "read-only" || !t.ReadOnly() {
-		return false
-	}
-	coordination, ok := t.(tool.ReadOnlyTeamCoordination)
-	return ok && coordination.ReadOnlyTeamCoordination()
+	return ok && h.ReadOnlyExecutionHostMutation() && !readOnlyExecutionAllowsMCPStartup(t)
 }
 
 func readOnlyExecutionMCPDestructive(t tool.Tool) bool {

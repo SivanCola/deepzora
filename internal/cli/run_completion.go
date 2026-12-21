@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"io"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/i18n"
 )
 
 // reportRunFailure states why a run ended without a result. Text output — which

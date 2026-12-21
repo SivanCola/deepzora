@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/goal"
 )
 
 type lifecycleOwnerStub struct{}

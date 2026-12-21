@@ -3,9 +3,10 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
-	"deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sandbox"
 )
 
 // newSingleProgram digests a single program path with the binary's content, so
@@ -51,12 +52,61 @@ func inRoots(path string, roots []string) bool {
 	return false
 }
 
-func hostWritableDirs() []string { return sandbox.HostWritableDirs() }
+func (c *Config) setHostHome(home string, injected bool) {
+	if c == nil {
+		return
+	}
+	c.hostHome = home
+	c.hostHomeInjected = injected
+}
+
+func processHostHome() string {
+	return hostHomeFromLookup(func(name string) string { return os.Getenv(name) })
+}
+
+func (c *Config) hostWritableDirs() []string {
+	home := ""
+	if c != nil && c.hostHomeInjected {
+		home = c.hostHome
+	}
+	return sandbox.HostWritableDirsForSpec(sandbox.Spec{
+		HostHomeInjected: true,
+		HostHomeDir:      home,
+	})
+}
+
+func hostHomeFromLookup(lookup func(string) string) string {
+	if lookup == nil {
+		return ""
+	}
+	if runtime.GOOS == "windows" {
+		if home := strings.TrimSpace(lookup("USERPROFILE")); home != "" {
+			return home
+		}
+		drive := strings.TrimSpace(lookup("HOMEDRIVE"))
+		path := strings.TrimSpace(lookup("HOMEPATH"))
+		if drive != "" || path != "" {
+			return drive + path
+		}
+		return strings.TrimSpace(lookup("HOME"))
+	}
+	return strings.TrimSpace(lookup("HOME"))
+}
+
+// ProgramWritableRoots returns the writable roots this instance would use for
+// project-program digests in ws (workspace, temp, instance host caches and
+// sandbox allow_write roots).
+func (c *Config) ProgramWritableRoots(ws string) []string {
+	if c == nil {
+		return nil
+	}
+	return c.writableRoots(ws)
+}
 
 func (c *Config) writableRoots(ws string) []string {
-	roots := append([]string{ws, os.TempDir()}, hostWritableDirs()...)
+	roots := append([]string{ws, os.TempDir()}, c.hostWritableDirs()...)
 	for _, dir := range c.Sandbox.AllowWrite {
-		if dir = ExpandVars(dir); dir != "" {
+		if dir = c.expandHostVars(dir); dir != "" {
 			roots = append(roots, dir)
 		}
 	}

@@ -1,0 +1,15 @@
+{
+  "arch": "arm64",
+  "bundleBytes": 442,
+  "bundlePath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-nATd8T/official-repo/official-demo-1.0.0.tar.gz",
+  "bundleURL": "official-demo-1.0.0.tar.gz",
+  "descriptorPath": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-nATd8T/official-repo/official-demo.artifact.json",
+  "digest": "sha256:8eaca2f67346c03124a91de4384fdcfbbf12db82bb2aa1afd785d572aef06344",
+  "id": "official/demo",
+  "name": "official-demo",
+  "platform": "darwin",
+  "publicKey": "untrusted comment: minisign public key 53F9F99390C856D7\nRWTXVsiQk/n5U4/KiA+0o2bpediA52gz+nXtGp3NEwWn8uPc9SzJ6UVs\n",
+  "repoDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp08-electron-nATd8T/official-repo",
+  "resourceOnly": false,
+  "version": "1.0.0"
+}

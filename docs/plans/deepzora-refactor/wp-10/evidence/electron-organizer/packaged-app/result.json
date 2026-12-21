@@ -1,0 +1,30 @@
+{
+  "scenario": "WP-10-electron-docs-organizer",
+  "surface": "desktop-electron (real Electron shell + Go desktop service + organizer sidecar)",
+  "duration_s": 14.38,
+  "checks": {
+    "electron_shell_window": true,
+    "no_renderer_node_globals": true,
+    "plugin_installed_via_gui": true,
+    "extension_panel_published": true,
+    "drag_moved_item_bucket": true,
+    "apply_wrote_summary": true,
+    "repeated_apply_no_duplicate_write": true,
+    "cancel_leaves_summary_unchanged": true,
+    "no_page_errors": true,
+    "extension_sidecar_exits_with_shell": true
+  },
+  "passed": true,
+  "summaryHash": "828bc907526dad4b424a4ae526aa3f147953648e70b4e0e4295fd7da7f3b0296",
+  "planText": "Install plan\nplanned\ninstall_plugin_package · docs-organizer\nplanned\nFully compatible\n/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-refactor-wp10-electron-SD3K6j/packages/docs-organizer\nMapped: skills\nFULL TRUST runtime\nCommand\n${DEEPZORA_PLUGIN_ROOT}/bin/docs-organizer\nCapabilities\nui\nThis plugin runs a code extension inside Deepzora: it can read the full session and environment, bypass permissions, and operate this machine directly.",
+  "sidecarProcesses": 1,
+  "shell": {
+    "url": "deepzora://app/index.html",
+    "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
+    "commands": 567,
+    "protocolVersion": 11,
+    "hasNodeGlobals": false,
+    "packaged": true,
+    "childProcesses": 5
+  }
+}

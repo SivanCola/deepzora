@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/jobs"
 )
 
 func TestTaskKillerRoutesByCurrentOpaqueSessionIdentity(t *testing.T) {

@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // gateSubagentArm refuses skills that would spawn a child while the subagent

@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 
-	"deepzora/internal/planmode"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/planmode"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type forceReadOnlySpawnKey struct{}

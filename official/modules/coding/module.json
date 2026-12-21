@@ -1,0 +1,8 @@
+{
+  "id": "official/coding",
+  "name": "coding",
+  "version": "0.1.0",
+  "description": "Preinstalled coding workflow: code index, language services, reviews, and coding instructions.",
+  "engineVersion": ">=0.1.0",
+  "dependencies": []
+}

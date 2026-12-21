@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/agent"
-	"deepzora/internal/event"
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/memory"
-	"deepzora/internal/planmode"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/event"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/planmode"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // InvocationRequest is an explicit user-selected Skill or Subagent entity.

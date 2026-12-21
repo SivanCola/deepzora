@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // resetAfter answers every request with a 200 SSE head whose body yields the

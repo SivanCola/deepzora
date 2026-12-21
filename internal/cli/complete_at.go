@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/control"
-	"deepzora/internal/fileref"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/fileref"
 )
 
 // activeAtToken finds the @-reference token under the cursor. cursor is a byte

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/event"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 type goalWorkCallbackRunner struct{ run func() error }

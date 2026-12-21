@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestFileToolsDeclareParentDirectories(t *testing.T) {

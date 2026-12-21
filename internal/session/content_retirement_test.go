@@ -3,9 +3,9 @@ package session
 import (
 	"bytes"
 	"context"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
 	"encoding/json"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 	"os"
 	"path/filepath"
 	"strings"

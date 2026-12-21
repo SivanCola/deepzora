@@ -21,41 +21,42 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/agent"
-	"deepzora/internal/billing"
-	"deepzora/internal/capability"
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/command"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/extension/uihub"
-	"deepzora/internal/gitcmd"
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/guardian"
-	"deepzora/internal/hook"
-	"deepzora/internal/i18n"
-	"deepzora/internal/jobs"
-	"deepzora/internal/mcpinteraction"
-	"deepzora/internal/memory"
-	"deepzora/internal/nilutil"
-	"deepzora/internal/permission"
-	"deepzora/internal/permissionpreset"
-	"deepzora/internal/persistentshell"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/session"
-	"deepzora/internal/sessioncontext"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/shellrun"
-	"deepzora/internal/skill"
-	"deepzora/internal/taskmonitor"
-	"deepzora/internal/tool"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/command"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/extension/uihub"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/guardian"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/permissionpreset"
+	"github.com/SivanCola/deepzora/internal/persistentshell"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/sessioncontext"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/shellrun"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 )
 
 // ErrTurnRunning reports that a caller tried to start a second foreground turn
@@ -82,7 +83,8 @@ var (
 // Controller drives one chat session. Construct with New; drive with the command
 // methods; observe through the Sink passed in Options.
 type Controller struct {
-	team                 teamBinding
+	paths                *config.InstancePaths
+	configSnapshot       *config.Config
 	lifecycleDiagnostics lifecycleDiagnosticBuffer
 	providerDiagnostics  providerDiagnosticBuffer
 	runtimeState         controllerRuntimeState
@@ -106,6 +108,14 @@ type Controller struct {
 	goalUsageTee *goalUsageTee
 	sink         event.Sink
 	policy       permission.Policy
+	// shellAdmission, when non-nil, gates direct host tool entry points (the
+	// desktop terminal, "!" commands and MCP App tool calls) with the
+	// instance's tool admission.
+	shellAdmission              func(string) bool
+	refreshRestoredSystemPrompt bool
+	secretPolicy                *secrets.Policy
+	expansionLookup             func(string) string
+	limits                      RuntimeLimits
 	// subagentGate is the shared gate every headless-only sub-agent surface
 	// reads from (see Options.SubagentGate). Nil when the caller didn't build
 	// one — sub-agents then keep whatever gate they were constructed with.
@@ -160,6 +170,7 @@ type Controller struct {
 	closeFireSessionEnd bool
 	closeJobsMode       closeJobsMode
 	onRemember          func(rule string) RememberResult // set via Options; invoked when user picks "always allow"
+	userHome            string
 	writeAccess         controllerWriteAccess
 	onSessionRotation   func(context.Context, SessionRotationRequest) (SessionRotationPlan, error)
 
@@ -262,7 +273,9 @@ type Controller struct {
 	// contends on the run-state lock. The Controller keeps the rewind/fork/summarize
 	// orchestration (truncating the session, restoring code, emitting events). See
 	// checkpoint.go.
-	checkpoints checkpointManager
+	checkpoints              checkpointManager
+	checkpointRetainTurns    int
+	checkpointBlobQuotaBytes int64
 	// mutationObserver is the host-side file mutation observer for v2 checkpoints.
 	mutationObserver *checkpoint.MutationObserver
 	// sessionRevision increments on successful rewind/undo and is used as a
@@ -418,14 +431,49 @@ type externalFolderToolRefs interface {
 	RegisterReadRoot(token, root string)
 }
 
+// RuntimeLimits carries instance-scoped capability limits that must survive a
+// rebuild even when the host reconstructs its options from configuration.
+type RuntimeLimits struct {
+	ToolCeiling     []string
+	HasToolCeiling  bool
+	BuiltinTools    []string
+	HasBuiltinTools bool
+	LookupEnv       func(string) string
+}
+
 // Options carries the already-built pieces setup assembles. Lifecycle metadata
 // lets the controller mint and rotate session files; Host/Commands are surfaced
 // to frontends that resolve MCP prompts and slash commands.
 type Options struct {
-	Team             TeamOptions
+	// Paths isolates configuration, state, caches and memory for an embedded engine.
+	// Nil keeps the legacy process-wide paths.
+	Paths *config.InstancePaths
+	// UserHomeDir is the host user's filesystem home used to normalize write
+	// directories and format ${HOME} paths. Embedded instances receive it from
+	// boot (empty when the host did not inject environment access); legacy
+	// Paths == nil controllers fall back to os.UserHomeDir.
+	UserHomeDir string
+	// Limits records instance-scoped ceilings enforced for the controller's
+	// lifetime; rebuilds inherit them from the previous controller.
+	Limits RuntimeLimits
+	// SecretPolicy scopes subprocess environments for tools launched under this
+	// controller (for example gitcmd calls receiving its turn context).
+	SecretPolicy     *secrets.Policy
 	ImageRouteConfig *config.Config
-	Runner           agent.Runner
-	Executor         *agent.Agent
+	// ConfigSnapshot is the instance's boot-time read-only configuration. When
+	// set on an instance controller, slash reports and MCP name queries read it
+	// instead of reloading ConfigPath from disk.
+	ConfigSnapshot *config.Config
+	// ExpansionLookup binds variable expansion when an instance controller must
+	// reload its own config (ConfigSnapshot nil); nil keeps legacy process env.
+	ExpansionLookup func(string) string
+	// CheckpointRetainTurns and CheckpointBlobQuotaBytes carry the resolved
+	// [checkpoints] configuration snapshot supplied by boot so checkpoint store
+	// binds never reload global config/credential files.
+	CheckpointRetainTurns    int
+	CheckpointBlobQuotaBytes int64
+	Runner                   agent.Runner
+	Executor                 *agent.Agent
 	// Authentication is the frozen runtime credential snapshot's initial
 	// admission state. An empty value remains Ready for source compatibility.
 	Authentication         AuthenticationState
@@ -438,6 +486,14 @@ type Options struct {
 
 	Sink   event.Sink
 	Policy permission.Policy
+	// ToolAdmission, when non-nil, reports whether a tool name is admitted by
+	// this instance's admission layers (for example the application ToolCeiling,
+	// session preset, or tool whitelist) without requiring the tool to be a
+	// registered model-visible entry. Direct shell entry points that bypass the
+	// model additionally require the shell tool itself to be registered in the
+	// controller registry, so a disabled command tool cannot be reached through
+	// RunShell or "!".
+	ToolAdmission func(string) bool
 	// SubagentGate is the shared, mutable gate every headless-only sub-agent
 	// surface (task, writer-capable skill sub-agents, planner) reads from. Nil
 	// disables gating for those surfaces same as before this field existed.
@@ -470,6 +526,11 @@ type Options struct {
 	// and synchronous turn admission, outside every controller lock.
 	BeforeInboxDispatch func(*Controller) (func(), error)
 	SystemPrompt        string
+	// RefreshRestoredSystemPrompt lets default-agent sessions replace a
+	// persisted built-in coding/general default prompt with this controller's
+	// current base prompt on attach. Used when module selection changed while
+	// preserving display history; custom prompts are never rewritten.
+	RefreshRestoredSystemPrompt bool
 	// AgentPreset is the preset id boot assembled SystemPrompt and Registry
 	// with; empty is the default agent. See agent_preset.go.
 	AgentPreset string
@@ -676,6 +737,13 @@ func New(opts Options) *Controller {
 		goalUsageTee:                   usageTee,
 		sink:                           sink,
 		policy:                         opts.Policy,
+		shellAdmission:                 opts.ToolAdmission,
+		refreshRestoredSystemPrompt:    opts.RefreshRestoredSystemPrompt,
+		secretPolicy:                   opts.SecretPolicy,
+		expansionLookup:                opts.ExpansionLookup,
+		limits:                         opts.Limits,
+		checkpointRetainTurns:          opts.CheckpointRetainTurns,
+		checkpointBlobQuotaBytes:       opts.CheckpointBlobQuotaBytes,
 		subagentGate:                   opts.SubagentGate,
 		label:                          opts.Label,
 		selection:                      modelSelection{ref: opts.ModelRef, identity: opts.ModelIdentity},
@@ -705,6 +773,7 @@ func New(opts Options) *Controller {
 		reasoningLanguage:              config.NormalizeReasoningLanguage(opts.ReasoningLanguage),
 		shell:                          opts.Shell,
 		onRemember:                     opts.OnRemember,
+		userHome:                       strings.TrimSpace(opts.UserHomeDir),
 		writeAccess:                    newControllerWriteAccess(opts),
 		onSessionRotation:              opts.OnSessionRotation,
 		balanceURL:                     opts.BalanceURL,
@@ -714,7 +783,7 @@ func New(opts Options) *Controller {
 		background: controllerBackground{scope: opts.BackgroundScope, sink: opts.BackgroundSink,
 			candidate: opts.BackgroundScope != nil && opts.BackgroundScope.Manager.ReplacementInProgress()},
 		workspaceLease:         opts.WorkspaceLease,
-		mcp:                    newMcpManager(opts.Host, opts.Registry, pluginCtx, opts.MCPHostProfile),
+		mcp:                    newMcpManager(opts.Host, opts.Registry, pluginCtx, opts.MCPHostProfile, controllerCacheDir(opts.Paths)),
 		mcpDefaultCallTimeout:  opts.MCPDefaultCallTimeout,
 		mcpConfigureSpec:       opts.MCPConfigureSpec,
 		capabilityRuntime:      opts.CapabilityRuntime,
@@ -726,13 +795,15 @@ func New(opts Options) *Controller {
 		runtimeGeneration:      opts.RuntimeGeneration,
 		runtimeOwner:           runtimeOwner,
 		goalDriverControl:      goalDriverControl{ctx: goalDriverCtx, cancel: goalDriverCancel},
+		paths:                  opts.Paths,
+		configSnapshot:         opts.ConfigSnapshot,
 		approval:               newApprovalManager(opts.Policy, ToolApprovalReadOnly, opts.ApprovalTimeout),
 		turns:                  turnLoop{phase: session.RuntimeIdle},
 		closeFinalized:         make(chan struct{}),
 	}
 	c.authentication.initialForModel = opts.AuthenticationForModel
+	c.mcp.serverAllowed = c.mcpServerAvailable
 	c.initializeOwnedResources(opts)
-	c.startTeam(opts.Team)
 	c.bindAttachmentService()
 	if opts.ImageRouteConfig != nil {
 		c.captureImageRoutes(opts.ImageRouteConfig)
@@ -1564,6 +1635,56 @@ func shellCommandPreview(command string) string {
 	return command
 }
 
+// RuntimeLimits returns a copy of the instance-scoped limits captured at
+// construction. Rebuilds use it so a host that only supplies config-derived
+// options cannot widen an application ceiling.
+func (c *Controller) RuntimeLimits() RuntimeLimits {
+	if c == nil {
+		return RuntimeLimits{}
+	}
+	out := c.limits
+	out.ToolCeiling = append([]string(nil), out.ToolCeiling...)
+	out.BuiltinTools = append([]string(nil), out.BuiltinTools...)
+	return out
+}
+
+func (c *Controller) shellCommandAllowed(toolName, command string) bool {
+	if c == nil {
+		return true
+	}
+	if reg := c.mcp.reg; reg != nil {
+		if _, ok := reg.Get(toolName); !ok {
+			return false
+		}
+	}
+	if c.shellAdmission != nil && !c.shellAdmission(toolName) {
+		return false
+	}
+	return c.policy.DecideSubject(toolName, false, command) != permission.Deny
+}
+
+// ShellEntryAllowed reports whether a direct host shell entry (the desktop
+// interactive terminal) may open the given shell tool under this instance's
+// tool admission and permission policy. It closes the same bypass path as
+// RunShell / "!" commands so disabling bash/pwsh also disables terminals.
+func (c *Controller) ShellEntryAllowed(toolName string) bool {
+	if c == nil {
+		return true
+	}
+	if reg := c.mcp.reg; reg != nil {
+		if _, ok := reg.Get(toolName); !ok {
+			return false
+		}
+	}
+	if c.shellAdmission != nil && !c.shellAdmission(toolName) {
+		return false
+	}
+	if c.policy.DeniesTool(toolName) {
+		return false
+	}
+	return c.policy.DecideSubject(toolName, false, "") != permission.Deny
+}
+
 // RunShell executes a shell command directly (bypassing the model) and streams
 // the output as ToolDispatch/ToolProgress/ToolResult events. It uses the same
 // bash-tool infrastructure (shell resolution, timeout) and shares the runGuarded
@@ -1582,7 +1703,11 @@ func (c *Controller) runShell(command string, admission turnAdmission) {
 	c.runGuardedWithAdmission(func(ctx context.Context) error {
 		sh := c.shell
 		if sh.Path == "" {
-			sh = sandbox.ResolveShell("", "", nil)
+			if c.paths != nil {
+				sh = sandbox.ResolveShellWithEnv("", "", nil, c.secretPolicy.ProcessEnv)
+			} else {
+				sh = sandbox.ResolveShell("", "", nil)
+			}
 		}
 		argv, _ := sandbox.Command(sandbox.Spec{}, sh, command) // false = unsandboxed (user invoked)
 
@@ -1596,6 +1721,10 @@ func (c *Controller) runShell(command string, admission turnAdmission) {
 		toolName := "bash"
 		if sh.Kind == sandbox.ShellPowerShell {
 			toolName = "pwsh"
+		}
+		if !c.shellCommandAllowed(toolName, command) {
+			c.sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelWarn, Text: "shell command denied by permission policy"})
+			return nil
 		}
 
 		if err := event.EmitChecked(c.sink, event.Event{
@@ -1618,6 +1747,7 @@ func (c *Controller) runShell(command string, admission turnAdmission) {
 		res := shellrun.RunForeground(ctx, shellrun.Request{
 			Argv:           argv,
 			Dir:            c.workspaceRoot,
+			Env:            c.secretPolicy.ProcessEnv(),
 			Timeout:        shellTimeout,
 			WaitDelay:      shellWaitDelay,
 			CommandPreview: diagnosticPreview,
@@ -1779,6 +1909,7 @@ func (c *Controller) noticeDetail(text, detail string) {
 // just needs the exit status — no TurnDone event, no cancel bookkeeping.
 func (c *Controller) runReady(ctx context.Context, input string) (err error) {
 	ctx = extension.ContextWithRuntimeOwner(ctx, c.RuntimeOwner())
+	ctx = secrets.WithPolicy(ctx, c.secretPolicy)
 	if c.RuntimePhase() == RuntimePhaseDraining {
 		c.emitDrainingNotice()
 		return ErrRuntimeDraining
@@ -2020,7 +2151,7 @@ func (c *Controller) newInteractiveGate() *permission.Gate {
 func (c *Controller) allowLowRiskRemember(args json.RawMessage) bool {
 	mem := c.Memory()
 	if mem != nil {
-		if assessment := memory.AssessRememberWrite(mem.Store, args); assessment.AutoAllow {
+		if assessment := memory.AssessRememberWriteWithPolicy(mem.Store, args, c.secretPolicy); assessment.AutoAllow {
 			c.memory.authorizeAutoRemember(args)
 			return true
 		}
@@ -3105,7 +3236,7 @@ func (c *Controller) ReloadCommands(ctx context.Context) error {
 		return ctx.Err()
 	default:
 	}
-	cmds, loadErr := command.LoadRoots(config.CommandRootsForRoot(c.workspaceRoot)...)
+	cmds, loadErr := command.LoadRoots(config.CommandRootsForRootWithPaths(c.workspaceRoot, c.paths)...)
 	var cmdSkills []skill.Skill
 	if !c.disableImplicitSkillInvocation {
 		cmdSkills = c.SlashSkills()
@@ -3177,9 +3308,66 @@ func (c *Controller) LoadSkill(name string) (skill.Skill, bool) {
 	return c.skills.load(name)
 }
 
+// commandConfig reads the configuration used by in-session slash reporting.
+// Embedded instances read only their own config without loading credentials.
+func (c *Controller) commandConfig() (*config.Config, error) {
+	if c != nil && c.paths != nil {
+		if c.configSnapshot != nil {
+			return c.configSnapshot, nil
+		}
+		cfg, err := config.LoadForEditWithoutCredentialsReadOnlyStrict(c.userConfigPath())
+		if err != nil {
+			return nil, err
+		}
+		if c.expansionLookup != nil {
+			cfg.SetExpansionLookup(c.expansionLookup)
+		}
+		return cfg, nil
+	}
+	return config.Load()
+}
+
+// rootConfig loads configuration for controller-owned MCP reads. Embedded
+// instances use only their own config file; host controllers keep the
+// workspace-aware legacy loader.
+func (c *Controller) rootConfig() (*config.Config, error) {
+	if c != nil && c.paths != nil {
+		return c.commandConfig()
+	}
+	return config.LoadForRoot(c.workspaceRoot)
+}
+
+func (c *Controller) mcpActivationStore() *config.MCPActivationStore {
+	if c != nil && c.paths != nil {
+		return config.NewMCPActivationStore(c.homeDir())
+	}
+	return config.DefaultMCPActivationStore()
+}
+
+func (c *Controller) rejectInstanceMCPMutation(action string) error {
+	if c != nil && c.paths != nil {
+		return fmt.Errorf("MCP server %s is unavailable on embedded instances; configure servers through the engine host session", action)
+	}
+	return nil
+}
+
 // DisabledSkills returns all discoverable skills that are disabled in config.
+func (c *Controller) skillPreferenceConfig() (*config.Config, error) {
+	if c != nil && c.paths != nil {
+		cfg, err := config.LoadForEditWithoutCredentialsReadOnlyStrict(c.userConfigPath())
+		if err != nil {
+			return nil, err
+		}
+		if c.expansionLookup != nil {
+			cfg.SetExpansionLookup(c.expansionLookup)
+		}
+		return cfg, nil
+	}
+	return config.Load()
+}
+
 func (c *Controller) DisabledSkills() []skill.Skill {
-	cfg, err := config.Load()
+	cfg, err := c.skillPreferenceConfig()
 	if err != nil {
 		return nil
 	}
@@ -3194,7 +3382,7 @@ func (c *Controller) DisabledSkills() []skill.Skill {
 
 // SkillEnabled reports whether a discoverable skill is enabled.
 func (c *Controller) SkillEnabled(name string) bool {
-	cfg, err := config.Load()
+	cfg, err := c.skillPreferenceConfig()
 	if err != nil {
 		return true
 	}
@@ -3217,14 +3405,31 @@ func (c *Controller) SetSkillEnabled(name string, enabled bool) error {
 	}
 	// Serialize the load-modify-save against other in-process user-config
 	// editors so concurrent writers (bot mapping persistence, desktop
-	// settings) don't drop this toggle or lose their own fields.
-	unlock := config.LockUserConfigEdits()
-	defer unlock()
-	cfg := config.LoadForEdit(config.UserConfigPath())
+	// settings) don't drop this toggle or lose their own fields. Embedded
+	// instances lock only their own config path and never resolve the global
+	// user-config edit target.
+	var cfg *config.Config
+	if c.paths != nil {
+		unlock, err := config.LockConfigFileEdits(c.userConfigPath())
+		if err != nil {
+			return err
+		}
+		defer unlock()
+		// Embedded instances read only their own config and never load a .env
+		// into the host process environment for a skill preference write.
+		cfg = config.LoadForEditWithoutCredentials(c.userConfigPath())
+	} else {
+		unlock := config.LockUserConfigEdits()
+		defer unlock()
+		cfg = config.LoadForEdit(c.userConfigPath())
+	}
 	if err := cfg.SetSkillEnabled(name, enabled); err != nil {
 		return err
 	}
-	return cfg.SaveTo(config.UserConfigPath())
+	if c.paths != nil {
+		return cfg.SaveToScope(c.userConfigPath(), config.RenderScopeUser)
+	}
+	return cfg.SaveTo(c.userConfigPath())
 }
 
 // CreateSkill writes a new skill file at the given scope and returns its
@@ -3272,6 +3477,9 @@ func (c *Controller) HookRunner() *hook.Runner { return c.hooks }
 // or activation failure removes the just-connected client so the live registry
 // never claims an install that will disappear after restart.
 func (c *Controller) AddMCPServer(e config.PluginEntry) (int, error) {
+	if err := c.rejectInstanceMCPMutation("install"); err != nil {
+		return 0, err
+	}
 	// AddMCPServer is an explicit user action. Mark the live entry with the same
 	// provenance it will receive when the saved user config is loaded next time,
 	// so /mcp add is add-and-use in the current session too.
@@ -3377,7 +3585,7 @@ func (c *Controller) syncCapabilityRuntimeFromConfig(name string, enabledOverrid
 		return
 	}
 	name = strings.TrimSpace(name)
-	cfg, err := config.LoadForRoot(c.workspaceRoot)
+	cfg, err := c.rootConfig()
 	if err != nil {
 		// The caller revokes first. A config read failure must not re-enable a
 		// potentially stale spec or shared-Host client.
@@ -3390,7 +3598,7 @@ func (c *Controller) syncCapabilityRuntimeFromConfig(name string, enabledOverrid
 		enabled := config.DeclaredDefaultOn(entry)
 		if enabledOverride != nil {
 			enabled = *enabledOverride
-		} else if resolved, resolveErr := config.DefaultMCPActivationStore().IsEnabled(entry, c.workspaceRoot); resolveErr == nil {
+		} else if resolved, resolveErr := c.mcpActivationStore().IsEnabled(entry, c.workspaceRoot); resolveErr == nil {
 			enabled = resolved
 		}
 		c.capabilityRuntime.UpsertServer(entry, c.mcpSpec(entry), enabled)
@@ -3426,6 +3634,14 @@ func controllerMCPToolTimeouts(values map[string]int) map[string]time.Duration {
 // live. A connection failure does not roll back the config import: the user can
 // fix local dependencies and reconnect in a later session.
 func (c *Controller) ImportMCPEntries(entries []config.PluginEntry) (total, added, updated, connected, failed, skipped int, err error) {
+	if err := c.rejectInstanceMCPMutation("import"); err != nil {
+		return 0, 0, 0, 0, 0, 0, err
+	}
+	for _, entry := range entries {
+		if admitErr := c.checkAgentPresetMCPServer(entry.Name); admitErr != nil {
+			return 0, 0, 0, 0, 0, 0, fmt.Errorf("import MCP server %q: %w", entry.Name, admitErr)
+		}
+	}
 	total, added, updated, err = config.ImportCCSwitchMCPEntries(entries)
 	if err != nil {
 		return 0, 0, 0, 0, 0, 0, err
@@ -3465,7 +3681,7 @@ func (c *Controller) ImportMCPEntries(entries []config.PluginEntry) (total, adde
 }
 
 func (c *Controller) ConfiguredMCPNames() []string {
-	cfg, err := config.LoadForRootReadOnly(c.workspaceRoot)
+	cfg, err := c.rootConfig()
 	if err != nil {
 		return nil
 	}
@@ -3477,7 +3693,7 @@ func (c *Controller) ConfiguredMCPNames() []string {
 }
 
 func (c *Controller) DisconnectedMCPNames() []string {
-	cfg, err := config.LoadForRootReadOnly(c.workspaceRoot)
+	cfg, err := c.rootConfig()
 	if err != nil {
 		return nil
 	}
@@ -3504,14 +3720,14 @@ func (c *Controller) ConnectConfiguredMCPServer(name string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := config.RecordExplicitStart(p, c.workspaceRoot); err != nil {
+	if err := config.RecordExplicitStartWithStore(p, c.workspaceRoot, c.mcpActivationStore()); err != nil {
 		return 0, err
 	}
 	return c.connectMCPServer(p)
 }
 
 func (c *Controller) configuredMCPServer(name string) (config.PluginEntry, error) {
-	cfg, err := config.LoadForRoot(c.workspaceRoot)
+	cfg, err := c.rootConfig()
 	if err != nil {
 		return config.PluginEntry{}, err
 	}
@@ -3527,6 +3743,9 @@ func (c *Controller) configuredMCPServer(name string) (config.PluginEntry, error
 // A persistence failure must not produce a false-successful session-only removal.
 // MCPs contributed by installed plugin packages cannot be removed independently.
 func (c *Controller) RemoveMCPServer(name string) (disconnected bool, err error) {
+	if err := c.rejectInstanceMCPMutation("remove"); err != nil {
+		return false, err
+	}
 	cfg, lerr := config.LoadForRoot(c.workspaceRoot)
 	if lerr != nil {
 		return false, lerr
@@ -3541,8 +3760,8 @@ func (c *Controller) RemoveMCPServer(name string) (disconnected bool, err error)
 	if !removed {
 		return false, fmt.Errorf("no removable MCP server named %q", name)
 	}
-	_ = config.DefaultMCPActivationStore().ClearServer(entry, c.workspaceRoot)
-	removedState := reconcileRemovedMCPState(c.workspaceRoot, name)
+	_ = c.mcpActivationStore().ClearServer(entry, c.workspaceRoot)
+	removedState := reconcileRemovedMCPState(c.workspaceRoot, name, c.homeDir())
 	if c.capabilityRuntime != nil {
 		// Revoke before touching the shared Host so an overlapping resolver cannot
 		// reuse a sibling tab's still-connected client.
@@ -3621,6 +3840,11 @@ func (c *Controller) WorkspaceRepo() gitcmd.Repo { return c.workspaceRepo }
 func (c *Controller) imageInputEnabled() bool {
 	if c.frozenImageInput != nil {
 		return *c.frozenImageInput
+	}
+	if c.paths != nil {
+		// Embedded instances only use the boot-time frozen capability snapshot;
+		// never fall back to reloading workspace/global configuration.
+		return false
 	}
 	ref := c.selection.ref
 	cfg, err := config.LoadForRoot(c.workspaceRoot)

@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/desktop/internal/workspacestate"
+import "github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 
 func projectionReadVersions(state workspacestate.State, supplied []*workspacestate.ReadVersions) *workspacestate.ReadVersions {
 	if len(supplied) > 0 && supplied[0] != nil {

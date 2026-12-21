@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 )
 
 // The registry has already merged an old workspace ID into its canonical

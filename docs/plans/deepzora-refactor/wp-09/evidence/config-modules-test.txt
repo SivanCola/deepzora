@@ -1,0 +1,8 @@
+=== RUN   TestModulesConfigIsUserScopedAndNarrowsOnly
+--- PASS: TestModulesConfigIsUserScopedAndNarrowsOnly (0.01s)
+=== RUN   TestModulesConfigRendersExplicitSwitchesOnly
+--- PASS: TestModulesConfigRendersExplicitSwitchesOnly (0.00s)
+=== RUN   TestUsesDefaultSystemPrompt
+--- PASS: TestUsesDefaultSystemPrompt (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/config	0.318s

@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/agentpreset"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func desktopAgentPresetSource(ctx context.Context, service *session.Service, id string) *session.SessionRef {

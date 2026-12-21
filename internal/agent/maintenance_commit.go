@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // maintenanceInstall is one free projection rewrite (no summarizer call): the

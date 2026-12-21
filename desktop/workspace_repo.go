@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/internal/control"
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 const workspaceRepoOpenLimit = 3 * time.Second

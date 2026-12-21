@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 func TestBashMergesLoginShellPath(t *testing.T) {

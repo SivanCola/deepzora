@@ -1,5 +1,4 @@
 import type { StatusBarItemId } from "../lib/statusBarItems";
-import type { TeamFocus, OpenTeamChat } from "../lib/teamNavigation";
 import { lazy, useState, useRef, useCallback, useEffect, useMemo, Suspense, type ReactNode } from "react";
 import { SettingsExperienceProvider, useSettingsExperience, SettingsFeedback } from "./SettingsExperience";
 import type { SettingsView, SettingsTab } from "../lib/types";
@@ -69,7 +68,6 @@ export { ProviderEditorModelPicker, ProviderEditor } from "./ProviderEditor";
 export { providerSupportsServerWebSearch } from "../lib/providerSearch";
 
 export type SettingsInitialFocus =
-  | TeamFocus
   | { target: "agent-preset-create"; requestId: number }
   | { target: "model-access"; requestId?: number; onboarding?: boolean; providerName?: string; sourceTabId?: string }
   | { target: "model-stats"; requestId: number };
@@ -86,15 +84,9 @@ const SubagentsSettingsPage = lazy(() => import("./SubagentsPanel").then((module
 
 const AgentPresetsSettingsPage = lazy(() => import("./AgentPresetsSettingsPage").then((module) => ({ default: module.AgentPresetsSettingsPage })));
 
-const BotChannelsSettingsPage = lazy(() => import("./BotChannelsSettingsPage").then((module) => ({ default: module.BotChannelsSettingsPage })));
-
-const TeamSettingsPage = lazy(() => import("./TeamSettingsPage").then(module => ({ default: module.TeamSettingsPage })));
-
 const DiagnosticsSettingsPage = lazy(() => import("./DiagnosticsSettingsPage").then((module) => ({ default: module.DiagnosticsSettingsPage })));
 
 const StorageSettingsPage = lazy(() => import("./StorageSettingsPage").then((module) => ({ default: module.StorageSettingsPage })));
-
-const BrowserControlSettingsPage = lazy(() => import("./BrowserControlSettingsPage").then((module) => ({ default: module.BrowserControlSettingsPage })));
 
 // SettingsPanel owns a full-window settings page while the workspace stays mounted.
 export function SettingsPanel(props: Parameters<typeof SettingsPanelContent>[0]) {
@@ -111,7 +103,6 @@ function SettingsPanelContent({
   agentRunning = false,
   desktopPlatform,
   onUseSubagent,
-  onOpenTeamChat,
   activeWorkspaceKey = "",
   activeTabId = "",
 }: {
@@ -125,7 +116,6 @@ function SettingsPanelContent({
   agentRunning?: boolean;
   desktopPlatform: DesktopPlatform;
   onUseSubagent: (command: string) => void;
-  onOpenTeamChat?: OpenTeamChat;
   activeWorkspaceKey?: string;
   activeTabId?: string;
 }) {
@@ -228,7 +218,7 @@ function SettingsPanelContent({
     const key = `${initialFocus?.target ?? ""}:${initialFocus?.requestId ?? ""}:${initialFocus?.target === "model-access" ? initialFocus.providerName ?? "" : ""}`;
     if (externalFocus.current === key) return;
     externalFocus.current = key;
-    const target = initialFocus?.target === "team" ? "team" : initialFocus?.target === "model-access" ? "providers" : initialFocus?.target === "model-stats" ? "model-stats" : initialFocus?.target === "agent-preset-create" ? "agent-presets" : null;
+    const target = initialFocus?.target === "model-access" ? "providers" : initialFocus?.target === "model-stats" ? "model-stats" : initialFocus?.target === "agent-preset-create" ? "agent-presets" : null;
     if (target) requestLeave(() => { setAcceptedFocus(initialFocus); setTab(target); onNavigate?.(target); }, undefined, () => onNavigate?.(tab));
   }, [initialFocus, requestLeave, tab, onNavigate]);
   useEffect(() => {
@@ -410,7 +400,7 @@ function SettingsPanelContent({
     }
   }, [t]);
 
-  const selectTab = (next: SettingsTab) => { if (next !== tab) requestLeave(() => { if (acceptedFocus?.target === "team") setAcceptedFocus(undefined); setTab(next); onNavigate?.(next); }); };
+  const selectTab = (next: SettingsTab) => { if (next !== tab) requestLeave(() => { setTab(next); onNavigate?.(next); }); };
 
   // These pages need SettingsView; capability pages load their own data.
   const needsSettings = tab === "general" || tab === "models" || tab === "providers" || tab === "model-stats" || tab === "subagents" || tab === "network" || tab === "permissions" || tab === "sandbox" || tab === "appearance" || tab === "updates";
@@ -454,10 +444,8 @@ function SettingsPanelContent({
                 {tab === "general" && s && <SettingsPageShell key={tab} s={s} tab={tab} busy={busy} apply={apply}><GeneralSection s={s} busy={busy} apply={apply} agentRunning={agentRunning} onStatusBarItems={applyStatusBarItems} /></SettingsPageShell>}
                 {(tab === "models" || tab === "providers" || tab === "model-stats") && s && <SettingsPageShell key="model-pages" s={s} tab={tab} busy={busy} apply={apply}><ModelsSection onOpenProviders={() => selectTab("providers")} s={s} busy={busy} apply={apply} backgroundApply={backgroundApply} onboarding={acceptedFocus?.target === "model-access" && acceptedFocus.onboarding} focusProvider={acceptedFocus?.target === "model-access" ? acceptedFocus.providerName : undefined} focusRequestId={acceptedFocus?.target === "model-access" ? acceptedFocus.requestId : undefined} onOnboardingComplete={requestClose} onOnboardingStart={onOnboardingStart} subtab={tab === "providers" ? "access" : tab === "model-stats" ? "stats" : "usage"} /></SettingsPageShell>}
                 {tab === "mcp" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><MCPServersSettingsPage /></Suspense></SettingsPageShell>}
-                {tab === "bot-channels" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><BotChannelsSettingsPage /></Suspense></SettingsPageShell>}
                 {tab === "skills" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><SkillsSettingsPage activeWorkspaceKey={activeWorkspaceKey} /></Suspense></SettingsPageShell>}
                 {tab === "agent-presets" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><AgentPresetsSettingsPage key={activeWorkspaceKey} tabId={activeTabId} workspaceKey={activeWorkspaceKey} createRequestId={acceptedFocus?.target === "agent-preset-create" ? acceptedFocus.requestId : null} /></Suspense></SettingsPageShell>}
-                {tab === "team" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><TeamSettingsPage tabId={activeTabId} workspaceKey={activeWorkspaceKey} focus={acceptedFocus?.target === "team" ? acceptedFocus : undefined} onOpenChat={onOpenTeamChat}/></Suspense></SettingsPageShell>}
                 {tab === "subagents" && s && <SettingsPageShell key={tab} s={s} tab={tab} busy={busy} apply={apply}><Suspense fallback={lazySettingsPageFallback}><SubagentsSettingsPage s={s} onUseInChat={(command) => {
                   pendingSubagentCommandRef.current = command;
                   requestClose();
@@ -529,7 +517,6 @@ function SettingsPanelContent({
                   </SettingsPageShell>
                 )}
                 {tab === "storage" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><StorageSettingsPage /></Suspense></SettingsPageShell>}
-                {tab === "browser" && <SettingsPageShell key={tab} s={s} tab={tab} busy={false} apply={apply}><Suspense fallback={lazySettingsPageFallback}><BrowserControlSettingsPage /></Suspense></SettingsPageShell>}
                 {tab === "updates" && s && (
                   <SettingsPageShell key={tab} s={s} tab={tab} busy={busy} apply={apply}>
                     <AboutSection
@@ -553,8 +540,8 @@ function SettingsPanelContent({
 
 function SettingsPageShell({ s: _s, tab, children }: { s: SettingsView | null; tab: SettingsTab; busy: boolean; apply: (fn: () => Promise<unknown>) => Promise<boolean>; children: ReactNode }) {
   const t = useT();
-  const automatic = ["general", "models", "permissions", "sandbox", "appearance", "shortcuts", "browser"].includes(tab);
-  const manual = ["providers", "network", "hooks", "bot-channels"].includes(tab);
+  const automatic = ["general", "models", "permissions", "sandbox", "appearance", "shortcuts"].includes(tab);
+  const manual = ["providers", "network", "hooks"].includes(tab);
   return (
     <div aria-label={settingsTabPageTitle(tab, t)} className={`settings-page settings-page--${settingsPageKind(tab)} settings-page--${tab}`} data-layout={settingsPageLayout(tab)}>
       <header className="settings-page__header">
@@ -567,10 +554,9 @@ function SettingsPageShell({ s: _s, tab, children }: { s: SettingsView | null; t
 }
 
 export function settingsPageLayout(tab: SettingsTab): "form" | "list" | "detail" | "tool" {
-  if (tab === "bot-channels") return "list";
   if (tab === "providers") return "detail";
   if (["model-stats", "diagnostics", "hooks", "updates"].includes(tab)) return "tool";
-  if (["mcp", "skills", "agent-presets", "team", "subagents", "plugins", "memory", "shortcuts"].includes(tab)) return "list";
+  if (["mcp", "skills", "agent-presets", "subagents", "plugins", "memory", "shortcuts"].includes(tab)) return "list";
   return "form";
 }
 
@@ -583,7 +569,6 @@ function settingsPageKind(tab: SettingsTab): "form" | "manager" {
     case "mcp":
     case "skills":
     case "agent-presets":
-    case "team":
     case "subagents":
     case "plugins":
     case "memory":
@@ -608,8 +593,6 @@ function settingsTabPageTitle(id: SettingsTab, t: ReturnType<typeof useT>): stri
 
 function settingsTabLabel(id: SettingsTab, t: ReturnType<typeof useT>): string {
   switch (id) {
-    case "bot-channels": return t("settings.tab.botChannels");
-    case "team": return t("settings.tab.team");
     case "model-stats": return t("settings.modelTab.stats");
     case "general":
       return t("settings.tab.general");
@@ -643,7 +626,6 @@ function settingsTabLabel(id: SettingsTab, t: ReturnType<typeof useT>): string {
       return t("settings.tab.sandbox");
     case "appearance": return t("settings.tab.appearance");
     case "storage": return t("settings.tab.storage");
-    case "browser": return t("settings.tab.browser");
     case "updates":
       return t("settings.tab.updates");
   }
@@ -651,8 +633,6 @@ function settingsTabLabel(id: SettingsTab, t: ReturnType<typeof useT>): string {
 
 function settingsTabMeta(id: SettingsTab, s: SettingsView, t: ReturnType<typeof useT>): string {
   switch (id) {
-    case "bot-channels": return "Weixin · Feishu · Lark · Telegram";
-    case "team": return t("team.navHint");
     case "model-stats": return "";
     case "models":
       return settingsModelMeta(s, t);
@@ -686,7 +666,6 @@ function settingsTabMeta(id: SettingsTab, s: SettingsView, t: ReturnType<typeof 
       return "";
     case "appearance": return t("settings.appearanceMeta");
     case "storage": return t("settings.storageMeta");
-    case "browser": return t("settings.browserMeta");
     case "updates":
       return t("settings.updatesMeta");
   }

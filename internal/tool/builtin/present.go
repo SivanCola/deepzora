@@ -8,7 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 type presentFile struct {
@@ -24,9 +25,10 @@ type presentParams struct {
 // file metadata; the desktop/remote host resolves the recorded resource again
 // when the user opens it.
 type present struct {
-	workDir     string
-	paths       *PathResolver
-	forbidRoots []string
+	workDir      string
+	paths        *PathResolver
+	forbidRoots  []string
+	secretPolicy *secrets.Policy
 }
 
 func init() { tool.RegisterBuiltin(present{}) }
@@ -66,7 +68,7 @@ func (p present) Execute(ctx context.Context, args json.RawMessage) (string, err
 		// Resolve the deny roots and the candidate at the same boundary. This is
 		// required on macOS where /var and /private/var may name the same bytes,
 		// and prevents a symlinked parent from bypassing a configured deny root.
-		if ReadPathForbidden(p.forbidRoots, rp.Path) {
+		if confineReadWithPolicy(realRoots(p.forbidRoots), rp.Path, p.secretPolicy) {
 			return "", fmt.Errorf("present %s: file not found", rp.DisplayPath)
 		}
 		info, err := os.Lstat(rp.Path)

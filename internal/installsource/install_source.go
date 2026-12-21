@@ -15,10 +15,10 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pluginpkg"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // MCPConnectResult is what the ConnectMCP callback returns. Disconnect is
@@ -47,24 +47,39 @@ type ApprovalFunc func(actions []action) error
 type OnDisconnectFunc func(serverName string) bool
 
 // Options configure the install_source tool. ProjectRoot "" and HomeDir
-// "" fall back to os.Getwd / os.UserHomeDir at construction time.
+// "" fall back to os.Getwd / os.UserHomeDir at construction time. Instance
+// callers must set Instance and pass explicit DeepzoraHomeDir/GlobalConfigPath
+// (possibly empty, which fails closed) so no host-level path is resolved.
 type Options struct {
-	ProjectRoot  string
-	HomeDir      string
-	HTTPClient   *http.Client
-	ConnectMCP   MCPConnector
+	ProjectRoot      string
+	HomeDir          string
+	DeepzoraHomeDir  string
+	GlobalConfigPath string
+	Instance         bool
+	LookupEnv        func(string) string
+	HTTPClient       *http.Client
+	ConnectMCP       MCPConnector
+	// AdmitMCP reports whether this instance's preset/tool ceiling admits an
+	// MCP server. Nil admits every server for legacy callers. Embedded boot
+	// passes its effective server admission so install_source cannot connect
+	// or persist a server excluded by the host.
+	AdmitMCP     func(string) bool
 	OnDisconnect OnDisconnectFunc
 	Approval     ApprovalFunc
 }
 
 type installSourceTool struct {
-	root         string
-	home         string
-	deepzoraHome string
-	httpClient   *http.Client
-	connectMCP   MCPConnector
-	onDisconnect OnDisconnectFunc
-	approval     ApprovalFunc
+	root             string
+	home             string
+	deepzoraHome     string
+	globalConfigPath string
+	instance         bool
+	lookupEnv        func(string) string
+	httpClient       *http.Client
+	connectMCP       MCPConnector
+	admitMCP         func(string) bool
+	onDisconnect     OnDisconnectFunc
+	approval         ApprovalFunc
 	// preparePlugin overrides plugin source preparation in tests. nil uses
 	// preparePluginSource. Plan and apply both resolve the source through the
 	// same function, and git sources additionally report the resolved commit,
@@ -78,22 +93,26 @@ type installSourceTool struct {
 // underlying config/config.SaveTo paths do their own per-file locking.
 func NewTool(opts Options) tool.Tool {
 	root := opts.ProjectRoot
-	if root == "" {
+	if root == "" && !opts.Instance {
 		if wd, err := currentDir(); err == nil {
 			root = wd
 		}
 	}
-	if abs, err := filepath.Abs(root); err == nil {
-		root = abs
+	if root != "" {
+		if abs, err := filepath.Abs(root); err == nil {
+			root = abs
+		}
 	}
 	home := opts.HomeDir
-	if home == "" {
+	if home == "" && !opts.Instance {
 		if h, err := userHomeDir(); err == nil {
 			home = h
 		}
 	}
 	deepzoraHome := ""
-	if opts.HomeDir != "" {
+	if opts.Instance {
+		deepzoraHome = strings.TrimSpace(opts.DeepzoraHomeDir)
+	} else if opts.HomeDir != "" {
 		deepzoraHome = filepath.Join(home, ".deepzora")
 	} else if dir := config.DeepzoraHomeDir(); dir != "" {
 		deepzoraHome = dir
@@ -109,13 +128,17 @@ func NewTool(opts Options) tool.Tool {
 	// prompt-injected source can't reach cloud metadata / internal services.
 	client = ssrfGuardClient(client)
 	return &installSourceTool{
-		root:         root,
-		home:         home,
-		deepzoraHome: deepzoraHome,
-		httpClient:   client,
-		connectMCP:   opts.ConnectMCP,
-		onDisconnect: opts.OnDisconnect,
-		approval:     opts.Approval,
+		root:             root,
+		home:             home,
+		deepzoraHome:     deepzoraHome,
+		globalConfigPath: strings.TrimSpace(opts.GlobalConfigPath),
+		instance:         opts.Instance,
+		lookupEnv:        opts.LookupEnv,
+		httpClient:       client,
+		connectMCP:       opts.ConnectMCP,
+		admitMCP:         opts.AdmitMCP,
+		onDisconnect:     opts.OnDisconnect,
+		approval:         opts.Approval,
 	}
 }
 
@@ -196,6 +219,33 @@ func (t *installSourceTool) Execute(ctx context.Context, raw json.RawMessage) (s
 			}), nil
 		}
 		return "", err
+	}
+	// Drop MCP servers excluded by this instance's preset/tool ceiling before
+	// approval. They must never appear in a plan the user can approve, and an
+	// all-refused plan returns blocked without touching config or connections.
+	if t.admitMCP != nil {
+		admitted := make([]action, 0, len(actions))
+		var refused []string
+		for _, act := range actions {
+			if act.Kind == "mcp" && act.Action == "install_mcp_server" && !t.admitMCP(act.entry.Name) {
+				refused = append(refused, act.entry.Name)
+				continue
+			}
+			admitted = append(admitted, act)
+		}
+		actions = admitted
+		if len(refused) > 0 {
+			warnings = append(warnings, "MCP server(s) excluded by the current agent preset or instance tool ceiling were omitted: "+strings.Join(refused, ", "))
+		}
+		if len(actions) == 0 && len(refused) > 0 {
+			return marshalJSON(response{
+				OK: false, Status: "blocked", Op: req.Op, Applied: false,
+				Source: req.Source, Kind: "mcp", Scope: req.Scope, Mode: req.Mode,
+				Warnings: warnings,
+				Error:    "MCP server is not admitted by this instance's tool ceiling or agent preset",
+				Next:     "Choose a server allowed by the current agent preset and application tool ceiling.",
+			}), nil
+		}
 	}
 	// Marketplace planning may keep one temporary clone alive so apply can
 	// reuse the exact approved snapshot. Clean it on every exit path, including
@@ -413,7 +463,7 @@ func (t *installSourceTool) uninstallSearchScopes(req request) []string {
 func (t *installSourceTool) uninstallActionsForScope(name, scope string) []action {
 	var actions []action
 	cfgPath := t.configPath(scope)
-	cfg := config.LoadForEdit(cfgPath)
+	cfg := t.loadConfigForEdit(cfgPath)
 
 	// Skills: try the flat file, then the directory layout, in the chosen
 	// scope. We don't require a kind — "name" disambiguates.
@@ -511,7 +561,10 @@ func (t *installSourceTool) resolveRegisteredSkillRoot(name, scope, cfgPath stri
 		return action{}, false
 	}
 	for _, rawPath := range cfg.Skills.Paths {
-		path := t.resolvePath(config.ExpandVars(rawPath))
+		path := t.resolvePath(cfg.ExpandVars(rawPath))
+		if path == "" {
+			continue
+		}
 		cands, err := scanSkillRoot(path, false)
 		if err != nil {
 			continue
@@ -546,11 +599,28 @@ func (t *installSourceTool) resolveRegisteredSkillRoot(name, scope, cfgPath stri
 	return action{}, false
 }
 
+func (t *installSourceTool) bindConfigExpansion(cfg *config.Config) *config.Config {
+	if t.instance && cfg != nil {
+		lookup := t.lookupEnv
+		if lookup == nil {
+			lookup = func(string) string { return "" }
+		}
+		cfg.SetExpansionLookup(lookup)
+	}
+	return cfg
+}
+
 func (t *installSourceTool) configPath(scope string) string {
 	if scope == "global" {
+		if t.instance {
+			return t.globalConfigPath
+		}
 		if p := config.UserConfigPath(); p != "" {
 			return p
 		}
+	}
+	if t.root == "" {
+		return ""
 	}
 	return filepath.Join(t.root, "deepzora.toml")
 }
@@ -617,10 +687,21 @@ func commonActionScope(actions []action) string {
 
 func (t *installSourceTool) resolvePath(p string) string {
 	p = strings.TrimSpace(p)
+	if p == "" {
+		return ""
+	}
 	if strings.HasPrefix(p, "~/") || strings.HasPrefix(p, `~\`) {
-		p = filepath.Join(t.home, p[2:])
+		home := strings.TrimSpace(t.home)
+		if home == "" {
+			return ""
+		}
+		p = filepath.Join(home, p[2:])
 	} else if p == "~" {
-		p = t.home
+		home := strings.TrimSpace(t.home)
+		if home == "" {
+			return ""
+		}
+		p = home
 	}
 	if !filepath.IsAbs(p) {
 		p = filepath.Join(t.root, p)

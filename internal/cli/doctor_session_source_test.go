@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func TestDoctorSourceResolvesCurrentStoresWithoutWriters(t *testing.T) {

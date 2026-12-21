@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
 )
 
 // The disposable index starts with the complete current schema. It never
@@ -26,7 +26,6 @@ var historySchema = []projectiondb.Migration{{Version: 1, Apply: func(ctx contex
 		`CREATE TABLE turn_counts (turn_id TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, sequence INTEGER NOT NULL, PRIMARY KEY(turn_id,kind,id))`,
 		`CREATE TABLE submissions (session_id TEXT NOT NULL, submission_id TEXT NOT NULL, message_id TEXT NOT NULL, sequence INTEGER NOT NULL, PRIMARY KEY(session_id,submission_id))`,
 		`CREATE INDEX submissions_message ON submissions(message_id)`,
-		`CREATE TABLE team_inputs (delivery_key TEXT NOT NULL, created_at INTEGER NOT NULL, message_id TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(delivery_key,created_at,message_id,digest))`,
 		`CREATE TABLE tool_links (message_id TEXT NOT NULL,digest TEXT NOT NULL,call_id TEXT NOT NULL,is_result INTEGER NOT NULL,state TEXT NOT NULL,PRIMARY KEY(message_id,digest,call_id,is_result))`,
 		`CREATE INDEX tool_links_call ON tool_links(call_id,is_result)`,
 		`CREATE TABLE tool_states (call_id TEXT NOT NULL,sequence INTEGER NOT NULL,state TEXT NOT NULL,PRIMARY KEY(call_id,sequence))`,

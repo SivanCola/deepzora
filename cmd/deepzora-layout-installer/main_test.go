@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"testing"
 
-	"deepzora/internal/installlayout"
-	"deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/testenv"
 )
 
 func TestMain(m *testing.M) { testenv.RunWithIsolatedUserState(m) }

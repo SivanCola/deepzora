@@ -17,8 +17,9 @@ import (
 
 	"golang.org/x/text/transform"
 
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/tool"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const (
@@ -36,9 +37,10 @@ func init() { tool.RegisterBuiltin(readFile{}) }
 // schema. forbidRoots lists directories the tool may not read from (resolved,
 // absolute paths).
 type readFile struct {
-	workDir     string
-	paths       *PathResolver
-	forbidRoots []string
+	workDir      string
+	paths        *PathResolver
+	forbidRoots  []string
+	secretPolicy *secrets.Policy
 	// overlay, when non-nil, serves content from the host transport (unsaved
 	// editor buffers) before falling back to disk. Consulted only after path
 	// resolution and read confinement, and never for external alias paths.

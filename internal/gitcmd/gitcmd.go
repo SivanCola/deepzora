@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 // baseConfig is the -c override set every invocation carries.
@@ -178,16 +178,27 @@ func Detached(cmd *exec.Cmd) (cleanup func(), err error) {
 
 func newCommand(ctx context.Context, args, repoEnv []string) *exec.Cmd {
 	cmd := proc.CommandContext(ctx, "git", args...)
-	cmd.Env = append(Env(), repoEnv...)
+	cmd.Env = append(envFromContext(ctx), repoEnv...)
 	proc.HideWindow(cmd)
 	return cmd
 }
 
-// Env is the environment a git subprocess runs with. GIT_EXTERNAL_DIFF and
-// GIT_SSH_COMMAND are the user's own and stay: --no-ext-diff outranks the
-// former, and the latter reaches only network commands, which run Detached.
-func Env() []string {
-	return append(secrets.ProcessEnv(),
+// envFromContext uses the instance secrets policy attached to ctx when present;
+// callers outside an engine turn context keep the legacy process environment.
+func envFromContext(ctx context.Context) []string {
+	var base []string
+	if policy := secrets.PolicyFromContext(ctx); policy != nil {
+		base = policy.ProcessEnv()
+	} else {
+		base = secrets.ProcessEnv()
+	}
+	return EnvFrom(base)
+}
+
+// EnvFrom layers gitcmd's hardening variables on an already-resolved base
+// environment (for example an instance plugin environment).
+func EnvFrom(base []string) []string {
+	return append(append([]string(nil), base...),
 		// Read-only probes must not take the index lock.
 		"GIT_OPTIONAL_LOCKS=0",
 		// Fail fast instead of blocking on a credential prompt for a terminal
@@ -197,4 +208,11 @@ func Env() []string {
 		// repository's remote configuration (git 2.44 and later).
 		"GIT_NO_LAZY_FETCH=1",
 	)
+}
+
+// Env is the environment a git subprocess runs with. GIT_EXTERNAL_DIFF and
+// GIT_SSH_COMMAND are the user's own and stay: --no-ext-diff outranks the
+// former, and the latter reaches only network commands, which run Detached.
+func Env() []string {
+	return envFromContext(context.Background())
 }

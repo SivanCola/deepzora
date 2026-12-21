@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // SessionCheckpointBoundary identifies a semantic durability barrier. A

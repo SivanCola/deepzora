@@ -2,10 +2,10 @@ package control
 
 import (
 	"context"
-	"deepzora/internal/session"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/session"
 
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 var ErrTranscriptProjectionUnavailable = errors.New("transcript projection is unavailable")
@@ -27,6 +27,7 @@ type TranscriptFollowResponse struct {
 }
 
 func (c *Controller) TranscriptFollow(ctx context.Context, req transcript.FollowRequest) (TranscriptFollowResponse, error) {
+	ctx = c.secretContext(ctx)
 	service, runtime, exclusive := c.v3Binding()
 	if !exclusive || service == nil || runtime == nil {
 		return TranscriptFollowResponse{}, ErrTranscriptProjectionUnavailable

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/attachment"
 )
 
 // ResolveRefs resolves the @references in a line into a single tagged context
@@ -326,7 +326,14 @@ func (c *Controller) resolveRefsForTurn(ctx context.Context, line string, scoped
 			if isImageAttachmentRef(r.path) {
 				_, attached = addImage(r)
 			}
-			text, isDir, err := readFileRefWithVision(r.path, baseDir, attached && c.imageInputEnabled())
+			var text string
+			var isDir bool
+			var err error
+			if c.secretPolicy != nil {
+				text, isDir, err = readFileRefWithVisionEnv(r.path, baseDir, attached && c.imageInputEnabled(), c.secretPolicy.ProcessEnv)
+			} else {
+				text, isDir, err = readFileRefWithVision(r.path, baseDir, attached && c.imageInputEnabled())
+			}
 			if err != nil {
 				errs = append(errs, "@"+r.raw+" — "+err.Error())
 				continue

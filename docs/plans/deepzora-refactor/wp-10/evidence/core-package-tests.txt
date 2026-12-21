@@ -1,0 +1,6 @@
+ok  	github.com/SivanCola/deepzora/internal/extension/protocol	0.099s
+ok  	github.com/SivanCola/deepzora/internal/extension/uihub	0.161s
+ok  	github.com/SivanCola/deepzora/internal/event	0.362s
+ok  	github.com/SivanCola/deepzora/internal/eventwire	0.113s
+ok  	github.com/SivanCola/deepzora/engine	5.959s
+ok  	github.com/SivanCola/deepzora/examples/docs-organizer	0.360s

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/memory"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestUseCapabilityMemoryDescriptionNamesRoutableTools(t *testing.T) {

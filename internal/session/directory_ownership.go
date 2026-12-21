@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	filelock "deepzora/internal/identitylock"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 func directoryOwnershipPath(dir string) string {

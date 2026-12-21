@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"deepzora/internal/netclient"
+	"github.com/SivanCola/deepzora/internal/netclient"
 )
 
 func TestBuildModelFetchURLs(t *testing.T) {

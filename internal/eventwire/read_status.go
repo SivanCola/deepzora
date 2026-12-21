@@ -1,6 +1,6 @@
 package eventwire
 
-import "deepzora/internal/event"
+import "github.com/SivanCola/deepzora/internal/event"
 
 // ReadStatus is the JSON form of event.ReadStatusPayload.
 type ReadStatus struct {

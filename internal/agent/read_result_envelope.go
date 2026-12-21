@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func readWindowID(callID, resultRef, path string) string {

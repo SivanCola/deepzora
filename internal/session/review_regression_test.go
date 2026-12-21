@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/filelock"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // owner grants host authority for an exact instance. Tests use it wherever a

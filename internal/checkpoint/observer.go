@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/diff"
+	"github.com/SivanCola/deepzora/internal/diff"
 )
 
 // writerRegistry is shared across parent/child observers so background writer

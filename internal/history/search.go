@@ -6,9 +6,9 @@ import (
 	"maps"
 	"strings"
 
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/tool/sessiontool"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool/sessiontool"
 )
 
 // Kind identifies the part of a saved message indexed for retrieval.
@@ -49,7 +49,16 @@ type Source struct {
 	Membership sessiontool.Scope
 }
 
-type Options struct{ Sources []Source }
+type Options struct {
+	Sources []Source
+	// CatalogPath selects a private on-disk history projection for this
+	// searcher. Empty keeps the process-wide shared catalog and default path.
+	CatalogPath string
+	// RequirePrivateCatalog makes an empty CatalogPath fail closed instead of
+	// falling back to the process-wide shared catalog. Embedded instances set
+	// it so a missing instance cache directory never shares host history state.
+	RequirePrivateCatalog bool
+}
 
 // SearchRequest describes a history search.
 type SearchRequest struct {

@@ -16,8 +16,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/sqliteuri"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/sqliteuri"
 
 	moderncsqlite "modernc.org/sqlite"
 	sqlite3 "modernc.org/sqlite/lib"

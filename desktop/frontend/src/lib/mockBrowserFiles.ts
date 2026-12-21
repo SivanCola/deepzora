@@ -59,9 +59,6 @@ export function makeMockFiles(workspace: BrowserWorkspace) {
     async ReadFileForTab(_tabID: string, rel: string) {
       return this.ReadFile(rel);
     },
-    async CreateWorkspaceBrowserPreviewForTab(_tabID: string, rel: string) {
-      return `http://127.0.0.1:0/__deepzora_workspace_media/mock/${encodeURIComponent(rel)}`;
-    },
     async ReadPresentedFileForTab(tabID: string, _toolCallID: string, path: string) {
       return this.ReadFileForTab(tabID, path);
     },
@@ -92,10 +89,6 @@ export function makeMockFiles(workspace: BrowserWorkspace) {
     async SanitizeMarkdownSVG(): Promise<MarkdownSVGView> {
       return { ok: false, reason: "unsupported" };
     },
-    async CreatePresentedBrowserPreviewForTab(tabID: string, _toolCallID: string, path: string) {
-      return this.CreateWorkspaceBrowserPreviewForTab(tabID, path);
-    },
-    async RevokeWorkspaceBrowserPreview() { },
     async RevokeWorkspaceMediaPreview() { },
 
     async ResolveMarkdownImageForTab(_tabID: string, source: string) {

@@ -3,11 +3,11 @@ package boot
 import (
 	"context"
 
-	"deepzora/internal/extension"
-	"deepzora/internal/lsp"
-	"deepzora/internal/plugin"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/lsp"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 func closeSkillStores(stores ...*skill.Store) {
@@ -25,25 +25,14 @@ func closeUnownedSkills(owned *bool, cleanup func()) {
 // wireRuntimeScopeCleanup folds MCP host / LSP / session-temp inventory into
 // the RuntimeSet when it already holds generation effects. Empty sets stay
 // empty (stage-3a Len()==0). Returns the controller cleanup func.
-func wireRuntimeScopeCleanup(runtimeSet *extension.RuntimeSet, cleanup func(), sharedHost *plugin.Host, pluginHost *plugin.Host, lspMgr *lsp.Manager, sessionTemp *sessiontemp.Manager, closeBrowser func()) func() {
+func wireRuntimeScopeCleanup(runtimeSet *extension.RuntimeSet, cleanup func(), sharedHost *plugin.Host, pluginHost *plugin.Host, lspMgr *lsp.Manager, sessionTemp *sessiontemp.Manager) func() {
 	if runtimeSet == nil || runtimeSet.Len() == 0 {
 		return func() {
 			if cleanup != nil {
 				cleanup()
 			}
-			if closeBrowser != nil {
-				closeBrowser()
-			}
 			_ = runtimeSet.Close()
 		}
-	}
-	// A browser this controller launched must die with it; one the host
-	// brought registers no closer here because the host still owns it.
-	if closeBrowser != nil {
-		_ = extension.TrackControllerCleanup(runtimeSet.Scope(), "browser-backend", func() error {
-			closeBrowser()
-			return nil
-		})
 	}
 	if sharedHost == nil && pluginHost != nil {
 		host := pluginHost

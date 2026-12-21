@@ -61,6 +61,26 @@ func TestMCPActivationStoreDefaultsAndOverrides(t *testing.T) {
 	}
 }
 
+func TestMCPActivationPathEmptyHomeFailsClosed(t *testing.T) {
+	if got := MCPActivationPath("   "); got != "" {
+		t.Fatalf("MCPActivationPath(blank) = %q, want empty", got)
+	}
+	store := NewMCPActivationStore("")
+	if path := store.Path(); path != "" {
+		t.Fatalf("empty home store path = %q, want empty", path)
+	}
+	entry := PluginEntry{Name: "chrome-devtools", Source: MCPSourceUserConfig}
+	enabled, err := store.IsEnabled(entry, "")
+	if err != nil || !enabled {
+		t.Fatalf("empty home store defaults = enabled:%v err:%v", enabled, err)
+	}
+	if err := store.SetEnabled(MCPActivationOverride{
+		Scope: MCPActivationGlobal, Source: string(MCPSourceUserConfig), Server: "chrome-devtools", Enabled: true,
+	}); err == nil {
+		t.Fatal("empty home store accepted a write")
+	}
+}
+
 func TestProjectMCPIsTrustedButActivationRemainsWorkspaceScoped(t *testing.T) {
 	for _, source := range []MCPConfigSource{MCPSourceProjectConfig, MCPSourceProjectMCPJSON} {
 		entry := PluginEntry{Name: "project-mcp", Source: source}

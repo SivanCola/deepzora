@@ -7,12 +7,11 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 // applyConfigChange mutates the user-global config and rebuilds the controller so
@@ -175,7 +174,7 @@ func (a *App) deferredRebuildWarningForTab(setting string, err error, tab *Works
 	}
 	userErr := userFacingSessionLeaseError(setting, err)
 	warning := fmt.Sprintf("%s saved, but the current session could not refresh yet: %s", setting, userErr.Error())
-	slog.Warn("desktop: deferred settings rebuild", "setting", setting, "err", secrets.RedactError(err))
+	slog.Warn("desktop: deferred settings rebuild", "setting", setting, "err", a.redactError(err))
 	// Bind both the warning and the retry to the tab whose refresh failed, so a
 	// tab switch or a multi-tab mutation cannot misroute either one.
 	if tab != nil {
@@ -354,17 +353,18 @@ func (a *App) rebuildSettingTurnLockedWithModel(setting string, tab *WorkspaceTa
 func (a *App) buildSettingReplacementController(tab *WorkspaceTab, snap tabRuntimeSnapshot, runtime normalizedTabRuntime, model string, oldCtrl control.SessionAPI, reload bool) (control.SessionAPI, normalizedTabRuntime, string, error) {
 	opts := boot.Options{
 		Model: model, RequireKey: false,
-		RuntimeReload:        boot.RuntimeReload{ForceFullRebuild: reload},
-		StatsSource:          "desktop",
-		TaskStore:            a.taskStore(),
-		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
-		Sink:                 snap.sink,
-		WorkspaceRoot:        snap.workspaceRoot,
-		SessionDir:           sessionDirForSnapshot(snap),
-		SessionService:       a.desktopSessionService(sessionDirForSnapshot(snap)),
-		EffortOverride:       cloneStringPtr(snap.effort),
-		EffortModel:          snap.model,
-		SharedHost:           a.lookupSharedHost(snap.sharedHostKey), BrowserExecutor: a.browserExecutorForRuntime(tab.ID, snap.sink),
+		RuntimeReload:           boot.RuntimeReload{ForceFullRebuild: reload},
+		StatsSource:             "desktop",
+		ModuleResolver:          a.moduleResolver(),
+		TaskStore:               a.taskStore(),
+		OnConfigLoadWarnings:    a.configLoadWarningsHandler(),
+		Sink:                    snap.sink,
+		WorkspaceRoot:           snap.workspaceRoot,
+		SessionDir:              sessionDirForSnapshot(snap),
+		SessionService:          a.desktopSessionService(sessionDirForSnapshot(snap)),
+		EffortOverride:          cloneStringPtr(snap.effort),
+		EffortModel:             snap.model,
+		SharedHost:              a.lookupSharedHost(snap.sharedHostKey),
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		PinnedContextLoader:     pinnedContextLoader(snap.workspaceRoot),
 		BeforeInboxDispatch:     a.beforeInboxDispatch,
@@ -375,11 +375,6 @@ func (a *App) buildSettingReplacementController(tab *WorkspaceTab, snap tabRunti
 		return nil, normalizedTabRuntime{}, "", err
 	}
 	ctrl.EnableInteractiveApproval()
-	runtime.toolApprovalMode, err = teamPermissionForController(ctrl, runtime.toolApprovalMode)
-	if err != nil {
-		discardReplacementController(ctrl, oldCtrl)
-		return nil, normalizedTabRuntime{}, "", err
-	}
 	applyTabModeToController(ctrl, runtime.tabMode())
 	restored, err := normalizeRestoredControllerRuntime(ctrl, runtime)
 	if err != nil {

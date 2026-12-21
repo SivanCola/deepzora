@@ -17,10 +17,11 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
 )
 
 const (
@@ -71,7 +72,12 @@ type Recommendation struct {
 // never block real work. Writes go through a tmpfile + Rename so a partial
 // write can't leave the stats file truncated or unparseable.
 func RecordStartup(name string, dur time.Duration) error {
-	path := statsPath(name)
+	return RecordStartupAt(config.CacheDir(), name, dur)
+}
+
+// RecordStartupAt records one startup sample under an explicit cache base.
+func RecordStartupAt(cacheDir, name string, dur time.Duration) error {
+	path := statsPathAt(cacheDir, name)
 	if path == "" {
 		// No cache dir resolvable on this host — silently skip. This is the
 		// same fallback every other persistence helper in the project takes
@@ -79,7 +85,7 @@ func RecordStartup(name string, dur time.Duration) error {
 		return nil
 	}
 
-	stats := loadStatsForOwner(name) // missing/corrupt/foreign → fresh zero value
+	stats := loadStatsForOwnerAt(cacheDir, name) // missing/corrupt/foreign → fresh zero value
 	if stats.Version != statsVersion {
 		// Version mismatch: start over rather than try to migrate. The window
 		// is small enough that "lose 20 samples" is cheap, and it keeps the
@@ -113,6 +119,11 @@ func RecordStartup(name string, dur time.Duration) error {
 // back to defaultDemoteAfter so callers can pass the config value verbatim
 // without sanitising it.
 func Recommend(name string, budget time.Duration, demoteAfter int) Recommendation {
+	return RecommendAt(config.CacheDir(), name, budget, demoteAfter)
+}
+
+// RecommendAt inspects startup history under an explicit cache base.
+func RecommendAt(cacheDir, name string, budget time.Duration, demoteAfter int) Recommendation {
 	if budget <= 0 {
 		return Recommendation{}
 	}
@@ -120,11 +131,11 @@ func Recommend(name string, budget time.Duration, demoteAfter int) Recommendatio
 		demoteAfter = defaultDemoteAfter
 	}
 
-	path := statsPath(name)
+	path := statsPathAt(cacheDir, name)
 	if path == "" {
 		return Recommendation{}
 	}
-	stats := loadStatsForOwner(name)
+	stats := loadStatsForOwnerAt(cacheDir, name)
 	if stats.Version != statsVersion || len(stats.SamplesMs) == 0 {
 		// Either no history yet or a format we can't read — give the plugin a
 		// chance. The cost of one slow start is small compared to wrongly
@@ -163,7 +174,11 @@ func Recommend(name string, budget time.Duration, demoteAfter int) Recommendatio
 // truncating the slug is safe. Returns "" when no cache dir is resolvable,
 // which all callers treat as "skip telemetry".
 func statsPath(name string) string {
-	base := config.CacheDir()
+	return statsPathAt(config.CacheDir(), name)
+}
+
+func statsPathAt(base, name string) string {
+	base = strings.TrimSpace(base)
 	if base == "" {
 		return ""
 	}
@@ -198,8 +213,8 @@ func loadStats(path string) StartupStats {
 	return s
 }
 
-func loadStatsForOwner(name string) StartupStats {
-	s := loadStats(statsPath(name))
+func loadStatsForOwnerAt(cacheDir, name string) StartupStats {
+	s := loadStats(statsPathAt(cacheDir, name))
 	if s.Version != statsVersion || s.Name != name {
 		return StartupStats{}
 	}

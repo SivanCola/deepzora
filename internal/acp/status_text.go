@@ -4,18 +4,54 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
-func clipStatusText(value string, limit int) string {
-	value = strings.TrimSpace(secrets.Redact(value))
+func redactStatusPattern(value string, credentials bool) string {
+	redact := secrets.Redact
+	if credentials {
+		redact = secrets.RedactCredentials
+	}
+	if !strings.Contains(value, "[secret:") {
+		return redact(value)
+	}
+	var out strings.Builder
+	for rest := value; ; {
+		start := strings.Index(rest, "[secret:")
+		if start < 0 {
+			out.WriteString(redact(rest))
+			return out.String()
+		}
+		out.WriteString(redact(rest[:start]))
+		end := strings.IndexByte(rest[start:], ']')
+		if end < 0 {
+			out.WriteString(redact(rest[start:]))
+			return out.String()
+		}
+		out.WriteString(rest[start : start+end+1])
+		rest = rest[start+end+1:]
+	}
+}
+
+func clipStatusTextWithPolicy(value string, limit int, policy *secrets.Policy) string {
+	value = strings.TrimSpace(redactStatusPattern(value, false))
+	if policy != nil {
+		if mask := secrets.MaskerFor(policy); mask != nil {
+			value = mask.String(value)
+		}
+	}
 	return clipStatusValue(value, limit)
 }
 
-func clipStatusCredentialText(value string, limit int) string {
-	value = strings.TrimSpace(secrets.RedactCredentials(value))
+func clipStatusCredentialTextWithPolicy(value string, limit int, policy *secrets.Policy) string {
+	value = strings.TrimSpace(redactStatusPattern(value, true))
+	if policy != nil {
+		if mask := secrets.MaskerFor(policy); mask != nil {
+			value = mask.String(value)
+		}
+	}
 	return clipStatusValue(value, limit)
 }
 
@@ -34,12 +70,12 @@ func clipStatusValue(value string, limit int) string {
 	return value[:end]
 }
 
-func clipStatusError(err error, limit int) string {
+func clipStatusErrorWithPolicy(err error, limit int, policy *secrets.Policy) string {
 	if err == nil {
 		return ""
 	}
 	if provider.IsOpaqueBadRequest(err) {
-		return clipStatusCredentialText(i18n.M.ProviderErrReasonMissing, limit)
+		return clipStatusCredentialTextWithPolicy(i18n.M.ProviderErrReasonMissing, limit, policy)
 	}
-	return clipStatusCredentialText(err.Error(), limit)
+	return clipStatusCredentialTextWithPolicy(err.Error(), limit, policy)
 }

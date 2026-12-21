@@ -28,10 +28,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/nilutil"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/nilutil"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 var renamePath = os.Rename
@@ -172,6 +173,8 @@ type Manager struct {
 	stalledWarning time.Duration
 	teardownGrace  time.Duration
 
+	secretPolicy *secrets.Policy // guarded by bindingMu
+
 	taskRecorder TaskRecorder // optional task-monitoring lifecycle hook
 }
 
@@ -205,6 +208,16 @@ func WithStalledWarningAfter(d time.Duration) Option {
 
 // WithTeardownGrace overrides the Close/destroy grace window. Tests can set a
 // short value; production uses DefaultTeardownGrace.
+// WithSecretPolicy scopes job streaming and result masking to one instance
+// policy. A nil policy keeps the legacy process-wide masker.
+func WithSecretPolicy(policy *secrets.Policy) Option {
+	return func(m *Manager) {
+		m.bindingMu.Lock()
+		m.secretPolicy = policy
+		m.bindingMu.Unlock()
+	}
+}
+
 func WithTeardownGrace(d time.Duration) Option {
 	return func(m *Manager) {
 		if d >= 0 {
@@ -239,6 +252,14 @@ func WithTaskRecorder(r TaskRecorder) Option {
 func (m *Manager) SetTaskRecorder(r TaskRecorder) {
 	m.bindingMu.Lock()
 	m.taskRecorder = r
+	m.bindingMu.Unlock()
+}
+
+// SetSecretPolicy updates the instance policy for jobs started after this
+// call. Existing jobs keep the policy attached to their context.
+func (m *Manager) SetSecretPolicy(policy *secrets.Policy) {
+	m.bindingMu.Lock()
+	m.secretPolicy = policy
 	m.bindingMu.Unlock()
 }
 

@@ -1,8 +1,8 @@
 package anthropic
 
 import (
-	"deepzora/internal/provider"
-	"deepzora/internal/provider/openai"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider/openai"
 )
 
 func ReasoningForConfig(cfg provider.Config) provider.ReasoningCapability {

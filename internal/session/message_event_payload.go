@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type messageRetractPayload struct {

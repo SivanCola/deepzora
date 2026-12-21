@@ -3,7 +3,7 @@ package sidecar
 import (
 	"testing"
 
-	"deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension"
 )
 
 func TestPluginComponentIDRoundTrip(t *testing.T) {

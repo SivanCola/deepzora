@@ -3,9 +3,11 @@ package lsp
 import (
 	"context"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/secrets"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -39,12 +41,19 @@ type Manager struct {
 	specs    map[string]ServerSpec
 	extIndex map[string]string // file extension → language key, derived from specs
 
-	mu       sync.Mutex
-	clients  map[string]*client
-	starting map[string]chan struct{}
+	mu         sync.Mutex
+	clients    map[string]*client
+	starting   map[string]chan struct{}
+	processEnv func() []string
 }
 
 func NewManager(wsRoot string, specs map[string]ServerSpec) *Manager {
+	return NewManagerWithEnv(wsRoot, specs, nil)
+}
+
+// NewManagerWithEnv builds a manager whose LSP subprocesses use processEnv
+// instead of the process-global secrets.ProcessEnv when non-nil.
+func NewManagerWithEnv(wsRoot string, specs map[string]ServerSpec, processEnv func() []string) *Manager {
 	root, cancel := context.WithCancel(context.Background())
 	extIndex := map[string]string{}
 	for lang, spec := range specs {
@@ -53,14 +62,22 @@ func NewManager(wsRoot string, specs map[string]ServerSpec) *Manager {
 		}
 	}
 	return &Manager{
-		root:     root,
-		cancel:   cancel,
-		wsRoot:   wsRoot,
-		specs:    specs,
-		extIndex: extIndex,
-		clients:  map[string]*client{},
-		starting: map[string]chan struct{}{},
+		root:       root,
+		cancel:     cancel,
+		wsRoot:     wsRoot,
+		specs:      specs,
+		extIndex:   extIndex,
+		clients:    map[string]*client{},
+		starting:   map[string]chan struct{}{},
+		processEnv: processEnv,
 	}
+}
+
+func (m *Manager) clientEnv() []string {
+	if m != nil && m.processEnv != nil {
+		return m.processEnv()
+	}
+	return secrets.ProcessEnv()
 }
 
 func (m *Manager) Close() {
@@ -161,15 +178,105 @@ func (m *Manager) resolve(path string) (*client, error) {
 // Command then Fallbacks so installers that expose different names (Homebrew's
 // kotlin-lsp vs the Windows zip's intellij-server.exe) both work out of the box.
 func resolveCommand(spec ServerSpec) (string, error) {
+	return resolveCommandEnv(spec, nil)
+}
+
+func resolveCommandEnv(spec ServerSpec, env []string) (string, error) {
 	for _, name := range append([]string{spec.Command}, spec.Fallbacks...) {
 		if name == "" {
 			continue
 		}
-		if bin, err := exec.LookPath(name); err == nil {
+		if env == nil {
+			if bin, err := exec.LookPath(name); err == nil {
+				return bin, nil
+			}
+			continue
+		}
+		if bin, err := lookPathInEnv(name, env); err == nil {
 			return bin, nil
 		}
 	}
 	return "", &notInstalledError{command: spec.Command, hint: spec.InstallHint}
+}
+
+func (m *Manager) resolveServerCommand(spec ServerSpec) (string, error) {
+	if m != nil && m.processEnv != nil {
+		return resolveCommandEnv(spec, m.clientEnv())
+	}
+	return resolveCommand(spec)
+}
+
+func lookPathInEnv(file string, env []string) (string, error) {
+	if strings.TrimSpace(file) == "" {
+		return "", exec.ErrNotFound
+	}
+	if strings.ContainsAny(file, "/\\") {
+		if lspExecutableFile(file) {
+			return file, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := lspEnvValue(env, "PATH")
+	if strings.TrimSpace(pathEnv) == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" {
+		pathext := lspEnvValue(env, "PATHEXT")
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for ext := range strings.SplitSeq(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			if candidate := filepath.Join(dir, file+ext); lspExecutableFile(candidate) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
+}
+
+func lspEnvValue(env []string, key string) string {
+	value := ""
+	for _, item := range env {
+		name, val, ok := strings.Cut(item, "=")
+		if !ok {
+			continue
+		}
+		matches := name == key
+		if runtime.GOOS == "windows" {
+			matches = strings.EqualFold(name, key)
+		}
+		if matches {
+			value = val
+		}
+	}
+	return value
+}
+
+func lspExecutableFile(path string) bool {
+	info, err := os.Stat(path)
+	if err != nil || info.IsDir() {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		return true
+	}
+	return info.Mode().Perm()&0o111 != 0
 }
 
 func (m *Manager) spawn(_ string, spec ServerSpec) (*client, error) {
@@ -178,11 +285,11 @@ func (m *Manager) spawn(_ string, spec ServerSpec) (*client, error) {
 			return nil, err
 		}
 	}
-	bin, err := resolveCommand(spec)
+	bin, err := m.resolveServerCommand(spec)
 	if err != nil {
 		return nil, err
 	}
-	return startClient(m.root, bin, spec.Args, spec.Env, spec.LanguageID, m.wsRoot)
+	return startClientWithEnv(m.root, bin, spec.Args, spec.Env, spec.LanguageID, m.wsRoot, m.clientEnv())
 }
 
 func (m *Manager) prepare(ctx context.Context, file string, line int, symbol string) (*client, string, Position, error) {

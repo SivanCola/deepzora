@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/jobs"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool/builtin"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool/builtin"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 )
 
 type workspaceWritingHooks struct {

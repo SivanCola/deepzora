@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 func TestMCPServerViewSessionDiagnosticsRemainOptional(t *testing.T) {

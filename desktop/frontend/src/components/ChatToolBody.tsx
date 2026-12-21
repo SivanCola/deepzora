@@ -11,7 +11,6 @@ import { normalizeSearchSources } from "../lib/searchSourcesPresentation";
 import { parseSearchSources, searchOutputMetadata } from "../lib/searchSources";
 import toolCss from "./harness-chat/ToolRow.styles";
 import { classifyTool, toolPresentation } from "../lib/chatToolPresentation";
-import { declinedTeamTool } from "../lib/teamActivity";
 import { boundedPayloadSections, utf8Prefix } from "../lib/toolPayloadPreview";
 import "./harness-chat/TerminalBlock.css";
 import "./harness-chat/DiffBlock.css";
@@ -70,8 +69,7 @@ export default function ChatToolBody({ item, loader }: { item: Extract<ChatNode,
         labels={{ noResults: t("sources.notProvided"), sourcesTruncated: t("sources.hidden", { n: search.hiddenCount }), http: "HTTP", contentTruncated: t("chat.loadFull") }} className={toolCss.webBody} />
       : diffs.length ? <DiffBlock diffs={diffs.map(diff => ({ path: subjectOf(item.name, value.args || "{}"), oldText: diff.original, newText: diff.modified }))}
         maxLines={200} labels={{ ...labels, files: count => t("chat.files", { count }) }} className={toolCss.diffBody} />
-        : <div className={toolCss.ioCard}><ToolPayload text={declinedTeamTool(item)
-          ? JSON.stringify({ args: value.args, output: t("notice.decisionDeny") }) : full ?? preview} preview={limited} /></div>}
+        : <div className={toolCss.ioCard}><ToolPayload text={full ?? preview} preview={limited} /></div>}
     {limited && <button className="btn" disabled={busy} onClick={() => void load()}>{t(error ? "chat.loadFailed" : busy ? "chat.loading" : "chat.loadFull")}</button>}
   </>;
 }

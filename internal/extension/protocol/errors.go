@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"deepzora/internal/extension/rpcwire"
+	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
 )
 
 // DomainErrorCode is the JSON-RPC code every extension domain error uses on

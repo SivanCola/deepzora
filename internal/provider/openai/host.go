@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // matchesVendorHost reports whether baseURL points at one of the canonical

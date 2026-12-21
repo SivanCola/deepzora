@@ -9,20 +9,20 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/ablation"
-	"deepzora/internal/checkpoint"
-	"deepzora/internal/event"
-	"deepzora/internal/evidence"
-	"deepzora/internal/imageinput"
-	"deepzora/internal/jobs"
-	"deepzora/internal/memory"
-	"deepzora/internal/permission"
-	"deepzora/internal/planmode"
-	"deepzora/internal/provider"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
-	"deepzora/internal/workspacelease"
+	"github.com/SivanCola/deepzora/internal/ablation"
+	"github.com/SivanCola/deepzora/internal/checkpoint"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/imageinput"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/memory"
+	"github.com/SivanCola/deepzora/internal/permission"
+	"github.com/SivanCola/deepzora/internal/planmode"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/workspacelease"
 )
 
 // DefaultTaskSystemPrompt steers a sub-agent toward focused, terse delivery —
@@ -225,6 +225,9 @@ func (readOnlyBash) ReadOnly() bool { return true }
 // delegation entry point. Each child has a fresh session, restricted tools and
 // a bounded budget; only its final text is handed back to the parent.
 type SubagentRunner struct {
+	homeDir                                   string
+	stateRoot                                 string
+	disableUserHomeFallback                   bool
 	imageInput                                *imageinput.Config
 	prov                                      provider.Provider
 	pricing                                   *provider.Pricing
@@ -636,8 +639,22 @@ func (t *SubagentRunner) nextSubagentDepth(ctx context.Context) (int, error) {
 // `task` to bar recursive nesting, or restricting to a skill's allowed-tools.
 // Direct MCP tools may be copied here; callers that need a stable MCP surface
 // should strip them and attach use_capability via attachSubagentCapabilityProxy.
-func FilterRegistry(parent *tool.Registry, names []string, exclude ...string) *tool.Registry {
+// derivedToolRegistry returns an empty child registry that inherits the
+// parent's admission predicate, so tools added to the child later (proxies,
+// hot-added MCP tools) can only stay inside the parent instance's ceiling and
+// preset filter.
+func derivedToolRegistry(parent *tool.Registry) *tool.Registry {
 	sub := tool.NewRegistry()
+	if parent != nil {
+		if admit := parent.Admission(); admit != nil {
+			sub.SetAdmission(admit)
+		}
+	}
+	return sub
+}
+
+func FilterRegistry(parent *tool.Registry, names []string, exclude ...string) *tool.Registry {
+	sub := derivedToolRegistry(parent)
 	if parent == nil {
 		return sub
 	}
@@ -968,7 +985,7 @@ func ReadOnlySubagentToolRegistryForDepthWithRuntime(parent *tool.Registry, name
 	for _, e := range exclude {
 		ex[e] = true
 	}
-	sub := tool.NewRegistry()
+	sub := derivedToolRegistry(parent)
 	if parent == nil {
 		return sub
 	}
@@ -1048,7 +1065,7 @@ func FilterReadOnlyRegistry(parent *tool.Registry, exclude ...string) *tool.Regi
 	for _, e := range exclude {
 		ex[e] = true
 	}
-	sub := tool.NewRegistry()
+	sub := derivedToolRegistry(parent)
 	if parent == nil {
 		return sub
 	}
@@ -1268,7 +1285,7 @@ func NewPlannerAgent(prov provider.Provider, reg *tool.Registry, sess *Session, 
 // use_capability and built-in research tools. Host-starting deferred MCP
 // targets are allowed at execution time under PlannerMCPExecution.
 func plannerExecutionRegistry(reg *tool.Registry) *tool.Registry {
-	filtered := tool.NewRegistry()
+	filtered := derivedToolRegistry(reg)
 	if reg == nil {
 		return filtered
 	}
@@ -1312,7 +1329,7 @@ func RunReadOnlySubAgentWithSession(ctx context.Context, prov provider.Provider,
 // site cannot expose writers, destructive MCP tools, readers from unauthorized
 // servers, or an unauthorized host-starting target to the model.
 func strictReadOnlyExecutionRegistry(reg *tool.Registry) *tool.Registry {
-	filtered := tool.NewRegistry()
+	filtered := derivedToolRegistry(reg)
 	if reg == nil {
 		return filtered
 	}

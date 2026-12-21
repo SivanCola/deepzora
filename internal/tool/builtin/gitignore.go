@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/SivanCola/deepzora/internal/secrets"
 	ignore "github.com/sabhiram/go-gitignore"
 )
 
@@ -30,16 +31,22 @@ type ignoreFrame struct {
 // Stateful across one WalkDir: enter pushes a directory's cumulative frame before
 // its children are visited; skip pops frames once the walk leaves them.
 type walkIgnorer struct {
-	root        string
-	repoRoot    string
-	disabled    bool
-	frames      []ignoreFrame // shallow→deep; the deepest is the active matcher
-	compiled    map[string]*ignore.GitIgnore
-	forbidRoots []string // directories the walk must never enter
+	root         string
+	repoRoot     string
+	disabled     bool
+	frames       []ignoreFrame // shallow→deep; the deepest is the active matcher
+	compiled     map[string]*ignore.GitIgnore
+	forbidRoots  []string // directories the walk must never enter
+	secretPolicy *secrets.Policy
+	lookupEnv    func(string) string
 }
 
-func newWalkIgnorer(root string, forbidRoots []string) *walkIgnorer {
-	ig := &walkIgnorer{root: absClean(root), compiled: map[string]*ignore.GitIgnore{}, forbidRoots: forbidRoots}
+func newWalkIgnorer(root string, forbidRoots []string, policy *secrets.Policy, lookupEnv ...func(string) string) *walkIgnorer {
+	var lookup func(string) string
+	if len(lookupEnv) > 0 {
+		lookup = lookupEnv[0]
+	}
+	ig := &walkIgnorer{root: absClean(root), compiled: map[string]*ignore.GitIgnore{}, forbidRoots: forbidRoots, secretPolicy: policy, lookupEnv: lookup}
 	rr := findRepoRoot(ig.root)
 	if rr == "" {
 		return ig
@@ -47,7 +54,7 @@ func newWalkIgnorer(root string, forbidRoots []string) *walkIgnorer {
 	ig.repoRoot = rr
 
 	var rootLines []string
-	if gx := globalExcludesFile(); gx != "" {
+	if gx := globalExcludesFile(ig.lookupEnv); gx != "" {
 		rootLines = append(rootLines, reanchorLines(readIgnoreLines(gx), "")...)
 	}
 	rootLines = append(rootLines, reanchorLines(readIgnoreLines(filepath.Join(rr, ".git", "info", "exclude")), "")...)
@@ -93,10 +100,10 @@ func (ig *walkIgnorer) skip(path, name string, isDir bool) bool {
 	if isHiddenName(name) {
 		return true
 	}
-	if isDir && (vendorDirs[name] || isProtectedDir(abs)) {
+	if isDir && (vendorDirs[name] || isProtectedDirFor(abs, ig.secretPolicy)) {
 		return true
 	}
-	if isDir && skipForbidDir(abs, ig.forbidRoots) {
+	if isDir && skipForbidDir(abs, ig.forbidRoots, ig.secretPolicy) {
 		return true
 	}
 	return ig.ignored(abs, isDir)
@@ -255,13 +262,17 @@ func findRepoRoot(start string) string {
 // globalExcludesFile returns git's effective global ignore file: core.excludesFile
 // from the user/global git config when set and present, else git's default
 // ($XDG_CONFIG_HOME/git/ignore, then ~/.config/git/ignore). "" when none exists.
-func globalExcludesFile() string {
-	if p := gitConfigExcludesFile(); p != "" && statFile(p) {
+func globalExcludesFile(lookupEnv ...func(string) string) string {
+	var lookup func(string) string
+	if len(lookupEnv) > 0 {
+		lookup = lookupEnv[0]
+	}
+	if p := gitConfigExcludesFile(lookup); p != "" && statFile(p) {
 		return p
 	}
-	base := os.Getenv("XDG_CONFIG_HOME")
+	base := gitIgnoreSetting(lookup, "XDG_CONFIG_HOME")
 	if base == "" {
-		if home, err := os.UserHomeDir(); err == nil {
+		if home := gitIgnoreHome(lookup); home != "" {
 			base = filepath.Join(home, ".config")
 		}
 	}
@@ -275,21 +286,21 @@ func globalExcludesFile() string {
 
 // gitConfigExcludesFile reads core.excludesFile from the global git config files
 // directly (no git binary needed). Include directives are not followed.
-func gitConfigExcludesFile() string {
-	for _, cfg := range gitConfigPaths() {
+func gitConfigExcludesFile(lookup func(string) string) string {
+	for _, cfg := range gitConfigPaths(lookup) {
 		if p := scanGitConfigExcludes(cfg); p != "" {
-			return expandHome(p)
+			return expandHomeWith(p, lookup)
 		}
 	}
 	return ""
 }
 
-func gitConfigPaths() []string {
-	if p := os.Getenv("GIT_CONFIG_GLOBAL"); p != "" {
+func gitConfigPaths(lookup func(string) string) []string {
+	if p := gitIgnoreSetting(lookup, "GIT_CONFIG_GLOBAL"); p != "" {
 		return []string{p}
 	}
-	home, _ := os.UserHomeDir()
-	base := os.Getenv("XDG_CONFIG_HOME")
+	home := gitIgnoreHome(lookup)
+	base := gitIgnoreSetting(lookup, "XDG_CONFIG_HOME")
 	if base == "" && home != "" {
 		base = filepath.Join(home, ".config")
 	}
@@ -330,13 +341,31 @@ func scanGitConfigExcludes(path string) string {
 	return ""
 }
 
-func expandHome(p string) string {
+func expandHomeWith(p string, lookup func(string) string) string {
 	if p == "~" || strings.HasPrefix(p, "~/") || strings.HasPrefix(p, `~\`) {
-		if home, err := os.UserHomeDir(); err == nil {
+		if home := gitIgnoreHome(lookup); home != "" {
 			return filepath.Join(home, strings.TrimLeft(p[1:], `/\`))
 		}
 	}
 	return p
+}
+
+func gitIgnoreSetting(lookup func(string) string, key string) string {
+	if lookup != nil {
+		return strings.TrimSpace(lookup(key))
+	}
+	return os.Getenv(key)
+}
+
+func gitIgnoreHome(lookup func(string) string) string {
+	if lookup != nil {
+		if home := strings.TrimSpace(lookup("HOME")); home != "" {
+			return home
+		}
+		return strings.TrimSpace(lookup("USERPROFILE"))
+	}
+	home, _ := os.UserHomeDir()
+	return home
 }
 
 func statFile(p string) bool {

@@ -10,7 +10,7 @@ import (
 	"path"
 	"strings"
 
-	"deepzora/internal/frontmatter"
+	"github.com/SivanCola/deepzora/internal/frontmatter"
 )
 
 //go:embed deepzora-guide

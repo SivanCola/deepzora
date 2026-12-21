@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 // The repair removes the losing record, while a saved tab can still name it.

@@ -4,10 +4,10 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	"deepzora/internal/extension"
-	"deepzora/internal/skill/skillwatch"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/skill/skillwatch"
 )
 
 func TestRuntimeDoctorEmptyApp(t *testing.T) {

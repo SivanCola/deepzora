@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/provider/responses"
+	"github.com/SivanCola/deepzora/internal/provider/responses"
 )
 
 // TestLiveDeepSeekResponsesAgentToolLoops verifies the official stateless

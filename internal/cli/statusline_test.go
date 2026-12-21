@@ -5,30 +5,30 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/charmbracelet/colorprofile"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/i18n"
-	"deepzora/internal/provider"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/hook"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // TestRunStatuslineCmd checks the custom status-line runner: it returns the
 // first stdout line and forwards the JSON payload on stdin.
 func TestRunStatuslineCmd(t *testing.T) {
 	firstLineCmd := "printf 'row-one\\nrow-two\\n'"
-	stdinCmd := "cat"
 	failCmd := "exit 3"
 	if runtime.GOOS == "windows" {
 		firstLineCmd = "'row-one'; 'row-two'"
-		stdinCmd = "[Console]::In.ReadToEnd()"
 	}
 
 	// Multi-line output collapses to the first row.
@@ -36,8 +36,13 @@ func TestRunStatuslineCmd(t *testing.T) {
 		t.Errorf("multi-line output should collapse to the first row, got %q", got)
 	}
 	// The JSON payload is delivered on stdin.
-	if got := runStatuslineCmd(stdinCmd, `{"model":"deepseek"}`); got != `{"model":"deepseek"}` {
-		t.Errorf("stdin payload not forwarded, got %q", got)
+	var spawned hook.SpawnInput
+	got := runStatuslineCmdWith(func(_ context.Context, in hook.SpawnInput) hook.SpawnResult {
+		spawned = in
+		return hook.SpawnResult{Stdout: in.Stdin}
+	}, "statusline", `{"model":"deepseek"}`, time.Second)
+	if got != `{"model":"deepseek"}` || spawned.Stdin != "{\"model\":\"deepseek\"}\n" {
+		t.Errorf("stdin payload not forwarded, got %q with input %q", got, spawned.Stdin)
 	}
 	// A failing command yields an empty line, not an error.
 	if got := runStatuslineCmd(failCmd, "{}"); got != "" {

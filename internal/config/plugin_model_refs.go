@@ -3,7 +3,7 @@ package config
 import (
 	"strings"
 
-	"deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
 )
 
 // RemovePluginModelRefs moves every model ref owned by pluginID to the first

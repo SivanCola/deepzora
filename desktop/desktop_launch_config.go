@@ -3,7 +3,7 @@ package service
 import (
 	goruntime "runtime"
 
-	"deepzora/desktop/internal/hostrpc"
+	"github.com/SivanCola/deepzora/desktop/internal/hostrpc"
 )
 
 const (

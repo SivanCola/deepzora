@@ -1,11 +1,10 @@
 package service
 
-import "deepzora/internal/control"
+import "github.com/SivanCola/deepzora/internal/control"
 
 // tabRuntimeSnapshot is a consistent under-a.mu copy of the per-tab fields
 // that bound methods and rebuild paths need after releasing the lock.
 type tabRuntimeSnapshot struct {
-	teamSeat               control.TeamSeat
 	ctrl                   control.SessionAPI
 	sink                   *tabEventSink
 	label                  string
@@ -41,8 +40,7 @@ func snapshotTabRuntimeLocked(tab *WorkspaceTab) tabRuntimeSnapshot {
 		return tabRuntimeSnapshot{}
 	}
 	return tabRuntimeSnapshot{
-		teamSeat: tab.teamSeat,
-		ctrl:     tab.Ctrl, sink: tab.sink, label: tab.Label, ready: tab.Ready,
+		ctrl: tab.Ctrl, sink: tab.sink, label: tab.Label, ready: tab.Ready,
 		readOnly: tab.ReadOnly, startupErr: tab.StartupErr, scope: tab.Scope,
 		workspaceRoot: tab.WorkspaceRoot, sessionPath: sessionRoute(tab.SessionID), sessionID: tab.SessionID,
 		sessionGeneration: tab.SessionGeneration, topicID: tab.TopicID, topicTitle: tab.TopicTitle,

@@ -3,7 +3,7 @@ package responses
 import (
 	"strings"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // watchResponsesEvent tells the stall watchdog what an event proves. Reasoning

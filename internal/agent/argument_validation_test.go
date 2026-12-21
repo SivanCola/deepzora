@@ -9,13 +9,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/agent/testutil"
-	"deepzora/internal/capability"
-	"deepzora/internal/event"
-	"deepzora/internal/plugin"
-	"deepzora/internal/provider"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent/testutil"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestRunSkillMissingNestedArgumentsDoesNotStartSubagent(t *testing.T) {

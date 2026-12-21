@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/repair"
+	"github.com/SivanCola/deepzora/internal/repair"
 )
 
 func TestMacUpdateHandoffParserRequiresOwnerPID(t *testing.T) {

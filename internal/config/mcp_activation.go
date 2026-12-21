@@ -3,15 +3,16 @@ package config
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 
-	"deepzora/internal/fileutil"
-	filelock "deepzora/internal/identitylock"
-	"deepzora/internal/mcplaunch"
+	"github.com/SivanCola/deepzora/internal/fileutil"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
+	"github.com/SivanCola/deepzora/internal/mcplaunch"
 )
 
 // MCP activation is the durable enable/disable switch for configured servers.
@@ -55,9 +56,18 @@ type MCPActivationStore struct {
 	mu   sync.Mutex
 }
 
+// errMCPActivationUnavailable reports an activation store without a home.
+var errMCPActivationUnavailable = errors.New("mcp activation store is unavailable")
+
 // MCPActivationPath returns the durable activation file under Deepzora home.
+// An empty home yields an empty path so instance callers fail closed instead
+// of resolving a relative file in the working directory.
 func MCPActivationPath(deepzoraHome string) string {
-	return filepath.Join(strings.TrimSpace(deepzoraHome), mcpActivationFilename)
+	home := strings.TrimSpace(deepzoraHome)
+	if home == "" {
+		return ""
+	}
+	return filepath.Join(home, mcpActivationFilename)
 }
 
 // NewMCPActivationStore opens the activation store for deepzoraHome.
@@ -225,6 +235,9 @@ func ActivationIdentity(entry PluginEntry, workspace string) (scope MCPActivatio
 }
 
 func (s *MCPActivationStore) saveLocked(file MCPActivationFile) error {
+	if s == nil || strings.TrimSpace(s.path) == "" {
+		return errMCPActivationUnavailable
+	}
 	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
 		return err
 	}
@@ -241,6 +254,9 @@ func (s *MCPActivationStore) saveLocked(file MCPActivationFile) error {
 // prevents torn JSON; this lock additionally prevents the last writer from
 // silently dropping another server's override.
 func (s *MCPActivationStore) lockUpdates() (func(), error) {
+	if s == nil || strings.TrimSpace(s.path) == "" {
+		return nil, errMCPActivationUnavailable
+	}
 	dir := filepath.Dir(s.path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err

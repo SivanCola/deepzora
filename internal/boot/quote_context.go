@@ -1,9 +1,9 @@
 package boot
 
 import (
-	"deepzora/internal/billing"
-	"deepzora/internal/config"
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 // QuoteContextFor keeps auxiliary calls on the same occurrence-time currency,

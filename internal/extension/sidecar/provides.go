@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/pluginpkg"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/pluginpkg"
 )
 
 func (c *Client) initializeParams() protocol.InitializeParams {

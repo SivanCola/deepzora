@@ -6,13 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/taskcatalog"
-	"deepzora/internal/taskmonitor"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/taskcatalog"
+	"github.com/SivanCola/deepzora/internal/taskmonitor"
 )
 
 func TestAuditCanonicalRestoreReturnsToSidebar(t *testing.T) {

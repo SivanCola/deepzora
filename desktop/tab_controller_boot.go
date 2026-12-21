@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 
-	"deepzora/desktop/internal/workspacestate"
-	"deepzora/internal/boot"
-	"deepzora/internal/control"
-	"deepzora/internal/history"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/history"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 var errTabControllerExtensionsChanged = errors.New("desktop: controller extensions changed during build")
@@ -24,9 +24,10 @@ func (a *App) buildTabControllerBoot(ctx context.Context, opts boot.Options) (co
 	if opts.SessionCreateService == nil {
 		opts.SessionCreateService = a.desktopSessionService(opts.SessionDir)
 	}
-	if opts.OnSessionRotation == nil {
-		opts.OnSessionRotation = a.prepareDesktopSessionRotation
-	}
+	a.applyDesktopSessionRotationDefault(&opts)
+	// Legacy bot channels credentials are host-owned namespaces; scope them to
+	// this engine instance instead of the process-wide registry.
+	opts.HostSecretPaths = append(append([]string(nil), opts.HostSecretPaths...), desktopInstanceHostSecretPaths()...)
 	// Every controller on this host watches through one shared service, so a
 	// rebuild reuses the helper process instead of spawning another one.
 	if opts.SharedSkillWatchService == nil {
@@ -104,6 +105,14 @@ func (a *App) desktopSessionService(sessionDir string) *session.Service {
 	service.UseIdlePool(&a.historyIdlePool)
 	service.ConfigureHistoryMaintenance(&a.historyMaintenance)
 	return service
+}
+
+// applyDesktopSessionRotationDefault keeps every desktop controller (initial
+// boot or hot rebuild) on the shared workspace-aware rotation hook.
+func (a *App) applyDesktopSessionRotationDefault(opts *boot.Options) {
+	if opts != nil && opts.OnSessionRotation == nil {
+		opts.OnSessionRotation = a.prepareDesktopSessionRotation
+	}
 }
 
 // buildTabControllerBootFenced keeps optimistic builds concurrent with each

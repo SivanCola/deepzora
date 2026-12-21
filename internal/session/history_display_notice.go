@@ -2,10 +2,10 @@ package session
 
 import (
 	"context"
-	"deepzora/internal/provider"
-	"deepzora/internal/sessioncontent"
 	"encoding/json"
 	"errors"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 func indexDisplayNotice(ctx context.Context, content *sessioncontent.Store, state *historyBuildState, event Event) error {

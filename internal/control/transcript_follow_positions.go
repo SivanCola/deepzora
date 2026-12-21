@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"deepzora/internal/session"
-	"deepzora/internal/transcript"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/transcript"
 )
 
 // Snapshot records can precede the bounded durable tail. Resolve their positions

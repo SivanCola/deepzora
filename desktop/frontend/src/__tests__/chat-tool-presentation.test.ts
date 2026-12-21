@@ -49,10 +49,11 @@ assert.equal(fileIdentity("a/./b/../c.txt"), "a/c.txt");
 // the origin and the tool call never change what the row may offer.
 const reportRef: FileResourceRef = { source: "workspace", tabId: "tab", toolCallId: "write", path: "report.md" };
 assert.deepEqual(fileResourceCapabilities(reportRef), {
-  preview: true, source: true, browser: false, revealTree: true, copyPath: true, openNative: true, revealNative: true, saveCopy: true,
+  preview: true, source: true, revealTree: true, copyPath: true, openNative: true, revealNative: true, saveCopy: true,
 });
 const localPresentedRef: FileResourceRef = { source: "presented", tabId: "tab", toolCallId: "present", path: "app.html" };
-assert.equal(fileResourceCapabilities(localPresentedRef).browser, true);
+assert.equal(fileResourceCapabilities(localPresentedRef).preview, true);
+assert.equal("browser" in fileResourceCapabilities(localPresentedRef), false);
 
 console.log("chat tool presentation: trusted renderer matching, shell labels and file facts passed");
 

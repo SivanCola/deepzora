@@ -1,8 +1,8 @@
 package service
 
 import (
-	"deepzora/desktop/internal/sessionui"
 	"errors"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
 )
 
 func sessionUIError(err error, target, operation string) error {

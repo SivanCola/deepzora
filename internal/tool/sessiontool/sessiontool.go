@@ -11,11 +11,11 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/provider"
-	"deepzora/internal/session"
-	"deepzora/internal/textutil"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/textutil"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // list_sessions tool

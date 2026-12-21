@@ -3,7 +3,7 @@ package permission
 import (
 	"strings"
 
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 type bashApprovalClass uint8

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func ImageDigest(ref string) string {

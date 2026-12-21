@@ -20,6 +20,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -27,10 +28,10 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 
-	"deepzora/internal/config"
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/frontmatter"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/config"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/frontmatter"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // ErrInvocationUnavailable marks a profile/dependency gate that can become
@@ -152,6 +153,11 @@ type Options struct {
 	Watch bool
 	// WatchService shares physical watches across stores when Watch is enabled.
 	WatchService *WatchService
+	// SkipUserHomeConventions omits the OS-home convention roots
+	// (~/.deepzora/skills, ~/.claude/skills, ...) while keeping the instance
+	// Deepzora home, custom, project and plugin roots. Embedded engines set this
+	// so one host's home-directory skills never leak into isolated instances.
+	SkipUserHomeConventions bool
 	// DisableDiscovery returns an empty store without probing project, custom,
 	// global, plugin, or built-in skill sources. It is a test-only isolation knob.
 	DisableDiscovery bool
@@ -163,34 +169,35 @@ type Options struct {
 
 // Store resolves skills across the configured roots.
 type Store struct {
-	homeDir           string
-	deepzoraHomeDir   string
-	projectRoot       string
-	customPaths       []string
-	pluginPaths       map[string][]string
-	pluginAgentPaths  map[string][]string
-	excludedPaths     map[string]bool
-	disabled          map[string]bool
-	maxDepth          int
-	disableBuiltins   bool
-	disableDiscovery  bool
-	autoWatch         bool
-	stderr            io.Writer
-	runtimeProfile    string
-	requiresReady     func([]string) []string
-	toolBindings      func(Skill) []tool.MCPBinding
-	catalogMu         sync.Mutex
-	catalogGen        uint64
-	catalog           *catalogSnapshot
-	catalogFlight     *catalogFlight
-	discoveryScans    uint64
-	hostWatch         hostWatchState
-	watcherMu         sync.Mutex
-	watcher           *fsnotify.Watcher
-	watcherDone       chan struct{}
-	watcherLifecycle  watcherLifecycle
-	watcherGeneration uint64
-	closed            bool
+	homeDir             string
+	deepzoraHomeDir     string
+	projectRoot         string
+	customPaths         []string
+	pluginPaths         map[string][]string
+	pluginAgentPaths    map[string][]string
+	excludedPaths       map[string]bool
+	disabled            map[string]bool
+	maxDepth            int
+	disableBuiltins     bool
+	disableDiscovery    bool
+	skipHomeConventions bool
+	autoWatch           bool
+	stderr              io.Writer
+	runtimeProfile      string
+	requiresReady       func([]string) []string
+	toolBindings        func(Skill) []tool.MCPBinding
+	catalogMu           sync.Mutex
+	catalogGen          uint64
+	catalog             *catalogSnapshot
+	catalogFlight       *catalogFlight
+	discoveryScans      uint64
+	hostWatch           hostWatchState
+	watcherMu           sync.Mutex
+	watcher             *fsnotify.Watcher
+	watcherDone         chan struct{}
+	watcherLifecycle    watcherLifecycle
+	watcherGeneration   uint64
+	closed              bool
 }
 
 // CatalogSnapshot is an immutable, stable-order view of one discovery
@@ -223,13 +230,13 @@ type catalogFlight struct {
 // absolute; "~" in a custom path expands to the home dir.
 func New(opts Options) *Store {
 	home := opts.HomeDir
-	if home == "" {
+	if home == "" && !opts.SkipUserHomeConventions {
 		if h, err := os.UserHomeDir(); err == nil {
 			home = h
 		}
 	}
 	deepzoraHome := opts.DeepzoraHomeDir
-	if deepzoraHome == "" {
+	if deepzoraHome == "" && !opts.SkipUserHomeConventions {
 		if opts.HomeDir != "" {
 			deepzoraHome = filepath.Join(home, ".deepzora")
 		} else {
@@ -248,33 +255,38 @@ func New(opts Options) *Store {
 			base = wd
 		}
 	}
+	canonical := config.CanonicalSkillPath
+	if opts.SkipUserHomeConventions {
+		canonical = canonicalSkillPathNoHost
+	}
 	custom := dedupePaths(resolveCustomPaths(opts.CustomPaths, base, home))
-	pluginPaths := normalizePluginPaths(opts.PluginPaths)
-	pluginAgentPaths := normalizePluginPaths(opts.PluginAgentPaths)
+	pluginPaths := normalizePluginPaths(opts.PluginPaths, canonical)
+	pluginAgentPaths := normalizePluginPaths(opts.PluginAgentPaths, canonical)
 	excluded := map[string]bool{}
 	for _, p := range dedupePaths(resolveCustomPaths(opts.ExcludedPaths, base, home)) {
-		excluded[config.CanonicalSkillPath(p)] = true
+		excluded[canonical(p)] = true
 	}
 	stderr := opts.Stderr
 	if stderr == nil {
 		stderr = os.Stderr
 	}
 	return &Store{
-		homeDir:          home,
-		deepzoraHomeDir:  deepzoraHome,
-		projectRoot:      root,
-		customPaths:      custom,
-		pluginPaths:      pluginPaths,
-		pluginAgentPaths: pluginAgentPaths,
-		excludedPaths:    excluded,
-		disabled:         disabledNameSet(opts.DisabledNames),
-		maxDepth:         normalizeMaxDepth(opts.MaxDepth),
-		disableBuiltins:  opts.DisableBuiltins,
-		disableDiscovery: opts.DisableDiscovery,
-		autoWatch:        opts.Watch,
-		hostWatch:        hostWatchState{service: opts.WatchService},
-		stderr:           stderr,
-		catalogGen:       1,
+		homeDir:             home,
+		deepzoraHomeDir:     deepzoraHome,
+		projectRoot:         root,
+		customPaths:         custom,
+		pluginPaths:         pluginPaths,
+		pluginAgentPaths:    pluginAgentPaths,
+		excludedPaths:       excluded,
+		disabled:            disabledNameSet(opts.DisabledNames),
+		maxDepth:            normalizeMaxDepth(opts.MaxDepth),
+		disableBuiltins:     opts.DisableBuiltins,
+		disableDiscovery:    opts.DisableDiscovery,
+		skipHomeConventions: opts.SkipUserHomeConventions,
+		autoWatch:           opts.Watch,
+		hostWatch:           hostWatchState{service: opts.WatchService},
+		stderr:              stderr,
+		catalogGen:          1,
 	}
 }
 
@@ -505,10 +517,10 @@ func (s *Store) roots() []discoveryRoot {
 	if s.deepzoraHomeDir != "" {
 		dirs = append(dirs, de{filepath.Join(s.deepzoraHomeDir, SkillsDirname), ScopeGlobal, false})
 	}
-	if config.IsolatedHomeDir() == "" {
+	if !s.skipHomeConventions && config.IsolatedHomeDir() == "" {
 		for _, c := range config.ConventionDirs {
 			dir := filepath.Join(s.homeDir, c, SkillsDirname)
-			if s.deepzoraHomeDir != "" && config.CanonicalSkillPath(filepath.Dir(dir)) == config.CanonicalSkillPath(s.deepzoraHomeDir) {
+			if s.deepzoraHomeDir != "" && s.canonicalSkillPath(filepath.Dir(dir)) == s.canonicalSkillPath(s.deepzoraHomeDir) {
 				continue
 			}
 			dirs = append(dirs, de{dir, ScopeGlobal, c == ".claude"})
@@ -516,10 +528,10 @@ func (s *Store) roots() []discoveryRoot {
 	}
 	out := make([]discoveryRoot, 0, len(dirs))
 	for _, d := range dirs {
-		if s.excludedPaths[config.CanonicalSkillPath(d.dir)] {
+		if s.excludedPaths[s.canonicalSkillPath(d.dir)] {
 			continue
 		}
-		key := config.CanonicalSkillPath(d.dir)
+		key := s.canonicalSkillPath(d.dir)
 		out = append(out, discoveryRoot{
 			Root:              Root{Dir: d.dir, Scope: d.scope, Priority: len(out), Status: pathStatus(d.dir)},
 			requireFlatMarker: d.requireFlatMarker || len(s.pluginPaths[key]) > 0 || len(s.pluginAgentPaths[key]) > 0,
@@ -530,10 +542,41 @@ func (s *Store) roots() []discoveryRoot {
 	return out
 }
 
-func normalizePluginPaths(paths map[string][]string) map[string][]string {
+func (s *Store) canonicalSkillPath(path string) string {
+	if s != nil && s.skipHomeConventions {
+		return canonicalSkillPathNoHost(path)
+	}
+	return config.CanonicalSkillPath(path)
+}
+
+// canonicalSkillPathNoHost resolves a comparison key without expanding
+// environment variables or "~" through the host process environment.
+func canonicalSkillPathNoHost(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	if abs, err := filepath.Abs(path); err == nil {
+		path = abs
+	}
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		path = resolved
+	}
+	path = filepath.Clean(path)
+	if runtime.GOOS == "windows" {
+		return strings.ToLower(path)
+	}
+	return path
+}
+
+func normalizePluginPaths(paths map[string][]string, canonical ...func(string) string) map[string][]string {
+	canon := config.CanonicalSkillPath
+	if len(canonical) > 0 && canonical[0] != nil {
+		canon = canonical[0]
+	}
 	out := map[string][]string{}
 	for path, plugins := range paths {
-		key := config.CanonicalSkillPath(path)
+		key := canon(path)
 		if key == "" {
 			continue
 		}
@@ -1306,11 +1349,17 @@ func resolveCustomPaths(paths []string, baseDir, homeDir string) []string {
 		if trimmed == "" {
 			continue
 		}
-		switch {
-		case trimmed == "~":
-			trimmed = homeDir
-		case strings.HasPrefix(trimmed, "~/") || strings.HasPrefix(trimmed, `~\`):
-			trimmed = filepath.Join(homeDir, trimmed[2:])
+		if trimmed == "~" || strings.HasPrefix(trimmed, "~/") || strings.HasPrefix(trimmed, `~\`) {
+			if strings.TrimSpace(homeDir) == "" {
+				// Instance stores without an injected host home must not guess a
+				// filesystem home or reinterpret "~" relative to the workspace.
+				continue
+			}
+			if trimmed == "~" {
+				trimmed = homeDir
+			} else {
+				trimmed = filepath.Join(homeDir, trimmed[2:])
+			}
 		}
 		if !filepath.IsAbs(trimmed) {
 			trimmed = filepath.Join(baseDir, trimmed)

@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/control"
+import "github.com/SivanCola/deepzora/internal/control"
 
 type removedSessionRuntime struct {
 	tab           *WorkspaceTab

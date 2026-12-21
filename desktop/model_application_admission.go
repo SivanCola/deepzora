@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/control"
+import "github.com/SivanCola/deepzora/internal/control"
 
 // abort releases admission before entering the serialized rebuild transaction.
 func (a *App) applyTurnModelSettings(tab *WorkspaceTab, ctrl control.SessionAPI, usingApplied bool, abort func()) (bool, error) {

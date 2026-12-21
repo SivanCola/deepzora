@@ -1,6 +1,6 @@
 package service
 
-import "deepzora/internal/sessioninbox"
+import "github.com/SivanCola/deepzora/internal/sessioninbox"
 
 // InboxChanged forwards Store revision notifications through the tab's
 // ordered, non-blocking runtime emitter. A late callback from an old session is

@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/event"
-	"deepzora/internal/fileref"
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/fileref"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 
 	"github.com/fsnotify/fsnotify"
 )

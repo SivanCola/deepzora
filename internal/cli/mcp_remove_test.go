@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"deepzora/internal/config"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 func TestMCPRemoveCLIClearsDeepzoraOAuthState(t *testing.T) {

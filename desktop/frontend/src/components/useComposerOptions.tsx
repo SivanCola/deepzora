@@ -11,16 +11,16 @@ import "./ComposerOptions.css";
 // lives outside the resizable card, so it never consumes draft input height.
 export function useComposerOptions(session: ComposerSessionState, controls: ComposerControlsState) {
   const {
-    t, tabId, sessionKey, draftKey, teamMember, running, disabled, readOnly, decisionPending,
+    t, tabId, sessionKey, draftKey, running, disabled, readOnly, decisionPending,
     agentPreset, agentPresetLocked, setAgentPresetPending, heroMode, transientDismissSignal,
   } = session;
   const { hasEffort, effortLabel, currentEffort, chooseEffortLevel, effortLevels } = controls;
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const presetTab = teamMember ? undefined : tabId;
+  const presetTab = tabId;
   const available = !heroMode && (Boolean(presetTab) || hasEffort);
-  const scope = useMemo(() => ({}), [tabId, sessionKey, draftKey, teamMember?.id, available, transientDismissSignal]);
+  const scope = useMemo(() => ({}), [tabId, sessionKey, draftKey, available, transientDismissSignal]);
   const [expandedFor, setExpandedFor] = useState<object | null>(null);
   const open = available && expandedFor === scope;
   const [indicator, setIndicator] = useState<(PresetIndicator & { scope: object }) | null>(null);

@@ -1,6 +1,6 @@
 package provider
 
-import "deepzora/internal/nilutil"
+import "github.com/SivanCola/deepzora/internal/nilutil"
 
 // ReasoningReplayConverter is an adapter-owned, loss-aware request-view
 // conversion. It must not mutate the input or fabricate provider proof. A true

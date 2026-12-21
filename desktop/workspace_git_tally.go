@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 const (

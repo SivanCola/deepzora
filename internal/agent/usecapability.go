@@ -7,10 +7,10 @@ import (
 	"strings"
 	"sync"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/event"
-	"deepzora/internal/plugin"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // UseCapabilityTool is the stable MCP capability proxy for Delivery, the
@@ -276,6 +276,11 @@ func (t *UseCapabilityTool) resolveCall(ctx context.Context, id string, args jso
 	// written against that executed name — a proxy-local normalization would
 	// let them silently miss.
 	modelName := plugin.ModelToolName(server, raw)
+	if t.registry != nil && !t.registry.Admitted(modelName) {
+		// The proxy must not bypass the instance's tool ceiling/preset filter by
+		// resolving a live host tool directly when the registry refuses it.
+		return t.resolveUnavailable(base, id, modelName, fmt.Sprintf("tool %q is not admitted by this instance", modelName)), nil
+	}
 	if t.registry != nil {
 		if tl, ok := t.registry.Get(modelName); ok {
 			if t.runtime != nil && !plugin.MCPToolMatchesSpec(tl, runtimeSpec) {

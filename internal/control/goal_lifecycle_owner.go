@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"deepzora/internal/event"
-	goaldomain "deepzora/internal/goal"
-	"deepzora/internal/session"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/event"
+	goaldomain "github.com/SivanCola/deepzora/internal/goal"
+	"github.com/SivanCola/deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const defaultBlockedAfterRounds uint64 = 3
@@ -93,6 +93,7 @@ func (c *Controller) applyGoalMutation(
 	if appendCtx == nil || appendCtx.Err() != nil {
 		appendCtx = context.Background()
 	}
+	appendCtx = c.secretContext(appendCtx)
 	if _, err := runtime.Session().Append(appendCtx, session.Batch{
 		OperationID: operationID,
 		TurnID:      runtime.Session().ExecutionSnapshot().Projection.TurnID,

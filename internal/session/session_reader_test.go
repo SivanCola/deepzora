@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 func TestOpenSessionUsesRecentBaselineWithoutQueryIndexes(t *testing.T) {

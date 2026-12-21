@@ -2,7 +2,7 @@ package jobs
 
 import (
 	"context"
-	"deepzora/internal/testutil"
+	"github.com/SivanCola/deepzora/internal/testutil"
 	"io"
 	"path/filepath"
 	"sync"

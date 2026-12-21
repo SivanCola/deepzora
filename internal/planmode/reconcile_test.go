@@ -3,10 +3,10 @@ package planmode_test
 import (
 	"testing"
 
-	"deepzora/internal/planmode"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/planmode"
+	"github.com/SivanCola/deepzora/internal/tool"
 
-	_ "deepzora/internal/tool/builtin"
+	_ "github.com/SivanCola/deepzora/internal/tool/builtin"
 )
 
 func TestBuiltinPhaseClassifiersMatchPolicy(t *testing.T) {

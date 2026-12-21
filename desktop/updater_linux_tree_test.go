@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/installlayout"
+	"github.com/SivanCola/deepzora/internal/installlayout"
 )
 
 func TestLinuxShellRejectsExpandedSizeOverflow(t *testing.T) {

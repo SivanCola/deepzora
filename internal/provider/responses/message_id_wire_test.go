@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // Message ids are local transcript identity. Both the request body and the

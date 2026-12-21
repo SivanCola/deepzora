@@ -3,7 +3,7 @@ package control
 import (
 	"testing"
 
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 )
 
 func TestIsSyntheticUserMessageHostRecovery(t *testing.T) {

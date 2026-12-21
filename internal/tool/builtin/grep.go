@@ -12,17 +12,18 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"time"
 
 	"golang.org/x/text/transform"
 
-	fileenc "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/proc"
-	"deepzora/internal/sandbox"
-	"deepzora/internal/secrets"
-	"deepzora/internal/sessiontemp"
-	"deepzora/internal/tool"
+	fileenc "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/sandbox"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/sessiontemp"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 const (
@@ -75,12 +76,44 @@ type grepTool struct {
 	paths       *PathResolver
 	rg          string
 	forbidRoots []string
+	lookupEnv   func(string) string
 	sb          sandbox.Spec
 	sessionTemp *sessiontemp.Manager
 	// overlay serves exact-file searches from the same unsaved editor buffer as
 	// read_file. Directory searches still use disk/ripgrep because FileOverlay
 	// intentionally has no directory-enumeration contract.
 	overlay FileOverlay
+	// secretPolicy scopes environment filtering and the sensitive-path denylist
+	// to this workspace instance; nil keeps the process-global policy.
+	secretPolicy *secrets.Policy
+}
+
+func (g grepTool) hostSecretPath(path string) bool {
+	if g.secretPolicy != nil {
+		return g.secretPolicy.HostSecretPath(path)
+	}
+	return secrets.HostSecretPath(path)
+}
+
+func (g grepTool) hostSecretTree(path string) bool {
+	if g.secretPolicy != nil {
+		return g.secretPolicy.HostSecretTree(path)
+	}
+	return secrets.HostSecretTree(path)
+}
+
+func (g grepTool) protectsSensitiveFiles() bool {
+	if g.secretPolicy != nil {
+		return g.secretPolicy.ProtectsSensitiveFiles()
+	}
+	return secrets.ProtectSensitiveFiles()
+}
+
+func (g grepTool) processEnv() []string {
+	if g.secretPolicy != nil {
+		return g.secretPolicy.ProcessEnv()
+	}
+	return secrets.ProcessEnv()
 }
 
 func (grepTool) Name() string { return "grep" }
@@ -120,7 +153,7 @@ func (g grepTool) Execute(ctx context.Context, args json.RawMessage) (string, er
 	ctx, cancel := context.WithTimeout(ctx, to)
 	defer cancel()
 
-	if confineRead(g.forbidRoots, p.Path) {
+	if confineReadWithPolicy(g.forbidRoots, p.Path, g.secretPolicy) {
 		info, err := os.Stat(p.Path)
 		if err == nil && info.IsDir() {
 			return formatGrep(ctx, nil, false, to), nil
@@ -145,7 +178,7 @@ func (g grepTool) Execute(ctx context.Context, args json.RawMessage) (string, er
 		return "", fmt.Errorf("grep %s: %w", rp.DisplayPath, err)
 	}
 
-	if g.rg != "" && !secrets.HostSecretTree(p.Path) {
+	if g.rg != "" && !g.hostSecretTree(p.Path) {
 		out, wrapped, err := g.runRipgrep(ctx, p.Pattern, p.Path, to, rp)
 		if len(g.forbidRoots) == 0 || wrapped {
 			return out, err
@@ -203,7 +236,7 @@ func (g grepTool) runNative(ctx context.Context, pattern, path string, info os.F
 
 	// searchFile returns io.EOF as a sentinel once the cap is reached.
 	searchFile := func(file string) error {
-		if confineRead(g.forbidRoots, file) {
+		if confineReadWithPolicy(g.forbidRoots, file, g.secretPolicy) {
 			return nil
 		}
 		f, err := os.Open(file)
@@ -269,7 +302,7 @@ func (g grepTool) runNative(ctx context.Context, pattern, path string, info os.F
 	}
 
 	if info.IsDir() {
-		ig := newWalkIgnorer(path, g.forbidRoots)
+		ig := newWalkIgnorer(path, g.forbidRoots, g.secretPolicy, g.lookupEnv)
 		_ = filepath.WalkDir(path, func(path string, d os.DirEntry, err error) error {
 			if ctx.Err() != nil {
 				return ctx.Err() // abort promptly on cancel — a huge tree is interruptible
@@ -278,7 +311,7 @@ func (g grepTool) runNative(ctx context.Context, pattern, path string, info os.F
 				return nil
 			}
 			if d.IsDir() {
-				if secrets.HostSecretPath(path) || ig.skip(path, d.Name(), true) {
+				if g.hostSecretPath(path) || ig.skip(path, d.Name(), true) {
 					return filepath.SkipDir
 				}
 				ig.enter(path)
@@ -311,7 +344,7 @@ func (g grepTool) runRipgrep(ctx context.Context, pattern, path string, to time.
 		g.rg,
 		"--no-heading", "--line-number", "--with-filename", "--color", "never",
 	}
-	if secrets.ProtectSensitiveFiles() {
+	if g.protectsSensitiveFiles() {
 		// Mirror sensitiveReadPath for the subprocess: ripgrep cannot call
 		// back into confineRead, so the denylist rides along as glob excludes.
 		args = append(args,
@@ -345,7 +378,7 @@ func (g grepTool) runRipgrep(ctx context.Context, pattern, path string, to time.
 	}
 
 	cmd := proc.CommandContext(ctx, argv[0], argv[1:]...)
-	cmd.Env = applyEnvOverrides(secrets.ProcessEnv(), prepared.EnvOverrides)
+	cmd.Env = applyEnvOverrides(g.processEnv(), prepared.EnvOverrides)
 	proc.HideWindow(cmd)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -425,6 +458,13 @@ type SearchSpec struct {
 // "auto"/"" uses ripgrep when found, else native. rgPath overrides the PATH
 // lookup. warn (may be nil) receives the fall-back notice for engine="rg".
 func ResolveSearch(engine, rgPath string, warn io.Writer) SearchSpec {
+	return ResolveSearchWithEnv(engine, rgPath, warn, nil)
+}
+
+// ResolveSearchWithEnv is ResolveSearch with an injected environment lookup for
+// locating ripgrep. A non-nil lookup never reads the host process PATH; legacy
+// callers pass nil.
+func ResolveSearchWithEnv(engine, rgPath string, warn io.Writer, lookupEnv func(string) string) SearchSpec {
 	find := func() string {
 		if rgPath != "" {
 			if fi, err := os.Stat(rgPath); err == nil && !fi.IsDir() {
@@ -432,7 +472,7 @@ func ResolveSearch(engine, rgPath string, warn io.Writer) SearchSpec {
 			}
 			return ""
 		}
-		if p, err := exec.LookPath("rg"); err == nil {
+		if p, err := lookPathForSearch("rg", lookupEnv); err == nil {
 			return p
 		}
 		return ""
@@ -451,6 +491,51 @@ func ResolveSearch(engine, rgPath string, warn io.Writer) SearchSpec {
 	default: // "auto", ""
 		return SearchSpec{RgPath: find()}
 	}
+}
+
+func lookPathForSearch(file string, lookupEnv func(string) string) (string, error) {
+	if lookupEnv == nil {
+		return exec.LookPath(file)
+	}
+	if strings.ContainsAny(file, "/\\") {
+		if isExecutableFile(file) {
+			return file, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := strings.TrimSpace(lookupEnv("PATH"))
+	if pathEnv == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" {
+		pathext := strings.TrimSpace(lookupEnv("PATHEXT"))
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for ext := range strings.SplitSeq(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			candidate := filepath.Join(dir, file+ext)
+			if isExecutableFile(candidate) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
 }
 
 // ConfineSearch returns the grep built-in bound to a resolved search engine,

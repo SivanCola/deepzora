@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"deepzora/internal/mcpinteraction"
+	"github.com/SivanCola/deepzora/internal/mcpinteraction"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

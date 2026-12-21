@@ -18,7 +18,7 @@ import (
 	"runtime"
 	"syscall"
 
-	filelock "deepzora/internal/identitylock"
+	filelock "github.com/SivanCola/deepzora/internal/identitylock"
 )
 
 const (

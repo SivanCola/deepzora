@@ -3,9 +3,9 @@ package control
 import (
 	"context"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/sessioncontext"
-	"deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/sessioncontext"
+	"github.com/SivanCola/deepzora/internal/skill"
 )
 
 // withTurnContext attaches current role-specific snapshots to a host turn.

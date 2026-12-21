@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"deepzora/desktop/internal/sessionui"
+	"github.com/SivanCola/deepzora/desktop/internal/sessionui"
 )
 
 type manualCreationScanStore struct {

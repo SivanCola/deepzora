@@ -1,7 +1,7 @@
 package openai
 
 import (
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 	"testing"
 )
 

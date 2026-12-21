@@ -1,7 +1,7 @@
 package service
 
 import (
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/session"
 	"strings"
 )
 
@@ -34,11 +34,7 @@ func (a *App) canonicalTopicOpen(path string) (SessionTarget, *canonicalTabBindi
 		target.WorkspaceRoot = ""
 	}
 	title, source := a.canonicalTabTitle(a.bootContext(), state, ref)
-	seat, err := a.teamSeatForCanonicalSession(id)
-	if err != nil {
-		return SessionTarget{}, nil, err
-	}
-	return target, &canonicalTabBinding{ref: ref, workspaceID: workspace.ID, title: title, titleSource: source, teamSeat: seat}, nil
+	return target, &canonicalTabBinding{ref: ref, workspaceID: workspace.ID, title: title, titleSource: source}, nil
 }
 
 // A cancelled startup may still be unwinding when its session is selected

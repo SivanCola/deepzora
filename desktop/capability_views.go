@@ -4,13 +4,16 @@ import (
 	"sort"
 	"strings"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/boot"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/i18n"
-	"deepzora/internal/skill"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agentpreset"
+	"github.com/SivanCola/deepzora/internal/boot"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/modules"
+	"github.com/SivanCola/deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/skill"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // CommandInfo describes one available slash command for the composer's "/" menu.
@@ -55,10 +58,8 @@ func (a *App) Commands() []CommandInfo {
 	for _, c := range commands {
 		out = append(out, CommandInfo{Name: c.Name, Description: c.Description, Hint: c.ArgHint, Kind: "custom", Group: "skills", Plugin: c.Plugin})
 	}
-	if h := ctrl.Host(); h != nil {
-		for _, p := range h.Prompts() {
-			out = append(out, CommandInfo{Name: p.Name, Description: p.Description, Kind: "mcp", Group: "integrations"})
-		}
+	for _, p := range controllerMCPPrompts(ctrl) {
+		out = append(out, CommandInfo{Name: p.Name, Description: p.Description, Kind: "mcp", Group: "integrations"})
 	}
 	return resolveDocsCommand(out)
 }
@@ -370,10 +371,55 @@ func (a *App) AvailableSubagentTools() []ToolView {
 	for _, name := range agent.AlwaysHiddenSubagentTools() {
 		hidden[name] = true
 	}
+	a.mu.RLock()
+	tab := a.activeTabLocked()
+	var ctrl control.SessionAPI
+	root := ""
+	if tab != nil {
+		root = tab.WorkspaceRoot
+		ctrl = tab.Ctrl
+	}
+	a.mu.RUnlock()
+
+	cfg := config.Default()
+	selection := modules.LegacySelection()
+	if tab != nil {
+		loaded, err := config.LoadForRoot(root)
+		if err != nil {
+			return []ToolView{}
+		}
+		cfg = loaded
+		selection = desktopConfigModules(cfg)
+	}
+	limits := trySubagentRuntimeLimits(ctrl)
+	enabled := cfg.Tools.Enabled
+	explicitEmpty := false
+	if limits.HasBuiltinTools {
+		enabled = limits.BuiltinTools
+		explicitEmpty = len(enabled) == 0
+	}
+	allowed := make(map[string]bool, len(enabled))
+	for _, name := range enabled {
+		allowed[name] = true
+	}
+	var admission func(string) bool
+	if limits.HasToolCeiling {
+		admission = agentpreset.ToolCeilingAdmission(limits.ToolCeiling, plugin.ToolPrefix)
+	}
+
 	entries := tool.BuiltinContractEntries()
 	out := make([]ToolView, 0, len(entries))
 	for _, e := range entries {
-		if hidden[e.Name] {
+		if hidden[e.Name] || explicitEmpty {
+			continue
+		}
+		if len(allowed) > 0 && !allowed[e.Name] {
+			continue
+		}
+		if !selection.CodingEnabled() && (e.Name == "code_index" || e.Name == "delete_symbol") {
+			continue
+		}
+		if admission != nil && !admission(e.Name) {
 			continue
 		}
 		out = append(out, ToolView{Name: e.Name, Description: e.Description, ReadOnlyHint: e.ReadOnly})

@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"deepzora/internal/attachment"
-	"deepzora/internal/projectiondb"
-	"deepzora/internal/sessioncontent"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/projectiondb"
+	"github.com/SivanCola/deepzora/internal/sessioncontent"
 )
 
 const sessionAttachmentReadLimit = 1 << 20

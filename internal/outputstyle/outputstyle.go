@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	fileencoding "deepzora/internal/fileutil/encoding"
-	"deepzora/internal/frontmatter"
+	fileencoding "github.com/SivanCola/deepzora/internal/fileutil/encoding"
+	"github.com/SivanCola/deepzora/internal/frontmatter"
 )
 
 // OutputStyle is one selectable persona. Body is appended to the system prompt
@@ -74,6 +74,25 @@ func Dirs() []string {
 	}
 	for _, v := range slices.Backward(conventionDirs) {
 		dirs = append(dirs, filepath.Join(".", v, "output-styles"))
+	}
+	return dirs
+}
+
+// DirsForRoot returns output-style search directories bound to an explicit
+// instance home and workspace root. Unlike Dirs it never probes the host OS
+// home or process environment, so embedded instances cannot load global styles
+// or read the default workspace from the process cwd.
+func DirsForRoot(root, deepzoraHome string) []string {
+	var dirs []string
+	if home := strings.TrimSpace(deepzoraHome); home != "" {
+		dirs = append(dirs, filepath.Join(home, "output-styles"))
+	}
+	base := strings.TrimSpace(root)
+	if base == "" {
+		base = "."
+	}
+	for _, v := range slices.Backward(conventionDirs) {
+		dirs = append(dirs, filepath.Join(base, v, "output-styles"))
 	}
 	return dirs
 }

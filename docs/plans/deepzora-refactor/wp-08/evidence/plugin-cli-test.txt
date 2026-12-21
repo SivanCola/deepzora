@@ -1,0 +1,10 @@
+=== RUN   TestPluginOfficialCLIPlanInstallDisableRemove
+preview only; re-run with --yes --plan-id <id> to install
+official artifact install requires a preview and --plan-id
+disabled root
+enabled root
+plugincenter: installed plugins depend on this artifact: official/root
+{"removed":["official/dep","official/root"],"dependents":["official/root"],"configPreserved":true}
+--- PASS: TestPluginOfficialCLIPlanInstallDisableRemove (0.09s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/cli	1.019s

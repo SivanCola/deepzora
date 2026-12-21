@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/event"
 )
 
 func TestServePromptFailureReturnsRedactedJSONRPCError(t *testing.T) {

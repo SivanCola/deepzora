@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestMagpieAdditionDiscoversAndEnablesGatewayModels(t *testing.T) {

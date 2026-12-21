@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/control"
 )
 
 const attachmentUploadPath = "/__deepzora_attachment_upload"

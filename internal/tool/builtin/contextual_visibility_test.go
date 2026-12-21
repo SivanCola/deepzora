@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"deepzora/internal/jobs"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/jobs"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 func TestContextualBuiltinVisibilityFollowsOwningContext(t *testing.T) {

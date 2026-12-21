@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/localeenv"
-	"deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/localeenv"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 const (
@@ -33,9 +33,10 @@ const (
 )
 
 var (
-	errTerminalStaleTab   = errors.New("terminal request is no longer for the active tab")
-	errTerminalOutside    = errors.New("terminal directory is outside the workspace")
-	errTerminalManagerOff = errors.New("terminal manager is not available")
+	errTerminalStaleTab      = errors.New("terminal request is no longer for the active tab")
+	errTerminalOutside       = errors.New("terminal directory is outside the workspace")
+	errTerminalManagerOff    = errors.New("terminal manager is not available")
+	errTerminalShellDisabled = errors.New("shell command is disabled by permission policy")
 )
 
 // TerminalSessionView is the renderer-safe snapshot of an interactive shell.
@@ -148,6 +149,10 @@ func (a *App) TerminalWorkspaceForTab(tabID string) (TerminalWorkspaceView, erro
 	available, reason := terminalPlatformAvailable()
 	view.Available = available
 	view.Reason = reason
+	if view.Available && !a.terminalShellAllowed(tabID, "bash") && !a.terminalShellAllowed(tabID, "pwsh") {
+		view.Available = false
+		view.Reason = errTerminalShellDisabled.Error()
+	}
 	view.Shells = terminalShellOptions()
 	if a.terminals != nil {
 		view.Sessions = a.terminals.list(target.workspaceKey)
@@ -172,6 +177,21 @@ func (a *App) TerminalOutputForTab(tabID, sessionID string) (string, error) {
 // CreateTerminalForTab starts an interactive shell at a workspace-relative
 // file or directory. Files resolve to their parent directory after an os.Stat;
 // symlinked directories are checked against the canonical workspace root.
+// workspaceSecretsProcessEnv returns the instance subprocess environment for a
+// workspace config. A config load failure or missing policy fails closed so the
+// terminal never falls back to the process-global secrets environment.
+func workspaceSecretsProcessEnv(root string) (func() []string, error) {
+	cfg, err := config.LoadForRootReadOnly(root)
+	if err != nil {
+		return nil, fmt.Errorf("load terminal secret policy: %w", err)
+	}
+	policy := desktopSecretPolicy(cfg)
+	if policy == nil {
+		return nil, errors.New("load terminal secret policy: config unavailable")
+	}
+	return policy.ProcessEnv, nil
+}
+
 func (a *App) CreateTerminalForTab(tabID, rel, shellID string) (TerminalSessionView, error) {
 	target, err := a.terminalTargetForTab(tabID, true)
 	if err != nil {
@@ -194,13 +214,20 @@ func (a *App) CreateTerminalForTab(tabID, rel, shellID string) (TerminalSessionV
 	if err != nil {
 		return TerminalSessionView{}, err
 	}
+	if !a.terminalShellAllowed(target.tabID, terminalShellToolName(shellID, command)) {
+		return TerminalSessionView{}, errTerminalShellDisabled
+	}
 	if err := a.revalidateTerminalTarget(target, true); err != nil {
 		return TerminalSessionView{}, err
 	}
 	if a.terminals == nil {
 		return TerminalSessionView{}, errTerminalManagerOff
 	}
-	return a.terminals.create(target.tabID, target.workspaceKey, dir, command)
+	processEnv, err := workspaceSecretsProcessEnv(target.workspaceRoot)
+	if err != nil {
+		return TerminalSessionView{}, err
+	}
+	return a.terminals.createWithEnv(target.tabID, target.workspaceKey, dir, command, processEnv)
 }
 
 func (a *App) ResizeTerminalForTab(tabID, sessionID string, cols, rows int) error {
@@ -477,6 +504,10 @@ func terminalEnvironment(base []string) []string {
 }
 
 func (m *terminalManager) create(tabID, workspaceKey, dir string, command terminalCommand) (TerminalSessionView, error) {
+	return m.createWithEnv(tabID, workspaceKey, dir, command, nil)
+}
+
+func (m *terminalManager) createWithEnv(tabID, workspaceKey, dir string, command terminalCommand, processEnv func() []string) (TerminalSessionView, error) {
 	tabID = strings.TrimSpace(tabID)
 	m.mu.Lock()
 	if m.closed {
@@ -512,10 +543,14 @@ func (m *terminalManager) create(tabID, workspaceKey, dir string, command termin
 	if err != nil {
 		return TerminalSessionView{}, err
 	}
+	baseEnv := secrets.ProcessEnv()
+	if processEnv != nil {
+		baseEnv = processEnv()
+	}
 	proc, err := m.start(terminalStartSpec{
 		command: command,
 		dir:     dir,
-		env:     terminalEnvironment(secrets.ProcessEnv()),
+		env:     terminalEnvironment(baseEnv),
 		cols:    defaultTerminalColumns,
 		rows:    defaultTerminalRows,
 	})
@@ -608,6 +643,50 @@ func (m *terminalManager) sessionLocked(workspaceKey, sessionID string) (*termin
 		return nil, errors.New("terminal session not found in the active workspace")
 	}
 	return session, nil
+}
+
+// terminalShellToolName maps a terminal command to the engine shell tool name
+// so permission checks match the built-in bash/pwsh tools.
+func terminalShellToolName(shellID string, command terminalCommand) string {
+	switch strings.ToLower(strings.TrimSpace(shellID)) {
+	case "powershell", "windows-powershell", "pwsh":
+		return "pwsh"
+	}
+	base := strings.ToLower(strings.TrimSuffix(filepath.Base(command.path), filepath.Ext(command.path)))
+	if base == "pwsh" || base == "powershell" {
+		return "pwsh"
+	}
+	return "bash"
+}
+
+// terminalShellAllowed reads the active tab controller (when it exposes the
+// permission gate) and asks whether the shell tool is admitted.
+func (a *App) terminalShellAllowed(tabID, toolName string) bool {
+	a.mu.RLock()
+	tab := a.tabByIDLocked(tabID)
+	var gate interface{ ShellEntryAllowed(string) bool }
+	if tab != nil && tab.Ctrl != nil {
+		gate, _ = tab.Ctrl.(interface{ ShellEntryAllowed(string) bool })
+	}
+	a.mu.RUnlock()
+	if gate == nil {
+		return true
+	}
+	return gate.ShellEntryAllowed(toolName)
+}
+
+func (m *terminalManager) sessionShellTool(workspaceKey, sessionID string) string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	session, err := m.sessionLocked(workspaceKey, sessionID)
+	if err != nil || session == nil {
+		return ""
+	}
+	label := strings.ToLower(strings.TrimSpace(session.view.Shell))
+	if strings.Contains(label, "powershell") || label == "pwsh" {
+		return "pwsh"
+	}
+	return "bash"
 }
 
 func (m *terminalManager) write(workspaceKey, sessionID string, data []byte) error {

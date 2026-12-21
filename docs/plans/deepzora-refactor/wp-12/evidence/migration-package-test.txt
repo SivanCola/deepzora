@@ -1,0 +1,14 @@
+=== RUN   TestPlanAndRunCopyWithUsageAndSecretPreservation
+--- PASS: TestPlanAndRunCopyWithUsageAndSecretPreservation (0.12s)
+=== RUN   TestStopOldRefusesWhileLegacyWriterLockHeld
+--- PASS: TestStopOldRefusesWhileLegacyWriterLockHeld (0.24s)
+=== RUN   TestUnreadableCredentialFailsClosedWithoutPlaintextFallback
+--- PASS: TestUnreadableCredentialFailsClosedWithoutPlaintextFallback (0.01s)
+=== RUN   TestInterruptionAfterRenameResumesWithoutOverwrite
+--- PASS: TestInterruptionAfterRenameResumesWithoutOverwrite (0.13s)
+=== RUN   TestInterruptionBeforeTakeoverKeepsPreparedStagingAndResumes
+--- PASS: TestInterruptionBeforeTakeoverKeepsPreparedStagingAndResumes (0.18s)
+=== RUN   TestRollbackPreservesNewDataAndWritesLegacyCompatibleCopy
+--- PASS: TestRollbackPreservesNewDataAndWritesLegacyCompatibleCopy (0.45s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/migration	1.227s

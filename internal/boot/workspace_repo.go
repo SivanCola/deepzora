@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"deepzora/internal/gitcmd"
+	"github.com/SivanCola/deepzora/internal/gitcmd"
 )
 
 // workspaceRepoTimeout bounds the one git call a session open makes.

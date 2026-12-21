@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"deepzora/internal/fileutil"
+	"github.com/SivanCola/deepzora/internal/fileutil"
 )
 
 // BlobStore is a content-addressed store for checkpoint file payloads.

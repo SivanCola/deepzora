@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"deepzora/internal/control"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 func requireTabPreset(t *testing.T, app *App, tab *WorkspaceTab, sessionID, want string) {

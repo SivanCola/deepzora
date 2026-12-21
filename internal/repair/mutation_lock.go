@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/pathidentity"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/pathidentity"
 )
 
 const repairMutationLockTimeout = 5 * time.Second

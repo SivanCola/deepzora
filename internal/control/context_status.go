@@ -1,6 +1,6 @@
 package control
 
-import "deepzora/internal/agent"
+import "github.com/SivanCola/deepzora/internal/agent"
 
 // ContextMaintenanceSnapshot exposes current composition and the last durable
 // maintenance receipt without conflating them with cumulative usage cost.

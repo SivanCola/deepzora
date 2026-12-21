@@ -9,7 +9,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"deepzora/internal/testenv"
+	"github.com/SivanCola/deepzora/internal/testenv"
 	"golang.org/x/sys/windows"
 )
 

@@ -1,6 +1,9 @@
 package secrets
 
-import "errors"
+import (
+	"errors"
+	"strings"
+)
 
 // A read may finish after the owner leaves or a new owner uses the same key.
 // Keep its result on that registration so only live sources affect the gate.
@@ -29,12 +32,28 @@ func registerSource(key string, source *valueSource) {
 }
 
 func BoundaryError() error {
+	return BoundaryErrorFor(nil)
+}
+
+// BoundaryErrorFor reports a failed secret source owned by this instance
+// policy. A non-nil policy only inspects sources whose namespace overlaps the
+// policy's protected host secret paths, so another instance's unreadable
+// credential store cannot block this instance's outbound work. A nil policy
+// keeps the legacy process-wide check.
+func BoundaryErrorFor(policy *Policy) error {
 	registered.Lock()
 	defer registered.Unlock()
-	for _, source := range registered.sources {
-		if source.failed {
-			return errors.New("secret masking source unavailable; new outbound requests are blocked until storage is repaired")
+	for key, source := range registered.sources {
+		if !source.failed {
+			continue
 		}
+		if policy != nil {
+			_, path, ok := strings.Cut(key, ":")
+			if !ok || path == "" || !policy.HostSecretTree(path) {
+				continue
+			}
+		}
+		return errors.New("secret masking source unavailable; new outbound requests are blocked until storage is repaired")
 	}
 	return nil
 }
@@ -52,7 +71,9 @@ func ForgetValues(values []Labeled) {
 	defer registered.Unlock()
 	for _, value := range values {
 		delete(registered.held, value)
+		delete(registered.owners, value)
 	}
 	registered.snapshot = nil
+	registered.policySnapshots = nil
 	registered.epoch++
 }

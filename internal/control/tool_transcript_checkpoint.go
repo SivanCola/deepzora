@@ -2,7 +2,7 @@ package control
 
 import (
 	"context"
-	"deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/agent"
 )
 
 // CheckpointSession implements agent.SessionCheckpointer. The boundary is

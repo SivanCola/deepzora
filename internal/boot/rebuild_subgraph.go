@@ -5,14 +5,13 @@ import (
 	"fmt"
 	"time"
 
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/extension"
-	"deepzora/internal/extension/dispatch"
-	"deepzora/internal/extension/protocol"
-	"deepzora/internal/extension/sidecar"
-	"deepzora/internal/extension/uihub"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/extension"
+	"github.com/SivanCola/deepzora/internal/extension/dispatch"
+	"github.com/SivanCola/deepzora/internal/extension/protocol"
+	"github.com/SivanCola/deepzora/internal/extension/sidecar"
+	"github.com/SivanCola/deepzora/internal/extension/uihub"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // tryRebuildSubgraph patches narrow plans without BuildRuntime (fail-atomic).
@@ -31,7 +30,7 @@ func tryRebuildSubgraph(ctx context.Context, old *control.Controller, previous *
 		from = previous.Plan.Graph
 	}
 	graphStart := time.Now()
-	to, gerr := buildRuntimeGraph(config.DeepzoraHomeDir(), nil)
+	to, gerr := buildRuntimeGraph(opts.homeDir(), nil)
 	extension.DefaultLifecycleMetrics.ObserveGraphBuild(time.Since(graphStart))
 	if gerr != nil {
 		return nil, false, nil
@@ -117,7 +116,7 @@ func tryRebuildSubgraph(ctx context.Context, old *control.Controller, previous *
 		}
 	case extension.SubgraphUIOnly, extension.SubgraphInterceptorOnly, extension.SubgraphProviderOnly, extension.SubgraphMCPOnly:
 		// Stage only: does not mutate controller dispatcher/resolver/UI.
-		patchErr = stageSidecarSubgraph(ctx, res, oldMgr, plan, session, gen)
+		patchErr = stageSidecarSubgraph(ctx, opts.homeDir(), res, oldMgr, plan, session, gen)
 	}
 	if patchErr != nil {
 		return fail(patchErr)
@@ -175,8 +174,7 @@ func (res *BuildResult) ensureRuntime(gen uint64) *extension.RuntimeSet {
 // stageSidecarSubgraph prepares manager/snapshot/dispatcher/resolver without
 // mutating live controller bindings. BindGeneration and stream-router install
 // wait for commit; staged-generation host/ui/* is dropped until then.
-func stageSidecarSubgraph(ctx context.Context, res *BuildResult, oldMgr *sidecar.Manager, plan *extension.RuntimePlan, session protocol.SessionContext, gen uint64) error {
-	home := config.DeepzoraHomeDir()
+func stageSidecarSubgraph(ctx context.Context, home string, res *BuildResult, oldMgr *sidecar.Manager, plan *extension.RuntimePlan, session protocol.SessionContext, gen uint64) error {
 	var ui sidecar.UIHandler
 	if res.ExtensionUI != nil {
 		ui = res.ExtensionUI

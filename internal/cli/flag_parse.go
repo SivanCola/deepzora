@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	"deepzora/internal/i18n"
+	"github.com/SivanCola/deepzora/internal/i18n"
 
 	"github.com/spf13/pflag"
 )

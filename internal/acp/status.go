@@ -10,11 +10,12 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/billing"
-	"deepzora/internal/control"
-	"deepzora/internal/event"
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/billing"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/event"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 const (
@@ -257,6 +258,7 @@ func (a usageAccumulator) wire() DeepzoraUsage {
 
 type statusTelemetry struct {
 	mu             sync.Mutex
+	policy         *secrets.Policy
 	sequence       uint64
 	state          string
 	phase          string
@@ -268,7 +270,12 @@ type statusTelemetry struct {
 }
 
 func newStatusTelemetry() *statusTelemetry {
+	return newStatusTelemetryWithPolicy(nil)
+}
+
+func newStatusTelemetryWithPolicy(policy *secrets.Policy) *statusTelemetry {
 	return &statusTelemetry{
+		policy:      policy,
 		state:       "idle",
 		phase:       "idle",
 		turnOutcome: DeepzoraTurnOutcome{Kind: "none"},
@@ -276,6 +283,15 @@ func newStatusTelemetry() *statusTelemetry {
 			Risks: []string{},
 		},
 	}
+}
+
+func (t *statusTelemetry) setPolicy(policy *secrets.Policy) {
+	if t == nil {
+		return
+	}
+	t.mu.Lock()
+	t.policy = policy
+	t.mu.Unlock()
 }
 
 func (t *statusTelemetry) mutate(fn func(*statusTelemetry)) uint64 {
@@ -327,7 +343,7 @@ func (t *statusTelemetry) finishTurn(runErr error, cancelled bool, goalStatus, s
 	eventName := "completion"
 	t.mutate(func(t *statusTelemetry) {
 		t.state = "idle"
-		t.finalReadiness.Summary = clipStatusText(summary, 16_384)
+		t.finalReadiness.Summary = clipStatusTextWithPolicy(summary, 16_384, t.policy)
 		t.finalReadiness.Risks = []string{}
 		t.goalOverride = ""
 		switch {
@@ -353,11 +369,11 @@ func (t *statusTelemetry) finishTurn(runErr error, cancelled bool, goalStatus, s
 			switch {
 			case runPause:
 				t.phase = "paused"
-				t.turnOutcome = DeepzoraTurnOutcome{Kind: "paused", Reason: clipStatusError(runErr, 2_048)}
+				t.turnOutcome = DeepzoraTurnOutcome{Kind: "paused", Reason: clipStatusErrorWithPolicy(runErr, 2_048, t.policy)}
 				eventName = "pause"
 			case runErr != nil:
 				t.phase = "error"
-				t.turnOutcome = DeepzoraTurnOutcome{Kind: "error", Reason: clipStatusError(runErr, 2_048), Diagnostic: provider.DiagnoseFailure(runErr)}
+				t.turnOutcome = DeepzoraTurnOutcome{Kind: "error", Reason: clipStatusErrorWithPolicy(runErr, 2_048, t.policy), Diagnostic: provider.DiagnoseFailure(runErr)}
 				t.goalOverride = "failed"
 				eventName = "error"
 			default:
@@ -444,11 +460,11 @@ func (t *statusTelemetry) persisted() *persistedStatusTelemetry {
 	defer t.mu.Unlock()
 	return &persistedStatusTelemetry{
 		Sequence: t.sequence, State: t.state, Phase: t.phase,
-		TurnOutcome: redactTurnOutcome(t.turnOutcome),
+		TurnOutcome: redactTurnOutcomeWithPolicy(t.turnOutcome, t.policy),
 		FinalReadiness: DeepzoraFinalReadiness{
 			ReadyForReview: t.finalReadiness.ReadyForReview,
-			Summary:        clipStatusText(t.finalReadiness.Summary, 16_384),
-			Risks:          redactStatusTexts(t.finalReadiness.Risks, 2_048),
+			Summary:        clipStatusTextWithPolicy(t.finalReadiness.Summary, 16_384, t.policy),
+			Risks:          redactStatusTextsWithPolicy(t.finalReadiness.Risks, 2_048, t.policy),
 		},
 		TurnUsage: persistUsage(t.turnUsage), Cumulative: persistUsage(t.cumulative),
 		GoalOverride: t.goalOverride,
@@ -456,7 +472,11 @@ func (t *statusTelemetry) persisted() *persistedStatusTelemetry {
 }
 
 func restoreStatusTelemetry(saved *persistedStatusTelemetry) *statusTelemetry {
-	t := newStatusTelemetry()
+	return restoreStatusTelemetryWithPolicy(saved, nil)
+}
+
+func restoreStatusTelemetryWithPolicy(saved *persistedStatusTelemetry, policy *secrets.Policy) *statusTelemetry {
+	t := newStatusTelemetryWithPolicy(policy)
 	if saved == nil {
 		return t
 	}
@@ -467,14 +487,14 @@ func restoreStatusTelemetry(saved *persistedStatusTelemetry) *statusTelemetry {
 	// waiting on work that no longer exists in this runtime.
 	t.state = "idle"
 	t.phase = normalizePersistedStatusPhase(saved.Phase)
-	t.turnOutcome = redactTurnOutcome(saved.TurnOutcome)
+	t.turnOutcome = redactTurnOutcomeWithPolicy(saved.TurnOutcome, policy)
 	if t.turnOutcome.Kind == "" {
 		t.turnOutcome.Kind = "none"
 	}
 	t.finalReadiness = DeepzoraFinalReadiness{
 		ReadyForReview: saved.FinalReadiness.ReadyForReview,
-		Summary:        clipStatusText(saved.FinalReadiness.Summary, 16_384),
-		Risks:          redactStatusTexts(saved.FinalReadiness.Risks, 2_048),
+		Summary:        clipStatusTextWithPolicy(saved.FinalReadiness.Summary, 16_384, policy),
+		Risks:          redactStatusTextsWithPolicy(saved.FinalReadiness.Risks, 2_048, policy),
 	}
 	t.turnUsage = restoreUsage(saved.TurnUsage)
 	t.cumulative = restoreUsage(saved.Cumulative)
@@ -496,12 +516,12 @@ func (t *statusTelemetry) snapshot() statusTelemetrySnapshot {
 		state:    t.state,
 		phase:    t.phase,
 		turnOutcome: DeepzoraTurnOutcome{
-			Kind: t.turnOutcome.Kind, Reason: clipStatusCredentialText(t.turnOutcome.Reason, 2_048), Diagnostic: t.turnOutcome.Diagnostic,
+			Kind: t.turnOutcome.Kind, Reason: clipStatusCredentialTextWithPolicy(t.turnOutcome.Reason, 2_048, t.policy), Diagnostic: t.turnOutcome.Diagnostic,
 		},
 		finalReadiness: DeepzoraFinalReadiness{
 			ReadyForReview: t.finalReadiness.ReadyForReview,
-			Summary:        clipStatusText(t.finalReadiness.Summary, 16_384),
-			Risks:          redactStatusTexts(t.finalReadiness.Risks, 2_048),
+			Summary:        clipStatusTextWithPolicy(t.finalReadiness.Summary, 16_384, t.policy),
+			Risks:          redactStatusTextsWithPolicy(t.finalReadiness.Risks, 2_048, t.policy),
 		},
 		turnUsage:    t.turnUsage.wire(),
 		cumulative:   t.cumulative.wire(),
@@ -509,8 +529,8 @@ func (t *statusTelemetry) snapshot() statusTelemetrySnapshot {
 	}
 }
 
-func redactTurnOutcome(outcome DeepzoraTurnOutcome) DeepzoraTurnOutcome {
-	outcome.Reason = clipStatusCredentialText(outcome.Reason, 2_048)
+func redactTurnOutcomeWithPolicy(outcome DeepzoraTurnOutcome, policy *secrets.Policy) DeepzoraTurnOutcome {
+	outcome.Reason = clipStatusCredentialTextWithPolicy(outcome.Reason, 2_048, policy)
 	return outcome
 }
 
@@ -547,10 +567,10 @@ func normalizeGoalStatus(value string) string {
 	}
 }
 
-func redactStatusTexts(values []string, limit int) []string {
+func redactStatusTextsWithPolicy(values []string, limit int, policy *secrets.Policy) []string {
 	out := make([]string, 0, len(values))
 	for _, value := range values {
-		out = append(out, clipStatusText(value, limit))
+		out = append(out, clipStatusTextWithPolicy(value, limit, policy))
 	}
 	return out
 }
@@ -608,7 +628,9 @@ func (s *service) bindStatusEvents(sess *acpSession) {
 		return
 	}
 	if sess.status == nil {
-		sess.status = newStatusTelemetry()
+		sess.status = newStatusTelemetryWithPolicy(acpSecretPolicy(sess.currentCtrl()))
+	} else {
+		sess.status.setPolicy(acpSecretPolicy(sess.currentCtrl()))
 	}
 	sess.sink.bindStatus(func(e event.Event) {
 		eventName, publish := sess.status.onEvent(e)
@@ -644,6 +666,20 @@ func (s *service) publishStatus(sess *acpSession, eventName string) {
 	})
 }
 
+func acpGoalRuntime(rt control.GoalRuntimeView, policy *secrets.Policy) *DeepzoraGoalRuntime {
+	return &DeepzoraGoalRuntime{
+		TurnsUsed:        rt.TurnsUsed,
+		TokensUsed:       rt.TokensUsed,
+		RequestsUsed:     rt.RequestsUsed,
+		WorkDurationMs:   rt.WorkDurationMs,
+		TokensLimit:      rt.TokensLimit,
+		NoProgressTurns:  rt.NoProgressTurns,
+		LastReason:       clipStatusTextWithPolicy(rt.LastReason, 2_048, policy),
+		StopCause:        clipStatusTextWithPolicy(rt.StopCause, 512, policy),
+		BudgetExtensions: rt.BudgetExtensions,
+	}
+}
+
 func (s *acpSession) statusSnapshot() DeepzoraSessionStatus {
 	s.mu.Lock()
 	id := s.id
@@ -655,8 +691,11 @@ func (s *acpSession) statusSnapshot() DeepzoraSessionStatus {
 	telemetry := s.status
 	s.mu.Unlock()
 
+	policy := acpSecretPolicy(ctrl)
 	if telemetry == nil {
-		telemetry = newStatusTelemetry()
+		telemetry = newStatusTelemetryWithPolicy(policy)
+	} else if policy != nil {
+		telemetry.setPolicy(policy)
 	}
 	t := telemetry.snapshot()
 	goalStatus := "none"
@@ -664,20 +703,9 @@ func (s *acpSession) statusSnapshot() DeepzoraSessionStatus {
 	var goalRuntime *DeepzoraGoalRuntime
 	if ctrl != nil {
 		goalStatus = normalizeGoalStatus(ctrl.GoalStatus())
-		goalObjective = clipStatusText(ctrl.Goal(), 16_384)
+		goalObjective = clipStatusTextWithPolicy(ctrl.Goal(), 16_384, policy)
 		if strings.TrimSpace(goalObjective) != "" {
-			rt := ctrl.GoalRuntime()
-			goalRuntime = &DeepzoraGoalRuntime{
-				TurnsUsed:        rt.TurnsUsed,
-				TokensUsed:       rt.TokensUsed,
-				RequestsUsed:     rt.RequestsUsed,
-				WorkDurationMs:   rt.WorkDurationMs,
-				TokensLimit:      rt.TokensLimit,
-				NoProgressTurns:  rt.NoProgressTurns,
-				LastReason:       rt.LastReason,
-				StopCause:        rt.StopCause,
-				BudgetExtensions: rt.BudgetExtensions,
-			}
+			goalRuntime = acpGoalRuntime(ctrl.GoalRuntime(), policy)
 		}
 	}
 	if t.goalOverride != "" {

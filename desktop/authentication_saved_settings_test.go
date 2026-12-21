@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 	"os"
 	"testing"
 )

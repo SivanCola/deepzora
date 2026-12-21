@@ -1,0 +1,4 @@
+=== RUN   TestHostContractGeneratedFilesAreCurrent
+--- PASS: TestHostContractGeneratedFilesAreCurrent (0.11s)
+PASS
+ok  	github.com/SivanCola/deepzora/desktop	0.674s

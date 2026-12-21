@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"deepzora/internal/capability"
-	"deepzora/internal/plugin"
+	"github.com/SivanCola/deepzora/internal/capability"
+	"github.com/SivanCola/deepzora/internal/plugin"
 )
 
 // listServerInfo is one configured MCP server entry returned by action=list.

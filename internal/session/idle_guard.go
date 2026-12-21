@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"deepzora/internal/filelock"
+	"github.com/SivanCola/deepzora/internal/filelock"
 )
 
 // BeforeFirstExecution grants startup maintenance under an already-owned

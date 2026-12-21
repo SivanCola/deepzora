@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 // finishFunctionCall completes call from a finished function_call item, sending

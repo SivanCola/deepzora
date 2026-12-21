@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 func TestConfigClassificationRejectsInvalidLedger(t *testing.T) {

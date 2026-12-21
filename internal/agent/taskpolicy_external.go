@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 const maxExternalCommandDepth = 4

@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/proc"
-	"deepzora/internal/secrets"
-	"deepzora/internal/shellparse"
+	"github.com/SivanCola/deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/shellparse"
 )
 
 const ProbeTimeout = 2 * time.Second
@@ -67,6 +67,10 @@ type ProbeOptions struct {
 	// The directory is host state, never model-visible, so it stays out of
 	// the probe fingerprint.
 	SnapshotDir string
+	// LookupEnv overrides process environment reads for "~" expansion and
+	// HOME redaction. Nil keeps the legacy process environment behavior;
+	// embedded instances inject their own lookup (possibly returning "").
+	LookupEnv func(string) string
 }
 
 func DefaultProbes() []string {
@@ -85,6 +89,58 @@ func DefaultProbes() []string {
 	}
 }
 
+func lookPathInLookup(file string, lookup func(string) string) (string, error) {
+	if lookup == nil {
+		return exec.LookPath(file)
+	}
+	if strings.ContainsAny(file, "/\\") {
+		if fileExecutable(file) {
+			return file, nil
+		}
+		return "", exec.ErrNotFound
+	}
+	pathEnv := strings.TrimSpace(lookup("PATH"))
+	if pathEnv == "" {
+		return "", exec.ErrNotFound
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" {
+		pathext := strings.TrimSpace(lookup("PATHEXT"))
+		if pathext == "" {
+			pathext = ".COM;.EXE;.BAT;.CMD"
+		}
+		exts = exts[:0]
+		for ext := range strings.SplitSeq(pathext, ";") {
+			if ext = strings.TrimSpace(ext); ext != "" {
+				exts = append(exts, ext)
+			}
+		}
+		if len(exts) == 0 {
+			exts = []string{""}
+		}
+	}
+	for _, dir := range filepath.SplitList(pathEnv) {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		for _, ext := range exts {
+			candidate := filepath.Join(dir, file+ext)
+			if fileExecutable(candidate) {
+				return candidate, nil
+			}
+		}
+	}
+	return "", exec.ErrNotFound
+}
+
+func probeProcessEnv(ctx context.Context) []string {
+	if policy := secrets.PolicyFromContext(ctx); policy != nil {
+		return policy.ProcessEnv()
+	}
+	return secrets.ProcessEnv()
+}
+
 func RunProbes(ctx context.Context, commands []string) []ProbeResult {
 	return RunProbesWithOverrides(ctx, commands, nil)
 }
@@ -94,7 +150,8 @@ func RunProbesWithOverrides(ctx context.Context, commands []string, overrides ma
 }
 
 func RunProbesWithOptions(ctx context.Context, commands []string, opts ProbeOptions) []ProbeResult {
-	key := probeFingerprint(commands, opts)
+	fingerprint := probeFingerprint(commands, opts)
+	key := probeCacheKey(opts, fingerprint)
 	now := probeNow()
 	if results, ok := cachedProbeResults(key, now); ok {
 		return results
@@ -106,7 +163,7 @@ func RunProbesWithOptions(ctx context.Context, commands []string, opts ProbeOpti
 	// A fresh persisted snapshot substitutes for a live run entirely: rebuilds
 	// and app relaunches within the TTL render the exact bytes the sessions on
 	// this machine were recorded with, so the provider prefix cache survives.
-	snapshot, hasSnapshot := loadProbeSnapshot(opts.SnapshotDir, key)
+	snapshot, hasSnapshot := loadProbeSnapshot(opts.SnapshotDir, fingerprint)
 	if hasSnapshot && now.Sub(snapshot.StoredAt) < probeSnapshotTTL {
 		finishProbe(key, snapshot.Results, now)
 		return cloneProbeResults(snapshot.Results)
@@ -118,9 +175,16 @@ func RunProbesWithOptions(ctx context.Context, commands []string, opts ProbeOpti
 		// a slow tool cannot rewrite the prompt prefix.
 		results = mergeProbeSnapshot(snapshot.Results, results)
 	}
-	saveProbeSnapshot(opts.SnapshotDir, key, results, now)
+	saveProbeSnapshot(opts.SnapshotDir, fingerprint, results, now)
 	finishProbe(key, results, probeNow())
 	return cloneProbeResults(results)
+}
+
+func probeCacheKey(opts ProbeOptions, fingerprint string) string {
+	if dir := strings.TrimSpace(opts.SnapshotDir); dir != "" {
+		return dir + "\x00" + fingerprint
+	}
+	return fingerprint
 }
 
 func runProbesUncached(ctx context.Context, commands []string, opts ProbeOptions) []ProbeResult {
@@ -184,9 +248,9 @@ func probeFingerprint(commands []string, opts ProbeOptions) string {
 		b.WriteByte('\x00')
 		b.WriteString(name)
 		b.WriteByte('=')
-		b.WriteString(expandHome(opts.Overrides[name]))
+		b.WriteString(expandHome(opts.Overrides[name], opts.LookupEnv))
 	}
-	for _, root := range normalizedDenyRoots(opts.DenyRoots) {
+	for _, root := range normalizedDenyRoots(opts.DenyRoots, opts.LookupEnv) {
 		b.WriteByte('\x00')
 		b.WriteString("deny=")
 		b.WriteString(root)
@@ -213,7 +277,7 @@ func runOne(ctx context.Context, command string, opts ProbeOptions) ProbeResult 
 	res := ProbeResult{Command: command, Binary: parts[0]}
 	var exe string
 	if override := strings.TrimSpace(opts.Overrides[parts[0]]); override != "" {
-		exe = expandHome(override)
+		exe = expandHome(override, opts.LookupEnv)
 		if !filepath.IsAbs(exe) {
 			res.Error = "not trusted"
 			return res
@@ -223,7 +287,7 @@ func runOne(ctx context.Context, command string, opts ProbeOptions) ProbeResult 
 			return res
 		}
 	} else {
-		found, err := exec.LookPath(parts[0])
+		found, err := lookPathInLookup(parts[0], opts.LookupEnv)
 		if err != nil {
 			res.Error = "not found"
 			return res
@@ -240,7 +304,7 @@ func runOne(ctx context.Context, command string, opts ProbeOptions) ProbeResult 
 	// Always set the env explicitly: leaving cmd.Env nil would inherit the
 	// full process environment and bypass [secrets] filter_subprocess_env for
 	// probes that declare no extra variables of their own.
-	cmd.Env = append(secrets.ProcessEnv(), probe.Env...)
+	cmd.Env = append(probeProcessEnv(ctx), probe.Env...)
 	prepareProbeCommand(cmd)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -299,6 +363,10 @@ func firstLine(s string) string {
 }
 
 func FormatSection(results []ProbeResult, osName, shellPath string, overrides map[string]string) string {
+	return FormatSectionWithLookup(results, osName, shellPath, overrides, nil)
+}
+
+func FormatSectionWithLookup(results []ProbeResult, osName, shellPath string, overrides map[string]string, lookupEnv func(string) string) string {
 	if len(results) == 0 && len(overrides) == 0 && osName == "" && shellPath == "" {
 		return ""
 	}
@@ -311,13 +379,13 @@ func FormatSection(results []ProbeResult, osName, shellPath string, overrides ma
 	}
 	b.WriteString("- OS: " + osName + "\n")
 	if shellPath != "" {
-		b.WriteString("- Shell: " + redactHome(shellPath) + "\n")
+		b.WriteString("- Shell: " + redactHome(shellPath, lookupEnv) + "\n")
 	}
 	if len(overrides) > 0 {
 		b.WriteString("\nConfigured tools:\n")
 		names := sortedMapKeys(overrides)
 		for _, name := range limitStrings(names, maxRenderedTools) {
-			fmt.Fprintf(&b, "- %s: %s\n", name, redactHome(overrides[name]))
+			fmt.Fprintf(&b, "- %s: %s\n", name, redactHome(overrides[name], lookupEnv))
 		}
 		if omitted := len(names) - maxRenderedTools; omitted > 0 {
 			fmt.Fprintf(&b, "- ... %d more configured tools omitted\n", omitted)
@@ -387,13 +455,28 @@ func limitStrings(in []string, limit int) []string {
 	return in[:limit]
 }
 
-func redactHome(path string) string {
-	path = expandHome(path)
+func probeUserHome(lookupEnv func(string) string) string {
+	if lookupEnv != nil {
+		if home := strings.TrimSpace(lookupEnv("HOME")); home != "" {
+			return home
+		}
+		return strings.TrimSpace(lookupEnv("USERPROFILE"))
+	}
+	home, _ := os.UserHomeDir()
+	return home
+}
+
+func redactHome(path string, lookupEnv ...func(string) string) string {
+	var lookup func(string) string
+	if len(lookupEnv) > 0 {
+		lookup = lookupEnv[0]
+	}
+	path = expandHome(path, lookup)
 	if path == "" {
 		return ""
 	}
-	home, err := os.UserHomeDir()
-	if err != nil || home == "" {
+	home := probeUserHome(lookup)
+	if home == "" {
 		return filepath.ToSlash(filepath.Clean(path))
 	}
 	clean := filepath.Clean(path)
@@ -407,13 +490,17 @@ func redactHome(path string) string {
 	return filepath.ToSlash(clean)
 }
 
-func expandHome(path string) string {
+func expandHome(path string, lookupEnv ...func(string) string) string {
+	var lookup func(string) string
+	if len(lookupEnv) > 0 {
+		lookup = lookupEnv[0]
+	}
 	path = strings.TrimSpace(path)
 	if path == "" || path == "~" || !strings.HasPrefix(path, "~/") {
 		return path
 	}
-	home, err := os.UserHomeDir()
-	if err != nil || home == "" {
+	home := probeUserHome(lookup)
+	if home == "" {
 		return path
 	}
 	return filepath.Join(home, strings.TrimPrefix(path, "~/"))
@@ -437,7 +524,11 @@ func blockedExecutable(path string, denyRoots []string) bool {
 	return false
 }
 
-func normalizedDenyRoots(roots []string) []string {
+func normalizedDenyRoots(roots []string, lookupEnv ...func(string) string) []string {
+	var lookup func(string) string
+	if len(lookupEnv) > 0 {
+		lookup = lookupEnv[0]
+	}
 	out := make([]string, 0, len(roots))
 	seen := map[string]bool{}
 	for _, root := range roots {
@@ -445,7 +536,7 @@ func normalizedDenyRoots(roots []string) []string {
 		if root == "" {
 			continue
 		}
-		root = expandHome(root)
+		root = expandHome(root, lookup)
 		abs, err := filepath.Abs(root)
 		if err != nil {
 			abs = filepath.Clean(root)

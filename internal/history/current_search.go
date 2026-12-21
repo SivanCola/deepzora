@@ -3,22 +3,24 @@ package history
 import (
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
 	"sync/atomic"
 
-	"deepzora/internal/agent"
-	"deepzora/internal/historycatalog"
-	"deepzora/internal/provider"
-	"deepzora/internal/retrieval"
-	"deepzora/internal/session"
+	"github.com/SivanCola/deepzora/internal/agent"
+	"github.com/SivanCola/deepzora/internal/historycatalog"
+	"github.com/SivanCola/deepzora/internal/provider"
+	"github.com/SivanCola/deepzora/internal/retrieval"
+	"github.com/SivanCola/deepzora/internal/session"
 )
 
 type IndexedSearcher struct {
-	sources []Source
-	partial atomic.Bool
-	initErr error
+	sources        []Source
+	catalogManager *indexedCatalogManager
+	partial        atomic.Bool
+	initErr        error
 }
 
 func catalogID(query *session.Query) string {
@@ -26,7 +28,18 @@ func catalogID(query *session.Query) string {
 }
 
 func NewIndexedSearcher(opts Options) *IndexedSearcher {
-	s := &IndexedSearcher{sources: append([]Source(nil), opts.Sources...)}
+	if opts.RequirePrivateCatalog && strings.TrimSpace(opts.CatalogPath) == "" {
+		return &IndexedSearcher{
+			sources:        append([]Source(nil), opts.Sources...),
+			catalogManager: &indexedCatalogManager{},
+			initErr:        errors.New("history: private catalog path is required for this instance"),
+		}
+	}
+	manager := &processHistoryCatalog
+	if path := strings.TrimSpace(opts.CatalogPath); path != "" {
+		manager = newPrivateIndexedCatalogManager(path)
+	}
+	s := &IndexedSearcher{sources: append([]Source(nil), opts.Sources...), catalogManager: manager}
 	for _, parent := range opts.Sources {
 		if parent.Query == nil {
 			continue
@@ -44,8 +57,24 @@ func NewIndexedSearcher(opts Options) *IndexedSearcher {
 			roots = append(roots, historycatalog.CurrentRoot(source.Query))
 		}
 	}
-	processHistoryCatalog.register(roots)
+	s.catalog().register(roots)
 	return s
+}
+
+func (s *IndexedSearcher) catalog() *indexedCatalogManager {
+	if s != nil && s.catalogManager != nil {
+		return s.catalogManager
+	}
+	return &processHistoryCatalog
+}
+
+// Close stops a private history projection owned by this searcher. The shared
+// process catalog is left untouched.
+func (s *IndexedSearcher) Close(ctx context.Context) error {
+	if s == nil || s.initErr != nil || s.catalogManager == nil || s.catalogManager == &processHistoryCatalog {
+		return nil
+	}
+	return s.catalogManager.close(ctx)
 }
 
 type currentEntry struct {
@@ -133,7 +162,7 @@ func (s *IndexedSearcher) Search(ctx context.Context, req SearchRequest) ([]Hit,
 	if err != nil {
 		return nil, err
 	}
-	catalog := processHistoryCatalog.get()
+	catalog := s.catalog().get()
 	if catalog == nil {
 		return []Hit{}, nil
 	}
@@ -269,7 +298,10 @@ func ContextIndices(messages []provider.Message, index, before, after int) []int
 }
 
 func (s *IndexedSearcher) IndexStatus() historycatalog.Status {
-	if catalog := processHistoryCatalog.get(); catalog != nil {
+	if s != nil && s.initErr != nil {
+		return historycatalog.Status{State: "unavailable", LastError: s.initErr.Error()}
+	}
+	if catalog := s.catalog().get(); catalog != nil {
 		status := catalog.Status()
 		if s.partial.Load() {
 			status.State = "building"

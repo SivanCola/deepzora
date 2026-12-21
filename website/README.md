@@ -2,7 +2,7 @@
 
 Local-first Chinese / English product website. Static HTML, CSS and JavaScript; no runtime dependencies or credentials. Uses the current Deepzora brand assets and a clearly labeled interactive workflow illustration.
 
-The homepage opens on a code review. The demo action starts with role assignment, then visitors can step through review and tests. All messages, models, code and test results are illustrative. No model calls are made. The four team templates mirror the roles in `desktop/frontend/src/lib/teamTemplates.ts` and include copyable example prompts. Desktop remains the primary download, with paths to local Web, CLI and ACP editors.
+The homepage opens on a code review. The demo action lets visitors step through code changes and test results. All messages, models, code and test results are illustrative. No model calls are made. Desktop remains the primary download, with paths to local Web, CLI and ACP editors.
 
 ## Preview
 

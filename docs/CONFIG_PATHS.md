@@ -18,7 +18,6 @@ Configuration precedence is flags, project `deepzora.toml`, global `config.toml`
 | Desktop session records | `<state>/desktop-sessions-v5/by-id/` |
 | Desktop workspace registry | `<state>/desktop/workspace-state-v1.json` |
 | Desktop session input and submission receipts | `<state>/desktop/session-ui-v1.sqlite` |
-| Desktop team state and group logs | `<state>/team/` (`groups/<id>/log.jsonl`) |
 | Archives and memory | `<state>/archive/`, `<state>/memory/`, `<state>/projects/` |
 | Usage statistics | `<state>/stats/` |
 | Disposable indexes | `<cache>/session-catalog/v6.sqlite`, `history-search/v1.sqlite`, `usage-catalog/v1.sqlite`, `task-catalog/v1.sqlite` |
@@ -28,8 +27,6 @@ Desktop records are addressed by SessionID. Workspace assignment belongs to the 
 `session-ui-v1.sqlite` stores composer drafts and submission receipts. Accepted receipts retain only the identity fields needed for deduplication and recovery, with the draft body and frozen request cleared. Pending and unknown receipts keep the full request until reconciled. A one-time startup maintenance pass applies the same compaction to older accepted receipts without changing application revisions.
 
 An active session runtime caches the digest of user-visible history and submission identities for its own lifetime and invalidates it on user-message edits, retractions, history replacement or accepted submissions. Assistant output, model settings and streaming updates do not invalidate the cache. Cold sessions recompute the digest.
-
-Team group transcripts remain in `<state>/team/groups/<id>/log.jsonl`. The adjacent `log.index` is a rebuildable acceleration sidecar.
 
 Credentials are written through the model-settings transaction owner and must not enter project files, logs, or release artifacts. Disposable indexes can be rebuilt; session records, workspace assignments, input, credentials, and transaction receipts are durable data.
 

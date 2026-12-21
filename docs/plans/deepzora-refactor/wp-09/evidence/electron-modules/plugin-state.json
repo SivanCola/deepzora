@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "channel": "official",
+      "name": "browser",
+      "source": "plugincenter:official/browser",
+      "root": "plugins/browser",
+      "version": "0.1.0",
+      "description": "Optional built-in browser tools with host-managed tabs and user grants.",
+      "manifestKind": "deepzora",
+      "enabled": true,
+      "authorizedTier": "basic"
+    }
+  ]
+}

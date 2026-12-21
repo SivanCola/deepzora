@@ -25,7 +25,7 @@ export function ComposerContextItems({ session, surfaces, draft, fileHandlers, t
   textEdits: ComposerTextState;
   picker: ComposerReferencesState;
 }) {
-  const { t, locale } = session;
+  const { t } = session;
   const { openComposerImageViewer, imageViewer, closeComposerImageViewer } = surfaces;
   const {
     attachments, workspaceRefs, sessionRefs, selectedTextRefs, selectedTextRefsRef, setSelectedTextRefs,
@@ -114,8 +114,6 @@ export function ComposerContextItems({ session, surfaces, draft, fileHandlers, t
                 ? t("composer.selectedCode")
                 : reference.source === "terminal"
                   ? t("composer.selectedTerminal")
-                  : reference.source === "browser"
-                    ? (locale === "en" ? "Page element" : "页面元素")
                   : t("composer.selectedText")}
               icon={reference.path
                 ? <FileText size={20} />

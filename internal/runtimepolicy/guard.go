@@ -3,7 +3,7 @@ package runtimepolicy
 import (
 	"encoding/json"
 
-	"deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/evidence"
 )
 
 // GuardAction is one monotonic preflight verdict.

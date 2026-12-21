@@ -1,16 +1,26 @@
 package agent
 
 import (
+	"context"
 	"encoding/json"
 
-	"deepzora/internal/evidence"
-	"deepzora/internal/tool"
+	"github.com/SivanCola/deepzora/internal/evidence"
+	"github.com/SivanCola/deepzora/internal/secrets"
+	"github.com/SivanCola/deepzora/internal/tool"
 )
 
 // resolvedSkipOutcome completes proxy actions that resolve locally, without a
 // second concrete tool dispatch. Keeping this receipt path separate also keeps
 // proxy policy resolution small enough to audit as one deterministic gate.
 func (a *Agent) resolvedSkipOutcome(plan *toolCallPlan, resolved tool.ResolvedCall) toolOutcome {
+	return a.resolvedSkipOutcomeWithMask(plan, resolved, secrets.Masker())
+}
+
+func (a *Agent) resolvedSkipOutcomeForContext(ctx context.Context, plan *toolCallPlan, resolved tool.ResolvedCall) toolOutcome {
+	return a.resolvedSkipOutcomeWithMask(plan, resolved, secrets.MaskerFor(secrets.PolicyFromContext(ctx)))
+}
+
+func (a *Agent) resolvedSkipOutcomeWithMask(plan *toolCallPlan, resolved tool.ResolvedCall, mask *secrets.Mask) toolOutcome {
 	call := plan.call
 	// A connected mcp-server call completes during resolution by listing its
 	// live tools, so account for that successful call here too.
@@ -31,7 +41,7 @@ func (a *Agent) resolvedSkipOutcome(plan *toolCallPlan, resolved tool.ResolvedCa
 	if resolved.Unavailable {
 		return toolOutcome{output: result, errMsg: firstLine(resolved.UnavailableReason)}
 	}
-	body, truncMsg, original := a.boundProviderVisibleResult(result, call.Name, call.ID)
+	body, truncMsg, original := a.boundProviderVisibleResultWithMask(result, call.Name, call.ID, mask)
 	out := toolOutcome{output: body, truncated: truncMsg != "" || original != "", truncMsg: truncMsg}
 	if original != "" {
 		out.rawOutput = original

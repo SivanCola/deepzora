@@ -42,11 +42,7 @@ var _ backend = (*nativeBackend)(nil)
 // so tests exercise the helper protocol on any OS.
 func newPlatformBackend(svc *Service, opts Options) (backend, string, *helperClient) {
 	if opts.ForceHelper {
-		start := opts.HelperCommand
-		if start == nil {
-			start = defaultHelperCommand
-		}
-		h := newHelperClient(start, svc)
+		h := newHelperClient(helperStarter(opts), svc)
 		return h, "helper", h
 	}
 	return newNativeBackend(svc), "native", nil

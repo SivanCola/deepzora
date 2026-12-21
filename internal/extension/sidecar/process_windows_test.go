@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"deepzora/internal/proc"
+	"github.com/SivanCola/deepzora/internal/proc"
 )
 
 func TestReleasedJobHandleIsNeverClosedAgain(t *testing.T) {

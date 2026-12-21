@@ -3,7 +3,7 @@ package session
 import (
 	"errors"
 
-	"deepzora/internal/fileops"
+	"github.com/SivanCola/deepzora/internal/fileops"
 
 	"golang.org/x/sys/windows"
 )

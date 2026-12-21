@@ -2,11 +2,11 @@ package boot
 
 import (
 	"context"
-	"deepzora/internal/attachment"
-	"deepzora/internal/config"
-	"deepzora/internal/control"
-	"deepzora/internal/provider"
 	"fmt"
+	"github.com/SivanCola/deepzora/internal/attachment"
+	"github.com/SivanCola/deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/control"
+	"github.com/SivanCola/deepzora/internal/provider"
 )
 
 type controllerImageResolver struct{ controller func() *control.Controller }
@@ -34,5 +34,9 @@ func (r controllerImageResolver) PersistToolImages(ctx context.Context, images [
 
 func newControllerWithImageRoutes(opts control.Options, cfg *config.Config) *control.Controller {
 	opts.ImageRouteConfig = cfg
+	if cfg != nil {
+		opts.CheckpointRetainTurns = cfg.Checkpoints.RetainTurns
+		opts.CheckpointBlobQuotaBytes = cfg.Checkpoints.BlobQuotaBytes
+	}
 	return control.New(opts)
 }

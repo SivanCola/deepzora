@@ -2,14 +2,13 @@
 // It lists the addable tab types (files / changed / overview / instructions);
 // selecting one appends that tab and activates it. Every type can be added
 // repeatedly, so the list shows no current-selection checkmark. Other panel
-// types (terminal, browser, remote) are not exposed yet.
+// types (terminal, remote) are not exposed yet.
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { useT } from "../../lib/i18n";
-import { Activity, Compass, FileDiff, FileText } from "lucide-react";
+import { Activity, FileDiff, FileText } from "lucide-react";
 import type { ComponentType } from "react";
-import { desktopHost } from "../../lib/desktopHost";
 import type { TabType } from "../../store/activityBar";
 
 interface AddableTab {
@@ -23,8 +22,6 @@ const ADDABLE_TABS: AddableTab[] = [
   { type: "changed", labelKey: "workspace.changedTab", icon: FileDiff },
   { type: "context", labelKey: "rightDock.overview", icon: Activity },
 ];
-
-const BROWSER_TAB: AddableTab = { type: "browser", labelKey: "rightDock.browser", icon: Compass };
 
 interface TabAddMenuProps {
   onPick: (type: TabType, label: string) => void;
@@ -84,7 +81,7 @@ export function TabAddMenu({ onPick, onClose, anchorRef }: TabAddMenuProps) {
 
   return (
     <div className="tab-add-menu" ref={menuRef} role="menu" aria-label={t("rightDock.addTab")}>
-      {(desktopHost().browser !== undefined ? [...ADDABLE_TABS, BROWSER_TAB] : ADDABLE_TABS).map((item) => (
+      {ADDABLE_TABS.map((item) => (
         <button
           key={item.type}
           type="button"

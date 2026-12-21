@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"deepzora/internal/config"
+	"github.com/SivanCola/deepzora/internal/config"
 )
 
 const (

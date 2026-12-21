@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	productcontent "deepzora/docs"
-	"deepzora/internal/productdocs"
-	releasenotes "deepzora/release-notes"
+	productcontent "github.com/SivanCola/deepzora/docs"
+	"github.com/SivanCola/deepzora/internal/productdocs"
+	releasenotes "github.com/SivanCola/deepzora/release-notes"
 )
 
 func TestDocsManifestVerifiesBundledSourceBytes(t *testing.T) {

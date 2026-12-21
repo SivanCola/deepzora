@@ -1,0 +1,264 @@
+=== RUN   TestDescriptorSignatureDigestAndTamper
+--- PASS: TestDescriptorSignatureDigestAndTamper (0.01s)
+=== RUN   TestPlatformEngineProtocolCompatibility
+=== RUN   TestPlatformEngineProtocolCompatibility/platform
+=== RUN   TestPlatformEngineProtocolCompatibility/arch
+=== RUN   TestPlatformEngineProtocolCompatibility/host-protocol
+=== RUN   TestPlatformEngineProtocolCompatibility/engine-range
+=== RUN   TestPlatformEngineProtocolCompatibility/unknown-engine
+--- PASS: TestPlatformEngineProtocolCompatibility (0.01s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/platform (0.00s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/arch (0.00s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/host-protocol (0.00s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/engine-range (0.00s)
+    --- PASS: TestPlatformEngineProtocolCompatibility/unknown-engine (0.00s)
+=== RUN   TestDependencyResolutionConflictAndCycle
+--- PASS: TestDependencyResolutionConflictAndCycle (0.01s)
+=== RUN   TestInstallPlanLockDependenciesAndPreview
+--- PASS: TestInstallPlanLockDependenciesAndPreview (0.12s)
+=== RUN   TestOfflineImportAndHTTPRepositoryWithoutGit
+--- PASS: TestOfflineImportAndHTTPRepositoryWithoutGit (0.14s)
+=== RUN   TestNameConflictAndNoAuthorizationTakeover
+--- PASS: TestNameConflictAndNoAuthorizationTakeover (0.09s)
+=== RUN   TestUpdatePreservesDisabledStateAndEnableDisable
+--- PASS: TestUpdatePreservesDisabledStateAndEnableDisable (0.24s)
+=== RUN   TestInterruptedUpdateAndUninstallRecover
+--- PASS: TestInterruptedUpdateAndUninstallRecover (0.20s)
+=== RUN   TestUninstallDependencyImpactAndConfigPreserved
+--- PASS: TestUninstallDependencyImpactAndConfigPreserved (0.20s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/plugincenter	1.154s
+=== RUN   TestNativeBaselineRejectsHistoricalManifestForms
+--- PASS: TestNativeBaselineRejectsHistoricalManifestForms (0.02s)
+=== RUN   TestParseClaudePluginDoesNotRegisterCodexSessionStartHook
+--- PASS: TestParseClaudePluginDoesNotRegisterCodexSessionStartHook (0.01s)
+=== RUN   TestParseCodexManifestNotAffectedByClaudeFallback
+--- PASS: TestParseCodexManifestNotAffectedByClaudeFallback (0.01s)
+=== RUN   TestParseClaudePluginAdoptsNestedCommands
+--- PASS: TestParseClaudePluginAdoptsNestedCommands (0.02s)
+=== RUN   TestInventoryTextCommandsOnly
+--- PASS: TestInventoryTextCommandsOnly (0.00s)
+=== RUN   TestParseClaudePluginAdoptsDeeplyNestedCommands
+--- PASS: TestParseClaudePluginAdoptsDeeplyNestedCommands (0.02s)
+=== RUN   TestHookJSONExecutionFormPresenceMatrix
+=== RUN   TestHookJSONExecutionFormPresenceMatrix/omitted
+=== RUN   TestHookJSONExecutionFormPresenceMatrix/explicit_empty
+=== RUN   TestHookJSONExecutionFormPresenceMatrix/case_insensitive_field
+=== RUN   TestHookJSONExecutionFormPresenceMatrix/literal_values
+--- PASS: TestHookJSONExecutionFormPresenceMatrix (0.00s)
+    --- PASS: TestHookJSONExecutionFormPresenceMatrix/omitted (0.00s)
+    --- PASS: TestHookJSONExecutionFormPresenceMatrix/explicit_empty (0.00s)
+    --- PASS: TestHookJSONExecutionFormPresenceMatrix/case_insensitive_field (0.00s)
+    --- PASS: TestHookJSONExecutionFormPresenceMatrix/literal_values (0.00s)
+=== RUN   TestHookJSONRoundTripPreservesExplicitEmptyArgs
+--- PASS: TestHookJSONRoundTripPreservesExplicitEmptyArgs (0.00s)
+=== RUN   TestHookJSONRoundTripKeepsShellFormWithoutArgs
+--- PASS: TestHookJSONRoundTripKeepsShellFormWithoutArgs (0.00s)
+=== RUN   TestNormalizeHooksExecutionContractMatrix
+--- PASS: TestNormalizeHooksExecutionContractMatrix (0.00s)
+=== RUN   TestValidHookShellMatrix
+--- PASS: TestValidHookShellMatrix (0.00s)
+=== RUN   TestNativeManifestRejectsUnsupportedHookShell
+--- PASS: TestNativeManifestRejectsUnsupportedHookShell (0.01s)
+=== RUN   TestManifestV2FullParse
+--- PASS: TestManifestV2FullParse (0.02s)
+=== RUN   TestManifestV2RejectsUnknownFieldsWithPath
+=== RUN   TestManifestV2RejectsUnknownFieldsWithPath/root_field
+=== RUN   TestManifestV2RejectsUnknownFieldsWithPath/contributes_field
+=== RUN   TestManifestV2RejectsUnknownFieldsWithPath/runtime_field
+=== RUN   TestManifestV2RejectsUnknownFieldsWithPath/hook_entry_field
+=== RUN   TestManifestV2RejectsUnknownFieldsWithPath/contributes_hook_entry_field
+=== RUN   TestManifestV2RejectsUnknownFieldsWithPath/mcp_server_entry_field
+=== RUN   TestManifestV2RejectsUnknownFieldsWithPath/path_list_object_field
+--- PASS: TestManifestV2RejectsUnknownFieldsWithPath (0.08s)
+    --- PASS: TestManifestV2RejectsUnknownFieldsWithPath/root_field (0.01s)
+    --- PASS: TestManifestV2RejectsUnknownFieldsWithPath/contributes_field (0.01s)
+    --- PASS: TestManifestV2RejectsUnknownFieldsWithPath/runtime_field (0.02s)
+    --- PASS: TestManifestV2RejectsUnknownFieldsWithPath/hook_entry_field (0.01s)
+    --- PASS: TestManifestV2RejectsUnknownFieldsWithPath/contributes_hook_entry_field (0.01s)
+    --- PASS: TestManifestV2RejectsUnknownFieldsWithPath/mcp_server_entry_field (0.01s)
+    --- PASS: TestManifestV2RejectsUnknownFieldsWithPath/path_list_object_field (0.01s)
+=== RUN   TestManifestAPIVersionV2Gating
+=== RUN   TestManifestAPIVersionV2Gating/deepzora.com/plugin/v2
+=== RUN   TestManifestAPIVersionV2Gating/deepzora.com/plugin/v1
+=== RUN   TestManifestAPIVersionV2Gating/deepzora.com/plugin/v0
+=== RUN   TestManifestAPIVersionV2Gating/deepzora.com/plugin/v10.2
+=== RUN   TestManifestAPIVersionV2Gating/v1
+=== RUN   TestManifestAPIVersionV2Gating/deepzora.com/plugin/vX
+=== RUN   TestManifestAPIVersionV2Gating/foo
+=== RUN   TestManifestAPIVersionV2Gating/42
+=== RUN   TestManifestAPIVersionV2Gating/deepzora.com/plugin/v2.1
+=== RUN   TestManifestAPIVersionV2Gating/deepzora.com/plugin/v2.0
+--- PASS: TestManifestAPIVersionV2Gating (0.06s)
+    --- PASS: TestManifestAPIVersionV2Gating/deepzora.com/plugin/v2 (0.00s)
+    --- PASS: TestManifestAPIVersionV2Gating/deepzora.com/plugin/v1 (0.00s)
+    --- PASS: TestManifestAPIVersionV2Gating/deepzora.com/plugin/v0 (0.00s)
+    --- PASS: TestManifestAPIVersionV2Gating/deepzora.com/plugin/v10.2 (0.01s)
+    --- PASS: TestManifestAPIVersionV2Gating/v1 (0.00s)
+    --- PASS: TestManifestAPIVersionV2Gating/deepzora.com/plugin/vX (0.01s)
+    --- PASS: TestManifestAPIVersionV2Gating/foo (0.01s)
+    --- PASS: TestManifestAPIVersionV2Gating/42 (0.01s)
+    --- PASS: TestManifestAPIVersionV2Gating/deepzora.com/plugin/v2.1 (0.00s)
+    --- PASS: TestManifestAPIVersionV2Gating/deepzora.com/plugin/v2.0 (0.01s)
+=== RUN   TestManifestV2PromptsAndCommandsStaySeparateSets
+--- PASS: TestManifestV2PromptsAndCommandsStaySeparateSets (0.02s)
+=== RUN   TestManifestV2RuntimeValidation
+=== RUN   TestManifestV2RuntimeValidation/empty_command
+=== RUN   TestManifestV2RuntimeValidation/blank_command
+=== RUN   TestManifestV2RuntimeValidation/empty_arg
+=== RUN   TestManifestV2RuntimeValidation/empty_env_key
+=== RUN   TestManifestV2RuntimeValidation/priority_too_high
+=== RUN   TestManifestV2RuntimeValidation/priority_too_low
+=== RUN   TestManifestV2RuntimeValidation/unknown_intercept
+=== RUN   TestManifestV2RuntimeValidation/unknown_replace_slot
+=== RUN   TestManifestV2RuntimeValidation/bad_tool_slot
+=== RUN   TestManifestV2RuntimeValidation/bad_provider_slot
+=== RUN   TestManifestV2RuntimeValidation/unknown_capability
+--- PASS: TestManifestV2RuntimeValidation (0.05s)
+    --- PASS: TestManifestV2RuntimeValidation/empty_command (0.01s)
+    --- PASS: TestManifestV2RuntimeValidation/blank_command (0.01s)
+    --- PASS: TestManifestV2RuntimeValidation/empty_arg (0.00s)
+    --- PASS: TestManifestV2RuntimeValidation/empty_env_key (0.01s)
+    --- PASS: TestManifestV2RuntimeValidation/priority_too_high (0.00s)
+    --- PASS: TestManifestV2RuntimeValidation/priority_too_low (0.00s)
+    --- PASS: TestManifestV2RuntimeValidation/unknown_intercept (0.00s)
+    --- PASS: TestManifestV2RuntimeValidation/unknown_replace_slot (0.00s)
+    --- PASS: TestManifestV2RuntimeValidation/bad_tool_slot (0.01s)
+    --- PASS: TestManifestV2RuntimeValidation/bad_provider_slot (0.00s)
+    --- PASS: TestManifestV2RuntimeValidation/unknown_capability (0.01s)
+=== RUN   TestManifestV2RuntimeAcceptsBoundaryValues
+--- PASS: TestManifestV2RuntimeAcceptsBoundaryValues (0.01s)
+=== RUN   TestManifestV2PathSafety
+=== RUN   TestManifestV2PathSafety/dot-dot_escape_rejected
+=== RUN   TestManifestV2PathSafety/windows_drive_absolute_path_rejected
+=== RUN   TestManifestV2PathSafety/windows_UNC_absolute_path_rejected
+=== RUN   TestManifestV2PathSafety/unix_absolute_path_rejected
+=== RUN   TestManifestV2PathSafety/symlink_escape_rejected
+=== RUN   TestManifestV2PathSafety/in-root_symlink_accepted
+=== RUN   TestManifestV2PathSafety/theme_symlink_escape_rejected
+=== RUN   TestManifestV2PathSafety/non-regular_theme_rejected
+=== RUN   TestManifestV2PathSafety/missing_paths_are_warnings_not_failures
+--- PASS: TestManifestV2PathSafety (0.10s)
+    --- PASS: TestManifestV2PathSafety/dot-dot_escape_rejected (0.01s)
+    --- PASS: TestManifestV2PathSafety/windows_drive_absolute_path_rejected (0.01s)
+    --- PASS: TestManifestV2PathSafety/windows_UNC_absolute_path_rejected (0.00s)
+    --- PASS: TestManifestV2PathSafety/unix_absolute_path_rejected (0.01s)
+    --- PASS: TestManifestV2PathSafety/symlink_escape_rejected (0.02s)
+    --- PASS: TestManifestV2PathSafety/in-root_symlink_accepted (0.01s)
+    --- PASS: TestManifestV2PathSafety/theme_symlink_escape_rejected (0.02s)
+    --- PASS: TestManifestV2PathSafety/non-regular_theme_rejected (0.01s)
+    --- PASS: TestManifestV2PathSafety/missing_paths_are_warnings_not_failures (0.00s)
+=== RUN   TestManifestV2DescribeRendersPromptsThemesRuntime
+--- PASS: TestManifestV2DescribeRendersPromptsThemesRuntime (0.04s)
+=== RUN   TestExpandRuntimeCommand
+--- PASS: TestExpandRuntimeCommand (0.00s)
+=== RUN   TestManifestV2RequiresProvides
+--- PASS: TestManifestV2RequiresProvides (0.01s)
+=== RUN   TestManifestV2ProviderRequiresSchemaHash
+--- PASS: TestManifestV2ProviderRequiresSchemaHash (0.01s)
+=== RUN   TestManifestV2LoadsOnlyExplicitlyDeclaredResources
+--- PASS: TestManifestV2LoadsOnlyExplicitlyDeclaredResources (0.03s)
+=== RUN   TestParseCodexSuperpowersManifest
+--- PASS: TestParseCodexSuperpowersManifest (0.01s)
+=== RUN   TestParseDirDecodesGB18030Manifest
+--- PASS: TestParseDirDecodesGB18030Manifest (0.00s)
+=== RUN   TestParseCodexClaudeCompatibility
+--- PASS: TestParseCodexClaudeCompatibility (0.01s)
+=== RUN   TestParseClaudePluginManifestDoesNotLoadRootClaudeInstructions
+--- PASS: TestParseClaudePluginManifestDoesNotLoadRootClaudeInstructions (0.01s)
+=== RUN   TestParseCodexWithoutSessionStartHookDoesNotWarn
+--- PASS: TestParseCodexWithoutSessionStartHookDoesNotWarn (0.02s)
+=== RUN   TestRejectsEscapingSkillPath
+--- PASS: TestRejectsEscapingSkillPath (0.02s)
+=== RUN   TestStateRoundTripSortsPlugins
+--- PASS: TestStateRoundTripSortsPlugins (0.04s)
+=== RUN   TestInstalledTextDescribesUsageInventory
+--- PASS: TestInstalledTextDescribesUsageInventory (0.07s)
+=== RUN   TestParseClaudePluginConventionSkillDirs
+--- PASS: TestParseClaudePluginConventionSkillDirs (0.01s)
+=== RUN   TestParseClaudePluginDotClaudeConventionDir
+--- PASS: TestParseClaudePluginDotClaudeConventionDir (0.01s)
+=== RUN   TestParseClaudePluginIgnoresEmptyConventionDirAndExplicitSkillsWin
+--- PASS: TestParseClaudePluginIgnoresEmptyConventionDirAndExplicitSkillsWin (0.03s)
+=== RUN   TestParseClaudeHooksKeepsDistinctEnvTimeoutAsyncCwd
+--- PASS: TestParseClaudeHooksKeepsDistinctEnvTimeoutAsyncCwd (0.01s)
+=== RUN   TestParseClaudeHooksPreservesExecAndShellForms
+--- PASS: TestParseClaudeHooksPreservesExecAndShellForms (0.02s)
+=== RUN   TestHookJSONPreservesExplicitEmptyArgs
+--- PASS: TestHookJSONPreservesExplicitEmptyArgs (0.00s)
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/conditional-if-runs-unconditionally
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/asyncRewake-not-supported
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/stop-cannot-block
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/subagentstop-cannot-block
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/matcher-names-unsupported-tool
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/matcher-alternation-all-unsupported
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/webfetch-required-prompt-is-unavailable
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/mixed-matcher-includes-webfetch
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/wildcard-matcher-includes-webfetch
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/empty-matcher-includes-webfetch
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/regex-matcher-includes-webfetch
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/notebook-cell-number-has-no-claude-equivalent
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/task-output-may-cover-multiple-jobs
+=== RUN   TestParseClaudeHooksWarnOnUnsupportedSemantics/legacy-bash-output-may-cover-multiple-jobs
+--- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics (0.12s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/conditional-if-runs-unconditionally (0.02s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/asyncRewake-not-supported (0.02s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/stop-cannot-block (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/subagentstop-cannot-block (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/matcher-names-unsupported-tool (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/matcher-alternation-all-unsupported (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/webfetch-required-prompt-is-unavailable (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/mixed-matcher-includes-webfetch (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/wildcard-matcher-includes-webfetch (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/empty-matcher-includes-webfetch (0.00s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/regex-matcher-includes-webfetch (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/notebook-cell-number-has-no-claude-equivalent (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/task-output-may-cover-multiple-jobs (0.01s)
+    --- PASS: TestParseClaudeHooksWarnOnUnsupportedSemantics/legacy-bash-output-may-cover-multiple-jobs (0.01s)
+=== RUN   TestParseClaudeHooksSkipsUnsupportedShell
+--- PASS: TestParseClaudeHooksSkipsUnsupportedShell (0.01s)
+=== RUN   TestParseClaudeHooksReportsStructuralGapsOncePerFile
+--- PASS: TestParseClaudeHooksReportsStructuralGapsOncePerFile (0.01s)
+=== RUN   TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire
+=== RUN   TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire/supported-tool-name
+=== RUN   TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire/mixed-alternation-still-fires
+=== RUN   TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire/complex-regex-not-evaluated
+=== RUN   TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire/run-skill-now-mapped
+--- PASS: TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire (0.02s)
+    --- PASS: TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire/supported-tool-name (0.01s)
+    --- PASS: TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire/mixed-alternation-still-fires (0.01s)
+    --- PASS: TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire/complex-regex-not-evaluated (0.01s)
+    --- PASS: TestParseClaudeHooksDoesNotWarnOnMatchersThatCanFire/run-skill-now-mapped (0.01s)
+=== RUN   TestParseClaudePluginMapsConventionCapabilities
+--- PASS: TestParseClaudePluginMapsConventionCapabilities (0.01s)
+=== RUN   TestClaudeMCPServerIDUsesConnectionIdentityAndPreservesValidNames
+--- PASS: TestClaudeMCPServerIDUsesConnectionIdentityAndPreservesValidNames (0.00s)
+=== RUN   TestParseClaudePluginMapsCommandsDir
+--- PASS: TestParseClaudePluginMapsCommandsDir (0.03s)
+=== RUN   TestNativeManifestCommandsField
+--- PASS: TestNativeManifestCommandsField (0.01s)
+=== RUN   TestStateConcurrentUpsertAndSetEnabled
+--- PASS: TestStateConcurrentUpsertAndSetEnabled (0.38s)
+=== RUN   TestStateConcurrentRemove
+--- PASS: TestStateConcurrentRemove (0.16s)
+=== RUN   TestStateLoadDuringSaveNeverSeesTornFile
+--- PASS: TestStateLoadDuringSaveNeverSeesTornFile (1.12s)
+=== RUN   FuzzHookJSONExecFormRoundTrip
+=== RUN   FuzzHookJSONExecFormRoundTrip/seed#0
+=== RUN   FuzzHookJSONExecFormRoundTrip/seed#1
+=== RUN   FuzzHookJSONExecFormRoundTrip/seed#2
+=== RUN   FuzzHookJSONExecFormRoundTrip/seed#3
+=== RUN   FuzzHookJSONExecFormRoundTrip/seed#4
+=== RUN   FuzzHookJSONExecFormRoundTrip/seed#5
+=== RUN   FuzzHookJSONExecFormRoundTrip/seed#6
+--- PASS: FuzzHookJSONExecFormRoundTrip (0.00s)
+    --- PASS: FuzzHookJSONExecFormRoundTrip/seed#0 (0.00s)
+    --- PASS: FuzzHookJSONExecFormRoundTrip/seed#1 (0.00s)
+    --- PASS: FuzzHookJSONExecFormRoundTrip/seed#2 (0.00s)
+    --- PASS: FuzzHookJSONExecFormRoundTrip/seed#3 (0.00s)
+    --- PASS: FuzzHookJSONExecFormRoundTrip/seed#4 (0.00s)
+    --- PASS: FuzzHookJSONExecFormRoundTrip/seed#5 (0.00s)
+    --- PASS: FuzzHookJSONExecFormRoundTrip/seed#6 (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/pluginpkg	2.966s
