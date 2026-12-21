@@ -40,33 +40,38 @@ func TestEffectExplicitEmptyBuiltinsAndCeilingExposeNoProviderTools(t *testing.T
 // deny rule still blocks the bash shell entry (RunShell, "!" and terminal).
 func TestEffectCodingDisableCeilingAndCommandDenyIntersectAtShellEntry(t *testing.T) {
 	opts, _ := moduleEffectSetup(t, "module-shell-deny")
+	shellName := shellToolNameForTest()
+	otherShell := "bash"
+	if shellName == "bash" {
+		otherShell = "pwsh"
+	}
 	configPath := filepath.Join(opts.WorkspaceRoot, "deepzora.toml")
 	content, err := os.ReadFile(configPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	content = append(content, []byte("\n[permissions]\ndeny = [\"bash\"]\n")...)
+	content = append(content, []byte("\n[permissions]\ndeny = [\""+shellName+"\"]\n")...)
 	if err := os.WriteFile(configPath, content, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	opts.Modules = selectionWith(modules.Coding)
-	opts.ToolCeiling = []string{"read_file", "write_file", "bash", "use_capability"}
+	opts.ToolCeiling = []string{"read_file", "write_file", shellName, "use_capability"}
 	result := buildPresetEffect(t, opts)
-	registeredBash := false
+	registeredShell := false
 	for _, entry := range result.Controller.AllToolContractEntries() {
-		if entry.Name == "bash" {
-			registeredBash = true
+		if entry.Name == shellName {
+			registeredShell = true
 			break
 		}
 	}
-	if !registeredBash {
-		t.Fatal("bash was not registered under coding-disabled ceiling; deny check would be inconclusive")
+	if !registeredShell {
+		t.Fatalf("%s was not registered under coding-disabled ceiling; deny check would be inconclusive", shellName)
 	}
-	if result.Controller.ShellEntryAllowed("bash") {
-		t.Fatal("bash shell entry allowed despite [permissions] deny bash")
+	if result.Controller.ShellEntryAllowed(shellName) {
+		t.Fatalf("%s shell entry allowed despite [permissions] deny %s", shellName, shellName)
 	}
-	if result.Controller.ShellEntryAllowed("pwsh") {
-		t.Fatal("unadmitted pwsh shell entry allowed")
+	if result.Controller.ShellEntryAllowed(otherShell) {
+		t.Fatalf("unadmitted %s shell entry allowed", otherShell)
 	}
 }
 
@@ -78,16 +83,17 @@ func TestEffectCodingDisableCeilingAndCommandDenyIntersectAtShellEntry(t *testin
 // ceiling excludes it.
 func TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary(t *testing.T) {
 	opts, rec := moduleEffectSetup(t, "module-layers-ceiling")
+	shellName := shellToolNameForTest()
 	if _, err := agentpreset.Write(
 		AgentPresetDirs(opts.WorkspaceRoot).Project,
 		"layers",
-		"---\ntools: [read_file, write_file, code_index, bash]\n---\nLAYERS PERSONA",
+		"---\ntools: [read_file, write_file, code_index, "+shellName+"]\n---\nLAYERS PERSONA",
 	); err != nil {
 		t.Fatal(err)
 	}
 	opts.AgentPreset = "layers"
 	opts.Modules = selectionWith(modules.Coding)
-	opts.ToolCeiling = []string{"read_file", "write_file", "bash", "code_index", "use_capability"}
+	opts.ToolCeiling = []string{"read_file", "write_file", shellName, "code_index", "use_capability"}
 	result := buildPresetEffect(t, opts)
 	if err := result.Controller.Run(t.Context(), "hello"); err != nil {
 		t.Fatal(err)
@@ -97,7 +103,7 @@ func TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary(t *testi
 		t.Fatal("no provider request")
 	}
 	names := toolNames(reqs[0])
-	for _, want := range []string{"read_file", "write_file", "bash", "use_capability"} {
+	for _, want := range []string{"read_file", "write_file", shellName, "use_capability"} {
 		if !names[want] {
 			t.Errorf("provider tools missing %q: %v", want, names)
 		}
@@ -121,7 +127,7 @@ func TestEffectPresetCeilingAndModuleDisableIntersectAtProviderBoundary(t *testi
 			t.Errorf("registered tools contain %q: %v", banned, registered)
 		}
 	}
-	for _, want := range []string{"read_file", "write_file", "bash"} {
+	for _, want := range []string{"read_file", "write_file", shellName} {
 		if !registered[want] {
 			t.Errorf("registered tools missing %q: %v", want, registered)
 		}

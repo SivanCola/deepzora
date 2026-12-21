@@ -333,7 +333,7 @@ func enrichStdioShellPATHFor(ctx context.Context, env []string) []string {
 	key := stdioShellPATHCacheKey(shell, currentPath, env)
 	if cached, ok := stdioShellPATHForCache.Load(key); ok {
 		if shellPath := cached.(string); shellPath != "" {
-			if merged := mergePathLists(shellPath, currentPath); merged != currentPath {
+			if merged := mergePathLists(currentPath, shellPath); merged != currentPath {
 				env = setEnvValue(env, "PATH", merged)
 			}
 		}
@@ -357,7 +357,7 @@ func enrichStdioShellPATHFor(ctx context.Context, env []string) []string {
 		stdioShellPATHForCache.Store(key, shellPath)
 	}
 	if shellPath != "" {
-		if merged := mergePathLists(shellPath, currentPath); merged != currentPath {
+		if merged := mergePathLists(currentPath, shellPath); merged != currentPath {
 			env = setEnvValue(env, "PATH", merged)
 		}
 	}

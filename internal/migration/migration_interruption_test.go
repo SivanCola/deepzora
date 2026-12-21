@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -59,9 +60,11 @@ func TestRunResumesAfterFaultAtEveryStateStep(t *testing.T) {
 					t.Fatalf("migrated %s = %q err=%v", rel, got, err)
 				}
 			}
-			info, err := os.Stat(filepath.Join(target, ".env"))
-			if err != nil || info.Mode().Perm() != 0o600 {
-				t.Fatalf(".env mode = %v err=%v", info.Mode().Perm(), err)
+			if runtime.GOOS != "windows" {
+				info, err := os.Stat(filepath.Join(target, ".env"))
+				if err != nil || info.Mode().Perm() != 0o600 {
+					t.Fatalf(".env mode = %v err=%v", info.Mode().Perm(), err)
+				}
 			}
 			if _, err := os.Stat(m.stagingDir()); !os.IsNotExist(err) {
 				t.Fatalf("staging directory survived completed retry: %v", err)

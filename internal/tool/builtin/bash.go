@@ -838,6 +838,9 @@ func isExecutableFile(path string) bool {
 	if err != nil || info.IsDir() {
 		return false
 	}
+	if runtime.GOOS == "windows" {
+		return true
+	}
 	return info.Mode().Perm()&0o111 != 0
 }
 

@@ -41,6 +41,7 @@ func TestInstanceRebuildSubgraphUsesInstanceHomeForSidecars(t *testing.T) {
 	if err != nil {
 		t.Fatalf("BuildRuntime: %v", err)
 	}
+	t.Cleanup(func() { closeBootTestHistoryCatalog(t) })
 	t.Cleanup(func() {
 		if oldRes.Controller != nil {
 			oldRes.Controller.Close()

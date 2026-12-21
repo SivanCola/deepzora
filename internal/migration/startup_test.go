@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -177,8 +178,11 @@ func TestStartupUpgradeMigratesAndInstallsUsedModulesFromEnvironment(t *testing.
 		t.Fatalf("module lock missing installed module: %s", lockRaw)
 	}
 	info, err := os.Stat(filepath.Join(work, "upgrade-receipt.json"))
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("receipt stat = %v mode=%o", err, info.Mode().Perm())
+	if err != nil {
+		t.Fatalf("receipt stat = %v", err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+		t.Fatalf("receipt mode = %o, want 600", info.Mode().Perm())
 	}
 
 	// New data written by the upgraded app must survive repeated startups.
@@ -271,8 +275,11 @@ func TestStartupUpgradeModuleBundleFailureFailsClosedAndRetries(t *testing.T) {
 		t.Fatalf("retried startup receipt = %+v", resumed.Receipt)
 	}
 	info, err := os.Stat(filepath.Join(work, "upgrade-receipt.json"))
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("receipt stat = %v mode=%o", err, info.Mode().Perm())
+	if err != nil {
+		t.Fatalf("receipt stat = %v", err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+		t.Fatalf("receipt mode = %o, want 600", info.Mode().Perm())
 	}
 	if body, err := os.ReadFile(added); err != nil || string(body) != "new-only" {
 		t.Fatalf("retried startup damaged new data: %q %v", body, err)

@@ -3,29 +3,41 @@ package builtin
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
 func TestLoginShellUsesInjectedEnvironmentLookup(t *testing.T) {
 	t.Setenv("SHELL", "/definitely-missing-shell")
+	injectedShell := filepath.Join(t.TempDir(), "injected-shell")
+	if runtime.GOOS == "windows" {
+		injectedShell += ".exe"
+	}
+	if err := os.WriteFile(injectedShell, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if got := loginShellWithEnv(func(name string) string {
 		if name == "SHELL" {
-			return "/bin/sh"
+			return injectedShell
 		}
 		return ""
-	}); got != "/bin/sh" {
-		t.Fatalf("loginShellWithEnv = %q, want /bin/sh", got)
+	}); got != injectedShell {
+		t.Fatalf("loginShellWithEnv = %q, want %q", got, injectedShell)
 	}
 }
 
 func TestLoginShellLookupUsesInjectedPath(t *testing.T) {
+	shellName := "myshell"
+	if runtime.GOOS == "windows" {
+		shellName += ".exe"
+	}
 	hostDir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(hostDir, "myshell"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(hostDir, shellName), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", hostDir)
 	instanceDir := t.TempDir()
-	instanceShell := filepath.Join(instanceDir, "myshell")
+	instanceShell := filepath.Join(instanceDir, shellName)
 	if err := os.WriteFile(instanceShell, []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +60,7 @@ func TestLoginShellLookupUsesInjectedPath(t *testing.T) {
 		}
 		return ""
 	}
-	if got := loginShellWithEnv(emptyPath); got == filepath.Join(hostDir, "myshell") {
+	if got := loginShellWithEnv(emptyPath); got == filepath.Join(hostDir, shellName) {
 		t.Fatal("loginShellWithEnv resolved a shell from the host PATH")
 	}
 }

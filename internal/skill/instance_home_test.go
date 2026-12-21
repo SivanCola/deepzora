@@ -54,17 +54,18 @@ func TestSkipUserHomeConventionsDoesNotReadProcessHome(t *testing.T) {
 	if want := filepath.Join(instanceHome, SkillsDirname, "scoped-skill", SkillFile); created != want {
 		t.Fatalf("instance skill path = %q, want %q", created, want)
 	}
+	injectedHome := t.TempDir()
 	injected := New(Options{
 		DeepzoraHomeDir:         t.TempDir(),
-		HomeDir:                 "/injected/home",
+		HomeDir:                 injectedHome,
 		ProjectRoot:             workspace,
 		CustomPaths:             []string{"~/skills"},
 		SkipUserHomeConventions: true,
 	})
-	if injected.homeDir != "/injected/home" {
+	if injected.homeDir != injectedHome {
 		t.Fatalf("injected skill store home = %q", injected.homeDir)
 	}
-	if len(injected.customPaths) != 1 || injected.customPaths[0] != filepath.Join("/injected/home", "skills") {
+	if len(injected.customPaths) != 1 || injected.customPaths[0] != filepath.Join(injectedHome, "skills") {
 		t.Fatalf("injected custom paths = %v, want injected home skills root", injected.customPaths)
 	}
 	pluginRoot := filepath.Join(t.TempDir(), "plugin-skills")

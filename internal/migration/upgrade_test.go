@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -118,7 +119,7 @@ func TestUpgradeModuleInstallFailureWithholdsReceiptAndRetryCompletes(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.Mode().Perm() != 0o600 {
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("receipt mode = %o, want 600", info.Mode().Perm())
 	}
 	if data, err := os.ReadFile(filepath.Join(target, "new-version-only.txt")); err != nil || string(data) != "keep" {
@@ -219,7 +220,7 @@ func TestUpgradeResumesInterruptedMigrationAndInstallsModules(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.Mode().Perm() != 0o600 {
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("receipt mode = %o, want 600", info.Mode().Perm())
 	}
 	if data, err := os.ReadFile(filepath.Join(target, "config.toml")); err != nil || string(data) != "default_model = \"m\"\n" {

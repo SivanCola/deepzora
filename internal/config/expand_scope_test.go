@@ -79,6 +79,9 @@ func TestSetExpansionLookupScopesPluginAndSkillExpansion(t *testing.T) {
 }
 
 func TestWritableRootsUseInjectedHostHome(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows sandbox has no host writable home cache directories")
+	}
 	hostHome := t.TempDir()
 	injectedHome := t.TempDir()
 	t.Setenv("HOME", hostHome)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -12,6 +13,13 @@ import (
 	"github.com/SivanCola/deepzora/internal/modules"
 	"github.com/SivanCola/deepzora/internal/provider"
 )
+
+func shellToolNameForTest() string {
+	if runtime.GOOS == "windows" {
+		return "pwsh"
+	}
+	return "bash"
+}
 
 // moduleEffectSetup builds a real runtime with a provider that records the
 // provider-visible boundary. The config omits system_prompt so module-aware
@@ -147,7 +155,7 @@ web_search = true
 			t.Fatalf("coding-disabled runtime registered LSP tool %q", name)
 		}
 	}
-	for _, want := range []string{"write_file", "read_file", "bash", "web_search"} {
+	for _, want := range []string{"write_file", "read_file", shellToolNameForTest(), "web_search"} {
 		if !names[want] {
 			t.Fatalf("general tool %q missing: %v", want, names)
 		}
@@ -218,7 +226,7 @@ func TestEffectRestoredCodingSessionDropsCodingToolsWhenModuleDisabled(t *testin
 			t.Fatalf("restored coding-disabled session registered LSP tool %q", name)
 		}
 	}
-	if !names["read_file"] || !names["write_file"] || !names["bash"] {
+	if !names["read_file"] || !names["write_file"] || !names[shellToolNameForTest()] {
 		t.Fatalf("restored coding-disabled session lost general tools: %v", names)
 	}
 	history := restored.Controller.History()

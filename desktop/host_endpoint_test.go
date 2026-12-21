@@ -1,10 +1,8 @@
-//go:build windows
-
 package service
 
 import "testing"
 
-func TestStartUpdateEndpointWithoutHostRPCIsNoop(t *testing.T) {
+func TestStartUpdateEndpointNoopWithoutHostRPC(t *testing.T) {
 	release, err := startUpdateEndpoint()
 	if err != nil {
 		t.Fatalf("startUpdateEndpoint: %v", err)

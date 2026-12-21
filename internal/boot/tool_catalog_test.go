@@ -51,7 +51,7 @@ models = ["x"]
 	if names["read_file"] {
 		t.Fatalf("instance catalog removal leaked back: %v", names)
 	}
-	if !names["write_file"] || !names["bash"] {
+	if !names["write_file"] || !names[shellToolNameForTest()] {
 		t.Fatalf("instance catalog dropped expected tools: %v", names)
 	}
 	if _, ok := tool.DefaultCatalog().Lookup("read_file"); !ok {

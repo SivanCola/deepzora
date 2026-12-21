@@ -5,16 +5,21 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
 	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
-func runBashOutput(t *testing.T, policy *secrets.Policy, command string) string {
+func runShellOutput(t *testing.T, policy *secrets.Policy, command string) string {
 	t.Helper()
-	for _, item := range (Workspace{Dir: t.TempDir(), Secrets: policy}).Tools("bash") {
-		if item.Name() != "bash" {
+	shell := "bash"
+	if runtime.GOOS == "windows" {
+		shell = "pwsh"
+	}
+	for _, item := range (Workspace{Dir: t.TempDir(), Secrets: policy}).Tools(shell) {
+		if item.Name() != shell {
 			continue
 		}
 		args, err := json.Marshal(map[string]string{"command": command})
@@ -23,11 +28,11 @@ func runBashOutput(t *testing.T, policy *secrets.Policy, command string) string 
 		}
 		out, err := item.Execute(context.Background(), args)
 		if err != nil {
-			t.Fatalf("bash execute: %v", err)
+			t.Fatalf("%s execute: %v", shell, err)
 		}
 		return strings.TrimSpace(out)
 	}
-	t.Fatal("bash tool was not assembled")
+	t.Fatalf("%s tool was not assembled", shell)
 	return ""
 }
 
@@ -36,10 +41,13 @@ func TestWorkspaceSecretPoliciesAreIndependentPerInstance(t *testing.T) {
 	t.Setenv("DEEPZORA_POLICY_CUSTOM_A", "stored-a")
 	t.Setenv("DEEPZORA_POLICY_CUSTOM_B", "stored-b")
 	command := `printf '%s|%s|%s' "${DEEPZORA_POLICY_SECRET_TOKEN:-missing}" "${DEEPZORA_POLICY_CUSTOM_A:-missing}" "${DEEPZORA_POLICY_CUSTOM_B:-missing}"`
-	if got := runBashOutput(t, secrets.NewPolicy(false, false, []string{"DEEPZORA_POLICY_CUSTOM_A"}), command); got != "inherit-token|missing|stored-b" {
+	if runtime.GOOS == "windows" {
+		command = `$values = 'DEEPZORA_POLICY_SECRET_TOKEN','DEEPZORA_POLICY_CUSTOM_A','DEEPZORA_POLICY_CUSTOM_B' | ForEach-Object { $value = [Environment]::GetEnvironmentVariable($_); if ([string]::IsNullOrEmpty($value)) { 'missing' } else { $value } }; Write-Output ($values -join '|')`
+	}
+	if got := runShellOutput(t, secrets.NewPolicy(false, false, []string{"DEEPZORA_POLICY_CUSTOM_A"}), command); got != "inherit-token|missing|stored-b" {
 		t.Fatalf("policy A env = %q, want inherit-token|missing|stored-b", got)
 	}
-	if got := runBashOutput(t, secrets.NewPolicy(true, false, []string{"DEEPZORA_POLICY_CUSTOM_B"}), command); got != "missing|stored-a|missing" {
+	if got := runShellOutput(t, secrets.NewPolicy(true, false, []string{"DEEPZORA_POLICY_CUSTOM_B"}), command); got != "missing|stored-a|missing" {
 		t.Fatalf("policy B env = %q, want missing|stored-a|missing", got)
 	}
 }

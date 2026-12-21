@@ -3,6 +3,7 @@ package sandbox
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -78,9 +79,11 @@ func TestShellLookPathUsesInjectedPath(t *testing.T) {
 	if err != nil || got != filepath.Join(instanceDir, "pwsh.exe") {
 		t.Fatalf("windows lookPath = (%q, %v), want injected pwsh.exe", got, err)
 	}
-	got, err = lookPathInProcessEnv("linux", "bash", injected)
-	if err != nil || got != filepath.Join(instanceDir, "bash") {
-		t.Fatalf("linux lookPath = (%q, %v), want injected bash", got, err)
+	if runtime.GOOS != "windows" {
+		got, err = lookPathInProcessEnv("linux", "bash", injected)
+		if err != nil || got != filepath.Join(instanceDir, "bash") {
+			t.Fatalf("linux lookPath = (%q, %v), want injected bash", got, err)
+		}
 	}
 	if _, err := lookPathInProcessEnv("linux", "bash", func() []string { return nil }); err == nil {
 		t.Fatal("empty injected PATH fell back to host PATH")

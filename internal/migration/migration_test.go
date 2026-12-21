@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -84,9 +85,11 @@ func TestPlanAndRunCopyWithUsageAndSecretPreservation(t *testing.T) {
 			t.Fatalf("migrated %s = %q err=%v", rel, got, err)
 		}
 	}
-	info, err := os.Stat(filepath.Join(target, ".env"))
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf(".env mode = %v err=%v", info.Mode().Perm(), err)
+	if runtime.GOOS != "windows" {
+		info, err := os.Stat(filepath.Join(target, ".env"))
+		if err != nil || info.Mode().Perm() != 0o600 {
+			t.Fatalf(".env mode = %v err=%v", info.Mode().Perm(), err)
+		}
 	}
 	// Re-running is idempotent and does not duplicate writes.
 	if again, err := m.Run(context.Background()); err != nil || again.Stage != StageCompleted {
@@ -187,6 +190,9 @@ func TestTakeoverRefusesHeldLegacyRuntimeLock(t *testing.T) {
 }
 
 func TestUnreadableCredentialFailsClosedWithoutPlaintextFallback(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("chmod 000 does not make files unreadable on Windows")
+	}
 	source := seedLegacySource(t)
 	target, work := migrationDirs(t, source)
 	secret := filepath.Join(source, ".env")
@@ -645,9 +651,11 @@ func TestPlanClassifiesLegacyV4AndDesktopSessionLayouts(t *testing.T) {
 		if err != nil || string(got) != file.body {
 			t.Fatalf("migrated %s = %q err=%v", rel, got, err)
 		}
-		info, err := os.Stat(filepath.Join(target, filepath.FromSlash(rel)))
-		if err != nil || info.Mode().Perm() != file.mode {
-			t.Fatalf("mode %s = %v err=%v, want %v", rel, info.Mode().Perm(), err, file.mode)
+		if runtime.GOOS != "windows" {
+			info, err := os.Stat(filepath.Join(target, filepath.FromSlash(rel)))
+			if err != nil || info.Mode().Perm() != file.mode {
+				t.Fatalf("mode %s = %v err=%v, want %v", rel, info.Mode().Perm(), err, file.mode)
+			}
 		}
 	}
 }
