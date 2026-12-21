@@ -3,10 +3,14 @@ package service
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
 func TestWorkspaceSecretsProcessEnvFailsClosedOnInvalidConfig(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows path canonicalization treats a config path beneath a regular file as missing")
+	}
 	blockedHome := filepath.Join(t.TempDir(), "home-is-file")
 	if err := os.WriteFile(blockedHome, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
