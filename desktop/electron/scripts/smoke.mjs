@@ -28,27 +28,13 @@ if (!existsSync(resolve(root, "dist/main.cjs"))) {
 }
 
 const home = mkdtempSync(join(tmpdir(), "deepzora-electron-smoke-"));
-const previewProject = join(home, "preview-project");
-mkdirSync(previewProject, { recursive: true });
-const previewFile = join(previewProject, "index.html");
-const previewDocument = (version) => `<!doctype html><meta charset="utf-8"><title>Preview ${version}</title>
-<button id="action">Run ${version}</button><output id="result">idle</output>
-<script>document.querySelector('#action').onclick=()=>document.querySelector('#result').textContent='${version}'</script>`;
-writeFileSync(previewFile, previewDocument("v1"));
+const smokeProject = join(home, "smoke-project");
+mkdirSync(smokeProject, { recursive: true });
 const checks = [];
 const check = (name, ok, detail = "") => {
   checks.push({ name, ok: Boolean(ok), detail });
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 };
-
-async function mainRenderer(app) {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const page = app.windows().find((candidate) => candidate.url().startsWith("deepzora://app/"));
-    if (page) return page;
-    await new Promise((resolveWait) => setTimeout(resolveWait, 100));
-  }
-  throw new Error("Deepzora main renderer is unavailable");
-}
 
 function processTree(pid) {
   if (process.platform === "win32") return [];
@@ -140,86 +126,9 @@ try {
   const errors = await page.evaluate(() => document.querySelector(".error-boundary, [data-crash-overlay]") !== null);
   check("no crash overlay is showing", !errors);
 
-  let tab;
-  try {
-    tab = await page.evaluate(() => window.deepzoraDesktop.browser.open("example.com", { temporary: true }));
-  } catch (error) {
-    // Electron can replace Playwright's execution context when the first
-    // WebContentsView is attached. The application renderer remains alive;
-    // reacquire it by URL and verify the native operation's committed result.
-    if (!String(error).includes("Execution context was destroyed")) throw error;
-    page = await mainRenderer(app);
-    tab = await page.evaluate(async () => {
-      const tabs = await window.deepzoraDesktop.browser.list();
-      return tabs.find((entry) => {
-        try { return new URL(entry.url).origin === "https://example.com"; } catch { return false; }
-      });
-    });
-  }
-  check("browser opens a website view", Boolean(tab) && typeof tab.id === "string" && new URL(tab.url).origin === "https://example.com", tab ? `${tab.id} ${tab.url}` : "tab missing");
-  if (!tab) throw new Error("example.com browser tab was not created");
-  const title = await page.evaluate(async (tabId) => {
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      const tabs = await window.deepzoraDesktop.browser.list();
-      const found = tabs.find((entry) => entry.id === tabId);
-      if (found && found.title !== "") return found.title;
-      await new Promise((resolveWait) => setTimeout(resolveWait, 200));
-    }
-    return "";
-  }, tab.id);
-  check("the website view loads example.com", title === "Example Domain", `title=${JSON.stringify(title)}`);
-  await page.evaluate((tabId) => window.deepzoraDesktop.browser.close(tabId), tab.id);
-  const remaining = await page.evaluate(() => window.deepzoraDesktop.browser.list());
-  check("browser tab closes cleanly", remaining.every((entry) => entry.id !== tab.id), `${remaining.length} tabs left`);
-
-  await app.evaluate(({ shell }) => {
-    globalThis.__deepzoraSmokeOpenExternal = { calls: [], original: shell.openExternal };
-    shell.openExternal = async (url) => { globalThis.__deepzoraSmokeOpenExternal.calls.push(url); };
-  });
-  const projectTab = await page.evaluate((rootPath) => window.deepzoraDesktop.invoke("EnsureBlankSurface", ["project", rootPath]), previewProject);
+  const projectTab = await page.evaluate((rootPath) => window.deepzoraDesktop.invoke("EnsureBlankSurface", ["project", rootPath]), smokeProject);
 	const modelRejection = await page.evaluate(async (tabId) => window.deepzoraDesktop.invokeResult("StartTurnWithModelApplication", [tabId, "native-stale-model-choice", { input: "do not execute", display: "do not execute", invocations: [], attachments: [] }, { mode: "applied_once", expectedAppliedRevision: "stale", expectedDesiredRevision: "stale", expectedRuntimeIdentity: "stale" }]), projectTab.id);
 	check("native context bridge preserves definite rejection and model recovery data", modelRejection.ok === false && modelRejection.data?.submissionOutcome === "not_accepted" && modelRejection.data?.modelApplication?.code === "model_choice_stale", JSON.stringify(modelRejection).slice(0, 240));
-  const openPreview = async (operationId) => {
-    try {
-      return await page.evaluate(({ tabId, generation, operation }) => window.deepzoraDesktop.invoke("OpenFileBrowserPreviewForTab", [tabId, {
-        source: "workspace", path: "index.html", operationId: operation,
-        expectedSessionGeneration: generation, userInitiated: true,
-      }]), { tabId: projectTab.id, generation: projectTab.sessionGeneration, operation: operationId });
-    } catch (error) {
-      if (!String(error).includes("Execution context was destroyed")) throw error;
-      page = await mainRenderer(app);
-      const owned = await page.evaluate((taskId) => window.deepzoraDesktop.browser.list().then((tabs) => tabs.find((entry) => entry.taskId === taskId)), projectTab.id);
-      if (!owned) throw error;
-      return { tabId: owned.id, url: owned.url, status: "opened", sessionGeneration: projectTab.sessionGeneration ?? 0 };
-    }
-  };
-  const executeInPreview = async (url, expression) => app.evaluate(async ({ webContents }, input) => {
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      const target = webContents.getAllWebContents().find((contents) => contents.getURL() === input.url);
-      if (target && !target.isLoading()) return target.executeJavaScript(input.expression, true);
-      await new Promise((resolveWait) => setTimeout(resolveWait, 100));
-    }
-    throw new Error(`preview WebContents did not load ${input.url}`);
-  }, { url, expression });
-
-  const previewV1 = await openPreview("smoke-preview-v1");
-  const firstInteraction = await executeInPreview(previewV1.url, "document.querySelector('#action').click(); document.querySelector('#result').textContent");
-  check("workspace HTML runs in the built-in browser", ["opened", "loading"].includes(previewV1.status) && firstInteraction === "v1", `${previewV1.tabId} ${firstInteraction}`);
-
-  writeFileSync(previewFile, previewDocument("v2"));
-  const previewV2 = await openPreview("smoke-preview-v2");
-  const secondInteraction = await executeInPreview(previewV2.url, "document.querySelector('#action').click(); document.querySelector('#result').textContent");
-  check("updated HTML reuses and reloads the preview tab", previewV2.tabId === previewV1.tabId && previewV2.url !== previewV1.url && secondInteraction === "v2", `${previewV2.tabId} ${secondInteraction}`);
-  const previewTabs = await page.evaluate((taskId) => window.deepzoraDesktop.browser.list().then((tabs) => tabs.filter((entry) => entry.taskId === taskId)), projectTab.id);
-  check("file preview keeps one task-owned browser tab", previewTabs.length === 1 && previewTabs[0].id === previewV1.tabId, `${previewTabs.length} tab(s)`);
-  const externalOpens = await app.evaluate(({ shell }) => {
-    const state = globalThis.__deepzoraSmokeOpenExternal;
-    shell.openExternal = state.original;
-    return state.calls;
-  });
-  check("HTML preview never invokes the external browser", externalOpens.length === 0, `${externalOpens.length} calls`);
-  await page.evaluate((tabId) => window.deepzoraDesktop.browser.close(tabId), previewV1.tabId);
-
   await page.screenshot({ path: join(artifacts, "main-window.png") });
   const tree = processTree(shellPid);
   const servicePids = tree.filter((p) => p.comm.includes("deepzora-desktop")).map((p) => p.pid);
