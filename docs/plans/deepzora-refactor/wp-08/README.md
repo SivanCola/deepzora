@@ -69,7 +69,7 @@
 
 - 新增 `scripts/verify-wp08-cli-offline.py`：现场构建 `deepzora` CLI 与临时 Ed25519 签名离线 fixture（资源型官方描述符 + bundle），把下载后的描述符/bundle 复制到独立目录后，以隔离 `DEEPZORA_HOME` 与**空 PATH**（不查找 git/shell）运行真实 `deepzora plugin import` 子进程。
 - 验证 **15/15** 通过：不可信公钥拒绝；篡改描述符拒绝；预览返回 `planId` 且不写 `plugins/`/状态/锁；`--yes` 缺少 `--plan-id` 退出 2；错误 planId 拒绝；正确 planId 安装成功并返回 installed 锁条目；`plugin-packages.json` 记录 `official-demo` 来源 `plugincenter:official/demo`、enabled、`authorizedTier=basic`；`plugin-center.lock.json` 记录 `official/demo@1.0.0` enabled；安装目录仅落清单与技能资源、无 `bin/runner` 且无残留事务目录；`plugin list` 显示 `official-demo`。
-- 证据：`evidence/cli-offline-import/result.json` 与 `verify.log`（提交 `76be01535`，提交指纹写入 result）。
+- 证据：`evidence/cli-offline-import/result.json` 与 `verify.log`（提交 `76be01535`，提交指纹写入 result）；2026-12-21 用当前 CLI 构建在 `42ccf02b8` 上重跑仍 **15/15** 通过，结果已刷新。
 - **限定说明**：macOS arm64 本地构建 CLI 与临时测试密钥；空 PATH 证明导入路径不调用外部 git/shell，但不替代正式签名发布包、安装器集成或 Windows/Linux 验证。
 
 ## 未完成 / 限制

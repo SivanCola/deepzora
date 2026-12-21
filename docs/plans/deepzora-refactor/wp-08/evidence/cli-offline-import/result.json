@@ -1,6 +1,6 @@
 {
   "scenario": "WP-08-cli-offline-import",
-  "commit": "76be01535247bdcb24f2b005dbe98fc76c548237",
+  "commit": "42ccf02b8cad5595fbad82c016c4d9cbe678428d",
   "platform": "darwin",
   "passed": true,
   "checks": {
@@ -29,7 +29,7 @@
       "bundleBytes": 293,
       "resourceOnly": true
     },
-    "planId": "4b901b4602a942605ba1b97c0b9c1cc6155e3e76a39980fdfc668a06e3bbb315",
+    "planId": "f0854790c89943249d8b8a30b2116dba07402418a26c162cb4e49fbdbed3aa4a",
     "pluginRecord": {
       "channel": "official",
       "name": "official-demo",
