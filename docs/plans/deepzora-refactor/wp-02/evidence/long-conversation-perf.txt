@@ -1,5 +1,5 @@
 WP-02 long-conversation input/scroll replay P95
-commit: 566e68272 (edge-follow test) / d668fccbf (P95 test)
+commit: ac6534900 (cross-block selection copy) / 566e68272 (edge-follow) / d668fccbf (P95)
 date: 2026-12-21
 platform: darwin arm64
 command: cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --release --offline -p deepzora-ui-probe long_conversation_input_and_scroll_replay_p95 -- --nocapture
@@ -10,7 +10,12 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; fini
 
 release full probe suite:
 cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --release --offline -p deepzora-ui-probe
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; finished in 0.15s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; finished in 0.18s
+
+cross-block selection copy (commit ac6534900):
+--- PASS: cross_block_drag_selection_copies_markdown_blocks
+- Dragged pointer from the Markdown heading (`会议记录摘要`) across the list block to the table cell (`仅生成摘要`), pressed Cmd+C, and read Rune's memory clipboard.
+- Clipboard text contained heading, list (`资料检索完成`) and table row (`仅生成摘要`) in one selection, proving cross-block selection and copy semantics in headless Runtime.
 
 edge-follow regression (commit 566e68272):
 --- PASS: long_conversation_stream_append_follows_bottom
