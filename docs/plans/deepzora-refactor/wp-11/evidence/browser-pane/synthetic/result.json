@@ -1,0 +1,511 @@
+{
+  "ok": true,
+  "backend": "synthetic-windowless",
+  "passed": 22,
+  "total": 22,
+  "checks": {
+    "build-browser-engine": {
+      "ok": true,
+      "detail": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s"
+    },
+    "browser-engine-unit-tests": {
+      "ok": true,
+      "detail": "running 2 tests\ntest page::tests::url_policy_rejects_local_and_script_schemes ... ok\ntest page::tests::click_toggles_button_and_renders_bgra_pixels ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+    },
+    "build-browser-pane": {
+      "ok": true,
+      "detail": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s"
+    },
+    "browser-pane-unit-tests": {
+      "ok": true,
+      "detail": "running 2 tests\ntest tests::fnv_hash_is_stable ... ok\ntest tests::ready_frame_validates_protocol_version ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    },
+    "self-test-exit-zero": {
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "error": null
+      }
+    },
+    "sidecar-separate-process": {
+      "ok": true,
+      "detail": {
+        "clientPid": 82879,
+        "engine": {
+          "backend": "synthetic-windowless",
+          "engine": "deepzora-browser-engine",
+          "pid": 82982,
+          "protocolVersion": 1,
+          "socket": "/tmp/wp11b-rwrydozw/browser-engine.sock"
+        }
+      }
+    },
+    "open-tab": {
+      "ok": true,
+      "detail": {
+        "height": 320,
+        "tabId": "tab-1",
+        "title": "Deepzora Test Page - deepzora.test",
+        "url": "https://deepzora.test/docs",
+        "width": 480
+      }
+    },
+    "rune-native-surface-element": {
+      "ok": true,
+      "detail": {
+        "foundElement": true,
+        "matchesPaneSurface": true,
+        "registeredSurfaces": 1
+      }
+    },
+    "initial-native-surface-frame": {
+      "ok": true,
+      "detail": {
+        "frames": 1,
+        "lastError": null,
+        "lastFrameBytes": 614400,
+        "lastFrameHash": "8f9e0a92c5b3ec69",
+        "lastSeq": 1,
+        "latestFormat": "Bgra",
+        "latestId": 1,
+        "latestSize": [
+          480,
+          320
+        ],
+        "samples": {
+          "background": [
+            232,
+            245,
+            236,
+            255
+          ],
+          "button": [
+            37,
+            99,
+            235,
+            255
+          ],
+          "chrome": [
+            28,
+            32,
+            40,
+            255
+          ],
+          "height": 320,
+          "width": 480
+        }
+      }
+    },
+    "rune-pointer-input-to-sidecar": {
+      "ok": true,
+      "detail": {
+        "clicksSent": 1,
+        "hover": [
+          100.0,
+          130.0
+        ],
+        "pointerMoves": 2
+      }
+    },
+    "native-surface-frame-after-click": {
+      "ok": true,
+      "detail": {
+        "frames": 3,
+        "lastError": null,
+        "lastFrameBytes": 614400,
+        "lastFrameHash": "2994796b79a402a9",
+        "lastSeq": 3,
+        "latestFormat": "Bgra",
+        "latestId": 3,
+        "latestSize": [
+          480,
+          320
+        ],
+        "samples": {
+          "background": [
+            232,
+            245,
+            236,
+            255
+          ],
+          "button": [
+            234,
+            88,
+            12,
+            255
+          ],
+          "chrome": [
+            28,
+            32,
+            40,
+            255
+          ],
+          "height": 320,
+          "width": 480
+        }
+      }
+    },
+    "navigate-updates-frame": {
+      "ok": true,
+      "detail": {
+        "snapshot": {
+          "background": [
+            244,
+            236,
+            228
+          ],
+          "buttonColor": [
+            234,
+            88,
+            12
+          ],
+          "buttonHighlighted": true,
+          "clicks": 1,
+          "framesSent": 5,
+          "height": 320,
+          "lastClick": null,
+          "lastPointer": [
+            100.0,
+            130.0
+          ],
+          "lastSeq": 5,
+          "scrollY": 0,
+          "tabId": "tab-1",
+          "text": "hello",
+          "title": "Deepzora Test Page - deepzora.test",
+          "url": "https://deepzora.test/second",
+          "width": 480
+        },
+        "surface": {
+          "frames": 5,
+          "lastError": null,
+          "lastFrameBytes": 614400,
+          "lastFrameHash": "e7cc0b4582d9ce81",
+          "lastSeq": 5,
+          "latestFormat": "Bgra",
+          "latestId": 5,
+          "latestSize": [
+            480,
+            320
+          ],
+          "samples": {
+            "background": [
+              244,
+              236,
+              228,
+              255
+            ],
+            "button": [
+              234,
+              88,
+              12,
+              255
+            ],
+            "chrome": [
+              28,
+              32,
+              40,
+              255
+            ],
+            "height": 320,
+            "width": 480
+          }
+        }
+      }
+    },
+    "resize-updates-native-surface": {
+      "ok": true,
+      "detail": {
+        "snapshot": {
+          "background": [
+            244,
+            236,
+            228
+          ],
+          "buttonColor": [
+            234,
+            88,
+            12
+          ],
+          "buttonHighlighted": true,
+          "clicks": 1,
+          "framesSent": 6,
+          "height": 400,
+          "lastClick": null,
+          "lastPointer": [
+            100.0,
+            130.0
+          ],
+          "lastSeq": 6,
+          "scrollY": 0,
+          "tabId": "tab-1",
+          "text": "hello",
+          "title": "Deepzora Test Page - deepzora.test",
+          "url": "https://deepzora.test/second",
+          "width": 640
+        },
+        "surface": {
+          "frames": 6,
+          "lastError": null,
+          "lastFrameBytes": 1024000,
+          "lastFrameHash": "c3d6f46da8dbcc41",
+          "lastSeq": 6,
+          "latestFormat": "Bgra",
+          "latestId": 6,
+          "latestSize": [
+            640,
+            400
+          ],
+          "samples": {
+            "background": [
+              244,
+              236,
+              228,
+              255
+            ],
+            "button": [
+              234,
+              88,
+              12,
+              255
+            ],
+            "chrome": [
+              28,
+              32,
+              40,
+              255
+            ],
+            "height": 400,
+            "width": 640
+          }
+        }
+      }
+    },
+    "initial-snapshot-state": {
+      "ok": true,
+      "detail": {
+        "background": [
+          232,
+          245,
+          236
+        ],
+        "buttonColor": [
+          37,
+          99,
+          235
+        ],
+        "buttonHighlighted": false,
+        "clicks": 0,
+        "framesSent": 1,
+        "height": 320,
+        "lastClick": null,
+        "lastPointer": null,
+        "lastSeq": 1,
+        "scrollY": 0,
+        "tabId": "tab-1",
+        "text": "",
+        "title": "Deepzora Test Page - deepzora.test",
+        "url": "https://deepzora.test/docs",
+        "width": 480
+      }
+    },
+    "click-snapshot-state": {
+      "ok": true,
+      "detail": {
+        "background": [
+          232,
+          245,
+          236
+        ],
+        "buttonColor": [
+          234,
+          88,
+          12
+        ],
+        "buttonHighlighted": true,
+        "clicks": 1,
+        "framesSent": 3,
+        "height": 320,
+        "lastClick": [
+          100.0,
+          130.0
+        ],
+        "lastPointer": [
+          100.0,
+          130.0
+        ],
+        "lastSeq": 3,
+        "scrollY": 0,
+        "tabId": "tab-1",
+        "text": "",
+        "title": "Deepzora Test Page - deepzora.test",
+        "url": "https://deepzora.test/docs",
+        "width": 480
+      }
+    },
+    "text-input-roundtrip": {
+      "ok": true,
+      "detail": {
+        "background": [
+          232,
+          245,
+          236
+        ],
+        "buttonColor": [
+          234,
+          88,
+          12
+        ],
+        "buttonHighlighted": true,
+        "clicks": 1,
+        "framesSent": 4,
+        "height": 320,
+        "lastClick": [
+          100.0,
+          130.0
+        ],
+        "lastPointer": [
+          100.0,
+          130.0
+        ],
+        "lastSeq": 4,
+        "scrollY": 0,
+        "tabId": "tab-1",
+        "text": "hello",
+        "title": "Deepzora Test Page - deepzora.test",
+        "url": "https://deepzora.test/docs",
+        "width": 480
+      }
+    },
+    "navigate-snapshot-state": {
+      "ok": true,
+      "detail": {
+        "snapshot": {
+          "background": [
+            244,
+            236,
+            228
+          ],
+          "buttonColor": [
+            234,
+            88,
+            12
+          ],
+          "buttonHighlighted": true,
+          "clicks": 1,
+          "framesSent": 5,
+          "height": 320,
+          "lastClick": null,
+          "lastPointer": [
+            100.0,
+            130.0
+          ],
+          "lastSeq": 5,
+          "scrollY": 0,
+          "tabId": "tab-1",
+          "text": "hello",
+          "title": "Deepzora Test Page - deepzora.test",
+          "url": "https://deepzora.test/second",
+          "width": 480
+        },
+        "surface": {
+          "frames": 5,
+          "lastError": null,
+          "lastFrameBytes": 614400,
+          "lastFrameHash": "e7cc0b4582d9ce81",
+          "lastSeq": 5,
+          "latestFormat": "Bgra",
+          "latestId": 5,
+          "latestSize": [
+            480,
+            320
+          ],
+          "samples": {
+            "background": [
+              244,
+              236,
+              228,
+              255
+            ],
+            "button": [
+              234,
+              88,
+              12,
+              255
+            ],
+            "chrome": [
+              28,
+              32,
+              40,
+              255
+            ],
+            "height": 320,
+            "width": 480
+          }
+        }
+      }
+    },
+    "url-policy-rejects-file-scheme": {
+      "ok": true,
+      "detail": {
+        "code": -32602,
+        "message": "url scheme is not allowed; only http, https and about are supported",
+        "rejected": true
+      }
+    },
+    "close-tab-and-shutdown": {
+      "ok": true,
+      "detail": {
+        "close": {
+          "closed": true,
+          "tabId": "tab-1"
+        },
+        "shutdown": {
+          "completed": true,
+          "exitCode": 0,
+          "killed": false,
+          "stderr": ""
+        }
+      }
+    },
+    "engine-exited-after-shutdown": {
+      "ok": true,
+      "detail": []
+    },
+    "window-smoke-native-surface": {
+      "ok": true,
+      "detail": {
+        "summary": {
+          "backend": "synthetic-windowless",
+          "clientPid": 82985,
+          "enginePid": 83007,
+          "mode": "window-smoke",
+          "ok": true,
+          "shutdown": {
+            "completed": true,
+            "exitCode": 0,
+            "killed": false,
+            "stderr": ""
+          },
+          "status": {
+            "frames": 1,
+            "height": 320,
+            "lastError": null,
+            "lastFrameBytes": 614400,
+            "lastFrameHash": "8f9e0a92c5b3ec69",
+            "lastSeq": 1,
+            "tabId": "tab-1",
+            "title": "Deepzora Test Page - deepzora.test",
+            "url": "https://deepzora.test/docs",
+            "width": 480
+          }
+        },
+        "exit": 0
+      }
+    },
+    "window-engine-exited": {
+      "ok": true,
+      "detail": []
+    }
+  }
+}

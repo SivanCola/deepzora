@@ -1,0 +1,9 @@
+
+running 2 tests
+test page::tests::url_policy_rejects_local_and_script_schemes ... ok
+test page::tests::click_toggles_button_and_renders_bgra_pixels ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/main.rs (target/debug/deps/deepzora_browser_engine-f2a86a936307efd2)

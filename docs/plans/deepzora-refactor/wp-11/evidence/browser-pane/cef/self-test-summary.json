@@ -1,0 +1,318 @@
+{
+  "clientPid": 86579,
+  "close": {
+    "closed": true,
+    "tabId": "tab-1"
+  },
+  "engine": {
+    "backend": "cef-windowless",
+    "engine": "deepzora-browser-engine",
+    "pid": 86613,
+    "protocolVersion": 1,
+    "socket": "/tmp/wp11b-yrk6nh_8/browser-engine.sock"
+  },
+  "framesBeforeRune": 1,
+  "invalidUrl": {
+    "code": -32602,
+    "message": "url scheme is not allowed; only http, https and about are supported",
+    "rejected": true
+  },
+  "ok": true,
+  "renderedRuneFrames": 38,
+  "runeInput": {
+    "clicksSent": 1,
+    "hover": [
+      100.0,
+      130.0
+    ],
+    "pointerMoves": 2
+  },
+  "runeSurface": {
+    "foundElement": true,
+    "matchesPaneSurface": true,
+    "registeredSurfaces": 1
+  },
+  "shutdown": {
+    "completed": true,
+    "exitCode": 0,
+    "killed": false,
+    "stderr": "sandbox_extension_issue_file_to_process failed for /tmp/wp11b-yrk6nh_8/bundle/Deepzora Browser Engine.app: 1 (Operation not permitted)\n"
+  },
+  "snapshotAfterClick": {
+    "background": [
+      0,
+      0,
+      0
+    ],
+    "buttonColor": [
+      0,
+      0,
+      0
+    ],
+    "buttonHighlighted": false,
+    "cefDomInspector": false,
+    "clicks": 0,
+    "framesSent": 2,
+    "height": 320,
+    "lastClick": null,
+    "lastPointer": null,
+    "lastSeq": 2,
+    "scrollY": 0,
+    "tabId": "tab-1",
+    "text": "",
+    "title": "WP11 CEF Clicked 1",
+    "url": "https://deepzora.test/docs",
+    "width": 480
+  },
+  "snapshotInitial": {
+    "background": [
+      0,
+      0,
+      0
+    ],
+    "buttonColor": [
+      0,
+      0,
+      0
+    ],
+    "buttonHighlighted": false,
+    "cefDomInspector": false,
+    "clicks": 0,
+    "framesSent": 1,
+    "height": 320,
+    "lastClick": null,
+    "lastPointer": null,
+    "lastSeq": 1,
+    "scrollY": 0,
+    "tabId": "tab-1",
+    "text": "",
+    "title": "WP11 CEF First",
+    "url": "https://deepzora.test/docs",
+    "width": 480
+  },
+  "snapshotNavigate": {
+    "background": [
+      0,
+      0,
+      0
+    ],
+    "buttonColor": [
+      0,
+      0,
+      0
+    ],
+    "buttonHighlighted": false,
+    "cefDomInspector": false,
+    "clicks": 0,
+    "framesSent": 4,
+    "height": 320,
+    "lastClick": null,
+    "lastPointer": null,
+    "lastSeq": 4,
+    "scrollY": 0,
+    "tabId": "tab-1",
+    "text": "",
+    "title": "WP11 CEF Second",
+    "url": "https://deepzora.test/second",
+    "width": 480
+  },
+  "snapshotResize": {
+    "background": [
+      0,
+      0,
+      0
+    ],
+    "buttonColor": [
+      0,
+      0,
+      0
+    ],
+    "buttonHighlighted": false,
+    "cefDomInspector": false,
+    "clicks": 0,
+    "framesSent": 5,
+    "height": 400,
+    "lastClick": null,
+    "lastPointer": null,
+    "lastSeq": 5,
+    "scrollY": 0,
+    "tabId": "tab-1",
+    "text": "",
+    "title": "WP11 CEF Second",
+    "url": "https://deepzora.test/second",
+    "width": 640
+  },
+  "snapshotText": {
+    "background": [
+      0,
+      0,
+      0
+    ],
+    "buttonColor": [
+      0,
+      0,
+      0
+    ],
+    "buttonHighlighted": false,
+    "cefDomInspector": false,
+    "clicks": 0,
+    "framesSent": 3,
+    "height": 320,
+    "lastClick": null,
+    "lastPointer": null,
+    "lastSeq": 3,
+    "scrollY": 0,
+    "tabId": "tab-1",
+    "text": "",
+    "title": "WP11 CEF Text hello",
+    "url": "https://deepzora.test/docs",
+    "width": 480
+  },
+  "surfaceAfterClick": {
+    "frames": 2,
+    "lastError": null,
+    "lastFrameBytes": 614400,
+    "lastFrameHash": "a3e3e592006f8ec3",
+    "lastSeq": 2,
+    "latestFormat": "Bgra",
+    "latestId": 2,
+    "latestSize": [
+      480,
+      320
+    ],
+    "samples": {
+      "background": [
+        232,
+        245,
+        236,
+        255
+      ],
+      "button": [
+        234,
+        88,
+        12,
+        255
+      ],
+      "chrome": [
+        28,
+        32,
+        40,
+        255
+      ],
+      "height": 320,
+      "width": 480
+    }
+  },
+  "surfaceInitial": {
+    "frames": 1,
+    "lastError": null,
+    "lastFrameBytes": 614400,
+    "lastFrameHash": "35e3f66af4f98fec",
+    "lastSeq": 1,
+    "latestFormat": "Bgra",
+    "latestId": 1,
+    "latestSize": [
+      480,
+      320
+    ],
+    "samples": {
+      "background": [
+        232,
+        245,
+        236,
+        255
+      ],
+      "button": [
+        37,
+        99,
+        235,
+        255
+      ],
+      "chrome": [
+        28,
+        32,
+        40,
+        255
+      ],
+      "height": 320,
+      "width": 480
+    }
+  },
+  "surfaceNavigate": {
+    "frames": 4,
+    "lastError": null,
+    "lastFrameBytes": 614400,
+    "lastFrameHash": "6cc1988e03f09c0c",
+    "lastSeq": 4,
+    "latestFormat": "Bgra",
+    "latestId": 4,
+    "latestSize": [
+      480,
+      320
+    ],
+    "samples": {
+      "background": [
+        244,
+        236,
+        228,
+        255
+      ],
+      "button": [
+        37,
+        99,
+        235,
+        255
+      ],
+      "chrome": [
+        28,
+        32,
+        40,
+        255
+      ],
+      "height": 320,
+      "width": 480
+    }
+  },
+  "surfaceResize": {
+    "frames": 5,
+    "lastError": null,
+    "lastFrameBytes": 1024000,
+    "lastFrameHash": "4ccf24ad556afc0c",
+    "lastSeq": 5,
+    "latestFormat": "Bgra",
+    "latestId": 5,
+    "latestSize": [
+      640,
+      400
+    ],
+    "samples": {
+      "background": [
+        244,
+        236,
+        228,
+        255
+      ],
+      "button": [
+        37,
+        99,
+        235,
+        255
+      ],
+      "chrome": [
+        28,
+        32,
+        40,
+        255
+      ],
+      "height": 400,
+      "width": 640
+    }
+  },
+  "tab": {
+    "height": 320,
+    "tabId": "tab-1",
+    "title": "WP11 CEF First",
+    "url": "https://deepzora.test/docs",
+    "width": 480
+  }
+}

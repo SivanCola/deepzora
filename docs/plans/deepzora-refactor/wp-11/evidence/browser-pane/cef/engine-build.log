@@ -1,0 +1,27 @@
+warning: unused import: `PathBuf`
+  --> src/cef_backend.rs:12:23
+   |
+12 | use std::path::{Path, PathBuf};
+   |                       ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `0` is never read
+   --> src/cef_backend.rs:208:19
+    |
+208 | struct KeepLoader(LibraryLoader);
+    |        ---------- ^^^^^^^^^^^^^
+    |        |
+    |        field in this struct
+    |
+    = help: consider removing this field
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `backend_name` is never used
+   --> src/cef_backend.rs:622:8
+    |
+622 | pub fn backend_name() -> &'static str {
+    |        ^^^^^^^^^^^^
+
+warning: `deepzora-browser-engine` (bin "deepzora-browser-engine") generated 3 warnings (run `cargo fix --bin "deepzora-browser-engine" -p deepzora-browser-engine` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s

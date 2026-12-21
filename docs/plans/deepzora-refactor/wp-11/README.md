@@ -118,9 +118,17 @@
 - 复核修正：原生桥接在投递 ready 帧前先置 connected 状态，消除初始 Version/Snapshot 命令竞态；空工作区时 `GetRuntimeStateSnapshot` 复用历史请求 id 4 的回执按“无活动会话即运行时快照”路由并抽出共享 `apply_runtime_snapshot_reply`，不再写入虚假的 History unavailable；`NativeHost` 用独立线程持续排空宿主 stderr（避免长会话日志填满管道阻塞子进程）、在 `wait_rpc` 检测子进程提前退出；新增 `updater_pointer_click_triggers_check` 单测，`workbench_bridge` 记录到 updater-check 中心点指针未命中而纵向上移 10px 命中（测试保留中心点与偏移尝试并记录 `pointerAttempts`），更新器 RPC 回执与 up-to-date 状态验证通过。
 - **限定**：主机桌面仍被 loginwindow 锁屏，真实 OS 指针/键盘/拖拽/输入法/读屏与真实模态文件/消息对话框点击、托盘菜单点击、系统通知点击未在解锁桌面实测；这些仍保持“未验证”。
 
+## 内嵌浏览器最小原型：CEF sidecar + Rune NativeSurface（2026-12-21）
+
+- 按 OpenCode v2 架构落地最小原型：独立 sidecar `desktop-rust/browser-engine`（独立 crate，AF_UNIX 私有套接字，行 JSON 协议：hello/open/navigate/resize/input/snapshot/close/shutdown；frame 事件为 base64 BGRA 回退传输）+ Rune 客户端 `desktop-rust/browser-pane`（Rust 读取线程把帧 `NativeSurface::push_bytes` 到 `NativeSurface`，Rune 元素用 `El::native_surface` 显示，指针/IME 输入经 sidecar 回传）。
+- 引擎支持两个后端：`synthetic-windowless` 确定性离屏渲染器（离线回归）与真实 `cef-windowless`（`--features cef`，`cef 158.1.0` + `cef-dll-sys 158.1.0`；`windowless_rendering_enabled=1`，`RenderHandler::on_paint` 直接输出 BGRA，`DisplayHandler` 同步标题，输入调用 CEF `send_mouse_*`/`was_resized`/`ime_commit_text`）。macOS 验证时由脚本组装 `.app` + `Chromium Embedded Framework.framework` + 5 个 helper 应用包（Helper/GPU/Renderer/Plugin/Alerts）并验证 helper 无残留。
+- 新增示例 `desktop-rust/browser-pane/examples/browser_pane.rs`（`--self-test` 无头 Rune Runtime + 真实 sidecar；`--window-smoke` 真实 Rune 窗口；交互模式）、`scripts/verify-wp11-browser-pane.py` 与 `Makefile verify-wp11-browser-pane`；设计/协议/后续见 [browser-pane.md](browser-pane.md)。
+- 验证：合成后端 **22/22**，真实 CEF 后端 **26/26**（证据 `evidence/browser-pane/synthetic/`、`evidence/browser-pane/cef/`）：初始 480×320 BGRA 帧进入 NativeSurface 且像素采样/摘要正确；Rune 指针 move+press 经 CEF 点击使按钮由蓝变橙、标题变 `WP11 CEF Clicked 1`；IME 文本使标题变 `WP11 CEF Text hello`；导航第二页背景/按钮/标题更新；resize 到 640×400 后帧尺寸/字节/采样更新；`file://` 策略拒绝；sidecar 与 helper 随 shutdown 退出；真实窗口冒烟收到 CEF 帧并干净退出。
+- **限定**：这是最小原型，不是生产浏览器。CEF 引擎按需下载/签名信任链与打包、零拷贝 GPU 帧传输（IOSurface/Mach pipe、D3D11 shared texture、dmabuf）、CEF sandbox+entitlements、完整 `host/browser.*`（DOM snapshot/act/screenshot/downloads/扩展/权限/cookie profile）与共享工作台 Browser 页签仍未完成；CEF 后端目前仅 macOS arm64 验证，Linux/Windows helper 布局未验证；测试页面 `https://deepzora.test/*` 为内嵌确定性夹具。
+
 ## 未完成（WP-11 验收前必须补齐）
 
-- **内嵌浏览器尚未实现**：Electron 的 `desktop/electron/src/main/browser/browserRuntime.native` 及 `host/browser.*` 反向接口（tabs.open/navigate/close、capabilities、snapshot/act/screenshot/downloads、grant/revoke/cancel、exportDiagnostics、evidence 录制等）没有 Rust 原生等价实现；Rune `NativeView` 内嵌 Web 引擎（macOS WKWebView / Windows WebView2 / Linux）未接入，共享 UI 也没有浏览器页签/面板；browser 模块在原生壳中会按宿主能力缺失降级。
-- **完整使用路径仍有缺口**：内置浏览器、devtools.toggle、`host/team.key` 凭据保护、原生应用菜单/全局快捷键/协议深链/文件关联/单实例转发/Dock 徽标等 Electron 能力尚未在 Rust 壳全部接入；插件“官方安装/更新/诊断/自定义页面”等原生窗口交互只覆盖了模块启停/卸载与本地资源型安装，官方仓库安装流程与 WP-10 面板拖拽仍只在 Web/无头 Rune 验证。
-- **真实 OS 交互未验证**：主机桌面被 loginwindow 锁屏（`CGSSessionScreenIsLocked=true`），真实 OS 指针/键盘/拖拽/输入法/读屏、真实模态文件/消息对话框点击、托盘菜单点击、系统通知点击与解锁后的持续重绘未实测；仅 headless Rune Runtime 指针/无障碍动作与原生窗口首帧/平台探针已验证。
+- **内嵌浏览器生产化尚未完成**：已完成 CEF sidecar + Rune NativeSurface 最小原型（见上）；尚缺 CEF 引擎按需下载/校验/签名信任链与安装管理、零拷贝 GPU 帧传输（IOSurface/Mach pipe、D3D11 shared texture、dmabuf）、开启 CEF OS sandbox/entitlements、完整 `host/browser.*` 反向接口（DOM snapshot/act/screenshot/downloads/grant/revoke/cancel/exportDiagnostics/evidence）、多标签/CDP/扩展/cookie profile、共享工作台 Browser 页签集成，以及 Linux/Windows helper 与打包布局。
+- **完整使用路径仍有缺口**：devtools.toggle、`host/team.key` 凭据保护、原生应用菜单/全局快捷键/协议深链/文件关联/单实例转发/Dock 徽标等 Electron 能力尚未在 Rust 壳全部接入；插件“官方安装/更新/诊断/自定义页面”等原生窗口交互只覆盖了模块启停/卸载与本地资源型安装，官方仓库安装流程与 WP-10 面板拖拽仍只在 Web/无头 Rune 验证。
+- **真实 OS 交互未验证**：主机桌面被 loginwindow 锁屏（`CGSSessionScreenIsLocked=true`），真实 OS 指针/键盘/拖拽/输入法/读屏、真实模态文件/消息对话框点击、托盘菜单点击、系统通知点击与解锁后的持续重绘未实测；仅 headless Rune Runtime 指针/无障碍动作、CEF 窗口化渲染探针与原生窗口首帧/平台探针已验证。
 - **Rust 原生桌面替换 Electron 的切换与验收未完成**：`scripts/desktop-build.sh` 与打包流程仍构建 Electron 壳；没有签名/公证/装订的 Rust 原生 `.app`/安装器/更新器，三平台安装升级、WP-12 迁移/更新器接线与 WP-13 性能基线和切换门槛未执行；Windows/Linux 原生运行未验证（仅 Rust 交叉编译/编译检查）。默认 Web UI 仍为 React，共享 WASM 通过显式开关选择。
