@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "transactionId": "2db121bed3d3d52b09227445c7c14bc44e7608af9155a5104b583c04b8e120a9",
-  "createdAt": "2026-12-20T00:50:14Z",
+  "transactionId": "1d5435987bd6e3716064e4c07d889ed0cb73e13f940315cfbd01c47264284f88",
+  "createdAt": "2026-12-21T02:28:20Z",
   "stage": "completed",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-8r7zetx8/case1/legacy-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-8r7zetx8/case1/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-8r7zetx8/case1/.deepzora-migration",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-z6eys8ut/case1/legacy-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-z6eys8ut/case1/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-startup-z6eys8ut/case1/.deepzora-migration",
   "items": [
     {
       "path": ".env",

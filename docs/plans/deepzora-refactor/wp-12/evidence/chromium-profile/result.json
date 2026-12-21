@@ -23,7 +23,7 @@
       "detail": {
         "returncode": 0,
         "stderr": "",
-        "profileFiles": 155,
+        "profileFiles": 153,
         "cookieFiles": [
           "Default/Cookies"
         ],
@@ -49,8 +49,8 @@
     "chromium-profile-copied-byte-identical": {
       "ok": true,
       "detail": {
-        "sourceFiles": 155,
-        "targetFiles": 155,
+        "sourceFiles": 153,
+        "targetFiles": 153,
         "missing": [],
         "changed": [],
         "sourceUnchanged": true

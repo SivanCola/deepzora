@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "transactionId": "c75ec73958afcac6bd8216795771ea27ba29a0bf1e2a1db642a2b409b3cf104f",
-  "createdAt": "2026-12-20T02:55:11Z",
+  "transactionId": "a2d87b65db77d257bd169f47fa278fc19d3bfd8e7f8ab6cafaafb62f20b7e8ee",
+  "createdAt": "2026-12-21T02:28:30Z",
   "stage": "completed",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-chromium-8fymb7vw/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-chromium-8fymb7vw/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-chromium-8fymb7vw/migration-work",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-chromium-97y2hags/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-chromium-97y2hags/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-chromium-97y2hags/migration-work",
   "items": [
     {
       "path": ".env",
@@ -65,19 +65,19 @@
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/Cache/Cache_Data/00da50edf0a26c9f_0",
+      "path": "browser/profile/Default/Cache/Cache_Data/17cb45f505cb5fdd_0",
       "kind": "browser",
       "size": 444,
       "mode": 384,
-      "sha256": "cedc7badbb69e6a61612ec028111b17e089b544249cfc4c33b004c5c1caa86ea",
+      "sha256": "5e7b7fccc71de1536702559e2c8d629b4b32f03bcd30b5632007bf9e1c08e690",
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/Cache/Cache_Data/28bb01e675be4bb7_0",
+      "path": "browser/profile/Default/Cache/Cache_Data/a020185b79101d55_0",
       "kind": "browser",
       "size": 433,
       "mode": 384,
-      "sha256": "7d6473cbcfe512b78f6decfead4bb0bcde4c3b3d84ad32881a97f917356b86fa",
+      "sha256": "0e2bc63dc9754005aa2a7291d445b6e3d2ff4350eeef8ef5edb1e30aaa61a282",
       "legacyCompatible": true
     },
     {
@@ -93,23 +93,7 @@
       "kind": "browser",
       "size": 96,
       "mode": 384,
-      "sha256": "e3af2f585ae9e142e3723c1a640d7f2142b7d44d680036b0e9eba4e4b6e8d408",
-      "legacyCompatible": true
-    },
-    {
-      "path": "browser/profile/Default/Cache/No_Vary_Search/journal.baj",
-      "kind": "browser",
-      "size": 4,
-      "mode": 384,
-      "sha256": "9c169428d852e25bd59b27652ed533d2a1f09f96e4c329fa5e06f47e16731543",
-      "legacyCompatible": true
-    },
-    {
-      "path": "browser/profile/Default/Cache/No_Vary_Search/snapshot.baf",
-      "kind": "browser",
-      "size": 20,
-      "mode": 384,
-      "sha256": "0c2dd377ed0cc66161e9db8f89f7d8bcb3ad8c06c4a054bdcba214ab05f58c9a",
+      "sha256": "fcd9079b8ef9b91ff14ff3045ef99d77aa925d3a4390981fa7d62072852c574b",
       "legacyCompatible": true
     },
     {
@@ -141,7 +125,7 @@
       "kind": "browser",
       "size": 48,
       "mode": 384,
-      "sha256": "8c0a62856797ee99a72382baaaca51831c59bf99ccc45b31c40e9fe86d8aecf5",
+      "sha256": "71a3092f291591f363fd3ad3790e0e0b5bbb30961b7772bad55b2287cf1024b1",
       "legacyCompatible": true
     },
     {
@@ -157,7 +141,7 @@
       "kind": "browser",
       "size": 48,
       "mode": 384,
-      "sha256": "df1e6c022311650d33ad09c86f9932868aaac6b9e8c90b9f68ada6ee43ceaf04",
+      "sha256": "cd06d336e0856c5079c8c1c29738b510bda5fd82c584cc9dced41b0de85a3b8a",
       "legacyCompatible": true
     },
     {
@@ -165,7 +149,7 @@
       "kind": "browser",
       "size": 20480,
       "mode": 384,
-      "sha256": "261f71c4eb5f83ead444dd7d62b06e8d3a5d81ffd43ef7a76ba1af5cf86ffcd1",
+      "sha256": "2d3bb135dc091c261c3cf4bcf675a0910df021cb095333bb89f916904c630d23",
       "legacyCompatible": true
     },
     {
@@ -213,7 +197,7 @@
       "kind": "browser",
       "size": 262512,
       "mode": 384,
-      "sha256": "0755635d2274aae7547fa786a4d6ee5b05a3b9893cdc74a9c2dad938c62177e7",
+      "sha256": "110a6f71d0be5675c9a32ca373510257b3b1f0f61d68779850988f83d539e4bd",
       "legacyCompatible": true
     },
     {
@@ -253,7 +237,7 @@
       "kind": "browser",
       "size": 262512,
       "mode": 384,
-      "sha256": "8a1ea68790353f6dfcdf4fa60a756026bf04c1e323d7c4c50c5c0250332710df",
+      "sha256": "d86a657b088546af151627bbea3e5dbd82315e299f83827ceb27081e3984dab4",
       "legacyCompatible": true
     },
     {
@@ -299,9 +283,9 @@
     {
       "path": "browser/profile/Default/Extension Rules/LOG",
       "kind": "browser",
-      "size": 405,
+      "size": 407,
       "mode": 384,
-      "sha256": "08bb3b70b73052432161258ac50f1e5e2e8521f6ab743ac418403ec09f7f39e3",
+      "sha256": "13057e20cc585c6bb18dfb2c83e14acd63ab19aa04b9b14a5aca0d22afa3538c",
       "legacyCompatible": true
     },
     {
@@ -339,9 +323,9 @@
     {
       "path": "browser/profile/Default/Extension Scripts/LOG",
       "kind": "browser",
-      "size": 409,
+      "size": 411,
       "mode": 384,
-      "sha256": "66001ff6dd5431d60f6b3ad7357e6f06e5cc80fcc9d91c7ce2e7b7a98641a928",
+      "sha256": "fd5768c2af0d17d1a0d91eee6b7c62b30ab00a1d10e2729df1be9feee5da1576",
       "legacyCompatible": true
     },
     {
@@ -379,9 +363,9 @@
     {
       "path": "browser/profile/Default/Extension State/LOG",
       "kind": "browser",
-      "size": 405,
+      "size": 407,
       "mode": 384,
-      "sha256": "b20d3d232272a093aa3c5d3b6d0dc4b14a08f0ee7928ecce526bfc82dd2461c0",
+      "sha256": "166791a11c49bae06eb7a624b02ff78f368f2952e8277f27c8e8a9609c1e76aa",
       "legacyCompatible": true
     },
     {
@@ -445,7 +429,7 @@
       "kind": "browser",
       "size": 262512,
       "mode": 384,
-      "sha256": "19a0c5a48f17c02dfeef50ab95305c58e77f2264e96abc1699185f23c277e940",
+      "sha256": "271e1ce96209844e737b99c66b7c53d3ff055770b20625e4ab1a437ea5275888",
       "legacyCompatible": true
     },
     {
@@ -453,7 +437,7 @@
       "kind": "browser",
       "size": 212992,
       "mode": 384,
-      "sha256": "d91a0aeecedcadebb02f08a2fc2462871d56f5fb9118f3ec26ef582348967f26",
+      "sha256": "178b213fe47d618e4629fa867cdd3821d6e18cb271158b97c31e114d2bd79046",
       "legacyCompatible": true
     },
     {
@@ -465,15 +449,15 @@
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_61883.indexeddb.leveldb/000003.log",
+      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_49426.indexeddb.leveldb/000003.log",
       "kind": "browser",
       "size": 1390,
       "mode": 384,
-      "sha256": "b010616a3405b200f9d7067dc840335f240ea655f16bfb0bf6a7365ba9e3133e",
+      "sha256": "26cc32f9eae57a7851e0f99be049fa7dc9795be68f696011763db19c6fe6ae9e",
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_61883.indexeddb.leveldb/CURRENT",
+      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_49426.indexeddb.leveldb/CURRENT",
       "kind": "browser",
       "size": 16,
       "mode": 384,
@@ -481,7 +465,7 @@
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_61883.indexeddb.leveldb/LOCK",
+      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_49426.indexeddb.leveldb/LOCK",
       "kind": "browser",
       "size": 0,
       "mode": 384,
@@ -489,15 +473,15 @@
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_61883.indexeddb.leveldb/LOG",
+      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_49426.indexeddb.leveldb/LOG",
       "kind": "browser",
-      "size": 471,
+      "size": 473,
       "mode": 384,
-      "sha256": "e958fabf2d036214e3fcc406186817c0aa0ed56504b8fa601644b9dfa49351d9",
+      "sha256": "d2e4dddfd11a1121c312cff9c9333f157faf16a3988f0f882b474a508e823df1",
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_61883.indexeddb.leveldb/MANIFEST-000001",
+      "path": "browser/profile/Default/IndexedDB/http_127.0.0.1_49426.indexeddb.leveldb/MANIFEST-000001",
       "kind": "browser",
       "size": 23,
       "mode": 384,
@@ -525,7 +509,7 @@
       "kind": "browser",
       "size": 212,
       "mode": 384,
-      "sha256": "04dfef35fcbbe29d290e2fdc81f09afdf1fea181e71d2d1a7a914be290098ca6",
+      "sha256": "683922401bbfd1898784a71486de92b7d593ca7301c74fa3ad3f8e7b1e820906",
       "legacyCompatible": true
     },
     {
@@ -547,9 +531,9 @@
     {
       "path": "browser/profile/Default/Local Storage/leveldb/LOG",
       "kind": "browser",
-      "size": 417,
+      "size": 419,
       "mode": 384,
-      "sha256": "0f58cb8e24e2da25ed0825a1c2326fa08c664773736c833d1472283b19182d63",
+      "sha256": "b753a06ba898c55a538ba95527ed00859fe6830daae7aae4ccdb25b0260455fb",
       "legacyCompatible": true
     },
     {
@@ -595,9 +579,9 @@
     {
       "path": "browser/profile/Default/Network Persistent State",
       "kind": "browser",
-      "size": 111,
+      "size": 61,
       "mode": 384,
-      "sha256": "88c9590388d22bb0bd8da3f7d50389311957024ee5c2dfe562e2649ad427fd7d",
+      "sha256": "e1b77550222c2451772c958e44026abe518a2c8766862f331765788ddd196377",
       "legacyCompatible": true
     },
     {
@@ -621,7 +605,7 @@
       "kind": "browser",
       "size": 4326,
       "mode": 384,
-      "sha256": "aa67f6108c31c493cb6796d053a31383890dfbe1a8d47e2b6b59dab1cc90db92",
+      "sha256": "b2c3f82b554dc609cf8643bb6e0c461a6f5f1f6f4ab725d417dcfee06815a76e",
       "legacyCompatible": true
     },
     {
@@ -653,7 +637,7 @@
       "kind": "browser",
       "size": 8695,
       "mode": 384,
-      "sha256": "c0ef43733dd61a6c30752f315cd216fa7f2201e786191e7057ee010a9d5a9de9",
+      "sha256": "3b7ab811230dc61db558dc27cea7347d7035edc178394caf628a0e9bc0b864c1",
       "legacyCompatible": true
     },
     {
@@ -747,9 +731,9 @@
     {
       "path": "browser/profile/Default/Session Storage/LOG",
       "kind": "browser",
-      "size": 405,
+      "size": 407,
       "mode": 384,
-      "sha256": "5f9da598b8445b89ed281ed591f64a319f8e1786c4abf4acd93c41fcd2887dcf",
+      "sha256": "58f09d0e9068832e34f11121817188f393f34fbcea95a397846c2ffb215c96c5",
       "legacyCompatible": true
     },
     {
@@ -761,35 +745,35 @@
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/Sessions/Session_13442208910884268",
+      "path": "browser/profile/Default/Sessions/Session_13442293708772945",
       "kind": "browser",
       "size": 3073,
       "mode": 384,
-      "sha256": "4e8b26ebf02d7730f2aeecb7507878f28e9919ce958de7f0289e2fdb2a5d85ba",
+      "sha256": "8180aa260a78fbb67cb0986b4e897547defeaa2619d10dec8d7159ba931670db",
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/Sessions/Tabs_13442208910909383",
+      "path": "browser/profile/Default/Sessions/Tabs_13442293708809330",
       "kind": "browser",
       "size": 1659,
       "mode": 384,
-      "sha256": "366b8e3a15374721889b7de22082ff0033f5f6de9eedab77d3b42af2037653ec",
+      "sha256": "372452e504cb0cb49636858147eaf6e5c71a431391f3909ea59634b58ad3c60f",
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/Sessions_Encrypted/Session_13442208910884733",
+      "path": "browser/profile/Default/Sessions_Encrypted/Session_13442293708773440",
       "kind": "browser",
       "size": 3385,
       "mode": 384,
-      "sha256": "e025da2e9a7c7350d067efcf9fdeb125aff15dd5dbf043564fc45ccfed17856e",
+      "sha256": "bd5d973c3bf976e4e0c77d15f5be227d3ac549804989035f3c3781bcd91633dd",
       "legacyCompatible": true
     },
     {
-      "path": "browser/profile/Default/Sessions_Encrypted/Tabs_13442208910909850",
+      "path": "browser/profile/Default/Sessions_Encrypted/Tabs_13442293708809672",
       "kind": "browser",
       "size": 1739,
       "mode": 384,
-      "sha256": "cb3a847d4f1bd9e3f0d31600f8cd64393ab8b3c617fd3752e4910785278190c5",
+      "sha256": "e99bb5446682491fe995c363888ec2e4bfe7890c4176745085eb76aae01fb28c",
       "legacyCompatible": true
     },
     {
@@ -805,7 +789,7 @@
       "kind": "browser",
       "size": 48,
       "mode": 384,
-      "sha256": "bc6f5f89a2d9800a001144f75ff7575a1e4a3ef3448c3d2c1f73a916fe634e0e",
+      "sha256": "23d1f137986181d637558f036e84bcc07b62bb3b0850e77ed67294d22746b901",
       "legacyCompatible": true
     },
     {
@@ -851,9 +835,9 @@
     {
       "path": "browser/profile/Default/Site Characteristics Database/LOG",
       "kind": "browser",
-      "size": 433,
+      "size": 435,
       "mode": 384,
-      "sha256": "a5b0ac3097ce8e6998f58b216441eef3947a63a4e592b851ee9ecea73a1e7b6b",
+      "sha256": "d76bd231774c57d3d07c4778311854f789093251cb606fc8a8c6bb9825203630",
       "legacyCompatible": true
     },
     {
@@ -891,9 +875,9 @@
     {
       "path": "browser/profile/Default/Sync Data/LevelDB/LOG",
       "kind": "browser",
-      "size": 409,
+      "size": 411,
       "mode": 384,
-      "sha256": "ff71e22a07c062a4e1fa5b74ac21d901ec9aa9a629b4c13db4ac0f566a868ddc",
+      "sha256": "028e95ae7610db1dbc111882c7e9eec0713787237a2497f2e7bf9939ff24f583",
       "legacyCompatible": true
     },
     {
@@ -941,7 +925,7 @@
       "kind": "browser",
       "size": 161792,
       "mode": 384,
-      "sha256": "068fb42a61d963d7865bd99777509499c62686aa8b04184073519d1532a3947f",
+      "sha256": "dadd47202a0c90c67a121ae9a4efffc4fa0f941e772c77a1710a839327203905",
       "legacyCompatible": true
     },
     {
@@ -957,7 +941,7 @@
       "kind": "browser",
       "size": 40960,
       "mode": 384,
-      "sha256": "f1fd9199cbf53f6b3f13ddf5538c610263fd306fac65a7b68da891b0224df626",
+      "sha256": "c05d81466a171d0354ed986114c48ce12548434974f1c9201f6f5ff7aac58b70",
       "legacyCompatible": true
     },
     {
@@ -1069,7 +1053,7 @@
       "kind": "browser",
       "size": 10436,
       "mode": 384,
-      "sha256": "02ff7618b170d1c20845965123d50a342e35b8c90e75ba6ad1a999dfbf254ec3",
+      "sha256": "7b37cb4694d935b869d09185ba8a0183ad21f35666dad5efb48b6f4353fd1fae",
       "legacyCompatible": true
     },
     {
@@ -1091,9 +1075,9 @@
     {
       "path": "browser/profile/Default/shared_proto_db/LOG",
       "kind": "browser",
-      "size": 405,
+      "size": 407,
       "mode": 384,
-      "sha256": "c52919cabf31ff26e8039f97b109f371ce91c8c9eeecf7f751b6c39cd36035e2",
+      "sha256": "f2fb371aa07006f55eda9e073e94dc6c8309f60611523e32b56f6262c2cf991a",
       "legacyCompatible": true
     },
     {
@@ -1109,7 +1093,7 @@
       "kind": "browser",
       "size": 706,
       "mode": 384,
-      "sha256": "93e0158c1df9975f1a9d4f5abd23eb285052609e8b4bd4df83f67977d4c7c3be",
+      "sha256": "1251a163df72226ee9b8046c1babffeee2a13482e29533b6345caeebac3c5c09",
       "legacyCompatible": true
     },
     {
@@ -1131,9 +1115,9 @@
     {
       "path": "browser/profile/Default/shared_proto_db/metadata/LOG",
       "kind": "browser",
-      "size": 423,
+      "size": 425,
       "mode": 384,
-      "sha256": "c6d171a1f858fd178648dc369a99399f7af100e6e2ce6a86b7a18e90d8d22064",
+      "sha256": "12616318ac0ec496529e046e7b55c17ab55d5551e7fef0cd0bc21b7df69e3f83",
       "legacyCompatible": true
     },
     {
@@ -1173,7 +1157,7 @@
       "kind": "browser",
       "size": 45056,
       "mode": 384,
-      "sha256": "299724e4b85f61b4f0f11e53b0202f4bd2ac05c1232023ef8a6f5bd834d61ff5",
+      "sha256": "a3d81028a953b2e6cd2fd809fe9694df54bfbebbeb3e3cc7c5b9248b8ca474c2",
       "legacyCompatible": true
     },
     {
@@ -1181,7 +1165,7 @@
       "kind": "browser",
       "size": 270336,
       "mode": 384,
-      "sha256": "e807923922c453389e12f06d297b540325648f66e295f2c91fb7a6ed7314d562",
+      "sha256": "adad50bc5a45d0830a92dab20d77063c853579c0ef3c0f4f773f8d61b3c79a70",
       "legacyCompatible": true
     },
     {
@@ -1189,7 +1173,7 @@
       "kind": "browser",
       "size": 1056768,
       "mode": 384,
-      "sha256": "367d79c1f432c9f51ed519a07e8622623d2469516555d473a66e573b8d2abd53",
+      "sha256": "a04e4c42b067dee42124af1ad0cf423d53592bfc71f8276a90529fde93010e5d",
       "legacyCompatible": true
     },
     {
@@ -1197,7 +1181,7 @@
       "kind": "browser",
       "size": 4202496,
       "mode": 384,
-      "sha256": "4cbef6eeb3416ed72ded3f3153e07a1e8af16f8b14879da5fd73d3cd050cda68",
+      "sha256": "c7e8a0558462ade85a51b0c587cbc57a6eb46166e1260481dc5be20c06a12e5c",
       "legacyCompatible": true
     },
     {
@@ -1205,7 +1189,7 @@
       "kind": "browser",
       "size": 262512,
       "mode": 384,
-      "sha256": "478574aa4709b0eca4b2b7c040cda3b497ae13bd70f4be079cdd7bf41f50aaf2",
+      "sha256": "a3b3869b49c2d123877342b1709536efa1bbd548b45b7822559079e768693c89",
       "legacyCompatible": true
     },
     {
@@ -1219,9 +1203,9 @@
     {
       "path": "browser/profile/Local State",
       "kind": "browser",
-      "size": 3343,
+      "size": 3394,
       "mode": 384,
-      "sha256": "04d599cca1961cd06465ec2df967287af41cb412670280a662ea204daef89c52",
+      "sha256": "09bc0901f5b29f85b0afb79dcb9c0f08c76d7f31e647a6d9ebad5543658b8d48",
       "legacyCompatible": true
     },
     {
@@ -1253,7 +1237,7 @@
       "kind": "browser",
       "size": 49152,
       "mode": 384,
-      "sha256": "a135154541d2ebe5eb268018cedb3b4d49bd79e0a4e1c60aa1bd69705af816c4",
+      "sha256": "5e5c07f8d53b2afcd815cc36aaca06fa466f80b586088271df37dbd9d0bcd6b5",
       "legacyCompatible": true
     },
     {
