@@ -1,0 +1,43 @@
+WP-05 cross-package permission/module gate regression
+commit: b9e418d2e
+date: 2026-12-21
+commands:
+  go test ./internal/extension/dispatch -run TestPermissionAllowCannotOverrideHostDeny -count=1 -v
+  go test ./internal/agent -run 'TestPermissionDecisionExtensionAllowCannotOverrideHostDeny|TestDerivedSubagentRegistriesInheritParentAdmission|TestCapabilityProxyRefusesUnadmittedRegistryTool|TestCapabilityProxyRefusesUnadmittedMCPTool' -count=1 -v
+  go test ./internal/tool -run 'TestAdmissionIsRecheckedAtExecutionLookup|TestAdmissionRejectsToolsDiscoveredAfterCeiling|TestRestrictAdmissionIntersectsWithExistingAdmission' -count=1 -v
+  go test ./internal/control -run 'TestRunShellDeniedByPermissionPolicy|TestRunShellDeniedByToolAdmission' -count=1 -v
+  go test ./desktop -run TestInteractiveTerminalEntryHonorsControllerAdmission -count=1 -v
+exit_code: 0
+
+=== RUN   TestPermissionAllowCannotOverrideHostDeny
+--- PASS: TestPermissionAllowCannotOverrideHostDeny (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/extension/dispatch	0.378s
+=== RUN   TestPermissionDecisionExtensionAllowCannotOverrideHostDeny
+--- PASS: TestPermissionDecisionExtensionAllowCannotOverrideHostDeny (0.00s)
+=== RUN   TestDerivedSubagentRegistriesInheritParentAdmission
+--- PASS: TestDerivedSubagentRegistriesInheritParentAdmission (0.00s)
+=== RUN   TestCapabilityProxyRefusesUnadmittedMCPTool
+--- PASS: TestCapabilityProxyRefusesUnadmittedMCPTool (0.00s)
+=== RUN   TestCapabilityProxyRefusesUnadmittedRegistryTool
+--- PASS: TestCapabilityProxyRefusesUnadmittedRegistryTool (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/agent	0.547s
+=== RUN   TestAdmissionIsRecheckedAtExecutionLookup
+--- PASS: TestAdmissionIsRecheckedAtExecutionLookup (0.00s)
+=== RUN   TestRestrictAdmissionIntersectsWithExistingAdmission
+--- PASS: TestRestrictAdmissionIntersectsWithExistingAdmission (0.00s)
+=== RUN   TestAdmissionRejectsToolsDiscoveredAfterCeiling
+--- PASS: TestAdmissionRejectsToolsDiscoveredAfterCeiling (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/tool	0.382s
+=== RUN   TestRunShellDeniedByPermissionPolicy
+--- PASS: TestRunShellDeniedByPermissionPolicy (0.00s)
+=== RUN   TestRunShellDeniedByToolAdmission
+--- PASS: TestRunShellDeniedByToolAdmission (0.00s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/control	0.384s
+=== RUN   TestInteractiveTerminalEntryHonorsControllerAdmission
+--- PASS: TestInteractiveTerminalEntryHonorsControllerAdmission (0.01s)
+PASS
+ok  	github.com/SivanCola/deepzora/desktop	0.541s
