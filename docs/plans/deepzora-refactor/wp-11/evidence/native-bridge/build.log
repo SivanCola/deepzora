@@ -35,7 +35,7 @@ warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dw
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-workbench-ui` (example "workbench_bridge") generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
 [PASS] build-workbench-bridge-turn: warning: variable does not need to be mutable
     --> workbench-ui/src/lib.rs:3676:13
      |
@@ -72,7 +72,7 @@ warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dw
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-workbench-ui` (example "workbench_bridge_turn") generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
 [PASS] build-workbench-platform: warning: variable does not need to be mutable
     --> workbench-ui/src/lib.rs:3676:13
      |
@@ -109,7 +109,7 @@ warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dw
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-workbench-ui` (example "workbench_platform") generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
 [PASS] build-deepzora-native: warning: variable does not need to be mutable
     --> workbench-ui/src/lib.rs:3676:13
      |
@@ -146,4 +146,4 @@ warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dw
   = note: `#[warn(linker_messages)]` on by default
 
 warning: `deepzora-desktop-app` (bin "deepzora-native") generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s

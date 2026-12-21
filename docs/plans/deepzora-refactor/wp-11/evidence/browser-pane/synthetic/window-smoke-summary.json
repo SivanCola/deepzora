@@ -1,7 +1,7 @@
 {
   "backend": "synthetic-windowless",
-  "clientPid": 82985,
-  "enginePid": 83007,
+  "clientPid": 29247,
+  "enginePid": 29248,
   "mode": "window-smoke",
   "ok": true,
   "shutdown": {
@@ -15,7 +15,7 @@
     "height": 320,
     "lastError": null,
     "lastFrameBytes": 614400,
-    "lastFrameHash": "8f9e0a92c5b3ec69",
+    "lastFrameHash": "10c0aa01d6e734f9",
     "lastSeq": 1,
     "tabId": "tab-1",
     "title": "Deepzora Test Page - deepzora.test",

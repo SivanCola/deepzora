@@ -8,12 +8,15 @@
 //! added behind the same \`frame\` event without changing the UI.
 #![forbid(unsafe_code)]
 
+pub mod host_calls;
+mod png;
+
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -60,6 +63,7 @@ pub struct EngineInfo {
     pub backend: String,
     pub pid: u32,
     pub socket: PathBuf,
+    pub capabilities: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -140,7 +144,9 @@ pub struct BrowserPane {
     next_id: AtomicU64,
     child: Mutex<Option<Child>>,
     reader: Mutex<Option<JoinHandle<()>>>,
-    stderr_reader: Mutex<Option<JoinHandle<String>>>,
+    stderr_reader: Mutex<Option<JoinHandle<()>>>,
+    stderr_text: Arc<Mutex<String>>,
+    stderr_done: Arc<AtomicBool>,
     wake: Arc<Mutex<Option<WakeHook>>>,
 }
 
@@ -192,12 +198,25 @@ impl BrowserPane {
             .spawn()
             .map_err(|error| BrowserError::Engine(format!("spawn {}: {error}", engine_bin.display())))?;
         let stderr_pipe = child.stderr.take();
+        let stderr_text = Arc::new(Mutex::new(String::new()));
+        let stderr_done = Arc::new(AtomicBool::new(false));
         let stderr_reader = stderr_pipe.map(|pipe| {
+            let text = Arc::clone(&stderr_text);
+            let done = Arc::clone(&stderr_done);
             thread::spawn(move || {
-                let mut text = String::new();
                 let mut reader = BufReader::new(pipe);
-                let _ = reader.read_to_string(&mut text);
-                text
+                let mut buffer = [0u8; 4096];
+                loop {
+                    match reader.read(&mut buffer) {
+                        Ok(0) | Err(_) => break,
+                        Ok(count) => {
+                            if let Ok(mut guard) = text.lock() {
+                                guard.push_str(&String::from_utf8_lossy(&buffer[..count]));
+                            }
+                        }
+                    }
+                }
+                done.store(true, Ordering::SeqCst);
             })
         });
         let fail_cleanup = |mut child: Child| {
@@ -275,6 +294,7 @@ impl BrowserPane {
             backend,
             pid,
             socket: socket.to_path_buf(),
+            capabilities: Vec::new(),
         };
         let surface = NativeSurface::new();
         let status_cell = Arc::new(StatusCell {
@@ -360,7 +380,7 @@ impl BrowserPane {
                 }
             }
         });
-        Ok(Self {
+        let mut pane = Self {
             info,
             surface,
             status_cell,
@@ -370,12 +390,37 @@ impl BrowserPane {
             child: Mutex::new(Some(child)),
             reader: Mutex::new(Some(reader_thread)),
             stderr_reader: Mutex::new(stderr_reader),
+            stderr_text,
+            stderr_done,
             wake,
-        })
+        };
+        if let Ok(hello) = pane.call("hello", json!({})) {
+            if let Some(capabilities) = hello.get("capabilities").and_then(Value::as_array) {
+                pane.info.capabilities = capabilities
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string)
+                    .collect();
+            }
+            if let Some(backend) = hello.get("backend").and_then(Value::as_str) {
+                if !backend.is_empty() {
+                    pane.info.backend = backend.to_string();
+                }
+            }
+        }
+        Ok(pane)
     }
 
     pub fn engine_info(&self) -> &EngineInfo {
         &self.info
+    }
+
+    pub fn capabilities(&self) -> &[String] {
+        &self.info.capabilities
+    }
+
+    pub fn supports(&self, capability: &str) -> bool {
+        self.info.capabilities.iter().any(|item| item == capability)
     }
 
     pub fn surface(&self) -> &NativeSurface {
@@ -535,13 +580,29 @@ impl BrowserPane {
                 }
             }
         }
-        let stderr = self
+        // CEF helper processes can inherit the sidecar stderr pipe and keep
+        // its write end open after the main process exits. Wait briefly for
+        // the drain thread, then detach it instead of blocking shutdown on a
+        // helper that is still tearing down.
+        let drain_deadline = Instant::now() + Duration::from_millis(300);
+        while !self.stderr_done.load(Ordering::SeqCst) && Instant::now() < drain_deadline {
+            thread::sleep(Duration::from_millis(5));
+        }
+        if let Some(reader) = self
             .stderr_reader
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .take()
-            .and_then(|reader| reader.join().ok())
-            .unwrap_or_default();
+        {
+            if self.stderr_done.load(Ordering::SeqCst) {
+                let _ = reader.join();
+            }
+        }
+        let stderr = self
+            .stderr_text
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone();
         if exit_code != Some(0) || killed {
             completed = false;
         }

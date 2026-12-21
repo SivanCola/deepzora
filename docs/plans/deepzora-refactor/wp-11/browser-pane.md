@@ -1,6 +1,6 @@
 # WP-11 内嵌浏览器最小原型：CEF sidecar + Rune NativeSurface
 
-状态：最小原型已实现并验证（真实 CEF windowless 后端 26/26、合成后端 22/22）。这是 WP-11 内嵌浏览器的第一步，不是完整浏览器模块替换。
+状态：最小原型已实现并验证（真实 CEF windowless 后端 26/26、合成后端 22/22），并实现了 `host/browser.*` 反向接口（合成后端完整、CEF 后端仅元数据/截图；host 验证脚本合成 25/25、CEF 11/11）。这是 WP-11 内嵌浏览器的第一步，不是完整浏览器模块替换。
 
 ## 设计来源与职责
 
@@ -10,10 +10,13 @@
 Rune 工作台 (browser-pane)                      独立 sidecar 进程 (deepzora-browser-engine)
 ┌──────────────────────────────┐   AF_UNIX    ┌────────────────────────────────────┐
 │ BrowserPane                  │  line JSON   │ hello/open/navigate/resize/input   │
-│  - NativeSurface ← BGRA 帧   │◄────────────►│ snapshot/close/shutdown            │
+│  - NativeSurface ← BGRA 帧   │◄────────────►│ snapshot/act/downloads/screenshot  │
+│  - BrowserHost: host/browser.*│              │ close/shutdown                     │
 │  - 指针/键盘输入转发          │              │ synthetic 或 CEF windowless 后端   │
 │  - 状态/唤醒/关闭            │  frame event │ on_paint BGRA → base64 frame event │
-└──────────────────────────────┘              └────────────────────────────────────┘
+└──────────────▲───────────────┘              └────────────────────────────────────┘
+               │ host/browser.*（真实 Go BrowserExecutor 反向请求）
+        Go desktop --host-rpc
 ```
 
 - `desktop-rust/browser-engine`（独立 crate，不在主 Cargo workspace；仿 OpenCode 的 `apps/browser-engine`）：
@@ -39,6 +42,16 @@ Rune 工作台 (browser-pane)                      独立 sidecar 进程 (deepzo
 - 请求：`{"id":N,"method":"hello|open|navigate|resize|input|snapshot|close|shutdown","params":{...}}`；响应：`{"id":N,"result":{...}}` 或 `{"id":N,"error":{"code":-32602,"message":"..."}}`。
 - 帧事件：`{"event":"frame","tabId":"tab-1","seq":N,"width":W,"height":H,"format":"bgra8","encoding":"base64","bytes":N,"data":"..."}`（OpenCode 的 socket base64 BGRA 回退路径）。
 - 协议错误码：`-32602` 参数/URL 策略错误，`-32601` 未知方法，`-32603` 引擎内部错误；`normalize_url` 只允许 `http/https/about`，`file:`/`javascript:`/`data:` 被拒绝。
+- v1.1 扩展命令（供 host/browser.* 使用）：`act`（click/type/press/scroll/select/upload，合成后端完整实现；CEF 后端返回 `executed:false` 原因）、`downloads`（waitForMs，合成后端模拟 120 ms 完成后写入任务目录）、`screenshot`（返回 base64 BGRA，可带 ref 裁剪；CEF 返回最近一次 on_paint 像素）。`snapshot` 增加 `selector` 过滤、`tree`、`refs`、`elements`（含 rect/value/state）与状态字段。
+
+## host/browser.* 反向接口
+
+- `desktop-rust/browser-pane/src/host_calls.rs` 实现 `BrowserHost`：Go `BrowserExecutor` 经 stdio 发来的 `host/browser.*` 反向请求由它应答。
+- 已实现方法：`grant`/`revoke`/`cancel`、`tabs.list|open|navigate|close`（`back/forward/reload` 历史由宿主维护）、`snapshot`、`act`（click/type/press/scroll/select/upload）、`screenshot`、`downloads`、`capabilities`、`viewport`（get/set/reset）、`query`、`wait`、`pointer`（ref 或 screenshot observationToken 坐标）、`preview.remember`、`exportDiagnostics`；`diagnostics`/`record` 按能力声明返回 `capability_unsupported`（`-32013`）。
+- 授权与版本语义：`grant` 绑定 Go 的桌面 tabId（task）与 sessionId；跨 task/session 的 tab 访问返回 `-32012`；`snapshot` 每次签发新 `documentToken` 并使旧 token 失效；`act`/`pointer` 成功派发后轮换 token；旧 token/失效 ref 返回 `-32010`；`revoke` 使该 grant 的文档失效；`-32011`（user takeover）保留给后续 human 模式实现。`BrowserHost` 按 `diagnosticScope` 记录最多 512 条脱敏 RPC trace（只含方法/ID/耗时/错误码，不含 URL/页面文本），`exportDiagnostics` 返回 `{scope,available:true,traces}`。
+- 文件与副作用：`screenshot` 把 BGRA 帧用无依赖的 stored-deflate PNG 编码器写成任务目录下的 `shot-*.png`（0600、临时文件原子重命名）；`downloads` 由合成后端写入任务默认目录（`temp/deepzora-browser/<taskId>` 或注入的 scratch root），返回任务自有路径；`upload` 只接受绝对且存在的文件（Go 侧还会把文件复制到任务 scratch）；`act`/`screenshot` 的目录由宿主创建/校验。
+- 接入：`deepzora-native` 新增 `--browser-engine <path>` / `DEEPZORA_BROWSER_ENGINE`，启动 sidecar 并在 `native_shell::host_calls` 之前把 `host/browser.*` 路由到 `BrowserHost`；未配置引擎时这些方法返回 `-32603`（不改变其他 `host/*` 行为）。
+- 原型限定：CEF 后端没有 DOM 检查器，`snapshot` 返回空 tree/refs=0，`act` 返回 `executed:false`，`query/wait/pointer` 返回 `capability_unsupported`；合成后端才是完整 host 契约验证对象（真实 CEF 后端只验证 tabs/grant/snapshot 元数据/截图/视口/导航）。`pointer` 的 drag 近似为移动到目标并点击；`cancel` 目前只清理 requestId（分发是同步的，不能中断已派发调用）；无 human takeover；CEF 后端限制单标签（第二次 open 返回 `-32013`，避免复用一个 sidecar tab 造成跨 grant 替换）；测试页 `https://deepzora.test/*` 为合成/CEF 内嵌夹具，下载为确定性模拟。
 
 ## 真实 CEF 后端接入细节
 
@@ -62,13 +75,20 @@ Rune 工作台 (browser-pane)                      独立 sidecar 进程 (deepzo
   - resize 到 640×400 后 NativeSurface 收到 640×400/1,024,000 字节 BGRA 帧并更新采样；
   - `file:///etc/passwd` 被 `-32602` 拒绝；关闭 tab、sidecar 与 helper 干净退出（exit 0，无残留进程）；
   - 真实 Rune 窗口 `--window-smoke` 收到 CEF 帧并完成干净 shutdown。
-- `cargo test --workspace --offline` 包含 `browser-pane` 2 项单测；`browser-engine` 2 项单测通过。
+- `cargo test --workspace --offline` 包含 `browser-pane` 5 项单测（ready 协议、FNV、PNG、host 契约辅助、grant 校验）；`browser-engine` 3 项单测通过（URL 策略、页面渲染、snapshot/act/downloads）。
+- `python3 scripts/verify-wp11-browser-host.py --backend synthetic`：**25/25** 通过（`evidence/browser-host/synthetic/result.json`）：
+  - `deepzora-native --smoke --browser-engine` 应用接线冒烟：真实 Go host 握手、窗口/桥接反向调用全部成功、无 sidecar 残留。
+  - `browser_host --self-test` 62 项：grant/跨 session 拒绝/revoke/re-grant、tabs.open/list/navigate(back/forward/reload)/close、snapshot 与 selector/stale token、click/type/select/upload/press/scroll/未知动作、downloads（文件内容与字节精确校验）、视口截图与元素截图 PNG（480×320、176×44）、capabilities、query/wait、viewport get/set/reset、pointer ref/坐标/过期 observation、exportDiagnostics 脱敏、preview.remember、diagnostics/record 不支持、未知方法 -32601、非法参数 -32602、干净 shutdown。
+  - `browser_host --bridge` 真实 Go `desktop --host-rpc` + 本地确定性 SSE provider：19 次 `use_capability` browser 工具调用（open → snapshot → click → type → select → upload → click/download → downloads wait → screenshot → navigate url/back/forward/reload），Go `host/browser.*` 反向请求由 `BrowserHost` 应答，provider 收到 480×320 PNG（12 色）且与宿主文件一致，下载文件内容/字节一致，turn 回复 `WP11_BROWSER_HOST_DONE`，宿主 shutdown 成功退出。
+- `python3 scripts/verify-wp11-browser-host.py --backend cef`：**11/11** 通过（`evidence/browser-host/cef/result.json`）：grant/tabs open/list/snapshot 元数据（tree 空/refs 0）、act 明确 not_executed、query/wait/pointer 不可用、downloads 空、截图 PNG 480×320（132 色）、viewport set/reset、navigate back/forward/reload、单标签限制、导出诊断、干净 shutdown 且无 helper/sidecar 残留。
+- 验证夹具会把 CEF framework/资源以 APFS clone 方式放进临时 `.app`（外部符号链接会让 macOS 代码签名校验失败导致 helper 无法渲染），引擎退出前回收直接 CEF helper 子进程；这是验证夹具修正，不改变生产签名/打包缺口。
 
 ## 尚未完成（生产内嵌浏览器所需）
 
 - CEF 引擎按需下载/校验/信任链/签名与安装管理（目前验证脚本现场组装 .app；CEF framework 约 245 MB + 资源，来自 cargo build 目录）。
 - 零拷贝 GPU 帧传输（IOSurface/Mach pipe、D3D11 shared texture、dmabuf/SCM_RIGHTS）与 CEF 加速绘制路径；当前为 base64 BGRA 回退。
 - 生产安全：开启 CEF OS sandbox + entitlements/签名/公证；完整 URL/file 策略、权限提示、下载、剪贴板/IME 边界、cookie/profile 隔离与迁移、MV3 扩展。
-- 完整浏览器模块宿主接口（`host/browser.*`：tabs/snapshot/act/screenshot/downloads/grant/revoke/cancel/exportDiagnostics/evidence）与 DOM 快照/交互语义；当前 CEF snapshot 仅返回 url/title/尺寸/帧计数，不提供 DOM 检查器。
+- 完整浏览器模块宿主接口已实现上述 `host/browser.*` 原型（见上）；仍缺 CEF 的 DOM 快照/act/query/wait/pointer 语义、human takeover、同步分发下的真正取消、多标签下的跨 grant 隔离细化与下载系统集成；证据导出尚未接入会话导出端点。
 - 多标签/多窗口、CDP 工具、后台节流、隐藏/冻结策略、Web/共享工作台 UI 的 Browser 页签集成。
 - Linux/Windows helper 与打包布局（当前只验证 macOS arm64）；浏览器进程崩溃恢复与重连宽限。
+- 验证脚本为了获得有效的 macOS 代码签名校验，会把 CEF framework 与资源以 APFS clone/复制方式放进临时 `.app`（不再使用指向仓库 target 的符号链接）；引擎退出前用 `pkill -P` 回收直接 CEF helper 子进程。这是验证夹具行为，不代表生产打包/签名方案。

@@ -51,6 +51,7 @@ struct CefShared {
     view: Mutex<(i32, i32)>,
     frame_seq: AtomicU64,
     status: Mutex<CefStatus>,
+    last_pixels: Mutex<Vec<u8>>,
 }
 
 fn send_line(stream: &mut UnixStream, value: &Value) -> std::io::Result<()> {
@@ -152,6 +153,7 @@ wrap_render_handler! {
                 return;
             };
             let pixels = unsafe { std::slice::from_raw_parts(buffer, len) };
+            *self.shared.last_pixels.lock().unwrap_or_else(|e| e.into_inner()) = pixels.to_vec();
             let seq = self.shared.frame_seq.fetch_add(1, Ordering::SeqCst) + 1;
             {
                 let mut status = self.shared.status.lock().unwrap_or_else(|e| e.into_inner());
@@ -266,9 +268,15 @@ fn dispatch(
             "protocolVersion": PROTOCOL_VERSION,
             "server": ENGINE_NAME,
             "backend": BACKEND_NAME,
-            "capabilities": ["windowless-bgra", "input", "snapshot", "navigation", "resize", "cef"],
+            "capabilities": ["windowless-bgra", "input", "snapshot", "navigation", "resize", "cef", "screenshot"],
         })),
         "open" => {
+            if engine.browser.is_some() {
+                return Err((
+                    -32013,
+                    "single-tab CEF prototype backend: close the current tab before opening another".to_string(),
+                ));
+            }
             let url = params.get("url").and_then(Value::as_str).unwrap_or_default();
             let logical = normalize_url(url).map_err(|message| (-32602, message))?;
             let width = params.get("width").and_then(Value::as_u64).unwrap_or(480).clamp(64, 4096) as u32;
@@ -285,11 +293,6 @@ fn dispatch(
                 status.title = title.clone();
                 status.width = width;
                 status.height = height;
-            }
-            if let Some(old) = engine.browser.take() {
-                if let Some(host) = old.host() {
-                    host.close_browser(1);
-                }
             }
             let render = CefRenderHandler::new(Arc::clone(shared));
             let display = CefDisplayHandler::new(Arc::clone(shared));
@@ -404,7 +407,15 @@ fn dispatch(
                         host.ime_commit_text(Some(&CefString::from(text)), Some(&range), 0);
                     }
                 }
-                "key" => {}
+                "key" => {
+                    return Ok(json!({
+                        "tabId": TAB_ID,
+                        "kind": kind,
+                        "handled": false,
+                        "changed": false,
+                        "reason": "key input is not supported by the CEF prototype backend",
+                    }));
+                }
                 "scroll" => {
                     let ev = MouseEvent {
                         x: 100,
@@ -441,6 +452,71 @@ fn dispatch(
                 "framesSent": status.frames,
                 "lastSeq": status.last_seq,
                 "cefDomInspector": false,
+                "tree": "",
+                "refs": 0,
+                "elements": [],
+            }))
+        }
+        "act" => {
+            let tab_id = params.get("tabId").and_then(Value::as_str).unwrap_or_default();
+            if tab_id != TAB_ID {
+                return Err((-32602, format!("unknown tab: {tab_id}")));
+            }
+            if engine.browser.is_none() {
+                return Err((-32602, "no browser open".to_string()));
+            }
+            Ok(json!({
+                "tabId": TAB_ID,
+                "action": params.get("action").and_then(Value::as_str).unwrap_or_default(),
+                "executed": false,
+                "reason": "element actions are not supported by the CEF prototype backend (no DOM snapshot/ref binding)",
+            }))
+        }
+        "downloads" => {
+            let tab_id = params.get("tabId").and_then(Value::as_str).unwrap_or_default();
+            if tab_id != TAB_ID {
+                return Err((-32602, format!("unknown tab: {tab_id}")));
+            }
+            Ok(json!({"tabId": TAB_ID, "downloads": []}))
+        }
+        "screenshot" => {
+            let tab_id = params.get("tabId").and_then(Value::as_str).unwrap_or_default();
+            if tab_id != TAB_ID {
+                return Err((-32602, format!("unknown tab: {tab_id}")));
+            }
+            if engine.browser.is_none() {
+                return Err((-32602, "no browser open".to_string()));
+            }
+            let ref_id = params.get("ref").and_then(Value::as_str).unwrap_or_default();
+            if !ref_id.is_empty() {
+                return Err((
+                    -32010,
+                    "stale reference: element screenshots require DOM snapshot support".to_string(),
+                ));
+            }
+            let (width, height) = {
+                let status = shared.status.lock().unwrap_or_else(|e| e.into_inner());
+                (status.width, status.height)
+            };
+            let pixels = shared.last_pixels.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            if pixels.is_empty() || width == 0 || height == 0 {
+                return Err((-32013, "page_not_ready: no CEF frame captured yet".to_string()));
+            }
+            let expected = width as usize * height as usize * 4;
+            if pixels.len() != expected {
+                return Err((-32013, format!("invalid_image: frame is {} bytes, expected {expected}", pixels.len())));
+            }
+            let encoded = base64::engine::general_purpose::STANDARD.encode(&pixels);
+            Ok(json!({
+                "tabId": TAB_ID,
+                "url": shared.status.lock().unwrap_or_else(|e| e.into_inner()).url,
+                "title": shared.status.lock().unwrap_or_else(|e| e.into_inner()).title,
+                "width": width,
+                "height": height,
+                "format": "bgra8",
+                "encoding": "base64",
+                "bytes": pixels.len(),
+                "data": encoded,
             }))
         }
         "close" => {
@@ -557,6 +633,7 @@ pub fn run_engine(socket: &Path) -> Result<(), String> {
             frames: 0,
             last_seq: 0,
         }),
+        last_pixels: Mutex::new(Vec::new()),
     });
     let ready = json!({
         "ready": true,
@@ -608,6 +685,18 @@ pub fn run_engine(socket: &Path) -> Result<(), String> {
         do_message_loop_work();
         thread::sleep(Duration::from_millis(2));
     }
+    // The prototype exits without cef::shutdown(); explicitly reap direct CEF
+    // helper children after closing the browser so none are orphaned as
+    // launchd children when this process exits.
+    let self_pid = std::process::id().to_string();
+    let _ = std::process::Command::new("pkill")
+        .args(["-TERM", "-P", &self_pid])
+        .status();
+    thread::sleep(Duration::from_millis(100));
+    let _ = std::process::Command::new("pkill")
+        .args(["-KILL", "-P", &self_pid])
+        .status();
+    thread::sleep(Duration::from_millis(50));
     let _ = socket_thread.join();
     let _ = std::fs::remove_file(socket);
     // The prototype exits without cef::shutdown(): CEF's teardown watchdog in

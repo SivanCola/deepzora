@@ -56,6 +56,45 @@ fn frame_event(tab_id: &str, page: &mut Page) -> Value {
     })
 }
 
+fn screenshot_result(tab_id: &str, page: &Page, ref_id: &str) -> Result<Value, (i64, String)> {
+    let pixels = page.render();
+    let width = page.width as i32;
+    let height = page.height as i32;
+    let (out_w, out_h, data) = if ref_id.is_empty() {
+        (width, height, pixels)
+    } else {
+        let Some((x0, y0, x1, y1)) = page.element_rect_by_ref(ref_id) else {
+            return Err((-32010, format!("stale reference: unknown ref {ref_id}")));
+        };
+        let x0 = x0.clamp(0, width);
+        let y0 = y0.clamp(0, height);
+        let x1 = x1.clamp(0, width);
+        let y1 = y1.clamp(0, height);
+        if x1 <= x0 || y1 <= y0 {
+            return Err((-32013, "element is outside the viewport".to_string()));
+        }
+        let mut cropped = Vec::with_capacity(((x1 - x0) * (y1 - y0) * 4) as usize);
+        for y in y0..y1 {
+            let start = ((y * width + x0) * 4) as usize;
+            let end = ((y * width + x1) * 4) as usize;
+            cropped.extend_from_slice(&pixels[start..end]);
+        }
+        (x1 - x0, y1 - y0, cropped)
+    };
+    let encoded = base64::engine::general_purpose::STANDARD.encode(&data);
+    Ok(json!({
+        "tabId": tab_id,
+        "url": page.url,
+        "title": page.title,
+        "width": out_w,
+        "height": out_h,
+        "format": "bgra8",
+        "encoding": "base64",
+        "bytes": data.len(),
+        "data": encoded,
+    }))
+}
+
 fn page_event(tab_id: &str, page: &Page) -> Value {
     json!({
         "event": "page",
@@ -74,7 +113,18 @@ fn dispatch(engine: &mut Engine, method: &str, params: &Value) -> DispatchResult
                 "protocolVersion": PROTOCOL_VERSION,
                 "server": ENGINE_NAME,
                 "backend": BACKEND_NAME,
-                "capabilities": ["windowless-bgra", "input", "snapshot", "navigation", "resize"],
+                "capabilities": [
+                    "windowless-bgra",
+                    "input",
+                    "snapshot",
+                    "navigation",
+                    "resize",
+                    "multi-tab",
+                    "dom-snapshot",
+                    "dom-actions",
+                    "downloads",
+                    "screenshot",
+                ],
             }),
             Vec::new(),
             false,
@@ -164,10 +214,53 @@ fn dispatch(engine: &mut Engine, method: &str, params: &Value) -> DispatchResult
         }
         "snapshot" => {
             let tab_id = params.get("tabId").and_then(Value::as_str).unwrap_or_default();
+            let selector = params.get("selector").and_then(Value::as_str).unwrap_or_default();
             let Some(page) = engine.tabs.get(tab_id) else {
                 return Err((-32602, format!("unknown tab: {tab_id}")));
             };
-            Ok((page.snapshot(), Vec::new(), false))
+            let snapshot = if selector.trim().is_empty() {
+                page.snapshot()
+            } else {
+                page.snapshot_with_selector(selector)
+            };
+            Ok((snapshot, Vec::new(), false))
+        }
+        "act" => {
+            let tab_id = params.get("tabId").and_then(Value::as_str).unwrap_or_default();
+            let action = params.get("action").and_then(Value::as_str).unwrap_or_default();
+            let Some(page) = engine.tabs.get_mut(tab_id) else {
+                return Err((-32602, format!("unknown tab: {tab_id}")));
+            };
+            let outcome = page.act(action, params);
+            let reply = json!({
+                "tabId": tab_id,
+                "action": action,
+                "executed": outcome.executed,
+                "reason": outcome.reason,
+            });
+            let events = if outcome.changed {
+                vec![frame_event(tab_id, page)]
+            } else {
+                Vec::new()
+            };
+            Ok((reply, events, false))
+        }
+        "downloads" => {
+            let tab_id = params.get("tabId").and_then(Value::as_str).unwrap_or_default();
+            let wait_for_ms = params.get("waitForMs").and_then(Value::as_u64).unwrap_or(0);
+            let Some(page) = engine.tabs.get_mut(tab_id) else {
+                return Err((-32602, format!("unknown tab: {tab_id}")));
+            };
+            let downloads = page.downloads(wait_for_ms);
+            Ok((json!({"tabId": tab_id, "downloads": downloads}), Vec::new(), false))
+        }
+        "screenshot" => {
+            let tab_id = params.get("tabId").and_then(Value::as_str).unwrap_or_default();
+            let ref_id = params.get("ref").and_then(Value::as_str).unwrap_or_default();
+            let Some(page) = engine.tabs.get(tab_id) else {
+                return Err((-32602, format!("unknown tab: {tab_id}")));
+            };
+            Ok((screenshot_result(tab_id, page, ref_id)?, Vec::new(), false))
         }
         "close" => {
             let tab_id = params.get("tabId").and_then(Value::as_str).unwrap_or_default();

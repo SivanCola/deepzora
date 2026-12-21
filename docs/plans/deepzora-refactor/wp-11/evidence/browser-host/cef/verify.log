@@ -1,0 +1,37 @@
+[PASS] build-browser-engine: warning: unused import: `PathBuf`
+  --> src/cef_backend.rs:12:23
+   |
+12 | use std::path::{Path, PathBuf};
+   |                       ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `0` is never read
+   --> src/cef_backend.rs:210:19
+    |
+210 | struct KeepLoader(LibraryLoader);
+    |        ---------- ^^^^^^^^^^^^^
+    |        |
+    |        field in this struct
+    |
+    = help: consider removing this field
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `backend_name` is never used
+   --> src/cef_backend.rs:711:8
+    |
+711 | pub fn backend_name() -> &'static str {
+    |        ^^^^^^^^^^^^
+
+warning: `deepzora-browser-engine` (bin "deepzora-browser-engine") generated 3 warnings (run `cargo fix --bin "deepzora-browser-engine" -p deepzora-browser-engine` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+[PASS] build-browser-host-example: Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+[PASS] assemble-cef-bundle: /tmp/wp11h-l982glsj/bundle/Deepzora Browser Engine.app/Contents/MacOS/Deepzora Browser Engine
+[PASS] self-test-exit-zero: {'exit': 0, 'failed': [], 'error': None, 'checks': 35}
+[PASS] self-test-backend-and-process: {'backend': 'cef-windowless', 'enginePid': 28930, 'clientPid': 28905}
+[PASS] self-test-all-checks: {'count': 35, 'failed': []}
+[PASS] self-test-screenshot-png: {'screenshot': {'cssHeight': 320, 'cssWidth': 480, 'height': 320, 'mime': 'image/png', 'observation': {'cssHeight': 320, 'cssWidth': 480, 'documentEpoch': 1, 'timeMs': 1797848436609, 'url': 'https://deepzora.test/docs', 'viewportRevision': 0}, 'observationToken': 'obs-28905-4', 'path': '/tmp/wp11h-l982glsj/browser-host-self-test-28905/shots/shot-1797848436609-1.png', 'width': 480}, 'png': {'width': 480, 'height': 320, 'colors': 132, 'bytes': 614833}}
+[PASS] self-test-shutdown-clean: {'completed': True, 'exitCode': 0, 'killed': False, 'stderr': 'sandbox_extension_issue_file_to_process failed for /tmp/wp11h-l982glsj/bundle/Deepzora Browser Engine.app: 1 (Operation not permitted)\n'}
+[PASS] self-test-engine-exited: []
+[PASS] self-test-cef-helpers-exited: []
+[PASS] bridge-skipped-cef-limitation: CEF prototype backend has no DOM snapshot/actions; bridge is exercised on the synthetic backend

@@ -7,19 +7,19 @@
     },
     "build-workbench-bridge": {
       "ok": true,
-      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3066:8\n     |\n3066 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:276:8\n    |\n276 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_bridge\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s"
+      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3066:8\n     |\n3066 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:276:8\n    |\n276 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_bridge\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s"
     },
     "build-workbench-bridge-turn": {
       "ok": true,
-      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3066:8\n     |\n3066 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:276:8\n    |\n276 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_bridge_turn\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s"
+      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3066:8\n     |\n3066 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:276:8\n    |\n276 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_bridge_turn\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s"
     },
     "build-workbench-platform": {
       "ok": true,
-      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3066:8\n     |\n3066 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:276:8\n    |\n276 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_platform\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s"
+      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3066:8\n     |\n3066 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:276:8\n    |\n276 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-workbench-ui` (example \"workbench_platform\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s"
     },
     "build-deepzora-native": {
       "ok": true,
-      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3066:8\n     |\n3066 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:276:8\n    |\n276 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-desktop-app` (bin \"deepzora-native\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s"
+      "detail": "warning: variable does not need to be mutable\n    --> workbench-ui/src/lib.rs:3676:13\n     |\n3676 |         let mut plugin_row = row()\n     |             ----^^^^^^^^^^\n     |             |\n     |             help: remove this `mut`\n     |\n     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `close_message` is never used\n   --> workbench-ui/src/web_bridge.rs:864:4\n    |\n864 | fn close_message(code: i32) -> String {\n    |    ^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `start` is never used\n    --> workbench-ui/src/web_bridge.rs:3066:8\n     |\n3066 | pub fn start(handle: AppHandle<UiState>) {\n     |        ^^^^^\n\nwarning: function `start_from_env` is never used\n   --> workbench-ui/src/native_bridge.rs:276:8\n    |\n276 | pub fn start_from_env(handle: AppHandle<UiState>) {\n    |        ^^^^^^^^^^^^^^\n\nwarning: `deepzora-workbench-ui` (lib) generated 4 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 1 suggestion)\nwarning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `deepzora-desktop-app` (bin \"deepzora-native\") generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s"
     },
     "surfaces-exit-zero": {
       "ok": true,
@@ -33,13 +33,13 @@
       "detail": {
         "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
         "protocolVersion": 11,
-        "runtimeGeneration": "g-d547887d695a318b"
+        "runtimeGeneration": "g-1e27f563a864649e"
       }
     },
     "surfaces-initial-workspace": {
       "ok": true,
       "detail": {
-        "activeTabId": "tab_b2ddfd6ccaadd6994449fb8e7f8e25bd",
+        "activeTabId": "tab_12ff0716e07c0bd49a6642b2283af7e8",
         "service": "ready",
         "status": "Connected · Deepzora dev",
         "workspaceSummary": "Workspace · Global · 1 session(s)"
@@ -144,7 +144,7 @@
         "commandDone": true,
         "created": true,
         "createdTab": {
-          "id": "term-04a30d6932af5729",
+          "id": "term-8eb60cbd163fdb07",
           "running": true,
           "title": "zsh"
         },
@@ -222,7 +222,7 @@
         "accepted": true,
         "composerAfterSend": "",
         "ok": true,
-        "status": "Queued for desktop-5adff48524819bec59354eefb586cbda",
+        "status": "Queued for desktop-118c5e4cf37c1be02fd775852466c482",
         "submitted": [
           "bridge-native"
         ],
@@ -259,7 +259,7 @@
       "detail": {
         "connected": true,
         "errors": 0,
-        "events": 73,
+        "events": 76,
         "requests": 26
       }
     },
@@ -273,7 +273,7 @@
           "reason": "user_quit",
           "requestId": "native-host-shutdown",
           "retryable": false,
-          "updatedAt": "2026-12-21T09:13:07.939776Z"
+          "updatedAt": "2026-12-21T10:24:46.241577Z"
         },
         "hostExitCode": 0
       }
@@ -290,7 +290,7 @@
       "detail": {
         "contractDigest": "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82",
         "protocolVersion": 11,
-        "runtimeGeneration": "g-e76b4a60e4b53967"
+        "runtimeGeneration": "g-4f1e07c34c66b0a2"
       }
     },
     "turn-approval-identities": {
@@ -300,19 +300,19 @@
           "id": "1",
           "kind": "approval",
           "promptId": "1",
-          "runtimeEpoch": "c057f32e17dee0ebadeaacdbb925e7a6",
-          "subject": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-izw05a4g/turn-workspace/summary.md",
+          "runtimeEpoch": "5ca62161609ea187e706adaa39bdc3c1",
+          "subject": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-4zprlu_k/turn-workspace/summary.md",
           "tool": "write_file",
-          "turnId": "turn_028f3d713f9fc8eb7d3607d20ee1a0ab"
+          "turnId": "turn_101b279875eca44663b45d4e30a0354d"
         },
         "deny": {
           "id": "2",
           "kind": "approval",
           "promptId": "2",
-          "runtimeEpoch": "c057f32e17dee0ebadeaacdbb925e7a6",
-          "subject": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-izw05a4g/turn-workspace/denied.md",
+          "runtimeEpoch": "5ca62161609ea187e706adaa39bdc3c1",
+          "subject": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp11-native-bridge-4zprlu_k/turn-workspace/denied.md",
           "tool": "write_file",
-          "turnId": "turn_ef12e663e5d8919b77e82ce99e3c3c45"
+          "turnId": "turn_843e66c13e511acb23e2bc876bf9cadf"
         }
       }
     },
@@ -364,7 +364,7 @@
           ],
           "pendingApproval": false,
           "running": false,
-          "session": "desktop-4071c9c7f219d2bb981c0b81edfd02bf"
+          "session": "desktop-7431ec0bed6f56088d845d400e4cb09d"
         },
         "turn2": {
           "messages": [
@@ -425,7 +425,7 @@
           ],
           "pendingApproval": false,
           "running": false,
-          "session": "desktop-4071c9c7f219d2bb981c0b81edfd02bf"
+          "session": "desktop-7431ec0bed6f56088d845d400e4cb09d"
         }
       }
     },
@@ -458,7 +458,7 @@
           "reason": "user_quit",
           "requestId": "native-host-shutdown",
           "retryable": false,
-          "updatedAt": "2026-12-21T09:13:12.799589Z"
+          "updatedAt": "2026-12-21T10:24:50.588405Z"
         },
         "hostExitCode": 0
       }
@@ -491,8 +491,8 @@
             }
           ],
           "state": {
-            "activeTabId": "tab_2890a9fdfe86f50deb09f8c9523f1915",
-            "selectedSession": "desktop-90da2b90b6118452080439f7ce54b15f",
+            "activeTabId": "tab_7bc9a682b34bf4086e4a08a3aa82a7c0",
+            "selectedSession": "desktop-31f56ea4a3369926f54984b2de671a8a",
             "status": "Connected · Deepzora dev",
             "surface": "Chat",
             "workspaceSessions": 1,
@@ -504,8 +504,8 @@
     "native-smoke-window-state": {
       "ok": true,
       "detail": {
-        "activeTabId": "tab_2890a9fdfe86f50deb09f8c9523f1915",
-        "selectedSession": "desktop-90da2b90b6118452080439f7ce54b15f",
+        "activeTabId": "tab_7bc9a682b34bf4086e4a08a3aa82a7c0",
+        "selectedSession": "desktop-31f56ea4a3369926f54984b2de671a8a",
         "status": "Connected · Deepzora dev",
         "surface": "Chat",
         "workspaceSessions": 1,

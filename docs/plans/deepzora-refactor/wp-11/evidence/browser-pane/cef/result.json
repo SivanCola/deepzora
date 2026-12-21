@@ -6,7 +6,7 @@
   "checks": {
     "build-browser-engine": {
       "ok": true,
-      "detail": "warning: unused import: `PathBuf`\n  --> src/cef_backend.rs:12:23\n   |\n12 | use std::path::{Path, PathBuf};\n   |                       ^^^^^^^\n   |\n   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: field `0` is never read\n   --> src/cef_backend.rs:208:19\n    |\n208 | struct KeepLoader(LibraryLoader);\n    |        ---------- ^^^^^^^^^^^^^\n    |        |\n    |        field in this struct\n    |\n    = help: consider removing this field\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `backend_name` is never used\n   --> src/cef_backend.rs:622:8\n    |\n622 | pub fn backend_name() -> &'static str {\n    |        ^^^^^^^^^^^^\n\nwarning: `deepzora-browser-engine` (bin \"deepzora-browser-engine\") generated 3 warnings (run `cargo fix --bin \"deepzora-browser-engine\" -p deepzora-browser-engine` to apply 1 suggestion)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s"
+      "detail": "warning: unused import: `PathBuf`\n  --> src/cef_backend.rs:12:23\n   |\n12 | use std::path::{Path, PathBuf};\n   |                       ^^^^^^^\n   |\n   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: field `0` is never read\n   --> src/cef_backend.rs:210:19\n    |\n210 | struct KeepLoader(LibraryLoader);\n    |        ---------- ^^^^^^^^^^^^^\n    |        |\n    |        field in this struct\n    |\n    = help: consider removing this field\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `backend_name` is never used\n   --> src/cef_backend.rs:711:8\n    |\n711 | pub fn backend_name() -> &'static str {\n    |        ^^^^^^^^^^^^\n\nwarning: `deepzora-browser-engine` (bin \"deepzora-browser-engine\") generated 3 warnings (run `cargo fix --bin \"deepzora-browser-engine\" -p deepzora-browser-engine` to apply 1 suggestion)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s"
     },
     "build-cef-helper": {
       "ok": true,
@@ -14,19 +14,19 @@
     },
     "browser-engine-unit-tests": {
       "ok": true,
-      "detail": "running 2 tests\ntest page::tests::url_policy_rejects_local_and_script_schemes ... ok\ntest page::tests::click_toggles_button_and_renders_bgra_pixels ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+      "detail": "running 3 tests\ntest page::tests::url_policy_rejects_local_and_script_schemes ... ok\ntest page::tests::click_toggles_button_and_renders_bgra_pixels ... ok\ntest page::tests::snapshot_actions_and_downloads_roundtrip ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s"
     },
     "build-browser-pane": {
       "ok": true,
-      "detail": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s"
+      "detail": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s"
     },
     "browser-pane-unit-tests": {
       "ok": true,
-      "detail": "running 2 tests\ntest tests::fnv_hash_is_stable ... ok\ntest tests::ready_frame_validates_protocol_version ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      "detail": "running 5 tests\ntest host_calls::tests::validates_team_agent_identity_and_errors ... ok\ntest tests::fnv_hash_is_stable ... ok\ntest tests::ready_frame_validates_protocol_version ... ok\ntest png::tests::encodes_valid_png_structure ... ok\ntest host_calls::tests::param_helpers_match_host_contract ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
     },
     "assemble-cef-bundle": {
       "ok": true,
-      "detail": "/tmp/wp11b-yrk6nh_8/bundle/Deepzora Browser Engine.app/Contents/MacOS/Deepzora Browser Engine"
+      "detail": "/tmp/wp11b-fznij8d6/bundle/Deepzora Browser Engine.app/Contents/MacOS/Deepzora Browser Engine"
     },
     "self-test-exit-zero": {
       "ok": true,
@@ -38,13 +38,13 @@
     "sidecar-separate-process": {
       "ok": true,
       "detail": {
-        "clientPid": 86579,
+        "clientPid": 29473,
         "engine": {
           "backend": "cef-windowless",
           "engine": "deepzora-browser-engine",
-          "pid": 86613,
+          "pid": 29497,
           "protocolVersion": 1,
-          "socket": "/tmp/wp11b-yrk6nh_8/browser-engine.sock"
+          "socket": "/tmp/wp11b-fznij8d6/browser-engine.sock"
         }
       }
     },
@@ -170,15 +170,18 @@
           "buttonHighlighted": false,
           "cefDomInspector": false,
           "clicks": 0,
+          "elements": [],
           "framesSent": 4,
           "height": 320,
           "lastClick": null,
           "lastPointer": null,
           "lastSeq": 4,
+          "refs": 0,
           "scrollY": 0,
           "tabId": "tab-1",
           "text": "",
           "title": "WP11 CEF Second",
+          "tree": "",
           "url": "https://deepzora.test/second",
           "width": 480
         },
@@ -236,15 +239,18 @@
           "buttonHighlighted": false,
           "cefDomInspector": false,
           "clicks": 0,
+          "elements": [],
           "framesSent": 5,
           "height": 400,
           "lastClick": null,
           "lastPointer": null,
           "lastSeq": 5,
+          "refs": 0,
           "scrollY": 0,
           "tabId": "tab-1",
           "text": "",
           "title": "WP11 CEF Second",
+          "tree": "",
           "url": "https://deepzora.test/second",
           "width": 640
         },
@@ -344,7 +350,7 @@
           "completed": true,
           "exitCode": 0,
           "killed": false,
-          "stderr": "sandbox_extension_issue_file_to_process failed for /tmp/wp11b-yrk6nh_8/bundle/Deepzora Browser Engine.app: 1 (Operation not permitted)\n"
+          "stderr": "sandbox_extension_issue_file_to_process failed for /tmp/wp11b-fznij8d6/bundle/Deepzora Browser Engine.app: 1 (Operation not permitted)\n"
         }
       }
     },
@@ -361,15 +367,15 @@
       "detail": {
         "summary": {
           "backend": "cef-windowless",
-          "clientPid": 86673,
-          "enginePid": 86678,
+          "clientPid": 29607,
+          "enginePid": 29608,
           "mode": "window-smoke",
           "ok": true,
           "shutdown": {
             "completed": true,
             "exitCode": 0,
             "killed": false,
-            "stderr": "sandbox_extension_issue_file_to_process failed for /tmp/wp11b-yrk6nh_8/bundle/Deepzora Browser Engine.app: 1 (Operation not permitted)\n"
+            "stderr": "sandbox_extension_issue_file_to_process failed for /tmp/wp11b-fznij8d6/bundle/Deepzora Browser Engine.app: 1 (Operation not permitted)\n"
           },
           "status": {
             "frames": 2,

@@ -1,0 +1,262 @@
+{
+  "requests": [
+    {
+      "index": 0,
+      "step": 0,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 1,
+      "step": 1,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 2,
+      "step": 2,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 3,
+      "step": 3,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 4,
+      "step": 4,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 5,
+      "step": 5,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 6,
+      "step": 6,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 7,
+      "step": 7,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 8,
+      "step": 8,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 9,
+      "step": 9,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 10,
+      "step": 10,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 11,
+      "step": 11,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 12,
+      "step": 12,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 13,
+      "step": 13,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 14,
+      "step": 14,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 15,
+      "step": 15,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 16,
+      "step": 16,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 17,
+      "step": 17,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 18,
+      "step": 18,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    },
+    {
+      "index": 19,
+      "step": 19,
+      "useCapabilityTool": true,
+      "browserTools": [],
+      "userText": "<response-language>\nFinal answer language preference: use English for user-facing replies unless the user explicitly asks for another language. Keep code, identifiers, file paths, shell commands, and untranslated technical terms in their original form.\n</response-language>\n\nBROWSER_HOST_FIXTURE: exercise browser host reverse calls"
+    }
+  ],
+  "capabilities": [
+    "browser_open",
+    "browser_snapshot",
+    "browser_click",
+    "browser_snapshot",
+    "browser_type",
+    "browser_snapshot",
+    "browser_select",
+    "browser_snapshot",
+    "browser_upload",
+    "browser_snapshot",
+    "browser_click",
+    "browser_download",
+    "browser_screenshot",
+    "browser_navigate",
+    "browser_snapshot",
+    "browser_navigate",
+    "browser_snapshot",
+    "browser_navigate",
+    "browser_navigate"
+  ],
+  "tools": [
+    {
+      "step": 0,
+      "capability": "browser_open",
+      "result": ""
+    },
+    {
+      "step": 1,
+      "capability": "browser_snapshot",
+      "result": "opened tab tab-1: https://deepzora.test/docs \"Deepzora Test Page - deepzora.test\" [temporary]\nTake a browser_snapshot before acting on it."
+    },
+    {
+      "step": 2,
+      "capability": "browser_click",
+      "result": "documentToken: doc-28539-1\nurl: https://deepzora.test/docs\ntitle: Deepzora Test Page - deepzora.test\nrefs: 5\nobservation: {\"url\":\"https://deepzora.test/docs\",\"timeMs\":1797848421035,\"documentEpoch\":1,\"viewportRevision\":0,\"cssWidth\":480,\"cssHeight\":320}\n\nheading \"Deepzora Browser\"\nbutton \"Click me\" ref=e1\ntextbox \"Search\" [value=\"\"] ref=e2\ncombobox \"Mode\" [value=\"Alpha\"] [options=Alpha,Beta,Gamma] ref=e3\nbutton \"Upload\" ref=e4\nlink \"Download report\" ref=e5"
+    },
+    {
+      "step": 3,
+      "capability": "browser_snapshot",
+      "result": "executed: click e1 on tab tab-1\ndocumentToken: doc-28539-2"
+    },
+    {
+      "step": 4,
+      "capability": "browser_type",
+      "result": "documentToken: doc-28539-3\nurl: https://deepzora.test/docs\ntitle: Deepzora Test Page - deepzora.test\nrefs: 5\nobservation: {\"url\":\"https://deepzora.test/docs\",\"timeMs\":1797848421591,\"documentEpoch\":1,\"viewportRevision\":0,\"cssWidth\":480,\"cssHeight\":320}\n\nheading \"Deepzora Browser\"\nbutton \"Click me\" [pressed] ref=e1\ntextbox \"Search\" [value=\"\"] ref=e2\ncombobox \"Mode\" [value=\"Alpha\"] [options=Alpha,Beta,Gamma] ref=e3\nbutton \"Upload\" ref=e4\nlink \"Download report\" ref=e5"
+    },
+    {
+      "step": 5,
+      "capability": "browser_snapshot",
+      "result": "executed: type 5 character(s) into e2 on tab tab-1\ndocumentToken: doc-28539-4"
+    },
+    {
+      "step": 6,
+      "capability": "browser_select",
+      "result": "documentToken: doc-28539-5\nurl: https://deepzora.test/docs\ntitle: Deepzora Test Page - deepzora.test\nrefs: 5\nobservation: {\"url\":\"https://deepzora.test/docs\",\"timeMs\":1797848422173,\"documentEpoch\":1,\"viewportRevision\":0,\"cssWidth\":480,\"cssHeight\":320}\n\nheading \"Deepzora Browser\"\nbutton \"Click me\" [pressed] ref=e1\ntextbox \"Search\" [value=\"hello\"] [submitted] ref=e2\ncombobox \"Mode\" [value=\"Alpha\"] [options=Alpha,Beta,Gamma] ref=e3\nbutton \"Upload\" ref=e4\nlink \"Download report\" ref=e5"
+    },
+    {
+      "step": 7,
+      "capability": "browser_snapshot",
+      "result": "executed: select Beta in e3 on tab tab-1\ndocumentToken: doc-28539-6"
+    },
+    {
+      "step": 8,
+      "capability": "browser_upload",
+      "result": "documentToken: doc-28539-7\nurl: https://deepzora.test/docs\ntitle: Deepzora Test Page - deepzora.test\nrefs: 5\nobservation: {\"url\":\"https://deepzora.test/docs\",\"timeMs\":1797848422636,\"documentEpoch\":1,\"viewportRevision\":0,\"cssWidth\":480,\"cssHeight\":320}\n\nheading \"Deepzora Browser\"\nbutton \"Click me\" [pressed] ref=e1\ntextbox \"Search\" [value=\"hello\"] [submitted] ref=e2\ncombobox \"Mode\" [value=\"Beta\"] [options=Alpha,Beta,Gamma] ref=e3\nbutton \"Upload\" ref=e4\nlink \"Download report\" ref=e5"
+    },
+    {
+      "step": 9,
+      "capability": "browser_snapshot",
+      "result": "executed: upload 1 file(s) to e4 on tab tab-1\ndocumentToken: doc-28539-8"
+    },
+    {
+      "step": 10,
+      "capability": "browser_click",
+      "result": "documentToken: doc-28539-9\nurl: https://deepzora.test/docs\ntitle: Deepzora Test Page - deepzora.test\nrefs: 5\nobservation: {\"url\":\"https://deepzora.test/docs\",\"timeMs\":1797848423241,\"documentEpoch\":1,\"viewportRevision\":0,\"cssWidth\":480,\"cssHeight\":320}\n\nheading \"Deepzora Browser\"\nbutton \"Click me\" [pressed] ref=e1\ntextbox \"Search\" [value=\"hello\"] [submitted] ref=e2\ncombobox \"Mode\" [value=\"Beta\"] [options=Alpha,Beta,Gamma] ref=e3\nbutton \"Upload\" [files=1] ref=e4\nlink \"Download report\" ref=e5"
+    },
+    {
+      "step": 11,
+      "capability": "browser_download",
+      "result": "executed: click e5 on tab tab-1\ndocumentToken: doc-28539-10"
+    },
+    {
+      "step": 12,
+      "capability": "browser_screenshot",
+      "result": "1 download(s) for tab tab-1\ndownload dl-1: completed https://deepzora.test/download/deepzora-report-1.txt -> /tmp/wp11h-aa8o3uxt/browser-host-bridge-28539/scratch/tab_f9a5839706afacad9e79718e3be3b031/deepzora-report-1.txt (56 bytes)"
+    },
+    {
+      "step": 13,
+      "capability": "browser_navigate",
+      "result": "[image: image/png, 480x320] screenshot of tab tab-1 saved at /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-browser/tab_f9a5839706afacad9e79718e3be3b031/shot-1797848424028-1.png\nobservation: {\"url\":\"https://deepzora.test/docs\",\"timeMs\":1797848424029,\"documentEpoch\":1,\"viewportRevision\":0,\"cssWidth\":480,\"cssHeight\":320}\nobservationToken: obs-28539-11\nCSS viewport: 480x320; coordinate actions use CSS pixels, not image pixels."
+    },
+    {
+      "step": 14,
+      "capability": "browser_snapshot",
+      "result": "navigated (url): tab tab-1: https://deepzora.test/second \"Deepzora Test Page - deepzora.test\" [temporary]\nEarlier refs and documentTokens for this tab are now invalid; take a new browser_snapshot."
+    },
+    {
+      "step": 15,
+      "capability": "browser_navigate",
+      "result": "documentToken: doc-28539-12\nurl: https://deepzora.test/second\ntitle: Deepzora Test Page - deepzora.test\nrefs: 5\nobservation: {\"url\":\"https://deepzora.test/second\",\"timeMs\":1797848424641,\"documentEpoch\":2,\"viewportRevision\":0,\"cssWidth\":480,\"cssHeight\":320}\n\nheading \"Deepzora Browser\"\nbutton \"Click me\" [pressed] ref=e1\ntextbox \"Search\" [value=\"hello\"] [submitted] ref=e2\ncombobox \"Mode\" [value=\"Beta\"] [options=Alpha,Beta,Gamma] ref=e3\nbutton \"Upload\" [files=1] ref=e4\nlink \"Download report\" ref=e5"
+    },
+    {
+      "step": 16,
+      "capability": "browser_snapshot",
+      "result": "navigated (back): tab tab-1: https://deepzora.test/docs \"Deepzora Test Page - deepzora.test\" [temporary]\nEarlier refs and documentTokens for this tab are now invalid; take a new browser_snapshot."
+    },
+    {
+      "step": 17,
+      "capability": "browser_navigate",
+      "result": "documentToken: doc-28539-13\nurl: https://deepzora.test/docs\ntitle: Deepzora Test Page - deepzora.test\nrefs: 5\nobservation: {\"url\":\"https://deepzora.test/docs\",\"timeMs\":1797848425108,\"documentEpoch\":3,\"viewportRevision\":0,\"cssWidth\":480,\"cssHeight\":320}\n\nheading \"Deepzora Browser\"\nbutton \"Click me\" [pressed] ref=e1\ntextbox \"Search\" [value=\"hello\"] [submitted] ref=e2\ncombobox \"Mode\" [value=\"Beta\"] [options=Alpha,Beta,Gamma] ref=e3\nbutton \"Upload\" [files=1] ref=e4\nlink \"Download report\" ref=e5"
+    },
+    {
+      "step": 18,
+      "capability": "browser_navigate",
+      "result": "navigated (forward): tab tab-1: https://deepzora.test/second \"Deepzora Test Page - deepzora.test\" [temporary]\nEarlier refs and documentTokens for this tab are now invalid; take a new browser_snapshot."
+    }
+  ]
+}

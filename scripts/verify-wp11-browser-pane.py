@@ -99,7 +99,14 @@ def assemble_cef_bundle(repo: Path, dest: Path, evidence: Path) -> Path:
         (contents / sub).mkdir(parents=True, exist_ok=True)
     shutil.copy2(main_bin, contents / "MacOS" / APP_NAME)
     (contents / "Info.plist").write_text(plist(APP_NAME, BUNDLE_ID, APP_NAME), encoding="utf-8")
-    os.symlink(framework, contents / "Frameworks" / "Chromium Embedded Framework.framework", target_is_directory=True)
+    # Keep the assembled prototype bundle self-contained: external symlinks
+    # make macOS code-signature validation fail for CEF helper processes.
+    framework_dest = contents / "Frameworks" / "Chromium Embedded Framework.framework"
+    clone = subprocess.run(["cp", "-cR", str(framework), str(framework_dest)], text=True, capture_output=True)
+    if clone.returncode != 0:
+        if framework_dest.exists() or framework_dest.is_symlink():
+            shutil.rmtree(framework_dest) if framework_dest.is_dir() and not framework_dest.is_symlink() else framework_dest.unlink()
+        shutil.copytree(framework, framework_dest, symlinks=True)
     resources = framework / "Resources"
     for name in (
         "icudtl.dat",
@@ -111,7 +118,7 @@ def assemble_cef_bundle(repo: Path, dest: Path, evidence: Path) -> Path:
     ):
         src = resources / name
         if src.exists():
-            os.symlink(src, contents / "Resources" / name)
+            shutil.copy2(src, contents / "Resources" / name)
     for suffix, ident_suffix in HELPER_SUFFIXES:
         helper_name = f"{APP_NAME} Helper{suffix}"
         helper_app = contents / "Frameworks" / f"{helper_name}.app"
@@ -186,9 +193,10 @@ def main() -> int:
         capture_output=True,
     )
     (evidence / "engine-tests.txt").write_text(engine_tests.stdout + engine_tests.stderr, encoding="utf-8")
+    engine_passed = int(re.search(r"(\d+) passed", engine_tests.stdout).group(1)) if re.search(r"(\d+) passed", engine_tests.stdout) else 0
     record(
         "browser-engine-unit-tests",
-        engine_tests.returncode == 0 and "2 passed" in engine_tests.stdout,
+        engine_tests.returncode == 0 and engine_passed >= 3,
         engine_tests.stdout.strip()[-1000:],
     )
     pane_build = subprocess.run(
@@ -207,9 +215,10 @@ def main() -> int:
         capture_output=True,
     )
     (evidence / "browser-pane-tests.txt").write_text(pane_tests.stdout + pane_tests.stderr, encoding="utf-8")
+    pane_passed = int(re.search(r"(\d+) passed", pane_tests.stdout).group(1)) if re.search(r"(\d+) passed", pane_tests.stdout) else 0
     record(
         "browser-pane-unit-tests",
-        pane_tests.returncode == 0 and "2 passed" in pane_tests.stdout,
+        pane_tests.returncode == 0 and pane_passed >= 5,
         pane_tests.stdout.strip()[-1000:],
     )
     if not all(entry["ok"] for entry in CHECKS.values()):

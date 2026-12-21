@@ -1,14 +1,14 @@
 {
   "backend": "cef-windowless",
-  "clientPid": 86673,
-  "enginePid": 86678,
+  "clientPid": 29607,
+  "enginePid": 29608,
   "mode": "window-smoke",
   "ok": true,
   "shutdown": {
     "completed": true,
     "exitCode": 0,
     "killed": false,
-    "stderr": "sandbox_extension_issue_file_to_process failed for /tmp/wp11b-yrk6nh_8/bundle/Deepzora Browser Engine.app: 1 (Operation not permitted)\n"
+    "stderr": "sandbox_extension_issue_file_to_process failed for /tmp/wp11b-fznij8d6/bundle/Deepzora Browser Engine.app: 1 (Operation not permitted)\n"
   },
   "status": {
     "frames": 2,

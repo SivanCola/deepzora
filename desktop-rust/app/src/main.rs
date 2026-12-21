@@ -13,6 +13,9 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use browser_pane::BrowserPane;
+use browser_pane::host_calls::{BrowserHost, is_browser_host_method};
+use deepzora_host_client::host_calls::HostCallError;
 use deepzora_host_client::native::NativeHost;
 use deepzora_workbench_ui::{
     ServiceConnection, UiState, install_native_host, native_bridge_stats, native_shell,
@@ -26,8 +29,14 @@ struct Options {
     host: Option<PathBuf>,
     home: PathBuf,
     workspace: Option<String>,
+    browser_engine: Option<PathBuf>,
     smoke: bool,
     smoke_timeout: u64,
+}
+
+enum BrowserRoute {
+    Ready(BrowserHost),
+    Unavailable(String),
 }
 
 fn parse_args() -> Result<Options, String> {
@@ -37,6 +46,7 @@ fn parse_args() -> Result<Options, String> {
         .or_else(|| env::var_os("HOME").map(|value| PathBuf::from(value).join(".deepzora")))
         .unwrap_or_else(|| PathBuf::from(".deepzora"));
     let mut workspace: Option<String> = None;
+    let mut browser_engine = env::var_os("DEEPZORA_BROWSER_ENGINE").map(PathBuf::from);
     let mut smoke = false;
     let mut smoke_timeout = 20u64;
     let mut args = env::args().skip(1);
@@ -45,13 +55,16 @@ fn parse_args() -> Result<Options, String> {
             "--host" => host = Some(PathBuf::from(args.next().ok_or("--host requires a path")?)),
             "--home" => home = PathBuf::from(args.next().ok_or("--home requires a path")?),
             "--workspace" => workspace = Some(args.next().ok_or("--workspace requires a path")?),
+            "--browser-engine" => {
+                browser_engine = Some(PathBuf::from(args.next().ok_or("--browser-engine requires a path")?))
+            }
             "--smoke" => smoke = true,
             "--smoke-timeout" => {
                 let value = args.next().ok_or("--smoke-timeout requires seconds")?;
                 smoke_timeout = value.parse().map_err(|_| "invalid --smoke-timeout")?;
             }
             "--help" | "-h" => {
-                println!("usage: deepzora-native [--host <host-rpc-binary>] [--home <dir>] [--workspace <dir>] [--smoke] [--smoke-timeout <secs>]");
+                println!("usage: deepzora-native [--host <host-rpc-binary>] [--home <dir>] [--workspace <dir>] [--browser-engine <engine-binary>] [--smoke] [--smoke-timeout <secs>]");
                 std::process::exit(0);
             }
             other => return Err(format!("unknown argument {other}")),
@@ -61,6 +74,7 @@ fn parse_args() -> Result<Options, String> {
         host,
         home,
         workspace,
+        browser_engine,
         smoke,
         smoke_timeout,
     })
@@ -125,6 +139,7 @@ fn main() -> ExitCode {
     }
     let home = options.home.to_string_lossy().into_owned();
     let host_text = host.to_string_lossy().into_owned();
+    let browser_engine = options.browser_engine.clone();
     if let Some(workspace) = options.workspace.as_deref() {
         set_blank_surface("project", workspace);
     }
@@ -159,6 +174,7 @@ fn main() -> ExitCode {
             let handle = ready_handle.clone();
             let host_text = host_text.clone();
             let home = home.clone();
+            let browser_engine = browser_engine.clone();
             let reverse_log = Arc::clone(&reverse_log);
             let reverse_calls = Arc::clone(&reverse_calls);
             thread::spawn(move || {
@@ -173,10 +189,44 @@ fn main() -> ExitCode {
                 };
                 match NativeHost::start(&host_text, &home) {
                     Ok((mut host, _hello)) => {
+                        let mut browser_route = match browser_engine {
+                            Some(path) if path.is_file() => {
+                                let socket_root = if PathBuf::from("/tmp").is_dir() {
+                                    PathBuf::from("/tmp")
+                                } else {
+                                    env::temp_dir()
+                                };
+                                let socket = socket_root.join(format!("deepzora-browser-{}.sock", std::process::id()));
+                                match BrowserPane::launch(&path, &socket) {
+                                    Ok(pane) => BrowserRoute::Ready(BrowserHost::new(Arc::new(pane))),
+                                    Err(error) => BrowserRoute::Unavailable(format!(
+                                        "launch {}: {error}",
+                                        path.display()
+                                    )),
+                                }
+                            }
+                            Some(path) => BrowserRoute::Unavailable(format!(
+                                "browser engine does not exist: {}",
+                                path.display()
+                            )),
+                            None => BrowserRoute::Unavailable(
+                                "no browser engine configured (--browser-engine or DEEPZORA_BROWSER_ENGINE)"
+                                    .to_string(),
+                            ),
+                        };
                         let mut base_calls = native_shell::host_calls(handle.clone(), !smoke);
                         let log = Arc::clone(&reverse_log);
                         host.set_host_calls(move |method, params| {
-                            let outcome = base_calls(method, params);
+                            let outcome = if is_browser_host_method(method) {
+                                match &mut browser_route {
+                                    BrowserRoute::Ready(browser) => browser.dispatch(method, params),
+                                    BrowserRoute::Unavailable(reason) => Err(HostCallError::internal(format!(
+                                        "browser engine unavailable: {reason}"
+                                    ))),
+                                }
+                            } else {
+                                base_calls(method, params)
+                            };
                             if let Ok(mut entries) = log.lock() {
                                 entries.push(json!({"method": method, "ok": outcome.is_ok()}));
                             }

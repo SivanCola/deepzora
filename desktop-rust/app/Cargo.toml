@@ -9,6 +9,7 @@ name = "deepzora-native"
 path = "src/main.rs"
 
 [dependencies]
+browser-pane = { path = "../browser-pane" }
 deepzora-host-client = { path = "../host-client" }
 deepzora-workbench-ui = { path = "../workbench-ui" }
 rune = { git = "https://github.com/anomalyco/rune", rev = "1a448ef30f12dd184af88e7b753473687bc35b0e", default-features = true, features = ["keys-overlay"] }
