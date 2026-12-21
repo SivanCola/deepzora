@@ -25,3 +25,14 @@
 - 主要耗时：`desktop` 884.470s、`internal/control` 305.411s、`internal/boot` 183.805s、`internal/cli` 102.503s、`internal/acp` 16.467s、`internal/memory` 4.897s、`internal/pluginpkg` 1.459s、`internal/capdiag` 0.864s、`internal/plugincenter` 0.996s、`internal/sandbox` 11.260s。
 - 唯一失败仍为本机回收站环境问题：`internal/sandbox` / `TestSeatbeltCoversSubmoduleGitDirsByPattern` 报 `mavis-trash` OSStatus -5000 (-2700)；无其他失败、panic 或超时。
 - 日志位于本机 `/tmp/deepzora-full-go-test.log`（未纳入仓库）。
+
+## 第四轮（起点 `54a9733fc`，运行中加入 `48fc9ef20` 启动器测试，2026-12-21）
+
+- 被测起点 HEAD：`54a9733fc`；运行到第 13 分钟时新增 `internal/plugin/launcher_env_concurrency_test.go`（提交 `48fc9ef20`，`internal/plugin` 尚未被调度，随后全包 18.499s 通过，另单独复跑 `go test ./internal/plugin -count=1` 18.109s 通过）；之后提交仅为文档与 SDK 证据。
+- 命令：`go test -p 2 -timeout=30m -count=1 ./...`
+- 结果：退出码 1；**160 个包 `ok`，19 个包无测试文件，2 个失败包**。
+  - `desktop`（870.861s）：`TestAuditCanonicalIdleClearRegistry` 的 `TempDir RemoveAll cleanup` 竞态（`desktop-sessions-v5/by-id: directory not empty`）；单独复跑 `go test ./desktop -run '^TestAuditCanonicalIdleClearRegistry$' -count=1 -v` 通过（1.95s）。
+  - `internal/sandbox`：既有本机回收站环境问题 `TestSeatbeltCoversSubmoduleGitDirsByPattern`（`mavis-trash` OSStatus -5000/-2700）。
+- 无其他失败、panic 或测试超时。
+- 主要耗时：`internal/control` 255.682s、`internal/boot` 180.227s、`internal/session` 138.496s、`internal/worktree` 115.583s、`internal/cli` 99.364s、`internal/history` 38.378s、`internal/agent` 36.961s、`internal/gitcmd` 21.557s、`internal/plugin` 18.499s、`internal/config` 19.068s、`internal/acp` 17.501s、`engine` 16.978s、`internal/team` 15.139s、`internal/plugincenter` 0.923s、`internal/sandbox` 12.301s。
+- 日志位于本机 `/tmp/deepzora-full-go-test.log`（未纳入仓库）。
