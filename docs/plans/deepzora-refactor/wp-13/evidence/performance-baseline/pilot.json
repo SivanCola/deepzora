@@ -1,10 +1,10 @@
 {
   "scenario": "WP-13-performance-baseline-pilot",
-  "commit": "9c754cd34",
+  "commit": "e1a34b17e",
   "app": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/MacOS/Deepzora",
   "appBundle": {
     "root": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app",
-    "bytes": 402733095,
+    "bytes": 402799143,
     "files": 777
   },
   "platform": "darwin arm64",
@@ -15,31 +15,31 @@
   "samples": [
     {
       "index": 0,
-      "startupMs": 6568,
+      "startupMs": 6413,
       "idleSeconds": 2,
       "createdSession": true,
-      "rssMb": 619.9,
+      "rssMb": 638.3,
       "processCount": 5,
-      "shellPid": 39708,
+      "shellPid": 46193,
       "children": [
         {
-          "pid": 39710,
+          "pid": 46195,
           "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Frameworks/Deepzora"
         },
         {
-          "pid": 39711,
+          "pid": 46196,
           "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Frameworks/Deepzora"
         },
         {
-          "pid": 39712,
+          "pid": 46197,
           "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Resources/service/deepzora-desktop"
         },
         {
-          "pid": 39713,
+          "pid": 46198,
           "comm": "/Users/work/Desktop/deepzora/desktop/build/candidate/darwin-arm64/Deepzora.app/Contents/Frameworks/Deepzora"
         }
       ],
-      "firstReplyMs": 225,
+      "firstReplyMs": 204,
       "replay": {
         "inputEvents": 100,
         "scrollEvents": 100,
@@ -48,20 +48,20 @@
         "maxScroll": 4584,
         "inputP95Ms": 0.7,
         "scrollP95Ms": 0.1,
-        "inputMaxMs": 1.5,
+        "inputMaxMs": 1.3,
         "scrollMaxMs": 0.1,
-        "inputTotalMs": 45.2,
-        "scrollTotalMs": 3.4
+        "inputTotalMs": 43.8,
+        "scrollTotalMs": 3.3
       },
       "childrenExited": true
     }
   ],
   "medians": {
-    "startupMs": 6568,
-    "rssMb": 619.9,
+    "startupMs": 6413,
+    "rssMb": 638.3,
     "inputP95Ms": 0.7,
     "scrollP95Ms": 0.1,
-    "firstReplyMs": 225
+    "firstReplyMs": 204
   },
   "notes": [
     "This harness measures packaged Electron bundle size, startup to composer visibility, idle process-tree RSS, first-chunk UI turnaround, and a fixed DOM replay of 100 input + 100 scroll events against real composer/transcript elements.",

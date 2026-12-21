@@ -1,7 +1,7 @@
 {
   "scenario": "WP-03-local-darwin-package",
   "surface": "packaged macOS Deepzora.app (unsigned local dev build)",
-  "duration_s": 4.17,
+  "duration_s": 11.99,
   "checks": {
     "build_metadata_matches": true,
     "release_artifacts_exist": true,
@@ -16,8 +16,8 @@
     "schemaVersion": 1,
     "version": "v0.0.0",
     "channel": "stable",
-    "commit": "70177a3dcbe7b5c73fdc9277f91235301edfb137",
-    "buildTime": "2026-12-20T14:05:20Z",
+    "commit": "e1a34b17e97033ccef425a1f63b96e2f83d59492",
+    "buildTime": "2026-12-21T02:11:26Z",
     "electron": "45.6.2",
     "platform": "darwin/arm64"
   },
@@ -25,14 +25,14 @@
     "dmg": {
       "path": "dist/Deepzora-0.0.0-macOS-arm64.dmg",
       "exists": true,
-      "bytes": 174503316,
-      "sha256": "23b7814025e908d8444cf880e0d40b877cde4d2adea4f8668a6c0fa6d89df7b6"
+      "bytes": 174528437,
+      "sha256": "98c3b5f50ba82425750fdc370e54371d64dbc89ac777b0210570218b2418ddb5"
     },
     "zip": {
       "path": "dist/Deepzora-0.0.0-macOS-arm64.zip",
       "exists": true,
-      "bytes": 174776991,
-      "sha256": "155c34e4ccebc08b41d885120a38a9f72648e1d9a14dd6701884aa2d4fcf2707"
+      "bytes": 174809963,
+      "sha256": "4be5f9d644c7d4ea20fca103beb51682898afdfd6981ce0638aef48672a6a7ba"
     }
   },
   "app": {
