@@ -1,10 +1,10 @@
 {
   "scenario": "S2-long-programming-session",
   "surface": "cli-headless-resume",
-  "duration_s": 7.15,
+  "duration_s": 8.74,
   "turns": 5,
   "calls_per_turn": 5,
-  "session_id": "dae8c4b8c4d70bde86e872244f353807",
+  "session_id": "96f298ccc188555830fe4640340ef201",
   "commit_count_before_resume": 209,
   "last_sequence_before_resume": 234,
   "commit_count_after_resume": 261,
