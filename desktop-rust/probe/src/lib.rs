@@ -293,6 +293,33 @@ mod tests {
     }
 
     #[test]
+    fn long_conversation_stream_append_follows_bottom() {
+        let mut state = State::default();
+        for i in 0..120 {
+            state.messages.push(format!("第 {i} 条长会话消息：验证边缘跟随与滚动回到底部。"));
+        }
+        let mut rt = runtime_with(state);
+        let (_, initial_y) = rt.find("message-121").expect("last message is laid out");
+        for _ in 0..4 {
+            rt.wheel(360.0, 380.0, 120.0);
+            rt.frame(1.0 / 60.0);
+        }
+        let (_, scrolled_y) = rt.find("message-121").expect("last message remains laid out after wheel");
+        assert!(scrolled_y > initial_y, "wheel up should move content down: {initial_y} -> {scrolled_y}");
+
+        rt.update(append_stream_chunk);
+        for _ in 0..30 {
+            rt.frame(1.0 / 60.0);
+        }
+        let (_, followed_y) = rt.find("message-121").expect("last message remains laid out after stream append");
+        println!("wp02-edge-follow initial_y={initial_y:.2} scrolled_y={scrolled_y:.2} followed_y={followed_y:.2}");
+        assert!(followed_y < scrolled_y, "stream append should scroll back toward bottom: {scrolled_y} -> {followed_y}");
+        assert!(followed_y >= 0.0 && followed_y < 760.0, "last message should return inside the viewport: y={followed_y}");
+        let last = rt.state.messages.last().expect("last message exists");
+        assert!(last.ends_with(STREAM_CHUNK), "streamed chunk reaches the last message");
+    }
+
+    #[test]
     fn tab_focus_order_reaches_copy_stream_and_composer() {
         let mut rt = runtime();
         let pressed = |rt: &mut Runtime<State>, key: Key| {
