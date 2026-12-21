@@ -2,7 +2,7 @@
   "scenario": "S5-team-secrets",
   "baseline": "4cee6b17869e9744ac3f38335ef57391b702284d",
   "surface": "cli+go-integration (migration + config + team)",
-  "started_at": "2026-12-19T15:41:27.613760+00:00",
+  "started_at": "2026-12-21T02:45:48.189477+00:00",
   "inputs": {
     "fixture": "generated temp home with protected team vault key, encrypted slot, team/secrets.json and staged migration",
     "model": "none (local deterministic)",

@@ -1,8 +1,8 @@
-{"Time":"2026-12-19T23:41:28.023061+08:00","Action":"start","Package":"github.com/SivanCola/deepzora/internal/migration"}
-{"Time":"2026-12-19T23:41:28.23596+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/internal/migration","Test":"TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked"}
-{"Time":"2026-12-19T23:41:28.23603+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/migration","Test":"TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked","Output":"=== RUN   TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked\n"}
-{"Time":"2026-12-19T23:41:28.350497+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/migration","Test":"TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked","Output":"--- PASS: TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked (0.11s)\n"}
-{"Time":"2026-12-19T23:41:28.350518+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/migration","Test":"TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked","Elapsed":0.11}
-{"Time":"2026-12-19T23:41:28.350547+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/migration","Output":"PASS\n"}
-{"Time":"2026-12-19T23:41:28.351513+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/migration","Output":"ok  \tgithub.com/SivanCola/deepzora/internal/migration\t0.328s\n"}
-{"Time":"2026-12-19T23:41:28.351533+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/migration","Elapsed":0.328}
+{"Time":"2026-12-21T10:45:49.411501+08:00","Action":"start","Package":"github.com/SivanCola/deepzora/internal/migration"}
+{"Time":"2026-12-21T10:45:49.856345+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/internal/migration","Test":"TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked"}
+{"Time":"2026-12-21T10:45:49.856417+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/migration","Test":"TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked","Output":"=== RUN   TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked\n"}
+{"Time":"2026-12-21T10:45:49.978793+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/migration","Test":"TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked","Output":"--- PASS: TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked (0.12s)\n"}
+{"Time":"2026-12-21T10:45:49.978839+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/migration","Test":"TestMigratedTeamProtectedSecretSurvivesUpgradeAndStaysMasked","Elapsed":0.12}
+{"Time":"2026-12-21T10:45:49.979225+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/migration","Output":"PASS\n"}
+{"Time":"2026-12-21T10:45:49.980524+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/migration","Output":"ok  \tgithub.com/SivanCola/deepzora/internal/migration\t0.568s\n"}
+{"Time":"2026-12-21T10:45:49.98055+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/migration","Elapsed":0.569}

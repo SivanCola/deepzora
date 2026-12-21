@@ -2,7 +2,7 @@
   "scenario": "S6-bot-channels",
   "baseline": "4cee6b17869e9744ac3f38335ef57391b702284d",
   "surface": "desktop Go service (temporary home + fake channel transport)",
-  "started_at": "2026-12-19T15:41:30.670458+00:00",
+  "started_at": "2026-12-21T02:45:52.125888+00:00",
   "inputs": {
     "fixture": "temporary desktop home with configured fake bot channel connections.json and in-memory channel transport",
     "model": "mock desktop model fixture",

@@ -1,8 +1,8 @@
-{"Time":"2026-12-19T23:41:40.869189+08:00","Action":"start","Package":"github.com/SivanCola/deepzora/internal/team"}
-{"Time":"2026-12-19T23:41:41.058811+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/internal/team","Test":"TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission"}
-{"Time":"2026-12-19T23:41:41.058936+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/team","Test":"TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission","Output":"=== RUN   TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission\n"}
-{"Time":"2026-12-19T23:41:41.10129+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/team","Test":"TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission","Output":"--- PASS: TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission (0.04s)\n"}
-{"Time":"2026-12-19T23:41:41.101363+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/team","Test":"TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission","Elapsed":0.04}
-{"Time":"2026-12-19T23:41:41.101393+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/team","Output":"PASS\n"}
-{"Time":"2026-12-19T23:41:41.102259+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/team","Output":"ok  \tgithub.com/SivanCola/deepzora/internal/team\t0.233s\n"}
-{"Time":"2026-12-19T23:41:41.102272+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/team","Elapsed":0.233}
+{"Time":"2026-12-21T10:46:02.51946+08:00","Action":"start","Package":"github.com/SivanCola/deepzora/internal/team"}
+{"Time":"2026-12-21T10:46:02.737344+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/internal/team","Test":"TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission"}
+{"Time":"2026-12-21T10:46:02.737402+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/team","Test":"TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission","Output":"=== RUN   TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission\n"}
+{"Time":"2026-12-21T10:46:02.786042+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/team","Test":"TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission","Output":"--- PASS: TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission (0.05s)\n"}
+{"Time":"2026-12-21T10:46:02.786071+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/team","Test":"TestScheduledGroupInputPreservesOriginCeilingAndDuplicateAdmission","Elapsed":0.05}
+{"Time":"2026-12-21T10:46:02.786091+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/team","Output":"PASS\n"}
+{"Time":"2026-12-21T10:46:02.787112+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/internal/team","Output":"ok  \tgithub.com/SivanCola/deepzora/internal/team\t0.267s\n"}
+{"Time":"2026-12-21T10:46:02.787147+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/internal/team","Elapsed":0.268}

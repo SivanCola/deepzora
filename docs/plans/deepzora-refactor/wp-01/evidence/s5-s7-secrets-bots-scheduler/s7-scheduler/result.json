@@ -2,7 +2,7 @@
   "scenario": "S7-scheduler",
   "baseline": "4cee6b17869e9744ac3f38335ef57391b702284d",
   "surface": "desktop Go service + team scheduler (temporary home/state)",
-  "started_at": "2026-12-19T15:41:37.207152+00:00",
+  "started_at": "2026-12-21T02:45:59.103905+00:00",
   "inputs": {
     "fixture": "temporary heartbeat-tasks.json and team schedule fixtures with fake execution/lease hooks",
     "model": "mock desktop model fixture",

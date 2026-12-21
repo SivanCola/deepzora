@@ -1,24 +1,24 @@
-{"Time":"2026-12-19T23:41:39.209838+08:00","Action":"start","Package":"github.com/SivanCola/deepzora/desktop"}
-{"Time":"2026-12-19T23:41:39.74672+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatRunCompletionObservesDeletionBeforeNextTick"}
-{"Time":"2026-12-19T23:41:39.746825+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatRunCompletionObservesDeletionBeforeNextTick","Output":"=== RUN   TestHeartbeatRunCompletionObservesDeletionBeforeNextTick\n"}
-{"Time":"2026-12-19T23:41:39.760748+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatRunCompletionObservesDeletionBeforeNextTick","Output":"--- PASS: TestHeartbeatRunCompletionObservesDeletionBeforeNextTick (0.01s)\n"}
-{"Time":"2026-12-19T23:41:39.760765+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatRunCompletionObservesDeletionBeforeNextTick","Elapsed":0.01}
-{"Time":"2026-12-19T23:41:39.76079+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseIsCrossEngine"}
-{"Time":"2026-12-19T23:41:39.760792+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseIsCrossEngine","Output":"=== RUN   TestHeartbeatTaskLeaseIsCrossEngine\n"}
-{"Time":"2026-12-19T23:41:39.761848+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseIsCrossEngine","Output":"--- PASS: TestHeartbeatTaskLeaseIsCrossEngine (0.00s)\n"}
-{"Time":"2026-12-19T23:41:39.761857+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseIsCrossEngine","Elapsed":0}
-{"Time":"2026-12-19T23:41:39.761861+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseCoversRunStatePersistence"}
-{"Time":"2026-12-19T23:41:39.761862+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseCoversRunStatePersistence","Output":"=== RUN   TestHeartbeatTaskLeaseCoversRunStatePersistence\n"}
-{"Time":"2026-12-19T23:41:39.788733+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseCoversRunStatePersistence","Output":"--- PASS: TestHeartbeatTaskLeaseCoversRunStatePersistence (0.03s)\n"}
-{"Time":"2026-12-19T23:41:39.78875+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseCoversRunStatePersistence","Elapsed":0.03}
-{"Time":"2026-12-19T23:41:39.788755+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff"}
-{"Time":"2026-12-19T23:41:39.788757+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff","Output":"=== RUN   TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff\n"}
-{"Time":"2026-12-19T23:41:39.812933+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff","Output":"--- PASS: TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff (0.02s)\n"}
-{"Time":"2026-12-19T23:41:39.812949+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff","Elapsed":0.02}
-{"Time":"2026-12-19T23:41:39.81381+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatExecuteTaskPersistsFreshConversationTopicID"}
-{"Time":"2026-12-19T23:41:39.813816+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatExecuteTaskPersistsFreshConversationTopicID","Output":"=== RUN   TestHeartbeatExecuteTaskPersistsFreshConversationTopicID\n"}
-{"Time":"2026-12-19T23:41:40.324498+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatExecuteTaskPersistsFreshConversationTopicID","Output":"--- PASS: TestHeartbeatExecuteTaskPersistsFreshConversationTopicID (0.51s)\n"}
-{"Time":"2026-12-19T23:41:40.324519+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatExecuteTaskPersistsFreshConversationTopicID","Elapsed":0.51}
-{"Time":"2026-12-19T23:41:40.351144+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Output":"PASS\n"}
-{"Time":"2026-12-19T23:41:40.352898+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Output":"ok  \tgithub.com/SivanCola/deepzora/desktop\t1.143s\n"}
-{"Time":"2026-12-19T23:41:40.352942+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Elapsed":1.143}
+{"Time":"2026-12-21T10:46:01.050934+08:00","Action":"start","Package":"github.com/SivanCola/deepzora/desktop"}
+{"Time":"2026-12-21T10:46:01.634937+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatRunCompletionObservesDeletionBeforeNextTick"}
+{"Time":"2026-12-21T10:46:01.635017+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatRunCompletionObservesDeletionBeforeNextTick","Output":"=== RUN   TestHeartbeatRunCompletionObservesDeletionBeforeNextTick\n"}
+{"Time":"2026-12-21T10:46:01.652875+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatRunCompletionObservesDeletionBeforeNextTick","Output":"--- PASS: TestHeartbeatRunCompletionObservesDeletionBeforeNextTick (0.02s)\n"}
+{"Time":"2026-12-21T10:46:01.652894+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatRunCompletionObservesDeletionBeforeNextTick","Elapsed":0.02}
+{"Time":"2026-12-21T10:46:01.652917+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseIsCrossEngine"}
+{"Time":"2026-12-21T10:46:01.652926+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseIsCrossEngine","Output":"=== RUN   TestHeartbeatTaskLeaseIsCrossEngine\n"}
+{"Time":"2026-12-21T10:46:01.654133+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseIsCrossEngine","Output":"--- PASS: TestHeartbeatTaskLeaseIsCrossEngine (0.00s)\n"}
+{"Time":"2026-12-21T10:46:01.654138+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseIsCrossEngine","Elapsed":0}
+{"Time":"2026-12-21T10:46:01.654146+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseCoversRunStatePersistence"}
+{"Time":"2026-12-21T10:46:01.65417+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseCoversRunStatePersistence","Output":"=== RUN   TestHeartbeatTaskLeaseCoversRunStatePersistence\n"}
+{"Time":"2026-12-21T10:46:01.683146+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseCoversRunStatePersistence","Output":"--- PASS: TestHeartbeatTaskLeaseCoversRunStatePersistence (0.03s)\n"}
+{"Time":"2026-12-21T10:46:01.683166+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatTaskLeaseCoversRunStatePersistence","Elapsed":0.03}
+{"Time":"2026-12-21T10:46:01.683171+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff"}
+{"Time":"2026-12-21T10:46:01.683173+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff","Output":"=== RUN   TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff\n"}
+{"Time":"2026-12-21T10:46:01.709149+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff","Output":"--- PASS: TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff (0.03s)\n"}
+{"Time":"2026-12-21T10:46:01.709176+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatScheduledTaskRevalidatesAfterLeaseHandoff","Elapsed":0.03}
+{"Time":"2026-12-21T10:46:01.709685+08:00","Action":"run","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatExecuteTaskPersistsFreshConversationTopicID"}
+{"Time":"2026-12-21T10:46:01.709694+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatExecuteTaskPersistsFreshConversationTopicID","Output":"=== RUN   TestHeartbeatExecuteTaskPersistsFreshConversationTopicID\n"}
+{"Time":"2026-12-21T10:46:01.971775+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatExecuteTaskPersistsFreshConversationTopicID","Output":"--- PASS: TestHeartbeatExecuteTaskPersistsFreshConversationTopicID (0.26s)\n"}
+{"Time":"2026-12-21T10:46:01.97184+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Test":"TestHeartbeatExecuteTaskPersistsFreshConversationTopicID","Elapsed":0.26}
+{"Time":"2026-12-21T10:46:02.002434+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Output":"PASS\n"}
+{"Time":"2026-12-21T10:46:02.003848+08:00","Action":"output","Package":"github.com/SivanCola/deepzora/desktop","Output":"ok  \tgithub.com/SivanCola/deepzora/desktop\t0.953s\n"}
+{"Time":"2026-12-21T10:46:02.003872+08:00","Action":"pass","Package":"github.com/SivanCola/deepzora/desktop","Elapsed":0.953}
