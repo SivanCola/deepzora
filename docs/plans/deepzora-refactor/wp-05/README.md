@@ -77,7 +77,7 @@
 
 - 修复默认 Agent 会话恢复时沿用旧编码提示词的问题：`control.Options.RefreshRestoredSystemPrompt` 让 Boot 在模块选择显式存在（`Modules`/`ModuleResolver`）或 `coding` 模块关闭时，把旧会话中已持久化的内置默认编码/通用提示词替换为当前基础提示词；仅在首条 model message 属于两个内置默认提示词前缀且当前基础提示词也属于内置默认时才替换，不重写用户自定义提示词、压缩摘要上下文或展示历史。
 - `boot.Options` 到 `control.Options` 已接线；`internal/boot` 新增 `TestEffectRestoredCodingSessionDropsCodingToolsWhenModuleDisabled`：关闭 coding 后恢复旧编码会话，验证历史保留、提示词切换为 general-purpose agent、`code_index/delete_symbol/review/security_review/init/lsp_*` 均未注册、`read_file/write_file/bash` 保留。
-- 验证：`go test ./internal/control -count=1` 全量通过（144s）；`go test ./internal/boot -count=1` 全量通过（106s）。
+- 验证：`go test ./internal/control -count=1` 全量通过（144s）；`go test ./internal/boot -count=1` 全量通过（106s）。2026-12-21 聚焦复跑 `internal/boot` 授权/模块/工具上限门禁 5 项全部通过（1.798s），证据 [evidence/focused-authorization-regression.txt](evidence/focused-authorization-regression.txt)。
 - 新增 `TestPresetCeilingAndModuleLayersIntersect` 固化多层取交：会话预设 `read_*/write_file/code_index/mcp:docs` ∩ 应用上限 `read_*/bash/code_index/mcp:docs/mcp:other` 后，`write_file` 因上限拒绝、`bash`/`mcp:other` 因预设拒绝、`mcp:docs` 通过；再叠加关闭 coding 模块移除 `code_index` 注册，验证准入谓词不被放宽。
 
 ## 已完成：Provider 边界验证会话预设∩应用上限∩关闭 coding 模块

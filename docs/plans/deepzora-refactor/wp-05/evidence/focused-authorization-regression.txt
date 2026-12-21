@@ -1,0 +1,18 @@
+WP-05 focused authorization/module/ceiling regression
+commit: cb13f4953
+date: 2026-12-21
+command: go test ./internal/boot -run 'TestBootHonorsPluginAuthorizationForRuntimePackages|TestBootSkipsCapabilitiesFromUnauthorizedPlugin|TestBootRebuildRevokesUnauthorizedRuntimePackage|TestEffectRestoredCodingSessionDropsCodingToolsWhenModuleDisabled|TestApplicationCeilingSurvivesMissingPresetFallback' -count=1 -v
+exit_code: 0
+
+=== RUN   TestEffectRestoredCodingSessionDropsCodingToolsWhenModuleDisabled
+--- PASS: TestEffectRestoredCodingSessionDropsCodingToolsWhenModuleDisabled (0.81s)
+=== RUN   TestApplicationCeilingSurvivesMissingPresetFallback
+--- PASS: TestApplicationCeilingSurvivesMissingPresetFallback (0.00s)
+=== RUN   TestBootHonorsPluginAuthorizationForRuntimePackages
+--- PASS: TestBootHonorsPluginAuthorizationForRuntimePackages (0.10s)
+=== RUN   TestBootSkipsCapabilitiesFromUnauthorizedPlugin
+--- PASS: TestBootSkipsCapabilitiesFromUnauthorizedPlugin (0.03s)
+=== RUN   TestBootRebuildRevokesUnauthorizedRuntimePackage
+--- PASS: TestBootRebuildRevokesUnauthorizedRuntimePackage (0.08s)
+PASS
+ok  	github.com/SivanCola/deepzora/internal/boot	1.798s
