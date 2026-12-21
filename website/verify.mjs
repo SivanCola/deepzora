@@ -26,23 +26,21 @@ for (const [page, lang] of [['index.html', 'zh-CN'], ['en/index.html', 'en']]) {
   for (const os of ['macos', 'windows', 'linux']) {
     assert(html.includes(`data-platform="${os}"`) && ids.includes(`os-${os}`) && ids.includes(`packages-${os}`), `Missing platform choice ${os}`);
   }
-  for (const name of ['code', 'team', 'terminal']) {
+  for (const name of ['code', 'terminal']) {
     assert(ids.includes(`tab-${name}`) && ids.includes(`view-${name}`), `Missing interactive view ${name}`);
   }
-  assert(html.includes('href="#demo" data-tour'), 'Missing guided team demo');
+  assert(html.includes('href="#demo" data-tour'), 'Missing guided demo');
   assert.match(html, /id="tab-code" aria-controls="view-code" aria-selected="true"/);
-  for (const name of ['software', 'review', 'design', 'research']) {
-    assert(ids.includes(`template-${name}`) && ids.includes(`roles-${name}`) && ids.includes(`prompt-${name}`), `Missing team template ${name}`);
-  }
+  assert(!html.includes('/docs/TEAM'), 'Removed guide must not be linked');
   const cli = release.files.filter(file => file.tag === `v${release.version}`);
   const hasCLI = cli.length > 0;
-  assert.equal([...html.matchAll(/data-copy /g)].length, hasCLI ? 12 : 5, 'Each prompt and command must have a copy button');
+  assert.equal([...html.matchAll(/data-copy /g)].length, hasCLI ? 8 : 1, 'Each prompt and command must have a copy button');
   assert.equal(html.includes('class="hero-cli" href="#cli"'), hasCLI);
   for (const mode of ['desktop', 'cli', 'web', 'editor']) {
     assert.equal(ids.includes(mode), mode === 'desktop' || hasCLI);
     assert.equal(html.includes(`id="method-${mode}" aria-controls="${mode}"`), hasCLI);
   }
-  for (const guide of ['TEAM', 'MODEL_SETTINGS', ...(hasCLI ? ['CLI', 'ACP'] : [])]) {
+  for (const guide of ['GUIDE', 'MODEL_SETTINGS', ...(hasCLI ? ['CLI', 'ACP'] : [])]) {
     assert(html.includes(`/docs/${guide}${lang === 'zh-CN' ? '.zh-CN' : ''}.md`), `Missing localized ${guide} guide`);
   }
   for (const command of ['deepzora setup', 'deepzora', 'deepzora web', 'deepzora acp']) {

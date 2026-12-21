@@ -128,7 +128,7 @@ test("cache keys and Go consumers use the same module directory from nested jobs
   mkdirSync(path.join(root, "desktop"));
   mkdirSync(path.join(root, "sdk/go"), { recursive: true });
   mkdirSync(path.join(root, "bin"));
-  writeFileSync(path.join(root, "desktop/go.sum"), "fixture dependency identity\n");
+  writeFileSync(path.join(root, "go.sum"), "fixture dependency identity\n");
   writeFileSync(path.join(root, "sdk/go/go.mod"), "module example.com/cache-consumer\n\ngo 1.26\n");
   const nativeRoot = root.replaceAll("\\", "/");
   writeFileSync(path.join(root, "bin/cygpath"), '#!/usr/bin/env bash\n[ "$1" = -am ] || exit 1\nprintf "%s\\n" "$2" >> "$CYGPATH_LOG"\nprintf "%s\\n" "${CYGPATH_RESULT:-$2}"\n', { mode: 0o755 });
@@ -138,7 +138,7 @@ test("cache keys and Go consumers use the same module directory from nested jobs
     for (const directory of ["desktop", "sdk/go"]) {
       const output = path.join(root, `output-${runnerOs}-${directory.replaceAll("/", "-")}`);
       const environment = `${output}-env`;
-      const values = { "inputs.dependency": "desktop/go.sum", "inputs.module": "desktop", "inputs.build_module": "desktop-contract", "github.run_id": "123", "github.run_attempt": "1", "runner.os": runnerOs, "runner.arch": "X64" };
+      const values = { "inputs.dependency": "go.sum", "inputs.module": "desktop", "inputs.build_module": "desktop-contract", "github.run_id": "123", "github.run_attempt": "1", "runner.os": runnerOs, "runner.arch": "X64" };
       const run = () => spawnSync("bash", ["-c", script.replace(/\$\{\{ ([^}]+) \}\}/g, (_, key) => {
         assert.ok(key in values, key);
         return values[key];
@@ -169,7 +169,7 @@ test("cache keys and Go consumers use the same module directory from nested jobs
   const windowsCache = "D:/a/deepzora/deepzora/.go-mod-cache";
   const windowsOutput = path.join(root, "windows-output");
   const windowsScript = script.replace(/\$\{\{ ([^}]+) \}\}/g, (_, key) => ({
-    "inputs.dependency": "desktop/go.sum", "inputs.module": "desktop", "inputs.build_module": "desktop-contract",
+    "inputs.dependency": "go.sum", "inputs.module": "desktop", "inputs.build_module": "desktop-contract",
     "github.run_id": "123", "github.run_attempt": "1", "runner.os": "Windows", "runner.arch": "X64",
   })[key]).replace('cd "$GITHUB_WORKSPACE"', 'cd "$FIXTURE_WORKSPACE"');
   const windowsRun = spawnSync("bash", ["-c", windowsScript], { cwd: root, encoding: "utf8", env: {
@@ -219,7 +219,7 @@ test("each CI module namespace has one writer and skipped checks never save", ()
     if (["test", "race", "desktop-frontend", "desktop-go"].includes(name)) assert.match(body, /run: go mod download/);
   }
   assert.deepEqual(Object.fromEntries(owners), {
-    "root:go.sum": "test", "root-race:go.sum": "race", "desktop:desktop/go.sum": "desktop-go", "root-tools:go.sum": "lint",
+    "root:go.sum": "test", "root-race:go.sum": "race", "desktop:go.sum": "desktop-go", "root-tools:go.sum": "lint",
   });
 });
 

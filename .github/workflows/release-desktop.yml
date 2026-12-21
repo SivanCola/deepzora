@@ -337,9 +337,9 @@ jobs:
         ref: ${{ needs.resolve.outputs.sha }}
     - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: desktop/go.mod
+        go-version-file: go.mod
         cache: true
-        cache-dependency-path: desktop/go.sum
+        cache-dependency-path: go.sum
     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       with:
         version: 10
@@ -489,9 +489,9 @@ jobs:
         ref: ${{ needs.resolve.outputs.sha }}
     - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: desktop/go.mod
+        go-version-file: go.mod
         cache: true
-        cache-dependency-path: desktop/go.sum
+        cache-dependency-path: go.sum
     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       with:
         version: 10
@@ -586,8 +586,8 @@ jobs:
         persist-credentials: false
     - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: desktop/go.mod
-        cache-dependency-path: desktop/go.sum
+        go-version-file: go.mod
+        cache-dependency-path: go.sum
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
       with:
         node-version-file: .node-version
@@ -1103,9 +1103,9 @@ jobs:
       run: bash release-control/scripts/resolve-desktop-candidate.sh
     - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version-file: desktop/go.mod
+        go-version-file: go.mod
         cache: true
-        cache-dependency-path: desktop/go.sum
+        cache-dependency-path: go.sum
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
       with:
         node-version-file: .node-version

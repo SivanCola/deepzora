@@ -213,13 +213,13 @@ jobs:
       - if: fromJSON(inputs.plan).desktop.native
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: desktop/go.mod
+          go-version-file: go.mod
           cache: false
       - if: fromJSON(inputs.plan).desktop.native
         uses: ./.github/actions/go-build-cache
         with:
           module: desktop
-          dependency: desktop/go.sum
+          dependency: go.sum
           build_module: desktop-contract
       - if: fromJSON(inputs.plan).desktop.native
         run: go mod download
@@ -268,7 +268,7 @@ jobs:
         uses: ./.github/actions/go-build-cache
         with:
           module: desktop
-          dependency: desktop/go.sum
+          dependency: go.sum
           build_module: desktop-contract
           save_mod_os: ''
           mode: save
@@ -435,12 +435,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: desktop/go.mod
+          go-version-file: go.mod
           cache: false
       - uses: ./.github/actions/go-build-cache
         with:
           module: desktop
-          dependency: desktop/go.sum
+          dependency: go.sum
       - run: go mod download
       - if: runner.os == 'Linux'
         uses: ./.github/actions/linux-sandbox
@@ -467,10 +467,7 @@ jobs:
           done
       - name: Check desktop lifecycle races on macOS
         if: runner.os == 'macOS'
-        run: go test -race -timeout=10m -run 'Test.*(Title|BotConnection|Deferred|Terminal|DarwinWorkspaceWatcher|DesktopTeam)' .
-      - name: Check Team host lifecycle races
-        if: runner.os != 'Windows'
-        run: go test -race -timeout=5m ./internal/teamhost
+        run: go test -race -timeout=10m -run 'Test.*(Title|Deferred|Terminal|DarwinWorkspaceWatcher)' .
       - name: Check native build tags
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
         with:
@@ -481,7 +478,7 @@ jobs:
         uses: ./.github/actions/go-build-cache
         with:
           module: desktop
-          dependency: desktop/go.sum
+          dependency: go.sum
           mode: save
 
   lint:

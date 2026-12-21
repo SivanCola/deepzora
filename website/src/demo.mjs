@@ -1,18 +1,18 @@
 import { icon } from "./icons.mjs";
 
-const views = ["team", "code", "terminal"];
-const models = ["", "DeepSeek", "Claude"];
-const times = [["10:20", "10:21", "10:22"], ["10:24", "10:25", "10:27"], ["10:35", "10:36", "10:37"]];
+const views = ["code", "terminal"];
+const models = ["", "DeepSeek"];
+const times = [["10:20", "10:21"], ["10:24", "10:25"]];
 
 function avatar(i) {
-  return `<span class="avatar avatar-${i}">${icon(["user-round", "code", "box"][i])}</span>`;
+  return `<span class="avatar avatar-${i}">${icon(["user-round", "code"][i])}</span>`;
 }
 
 function sidebar(t, brand) {
   return `<div class="sidebar" aria-hidden="true">
     <div class="mini-brand">${brand}</div>
-    <div class="side-title">${t.team}</div>
-    ${[1, 2].map(i => `<div class="member">${avatar(i)}<div><strong>${t.people[i]}</strong><small>${models[i]}</small></div></div>`).join("")}
+    <div class="side-title">${t.assistant}</div>
+    <div class="member">${avatar(1)}<div><strong>${t.assistant}</strong><small>DeepSeek</small></div></div>
   </div>`;
 }
 
@@ -20,7 +20,7 @@ function conversation(t, step) {
   return `<div class="conversation">
     ${t.steps[step].map((message, i) => `<div class="message">
       ${avatar(i)}
-      <div><div class="byline"><strong>${t.people[i]}</strong> ${models[i]} <span>${t.today} ${times[step][i]}</span></div>
+      <div><div class="byline"><strong>${i === 0 ? t.user : t.assistant}</strong> ${models[i]} <span>${t.today} ${times[step][i]}</span></div>
         <p>${message}</p></div>
     </div>`).join("")}
   </div>`;
@@ -41,17 +41,7 @@ function diff(t) {
   return `<div class="inspector">
     <div class="inspector-title"><span class="ts">TS</span>Search.tsx</div>
     <pre class="diff"><code>${lines.map(([line, op], i) => `<span class="line ${op === "+" ? "addition" : op ? "deletion" : ""}"><span class="number" aria-hidden="true">${16 + i - (i > 2 ? 1 : 0)}</span><span class="op">${op || " "}</span><span>${line}</span></span>`).join("")}</code></pre>
-    <div class="review-note" aria-hidden="true"><strong>${avatar(2)}${t.people[2]} <small>${t.today} ${times[1][2]}</small></strong>${t.steps[1][2]}</div>
-  </div>`;
-}
-
-function assignment(t) {
-  return `<div class="inspector">
-    <div class="inspector-title">${icon("team")}${t.assignment}</div>
-    <div class="assignment">
-      ${t.roles.map((role, i) => `<div>${avatar(i + 1)}<strong>${t.people[i + 1]}</strong>${role}</div>`).join("")}
-      <p>${t.access}</p>
-    </div>
+    <div class="review-note" aria-hidden="true"><strong>${avatar(1)}${t.assistant} <small>${t.today} ${times[0][1]}</small></strong>${t.steps[0][1]}</div>
   </div>`;
 }
 
@@ -66,11 +56,11 @@ function results(t) {
 }
 
 export function demo(t, brand) {
-  const inspectors = [assignment(t), diff(t), results(t)];
+  const inspectors = [diff(t), results(t)];
   return `<section id="demo" aria-label="Deepzora · ${t.label}" class="demo">
     <div class="window-bar">
       <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="demo-title" aria-hidden="true">${icon("code")}${t.tabs[1]}</div>
+      <div class="demo-title" aria-hidden="true">${icon("code")}${t.tabs[0]}</div>
       <span class="demo-label">${t.label}</span>
     </div>
     <div class="tabs" role="tablist" aria-label="${t.label}" hidden>
