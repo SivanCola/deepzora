@@ -1,23 +1,23 @@
 build fixture: 0
 
 
-cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo-1.0.0.tar.gz --dry-run rc=1
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo-1.0.0.tar.gz --dry-run rc=1
 stdout=
 stderr=plugincenter: no trusted signing key
 
 
-cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/tampered.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key DD0CD10F9B2F137E
-RWR+Ey+bD9EM3VChhLf+eRK0Kxg/MVqGqg5L7F5eb+iAZq4ggOQNOWs9
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/tampered.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key 0FBC53D13A6A85F8
+RWT4hWo60VO8DyISPF+2ho1apdjLA8Tp/6GMTHS3/fnSTkoVG5lJmnGN
  --dry-run rc=1
 stdout=
 stderr=plugincenter: official/demo@1.0.0: plugincenter: signature verification failed
 
 
-cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key DD0CD10F9B2F137E
-RWR+Ey+bD9EM3VChhLf+eRK0Kxg/MVqGqg5L7F5eb+iAZq4ggOQNOWs9
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key 0FBC53D13A6A85F8
+RWT4hWo60VO8DyISPF+2ho1apdjLA8Tp/6GMTHS3/fnSTkoVG5lJmnGN
  --dry-run --engine-version 1.5.0 rc=0
 stdout={
-  "planId": "f0854790c89943249d8b8a30b2116dba07402418a26c162cb4e49fbdbed3aa4a",
+  "planId": "9dc6bdedbe5492eda25bd91b580eadab93be1f2c3c44dd1b80f82526001b1e00",
   "rootId": "official/demo",
   "actions": [
     {
@@ -38,7 +38,7 @@ stdout={
         "arch": "arm64",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:e2bad0e31fcc4f922e35557ca376026f2bfef06263209ea0ddc256042ee3f890",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDBDRDEwRjlCMkYxMzdFClJXUitFeStiRDlFTTNXRWFCcEY0UjQwalFKWGNUbjhIUXdUQlRXWVFBVWVjejNNRUlVQjN3akszMmpDc2piWkdodUI1NUFtdXB0Q1VZVUVId0F6V3cvMjlYV25aSFUwUGRRdz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMjM1Mwp3em1KdDV0Yys4RmVCUFN3SjJwcFdvdDJZSkdGM0NKU3prNzk2RTRQQU55QU5TOTNHT2Y4RjJTcHkrMjFoeVZNS0pKYlBjdmJZUlZiaUwvTGhrckpCUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGQkM1M0QxM0E2QTg1RjgKUldUNGhXbzYwVk84RDlTWWpYVEJPQlR3TVl3c1FaMlVMOWNjWE4zdld1MFA1R2ZLZm1mTGJuZ1RhQS9QUkZIejJHaFVDU29HZTFiQm9zZisva1dSdWxubFFmMFl5bkNjT1E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODI0NzE0CmxiY2JoL3U0MGVHZVlmYmtyT1FpL3dwRkV1U0YvMk02NTdNM1NFUVRLZUwwNHRLaGlpSm1uNTBIZ21sU2xrM1NlWUptcGk1QmpUVW56bk45OUZtQUFRPT0K",
         "bundleUrl": "official-demo-1.0.0.tar.gz"
       }
     }
@@ -55,7 +55,7 @@ stdout={
         "arch": "arm64",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:e2bad0e31fcc4f922e35557ca376026f2bfef06263209ea0ddc256042ee3f890",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDBDRDEwRjlCMkYxMzdFClJXUitFeStiRDlFTTNXRWFCcEY0UjQwalFKWGNUbjhIUXdUQlRXWVFBVWVjejNNRUlVQjN3akszMmpDc2piWkdodUI1NUFtdXB0Q1VZVUVId0F6V3cvMjlYV25aSFUwUGRRdz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMjM1Mwp3em1KdDV0Yys4RmVCUFN3SjJwcFdvdDJZSkdGM0NKU3prNzk2RTRQQU55QU5TOTNHT2Y4RjJTcHkrMjFoeVZNS0pKYlBjdmJZUlZiaUwvTGhrckpCUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGQkM1M0QxM0E2QTg1RjgKUldUNGhXbzYwVk84RDlTWWpYVEJPQlR3TVl3c1FaMlVMOWNjWE4zdld1MFA1R2ZLZm1mTGJuZ1RhQS9QUkZIejJHaFVDU29HZTFiQm9zZisva1dSdWxubFFmMFl5bkNjT1E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODI0NzE0CmxiY2JoL3U0MGVHZVlmYmtyT1FpL3dwRkV1U0YvMk02NTdNM1NFUVRLZUwwNHRLaGlpSm1uNTBIZ21sU2xrM1NlWUptcGk1QmpUVW56bk45OUZtQUFRPT0K",
         "bundleUrl": "official-demo-1.0.0.tar.gz"
       },
       "enabled": true
@@ -65,25 +65,25 @@ stdout={
 
 stderr=
 
-cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key DD0CD10F9B2F137E
-RWR+Ey+bD9EM3VChhLf+eRK0Kxg/MVqGqg5L7F5eb+iAZq4ggOQNOWs9
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key 0FBC53D13A6A85F8
+RWT4hWo60VO8DyISPF+2ho1apdjLA8Tp/6GMTHS3/fnSTkoVG5lJmnGN
  --yes --engine-version 1.5.0 rc=2
 stdout=
 stderr=official artifact install requires a preview and --plan-id
 
 
-cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key DD0CD10F9B2F137E
-RWR+Ey+bD9EM3VChhLf+eRK0Kxg/MVqGqg5L7F5eb+iAZq4ggOQNOWs9
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key 0FBC53D13A6A85F8
+RWT4hWo60VO8DyISPF+2ho1apdjLA8Tp/6GMTHS3/fnSTkoVG5lJmnGN
  --yes --plan-id not-the-plan --engine-version 1.5.0 rc=1
 stdout=
 stderr=plugincenter: plan id mismatch; re-plan and re-approve
 
 
-cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-i0i5lhut/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key DD0CD10F9B2F137E
-RWR+Ey+bD9EM3VChhLf+eRK0Kxg/MVqGqg5L7F5eb+iAZq4ggOQNOWs9
- --yes --plan-id f0854790c89943249d8b8a30b2116dba07402418a26c162cb4e49fbdbed3aa4a --engine-version 1.5.0 rc=0
+cli plugin import /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo.artifact.json /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp08-cli-offline-4kql2z9b/downloaded/official-demo-1.0.0.tar.gz --public-key untrusted comment: minisign public key 0FBC53D13A6A85F8
+RWT4hWo60VO8DyISPF+2ho1apdjLA8Tp/6GMTHS3/fnSTkoVG5lJmnGN
+ --yes --plan-id 9dc6bdedbe5492eda25bd91b580eadab93be1f2c3c44dd1b80f82526001b1e00 --engine-version 1.5.0 rc=0
 stdout={
-  "planId": "f0854790c89943249d8b8a30b2116dba07402418a26c162cb4e49fbdbed3aa4a",
+  "planId": "9dc6bdedbe5492eda25bd91b580eadab93be1f2c3c44dd1b80f82526001b1e00",
   "actions": [
     {
       "id": "official/demo",
@@ -103,7 +103,7 @@ stdout={
         "arch": "arm64",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:e2bad0e31fcc4f922e35557ca376026f2bfef06263209ea0ddc256042ee3f890",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDBDRDEwRjlCMkYxMzdFClJXUitFeStiRDlFTTNXRWFCcEY0UjQwalFKWGNUbjhIUXdUQlRXWVFBVWVjejNNRUlVQjN3akszMmpDc2piWkdodUI1NUFtdXB0Q1VZVUVId0F6V3cvMjlYV25aSFUwUGRRdz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMjM1Mwp3em1KdDV0Yys4RmVCUFN3SjJwcFdvdDJZSkdGM0NKU3prNzk2RTRQQU55QU5TOTNHT2Y4RjJTcHkrMjFoeVZNS0pKYlBjdmJZUlZiaUwvTGhrckpCUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGQkM1M0QxM0E2QTg1RjgKUldUNGhXbzYwVk84RDlTWWpYVEJPQlR3TVl3c1FaMlVMOWNjWE4zdld1MFA1R2ZLZm1mTGJuZ1RhQS9QUkZIejJHaFVDU29HZTFiQm9zZisva1dSdWxubFFmMFl5bkNjT1E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODI0NzE0CmxiY2JoL3U0MGVHZVlmYmtyT1FpL3dwRkV1U0YvMk02NTdNM1NFUVRLZUwwNHRLaGlpSm1uNTBIZ21sU2xrM1NlWUptcGk1QmpUVW56bk45OUZtQUFRPT0K",
         "bundleUrl": "official-demo-1.0.0.tar.gz"
       }
     }
@@ -120,7 +120,7 @@ stdout={
         "arch": "arm64",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:e2bad0e31fcc4f922e35557ca376026f2bfef06263209ea0ddc256042ee3f890",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBERDBDRDEwRjlCMkYxMzdFClJXUitFeStiRDlFTTNXRWFCcEY0UjQwalFKWGNUbjhIUXdUQlRXWVFBVWVjejNNRUlVQjN3akszMmpDc2piWkdodUI1NUFtdXB0Q1VZVUVId0F6V3cvMjlYV25aSFUwUGRRdz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMjM1Mwp3em1KdDV0Yys4RmVCUFN3SjJwcFdvdDJZSkdGM0NKU3prNzk2RTRQQU55QU5TOTNHT2Y4RjJTcHkrMjFoeVZNS0pKYlBjdmJZUlZiaUwvTGhrckpCUT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiBGQkM1M0QxM0E2QTg1RjgKUldUNGhXbzYwVk84RDlTWWpYVEJPQlR3TVl3c1FaMlVMOWNjWE4zdld1MFA1R2ZLZm1mTGJuZ1RhQS9QUkZIejJHaFVDU29HZTFiQm9zZisva1dSdWxubFFmMFl5bkNjT1E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODI0NzE0CmxiY2JoL3U0MGVHZVlmYmtyT1FpL3dwRkV1U0YvMk02NTdNM1NFUVRLZUwwNHRLaGlpSm1uNTBIZ21sU2xrM1NlWUptcGk1QmpUVW56bk45OUZtQUFRPT0K",
         "bundleUrl": "official-demo-1.0.0.tar.gz"
       },
       "enabled": true

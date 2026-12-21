@@ -1,6 +1,6 @@
 {
   "scenario": "WP-08-cli-offline-import",
-  "commit": "42ccf02b8cad5595fbad82c016c4d9cbe678428d",
+  "commit": "80f0b0c057fe0dd3281a89c4ee6bbbd492892db0",
   "platform": "darwin",
   "passed": true,
   "checks": {
@@ -18,7 +18,7 @@
     "center_lock_records_artifact": true,
     "installed_resources_written_without_runtime": true,
     "plugin_list_shows_artifact": true,
-    "offline_cli_without_git_path": true
+    "offline_cli_without_helper_exec": true
   },
   "details": {
     "fixture": {
@@ -29,7 +29,7 @@
       "bundleBytes": 293,
       "resourceOnly": true
     },
-    "planId": "f0854790c89943249d8b8a30b2116dba07402418a26c162cb4e49fbdbed3aa4a",
+    "planId": "9dc6bdedbe5492eda25bd91b580eadab93be1f2c3c44dd1b80f82526001b1e00",
     "pluginRecord": {
       "channel": "official",
       "name": "official-demo",
@@ -40,7 +40,15 @@
       "manifestKind": "deepzora",
       "enabled": true,
       "authorizedTier": "basic"
-    }
+    },
+    "fakeHelpers": [
+      "git",
+      "npm",
+      "sh",
+      "node",
+      "curl"
+    ],
+    "helperMarkerPresent": false
   },
   "homeFiles": [
     ".plugin-market.lock",
