@@ -29,7 +29,7 @@
       "ok": true,
       "detail": {
         "returncode": 1,
-        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/mnt/work/staging/projects/payload-000.bin: no space left on device",
+        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-axjyada1/mnt/work/staging/projects/payload-000.bin: no space left on device",
         "targetExists": false,
         "stagingExists": false,
         "manifestExists": false,
@@ -55,7 +55,7 @@
       "ok": true,
       "detail": {
         "returncode": 1,
-        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/mnt/work/rollback/new-version/projects/payload-001.bin: no space left on device",
+        "stderr": "write /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-axjyada1/mnt/work/rollback/new-version/projects/payload-001.bin: no space left on device",
         "stage": "completed",
         "rollback": null,
         "targetUnchanged": true
@@ -66,8 +66,8 @@
       "detail": {
         "returncode": 0,
         "stage": "rolled_back",
-        "backup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/mnt/work/rollback/new-version",
-        "legacyCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/mnt/work/rollback/legacy-compatible",
+        "backup": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-axjyada1/mnt/work/rollback/new-version",
+        "legacyCopy": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-axjyada1/mnt/work/rollback/legacy-compatible",
         "stderr": ""
       }
     },
@@ -121,7 +121,7 @@
       "ok": true,
       "detail": {
         "returncode": 1,
-        "stderr": "migration: read projects/payload-000.bin: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/perm-source/projects/payload-000.bin: permission denied",
+        "stderr": "migration: read projects/payload-000.bin: open /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-axjyada1/perm-source/projects/payload-000.bin: permission denied",
         "targetExists": false,
         "stage": null,
         "otherSourceFilesUnchanged": true
@@ -139,7 +139,7 @@
       "ok": true,
       "detail": {
         "returncode": 1,
-        "stderr": "rename /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/ro-work/staging /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-1isbt7hw/ro-parent/new-home: permission denied",
+        "stderr": "rename /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-axjyada1/ro-work/staging /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-faults-axjyada1/ro-parent/new-home: permission denied",
         "targetExists": false,
         "stage": "verified",
         "sourceUnchanged": true

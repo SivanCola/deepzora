@@ -164,6 +164,7 @@
 
 - 按 `e1a34b17e` 重建的本地未签名 `Deepzora.app` 候选上重跑全部打包迁移场景并通过：Electron 迁移 11/11（`evidence/electron-migration/packaged-app/`）、真实旧版桌面服务迁移 18/18（`evidence/legacy-desktop-v0016/packaged-app/`）、真实旧版 Electron GUI 迁移 16/16（`evidence/legacy-electron-gui-v0016/packaged-app/`）与官方模块自动补齐 18/18（`evidence/legacy-electron-gui-v0016-official-modules/packaged-app/`）；各结果 `packaged=true` 或记录候选路径，合同摘要 `sha256:fafeb862…` / 567 commands。
 - 限定同前：本地未签名候选、旧版数据由 v0.0.16 源码构建、模块使用标记为合成文件；未验证正式签名/公证发布包、安装器接线与 Windows/Linux。
+- 2026-12-21 在当前 Go 树复跑 `verify-wp12-real-faults.py`：**18/18** 通过（APFS staging/回退备份 ENOSPC、staging/回退 SIGKILL、源不可读与目标父目录不可写均失败关闭并恢复后重试完成），`evidence/real-faults/` 已刷新。
 
 ## 未完成 / 限制
 
