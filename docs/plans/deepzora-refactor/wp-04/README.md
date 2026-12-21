@@ -890,9 +890,11 @@
 
 ## npm 插件启动器解析子进程双实例并发隔离（2026-12-21）
 
-- 新增 `internal/plugin/launcher_env_concurrency_test.go` `TestConcurrentLauncherResolutionsUseInstanceBaseEnvAndReap`：两个独立 `Spec`（`Command: npx`，`BaseEnv` 注入各自临时 PATH/HOME/SHELL/实例标记）并发调用 `resolveNPMPackage`；临时 PATH 中的假 `npm` 先写 PID 并等待彼此启动屏障后写环境与 JSON。断言两个真实子进程重叠运行且 PID 不同、解析结果 digest 不同、环境文件仅含本实例标记/HOME 且不含宿主哨兵或兄弟实例值，解析返回后两个子进程均已回收（ESRCH）。
-- 验证：`go test ./internal/plugin -run TestConcurrentLauncherResolutionsUseInstanceBaseEnvAndReap -count=1 -v` 通过（0.35s）；提交 `48fc9ef20`。记录见 [evidence/helper-process-concurrency.md](evidence/helper-process-concurrency.md)。
-- 限定：POSIX 临时假 `npm` 脚本；未覆盖 Windows 或真实 npm registry/网络。
+- 新增 `internal/plugin/launcher_env_concurrency_test.go` 的两个并发测试：
+  - `TestConcurrentLauncherResolutionsUseInstanceBaseEnvAndReap`：两个独立 `Spec`（`Command: npx`，`BaseEnv` 注入各自临时 PATH/HOME/SHELL/实例标记）并发调用 `resolveNPMPackage`；临时 PATH 中的假 `npm` 先写 PID 并等待彼此启动屏障后写环境与 JSON。断言两个真实子进程重叠运行且 PID 不同、解析结果 digest 不同、环境文件仅含本实例标记/HOME 且不含宿主哨兵或兄弟实例值，解析返回后两个子进程均已回收（ESRCH）。
+  - `TestConcurrentGitLauncherResolutionsUseInstanceBaseEnvAndReap`：两个独立 `Spec` 并发调用 `resolveGitLocator`（`git+https://…@main`），临时 PATH 假 `git` 等待彼此启动屏障后写环境并输出各自 40 位 commit；假 `SHELL` 失败关闭 login-shell PATH 探测以保证隔离 PATH 优先。断言不同 commit/digest、重叠 PID、环境仅含本实例标记/HOME、无宿主/兄弟泄漏，解析后子进程全部回收。
+- 验证：`go test ./internal/plugin -run 'TestConcurrent(LauncherResolutionsUseInstanceBaseEnvAndReap|GitLauncherResolutionsUseInstanceBaseEnvAndReap)' -count=1 -v` 通过（0.836s）；`go test ./internal/plugin -count=1` **16.569s** 通过；提交 `48fc9ef20`、`e505ba0b5`。记录见 [evidence/helper-process-concurrency.md](evidence/helper-process-concurrency.md)。
+- 限定：POSIX 临时假 `npm`/`git` 脚本；未覆盖 Windows 或真实 npm registry/git 网络。
 
 ## 尚未完成（WP-04 验收前）
 

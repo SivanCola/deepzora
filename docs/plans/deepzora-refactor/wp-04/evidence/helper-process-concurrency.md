@@ -62,3 +62,9 @@ WP-04 剩余项要求对扩展 sidecar 之外的宿主辅助进程进行跨实�
 - 断言：两个真实子进程 PID 不同且均在彼此启动屏障处重叠存在；解析版本均为 `fixture-pkg@1.2.3` 但 integrity digest 不同；每个环境文件包含自己的标记与 HOME，不含宿主 `DEEPZORA_LAUNCHER_HOST_SENTINEL` 或兄弟实例标记；解析返回后 `helperProcessAlive(pid)` 均为 false（已回收）。
 - 验证命令：`go test ./internal/plugin -run TestConcurrentLauncherResolutionsUseInstanceBaseEnvAndReap -count=1 -v` 通过（0.35s）。Windows/Linux 实际运行未验证。
 
+## git 插件启动器解析子进程双实例并发隔离（补充，2026-12-21）
+
+- 同一测试文件新增 `TestConcurrentGitLauncherResolutionsUseInstanceBaseEnvAndReap`：两个 `Spec` 并发调用 `resolveGitLocator`（`git+https://example.invalid/repo.git@main`），各自 `BaseEnv` 注入独立 PATH/HOME/`INSTANCE_MARKER`/40 位 `INSTANCE_COMMIT` 与失败的假 `SHELL`（阻止 login-shell PATH 合并覆盖隔离 PATH）；临时 PATH 假 `git` 等待彼此启动屏障后 `env | sort` 写环境文件并输出本实例 commit。
+- 断言：两个假 git 子进程 PID 不同且重叠；解析 commit 分别为 `111…` 与 `222…` 且 digest 不同；环境文件只含本实例标记/HOME，不含宿主哨兵或兄弟实例值；解析返回后 `helperProcessAlive(pid)` 均为 false。
+- 验证命令：`go test ./internal/plugin -run 'TestConcurrent(LauncherResolutionsUseInstanceBaseEnvAndReap|GitLauncherResolutionsUseInstanceBaseEnvAndReap)' -count=1 -v` 通过（0.836s）；`go test ./internal/plugin -count=1` 通过（16.569s）。Windows/Linux 实际运行未验证。
+
