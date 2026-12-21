@@ -1,6 +1,6 @@
 {
   "scenario": "WP-14-workbench-shared-web-organizer",
-  "commit": "c85b29e6f",
+  "commit": "6450b9f0f",
   "checks": {
     "build-sidecar": {
       "ok": true,
@@ -8,7 +8,7 @@
     },
     "service-started": {
       "ok": true,
-      "detail": "http://127.0.0.1:54584/#token=<token>"
+      "detail": "http://127.0.0.1:64067/#token=<token>"
     },
     "authenticated_web_ui": {
       "ok": true,
@@ -23,7 +23,7 @@
           "id": 1004,
           "method": "PlanPluginInstall",
           "args": [
-            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ki6ja3_v/packages/docs-organizer",
+            "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-s53ybu6x/packages/docs-organizer",
             {
               "dryRun": true
             }
@@ -39,17 +39,17 @@
             "id": 1005,
             "method": "InstallPlugin",
             "args": [
-              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ki6ja3_v/packages/docs-organizer",
+              "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-s53ybu6x/packages/docs-organizer",
               {
                 "dryRun": false,
-                "planId": "hmac-v1:55d7c3dcbe6704c3cfb348b4d07863abcf9fb39c974757607c2720d37d33c8ed"
+                "planId": "hmac-v1:74194d70062bfebd456f1c507fc371071d2ab5416b0c184607ff0eb18dcb09cc"
               }
             ]
           }
         ],
         "recorded": {
           "name": "docs-organizer",
-          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-ki6ja3_v/packages/docs-organizer",
+          "source": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp14-organizer-s53ybu6x/packages/docs-organizer",
           "root": "plugins/docs-organizer",
           "version": "0.1.0",
           "description": "Portable document organizer example: drag-and-drop panel, numbered CLI list, and structured SDK output; cancel never writes, approve writes one summary.",
@@ -71,28 +71,28 @@
           "id": 1002,
           "method": "ExtensionActions",
           "args": [
-            "tab_976653536b4877e0e4c683ee3dfa36a3"
+            "tab_29329bec17a7e96507d308c1c94560c3"
           ]
         },
         {
           "id": 1008,
           "method": "ExtensionActions",
           "args": [
-            "tab_976653536b4877e0e4c683ee3dfa36a3"
+            "tab_29329bec17a7e96507d308c1c94560c3"
           ]
         },
         {
           "id": 1012,
           "method": "ExtensionActions",
           "args": [
-            "tab_976653536b4877e0e4c683ee3dfa36a3"
+            "tab_29329bec17a7e96507d308c1c94560c3"
           ]
         },
         {
           "id": 1016,
           "method": "ExtensionActions",
           "args": [
-            "tab_976653536b4877e0e4c683ee3dfa36a3"
+            "tab_29329bec17a7e96507d308c1c94560c3"
           ]
         }
       ]
@@ -158,10 +158,10 @@
           "surfaceId": "organizer-panel"
         },
         "tabs": [
-          "tab_976653536b4877e0e4c683ee3dfa36a3",
-          "tab_976653536b4877e0e4c683ee3dfa36a3",
-          "tab_976653536b4877e0e4c683ee3dfa36a3",
-          "tab_976653536b4877e0e4c683ee3dfa36a3"
+          "tab_29329bec17a7e96507d308c1c94560c3",
+          "tab_29329bec17a7e96507d308c1c94560c3",
+          "tab_29329bec17a7e96507d308c1c94560c3",
+          "tab_29329bec17a7e96507d308c1c94560c3"
         ]
       }
     },
@@ -169,7 +169,7 @@
       "ok": true,
       "detail": {
         "errors": [],
-        "url": "http://127.0.0.1:54584/"
+        "url": "http://127.0.0.1:64067/"
       }
     },
     "service_exited": {
@@ -195,8 +195,8 @@
     "bytes": 123
   },
   "consoleTail": [
-    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
     "verbose: [DOM] Input elements should have autocomplete attributes (suggested: \"username\"): (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
     "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
   ]
 }
