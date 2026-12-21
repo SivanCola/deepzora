@@ -204,6 +204,84 @@ func TestStartupUpgradeMigratesAndInstallsUsedModulesFromEnvironment(t *testing.
 	}
 }
 
+func TestStartupUpgradeModuleBundleFailureFailsClosedAndRetries(t *testing.T) {
+	pub, repo := officialTestRepository(t)
+	repoDir := writeOfflineRepositoryDir(t, repo)
+	var botsDesc plugincenter.Descriptor
+	var botsBundle []byte
+	for _, desc := range repo.Descriptors {
+		if desc.ID == "official/bots" {
+			botsDesc = desc
+			botsBundle = repo.Bundles[desc.Digest]
+		}
+	}
+	if botsDesc.ID == "" {
+		t.Fatal("fixture missing official/bots descriptor")
+	}
+	bundlePath := filepath.Join(repoDir, botsDesc.BundleURL)
+	if err := os.Remove(bundlePath); err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	legacy := filepath.Join(root, "legacy")
+	seedLegacyUsageHome(t, legacy)
+	target := filepath.Join(root, "new-home")
+	work := filepath.Join(root, "work")
+	t.Setenv(StartupLegacyHomeEnv, legacy)
+	t.Setenv(StartupOfficialRepoEnv, repoDir)
+	t.Setenv("DEEPZORA_PLUGIN_PUBLIC_KEYS", pub.String())
+	t.Setenv(StartupEngineVersionEnv, "0.1.0")
+	opts := StartupOptions{
+		TargetRoot: target, WorkDir: work,
+		Host: plugincenter.HostEnvironment{Platform: "darwin", Arch: "arm64"},
+		Now:  func() time.Time { return time.Unix(1700000000, 0).UTC() },
+	}
+	if result, err := StartupUpgrade(context.Background(), opts); err == nil || result != nil {
+		t.Fatalf("startup with missing module bundle = %+v, %v; want fail closed", result, err)
+	}
+	manifest, err := os.ReadFile(filepath.Join(work, "manifest.json"))
+	if err != nil {
+		t.Fatalf("failed startup lost migration manifest: %v", err)
+	}
+	if !strings.Contains(string(manifest), `"stage": "completed"`) {
+		t.Fatalf("manifest after startup failure = %s", manifest)
+	}
+	if _, err := os.Stat(filepath.Join(work, "upgrade-receipt.json")); !os.IsNotExist(err) {
+		t.Fatalf("failed startup wrote success receipt: %v", err)
+	}
+	migratedConfig, err := os.ReadFile(filepath.Join(target, "config.toml"))
+	if err != nil || string(migratedConfig) != "default_model = \"m\"\n" {
+		t.Fatalf("migrated config after failed startup = %q %v", migratedConfig, err)
+	}
+	added := filepath.Join(target, "rust-desktop", "new-state.json")
+	if err := os.MkdirAll(filepath.Dir(added), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(added, []byte("new-only"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bundlePath, botsBundle, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	resumed, err := StartupUpgrade(context.Background(), opts)
+	if err != nil {
+		t.Fatalf("startup retry after restoring module bundle: %v", err)
+	}
+	if resumed.Outcome != UpgradeCompleted || len(resumed.Modules) != 4 {
+		t.Fatalf("retried startup = %+v", resumed)
+	}
+	if resumed.Receipt == nil || resumed.Receipt.Outcome != UpgradeCompleted || len(resumed.Receipt.Modules) != 4 {
+		t.Fatalf("retried startup receipt = %+v", resumed.Receipt)
+	}
+	info, err := os.Stat(filepath.Join(work, "upgrade-receipt.json"))
+	if err != nil || info.Mode().Perm() != 0o600 {
+		t.Fatalf("receipt stat = %v mode=%o", err, info.Mode().Perm())
+	}
+	if body, err := os.ReadFile(added); err != nil || string(body) != "new-only" {
+		t.Fatalf("retried startup damaged new data: %q %v", body, err)
+	}
+}
+
 func TestStartupUpgradeReportsPendingModulesWithoutRepository(t *testing.T) {
 	root := t.TempDir()
 	legacy := filepath.Join(root, "legacy")
