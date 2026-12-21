@@ -1,5 +1,5 @@
 {
-  "commit": "3d2340c236159ac9a1c76ac25699241999dfa480",
+  "commit": "5295afa9c9d27bf8575da3d408149be988a79e83",
   "platform": {
     "system": "Darwin",
     "release": "27.2.0",
@@ -8,7 +8,7 @@
   "python": "3.9.6",
   "engine_binary": {
     "path": "/private/tmp/wp07/deepzora-engine",
-    "sha256": "3f0a88d3fdb55f428e8f68789cd6c888fb0782547a00163c0a66457ab7cae755",
+    "sha256": "77761839a0ef62792a6bdb1e8a3861527c46b910e517d64cf0b76564b7a06314",
     "bytes": 44732658
   },
   "checks": {
