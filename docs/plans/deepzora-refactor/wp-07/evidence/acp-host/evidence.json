@@ -1,5 +1,5 @@
 {
-  "commit": "74d69499de9c40876373abe0ed0fb7b24fd303fb",
+  "commit": "3d2340c236159ac9a1c76ac25699241999dfa480",
   "platform": {
     "system": "Darwin",
     "release": "27.2.0",
@@ -49,6 +49,8 @@
     "old_editor_initialize": true,
     "old_editor_new_session_defaults": true,
     "old_editor_prompt_works": true,
+    "old_editor_extension_command_advertised": true,
+    "old_editor_extension_panel_text_fallback": true,
     "restricted_session_reopen_preserves_meta": true,
     "restricted_session_reopen_keeps_cap": true,
     "reopened_session_cannot_widen": true,

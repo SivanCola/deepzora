@@ -33,6 +33,7 @@
 - 证据：`evidence/acp-host/evidence.json`、`engine-deps.txt`、四个场景的 stderr 日志。
 - 2026-12-21 在 `ce94f7878` 重新构建 `/tmp/wp07/deepzora-engine`（SHA-256 `daa2a8bd…`）并重跑非 Go 宿主验收：39/39 检查通过，旧编辑器兼容、受限会话重开、限制不可放宽、取消/拒绝/重复请求结果保持一致；证据 `evidence/acp-host/evidence.json` 已刷新。
 - 2026-12-21 在 `931c7c214` 重建精简引擎（SHA-256 `3f0a88d3…`）并复验：44/44 检查通过。新增跨语言扩展界面场景：隔离 home 安装 `docs-organizer` 示例 sidecar（`authorizedTier=full_trust`），受限会话通过 `available_commands_update` 发现 `docs-organizer:organize`，执行 `/docs-organizer:organize` 后收到 `_deepzora.com/extension_surface` 与 `_meta.deepzora.com.extensionSurface` 结构化 `organizer-panel`（4 个文档条目、`apply`/`cancel` 动作、`draggable=true`、标题 `Organize documents`），同时收到包含 `Organize documents` 的纯文本回退；未声明 `extensionSurface` 能力的旧客户端仍仅收到文本。
+- 2026-12-21 在 `3d2340c23` 复验：49/49 检查通过。新增旧编辑器扩展回退验证：未声明 `extensionSurface` 能力的旧客户端同样能发现 `docs-organizer:organize` 并执行，仅收到包含 `Organize documents` 的文本回退，且不收到任何 `_deepzora.com/extension_surface` 结构化通知。
 - 2026-12-21 在 `74d69499d` 复验：47/47 检查通过。新增 ACP 跨语言写操作验证：`/docs-organizer:cancel` 返回 `Cancelled; no files written.` 且不产生摘要；`/docs-organizer:apply` 返回 `Summary written once to organize-summary.md.` 并写入 0600 的 `organize-summary.md`（139 字节，按默认分桶 Guides/Reference/Archive，SHA-256 `e8d0aafb460db18ddbc39548f623cdaa0b414f14a54d5512f2d717dd631b322e`）；重复 apply 返回 `Summary already exists; no duplicate write.` 且摘要字节与哈希不变；证据 `evidence/acp-host/evidence.json` 已刷新。
 
 ## 未完成 / 限制
