@@ -242,19 +242,6 @@ func TestServerHelloResultAndInvoke(t *testing.T) {
 	assertCode(t, err, rpcwire.ErrInternal, "")
 }
 
-type policyProjectionTarget struct {
-	own   string
-	other string
-}
-
-func (p *policyProjectionTarget) Echo(value string) string {
-	return value
-}
-
-func (p *policyProjectionTarget) Fail() error {
-	return errors.New("failed " + p.own + " " + p.other)
-}
-
 func TestServerEventsKeepCallOrderAndSequence(t *testing.T) {
 	h := newHarness(t, &fixtureTarget{}, Hooks{})
 	h.mustHello()

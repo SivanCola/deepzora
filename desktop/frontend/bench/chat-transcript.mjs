@@ -382,7 +382,7 @@ try {
       assert.equal(await page.locator('.chat-older').count(), 0, 'standalone fixture must not offer nonexistent history');
       await presented.locator('.presented-file__more').first().click();
       const menu = page.getByRole('menu');
-      assert.match(await menu.innerText(), /Open in built-in browser/);
+      assert.match(await menu.innerText(), /Save a copy/);
       assert.equal(await menu.getByRole('menuitem').last().evaluate(el => {
         const rect = el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));

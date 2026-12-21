@@ -191,9 +191,9 @@ wait`
 			t.Fatalf("%s env leaked: home=%q marker=%q output=%q", f.marker, fields[2], fields[3], f.output)
 		}
 		childPID := 0
-		for _, line := range strings.Split(f.output, "\n") {
-			if strings.HasPrefix(line, "CHILD ") {
-				childPID, err = strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, "CHILD ")))
+		for line := range strings.SplitSeq(f.output, "\n") {
+			if child, ok := strings.CutPrefix(line, "CHILD "); ok {
+				childPID, err = strconv.Atoi(strings.TrimSpace(child))
 				if err != nil {
 					t.Fatalf("%s child pid parse: %v (%q)", f.marker, err, line)
 				}
@@ -232,12 +232,10 @@ wait`
 	var closeWG sync.WaitGroup
 	for i := range fixtures {
 		f := fixtures[i]
-		closeWG.Add(1)
-		go func() {
-			defer closeWG.Done()
+		closeWG.Go(func() {
 			_ = f.proc.Close()
 			_, _ = f.proc.Wait()
-		}()
+		})
 	}
 	go func() {
 		closeWG.Wait()
