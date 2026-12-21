@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "transactionId": "ebbb900ac7e79316ee4274c3673ee457251ee97358fbeba62ff0981d7a7615e0",
-  "createdAt": "2026-12-20T01:12:35Z",
+  "transactionId": "bf2fa1d44ae4d99ae6063a813c69399644e20daa5939ee6f1f3ea8d3be44f342",
+  "createdAt": "2026-12-21T02:30:36Z",
   "stage": "completed",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-wppbJF/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-wppbJF/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-wppbJF/.deepzora-migration",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/.deepzora-migration",
   "items": [
     {
       "path": ".env",
@@ -38,11 +38,11 @@
       "kind": "config",
       "size": 8689,
       "mode": 384,
-      "sha256": "5bc69916311a88eab690abcefd1f2de030dd5a6682c4acd69b3b5887b1ff18e2",
+      "sha256": "7f67f4b8baec42495c6317d1978dbf5f0e6451f626f79e90934f6fe4f84abba3",
       "legacyCompatible": true
     },
     {
-      "path": "crash-fatal/98621.log",
+      "path": "crash-fatal/70383.log",
       "kind": "crash-fatal",
       "size": 0,
       "mode": 384,
@@ -54,7 +54,7 @@
       "kind": "sessions",
       "size": 322,
       "mode": 384,
-      "sha256": "fd9684f808884a090ac399014a27be7d4b0ad227e3dd0b4e7ff75952ed447c47",
+      "sha256": "a3f85a1e53b442d8bb1c6586582f54c5edf20f968fffa51ab066b11428618f5c",
       "legacyCompatible": true
     },
     {
@@ -62,7 +62,7 @@
       "kind": "sessions",
       "size": 7872,
       "mode": 384,
-      "sha256": "6791a6d211cb66e388aea030cf421a0a2abb9cf3f0b3aa6fc741550318ca8acf",
+      "sha256": "bf12943d0fb871a68c7ed214c09b9315e1859143831948dc9a9b8c33784d3188",
       "legacyCompatible": true
     },
     {
@@ -70,15 +70,15 @@
       "kind": "sessions",
       "size": 262144,
       "mode": 384,
-      "sha256": "d37387c010c448132347a5f8d7b1346de6c1d5b79ebc3db2cc3fa607210b47a7",
+      "sha256": "e12b5bd1b2827354284dc080e3e0fd3e88a7aedef5a8a05afc5af658970182c2",
       "legacyCompatible": true
     },
     {
       "path": "desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/events.frames",
       "kind": "sessions",
-      "size": 23597,
+      "size": 23593,
       "mode": 384,
-      "sha256": "8d1118c731642de71bfa50186e1e36e2daac44b6aa0bd3fbb265e508a898e514",
+      "sha256": "48e315c6710f9872aa8c5059c379d0e7add1285ec9e2a07919fadfc83e741f9b",
       "legacyCompatible": true
     },
     {
@@ -86,7 +86,7 @@
       "kind": "sessions",
       "size": 255,
       "mode": 384,
-      "sha256": "14358941ab5923f1d817619a3e722ddccdcbe59e7737ad1d4b5d8276eaa43b94",
+      "sha256": "53565f8297e19e0707b748280598df7d84f2c9da1f809843812ec69405b084cf",
       "legacyCompatible": true
     },
     {
@@ -94,7 +94,7 @@
       "kind": "sessions",
       "size": 263,
       "mode": 420,
-      "sha256": "28067fbaa048dbeaab838c7561e25950db0f45daa261d6d68e0557b1033640fa",
+      "sha256": "64d8713373a2083c3b3eea5a1856d1a5726bc89c7a53e251fb2cb7908b8d2c25",
       "legacyCompatible": true
     },
     {
@@ -102,7 +102,7 @@
       "kind": "sessions",
       "size": 380,
       "mode": 420,
-      "sha256": "e084f495525665175754ba45c53da95d8a6cadf4ce0f37c2f328b6b0b7fa84bc",
+      "sha256": "13566d09a1eaa93daada68182c047b5f75d59bab9e740bf058efd35bc3b903f1",
       "legacyCompatible": true
     },
     {
@@ -110,7 +110,7 @@
       "kind": "sessions",
       "size": 243,
       "mode": 384,
-      "sha256": "798a530732998915e73b97ccc3ae565a8614b86b8c615f20f9ed5934f38c8167",
+      "sha256": "fcba2441a98f7991e9eb96b31d78111eb8a27553b487f6e8410f1d855a058517",
       "legacyCompatible": true
     },
     {
@@ -118,7 +118,7 @@
       "kind": "sessions",
       "size": 262,
       "mode": 384,
-      "sha256": "b9416261609faf85a100f6bc316773533b822a92b0943c2d053b02adf6b9c9da",
+      "sha256": "aa6df35049e26f36ce7b21ad8950bb4ae233174d9e40549848d97a88169ca6c2",
       "legacyCompatible": true
     },
     {
@@ -126,7 +126,7 @@
       "kind": "sessions",
       "size": 251,
       "mode": 384,
-      "sha256": "3b7607e0e8f4f0ffc158a77bec0765aae2564cafffd010bc8c0158bb624feca5",
+      "sha256": "e7557886e2f7f66a3371078bb2549f4d3859290d1ff3ada0fd6730ad74398281",
       "legacyCompatible": true
     },
     {
@@ -134,7 +134,7 @@
       "kind": "sessions",
       "size": 553,
       "mode": 420,
-      "sha256": "828f60a951730d20eddf206ce4c3ac97b4f6ece8cd117c6acc3eeaf2cd7aa7ed",
+      "sha256": "a2ac515a2a42a9c81d4bbdf498c9548f0ca3683cdca7d1365e05f99fc4962707",
       "legacyCompatible": true
     },
     {
@@ -142,15 +142,15 @@
       "kind": "sessions",
       "size": 24576,
       "mode": 420,
-      "sha256": "cd8c3ec6a5975476d29bb031a3165fa7bc88afef0d88a43f270e35d997c5cf99",
+      "sha256": "034d83c1dc942c154edb7978fb19a6d908b729f2ceb5f87066d9608fdae0af54",
       "legacyCompatible": true
     },
     {
       "path": "desktop/workspace-state-v1.json",
       "kind": "sessions",
-      "size": 789,
+      "size": 788,
       "mode": 384,
-      "sha256": "e3f7699c5f29fa5176b82f45d57906430a5b4e5df9b84465557dc4931e455557",
+      "sha256": "162aae3b39ddbd75ec69f08f353a517bce8310aaaa0edb03495936946e30fd99",
       "legacyCompatible": true
     },
     {
@@ -166,15 +166,15 @@
       "kind": "session-telemetry",
       "size": 248,
       "mode": 420,
-      "sha256": "5a0e1f3f088d2e437d8b76472b78eea63c39b3960ff864c81ef1de1d97a65f63",
+      "sha256": "6453af6518bdf65095b85498531f759f36d2147d20d9b71b66809a411bd81d1c",
       "legacyCompatible": true
     },
     {
-      "path": "stats/2026-12-20.jsonl",
+      "path": "stats/2026-12-21.jsonl",
       "kind": "stats",
       "size": 674,
       "mode": 384,
-      "sha256": "8ffe2398c1c2e6f1b375f4cdb5eaf88ec38360d49b8750ec3e67c0b25abdb997",
+      "sha256": "16c8917a2e86519b6cc8557f3d83a002bc9cb8d445ff9d910c602b8a00b4636d",
       "legacyCompatible": true
     },
     {

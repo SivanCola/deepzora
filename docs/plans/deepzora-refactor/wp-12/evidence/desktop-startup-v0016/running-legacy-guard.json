@@ -2,7 +2,7 @@
   "status": 1,
   "rejected": true,
   "stdout": "",
-  "stderr": "deepzora-desktop: legacy data upgrade failed: migration: legacy writer is still active: legacy lock held: /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-wppbJF/old-home/desktop-sessions-v5/by-id/.desktop-manual-4195bb0f8b865c63c4e316dcba1377b3.ownership.lock, /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-wppbJF/old-home/desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/writer.lock, /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-wppbJF/old-home/team/team.lock\n",
+  "stderr": "deepzora-desktop: legacy data upgrade failed: migration: legacy writer is still active: legacy lock held: /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/old-home/desktop-sessions-v5/by-id/.desktop-manual-4195bb0f8b865c63c4e316dcba1377b3.ownership.lock, /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/old-home/desktop-sessions-v5/by-id/desktop-manual-4195bb0f8b865c63c4e316dcba1377b3/writer.lock, /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-desktop-startup-RVvxSY/old-home/team/team.lock\n",
   "targetExists": false,
   "workExists": true
 }

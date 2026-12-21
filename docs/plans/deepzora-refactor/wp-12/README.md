@@ -155,6 +155,7 @@
 - 在 `994e842ee` 重跑 `verify-wp12-migration.py` 与 `verify-wp12-official-modules.py`：只读使用计划、磁盘满清理恢复、重命名后中断续跑、0600 凭据与受保护文件逐字节保留、回退磁盘满重试/旧版兼容副本、不可读凭据失败关闭，以及迁移后官方模块补齐/幂等/手动停用不复活/缺失公钥失败关闭全部通过；证据 `evidence/migration/` 与 `evidence/official-modules/` 已刷新。
 - 2026-12-21 在 `48ad7bf9c` 上复跑：`verify-wp12-migration.py` **10/10**、`verify-wp12-official-modules.py` **11/11** 全部通过，`evidence/migration/` 与 `evidence/official-modules/` 已刷新（含提交指纹）。
 - 2026-12-21 继续在 `9868fb4aa` 上刷新：`verify-wp12-desktop-startup-upgrade.py` **13/13** 通过（真实 `--host-rpc` 启动前 `Upgrade`、自动安装使用中官方模块、重复启动保留新数据、旧写者持锁失败关闭与释放后重试、无仓库迁移警告 pending），`verify-wp12-chromium-profile.py` **7/7** 通过（真实 Chrome cookie/localStorage/IndexedDB profile 逐文件迁移、自动安装 official/browser、Chrome 重开读回三标记）；证据 `evidence/desktop-startup-upgrade/` 与 `evidence/chromium-profile/` 已刷新。
+- 2026-12-21 在 `2ce7963b4` 上重跑 `verify-wp12-desktop-startup-v0016.mjs`：**15/15** 通过（真实 v0.0.16 桌面服务创建两轮回话并持锁→当前桌面启动前拒绝/不建目标→旧写者退出后自动迁移并安装 4 个使用中官方模块→当前宿主读回两轮历史→重复启动 completed 幂等保留新数据），证据 `evidence/desktop-startup-v0016/` 已刷新。
 
 ## 官方模块升级包下载中断回滚与重试（2026-12-21）
 
