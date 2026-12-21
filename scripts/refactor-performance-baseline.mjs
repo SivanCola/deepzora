@@ -121,6 +121,16 @@ async function runOnce(index) {
   const workspace = join(root, "workspace");
   const user = join(root, "user");
   for (const dir of [home, workspace, user, join(root, "cache"), join(root, "state"), join(root, "config"), join(root, "xdg-cache")]) mkdirSync(dir, { recursive: true });
+  const optionalComponentDir = join(root, "optional-component");
+  mkdirSync(join(optionalComponentDir, "skills", "demo"), { recursive: true });
+  writeFileSync(join(optionalComponentDir, "deepzora-plugin.json"), JSON.stringify({
+    apiVersion: "deepzora.com/plugin/v2",
+    name: "wp13-optional-component",
+    version: "0.1.0",
+    description: "WP-13 optional component size fixture",
+    contributes: { skills: ["skills"] },
+  }, null, 2) + "\n");
+  writeFileSync(join(optionalComponentDir, "skills", "demo", "SKILL.md"), "---\nname: demo\ndescription: WP-13 optional component fixture\n---\nUse the optional component fixture.\n");
   writeFileSync(
     join(home, "config.toml"),
     'default_model = "perf-fixture/test"\n[desktop]\nlanguage = "en"\ncheck_updates = false\ntelemetry = false\nmetrics = false\n[[providers]]\nname = "perf-fixture"\nkind = "openai"\nbase_url = "' + providerBaseUrl + '"\nmodels = ["test"]\napi_key_env = "DEEPZORA_PERF_KEY"\n',
@@ -252,6 +262,27 @@ async function runOnce(index) {
         };
       }, { inputEvents, scrollEvents });
       sample.replay = replay;
+      let optionalComponent = null;
+      try {
+        const planRaw = await invoke("PlanPluginInstall", [optionalComponentDir, { dryRun: true }]);
+        const plan = JSON.parse(String(planRaw));
+        const planId = String(plan?.planId || "");
+        if (planId) {
+          const installRaw = await invoke("InstallPlugin", [optionalComponentDir, { dryRun: false, planId }]);
+          const installedDir = join(home, "plugins", "wp13-optional-component");
+          if (existsSync(installedDir)) {
+            const stats = treeStats(installedDir);
+            optionalComponent = { planId, bytes: stats.bytes, files: stats.files, installResult: String(installRaw).slice(0, 200) };
+          } else {
+            optionalComponent = { planId, error: "installed directory missing" };
+          }
+        } else {
+          optionalComponent = { error: "plan missing planId" };
+        }
+      } catch (error) {
+        optionalComponent = { error: String(error) };
+      }
+      sample.optionalComponent = optionalComponent;
     }
     const childPids = tree.map((child) => child.pid);
     await shell.close();
@@ -278,9 +309,10 @@ await new Promise((done) => providerServer.close(done));
 const replaySamples = samples.map((sample) => sample.replay).filter((replay) => replay && !replay.error);
 const firstReplySamples = samples.map((sample) => sample.firstReplyMs).filter((value) => Number.isFinite(value));
 const replayMedian = (key) => replaySamples.length === samples.length ? Number(median(replaySamples.map((replay) => replay[key])).toFixed(3)) : null;
+const componentSamples = samples.map((sample) => sample.optionalComponent).filter((component) => component && Number.isFinite(component.bytes) && component.bytes > 0);
 const acceptanceReady = runs >= 10 && idleSeconds >= 300 && replayEvents >= 200
   && replaySamples.length === samples.length && replaySamples.every((replay) => replay.maxScroll > 0)
-  && firstReplySamples.length === samples.length;
+  && firstReplySamples.length === samples.length && componentSamples.length === samples.length;
 const result = {
   scenario: "WP-13-performance-baseline-pilot",
   commit: execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim(),
@@ -298,9 +330,10 @@ const result = {
     inputP95Ms: replayMedian("inputP95Ms"),
     scrollP95Ms: replayMedian("scrollP95Ms"),
     firstReplyMs: firstReplySamples.length ? median(firstReplySamples) : null,
+    optionalComponentBytes: componentSamples.length === samples.length ? median(componentSamples.map((component) => component.bytes)) : null,
   },
   notes: [
-    "This harness measures packaged Electron bundle size, startup to composer visibility, idle process-tree RSS, first-chunk UI turnaround, and a fixed DOM replay of 100 input + 100 scroll events against real composer/transcript elements.",
+    "This harness measures packaged Electron bundle size, startup to composer visibility, idle process-tree RSS, first-chunk UI turnaround, a fixed DOM replay of 100 input + 100 scroll events, and the installed size of a minimal resource-only optional plugin installed through PlanPluginInstall/InstallPlugin in the isolated home.",
     "The replay transcript is seeded after the idle sample with a local mock OpenAI-compatible SSE response that sends the first chunk immediately and the remaining body after 25 ms; the local fixture latency is included only in firstReplyMs, while DOM replay timings cover dispatch through synchronous React update and layout read.",
     "A pilot run with fewer than 10 runs, under 300 s idle, or fewer than 200 replay events is tooling verification only, not WP-13 acceptance.",
     "A native Rune candidate measurement still requires the completed WP-11/13 native client."
