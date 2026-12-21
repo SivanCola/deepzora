@@ -1,0 +1,36 @@
+WP-11 Rust workspace test run
+commit: 9e9821695 (includes probe tests 566e68272)
+date: 2026-12-21
+command: cd desktop-rust && CARGO_NET_OFFLINE=true cargo test --workspace --offline
+exit_code: 0
+
+     Running unittests src/lib.rs (target/debug/deps/deepzora_host_client-7e1e755ad70b3e75)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/host_calls.rs (target/debug/deps/host_calls-07ec2d8c443276a2)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay.rs (target/debug/deps/replay-22332bd2647a7910)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/deepzora_host_contract-234aaf41b56c92fb)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/deepzora_ui_probe-b855ddbc2c3a39bf)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.88s
+     Running unittests src/main.rs (target/debug/deps/deepzora_ui_probe-503e22b57e072a52)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/deepzora_workbench_state-e57b9e1e86bab070)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/history.rs (target/debug/deps/history-d470a62922634f1c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay.rs (target/debug/deps/replay-1576c51b168a14e0)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/deepzora_workbench_ui-7c1e522b21c0ffce)
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+   Doc-tests deepzora_host_client
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests deepzora_host_contract
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests deepzora_ui_probe
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests deepzora_workbench_state
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests deepzora_workbench_ui
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
