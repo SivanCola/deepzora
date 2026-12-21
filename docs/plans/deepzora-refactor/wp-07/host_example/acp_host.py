@@ -468,6 +468,26 @@ def prompt_text(client: ACPHost, session_id: str, text: str, timeout: float = 30
     return result, start
 
 
+def wait_for_extension_command(client: ACPHost, session_id: str, command_name: str, timeout: float = 20.0) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        with client.cond:
+            for note in client.notifications:
+                if note.get("method") != "session/update":
+                    continue
+                params = note.get("params") or {}
+                if params.get("sessionId") != session_id:
+                    continue
+                update = params.get("update") or {}
+                if update.get("sessionUpdate") != "available_commands_update":
+                    continue
+                for cmd in update.get("availableCommands") or []:
+                    if cmd.get("name") == command_name:
+                        return True
+        time.sleep(0.1)
+    return False
+
+
 def collect_chunks(notifications: list[dict], session_id: str) -> str:
     out = []
     for msg in notifications:
@@ -583,24 +603,7 @@ def main() -> int:
 
         # Extension command discovery and structured panel output for the
         # portable docs-organizer sidecar through the same restricted session.
-        organizer_advertised = False
-        deadline = time.time() + 20
-        while time.time() < deadline and not organizer_advertised:
-            with client.cond:
-                for note in client.notifications:
-                    if note.get("method") != "session/update":
-                        continue
-                    params = note.get("params") or {}
-                    if params.get("sessionId") != session_id:
-                        continue
-                    update = params.get("update") or {}
-                    if update.get("sessionUpdate") != "available_commands_update":
-                        continue
-                    for cmd in update.get("availableCommands") or []:
-                        if cmd.get("name") == "docs-organizer:organize":
-                            organizer_advertised = True
-            if not organizer_advertised:
-                time.sleep(0.1)
+        organizer_advertised = wait_for_extension_command(client, session_id, "docs-organizer:organize")
         checks["extension_action_command_advertised"] = organizer_advertised
         organizer_start = client.notification_count()
         organizer_result, _ = prompt_text(client, session_id, "/docs-organizer:organize")
@@ -824,6 +827,23 @@ def main() -> int:
         checks["old_editor_prompt_works"] = (
             legacy_res.get("stopReason") == "end_turn"
             and "Hello from host mock" in collect_chunks(legacy_client.notifications[legacy_start:], legacy_id)
+        )
+        checks["old_editor_extension_command_advertised"] = wait_for_extension_command(
+            legacy_client, legacy_id, "docs-organizer:organize"
+        )
+        legacy_organizer_start = legacy_client.notification_count()
+        legacy_organizer_result, _ = prompt_text(legacy_client, legacy_id, "/docs-organizer:organize")
+        legacy_organizer_notes = legacy_client.notifications[legacy_organizer_start:]
+        legacy_organizer_text = collect_chunks(legacy_organizer_notes, legacy_id)
+        legacy_structured = any(
+            ((note.get("params") or {}).get("update") or {}).get("sessionUpdate") == "_deepzora.com/extension_surface"
+            for note in legacy_organizer_notes
+            if note.get("method") == "session/update"
+        )
+        checks["old_editor_extension_panel_text_fallback"] = (
+            legacy_organizer_result.get("stopReason") == "end_turn"
+            and "Organize documents" in legacy_organizer_text
+            and not legacy_structured
         )
         legacy_client.close()
 
