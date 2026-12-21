@@ -1,5 +1,5 @@
 {
-  "commit": "931c7c21439524f8a41c9bae09a0105a233556a0",
+  "commit": "74d69499de9c40876373abe0ed0fb7b24fd303fb",
   "platform": {
     "system": "Darwin",
     "release": "27.2.0",
@@ -21,6 +21,9 @@
     "extension_action_prompt_end_turn": true,
     "extension_panel_structured_notification": true,
     "extension_panel_text_fallback": true,
+    "extension_action_cancel_no_write": true,
+    "extension_action_apply_writes_summary_once": true,
+    "extension_action_repeat_apply_is_idempotent": true,
     "read_task_end_turn": true,
     "read_task_streamed_answer": true,
     "write_task_end_turn": true,
@@ -209,13 +212,18 @@
         ]
       }
     },
+    "organizedSummary": {
+      "sha256": "e8d0aafb460db18ddbc39548f623cdaa0b414f14a54d5512f2d717dd631b322e",
+      "bytes": 139,
+      "mode": "0o600"
+    },
     "summaryContent": "# Summary\n\nOrganized docs.\n",
     "summarySha256": "0bb9b120b6b68037f95fdeeead9bd309c0408745b10658ce8dffc16c53b9017a",
     "providerToolsSeen": [
       "read_file",
       "write_file"
     ],
-    "providerRequestCount": 11,
+    "providerRequestCount": 14,
     "permissionRequestCount": 3,
     "permissionRequests": [
       {
