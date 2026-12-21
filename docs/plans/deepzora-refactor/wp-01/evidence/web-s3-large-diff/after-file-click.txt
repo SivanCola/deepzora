@@ -8,7 +8,7 @@ S3_WARMUP establish the session baseline
 just now
 2 turns · just now
 Team
-Manage team
+module is not installed or enabledRetry
 Command palette
 Trash
 Scheduled Tasks
@@ -21,13 +21,13 @@ Changes 1
 −150
 Session status
 S3_WARMUP establish the session baseline
-20:18
+10:41
 
 S3_WARMUP_DONE
 
 0s
 S3_LARGE_DIFF update the 300 line document
-20:18
+10:41
 2 tool calls
 
 S3_DIFF_DONE
