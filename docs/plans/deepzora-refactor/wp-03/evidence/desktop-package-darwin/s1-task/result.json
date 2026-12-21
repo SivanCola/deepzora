@@ -1,7 +1,7 @@
 {
   "scenario": "S1-no-git-docs-module-disabled-electron",
   "surface": "desktop-electron (real Electron shell + Go desktop service + local SSE fixture)",
-  "duration_s": 5.8,
+  "duration_s": 6.27,
   "checks": {
     "electron_shell_window": true,
     "no_renderer_node_globals": true,

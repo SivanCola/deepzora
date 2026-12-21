@@ -160,6 +160,11 @@
 - 验证：`go test ./internal/plugincenter ./internal/migration -count=1` 与目标测试 `-v` 通过；证据 `evidence/interrupted-download-upgrade.txt`（提交 `6a557dbed`）。
 - **限定说明**：这是回环 HTTP 截断连接的可重复网络中断模拟，不等同于真实物理断网、安装器/更新器接线或 Windows/Linux 网络栈验证。
 
+## 新候选 e1a34b17e 打包场景重跑（2026-12-21）
+
+- 按 `e1a34b17e` 重建的本地未签名 `Deepzora.app` 候选上重跑全部打包迁移场景并通过：Electron 迁移 11/11（`evidence/electron-migration/packaged-app/`）、真实旧版桌面服务迁移 18/18（`evidence/legacy-desktop-v0016/packaged-app/`）、真实旧版 Electron GUI 迁移 16/16（`evidence/legacy-electron-gui-v0016/packaged-app/`）与官方模块自动补齐 18/18（`evidence/legacy-electron-gui-v0016-official-modules/packaged-app/`）；各结果 `packaged=true` 或记录候选路径，合同摘要 `sha256:fafeb862…` / 567 commands。
+- 限定同前：本地未签名候选、旧版数据由 v0.0.16 源码构建、模块使用标记为合成文件；未验证正式签名/公证发布包、安装器接线与 Windows/Linux。
+
 ## 未完成 / 限制
 
 - 已验证真实 v0.0.16 Electron GUI 生成的旧 home 经迁移后由当前 Electron 恢复历史与继续对话（见上），并在同一真实旧 home 叠加合成模块标记验证迁移后自动安装官方模块与当前壳 `Modules` 状态（18/18，见上）；以及真实 v0.0.16 CLI/桌面服务数据与当前壳生成+合成模块标记的旧 home（见上）。迁移完成后自动安装官方模块、幂等 `Upgrade` 编排入口及桌面启动前自动检测/调用（`StartupUpgrade` + `RunDesktop` 钩子，真实 `--host-rpc` 13/13 断言）已落地；真实 v0.0.16 旧写者锁与桌面启动前自动升级端到端已通过（15/15，见上）；打包安装器/更新器接线、最终 Rust 桌面恢复与三平台仍未完成。
