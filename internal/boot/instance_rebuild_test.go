@@ -21,7 +21,7 @@ func TestInstanceRebuildSubgraphUsesInstanceHomeForSidecars(t *testing.T) {
 		return &effectRecordingProvider{}, nil
 	})
 	isolateConfigHome(t)
-	home := t.TempDir()
+	home := robustTempDir(t)
 	workspace := robustTempDir(t)
 	t.Cleanup(func() { closeBootTestHistoryCatalog(t) })
 	paths := config.NewInstancePaths(home)
@@ -45,6 +45,7 @@ func TestInstanceRebuildSubgraphUsesInstanceHomeForSidecars(t *testing.T) {
 	t.Cleanup(func() {
 		if oldRes.Controller != nil {
 			oldRes.Controller.Close()
+			<-oldRes.Controller.Closed()
 		}
 	})
 	oldClient := oldRes.Extensions.Client("instance-rebuild-sidecar")
@@ -65,6 +66,7 @@ func TestInstanceRebuildSubgraphUsesInstanceHomeForSidecars(t *testing.T) {
 	t.Cleanup(func() {
 		if next.Controller != nil {
 			next.Controller.Close()
+			<-next.Controller.Closed()
 		}
 	})
 	if next.Plan == nil || next.Plan.Kind != extension.SubgraphInterceptorOnly {

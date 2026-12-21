@@ -32,7 +32,7 @@ func TestTwoInstancesCloseConcurrentlyWithoutLeakingSidecars(t *testing.T) {
 		return &effectRecordingProvider{}, nil
 	})
 	isolateConfigHome(t)
-	homeA, homeB := t.TempDir(), t.TempDir()
+	homeA, homeB := robustTempDir(t), robustTempDir(t)
 	wsA, wsB := robustTempDir(t), robustTempDir(t)
 	t.Cleanup(func() { closeBootTestHistoryCatalog(t) })
 	pidA := filepath.Join(homeA, "sidecar-a.pid")
@@ -60,7 +60,12 @@ func TestTwoInstancesCloseConcurrentlyWithoutLeakingSidecars(t *testing.T) {
 	}
 	resA := buildOne(pathsA, wsA, instanceLifecycleConfig(kind))
 	resB := buildOne(pathsB, wsB, instanceLifecycleConfig(kind))
-	t.Cleanup(func() { resA.Controller.Close(); resB.Controller.Close() })
+	t.Cleanup(func() {
+		resA.Controller.Close()
+		resB.Controller.Close()
+		<-resA.Controller.Closed()
+		<-resB.Controller.Closed()
+	})
 	if resA.Extensions == nil || resB.Extensions == nil {
 		t.Fatal("sidecar extension manager missing")
 	}
