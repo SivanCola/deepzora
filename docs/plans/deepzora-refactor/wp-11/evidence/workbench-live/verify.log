@@ -1,25 +1,45 @@
 [PASS] build-go-host: 
-[PASS] build-rust-workbench-live: Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+[PASS] build-rust-workbench-live: warning: unused variable: `version`
+    --> workbench-ui/src/lib.rs:1364:9
+     |
+1364 |     let version = state.plugins.official_selected_version.trim().to_string();
+     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_version`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> workbench-ui/src/lib.rs:3725:13
+     |
+3725 |         let mut plugin_row = row()
+     |             ----^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `deepzora-workbench-ui` (lib) generated 2 warnings (run `cargo fix --lib -p deepzora-workbench-ui` to apply 2 suggestions)
+   Compiling deepzora-workbench-ui v0.0.0 (/Users/work/Desktop/deepzora/desktop-rust/workbench-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.48s
 [PASS] example-exit-zero: 
-[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-a86e8283ccbc4dff'}}
+[PASS] hello-protocol-digest: {'expectedProtocol': 11, 'expectedDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'hello': {'contractDigest': 'sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82', 'protocolVersion': 11, 'runtimeGeneration': 'g-99117a8a42265d87'}}
 [PASS] version-invoke: dev
 [PASS] initial-modules-live: {'initialModules': [{'enabled': True, 'id': 'coding', 'installed': True, 'source': 'builtin'}, {'enabled': True, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}, {'enabled': False, 'id': 'team', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'scheduler', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'bots', 'installed': False, 'source': 'missing'}], 'initialBrowser': {'enabled': True, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}}
 [PASS] module-toggle-live: {'afterDisable': [{'enabled': True, 'id': 'coding', 'installed': True, 'source': 'builtin'}, {'enabled': False, 'id': 'browser', 'installed': True, 'source': 'plugincenter:official/browser'}, {'enabled': False, 'id': 'team', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'scheduler', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'bots', 'installed': False, 'source': 'missing'}]}
 [PASS] module-remove-live: {'afterRemove': [{'enabled': True, 'id': 'coding', 'installed': True, 'source': 'builtin'}, {'enabled': False, 'id': 'browser', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'team', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'scheduler', 'installed': False, 'source': 'missing'}, {'enabled': False, 'id': 'bots', 'installed': False, 'source': 'missing'}]}
 [PASS] realtime-input-and-submit: {'composerAfterSend': '', 'status': 'Queued for live-session', 'submitted': ['live'], 'typed': 'live'}
-[PASS] frame-loop-rendered: {'frames': 26, 'moduleRowsRendered': True}
+[PASS] frame-loop-rendered: {'frames': 21, 'moduleRowsRendered': True}
 [PASS] final-module-state-files: {'pluginPackages': {'version': 1, 'plugins': []}, 'centerLock': {'version': 1, 'entries': [], 'removed': ['official/browser']}}
-[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'workbench-live-1', 'retryable': False, 'updatedAt': '2026-12-20T22:08:42.934541Z'}
+[PASS] shutdown-completed: {'completed': True, 'outcome': 'success', 'phase': 'completed', 'reason': 'user_quit', 'requestId': 'workbench-live-1', 'retryable': False, 'updatedAt': '2026-12-21T02:54:59.208353Z'}
 [PASS] host-exit-zero: 0
 [PASS] host-no-error-or-panic: hutdown step step=controller-finalization outcome=completed duration_ms=0
-2026/12/21 06:08:42 INFO desktop: shutdown step step=update-health outcome=started
-2026/12/21 06:08:42 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0
-2026/12/21 06:08:42 INFO desktop: shutdown step step=shared-hosts outcome=started
-2026/12/21 06:08:42 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0
-2026/12/21 06:08:42 INFO desktop: shutdown step step=derived-state outcome=started
-2026/12/21 06:08:42 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=1
-2026/12/21 06:08:42 INFO desktop: shutdown step step=session-services outcome=started
-2026/12/21 06:08:42 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0
-2026/12/21 06:08:42 INFO desktop: shutdown step step=skill-watch-service outcome=started
-2026/12/21 06:08:42 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0
+2026/12/21 10:54:59 INFO desktop: shutdown step step=update-health outcome=started
+2026/12/21 10:54:59 INFO desktop: shutdown step step=update-health outcome=completed duration_ms=0
+2026/12/21 10:54:59 INFO desktop: shutdown step step=shared-hosts outcome=started
+2026/12/21 10:54:59 INFO desktop: shutdown step step=shared-hosts outcome=completed duration_ms=0
+2026/12/21 10:54:59 INFO desktop: shutdown step step=derived-state outcome=started
+2026/12/21 10:54:59 INFO desktop: shutdown step step=derived-state outcome=completed duration_ms=1
+2026/12/21 10:54:59 INFO desktop: shutdown step step=session-services outcome=started
+2026/12/21 10:54:59 INFO desktop: shutdown step step=session-services outcome=completed duration_ms=0
+2026/12/21 10:54:59 INFO desktop: shutdown step step=skill-watch-service outcome=started
+2026/12/21 10:54:59 INFO desktop: shutdown step step=skill-watch-service outcome=completed duration_ms=0
 
