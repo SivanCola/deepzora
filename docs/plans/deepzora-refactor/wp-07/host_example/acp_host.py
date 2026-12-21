@@ -636,6 +636,47 @@ def main() -> int:
         checks["extension_panel_text_fallback"] = "Organize documents" in organizer_text
         details["organizerPanel"] = organizer_panel
 
+        # The same portable sidecar also serves cancel/apply through ACP
+        # slash commands; cancel writes nothing and repeated apply is idempotent.
+        organized_path = workspace / "organize-summary.md"
+        cancel_result, cancel_start = prompt_text(client, session_id, "/docs-organizer:cancel")
+        cancel_text = collect_chunks(client.notifications[cancel_start:], session_id)
+        checks["extension_action_cancel_no_write"] = (
+            cancel_result.get("stopReason") == "end_turn"
+            and not organized_path.exists()
+            and "Cancelled; no files written." in cancel_text
+        )
+        apply_result, apply_start = prompt_text(client, session_id, "/docs-organizer:apply")
+        apply_text = collect_chunks(client.notifications[apply_start:], session_id)
+        expected_organized = (
+            b"# Document organization summary\n\n"
+            b"## Guides\n- docs/guide.md\n- guides/intro.md\n\n"
+            b"## Reference\n- reference/api.md\n\n"
+            b"## Archive\n- misc/notes.md\n\n"
+        )
+        organized_bytes = organized_path.read_bytes() if organized_path.exists() else b""
+        organized_mode = (organized_path.stat().st_mode & 0o777) if organized_path.exists() else 0
+        organized_sha = hashlib.sha256(organized_bytes).hexdigest() if organized_bytes else ""
+        repeat_apply_result, repeat_apply_start = prompt_text(client, session_id, "/docs-organizer:apply")
+        repeat_apply_text = collect_chunks(client.notifications[repeat_apply_start:], session_id)
+        repeat_organized = organized_path.read_bytes() if organized_path.exists() else b""
+        checks["extension_action_apply_writes_summary_once"] = (
+            apply_result.get("stopReason") == "end_turn"
+            and organized_bytes == expected_organized
+            and organized_mode == 0o600
+            and "Summary written once to organize-summary.md." in apply_text
+        )
+        checks["extension_action_repeat_apply_is_idempotent"] = (
+            repeat_apply_result.get("stopReason") == "end_turn"
+            and repeat_organized == organized_bytes
+            and "Summary already exists; no duplicate write." in repeat_apply_text
+        )
+        details["organizedSummary"] = {
+            "sha256": organized_sha,
+            "bytes": len(organized_bytes),
+            "mode": oct(organized_mode),
+        }
+
         # 1) Same docs task as WP-06: read the doc, then write summary after approval.
         client.set_permission_allow(True)
         read_result, read_start = prompt_text(client, session_id, "READ_DOCS summarize the guide")
