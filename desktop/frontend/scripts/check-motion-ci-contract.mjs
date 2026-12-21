@@ -161,12 +161,6 @@ if (!ciUnitScripts.includes("test:motion") || !ciUnitScripts.includes("test:tran
   throw new Error("motion-ci-contract: Linux CI must include all dedicated motion and transcript suites");
 }
 const desktopLinuxJob = jobBody("desktop-browser");
-assert.equal(desktopLinuxJob.match(/pnpm --dir frontend test:team-browser(?:\s|$)/g)?.length, 1);
-assert.equal(packageJSON.scripts["test:team-browser"], "node bench/team-desktop.mjs && node bench/team-private-chat.mjs");
-const teamBrowserSource=readFileSync(resolve(repoRoot,"desktop/frontend/bench/team-desktop.mjs"),"utf8");
-assert.match(teamBrowserSource,/path\.join\(root, "\.pw-browsers"\)/);
-assert.ok(teamBrowserSource.indexOf('process.env.PLAYWRIGHT_BROWSERS_PATH =')<teamBrowserSource.indexOf('await import("playwright")'),"resolve the frontend cache before Playwright reads its environment");
-
 const transcriptBrowserCommand = "pnpm --dir frontend test:transcript-browser";
 const transcriptBrowserRuns = desktopLinuxJob.match(/pnpm --dir frontend test:transcript-browser(?:\s|$)/g)?.length ?? 0;
 if (!desktopLinuxJob.includes(transcriptBrowserCommand) || transcriptBrowserRuns !== 1) {

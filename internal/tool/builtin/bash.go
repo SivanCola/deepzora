@@ -91,8 +91,7 @@ type bash struct {
 	sessionTemp *sessiontemp.Manager
 	// persistent runs ordinary foreground commands in a session PTY. A
 	// context-attached manager isolates sub-agents. Nil keeps one-shot processes.
-	persistent  *persistentshell.Manager
-	teamSecrets TeamSecretEnvironment
+	persistent *persistentshell.Manager
 	// secretPolicy, when non-nil, scopes environment filtering to this
 	// workspace instance instead of the process-global secrets toggles.
 	secretPolicy *secrets.Policy
@@ -222,18 +221,13 @@ func (b bash) ExecuteDetailed(ctx context.Context, args json.RawMessage) (tool.D
 	}()
 	// Resolve after any sandbox approval wait, immediately before choosing the
 	// process owner. Revocation during that wait must stop this new launch.
-	secretEnv, err := b.teamCommandEnvironment(ctx, sh, p.Command)
-	if err != nil {
-		return bashPreflightFailure(ex, start, err)
-	}
-
 	// A host-owned terminal runs the command where the user watches it live.
 	// Never when the OS sandbox is enforcing (the host cannot honor the local
 	// confinement config), never when [secrets].filter_subprocess_env is on
 	// (the host terminal spawns with its own unfiltered environment, which
 	// would leak the credentials the user asked to strip), and never for
 	// background jobs. ok=false falls back to local execution unchanged.
-	if len(secretEnv) == 0 && b.terminal != nil && sh.Kind != sandbox.ShellPowerShell && !p.RunInBackground && !b.sb.Enforce() && !b.filtersSubprocessEnv() {
+	if b.terminal != nil && sh.Kind != sandbox.ShellPowerShell && !p.RunInBackground && !b.sb.Enforce() && !b.filtersSubprocessEnv() {
 		envMap := sandbox.SessionTempEnvMap(prepared.SessionTemp, prepared.LinuxSandboxed)
 		if out, ok, termErr := b.terminal.RunCommand(ctx, p.Command, b.workDir, b.timeout, envMap); ok {
 			out = appendSessionDataHint(out, b.guard.CommandHint(b.workDir, p.Command))
@@ -245,14 +239,8 @@ func (b bash) ExecuteDetailed(ctx context.Context, args json.RawMessage) (tool.D
 
 	argv, wrapped := prepared.Argv, prepared.Wrapped
 	cmdEnv := applyEnvOverrides(b.commandEnv(ctx), prepared.EnvOverrides)
-	if b.teamSecrets != nil {
-		cmdEnv = stripTeamSecretEnvironment(cmdEnv)
-	}
-	cmdEnv = applyEnvOverrides(cmdEnv, secretEnv)
-	if len(secretEnv) == 0 {
-		if res, err, used := b.tryPersistent(ctx, p, sh, prepared, persistEnv(cmdEnv), start, ex); used {
-			return res, err
-		}
+	if res, err, used := b.tryPersistent(ctx, p, sh, prepared, persistEnv(cmdEnv), start, ex); used {
+		return res, err
 	}
 	if err := checkCommandLine(argv); err != nil {
 		return bashPreflightFailure(ex, start, err)

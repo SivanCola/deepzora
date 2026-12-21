@@ -932,13 +932,13 @@ for line in sys.stdin:
         + "\n",
         encoding="utf-8",
     )
-    module_plugin_root = home / "plugins" / "browser"
+    module_plugin_root = home / "plugins" / "scheduler"
     (module_plugin_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
     (module_plugin_root / "skills").mkdir(parents=True, exist_ok=True)
     (module_plugin_root / ".codex-plugin" / "plugin.json").write_text(
         json.dumps(
             {
-                "name": "browser",
+                "name": "scheduler",
                 "version": "0.1.0",
                 "description": "WP-14 official module fixture",
                 "skills": "./skills/",
@@ -963,9 +963,9 @@ for line in sys.stdin:
                         "enabled": True,
                     },
                     {
-                        "name": "browser",
-                        "source": "plugincenter:official/browser",
-                        "root": "plugins/browser",
+                        "name": "scheduler",
+                        "source": "plugincenter:official/scheduler",
+                        "root": "plugins/scheduler",
                         "version": "0.1.0",
                         "description": "WP-14 official module fixture",
                         "manifestKind": "codex",
@@ -987,8 +987,8 @@ for line in sys.stdin:
                     {
                         "descriptor": {
                             "schemaVersion": 1,
-                            "id": "official/browser",
-                            "name": "browser",
+                            "id": "official/scheduler",
+                            "name": "scheduler",
                             "version": "0.1.0",
                             "description": "WP-14 official module fixture",
                             "platform": "darwin",
@@ -3693,9 +3693,7 @@ urllib.request.urlopen(callback, timeout=8).read()
                     modules_loaded = wait_until(
                         lambda: "coding · installed · enabled · builtin"
                         in page.locator("body").inner_text()
-                        and "browser · installed · enabled · plugincenter:official/browser"
-                        in page.locator("body").inner_text()
-                        and "team · not installed · disabled · missing"
+                        and "scheduler · installed · enabled · plugincenter:official/scheduler"
                         in page.locator("body").inner_text(),
                         timeout=30,
                     )
@@ -3823,8 +3821,7 @@ urllib.request.urlopen(callback, timeout=8).read()
                 and "wp14-demo v1.2.0 · enabled · skills 1" in body_after_plugins
                 and modules_loaded
                 and "coding · installed · enabled · builtin" in body_after_plugins
-                and "browser · installed · enabled · plugincenter:official/browser" in body_after_plugins
-                and "team · not installed · disabled · missing" in body_after_plugins
+                and "scheduler · installed · enabled · plugincenter:official/scheduler" in body_after_plugins
                 and bool(module_requests)
                 and all(
                     isinstance(frame.get("args"), list) and frame["args"] == []
@@ -3840,10 +3837,10 @@ urllib.request.urlopen(callback, timeout=8).read()
                 )
                 and any(
                     isinstance(module, dict)
-                    and module.get("id") == "browser"
+                    and module.get("id") == "scheduler"
                     and module.get("installed") is True
                     and module.get("enabled") is True
-                    and module.get("source") == "plugincenter:official/browser"
+                    and module.get("source") == "plugincenter:official/scheduler"
                     for module in initial_module_list
                 )
                 and len(module_refresh_replies) >= 3
@@ -3906,14 +3903,14 @@ urllib.request.urlopen(callback, timeout=8).read()
                 )
             )
             module_action_before = len(sent_commands_now())
-            def browser_state_files():
+            def scheduler_state_files():
                 try:
                     state = json.loads(plugin_state_path.read_text(encoding="utf-8"))
                     center = json.loads(center_lock_path.read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError):
                     return None, None, []
                 browser_entry = next(
-                    (p for p in state.get("plugins", []) if isinstance(p, dict) and p.get("name") == "browser"),
+                    (p for p in state.get("plugins", []) if isinstance(p, dict) and p.get("name") == "scheduler"),
                     None,
                 )
                 center_entry = next(
@@ -3921,7 +3918,7 @@ urllib.request.urlopen(callback, timeout=8).read()
                         e for e in center.get("entries", [])
                         if isinstance(e, dict)
                         and isinstance(e.get("descriptor"), dict)
-                        and e["descriptor"].get("id") == "official/browser"
+                        and e["descriptor"].get("id") == "official/scheduler"
                     ),
                     None,
                 )
@@ -3938,12 +3935,12 @@ urllib.request.urlopen(callback, timeout=8).read()
                 )
                 module_disable_clicked = True
                 module_disable_roundtrip = wait_until(
-                    lambda: (lambda s: s[0] is not None and s[0].get("enabled") is False and s[1] is not None and s[1].get("enabled") is False)(browser_state_files()),
+                    lambda: (lambda s: s[0] is not None and s[0].get("enabled") is False and s[1] is not None and s[1].get("enabled") is False)(scheduler_state_files()),
                     timeout=30,
                 )
                 try:
                     module_disabled_ui = wait_until(
-                        lambda: "browser · installed · disabled · plugincenter:official/browser"
+                        lambda: "scheduler · installed · disabled · plugincenter:official/scheduler"
                         in page.locator("body").inner_text(),
                         timeout=30,
                     )
@@ -3972,12 +3969,12 @@ urllib.request.urlopen(callback, timeout=8).read()
                     )
                     module_confirm_clicked = True
                     module_remove_roundtrip = wait_until(
-                        lambda: (lambda s: s[0] is None and s[1] is None and "official/browser" in (s[2] or []))(browser_state_files()),
+                        lambda: (lambda s: s[0] is None and s[1] is None and "official/scheduler" in (s[2] or []))(scheduler_state_files()),
                         timeout=30,
                     )
                     try:
                         module_removed_ui = wait_until(
-                            lambda: "browser · not installed · disabled · missing"
+                            lambda: "scheduler · not installed · disabled · missing"
                             in page.locator("body").inner_text(),
                             timeout=30,
                         )
@@ -4007,33 +4004,33 @@ urllib.request.urlopen(callback, timeout=8).read()
                 module_disable_clicked
                 and module_disable_roundtrip
                 and module_disabled_ui
-                and "browser · installed · disabled · plugincenter:official/browser" in body_after_module_disable
+                and "scheduler · installed · disabled · plugincenter:official/scheduler" in body_after_module_disable
                 and any(
                     isinstance(frame.get("args"), list)
-                    and frame["args"] == ["browser", False]
+                    and frame["args"] == ["scheduler", False]
                     for frame in module_toggle_requests
                 )
                 and module_remove_clicked
                 and module_confirm_clicked
                 and module_remove_roundtrip
                 and module_removed_ui
-                and "browser · not installed · disabled · missing" in body_after_module_remove
+                and "scheduler · not installed · disabled · missing" in body_after_module_remove
                 and any(
                     isinstance(frame.get("args"), list)
-                    and frame["args"] == ["browser"]
+                    and frame["args"] == ["scheduler"]
                     for frame in module_remove_requests
                 )
                 and not any("error" in frame for frame in module_action_replies)
                 and any(
                     isinstance(module, dict)
-                    and module.get("id") == "browser"
+                    and module.get("id") == "scheduler"
                     and module.get("installed") is False
                     and module.get("enabled") is False
                     and module.get("source") == "missing"
                     for module in final_modules_after_remove
                 )
                 and all(
-                    not (isinstance(plugin, dict) and plugin.get("name") == "browser")
+                    not (isinstance(plugin, dict) and plugin.get("name") == "scheduler")
                     for plugin in final_plugins_after_remove
                 )
                 and any(

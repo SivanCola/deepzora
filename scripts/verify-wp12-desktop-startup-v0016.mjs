@@ -236,7 +236,7 @@ try {
   record("official_repo_built", buildRepo.status === 0 && existsSync(pubPath), { stdout: (buildRepo.stdout || "").trim().split("\n").slice(-5), stderr: (buildRepo.stderr || "").slice(-1000) });
   if (buildRepo.status !== 0) throw new Error("official module repo build failed");
   const pubText = readFileSync(pubPath, "utf8").trim();
-  const expectedIds = ["official/bots", "official/browser", "official/scheduler", "official/team"];
+  const expectedIds = ["official/scheduler"];
 
   writeFileSync(join(oldHome, "config.toml"), `default_model = "legacy-smoke/test"
 [desktop]
@@ -350,10 +350,7 @@ api_key_env = "DEEPZORA_LEGACY_DESKTOP_KEY"
 
   // Add synthetic legacy module-usage markers after the old writer stopped.
   for (const [rel, body, mode] of [
-    ["team/roster.json", '{"agents":[{"id":"a-1"}],"groups":[]}\n', 0o644],
-    ["bot-channels/connections.json", '[{"id":"bot-1","provider":"telegram"}]\n', 0o600],
     ["heartbeat-tasks.json", '{"tasks":[{"id":"t-1","enabled":true}]}\n', 0o644],
-    ["browser/profile/Default/Cookies", "cookie-data", 0o644],
   ]) {
     const path = join(oldHome, rel);
     mkdirSync(dirname(path), { recursive: true });
@@ -388,7 +385,7 @@ api_key_env = "DEEPZORA_LEGACY_DESKTOP_KEY"
   const packagesPath = join(newHome, "plugin-packages.json");
   const packages = existsSync(packagesPath) ? JSON.parse(readFileSync(packagesPath, "utf8")) : {};
   const installed = Object.fromEntries((packages.plugins || []).map((plugin) => [plugin.name, plugin]));
-  const sourcesOk = ["browser", "team", "scheduler", "bots"].every((name) => installed[name]?.source === "plugincenter:official/" + name && installed[name]?.enabled === true);
+  const sourcesOk = ["scheduler"].every((name) => installed[name]?.source === "plugincenter:official/" + name && installed[name]?.enabled === true);
   record("used_official_modules_installed", JSON.stringify(lockIds) === JSON.stringify(expectedIds) && sourcesOk && !installed.coding, { lockIds, sourcesOk, names: Object.keys(installed) });
 
   const sessionRel = "desktop-sessions-v5/by-id/" + legacySessionId + "/events.frames";
@@ -400,7 +397,7 @@ api_key_env = "DEEPZORA_LEGACY_DESKTOP_KEY"
     if (!existsSync(path)) { copiedMismatches.push("missing:" + rel); continue; }
     if (fileSha(path) !== info.sha256 || (statSync(path).mode & 0o777) !== info.mode) copiedMismatches.push("mismatch:" + rel);
   }
-  record("migrated_files_modes_and_layout_present", copiedMismatches.length === 0 && existsSync(join(newHome, sessionRel)) && existsSync(join(newHome, sessionManifest)) && existsSync(join(newHome, "desktop/session-ui-v1.sqlite")) && existsSync(join(newHome, "desktop-tabs.json")) && (statSync(join(newHome, ".env")).mode & 0o777) === 0o600 && (statSync(join(newHome, "bot-channels/connections.json")).mode & 0o777) === 0o600, { copied: Object.keys(oldFiles).length, mismatches: copiedMismatches.slice(0, 10), sessionRel });
+  record("migrated_files_modes_and_layout_present", copiedMismatches.length === 0 && existsSync(join(newHome, sessionRel)) && existsSync(join(newHome, sessionManifest)) && existsSync(join(newHome, "desktop/session-ui-v1.sqlite")) && existsSync(join(newHome, "desktop-tabs.json")) && (statSync(join(newHome, ".env")).mode & 0o777) === 0o600, { copied: Object.keys(oldFiles).length, mismatches: copiedMismatches.slice(0, 10), sessionRel });
   record("legacy_source_untouched", JSON.stringify(snapshotTree(oldHome, skip)) === JSON.stringify(oldFiles) && existsSync(join(oldHome, ".migration-legacy-writer.lock")), { writerLock: existsSync(join(oldHome, ".migration-legacy-writer.lock")) });
 
   await current.request("desktop/start", {}, 60000);

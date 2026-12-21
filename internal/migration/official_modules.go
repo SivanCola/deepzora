@@ -12,21 +12,11 @@ import (
 
 // OfficialModuleIDsForUsage maps legacy usage markers to the official module
 // artifacts that must be installed and enabled after migration. Existing
-// third-party plugins are never replaced; plugincenter resolves and installs
-// declared dependencies (for example bots requires team).
+// third-party plugins are never replaced.
 func OfficialModuleIDsForUsage(usage Usage) []string {
 	var ids []string
-	if usage.BrowserProfile {
-		ids = append(ids, "official/browser")
-	}
-	if usage.TeamRoster {
-		ids = append(ids, "official/team")
-	}
 	if usage.HeartbeatTasks {
 		ids = append(ids, "official/scheduler")
-	}
-	if usage.BotChannels {
-		ids = append(ids, "official/bots")
 	}
 	return ids
 }

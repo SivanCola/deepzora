@@ -125,9 +125,14 @@ test("upload forwarding delivers chunks before the source finishes and preserves
   } as RequestInit);
   // Reading through any whole-body convenience method would recreate the
   // large-file allocation that this transport is intended to avoid.
-  request.arrayBuffer = async () => { throw new Error("upload was buffered with arrayBuffer()"); };
-  request.text = async () => { throw new Error("upload was buffered with text()"); };
-  request.blob = async () => { throw new Error("upload was buffered with blob()"); };
+  const requestOverrides = request as unknown as {
+    arrayBuffer: () => Promise<ArrayBuffer>;
+    text: () => Promise<string>;
+    blob: () => Promise<Blob>;
+  };
+  requestOverrides.arrayBuffer = async () => { throw new Error("upload was buffered with arrayBuffer()"); };
+  requestOverrides.text = async () => { throw new Error("upload was buffered with text()"); };
+  requestOverrides.blob = async () => { throw new Error("upload was buffered with blob()"); };
   let forwarded = false;
   registerAppProtocol({
     protocol: { handle: (_scheme, callback) => { handler = callback; } },
@@ -144,7 +149,7 @@ test("upload forwarding delivers chunks before the source finishes and preserves
       assert.equal(headers.get("content-type"), "application/octet-stream");
       for (const name of ["cookie", "origin", "x-untrusted"]) assert.equal(headers.get(name), null, name);
 
-      const reader = (init.body as ReadableStream<Uint8Array>).getReader();
+      const reader = (init.body as unknown as ReadableStream<Uint8Array>).getReader();
       assert.deepEqual(await reader.read(), { done: false, value: chunks[0] });
       // The final chunk does not exist until the origin has received the first.
       // Aggregating the body before forwarding cannot complete this exchange.

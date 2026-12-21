@@ -311,7 +311,7 @@ fn main() -> Result<(), String> {
     let module_disable_result = host.invoke(
         "workbench-host-2b2",
         "desktop/invoke",
-        json!({"method": "SetPluginEnabled", "args": ["browser", false]}),
+        json!({"method": "SetPluginEnabled", "args": ["scheduler", false]}),
     )?;
     let modules_after_disable = host.invoke(
         "workbench-host-2b3",
@@ -321,7 +321,7 @@ fn main() -> Result<(), String> {
     let module_remove_result = host.invoke(
         "workbench-host-2b4",
         "desktop/invoke",
-        json!({"method": "RemovePlugin", "args": ["browser"]}),
+        json!({"method": "RemovePlugin", "args": ["scheduler"]}),
     )?;
     let modules_after_remove = host.invoke(
         "workbench-host-2b5",

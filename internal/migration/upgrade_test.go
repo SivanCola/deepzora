@@ -40,27 +40,24 @@ func TestUpgradeSkipsWithoutLegacyData(t *testing.T) {
 
 func TestUpgradeModuleInstallFailureWithholdsReceiptAndRetryCompletes(t *testing.T) {
 	pub, repo := officialTestRepository(t)
-	var botsDigest string
+	var schedulerDigest string
 	for _, desc := range repo.Descriptors {
-		if desc.ID == "official/bots" {
-			botsDigest = desc.Digest
+		if desc.ID == "official/scheduler" {
+			schedulerDigest = desc.Digest
 		}
 	}
-	if botsDigest == "" {
-		t.Fatal("fixture missing bots descriptor")
+	if schedulerDigest == "" {
+		t.Fatal("fixture missing scheduler descriptor")
 	}
-	botsBundle := repo.Bundles[botsDigest]
-	delete(repo.Bundles, botsDigest)
+	schedulerBundle := repo.Bundles[schedulerDigest]
+	delete(repo.Bundles, schedulerDigest)
 	root := t.TempDir()
 	source := filepath.Join(root, "legacy")
 	target := filepath.Join(root, "new-home")
 	work := filepath.Join(root, "work")
 	for rel, body := range map[string]string{
-		"config.toml":                     "default_model = \"m\"\n",
-		"browser/profile/Default/Cookies": "cookie-data",
-		"team/roster.json":                "{\"agents\":[{\"id\":\"a-1\"}],\"groups\":[]}\n",
-		"heartbeat-tasks.json":            "{\"tasks\":[{\"id\":\"t-1\",\"enabled\":true}]}\n",
-		"bot-channels/connections.json":   "[{\"id\":\"bot-1\",\"provider\":\"telegram\"}]\n",
+		"config.toml":          "default_model = \"m\"\n",
+		"heartbeat-tasks.json": "{\"tasks\":[{\"id\":\"t-1\",\"enabled\":true}]}\n",
 	} {
 		path := filepath.Join(source, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
@@ -98,7 +95,7 @@ func TestUpgradeModuleInstallFailureWithholdsReceiptAndRetryCompletes(t *testing
 		t.Fatal(err)
 	}
 
-	repo.Bundles[botsDigest] = botsBundle
+	repo.Bundles[schedulerDigest] = schedulerBundle
 	resumed, err := Upgrade(context.Background(), opts)
 	if err != nil {
 		t.Fatalf("retry upgrade after restoring module bundle: %v", err)
@@ -110,11 +107,11 @@ func TestUpgradeModuleInstallFailureWithholdsReceiptAndRetryCompletes(t *testing
 	for _, entry := range resumed.Modules {
 		ids = append(ids, entry.Descriptor.ID)
 	}
-	want := "official/bots,official/browser,official/scheduler,official/team"
+	want := "official/scheduler"
 	if strings.Join(ids, ",") != want {
 		t.Fatalf("retried installed module ids = %v, want %s", ids, want)
 	}
-	if resumed.Receipt == nil || resumed.Receipt.Outcome != UpgradeCompleted || resumed.Receipt.Stage != StageCompleted || len(resumed.Receipt.Modules) != 4 {
+	if resumed.Receipt == nil || resumed.Receipt.Outcome != UpgradeCompleted || resumed.Receipt.Stage != StageCompleted || len(resumed.Receipt.Modules) != 1 {
 		t.Fatalf("retry receipt = %+v", resumed.Receipt)
 	}
 	info, err := os.Stat(receiptPath)
@@ -165,11 +162,8 @@ func TestUpgradeResumesInterruptedMigrationAndInstallsModules(t *testing.T) {
 	target := filepath.Join(root, "new-home")
 	work := filepath.Join(root, "work")
 	for rel, body := range map[string]string{
-		"config.toml":                     "default_model = \"m\"\n",
-		"browser/profile/Default/Cookies": "cookie-data",
-		"team/roster.json":                "{\"agents\":[{\"id\":\"a-1\"}],\"groups\":[]}\n",
-		"heartbeat-tasks.json":            "{\"tasks\":[{\"id\":\"t-1\",\"enabled\":true}]}\n",
-		"bot-channels/connections.json":   "[{\"id\":\"bot-1\",\"provider\":\"telegram\"}]\n",
+		"config.toml":          "default_model = \"m\"\n",
+		"heartbeat-tasks.json": "{\"tasks\":[{\"id\":\"t-1\",\"enabled\":true}]}\n",
 	} {
 		path := filepath.Join(source, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
@@ -213,11 +207,11 @@ func TestUpgradeResumesInterruptedMigrationAndInstallsModules(t *testing.T) {
 	for _, entry := range resumed.Modules {
 		ids = append(ids, entry.Descriptor.ID)
 	}
-	want := "official/bots,official/browser,official/scheduler,official/team"
+	want := "official/scheduler"
 	if strings.Join(ids, ",") != want {
 		t.Fatalf("installed module ids = %v, want %s", ids, want)
 	}
-	if resumed.Receipt == nil || resumed.Receipt.Outcome != UpgradeResumed || resumed.Receipt.Stage != StageCompleted || len(resumed.Receipt.Modules) != 4 || resumed.Receipt.RecordedAt != "2023-11-14T22:13:20Z" {
+	if resumed.Receipt == nil || resumed.Receipt.Outcome != UpgradeResumed || resumed.Receipt.Stage != StageCompleted || len(resumed.Receipt.Modules) != 1 || resumed.Receipt.RecordedAt != "2023-11-14T22:13:20Z" {
 		t.Fatalf("receipt = %+v", resumed.Receipt)
 	}
 	receiptPath := filepath.Join(work, "upgrade-receipt.json")
@@ -236,7 +230,7 @@ func TestUpgradeResumesInterruptedMigrationAndInstallsModules(t *testing.T) {
 	if err != nil {
 		t.Fatalf("repeat upgrade: %v", err)
 	}
-	if completed.Outcome != UpgradeCompleted || len(completed.Modules) != 4 {
+	if completed.Outcome != UpgradeCompleted || len(completed.Modules) != 1 {
 		t.Fatalf("repeat upgrade = %+v", completed)
 	}
 	if completed.Receipt.Outcome != UpgradeCompleted {

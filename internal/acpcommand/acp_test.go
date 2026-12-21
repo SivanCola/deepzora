@@ -369,7 +369,7 @@ func TestACPSessionBootOptionsAppliesApplicationRestrictions(t *testing.T) {
 			Preset:         "docs-assistant",
 			ToolCeiling:    &ceiling,
 			BuiltinTools:   &builtins,
-			Modules:        map[string]bool{"browser": false, "team": false},
+			Modules:        map[string]bool{"coding": true, "scheduler": false},
 			PermissionMode: "read-only",
 		},
 		UI: &acp.SessionUIConfig{Surfaces: []string{"text", "tool_cards"}},
@@ -386,9 +386,6 @@ func TestACPSessionBootOptionsAppliesApplicationRestrictions(t *testing.T) {
 	if opts.BuiltinTools == nil || len(opts.BuiltinTools.Enabled) != 2 {
 		t.Fatalf("builtin tools = %#v", opts.BuiltinTools)
 	}
-	if opts.BrowserTools != nil {
-		t.Fatal("browser module restriction did not disable browser tools")
-	}
 	// Explicit empty lists must survive as non-nil selections.
 	emptyCeiling := []string{}
 	emptyBuiltins := []string{}
@@ -398,7 +395,7 @@ func TestACPSessionBootOptionsAppliesApplicationRestrictions(t *testing.T) {
 			SchemaVersion: 1,
 			ToolCeiling:   &emptyCeiling,
 			BuiltinTools:  &emptyBuiltins,
-			Modules:       map[string]bool{"browser": true},
+			Modules:       map[string]bool{"scheduler": true},
 		},
 	})
 	if err != nil {
@@ -406,9 +403,6 @@ func TestACPSessionBootOptionsAppliesApplicationRestrictions(t *testing.T) {
 	}
 	if opts.ToolCeiling == nil || len(opts.ToolCeiling) != 0 || opts.BuiltinTools == nil || len(opts.BuiltinTools.Enabled) != 0 {
 		t.Fatalf("explicit empty restrictions lost: ceiling=%#v builtins=%#v", opts.ToolCeiling, opts.BuiltinTools)
-	}
-	if opts.BrowserTools == nil {
-		t.Fatal("browser module allowed but provider missing")
 	}
 	// Resuming an existing session points the preset resolver at the durable
 	// session identity.
@@ -419,13 +413,13 @@ func TestACPSessionBootOptionsAppliesApplicationRestrictions(t *testing.T) {
 	if resume.AgentPresetSource == nil || resume.AgentPresetSource.SessionID != "existing" {
 		t.Fatalf("resume preset source = %#v", resume.AgentPresetSource)
 	}
-	// Legacy callers without application config keep the existing browser and
+	// Legacy callers without application config keep the existing
 	// unrestricted tool behavior.
 	legacy, err := factory.sessionBootOptions(acp.SessionParams{Cwd: dir})
 	if err != nil {
 		t.Fatalf("legacy sessionBootOptions: %v", err)
 	}
-	if legacy.ToolCeiling != nil || legacy.BuiltinTools != nil || legacy.BrowserTools == nil {
+	if legacy.ToolCeiling != nil || legacy.BuiltinTools != nil {
 		t.Fatalf("legacy options changed: %#v", legacy)
 	}
 }

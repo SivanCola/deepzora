@@ -281,16 +281,10 @@ func (q *Query) readMessageHistoryPage(ctx context.Context, db *sql.DB, filesyst
 // LocateMessage resolves a search hit or durable message id without scanning
 // message bodies. A zero snapshot selects the locator's latest covered cut.
 func (q *Query) LocateMessage(ctx context.Context, ref SessionRef, messageID string, snapshot uint64) (MessageLocation, error) {
-	return q.locateMessage(ctx, ref, messageID, snapshot, "", 0)
+	return q.locateMessage(ctx, ref, messageID, snapshot)
 }
 
-// LocateTeamInput resolves a host delivery in the latest history window.
-// A schedule reuses its ID, so the occurrence admission time is a lower bound.
-func (q *Query) LocateTeamInput(ctx context.Context, ref SessionRef, key string, since int64) (MessageLocation, error) {
-	return q.locateMessage(ctx, ref, "", 0, key, since)
-}
-
-func (q *Query) locateMessage(ctx context.Context, ref SessionRef, messageID string, snapshot uint64, deliveryKey string, since int64) (MessageLocation, error) {
+func (q *Query) locateMessage(ctx context.Context, ref SessionRef, messageID string, snapshot uint64) (MessageLocation, error) {
 	if q == nil {
 		return MessageLocation{}, errors.New("session: nil query")
 	}
@@ -298,7 +292,7 @@ func (q *Query) locateMessage(ctx context.Context, ref SessionRef, messageID str
 		return MessageLocation{}, err
 	}
 	messageID = strings.TrimSpace(messageID)
-	if messageID == "" && deliveryKey == "" {
+	if messageID == "" {
 		return MessageLocation{}, errors.New("session: message id is required")
 	}
 	filesystem, ok := q.persistence.(*FilesystemPersistence)
@@ -330,15 +324,7 @@ func (q *Query) locateMessage(ctx context.Context, ref SessionRef, messageID str
 		location.Status = "preparing"
 		return location, nil
 	}
-	if deliveryKey != "" {
-		// A replaced message must not inherit a previous version's routing key.
-		err = handle.DB.QueryRowContext(ctx, `SELECT m.message_id,m.position,m.visible_turn FROM team_inputs t
-			JOIN messages m ON m.message_id=t.message_id AND m.content_digest=t.digest
-			WHERE t.delivery_key=? AND t.created_at>=? AND m.event_sequence<=? AND (m.valid_to=0 OR m.valid_to>?)
-			ORDER BY m.position DESC LIMIT 1`, deliveryKey, since, snapshot, snapshot).Scan(&location.MessageID, &location.Position, &location.VisibleTurn)
-	} else {
-		err = handle.DB.QueryRowContext(ctx, `SELECT position,visible_turn FROM messages WHERE message_id=? AND event_sequence<=? AND (valid_to=0 OR valid_to>?) ORDER BY version DESC LIMIT 1`, messageID, snapshot, snapshot).Scan(&location.Position, &location.VisibleTurn)
-	}
+	err = handle.DB.QueryRowContext(ctx, `SELECT position,visible_turn FROM messages WHERE message_id=? AND event_sequence<=? AND (valid_to=0 OR valid_to>?) ORDER BY version DESC LIMIT 1`, messageID, snapshot, snapshot).Scan(&location.Position, &location.VisibleTurn)
 	if errors.Is(err, sql.ErrNoRows) {
 		location.Status = "not_found"
 		return location, nil

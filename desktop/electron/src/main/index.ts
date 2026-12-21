@@ -1,30 +1,9 @@
-import { app, clipboard, dialog, ipcMain, nativeImage, net, protocol, safeStorage, screen, session, shell } from "electron";
-import { teamKeyHost } from "./teamKey.js";
-import { readdirSync } from "node:fs";
-import { mkdir } from "node:fs/promises";
+import { app, clipboard, dialog, ipcMain, net, protocol, screen, session, shell } from "electron";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { IPC, type BrowserTakeoverKind } from "../shared/ipc.js";
-import { ActionExecutor } from "./browser/actions.js";
-import { DocumentRegistry, randomToken } from "./browser/documents.js";
-import { DownloadTracker } from "./browser/downloads.js";
-import { ElectronGuestViewFactory } from "./browser/electronGuestViews.js";
-import { GrantRegistry } from "./browser/grants.js";
-import { buildBrowserHostCalls } from "./browser/hostCalls.js";
-import { browserLayoutInDIP } from "./browser/layout.js";
-import { BrowserSurfaceManager, SHARED_PARTITION, type BrowserTab } from "./browser/surfaceManager.js";
-import { BrowserDiagnosticExport } from "./browser/diagnosticExport.js";
-import { BrowserRecoveryStore } from "./browser/recoveryStore.js";
-import { BrowserRecorder } from "./browser/recorder.js";
-import { captureScreenshot } from "./browser/screenshot.js";
-import { CaptureQueue } from "./browser/captureQueue.js";
-import { scriptCall as browserScriptCall } from "./browser/pageScripts.js";
-import { ISOLATED_WORLD as BROWSER_WORLD, REGISTRY_KEY as BROWSER_REGISTRY } from "./browser/snapshot.js";
-import { BrowserControlStore, loadBrowserControlBootstrap, type BrowserSession } from "./browserControl.js";
-import { BrowserControlHost } from "./browserControlHost.js";
+import { IPC } from "../shared/ipc.js";
 import { applyAppUserModelId, registerTaskbarRelaunch } from "./appIdentity.js";
 import { loadBuildIdentity } from "./buildIdentity.js";
-import type { CookieSink } from "./chromeImport.js";
 import { emptyContract, loadContract, type LoadedContract } from "./contract.js";
 import { DialogHost } from "./dialogs.js";
 import { renderFailurePage, type ShellAction } from "./failurePage.js";
@@ -56,12 +35,6 @@ import { startupLifecycle, startupPresentation, type StartupPresentReason } from
 import { StartupDelay, renderStartupPage } from "./startupDelay.js";
 
 const MAIN_WINDOW_PERMISSIONS = new Set(["clipboard-read", "clipboard-sanitized-write", "fullscreen", "notifications"]);
-const TAKEOVER_KINDS = new Set<string>(["mousedown", "keydown", "wheel", "touchstart", "pointerdown"]);
-
-function safeDirName(value: string): string {
-  const name = value.replace(/[^A-Za-z0-9._-]+/g, "_");
-  return name === "" ? "user" : name;
-}
 
 app.setName("Deepzora");
 // Must precede the first BrowserWindow: the taskbar reads the identity once.
@@ -168,10 +141,8 @@ function bootstrap(dataHome: string): void {
   let domReadyGeneration = "";
 
   let mainWindow: MainWindow;
-  let browser: BrowserSurfaceManager;
   let lifecycle: QuitSequencer;
   let graphicsRecovery: ReturnType<typeof installGraphicsRecovery>;
-  let guestViews: ElectronGuestViewFactory;
   mainWindow = new MainWindow({
     isQuitting: () => lifecycle.isQuitting,
     preloadPath: join(__dirname, "preload.cjs"),
@@ -189,12 +160,10 @@ function bootstrap(dataHome: string): void {
     },
     onUnresponsive: () => graphicsRecovery.recovery.unresponsive(),
     onResponsive: () => graphicsRecovery.recovery.responsive(),
-    onRendererLost: (reason) => {
+    onRendererLost: () => {
       status.healthy = false;
       status.rendererVersion = "";
       firstHeartbeat = 0;
-      browser.pauseForRendererLoss(reason);
-      for (const tab of browser.all()) documents.invalidateTab(tab.id);
     },
     onAppDomReady: (rendererGeneration) => {
       const generation = service.generation;
@@ -225,74 +194,6 @@ function bootstrap(dataHome: string): void {
     },
     zoomStore,
   });
-
-  const browserControlBootstrap = loadBrowserControlBootstrap(app.getPath("userData"));
-  const browserControlStore = new BrowserControlStore(browserControlBootstrap.configPath, browserControlBootstrap);
-  const browserControl = new BrowserControlHost({
-    store: browserControlStore,
-    sharedSession: () => session.fromPartition(SHARED_PARTITION) as unknown as BrowserSession & { cookies: CookieSink },
-    log,
-    platform: process.platform,
-    home: homedir(),
-    env: process.env,
-    list: (path) => readdirSync(path),
-    onControlEnabled: (enabled) => {
-      // The Go host reads this when it builds a session's tool set, so the new
-      // value reaches new sessions without disturbing a running turn.
-      void service.request("desktop/browserControl", { enabled }).catch((error: unknown) => {
-        log.warn(`browser control push failed: ${errorText(error)}`);
-      });
-    },
-  });
-  log.info(
-    `browser control: enabled=${browserControlBootstrap.state.controlEnabled} ignoreCertificateErrors=${browserControlBootstrap.state.ignoreCertificateErrors} warning=${browserControlBootstrap.state.warning ?? "none"}`,
-  );
-
-  const downloads = new DownloadTracker({
-    tabForWebContents: (id) => {
-      const tab = browser.all().find((entry: BrowserTab) => entry.view.page.id === id);
-      return tab ? { id: tab.id, taskId: tab.taskId } : undefined;
-    },
-    defaultDirectory: (taskId) => join(app.getPath("userData"), "downloads", safeDirName(taskId)),
-    onUpdate: (download) => mainWindow.send(IPC.browserDownload, download),
-    log,
-  });
-  guestViews = new ElectronGuestViewFactory({
-    window: () => mainWindow.browserWindow,
-    preloadPath: join(__dirname, "guest-preload.cjs"),
-    log,
-    onSession: (partition, guestSession) => {
-      browserControl.trackSession(partition, guestSession);
-      guestSession.on("will-download", (_event, item, contents) => downloads.handleWillDownload(item, contents.id));
-    },
-  });
-  browser = new BrowserSurfaceManager({
-    views: guestViews,
-    contentSize: () => mainWindow.contentSize(),
-    onTakeover: (tab, reason) =>
-      void service.hostEvent("browser.takeover", {
-        tabId: tab.id,
-        epoch: tab.epoch,
-        reason,
-      }),
-    onCrash: (tab, reason) =>
-      void service.hostEvent("browser.crash", {
-        tabId: tab.id,
-        epoch: tab.epoch,
-        reason,
-      }),
-    log,
-  });
-  browser.subscribe((tabs) => mainWindow.send(IPC.browserTabs, tabs));
-  const browserRecovery = new BrowserRecoveryStore(join(app.getPath("userData"), "browser-tabs-v1.json"), message => log.warn(message));
-  browser.restore(browserRecovery.tabs);
-  const stopBrowserRecovery = browser.subscribe(() => browserRecovery.save(browser.recoveryTabs()));
-  const grants = new GrantRegistry({ generation: () => service.generation });
-  const browserDiagnosticExport = new BrowserDiagnosticExport(browser, grants, { build: shellBuild.commit, version: shellBuild.version, platform: process.platform });
-  const browserRecorder = new BrowserRecorder(browser, grants, __dirname);
-  const browserCaptureQueue = new CaptureQueue();
-  const documents = new DocumentRegistry();
-  const actions = new ActionExecutor({ surfaces: browser, documents });
 
   const tray = new TrayHost({
     platform: process.platform,
@@ -356,7 +257,6 @@ function bootstrap(dataHome: string): void {
     // gone is the ordering that left orphaned renderers in the prototype.
     onCloseAllowed: () => { mainWindow.allowClose(); mainWindow.close(); },
     cleanup: [
-      { name: "browser views", run: async () => { await browserRecorder.close(); stopBrowserRecovery(); browserRecovery.save(browser.recoveryTabs()); browser.destroyAll(); browserDiagnosticExport.dispose(); } },
       { name: "tray", run: () => tray.destroy() },
       { name: "startup deadline", run: () => clearTimeout(startupTimer) },
       { name: "startup presentation", run: () => startupDelay.cancel() },
@@ -366,7 +266,6 @@ function bootstrap(dataHome: string): void {
   });
 
   const hostCalls = buildHostCallTable({
-    teamKey: teamKeyHost(safeStorage),
     window: mainWindow,
     dialogs,
     tray,
@@ -390,18 +289,6 @@ function bootstrap(dataHome: string): void {
         primary: display.id === primary,
       }));
     },
-    browser: buildBrowserHostCalls({
-      surfaces: browser,
-      grants,
-      documents,
-      actions,
-      downloads,
-      recorder: browserRecorder,
-      captureQueue: browserCaptureQueue,
-      diagnosticExport: browserDiagnosticExport,
-      trace: event => log.info(`browser operation ${JSON.stringify({ ...event, build: shellBuild.commit, version: shellBuild.version, platform: process.platform })}`),
-      screenshotDeps: { decodePNG: (data) => nativeImage.createFromBuffer(data).getSize() },
-    }),
   });
 
   const service = new ServiceSupervisor(
@@ -478,11 +365,6 @@ function bootstrap(dataHome: string): void {
           startupTimer.unref();
         }
         mainWindow.send(IPC.serviceState, state);
-        grants.observeGeneration(state.generation);
-        if (state.phase !== "ready") {
-          browser.pauseForRendererLoss(`service ${state.phase}`);
-          documents.clear();
-        }
       },
       onReady: async (hello: HelloResult) => {
         shellLifecycle.start(hello);
@@ -503,13 +385,6 @@ function bootstrap(dataHome: string): void {
         }
         if (lifecycle.isQuitting || service.generation !== hello.runtimeGeneration) return;
         mainWindow.prepareApp(hello.window);
-        // A restarted service starts with the capability on, so the persisted
-        // switch is replayed before any session can be built.
-        void service
-          .request("desktop/browserControl", {
-            enabled: browserControl.state().controlEnabled,
-          })
-          .catch((error: unknown) => log.warn(`browser control push failed: ${errorText(error)}`));
         if (!mainWindow.browserWindow) {
           try {
             await zoomStore.load();
@@ -661,105 +536,14 @@ function bootstrap(dataHome: string): void {
         serviceState: () => service.current,
         clipboard,
         graphics,
-        browserControl,
         openExternal: (url) => shell.openExternal(url),
-        browser: {
-          list: () => browser.list(),
-          open: async (url, options) => {
-            const scope = options.taskId === "user" ? "" : await service.invoke("BrowserTeamAgentForTab", [options.taskId]);
-            if (typeof scope !== "string") throw new Error("Browser task identity is unavailable");
-            return browser.view(await browser.open(url, { ...options, teamAgentId: scope }));
-          },
-          close: (tabId) => browser.close(tabId),
-          activate: (tabId) => browser.activate(tabId),
-          navigate: async (tabId, target) => {
-            await browser.navigate(tabId, target);
-          },
-          setZoom: (tabId, factor) => browser.setZoom(tabId, factor),
-          setViewport: (tabId, viewport) => browser.setViewport(tabId, viewport),
-          record: async (tabId, action) => {
-            const tab = browser.require(tabId);
-            if (action === "start") { browser.takeover(tabId, "user recording"); await tab.view.ensureLoaded?.(); }
-            const directory = join(app.getPath("userData"), "browser-recordings");
-            await mkdir(directory, { recursive: true });
-            return browserRecorder.userRequest(tab, action, directory);
-          },
-          diagnostics: tabId => browser.require(tabId).view.diagnostics?.read() ?? { available: false },
-          restorePreview: async tabId => {
-            const tab = browser.require(tabId), generation = service.generation;
-            if (!tab.fileReference || !tab.view.isPlaceholder?.()) throw new Error("not a restored file preview");
-            const tasks = await service.invoke("ListTabs", []) as { id: string; sessionPath?: string; sessionGeneration?: number }[];
-            const task = tasks.find(task => task.id === tab.taskId && task.sessionPath === tab.sessionId);
-            if (!task?.sessionGeneration || service.generation !== generation) throw new Error("open the original task and session before restoring its preview");
-            const result = await service.invoke("OpenFileBrowserPreviewForTab", [tab.taskId, { ...tab.fileReference, expectedSessionGeneration: task.sessionGeneration, operationId: `restore-${randomToken()}`, userInitiated: true }]) as { tabId?: string; error?: string };
-            if (service.generation !== generation || browser.get(tabId) !== tab) throw new Error("preview recovery was interrupted");
-            if (!result.tabId || result.error) throw new Error(result.error || "preview recovery failed");
-            browser.close(tabId); browser.activate(result.tabId);
-          },
-          screenshot: async tabId => {
-            const tab = browser.require(tabId);
-            browser.takeover(tabId, "user screenshot");
-            await tab.view.ensureLoaded?.();
-            const epoch = tab.epoch, revision = tab.viewportRevision;
-            const controller = new AbortController();
-            const verify = () => { controller.signal.throwIfAborted(); if (browser.get(tabId) !== tab || tab.epoch !== epoch || tab.viewportRevision !== revision) throw new Error("page changed during screenshot"); };
-            const off = browser.subscribe(() => { try { verify(); } catch { controller.abort(); } });
-            const timer = setTimeout(() => controller.abort(), 9000);
-            let release: (() => void) | undefined;
-            try {
-              const directory = join(app.getPath("userData"), "browser-captures");
-              await mkdir(directory, { recursive: true });
-              return await browserCaptureQueue.run(controller.signal, async () => {
-                verify();
-                release = await tab.view.prepareCapture?.(controller.signal);
-                try {
-                  return await captureScreenshot(tab.view.page, null, tab.view.inputScale?.() ?? 1, { directory, ref: "", fullPage: false }, { viewport: tab.viewport, pixelRatio: tab.view.capturePixelRatio?.(), verify, decodePNG: data => nativeImage.createFromBuffer(data).getSize() });
-                } finally { release?.(); release = undefined; }
-              });
-            } finally { clearTimeout(timer); off(); release?.(); }
-          },
-          pickElement: async tabId => {
-            const tab = browser.require(tabId);
-            browser.takeover(tabId, "element picker");
-            await tab.view.ensureLoaded?.();
-            const identity = { taskId: tab.taskId, sessionId: tab.sessionId, tabId, epoch: tab.epoch, url: tab.view.page.getURL(), time: Date.now() };
-            const operation = randomToken(8);
-            if (!browser.view(tab).active) throw new Error("show the original page before selecting an element");
-            browser.setOperation(tab, { id: operation, phase: "picking" });
-            // This focus is only for the explicit user picker action. Without
-            // it Escape remains in the application renderer and cannot cancel.
-            tab.view.page.focus();
-            const offPicker = browser.subscribe(() => {
-              if ((browser.get(tabId) !== tab || !browser.view(tab).active) && !tab.view.page.isDestroyed()) {
-                void tab.view.page.executeJavaScriptInIsolatedWorld(BROWSER_WORLD, [{ code: browserScriptCall("pageCancelPicker", {}) }]).catch(() => {});
-              }
-            });
-            try {
-              const element = await tab.view.page.executeJavaScriptInIsolatedWorld(BROWSER_WORLD, [{ code: browserScriptCall("pagePickElement", { key: BROWSER_REGISTRY }) }]);
-              return element ? { ...identity, element } : null;
-            } finally { offPicker(); if (tab.operation?.id === operation) browser.setOperation(tab, { id: operation, phase: "completed" }); }
-          },
-          toggleDevTools: (tabId) => browser.toggleDevTools(tabId),
-          resume: (tabId) => browser.resume(tabId),
-          takeover: (tabId) => browser.takeover(tabId, "user takeover"),
-          setLayout: (rect) => browser.setLayout(browserLayoutInDIP(rect, mainWindow.browserWindow?.webContents.getZoomFactor() ?? 1)),
-          setOverlay: (active) => browser.setOverlay(active),
-        },
         log,
-      });
-      // Reports from the guest preload: the sender must be one of our website
-      // views, which takeoverFromSender checks by WebContents id.
-      ipcMain.on(IPC.browserTakeover, (event, payload: unknown) => {
-        const kind = typeof payload === "object" && payload !== null ? (payload as { kind?: unknown }).kind : undefined;
-        if (typeof kind !== "string" || !TAKEOVER_KINDS.has(kind)) return;
-        browser.takeoverFromSender(event.sender.id, kind as BrowserTakeoverKind);
       });
       installApplicationMenu({
         platform: process.platform,
         openSettings: () => mainWindow.sendShellEvent("app:open-settings", service.generation),
         toggleDevTools: () => mainWindow.toggleDevTools(),
         showWindow: () => mainWindow.show("menu"),
-        stopBrowserRecording: () => { void browserRecorder.stopCurrent().catch(error => log.warn(`Stop browser recording failed: ${String(error)}`)); },
         quit: () => lifecycle.requestQuit(),
         zoomIn: () => {
           void mainWindow.stepAppZoom(1);

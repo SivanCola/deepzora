@@ -121,7 +121,7 @@ fn run(binary: &str, home: &str) -> Result<Value, String> {
         state.surface == Surface::Plugins
             && state.plugins.service_loaded
             && !state.plugins.items.is_empty()
-            && state.plugins.modules.len() >= 5
+            && state.plugins.modules.len() >= 2
             && state.plugins_request_id == 0
             && state.modules_request_id == 0
     })?;
@@ -140,49 +140,49 @@ fn run(binary: &str, home: &str) -> Result<Value, String> {
         "plugins": rt.state.plugins.items.len(),
         "pluginNames": rt.state.plugins.items.iter().map(|p| p.name.clone()).collect::<Vec<_>>(),
         "modules": rt.state.plugins.modules.len(),
-        "browser": module_json(&rt.state, "browser"),
+        "scheduler": module_json(&rt.state, "scheduler"),
         "status": rt.state.status,
     });
 
     // 3. Real module toggle through SetPluginEnabled.
-    click(&mut rt, "module-toggle-browser")?;
+    click(&mut rt, "module-toggle-scheduler")?;
     let disabled = pump(&mut rt, 15, |state| {
-        module_json(state, "browser").get("enabled").and_then(Value::as_bool) == Some(false)
+        module_json(state, "scheduler").get("enabled").and_then(Value::as_bool) == Some(false)
             && state.module_toggle_request_id == 0
     })?;
     if !disabled {
         return Err(format!(
-            "browser module toggle failed: browser={} status={} req={} stats={}",
-            module_json(&rt.state, "browser"),
+            "scheduler module toggle failed: scheduler={} status={} req={} stats={}",
+            module_json(&rt.state, "scheduler"),
             rt.state.status,
             rt.state.module_toggle_request_id,
             native_bridge_stats()
         ));
     }
     let after_disable = json!({
-        "browser": module_json(&rt.state, "browser"),
+        "scheduler": module_json(&rt.state, "scheduler"),
         "pendingAction": rt.state.plugins.pending_action,
         "status": rt.state.status,
     });
 
     // 4. Two-step uninstall through RemovePlugin.
-    click(&mut rt, "module-remove-browser")?;
-    click(&mut rt, "module-remove-browser")?;
+    click(&mut rt, "module-remove-scheduler")?;
+    click(&mut rt, "module-remove-scheduler")?;
     let removed = pump(&mut rt, 15, |state| {
-        module_json(state, "browser").get("installed").and_then(Value::as_bool) == Some(false)
+        module_json(state, "scheduler").get("installed").and_then(Value::as_bool) == Some(false)
             && state.module_remove_request_id == 0
     })?;
     if !removed {
         return Err(format!(
-            "browser module removal failed: browser={} status={} req={} stats={}",
-            module_json(&rt.state, "browser"),
+            "scheduler module removal failed: scheduler={} status={} req={} stats={}",
+            module_json(&rt.state, "scheduler"),
             rt.state.status,
             rt.state.module_remove_request_id,
             native_bridge_stats()
         ));
     }
     let after_remove = json!({
-        "browser": module_json(&rt.state, "browser"),
+        "scheduler": module_json(&rt.state, "scheduler"),
         "status": rt.state.status,
         "renderedModules": rt.find("modules-heading").is_some(),
     });

@@ -3,7 +3,6 @@ import { useCommittedCommand } from "../lib/useCommittedCommand";
 import { isMacOSWorkbenchSidebarTitlebar, type DesktopPlatform } from "../lib/desktopPlatform";
 import { nativeWindowCommands, syncMainWindowMaximised } from "./useNativeWindowController";
 import type { SettingsTab, SettingsView } from "../lib/types";
-import type { TeamDestination } from "../lib/teamNavigation";
 import type { SettingsInitialFocus } from "../components/SettingsPanel";
 
 export type AppChromeCommandsInput = {
@@ -70,11 +69,6 @@ export function useAppChromeCommands(input: AppChromeCommandsInput) {
     input.setSettingsFocus(null);
     input.setSettingsTarget(tab);
   });
-  const openTeamSettings = useCommittedCommand((destination: TeamDestination) => {
-    input.closeTransientOverlays();
-    input.setSettingsFocus({target:"team", requestId:Date.now(), destination});
-    input.setSettingsTarget("team");
-  });
   const setSidebarSearchVisible = useCommittedCommand((open: boolean) => {
     input.setSidebarSearchOpen(open);
     if (open) input.setSidebarSearchFocusSignal((signal) => signal + 1);
@@ -88,7 +82,6 @@ export function useAppChromeCommands(input: AppChromeCommandsInput) {
     closeSettings,
     handleSettingsChanged,
     openSidebarSettings,
-    openTeamSettings,
     setSidebarSearchVisible,
   };
 }

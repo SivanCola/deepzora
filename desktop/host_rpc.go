@@ -289,10 +289,6 @@ func hostRPCHooks(ctx context.Context, service *Service, bridge *hostShellBridge
 			return hostRPCShutdownResult(app.shutdownStatus(params.RequestID)), nil
 		},
 		HostEvent: bridge.handleHostEvent,
-		BrowserControl: func(_ context.Context, enabled bool) error {
-			app.setBrowserControlEnabled(enabled)
-			return nil
-		},
 	}
 }
 

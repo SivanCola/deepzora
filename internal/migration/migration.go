@@ -69,10 +69,7 @@ type Item struct {
 }
 
 type Usage struct {
-	TeamRoster       bool `json:"teamRoster,omitempty"`
-	BotChannels      bool `json:"botChannels,omitempty"`
 	HeartbeatTasks   bool `json:"heartbeatTasks,omitempty"`
-	BrowserProfile   bool `json:"browserProfile,omitempty"`
 	Plugins          bool `json:"plugins,omitempty"`
 	PendingApprovals bool `json:"pendingApprovals,omitempty"`
 }
@@ -302,7 +299,7 @@ func (m *Migrator) StopOld(ctx context.Context) (*Manifest, error) {
 }
 
 // ensureNoLegacyRuntimeLocks also refuses a legacy runtime that still holds
-// one of its real lock files (session writer, ownership, stats, team, etc.).
+// one of its real lock files (session writer, ownership, stats, etc.).
 // An old app does not know the migration-specific lock, so its existing
 // advisory locks remain the authoritative proof that it has stopped writing.
 func (m *Migrator) ensureNoLegacyRuntimeLocks() error {
@@ -781,14 +778,8 @@ func classify(rel string) string {
 		return "memory"
 	case strings.HasPrefix(rel, "plugins/") || rel == "plugin-packages.json":
 		return "plugins"
-	case strings.HasPrefix(rel, "bot-channels/"):
-		return "channels"
-	case strings.HasPrefix(rel, "team/"):
-		return "team"
 	case rel == "heartbeat-tasks.json":
 		return "scheduler"
-	case strings.HasPrefix(rel, "browser/"):
-		return "browser"
 	case strings.HasPrefix(rel, "archive/"):
 		return "archive"
 	case strings.HasPrefix(rel, "stats/"):
@@ -824,20 +815,10 @@ func legacyCompatible(rel string) bool {
 
 func updateUsage(usage *Usage, rel, kind, path string) {
 	switch kind {
-	case "team":
-		if strings.HasSuffix(rel, "team/roster.json") && jsonCollectionNonEmpty(path, "agents", "groups") {
-			usage.TeamRoster = true
-		}
-	case "channels":
-		if strings.HasSuffix(rel, "connections.json") && jsonCollectionNonEmpty(path, "") {
-			usage.BotChannels = true
-		}
 	case "scheduler":
 		if jsonCollectionNonEmpty(path, "tasks") {
 			usage.HeartbeatTasks = true
 		}
-	case "browser":
-		usage.BrowserProfile = true
 	case "plugins":
 		usage.Plugins = true
 	case "sessions":

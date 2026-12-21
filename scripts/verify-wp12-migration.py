@@ -48,11 +48,7 @@ def main() -> int:
             "memory/facts.json": b"{\"facts\":[]}\n",
             "plugins/legacy/deepzora-plugin.json": b"{\"name\":\"legacy\"}",
             "plugin-packages.json": b"{\"plugins\":[]}",
-            "bot-channels/connections.json": b'[{"id":"bot-1","name":"Bot","provider":"telegram"}]\n',
-            "team/roster.json": b"{\"agents\":[{\"id\":\"a-1\"}],\"groups\":[]}\n",
-            "team/secrets.enc": b"ENCRYPTED_TEAM_KEY_V1",
             "heartbeat-tasks.json": b"{\"tasks\":[{\"id\":\"task-1\",\"enabled\":true}]}\n",
-            "browser/profile/Default/Cookies": b"cookie-data",
         }
         for rel, body in files.items():
             path = source / rel
@@ -61,7 +57,7 @@ def main() -> int:
             os.chmod(
                 path,
                 0o600
-                if rel in (".env", "team/secrets.enc") or rel.startswith("bot-channels")
+                if rel == ".env"
                 else 0o644,
             )
         target = tmp_path / "new-home"
@@ -79,7 +75,7 @@ def main() -> int:
         usage = plan_doc.get("usage", {})
         record(
             "plan-readonly-usage",
-            plan.returncode == 0 and not work.exists() and all(usage.get(k) for k in ["teamRoster", "botChannels", "heartbeatTasks", "browserProfile", "plugins", "pendingApprovals"]),
+            plan.returncode == 0 and not work.exists() and all(usage.get(k) for k in ["heartbeatTasks", "plugins", "pendingApprovals"]),
             usage,
         )
 
@@ -103,19 +99,19 @@ def main() -> int:
         env_mode = stat.S_IMODE((target / ".env").stat().st_mode) if (target / ".env").exists() else None
         record("secret-mode-preserved", env_mode == 0o600 and (target / ".env").read_text() == "DEEPSEEK_API_KEY=secret\n", oct(env_mode or 0))
         protected = {}
-        for rel in [".env", "team/secrets.enc", "bot-channels/connections.json", "heartbeat-tasks.json"]:
+        for rel in [".env", "heartbeat-tasks.json"]:
             dst = target / rel
             mode = stat.S_IMODE(dst.stat().st_mode) if dst.exists() else None
-            expected_mode = 0o600 if rel in (".env", "team/secrets.enc") or rel.startswith("bot-channels") else 0o644
+            expected_mode = 0o600 if rel == ".env" else 0o644
             protected[rel] = {
                 "present": dst.exists(),
                 "mode": oct(mode) if mode is not None else None,
                 "bytesEqual": dst.exists() and dst.read_bytes() == files[rel],
             }
         record(
-            "protected-team-bot-scheduler-files-preserved",
+            "protected-scheduler-files-preserved",
             all(
-                entry["present"] and entry["bytesEqual"] and entry["mode"] == (oct(0o600) if rel in (".env", "team/secrets.enc") or rel.startswith("bot-channels") else oct(0o644))
+                entry["present"] and entry["bytesEqual"] and entry["mode"] == (oct(0o600) if rel == ".env" else oct(0o644))
                 for rel, entry in protected.items()
             ),
             protected,

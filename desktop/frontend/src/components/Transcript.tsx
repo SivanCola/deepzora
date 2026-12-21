@@ -12,8 +12,6 @@ import { ChatScrollController } from "../lib/chatScrollController";
 import { ChatContentLoader } from "../lib/chatContentLoader";
 import { ChatMountedOrder } from "../lib/chatMountedOrder";
 import { ChatTurnJump } from "../lib/chatTurnJump";
-import { TeamDeliveryJump } from "./TeamDeliveryJump";
-import { mountedDeliveryKey } from "../lib/teamNavigation";
 import type { NavigateToTurn } from "../lib/historyTurnNavigation";
 import { desktopHost } from "../lib/desktopHost";
 import { findLoadedTurn, indexLoadedTurns } from "../lib/chatTurnRail";
@@ -23,7 +21,7 @@ import { useT } from "../lib/i18n";
 import { InvocationMetadataContext } from "./Message";
 import { MarkdownImageTabContext } from "./MarkdownImageContext";
 import { ChatFileScopeProvider } from "./ChatFileLinkContext";
-import { ChatDetails, ChatNodeList, ChatRunning, ChatSpeakerContext, type ChatActions } from "./ChatNodes";
+import { ChatDetails, ChatNodeList, ChatRunning, type ChatActions } from "./ChatNodes";
 import { Welcome } from "./Welcome";
 import { SessionLoadingIndicator } from "./SessionLoadingIndicator";
 import "./ChatTranscript.css";
@@ -31,7 +29,6 @@ const ChatTurnNavigator = lazy(() => import("./ChatTurnNavigator"));
 export { NoticeCard } from "./TranscriptCards";
 
 export type TranscriptProps = {
-  assistantSpeaker?:Item["speaker"];
   emptyState?: ReactNode;
   historyRangeLabel?:string;
   onFollowChange?: (following:boolean)=>void;
@@ -79,7 +76,7 @@ export type TranscriptProps = {
 /** The natural-flow presentation adapter for transcript hosts. */
 export function Transcript(props: TranscriptProps) {
   const sessionKey = props.geometrySessionKey || `tab:${props.tabId ?? "preview"}`;
-  return <ChatSpeakerContext.Provider value={props.assistantSpeaker}><ChatSession key={sessionKey} {...props} sessionKey={sessionKey} /></ChatSpeakerContext.Provider>;
+  return <ChatSession key={sessionKey} {...props} sessionKey={sessionKey} />;
 }
 
 function TranscriptConnection({ tabId }: { tabId?: string }) {
@@ -221,7 +218,6 @@ function ChatSession(props: TranscriptProps & { sessionKey: string }) {
     },
     resolveKey: (entry) => {
       const order = mounts.getSnapshot();
-      if (entry.delivery) return mountedDeliveryKey(order, source, entry);
       const index = indexLoadedTurns(order, (key) => {
             const node = source.getNodeSnapshot(key);
             return node?.kind === "user" ? { id: node.item.id, messageId: node.item.messageId } : undefined;
@@ -280,7 +276,6 @@ function ChatSession(props: TranscriptProps & { sessionKey: string }) {
       <section className="chat-transcript">
         <SessionLoadingIndicator active={hydrating && props.showLoadingFeedback !== false} identity={sessionKey} />
         <div className="chat-surface" inert={Boolean(activeDetails)}>
-          <TeamDeliveryJump jump={jump} state={jumpState} tabId={tabId} hydrating={hydrating} scroller={scroller} />
           <Suspense fallback={null}><ChatTurnNavigator source={source} scroll={scroll} mounts={mounts}
             tabId={tabId} knownTurns={props.totalTurns ?? 0}
             busyTurn={jumpState.status === "loading" ? jumpState.turn : null}

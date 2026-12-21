@@ -17,12 +17,9 @@ import (
 func seedLegacyUsageHome(t *testing.T, root string) {
 	t.Helper()
 	files := map[string]string{
-		"config.toml":                     "default_model = \"m\"\n",
-		".env":                            "DEEPSEEK_API_KEY=secret\n",
-		"browser/profile/Default/Cookies": "cookie-data",
-		"team/roster.json":                "{\"agents\":[{\"id\":\"a-1\"}],\"groups\":[]}\n",
-		"heartbeat-tasks.json":            "{\"tasks\":[{\"id\":\"t-1\",\"enabled\":true}]}\n",
-		"bot-channels/connections.json":   "[{\"id\":\"bot-1\",\"provider\":\"telegram\"}]\n",
+		"config.toml":          "default_model = \"m\"\n",
+		".env":                 "DEEPSEEK_API_KEY=secret\n",
+		"heartbeat-tasks.json": "{\"tasks\":[{\"id\":\"t-1\",\"enabled\":true}]}\n",
 	}
 	for rel, body := range files {
 		path := filepath.Join(root, filepath.FromSlash(rel))
@@ -165,18 +162,18 @@ func TestStartupUpgradeMigratesAndInstallsUsedModulesFromEnvironment(t *testing.
 	for _, entry := range result.Modules {
 		ids = append(ids, entry.Descriptor.ID)
 	}
-	wantIDs := "official/bots,official/browser,official/scheduler,official/team"
+	wantIDs := "official/scheduler"
 	if strings.Join(ids, ",") != wantIDs {
 		t.Fatalf("module ids = %v, want %s", ids, wantIDs)
 	}
-	if result.Receipt == nil || result.Receipt.Outcome != UpgradeMigrated || len(result.Receipt.Modules) != 4 {
+	if result.Receipt == nil || result.Receipt.Outcome != UpgradeMigrated || len(result.Receipt.Modules) != 1 {
 		t.Fatalf("receipt = %+v", result.Receipt)
 	}
 	lockRaw, err := os.ReadFile(filepath.Join(target, "plugin-center.lock.json"))
 	if err != nil {
 		t.Fatalf("read module lock: %v", err)
 	}
-	if !strings.Contains(string(lockRaw), "official/browser") {
+	if !strings.Contains(string(lockRaw), "official/scheduler") {
 		t.Fatalf("module lock missing installed module: %s", lockRaw)
 	}
 	info, err := os.Stat(filepath.Join(work, "upgrade-receipt.json"))
@@ -196,7 +193,7 @@ func TestStartupUpgradeMigratesAndInstallsUsedModulesFromEnvironment(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if again.Outcome != UpgradeCompleted || len(again.Modules) != 4 {
+	if again.Outcome != UpgradeCompleted || len(again.Modules) != 1 {
 		t.Fatalf("repeat startup = %+v", again)
 	}
 	if body, err := os.ReadFile(added); err != nil || string(body) != "new-only" {
@@ -207,18 +204,18 @@ func TestStartupUpgradeMigratesAndInstallsUsedModulesFromEnvironment(t *testing.
 func TestStartupUpgradeModuleBundleFailureFailsClosedAndRetries(t *testing.T) {
 	pub, repo := officialTestRepository(t)
 	repoDir := writeOfflineRepositoryDir(t, repo)
-	var botsDesc plugincenter.Descriptor
-	var botsBundle []byte
+	var schedulerDesc plugincenter.Descriptor
+	var schedulerBundle []byte
 	for _, desc := range repo.Descriptors {
-		if desc.ID == "official/bots" {
-			botsDesc = desc
-			botsBundle = repo.Bundles[desc.Digest]
+		if desc.ID == "official/scheduler" {
+			schedulerDesc = desc
+			schedulerBundle = repo.Bundles[desc.Digest]
 		}
 	}
-	if botsDesc.ID == "" {
-		t.Fatal("fixture missing official/bots descriptor")
+	if schedulerDesc.ID == "" {
+		t.Fatal("fixture missing official/scheduler descriptor")
 	}
-	bundlePath := filepath.Join(repoDir, botsDesc.BundleURL)
+	bundlePath := filepath.Join(repoDir, schedulerDesc.BundleURL)
 	if err := os.Remove(bundlePath); err != nil {
 		t.Fatal(err)
 	}
@@ -260,17 +257,17 @@ func TestStartupUpgradeModuleBundleFailureFailsClosedAndRetries(t *testing.T) {
 	if err := os.WriteFile(added, []byte("new-only"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(bundlePath, botsBundle, 0o600); err != nil {
+	if err := os.WriteFile(bundlePath, schedulerBundle, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	resumed, err := StartupUpgrade(context.Background(), opts)
 	if err != nil {
 		t.Fatalf("startup retry after restoring module bundle: %v", err)
 	}
-	if resumed.Outcome != UpgradeCompleted || len(resumed.Modules) != 4 {
+	if resumed.Outcome != UpgradeCompleted || len(resumed.Modules) != 1 {
 		t.Fatalf("retried startup = %+v", resumed)
 	}
-	if resumed.Receipt == nil || resumed.Receipt.Outcome != UpgradeCompleted || len(resumed.Receipt.Modules) != 4 {
+	if resumed.Receipt == nil || resumed.Receipt.Outcome != UpgradeCompleted || len(resumed.Receipt.Modules) != 1 {
 		t.Fatalf("retried startup receipt = %+v", resumed.Receipt)
 	}
 	info, err := os.Stat(filepath.Join(work, "upgrade-receipt.json"))
@@ -298,7 +295,7 @@ func TestStartupUpgradeReportsPendingModulesWithoutRepository(t *testing.T) {
 	if result.Outcome != UpgradeMigrated {
 		t.Fatalf("outcome = %q, want migrated", result.Outcome)
 	}
-	want := "official/browser,official/team,official/scheduler,official/bots"
+	want := "official/scheduler"
 	if strings.Join(result.PendingModules, ",") != want {
 		t.Fatalf("pending modules = %v, want %s", result.PendingModules, want)
 	}

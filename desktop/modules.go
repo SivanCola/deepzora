@@ -72,43 +72,18 @@ func (a *App) requireDesktopModule(id modules.ID) error {
 	return nil
 }
 
-// requireTeamModule makes every direct desktop Team action fail closed when
-// the optional Team module is missing or narrowed off in configuration.
-func (a *App) requireTeamModule() error {
-	return a.requireDesktopModule(modules.Team)
-}
-
-// requireBrowserModule gates every built-in browser host entry point.
-func (a *App) requireBrowserModule() error {
-	return a.requireDesktopModule(modules.Browser)
-}
-
 // requireSchedulerModule gates direct heartbeat task reads and writes.
 func (a *App) requireSchedulerModule() error {
 	return a.requireDesktopModule(modules.Scheduler)
 }
 
-// requireBotsModule gates direct message-channel host entry points; Bots shares
-// Team identity and Selection.Enabled requires Team as well.
-func (a *App) requireBotsModule() error {
-	return a.requireDesktopModule(modules.Bots)
-}
-
-// startModuleBackgroundServices starts only background tasks owned by
-// installed and enabled modules: ordinary scheduled tasks require scheduler,
-// the team host requires team, and bot channels require bots (and the shared
-// team member identity).
+// startModuleBackgroundServices starts background tasks owned by installed
+// and enabled modules; ordinary scheduled tasks require scheduler.
 func (a *App) startModuleBackgroundServices(sel modules.Selection) {
 	if a.localWeb {
 		return
 	}
 	if sel.SchedulerEnabled() {
 		a.heartbeat.Start()
-	}
-	if sel.TeamEnabled() {
-		a.startTeamHost()
-	}
-	if sel.BotsEnabled() {
-		a.goSafe("restoreBotChannels", a.restoreEnabledBotChannels)
 	}
 }

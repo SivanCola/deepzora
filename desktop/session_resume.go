@@ -178,10 +178,7 @@ func (a *App) replaceControllerForSessionOpenLocked(ctx context.Context, tab *Wo
 	}
 
 	_, fallbackPreset := desktopNewSessionDefaults(snap.scope, root)
-	preset, err := teamPermissionForController(candidate, a.sessionPresets.restore(ref.SessionID, fallbackPreset))
-	if err != nil {
-		return nil, err
-	}
+	preset := a.sessionPresets.restore(ref.SessionID, fallbackPreset)
 	runtime := prepareCanonicalControllerRuntime(candidate, snap, preset)
 
 	confirmed, err := a.canonicalSessionWorkspace(ctx, ref)
@@ -208,7 +205,6 @@ func (a *App) replaceControllerForSessionOpenLocked(ctx context.Context, tab *Wo
 	applyCanonicalWorkspaceLocked(tab, workspace, prepared.workspaceChanged)
 	tab.SharedHostKey = snap.sharedHostKey
 	tab.Ctrl = candidate
-	tab.teamSeat = buildOptions.TeamSeat
 	tab.sink = snap.sink
 	tab.ActivityStatus = ""
 	tab.replaceTelemetry(loadTelemetryFor(sessionRoute(ref.SessionID)), sessionRuntimeKey(sessionRoute(ref.SessionID)))

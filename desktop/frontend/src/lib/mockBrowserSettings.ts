@@ -141,10 +141,7 @@ export function makeMockSettings(workspace: BrowserWorkspace) {
     async StorageSettings() { return { defaultWorkspace: workspace.cwd, statePath: `${workspace.cwd}/.deepzora`, cachePath: `${workspace.cwd}/.deepzora/cache`, extensionsPath: `${workspace.cwd}/.deepzora/plugins` }; },
     async Modules() { return [
       { id: "coding", installed: true, enabled: true, source: "builtin" },
-      { id: "browser", installed: false, enabled: false, source: "missing" },
-      { id: "team", installed: false, enabled: false, source: "missing" },
       { id: "scheduler", installed: false, enabled: false, source: "missing" },
-      { id: "bots", installed: false, enabled: false, source: "missing" },
     ]; },
     async HooksSettings(scope: string) {
       const key = scope === "project" ? "project" : "global";

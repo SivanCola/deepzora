@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/boot"
-	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/plugin"
@@ -24,14 +23,11 @@ type tabControllerBootResult struct {
 }
 
 func (a *App) bindSessionOpenTarget(options boot.Options, ref session.SessionRef, cfg *config.Config) (boot.Options, error) {
-	// Options initially describe the source surface. Resolve both identities
-	// from the target, so leaving a Team seat cannot copy its member persona.
-	seat, err := a.teamBindingForCanonicalSession(ref.SessionID)
-	options.TeamSeat, options.AgentPresetSource = seat, &ref
+	options.AgentPresetSource = &ref
 	if options.Model == "" {
 		options.Model, _, _ = cfg.ResolveDesktopNewSessionModel()
 	}
-	return options, err
+	return options, nil
 }
 
 func (a *App) sessionOpenBootOptions(
@@ -43,7 +39,6 @@ func (a *App) sessionOpenBootOptions(
 	root, model string,
 ) boot.Options {
 	return boot.Options{
-		TeamSeat:                snap.teamSeat,
 		Model:                   model,
 		RequireKey:              false,
 		StatsSource:             "desktop",
@@ -57,7 +52,6 @@ func (a *App) sessionOpenBootOptions(
 		EffortOverride:          cloneStringPtr(snap.effort),
 		EffortModel:             snap.model,
 		SharedHost:              sharedHost,
-		BrowserTools:            browserhost.Provider(a.browserExecutorForRuntime(tab.ID, snap.sink)),
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		MCPHostProfile:          plugin.HostProfileDesktopApps,
 		PinnedContextLoader:     pinnedContextLoader(root),

@@ -65,7 +65,6 @@ type runtimeConfigDependencies struct {
 	Plugins                                                      []config.PluginEntry
 	Skills                                                       config.SkillsConfig
 	LSP                                                          config.LSPConfig
-	Browser                                                      config.BrowserConfig
 	Secrets                                                      config.SecretsConfig
 	CredentialEnvNames                                           []string
 	PluginOwners                                                 map[string]string
@@ -140,7 +139,7 @@ func projectRuntimeConfig(cfg *config.Config, root, credentialRevision, credenti
 			DisabledSkills: cfg.DisabledSkillNames(), MaxDepth: cfg.SkillMaxDepth(),
 			DisableImplicitInvocation: !cfg.ImplicitSkillInvocationEnabled(),
 		},
-		LSP: cfg.LSP, Browser: cfg.Browser, Secrets: cfg.Secrets,
+		LSP: cfg.LSP, Secrets: cfg.Secrets,
 		CredentialEnvNames: cfg.CredentialEnvNamesAt(credentialsPath), PluginOwners: pluginPackageOwners(cfg),
 		SkillOwners: cfg.PluginPackageSkillOwners(), AgentOwners: cfg.PluginPackageAgentOwners(),
 	}

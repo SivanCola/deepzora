@@ -421,7 +421,7 @@ chmodSync(join(oldHome, ".env"), 0o600);
     "desktop-tabs.json": "sessions",
   };
   const usage = planDoc.usage || {};
-  const optionalUsage = ["teamRoster", "botChannels", "heartbeatTasks", "browserProfile", "plugins", "pendingApprovals"];
+  const optionalUsage = ["heartbeatTasks", "plugins", "pendingApprovals"];
   const realLegacyUsage = Object.fromEntries(optionalUsage.map((key) => [key, Boolean(usage[key])]));
   checks["migration_plan_classifies_real_desktop_layout"] = planProc.status === 0 && !existsSync(migWork)
     && Object.entries(expectedKinds).every(([rel, kind]) => planKinds[rel] === kind);

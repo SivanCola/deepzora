@@ -1523,7 +1523,7 @@ mod tests {
     fn parses_modules_shape() {
         let modules = parse_modules(&json!([
             {"id": "coding", "installed": true, "enabled": true, "source": "builtin"},
-            {"id": "browser", "installed": false, "enabled": false, "source": "missing"},
+            {"id": "scheduler", "installed": false, "enabled": false, "source": "missing"},
             {"id": " "},
             {"source": "missing"}
         ]))

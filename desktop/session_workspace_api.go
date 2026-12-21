@@ -3,12 +3,12 @@ package service
 import (
 	"context"
 	"crypto/sha256"
+	"errors"
+	"fmt"
 	"github.com/SivanCola/deepzora/desktop/internal/workspacestate"
 	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/historywork"
 	"github.com/SivanCola/deepzora/internal/session"
-	"errors"
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -646,11 +646,6 @@ func (a *App) openSessionWithNavigation(ref session.SessionRef, navigationSequen
 	}
 	workspace, err := a.canonicalSessionWorkspace(a.bootContext(), ref)
 	if err != nil {
-		return HistoryPage{}, err
-	}
-	// Team identity and its writer lease belong to the target session, even
-	// when the caller enters through ordinary canonical-history navigation.
-	if _, err := a.teamSeatForCanonicalSession(ref.SessionID); err != nil {
 		return HistoryPage{}, err
 	}
 	if opened, err := a.openManualCreationSurface(ref, navigationSequence); opened || err != nil {

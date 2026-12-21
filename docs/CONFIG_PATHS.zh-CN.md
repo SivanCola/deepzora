@@ -18,7 +18,6 @@ CLI 与桌面端共用 Deepzora home：macOS/Linux 为 `~/.deepzora`，Windows �
 | 桌面会话记录 | `<state>/desktop-sessions-v5/by-id/` |
 | 工作区登记 | `<state>/desktop/workspace-state-v1.json` |
 | 桌面会话输入与提交回执 | `<state>/desktop/session-ui-v1.sqlite` |
-| 桌面团队状态与群聊日志 | `<state>/team/`（`groups/<id>/log.jsonl`） |
 | 归档与记忆 | `<state>/archive/`、`<state>/memory/`、`<state>/projects/` |
 | 用量统计 | `<state>/stats/` |
 | 可重建索引 | `<cache>/session-catalog/v6.sqlite`、`history-search/v1.sqlite`、`usage-catalog/v1.sqlite`、`task-catalog/v1.sqlite` |
@@ -32,8 +31,6 @@ CLI 与桌面端共用 Deepzora home：macOS/Linux 为 `~/.deepzora`，Windows �
 活跃会话运行时会在自身生命周期内缓存用户可见历史与提交身份的摘要，并在用户消息编辑、撤回、
 历史替换或出现已接受提交时失效。助手输出、模型设置和流式更新不会使缓存失效。冷会话会重新
 计算摘要。
-
-团队群聊仍以 `<state>/team/groups/<id>/log.jsonl` 为准，同目录的 `log.index` 是可重建的加速侧车。
 
 凭据通过模型设置事务写入，不得进入项目文件、日志或发布产物。索引可以重建，会话、工作区归属、输入、密钥和事务回执属于持久数据。
 

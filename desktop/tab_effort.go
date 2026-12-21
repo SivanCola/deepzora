@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/boot"
-	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/plugin"
 )
@@ -91,19 +90,19 @@ func (a *App) SetEffortForTab(tabID, level string) error {
 	}
 	sharedHost := a.lookupSharedHost(snap.sharedHostKey)
 	newCtrl, err := a.buildDesktopControllerReplacement(tab, oldCtrl, boot.Options{
-		RuntimeReload:        boot.RuntimeReload{SystemPromptPolicy: boot.PreserveSystemPrompt},
-		Model:                modelRef,
-		RequireKey:           false,
-		StatsSource:          "desktop",
-		ModuleResolver:       a.moduleResolver(),
-		TaskStore:            a.taskStore(),
-		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
-		Sink:                 snap.sink,
-		WorkspaceRoot:        snap.workspaceRoot,
-		SessionDir:           sessionDirForSnapshot(snap),
-		SessionService:       a.desktopSessionService(sessionDirForSnapshot(snap)),
-		EffortOverride:       &effort,
-		SharedHost:           sharedHost, BrowserTools: browserhost.Provider(a.browserExecutorForRuntime(tab.ID, snap.sink)),
+		RuntimeReload:           boot.RuntimeReload{SystemPromptPolicy: boot.PreserveSystemPrompt},
+		Model:                   modelRef,
+		RequireKey:              false,
+		StatsSource:             "desktop",
+		ModuleResolver:          a.moduleResolver(),
+		TaskStore:               a.taskStore(),
+		OnConfigLoadWarnings:    a.configLoadWarningsHandler(),
+		Sink:                    snap.sink,
+		WorkspaceRoot:           snap.workspaceRoot,
+		SessionDir:              sessionDirForSnapshot(snap),
+		SessionService:          a.desktopSessionService(sessionDirForSnapshot(snap)),
+		EffortOverride:          &effort,
+		SharedHost:              sharedHost,
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		MCPHostProfile:          plugin.HostProfileDesktopApps,
 		PinnedContextLoader:     pinnedContextLoader(snap.workspaceRoot),

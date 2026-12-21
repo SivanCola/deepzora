@@ -13,19 +13,19 @@ import (
 func TestCenterDiscoverListsVerifiedDescriptors(t *testing.T) {
 	pub, priv := newTestKeys(t)
 	center := newTestCenter(t, pub)
-	browser := makeArtifact(t, priv, "official/browser", "browser", "1.0.0")
+	demo := makeArtifact(t, priv, "official/demo", "demo", "1.0.0")
 	scheduler := makeArtifact(t, priv, "official/scheduler", "scheduler", "1.2.0", func(d *Descriptor) {
-		d.Dependencies = []Dependency{{ID: "official/browser", Version: "^1.0.0"}}
+		d.Dependencies = []Dependency{{ID: "official/demo", Version: "^1.0.0"}}
 	})
-	repo := staticRepo(browser, scheduler)
+	repo := staticRepo(demo, scheduler)
 	got, err := center.Discover(context.Background(), repo)
 	if err != nil {
 		t.Fatalf("Discover: %v", err)
 	}
-	if len(got) != 2 || got[0].ID != "official/browser" || got[1].ID != "official/scheduler" {
+	if len(got) != 2 || got[0].ID != "official/demo" || got[1].ID != "official/scheduler" {
 		t.Fatalf("discovered = %+v", got)
 	}
-	if len(got[1].Dependencies) != 1 || got[1].Dependencies[0].ID != "official/browser" {
+	if len(got[1].Dependencies) != 1 || got[1].Dependencies[0].ID != "official/demo" {
 		t.Fatalf("dependency metadata missing: %+v", got[1].Dependencies)
 	}
 	if _, err := ListDescriptors(context.Background(), unsupportedRepo{}); err == nil {
@@ -38,7 +38,7 @@ func TestCenterDiscoverListsVerifiedDescriptors(t *testing.T) {
 	if _, err := untrusted.Discover(context.Background(), repo); err != ErrUntrustedKey {
 		t.Fatalf("untrusted discover error = %v, want ErrUntrustedKey", err)
 	}
-	tampered := staticRepo(browser)
+	tampered := staticRepo(demo)
 	tampered.Descriptors[0].Version = "9.9.9"
 	if _, err := center.Discover(context.Background(), tampered); err == nil {
 		t.Fatal("tampered descriptor was accepted")
@@ -48,13 +48,13 @@ func TestCenterDiscoverListsVerifiedDescriptors(t *testing.T) {
 func TestOpenRepositoryAndHTTPDiscovery(t *testing.T) {
 	pub, priv := newTestKeys(t)
 	center := newTestCenter(t, pub)
-	a := makeArtifact(t, priv, "official/browser", "browser", "1.0.0")
+	a := makeArtifact(t, priv, "official/demo", "demo", "1.0.0")
 	dir := t.TempDir()
 	raw, err := json.Marshal(a.desc)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "browser.artifact.json"), raw, 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "demo.artifact.json"), raw, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, a.desc.BundleURL), a.bundle, 0o600); err != nil {
@@ -65,7 +65,7 @@ func TestOpenRepositoryAndHTTPDiscovery(t *testing.T) {
 		t.Fatalf("OpenRepository dir: %v", err)
 	}
 	got, err := center.Discover(context.Background(), repo)
-	if err != nil || len(got) != 1 || got[0].ID != "official/browser" {
+	if err != nil || len(got) != 1 || got[0].ID != "official/demo" {
 		t.Fatalf("offline discovery = %+v, %v", got, err)
 	}
 	index := map[string]any{"schemaVersion": 1, "artifacts": []Descriptor{a.desc}}

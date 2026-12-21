@@ -64,7 +64,7 @@ func TestPlanAndRunCopyWithUsageAndSecretPreservation(t *testing.T) {
 	if len(plan.Items) == 0 || plan.TransactionID == "" {
 		t.Fatalf("plan = %+v", plan)
 	}
-	if !plan.Usage.TeamRoster || !plan.Usage.BotChannels || !plan.Usage.HeartbeatTasks || !plan.Usage.BrowserProfile || !plan.Usage.Plugins || !plan.Usage.PendingApprovals {
+	if !plan.Usage.HeartbeatTasks || !plan.Usage.Plugins || !plan.Usage.PendingApprovals {
 		t.Fatalf("usage = %+v", plan.Usage)
 	}
 	if _, err := os.Stat(work); !os.IsNotExist(err) {
@@ -743,10 +743,10 @@ func TestEmptyLegacyUsageCollectionsDoNotMarkModulesUsed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if plan.Usage.TeamRoster || plan.Usage.BotChannels || plan.Usage.HeartbeatTasks || plan.Usage.PendingApprovals {
+	if plan.Usage.HeartbeatTasks || plan.Usage.PendingApprovals {
 		t.Fatalf("empty legacy collections were reported as module usage: %+v", plan.Usage)
 	}
-	if plan.Usage.BrowserProfile || plan.Usage.Plugins {
+	if plan.Usage.Plugins {
 		t.Fatalf("unrelated usage flags set: %+v", plan.Usage)
 	}
 }

@@ -149,11 +149,9 @@ and to use `--live` only after you explicitly allow external MCP. Project or
 global skills named `deepzora-guide` override the builtin; you can also hide it
 with `[skills].disabled_skills = ["deepzora-guide"]`.
 
-The guide loads a short index first. Skills, commands, hooks, MCP, plugins,
-instruction resolution and [Desktop teams](TEAM.md#quick-start) each have
-an embedded page. For team setup, go straight to `references/team.md`. Read only
-the relevant page with `read_skill`; for a tool hidden behind the capability
-dispatcher, use:
+The guide loads a short index first. Skills, commands, hooks, MCP, plugins and
+instruction resolution each have an embedded page. Read only the relevant page
+with `read_skill`; for a tool hidden behind the capability dispatcher, use:
 
 ```json
 {"action":"call","capability_id":"tool:read_skill","arguments":{"name":"deepzora-guide","reference":"references/hooks.md"}}

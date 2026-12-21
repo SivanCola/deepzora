@@ -43,9 +43,6 @@ export function buildSidebarRegionProps(input: {
     onOpenAutomation: () => void;
     onOpenSettings: SidebarRegionProps["onOpenSettings"];
     onOpenTopic: SidebarRegionProps["projectTree"]["onOpenTopic"];
-    onOpenTeamAgent?:SidebarRegionProps["onOpenTeamAgent"];
-    onCreateTeamAgent?:SidebarRegionProps["onCreateTeamAgent"];
-    onOpenTeamGroup?:SidebarRegionProps["onOpenTeamGroup"];
   };
   paletteShortcut: string;
 }): SidebarRegionProps {
@@ -61,10 +58,6 @@ export function buildSidebarRegionProps(input: {
     onOpenTrash: commands.onOpenTrash,
     onOpenAutomation: commands.onOpenAutomation,
     onOpenSettings: commands.onOpenSettings,
-    onOpenTeamAgent:commands.onOpenTeamAgent,
-    onCreateTeamAgent:commands.onCreateTeamAgent,
-    onOpenTeamGroup:commands.onOpenTeamGroup,
-    activeTeamGroup:shell.page.kind==="workspace"?shell.page.teamGroupID??input.projectTree.activeTab?.teamGroupId:undefined,
     resize: {
       min: geometry.sidebarResizeMinWidth, max: SIDEBAR_MAX_WIDTH, value: geometry.sidebarRenderWidth,
       onPointerDown: geometry.startSidebarResize, onKeyDown: geometry.resizeSidebarWithKeyboard,
@@ -74,7 +67,7 @@ export function buildSidebarRegionProps(input: {
       activeScope: input.projectTree.activeScope ?? input.projectTree.activeTab?.scope,
       activeWorkspaceRoot: input.projectTree.activeWorkspaceRoot ?? input.projectTree.activeTab?.workspaceRoot,
       activeTopicId: input.projectTree.activeTab?.topicId, activeSessionPath: sessionIdentityRoute(input.projectTree.activeTab),
-      activeSession: input.projectTree.activeTab?.teamAgentId ? undefined : input.projectTree.activeTab?.session ?? undefined,
+      activeSession: input.projectTree.activeTab?.session ?? undefined,
       onOpenTopic: commands.onOpenTopic,
       onCreateTopic: topics.onCreateTopic, onCreateIsolatedWorktree: topics.onCreateIsolatedWorktree,
       onTopicsChanged: topics.refreshProjectsAndTabs, onRenameTopic: topics.renameTopic, refreshSignal: input.projectTree.refreshSignal,

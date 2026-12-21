@@ -66,16 +66,13 @@ def main() -> int:
         source_files = {
             "config.toml": b"default_model = \"m\"\n",
             ".env": b"DEEPSEEK_API_KEY=secret\n",
-            "browser/profile/Default/Cookies": b"cookie-data",
-            "team/roster.json": b'{"agents":[{"id":"a-1"}],"groups":[]}\n',
-            "bot-channels/connections.json": b'[{"id":"bot-1","name":"Bot","provider":"telegram"}]\n',
             "heartbeat-tasks.json": b'{"tasks":[{"id":"task-1","enabled":true}]}\n',
         }
         for rel, body in source_files.items():
             path = source / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(body)
-            os.chmod(path, 0o600 if rel in (".env", "bot-channels/connections.json") else 0o644)
+            os.chmod(path, 0o600 if rel == ".env" else 0o644)
 
         target = tmp_path / "new-home"
         work = tmp_path / "migration-work"
@@ -103,7 +100,7 @@ def main() -> int:
         first_doc = json.loads(first.stdout) if first.returncode == 0 else {}
         result_entries = json.loads(result_path.read_text()) if result_path.exists() else []
         result_ids = sorted(entry["descriptor"]["id"] for entry in result_entries)
-        expected_ids = ["official/bots", "official/browser", "official/scheduler", "official/team"]
+        expected_ids = ["official/scheduler"]
         record(
             "migration-completes-and-installs-used-modules",
             first.returncode == 0
@@ -124,11 +121,11 @@ def main() -> int:
         sources_ok = all(
             installed_plugins.get(name, {}).get("source") == f"plugincenter:official/{name}"
             and installed_plugins.get(name, {}).get("enabled") is True
-            for name in ["browser", "team", "scheduler", "bots"]
+            for name in ["scheduler"]
         )
         resources = {
             name: (target / "plugins" / name / "skills" / f"{name}-guide" / "SKILL.md").exists()
-            for name in ["browser", "team", "scheduler", "bots"]
+            for name in ["scheduler"]
         }
         record(
             "lock-and-installed-state",
@@ -141,17 +138,17 @@ def main() -> int:
         )
 
         disable = run(
-            [str(cli), "plugin", "disable", "browser"],
+            [str(cli), "plugin", "disable", "scheduler"],
             repo,
             {**clean_env, "DEEPZORA_HOME": str(target), "DEEPZORA_PLUGIN_PUBLIC_KEYS": pub_path.read_text().strip()},
         )
-        cli_log.append(f"$ deepzora plugin disable browser\n{disable.stdout}{disable.stderr}")
+        cli_log.append(f"$ deepzora plugin disable scheduler\n{disable.stdout}{disable.stderr}")
         after_disable = json.loads(lock_path.read_text()) if lock_path.exists() else {}
-        browser_disabled = any(
-            entry["descriptor"]["id"] == "official/browser" and entry.get("enabled") is False
+        scheduler_disabled = any(
+            entry["descriptor"]["id"] == "official/scheduler" and entry.get("enabled") is False
             for entry in after_disable.get("entries", [])
         )
-        record("disable-installed-module", disable.returncode == 0 and browser_disabled, disable.stderr.strip())
+        record("disable-installed-module", disable.returncode == 0 and scheduler_disabled, disable.stderr.strip())
 
         result_repeat = tmp_path / "official-result-repeat.json"
         repeated = migrate_run(
@@ -161,20 +158,20 @@ def main() -> int:
         )
         repeat_entries = json.loads(result_repeat.read_text()) if result_repeat.exists() else []
         repeat_ids = sorted(entry["descriptor"]["id"] for entry in repeat_entries)
-        browser_entry = next((e for e in repeat_entries if e["descriptor"]["id"] == "official/browser"), None)
+        scheduler_entry = next((e for e in repeat_entries if e["descriptor"]["id"] == "official/scheduler"), None)
         after_repeat = json.loads(lock_path.read_text()) if lock_path.exists() else {}
-        browser_still_disabled = any(
-            entry["descriptor"]["id"] == "official/browser" and entry.get("enabled") is False
+        scheduler_still_disabled = any(
+            entry["descriptor"]["id"] == "official/scheduler" and entry.get("enabled") is False
             for entry in after_repeat.get("entries", [])
         )
         record(
             "repeat-install-preserves-disabled-state",
             repeated.returncode == 0
             and repeat_ids == expected_ids
-            and browser_still_disabled
-            and browser_entry is not None
-            and browser_entry.get("enabled") is False,
-            {"ids": repeat_ids, "browser_entry": browser_entry},
+            and scheduler_still_disabled
+            and scheduler_entry is not None
+            and scheduler_entry.get("enabled") is False,
+            {"ids": repeat_ids, "scheduler_entry": scheduler_entry},
         )
 
         bad_target = tmp_path / "bad-home"

@@ -318,13 +318,13 @@ def main() -> int:
         record(
             "module-capability-negotiation",
             [row.get("id") for row in module_rows if isinstance(row, dict)]
-            == ["coding", "browser", "team", "scheduler", "bots"]
+            == ["coding", "scheduler"]
             and modules_by_id.get("coding")
             == {"id": "coding", "installed": True, "enabled": True, "source": "builtin"}
             and all(
                 modules_by_id.get(module_id)
                 == {"id": module_id, "installed": False, "enabled": False, "source": "missing"}
-                for module_id in ("browser", "team", "scheduler", "bots")
+                for module_id in ("scheduler",)
             ),
             module_rows,
         )

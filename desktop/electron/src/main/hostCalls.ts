@@ -62,8 +62,6 @@ export interface HostCallDeps {
   openExternal(url: string): Promise<void>;
   hideApp(): void;
   screens(): ScreenInfo[];
-  browser?: HostCallTable;
-  teamKey?: HostCall;
 }
 
 const EXTERNAL_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
@@ -133,8 +131,6 @@ export function buildHostCallTable(deps: HostCallDeps): HostCallTable {
       tooltip: str(params, "tooltip", "Deepzora"),
     }),
     "host/tray.destroy": done(() => deps.tray.destroy()),
-    ...(deps.browser ?? {}),
-    ...(deps.teamKey ? { "host/team.key": deps.teamKey } : {}),
   };
 }
 

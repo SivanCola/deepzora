@@ -308,10 +308,10 @@ fn module_json(modules: &[ModuleItem]) -> Value {
     )
 }
 
-fn find_browser(modules: &[ModuleItem]) -> Value {
+fn find_scheduler(modules: &[ModuleItem]) -> Value {
     modules
         .iter()
-        .find(|module| module.id == "browser")
+        .find(|module| module.id == "scheduler")
         .map(|module| {
             json!({
                 "id": module.id,
@@ -345,7 +345,7 @@ fn main() -> Result<(), String> {
     host.invoke_desktop("workbench-live-5", "Modules", json!([]))?;
     let modules_result = host.wait("workbench-live-5")?;
     let initial_modules = module_items(&modules_result)?;
-    let initial_browser = find_browser(&initial_modules);
+    let initial_scheduler = find_scheduler(&initial_modules);
 
     let mut state = UiState::default();
     state.status = format!("Connected · Deepzora {version}");
@@ -367,8 +367,8 @@ fn main() -> Result<(), String> {
     let mut stage = 0u8;
     let mut after_disable = Value::Null;
     let mut after_remove = Value::Null;
-    let mut browser_after_disable = Value::Null;
-    let mut browser_after_remove = Value::Null;
+    let mut scheduler_after_disable = Value::Null;
+    let mut scheduler_after_remove = Value::Null;
     let mut input_snapshot = Value::Null;
     let mut pending_toggle_sent = false;
     let mut pending_remove_sent = false;
@@ -393,8 +393,8 @@ fn main() -> Result<(), String> {
                 stage = 1;
             }
             1 => {
-                click(&mut rt, "module-toggle-browser")?;
-                if rt.state.plugins.pending_action.as_deref() != Some("module-toggle:browser:false") {
+                click(&mut rt, "module-toggle-scheduler")?;
+                if rt.state.plugins.pending_action.as_deref() != Some("module-toggle:scheduler:false") {
                     return Err(format!(
                         "toggle click did not queue module action: {:?}",
                         rt.state.plugins.pending_action
@@ -404,7 +404,7 @@ fn main() -> Result<(), String> {
                 host.invoke_desktop(
                     "workbench-live-toggle",
                     "SetPluginEnabled",
-                    json!(["browser", false]),
+                    json!(["scheduler", false]),
                 )?;
                 pending_toggle_sent = true;
                 stage = 2;
@@ -425,28 +425,28 @@ fn main() -> Result<(), String> {
                     rt.frame(FRAME_DT);
                     frames += 1;
                     after_disable = module_json(&rt.state.plugins.modules);
-                    browser_after_disable = find_browser(&rt.state.plugins.modules);
-                    if browser_after_disable.get("enabled").and_then(Value::as_bool) != Some(false) {
+                    scheduler_after_disable = find_scheduler(&rt.state.plugins.modules);
+                    if scheduler_after_disable.get("enabled").and_then(Value::as_bool) != Some(false) {
                         return Err(format!(
-                            "browser module did not disable in live state: {browser_after_disable}"
+                            "scheduler module did not disable in live state: {scheduler_after_disable}"
                         ));
                     }
                     stage = 4;
                 }
             }
             4 => {
-                click(&mut rt, "module-remove-browser")?;
-                if rt.state.module_remove_confirm != "browser" {
+                click(&mut rt, "module-remove-scheduler")?;
+                if rt.state.module_remove_confirm != "scheduler" {
                     return Err("first uninstall click did not enter confirmation".to_string());
                 }
-                click(&mut rt, "module-remove-browser")?;
-                if rt.state.plugins.pending_action.as_deref() != Some("module-remove:browser") {
+                click(&mut rt, "module-remove-scheduler")?;
+                if rt.state.plugins.pending_action.as_deref() != Some("module-remove:scheduler") {
                     return Err(format!(
                         "confirmed uninstall did not queue module removal: {:?}",
                         rt.state.plugins.pending_action
                     ));
                 }
-                host.invoke_desktop("workbench-live-remove", "RemovePlugin", json!(["browser"]))?;
+                host.invoke_desktop("workbench-live-remove", "RemovePlugin", json!(["scheduler"]))?;
                 pending_remove_sent = true;
                 stage = 5;
             }
@@ -477,24 +477,24 @@ fn main() -> Result<(), String> {
                     rt.frame(FRAME_DT);
                     frames += 1;
                     after_remove = module_json(&rt.state.plugins.modules);
-                    browser_after_remove = find_browser(&rt.state.plugins.modules);
-                    if browser_after_remove
-                        != json!({"id": "browser", "installed": false, "enabled": false, "source": "missing"})
+                    scheduler_after_remove = find_scheduler(&rt.state.plugins.modules);
+                    if scheduler_after_remove
+                        != json!({"id": "scheduler", "installed": false, "enabled": false, "source": "missing"})
                     {
                         return Err(format!(
-                            "browser module did not become missing after remove: {browser_after_remove}"
+                            "scheduler module did not become missing after remove: {scheduler_after_remove}"
                         ));
                     }
                     render_probe = json!({
                         "surface": rt.state.surface == Surface::Plugins,
                         "heading": rt.find("modules-heading").is_some(),
                         "toggleClicked": module_toggle_clicked,
-                        "toggle": rt.find("module-toggle-browser").is_some(),
+                        "toggle": rt.find("module-toggle-scheduler").is_some(),
                         "modules": rt.state.plugins.modules.len(),
                     });
                     plugin_rows_seen = module_toggle_clicked
                         && rt.find("modules-heading").is_some()
-                        && rt.find("module-toggle-browser").is_none();
+                        && rt.find("module-toggle-scheduler").is_none();
                     stage = 7;
                 }
             }
@@ -552,11 +552,11 @@ fn main() -> Result<(), String> {
         "versionInvoke": version,
         "initialPlugins": initial_plugins_ui,
         "initialModules": module_items_json(&module_items(&modules_result)?),
-        "initialBrowser": initial_browser,
+        "initialScheduler": initial_scheduler,
         "afterDisable": after_disable,
-        "browserAfterDisable": browser_after_disable,
+        "schedulerAfterDisable": scheduler_after_disable,
         "afterRemove": after_remove,
-        "browserAfterRemove": browser_after_remove,
+        "schedulerAfterRemove": scheduler_after_remove,
         "input": input_snapshot,
         "frames": frames,
         "moduleRowsRendered": module_rows_rendered,

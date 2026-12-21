@@ -59,7 +59,7 @@ check("openEntry switches back to the reused tab", useActivityBarStore.getState(
 resetStore();
 useActivityBarStore.getState().openEntry("file", "Files");
 useActivityBarStore.getState().openEntry("changed", "Changes");
-useActivityBarStore.getState().openEntry("browser", "Browser");
+useActivityBarStore.getState().openEntry("context", "Overview");
 const ids = useActivityBarStore.getState().tabs.map((tab) => tab.id);
 check("opening a tab expands the container", useActivityBarStore.getState().activityBarOpen === true, "expected expanded");
 // Closing a non-active tab leaves the active tab untouched.
@@ -78,7 +78,7 @@ check("closing the last tab collapses the container", useActivityBarStore.getSta
 // --- persistence round-trip survives a store re-init ---
 resetStore();
 useActivityBarStore.getState().openEntry("file", "Files");
-useActivityBarStore.getState().openEntry("browser", "Browser");
+useActivityBarStore.getState().openEntry("context", "Overview");
 const persisted = JSON.parse(localStorage.getItem("deepzora.dock.tabs") ?? "{}");
 check("persistence writes tabs", Array.isArray(persisted.tabs) && persisted.tabs.length === 2, "expected 2 persisted tabs");
 check("persistence writes activeTabId", typeof persisted.activeTabId === "string", "activeTabId not persisted");
@@ -86,7 +86,7 @@ check("persistence writes activeTabId", typeof persisted.activeTabId === "string
 // --- activityBarOpen is independent of tabs (toggle collapse keeps tabs) ---
 resetStore();
 useActivityBarStore.getState().openEntry("file", "Files");
-useActivityBarStore.getState().openEntry("browser", "Browser");
+useActivityBarStore.getState().openEntry("context", "Overview");
 useActivityBarStore.getState().setActivityBarOpen(false);
 check("collapse via setActivityBarOpen keeps tabs", useActivityBarStore.getState().tabs.length === 2, "expected 2 tabs kept");
 check("collapse via setActivityBarOpen closes the container", useActivityBarStore.getState().activityBarOpen === false, "expected collapsed");

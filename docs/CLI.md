@@ -35,26 +35,11 @@ owned by another process cannot be taken over. The project picker accepts an
 absolute local directory path.
 
 This first stage supports local access only. Native windows, the tray and the
-Electron browser are unavailable; bot integrations and scheduled heartbeats do
-not start automatically. Update the CLI that starts the Web workspace.
+Electron shell are unavailable; scheduled heartbeats do not start automatically.
+Update the CLI that starts the Web workspace.
 Native CLI archives embed the UI and run without Node, pnpm or Electron. The npm launcher requires Node.js.
 From source, use `make build` (Node 24+ and pnpm 10 required at build time).
 A plain Go build from a clean checkout has no built UI and reports how to rebuild.
-
-## List team members and groups
-
-Run `deepzora team list` for a readable roster or `deepzora team list --json`
-for scripts. Both read the local [Desktop team](TEAM.md#quick-start) in the
-current user state directory (`DEEPZORA_STATE_HOME` if set). Desktop can stay
-open. The command starts no conversations and takes no writer lease.
-
-The JSON object contains two arrays in roster order. `members` entries have
-`id`, `name` and `main` (can manage members). Each `groups` entry has `id`,
-`name`, `members` (member IDs), `admin` (member ID or `""`) and `mode`
-(`admin` or `everyone`). Hidden entries are included, archived and deleted
-entries are excluded. A missing roster returns `{"members":[],"groups":[]}`.
-An unreadable or unsupported roster produces a diagnostic on stderr and exits
-with status 1. Invalid arguments exit with status 2.
 
 ## Start a session
 

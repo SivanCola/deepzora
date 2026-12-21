@@ -6,12 +6,10 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/SivanCola/deepzora/internal/agent"
 	"github.com/SivanCola/deepzora/internal/boot"
-	"github.com/SivanCola/deepzora/internal/botcredentials"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/gitcmd"
 	"github.com/SivanCola/deepzora/internal/hook"
@@ -72,8 +70,6 @@ func reviewCommand(args []string) int {
 	// one instance policy instead of process-wide registry mutations.
 	reviewCfg := reviewToolConfig()
 	policy := reviewSecretPolicy(reviewCfg)
-	releaseCredentials := botcredentials.InstallWithPolicy(filepath.Join(config.DeepzoraHomeDir(), "bot-channels"), policy)
-	defer releaseCredentials()
 	_ = secrets.MaskerFor(policy)
 	ctx := secrets.WithPolicy(context.Background(), policy)
 

@@ -25949,7 +25949,7 @@ body > .mermaid-diagram--fullscreen {
 
 .sidebar--workbench .sidebar__utility-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -33796,8 +33796,7 @@ body > .mermaid-diagram--fullscreen {
 
 .tab-container__content > .context-panel,
 .tab-container__content > .workspace-panel,
-.tab-container__content > .terminal-panel,
-.tab-container__content > .browser-panel {
+.tab-container__content > .terminal-panel {
   flex: 1 1 auto;
   min-height: 0;
 }

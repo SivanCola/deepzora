@@ -631,7 +631,6 @@ Usage:
   deepzora report [list|show|send|delete] [ID]           review and explicitly send local CLI crash reports
   deepzora mcp <add|remove|list|import>                 manage MCP servers in deepzora.toml
   deepzora preset <list|show|new|edit|copy|rm>             manage agent persona/tool presets
-  deepzora team list [--json]                             list local team members and groups (read-only)
   deepzora subagent <list|create|edit|delete|try|run>   manage and run isolated subagent profiles
   deepzora init                                         show how to generate project memory (AGENTS.md)
   deepzora doctor [--json]                              print redacted local diagnostics

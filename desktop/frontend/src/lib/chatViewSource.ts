@@ -3,7 +3,6 @@ import { canonicalUserConfirmations, matchLocalSubmissions, type LocalSubmission
 import type { PresentedFile, WireCompletionSummary } from "./types";
 import { deriveTurnFiles, type TurnFileView } from "./turnFiles";
 import { recordFrontendDiagnostic } from "./frontendDiagnosticBridge";
-import { declinedTeamTool, isTeamDecision } from "./teamActivity";
 
 export type PresentedFileView = PresentedFile & { toolCallId: string };
 
@@ -163,26 +162,10 @@ export class ChatSource implements ChatViewSource {
     const groups: Array<{ key: string; turn?: number; user?: Extract<Item, { kind: "user" }>; items: Item[] }> = [];
     let group: (typeof groups)[number] = { key: HEAD_KEY, items: [] };
     groups.push(group);
-    const decisions = new Set<string>();
     for (const { item, local } of itemsWithLocalSubmissions(input)) {
-      // Prompt IDs restart when the controller restarts. Only match the live
-      // and canonical copies within a single call, never across turns.
-      if (item.kind === "user" || item.kind === "tool" || item.kind === "assistant" ||
-          (item.kind === "notice" && item.teamInput)) decisions.clear();
-      if (item.kind === "notice" && item.decisionReceipt?.id && isTeamDecision(item.decisionReceipt)) {
-        const { id, tool, outcome, subject } = item.decisionReceipt;
-        const receipt = JSON.stringify([id, tool, outcome, subject]);
-        if (decisions.has(receipt)) continue;
-        decisions.add(receipt);
-      }
       if (item.kind === "user") {
         const key = this.userDisplayKey(item, local, input.visibleSubmissionHandoffs);
         group = { key, user: item, turn: item.checkpointTurn ?? item.historyTurn, items: [] };
-        groups.push(group);
-      } else if (item.kind === "notice" && item.teamInput || item.kind === "assistant" && item.speaker) {
-        // A host delivery starts a new exchange but is never a replayable user
-        // turn. Group speakers each own a separate, always visible answer.
-        group = { key: `team-line:${item.id}`, items: [item] };
         groups.push(group);
       } else group.items.push(item);
     }
@@ -220,8 +203,7 @@ export class ChatSource implements ChatViewSource {
       }).map(item => item.id));
       const members = current.items.flatMap(item => mergedAudits.has(item.id) || item.kind === "compaction" ? [] : item.kind === "assistant"
         ? [...(item !== answer ? [item.id] : []), `${item.id}:reasoning`]
-        : item.kind === "notice" && (item.teamInput || item.level === "warn" || item.action === "recover_context" ||
-            isTeamDecision(item.decisionReceipt) || item.code === "team.memory_updated" || item.code === "team.memory")
+        : item.kind === "notice" && (item.level === "warn" || item.action === "recover_context")
           || item.kind === "extension" && (item.card?.actions?.length || item.panel?.actions?.length) ? [] : [item.id]);
       const processKey = `${turnKey}:process`;
       const old = this.nodes.get(processKey);
@@ -243,7 +225,7 @@ export class ChatSource implements ChatViewSource {
         : undefined;
       add({ kind: "process", key: processKey, turnKey, members: stableMembers, foldable, collapsed: foldable && !(this.choices.get(turnKey) ?? !settled),
         toolCallCount: calls.length - subagentCount, subagentCount, messageCount, collapseAt,
-        failureCount: calls.filter(item => (item.status === "error" || item.error) && !declinedTeamTool(item)).length });
+        failureCount: calls.filter(item => (item.status === "error" || item.error)).length });
       for (const item of current.items) {
         if (item.kind === "assistant") add({ kind: "reasoning", key: `${item.id}:reasoning`, turnKey, item });
         add({ kind: item.kind, key: item.id, turnKey, item } as ItemNode, !mergedAudits.has(item.id) && !(item.kind === "tool" && item.parentId));

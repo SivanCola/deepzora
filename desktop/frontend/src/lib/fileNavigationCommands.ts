@@ -1,5 +1,4 @@
 import { app } from "./bridge";
-import { useBrowserPanelStore, waitForBrowserHost } from "./browserPanelStore";
 import { useActivityBarStore } from "../store/activityBar";
 import { useLayoutStore } from "../store/layout";
 import {
@@ -13,27 +12,16 @@ import {
   type FileNavigationOutcome,
   type FileNavigationParams,
 } from "./fileNavigationOwner";
-import { pathExtension } from "./filePaths";
-import { bindFileBrowserPreview } from "./fileBrowserPreviewBindings";
 
 /** Every action a file row or preview menu can ask for. */
 export type FileAction =
   | "preview" | "source" | "reveal-tree"
-  | "browser" | "open-native" | "reveal-native" | "save-copy";
+  | "open-native" | "reveal-native" | "save-copy";
 
-const CANCELLED: FileNavigationOutcome = { status: "cancelled", reason: "superseded" };
 const asError = (reason: unknown): Error => (reason instanceof Error ? reason : new Error(String(reason)));
 const isNavigation = (action: FileAction): action is FileNavigationParams["action"] =>
   action === "preview" || action === "source" || action === "reveal-tree";
 
-export const isHTMLResource = (ref: Pick<FileResourceRef, "path">): boolean =>
-  pathExtension(ref.path) === "html" || pathExtension(ref.path) === "htm";
-
-let previewOperationSequence = 0;
-function previewOperationID(ref: FileResourceRef): string {
-  previewOperationSequence += 1;
-  return `file-preview-${Date.now().toString(36)}-${previewOperationSequence.toString(36)}-${ref.source}`;
-}
 
 /**
  * Bring the dock that presents this resource to the front and return its tab.
@@ -43,13 +31,6 @@ function previewOperationID(ref: FileResourceRef): string {
 export function revealFileResourceDock(_ref: FileResourceRef): string {
   const layout = useLayoutStore.getState();
   const tabId = useActivityBarStore.getState().openEntry("file", "Files");
-  layout.setWorkspacePanelOpen(true);
-  return tabId;
-}
-
-function revealBrowserDock(): string {
-  const layout = useLayoutStore.getState();
-  const tabId = useActivityBarStore.getState().openEntry("browser", "Browser");
   layout.setWorkspacePanelOpen(true);
   return tabId;
 }
@@ -77,90 +58,6 @@ export function fileNavigationOwner(): FileNavigationOwner {
   return active;
 }
 
-/** Release a preview URL this operation created but never handed to a browser tab. */
-async function releaseBrowserPreview(url: string): Promise<void> {
-  const store = useBrowserPanelStore.getState();
-  const tab = store.tabs.find((candidate) => candidate.url === url);
-  // A tab that took the URL owns it: closing revokes it through the store's own
-  // rule. Only a URL no tab holds is revoked here, so it is revoked exactly once.
-  if (tab) await store.close(tab.id);
-  else await app.RevokeWorkspaceBrowserPreview(url).catch(() => undefined);
-}
-
-async function openBrowserPreview(ref: FileResourceRef, userInitiated = false): Promise<FileNavigationOutcome> {
-  const operation = fileNavigationOwner().beginOperation({
-    sessionTabId: ref.tabId,
-    dockTabId: revealBrowserDock(),
-  });
-  const finish = (outcome: FileNavigationOutcome): FileNavigationOutcome => {
-    const owned = operation.owns();
-    operation.finish();
-    return owned ? outcome : CANCELLED;
-  };
-  const openFilePreview = (app as Partial<typeof app>).OpenFileBrowserPreviewForTab;
-  if (typeof openFilePreview === "function") {
-    try {
-      if (!operation.owns()) return finish(CANCELLED);
-      const result = await openFilePreview.call(app, ref.tabId, {
-        source: ref.source,
-        path: ref.path,
-        toolCallId: ref.source === "presented" ? ref.toolCallId : undefined,
-        operationId: previewOperationID(ref),
-        expectedSessionGeneration: ref.sessionGeneration,
-        userInitiated,
-      });
-      if (!operation.owns()) {
-        await waitForBrowserHost().then((host) => host.close(result.tabId)).catch(() => undefined);
-        return finish(CANCELLED);
-      }
-      await waitForBrowserHost();
-      await useBrowserPanelStore.getState().refreshAndActivate(result.tabId);
-      bindFileBrowserPreview(result.tabId, ref, result.url);
-      if (result.error || result.status === "failed") {
-        return finish({ status: "failed", error: new Error(result.error || "The built-in browser could not load this preview") });
-      }
-      return finish({ status: "opened", resource: resourceOf(ref) });
-    } catch (error) {
-      return finish({ status: "failed", error: asError(error) });
-    }
-  }
-
-  if (ref.source === "reference") {
-    return finish({ status: "failed", error: new Error("This desktop version cannot open answer references in the built-in browser") });
-  }
-  let url: string;
-  try {
-    url = ref.source === "presented"
-      ? await app.CreatePresentedBrowserPreviewForTab(ref.tabId, ref.toolCallId, ref.path)
-      : await app.CreateWorkspaceBrowserPreviewForTab(ref.tabId, ref.path);
-  } catch (error) {
-    return finish({ status: "failed", error: asError(error) });
-  }
-  // A URL this command created and no browser tab ever took is its own to
-  // release, at every point where the operation may have lost its dock.
-  const cancelledAfterCreation = async (): Promise<FileNavigationOutcome> => {
-    await releaseBrowserPreview(url);
-    return finish({ status: "cancelled", reason: "superseded" });
-  };
-  try {
-    if (!operation.owns()) return await cancelledAfterCreation();
-    await waitForBrowserHost();
-    if (!operation.owns()) return await cancelledAfterCreation();
-    const tab = await useBrowserPanelStore.getState().open(url, true, operation.signal, ref.tabId);
-    bindFileBrowserPreview(tab.id, ref, url);
-  } catch (error) {
-    await releaseBrowserPreview(url);
-    return finish({ status: "failed", error: asError(error) });
-  }
-  if (!operation.owns()) return await cancelledAfterCreation();
-  return finish({ status: "opened", resource: resourceOf(ref) });
-}
-
-/** Refresh a bound file preview without returning a user-owned tab to Agent control. */
-export function refreshBrowserResource(ref: FileResourceRef): Promise<FileNavigationOutcome> {
-  return openBrowserPreview(ref, true);
-}
-
 /** A direct-action receipt; dock navigation resolves identity before storing it. */
 const resourceOf = (ref: FileResourceRef): ResolvedFileResource => ({
   path: ref.path,
@@ -181,8 +78,6 @@ export async function performResourceAction(ref: FileResourceRef, action: FileAc
   }
   try {
     switch (action) {
-      case "browser":
-        return openBrowserPreview(ref);
       case "open-native":
         if (ref.source === "reference") await app.OpenReferencePathForTab(ref.tabId, ref.path);
         else if (ref.source === "presented") await app.OpenPresentedPathForTab(ref.tabId, ref.toolCallId, ref.path);
@@ -208,7 +103,7 @@ export async function performResourceAction(ref: FileResourceRef, action: FileAc
 
 export function openResource(
   ref: FileResourceRef,
-  options: { view: "preview" | "source" | "browser" },
+  options: { view: "preview" | "source" },
 ): Promise<FileNavigationOutcome> {
-  return performResourceAction(ref, options.view === "preview" && isHTMLResource(ref) ? "browser" : options.view);
+  return performResourceAction(ref, options.view);
 }

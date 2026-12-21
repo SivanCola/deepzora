@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/boot"
-	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/extension/providerext"
@@ -290,19 +289,19 @@ func (a *App) buildModelReplacement(tab *WorkspaceTab, oldCtrl control.SessionAP
 	sharedHost := a.lookupSharedHost(snap.sharedHostKey)
 
 	return a.buildDesktopControllerReplacement(tab, oldCtrl, boot.Options{
-		RuntimeReload:        boot.RuntimeReload{SystemPromptPolicy: boot.PreserveSystemPrompt},
-		Model:                name,
-		RequireKey:           false,
-		StatsSource:          "desktop",
-		ModuleResolver:       a.moduleResolver(),
-		TaskStore:            a.taskStore(),
-		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
-		Sink:                 snap.sink,
-		WorkspaceRoot:        snap.workspaceRoot,
-		SessionDir:           sessionDirForSnapshot(snap),
-		SessionService:       a.desktopSessionService(sessionDirForSnapshot(snap)),
-		EffortOverride:       cloneStringPtr(effortOverride),
-		SharedHost:           sharedHost, BrowserTools: browserhost.Provider(a.browserExecutorForRuntime(tab.ID, snap.sink)),
+		RuntimeReload:           boot.RuntimeReload{SystemPromptPolicy: boot.PreserveSystemPrompt},
+		Model:                   name,
+		RequireKey:              false,
+		StatsSource:             "desktop",
+		ModuleResolver:          a.moduleResolver(),
+		TaskStore:               a.taskStore(),
+		OnConfigLoadWarnings:    a.configLoadWarningsHandler(),
+		Sink:                    snap.sink,
+		WorkspaceRoot:           snap.workspaceRoot,
+		SessionDir:              sessionDirForSnapshot(snap),
+		SessionService:          a.desktopSessionService(sessionDirForSnapshot(snap)),
+		EffortOverride:          cloneStringPtr(effortOverride),
+		SharedHost:              sharedHost,
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		MCPHostProfile:          plugin.HostProfileDesktopApps,
 		PinnedContextLoader:     pinnedContextLoader(snap.workspaceRoot),

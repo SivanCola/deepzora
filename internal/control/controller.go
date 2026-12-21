@@ -85,7 +85,6 @@ var (
 type Controller struct {
 	paths                *config.InstancePaths
 	configSnapshot       *config.Config
-	team                 teamBinding
 	lifecycleDiagnostics lifecycleDiagnosticBuffer
 	providerDiagnostics  providerDiagnosticBuffer
 	runtimeState         controllerRuntimeState
@@ -460,7 +459,6 @@ type Options struct {
 	// SecretPolicy scopes subprocess environments for tools launched under this
 	// controller (for example gitcmd calls receiving its turn context).
 	SecretPolicy     *secrets.Policy
-	Team             TeamOptions
 	ImageRouteConfig *config.Config
 	// ConfigSnapshot is the instance's boot-time read-only configuration. When
 	// set on an instance controller, slash reports and MCP name queries read it
@@ -806,7 +804,6 @@ func New(opts Options) *Controller {
 	c.authentication.initialForModel = opts.AuthenticationForModel
 	c.mcp.serverAllowed = c.mcpServerAvailable
 	c.initializeOwnedResources(opts)
-	c.startTeam(opts.Team)
 	c.bindAttachmentService()
 	if opts.ImageRouteConfig != nil {
 		c.captureImageRoutes(opts.ImageRouteConfig)

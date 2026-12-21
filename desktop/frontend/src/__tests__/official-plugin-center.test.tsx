@@ -23,16 +23,16 @@ function ok(value: unknown, message: string) {
   const installArgs: Array<[string, string, string, string, boolean, boolean]> = [];
   const descriptor = {
     schemaVersion: 1,
-    id: "official/browser",
-    name: "Browser",
+    id: "official/demo",
+    name: "Demo",
     version: "1.0.0",
-    description: "Official browser module.",
+    description: "Official demo module.",
     platform: "darwin",
     arch: "arm64",
     engineVersion: "1.5.0",
     hostProtocol: "deepzora.host/v1",
     digest: "sha256:" + "a".repeat(64),
-    dependencies: [{ id: "official/team", version: "^1.0.0" }],
+    dependencies: [{ id: "official/helper", version: "^1.0.0" }],
   };
   installDesktopHostStub({
     SearchPluginCatalog: async () => JSON.stringify({ entries: [] }),
@@ -93,10 +93,10 @@ function ok(value: unknown, message: string) {
     discover.click();
     await flush();
   });
-  await waitFor("official descriptor", () => document.body.textContent?.includes("official/browser@1.0.0") ?? false);
+  await waitFor("official descriptor", () => document.body.textContent?.includes("official/demo@1.0.0") ?? false);
   ok(discoverCalls === 1, "discover called once");
-  ok(document.body.textContent?.includes("official/team ^1.0.0"), "dependency shown in discovery list");
-  ok(document.body.textContent?.includes("Official browser module."), "description shown");
+  ok(document.body.textContent?.includes("official/helper ^1.0.0"), "dependency shown in discovery list");
+  ok(document.body.textContent?.includes("Official demo module."), "description shown");
   const use = findButton("Use");
   if (!use) throw new Error("missing Use button");
   await act(async () => {
@@ -104,7 +104,7 @@ function ok(value: unknown, message: string) {
     await flush();
   });
   const artifactInput = document.querySelector<HTMLInputElement>('input[aria-label="Artifact ID"]');
-  if (!artifactInput || artifactInput.value !== "official/browser") throw new Error("artifact id not selected");
+  if (!artifactInput || artifactInput.value !== "official/demo") throw new Error("artifact id not selected");
   const preview = findButton("Preview plan");
   if (!preview || preview.disabled) throw new Error("preview button unavailable");
   await act(async () => {
@@ -112,9 +112,9 @@ function ok(value: unknown, message: string) {
     await flush();
   });
   await waitFor("official plan", () => document.body.textContent?.includes("plan-123") ?? false);
-  ok(planCalls === 1 && planArgs[0]?.[1] === "official/browser", "plan called with selected artifact");
+  ok(planCalls === 1 && planArgs[0]?.[1] === "official/demo", "plan called with selected artifact");
   ok(document.body.textContent?.includes("review dependency"), "plan warning shown");
-  ok(document.body.textContent?.includes("official/team ^1.0.0"), "plan dependency shown");
+  ok(document.body.textContent?.includes("official/helper ^1.0.0"), "plan dependency shown");
   ok(document.body.textContent?.includes("Permission tier: full_trust"), "plan permission tier shown");
   const install = findButton("Install plan");
   if (!install || install.disabled) throw new Error("install button unavailable");

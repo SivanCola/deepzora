@@ -99,8 +99,7 @@ type Options struct {
 	Paths *config.InstancePaths
 	// HostSecretPaths adds host-owned credential namespaces protected only for
 	// this engine instance. Hosts that keep secrets outside Deepzora's default
-	// home (for example Desktop team slots) pass them here instead of mutating
-	// the process-wide secrets registry.
+	// home pass them here instead of mutating the process-wide secrets registry.
 	HostSecretPaths []string
 	// ToolCeiling caps every tool this instance may register or execute. Nil
 	// means no application ceiling. Entries use agent-preset syntax (exact
@@ -118,9 +117,7 @@ type Options struct {
 	// ToolCatalog supplies the built-in tool templates for this engine instance.
 	// Nil uses the process-wide default catalog. Hosts can pass a cloned catalog
 	// with instance-specific tool removals/additions.
-	ToolCatalog *tool.Catalog
-	// TeamSeat is supplied only by the local Desktop Team host.
-	TeamSeat        control.TeamSeat
+	ToolCatalog     *tool.Catalog
 	BackgroundScope *jobs.SessionBackgroundScope
 	Model           string
 	MaxSteps        int
@@ -176,7 +173,7 @@ type Options struct {
 	// registered under the instance's tool admission (application ToolCeiling
 	// and preset) and reached through use_capability as tool:<name>, leaving
 	// the provider-visible schema stable. Names must not shadow built-ins,
-	// host-control/team tools, or the mcp__ namespace.
+	// host-control tools, or the mcp__ namespace.
 	ExtraTools []tool.Tool
 	// SessionDir overrides where persisted chat transcripts are written. When
 	// empty, the shared CLI/global session directory is used.
@@ -240,13 +237,6 @@ type Options struct {
 	// hosts default to no background watcher so the library never starts a
 	// second executable for the host application.
 	DisableSkillWatch bool
-	// BrowserTools is supplied by hosts that include the optional browser
-	// module. It receives the effective browser config and write roots, and
-	// returns tools plus an optional cleanup for a backend it launched. Nil
-	// registers nothing. Its tools are registry-only: use_capability reaches
-	// them while the provider-visible surface never changes, so the cached
-	// prompt prefix stays identical.
-	BrowserTools func(cfg config.BrowserConfig, writeRoots []string) ([]tool.Tool, func())
 	// ProviderResolver routes every model role through a caller-owned provider
 	// catalog. Nil preserves local behavior.
 	ProviderResolver provider.Resolver
@@ -285,17 +275,6 @@ type Options struct {
 // (via Controller.Close) to release them.
 func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	secretPolicy := &secrets.Policy{}
-	botChannels := botChannelsDir(opts.homeDir())
-	releaseCredentials := func() {}
-	if botChannels != "" {
-		releaseCredentials = secrets.InstallBotChannelCredentials(botChannels, secretPolicy)
-	}
-	credentialsOwned := false
-	defer func() {
-		if !credentialsOwned {
-			releaseCredentials()
-		}
-	}()
 	_ = secrets.MaskerFor(secretPolicy)
 	ctx, opts, owner, fileWriteReceipt := bindRuntimeOwner(ctx, opts)
 	stderr := opts.Stderr
@@ -330,21 +309,12 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			moduleSelection = *resolved
 		}
 	}
-	if !moduleSelection.TeamEnabled() {
-		opts.TeamSeat = nil
-	}
-	if !moduleSelection.BrowserEnabled() {
-		opts.BrowserTools = nil
-	}
 	secretPolicy.FilterSubprocessEnv = cfg.Secrets.FilterSubprocessEnv
 	secretPolicy.ProtectSensitiveFiles = cfg.Secrets.ProtectSensitiveFiles
 	secretPolicy.CredentialEnvKeys = append(secretPolicy.CredentialEnvKeys[:0], cfg.CredentialEnvNamesAt(opts.credentialsPath())...)
 	secretPolicy.CredentialPath = opts.credentialsPath()
 	secretPolicy.UserHomeDir = opts.userHomeDir()
 	secretPolicy.HostHomeInjected = true
-	if botChannels != "" {
-		secretPolicy.AddHostSecretPaths(botChannels)
-	}
 	secretPolicy.AddHostSecretPaths(opts.HostSecretPaths...)
 	if opts.Paths != nil {
 		secretPolicy.AddHostSecretPaths(opts.credentialsPath())
@@ -381,14 +351,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		}
 	}
 	quoted = event.NewCostQuoteSink(quoted, quoteCtx)
-	if opts.TeamSeat != nil {
-		agentID, groupID := opts.TeamSeat.TeamIdentity()
-		seatID := ""
-		if opts.SessionRuntime != nil {
-			seatID = opts.SessionRuntime.Ref().SessionID
-		}
-		quoted = event.NewTeamUsageSink(quoted, event.TeamUsageAttribution{AgentID: agentID, GroupID: groupID, SeatID: seatID})
-	}
 	sink := event.Sync(event.NewSecretSinkForPolicy(quoted, secretPolicy))
 
 	// Both sink wraps must complete BEFORE the extension UI hub closes over the
@@ -691,15 +653,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			memoryOptions.LookupEnv = func(string) string { return "" }
 		}
 	}
-	if source, ok := opts.TeamSeat.(interface {
-		PrivateMemoryStore(context.Context) (memory.Store, error)
-	}); ok {
-		store, err := source.PrivateMemoryStore(ctx)
-		if err != nil {
-			return nil, err
-		}
-		memoryOptions.FactStore = &store
-	}
 	mem := memory.Load(memoryOptions)
 	sysPrompt = memory.Compose(sysPrompt, mem)
 
@@ -750,15 +703,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	mcpServerAdmission := effectiveMCPServerAdmission(preset, opts.ToolCeiling)
 	admitMCPServer := func(name string) bool {
 		return mcpServerAdmission == nil || mcpServerAdmission(name)
-	}
-	var teamLink *tool.TeamLink
-	var teamNames []string
-	if opts.TeamSeat != nil {
-		teamLink = &tool.TeamLink{}
-		teamNames = builtin.TeamToolNames()
-		for _, t := range builtin.TeamTools(teamLink) {
-			reg.Add(t)
-		}
 	}
 	writeRoots := cfg.WriteRootsForRoot(root)
 	writeRoots = appendUniquePaths(writeRoots, additionalDirs...)
@@ -811,7 +755,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	// Register the full built-in inventory for use_capability dispatch. The
 	// provider-visible surface is narrowed later via SetProviderVisibleTools.
 	addBuiltins(reg, enabledBuiltins, explicitEmptyBuiltins, writeRoots, writeRootSet, bashSpec, bashTimeout, searchSpec, stderr, root, proxySpec, forbidReadRoots, readPathResolver, sessionGuard, managedConfig, opts.FileOverlay, opts.TerminalRunner, sessionTemp, fileWriteReceipt, secretPolicy, opts.toolLookupEnv(), opts.ToolCatalog)
-	bindTeamSecretEnvironment(reg, opts.TeamSeat)
 	if !moduleSelection.CodingEnabled() {
 		for _, name := range []string{"code_index", "delete_symbol"} {
 			reg.Remove(name)
@@ -819,14 +762,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	}
 	bindPersistentShell(reg, persistentShell)
 	addWebSearchWithRegistryAndCapabilities(reg, cfg, entry, proxySpec, sink, opts.ProviderRegistry, modelCapabilities)
-	var closeBrowser func()
-	if opts.BrowserTools != nil {
-		var browserTools []tool.Tool
-		browserTools, closeBrowser = opts.BrowserTools(cfg.Browser, writeRoots)
-		for _, t := range browserTools {
-			reg.Add(t)
-		}
-	}
 	// Use the caller-supplied shared host when set, so controllers for the same
 	// workspace root reuse running MCP processes (e.g. one CodeGraph daemon
 	// instead of one per tab). Otherwise construct a private host per controller.
@@ -1706,7 +1641,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 			LookupEnv:       opts.LookupEnv,
 		},
 		SubagentGate:                   headlessGate,
-		Team:                           control.TeamOptions{Seat: opts.TeamSeat, Link: teamLink, PresetFingerprint: agentPresetFingerprint(preset)},
 		Label:                          label,
 		ModelRef:                       modelRef,
 		ModelIdentity:                  cfg.ModelSelectionIdentity(modelRef),
@@ -1854,9 +1788,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 		for _, name := range append(append([]string(nil), CoreProviderToolNames()...), HostControlToolNames()...) {
 			reserved[name] = true
 		}
-		for _, name := range teamNames {
-			reserved[name] = true
-		}
 		for _, entry := range opts.ExtraTools {
 			if entry == nil {
 				continue
@@ -1880,7 +1811,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	}
 	// Provider-visible tool surface is identical for every role setting before
 	// the extension snapshot freezes registry schemas for cache diagnostics.
-	applyUnifiedProviderToolSurface(reg, teamNames...)
+	applyUnifiedProviderToolSurface(reg)
 	reportUnmatchedPresetTools(preset, reg, sink)
 
 	// Freeze the extension kernel's snapshot of exactly what this build wired.
@@ -1950,9 +1881,7 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	if runtimeSet != nil && runtimeSet.Len() > 0 {
 		_ = extension.TrackWatcher(runtimeSet.Scope(), "skill-catalogs", func() error { skillCleanup(); return nil })
 	}
-	cleanup = wireRuntimeScopeCleanup(runtimeSet, cleanup, opts.SharedHost, pluginHost, lspMgr, opts.SessionTemp, closeBrowser)
-	previousCleanup := cleanup
-	cleanup = func() { defer releaseCredentials(); previousCleanup() }
+	cleanup = wireRuntimeScopeCleanup(runtimeSet, cleanup, opts.SharedHost, pluginHost, lspMgr, opts.SessionTemp)
 	ctrl.SetExtensions(extensionDispatcher)
 	if extensionMgr == nil {
 		extUIHub = nil
@@ -1982,7 +1911,6 @@ func build(ctx context.Context, opts Options) (*BuildResult, error) {
 	}
 	skillsOwned = true
 	backgroundOwned = true
-	credentialsOwned = true
 	return finalizeBuildResult(withRuntimeConfiguration(&BuildResult{Controller: ctrl, Snapshot: snap, Runtime: runtimeSet, Owner: owner, Extensions: extensionMgr, Dispatcher: extensionDispatcher, ExtensionUI: extUIHub, ProviderResolver: providerResolver, BaseProviderResolver: baseResolver, Assembly: assembly, SkillWatchService: skillWatchService}, cfg, liveSettings, opts), !opts.deferPublish, opts.homeDir()), nil
 }
 
@@ -1994,16 +1922,6 @@ func effectivePlannerModel(cfg *config.Config, opts Options) string {
 		return ""
 	}
 	return strings.TrimSpace(cfg.Agent.PlannerModel)
-}
-
-// botChannelsDir returns the instance-private bot credential namespace. An
-// empty instance home fails closed instead of resolving a cwd-relative path.
-func botChannelsDir(home string) string {
-	home = strings.TrimSpace(home)
-	if home == "" {
-		return ""
-	}
-	return filepath.Join(home, "bot-channels")
 }
 
 // rememberPermissionRule files a workspace's "always" under the user's home:
@@ -2216,7 +2134,7 @@ func appendUniquePaths(base []string, extra ...string) []string {
 // home's bot-channels namespace. Runtime tool assemblers should use
 // RuntimeForbidReadRootsWithPolicy with the instance secret policy.
 //
-// Bot credential namespaces are private to built-in readers on every platform,
+// Legacy credential namespaces are private to built-in readers on every platform,
 // even when the optional broad sensitive-file denylist is off. macOS/Linux also
 // hide existing host-private paths and the global credential file from shell
 // commands and MCP servers. Windows filters credential values from child
@@ -2266,8 +2184,8 @@ func runtimeForbidReadRootsForInstanceWithCredential(cfg *config.Config, root, g
 	if policy != nil {
 		hostPaths = append([]string(nil), policy.HostSecretPaths...)
 	} else {
-		// Legacy callers without a policy get only this home's own private
-		// namespace; never read or mutate the process-wide secret registry.
+		// Legacy callers without a policy still protect the legacy bot-channels
+		// credential namespace; never read or mutate the process-wide registry.
 		hostPaths = []string{filepath.Join(config.DeepzoraHomeDir(), "bot-channels")}
 	}
 	for _, path := range hostPaths {

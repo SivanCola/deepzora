@@ -11,9 +11,9 @@
 
 import { create } from "zustand";
 
-export type TabType = "file" | "changed" | "context" | "browser";
+export type TabType = "file" | "changed" | "context";
 
-export type RightDockMode = "context" | "files" | "changed" | "browser";
+export type RightDockMode = "context" | "files" | "changed";
 
 export function dockModeForTab(type: TabType): RightDockMode {
   return type === "file" ? "files" : type;
@@ -69,7 +69,7 @@ function loadTabs(): { tabs: TabItem[]; activeTabId: string | null } {
     // make React report "two children with the same key".
     const seen = new Set<string>();
     const valid = tabs.filter((tab) => {
-      if (!tab || typeof tab.id !== "string" || typeof tab.type !== "string") return false;
+      if (!tab || typeof tab.id !== "string" || !["file", "changed", "context"].includes(tab.type)) return false;
       if (seen.has(tab.id)) return false;
       seen.add(tab.id);
       return true;

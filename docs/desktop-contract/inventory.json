@@ -149,7 +149,7 @@
       "kind": "command",
       "name": "AppendSessionExportPage",
       "detail": "(id string, page SessionExportPage) error",
-      "location": "desktop/session_export.go:207",
+      "location": "desktop/session_export.go:206",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -166,14 +166,6 @@
       "name": "ApplySessionLifecycle",
       "detail": "(req SessionLifecycleRequest) (SessionLifecycleResult, error)",
       "location": "desktop/session_lifecycle_api.go:45",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "ApplyTeamTemplate",
-      "detail": "(req ApplyTeamTemplateRequest) (TeamMutationResult, error)",
-      "location": "desktop/team_template.go:40",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -203,17 +195,9 @@
     },
     {
       "kind": "command",
-      "name": "ArchiveTeamAgent",
-      "detail": "(req TeamTargetMutationRequest) (TeamMutationResult, error)",
-      "location": "desktop/team_organization.go:23",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "AttachDropped",
       "detail": "(path string) (DroppedItem, error)",
-      "location": "desktop/attachments_app.go:372",
+      "location": "desktop/attachments_app.go:380",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -221,7 +205,7 @@
       "kind": "command",
       "name": "AttachDroppedForComposerTarget",
       "detail": "(target ComposerTarget, path string) (DroppedItem, error)",
-      "location": "desktop/composer_target.go:120",
+      "location": "desktop/composer_target.go:124",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -229,7 +213,7 @@
       "kind": "command",
       "name": "AttachDroppedForTab",
       "detail": "(tabID string, path string) (DroppedItem, error)",
-      "location": "desktop/attachments_app.go:376",
+      "location": "desktop/attachments_app.go:384",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -237,7 +221,7 @@
       "kind": "command",
       "name": "AttachDroppedForTarget",
       "detail": "(token string, path string) (DroppedItem, error)",
-      "location": "desktop/attachment_targets.go:237",
+      "location": "desktop/attachment_targets.go:241",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -245,7 +229,7 @@
       "kind": "command",
       "name": "AttachmentDataURL",
       "detail": "(path string) (string, error)",
-      "location": "desktop/attachments_app.go:202",
+      "location": "desktop/attachments_app.go:210",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -253,7 +237,7 @@
       "kind": "command",
       "name": "AttachmentDataURLForComposerTarget",
       "detail": "(target ComposerTarget, rel string) (string, error)",
-      "location": "desktop/composer_target.go:112",
+      "location": "desktop/composer_target.go:116",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -261,7 +245,7 @@
       "kind": "command",
       "name": "AttachmentDataURLForTab",
       "detail": "(tabID string, path string) (string, error)",
-      "location": "desktop/attachments_app.go:210",
+      "location": "desktop/attachments_app.go:218",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -269,7 +253,7 @@
       "kind": "command",
       "name": "AttachmentDataURLForTarget",
       "detail": "(token string, path string) (string, error)",
-      "location": "desktop/attachment_targets.go:229",
+      "location": "desktop/attachment_targets.go:233",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -277,7 +261,7 @@
       "kind": "command",
       "name": "AuthenticateMCPServer",
       "detail": "(name string) error",
-      "location": "desktop/mcp_oauth.go:55",
+      "location": "desktop/mcp_oauth.go:77",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -285,7 +269,7 @@
       "kind": "command",
       "name": "AvailableSubagentTools",
       "detail": "() []ToolView",
-      "location": "desktop/capability_views.go:366",
+      "location": "desktop/capability_views.go:369",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -315,14 +299,6 @@
     },
     {
       "kind": "command",
-      "name": "BeginFeishuBotLogin",
-      "detail": "(provider string) (BotLoginView, error)",
-      "location": "desktop/bot_channels_feishu_login.go:12",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "BeginManualSessionCreation",
       "detail": "(req ManualSessionCreationRequest) (ManualSessionCreationView, error)",
       "location": "desktop/manual_session_creation.go:50",
@@ -341,7 +317,7 @@
       "kind": "command",
       "name": "BeginSessionExportForTarget",
       "detail": "(selector SessionSelector, tabID string, format string, title string, observation string) (SessionExportHandle, error)",
-      "location": "desktop/session_export.go:73",
+      "location": "desktop/session_export.go:72",
       "class": "host-managed",
       "owner": "business in Go; native step through nativeHost host/*"
     },
@@ -350,22 +326,6 @@
       "name": "BeginSessionHistoryReadForTab",
       "detail": "(tabID string) (SessionHistoryReadHandle, error)",
       "location": "desktop/session_history_binding.go:35",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "BeginWeixinBotLogin",
-      "detail": "() (BotLoginView, error)",
-      "location": "desktop/bot_channels_login.go:31",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "BrowserTeamAgentForTab",
-      "detail": "(tabID string) string",
-      "location": "desktop/browser_executor.go:90",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -413,7 +373,7 @@
       "kind": "command",
       "name": "CancelSessionExport",
       "detail": "(id string) error",
-      "location": "desktop/session_export.go:343",
+      "location": "desktop/session_export.go:342",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -477,7 +437,7 @@
       "kind": "command",
       "name": "CancelTrySubagentProfile",
       "detail": "()",
-      "location": "desktop/subagents_app.go:404",
+      "location": "desktop/subagents_app.go:416",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -485,7 +445,7 @@
       "kind": "command",
       "name": "Capabilities",
       "detail": "() CapabilitiesView",
-      "location": "desktop/capability_views.go:254",
+      "location": "desktop/capability_views.go:257",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -515,14 +475,6 @@
     },
     {
       "kind": "command",
-      "name": "CheckTeamSecretStorage",
-      "detail": "() TeamSecretStorageView",
-      "location": "desktop/team_secret_protection.go:80",
-      "class": "host-managed",
-      "owner": "business in Go; native step through nativeHost host/*"
-    },
-    {
-      "kind": "command",
       "name": "CheckUpdate",
       "detail": "(selectedChannel string) (*UpdateInfo, error)",
       "location": "desktop/updater_app.go:88",
@@ -549,7 +501,7 @@
       "kind": "command",
       "name": "ClearMCPServerAuthentication",
       "detail": "(name string) error",
-      "location": "desktop/mcp_oauth.go:90",
+      "location": "desktop/mcp_oauth.go:119",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -589,7 +541,7 @@
       "kind": "command",
       "name": "CloseTab",
       "detail": "(tabID string) error",
-      "location": "desktop/tabs.go:2200",
+      "location": "desktop/tabs.go:2183",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -605,7 +557,7 @@
       "kind": "command",
       "name": "CloseTerminalForTab",
       "detail": "(tabID string, sessionID string) error",
-      "location": "desktop/terminal.go:240",
+      "location": "desktop/terminal.go:244",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -613,7 +565,7 @@
       "kind": "command",
       "name": "Commands",
       "detail": "() []CommandInfo",
-      "location": "desktop/capability_views.go:31",
+      "location": "desktop/capability_views.go:34",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -659,14 +611,6 @@
     },
     {
       "kind": "command",
-      "name": "ConnectBotChannel",
-      "detail": "(id string) error",
-      "location": "desktop/bot_channels.go:202",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "ConnectKey",
       "detail": "(apiKey string) (string, error)",
       "location": "desktop/onboarding.go:41",
@@ -677,7 +621,7 @@
       "kind": "command",
       "name": "ContextPanel",
       "detail": "(tabID string) ContextPanelInfo",
-      "location": "desktop/tabs.go:3900",
+      "location": "desktop/tabs.go:3871",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -686,14 +630,6 @@
       "name": "ContextUsageForTab",
       "detail": "(tabID string) ContextInfo",
       "location": "desktop/tab_status.go:14",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "ContinueTeamGroup",
-      "detail": "(groupID string) error",
-      "location": "desktop/team_group_api.go:73",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -739,14 +675,6 @@
     },
     {
       "kind": "command",
-      "name": "CreatePresentedBrowserPreviewForTab",
-      "detail": "(tabID string, toolCallID string, path string) (string, error)",
-      "location": "desktop/presented_files.go:182",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "CreateSession",
       "detail": "(workspaceID string) (session.SessionRef, error)",
       "location": "desktop/session_workspace_api.go:480",
@@ -757,7 +685,7 @@
       "kind": "command",
       "name": "CreateSubagentProfile",
       "detail": "(input SubagentProfileInput) (string, error)",
-      "location": "desktop/subagents_app.go:75",
+      "location": "desktop/subagents_app.go:79",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -765,7 +693,7 @@
       "kind": "command",
       "name": "CreateTerminalForTab",
       "detail": "(tabID string, rel string, shellID string) (TerminalSessionView, error)",
-      "location": "desktop/terminal.go:191",
+      "location": "desktop/terminal.go:195",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -773,15 +701,7 @@
       "kind": "command",
       "name": "CreateTopic",
       "detail": "(scope string, workspaceRoot string, title string) (TopicMeta, error)",
-      "location": "desktop/tabs.go:3671",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "CreateWorkspaceBrowserPreviewForTab",
-      "detail": "(tabID string, rel string) (string, error)",
-      "location": "desktop/presented_files.go:166",
+      "location": "desktop/tabs.go:3642",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -798,14 +718,6 @@
       "name": "DeleteAgentPreset",
       "detail": "(tabID string, scope string, id string) error",
       "location": "desktop/agent_presets_app.go:78",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "DeleteBotConnection",
-      "detail": "(id string) error",
-      "location": "desktop/bot_channels.go:156",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -837,15 +749,7 @@
       "kind": "command",
       "name": "DeleteSubagentProfile",
       "detail": "(name string, scope string) error",
-      "location": "desktop/subagents_app.go:220",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "DeleteTeamTarget",
-      "detail": "(req TeamTargetMutationRequest) (TeamMutationResult, error)",
-      "location": "desktop/team_organization.go:19",
+      "location": "desktop/subagents_app.go:224",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -875,14 +779,6 @@
     },
     {
       "kind": "command",
-      "name": "DisconnectBotChannel",
-      "detail": "(id string) error",
-      "location": "desktop/bot_channels.go:179",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "DiscoverOfficialPlugins",
       "detail": "(source string) (string, error)",
       "location": "desktop/plugin_packages_app.go:102",
@@ -901,7 +797,7 @@
       "kind": "command",
       "name": "Effort",
       "detail": "() EffortInfo",
-      "location": "desktop/tab_effort.go:13",
+      "location": "desktop/tab_effort.go:12",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -909,7 +805,7 @@
       "kind": "command",
       "name": "EffortForTab",
       "detail": "(tabID string) EffortInfo",
-      "location": "desktop/tab_effort.go:17",
+      "location": "desktop/tab_effort.go:16",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -917,7 +813,7 @@
       "kind": "command",
       "name": "EnqueueForAttachmentTarget",
       "detail": "(token string, submissionID string, input string, display string, invocations []control.InvocationRequest, attachments []control.SubmissionAttachment) (InboxReceiptView, error)",
-      "location": "desktop/attachment_targets.go:303",
+      "location": "desktop/attachment_targets.go:307",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -933,7 +829,7 @@
       "kind": "command",
       "name": "EnsureBlankSurface",
       "detail": "(scope string, workspaceRoot string) (TabMeta, error)",
-      "location": "desktop/tabs.go:1859",
+      "location": "desktop/tabs.go:1842",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1029,7 +925,7 @@
       "kind": "command",
       "name": "FinishSessionExport",
       "detail": "(id string) (SessionExportResult, error)",
-      "location": "desktop/session_export.go:278",
+      "location": "desktop/session_export.go:277",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1243,54 +1139,6 @@
     },
     {
       "kind": "command",
-      "name": "GetTeam",
-      "detail": "() (TeamView, error)",
-      "location": "desktop/team_api.go:126",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "GetTeamMemory",
-      "detail": "(target TeamMemoryTarget) (TeamMemoryView, error)",
-      "location": "desktop/team_memory_api.go:66",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "GetTeamMemoryReviewStatus",
-      "detail": "() ([]TeamMemoryReviewStatus, error)",
-      "location": "desktop/team_memory_api.go:160",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "GetTeamSchedules",
-      "detail": "() (TeamScheduleView, error)",
-      "location": "desktop/team_schedule_api.go:32",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "GetTeamSecrets",
-      "detail": "() (TeamSecretsView, error)",
-      "location": "desktop/team_secrets_api.go:36",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "GetTeamUsage",
-      "detail": "(req TeamUsageRequest) ([]stats.TeamUsage, error)",
-      "location": "desktop/team_usage.go:17",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "GetThemeExperience",
       "detail": "() (ThemeExperienceView, error)",
       "location": "desktop/theme_app.go:149",
@@ -1373,7 +1221,7 @@
       "kind": "command",
       "name": "HeartbeatGenerateID",
       "detail": "() string",
-      "location": "desktop/heartbeat.go:653",
+      "location": "desktop/heartbeat.go:660",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1381,7 +1229,7 @@
       "kind": "command",
       "name": "HeartbeatListTasks",
       "detail": "() []HeartbeatTask",
-      "location": "desktop/heartbeat.go:604",
+      "location": "desktop/heartbeat.go:605",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1389,7 +1237,7 @@
       "kind": "command",
       "name": "HeartbeatReloadConfig",
       "detail": "() HeartbeatConfigView",
-      "location": "desktop/heartbeat.go:620",
+      "location": "desktop/heartbeat.go:621",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1397,7 +1245,7 @@
       "kind": "command",
       "name": "HeartbeatReloadTasks",
       "detail": "() []HeartbeatTask",
-      "location": "desktop/heartbeat.go:612",
+      "location": "desktop/heartbeat.go:613",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1405,7 +1253,7 @@
       "kind": "command",
       "name": "HeartbeatSaveConfig",
       "detail": "(update HeartbeatConfigUpdate) (HeartbeatConfigView, error)",
-      "location": "desktop/heartbeat.go:637",
+      "location": "desktop/heartbeat.go:641",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1413,7 +1261,7 @@
       "kind": "command",
       "name": "HeartbeatSaveTasks",
       "detail": "(tasks []HeartbeatTask) error",
-      "location": "desktop/heartbeat.go:628",
+      "location": "desktop/heartbeat.go:629",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1421,7 +1269,7 @@
       "kind": "command",
       "name": "HeartbeatTriggerNow",
       "detail": "(id string)",
-      "location": "desktop/heartbeat.go:645",
+      "location": "desktop/heartbeat.go:652",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1501,7 +1349,7 @@
       "kind": "command",
       "name": "InstallPlugin",
       "detail": "(source string, opts PluginInstallOptions) (string, error)",
-      "location": "desktop/plugin_packages_app.go:317",
+      "location": "desktop/plugin_packages_app.go:320",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1571,14 +1419,6 @@
     },
     {
       "kind": "command",
-      "name": "ListBotChannels",
-      "detail": "() (BotChannelsView, error)",
-      "location": "desktop/bot_channels.go:76",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "ListDir",
       "detail": "(rel string) []DirEntry",
       "location": "desktop/workspace_browser.go:208",
@@ -1597,7 +1437,7 @@
       "kind": "command",
       "name": "ListDirForTarget",
       "detail": "(target ComposerTarget, rel string) []DirEntry",
-      "location": "desktop/composer_target.go:96",
+      "location": "desktop/composer_target.go:100",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1661,7 +1501,7 @@
       "kind": "command",
       "name": "ListTabs",
       "detail": "() []TabMeta",
-      "location": "desktop/tabs.go:1583",
+      "location": "desktop/tabs.go:1566",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1739,14 +1579,6 @@
     },
     {
       "kind": "command",
-      "name": "LocateTeamDeliveryForTab",
-      "detail": "(tabID string, kind string, id string, occurrence string) (session.MessageLocation, error)",
-      "location": "desktop/team_history.go:18",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "LookupInboxFollowupForTarget",
       "detail": "(target InboxTargetView, key string) (InboxReceiptView, error)",
       "location": "desktop/inbox_target.go:86",
@@ -1757,7 +1589,7 @@
       "kind": "command",
       "name": "MCPAppCallToolForTab",
       "detail": "(tabID string, instanceToken string, toolName string, args json.RawMessage) (string, error)",
-      "location": "desktop/mcp_apps_app.go:150",
+      "location": "desktop/mcp_apps_app.go:153",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1797,7 +1629,7 @@
       "kind": "command",
       "name": "MCPMarketplace",
       "detail": "(query string) (MCPMarketplaceView, error)",
-      "location": "desktop/mcp_registry_views.go:41",
+      "location": "desktop/mcp_registry_views.go:43",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1805,7 +1637,7 @@
       "kind": "command",
       "name": "MCPMarketplaceResolve",
       "detail": "(registryName string) (MCPMarketplaceEntryView, error)",
-      "location": "desktop/mcp_registry_views.go:62",
+      "location": "desktop/mcp_registry_views.go:64",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1829,15 +1661,7 @@
       "kind": "command",
       "name": "MCPServers",
       "detail": "() []ServerView",
-      "location": "desktop/capability_views.go:266",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "MarkTeamGroupRead",
-      "detail": "(groupID string, snapshotID string, sequence int64) error",
-      "location": "desktop/team_preferences.go:143",
+      "location": "desktop/capability_views.go:269",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1917,7 +1741,7 @@
       "kind": "command",
       "name": "Models",
       "detail": "() []ModelInfo",
-      "location": "desktop/tab_model.go:44",
+      "location": "desktop/tab_model.go:43",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -1995,14 +1819,6 @@
     },
     {
       "kind": "command",
-      "name": "OpenBotMemberHistory",
-      "detail": "(id string) error",
-      "location": "desktop/bot_team.go:233",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "OpenChannelTranscriptSessionForTab",
       "detail": "(tabID string, path string) (HistorySwitchPhases, error)",
       "location": "desktop/transcript_api.go:21",
@@ -2014,14 +1830,6 @@
       "name": "OpenDownloadPage",
       "detail": "()",
       "location": "desktop/updater_app.go:136",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "OpenFileBrowserPreviewForTab",
-      "detail": "(tabID string, request FileBrowserPreviewRequest) (FileBrowserPreviewResult, error)",
-      "location": "desktop/file_browser_preview.go:56",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2045,7 +1853,7 @@
       "kind": "command",
       "name": "OpenPresentedPathForTab",
       "detail": "(tabID string, toolCallID string, path string) error",
-      "location": "desktop/presented_files.go:259",
+      "location": "desktop/presented_files.go:183",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2053,7 +1861,7 @@
       "kind": "command",
       "name": "OpenProjectTab",
       "detail": "(workspaceRoot string, topicID string) (TabMeta, error)",
-      "location": "desktop/tabs.go:1633",
+      "location": "desktop/tabs.go:1616",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2061,7 +1869,7 @@
       "kind": "command",
       "name": "OpenReferencePathForTab",
       "detail": "(tabID string, path string) error",
-      "location": "desktop/chat_file_reference.go:220",
+      "location": "desktop/chat_file_reference.go:216",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2091,14 +1899,6 @@
     },
     {
       "kind": "command",
-      "name": "OpenTeamAgent",
-      "detail": "(agentID string, groupID string) (TabMeta, error)",
-      "location": "desktop/team_api.go:350",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "OpenUserConfigPath",
       "detail": "() error",
       "location": "desktop/settings_app.go:178",
@@ -2117,7 +1917,7 @@
       "kind": "command",
       "name": "OpenWorkspacePathForTab",
       "detail": "(tabID string, rel string) error",
-      "location": "desktop/presented_files.go:290",
+      "location": "desktop/presented_files.go:214",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2141,7 +1941,7 @@
       "kind": "command",
       "name": "PermissionSnapshotForTab",
       "detail": "(tabID string) (control.PermissionSnapshot, error)",
-      "location": "desktop/tab_permissions.go:210",
+      "location": "desktop/tab_permissions.go:205",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2174,14 +1974,6 @@
       "name": "PickSkillFolder",
       "detail": "() (string, error)",
       "location": "desktop/skill_paths.go:15",
-      "class": "host-managed",
-      "owner": "business in Go; native step through nativeHost host/*"
-    },
-    {
-      "kind": "command",
-      "name": "PickTeamDirectory",
-      "detail": "(current string) (string, error)",
-      "location": "desktop/team_template.go:118",
       "class": "host-managed",
       "owner": "business in Go; native step through nativeHost host/*"
     },
@@ -2221,7 +2013,7 @@
       "kind": "command",
       "name": "PlanPluginInstall",
       "detail": "(source string, opts PluginInstallOptions) (string, error)",
-      "location": "desktop/plugin_packages_app.go:312",
+      "location": "desktop/plugin_packages_app.go:315",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2229,7 +2021,7 @@
       "kind": "command",
       "name": "Platform",
       "detail": "() string",
-      "location": "desktop/app.go:315",
+      "location": "desktop/app.go:304",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2237,7 +2029,7 @@
       "kind": "command",
       "name": "PluginDoctor",
       "detail": "(name string) PluginView",
-      "location": "desktop/plugin_packages_app.go:453",
+      "location": "desktop/plugin_packages_app.go:456",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2246,30 +2038,6 @@
       "name": "Plugins",
       "detail": "() []PluginView",
       "location": "desktop/plugin_packages_app.go:202",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "PollFeishuBotLogin",
-      "detail": "(id string) (BotLoginView, error)",
-      "location": "desktop/bot_channels_feishu_login.go:44",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "PollWeixinBotLogin",
-      "detail": "(id string) (BotLoginView, error)",
-      "location": "desktop/bot_channels_login.go:60",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "PrepareTeamAgentSession",
-      "detail": "(agentID string) (session.SessionRef, error)",
-      "location": "desktop/team_api.go:379",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2317,7 +2085,7 @@
       "kind": "command",
       "name": "ReadDraftImageForTab",
       "detail": "(tabID string, draftID string) (string, error)",
-      "location": "desktop/attachments_app.go:280",
+      "location": "desktop/attachments_app.go:288",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2357,7 +2125,7 @@
       "kind": "command",
       "name": "ReadPresentedFileForTab",
       "detail": "(tabID string, toolCallID string, path string) FilePreview",
-      "location": "desktop/presented_files.go:86",
+      "location": "desktop/presented_files.go:85",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2365,7 +2133,7 @@
       "kind": "command",
       "name": "ReadPresentedFileSourceForTab",
       "detail": "(tabID string, toolCallID string, path string) FilePreview",
-      "location": "desktop/presented_files.go:94",
+      "location": "desktop/presented_files.go:93",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2373,7 +2141,7 @@
       "kind": "command",
       "name": "ReadPresentedTextPageForTab",
       "detail": "(tabID string, toolCallID string, path string, offset int64, expectedVersion string) (PresentedTextPage, error)",
-      "location": "desktop/presented_files.go:105",
+      "location": "desktop/presented_files.go:104",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2381,7 +2149,7 @@
       "kind": "command",
       "name": "ReadReferenceFileForTab",
       "detail": "(tabID string, path string) FilePreview",
-      "location": "desktop/chat_file_reference.go:194",
+      "location": "desktop/chat_file_reference.go:190",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2389,7 +2157,7 @@
       "kind": "command",
       "name": "ReadReferenceFileSourceForTab",
       "detail": "(tabID string, path string) FilePreview",
-      "location": "desktop/chat_file_reference.go:202",
+      "location": "desktop/chat_file_reference.go:198",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2397,7 +2165,7 @@
       "kind": "command",
       "name": "ReadSessionAttachmentForTab",
       "detail": "(tabID string, digest string, offset int64) (SessionHistoryContentChunk, error)",
-      "location": "desktop/attachments_app.go:306",
+      "location": "desktop/attachments_app.go:314",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2405,7 +2173,7 @@
       "kind": "command",
       "name": "ReadSessionExportChunk",
       "detail": "(id string, offset int64) (SessionExportChunk, error)",
-      "location": "desktop/session_export.go:170",
+      "location": "desktop/session_export.go:169",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2459,33 +2227,9 @@
     },
     {
       "kind": "command",
-      "name": "ReadTeamGroupDelivery",
-      "detail": "(groupID string, occurrence string) (TeamGroupHistoryPage, error)",
-      "location": "desktop/team_history.go:105",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "ReadTeamGroupDraft",
-      "detail": "(groupID string) (TeamGroupDraftView, error)",
-      "location": "desktop/team_preferences.go:47",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "ReadTeamGroupHistory",
-      "detail": "(groupID string, cursor string) (TeamGroupHistoryPage, error)",
-      "location": "desktop/team_history.go:101",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "RebindDraftImageForTarget",
       "detail": "(token string, draftID string) (DraftImageView, error)",
-      "location": "desktop/attachment_targets.go:245",
+      "location": "desktop/attachment_targets.go:249",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2517,7 +2261,7 @@
       "kind": "command",
       "name": "ReconnectMCPServer",
       "detail": "(name string) error",
-      "location": "desktop/mcp_configuration.go:288",
+      "location": "desktop/mcp_configuration.go:291",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2557,7 +2301,7 @@
       "kind": "command",
       "name": "ReleaseDraftImageForTab",
       "detail": "(tabID string, draftID string) error",
-      "location": "desktop/attachments_app.go:348",
+      "location": "desktop/attachments_app.go:356",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2565,7 +2309,7 @@
       "kind": "command",
       "name": "ReleaseDraftImageForTarget",
       "detail": "(token string, draftID string) error",
-      "location": "desktop/attachment_targets.go:264",
+      "location": "desktop/attachment_targets.go:268",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2597,7 +2341,7 @@
       "kind": "command",
       "name": "ReloadRuntime",
       "detail": "(tabID string) error",
-      "location": "desktop/settings_runtime.go:406",
+      "location": "desktop/settings_runtime.go:399",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2637,7 +2381,7 @@
       "kind": "command",
       "name": "RemoveMCPServer",
       "detail": "(name string) error",
-      "location": "desktop/mcp_configuration.go:226",
+      "location": "desktop/mcp_configuration.go:229",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2653,7 +2397,7 @@
       "kind": "command",
       "name": "RemovePlugin",
       "detail": "(name string) error",
-      "location": "desktop/plugin_packages_app.go:353",
+      "location": "desktop/plugin_packages_app.go:356",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2693,7 +2437,7 @@
       "kind": "command",
       "name": "RemoveWorkspace",
       "detail": "(dir string) error",
-      "location": "desktop/workspace_selection.go:107",
+      "location": "desktop/workspace_selection.go:104",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2701,7 +2445,7 @@
       "kind": "command",
       "name": "RenameCanonicalSession",
       "detail": "(ref session.SessionRef, title string) error",
-      "location": "desktop/session_workspace_api.go:695",
+      "location": "desktop/session_workspace_api.go:690",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2709,7 +2453,7 @@
       "kind": "command",
       "name": "RenameProject",
       "detail": "(workspaceRoot string, title string) error",
-      "location": "desktop/tabs.go:3694",
+      "location": "desktop/tabs.go:3665",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2741,7 +2485,7 @@
       "kind": "command",
       "name": "RenameTerminalForTab",
       "detail": "(tabID string, sessionID string, title string) error",
-      "location": "desktop/terminal.go:251",
+      "location": "desktop/terminal.go:255",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2749,7 +2493,7 @@
       "kind": "command",
       "name": "RenameTopic",
       "detail": "(topicID string, title string) error",
-      "location": "desktop/tabs.go:3804",
+      "location": "desktop/tabs.go:3775",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2765,7 +2509,7 @@
       "kind": "command",
       "name": "ReorderProjects",
       "detail": "(workspaceRoots []string) error",
-      "location": "desktop/tabs.go:3750",
+      "location": "desktop/tabs.go:3721",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2773,15 +2517,7 @@
       "kind": "command",
       "name": "ReorderTabs",
       "detail": "(tabIDs []string) error",
-      "location": "desktop/tabs.go:2170",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "ReorderTeam",
-      "detail": "(req ReorderTeamRequest) (TeamMutationResult, error)",
-      "location": "desktop/team_organization.go:120",
+      "location": "desktop/tabs.go:2153",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2813,7 +2549,7 @@
       "kind": "command",
       "name": "ReportDesktopWebViewReady",
       "detail": "()",
-      "location": "desktop/app.go:407",
+      "location": "desktop/app.go:392",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2837,7 +2573,7 @@
       "kind": "command",
       "name": "ResizeTerminalForTab",
       "detail": "(tabID string, sessionID string, cols int, rows int) error",
-      "location": "desktop/terminal.go:229",
+      "location": "desktop/terminal.go:233",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2861,7 +2597,7 @@
       "kind": "command",
       "name": "ResolvePresentedPathForTab",
       "detail": "(tabID string, toolCallID string, path string) (string, error)",
-      "location": "desktop/presented_files.go:269",
+      "location": "desktop/presented_files.go:193",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2885,7 +2621,7 @@
       "kind": "command",
       "name": "ResolveReferencePathForTab",
       "detail": "(tabID string, path string) (string, error)",
-      "location": "desktop/chat_file_reference.go:212",
+      "location": "desktop/chat_file_reference.go:208",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -2963,14 +2699,6 @@
     },
     {
       "kind": "command",
-      "name": "RestoreTeamAgent",
-      "detail": "(req TeamTargetMutationRequest) (TeamMutationResult, error)",
-      "location": "desktop/team_organization.go:35",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "ResumeGoalForTab",
       "detail": "(tabID string) bool",
       "location": "desktop/goal_app.go:91",
@@ -3029,7 +2757,7 @@
       "kind": "command",
       "name": "RevealPath",
       "detail": "(path string) error",
-      "location": "desktop/presented_files.go:318",
+      "location": "desktop/presented_files.go:242",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3037,7 +2765,7 @@
       "kind": "command",
       "name": "RevealPresentedPathForTab",
       "detail": "(tabID string, toolCallID string, path string) error",
-      "location": "desktop/presented_files.go:273",
+      "location": "desktop/presented_files.go:197",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3045,7 +2773,7 @@
       "kind": "command",
       "name": "RevealReferencePathForTab",
       "detail": "(tabID string, path string) error",
-      "location": "desktop/chat_file_reference.go:228",
+      "location": "desktop/chat_file_reference.go:224",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3053,7 +2781,7 @@
       "kind": "command",
       "name": "RevealWorkspacePathForTab",
       "detail": "(tabID string, rel string) error",
-      "location": "desktop/presented_files.go:299",
+      "location": "desktop/presented_files.go:223",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3069,15 +2797,7 @@
       "kind": "command",
       "name": "RevokePermissionGrantForTab",
       "detail": "(tabID string, scope string, target string, expectedRevision uint64) (control.PermissionSnapshot, error)",
-      "location": "desktop/tab_permissions.go:265",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "RevokeWorkspaceBrowserPreview",
-      "detail": "(rawURL string)",
-      "location": "desktop/presented_files.go:213",
+      "location": "desktop/tab_permissions.go:257",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3085,7 +2805,7 @@
       "kind": "command",
       "name": "RevokeWorkspaceMediaPreview",
       "detail": "(resourceURL string)",
-      "location": "desktop/presented_files.go:240",
+      "location": "desktop/presented_files.go:164",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3094,14 +2814,6 @@
       "name": "RunShellForTab",
       "detail": "(tabID string, command string) error",
       "location": "desktop/tab_turn_commands.go:44",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "RunTeamSchedule",
-      "detail": "(req RunTeamScheduleRequest) (TeamScheduleResult, error)",
-      "location": "desktop/team_schedule_api.go:136",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3139,14 +2851,6 @@
     },
     {
       "kind": "command",
-      "name": "SaveBotConnection",
-      "detail": "(input BotConnectionInput) error",
-      "location": "desktop/bot_config.go:12",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "SaveClipboardImage",
       "detail": "() (string, error)",
       "location": "desktop/attachments_app.go:166",
@@ -3165,7 +2869,7 @@
       "kind": "command",
       "name": "SaveClipboardImageForTab",
       "detail": "(tabID string) (string, error)",
-      "location": "desktop/attachments_app.go:174",
+      "location": "desktop/attachments_app.go:178",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3237,7 +2941,7 @@
       "kind": "command",
       "name": "SavePastedFile",
       "detail": "(name string, dataURL string) (string, error)",
-      "location": "desktop/attachments_app.go:185",
+      "location": "desktop/attachments_app.go:193",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3253,7 +2957,7 @@
       "kind": "command",
       "name": "SavePastedFileForTab",
       "detail": "(tabID string, name string, dataURL string) (string, error)",
-      "location": "desktop/attachments_app.go:193",
+      "location": "desktop/attachments_app.go:201",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3293,7 +2997,7 @@
       "kind": "command",
       "name": "SavePresentedPathAsForTab",
       "detail": "(tabID string, toolCallID string, path string) (string, error)",
-      "location": "desktop/presented_files.go:281",
+      "location": "desktop/presented_files.go:205",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3333,7 +3037,7 @@
       "kind": "command",
       "name": "SaveReferencePathAsForTab",
       "detail": "(tabID string, path string) (string, error)",
-      "location": "desktop/chat_file_reference.go:236",
+      "location": "desktop/chat_file_reference.go:232",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3350,62 +3054,6 @@
       "name": "SaveSessionMarkdownForTab",
       "detail": "(tabID string, path string, title string) error",
       "location": "desktop/session_markdown_export.go:17",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "SaveTeamAgent",
-      "detail": "(req SaveTeamAgentRequest) (TeamMutationResult, error)",
-      "location": "desktop/team_api.go:244",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "SaveTeamGroup",
-      "detail": "(req SaveTeamGroupRequest) (TeamMutationResult, error)",
-      "location": "desktop/team_api.go:304",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "SaveTeamGroupDraft",
-      "detail": "(req SaveTeamGroupDraftRequest) (TeamGroupDraftResult, error)",
-      "location": "desktop/team_preferences.go:55",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "SaveTeamMemory",
-      "detail": "(req SaveTeamMemoryRequest) (TeamMemoryResult, error)",
-      "location": "desktop/team_memory_api.go:94",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "SaveTeamMemoryPreferences",
-      "detail": "(req SaveTeamMemoryPreferencesRequest) (TeamMutationResult, error)",
-      "location": "desktop/team_memory_api.go:143",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "SaveTeamSchedule",
-      "detail": "(req SaveTeamScheduleRequest) (TeamScheduleResult, error)",
-      "location": "desktop/team_schedule_api.go:52",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "SaveTeamSecret",
-      "detail": "(req SaveTeamSecretRequest) (TeamSecretResult, error)",
-      "location": "desktop/team_secrets_api.go:109",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3429,7 +3077,7 @@
       "kind": "command",
       "name": "SaveWorkspacePathAsForTab",
       "detail": "(tabID string, rel string) (string, error)",
-      "location": "desktop/presented_files.go:309",
+      "location": "desktop/presented_files.go:233",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3461,7 +3109,7 @@
       "kind": "command",
       "name": "SearchFileRefsForTarget",
       "detail": "(target ComposerTarget, query string) []DirEntry",
-      "location": "desktop/composer_target.go:104",
+      "location": "desktop/composer_target.go:108",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3502,14 +3150,6 @@
       "name": "SearchSessionHistoryRead",
       "detail": "(id string, text string, cursor string, limit int) (session.SearchHistoryPage, error)",
       "location": "desktop/session_history_binding.go:178",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "SendTeamGroupMessage",
-      "detail": "(req TeamGroupPostRequest) (TeamGroupPostResult, error)",
-      "location": "desktop/team_group_api.go:24",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3629,7 +3269,7 @@
       "kind": "command",
       "name": "SetCollaborationModeForTab",
       "detail": "(tabID string, mode string) error",
-      "location": "desktop/tab_permissions.go:137",
+      "location": "desktop/tab_permissions.go:132",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3645,7 +3285,7 @@
       "kind": "command",
       "name": "SetComposerProfileForTab",
       "detail": "(tabID string, collaborationMode string, toolApprovalMode string, goal string) ([]string, error)",
-      "location": "desktop/tab_permissions.go:84",
+      "location": "desktop/tab_permissions.go:79",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3757,7 +3397,7 @@
       "kind": "command",
       "name": "SetEffortForTab",
       "detail": "(tabID string, level string) error",
-      "location": "desktop/tab_effort.go:33",
+      "location": "desktop/tab_effort.go:32",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3781,7 +3421,7 @@
       "kind": "command",
       "name": "SetMCPServerEnabled",
       "detail": "(name string, enabled bool) error",
-      "location": "desktop/mcp_configuration.go:335",
+      "location": "desktop/mcp_configuration.go:350",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3821,7 +3461,7 @@
       "kind": "command",
       "name": "SetModel",
       "detail": "(name string) error",
-      "location": "desktop/tab_model.go:120",
+      "location": "desktop/tab_model.go:119",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3829,7 +3469,7 @@
       "kind": "command",
       "name": "SetModelForTab",
       "detail": "(tabID string, name string) error",
-      "location": "desktop/tab_model.go:136",
+      "location": "desktop/tab_model.go:135",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3853,7 +3493,7 @@
       "kind": "command",
       "name": "SetPermissionPresetForTab",
       "detail": "(tabID string, expectedSessionID string, preset string, expectedRevision uint64) (control.PermissionSnapshot, error)",
-      "location": "desktop/tab_permissions.go:225",
+      "location": "desktop/tab_permissions.go:220",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3869,7 +3509,7 @@
       "kind": "command",
       "name": "SetPluginEnabled",
       "detail": "(name string, enabled bool) error",
-      "location": "desktop/plugin_packages_app.go:408",
+      "location": "desktop/plugin_packages_app.go:411",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3885,7 +3525,7 @@
       "kind": "command",
       "name": "SetProjectColor",
       "detail": "(workspaceRoot string, color string) error",
-      "location": "desktop/tabs.go:3705",
+      "location": "desktop/tabs.go:3676",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3893,7 +3533,7 @@
       "kind": "command",
       "name": "SetProjectPinned",
       "detail": "(workspaceRoot string, pinned bool) error",
-      "location": "desktop/tabs.go:3716",
+      "location": "desktop/tabs.go:3687",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3941,7 +3581,7 @@
       "kind": "command",
       "name": "SetSessionPinned",
       "detail": "(selector SessionSelector, pinned bool) error",
-      "location": "desktop/session_workspace_api.go:709",
+      "location": "desktop/session_workspace_api.go:704",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -3965,7 +3605,7 @@
       "kind": "command",
       "name": "SetSkillImplicitInvocation",
       "detail": "(enabled bool) error",
-      "location": "desktop/capability_views.go:332",
+      "location": "desktop/capability_views.go:335",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4029,7 +3669,7 @@
       "kind": "command",
       "name": "SetToolApprovalModeForTab",
       "detail": "(tabID string, mode string) []string",
-      "location": "desktop/tab_permissions.go:180",
+      "location": "desktop/tab_permissions.go:175",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4037,7 +3677,7 @@
       "kind": "command",
       "name": "SetTopicPinned",
       "detail": "(topicID string, pinned bool) error",
-      "location": "desktop/tabs.go:3839",
+      "location": "desktop/tabs.go:3810",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4085,7 +3725,7 @@
       "kind": "command",
       "name": "SkillsSettings",
       "detail": "() SkillsSettingsView",
-      "location": "desktop/capability_views.go:271",
+      "location": "desktop/capability_views.go:274",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4101,7 +3741,7 @@
       "kind": "command",
       "name": "StageImageForTab",
       "detail": "(tabID string, operationID string, displayName string, mime string, dataURL string) (DraftImageView, error)",
-      "location": "desktop/attachments_app.go:253",
+      "location": "desktop/attachments_app.go:261",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4125,7 +3765,7 @@
       "kind": "command",
       "name": "StartTurnForAttachmentTarget",
       "detail": "(token string, submissionID string, req control.SubmissionRequest) (TurnStartView, error)",
-      "location": "desktop/attachment_targets.go:284",
+      "location": "desktop/attachment_targets.go:288",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4187,22 +3827,6 @@
     },
     {
       "kind": "command",
-      "name": "StopTeamGroup",
-      "detail": "(groupID string) error",
-      "location": "desktop/team_group_api.go:96",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "StopTeamSeat",
-      "detail": "(agentID string, groupID string) error",
-      "location": "desktop/team_group_api.go:78",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
       "name": "StorageSettings",
       "detail": "() StorageSettingsView",
       "location": "desktop/storage_app.go:17",
@@ -4213,7 +3837,7 @@
       "kind": "command",
       "name": "SubmitDisplayToTabWithID",
       "detail": "(tabID string, display string, input string, submissionID string) error",
-      "location": "desktop/turn_submission_app.go:216",
+      "location": "desktop/turn_submission_app.go:221",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4221,7 +3845,7 @@
       "kind": "command",
       "name": "SubmitEditedDisplayToTabWithID",
       "detail": "(tabID string, display string, input string, original string, submissionID string) error",
-      "location": "desktop/turn_submission_app.go:290",
+      "location": "desktop/turn_submission_app.go:295",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4245,7 +3869,7 @@
       "kind": "command",
       "name": "SubmitInitialGoalToTabWithID",
       "detail": "(tabID string, goal string, display string, input string, invocations []InvocationRequest, collaborationMode string, toolApprovalMode string, submissionID string) ([]string, error)",
-      "location": "desktop/turn_submission_app.go:274",
+      "location": "desktop/turn_submission_app.go:279",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4253,7 +3877,7 @@
       "kind": "command",
       "name": "SubmitInvocationsToTabWithID",
       "detail": "(tabID string, display string, input string, invocations []InvocationRequest, submissionID string) error",
-      "location": "desktop/turn_submission_app.go:247",
+      "location": "desktop/turn_submission_app.go:252",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4261,7 +3885,7 @@
       "kind": "command",
       "name": "SubmitToTabWithID",
       "detail": "(tabID string, input string, submissionID string) error",
-      "location": "desktop/turn_submission_app.go:206",
+      "location": "desktop/turn_submission_app.go:211",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4285,15 +3909,7 @@
       "kind": "command",
       "name": "SwitchWorkspace",
       "detail": "(dir string) (string, error)",
-      "location": "desktop/workspace_selection.go:189",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "TeamSecretSeatForTab",
-      "detail": "(tabID string) TeamSecretSeatView",
-      "location": "desktop/team_secrets_api.go:98",
+      "location": "desktop/workspace_selection.go:186",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4310,14 +3926,6 @@
       "name": "TerminalWorkspaceForTab",
       "detail": "(tabID string) (TerminalWorkspaceView, error)",
       "location": "desktop/terminal.go:142",
-      "class": "keep-business",
-      "owner": "hostrpc desktop/invoke"
-    },
-    {
-      "kind": "command",
-      "name": "TestBotModel",
-      "detail": "(ref string) error",
-      "location": "desktop/bot_models.go:95",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4341,7 +3949,7 @@
       "kind": "command",
       "name": "TranscriptContentForTab",
       "detail": "(tabID string, req transcript.ContentRequest) (transcript.ContentChunk, error)",
-      "location": "desktop/transcript_api.go:98",
+      "location": "desktop/transcript_api.go:92",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4381,7 +3989,7 @@
       "kind": "command",
       "name": "TrySubagentProfile",
       "detail": "(input SubagentProfileInput, task string) (string, error)",
-      "location": "desktop/subagents_app.go:285",
+      "location": "desktop/subagents_app.go:289",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4429,7 +4037,7 @@
       "kind": "command",
       "name": "UpdatePlugin",
       "detail": "(name string) (string, error)",
-      "location": "desktop/plugin_packages_app.go:437",
+      "location": "desktop/plugin_packages_app.go:440",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4445,7 +4053,7 @@
       "kind": "command",
       "name": "UpdateSubagentProfile",
       "detail": "(name string, scope string, input SubagentProfileInput) error",
-      "location": "desktop/subagents_app.go:150",
+      "location": "desktop/subagents_app.go:154",
       "class": "keep-business",
       "owner": "hostrpc desktop/invoke"
     },
@@ -4582,21 +4190,14 @@
     {
       "kind": "event",
       "name": "runtime:rebuilt",
-      "location": "desktop/tabs.go:1300",
+      "location": "desktop/tabs.go:1286",
       "class": "keep-business",
       "owner": "desktop/event frame (seq + generation), same payload"
     },
     {
       "kind": "event",
       "name": "session_export_progress",
-      "location": "desktop/session_export.go:143",
-      "class": "keep-business",
-      "owner": "desktop/event frame (seq + generation), same payload"
-    },
-    {
-      "kind": "event",
-      "name": "team:changed",
-      "location": "desktop/team_host.go:147",
+      "location": "desktop/session_export.go:142",
       "class": "keep-business",
       "owner": "desktop/event frame (seq + generation), same payload"
     },
@@ -4673,14 +4274,7 @@
     {
       "kind": "frontend-event",
       "name": "session_deleted",
-      "location": "desktop/frontend/src/app-runtime/useSessionComposerLifecycle.ts:57",
-      "class": "keep-business",
-      "owner": "desktopHost().events.on, same payload"
-    },
-    {
-      "kind": "frontend-event",
-      "name": "team:changed",
-      "location": "desktop/frontend/src/lib/useTeam.ts:29",
+      "location": "desktop/frontend/src/app-runtime/useSessionComposerLifecycle.ts:53",
       "class": "keep-business",
       "owner": "desktopHost().events.on, same payload"
     },
@@ -4770,13 +4364,6 @@
     },
     {
       "kind": "persistence",
-      "name": "connections.pre-members.json",
-      "location": "desktop/bot_team.go:72",
-      "class": "keep-business",
-      "owner": "format unchanged; read by both shells"
-    },
-    {
-      "kind": "persistence",
       "name": "desktop-window.json",
       "location": "desktop/window_state.go:46",
       "class": "keep-business",
@@ -4806,7 +4393,7 @@
     {
       "kind": "persistence",
       "name": "heartbeat-tasks.json",
-      "location": "desktop/heartbeat.go:159",
+      "location": "desktop/heartbeat.go:157",
       "class": "keep-business",
       "owner": "format unchanged; read by both shells"
     },
@@ -4820,14 +4407,7 @@
     {
       "kind": "persistence",
       "name": "mcp-registry-v0.1.json",
-      "location": "desktop/mcp_registry_views.go:77",
-      "class": "keep-business",
-      "owner": "format unchanged; read by both shells"
-    },
-    {
-      "kind": "persistence",
-      "name": "operations-v1.json",
-      "location": "desktop/browser_diagnostic_export.go:44",
+      "location": "desktop/mcp_registry_views.go:90",
       "class": "keep-business",
       "owner": "format unchanged; read by both shells"
     },
@@ -4849,13 +4429,6 @@
       "kind": "persistence",
       "name": "publication.json",
       "location": "desktop/session_export_journal.go:29",
-      "class": "keep-business",
-      "owner": "format unchanged; read by both shells"
-    },
-    {
-      "kind": "persistence",
-      "name": "review.json",
-      "location": "desktop/team_review_state.go:38",
       "class": "keep-business",
       "owner": "format unchanged; read by both shells"
     },
@@ -4954,6 +4527,12 @@
     {
       "kind": "shell-file",
       "name": "desktop/host_rpc.go",
+      "class": "host-managed",
+      "owner": "hostrpc service mode"
+    },
+    {
+      "kind": "shell-file",
+      "name": "desktop/host_rpc_masking.go",
       "class": "host-managed",
       "owner": "hostrpc service mode"
     },

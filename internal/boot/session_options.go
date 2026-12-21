@@ -6,7 +6,6 @@ import (
 )
 
 func (opts *Options) inheritSessionBinding(old *control.Controller) {
-	opts.TeamSeat = old.BoundTeamSeat()
 	if opts.Paths == nil {
 		opts.Paths = old.Paths()
 	}

@@ -46,7 +46,7 @@
 
 ## 原生工作台接入真实 host RPC
 
-- 桌面契约新增只读 `Modules` 命令（coding/browser/team/scheduler/bots 的 installed/enabled/source），安装模块能力可通过 `desktop/invoke Modules` 单独协商，不改变基础握手摘要；共享 Rune 工作台 Plugins 页已渲染协商出的模块状态列表，Rust 侧模块启用/卸载动作仍待。
+- 桌面契约新增只读 `Modules` 命令（coding/scheduler 的 installed/enabled/source），安装模块能力可通过 `desktop/invoke Modules` 单独协商，不改变基础握手摘要；共享 Rune 工作台 Plugins 页已渲染协商出的模块状态列表，Rust 侧模块启用/卸载动作仍待。
 
 - 新增 `desktop-rust/workbench-ui/examples/workbench_host.rs`：原生 Rune 工作台启动真实 Go `desktop --host-rpc`，完成 hello 契约握手、`desktop/start` 与 `desktop/invoke Version`，再经真实 `desktop/invoke GetWorkspaceSnapshot` 与 `ListSessions` 通过共享 host-client 解析器投影工作区标题/会话 ID/会话标题并注入 `UiState.workspace_summary`（`Workspace · 0 session(s)`），经真实 `desktop/invoke CheckUpdate("stable")` 通过 `parse_update_info` 投影更新状态（`current=dev`、`channel=stable`、`available=false`、`status=up-to-date`），经真实 `desktop/invoke Plugins` 读取预置插件（`wp11-native-plugin` 2.0.0 / skills 1 / enabled），并经 `desktop/invoke Settings` 读取预置配置（`wp11/model`、`workspace-write`、`dark` 与模型候选），再调用 `SetDefaultToolApprovalMode("danger-full-access")` 与 `SetDesktopAppearance("light", "")` 写回临时 `config.toml` 并重读 `Settings`，把真实版本、工作区、插件与更新后的设置状态写入共享 `UiState`（切到 Plugins 页）后渲染 `--snap`，同时记录宿主发送的真实 `desktop/event`（`history-index:changed-v1`，序号递增且带 runtimeGeneration），最后发起 `desktop/shutdown user_quit` 并等待进程退出；void 命令缺失 `result` 字段时按 JSON-RPC `null` 处理。
 - 新增 `scripts/verify-wp11-workbench-host.py`：真实 Go host 构建、Rust 示例构建、hello 协议版本/摘要、运行时代号、`Version == dev`、`GetWorkspaceSnapshot` 返回 `workspaces` 数组且 `ListSessions` 返回空数组、解析后 `Workspace · 0 session(s)` 与 Rune UI 工作区摘要一致、`CheckUpdate` 返回 `current=dev`/`channel=stable`/`available=false` 且 Rune UI 更新器状态为 `up-to-date`、`Plugins` 返回预置插件 `wp11-native-plugin` 2.0.0 / skills 1 / enabled、`Modules` 返回 5 个模块且 UI 状态一致（coding builtin 启用、其余 missing）、`Settings` 返回预置模型/审批模式/主题/指纹/模型候选、写回后 `Settings` 返回 `danger-full-access`/`light` 且 `config.toml` 持久化这两项、至少收到 2 条序号递增且 generation 匹配的 `history-index:changed-v1` 宿主事件、UI 状态含 `Connected · Deepzora dev` 且注入插件、工作区摘要与更新后的设置状态（Plugins 页、1 个插件、capabilities `skills 1`、`wp11/model`、`danger-full-access`、`light`、`loadedFromService`）、shutdown completed、host exit 0、stderr 无 ERROR/panic、Rune 帧日志、环境未改动，以及 1920×1520（2x）PNG 快照全部 25 项断言通过。
@@ -118,29 +118,9 @@
 - 复核修正：原生桥接在投递 ready 帧前先置 connected 状态，消除初始 Version/Snapshot 命令竞态；空工作区时 `GetRuntimeStateSnapshot` 复用历史请求 id 4 的回执按“无活动会话即运行时快照”路由并抽出共享 `apply_runtime_snapshot_reply`，不再写入虚假的 History unavailable；`NativeHost` 用独立线程持续排空宿主 stderr（避免长会话日志填满管道阻塞子进程）、在 `wait_rpc` 检测子进程提前退出；新增 `updater_pointer_click_triggers_check` 单测，`workbench_bridge` 记录到 updater-check 中心点指针未命中而纵向上移 10px 命中（测试保留中心点与偏移尝试并记录 `pointerAttempts`），更新器 RPC 回执与 up-to-date 状态验证通过。
 - **限定**：主机桌面仍被 loginwindow 锁屏，真实 OS 指针/键盘/拖拽/输入法/读屏与真实模态文件/消息对话框点击、托盘菜单点击、系统通知点击未在解锁桌面实测；这些仍保持“未验证”。
 
-## 内嵌浏览器最小原型：CEF sidecar + Rune NativeSurface（2026-12-21）
-
-- 按 OpenCode v2 架构落地最小原型：独立 sidecar `desktop-rust/browser-engine`（独立 crate，AF_UNIX 私有套接字，行 JSON 协议：hello/open/navigate/resize/input/snapshot/close/shutdown；frame 事件为 base64 BGRA 回退传输）+ Rune 客户端 `desktop-rust/browser-pane`（Rust 读取线程把帧 `NativeSurface::push_bytes` 到 `NativeSurface`，Rune 元素用 `El::native_surface` 显示，指针/IME 输入经 sidecar 回传）。
-- 引擎支持两个后端：`synthetic-windowless` 确定性离屏渲染器（离线回归）与真实 `cef-windowless`（`--features cef`，`cef 158.1.0` + `cef-dll-sys 158.1.0`；`windowless_rendering_enabled=1`，`RenderHandler::on_paint` 直接输出 BGRA，`DisplayHandler` 同步标题，输入调用 CEF `send_mouse_*`/`was_resized`/`ime_commit_text`）。macOS 验证时由脚本组装 `.app` + `Chromium Embedded Framework.framework` + 5 个 helper 应用包（Helper/GPU/Renderer/Plugin/Alerts）并验证 helper 无残留。
-- 新增示例 `desktop-rust/browser-pane/examples/browser_pane.rs`（`--self-test` 无头 Rune Runtime + 真实 sidecar；`--window-smoke` 真实 Rune 窗口；交互模式）、`scripts/verify-wp11-browser-pane.py` 与 `Makefile verify-wp11-browser-pane`；设计/协议/后续见 [browser-pane.md](browser-pane.md)。
-- 验证：合成后端 **22/22**，真实 CEF 后端 **26/26**（证据 `evidence/browser-pane/synthetic/`、`evidence/browser-pane/cef/`）：初始 480×320 BGRA 帧进入 NativeSurface 且像素采样/摘要正确；Rune 指针 move+press 经 CEF 点击使按钮由蓝变橙、标题变 `WP11 CEF Clicked 1`；IME 文本使标题变 `WP11 CEF Text hello`；导航第二页背景/按钮/标题更新；resize 到 640×400 后帧尺寸/字节/采样更新；`file://` 策略拒绝；sidecar 与 helper 随 shutdown 退出；真实窗口冒烟收到 CEF 帧并干净退出。
-- **限定**：这是最小原型，不是生产浏览器。CEF 引擎按需下载/签名信任链与打包、零拷贝 GPU 帧传输（IOSurface/Mach pipe、D3D11 shared texture、dmabuf）、CEF sandbox+entitlements、完整 `host/browser.*`（DOM snapshot/act/screenshot/downloads/扩展/权限/cookie profile）与共享工作台 Browser 页签仍未完成；CEF 后端目前仅 macOS arm64 验证，Linux/Windows helper 布局未验证；测试页面 `https://deepzora.test/*` 为内嵌确定性夹具。
-
-## 内嵌浏览器 host/browser.* 反向接口（2026-12-21）
-
-- `desktop-rust/browser-pane/src/host_calls.rs` 新增 `BrowserHost`，把真实 Go `BrowserExecutor` 通过 stdio 发来的 `host/browser.*` 反向请求实现为对 sidecar 的调用：grant/revoke/cancel、tabs.list/open/navigate(含 back/forward/reload)/close、snapshot、act（click/type/press/scroll/select/upload）、screenshot、downloads、capabilities、viewport、query、wait、pointer（ref/observationToken 坐标）、preview.remember、exportDiagnostics；diagnostics/record 按能力声明返回 `capability_unsupported`。授权按 grant 绑定的 task/session 隔离，跨 grant 访问返回 -32012，旧 documentToken/ref 返回 -32010，写动作与 pointer 成功派发后轮换 token；diagnosticScope 记录脱敏 RPC trace（最多 512 条）并由 exportDiagnostics 返回。
-- sidecar 协议新增 `act`/`downloads`/`screenshot` 与 snapshot 的 selector/tree/refs/elements；合成后端实现确定性 DOM 树、元素 rect、五种 act 动作与 120 ms 模拟下载；CEF 后端新增最近 on_paint 像素截图、act 返回 not_executed、downloads 空列表、单标签保护（第二次 open 拒绝，避免跨 grant 替换）、key 输入如实报告 handled:false。
-- `desktop-rust/browser-pane/src/png.rs` 增加无依赖 stored-deflate PNG 编码器（BGRA→RGBA、CRC32/Adler32）；screenshot 以 0600 权限原子写入任务目录，downloads 写入任务 scratch 目录，upload 校验绝对路径与文件存在。
-- `deepzora-native` 新增 `--browser-engine <path>` / `DEEPZORA_BROWSER_ENGINE`，在 `native_shell::host_calls` 之前分派 `host/browser.*` 到 `BrowserHost`；未配置引擎时返回 -32603。
-- 验证脚本 `scripts/verify-wp11-browser-host.py` / `Makefile verify-wp11-browser-host`：
-  - 合成 **25/25**（`evidence/browser-host/synthetic/`）：`browser_host --self-test` 62 项直接契约校验 + `browser_host --bridge` 真实 Go `desktop --host-rpc` + 确定性 SSE provider 的 19 次 browser 工具调用（open/snapshot/click/type/select/upload/download/screenshot/navigate×4）；provider 收到与宿主文件一致的 480×320 PNG、下载内容/字节一致，宿主干净关闭；`deepzora-native --smoke --browser-engine` 应用接线冒烟通过且无 sidecar 残留。
-  - CEF **11/11**（`evidence/browser-host/cef/`）：自测 35 项（grant/tabs/snapshot 元数据/act not_executed/query/wait/pointer 不支持/截图 PNG 480×320/viewport/navigate/单标签/诊断）并校验无 helper/sidecar 残留。
-- 同时修复上一提交中被截断的 `Makefile`（恢复 162 行基线并补齐 `verify-wp11-browser-pane`/`verify-wp11-browser-host` 目标）；既有 `verify-wp11-browser-pane.py` 合成 **22/22**、CEF **26/26** 回归通过（CEF 验证夹具改为自包含复制 framework/资源，引擎退出前回收 helper 子进程）。
-- **限定**：CEF 后端仍无 DOM 检查器，snapshot/act/query/wait/pointer 语义仅合成后端完整；pointer drag 近似点击、cancel 不能中断已派发同步调用、无 human takeover；CEF 单标签；下载为确定性模拟；未接共享工作台 Browser 页签。
-
 ## 未完成（WP-11 验收前必须补齐）
 
-- **内嵌浏览器生产化尚未完成**：已完成 CEF sidecar + Rune NativeSurface 最小原型与 `host/browser.*` 反向接口（合成后端完整、CEF 元数据/截图；见上）；尚缺 CEF DOM 快照/act/query/wait/pointer、human takeover、同步分发下的真正取消、CEF 引擎按需下载/校验/签名信任链与安装管理、零拷贝 GPU 帧传输（IOSurface/Mach pipe、D3D11 shared texture、dmabuf）、开启 CEF OS sandbox/entitlements、多标签/CDP/扩展/cookie profile/系统下载、共享工作台 Browser 页签集成，以及 Linux/Windows helper 与打包布局。
+- **内置浏览器原型已删除**：按最新产品范围，内置浏览器、团队与 Bots 功能及其 CEF sidecar、`browser-pane` crate、`host/browser.*` 反向接口、验证脚本与证据已全部移除。
 - **完整使用路径仍有缺口**：devtools.toggle、`host/team.key` 凭据保护、原生应用菜单/全局快捷键/协议深链/文件关联/单实例转发/Dock 徽标等 Electron 能力尚未在 Rust 壳全部接入；插件“官方安装/更新/诊断/自定义页面”等原生窗口交互只覆盖了模块启停/卸载与本地资源型安装，官方仓库安装流程与 WP-10 面板拖拽仍只在 Web/无头 Rune 验证。
 - **真实 OS 交互未验证**：主机桌面被 loginwindow 锁屏（`CGSSessionScreenIsLocked=true`），真实 OS 指针/键盘/拖拽/输入法/读屏、真实模态文件/消息对话框点击、托盘菜单点击、系统通知点击与解锁后的持续重绘未实测；仅 headless Rune Runtime 指针/无障碍动作、CEF 窗口化渲染探针与原生窗口首帧/平台探针已验证。
 - **Rust 原生桌面替换 Electron 的切换与验收未完成**：`scripts/desktop-build.sh` 与打包流程仍构建 Electron 壳；没有签名/公证/装订的 Rust 原生 `.app`/安装器/更新器，三平台安装升级、WP-12 迁移/更新器接线与 WP-13 性能基线和切换门槛未执行；Windows/Linux 原生运行未验证（仅 Rust 交叉编译/编译检查）。默认 Web UI 仍为 React，共享 WASM 通过显式开关选择。

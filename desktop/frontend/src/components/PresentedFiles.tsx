@@ -2,7 +2,7 @@ import { ErrorMessage } from "./ErrorMessage";
 import { memo, useState } from "react";
 import {
   ChevronDown, ChevronUp, Code2, ExternalLink, FileArchive, FileAudio,
-  FileImage, FileText, FileVideo, FolderSearch, Globe, Save,
+  FileImage, FileText, FileVideo, FolderSearch, Save,
 } from "lucide-react";
 import type { PresentedFileView } from "../lib/chatViewSource";
 import type { TurnFileView } from "../lib/turnFiles";
@@ -122,7 +122,7 @@ function FileEntry({ refValue, description }: { refValue: FileResourceRef; descr
   const run = async (action: PresentedFileAction) => {
     setMenu(null); setError(""); setBusy(true);
     try {
-      const outcome = action === "preview" || action === "source" || action === "browser"
+      const outcome = action === "preview" || action === "source"
         ? await openResource(refValue, { view: action })
         : await performResourceAction(refValue, action);
       // A cancelled command reports nothing: it lost its dock rather than
@@ -144,7 +144,6 @@ function FileEntry({ refValue, description }: { refValue: FileResourceRef; descr
   const addAction = (action: PresentedFileAction, Icon: typeof FileText, label: string) => {
     menuItems.push({ key: action, icon: <Icon size={14} />, label, onSelect: () => void run(action) });
   };
-  if (capabilities.browser) addAction("browser", Globe, t("present.browser"));
   if (capabilities.revealTree) addAction("reveal-tree", FolderSearch, t("present.revealTree"));
   if (capabilities.source) addAction("source", Code2, t("present.source"));
   if (capabilities.copyPath) menuItems.push({ key: "copy-path", icon: <FileText size={14} />, label: t("present.copyPath"), onSelect: () => void copyPath() });

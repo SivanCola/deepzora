@@ -408,19 +408,19 @@ func workflowCategories() []workflowCategory {
 		},
 		{
 			Name:        "deepzora-memory-ui",
-			Description: "Iterate on the Deepzora desktop Memory page with source-backed UI decisions and browser verification.",
+			Description: "Iterate on the Deepzora desktop Memory page with source-backed UI decisions and desktop verification.",
 			Reason:      "recent history repeatedly discussed Memory page layout, labels, filters, and interaction details",
 			Keywords:    []string{"memory", "记忆", "设置-记忆", "memory panel", "指令文件", "归档", "全局", "项目", "添加记忆"},
 			Steps: []string{
-				"Identify the active Memory settings component and current browser-rendered state before editing.",
+				"Identify the active Memory settings component and current rendered state before editing.",
 				"Keep active memories, archived memories, instruction files, and suggestions visually distinct.",
 				"Use neutral secondary actions and confirmation for persistent writes or archive operations.",
-				"Run frontend checks and verify the affected Memory page in the in-app browser.",
+				"Run frontend checks and verify the affected Memory page in the desktop UI.",
 			},
 		},
 		{
 			Name:        "desktop-ui-iteration",
-			Description: "Apply focused desktop UI layout feedback, preserve existing design tokens, and verify in browser.",
+			Description: "Apply focused desktop UI layout feedback, preserve existing design tokens, and verify in the desktop UI.",
 			Reason:      "recent history repeatedly involved screenshot-driven desktop UI layout and interaction feedback",
 			Keywords:    []string{"ui", "布局", "设计", "交互", "红框", "页面", "按钮", "浏览器", "frontend", "desktop"},
 			Steps: []string{

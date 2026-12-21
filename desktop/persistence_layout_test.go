@@ -51,32 +51,6 @@ func TestMCPRegistryCacheUsesExplicitCacheFile(t *testing.T) {
 	}
 }
 
-func TestTeamReviewStateUsesMemoryReviewFile(t *testing.T) {
-	isolateDesktopUserDirs(t)
-	path := teamReviewStatePath()
-	if filepath.Base(path) != "review.json" || !strings.HasSuffix(filepath.ToSlash(path), "memory/review.json") {
-		t.Fatalf("team review state path = %q, want team memory/review.json", path)
-	}
-	epoch := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
-	state := teamReviewState{
-		SchemaVersion: 1,
-		Epoch:         epoch,
-		Sessions:      map[string]teamReviewPosition{"s-1": {Through: 4, Generation: "g-1"}},
-		Groups:        map[string]int64{"group-1": 2},
-		Status:        []TeamMemoryReviewStatus{{AgentID: "agent-1", Outcome: "ok", Added: 1}},
-	}
-	if err := saveTeamReviewState(state); err != nil {
-		t.Fatalf("saveTeamReviewState: %v", err)
-	}
-	loaded, err := loadTeamReviewState(epoch)
-	if err != nil || loaded.Sessions["s-1"].Through != 4 || loaded.Sessions["s-1"].Generation != "g-1" || loaded.Groups["group-1"] != 2 {
-		t.Fatalf("loaded team review state = %+v, err=%v", loaded, err)
-	}
-	if _, err := os.Stat(path); err != nil {
-		t.Fatalf("review.json missing: %v", err)
-	}
-}
-
 func TestRunWebSerializesOnServiceLock(t *testing.T) {
 	isolateDesktopUserDirs(t)
 	previousSubdir := desktopStateSubdir

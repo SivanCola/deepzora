@@ -86,7 +86,6 @@ func TestRuntimeConfigFingerprintRetainsRuntimeDependencies(t *testing.T) {
 		{"skills", func(c *config.Config) { c.Skills.DisabledSkills = []string{"fixture"} }},
 		{"plugins", func(c *config.Config) { c.Plugins = []config.PluginEntry{{Name: "fixture", Command: "fixture"}} }},
 		{"language servers", func(c *config.Config) { c.LSP.Enabled = !c.LSP.Enabled }},
-		{"browser", func(c *config.Config) { c.Browser.Enabled = !c.Browser.Enabled }},
 		{"checkpoint retention", func(c *config.Config) { c.Checkpoints.RetainTurns++ }},
 	}
 	for _, tc := range cases {

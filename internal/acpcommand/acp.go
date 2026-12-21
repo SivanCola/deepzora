@@ -14,7 +14,6 @@ import (
 	"github.com/SivanCola/deepzora/internal/ablation"
 	"github.com/SivanCola/deepzora/internal/acp"
 	"github.com/SivanCola/deepzora/internal/boot"
-	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/extension/providerext"
@@ -185,7 +184,6 @@ func (f *acpFactory) sessionBootOptions(p acp.SessionParams) (boot.Options, erro
 		MCPHostProfile:  plugin.HostProfileForInteractive(p.MCPInteractions),
 		FileOverlay:     p.FileOverlay,
 		TerminalRunner:  p.Terminal,
-		BrowserTools:    browserhost.Provider(nil),
 		ModuleResolver: func(cfg *config.Config) *modules.Selection {
 			s := modules.Resolve(config.DeepzoraHomeDir(), cfg)
 			if p.Application != nil {
@@ -223,9 +221,6 @@ func (f *acpFactory) sessionBootOptions(p acp.SessionParams) (boot.Options, erro
 				builtins = []string{}
 			}
 			opts.BuiltinTools = &boot.BuiltinToolSelection{Enabled: builtins}
-		}
-		if !p.Application.ModuleEnabled("browser") {
-			opts.BrowserTools = nil
 		}
 	}
 	return opts, nil

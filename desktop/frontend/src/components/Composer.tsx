@@ -11,7 +11,6 @@ import {
 import { PAST_CHATS_MENU_ITEM, useComposerReferences } from "./useComposerReferences";
 import { dirEntryMenuLabel } from "./FileReferenceMenu";
 import { ComposerPinnedFilesShelf } from "./ComposerPinnedFilesShelf";
-import { TeamPrivateHeader } from "./TeamPrivateIdentity";
 import { COMPOSER_MIN_HEIGHT, composerMaxHeight, useComposerLayout } from "./useComposerLayout";
 import { RichComposerInput, type RichComposerChangeOrigin } from "./RichComposerInput";
 import { ContextMenu } from "./ContextMenu";
@@ -39,8 +38,6 @@ import { ComposerContextItems } from "./ComposerContextItems";
 
 export type { ComposerDraft } from "./composerTypes";
 export { composerPickFileEntry } from "./useComposerReferences";
-
-const TeamPermissionChoice = lazy(() => import("./TeamPermissionChoice"));
 
 const ModelSwitcher = lazy(() => import("./ModelSwitcher").then((module) => ({ default: module.ModelSwitcher })));
 
@@ -80,7 +77,7 @@ export function Composer(props: ComposerProps) {
   const {
     decisionPending, heroMode, tabId, savedInput, draftKey, running, t, inboxSessionPath, disabled,
     readOnly, turnId, finishing, runtimeState, pinnedFiles, retry, now, pendingFollowup, workspaceContext,
-    teamMember, maintenanceActive, sessionKey, transientDismissSignal,
+    maintenanceActive, sessionKey, transientDismissSignal,
     goalModeOn, activeGoal, permissionPreset, workspaceScopeKey,
     fullAccessConfirmationKey, collaborationMode, suspendedByDecision, context, turnCost, turnRateBand,
     currency, cacheHitTokens, cacheMissTokens, balance, modelLabel, ready, onSwitchModel, locale,
@@ -242,7 +239,7 @@ export function Composer(props: ComposerProps) {
       {workspaceContext && running && !waitingPrompt && !retry?.recovery?.waiting && !finishing && !runtimeState.unknown ? (
         <span className="composer-glowring" aria-hidden="true"><i /></span>
       ) : null}
-      {teamMember ? <TeamPrivateHeader member={teamMember} /> : workspaceContext ? (
+      {workspaceContext ? (
         <Suspense fallback={<div className="composer-workspace-bar-fallback" aria-hidden="true" />}>
           <ComposerWorkspaceContextBar context={workspaceContext} />
         </Suspense>
@@ -364,7 +361,7 @@ export function Composer(props: ComposerProps) {
                     {...suggestions}
                     ref={taRef}
                     className="composer__input"
-                    aria-label={teamMember ? t(teamMember.groupLabel?"team.seatMessage":"team.messageMember", { name: teamMember.name }) : t("composer.placeholder")} spellCheck={false} autoCorrect="off" autoCapitalize="off"
+                    aria-label={t("composer.placeholder")} spellCheck={false} autoCorrect="off" autoCapitalize="off"
                     value={composingRef.current ? undefined : text}
                     onInputCapture={(e) => {
                       pendingNativeInputTypeRef.current = (e.nativeEvent as InputEvent).inputType;
@@ -444,15 +441,14 @@ export function Composer(props: ComposerProps) {
               </div>
             )}
             {!heroMode && <div className="composer-meta__control composer-meta__control--approval">
-              {teamMember ? <Suspense fallback={null}><TeamPermissionChoice key={teamMember.id}
-                agentId={teamMember.id} disabled={approvalBarDisabled} dismissSignal={transientDismissSignal} /></Suspense> : <PermissionPresetChoice
+              <PermissionPresetChoice
                 key={`approval-${tabId}`}
                 value={permissionPreset}
                 disabled={approvalBarDisabled} dismissSignal={transientDismissSignal}
                 scopeKey={`${tabId ?? ""}:${sessionKey ?? ""}:${workspaceScopeKey ?? ""}`}
                 projectConfirmationKey={fullAccessConfirmationKey}
                 onPick={chooseApprovalMode}
-              />}
+              />
             </div>}
             {!heroMode && collaborationMode !== "normal" && (
               <div className="composer-meta__control composer-meta__control--intent">

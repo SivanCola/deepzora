@@ -369,7 +369,6 @@ func RenderTOMLForScope(c *Config, scope RenderScope) string {
 	}
 
 	renderLSPConfig(&b, c.LSP)
-	renderBrowserConfig(&b, c.Browser)
 	if scope != RenderScopeProject {
 		renderModulesConfig(&b, c.Modules)
 	}
@@ -819,11 +818,6 @@ func RenderTOMLProjectDelta(c *Config) string {
 	// [lsp]
 	if !reflect.DeepEqual(c.LSP, d.LSP) {
 		renderLSPConfig(&b, c.LSP)
-	}
-
-	// [browser]
-	if !reflect.DeepEqual(c.Browser, d.Browser) {
-		renderBrowserConfig(&b, c.Browser)
 	}
 
 	// [skills]

@@ -10,25 +10,22 @@ function deferred() {
 
 for (const fails of [false, true]) {
   const oldSave = deferred(), newSave = deferred();
-  let inputs = 0, teams = 0, resumes = 0;
+  let inputs = 0, resumes = 0;
   const lifecycle = createSessionComposerLifecycle(async () => ({
     flushInput: () => ++inputs === 1 ? oldSave.promise : newSave.promise,
-    flushTeam: async () => { teams++; },
-    resumeInput: () => { resumes++; }, resumeTeam: () => { resumes++; },
+    resumeInput: () => { resumes++; },
   }));
   const previous = lifecycle.flush();
   const previousRejected = assert.rejects(previous, /superseded|late failure/);
   await Promise.resolve();
   await lifecycle.resume();
-  assert.equal(resumes, 2);
+  assert.equal(resumes, 1);
   const current = lifecycle.flush();
   await Promise.resolve();
   if (fails) oldSave.reject(new Error("late failure")); else oldSave.resolve();
   await previousRejected;
-  assert.equal(teams, 0, "a cancelled quit must not freeze another draft owner later");
-  assert.equal(resumes, 2, "a stale failure must not unlock the new quit's drafts");
+  assert.equal(resumes, 1, "a stale failure must not unlock the new quit's drafts");
   newSave.resolve(); await current;
-  assert.equal(teams, 1);
 }
 
 // Even loading the lifecycle modules can finish out of order after a timeout.
@@ -36,8 +33,7 @@ const loading = deferred();
 let resumes = 0, loads = 0, saves = 0;
 const lifecycle = createSessionComposerLifecycle(async () => {
   if (++loads === 1) await loading.promise;
-  return { flushInput: async () => { saves++; }, flushTeam: async () => {},
-    resumeInput: () => { resumes++; }, resumeTeam: () => { resumes++; } };
+  return { flushInput: async () => { saves++; }, resumeInput: () => { resumes++; } };
 });
 const resume = lifecycle.resume();
 await lifecycle.flush();

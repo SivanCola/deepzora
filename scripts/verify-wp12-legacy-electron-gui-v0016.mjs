@@ -304,10 +304,7 @@ chmodSync(join(oldHome, ".env"), 0o600);
       writeFileSync(path, body);
       chmodSync(path, mode);
     };
-    marker("team/roster.json", '{"agents":[{"id":"a-1","name":"Chief"}],"groups":[]}\n');
-    marker("bot-channels/connections.json", '[{"id":"bot-1","name":"Bot","provider":"telegram"}]\n', 0o600);
     marker("heartbeat-tasks.json", '{"tasks":[{"id":"task-1","enabled":true}]}\n');
-    marker("browser/profile/Default/Cookies", "cookie-data");
   }
 
   // 3. Migrate the genuine old home with the current migrator.
@@ -330,11 +327,11 @@ chmodSync(join(oldHome, ".env"), 0o600);
     "desktop-tabs.json": "sessions",
   };
   const usage = planDoc.usage || {};
-  const optionalUsage = ["teamRoster", "botChannels", "heartbeatTasks", "browserProfile", "plugins", "pendingApprovals"];
+  const optionalUsage = ["heartbeatTasks", "plugins", "pendingApprovals"];
   const realLegacyUsage = Object.fromEntries(optionalUsage.map((key) => [key, Boolean(usage[key])]));
   checks["migration_plan_classifies_real_gui_layout"] = planProc.status === 0 && !existsSync(migWork)
     && Object.entries(expectedKinds).every(([rel, kind]) => planKinds[rel] === kind);
-  const usedModuleKeys = ["teamRoster", "botChannels", "heartbeatTasks", "browserProfile"];
+  const usedModuleKeys = ["heartbeatTasks"];
   if (officialModules) {
     checks["migration_plan_flags_used_modules"] = usedModuleKeys.every((key) => realLegacyUsage[key])
       && !realLegacyUsage.plugins && !realLegacyUsage.pendingApprovals;
@@ -384,15 +381,15 @@ chmodSync(join(oldHome, ".env"), 0o600);
   if (officialModules) {
     const officialEntries = existsSync(officialResultPath) ? JSON.parse(readFileSync(officialResultPath, "utf8")) : [];
     installedOfficial = officialEntries.map((entry) => entry.descriptor?.id).filter(Boolean).sort();
-    const expected = ["official/bots", "official/browser", "official/scheduler", "official/team"];
+    const expected = ["official/scheduler"];
     const lockPath = join(newHome, "plugin-center.lock.json");
     const packagesPath = join(newHome, "plugin-packages.json");
     const lock = existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, "utf8")) : {};
     const lockIds = (lock.entries || []).map((entry) => entry.descriptor?.id).filter(Boolean).sort();
     const packages = existsSync(packagesPath) ? JSON.parse(readFileSync(packagesPath, "utf8")) : {};
     const plugins = Object.fromEntries((packages.plugins || []).map((plugin) => [plugin.name, plugin]));
-    const sources = ["browser", "team", "scheduler", "bots"].every((name) => plugins[name]?.source === `plugincenter:official/${name}` && plugins[name]?.enabled === true);
-    const resources = ["browser", "team", "scheduler", "bots"].every((name) => existsSync(join(newHome, "plugins", name, "skills", `${name}-guide`, "SKILL.md")));
+    const sources = ["scheduler"].every((name) => plugins[name]?.source === `plugincenter:official/${name}` && plugins[name]?.enabled === true);
+    const resources = ["scheduler"].every((name) => existsSync(join(newHome, "plugins", name, "skills", `${name}-guide`, "SKILL.md")));
     checks["official_modules_installed_after_migration"] = migration.status === 0
       && JSON.stringify(installedOfficial) === JSON.stringify(expected)
       && JSON.stringify(lockIds) === JSON.stringify(expected)
@@ -454,7 +451,7 @@ chmodSync(join(oldHome, ".env"), 0o600);
   if (officialModules) {
     const modules = await invoke("Modules");
     const byId = Object.fromEntries(modules.map((module) => [module.id, module]));
-    checks["current_shell_reports_official_modules"] = ["browser", "team", "scheduler", "bots"].every((id) =>
+    checks["current_shell_reports_official_modules"] = ["scheduler"].every((id) =>
       byId[id]?.installed === true && byId[id]?.enabled === true && byId[id]?.source === `plugincenter:official/${id}`)
       && byId.coding?.installed === true && byId.coding?.enabled === true && byId.coding?.source === "builtin";
     writeFileSync(join(evidence, "modules.json"), JSON.stringify(modules, null, 2) + "\n");

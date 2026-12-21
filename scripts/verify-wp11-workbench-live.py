@@ -70,13 +70,13 @@ def main() -> int:
         xdg_cache = tmp_path / "xdg-cache"
         for directory in (home, state, cache, user, xdg_config, xdg_cache):
             directory.mkdir(parents=True, exist_ok=True)
-        browser_root = home / "plugins" / "browser"
-        (browser_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
-        (browser_root / "skills").mkdir(parents=True, exist_ok=True)
-        (browser_root / ".codex-plugin" / "plugin.json").write_text(
+        scheduler_root = home / "plugins" / "scheduler"
+        (scheduler_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
+        (scheduler_root / "skills").mkdir(parents=True, exist_ok=True)
+        (scheduler_root / ".codex-plugin" / "plugin.json").write_text(
             json.dumps(
                 {
-                    "name": "browser",
+                    "name": "scheduler",
                     "version": "0.1.0",
                     "description": "WP-11 live official module fixture",
                     "skills": "./skills/",
@@ -92,9 +92,9 @@ def main() -> int:
                     "version": 1,
                     "plugins": [
                         {
-                            "name": "browser",
-                            "source": "plugincenter:official/browser",
-                            "root": "plugins/browser",
+                            "name": "scheduler",
+                            "source": "plugincenter:official/scheduler",
+                            "root": "plugins/scheduler",
                             "version": "0.1.0",
                             "description": "WP-11 live official module fixture",
                             "manifestKind": "codex",
@@ -115,8 +115,8 @@ def main() -> int:
                         {
                             "descriptor": {
                                 "schemaVersion": 1,
-                                "id": "official/browser",
-                                "name": "browser",
+                                "id": "official/scheduler",
+                                "name": "scheduler",
                                 "version": "0.1.0",
                                 "description": "WP-11 live official module fixture",
                                 "platform": "darwin",
@@ -178,9 +178,9 @@ def main() -> int:
         initial_modules = summary.get("initialModules") or []
         after_disable = summary.get("afterDisable") or []
         after_remove = summary.get("afterRemove") or []
-        initial_browser = summary.get("initialBrowser") or {}
-        browser_after_disable = summary.get("browserAfterDisable") or {}
-        browser_after_remove = summary.get("browserAfterRemove") or {}
+        initial_scheduler = summary.get("initialScheduler") or {}
+        scheduler_after_disable = summary.get("schedulerAfterDisable") or {}
+        scheduler_after_remove = summary.get("schedulerAfterRemove") or {}
         stderr = str(summary.get("stderr", ""))
         plugin_state_final = json.loads((home / "plugin-packages.json").read_text(encoding="utf-8"))
         center_final = json.loads((home / "plugin-center.lock.json").read_text(encoding="utf-8"))
@@ -202,27 +202,27 @@ def main() -> int:
                 and entry.get("source") == "builtin"
                 for entry in initial_modules
             )
-            and initial_browser
+            and initial_scheduler
             == {
-                "id": "browser",
+                "id": "scheduler",
                 "installed": True,
                 "enabled": True,
-                "source": "plugincenter:official/browser",
+                "source": "plugincenter:official/scheduler",
             },
-            {"initialModules": initial_modules, "initialBrowser": initial_browser},
+            {"initialModules": initial_modules, "initialScheduler": initial_scheduler},
         )
         record(
             "module-toggle-live",
-            browser_after_disable
+            scheduler_after_disable
             == {
-                "id": "browser",
+                "id": "scheduler",
                 "installed": True,
                 "enabled": False,
-                "source": "plugincenter:official/browser",
+                "source": "plugincenter:official/scheduler",
             }
             and any(
                 isinstance(entry, dict)
-                and entry.get("id") == "browser"
+                and entry.get("id") == "scheduler"
                 and entry.get("installed") is True
                 and entry.get("enabled") is False
                 for entry in after_disable
@@ -231,11 +231,11 @@ def main() -> int:
         )
         record(
             "module-remove-live",
-            browser_after_remove
-            == {"id": "browser", "installed": False, "enabled": False, "source": "missing"}
+            scheduler_after_remove
+            == {"id": "scheduler", "installed": False, "enabled": False, "source": "missing"}
             and any(
                 isinstance(entry, dict)
-                and entry.get("id") == "browser"
+                and entry.get("id") == "scheduler"
                 and entry.get("installed") is False
                 for entry in after_remove
             ),
@@ -258,9 +258,9 @@ def main() -> int:
         )
         record(
             "final-module-state-files",
-            all(not (isinstance(entry, dict) and entry.get("name") == "browser") for entry in plugin_state_final.get("plugins", []))
+            all(not (isinstance(entry, dict) and entry.get("name") == "scheduler") for entry in plugin_state_final.get("plugins", []))
             and not center_final.get("entries")
-            and "official/browser" in (center_final.get("removed") or []),
+            and "official/scheduler" in (center_final.get("removed") or []),
             {"pluginPackages": plugin_state_final, "centerLock": center_final},
         )
         record(

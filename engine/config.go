@@ -49,14 +49,8 @@ func buildEngineConfig(opts Options) (*config.Config, string, error) {
 		switch strings.ToLower(strings.TrimSpace(id)) {
 		case "coding":
 			cfg.Modules.Coding = boolPtr(false)
-		case "browser":
-			cfg.Modules.Browser = boolPtr(false)
-		case "team":
-			cfg.Modules.Team = boolPtr(false)
 		case "scheduler":
 			cfg.Modules.Scheduler = boolPtr(false)
-		case "bots":
-			cfg.Modules.Bots = boolPtr(false)
 		default:
 			return nil, "", fmt.Errorf("engine: unknown disabled module %q", id)
 		}

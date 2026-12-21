@@ -6,17 +6,17 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 
 | Kind | keep-business | host-managed | delete-shell | total |
 | --- | ---: | ---: | ---: | ---: |
-| command | 553 | 14 | 0 | 567 |
+| command | 506 | 12 | 0 | 518 |
 | native-call | 0 | 0 | 0 | 0 |
-| event | 10 | 0 | 0 | 10 |
+| event | 9 | 0 | 0 | 9 |
 | frontend-native | 0 | 0 | 0 | 0 |
-| frontend-event | 11 | 0 | 0 | 11 |
+| frontend-event | 10 | 0 | 0 | 10 |
 | css-marker | 11 | 0 | 0 | 11 |
-| persistence | 16 | 0 | 0 | 16 |
-| shell-file | 1 | 24 | 0 | 25 |
+| persistence | 13 | 0 | 0 | 13 |
+| shell-file | 1 | 25 | 0 | 26 |
 | artifact | 11 | 0 | 0 | 11 |
 | ci-job | 21 | 0 | 0 | 21 |
-| **all** | | | | **672** |
+| **all** | | | | **619** |
 
 ## Desktop commands (Go `App` methods bound to the UI)
 
@@ -40,40 +40,35 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `AddProviderConnectionWithURL` | `(presetID string, sourceName string, key string, baseURL string) (string, error)` | desktop/settings_provider_connections.go:212 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `AddProviderPresetAccess` | `(id string, key string) (string, error)` | desktop/settings_provider_presets.go:253 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `AddSkillPath` | `(path string) error` | desktop/skill_paths.go:53 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AppendSessionExportPage` | `(id string, page SessionExportPage) error` | desktop/session_export.go:207 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AppendSessionExportPage` | `(id string, page SessionExportPage) error` | desktop/session_export.go:206 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ApplyModelSettings` | `(change ModelSettingsChange) ModelSettingsResult` | desktop/model_settings_api.go:88 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ApplySessionLifecycle` | `(req SessionLifecycleRequest) (SessionLifecycleResult, error)` | desktop/session_lifecycle_api.go:45 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ApplyTeamTemplate` | `(req ApplyTeamTemplateRequest) (TeamMutationResult, error)` | desktop/team_template.go:40 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ApplyUpdateRequest` | `(selectedChannel string, expectedVersion string, requestID string) error` | desktop/updater_app.go:397 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ArchiveCanonicalSession` | `(ref session.SessionRef) error` | desktop/session_workspace_api.go:340 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ArchiveSessionTarget` | `(selector SessionSelector) (SessionMutationResult, error)` | desktop/session_operations.go:185 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ArchiveTeamAgent` | `(req TeamTargetMutationRequest) (TeamMutationResult, error)` | desktop/team_organization.go:23 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AttachDropped` | `(path string) (DroppedItem, error)` | desktop/attachments_app.go:372 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AttachDroppedForComposerTarget` | `(target ComposerTarget, path string) (DroppedItem, error)` | desktop/composer_target.go:120 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AttachDroppedForTab` | `(tabID string, path string) (DroppedItem, error)` | desktop/attachments_app.go:376 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AttachDroppedForTarget` | `(token string, path string) (DroppedItem, error)` | desktop/attachment_targets.go:237 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AttachmentDataURL` | `(path string) (string, error)` | desktop/attachments_app.go:202 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AttachmentDataURLForComposerTarget` | `(target ComposerTarget, rel string) (string, error)` | desktop/composer_target.go:112 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AttachmentDataURLForTab` | `(tabID string, path string) (string, error)` | desktop/attachments_app.go:210 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AttachmentDataURLForTarget` | `(token string, path string) (string, error)` | desktop/attachment_targets.go:229 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AuthenticateMCPServer` | `(name string) error` | desktop/mcp_oauth.go:55 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `AvailableSubagentTools` | `() []ToolView` | desktop/capability_views.go:366 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AttachDropped` | `(path string) (DroppedItem, error)` | desktop/attachments_app.go:380 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AttachDroppedForComposerTarget` | `(target ComposerTarget, path string) (DroppedItem, error)` | desktop/composer_target.go:124 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AttachDroppedForTab` | `(tabID string, path string) (DroppedItem, error)` | desktop/attachments_app.go:384 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AttachDroppedForTarget` | `(token string, path string) (DroppedItem, error)` | desktop/attachment_targets.go:241 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AttachmentDataURL` | `(path string) (string, error)` | desktop/attachments_app.go:210 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AttachmentDataURLForComposerTarget` | `(target ComposerTarget, rel string) (string, error)` | desktop/composer_target.go:116 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AttachmentDataURLForTab` | `(tabID string, path string) (string, error)` | desktop/attachments_app.go:218 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AttachmentDataURLForTarget` | `(token string, path string) (string, error)` | desktop/attachment_targets.go:233 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AuthenticateMCPServer` | `(name string) error` | desktop/mcp_oauth.go:77 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `AvailableSubagentTools` | `() []ToolView` | desktop/capability_views.go:369 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `BackgroundRuntimes` | `() []BackgroundRuntimeView` | desktop/background_runtime.go:114 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Balance` | `() BalanceInfo` | desktop/tab_status.go:75 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `BalanceForTab` | `(tabID string) BalanceInfo` | desktop/tab_status.go:79 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `BeginFeishuBotLogin` | `(provider string) (BotLoginView, error)` | desktop/bot_channels_feishu_login.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `BeginManualSessionCreation` | `(req ManualSessionCreationRequest) (ManualSessionCreationView, error)` | desktop/manual_session_creation.go:50 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `BeginSessionComposerSubmission` | `(ref session.SessionRef, revision string, submissionID string, requestJSON string) (SessionComposerState, error)` | desktop/session_composer_state.go:190 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `BeginSessionExportForTarget` | `(selector SessionSelector, tabID string, format string, title string, observation string) (SessionExportHandle, error)` | desktop/session_export.go:73 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
+| `BeginSessionExportForTarget` | `(selector SessionSelector, tabID string, format string, title string, observation string) (SessionExportHandle, error)` | desktop/session_export.go:72 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `BeginSessionHistoryReadForTab` | `(tabID string) (SessionHistoryReadHandle, error)` | desktop/session_history_binding.go:35 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `BeginWeixinBotLogin` | `() (BotLoginView, error)` | desktop/bot_channels_login.go:31 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `BrowserTeamAgentForTab` | `(tabID string) string` | desktop/browser_executor.go:90 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Cancel` | `()` | desktop/tab_turn_commands.go:142 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelJob` | `(jobID string) (bool, error)` | desktop/tab_status.go:169 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelJobForTab` | `(tabID string, jobID string) (bool, error)` | desktop/tab_status.go:175 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelJobsForTab` | `(tabID string, jobIDs []string) (JobCancelBatchView, error)` | desktop/background_runtime.go:83 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelModelApplicationBlockers` | `(tabID string, choice control.ModelApplicationChoice, ids []string) error` | desktop/model_application_actions.go:9 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CancelSessionExport` | `(id string) error` | desktop/session_export.go:343 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `CancelSessionExport` | `(id string) error` | desktop/session_export.go:342 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelSessionForTab` | `(tabID string) (control.CancelReceipt, error)` | desktop/turn_runtime_api.go:46 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelSessionListRead` | `(requestID string)` | desktop/session_topic_list.go:34 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelSessionReferenceRead` | `(requestID string)` | desktop/session_references.go:104 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -81,64 +76,56 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `CancelTab` | `(tabID string)` | desktop/tab_turn_commands.go:146 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelTabWithInboxItemsResult` | `(tabID string, itemIDs []string) (InboxCancelResultView, error)` | desktop/inbox_app.go:227 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CancelTaskByKey` | `(req TaskActionRequest) (taskmonitor.ControlResult, error)` | desktop/task_catalog.go:266 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CancelTrySubagentProfile` | `()` | desktop/subagents_app.go:404 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `Capabilities` | `() CapabilitiesView` | desktop/capability_views.go:254 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `CancelTrySubagentProfile` | `()` | desktop/subagents_app.go:416 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `Capabilities` | `() CapabilitiesView` | desktop/capability_views.go:257 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CapabilityDiagnostics` | `(includeSessionRuntime bool) capdiag.Report` | desktop/capdiag_app.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CaptureAttachmentTarget` | `(composer ComposerTarget) (AttachmentTargetView, error)` | desktop/attachment_targets.go:63 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CaptureInboxTarget` | `(tabID string, expectedPath string) (InboxTargetView, error)` | desktop/inbox_target.go:37 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CheckTeamSecretStorage` | `() TeamSecretStorageView` | desktop/team_secret_protection.go:80 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `CheckUpdate` | `(selectedChannel string) (*UpdateInfo, error)` | desktop/updater_app.go:88 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CheckpointsForTab` | `(tabID string) []CheckpointMeta` | desktop/session_checkpoints.go:72 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ClearGoalForTab` | `(tabID string) error` | desktop/goal_app.go:57 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ClearMCPServerAuthentication` | `(name string) error` | desktop/mcp_oauth.go:90 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ClearMCPServerAuthentication` | `(name string) error` | desktop/mcp_oauth.go:119 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ClearProviderKey` | `(apiKeyEnv string) error` | desktop/settings_provider_credentials.go:87 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ClearSession` | `() (SessionClearResult, error)` | desktop/session_clear.go:19 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ClearSessionForTab` | `(tabID string) (SessionClearResult, error)` | desktop/session_clear.go:27 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CloseMergedWorktreeTab` | `(request CloseMergedWorktreeTabRequest) (CloseMergedWorktreeTabResult, error)` | desktop/delivery_worktree.go:253 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CloseTab` | `(tabID string) error` | desktop/tabs.go:2200 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `CloseTab` | `(tabID string) error` | desktop/tabs.go:2183 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CloseTabWithPolicy` | `(tabID string, policy string) error` | desktop/background_runtime.go:312 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CloseTerminalForTab` | `(tabID string, sessionID string) error` | desktop/terminal.go:240 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `Commands` | `() []CommandInfo` | desktop/capability_views.go:31 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `CloseTerminalForTab` | `(tabID string, sessionID string) error` | desktop/terminal.go:244 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `Commands` | `() []CommandInfo` | desktop/capability_views.go:34 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CommitRewindForTab` | `(tabID string, planID string, turn int, scope string) RewindResultView` | desktop/rewind_tab.go:10 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CommitWorkspaceFileRevertForTab` | `(tabID string, planID string, resolution string) RewindResultView` | desktop/session_checkpoints.go:230 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CompactForTab` | `(tabID string) error` | desktop/tab_turn_commands.go:204 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CompleteSessionComposerSubmission` | `(ref session.SessionRef, submissionID string, outcome string) (SessionComposerState, error)` | desktop/session_composer_state.go:229 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ConfirmAction` | `(req NativeConfirmRequest) (bool, error)` | desktop/app_window.go:193 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
-| `ConnectBotChannel` | `(id string) error` | desktop/bot_channels.go:202 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ConnectKey` | `(apiKey string) (string, error)` | desktop/onboarding.go:41 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ContextPanel` | `(tabID string) ContextPanelInfo` | desktop/tabs.go:3900 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ContextPanel` | `(tabID string) ContextPanelInfo` | desktop/tabs.go:3871 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ContextUsageForTab` | `(tabID string) ContextInfo` | desktop/tab_status.go:14 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ContinueTeamGroup` | `(groupID string) error` | desktop/team_group_api.go:73 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CopySessionTarget` | `(selector SessionSelector, operationID string) (SessionCreationResult, error)` | desktop/session_workspace_api.go:516 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CopyThemePack` | `(sourceID string, newID string, newName string) (ThemePackView, error)` | desktop/theme_app.go:534 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CreateBlankProject` | `(parentDir string, projectName string) (string, error)` | desktop/blank_project.go:30 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CreateForkForTab` | `(tabID string, anchor ForkAnchorView) (ForkCreationView, error)` | desktop/fork_targets.go:118 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CreateIsolatedWorktree` | `(workspaceRoot string) (IsolatedWorktreeOpenResult, error)` | desktop/delivery_worktree.go:56 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CreatePresentedBrowserPreviewForTab` | `(tabID string, toolCallID string, path string) (string, error)` | desktop/presented_files.go:182 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CreateSession` | `(workspaceID string) (session.SessionRef, error)` | desktop/session_workspace_api.go:480 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CreateSubagentProfile` | `(input SubagentProfileInput) (string, error)` | desktop/subagents_app.go:75 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CreateTerminalForTab` | `(tabID string, rel string, shellID string) (TerminalSessionView, error)` | desktop/terminal.go:191 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CreateTopic` | `(scope string, workspaceRoot string, title string) (TopicMeta, error)` | desktop/tabs.go:3671 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `CreateWorkspaceBrowserPreviewForTab` | `(tabID string, rel string) (string, error)` | desktop/presented_files.go:166 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `CreateSubagentProfile` | `(input SubagentProfileInput) (string, error)` | desktop/subagents_app.go:79 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `CreateTerminalForTab` | `(tabID string, rel string, shellID string) (TerminalSessionView, error)` | desktop/terminal.go:195 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `CreateTopic` | `(scope string, workspaceRoot string, title string) (TopicMeta, error)` | desktop/tabs.go:3642 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `CredentialDiagnostics` | `(probe bool) (config.CredentialDiagnosticReport, error)` | desktop/credential_diagnostics_app.go:7 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `DeleteAgentPreset` | `(tabID string, scope string, id string) error` | desktop/agent_presets_app.go:78 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `DeleteBotConnection` | `(id string) error` | desktop/bot_channels.go:156 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `DeleteInboxItem` | `(tabID string, id string) error` | desktop/inbox_app.go:330 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `DeleteProvider` | `(name string) error` | desktop/provider_access_removal.go:22 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `DeleteSessionTarget` | `(selector SessionSelector) (SessionMutationResult, error)` | desktop/session_operations.go:275 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `DeleteSubagentProfile` | `(name string, scope string) error` | desktop/subagents_app.go:220 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `DeleteTeamTarget` | `(req TeamTargetMutationRequest) (TeamMutationResult, error)` | desktop/team_organization.go:19 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `DeleteSubagentProfile` | `(name string, scope string) error` | desktop/subagents_app.go:224 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `DeleteThemePack` | `(id string) error` | desktop/theme_app.go:511 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `DesktopStartupSettings` | `() DesktopStartupSettingsView` | desktop/settings_app.go:152 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `DisableThemePack` | `() error` | desktop/theme_app.go:291 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `DisconnectBotChannel` | `(id string) error` | desktop/bot_channels.go:179 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `DiscoverOfficialPlugins` | `(source string) (string, error)` | desktop/plugin_packages_app.go:102 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `EditGoalForTab` | `(tabID string, objective string, maxGoalRounds *uint64) error` | desktop/goal_app.go:61 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `Effort` | `() EffortInfo` | desktop/tab_effort.go:13 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `EffortForTab` | `(tabID string) EffortInfo` | desktop/tab_effort.go:17 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `EnqueueForAttachmentTarget` | `(token string, submissionID string, input string, display string, invocations []control.InvocationRequest, attachments []control.SubmissionAttachment) (InboxReceiptView, error)` | desktop/attachment_targets.go:303 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `Effort` | `() EffortInfo` | desktop/tab_effort.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `EffortForTab` | `(tabID string) EffortInfo` | desktop/tab_effort.go:16 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `EnqueueForAttachmentTarget` | `(token string, submissionID string, input string, display string, invocations []control.InvocationRequest, attachments []control.SubmissionAttachment) (InboxReceiptView, error)` | desktop/attachment_targets.go:307 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `EnqueueInboxFollowupForTarget` | `(target InboxTargetView, display string, submit string, invocations []InvocationRequest, key string) (InboxReceiptView, error)` | desktop/inbox_target.go:59 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `EnsureBlankSurface` | `(scope string, workspaceRoot string) (TabMeta, error)` | desktop/tabs.go:1859 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `EnsureBlankSurface` | `(scope string, workspaceRoot string) (TabMeta, error)` | desktop/tabs.go:1842 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ExportGoalDiagnostics` | `() (string, error)` | desktop/goal_diagnostics_export.go:16 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ExportManualCreationDiagnostics` | `() (string, error)` | desktop/manual_creation_export.go:32 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ExportScrollDiagnostics` | `(payload string) (string, error)` | desktop/scroll_diagnostics_export.go:357 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
@@ -150,7 +137,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `FetchProviderModelCatalog` | `(p ProviderView) ([]ProviderModelCapabilityView, error)` | desktop/settings_provider_catalog.go:190 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `FetchProviderModelCatalogDraft` | `(p ProviderView, key string) ([]ProviderModelCapabilityView, error)` | desktop/provider_settings_probe.go:38 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `FinalizeWorktreeMerge` | `(request worktree.CleanupRequest) (worktree.CleanupResult, error)` | desktop/delivery_worktree.go:205 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `FinishSessionExport` | `(id string) (SessionExportResult, error)` | desktop/session_export.go:278 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `FinishSessionExport` | `(id string) (SessionExportResult, error)` | desktop/session_export.go:277 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Forget` | `(name string) error` | desktop/memory_actions.go:256 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ForgetForTab` | `(tabID string, name string) error` | desktop/memory_actions.go:260 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ForkForTab` | `(tabID string, turn int) (TabMeta, error)` | desktop/session_actions.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -177,12 +164,6 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `GetSessionOrganization` | `(workspace SessionOrganizationWorkspace) (SessionOrganizationSnapshot, error)` | desktop/session_organization.go:119 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetSessionSummary` | `(ref session.SessionRef) (ProjectNode, error)` | desktop/session_sidebar_summary.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetTaskCatalogStatus` | `() TaskCatalogStatus` | desktop/task_catalog.go:56 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GetTeam` | `() (TeamView, error)` | desktop/team_api.go:126 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GetTeamMemory` | `(target TeamMemoryTarget) (TeamMemoryView, error)` | desktop/team_memory_api.go:66 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GetTeamMemoryReviewStatus` | `() ([]TeamMemoryReviewStatus, error)` | desktop/team_memory_api.go:160 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GetTeamSchedules` | `() (TeamScheduleView, error)` | desktop/team_schedule_api.go:32 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GetTeamSecrets` | `() (TeamSecretsView, error)` | desktop/team_secrets_api.go:36 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `GetTeamUsage` | `(req TeamUsageRequest) ([]stats.TeamUsage, error)` | desktop/team_usage.go:17 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetThemeExperience` | `() (ThemeExperienceView, error)` | desktop/theme_app.go:149 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetToolRecoveryForTab` | `(tabID string) (control.ToolRecoverySnapshot, error)` | desktop/tool_recovery.go:14 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GetWorkspaceSnapshot` | `() (WorkspaceSnapshot, error)` | desktop/session_workspace_api.go:73 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -193,13 +174,13 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `GitCheckoutForTab` | `(tabID string, workspaceRoot string, branch string) error` | desktop/workspace_git_branches.go:40 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GitCreateBranch` | `(name string) error` | desktop/workspace_changes.go:628 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `GitCreateBranchForTab` | `(tabID string, workspaceRoot string, name string) error` | desktop/workspace_git_branches.go:48 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `HeartbeatGenerateID` | `() string` | desktop/heartbeat.go:653 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `HeartbeatListTasks` | `() []HeartbeatTask` | desktop/heartbeat.go:604 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `HeartbeatReloadConfig` | `() HeartbeatConfigView` | desktop/heartbeat.go:620 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `HeartbeatReloadTasks` | `() []HeartbeatTask` | desktop/heartbeat.go:612 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `HeartbeatSaveConfig` | `(update HeartbeatConfigUpdate) (HeartbeatConfigView, error)` | desktop/heartbeat.go:637 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `HeartbeatSaveTasks` | `(tasks []HeartbeatTask) error` | desktop/heartbeat.go:628 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `HeartbeatTriggerNow` | `(id string)` | desktop/heartbeat.go:645 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `HeartbeatGenerateID` | `() string` | desktop/heartbeat.go:660 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `HeartbeatListTasks` | `() []HeartbeatTask` | desktop/heartbeat.go:605 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `HeartbeatReloadConfig` | `() HeartbeatConfigView` | desktop/heartbeat.go:621 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `HeartbeatReloadTasks` | `() []HeartbeatTask` | desktop/heartbeat.go:613 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `HeartbeatSaveConfig` | `(update HeartbeatConfigUpdate) (HeartbeatConfigView, error)` | desktop/heartbeat.go:641 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `HeartbeatSaveTasks` | `(tasks []HeartbeatTask) error` | desktop/heartbeat.go:629 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `HeartbeatTriggerNow` | `(id string)` | desktop/heartbeat.go:652 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `HooksSettings` | `(scope string) HooksSettingsView` | desktop/hooks_settings_app.go:37 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ImportThemePack` | `(sourcePath string, replace bool) (ThemeImportResult, error)` | desktop/theme_app.go:621 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `InboxQueueForTarget` | `(target InboxTargetView, request control.InboxQueueRequest) (InboxQueueResultView, error)` | desktop/inbox_queue.go:16 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -209,7 +190,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `InspectWorktreeMerge` | `(tabID string) (worktree.MergeInspection, error)` | desktop/delivery_worktree.go:126 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `InstallMCPServer` | `(in MCPServerInput) (plugin.MCPInstallResult, error)` | desktop/mcp_configuration.go:54 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `InstallOfficialPlugin` | `(source string, id string, planID string, version string, replace bool, disabled bool) (string, error)` | desktop/plugin_packages_app.go:150 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `InstallPlugin` | `(source string, opts PluginInstallOptions) (string, error)` | desktop/plugin_packages_app.go:317 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `InstallPlugin` | `(source string, opts PluginInstallOptions) (string, error)` | desktop/plugin_packages_app.go:320 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `InstallShellSupport` | `(id string) (ShellInstallResult, error)` | desktop/shell_support.go:85 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `InterruptTurnForTab` | `(tabID string, turnID string) error` | desktop/turn_runtime_api.go:160 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `InterruptTurnWithInboxItemsForTab` | `(tabID string, turnID string, itemIDs []string) (InboxCancelResultView, error)` | desktop/turn_runtime_api.go:175 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -218,10 +199,9 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `Jobs` | `() []JobView` | desktop/tab_status.go:158 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `JobsForTab` | `(tabID string) []JobView` | desktop/tab_status.go:162 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListAgentPresets` | `(tabID string) (control.AgentPresetList, error)` | desktop/agent_presets_app.go:33 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ListBotChannels` | `() (BotChannelsView, error)` | desktop/bot_channels.go:76 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListDir` | `(rel string) []DirEntry` | desktop/workspace_browser.go:208 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListDirForTab` | `(tabID string, rel string) []DirEntry` | desktop/workspace_browser.go:213 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ListDirForTarget` | `(target ComposerTarget, rel string) []DirEntry` | desktop/composer_target.go:96 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ListDirForTarget` | `(target ComposerTarget, rel string) []DirEntry` | desktop/composer_target.go:100 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListHistorySessions` | `(req HistorySessionPageRequest) HistorySessionPage` | desktop/history_read_snapshots.go:22 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListManualSessionCreations` | `() ([]ManualSessionCreationView, error)` | desktop/manual_session_recovery.go:79 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListProjectTopics` | `(req ProjectTopicPageRequest) (ProjectTopicPage, error)` | desktop/session_topic_list.go:10 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -229,7 +209,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `ListSessions` | `() []SessionMeta` | desktop/session_history_listing.go:14 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListSessionsForTab` | `(tabID string) []SessionMeta` | desktop/session_history_listing.go:25 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListSubagentRunsForTab` | `(tabID string) ([]SubagentRunView, error)` | desktop/conversation_status.go:78 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ListTabs` | `() []TabMeta` | desktop/tabs.go:1583 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ListTabs` | `() []TabMeta` | desktop/tabs.go:1566 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListTaskEventPage` | `(req TaskEventPageRequest) TaskEventPage` | desktop/task_catalog.go:221 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListTaskPage` | `(req TaskPageRequest) TaskPage` | desktop/task_catalog.go:137 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ListThemePacks` | `() ([]ThemePackView, error)` | desktop/theme_app.go:61 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -239,19 +219,17 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `LocateSessionHistoryMessage` | `(id string, messageID string, snapshot uint64) (session.MessageLocation, error)` | desktop/session_history_binding.go:166 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `LocateSessionMessageForTab` | `(tabID string, messageID string, snapshot uint64) (session.MessageLocation, error)` | desktop/session_history_service.go:115 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `LocateSessionMessageForTarget` | `(selector SessionSelector, messageID string, snapshot uint64) (session.MessageLocation, error)` | desktop/session_history_service.go:125 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `LocateTeamDeliveryForTab` | `(tabID string, kind string, id string, occurrence string) (session.MessageLocation, error)` | desktop/team_history.go:18 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `LookupInboxFollowupForTarget` | `(target InboxTargetView, key string) (InboxReceiptView, error)` | desktop/inbox_target.go:86 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `MCPAppCallToolForTab` | `(tabID string, instanceToken string, toolName string, args json.RawMessage) (string, error)` | desktop/mcp_apps_app.go:150 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `MCPAppCallToolForTab` | `(tabID string, instanceToken string, toolName string, args json.RawMessage) (string, error)` | desktop/mcp_apps_app.go:153 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MCPAppResourceDigest` | `(instanceToken string) (string, error)` | desktop/mcp_apps_app.go:96 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MCPAppResourceDigestForTab` | `(tabID string, instanceToken string) (string, error)` | desktop/mcp_apps_app.go:108 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MCPCapabilityMatrix` | `() MCPCapabilityMatrixView` | desktop/mcp_capability_view_app.go:23 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MCPCloseAppInstanceForTab` | `(tabID string, instanceToken string) error` | desktop/mcp_apps_app.go:116 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `MCPMarketplace` | `(query string) (MCPMarketplaceView, error)` | desktop/mcp_registry_views.go:41 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `MCPMarketplaceResolve` | `(registryName string) (MCPMarketplaceEntryView, error)` | desktop/mcp_registry_views.go:62 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `MCPMarketplace` | `(query string) (MCPMarketplaceView, error)` | desktop/mcp_registry_views.go:43 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `MCPMarketplaceResolve` | `(registryName string) (MCPMarketplaceEntryView, error)` | desktop/mcp_registry_views.go:64 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MCPOpenAppInstanceForTab` | `(tabID string, server string, tool string, generation uint64, callID string, resourceURI string) (*MCPAppInstanceView, error)` | desktop/mcp_apps_app.go:40 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MCPOpenAppLinkForTab` | `(tabID string, instanceToken string, rawURL string) error` | desktop/mcp_apps_app.go:139 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `MCPServers` | `() []ServerView` | desktop/capability_views.go:266 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `MarkTeamGroupRead` | `(groupID string, snapshotID string, sequence int64) error` | desktop/team_preferences.go:143 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `MCPServers` | `() []ServerView` | desktop/capability_views.go:269 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Memory` | `() MemoryView` | desktop/memory_actions.go:127 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MemoryForTab` | `(tabID string) MemoryView` | desktop/memory_actions.go:137 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MemoryRevisions` | `(ref string) []MemoryFact` | desktop/memory_actions.go:337 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -261,7 +239,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `MergeWorktreeBack` | `(request MergeWorktreeBackRequest) (worktree.MergeResult, error)` | desktop/delivery_worktree.go:162 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Meta` | `() Meta` | desktop/tab_status.go:232 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MetaForTab` | `(tabID string) Meta` | desktop/tab_status.go:243 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `Models` | `() []ModelInfo` | desktop/tab_model.go:44 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `Models` | `() []ModelInfo` | desktop/tab_model.go:43 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ModelsForTab` | `(tabID string) []ModelInfo` | desktop/model_catalog.go:57 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Modules` | `() []ModuleView` | desktop/modules.go:30 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `MoveInboxItem` | `(tabID string, id string, toIndex int) error` | desktop/inbox_app.go:343 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -271,118 +249,107 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `NeedsOnboarding` | `() bool` | desktop/onboarding.go:22 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `NewSession` | `() error` | desktop/session_new.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `NewSessionForTab` | `(tabID string) error` | desktop/session_new.go:18 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `OpenBotMemberHistory` | `(id string) error` | desktop/bot_team.go:233 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenChannelTranscriptSessionForTab` | `(tabID string, path string) (HistorySwitchPhases, error)` | desktop/transcript_api.go:21 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenDownloadPage` | `()` | desktop/updater_app.go:136 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `OpenFileBrowserPreviewForTab` | `(tabID string, request FileBrowserPreviewRequest) (FileBrowserPreviewResult, error)` | desktop/file_browser_preview.go:56 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenLocalPath` | `(path string) error` | desktop/open_local_path.go:141 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenLocalPathInExternalOpener` | `(path string, id string) error` | desktop/external_opener.go:262 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `OpenPresentedPathForTab` | `(tabID string, toolCallID string, path string) error` | desktop/presented_files.go:259 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `OpenProjectTab` | `(workspaceRoot string, topicID string) (TabMeta, error)` | desktop/tabs.go:1633 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `OpenReferencePathForTab` | `(tabID string, path string) error` | desktop/chat_file_reference.go:220 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `OpenPresentedPathForTab` | `(tabID string, toolCallID string, path string) error` | desktop/presented_files.go:183 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `OpenProjectTab` | `(workspaceRoot string, topicID string) (TabMeta, error)` | desktop/tabs.go:1616 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `OpenReferencePathForTab` | `(tabID string, path string) error` | desktop/chat_file_reference.go:216 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenSession` | `(ref session.SessionRef) (HistoryPage, error)` | desktop/session_workspace_api.go:630 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenTaskSessionByKey` | `(req TaskOpenRequest) (taskmonitor.ControlResult, error)` | desktop/task_catalog.go:283 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenTaskSessionForTab` | `(tabID string, taskID string) (taskmonitor.ControlResult, error)` | desktop/task_actions.go:80 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `OpenTeamAgent` | `(agentID string, groupID string) (TabMeta, error)` | desktop/team_api.go:350 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenUserConfigPath` | `() error` | desktop/settings_app.go:178 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `OpenWorkspaceInExternalOpenerForTab` | `(tabID string, id string) error` | desktop/external_opener.go:213 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `OpenWorkspacePathForTab` | `(tabID string, rel string) error` | desktop/presented_files.go:290 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `OpenWorkspacePathForTab` | `(tabID string, rel string) error` | desktop/presented_files.go:214 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PauseGoalForTab` | `(tabID string) bool` | desktop/goal_app.go:111 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PendingPromptIdentitiesForTab` | `(tabID string) ([]PromptIdentityView, error)` | desktop/decision_runtime_api.go:40 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `PermissionSnapshotForTab` | `(tabID string) (control.PermissionSnapshot, error)` | desktop/tab_permissions.go:210 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `PermissionSnapshotForTab` | `(tabID string) (control.PermissionSnapshot, error)` | desktop/tab_permissions.go:205 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PickBlankProjectParent` | `() (string, error)` | desktop/blank_project.go:12 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PickExportFile` | `(defaultFilename string, mimeType string) (string, error)` | desktop/export_files.go:17 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PickPluginFolder` | `() (string, error)` | desktop/skill_paths.go:33 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PickSkillFolder` | `() (string, error)` | desktop/skill_paths.go:15 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
-| `PickTeamDirectory` | `(current string) (string, error)` | desktop/team_template.go:118 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PickThemeBackground` | `() (string, error)` | desktop/theme_app.go:735 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PickWorkspace` | `() (string, error)` | desktop/workspace_selection.go:19 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
 | `PinFileForTab` | `(tabID string, relPath string) (PinnedFileInfo, error)` | desktop/pinned_files.go:377 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PlanOfficialPlugin` | `(source string, id string, version string, replace bool, disabled bool) (string, error)` | desktop/plugin_packages_app.go:124 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `PlanPluginInstall` | `(source string, opts PluginInstallOptions) (string, error)` | desktop/plugin_packages_app.go:312 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `Platform` | `() string` | desktop/app.go:315 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `PluginDoctor` | `(name string) PluginView` | desktop/plugin_packages_app.go:453 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `PlanPluginInstall` | `(source string, opts PluginInstallOptions) (string, error)` | desktop/plugin_packages_app.go:315 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `Platform` | `() string` | desktop/app.go:304 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `PluginDoctor` | `(name string) PluginView` | desktop/plugin_packages_app.go:456 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Plugins` | `() []PluginView` | desktop/plugin_packages_app.go:202 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `PollFeishuBotLogin` | `(id string) (BotLoginView, error)` | desktop/bot_channels_feishu_login.go:44 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `PollWeixinBotLogin` | `(id string) (BotLoginView, error)` | desktop/bot_channels_login.go:60 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `PrepareTeamAgentSession` | `(agentID string) (session.SessionRef, error)` | desktop/team_api.go:379 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PrepareWorktreeMerge` | `(tabID string) (worktree.MergeInspection, error)` | desktop/delivery_worktree.go:155 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PreviewRewindForTab` | `(tabID string, turn int, scope string) RewindPlanView` | desktop/session_checkpoints.go:181 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PreviewSession` | `(path string) ([]HistoryMessage, error)` | desktop/session_actions.go:87 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PreviewWorkspaceFileRevertForTab` | `(tabID string, path string) RewindPlanView` | desktop/session_checkpoints.go:208 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `PurgeCanonicalSession` | `(ref session.SessionRef) error` | desktop/session_purge.go:17 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadDraftImageForTab` | `(tabID string, draftID string) (string, error)` | desktop/attachments_app.go:280 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReadDraftImageForTab` | `(tabID string, draftID string) (string, error)` | desktop/attachments_app.go:288 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadDraftImageForTarget` | `(token string, draftID string) (string, error)` | desktop/attachment_targets.go:205 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadFile` | `(rel string) FilePreview` | desktop/workspace_browser.go:369 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadFileForTab` | `(tabID string, rel string) FilePreview` | desktop/workspace_browser.go:374 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadInboxItem` | `(tabID string, id string) (InboxEnvelopeView, error)` | desktop/inbox_app.go:299 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadPresentedFileForTab` | `(tabID string, toolCallID string, path string) FilePreview` | desktop/presented_files.go:86 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadPresentedFileSourceForTab` | `(tabID string, toolCallID string, path string) FilePreview` | desktop/presented_files.go:94 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadPresentedTextPageForTab` | `(tabID string, toolCallID string, path string, offset int64, expectedVersion string) (PresentedTextPage, error)` | desktop/presented_files.go:105 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadReferenceFileForTab` | `(tabID string, path string) FilePreview` | desktop/chat_file_reference.go:194 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadReferenceFileSourceForTab` | `(tabID string, path string) FilePreview` | desktop/chat_file_reference.go:202 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadSessionAttachmentForTab` | `(tabID string, digest string, offset int64) (SessionHistoryContentChunk, error)` | desktop/attachments_app.go:306 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadSessionExportChunk` | `(id string, offset int64) (SessionExportChunk, error)` | desktop/session_export.go:170 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReadPresentedFileForTab` | `(tabID string, toolCallID string, path string) FilePreview` | desktop/presented_files.go:85 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReadPresentedFileSourceForTab` | `(tabID string, toolCallID string, path string) FilePreview` | desktop/presented_files.go:93 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReadPresentedTextPageForTab` | `(tabID string, toolCallID string, path string, offset int64, expectedVersion string) (PresentedTextPage, error)` | desktop/presented_files.go:104 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReadReferenceFileForTab` | `(tabID string, path string) FilePreview` | desktop/chat_file_reference.go:190 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReadReferenceFileSourceForTab` | `(tabID string, path string) FilePreview` | desktop/chat_file_reference.go:198 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReadSessionAttachmentForTab` | `(tabID string, digest string, offset int64) (SessionHistoryContentChunk, error)` | desktop/attachments_app.go:314 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReadSessionExportChunk` | `(id string, offset int64) (SessionExportChunk, error)` | desktop/session_export.go:169 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadSessionHistory` | `(ref session.SessionRef, cursor string, limit int) (HistoryPage, error)` | desktop/session_workspace_api.go:603 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadSessionHistoryContent` | `(id string, ref sessioncontent.Ref, offset int64) (SessionHistoryContentChunk, error)` | desktop/session_history_binding.go:193 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadSessionHistoryOutline` | `(id string, req session.HistoryOutlineRequest) (session.HistoryOutlinePage, error)` | desktop/session_history_binding.go:153 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadSessionHistoryWindow` | `(id string, req session.HistoryWindowRequest) (session.HistoryWindowPage, error)` | desktop/session_history_binding.go:140 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadSubagentHistoryForTab` | `(tabID string, childRef string, request session.HistoryWindowRequest) (session.HistoryWindowPage, error)` | desktop/conversation_status.go:103 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReadSubagentMessageForTab` | `(tabID string, childRef string, messageID string, version int, offset int64) (SubagentMessageText, error)` | desktop/conversation_status.go:118 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadTeamGroupDelivery` | `(groupID string, occurrence string) (TeamGroupHistoryPage, error)` | desktop/team_history.go:105 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadTeamGroupDraft` | `(groupID string) (TeamGroupDraftView, error)` | desktop/team_preferences.go:47 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReadTeamGroupHistory` | `(groupID string, cursor string) (TeamGroupHistoryPage, error)` | desktop/team_history.go:101 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RebindDraftImageForTarget` | `(token string, draftID string) (DraftImageView, error)` | desktop/attachment_targets.go:245 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RebindDraftImageForTarget` | `(token string, draftID string) (DraftImageView, error)` | desktop/attachment_targets.go:249 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RebuildHistoryIndex` | `() error` | desktop/history_catalog.go:194 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RebuildSessionCatalog` | `() error` | desktop/session_catalog_rebuild.go:20 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RebuildTaskCatalog` | `() error` | desktop/task_catalog.go:291 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReconnectMCPServer` | `(name string) error` | desktop/mcp_configuration.go:288 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReconnectMCPServer` | `(name string) error` | desktop/mcp_configuration.go:291 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RecordUIPerf` | `(signals map[string]string)` | desktop/uiperf_app.go:32 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RefreshSkills` | `() error` | desktop/skill_paths.go:114 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RegisterNavigationIntent` | `(token string) error` | desktop/navigation_intent.go:20 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReleaseAttachmentTarget` | `(token string)` | desktop/attachment_targets.go:112 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReleaseDraftImageForTab` | `(tabID string, draftID string) error` | desktop/attachments_app.go:348 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReleaseDraftImageForTarget` | `(token string, draftID string) error` | desktop/attachment_targets.go:264 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReleaseDraftImageForTab` | `(tabID string, draftID string) error` | desktop/attachments_app.go:356 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReleaseDraftImageForTarget` | `(token string, draftID string) error` | desktop/attachment_targets.go:268 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReleaseReadSnapshot` | `(id string)` | desktop/read_snapshot_store.go:627 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReleaseSessionHistoryRead` | `(id string)` | desktop/session_history_binding.go:119 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReloadCommands` | `() error` | desktop/skill_paths.go:129 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReloadRuntime` | `(tabID string) error` | desktop/settings_runtime.go:406 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReloadRuntime` | `(tabID string) error` | desktop/settings_runtime.go:399 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReloadSettings` | `() error` | desktop/settings_controls.go:176 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReloadUserConfig` | `() (DesktopStartupSettingsView, error)` | desktop/settings_app.go:193 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Remember` | `(scope string, note string) (string, error)` | desktop/memory_actions.go:228 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RememberForTab` | `(tabID string, scope string, note string) (string, error)` | desktop/memory_actions.go:232 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RemoveMCPServer` | `(name string) error` | desktop/mcp_configuration.go:226 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RemoveMCPServer` | `(name string) error` | desktop/mcp_configuration.go:229 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RemovePermissionRule` | `(list string, rule string) error` | desktop/settings_controls.go:167 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RemovePlugin` | `(name string) error` | desktop/plugin_packages_app.go:353 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RemovePlugin` | `(name string) error` | desktop/plugin_packages_app.go:356 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RemoveProviderAccess` | `(name string) error` | desktop/provider_access_removal.go:28 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RemoveProviderAccesses` | `(rawNames []string) error` | desktop/provider_access_removal.go:32 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RemoveSkillPath` | `(path string) error` | desktop/skill_paths.go:74 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RemoveTopic` | `(req TopicRemovalRequest) (TopicRemovalResult, error)` | desktop/topic_removal.go:63 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RemoveWorkspace` | `(dir string) error` | desktop/workspace_selection.go:107 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RenameCanonicalSession` | `(ref session.SessionRef, title string) error` | desktop/session_workspace_api.go:695 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RenameProject` | `(workspaceRoot string, title string) error` | desktop/tabs.go:3694 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RemoveWorkspace` | `(dir string) error` | desktop/workspace_selection.go:104 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RenameCanonicalSession` | `(ref session.SessionRef, title string) error` | desktop/session_workspace_api.go:690 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RenameProject` | `(workspaceRoot string, title string) error` | desktop/tabs.go:3665 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RenameProviderConnections` | `(names []string, displayName string) error` | desktop/settings_provider_connections.go:142 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RenameSession` | `(path string, title string) error` | desktop/session_actions.go:45 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RenameSessionTarget` | `(selector SessionSelector, title string) (SessionMutationResult, error)` | desktop/session_operations.go:123 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RenameTerminalForTab` | `(tabID string, sessionID string, title string) error` | desktop/terminal.go:251 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RenameTopic` | `(topicID string, title string) error` | desktop/tabs.go:3804 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RenameTerminalForTab` | `(tabID string, sessionID string, title string) error` | desktop/terminal.go:255 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RenameTopic` | `(topicID string, title string) error` | desktop/tabs.go:3775 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RenameWorkspace` | `(workspaceID string, title string) error` | desktop/session_workspace_api.go:450 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReorderProjects` | `(workspaceRoots []string) error` | desktop/tabs.go:3750 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReorderTabs` | `(tabIDs []string) error` | desktop/tabs.go:2170 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReorderTeam` | `(req ReorderTeamRequest) (TeamMutationResult, error)` | desktop/team_organization.go:120 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReorderProjects` | `(workspaceRoots []string) error` | desktop/tabs.go:3721 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReorderTabs` | `(tabIDs []string) error` | desktop/tabs.go:2153 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RepairCredentials` | `(dryRun bool) (config.CredentialDiagnosticReport, error)` | desktop/credential_diagnostics_app.go:13 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReplayPendingPromptsForTab` | `(tabID string)` | desktop/tab_turn_commands.go:189 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ReportCrash` | `(kind string, detail string) error` | desktop/crash_app.go:312 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ReportDesktopWebViewReady` | `()` | desktop/app.go:407 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ReportDesktopWebViewReady` | `()` | desktop/app.go:392 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RequeueTaskByKey` | `(req TaskActionRequest) (taskmonitor.ControlResult, error)` | desktop/task_catalog.go:275 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ResetProviderPresetAccess` | `(id string) error` | desktop/settings_provider_presets.go:324 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ResizeTerminalForTab` | `(tabID string, sessionID string, cols int, rows int) error` | desktop/terminal.go:229 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ResizeTerminalForTab` | `(tabID string, sessionID string, cols int, rows int) error` | desktop/terminal.go:233 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ResolveChatFileReferencesForTab` | `(tabID string, turnKey string, candidates []ChatFileReferenceRequest) ChatFileReferenceResult` | desktop/chat_file_reference.go:51 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ResolveMarkdownImageForTab` | `(tabID string, source string) MarkdownImageView` | desktop/markdown_image_resolver.go:28 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ResolvePresentedPathForTab` | `(tabID string, toolCallID string, path string) (string, error)` | desktop/presented_files.go:269 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ResolvePresentedPathForTab` | `(tabID string, toolCallID string, path string) (string, error)` | desktop/presented_files.go:193 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ResolvePromptForSession` | `(target InteractionTargetView, answer PromptAnswerView) error` | desktop/decision_runtime_api.go:83 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ResolvePromptForTab` | `(tabID string, promptID string, turnID string, runtimeEpoch string, kind string, answer PromptAnswerView) error` | desktop/decision_runtime_api.go:60 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `ResolveReferencePathForTab` | `(tabID string, path string) (string, error)` | desktop/chat_file_reference.go:212 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `ResolveReferencePathForTab` | `(tabID string, path string) (string, error)` | desktop/chat_file_reference.go:208 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ResolveWorkspacePathForTab` | `(tabID string, rel string) (string, error)` | desktop/workspace_path.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RestartApplication` | `() error` | desktop/zoom_factor.go:81 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RestoreArchivedMemory` | `(archivePath string) (MemoryFact, error)` | desktop/memory_actions.go:284 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -392,7 +359,6 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `RestoreMemoryRevision` | `(ref string, revision int) (MemoryFact, error)` | desktop/memory_actions.go:367 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RestoreMemoryRevisionForTab` | `(tabID string, ref string, revision int) (MemoryFact, error)` | desktop/memory_actions.go:371 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RestoreSessionTarget` | `(selector SessionSelector) (SessionMutationResult, error)` | desktop/session_operations.go:224 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RestoreTeamAgent` | `(req TeamTargetMutationRequest) (TeamMutationResult, error)` | desktop/team_organization.go:35 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ResumeGoalForTab` | `(tabID string) bool` | desktop/goal_app.go:91 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ResumeTranscriptSessionForTab` | `(tabID string, path string) (HistorySwitchPhases, error)` | desktop/transcript_api.go:13 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RetryAuthenticationForTab` | `(tabID string) (control.AuthenticationState, error)` | desktop/authentication_app.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -400,24 +366,21 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `RetryManualSessionCreation` | `(operationID string) (ManualSessionCreationView, error)` | desktop/manual_session_creation.go:159 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RetryModelSettingsApplication` | `(tabID string) ModelSettingsResult` | desktop/model_settings_api.go:580 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RevealBackgroundRuntime` | `(tabID string) (TabMeta, error)` | desktop/background_runtime.go:171 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RevealPath` | `(path string) error` | desktop/presented_files.go:318 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RevealPresentedPathForTab` | `(tabID string, toolCallID string, path string) error` | desktop/presented_files.go:273 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RevealReferencePathForTab` | `(tabID string, path string) error` | desktop/chat_file_reference.go:228 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RevealWorkspacePathForTab` | `(tabID string, rel string) error` | desktop/presented_files.go:299 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RevealPath` | `(path string) error` | desktop/presented_files.go:242 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RevealPresentedPathForTab` | `(tabID string, toolCallID string, path string) error` | desktop/presented_files.go:197 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RevealReferencePathForTab` | `(tabID string, path string) error` | desktop/chat_file_reference.go:224 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RevealWorkspacePathForTab` | `(tabID string, rel string) error` | desktop/presented_files.go:223 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RevealWorkspaceWriterForTab` | `(tabID string) (TabMeta, error)` | desktop/background_runtime.go:300 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RevokePermissionGrantForTab` | `(tabID string, scope string, target string, expectedRevision uint64) (control.PermissionSnapshot, error)` | desktop/tab_permissions.go:265 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RevokeWorkspaceBrowserPreview` | `(rawURL string)` | desktop/presented_files.go:213 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RevokeWorkspaceMediaPreview` | `(resourceURL string)` | desktop/presented_files.go:240 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RevokePermissionGrantForTab` | `(tabID string, scope string, target string, expectedRevision uint64) (control.PermissionSnapshot, error)` | desktop/tab_permissions.go:257 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `RevokeWorkspaceMediaPreview` | `(resourceURL string)` | desktop/presented_files.go:164 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RunShellForTab` | `(tabID string, command string) error` | desktop/tab_turn_commands.go:44 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `RunTeamSchedule` | `(req RunTeamScheduleRequest) (TeamScheduleResult, error)` | desktop/team_schedule_api.go:136 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RunWorkspaceGitActionForTab` | `(tabID string, workspaceRoot string, action string, message string) (string, error)` | desktop/conversation_status.go:188 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `RuntimeDoctor` | `() RuntimeDoctorReport` | desktop/rebuild_runtime.go:73 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SanitizeMarkdownSVG` | `(content string) MarkdownSVGView` | desktop/markdown_svg_sanitize.go:47 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveAgentPreset` | `(tabID string, scope string, id string, content string) (agentpreset.Preset, error)` | desktop/agent_presets_app.go:63 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveBotConnection` | `(input BotConnectionInput) error` | desktop/bot_config.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveClipboardImage` | `() (string, error)` | desktop/attachments_app.go:166 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveClipboardImageForComposerTarget` | `(target ComposerTarget) (string, error)` | desktop/composer_target.go:80 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveClipboardImageForTab` | `(tabID string) (string, error)` | desktop/attachments_app.go:174 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SaveClipboardImageForTab` | `(tabID string) (string, error)` | desktop/attachments_app.go:178 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveClipboardImageForTarget` | `(token string) (string, error)` | desktop/attachment_targets.go:221 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveDoc` | `(path string, body string) (string, error)` | desktop/memory_actions.go:399 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveDocForTab` | `(tabID string, path string, body string) (string, error)` | desktop/memory_actions.go:403 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -426,41 +389,33 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `SaveHooksSettings` | `(scope string, hooks []HookConfigView) error` | desktop/hooks_settings_app.go:68 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveHooksSettingsForRoot` | `(scope string, projectRoot string, hooks []HookConfigView) error` | desktop/hooks_settings_app.go:72 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveLocalPathAs` | `(path string) (string, error)` | desktop/external_opener.go:292 | host-managed (宿主管理实现) | `business in Go; native step through nativeHost host/*` |
-| `SavePastedFile` | `(name string, dataURL string) (string, error)` | desktop/attachments_app.go:185 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SavePastedFile` | `(name string, dataURL string) (string, error)` | desktop/attachments_app.go:193 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SavePastedFileForComposerTarget` | `(target ComposerTarget, name string, dataURL string) (string, error)` | desktop/composer_target.go:64 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SavePastedFileForTab` | `(tabID string, name string, dataURL string) (string, error)` | desktop/attachments_app.go:193 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SavePastedFileForTab` | `(tabID string, name string, dataURL string) (string, error)` | desktop/attachments_app.go:201 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SavePastedFileForTarget` | `(token string, name string, dataURL string) (string, error)` | desktop/attachment_targets.go:213 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SavePastedImage` | `(dataURL string) (string, error)` | desktop/attachments_app.go:148 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SavePastedImageForComposerTarget` | `(target ComposerTarget, dataURL string) (string, error)` | desktop/composer_target.go:47 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SavePastedImageForTab` | `(tabID string, dataURL string) (string, error)` | desktop/attachments_app.go:156 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SavePresentedPathAsForTab` | `(tabID string, toolCallID string, path string) (string, error)` | desktop/presented_files.go:281 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SavePresentedPathAsForTab` | `(tabID string, toolCallID string, path string) (string, error)` | desktop/presented_files.go:205 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveProvider` | `(p ProviderView) error` | desktop/settings_provider_connections.go:162 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveProviderKey` | `(apiKeyEnv string, value string) (string, error)` | desktop/settings_provider_credentials.go:78 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveProviderModelCatalogs` | `(updates []ProviderModelCatalogUpdate) ([]string, error)` | desktop/settings_provider_catalog.go:136 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveProviderWithKey` | `(p ProviderView, key string) (string, error)` | desktop/settings_provider_credentials.go:25 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveReferencePathAsForTab` | `(tabID string, path string) (string, error)` | desktop/chat_file_reference.go:236 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SaveReferencePathAsForTab` | `(tabID string, path string) (string, error)` | desktop/chat_file_reference.go:232 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveSessionComposerState` | `(req SessionComposerSaveRequest) (SessionComposerState, error)` | desktop/session_composer_state.go:162 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveSessionMarkdownForTab` | `(tabID string, path string, title string) error` | desktop/session_markdown_export.go:17 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveTeamAgent` | `(req SaveTeamAgentRequest) (TeamMutationResult, error)` | desktop/team_api.go:244 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveTeamGroup` | `(req SaveTeamGroupRequest) (TeamMutationResult, error)` | desktop/team_api.go:304 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveTeamGroupDraft` | `(req SaveTeamGroupDraftRequest) (TeamGroupDraftResult, error)` | desktop/team_preferences.go:55 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveTeamMemory` | `(req SaveTeamMemoryRequest) (TeamMemoryResult, error)` | desktop/team_memory_api.go:94 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveTeamMemoryPreferences` | `(req SaveTeamMemoryPreferencesRequest) (TeamMutationResult, error)` | desktop/team_memory_api.go:143 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveTeamSchedule` | `(req SaveTeamScheduleRequest) (TeamScheduleResult, error)` | desktop/team_schedule_api.go:52 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveTeamSecret` | `(req SaveTeamSecretRequest) (TeamSecretResult, error)` | desktop/team_secrets_api.go:109 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveThemePack` | `(input ThemeSaveInput) (ThemePackView, error)` | desktop/theme_app.go:368 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SaveWindowState` | `(state DesktopWindowState) error` | desktop/window_state.go:126 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SaveWorkspacePathAsForTab` | `(tabID string, rel string) (string, error)` | desktop/presented_files.go:309 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SaveWorkspacePathAsForTab` | `(tabID string, rel string) (string, error)` | desktop/presented_files.go:233 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ScanPromptHistory` | `(rawRequest string) (PromptHistoryResult, error)` | desktop/session_prompt_history.go:73 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SearchFileRefs` | `(query string) []DirEntry` | desktop/workspace_browser.go:286 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SearchFileRefsForTab` | `(tabID string, query string) []DirEntry` | desktop/workspace_browser.go:291 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SearchFileRefsForTarget` | `(target ComposerTarget, query string) []DirEntry` | desktop/composer_target.go:104 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SearchFileRefsForTarget` | `(target ComposerTarget, query string) []DirEntry` | desktop/composer_target.go:108 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SearchHistoryContent` | `(req HistorySearchRequest) HistorySearchPage` | desktop/history_read_snapshots.go:74 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SearchPluginCatalog` | `(query string, topics bool) (string, error)` | desktop/plugin_packages_app.go:193 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SearchSessionHistoryForTab` | `(tabID string, textQuery string, cursor string, limit int) (session.SearchHistoryPage, error)` | desktop/session_history_service.go:94 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SearchSessionHistoryForTarget` | `(selector SessionSelector, textQuery string, cursor string, limit int) (session.SearchHistoryPage, error)` | desktop/session_history_service.go:104 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SearchSessionHistoryRead` | `(id string, text string, cursor string, limit int) (session.SearchHistoryPage, error)` | desktop/session_history_binding.go:178 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SendTeamGroupMessage` | `(req TeamGroupPostRequest) (TeamGroupPostResult, error)` | desktop/team_group_api.go:24 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SessionHistoryContentForTab` | `(tabID string, ref sessioncontent.Ref, offset int64) (SessionHistoryContentChunk, error)` | desktop/session_history_service.go:138 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SessionHistoryContentForTarget` | `(selector SessionSelector, ref sessioncontent.Ref, offset int64) (SessionHistoryContentChunk, error)` | desktop/session_history_service.go:148 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SessionHistoryOutlineForTab` | `(tabID string, req session.HistoryOutlineRequest) (session.HistoryOutlinePage, error)` | desktop/session_history_service.go:18 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -475,9 +430,9 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `SetAgentParams` | `(temperature float64, systemPrompt string) error` | desktop/settings_controls.go:226 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetAgentPresetForTab` | `(tabID string, id string) error` | desktop/agent_presets_app.go:107 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetCloseBehavior` | `(mode string) error` | desktop/settings_preferences.go:10 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetCollaborationModeForTab` | `(tabID string, mode string) error` | desktop/tab_permissions.go:137 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetCollaborationModeForTab` | `(tabID string, mode string) error` | desktop/tab_permissions.go:132 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetCompactRatio` | `(ratio float64) error` | desktop/settings_controls.go:234 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetComposerProfileForTab` | `(tabID string, collaborationMode string, toolApprovalMode string, goal string) ([]string, error)` | desktop/tab_permissions.go:84 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetComposerProfileForTab` | `(tabID string, collaborationMode string, toolApprovalMode string, goal string) ([]string, error)` | desktop/tab_permissions.go:79 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetConnectionKey` | `(name string, value string) (string, error)` | desktop/settings_provider_credentials.go:94 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetDefaultModel` | `(ref string) error` | desktop/settings_controls.go:16 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetDefaultToolApprovalMode` | `(mode string) error` | desktop/settings_controls.go:135 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -491,33 +446,33 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `SetDesktopTelemetry` | `(enabled bool) error` | desktop/settings_preferences.go:121 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetDesktopTerminalTheme` | `(theme string) error` | desktop/settings_preferences.go:99 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetDesktopZoomFactor` | `(factor float64) error` | desktop/zoom_factor.go:61 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetEffortForTab` | `(tabID string, level string) error` | desktop/tab_effort.go:33 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetEffortForTab` | `(tabID string, level string) error` | desktop/tab_effort.go:32 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetGoalForTab` | `(tabID string, goal string) error` | desktop/goal_app.go:10 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetInboxPaused` | `(tabID string, paused bool) error` | desktop/inbox_app.go:356 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetMCPServerEnabled` | `(name string, enabled bool) error` | desktop/mcp_configuration.go:335 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetMCPServerEnabled` | `(name string, enabled bool) error` | desktop/mcp_configuration.go:350 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetMaxParallelWriters` | `(n int) error` | desktop/settings_controls.go:129 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetMaxSubagentConcurrency` | `(n int) error` | desktop/settings_controls.go:124 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetMaxSubagentDepth` | `(depth int) error` | desktop/settings_controls.go:109 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetModeForTab` | `(tabID string, mode string) []string` | desktop/tab_permissions.go:14 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetModel` | `(name string) error` | desktop/tab_model.go:120 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetModelForTab` | `(tabID string, name string) error` | desktop/tab_model.go:136 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetModel` | `(name string) error` | desktop/tab_model.go:119 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetModelForTab` | `(tabID string, name string) error` | desktop/tab_model.go:135 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetNetwork` | `(n NetworkView) error` | desktop/settings_controls.go:208 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetPermissionMode` | `(mode string) error` | desktop/settings_controls.go:142 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetPermissionPresetForTab` | `(tabID string, expectedSessionID string, preset string, expectedRevision uint64) (control.PermissionSnapshot, error)` | desktop/tab_permissions.go:225 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetPermissionPresetForTab` | `(tabID string, expectedSessionID string, preset string, expectedRevision uint64) (control.PermissionSnapshot, error)` | desktop/tab_permissions.go:220 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetPlannerModel` | `(ref string) error` | desktop/settings_controls.go:21 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetPluginEnabled` | `(name string, enabled bool) error` | desktop/plugin_packages_app.go:408 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetPluginEnabled` | `(name string, enabled bool) error` | desktop/plugin_packages_app.go:411 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetPreferredExternalOpener` | `(id string) error` | desktop/external_opener.go:200 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetProjectColor` | `(workspaceRoot string, color string) error` | desktop/tabs.go:3705 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetProjectPinned` | `(workspaceRoot string, pinned bool) error` | desktop/tabs.go:3716 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetProjectColor` | `(workspaceRoot string, color string) error` | desktop/tabs.go:3676 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetProjectPinned` | `(workspaceRoot string, pinned bool) error` | desktop/tabs.go:3687 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetProviderKey` | `(apiKeyEnv string, value string) (string, error)` | desktop/settings_provider_credentials.go:46 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetProviderWebSearch` | `(names []string, enabled bool) error` | desktop/settings_provider_connections.go:172 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetReasoningLanguage` | `(lang string) error` | desktop/settings_controls.go:241 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetSandbox` | `(bash string, network bool, workspaceRoot string, allowWrite []string, shell string) error` | desktop/settings_controls.go:196 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetSessionExperience` | `(mode string) error` | desktop/reasoning_display_app.go:65 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetSessionPinned` | `(selector SessionSelector, pinned bool) error` | desktop/session_workspace_api.go:709 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetSessionPinned` | `(selector SessionSelector, pinned bool) error` | desktop/session_workspace_api.go:704 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetShellPreference` | `(prefer string) error` | desktop/shell_support.go:109 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetSkillEnabled` | `(name string, enabled bool) error` | desktop/skill_paths.go:145 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetSkillImplicitInvocation` | `(enabled bool) error` | desktop/capability_views.go:332 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetSkillImplicitInvocation` | `(enabled bool) error` | desktop/capability_views.go:335 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetSkillPathEnabled` | `(path string, enabled bool) error` | desktop/skill_paths.go:96 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetStatusBarItems` | `(items []string) error` | desktop/settings_preferences.go:22 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetStatusBarStyle` | `(style string) error` | desktop/settings_preferences.go:16 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -525,19 +480,19 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `SetSubagentModel` | `(ref string) error` | desktop/settings_controls.go:31 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetSubagentProfileEffort` | `(name string, level string) error` | desktop/settings_controls.go:94 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetSubagentProfileModel` | `(name string, ref string) error` | desktop/settings_controls.go:88 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetToolApprovalModeForTab` | `(tabID string, mode string) []string` | desktop/tab_permissions.go:180 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SetTopicPinned` | `(topicID string, pinned bool) error` | desktop/tabs.go:3839 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetToolApprovalModeForTab` | `(tabID string, mode string) []string` | desktop/tab_permissions.go:175 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SetTopicPinned` | `(topicID string, pinned bool) error` | desktop/tabs.go:3810 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetTrayLocale` | `(locale string) error` | desktop/settings_preferences.go:77 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetVisionModel` | `(ref string) error` | desktop/settings_controls.go:26 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetWebSearchModel` | `(ref string) error` | desktop/settings_web_search_model.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SetWorkspaceVisible` | `(workspaceID string, visible bool) error` | desktop/session_workspace_api.go:458 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Settings` | `() SettingsView` | desktop/settings_app.go:198 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SkillsSettings` | `() SkillsSettingsView` | desktop/capability_views.go:271 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SkillsSettings` | `() SkillsSettingsView` | desktop/capability_views.go:274 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SlashArgs` | `(input string) SlashArgsResult` | desktop/slash_args.go:31 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `StageImageForTab` | `(tabID string, operationID string, displayName string, mime string, dataURL string) (DraftImageView, error)` | desktop/attachments_app.go:253 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `StageImageForTab` | `(tabID string, operationID string, displayName string, mime string, dataURL string) (DraftImageView, error)` | desktop/attachments_app.go:261 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `StageImageForTarget` | `(token string, operationID string, displayName string, mime string, dataURL string) (DraftImageView, error)` | desktop/attachment_targets.go:121 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `StartTopicActivation` | `(req TopicActivationRequest) (TopicActivationTicket, error)` | desktop/topic_activation.go:179 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `StartTurnForAttachmentTarget` | `(token string, submissionID string, req control.SubmissionRequest) (TurnStartView, error)` | desktop/attachment_targets.go:284 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `StartTurnForAttachmentTarget` | `(token string, submissionID string, req control.SubmissionRequest) (TurnStartView, error)` | desktop/attachment_targets.go:288 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `StartTurnForTab` | `(tabID string, input string, submissionID string) (TurnStartView, error)` | desktop/turn_runtime_api.go:55 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `StartTurnForTabWithDrafts` | `(tabID string, input string, submissionID string, draftIDs []string) (TurnStartView, error)` | desktop/turn_runtime_api.go:113 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `StartTurnWithModelApplication` | `(tabID string, submissionID string, req control.SubmissionRequest, choice control.ModelApplicationChoice) (TurnStartView, error)` | desktop/model_application_submit.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -545,39 +500,35 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `SteerForTab` | `(tabID string, text string) error` | desktop/tab_turn_commands.go:160 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SteerInboxItemForTurn` | `(tabID string, turnID string, itemID string) (InboxReceiptView, error)` | desktop/inbox_app.go:200 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `StopTaskByKey` | `(req TaskActionRequest) (taskmonitor.ControlResult, error)` | desktop/task_catalog.go:257 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `StopTeamGroup` | `(groupID string) error` | desktop/team_group_api.go:96 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `StopTeamSeat` | `(agentID string, groupID string) error` | desktop/team_group_api.go:78 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `StorageSettings` | `() StorageSettingsView` | desktop/storage_app.go:17 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SubmitDisplayToTabWithID` | `(tabID string, display string, input string, submissionID string) error` | desktop/turn_submission_app.go:216 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SubmitEditedDisplayToTabWithID` | `(tabID string, display string, input string, original string, submissionID string) error` | desktop/turn_submission_app.go:290 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SubmitDisplayToTabWithID` | `(tabID string, display string, input string, submissionID string) error` | desktop/turn_submission_app.go:221 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SubmitEditedDisplayToTabWithID` | `(tabID string, display string, input string, original string, submissionID string) error` | desktop/turn_submission_app.go:295 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SubmitExtensionForm` | `(tabID string, pluginID string, surfaceID string, values map[string]any) error` | desktop/extensions_app.go:109 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SubmitExtensionFormExact` | `(target ExtensionFormTarget, values map[string]any) error` | desktop/extensions_app.go:124 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SubmitInitialGoalToTabWithID` | `(tabID string, goal string, display string, input string, invocations []InvocationRequest, collaborationMode string, toolApprovalMode string, submissionID string) ([]string, error)` | desktop/turn_submission_app.go:274 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SubmitInvocationsToTabWithID` | `(tabID string, display string, input string, invocations []InvocationRequest, submissionID string) error` | desktop/turn_submission_app.go:247 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SubmitToTabWithID` | `(tabID string, input string, submissionID string) error` | desktop/turn_submission_app.go:206 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SubmitInitialGoalToTabWithID` | `(tabID string, goal string, display string, input string, invocations []InvocationRequest, collaborationMode string, toolApprovalMode string, submissionID string) ([]string, error)` | desktop/turn_submission_app.go:279 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SubmitInvocationsToTabWithID` | `(tabID string, display string, input string, invocations []InvocationRequest, submissionID string) error` | desktop/turn_submission_app.go:252 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SubmitToTabWithID` | `(tabID string, input string, submissionID string) error` | desktop/turn_submission_app.go:211 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SummarizeFromForTab` | `(tabID string, turn int) error` | desktop/session_actions.go:22 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `SummarizeUpToForTab` | `(tabID string, turn int) error` | desktop/session_actions.go:33 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `SwitchWorkspace` | `(dir string) (string, error)` | desktop/workspace_selection.go:189 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `TeamSecretSeatForTab` | `(tabID string) TeamSecretSeatView` | desktop/team_secrets_api.go:98 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `SwitchWorkspace` | `(dir string) (string, error)` | desktop/workspace_selection.go:186 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `TerminalOutputForTab` | `(tabID string, sessionID string) (string, error)` | desktop/terminal.go:166 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `TerminalWorkspaceForTab` | `(tabID string) (TerminalWorkspaceView, error)` | desktop/terminal.go:142 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `TestBotModel` | `(ref string) error` | desktop/bot_models.go:95 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `TestProviderModel` | `(p ProviderView, model string, key string) error` | desktop/provider_settings_probe.go:15 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `ToolResultForTab` | `(tabID string, toolID string) *control.ToolResultData` | desktop/session_checkpoints.go:167 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `TranscriptContentForTab` | `(tabID string, req transcript.ContentRequest) (transcript.ContentChunk, error)` | desktop/transcript_api.go:98 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `TranscriptContentForTab` | `(tabID string, req transcript.ContentRequest) (transcript.ContentChunk, error)` | desktop/transcript_api.go:92 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `TranscriptFollowForTab` | `(tabID string, req transcript.FollowRequest) (control.TranscriptFollowResponse, error)` | desktop/transcript_api.go:65 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `TrashTopic` | `(topicID string) error` | desktop/topic_archive.go:12 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `TrustProjectHooks` | `() error` | desktop/hooks_settings_app.go:105 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `TrustProjectHooksForRoot` | `(root string) error` | desktop/hooks_settings_app.go:114 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `TrySubagentProfile` | `(input SubagentProfileInput, task string) (string, error)` | desktop/subagents_app.go:285 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `TrySubagentProfile` | `(input SubagentProfileInput, task string) (string, error)` | desktop/subagents_app.go:289 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `TurnCheckLog` | `(tabID string, sessionPath string, toolID string, resultID string) *TurnCheckLogView` | desktop/workspace_turn_changes.go:16 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `UndoRewindForTab` | `(tabID string, transactionID string) RewindResultView` | desktop/rewind_tab.go:60 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `UnpinFileForTab` | `(tabID string, relPath string) error` | desktop/pinned_files.go:388 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `UpdateInboxItem` | `(tabID string, id string, display string, submit string) error` | desktop/inbox_app.go:317 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `UpdateMCPServer` | `(name string, in MCPServerInput) error` | desktop/mcp_configuration.go:140 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `UpdatePlugin` | `(name string) (string, error)` | desktop/plugin_packages_app.go:437 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `UpdatePlugin` | `(name string) (string, error)` | desktop/plugin_packages_app.go:440 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `UpdateSessionOrganization` | `(workspace SessionOrganizationWorkspace, expectedRevision uint64, mutation SessionOrganizationMutation) (SessionOrganizationSnapshot, error)` | desktop/session_organization.go:124 | keep-business (保留业务实现) | hostrpc desktop/invoke |
-| `UpdateSubagentProfile` | `(name string, scope string, input SubagentProfileInput) error` | desktop/subagents_app.go:150 | keep-business (保留业务实现) | hostrpc desktop/invoke |
+| `UpdateSubagentProfile` | `(name string, scope string, input SubagentProfileInput) error` | desktop/subagents_app.go:154 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `UsageStats` | `(req UsageStatsRequest) (UsageStatsRange, error)` | desktop/stats_app.go:45 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `Version` | `() string` | desktop/updater_app.go:83 | keep-business (保留业务实现) | hostrpc desktop/invoke |
 | `WorkspaceChangeDetail` | `(tabID string, path string) (WorkspaceChangeDetailView, error)` | desktop/workspace_changes.go:194 | keep-business (保留业务实现) | hostrpc desktop/invoke |
@@ -605,9 +556,8 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `project-tree:changed-v2` |  | desktop/session_catalog.go:258 | keep-business (保留业务实现) | `desktop/event frame (seq + generation), same payload` |
 | `project-tree:runtime-changed` |  | desktop/project_tree_runtime.go:221 | keep-business (保留业务实现) | `desktop/event frame (seq + generation), same payload` |
 | `runtime-state:changed` |  | desktop/project_tree_runtime.go:222 | keep-business (保留业务实现) | `desktop/event frame (seq + generation), same payload` |
-| `runtime:rebuilt` |  | desktop/tabs.go:1300 | keep-business (保留业务实现) | `desktop/event frame (seq + generation), same payload` |
-| `session_export_progress` |  | desktop/session_export.go:143 | keep-business (保留业务实现) | `desktop/event frame (seq + generation), same payload` |
-| `team:changed` |  | desktop/team_host.go:147 | keep-business (保留业务实现) | `desktop/event frame (seq + generation), same payload` |
+| `runtime:rebuilt` |  | desktop/tabs.go:1286 | keep-business (保留业务实现) | `desktop/event frame (seq + generation), same payload` |
+| `session_export_progress` |  | desktop/session_export.go:142 | keep-business (保留业务实现) | `desktop/event frame (seq + generation), same payload` |
 | `updater:progress` |  | desktop/updater_app.go:462 | keep-business (保留业务实现) | `desktop/event frame (seq + generation), same payload` |
 
 ## Frontend native bridge uses
@@ -628,8 +578,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `project-tree:changed-v2` |  | desktop/frontend/src/lib/sessionCatalogBridge.ts:8 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
 | `project-tree:runtime-changed` |  | desktop/frontend/src/lib/projectTreeRuntime.ts:194 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
 | `runtime-state:changed` |  | desktop/frontend/src/lib/runtimeStateSync.ts:63 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `session_deleted` |  | desktop/frontend/src/app-runtime/useSessionComposerLifecycle.ts:57 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `team:changed` |  | desktop/frontend/src/lib/useTeam.ts:29 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
+| `session_deleted` |  | desktop/frontend/src/app-runtime/useSessionComposerLifecycle.ts:53 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
 
 ## Shell CSS markers
 
@@ -652,19 +601,16 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | Name | Detail | Location | Class | Owner |
 | --- | --- | --- | --- | --- |
 | `.deepzora-export-publication.lock` |  | desktop/session_export_journal.go:87 | keep-business (保留业务实现) | format unchanged; read by both shells |
-| `connections.pre-members.json` |  | desktop/bot_team.go:72 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `desktop-window.json` |  | desktop/window_state.go:46 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `desktop-zoom.json` |  | desktop/zoom_factor.go:20 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `downloaded.json` |  | desktop/updater.go:511 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `fork-operations.json` |  | desktop/fork_operations.go:37 | keep-business (保留业务实现) | format unchanged; read by both shells |
-| `heartbeat-tasks.json` |  | desktop/heartbeat.go:159 | keep-business (保留业务实现) | format unchanged; read by both shells |
+| `heartbeat-tasks.json` |  | desktop/heartbeat.go:157 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `heartbeat-tasks.runs.json` |  | desktop/heartbeat_sidecar.go:33 | keep-business (保留业务实现) | format unchanged; read by both shells |
-| `mcp-registry-v0.1.json` |  | desktop/mcp_registry_views.go:77 | keep-business (保留业务实现) | format unchanged; read by both shells |
-| `operations-v1.json` |  | desktop/browser_diagnostic_export.go:44 | keep-business (保留业务实现) | format unchanged; read by both shells |
+| `mcp-registry-v0.1.json` |  | desktop/mcp_registry_views.go:90 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `pinned-context.json` |  | desktop/pinned_context_store.go:153 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `primary.lock` |  | desktop/lifecycle_diagnostics.go:120 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `publication.json` |  | desktop/session_export_journal.go:29 | keep-business (保留业务实现) | format unchanged; read by both shells |
-| `review.json` |  | desktop/team_review_state.go:38 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `rows.sqlite` |  | desktop/read_snapshot_store.go:406 | keep-business (保留业务实现) | format unchanged; read by both shells |
 | `service.lock` |  | desktop/web_enabled.go:32 | keep-business (保留业务实现) | format unchanged; read by both shells |
 
@@ -686,6 +632,7 @@ Every entry carries one class: `keep-business` is implemented in Go and exposed 
 | `desktop/host_endpoint_windows.go` |  |  | host-managed (宿主管理实现) | hostrpc service mode |
 | `desktop/host_events.go` |  |  | host-managed (宿主管理实现) | hostrpc service mode |
 | `desktop/host_rpc.go` |  |  | host-managed (宿主管理实现) | hostrpc service mode |
+| `desktop/host_rpc_masking.go` |  |  | host-managed (宿主管理实现) | hostrpc service mode |
 | `desktop/host_shell.go` |  |  | host-managed (宿主管理实现) | hostrpc service mode |
 | `desktop/main.go` |  |  | keep-business (保留业务实现) | --host-rpc service entry + shell bootstrap |
 | `desktop/native_host.go` |  |  | host-managed (宿主管理实现) | nativeHost boundary |

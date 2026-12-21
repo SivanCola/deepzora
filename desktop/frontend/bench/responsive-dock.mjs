@@ -102,13 +102,12 @@ try {
   await dock.waitFor({ state: "detached" });
   await page.locator(".topicbar__chrome-btn--workspace[aria-pressed=false]").click();
   await near(496);
-  // Browser-only mock has no Electron host/menu entry. Mount the actual browser
-  // panel through its tab store; native page sizing has separate host tests.
+  // Mount a wide dock panel that has no native host sizing.
   await page.evaluate(async () => {
     const { useActivityBarStore } = await import("/src/store/activityBar.ts");
-    useActivityBarStore.getState().openEntry("browser", "Browser");
+    useActivityBarStore.getState().openEntry("changed", "Changes");
   });
-  await page.locator(".browser-panel").waitFor();
+  await page.locator(".workspace-panel").waitFor();
   for (const width of [1100, 1024, 1000, 800, 768]) {
     console.log(`checking split layout at ${width}`);
     await resize(width, 900);
@@ -162,12 +161,12 @@ try {
   await near(560);
   // Restored non-Overview tabs must select their own first-open default before
   // the mode mirror's passive effect, even though the layout store starts in context.
-  for (const type of ["file", "browser", "context"]) {
+  for (const type of ["file", "context"]) {
     await page.evaluate(async type => {
       const { useActivityBarStore } = await import("/src/store/activityBar.ts");
       const { workspaceRoot } = useActivityBarStore.getState();
       localStorage.clear();
-      const tab = { id: "restored-tab", type, label: type === "file" ? "Files" : type === "browser" ? "Browser" : "Overview" };
+      const tab = { id: "restored-tab", type, label: type === "file" ? "Files" : "Overview" };
       localStorage.setItem(`deepzora.dock.tabs${workspaceRoot ? `.${workspaceRoot}` : ""}`,
         JSON.stringify({ tabs: [tab], activeTabId: tab.id }));
     }, type);
@@ -176,7 +175,7 @@ try {
     await near(type === "context" ? 480 : 720);
   }
   assert.deepEqual(errors, []);
-  console.log(`responsive dock ${native ? "Electron" : "browser"}: initial ratio, keyboard/pointer resize, Browser tab, narrow fullscreen, close/reopen and restart passed`);
+  console.log(`responsive dock ${native ? "Electron" : "browser"}: initial ratio, keyboard/pointer resize, Changes tab, narrow fullscreen, close/reopen and restart passed`);
 } finally {
   await browser?.close();
   await electronApp?.close();

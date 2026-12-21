@@ -9,7 +9,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -57,7 +56,7 @@ func officialTestBundle(t *testing.T, name, version string) []byte {
 	return buf.Bytes()
 }
 
-func officialTestArtifact(t *testing.T, priv minisign.PrivateKey, id, name, version string, deps ...plugincenter.Dependency) (plugincenter.Descriptor, []byte) {
+func officialTestArtifact(t *testing.T, priv minisign.PrivateKey, id, name, version string) (plugincenter.Descriptor, []byte) {
 	t.Helper()
 	bundle := officialTestBundle(t, name, version)
 	sum := sha256.Sum256(bundle)
@@ -72,7 +71,6 @@ func officialTestArtifact(t *testing.T, priv minisign.PrivateKey, id, name, vers
 		HostProtocol:  plugincenter.DefaultHostProtocol,
 		Digest:        "sha256:" + hex.EncodeToString(sum[:]),
 		BundleURL:     "bundle-" + strings.ReplaceAll(id, "/", "_") + ".tar.gz",
-		Dependencies:  deps,
 	}
 	if err := plugincenter.SignDescriptor(priv, &desc); err != nil {
 		t.Fatal(err)
@@ -86,21 +84,10 @@ func officialTestRepository(t *testing.T) (minisign.PublicKey, plugincenter.Stat
 	if err != nil {
 		t.Fatal(err)
 	}
-	artifacts := []struct {
-		id, name string
-		deps     []plugincenter.Dependency
-	}{
-		{id: "official/browser", name: "browser"},
-		{id: "official/team", name: "team"},
-		{id: "official/scheduler", name: "scheduler"},
-		{id: "official/bots", name: "bots", deps: []plugincenter.Dependency{{ID: "official/team", Version: "=0.1.0"}}},
-	}
 	repo := plugincenter.StaticRepository{Bundles: map[string][]byte{}}
-	for _, item := range artifacts {
-		desc, bundle := officialTestArtifact(t, priv, item.id, item.name, "0.1.0", item.deps...)
-		repo.Descriptors = append(repo.Descriptors, desc)
-		repo.Bundles[desc.Digest] = bundle
-	}
+	desc, bundle := officialTestArtifact(t, priv, "official/scheduler", "scheduler", "0.1.0")
+	repo.Descriptors = append(repo.Descriptors, desc)
+	repo.Bundles[desc.Digest] = bundle
 	return pub, repo
 }
 
@@ -114,10 +101,9 @@ func officialTestHost() plugincenter.HostEnvironment {
 }
 
 func TestOfficialModuleIDsForUsageMapsUsedModulesInOrder(t *testing.T) {
-	got := OfficialModuleIDsForUsage(Usage{BrowserProfile: true, TeamRoster: true, HeartbeatTasks: true, BotChannels: true})
-	want := []string{"official/browser", "official/team", "official/scheduler", "official/bots"}
-	if strings.Join(got, ",") != strings.Join(want, ",") {
-		t.Fatalf("OfficialModuleIDsForUsage = %v, want %v", got, want)
+	got := OfficialModuleIDsForUsage(Usage{HeartbeatTasks: true, Plugins: true, PendingApprovals: true})
+	if len(got) != 1 || got[0] != "official/scheduler" {
+		t.Fatalf("OfficialModuleIDsForUsage = %v, want official/scheduler", got)
 	}
 	if empty := OfficialModuleIDsForUsage(Usage{}); len(empty) != 0 {
 		t.Fatalf("OfficialModuleIDsForUsage(empty) = %v, want none", empty)
@@ -133,28 +119,15 @@ func TestInstallUsedOfficialModulesInstallsDependenciesAndPreservesDisabled(t *t
 		Repository: repo,
 		PublicKeys: []minisign.PublicKey{pub},
 		Host:       officialTestHost(),
-		Usage:      Usage{BrowserProfile: true, BotChannels: true},
+		Usage:      Usage{HeartbeatTasks: true},
 	}
 	entries, err := InstallUsedOfficialModules(ctx, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := map[string]plugincenter.LockEntry{}
-	for _, entry := range entries {
-		got[entry.Descriptor.ID] = entry
+	if len(entries) != 1 || entries[0].Descriptor.ID != "official/scheduler" || !entries[0].Enabled {
+		t.Fatalf("installed entries = %+v, want enabled scheduler", entries)
 	}
-	if len(got) != 3 {
-		t.Fatalf("installed entries = %+v, want browser+bots+team", entries)
-	}
-	for _, id := range []string{"official/browser", "official/bots", "official/team"} {
-		if entry, ok := got[id]; !ok || !entry.Enabled {
-			t.Fatalf("installed entry %s = %+v, present=%v", id, entry, ok)
-		}
-	}
-	if _, ok := got["official/scheduler"]; ok {
-		t.Fatal("unused scheduler module was installed")
-	}
-
 	center, err := plugincenter.New(plugincenter.Options{
 		Home: home,
 		Keys: []minisign.PublicKey{pub},
@@ -163,46 +136,35 @@ func TestInstallUsedOfficialModulesInstallsDependenciesAndPreservesDisabled(t *t
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := center.SetEnabled(ctx, "official/browser", false); err != nil {
+	if err := center.SetEnabled(ctx, "official/scheduler", false); err != nil {
 		t.Fatal(err)
 	}
 	again, err := InstallUsedOfficialModules(ctx, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, entry := range again {
-		if entry.Descriptor.ID == "official/browser" && entry.Enabled {
-			t.Fatal("repeated automatic install re-enabled a manually disabled module")
-		}
-	}
-	if len(again) != 3 {
-		t.Fatalf("repeated install changed artifact set: %+v", again)
+	if len(again) != 1 || again[0].Descriptor.ID != "official/scheduler" || again[0].Enabled {
+		t.Fatalf("repeated automatic install re-enabled a disabled module: %+v", again)
 	}
 }
 
 func TestInstallUsedOfficialModulesResumesAfterPartialFailure(t *testing.T) {
 	pub, repo := officialTestRepository(t)
-	var botsDigest string
-	for _, desc := range repo.Descriptors {
-		if desc.ID == "official/bots" {
-			botsDigest = desc.Digest
-		}
+	if len(repo.Descriptors) != 1 {
+		t.Fatalf("fixture descriptors = %+v", repo.Descriptors)
 	}
-	if botsDigest == "" {
-		t.Fatal("fixture missing bots descriptor")
-	}
-	bundle := repo.Bundles[botsDigest]
-	delete(repo.Bundles, botsDigest)
+	bundle := repo.Bundles[repo.Descriptors[0].Digest]
+	delete(repo.Bundles, repo.Descriptors[0].Digest)
 	home := t.TempDir()
 	opts := OfficialModuleInstallOptions{
 		Home:       home,
 		Repository: repo,
 		PublicKeys: []minisign.PublicKey{pub},
 		Host:       officialTestHost(),
-		Usage:      Usage{BrowserProfile: true, BotChannels: true},
+		Usage:      Usage{HeartbeatTasks: true},
 	}
 	if _, err := InstallUsedOfficialModules(context.Background(), opts); err == nil {
-		t.Fatal("missing bots bundle unexpectedly succeeded")
+		t.Fatal("missing scheduler bundle unexpectedly succeeded")
 	}
 	center, err := plugincenter.New(plugincenter.Options{Home: home, Keys: []minisign.PublicKey{pub}, Host: officialTestHost()})
 	if err != nil {
@@ -212,27 +174,16 @@ func TestInstallUsedOfficialModulesResumesAfterPartialFailure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(partial) != 1 || partial[0].Descriptor.ID != "official/browser" {
-		t.Fatalf("partial install state = %+v, want browser only", partial)
+	if len(partial) != 0 {
+		t.Fatalf("partial install state = %+v, want empty", partial)
 	}
-
-	repo.Bundles[botsDigest] = bundle
+	repo.Bundles[repo.Descriptors[0].Digest] = bundle
 	entries, err := InstallUsedOfficialModules(context.Background(), opts)
 	if err != nil {
 		t.Fatalf("retry after restoring artifact: %v", err)
 	}
-	ids := make([]string, 0, len(entries))
-	for _, entry := range entries {
-		ids = append(ids, entry.Descriptor.ID)
-	}
-	want := "official/bots,official/browser,official/team"
-	if strings.Join(ids, ",") != want {
-		t.Fatalf("retried install ids = %v, want %s", ids, want)
-	}
-	for _, entry := range entries {
-		if entry.Descriptor.Version != "0.1.0" || !entry.Enabled {
-			t.Fatalf("retried entry = %+v", entry)
-		}
+	if len(entries) != 1 || entries[0].Descriptor.ID != "official/scheduler" || !entries[0].Enabled || entries[0].Descriptor.Version != "0.1.0" {
+		t.Fatalf("retried entries = %+v", entries)
 	}
 }
 
@@ -244,29 +195,21 @@ func TestInstallUsedOfficialModulesRespectsLegacyConfigNarrowing(t *testing.T) {
 		Repository: repo,
 		PublicKeys: []minisign.PublicKey{pub},
 		Host:       officialTestHost(),
-		Usage:      Usage{BrowserProfile: true, BotChannels: true},
+		Usage:      Usage{HeartbeatTasks: true},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 3 {
-		t.Fatalf("installed entries = %+v, want 3", entries)
+	if len(entries) != 1 {
+		t.Fatalf("installed entries = %+v, want 1", entries)
 	}
 	disabled := false
 	cfg := config.Default()
-	cfg.Modules.Browser = &disabled
-	cfg.Modules.Bots = &disabled
+	cfg.Modules.Scheduler = &disabled
 	selection := modules.ResolveAt(home, home, cfg)
-	browser := selection.State(modules.Browser)
-	if !browser.Installed || browser.Enabled || browser.Source != "plugincenter:official/browser" {
-		t.Fatalf("browser legacy narrowing = %+v", browser)
-	}
-	bots := selection.State(modules.Bots)
-	if !bots.Installed || bots.Enabled || bots.Source != "plugincenter:official/bots" {
-		t.Fatalf("bots legacy narrowing = %+v", bots)
-	}
-	if team := selection.State(modules.Team); !team.Installed || !team.Enabled {
-		t.Fatalf("team should stay enabled for its own use: %+v", team)
+	scheduler := selection.State(modules.Scheduler)
+	if !scheduler.Installed || scheduler.Enabled || scheduler.Source != "plugincenter:official/scheduler" {
+		t.Fatalf("scheduler legacy narrowing = %+v", scheduler)
 	}
 }
 
@@ -281,10 +224,7 @@ func TestInstallUsedOfficialModulesReportsMissingArtifact(t *testing.T) {
 		Host:       officialTestHost(),
 		Usage:      Usage{HeartbeatTasks: true},
 	})
-	if err == nil || !strings.Contains(err.Error(), "official/scheduler") {
-		t.Fatalf("missing artifact error = %v", err)
-	}
-	if _, statErr := filepath.Abs(home); statErr != nil {
-		t.Fatal(statErr)
+	if err == nil {
+		t.Fatal("missing scheduler artifact unexpectedly succeeded")
 	}
 }

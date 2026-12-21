@@ -2,7 +2,6 @@
 // window.deepzoraDesktop (preload). scripts/check-desktop-host-boundary.mjs
 // enforces that boundary.
 import type { AppBindings } from "./bridge";
-import type { DesktopBrowserHost } from "./browserHost";
 import type { NativePerformanceActions, ProcessDiagnosticsSnapshot } from "./processDiagnostics";
 import { localWebHost } from "./webTransport";
 
@@ -27,34 +26,6 @@ export interface GraphicsSettingsState {
   hardwareAcceleration: boolean; startupEnabled: boolean;
   override: "none" | "environment" | "command-line"; restartRequired: boolean;
   writable: boolean; warning: "invalid-config" | "unreadable-config" | "unsupported-version" | null;
-}
-
-export interface BrowserControlState {
-  controlEnabled: boolean;
-  ignoreCertificateErrors: boolean;
-  writable: boolean;
-  warning: "invalid-config" | "unreadable-config" | "unsupported-version" | null;
-}
-
-export type ChromeImportFailure =
-  | "chrome-missing"
-  | "profile-not-found"
-  | "cookies-unreadable"
-  | "safe-storage-denied"
-  | "safe-storage-unavailable"
-  | "unsupported-platform";
-
-export type ChromeImportOutcome =
-  | { ok: true; profile: string; cookies: number; skipped: number }
-  | { ok: false; reason: ChromeImportFailure };
-
-export interface BrowserControlApi {
-  get(): Promise<BrowserControlState | null>;
-  setEnabled(enabled: boolean): Promise<BrowserControlState>;
-  setIgnoreCertificateErrors(enabled: boolean): Promise<BrowserControlState>;
-  clearCache(): Promise<void>;
-  clearAllData(): Promise<void>;
-  importChromeLogin(): Promise<ChromeImportOutcome>;
 }
 
 // Mirrors docs/DESKTOP_HOST_PROTOCOL.md "Renderer preload API".
@@ -82,12 +53,10 @@ export interface DeepzoraDesktopHost {
       resetAppZoom(): Promise<number>;
     };
     graphics: { get(): Promise<GraphicsSettingsState>; setHardwareAcceleration(enabled: boolean): Promise<GraphicsSettingsState> };
-    browserControl: BrowserControlApi;
     getPathForFile(file: File): string;
     onServiceState(cb: (state: ServiceState) => void): () => void;
     recordRendererDiagnostic?(event: RendererDiagnosticPayload): Promise<void>;
   };
-  browser: DesktopBrowserHost;
 }
 
 declare global {
@@ -116,14 +85,11 @@ export interface DesktopHost {
     setAppZoom(factor: number): Promise<number>;
     resetAppZoom(): Promise<number>;
     graphics: { get(): Promise<GraphicsSettingsState>; setHardwareAcceleration(enabled: boolean): Promise<GraphicsSettingsState> };
-    browserControl: BrowserControlApi;
     onFilesDropped(cb: (paths: string[]) => void): () => void;
     getPathForFile?(file: File): string;
     onServiceState(cb: (state: ServiceState) => void): () => void;
     recordRendererDiagnostic(event: RendererDiagnosticPayload): Promise<void>;
   };
-  /** Native website views; only the Electron shell provides them. */
-  browser?: DesktopBrowserHost;
 }
 
 function dataTransferLooksLikeFileDrag(dt: DataTransfer | null): boolean {
@@ -135,17 +101,6 @@ function dataTransferLooksLikeFileDrag(dt: DataTransfer | null): boolean {
 const noop = () => {};
 const asyncNoop = async (): Promise<void> => {};
 const win = () => (typeof window === "undefined" ? undefined : window);
-
-// The bare browser has no shell, so the browser-control page degrades to its
-// "desktop only" notice instead of pretending the actions exist.
-const unavailableBrowserControl: BrowserControlApi = {
-  get: async () => null,
-  setEnabled: async () => { throw new Error("browser control settings unavailable"); },
-  setIgnoreCertificateErrors: async () => { throw new Error("browser control settings unavailable"); },
-  clearCache: async () => { throw new Error("browser control settings unavailable"); },
-  clearAllData: async () => { throw new Error("browser control settings unavailable"); },
-  importChromeLogin: async () => ({ ok: false, reason: "unsupported-platform" }),
-};
 
 // The bare browser (Serve product, dev server, tests) has no shell: every
 // native call degrades to a no-op and there are no bound commands.
@@ -173,7 +128,6 @@ const serverHost: DesktopHost = {
     setAppZoom: async () => 1,
     resetAppZoom: async () => 1,
     graphics: { get: async () => ({ hardwareAcceleration: true, startupEnabled: true, override: "none", restartRequired: false, writable: false, warning: null }), setHardwareAcceleration: async () => { throw new Error("graphics settings unavailable"); } },
-    browserControl: unavailableBrowserControl,
   },
 };
 
@@ -246,7 +200,6 @@ const electronHostFrom = (host: DeepzoraDesktopHost): DesktopHost => {
       ...(native.captureRendererProfile ? { captureRendererProfile: (id?: string) => native.captureRendererProfile!(id) } : {}),
       ...(native.cancelRendererProfile ? { cancelRendererProfile: (id?: string) => native.cancelRendererProfile!(id) } : {}),
       ...(native.exportHeapSnapshot ? { exportHeapSnapshot: () => native.exportHeapSnapshot!() } : {}),
-      browserControl: native.browserControl,
       onFilesDropped: (cb) => {
         installElectronDropHandlers();
         dropListeners.add(cb);
@@ -258,7 +211,6 @@ const electronHostFrom = (host: DeepzoraDesktopHost): DesktopHost => {
       onServiceState: (cb) => native.onServiceState(cb),
       recordRendererDiagnostic: (event) => native.recordRendererDiagnostic?.(event) ?? asyncNoop(),
     },
-    browser: host.browser,
   };
   return electronHost;
 };

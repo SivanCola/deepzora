@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	goruntime "runtime"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"github.com/SivanCola/deepzora/internal/boot"
@@ -158,87 +157,6 @@ func readPresentedTextPage(resolved, displayPath string, offset int64, expectedV
 		Path: displayPath, Body: string(data), Offset: offset, NextOffset: next,
 		Size: info.Size(), HasMore: next < info.Size(), Version: version,
 	}, nil
-}
-
-// CreateWorkspaceBrowserPreviewForTab returns a loopback-only URL for a
-// validated preview resource. The browser never receives file:// or the app's
-// privileged resource origin.
-func (a *App) CreateWorkspaceBrowserPreviewForTab(tabID, rel string) (string, error) {
-	if err := a.requireBrowserModule(); err != nil {
-		return "", err
-	}
-	preview := a.ReadFileForTab(tabID, rel)
-	if preview.Err != "" {
-		return "", errors.New(preview.Err)
-	}
-	if preview.URL == "" {
-		return "", errors.New("this file type cannot be opened in the built-in browser")
-	}
-	origin, err := a.ensureWorkspacePreviewOrigin()
-	if err != nil {
-		return "", err
-	}
-	a.extendWorkspaceBrowserPreviewToken(preview.URL)
-	return origin + preview.URL, nil
-}
-
-func (a *App) CreatePresentedBrowserPreviewForTab(tabID, toolCallID, path string) (string, error) {
-	if err := a.requireBrowserModule(); err != nil {
-		return "", err
-	}
-	preview := a.ReadPresentedFileForTab(tabID, toolCallID, path)
-	if preview.Err != "" {
-		return "", errors.New(preview.Err)
-	}
-	if preview.URL == "" {
-		return "", errors.New("this file type cannot be opened in the built-in browser")
-	}
-	origin, err := a.ensureWorkspacePreviewOrigin()
-	if err != nil {
-		return "", err
-	}
-	a.extendWorkspaceBrowserPreviewToken(preview.URL)
-	return origin + preview.URL, nil
-}
-
-func (a *App) extendWorkspaceBrowserPreviewToken(resourceURL string) {
-	const prefix = "/__deepzora_workspace_media/"
-	trimmed := strings.TrimPrefix(resourceURL, prefix)
-	if trimmed == resourceURL {
-		return
-	}
-	token := strings.SplitN(trimmed, "/", 2)[0]
-	if token != "" {
-		a.ensureMediaTokenStore().extend(token, 2*time.Hour)
-	}
-}
-
-// RevokeWorkspaceBrowserPreview drops the file binding and invalidates only
-// URLs minted by this app's unprivileged preview origin. Browser tab close
-// calls this best-effort.
-func (a *App) RevokeWorkspaceBrowserPreview(rawURL string) {
-	a.releaseFileBrowserPreviewURL(rawURL)
-	a.revokeWorkspaceBrowserPreview(rawURL)
-}
-
-func (a *App) revokeWorkspaceBrowserPreview(rawURL string) {
-	u, err := url.Parse(rawURL)
-	if err != nil {
-		return
-	}
-	a.mu.RLock()
-	p := a.presentPreview
-	a.mu.RUnlock()
-	if p == nil {
-		return
-	}
-	p.mu.Lock()
-	origin := p.origin
-	p.mu.Unlock()
-	if origin == "" || u.Scheme+"://"+u.Host != origin {
-		return
-	}
-	a.revokeWorkspaceMediaPath(u.Path)
 }
 
 // RevokeWorkspaceMediaPreview releases a relative resource capability used by

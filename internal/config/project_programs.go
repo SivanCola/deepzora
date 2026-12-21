@@ -40,7 +40,6 @@ const (
 	ProjectProgramLSP     ProjectProgramKind = "lsp"
 	ProjectProgramRipgrep ProjectProgramKind = "rg_path"
 	ProjectProgramShell   ProjectProgramKind = "shell_path"
-	ProjectProgramBrowser ProjectProgramKind = "browser"
 )
 
 // ErrProjectProgramsUnavailable is a record that could not be read or written.
@@ -311,7 +310,6 @@ func (h heldScope) gatePrograms(c *Config, store *ProjectProgramStore, ws string
 	}{
 		{ProjectProgramShell, "tools.shell.path", &c.Tools.Shell.Path, h.shell.Path},
 		{ProjectProgramRipgrep, "tools.search.rg_path", &c.Tools.Search.RgPath, h.rgPath},
-		{ProjectProgramBrowser, "browser.chrome_path", &c.Browser.ChromePath, h.browser.ChromePath},
 	}
 	for _, one := range singles {
 		if *one.v == one.held {
@@ -327,13 +325,6 @@ func (h heldScope) gatePrograms(c *Config, store *ProjectProgramStore, ws string
 		p := newSingleProgram(one.kind, one.key, *one.v, ws)
 		if !c.admit(store, ws, one.key, p) {
 			*one.v = one.held
-		}
-	}
-	if launch, held := browserLaunch(c.Browser), browserLaunch(h.browser); !reflect.DeepEqual(launch, held) {
-		p := c.newProjectProgram(ProjectProgramBrowser, "browser", c.Browser.ChromePath, ws, ws, launch, c.Browser.ChromeArgs)
-		if !c.admit(store, ws, "browser", p) {
-			c.Browser.Endpoint, c.Browser.AllowRemoteEndpoint = h.browser.Endpoint, h.browser.AllowRemoteEndpoint
-			c.Browser.ChromeArgs, c.Browser.UserDataDir = h.browser.ChromeArgs, h.browser.UserDataDir
 		}
 	}
 	servers := maps.Clone(h.lsp)
@@ -376,10 +367,4 @@ func EnvSummary(env map[string]string) string {
 		fmt.Fprintf(&b, " %s=%s", k, env[k])
 	}
 	return b.String()
-}
-
-// browserLaunch is what decides which browser runs, or which one is driven.
-func browserLaunch(b BrowserConfig) BrowserConfig {
-	b.Enabled, b.Headless, b.ChromePath = false, false, ""
-	return b
 }

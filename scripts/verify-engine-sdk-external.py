@@ -112,9 +112,6 @@ def main() -> int:
         forbidden = [
             "github.com/SivanCola/deepzora/internal/cli",
             "github.com/SivanCola/deepzora/desktop",
-            "github.com/SivanCola/deepzora/internal/team",
-            "github.com/SivanCola/deepzora/internal/browser",
-            "github.com/SivanCola/deepzora/internal/botcredentials",
             "frontend/dist",
         ]
         all_ok = True

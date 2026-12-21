@@ -309,13 +309,13 @@ def main() -> int:
             row.get("id"): row for row in modules if isinstance(row, dict)
         }
         record(
-            "browser-module-absent-offline",
+            "scheduler-module-absent-offline",
             modules_by_id.get("coding")
             == {"id": "coding", "installed": True, "enabled": True, "source": "builtin"}
             and all(
                 modules_by_id.get(module_id)
                 == {"id": module_id, "installed": False, "enabled": False, "source": "missing"}
-                for module_id in ("browser", "team", "scheduler", "bots")
+                for module_id in ("scheduler",)
             ),
             modules,
         )

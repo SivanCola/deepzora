@@ -5,14 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/SivanCola/deepzora/internal/extension/rpcwire"
-	"github.com/SivanCola/deepzora/internal/secrets"
 )
 
 type harness struct {
@@ -256,47 +253,6 @@ func (p *policyProjectionTarget) Echo(value string) string {
 
 func (p *policyProjectionTarget) Fail() error {
 	return errors.New("failed " + p.own + " " + p.other)
-}
-
-func TestServerProjectionUsesConfiguredPolicy(t *testing.T) {
-	root := t.TempDir()
-	dirA := filepath.Join(root, "instance-a", "bot-channels")
-	dirB := filepath.Join(root, "instance-b", "bot-channels")
-	for _, dir := range []string{dirA, dirB} {
-		if err := os.MkdirAll(dir, 0o700); err != nil {
-			t.Fatal(err)
-		}
-	}
-	own := secrets.Labeled{Label: "POLICY_OWN", Value: "policyownedsecretvalue"}
-	other := secrets.Labeled{Label: "POLICY_OTHER", Value: "policyothersecretvalue"}
-	t.Cleanup(func() { secrets.ForgetValues([]secrets.Labeled{own, other}) })
-	secrets.RememberBotChannelValues(dirA, []secrets.Labeled{own})
-	secrets.RememberBotChannelValues(dirB, []secrets.Labeled{other})
-	policy := secrets.NewPolicy(false, false, nil)
-	policy.AddHostSecretPaths(dirA)
-	h := newHarness(t, &policyProjectionTarget{own: own.Value, other: other.Value}, Hooks{})
-	h.server.cfg.Policy = policy
-	h.mustHello()
-
-	result, err := h.invoke("Echo", own.Value+" "+other.Value)
-	if err != nil {
-		t.Fatalf("Echo: %v", err)
-	}
-	if strings.Contains(string(result), own.Value) || !strings.Contains(string(result), "[secret:POLICY_OWN]") || !strings.Contains(string(result), other.Value) {
-		t.Fatalf("invoke projection = %s", result)
-	}
-
-	_, err = h.invoke("Fail")
-	if err == nil || strings.Contains(err.Error(), own.Value) || !strings.Contains(err.Error(), other.Value) {
-		t.Fatalf("error projection = %v", err)
-	}
-
-	h.server.Emit("agent:event", map[string]any{"text": own.Value + " " + other.Value})
-	event := <-h.events
-	args, _ := json.Marshal(event.Args)
-	if strings.Contains(string(args), own.Value) || !strings.Contains(string(args), "[secret:POLICY_OWN]") || !strings.Contains(string(args), other.Value) {
-		t.Fatalf("event projection = %s", args)
-	}
 }
 
 func TestServerEventsKeepCallOrderAndSequence(t *testing.T) {

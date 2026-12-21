@@ -5653,10 +5653,10 @@ mod tests {
                 source: "builtin".into(),
             },
             ModuleItem {
-                id: "browser".into(),
+                id: "scheduler".into(),
                 installed: true,
                 enabled: true,
-                source: "plugincenter:official/browser".into(),
+                source: "plugincenter:official/scheduler".into(),
             },
         ];
         let mut rt = runtime(state);
@@ -5666,45 +5666,45 @@ mod tests {
                 .plugins
                 .modules
                 .iter()
-                .find(|module| module.id == "browser")
+                .find(|module| module.id == "scheduler")
                 .unwrap()
                 .enabled
         );
-        click(&mut rt, "module-toggle-browser");
+        click(&mut rt, "module-toggle-scheduler");
         assert!(
             !rt.state
                 .plugins
                 .modules
                 .iter()
-                .find(|module| module.id == "browser")
+                .find(|module| module.id == "scheduler")
                 .unwrap()
                 .enabled
         );
         assert_eq!(
             rt.state.plugins.pending_action.as_deref(),
-            Some("module-toggle:browser:false")
+            Some("module-toggle:scheduler:false")
         );
-        assert_eq!(rt.state.status, "Module browser disable requested");
-        click(&mut rt, "module-remove-browser");
-        assert_eq!(rt.state.module_remove_confirm, "browser");
+        assert_eq!(rt.state.status, "Module scheduler disable requested");
+        click(&mut rt, "module-remove-scheduler");
+        assert_eq!(rt.state.module_remove_confirm, "scheduler");
         assert_eq!(rt.state.plugins.modules.len(), 2);
-        assert!(rt.find("module-cancel-remove-browser").is_some());
-        click(&mut rt, "module-cancel-remove-browser");
+        assert!(rt.find("module-cancel-remove-scheduler").is_some());
+        click(&mut rt, "module-cancel-remove-scheduler");
         assert!(rt.state.module_remove_confirm.is_empty());
-        click(&mut rt, "module-remove-browser");
-        click(&mut rt, "module-remove-browser");
+        click(&mut rt, "module-remove-scheduler");
+        click(&mut rt, "module-remove-scheduler");
         assert!(
             rt.state
                 .plugins
                 .modules
                 .iter()
-                .all(|module| module.id != "browser")
+                .all(|module| module.id != "scheduler")
         );
         assert_eq!(
             rt.state.plugins.pending_action.as_deref(),
-            Some("module-remove:browser")
+            Some("module-remove:scheduler")
         );
-        assert_eq!(rt.state.status, "Module browser remove requested");
+        assert_eq!(rt.state.status, "Module scheduler remove requested");
         assert!(!rt.state.plugins.modules.iter().any(|module| module.id == "coding" && !module.enabled));
     }
 

@@ -21,13 +21,13 @@ def contract_facts() -> tuple[int, str]:
 
 
 def write_module_fixture(home: Path) -> None:
-    browser_root = home / "plugins" / "browser"
-    (browser_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
-    (browser_root / "skills").mkdir(parents=True, exist_ok=True)
-    (browser_root / ".codex-plugin" / "plugin.json").write_text(
+    scheduler_root = home / "plugins" / "scheduler"
+    (scheduler_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
+    (scheduler_root / "skills").mkdir(parents=True, exist_ok=True)
+    (scheduler_root / ".codex-plugin" / "plugin.json").write_text(
         json.dumps(
             {
-                "name": "browser",
+                "name": "scheduler",
                 "version": "0.1.0",
                 "description": "WP-11 native window official module fixture",
                 "skills": "./skills/",
@@ -43,9 +43,9 @@ def write_module_fixture(home: Path) -> None:
                 "version": 1,
                 "plugins": [
                     {
-                        "name": "browser",
-                        "source": "plugincenter:official/browser",
-                        "root": "plugins/browser",
+                        "name": "scheduler",
+                        "source": "plugincenter:official/scheduler",
+                        "root": "plugins/scheduler",
                         "version": "0.1.0",
                         "description": "WP-11 native window official module fixture",
                         "manifestKind": "codex",
@@ -66,8 +66,8 @@ def write_module_fixture(home: Path) -> None:
                     {
                         "descriptor": {
                             "schemaVersion": 1,
-                            "id": "official/browser",
-                            "name": "browser",
+                            "id": "official/scheduler",
+                            "name": "scheduler",
                             "version": "0.1.0",
                             "description": "WP-11 native window official module fixture",
                             "platform": "darwin",
@@ -203,22 +203,22 @@ def main() -> int:
         snapshot = summary.get("snapshot") or {}
         record(
             "native-window-live-modules-updated",
-            summary.get("initialModules") == 5
-            and summary.get("updatedModules") == 5
-            and summary.get("initialBrowserEnabled") is True
-            and summary.get("browserEnabledAfterUpdate") is True
-            and summary.get("browserSource") == "plugincenter:official/browser"
+            summary.get("initialModules") == 2
+            and summary.get("updatedModules") == 2
+            and summary.get("initialSchedulerEnabled") is True
+            and summary.get("schedulerEnabledAfterUpdate") is True
+            and summary.get("schedulerSource") == "plugincenter:official/scheduler"
             and summary.get("updateRan") is True
-            and summary.get("snapshotStateBrowserEnabled") is True
+            and summary.get("snapshotStateSchedulerEnabled") is True
             and summary.get("snapshotStateSurfacePlugins") is True,
             {
                 "initialModules": summary.get("initialModules"),
                 "updatedModules": summary.get("updatedModules"),
-                "initialBrowserEnabled": summary.get("initialBrowserEnabled"),
-                "browserEnabledAfterUpdate": summary.get("browserEnabledAfterUpdate"),
-                "browserSource": summary.get("browserSource"),
+                "initialSchedulerEnabled": summary.get("initialSchedulerEnabled"),
+                "schedulerEnabledAfterUpdate": summary.get("schedulerEnabledAfterUpdate"),
+                "schedulerSource": summary.get("schedulerSource"),
                 "updateRan": summary.get("updateRan"),
-                "snapshotStateBrowserEnabled": summary.get("snapshotStateBrowserEnabled"),
+                "snapshotStateSchedulerEnabled": summary.get("snapshotStateSchedulerEnabled"),
                 "snapshotStateSurfacePlugins": summary.get("snapshotStateSurfacePlugins"),
             },
         )
@@ -228,7 +228,7 @@ def main() -> int:
             and snapshot_path.stat().st_size > 1000
             and snapshot.get("containsModules") is True
             and snapshot.get("containsCoding") is True
-            and snapshot.get("containsBrowser") is True
+            and snapshot.get("containsScheduler") is True
             and isinstance(snapshot.get("elements"), int)
             and snapshot.get("elements", 0) > 10
             and snapshot.get("viewport") == [960, 760],

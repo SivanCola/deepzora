@@ -64,7 +64,7 @@ func inheritRuntimeLimits(old *control.Controller, opts *Options) {
 	if opts.LookupEnv == nil && limits.LookupEnv != nil {
 		opts.LookupEnv = limits.LookupEnv
 	}
-	// Host-owned secret namespaces (for example team slots and bot credentials)
+	// Host-owned secret namespaces
 	// stay protected across a partial rebuild. Duplicate entries are harmless:
 	// boot resolves and dedupes them when it builds the new secret policy.
 	if oldPaths := old.HostSecretPaths(); len(oldPaths) > 0 {

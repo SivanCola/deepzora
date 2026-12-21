@@ -8,9 +8,6 @@ import (
 )
 
 func withTurnInputOrigin(ctx context.Context, synthetic bool) context.Context {
-	if active, _ := ctx.Value(teamInputKey{}).(bool); active {
-		return agent.WithInputMessageOrigin(ctx, provider.MessageOriginHost)
-	}
 	origin := provider.MessageOriginUser
 	if synthetic {
 		origin = provider.MessageOriginHost

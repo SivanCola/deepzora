@@ -25,8 +25,8 @@ func (a *App) buildTabControllerBoot(ctx context.Context, opts boot.Options) (co
 		opts.SessionCreateService = a.desktopSessionService(opts.SessionDir)
 	}
 	a.applyDesktopSessionRotationDefault(&opts)
-	// Desktop team slots and bot credentials are host-owned namespaces; scope
-	// them to this engine instance instead of the process-wide registry.
+	// Legacy bot channels credentials are host-owned namespaces; scope them to
+	// this engine instance instead of the process-wide registry.
 	opts.HostSecretPaths = append(append([]string(nil), opts.HostSecretPaths...), desktopInstanceHostSecretPaths()...)
 	// Every controller on this host watches through one shared service, so a
 	// rebuild reuses the helper process instead of spawning another one.

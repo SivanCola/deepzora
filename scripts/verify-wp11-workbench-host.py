@@ -96,13 +96,13 @@ def main() -> int:
             + "\n",
             encoding="utf-8",
         )
-        browser_root = home / "plugins" / "browser"
-        (browser_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
-        (browser_root / "skills").mkdir(parents=True, exist_ok=True)
-        (browser_root / ".codex-plugin" / "plugin.json").write_text(
+        scheduler_root = home / "plugins" / "scheduler"
+        (scheduler_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
+        (scheduler_root / "skills").mkdir(parents=True, exist_ok=True)
+        (scheduler_root / ".codex-plugin" / "plugin.json").write_text(
             json.dumps(
                 {
-                    "name": "browser",
+                    "name": "scheduler",
                     "version": "0.1.0",
                     "description": "WP-11 official module fixture",
                     "skills": "./skills/",
@@ -126,9 +126,9 @@ def main() -> int:
                             "enabled": True,
                         },
                         {
-                            "name": "browser",
-                            "source": "plugincenter:official/browser",
-                            "root": "plugins/browser",
+                            "name": "scheduler",
+                            "source": "plugincenter:official/scheduler",
+                            "root": "plugins/scheduler",
                             "version": "0.1.0",
                             "description": "WP-11 official module fixture",
                             "manifestKind": "codex",
@@ -149,8 +149,8 @@ def main() -> int:
                         {
                             "descriptor": {
                                 "schemaVersion": 1,
-                                "id": "official/browser",
-                                "name": "browser",
+                                "id": "official/scheduler",
+                                "name": "scheduler",
                                 "version": "0.1.0",
                                 "description": "WP-11 official module fixture",
                                 "platform": "darwin",
@@ -320,7 +320,7 @@ def main() -> int:
             "ui-plugins-live-state",
             ui.get("surface") == "Plugins"
             and ui.get("pluginCount") == 2
-            and sorted(ui.get("pluginNames") or []) == ["browser", "wp11-native-plugin"]
+            and sorted(ui.get("pluginNames") or []) == ["scheduler", "wp11-native-plugin"]
             and any(
                 isinstance(entry, dict)
                 and entry.get("name") == "wp11-native-plugin"
@@ -341,46 +341,41 @@ def main() -> int:
         record(
             "modules-invoke-live-host",
             [entry.get("id") for entry in modules_invoke if isinstance(entry, dict)]
-            == ["coding", "browser", "team", "scheduler", "bots"]
+            == ["coding", "scheduler"]
             and module_by_id.get("coding")
             == {"id": "coding", "installed": True, "enabled": True, "source": "builtin"}
-            and module_by_id.get("browser")
+            and module_by_id.get("scheduler")
             == {
-                "id": "browser",
+                "id": "scheduler",
                 "installed": True,
                 "enabled": True,
-                "source": "plugincenter:official/browser",
-            }
-            and all(
-                module_by_id.get(module_id)
-                == {"id": module_id, "installed": False, "enabled": False, "source": "missing"}
-                for module_id in ("team", "scheduler", "bots")
-            ),
+                "source": "plugincenter:official/scheduler",
+            },
             modules_invoke,
         )
         record(
             "ui-modules-live-state",
-            ui.get("moduleCount") == 5 and ui_modules == modules_invoke,
+            ui.get("moduleCount") == 2 and ui_modules == modules_invoke,
             {"moduleCount": ui.get("moduleCount"), "modules": ui_modules},
         )
         modules_after_disable = summary.get("modulesAfterDisable") or []
-        browser_after_disable = next(
+        scheduler_after_disable = next(
             (
                 entry
                 for entry in modules_after_disable
-                if isinstance(entry, dict) and entry.get("id") == "browser"
+                if isinstance(entry, dict) and entry.get("id") == "scheduler"
             ),
             {},
         )
         record(
             "module-disable-live-host",
             summary.get("moduleDisableInvoke") is None
-            and browser_after_disable
+            and scheduler_after_disable
             == {
-                "id": "browser",
+                "id": "scheduler",
                 "installed": True,
                 "enabled": False,
-                "source": "plugincenter:official/browser",
+                "source": "plugincenter:official/scheduler",
             },
             {
                 "moduleDisableInvoke": summary.get("moduleDisableInvoke"),
@@ -388,11 +383,11 @@ def main() -> int:
             },
         )
         modules_after_remove = summary.get("modulesAfterRemove") or []
-        browser_after_remove = next(
+        scheduler_after_remove = next(
             (
                 entry
                 for entry in modules_after_remove
-                if isinstance(entry, dict) and entry.get("id") == "browser"
+                if isinstance(entry, dict) and entry.get("id") == "scheduler"
             ),
             {},
         )
@@ -405,17 +400,17 @@ def main() -> int:
         record(
             "module-remove-live-host",
             summary.get("moduleRemoveInvoke") is None
-            and browser_after_remove
-            == {"id": "browser", "installed": False, "enabled": False, "source": "missing"}
+            and scheduler_after_remove
+            == {"id": "scheduler", "installed": False, "enabled": False, "source": "missing"}
             and all(
                 not (
                     isinstance(entry, dict)
-                    and entry.get("name") == "browser"
+                    and entry.get("name") == "scheduler"
                 )
                 for entry in plugin_state_after_remove.get("plugins", [])
             )
             and not center_after_remove.get("entries")
-            and "official/browser" in (center_after_remove.get("removed") or []),
+            and "official/scheduler" in (center_after_remove.get("removed") or []),
             {
                 "modulesAfterRemove": modules_after_remove,
                 "pluginPackages": plugin_state_after_remove,

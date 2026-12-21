@@ -14,7 +14,7 @@ func TestModulesConfigIsUserScopedAndNarrowsOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	project := t.TempDir()
-	if err := os.WriteFile(filepath.Join(project, "deepzora.toml"), []byte("[modules]\ncoding = true\nbrowser = true\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(project, "deepzora.toml"), []byte("[modules]\ncoding = true\nscheduler = false\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err := LoadForRoot(project)
@@ -26,9 +26,6 @@ func TestModulesConfigIsUserScopedAndNarrowsOnly(t *testing.T) {
 	}
 	if cfg.Modules.Scheduler == nil || !*cfg.Modules.Scheduler {
 		t.Fatalf("user scheduler=true missing: %+v", cfg.Modules.Scheduler)
-	}
-	if cfg.Modules.Browser != nil {
-		t.Fatalf("project config widened modules: %+v", cfg.Modules.Browser)
 	}
 }
 

@@ -18,13 +18,10 @@ type ID string
 
 const (
 	Coding    ID = "coding"
-	Browser   ID = "browser"
-	Team      ID = "team"
 	Scheduler ID = "scheduler"
-	Bots      ID = "bots"
 )
 
-var All = []ID{Coding, Browser, Team, Scheduler, Bots}
+var All = []ID{Coding, Scheduler}
 
 // State is one resolved module's availability.
 type State struct {
@@ -59,21 +56,13 @@ func (s Selection) AllEnabled() bool {
 	return true
 }
 
-// Enabled reports whether module id is installed and enabled. Bots shares the
-// team member identity, so it also requires the team module to be enabled.
+// Enabled reports whether module id is installed and enabled.
 func (s Selection) Enabled(id ID) bool {
 	if s.states == nil {
 		return false
 	}
 	st, ok := s.states[id]
-	if !ok || !st.Installed || !st.Enabled {
-		return false
-	}
-	if id == Bots {
-		team, ok := s.states[Team]
-		return ok && team.Installed && team.Enabled
-	}
-	return true
+	return ok && st.Installed && st.Enabled
 }
 
 // State returns the full resolved state for id.
@@ -91,20 +80,13 @@ func (s Selection) State(id ID) State {
 func (s Selection) States() []State {
 	out := make([]State, 0, len(All))
 	for _, id := range All {
-		st := s.State(id)
-		if id == Bots && st.Enabled && !s.Enabled(Bots) {
-			st.Enabled = false
-		}
-		out = append(out, st)
+		out = append(out, s.State(id))
 	}
 	return out
 }
 
 func (s Selection) CodingEnabled() bool    { return s.Enabled(Coding) }
-func (s Selection) BrowserEnabled() bool   { return s.Enabled(Browser) }
-func (s Selection) TeamEnabled() bool      { return s.Enabled(Team) }
 func (s Selection) SchedulerEnabled() bool { return s.Enabled(Scheduler) }
-func (s Selection) BotsEnabled() bool      { return s.Enabled(Bots) }
 
 // OfficialModuleName maps a module id to the official plugin package name.
 func OfficialModuleName(id ID) string { return string(id) }
@@ -119,21 +101,15 @@ func configOverride(cfg *config.Config, id ID) *bool {
 	switch id {
 	case Coding:
 		return cfg.Modules.Coding
-	case Browser:
-		return cfg.Modules.Browser
-	case Team:
-		return cfg.Modules.Team
 	case Scheduler:
 		return cfg.Modules.Scheduler
-	case Bots:
-		return cfg.Modules.Bots
 	}
 	return nil
 }
 
 // Resolve reads the home's installed plugin state, legacy usage markers, and
 // user configuration. StateDir is the support/state directory that holds
-// desktop team, heartbeat, and browser records (config.MemoryUserDir()).
+// desktop state records (config.MemoryUserDir()).
 func Resolve(home string, cfg *config.Config) Selection {
 	return ResolveAt(home, config.MemoryUserDir(), cfg)
 }
@@ -148,7 +124,7 @@ func ResolveAt(home, stateDir string, cfg *config.Config) Selection {
 				continue
 			}
 			id := ID(p.Name)
-			if id != Coding && id != Browser && id != Team && id != Scheduler && id != Bots {
+			if id != Coding && id != Scheduler {
 				continue
 			}
 			installed[id] = p
@@ -201,12 +177,6 @@ func ResolveAt(home, stateDir string, cfg *config.Config) Selection {
 		}
 		states[id] = state
 	}
-	if bots, ok := states[Bots]; ok && bots.Enabled {
-		if team, ok := states[Team]; !ok || !team.Installed || !team.Enabled {
-			bots.Enabled = false
-			states[Bots] = bots
-		}
-	}
 	return Selection{states: states}
 }
 
@@ -217,56 +187,13 @@ func legacyUsed(home, stateDir string, cfg *config.Config, id ID) bool {
 	stateDir = strings.TrimSpace(stateDir)
 	home = strings.TrimSpace(home)
 	switch id {
-	case Browser:
-		if cfg != nil && cfg.Browser.Enabled {
-			return true
-		}
-		if stateDir == "" {
-			return false
-		}
-		return legacyBrowserUsed(stateDir)
-	case Team:
-		if stateDir == "" {
-			return false
-		}
-		return legacyJSONCollectionNonEmpty(filepath.Join(stateDir, "team", "roster.json"), "agents", "groups")
 	case Scheduler:
 		if stateDir == "" {
 			return false
 		}
 		return legacyJSONCollectionNonEmpty(filepath.Join(stateDir, "heartbeat-tasks.json"), "tasks")
-	case Bots:
-		if home == "" {
-			return false
-		}
-		return legacyJSONCollectionNonEmpty(filepath.Join(home, "bot-channels", "connections.json"), "")
 	}
 	return false
-}
-
-func legacyBrowserUsed(stateDir string) bool {
-	browserDir := filepath.Join(stateDir, "browser")
-	if info, err := os.Stat(browserDir); err != nil || !info.IsDir() {
-		return false
-	}
-	if legacyJSONCollectionNonEmpty(filepath.Join(browserDir, "operations-v1.json"), "operations") {
-		return true
-	}
-	// A persisted browser profile contains real user browsing state (default
-	// browser control being enabled alone creates no profile data).
-	profile := filepath.Join(browserDir, "profile")
-	found := false
-	_ = filepath.WalkDir(profile, func(path string, entry os.DirEntry, err error) error {
-		if err != nil || entry.IsDir() {
-			return nil
-		}
-		if info, statErr := entry.Info(); statErr == nil && info.Mode().IsRegular() && info.Size() > 0 {
-			found = true
-			return filepath.SkipAll
-		}
-		return nil
-	})
-	return found
 }
 
 // legacyJSONCollectionNonEmpty treats only non-empty arrays, named non-empty

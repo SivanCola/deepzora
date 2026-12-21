@@ -234,14 +234,6 @@ func (a *App) runShutdown(c *desktopShutdownCoordinator) (err error) {
 		c.frozen = true
 		c.mu.Unlock()
 	}
-	// Bot workers can be waiting to enter runtime admission. Stop and join them
-	// before taking its write lock, otherwise shutdown waits on a blocked reader.
-	if err := c.runErrorStep("bot-channels", a.stopBotChannels); err != nil {
-		return &shutdownStepError{code: "bot_channels_close_failed", err: err}
-	}
-	if err := c.runErrorStep("team-host", a.stopTeamHost); err != nil {
-		return &shutdownStepError{code: "team_host_close_failed", err: err}
-	}
 	// Drain controller replacement before capturing owners. Shutdown admission
 	// rejects new work after these gates are released for cleanup callbacks.
 	c.setPhase("waiting_runtime_rebuild")

@@ -136,7 +136,6 @@ is false and both identifiers are empty strings; the keys are always present.
 | `desktop/shutdown` | `{"requestId":string,"reason":string}` | shutdown phase/result | coordinated, retryable shutdown |
 | `desktop/shutdownStatus` | `{"requestId":string}` | same shutdown phase/result | query after timeout/unknown result |
 | `desktop/hostEvent` | `{"name":string,"payload":any}` | `{}` | second instance, tray open/quit, menu actions |
-| `desktop/browserControl` | `{"enabled":bool}` | `{}` | built-in browser switch, read when a session is built |
 
 Order: `hello` → `start` → window load → `domReady` → (`rendererAttached` after
 each renderer mount) → … → `beforeClose` → (`shutdown` completed → stdin close
@@ -346,48 +345,13 @@ interface DeepzoraDesktopHost {
     };
     getPathForFile(file: File): string;          // native drop paths
     onServiceState(cb: (state: ServiceState) => void): () => void;
-    browserControl: {                            // settings page for the built-in browser
-      get(): Promise<BrowserControlState | null>;
-      setEnabled(enabled: boolean): Promise<BrowserControlState>;
-      setIgnoreCertificateErrors(enabled: boolean): Promise<BrowserControlState>;
-      clearCache(): Promise<void>;               // keeps cookies and site data
-      clearAllData(): Promise<void>;             // cookies, site data and cache
-      importChromeLogin(): Promise<ChromeImportOutcome>;
-    };
-  };
-  browser: {                                       // user-driven browser panel; agent calls go through Go
-    list(): Promise<BrowserTabView[]>;
-    open(url: string, opts?: { temporary?: boolean; taskId?: string }): Promise<BrowserTabView>;
-    close(tabId: string): Promise<void>;
-    activate(tabId: string | null): Promise<void>;
-    navigate(tabId: string, target: { url?: string; action?: "back" | "forward" | "reload" | "stop" }): Promise<void>;
-    setZoom(tabId: string, factor: number): Promise<void>;
-    toggleDevTools(tabId: string): Promise<void>;
-    resume(tabId: string): Promise<void>;          // hand a taken-over tab back to the agent
-    setLayout(rect: { x: number; y: number; width: number; height: number } | null): void;
-    setOverlay(active: boolean): void;             // app overlays hide every website view
-    onTabs(cb: (tabs: BrowserTabView[]) => void): () => void;
-    onDownload(cb: (download: BrowserDownloadView) => void): () => void;
   };
 }
 ```
 
-`BrowserTabView` is `{ id, taskId, url, title, loading, canGoBack, canGoForward,
-temporary, mode: "agent" | "human", epoch, zoom, error }` and
-`BrowserDownloadView` is `{ id, tabId, url, filename, path, state, received,
-total }`. Website views live in `persist:browser` (shared logins) or
-`temp:<id>` partitions and never receive the application preload.
-
 `ServiceState` is `{ phase: "starting" | "ready" | "restarting" | "failed" | "exited"; generation: string; error?: string }`.
 Business components import the typed SDK, never this object; only the bridge
 adapter reads it.
-
-`BrowserControlState` is `{ controlEnabled, ignoreCertificateErrors, writable,
-warning: "invalid-config" | "unreadable-config" | "unsupported-version" | null }`
-and `ChromeImportOutcome` is either `{ ok: true, profile, cookies, skipped }` or
-`{ ok: false, reason }` with `reason` one of `chrome-missing`,
-`profile-not-found`, `cookies-unreadable`, `safe-storage-denied`,
-`safe-storage-unavailable`, `unsupported-platform`.
 
 ## Performance diagnostics
 

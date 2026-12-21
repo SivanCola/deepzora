@@ -163,9 +163,6 @@ func convertHistoryMessage(
 		}
 		content = transcript.CollapseExpandedPaste(resolveUserContent(agent.UserMessageText(m)))
 		if agent.IsHostGeneratedUserMessage(m) {
-			if input, ok := transcript.TeamInput(m); ok {
-				return append(out, input)
-			}
 			return out
 		}
 		if turn, ok := checkpointTurns[index]; ok {

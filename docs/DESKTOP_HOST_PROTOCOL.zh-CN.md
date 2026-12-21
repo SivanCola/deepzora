@@ -112,7 +112,6 @@ canonical 选择器仍指向已登记的会话；source 选择器明确指向保
 | `desktop/shutdown` | `{"requestId":string,"reason":string}` | 退出阶段与结果 | 可重试的统一退出协调器 |
 | `desktop/shutdownStatus` | `{"requestId":string}` | 同一退出阶段与结果 | 超时或结果未知后查询 |
 | `desktop/hostEvent` | `{"name":string,"payload":any}` | `{}` | 第二实例、托盘打开/退出、菜单动作 |
-| `desktop/browserControl` | `{"enabled":bool}` | `{}` | 内置浏览器开关，构建会话时读取 |
 
 顺序：`hello` → `start` → 窗口加载 → `domReady` →（每次渲染进程挂载后 `rendererAttached`）
 → … → `beforeClose` →（`shutdown` 完成 → 关闭 stdin 兜底 → 退出）。shutdown RPC
@@ -289,46 +288,12 @@ interface DeepzoraDesktopHost {
     };
     getPathForFile(file: File): string;          // 原生拖放路径
     onServiceState(cb: (state: ServiceState) => void): () => void;
-    browserControl: {                            // 内置浏览器的设置页
-      get(): Promise<BrowserControlState | null>;
-      setEnabled(enabled: boolean): Promise<BrowserControlState>;
-      setIgnoreCertificateErrors(enabled: boolean): Promise<BrowserControlState>;
-      clearCache(): Promise<void>;               // 保留 Cookie 与站点数据
-      clearAllData(): Promise<void>;             // Cookie、站点数据与缓存
-      importChromeLogin(): Promise<ChromeImportOutcome>;
-    };
-  };
-  browser: {                                       // 用户驱动的浏览器面板；Agent 调用经 Go
-    list(): Promise<BrowserTabView[]>;
-    open(url: string, opts?: { temporary?: boolean; taskId?: string }): Promise<BrowserTabView>;
-    close(tabId: string): Promise<void>;
-    activate(tabId: string | null): Promise<void>;
-    navigate(tabId: string, target: { url?: string; action?: "back" | "forward" | "reload" | "stop" }): Promise<void>;
-    setZoom(tabId: string, factor: number): Promise<void>;
-    toggleDevTools(tabId: string): Promise<void>;
-    resume(tabId: string): Promise<void>;          // 把接管的标签交还给 Agent
-    setLayout(rect: { x: number; y: number; width: number; height: number } | null): void;
-    setOverlay(active: boolean): void;             // 应用覆盖层隐藏所有网站视图
-    onTabs(cb: (tabs: BrowserTabView[]) => void): () => void;
-    onDownload(cb: (download: BrowserDownloadView) => void): () => void;
   };
 }
 ```
 
-`BrowserTabView` 为 `{ id, taskId, url, title, loading, canGoBack, canGoForward,
-temporary, mode: "agent" | "human", epoch, zoom, error }`，`BrowserDownloadView` 为
-`{ id, tabId, url, filename, path, state, received, total }`。网站视图位于
-`persist:browser`（共享登录）或 `temp:<id>` 分区，永远不会获得应用 preload。
-
 `ServiceState` 为 `{ phase: "starting" | "ready" | "restarting" | "failed" | "exited"; generation: string; error?: string }`。
 业务组件只导入类型化 SDK，从不直接使用该对象；只有桥接适配层读取它。
-
-`BrowserControlState` 为 `{ controlEnabled, ignoreCertificateErrors, writable,
-warning: "invalid-config" | "unreadable-config" | "unsupported-version" | null }`，
-`ChromeImportOutcome` 为 `{ ok: true, profile, cookies, skipped }` 或
-`{ ok: false, reason }`，`reason` 取值 `chrome-missing`、`profile-not-found`、
-`cookies-unreadable`、`safe-storage-denied`、`safe-storage-unavailable`、
-`unsupported-platform`。
 
 ## 安全边界
 

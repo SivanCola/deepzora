@@ -115,48 +115,6 @@ func TestMaskerForPolicyScopesSourceValues(t *testing.T) {
 	}
 }
 
-func TestMaskerForPolicyScopesRememberedBotChannelValues(t *testing.T) {
-	root := t.TempDir()
-	dirA := filepath.Join(root, "instance-a", "bot-channels")
-	dirB := filepath.Join(root, "instance-b", "bot-channels")
-	for _, p := range []string{dirA, dirB} {
-		if err := os.MkdirAll(p, 0o700); err != nil {
-			t.Fatal(err)
-		}
-	}
-	valueA := Labeled{Label: "BOT_A", Value: "rememberedbotvaluealpha"}
-	valueB := Labeled{Label: "BOT_B", Value: "rememberedbotvaluebeta"}
-	t.Cleanup(func() { ForgetValues([]Labeled{valueA, valueB}) })
-	RememberBotChannelValues(dirA, []Labeled{valueA})
-	RememberBotChannelValues(dirB, []Labeled{valueB})
-	policyA := NewPolicy(false, false, nil)
-	policyA.AddHostSecretPaths(dirA)
-	policyB := NewPolicy(false, false, nil)
-	policyB.AddHostSecretPaths(dirB)
-
-	maskA := MaskerFor(policyA)
-	if maskA == nil || maskA.String(valueA.Value) == valueA.Value {
-		t.Fatal("policy A did not mask its remembered Bot credential")
-	}
-	if maskA.String(valueB.Value) != valueB.Value {
-		t.Fatal("policy A masked another instance's remembered Bot credential")
-	}
-	maskB := MaskerFor(policyB)
-	if maskB == nil || maskB.String(valueB.Value) == valueB.Value {
-		t.Fatal("policy B did not mask its remembered Bot credential")
-	}
-	if maskB.String(valueA.Value) != valueA.Value {
-		t.Fatal("policy B masked another instance's remembered Bot credential")
-	}
-	global := Masker()
-	if global == nil || global.String(valueA.Value) == valueA.Value || global.String(valueB.Value) == valueB.Value {
-		t.Fatal("legacy process-wide masker lost a remembered Bot credential")
-	}
-	if got := RedactErrorFor(policyA, errors.New("failed "+valueA.Value+" "+valueB.Value)); strings.Contains(got, valueA.Value) || !strings.Contains(got, valueB.Value) {
-		t.Fatalf("RedactErrorFor(policyA) = %q", got)
-	}
-}
-
 func TestInstancePolicyHostSecretPathsAreScoped(t *testing.T) {
 	home := t.TempDir()
 	bot := filepath.Join(home, "instance-a", "bot-channels")

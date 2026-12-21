@@ -1,4 +1,0 @@
-app=/tmp/wp11h-l982glsj/bundle/Deepzora Browser Engine.app
-main=/tmp/wp11h-l982glsj/bundle/Deepzora Browser Engine.app/Contents/MacOS/Deepzora Browser Engine
-framework=/Users/work/Desktop/deepzora/desktop-rust/browser-engine/target/debug/build/cef-dll-sys-a30579e519fe3adf/out/cef_macos_aarch64/Chromium Embedded Framework.framework
-helpers=5

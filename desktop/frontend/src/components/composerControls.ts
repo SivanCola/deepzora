@@ -15,7 +15,7 @@ export function createComposerControls({ session, surfaces, draft, inbox }: {
   const {
     onSetMode, onSetToolApprovalMode, collaborationMode, onSetCollaborationMode, savedInput, onClearGoal,
     t, effort, onSetEffort, pendingFollowup, goalModeOn, activeGoal, disabled, running, submitDisabled,
-    readOnly, submitDisabledReason, sendComboLabel, planModeOn, teamMember,
+    readOnly, submitDisabledReason, sendComboLabel, planModeOn,
   } = session;
   const { setContentMenuOpen, closeIntentMenu } = surfaces;
   const {
@@ -79,7 +79,7 @@ export function createComposerControls({ session, surfaces, draft, inbox }: {
           ? t("composer.goalInputPlaceholder")
           : planModeOn
             ? t("composer.planInputPlaceholder")
-            : teamMember ? t(teamMember.groupLabel?"team.seatMessage":"team.messageMember", { name: teamMember.name }) : t("composer.placeholder");
+            : t("composer.placeholder");
   const composerMetaClass = [
     "composer-meta composer-meta--unified",
     hasEffort ? "composer-meta--has-effort" : "composer-meta--no-effort",

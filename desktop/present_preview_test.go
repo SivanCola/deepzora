@@ -1,7 +1,6 @@
 package service
 
 import (
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -125,41 +124,6 @@ func TestHTMLPreviewFailsBeforePublishingIncompleteBundle(t *testing.T) {
 	if preview.URL != "" || !strings.Contains(preview.Err, "missing.js") {
 		t.Fatalf("incomplete HTML preview = %+v", preview)
 	}
-}
-
-func TestWorkspaceBrowserPreviewUsesRevocableLoopbackOrigin(t *testing.T) {
-	withPreviewWorkspace(t)
-	enableDesktopBrowserModuleForTest(t)
-	if err := os.WriteFile("index.html", []byte("<!doctype html><title>preview</title>"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	app := NewApp()
-	previewURL, err := app.CreateWorkspaceBrowserPreviewForTab("", "index.html")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.HasPrefix(previewURL, "http://127.0.0.1:") || !strings.Contains(previewURL, "/__deepzora_workspace_media/") {
-		t.Fatalf("browser preview URL = %q", previewURL)
-	}
-	response, err := http.Get(previewURL) //nolint:gosec -- loopback URL created by the test app
-	if err != nil {
-		t.Fatal(err)
-	}
-	body, readErr := io.ReadAll(response.Body)
-	_ = response.Body.Close()
-	if readErr != nil || response.StatusCode != http.StatusOK || !strings.Contains(string(body), "preview") {
-		t.Fatalf("browser preview response = %d %q, err=%v", response.StatusCode, body, readErr)
-	}
-	app.RevokeWorkspaceBrowserPreview(previewURL)
-	revoked, err := http.Get(previewURL) //nolint:gosec -- loopback URL created by the test app
-	if err != nil {
-		t.Fatal(err)
-	}
-	_ = revoked.Body.Close()
-	if revoked.StatusCode != http.StatusNotFound {
-		t.Fatalf("revoked browser preview response = %d, want 404", revoked.StatusCode)
-	}
-	app.stopWorkspacePreviewOrigin()
 }
 
 func TestPresentedTextPagesAreUTF8AlignedAndVersionFenced(t *testing.T) {

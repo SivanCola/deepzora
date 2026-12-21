@@ -129,17 +129,17 @@ try {
   await page.locator(".cap-tabs").getByRole("button", { name: "Modules", exact: true }).click();
   await page.getByText("Source: builtin", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
   const moduleSection = page.locator(".cap-plugin-section").filter({ has: page.locator('input[aria-label="Official module repository"]') }).first();
-  const browserRow = moduleSection.locator(".cap-row").filter({ has: page.locator(".cap-row__name", { hasText: /^browser$/ }) });
-  await browserRow.waitFor({ state: "visible", timeout: 30000 });
-  const initialText = await browserRow.innerText();
-  checks["modules_page_lists_missing_browser"] = initialText.includes("Not installed") && initialText.includes("Source: missing");
+  const schedulerRow = moduleSection.locator(".cap-row").filter({ has: page.locator(".cap-row__name", { hasText: /^scheduler$/ }) });
+  await schedulerRow.waitFor({ state: "visible", timeout: 30000 });
+  const initialText = await schedulerRow.innerText();
+  checks["modules_page_lists_missing_scheduler"] = initialText.includes("Not installed") && initialText.includes("Source: missing");
   await page.screenshot({ path: join(evidence, "modules-missing.png") });
 
   const source = page.locator('input[aria-label="Official module repository"]');
   await source.waitFor({ state: "visible", timeout: 30000 });
-  checks["preview_disabled_without_source"] = await browserRow.getByRole("button", { name: "Preview plan", exact: true }).isDisabled();
+  checks["preview_disabled_without_source"] = await schedulerRow.getByRole("button", { name: "Preview plan", exact: true }).isDisabled();
   await source.fill(repoDir);
-  const preview = browserRow.getByRole("button", { name: "Preview plan", exact: true });
+  const preview = schedulerRow.getByRole("button", { name: "Preview plan", exact: true });
   await until(async () => !(await preview.isDisabled()), "module preview enabled");
   await preview.click();
   const planSummary = page.locator(".cap-plugin-installer .drawer__summary").filter({ hasText: "Plan ID:" }).first();
@@ -147,37 +147,37 @@ try {
   const planText = await planSummary.innerText();
   const planMatch = /Plan ID:\s*(\S+)/.exec(planText);
   planId = planMatch ? planMatch[1] : "";
-  checks["module_preview_shows_plan_without_install"] = planText.includes("official/browser")
+  checks["module_preview_shows_plan_without_install"] = planText.includes("official/scheduler")
     && planId.length > 0
-    && !existsSync(join(home, "plugins", "browser"));
+    && !existsSync(join(home, "plugins", "scheduler"));
   await page.screenshot({ path: join(evidence, "modules-plan.png") });
 
-  const install = browserRow.getByRole("button", { name: "Install plan", exact: true });
+  const install = schedulerRow.getByRole("button", { name: "Install plan", exact: true });
   await install.waitFor({ state: "visible", timeout: 30000 });
   await install.click();
   await page.getByText("Official plugin installed", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
-  await until(() => existsSync(join(home, "plugins", "browser", "deepzora-plugin.json")), "browser module manifest", 30000);
-  await until(async () => (await browserRow.innerText()).includes("Source: plugincenter:official/browser"), "module row refreshed", 30000);
-  const installedText = await browserRow.innerText();
+  await until(() => existsSync(join(home, "plugins", "scheduler", "deepzora-plugin.json")), "scheduler module manifest", 30000);
+  await until(async () => (await schedulerRow.innerText()).includes("Source: plugincenter:official/scheduler"), "module row refreshed", 30000);
+  const installedText = await schedulerRow.innerText();
   checks["module_row_reports_installed_enabled"] = installedText.includes("Installed")
     && installedText.includes("Enabled")
-    && installedText.includes("Source: plugincenter:official/browser");
+    && installedText.includes("Source: plugincenter:official/scheduler");
   const state = JSON.parse(readFileSync(join(home, "plugin-packages.json"), "utf8"));
-  const entry = (state.plugins ?? []).find((item) => item.name === "browser");
+  const entry = (state.plugins ?? []).find((item) => item.name === "scheduler");
   checks["plugin_state_records_server_authorization"] = Boolean(entry)
-    && entry.source === "plugincenter:official/browser"
+    && entry.source === "plugincenter:official/scheduler"
     && entry.enabled === true
     && typeof entry.authorizedTier === "string"
     && entry.authorizedTier.length > 0;
   const modulesRaw = await invoke("Modules");
   const modules = Array.isArray(modulesRaw) ? modulesRaw : JSON.parse(String(modulesRaw));
-  const browserModule = modules.find((item) => item.id === "browser");
-  checks["modules_command_reports_installed"] = browserModule?.installed === true
-    && browserModule?.enabled === true
-    && browserModule?.source === "plugincenter:official/browser";
+  const schedulerModule = modules.find((item) => item.id === "scheduler");
+  checks["modules_command_reports_installed"] = schedulerModule?.installed === true
+    && schedulerModule?.enabled === true
+    && schedulerModule?.source === "plugincenter:official/scheduler";
   const pluginsRaw = await invoke("Plugins");
   const pluginsText = typeof pluginsRaw === "string" ? pluginsRaw : JSON.stringify(pluginsRaw);
-  checks["plugins_command_lists_browser"] = pluginsText.includes("\"browser\"") || pluginsText.includes("browser");
+  checks["plugins_command_lists_scheduler"] = pluginsText.includes("\"scheduler\"") || pluginsText.includes("scheduler");
   checks["install_reports_success"] = await page.getByText("Official plugin installed", { exact: true }).isVisible();
   checks["module_summary_counts_installed"] = (await page.locator(".drawer__summary").filter({ hasText: "installed modules enabled" }).last().innerText()).includes("2 of 2");
   await page.screenshot({ path: join(evidence, "modules-installed.png") });
@@ -200,11 +200,11 @@ try {
     planId,
     checks,
     passed,
-    artifacts: ["official/browser"],
+    artifacts: ["official/scheduler"],
     shell: { ...shellInfo, publicKey: "<ephemeral test key>", childProcesses: childPids.length },
   };
   writeFileSync(join(evidence, "result.json"), JSON.stringify(result, null, 2) + "\n");
-  writeFileSync(join(evidence, "browser-errors.json"), JSON.stringify(errors, null, 2) + "\n");
+  writeFileSync(join(evidence, "scheduler-errors.json"), JSON.stringify(errors, null, 2) + "\n");
   writeFileSync(join(evidence, "console.txt"), consoleMessages.join("\n"));
   console.log(JSON.stringify(result, null, 2));
   process.exitCode = passed ? 0 : 1;
@@ -217,7 +217,7 @@ try {
       writeFileSync(join(evidence, "failure-page.txt"), await page.locator("body").innerText());
     } catch {}
   }
-  writeFileSync(join(evidence, "browser-errors.json"), JSON.stringify(errors, null, 2) + "\n");
+  writeFileSync(join(evidence, "scheduler-errors.json"), JSON.stringify(errors, null, 2) + "\n");
   writeFileSync(join(evidence, "console.txt"), consoleMessages.join("\n"));
   console.log(JSON.stringify(failure, null, 2));
   process.exitCode = 1;

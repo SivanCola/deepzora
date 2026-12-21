@@ -307,20 +307,6 @@
       ]
     }
   },
-  "ApplyTeamTemplate": {
-    "domain": "desktop/team_template.go",
-    "owner": "App.ApplyTeamTemplate",
-    "sources": [
-      "desktop/team_template.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.ApplyTeamTemplate",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
   "ApplyUpdateRequest": {
     "domain": "desktop/updater_app.go",
     "owner": "App.ApplyUpdateRequest",
@@ -362,20 +348,6 @@
       "resolver": "App.ArchiveSessionTarget",
       "inputs": [
         "selector"
-      ]
-    }
-  },
-  "ArchiveTeamAgent": {
-    "domain": "desktop/team_organization.go",
-    "owner": "App.ArchiveTeamAgent",
-    "sources": [
-      "desktop/team_organization.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.ArchiveTeamAgent",
-      "inputs": [
-        "req"
       ]
     }
   },
@@ -561,20 +533,6 @@
       ]
     }
   },
-  "BeginFeishuBotLogin": {
-    "domain": "desktop/bot_channels_feishu_login.go",
-    "owner": "App.BeginFeishuBotLogin",
-    "sources": [
-      "desktop/bot_channels_feishu_login.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.BeginFeishuBotLogin",
-      "inputs": [
-        "provider"
-      ]
-    }
-  },
   "BeginManualSessionCreation": {
     "domain": "desktop/manual_session_creation.go",
     "owner": "App.BeginManualSessionCreation",
@@ -633,32 +591,6 @@
     "scope": {
       "kind": "owner-inputs",
       "resolver": "App.BeginSessionHistoryReadForTab",
-      "inputs": [
-        "tabID"
-      ]
-    }
-  },
-  "BeginWeixinBotLogin": {
-    "domain": "desktop/bot_channels_login.go",
-    "owner": "App.BeginWeixinBotLogin",
-    "sources": [
-      "desktop/bot_channels_login.go"
-    ],
-    "scope": {
-      "kind": "owner-state",
-      "resolver": "App.BeginWeixinBotLogin",
-      "inputs": []
-    }
-  },
-  "BrowserTeamAgentForTab": {
-    "domain": "desktop/browser_executor.go",
-    "owner": "App.BrowserTeamAgentForTab",
-    "sources": [
-      "desktop/browser_executor.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.BrowserTeamAgentForTab",
       "inputs": [
         "tabID"
       ]
@@ -917,18 +849,6 @@
       ]
     }
   },
-  "CheckTeamSecretStorage": {
-    "domain": "desktop/team_secret_protection.go",
-    "owner": "App.CheckTeamSecretStorage",
-    "sources": [
-      "desktop/team_secret_protection.go"
-    ],
-    "scope": {
-      "kind": "owner-state",
-      "resolver": "App.CheckTeamSecretStorage",
-      "inputs": []
-    }
-  },
   "CheckUpdate": {
     "domain": "desktop/updater_app.go",
     "owner": "App.CheckUpdate",
@@ -1172,20 +1092,6 @@
       ]
     }
   },
-  "ConnectBotChannel": {
-    "domain": "desktop/bot_channels.go",
-    "owner": "App.ConnectBotChannel",
-    "sources": [
-      "desktop/bot_channels.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.ConnectBotChannel",
-      "inputs": [
-        "id"
-      ]
-    }
-  },
   "ConnectKey": {
     "domain": "desktop/onboarding.go",
     "owner": "App.ConnectKey",
@@ -1225,20 +1131,6 @@
       "resolver": "App.ContextUsageForTab",
       "inputs": [
         "tabID"
-      ]
-    }
-  },
-  "ContinueTeamGroup": {
-    "domain": "desktop/team_group_api.go",
-    "owner": "App.ContinueTeamGroup",
-    "sources": [
-      "desktop/team_group_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.ContinueTeamGroup",
-      "inputs": [
-        "groupID"
       ]
     }
   },
@@ -1317,22 +1209,6 @@
       ]
     }
   },
-  "CreatePresentedBrowserPreviewForTab": {
-    "domain": "desktop/presented_files.go",
-    "owner": "App.CreatePresentedBrowserPreviewForTab",
-    "sources": [
-      "desktop/presented_files.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.CreatePresentedBrowserPreviewForTab",
-      "inputs": [
-        "tabID",
-        "toolCallID",
-        "path"
-      ]
-    }
-  },
   "CreateSession": {
     "domain": "desktop/session_workspace_api.go",
     "owner": "App.CreateSession",
@@ -1393,21 +1269,6 @@
       ]
     }
   },
-  "CreateWorkspaceBrowserPreviewForTab": {
-    "domain": "desktop/presented_files.go",
-    "owner": "App.CreateWorkspaceBrowserPreviewForTab",
-    "sources": [
-      "desktop/presented_files.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.CreateWorkspaceBrowserPreviewForTab",
-      "inputs": [
-        "tabID",
-        "rel"
-      ]
-    }
-  },
   "CredentialDiagnostics": {
     "domain": "desktop/credential_diagnostics_app.go",
     "owner": "App.CredentialDiagnostics",
@@ -1434,20 +1295,6 @@
       "inputs": [
         "tabID",
         "scope",
-        "id"
-      ]
-    }
-  },
-  "DeleteBotConnection": {
-    "domain": "desktop/bot_channels.go",
-    "owner": "App.DeleteBotConnection",
-    "sources": [
-      "desktop/bot_channels.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.DeleteBotConnection",
-      "inputs": [
         "id"
       ]
     }
@@ -1510,20 +1357,6 @@
       ]
     }
   },
-  "DeleteTeamTarget": {
-    "domain": "desktop/team_organization.go",
-    "owner": "App.DeleteTeamTarget",
-    "sources": [
-      "desktop/team_organization.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.DeleteTeamTarget",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
   "DeleteThemePack": {
     "domain": "desktop/theme_app.go",
     "owner": "App.DeleteThemePack",
@@ -1560,20 +1393,6 @@
       "kind": "owner-state",
       "resolver": "App.DisableThemePack",
       "inputs": []
-    }
-  },
-  "DisconnectBotChannel": {
-    "domain": "desktop/bot_channels.go",
-    "owner": "App.DisconnectBotChannel",
-    "sources": [
-      "desktop/bot_channels.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.DisconnectBotChannel",
-      "inputs": [
-        "id"
-      ]
     }
   },
   "DiscoverOfficialPlugins": {
@@ -2195,82 +2014,6 @@
       "inputs": []
     }
   },
-  "GetTeam": {
-    "domain": "desktop/team_api.go",
-    "owner": "App.GetTeam",
-    "sources": [
-      "desktop/team_api.go"
-    ],
-    "scope": {
-      "kind": "owner-state",
-      "resolver": "App.GetTeam",
-      "inputs": []
-    }
-  },
-  "GetTeamMemory": {
-    "domain": "desktop/team_memory_api.go",
-    "owner": "App.GetTeamMemory",
-    "sources": [
-      "desktop/team_memory_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.GetTeamMemory",
-      "inputs": [
-        "target"
-      ]
-    }
-  },
-  "GetTeamMemoryReviewStatus": {
-    "domain": "desktop/team_memory_api.go",
-    "owner": "App.GetTeamMemoryReviewStatus",
-    "sources": [
-      "desktop/team_memory_api.go"
-    ],
-    "scope": {
-      "kind": "owner-state",
-      "resolver": "App.GetTeamMemoryReviewStatus",
-      "inputs": []
-    }
-  },
-  "GetTeamSchedules": {
-    "domain": "desktop/team_schedule_api.go",
-    "owner": "App.GetTeamSchedules",
-    "sources": [
-      "desktop/team_schedule_api.go"
-    ],
-    "scope": {
-      "kind": "owner-state",
-      "resolver": "App.GetTeamSchedules",
-      "inputs": []
-    }
-  },
-  "GetTeamSecrets": {
-    "domain": "desktop/team_secrets_api.go",
-    "owner": "App.GetTeamSecrets",
-    "sources": [
-      "desktop/team_secrets_api.go"
-    ],
-    "scope": {
-      "kind": "owner-state",
-      "resolver": "App.GetTeamSecrets",
-      "inputs": []
-    }
-  },
-  "GetTeamUsage": {
-    "domain": "desktop/team_usage.go",
-    "owner": "App.GetTeamUsage",
-    "sources": [
-      "desktop/team_usage.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.GetTeamUsage",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
   "GetThemeExperience": {
     "domain": "desktop/theme_app.go",
     "owner": "App.GetThemeExperience",
@@ -2764,18 +2507,6 @@
       ]
     }
   },
-  "ListBotChannels": {
-    "domain": "desktop/bot_channels.go",
-    "owner": "App.ListBotChannels",
-    "sources": [
-      "desktop/bot_channels.go"
-    ],
-    "scope": {
-      "kind": "owner-state",
-      "resolver": "App.ListBotChannels",
-      "inputs": []
-    }
-  },
   "ListDir": {
     "domain": "desktop/workspace_browser.go",
     "owner": "App.ListDir",
@@ -3061,23 +2792,6 @@
       ]
     }
   },
-  "LocateTeamDeliveryForTab": {
-    "domain": "desktop/team_history.go",
-    "owner": "App.LocateTeamDeliveryForTab",
-    "sources": [
-      "desktop/team_history.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.LocateTeamDeliveryForTab",
-      "inputs": [
-        "tabID",
-        "kind",
-        "id",
-        "occurrence"
-      ]
-    }
-  },
   "LookupInboxFollowupForTarget": {
     "domain": "desktop/inbox_target.go",
     "owner": "App.LookupInboxFollowupForTarget",
@@ -3239,22 +2953,6 @@
       "kind": "owner-state",
       "resolver": "App.MCPServers",
       "inputs": []
-    }
-  },
-  "MarkTeamGroupRead": {
-    "domain": "desktop/team_preferences.go",
-    "owner": "App.MarkTeamGroupRead",
-    "sources": [
-      "desktop/team_preferences.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.MarkTeamGroupRead",
-      "inputs": [
-        "groupID",
-        "snapshotID",
-        "sequence"
-      ]
     }
   },
   "Memory": {
@@ -3517,20 +3215,6 @@
       ]
     }
   },
-  "OpenBotMemberHistory": {
-    "domain": "desktop/bot_team.go",
-    "owner": "App.OpenBotMemberHistory",
-    "sources": [
-      "desktop/bot_team.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.OpenBotMemberHistory",
-      "inputs": [
-        "id"
-      ]
-    }
-  },
   "OpenChannelTranscriptSessionForTab": {
     "domain": "desktop/transcript_api.go",
     "owner": "App.OpenChannelTranscriptSessionForTab",
@@ -3556,21 +3240,6 @@
       "kind": "owner-state",
       "resolver": "App.OpenDownloadPage",
       "inputs": []
-    }
-  },
-  "OpenFileBrowserPreviewForTab": {
-    "domain": "desktop/file_browser_preview.go",
-    "owner": "App.OpenFileBrowserPreviewForTab",
-    "sources": [
-      "desktop/file_browser_preview.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.OpenFileBrowserPreviewForTab",
-      "inputs": [
-        "tabID",
-        "request"
-      ]
     }
   },
   "OpenLocalPath": {
@@ -3688,21 +3357,6 @@
       "inputs": [
         "tabID",
         "taskID"
-      ]
-    }
-  },
-  "OpenTeamAgent": {
-    "domain": "desktop/team_api.go",
-    "owner": "App.OpenTeamAgent",
-    "sources": [
-      "desktop/team_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.OpenTeamAgent",
-      "inputs": [
-        "agentID",
-        "groupID"
       ]
     }
   },
@@ -3841,20 +3495,6 @@
       "inputs": []
     }
   },
-  "PickTeamDirectory": {
-    "domain": "desktop/team_template.go",
-    "owner": "App.PickTeamDirectory",
-    "sources": [
-      "desktop/team_template.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.PickTeamDirectory",
-      "inputs": [
-        "current"
-      ]
-    }
-  },
   "PickThemeBackground": {
     "domain": "desktop/theme_app.go",
     "owner": "App.PickThemeBackground",
@@ -3963,48 +3603,6 @@
       "kind": "owner-state",
       "resolver": "App.Plugins",
       "inputs": []
-    }
-  },
-  "PollFeishuBotLogin": {
-    "domain": "desktop/bot_channels_feishu_login.go",
-    "owner": "App.PollFeishuBotLogin",
-    "sources": [
-      "desktop/bot_channels_feishu_login.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.PollFeishuBotLogin",
-      "inputs": [
-        "id"
-      ]
-    }
-  },
-  "PollWeixinBotLogin": {
-    "domain": "desktop/bot_channels_login.go",
-    "owner": "App.PollWeixinBotLogin",
-    "sources": [
-      "desktop/bot_channels_login.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.PollWeixinBotLogin",
-      "inputs": [
-        "id"
-      ]
-    }
-  },
-  "PrepareTeamAgentSession": {
-    "domain": "desktop/team_api.go",
-    "owner": "App.PrepareTeamAgentSession",
-    "sources": [
-      "desktop/team_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.PrepareTeamAgentSession",
-      "inputs": [
-        "agentID"
-      ]
     }
   },
   "PrepareWorktreeMerge": {
@@ -4358,50 +3956,6 @@
         "messageID",
         "version",
         "offset"
-      ]
-    }
-  },
-  "ReadTeamGroupDelivery": {
-    "domain": "desktop/team_history.go",
-    "owner": "App.ReadTeamGroupDelivery",
-    "sources": [
-      "desktop/team_history.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.ReadTeamGroupDelivery",
-      "inputs": [
-        "groupID",
-        "occurrence"
-      ]
-    }
-  },
-  "ReadTeamGroupDraft": {
-    "domain": "desktop/team_preferences.go",
-    "owner": "App.ReadTeamGroupDraft",
-    "sources": [
-      "desktop/team_preferences.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.ReadTeamGroupDraft",
-      "inputs": [
-        "groupID"
-      ]
-    }
-  },
-  "ReadTeamGroupHistory": {
-    "domain": "desktop/team_history.go",
-    "owner": "App.ReadTeamGroupHistory",
-    "sources": [
-      "desktop/team_history.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.ReadTeamGroupHistory",
-      "inputs": [
-        "groupID",
-        "cursor"
       ]
     }
   },
@@ -4925,20 +4479,6 @@
       ]
     }
   },
-  "ReorderTeam": {
-    "domain": "desktop/team_organization.go",
-    "owner": "App.ReorderTeam",
-    "sources": [
-      "desktop/team_organization.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.ReorderTeam",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
   "RepairCredentials": {
     "domain": "desktop/credential_diagnostics_app.go",
     "owner": "App.RepairCredentials",
@@ -5262,20 +4802,6 @@
       ]
     }
   },
-  "RestoreTeamAgent": {
-    "domain": "desktop/team_organization.go",
-    "owner": "App.RestoreTeamAgent",
-    "sources": [
-      "desktop/team_organization.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.RestoreTeamAgent",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
   "ResumeGoalForTab": {
     "domain": "desktop/goal_app.go",
     "owner": "App.ResumeGoalForTab",
@@ -5467,20 +4993,6 @@
       ]
     }
   },
-  "RevokeWorkspaceBrowserPreview": {
-    "domain": "desktop/presented_files.go",
-    "owner": "App.RevokeWorkspaceBrowserPreview",
-    "sources": [
-      "desktop/presented_files.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.RevokeWorkspaceBrowserPreview",
-      "inputs": [
-        "rawURL"
-      ]
-    }
-  },
   "RevokeWorkspaceMediaPreview": {
     "domain": "desktop/presented_files.go",
     "owner": "App.RevokeWorkspaceMediaPreview",
@@ -5507,20 +5019,6 @@
       "inputs": [
         "tabID",
         "command"
-      ]
-    }
-  },
-  "RunTeamSchedule": {
-    "domain": "desktop/team_schedule_api.go",
-    "owner": "App.RunTeamSchedule",
-    "sources": [
-      "desktop/team_schedule_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.RunTeamSchedule",
-      "inputs": [
-        "req"
       ]
     }
   },
@@ -5581,20 +5079,6 @@
         "scope",
         "id",
         "content"
-      ]
-    }
-  },
-  "SaveBotConnection": {
-    "domain": "desktop/bot_config.go",
-    "owner": "App.SaveBotConnection",
-    "sources": [
-      "desktop/bot_config.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.SaveBotConnection",
-      "inputs": [
-        "input"
       ]
     }
   },
@@ -5985,104 +5469,6 @@
       ]
     }
   },
-  "SaveTeamAgent": {
-    "domain": "desktop/team_api.go",
-    "owner": "App.SaveTeamAgent",
-    "sources": [
-      "desktop/team_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.SaveTeamAgent",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
-  "SaveTeamGroup": {
-    "domain": "desktop/team_api.go",
-    "owner": "App.SaveTeamGroup",
-    "sources": [
-      "desktop/team_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.SaveTeamGroup",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
-  "SaveTeamGroupDraft": {
-    "domain": "desktop/team_preferences.go",
-    "owner": "App.SaveTeamGroupDraft",
-    "sources": [
-      "desktop/team_preferences.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.SaveTeamGroupDraft",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
-  "SaveTeamMemory": {
-    "domain": "desktop/team_memory_api.go",
-    "owner": "App.SaveTeamMemory",
-    "sources": [
-      "desktop/team_memory_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.SaveTeamMemory",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
-  "SaveTeamMemoryPreferences": {
-    "domain": "desktop/team_memory_api.go",
-    "owner": "App.SaveTeamMemoryPreferences",
-    "sources": [
-      "desktop/team_memory_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.SaveTeamMemoryPreferences",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
-  "SaveTeamSchedule": {
-    "domain": "desktop/team_schedule_api.go",
-    "owner": "App.SaveTeamSchedule",
-    "sources": [
-      "desktop/team_schedule_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.SaveTeamSchedule",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
-  "SaveTeamSecret": {
-    "domain": "desktop/team_secrets_api.go",
-    "owner": "App.SaveTeamSecret",
-    "sources": [
-      "desktop/team_secrets_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.SaveTeamSecret",
-      "inputs": [
-        "req"
-      ]
-    }
-  },
   "SaveThemePack": {
     "domain": "desktop/theme_app.go",
     "owner": "App.SaveThemePack",
@@ -6261,20 +5647,6 @@
         "text",
         "cursor",
         "limit"
-      ]
-    }
-  },
-  "SendTeamGroupMessage": {
-    "domain": "desktop/team_group_api.go",
-    "owner": "App.SendTeamGroupMessage",
-    "sources": [
-      "desktop/team_group_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.SendTeamGroupMessage",
-      "inputs": [
-        "req"
       ]
     }
   },
@@ -7526,35 +6898,6 @@
       ]
     }
   },
-  "StopTeamGroup": {
-    "domain": "desktop/team_group_api.go",
-    "owner": "App.StopTeamGroup",
-    "sources": [
-      "desktop/team_group_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.StopTeamGroup",
-      "inputs": [
-        "groupID"
-      ]
-    }
-  },
-  "StopTeamSeat": {
-    "domain": "desktop/team_group_api.go",
-    "owner": "App.StopTeamSeat",
-    "sources": [
-      "desktop/team_group_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.StopTeamSeat",
-      "inputs": [
-        "agentID",
-        "groupID"
-      ]
-    }
-  },
   "StorageSettings": {
     "domain": "desktop/storage_app.go",
     "owner": "App.StorageSettings",
@@ -7733,20 +7076,6 @@
       ]
     }
   },
-  "TeamSecretSeatForTab": {
-    "domain": "desktop/team_secrets_api.go",
-    "owner": "App.TeamSecretSeatForTab",
-    "sources": [
-      "desktop/team_secrets_api.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.TeamSecretSeatForTab",
-      "inputs": [
-        "tabID"
-      ]
-    }
-  },
   "TerminalOutputForTab": {
     "domain": "desktop/terminal.go",
     "owner": "App.TerminalOutputForTab",
@@ -7773,20 +7102,6 @@
       "resolver": "App.TerminalWorkspaceForTab",
       "inputs": [
         "tabID"
-      ]
-    }
-  },
-  "TestBotModel": {
-    "domain": "desktop/bot_models.go",
-    "owner": "App.TestBotModel",
-    "sources": [
-      "desktop/bot_models.go"
-    ],
-    "scope": {
-      "kind": "owner-inputs",
-      "resolver": "App.TestBotModel",
-      "inputs": [
-        "ref"
       ]
     }
   },

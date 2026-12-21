@@ -333,17 +333,17 @@ fn capture_static(
 ) -> Result<(String, usize, (f32, f32), bool, bool, bool), String> {
     let (snap_tx, snap_rx) = mpsc::channel();
     handle.snapshot_static_html(rune::StaticHtmlOptions::default(), move |state: &mut UiState, result, _tx: &mut rune::Tx| {
-        let state_browser_enabled = state
+        let state_scheduler_enabled = state
             .plugins
             .modules
             .iter()
-            .find(|module| module.id == "browser")
+            .find(|module| module.id == "scheduler")
             .map(|module| module.enabled)
             .unwrap_or(true);
         let state_surface_plugins = state.surface == Surface::Plugins;
         let state_surface_chat = state.surface == Surface::Chat;
         let outcome = match result {
-            Ok(snapshot) => Ok((snapshot.to_fragment(), snapshot.element_count, snapshot.viewport, state_browser_enabled, state_surface_plugins, state_surface_chat)),
+            Ok(snapshot) => Ok((snapshot.to_fragment(), snapshot.element_count, snapshot.viewport, state_scheduler_enabled, state_surface_plugins, state_surface_chat)),
             Err(error) => Err(format!("{error:?}")),
         };
         let _ = snap_tx.send(outcome);
@@ -357,7 +357,7 @@ fn self_test_summary(
     hello: &deepzora_host_client::HelloResult,
     version: &str,
     initial_modules: usize,
-    initial_browser_enabled: bool,
+    initial_scheduler_enabled: bool,
     handle: &rune::AppHandle<UiState>,
     mut host: NativeHost,
     snapshot_out: Option<&str>,
@@ -374,9 +374,9 @@ fn self_test_summary(
     let modules_result = host.call_desktop("native-window-modules-live", "Modules", json!([]))?;
     let modules = module_items(&modules_result)?;
     let updated_modules = modules.len();
-    let browser = modules.iter().find(|module| module.id == "browser");
-    let browser_source = browser.map(|module| module.source.clone()).unwrap_or_default();
-    let browser_enabled = browser.map(|module| module.enabled).unwrap_or(true);
+    let scheduler = modules.iter().find(|module| module.id == "scheduler");
+    let scheduler_source = scheduler.map(|module| module.source.clone()).unwrap_or_default();
+    let scheduler_enabled = scheduler.map(|module| module.enabled).unwrap_or(true);
     let updated = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let updated_flag = updated.clone();
     handle.update(move |state, tx| {
@@ -392,13 +392,13 @@ fn self_test_summary(
     });
     let _warm = capture_static(handle)?;
     thread::sleep(Duration::from_millis(500));
-    let (fragment, elements, viewport, state_browser_enabled, state_surface_plugins, state_surface_chat) = capture_static(handle)?;
+    let (fragment, elements, viewport, state_scheduler_enabled, state_surface_plugins, state_surface_chat) = capture_static(handle)?;
     if let Some(path) = snapshot_out {
         std::fs::write(path, &fragment).map_err(|e| format!("write snapshot: {e}"))?;
     }
     let contains_modules = fragment.contains("Modules");
     let contains_coding = fragment.contains("coding · installed · enabled · builtin");
-    let contains_browser = fragment.contains("browser · installed · enabled · plugincenter:official/browser");
+    let contains_scheduler = fragment.contains("scheduler · installed · enabled · plugincenter:official/scheduler");
     let contains_plugin = fragment.contains("wp11-live-plugin v0.1.0 · enabled · skills 1");
     let contains_organizer = fragment.contains("Organize documents")
         && fragment.contains("intro.md [Guides]")
@@ -444,12 +444,12 @@ fn self_test_summary(
     } else {
         contains_modules
             && contains_coding
-            && contains_browser
-            && updated_modules == 5
-            && browser_source == "plugincenter:official/browser"
-            && initial_browser_enabled
-            && browser_enabled
-            && state_browser_enabled
+            && contains_scheduler
+            && updated_modules == 2
+            && scheduler_source == "plugincenter:official/scheduler"
+            && initial_scheduler_enabled
+            && scheduler_enabled
+            && state_scheduler_enabled
             && state_surface_plugins
     };
     let plugin_ok = installed_plugin.is_null() || contains_plugin;
@@ -467,14 +467,14 @@ fn self_test_summary(
         "version": version,
         "window": {"visible": window_visible, "error": window_error},
         "initialModules": initial_modules,
-        "initialBrowserEnabled": initial_browser_enabled,
+        "initialSchedulerEnabled": initial_scheduler_enabled,
         "updatedModules": updated_modules,
-        "browserSource": browser_source,
-        "browserEnabledAfterUpdate": browser_enabled,
+        "schedulerSource": scheduler_source,
+        "schedulerEnabledAfterUpdate": scheduler_enabled,
         "updateRan": update_ran,
         "viewCallsBeforeUpdate": view_calls_before,
         "viewCallsAfterUpdate": view_calls_after,
-        "snapshotStateBrowserEnabled": state_browser_enabled,
+        "snapshotStateSchedulerEnabled": state_scheduler_enabled,
         "snapshotStateSurfacePlugins": state_surface_plugins,
         "snapshotStateSurfaceChat": state_surface_chat,
         "snapshot": {
@@ -483,7 +483,7 @@ fn self_test_summary(
             "viewport": [viewport.0, viewport.1],
             "containsModules": contains_modules,
             "containsCoding": contains_coding,
-            "containsBrowser": contains_browser,
+            "containsScheduler": contains_scheduler,
             "containsOrganizer": contains_organizer,
         },
         "confirmAction": confirm_action,
@@ -624,11 +624,11 @@ fn main() -> ExitCode {
         installed_plugin,
     } = initial;
     let initial_modules = state.plugins.modules.len();
-    let initial_browser_enabled = state
+    let initial_scheduler_enabled = state
         .plugins
         .modules
         .iter()
-        .find(|module| module.id == "browser")
+        .find(|module| module.id == "scheduler")
         .map(|module| module.enabled)
         .unwrap_or(false);
     let spec = rune::AppSpec::new("Deepzora Workbench", (960.0, 760.0), UiState::default, counted_view);
@@ -650,7 +650,7 @@ fn main() -> ExitCode {
             };
             let handle = ready_handle.clone();
             thread::spawn(move || {
-                let outcome = self_test_summary(&hello, &version, initial_modules, initial_browser_enabled, &handle, host, snapshot_path.as_deref(), organizer, installed_plugin);
+                let outcome = self_test_summary(&hello, &version, initial_modules, initial_scheduler_enabled, &handle, host, snapshot_path.as_deref(), organizer, installed_plugin);
                 let summary = match outcome {
                     Ok(summary) => summary,
                     Err(error) => json!({"ok": false, "error": error}),

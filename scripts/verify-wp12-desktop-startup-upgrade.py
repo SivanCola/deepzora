@@ -38,10 +38,7 @@ def write_legacy_home(root: Path, *, with_usage: bool = True) -> dict[str, dict[
     }
     if with_usage:
         files.update({
-            "team/roster.json": (b'{"agents":[{"id":"a-1"}],"groups":[]}\n', 0o644),
-            "bot-channels/connections.json": (b'[{"id":"bot-1","provider":"telegram"}]\n', 0o600),
             "heartbeat-tasks.json": (b'{"tasks":[{"id":"t-1","enabled":true}]}\n', 0o644),
-            "browser/profile/Default/Cookies": (b"cookie-data", 0o644),
         })
     recorded: dict[str, dict[str, object]] = {}
     for rel, (body, mode) in files.items():
@@ -212,7 +209,7 @@ def main() -> int:
             (evidence / "verify.log").write_text("\n".join(logs) + "\n", encoding="utf-8")
             return 1
         pub_text = pub_path.read_text(encoding="utf-8").strip()
-        expected_ids = ["official/bots", "official/browser", "official/scheduler", "official/team"]
+        expected_ids = ["official/scheduler"]
 
         def base_env(target: Path, legacy: Path | None, *, repo_source: str = "", keys: str = "") -> dict[str, str]:
             home = tmp_path / "user"
@@ -269,7 +266,7 @@ def main() -> int:
         sources_ok = all(
             installed_plugins.get(name, {}).get("source") == f"plugincenter:official/{name}"
             and installed_plugins.get(name, {}).get("enabled") is True
-            for name in ["browser", "team", "scheduler", "bots"]
+            for name in ["scheduler"]
         )
         record(
             "startup-migrated-before-host-hello",
@@ -285,8 +282,7 @@ def main() -> int:
             (target / "config.toml").read_bytes() == b'default_model = "m"\n'
             and (target / ".env").read_bytes() == b"DEEPSEEK_API_KEY=secret\n"
             and stat.S_IMODE((target / ".env").stat().st_mode) == 0o600
-            and stat.S_IMODE((target / "team/roster.json").stat().st_mode) == 0o644
-            and stat.S_IMODE((target / "bot-channels/connections.json").stat().st_mode) == 0o600,
+            and stat.S_IMODE((target / "heartbeat-tasks.json").stat().st_mode) == 0o644,
             {"envMode": oct(stat.S_IMODE((target / ".env").stat().st_mode)) if (target / ".env").exists() else None},
         )
         record(
@@ -400,7 +396,7 @@ def main() -> int:
             and norepo_receipt.get("outcome") == "migrated"
             and len(norepo_receipt.get("modules", [])) == 0
             and "DEEPZORA_OFFICIAL_MODULE_REPO" in norepo.stderr_text
-            and "official/browser" in norepo.stderr_text,
+            and "official/scheduler" in norepo.stderr_text,
             {"exit": norepo_exit, "stderr": norepo.stderr_text.strip()[-500:]},
         )
 

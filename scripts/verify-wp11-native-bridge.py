@@ -98,13 +98,13 @@ def write_plugins_fixture(home: Path) -> None:
         + "\n",
         encoding="utf-8",
     )
-    browser_root = home / "plugins" / "browser"
-    (browser_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
-    (browser_root / "skills").mkdir(parents=True, exist_ok=True)
-    (browser_root / ".codex-plugin" / "plugin.json").write_text(
+    scheduler_root = home / "plugins" / "scheduler"
+    (scheduler_root / ".codex-plugin").mkdir(parents=True, exist_ok=True)
+    (scheduler_root / "skills").mkdir(parents=True, exist_ok=True)
+    (scheduler_root / ".codex-plugin" / "plugin.json").write_text(
         json.dumps(
             {
-                "name": "browser",
+                "name": "scheduler",
                 "version": "0.1.0",
                 "description": "WP-11 official module fixture",
                 "skills": "./skills/",
@@ -128,9 +128,9 @@ def write_plugins_fixture(home: Path) -> None:
                         "enabled": True,
                     },
                     {
-                        "name": "browser",
-                        "source": "plugincenter:official/browser",
-                        "root": "plugins/browser",
+                        "name": "scheduler",
+                        "source": "plugincenter:official/scheduler",
+                        "root": "plugins/scheduler",
                         "version": "0.1.0",
                         "description": "WP-11 official module fixture",
                         "manifestKind": "codex",
@@ -151,8 +151,8 @@ def write_plugins_fixture(home: Path) -> None:
                     {
                         "descriptor": {
                             "schemaVersion": 1,
-                            "id": "official/browser",
-                            "name": "browser",
+                            "id": "official/scheduler",
+                            "name": "scheduler",
                             "version": "0.1.0",
                             "description": "WP-11 official module fixture",
                             "platform": "darwin",
@@ -377,33 +377,33 @@ def run_surfaces(repo: Path, host_bin: Path, tmp: Path, evidence: Path, protocol
         and "1 session(s)" in str(initial.get("workspaceSummary", "")),
         initial,
     )
-    browser_initial = plugins_initial.get("browser") or {}
+    scheduler_initial = plugins_initial.get("scheduler") or {}
     record(
         "surfaces-plugins-initial",
         plugins_initial.get("plugins") == 2
-        and plugins_initial.get("modules") == 5
-        and browser_initial
-        == {"id": "browser", "installed": True, "enabled": True, "source": "plugincenter:official/browser"},
+        and plugins_initial.get("modules") == 2
+        and scheduler_initial
+        == {"id": "scheduler", "installed": True, "enabled": True, "source": "plugincenter:official/scheduler"},
         plugins_initial,
     )
     record(
         "surfaces-module-disable",
-        (after_disable.get("browser") or {}).get("enabled") is False
-        and (after_disable.get("browser") or {}).get("installed") is True
+        (after_disable.get("scheduler") or {}).get("enabled") is False
+        and (after_disable.get("scheduler") or {}).get("installed") is True
         and after_disable.get("pendingAction") is None,
         after_disable,
     )
     record(
         "surfaces-module-remove",
-        (after_remove.get("browser") or {})
-        == {"id": "browser", "installed": False, "enabled": False, "source": "missing"}
+        (after_remove.get("scheduler") or {})
+        == {"id": "scheduler", "installed": False, "enabled": False, "source": "missing"}
         and after_remove.get("renderedModules") is True,
         after_remove,
     )
     record(
         "surfaces-module-files",
-        all(item.get("name") != "browser" for item in plugin_state.get("plugins", []))
-        and "official/browser" in center.get("removed", []),
+        all(item.get("name") != "scheduler" for item in plugin_state.get("plugins", []))
+        and "official/scheduler" in center.get("removed", []),
         {"plugins": [item.get("name") for item in plugin_state.get("plugins", [])], "removed": center.get("removed")},
     )
     record(

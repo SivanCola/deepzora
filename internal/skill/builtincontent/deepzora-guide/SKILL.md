@@ -1,10 +1,10 @@
 ---
 name: deepzora-guide
-description: "Set up and manage Deepzora teams. Diagnose skills, commands, hooks, MCP servers, plugins, and instructions."
+description: "Set up and manage Deepzora. Diagnose skills, commands, hooks, MCP servers, plugins, and instructions."
 runAs: inline
 ---
 
-# Deepzora teams and capability diagnostics
+# Deepzora and capability diagnostics
 
 For a Team setup or delegation request, read the Team reference below first.
 Use `list_agents` in a Team member’s conversation if available. In ordinary
@@ -24,7 +24,6 @@ in the binary; a `(builtin:...)` source is not a local filesystem path.
 
 | Capability | Reference |
 | --- | --- |
-| Team members, groups, handoffs, memory and secrets | [Team](references/team.md) |
 | Skill discovery, priority, overrides | [skills](references/skills.md) |
 | Slash command naming and overrides | [commands](references/commands.md) |
 | Hook events, matching, timeouts | [hooks](references/hooks.md) |

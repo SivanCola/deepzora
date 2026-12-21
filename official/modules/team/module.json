@@ -1,8 +1,0 @@
-{
-  "id": "official/team",
-  "name": "team",
-  "version": "0.1.0",
-  "description": "Optional team roster, shared member identity, group turns, and team schedules.",
-  "engineVersion": ">=0.1.0",
-  "dependencies": []
-}

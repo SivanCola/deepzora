@@ -12,7 +12,6 @@ import (
 )
 
 func (a *App) writeSessionDiagnosticExport(job *sessionExportJob) error {
-	browserDiagnostics := a.browserDiagnosticExport(job)
 	extra := map[string]any{"sessionIdentity": map[string]any{"session": job.handle.Snapshot.Ref, "source": "local", "workspaceRoot": job.workspaceRoot, "storageGeneration": job.handle.Snapshot.StorageGeneration}, "exportSnapshot": job.handle.Snapshot, "frontendObservation": job.observation}
 	var frontend map[string]json.RawMessage
 	_ = json.Unmarshal(job.observation, &frontend)
@@ -23,7 +22,6 @@ func (a *App) writeSessionDiagnosticExport(job *sessionExportJob) error {
 		extra["frontendObservation"] = nil
 	}
 	return writeGoalDiagnosticsFile(job.path, func(dst io.Writer) error {
-		extra["browserDiagnostics"] = browserDiagnostics
 		metadata := control.GoalDiagnosticMetadata{ApplicationVersion: version, BuildCommit: buildCommit(), ProtocolVersion: hostrpc.ProtocolVersion, Capabilities: []string{"session-export-v1", "goal-lifecycle-v2"}}
 		if a.sessionDiagnosticControllerCurrent(job.controller, job.handle.Snapshot.Ref) {
 			runtimeErr := job.controller.WriteSessionDiagnostics(job.ctx, dst, metadata, extra)

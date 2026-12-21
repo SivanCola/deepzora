@@ -16,7 +16,7 @@ func TestPublicDependenciesExcludeHostAndOptionalModules(t *testing.T) {
 		t.Fatalf("go list -deps: %v", err)
 	}
 	const module = "github.com/SivanCola/deepzora/"
-	forbidden := []string{"internal/cli", "desktop", "internal/team", "internal/teamroster", "internal/browser", "internal/botcredentials"}
+	forbidden := []string{"internal/cli", "desktop"}
 	dec := json.NewDecoder(bytes.NewReader(out))
 	for dec.More() {
 		var pkg struct {

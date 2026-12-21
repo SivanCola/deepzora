@@ -11,7 +11,6 @@ import (
 
 func TestMemoryCommandsForMissingTabFailClosed(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	app := NewApp()
 	if view := app.MemoryForTab("missing-tab"); view.Available || len(view.Facts) != 0 || len(view.Docs) != 0 {
 		t.Fatalf("MemoryForTab(missing) = %+v, want empty view", view)
@@ -38,7 +37,6 @@ func TestMemoryCommandsForMissingTabFailClosed(t *testing.T) {
 
 func TestGoalAndHistoryCommandsForMissingTarget(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	app := NewApp()
 	if app.ResumeGoalForTab("missing-tab") {
 		t.Fatal("ResumeGoalForTab(missing) unexpectedly resumed a goal")
@@ -56,7 +54,6 @@ func TestGoalAndHistoryCommandsForMissingTarget(t *testing.T) {
 
 func TestTaskCatalogCommandsRejectUnknownTargets(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	app := NewApp()
 	if status := app.GetTaskCatalogStatus(); strings.TrimSpace(status.State) == "" || strings.TrimSpace(string(status.Mode)) == "" {
 		t.Fatalf("GetTaskCatalogStatus() = %+v, want non-empty state and mode", status)
@@ -71,7 +68,6 @@ func TestTaskCatalogCommandsRejectUnknownTargets(t *testing.T) {
 
 func TestToolRecoveryPromptAndTabCommandsRejectMissingTab(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	app := NewApp()
 	if _, err := app.GetToolRecoveryForTab("missing-tab"); err == nil {
 		t.Fatal("GetToolRecoveryForTab(missing) unexpectedly succeeded")
@@ -92,7 +88,6 @@ func TestToolRecoveryPromptAndTabCommandsRejectMissingTab(t *testing.T) {
 
 func TestPresentedFileAndRevertCommandsRejectMissingTab(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	app := NewApp()
 	if err := app.OpenPresentedPathForTab("missing-tab", "call-1", "file.txt"); err == nil {
 		t.Fatal("OpenPresentedPathForTab(missing) unexpectedly succeeded")
@@ -116,7 +111,6 @@ func TestPresentedFileAndRevertCommandsRejectMissingTab(t *testing.T) {
 
 func TestSessionHistoryTargetCommandsRejectMissingSession(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	app := NewApp()
 	selector := SessionSelector{Ref: &session.SessionRef{HostID: "local", SessionID: "missing-session-id"}}
 	if _, err := app.SearchSessionHistoryForTarget(selector, "query", "", 10); err == nil {
@@ -135,7 +129,6 @@ func TestSessionHistoryTargetCommandsRejectMissingSession(t *testing.T) {
 
 func TestAttachmentCommandsRejectMissingTabBeforeTouchingClipboard(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	app := NewApp()
 	if _, err := app.SaveClipboardImage(); err == nil {
 		t.Fatal("SaveClipboardImage without a tab unexpectedly succeeded")
@@ -156,7 +149,6 @@ func TestAttachmentCommandsRejectMissingTabBeforeTouchingClipboard(t *testing.T)
 
 func TestNativePickerCommandsFailClosedWithoutShellHost(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	app := NewApp()
 	if path, err := app.PickExportFile("session.md", "text/markdown"); err != nil || path != "" {
 		t.Fatalf("PickExportFile without host = %q, %v; want empty path", path, err)
@@ -168,7 +160,6 @@ func TestNativePickerCommandsFailClosedWithoutShellHost(t *testing.T) {
 
 func TestRecordUIPerfDropsUnknownAndEmptySignals(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	oldVersion := version
 	version = "v1.0.0"
 	t.Cleanup(func() { version = oldVersion })
@@ -192,51 +183,8 @@ func TestRecordUIPerfDropsUnknownAndEmptySignals(t *testing.T) {
 	}
 }
 
-func TestTeamGroupCommandsRejectUnknownGroupAndAgent(t *testing.T) {
-	app, agentID := newMemoryTeamApp(t)
-	if err := app.ContinueTeamGroup("missing-group"); err == nil {
-		t.Fatal("ContinueTeamGroup(unknown) unexpectedly succeeded")
-	}
-	if err := app.StopTeamGroup("missing-group"); err == nil {
-		t.Fatal("StopTeamGroup(unknown) unexpectedly succeeded")
-	}
-	if err := app.StopTeamSeat(agentID, "missing-group"); err == nil {
-		t.Fatal("StopTeamSeat(unknown group) unexpectedly succeeded")
-	}
-	if err := app.StopTeamSeat("missing-agent", ""); err == nil {
-		t.Fatal("StopTeamSeat(unknown agent) unexpectedly succeeded")
-	}
-}
-
-func TestTeamUsageTeamMessageAndProviderKeyCommandsRejectInvalidInput(t *testing.T) {
-	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
-	app := NewApp()
-	if _, err := app.GetTeamUsage(TeamUsageRequest{From: "not-a-date", To: "2026-01-01"}); err == nil {
-		t.Fatal("GetTeamUsage accepted an invalid date")
-	}
-	if _, err := app.GetTeamUsage(TeamUsageRequest{From: "2026-01-02", To: "2026-01-01"}); err == nil {
-		t.Fatal("GetTeamUsage accepted a reversed range")
-	}
-	rows, err := app.GetTeamUsage(TeamUsageRequest{From: "2026-01-01", To: "2026-01-02"})
-	if err != nil || len(rows) != 0 {
-		t.Fatalf("GetTeamUsage(valid empty range) = %v, %v", rows, err)
-	}
-	result, err := app.SendTeamGroupMessage(TeamGroupPostRequest{RequestID: "short", GroupID: "g", Text: "hi"})
-	if err != nil || result.Outcome != "rejected" || result.Reason != "invalid" {
-		t.Fatalf("SendTeamGroupMessage(invalid request id) = %+v, %v", result, err)
-	}
-	if err := app.ClearProviderKey("DEEPZORA_UNKNOWN_PROVIDER_KEY"); err == nil {
-		t.Fatal("ClearProviderKey(unknown key) unexpectedly succeeded")
-	}
-	if err := app.ClearProviderKey(""); err == nil {
-		t.Fatal("ClearProviderKey(empty key) unexpectedly succeeded")
-	}
-}
-
 func TestCredentialDiagnosticsCommandsUseSharedReport(t *testing.T) {
 	isolateDesktopUserDirs(t)
-	enableDesktopTeamModuleForTest(t)
 	app := NewApp()
 	report, err := app.CredentialDiagnostics(false)
 	if err != nil || report.Home != config.DeepzoraHomeDir() || report.CredentialPath != config.UserCredentialsPath() {
@@ -254,5 +202,16 @@ func TestCredentialDiagnosticsCommandsUseSharedReport(t *testing.T) {
 	repaired, err := app.RepairCredentials(true)
 	if err != nil || repaired.Home != config.DeepzoraHomeDir() {
 		t.Fatalf("RepairCredentials(dryRun) = %+v, %v", repaired, err)
+	}
+}
+
+func TestClearProviderKeyRejectsInvalidInput(t *testing.T) {
+	isolateDesktopUserDirs(t)
+	app := NewApp()
+	if err := app.ClearProviderKey("DEEPZORA_UNKNOWN_PROVIDER_KEY"); err == nil {
+		t.Fatal("ClearProviderKey(unknown key) unexpectedly succeeded")
+	}
+	if err := app.ClearProviderKey(""); err == nil {
+		t.Fatal("ClearProviderKey(empty key) unexpectedly succeeded")
 	}
 }

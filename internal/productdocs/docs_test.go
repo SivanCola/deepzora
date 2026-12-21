@@ -60,18 +60,6 @@ func TestEmbeddedCatalogLoadsDeterministically(t *testing.T) {
 	}
 }
 
-func TestTeamQuickStartSearch(t *testing.T) {
-	for query, path := range map[string]string{
-		"create a team member and group": "docs/TEAM.md",
-		"团队新建成员和群组":                      "docs/TEAM.zh-CN.md",
-	} {
-		results, err := SearchEmbedded(t.Context(), query)
-		if err != nil || !strings.Contains(results, "path="+path) {
-			t.Errorf("search %q missing %s: %v\n%s", query, path, err, results)
-		}
-	}
-}
-
 func TestEmbeddedAndSourceManifestsMatch(t *testing.T) {
 	embedded, err := EmbeddedManifest()
 	if err != nil {

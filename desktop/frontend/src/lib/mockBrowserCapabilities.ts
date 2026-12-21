@@ -341,9 +341,9 @@ export function makeMockCapabilities() {
     },
     async DiscoverOfficialPlugins() {
       return JSON.stringify([{
-        schemaVersion: 1, id: "official/browser", name: "Browser", version: "0.1.0", description: "Built-in browser control module.",
+        schemaVersion: 1, id: "official/scheduler", name: "Scheduler", version: "0.1.0", description: "Optional scheduled tasks module.",
         platform: "darwin", arch: "arm64", hostProtocol: "deepzora.host/v1", digest: "sha256:" + "0".repeat(64), signature: "mock",
-        dependencies: [{ id: "official/team", version: "^0.1.0" }],
+        dependencies: [],
       }]);
     },
     async PlanOfficialPlugin(source: string, id: string) {

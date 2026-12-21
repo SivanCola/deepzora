@@ -11,7 +11,6 @@ import (
 func newManualSessionTestApp(t *testing.T) *App {
 	t.Helper()
 	isolateDesktopUserDirs(t)
-	enableDesktopBotsModuleForTest(t)
 	a := NewApp()
 	a.ctx = t.Context()
 	installNoopRuntimeEvents(a)

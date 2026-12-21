@@ -6,8 +6,7 @@
 import type { AppBindings } from "../lib/bridge";
 import { makeMockSessionReaderBindings, publishMockTranscriptEvent, setMockTranscriptMetadata, type MockSessionHistorySource } from "../lib/sessionReaderBridge";
 import type { NativePerformanceActions, ProcessDiagnosticsSnapshot } from "../lib/processDiagnostics";
-import type { DesktopBrowserHost } from "../lib/browserHost";
-import type { BrowserControlApi, BrowserControlState, ChromeImportOutcome, DeepzoraDesktopHost, ServiceState } from "../lib/desktopHost";
+import type { DeepzoraDesktopHost, ServiceState } from "../lib/desktopHost";
 
 export interface DesktopHostStubOptions {
   performance?: NativePerformanceActions;
@@ -21,49 +20,8 @@ export interface DesktopHostStubOptions {
   clipboardReadText?: string;
   /** Records native openExternal calls. */
   externalOpens?: string[];
-  /** State the browser-control page starts from. */
-  browserControl?: BrowserControlState;
-  /** Records browser-control calls in order, e.g. "setEnabled:false". */
-  browserControlCalls?: string[];
-  /** Outcome of the Chrome sign-in-state import. */
-  chromeImportOutcome?: ChromeImportOutcome;
   /** Overrides native window calls owned by the Electron shell. */
   window?: Partial<DeepzoraDesktopHost["native"]["window"]>;
-}
-
-function browserControlStub(options: DesktopHostStubOptions): BrowserControlApi {
-  let state: BrowserControlState = options.browserControl ?? {
-    controlEnabled: true,
-    ignoreCertificateErrors: false,
-    writable: true,
-    warning: null,
-  };
-  const record = (call: string) => options.browserControlCalls?.push(call);
-  return {
-    get: () => Promise.resolve(state),
-    setEnabled: (enabled) => {
-      record(`setEnabled:${enabled}`);
-      state = { ...state, controlEnabled: enabled };
-      return Promise.resolve(state);
-    },
-    setIgnoreCertificateErrors: (enabled) => {
-      record(`setIgnoreCertificateErrors:${enabled}`);
-      state = { ...state, ignoreCertificateErrors: enabled };
-      return Promise.resolve(state);
-    },
-    clearCache: () => {
-      record("clearCache");
-      return Promise.resolve();
-    },
-    clearAllData: () => {
-      record("clearAllData");
-      return Promise.resolve();
-    },
-    importChromeLogin: () => {
-      record("importChromeLogin");
-      return Promise.resolve(options.chromeImportOutcome ?? { ok: true, profile: "Default", cookies: 12, skipped: 0 });
-    },
-  };
 }
 
 export interface DesktopHostStub {
@@ -170,7 +128,6 @@ export function installDesktopHostStub(commands: object, options: DesktopHostStu
         setHardwareAcceleration: async (enabled: boolean) => ({ hardwareAcceleration: enabled, startupEnabled: true, override: "none" as const, restartRequired: enabled !== true, writable: true, warning: null }),
       },
       getPathForFile: options.getPathForFile ?? (() => ""),
-      browserControl: browserControlStub(options),
       onServiceState: (cb) => {
         serviceListeners.add(cb);
         cb(serviceState);
@@ -178,7 +135,6 @@ export function installDesktopHostStub(commands: object, options: DesktopHostStu
       },
       recordRendererDiagnostic: async () => {},
     },
-    browser: undefined as unknown as DesktopBrowserHost,
   };
   const previous = window.deepzoraDesktop;
   window.deepzoraDesktop = host;

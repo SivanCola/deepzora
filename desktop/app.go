@@ -11,7 +11,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/SivanCola/deepzora/desktop/internal/browserops"
 	"github.com/SivanCola/deepzora/desktop/internal/instanceidentity"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/historywork"
@@ -38,7 +37,6 @@ func singleInstanceID() string { return instanceidentity.ForHome(config.Deepzora
 // forwards events tagged with tabId to the frontend as host events.
 type App struct {
 	localWeb          bool // Web reuses session execution without starting desktop background integrations.
-	botChannels       botChannelState
 	sessionExportMu   sync.Mutex
 	sessionExports    map[string]*sessionExportJob
 	ctx               context.Context
@@ -122,7 +120,6 @@ type App struct {
 	sessionServicesMu      sync.Mutex
 	sessionServices        map[string]*session.Service
 	projectSessionServices map[string]*session.Service
-	teamState              desktopTeamState
 	secretMaskState        appSecretMask
 	// skillWatch is the one skill-watch service this host shares across every
 	// controller build, so the host owns a single watcher helper process
@@ -255,16 +252,6 @@ type App struct {
 	startupHealth desktopStartupHealth
 	// hostShell is non-nil only under the Electron shell (--host-rpc).
 	hostShell *hostShellBridge
-	// browserExecutors are per-tab browser grants over the shell; browserOps is
-	// the durable write ledger shared by all of them. Both lazily created.
-	browserExecMu    sync.Mutex
-	browserExecutors map[string]*hostBrowserExecutor
-	browserOps       *browserops.Ledger
-	// Browser operations and lifecycle invalidation have separate lock domains.
-	filePreviews fileBrowserPreviewRegistry
-	// browserControl is the shell-pushed switch that decides whether new
-	// sessions may drive the built-in browser at all.
-	browserControl browserControl
 }
 
 // jsProfilingMiddleware opts every asset response into the JS Self-Profiling
@@ -323,10 +310,6 @@ func (a *App) Platform() string {
 // initialization in a background goroutine so the page loads immediately.
 func (a *App) startup(ctx context.Context) {
 	startupModules := a.desktopModuleSelection()
-	if startupModules.TeamEnabled() {
-		a.ensureTeamSecretMasking()
-		a.restoreTeamSecrets(ctx)
-	}
 	a.ctx = ctx
 	a.shuttingDown.Store(false)
 	a.initializeDesktopSessionRoot()

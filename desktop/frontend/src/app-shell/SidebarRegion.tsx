@@ -1,12 +1,11 @@
 import { lazy, Suspense, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { AlarmClock, MessageSquare, Search, Settings, Smartphone, Trash2 } from "lucide-react";
+import { AlarmClock, MessageSquare, Search, Settings, Trash2 } from "lucide-react";
 import { Tooltip } from "../components/Tooltip";
 import type { Translator } from "../lib/i18n";
 import type { SettingsTab } from "../lib/types";
 import logoWordmark from "../assets/logo-wordmark.svg";
 
 const ProjectTree = lazy(() => import("../components/ProjectTree").then((module) => ({ default: module.ProjectTree })));
-const TeamSidebar=lazy(()=>import("../components/TeamSidebar").then(module=>({default:module.TeamSidebar})));
 
 export type SidebarRegionProps = {
   className: string;
@@ -27,10 +26,6 @@ export type SidebarRegionProps = {
   onOpenTrash: () => void;
   onOpenAutomation: () => void;
   onOpenSettings: (tab: SettingsTab) => void;
-  onOpenTeamAgent?: (id:string)=>void;
-  onCreateTeamAgent?: () => void;
-  onOpenTeamGroup?: (id:string)=>void;
-  activeTeamGroup?:string;
 };
 
 /** Workbench sidebar: brand, quick new-session, project tree and utility nav. */
@@ -53,13 +48,6 @@ export function SidebarRegion(props: SidebarRegionProps) {
           <Suspense fallback={<div className="project-tree__empty project-tree__empty--subtle" role="status">{t("projectTree.loadingProjects")}</div>}>
             <ProjectTree {...props.projectTree} />
           </Suspense>
-          {props.onOpenTeamAgent && props.onOpenTeamGroup && (
-            <Suspense fallback={null}>
-              <TeamSidebar activeSessionPath={props.projectTree.activeSessionPath} activeGroup={props.activeTeamGroup}
-                onOpenAgent={props.onOpenTeamAgent} onOpenGroup={props.onOpenTeamGroup}
-                onCreate={props.onCreateTeamAgent} onManage={() => props.onOpenSettings("team")} />
-            </Suspense>
-          )}
         </section>
         <nav className="sidebar__nav sidebar__nav--footer">
           <div className="sidebar__utility-row" aria-label={t("sidebar.utilityActions")}>
@@ -71,7 +59,6 @@ export function SidebarRegion(props: SidebarRegionProps) {
             />
             <UtilityButton label={t("sidebar.trash")} icon={<Trash2 size={16} />} onClick={props.onOpenTrash} />
             <UtilityButton label={t("heartbeat.scheduler")} icon={<AlarmClock size={16} />} onClick={props.onOpenAutomation} />
-            <UtilityButton label={t("settings.tab.botChannels")} icon={<Smartphone size={16} />} onClick={() => props.onOpenSettings("bot-channels")} />
             <UtilityButton label={t("topbar.settings")} icon={<Settings size={16} />} onClick={() => props.onOpenSettings("general")} />
           </div>
         </nav>

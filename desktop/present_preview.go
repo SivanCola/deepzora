@@ -11,8 +11,8 @@ import (
 )
 
 // workspacePreviewOrigin owns the unprivileged loopback resource origin used
-// by deliverables opened in the built-in browser. Access is limited by the
-// random, short-lived media capability embedded in each URL.
+// by workspace file previews. Access is limited by the random, short-lived
+// media capability embedded in each URL.
 type workspacePreviewOrigin struct {
 	mu       sync.Mutex
 	origin   string

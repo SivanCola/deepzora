@@ -36,7 +36,6 @@ func TestSecretSinkMasksCrossEventValuesAndPreservesTypedUsage(t *testing.T) {
 
 var _ OptionalSinkCapabilities = (*SecretSink)(nil)
 var _ CheckedSink = (*SecretSink)(nil)
-var _ OptionalSinkCapabilities = (*TeamUsageSink)(nil)
 
 func TestSecretSinkCommittedProofKeepsInvalidationMarker(t *testing.T) {
 	value := "committed-proof-private-8190"

@@ -1752,15 +1752,7 @@ func (a *Agent) readOnlyExecutionBlock(ctx context.Context, visible tool.Tool, r
 
 func (a *Agent) blocksReadOnlyHostMutation(ctx context.Context, t tool.Tool) bool {
 	h, ok := t.(tool.ReadOnlyExecutionHostMutation)
-	return ok && h.ReadOnlyExecutionHostMutation() && !readOnlyExecutionAllowsMCPStartup(t) && !a.readOnlyCeilingAllowsTeamCoordination(ctx, t)
-}
-
-func (a *Agent) readOnlyCeilingAllowsTeamCoordination(ctx context.Context, t tool.Tool) bool {
-	if a.readOnlyExecution || SubagentDepth(ctx) > 0 || tool.ExecutionCeiling(ctx) != "read-only" || !t.ReadOnly() {
-		return false
-	}
-	coordination, ok := t.(tool.ReadOnlyTeamCoordination)
-	return ok && coordination.ReadOnlyTeamCoordination()
+	return ok && h.ReadOnlyExecutionHostMutation() && !readOnlyExecutionAllowsMCPStartup(t)
 }
 
 func readOnlyExecutionMCPDestructive(t tool.Tool) bool {

@@ -7,9 +7,7 @@ import hashlib
 import json
 import os
 import platform
-import shutil
 import subprocess
-import sys
 import tarfile
 import tempfile
 from pathlib import Path
@@ -56,13 +54,13 @@ def main() -> int:
             (evidence / "verify.log").write_text("\n".join(log_lines) + "\n")
             return 1
 
-        # Inspect package contents and descriptor metadata.
         package_files = {}
-        for name in ["coding", "browser", "team", "scheduler", "bots"]:
-            bundle = repo_dir / f"{name}-0.1.0-{platform.system().lower()}-{platform.machine().replace('x86_64', 'amd64')}.tar.gz"
+        for name in ["coding", "scheduler"]:
             candidates = list(repo_dir.glob(f"{name}-0.1.0-*.tar.gz"))
-            if candidates:
-                bundle = candidates[0]
+            if not candidates:
+                record("package-files", False, f"missing bundle for {name}")
+                break
+            bundle = candidates[0]
             with tarfile.open(bundle, "r:gz") as tf:
                 package_files[name] = sorted(tf.getnames())
             descriptor = json.loads((repo_dir / f"{name}.artifact.json").read_text())
@@ -78,23 +76,17 @@ def main() -> int:
             all("deepzora-plugin.json" in names and any(n.endswith("/SKILL.md") for n in names) for key, names in package_files.items() if not key.endswith(".descriptor")),
             package_files,
         )
-        record(
-            "bots-depends-on-team",
-            package_files["bots.descriptor"]["dependencies"] == [{"id": "official/team", "version": "=0.1.0"}],
-            package_files["bots.descriptor"],
-        )
         index_doc = json.loads(index_path.read_text()) if index_path.exists() else {}
         index_artifacts = index_doc.get("artifacts", [])
         index_ids = sorted(item.get("id", "") for item in index_artifacts)
         record(
             "repository-index",
             index_doc.get("schemaVersion") == 1
-            and index_ids == ["official/bots", "official/browser", "official/coding", "official/scheduler", "official/team"]
+            and index_ids == ["official/coding", "official/scheduler"]
             and all((repo_dir / item.get("bundleUrl", "")).is_file() for item in index_artifacts),
             {"schemaVersion": index_doc.get("schemaVersion"), "ids": index_ids},
         )
 
-        # Compile dependency gate: public engine/boot/control never link optional modules.
         gate = run(
             ["python3", "docs/plans/deepzora-refactor/wp-03/check_engine_deps.py", "./engine", "./internal/boot", "./internal/control", "./internal/eventwire", "./internal/config"],
             repo,
@@ -102,7 +94,6 @@ def main() -> int:
         (evidence / "module-deps.txt").write_text(gate.stdout + gate.stderr)
         record("engine-dependency-gate", gate.returncode == 0 and "violations=0" in gate.stdout, gate.stdout.strip())
 
-        # Build CLI and install official modules from the offline repository.
         cli = tmp_path / "deepzora"
         cli_build = run(["go", "build", "-o", str(cli), "./cmd/deepzora"], repo)
         record("build-cli", cli_build.returncode == 0 and cli.exists(), cli_build.stderr.strip())
@@ -135,54 +126,44 @@ def main() -> int:
             cli_lines.append(f"$ deepzora {' '.join(cli_args)}\n{proc.stdout}{proc.stderr}")
             return proc
 
-        preview = cli_run("preview-bots", ["plugin", "official", str(repo_dir), "official/bots", "--public-key", str(pub_path), "--engine-version", "0.1.0", "--dry-run"])
+        preview = cli_run("preview-scheduler", ["plugin", "official", str(repo_dir), "official/scheduler", "--public-key", str(pub_path), "--engine-version", "0.1.0", "--dry-run"])
         plan = json.loads(preview.stdout) if preview.returncode == 0 else {}
         action_ids = sorted(a["id"] for a in plan.get("actions", []))
-        record("preview-pulls-team-dependency", preview.returncode == 0 and action_ids == ["official/bots", "official/team"], action_ids)
+        record("preview-official-module", preview.returncode == 0 and action_ids == ["official/scheduler"], action_ids)
 
-        no_plan = cli_run("apply-without-plan", ["plugin", "official", str(repo_dir), "official/bots", "--public-key", str(pub_path), "--engine-version", "0.1.0", "--yes"])
+        no_plan = cli_run("apply-without-plan", ["plugin", "official", str(repo_dir), "official/scheduler", "--public-key", str(pub_path), "--engine-version", "0.1.0", "--yes"])
         record("install-requires-plan-id", no_plan.returncode != 0, no_plan.stderr.strip())
 
         applied = cli_run(
-            "apply-bots",
-            ["plugin", "official", str(repo_dir), "official/bots", "--public-key", str(pub_path), "--engine-version", "0.1.0", "--yes", "--plan-id", plan.get("planId", "")],
+            "apply-scheduler",
+            ["plugin", "official", str(repo_dir), "official/scheduler", "--public-key", str(pub_path), "--engine-version", "0.1.0", "--yes", "--plan-id", plan.get("planId", "")],
         )
-        record("apply-bots", applied.returncode == 0, applied.stderr.strip())
-
-        for module_id in ["official/browser", "official/scheduler"]:
-            p = cli_run(f"preview-{module_id}", ["plugin", "official", str(repo_dir), module_id, "--public-key", str(pub_path), "--engine-version", "0.1.0", "--dry-run"])
-            plan = json.loads(p.stdout) if p.returncode == 0 else {}
-            a = cli_run(f"apply-{module_id}", ["plugin", "official", str(repo_dir), module_id, "--public-key", str(pub_path), "--engine-version", "0.1.0", "--yes", "--plan-id", plan.get("planId", "")])
-            record(f"install-{module_id}", a.returncode == 0, a.stderr.strip())
+        record("apply-official-module", applied.returncode == 0, applied.stderr.strip())
 
         package_state = json.loads((home / "plugin-packages.json").read_text())
         sources = {p["name"]: p.get("source", "") for p in package_state.get("plugins", [])}
         record(
             "installed-state-sources",
-            all(sources.get(name) == f"plugincenter:official/{name}" for name in ["bots", "team", "browser", "scheduler"]),
+            all(sources.get(name) == f"plugincenter:official/{name}" for name in ["scheduler"]),
             sources,
         )
-        resources = {
-            name: (home / "plugins" / name / "skills" / f"{name}-guide" / "SKILL.md").exists()
-            for name in ["bots", "team", "browser", "scheduler"]
-        }
-        record("installed-resources", all(resources.values()), resources)
+        resource_path = home / "plugins" / "scheduler" / "skills" / "scheduler-guide" / "SKILL.md"
+        record("installed-resources", resource_path.exists(), {"path": str(resource_path)})
 
-        disable = cli_run("disable-browser", ["plugin", "disable", "browser"])
+        disable = cli_run("disable-scheduler", ["plugin", "disable", "scheduler"])
         disabled_state = json.loads((home / "plugin-packages.json").read_text())
-        browser_disabled = next(p for p in disabled_state["plugins"] if p["name"] == "browser")["enabled"] is False
-        enable = cli_run("enable-browser", ["plugin", "enable", "browser"])
+        disabled = next(p for p in disabled_state["plugins"] if p["name"] == "scheduler")["enabled"] is False
+        enable = cli_run("enable-scheduler", ["plugin", "enable", "scheduler"])
         enabled_state = json.loads((home / "plugin-packages.json").read_text())
-        browser_enabled = next(p for p in enabled_state["plugins"] if p["name"] == "browser")["enabled"] is True
-        record("disable-enable-toggles-module-state", disable.returncode == 0 and enable.returncode == 0 and browser_disabled and browser_enabled, {"disabled": browser_disabled, "enabled": browser_enabled})
+        enabled = next(p for p in enabled_state["plugins"] if p["name"] == "scheduler")["enabled"] is True
+        record("disable-enable-toggles-module-state", disable.returncode == 0 and enable.returncode == 0 and disabled and enabled, {"disabled": disabled, "enabled": enabled})
 
-        refused = cli_run("remove-team-with-dependent", ["plugin", "remove", "team", "--yes"])
-        removed = cli_run("remove-browser", ["plugin", "remove", "browser", "--yes"])
+        removed = cli_run("remove-scheduler", ["plugin", "remove", "scheduler", "--yes"])
         lock = json.loads((home / "plugin-center.lock.json").read_text())
         lock_ids = sorted(e["descriptor"]["id"] for e in lock.get("entries", []))
-        record("uninstall-dependent-and-browser", refused.returncode != 0 and removed.returncode == 0 and "official/browser" not in lock_ids, {"lock_ids": lock_ids, "refused_exit": refused.returncode})
+        record("uninstall-official-module", removed.returncode == 0 and "official/scheduler" not in lock_ids, {"lock_ids": lock_ids})
 
-        (evidence / "module-cli.txt").write_text("\n".join(cli_lines))
+        (evidence / "module-cli.txt").write_text("\n".join(cli_lines) + "\n")
         summary = {
             "commit": commit,
             "platform": {"system": platform.system(), "machine": platform.machine()},
@@ -192,9 +173,8 @@ def main() -> int:
             "checks": checks,
             "passed": all_ok,
             "known_limits": [
-                "Module artifacts are signed with a temporary test key generated for this run; production signing keys and public index hosting are not configured (the generated index is verified over loopback HTTP).",
+                "Module artifacts are signed with a temporary test key generated for this run; production signing keys and public index hosting are not configured.",
                 "Verification ran on macOS arm64 only.",
-                "Optional module implementations remain compiled into the full desktop/CLI host and are gated at runtime by installed module state; the public engine/boot/control packages exclude them.",
             ],
         }
         (evidence / "evidence.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")

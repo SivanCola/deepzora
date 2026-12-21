@@ -12,7 +12,6 @@ import (
 // HistoryOptions supplies surface-specific presentation without allowing a
 // frontend to invent record identity or event coverage.
 type HistoryOptions struct {
-	ShowTeamInputs  bool
 	UserContent     func(provider.Message) string
 	SubmitContent   func(provider.Message) string
 	ToolCall        func(provider.ToolCall) ToolCall
@@ -71,11 +70,6 @@ func defaultHistoryRows(m provider.Message, messageIndex int, opts HistoryOption
 		return []Message{row}
 	}
 	if m.Role == provider.RoleUser && agent.IsHostGeneratedUserMessage(m) {
-		if opts.ShowTeamInputs {
-			if input, ok := TeamInput(m); ok {
-				return []Message{input}
-			}
-		}
 		return nil
 	}
 	row := Message{MessageID: m.ID, Role: string(m.Role), Content: m.Content, CreatedAt: m.CreatedAt,

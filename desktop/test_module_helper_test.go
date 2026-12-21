@@ -31,24 +31,6 @@ func enableDesktopModuleForTest(t *testing.T, id modules.ID) {
 	}
 }
 
-// enableDesktopTeamModuleForTest records the official Team module as installed
-// and enabled for fixtures that exercise Team host APIs.
-func enableDesktopTeamModuleForTest(t *testing.T) {
-	t.Helper()
-	enableDesktopModuleForTest(t, modules.Team)
-}
-
-func enableDesktopBotsModuleForTest(t *testing.T) {
-	t.Helper()
-	enableDesktopModuleForTest(t, modules.Team)
-	enableDesktopModuleForTest(t, modules.Bots)
-}
-
-func enableDesktopBrowserModuleForTest(t *testing.T) {
-	t.Helper()
-	enableDesktopModuleForTest(t, modules.Browser)
-}
-
 func enableDesktopSchedulerModuleForTest(t *testing.T) {
 	t.Helper()
 	enableDesktopModuleForTest(t, modules.Scheduler)

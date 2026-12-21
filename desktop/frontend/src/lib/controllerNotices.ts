@@ -1,4 +1,3 @@
-import { teamInputHeader } from "./teamInput";
 import { t, type DictKey } from "./i18n";
 import type { HistoryMessage, WireDecisionReceipt } from "./types";
 import type { Item } from "./useController";
@@ -152,10 +151,6 @@ export function quietTranscriptNoticeKey(text: string, code?: string): string {
 // Windowed history and live read pauses share presentation without growing
 // the transcript record store's unrelated paging and cache responsibilities.
 export function historyNoticeItems(m: HistoryMessage, id: string): Item[] {
-  if (m.code === "team.input") {
-    const teamInput = teamInputHeader(m.detail ?? "");
-    return teamInput ? [{ kind:"notice", id, level:"info", text:m.content, code:m.code, createdAt:m.createdAt, teamInput }] : [];
-  }
   if (m.code === "incomplete_read") return [readPauseItem(m.readPause, id)];
   if (m.content.trim() === "" && !m.decisionReceipt) return [];
   if (quietTranscriptNoticeKey(m.content, m.code)) return [];
@@ -163,6 +158,5 @@ export function historyNoticeItems(m: HistoryMessage, id: string): Item[] {
   if (quietTranscriptNoticeKey(text, m.code)) return [];
   const detail = m.detail?.trim();
   return [{ kind: "notice", id, level: m.level === "warn" ? "warn" : "info", text,
-    ...(m.code === "team.memory_updated" ? { code: m.code } : {}),
     ...(m.diagnostic ? { diagnostic: m.diagnostic } : {}), ...(detail ? { detail } : {}), ...(m.decisionReceipt ? { decisionReceipt: m.decisionReceipt } : {}) }];
 }

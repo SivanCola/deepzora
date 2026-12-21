@@ -20,14 +20,12 @@ function tabForDockMode(mode: RightDockMode): TabType {
   switch (mode) {
     case "context": return "context";
     case "changed": return "changed";
-    case "browser": return "browser";
     default: return "file";
   }
 }
 
 // Resolve the label for each workspace tab from its entry configuration.
 function labelKeyForTab(type: TabType): string {
-  if (type === "browser") return "rightDock.browser";
   return DOCK_ENTRIES.find(entry => entry.defaultTab === type)?.labelKey ?? "workspace.filesTab";
 }
 

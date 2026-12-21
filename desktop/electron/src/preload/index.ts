@@ -3,13 +3,6 @@ import { DesktopEventStream, MissedEventSubscriptions } from "../shared/eventStr
 import {
   hostOS,
   IPC,
-  type BrowserControlState,
-  type BrowserDownloadView,
-  type BrowserLayoutRect,
-  type BrowserNavigateTarget,
-  type BrowserOpenOptions,
-  type BrowserTabView,
-  type ChromeImportOutcome,
   type ContractInfo,
   type IpcResult,
   type ServiceState,
@@ -127,64 +120,6 @@ function onServiceState(listener: (state: ServiceState) => void): () => void {
   };
 }
 
-let lastTabs: BrowserTabView[] | null = null;
-const tabListeners = new Set<(tabs: BrowserTabView[]) => void>();
-ipcRenderer.on(IPC.browserTabs, (_event, tabs: BrowserTabView[]) => {
-  lastTabs = Array.isArray(tabs) ? tabs : [];
-  for (const listener of [...tabListeners]) listener(lastTabs);
-});
-
-// Fires immediately with the current list so a panel that mounts late never
-// waits for the next change.
-function onTabs(listener: (tabs: BrowserTabView[]) => void): () => void {
-  tabListeners.add(listener);
-  if (lastTabs) listener(lastTabs);
-  else {
-    void call(IPC.browserList).then((tabs) => {
-      if (lastTabs || !tabListeners.has(listener)) return;
-      lastTabs = Array.isArray(tabs) ? (tabs as BrowserTabView[]) : [];
-      listener(lastTabs);
-    }).catch(() => undefined);
-  }
-  return () => {
-    tabListeners.delete(listener);
-  };
-}
-
-const downloadListeners = new Set<(download: BrowserDownloadView) => void>();
-ipcRenderer.on(IPC.browserDownload, (_event, download: BrowserDownloadView) => {
-  for (const listener of [...downloadListeners]) listener(download);
-});
-
-function onDownload(listener: (download: BrowserDownloadView) => void): () => void {
-  downloadListeners.add(listener);
-  return () => {
-    downloadListeners.delete(listener);
-  };
-}
-
-const browser = {
-  list: () => call(IPC.browserList) as Promise<BrowserTabView[]>,
-  open: (url: string, opts?: BrowserOpenOptions) => call(IPC.browserOpen, url, opts ?? {}) as Promise<BrowserTabView>,
-  close: (tabId: string) => call(IPC.browserClose, tabId).then(() => undefined),
-  activate: (tabId: string | null) => call(IPC.browserActivate, tabId).then(() => undefined),
-  navigate: (tabId: string, target: BrowserNavigateTarget) => call(IPC.browserNavigate, tabId, target).then(() => undefined),
-  setZoom: (tabId: string, factor: number) => call(IPC.browserSetZoom, tabId, factor).then(() => undefined),
-  setViewport: (tabId: string, viewport: { width: number; height: number; scale: "fit" | number } | null) => call(IPC.browserSetViewport, tabId, viewport).then(() => undefined),
-  pickElement: (tabId: string) => call(IPC.browserPickElement, tabId),
-  record: (tabId: string, action: string) => call(IPC.browserRecord, tabId, action),
-  diagnostics: (tabId: string) => call(IPC.browserDiagnostics, tabId),
-  screenshot: (tabId: string) => call(IPC.browserScreenshot, tabId),
-  restorePreview: (tabId: string) => call(IPC.browserRestorePreview, tabId).then(() => undefined),
-  toggleDevTools: (tabId: string) => call(IPC.browserToggleDevTools, tabId).then(() => undefined),
-  resume: (tabId: string) => call(IPC.browserResume, tabId).then(() => undefined),
-  takeover: (tabId: string) => call(IPC.browserUserTakeover, tabId).then(() => undefined),
-  setLayout: (rect: BrowserLayoutRect | null) => fire(IPC.browserSetLayout, rect),
-  setOverlay: (active: boolean) => fire(IPC.browserSetOverlay, active),
-  onTabs,
-  onDownload,
-};
-
 contextBridge.exposeInMainWorld("deepzoraDesktop", {
   kind: "electron",
   contract: readContract(),
@@ -223,17 +158,7 @@ contextBridge.exposeInMainWorld("deepzoraDesktop", {
       get: () => call(IPC.graphicsGet) as Promise<GraphicsSettingsState>,
       setHardwareAcceleration: (enabled: boolean) => call(IPC.graphicsSet, enabled) as Promise<GraphicsSettingsState>,
     },
-    browserControl: {
-      get: () => call(IPC.browserControlGet) as Promise<BrowserControlState | null>,
-      setEnabled: (enabled: boolean) => call(IPC.browserControlSetEnabled, enabled) as Promise<BrowserControlState>,
-      setIgnoreCertificateErrors: (enabled: boolean) =>
-        call(IPC.browserControlSetIgnoreCertificateErrors, enabled) as Promise<BrowserControlState>,
-      clearCache: () => call(IPC.browserControlClearCache).then(() => undefined),
-      clearAllData: () => call(IPC.browserControlClearAll).then(() => undefined),
-      importChromeLogin: () => call(IPC.browserControlImportChrome) as Promise<ChromeImportOutcome>,
-    },
     getPathForFile: (file: File) => webUtils.getPathForFile(file),
     onServiceState,
   },
-  browser,
 });

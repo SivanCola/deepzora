@@ -27,7 +27,6 @@ import (
 
 	"github.com/SivanCola/deepzora/internal/ablation"
 	"github.com/SivanCola/deepzora/internal/boot"
-	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 	"github.com/SivanCola/deepzora/internal/event"
@@ -92,8 +91,7 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 		cmd = ""
 	}
 	doctorRepair := isDoctorRepairCommand(args)
-	// Reading the local team roster needs no project config or startup upgrades.
-	if !doctorRepair && cmd != "team" {
+	if !doctorRepair {
 		if cfg, err := config.Load(); err == nil {
 			if cfg.Language != "" {
 				i18n.DetectLanguage(cfg.Language)
@@ -144,8 +142,6 @@ func RunWithBuildInfo(args []string, info BuildInfo) int {
 		return pluginCommand(rest)
 	case "preset":
 		return presetCommand(rest)
-	case "team":
-		return teamCommand(rest)
 	case "subagent":
 		configureCLIThemeFromConfigForTTYOutput()
 		return subagentCommand(rest)
@@ -268,7 +264,6 @@ func cliProfileBuildOptions(modelName string, maxStepsOverride int, requireKey b
 		Sink:           sink,
 		SessionDir:     sessionDir,
 		SessionService: cliSessionService(sessionDir),
-		BrowserTools:   browserhost.Provider(nil),
 		ModuleResolver: func(cfg *config.Config) *modules.Selection {
 			s := modules.Resolve(config.DeepzoraHomeDir(), cfg)
 			return &s

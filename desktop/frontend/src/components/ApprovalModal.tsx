@@ -1,4 +1,3 @@
-import { TeamApprovalDetails } from "./TeamApprovalDetails";
 import { isShellToolName } from "../lib/shellToolIdentity";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -26,7 +25,7 @@ import { usePromptStop } from "../lib/usePromptStop";
 export { approvalToolLabel } from "./approvalToolLabel";
 
 function requiresFreshHumanApproval(tool: string): boolean {
-  return tool === "team_shared_memory" || tool === "team_change" || tool === "remember" || tool === "forget" || tool === "exit_plan_mode" || tool === "sandbox_escape" || tool === "config_write";
+  return tool === "remember" || tool === "forget" || tool === "exit_plan_mode" || tool === "sandbox_escape" || tool === "config_write";
 }
 
 const APPROVAL_MODE_RANK = { "read-only": 0, "workspace-write": 1, "danger-full-access": 2 } as const;
@@ -148,13 +147,7 @@ function InteractiveApprovalModal({
     initialToolApprovalModeRef.current !== undefined &&
     APPROVAL_MODE_RANK[normalizeToolApprovalMode(toolApprovalMode)] > APPROVAL_MODE_RANK[normalizeToolApprovalMode(initialToolApprovalModeRef.current)];
   const subject = localizeApprovalSubject(approval.tool, approval.subject, t);
-  const teamDecision = approval.tool === "team_shared_memory" || approval.tool === "team_change";
-  const review = teamDecision ? approval.teamReview : undefined;
-  const reason = teamDecision
-    ? t(!review?.length ? "team.reviewUnavailable"
-      : approval.tool === "team_shared_memory" ? "team.approvalMemory"
-      : review.some(field => field.key === "folder") ? "team.approvalFolder" : "team.approvalAgent")
-    : localizePlanModeApprovalReason(approval.tool, localizeApprovalReason(approval.tool, approval.reason, t), t);
+  const reason = localizePlanModeApprovalReason(approval.tool, localizeApprovalReason(approval.tool, approval.reason, t), t);
   // Plan approvals already show the plan above; keep a short hint. Tool
   // approvals render their command/subject in the details block, so header
   // metadata is only a fallback when there is no subject to show there.
@@ -165,7 +158,7 @@ function InteractiveApprovalModal({
     return Boolean(reason) && reason.length <= 160;
   });
   // Shared changes require an explicit choice on each new request.
-  const [selectedIndex, setSelectedIndex] = useState(() => (isPlanApproval || teamDecision ? -1 : 0));
+  const [selectedIndex, setSelectedIndex] = useState(() => (isPlanApproval ? -1 : 0));
   const [expandedDescriptionId, setExpandedDescriptionId] = useState<string | null>(null);
   const [descriptionTruncated, setDescriptionTruncated] = useState(false);
   const [revisionOpen, setRevisionOpen] = useState(false);
@@ -312,10 +305,10 @@ function InteractiveApprovalModal({
     // Ordinary permission cards must not steal focus from the composer or an
     // active IME composition. Plan and recovery decisions retain focus because
     // they replace the composer interaction rather than supplement it.
-    if (isPlanApproval || (teamDecision && document.activeElement === document.body)) {
+    if (isPlanApproval) {
       cardRef.current?.focus({ preventScroll: true });
     }
-  }, [isPlanApproval, teamDecision]);
+  }, [isPlanApproval]);
 
   useEffect(() => {
     setExpandedDescriptionId(null);
@@ -393,7 +386,6 @@ function InteractiveApprovalModal({
       } else if (event.key === "Enter") {
         event.preventDefault();
         if (option && option.getAttribute("aria-selected") !== "true") return;
-        if (teamDecision && !option) return;
         confirmSelected();
       } else if (event.key === "1" || event.key === "2" || event.key === "3" || event.key === "4") {
         const index = Number(event.key) - 1;
@@ -412,7 +404,7 @@ function InteractiveApprovalModal({
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [actionCount, activateAction, confirmSelected, stopTask, submitting, isPlanApproval, toolActions, selectChoice, teamDecision]);
+  }, [actionCount, activateAction, confirmSelected, stopTask, submitting, isPlanApproval, toolActions, selectChoice]);
 
   useEffect(() => {
     revisionActiveRef.current = revisionOpen;
@@ -496,9 +488,7 @@ function InteractiveApprovalModal({
   };
 
   const confirmIsDanger = selectedAction?.tone === "danger";
-  const confirmLabel = teamDecision
-    ? !selectedAction ? t("team.chooseDecision") : confirmIsDanger ? t("team.confirmDeny") : t("team.confirmAllow")
-    : selectedAction?.kind === "toggle-revision"
+  const confirmLabel = selectedAction?.kind === "toggle-revision"
       ? revisionOpen
         ? t("common.cancel")
         : t("approval.revisePlan")
@@ -612,7 +602,7 @@ function InteractiveApprovalModal({
             )}
             {!isPlanApproval && !isWriteAccessApproval && subject && (
               <div className="approval-details">
-                {review?.length ? <TeamApprovalDetails fields={review} /> : <pre className="approval-subject">{subject}</pre>}
+                <pre className="approval-subject">{subject}</pre>
                 {reasonOpen && reason && <div className="approval-reason">{reason}</div>}
               </div>
             )}

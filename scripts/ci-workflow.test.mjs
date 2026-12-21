@@ -340,10 +340,9 @@ test("one required gate covers every workflow branch except telemetry", () => {
   assert.match(job(entry, "timings"), /actions: read/);
   assert.match(job(entry, "checks"), /uses: \.\/\.github\/workflows\/ci-checks\.yml/);
   assert.deepEqual(names(ci).sort(), [
-    "team-native-acceptance", "test", "windows-root", "race", "root", "lint",
+    "test", "windows-root", "race", "root", "lint",
     "desktop-frontend", "workbench-web", "desktop-tests", "desktop-browser", "desktop-go",
   ].sort());
-  assert.match(job(ci, "team-native-acceptance"), /github\.event_name == 'workflow_dispatch' && inputs\.team_acceptance/);
   assert.doesNotMatch(ci, /continue-on-error|env.RUN_STEPS/);
 });
 

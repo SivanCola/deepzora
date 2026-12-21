@@ -139,9 +139,8 @@ deepzora doctor capabilities --json
 `deepzora-guide` 会覆盖内置版；也可用
 `[skills].disabled_skills = ["deepzora-guide"]` 隐藏。
 
-指南首先加载简短入口，Skills、Commands、Hooks、MCP、Plugins、指令解析和
-[桌面端团队](TEAM.zh-CN.md#快速开始) 各有内置引用页。组建团队时可直接读取
-`references/team.md`。通过 `read_skill` 按需读取引用页。
+指南首先加载简短入口，Skills、Commands、Hooks、MCP、Plugins 和指令解析各有内置引用页。
+通过 `read_skill` 按需读取引用页。
 工具未直接暴露时，使用能力代理：
 
 ```json

@@ -229,11 +229,7 @@ def main() -> int:
             "desktop/session-ui-v1.sqlite": ("legacy-session-ui-sqlite", 0o600),
             "desktop-sessions-v5/by-id/desktop-legacy/manifest.json": (json.dumps({"id": "desktop-legacy"}) + "\n", 0o600),
             "archive/2026-12-20.jsonl": (json.dumps({"archive": True}) + "\n", 0o644),
-            "team/roster.json": (json.dumps({"schemaVersion": 2, "revision": 1, "agents": [{"id": "a-0000000000000000", "name": "Legacy", "main": True}], "groups": []}) + "\n", 0o644),
-            "team/secrets.enc": ("ENCRYPTED_TEAM_KEY_V1", 0o600),
-            "bot-channels/connections.json": (json.dumps([{"id": "bot-legacy", "name": "Legacy", "provider": "telegram", "chatId": "1", "senderId": "1", "secret": "fixture-secret"}]) + "\n", 0o600),
             "heartbeat-tasks.json": (json.dumps({"schemaVersion": 2, "tasks": [{"id": "legacy-task", "title": "Legacy", "prompt": "fixture", "interval": "1h", "enabled": True}]}) + "\n", 0o644),
-            "browser/profile/Default/Cookies": ("cookie-data", 0o644),
         }
         for rel, (body, mode) in synthetic_files.items():
             path = old_home / rel
@@ -270,10 +266,7 @@ def main() -> int:
             "plan_classifies_real_legacy_layout",
             plan_proc.returncode == 0 and not work.exists()
             and all(plan_kinds.get(rel) == kind for rel, kind in expected_kinds.items())
-            and plan_doc.get("usage", {}).get("teamRoster") is True
-            and plan_doc.get("usage", {}).get("botChannels") is True
             and plan_doc.get("usage", {}).get("heartbeatTasks") is True
-            and plan_doc.get("usage", {}).get("browserProfile") is True
             and not plan_doc.get("usage", {}).get("pendingApprovals", False),
             {"usage": plan_doc.get("usage", {}), "expectedKinds": expected_kinds, "actual": {k: plan_kinds.get(k) for k in expected_kinds}},
         )

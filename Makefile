@@ -11,7 +11,7 @@ GOLANGCI_VERSION := $(shell cat .golangci-version)
 RUNE_SOURCE ?= /tmp/rune-ref
 WEB_UI ?= $(if $(DEEPZORA_WEB_UI),$(DEEPZORA_WEB_UI),react)
 
-.PHONY: build web-ui web-ui-verify workbench-web workbench-web-build workbench-web-stage workbench-web-verify workbench-web-service-verify workbench-web-no-node-verify workbench-rust-test verify-wp01-s5-s7 verify-wp02-probe verify-wp10-organizer verify-wp10-rust-organizer verify-wp10-rust-organizer-window verify-wp11-workbench-host verify-wp11-browser-pane verify-wp11-browser-host verify-wp14-workbench-organizer verify-wp14-workbench-official-plugin verify-wp12-migration verify-engine-sdk-external verify-wp07-acp-host verify-wp09-modules verify-wp08-plugincenter verify-cross-build vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
+.PHONY: build web-ui web-ui-verify workbench-web workbench-web-build workbench-web-stage workbench-web-verify workbench-web-service-verify workbench-web-no-node-verify workbench-rust-test verify-wp01-s5-s7 verify-wp02-probe verify-wp10-organizer verify-wp10-rust-organizer verify-wp10-rust-organizer-window verify-wp11-workbench-host verify-wp14-workbench-organizer verify-wp14-workbench-official-plugin verify-wp12-migration verify-engine-sdk-external verify-wp07-acp-host verify-wp09-modules verify-wp08-plugincenter verify-cross-build vet fmt lint lint-go lint-install lint-cross lint-update testdup test desktop-test desktop-test-short desktop-test-times hooks cross clean
 
 build:
 	node scripts/prepare-web-ui.mjs --mode $(WEB_UI)
@@ -57,12 +57,6 @@ verify-wp10-rust-organizer-window:
 
 verify-wp11-workbench-host:
 	python3 scripts/verify-wp11-workbench-host.py
-
-verify-wp11-browser-pane:
-	python3 scripts/verify-wp11-browser-pane.py
-
-verify-wp11-browser-host:
-	python3 scripts/verify-wp11-browser-host.py
 
 verify-wp14-workbench-organizer:
 	python3 scripts/verify-wp14-workbench-organizer.py

@@ -103,7 +103,7 @@ func TestSessionNewNegotiatesRestrictionsAndNeverDowngrades(t *testing.T) {
 					"preset":         "docs-assistant",
 					"toolCeiling":    ceiling,
 					"builtinTools":   builtins,
-					"modules":        map[string]bool{"browser": false, "team": false},
+					"modules":        map[string]bool{"scheduler": false},
 					"permissionMode": "read-only",
 				},
 				"ui": map[string]any{"surfaces": []string{"text", "tool_cards"}},

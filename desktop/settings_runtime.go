@@ -10,7 +10,6 @@ import (
 	"github.com/SivanCola/deepzora/internal/session"
 
 	"github.com/SivanCola/deepzora/internal/boot"
-	"github.com/SivanCola/deepzora/internal/browserhost"
 	"github.com/SivanCola/deepzora/internal/config"
 	"github.com/SivanCola/deepzora/internal/control"
 )
@@ -354,18 +353,18 @@ func (a *App) rebuildSettingTurnLockedWithModel(setting string, tab *WorkspaceTa
 func (a *App) buildSettingReplacementController(tab *WorkspaceTab, snap tabRuntimeSnapshot, runtime normalizedTabRuntime, model string, oldCtrl control.SessionAPI, reload bool) (control.SessionAPI, normalizedTabRuntime, string, error) {
 	opts := boot.Options{
 		Model: model, RequireKey: false,
-		RuntimeReload:        boot.RuntimeReload{ForceFullRebuild: reload},
-		StatsSource:          "desktop",
-		ModuleResolver:       a.moduleResolver(),
-		TaskStore:            a.taskStore(),
-		OnConfigLoadWarnings: a.configLoadWarningsHandler(),
-		Sink:                 snap.sink,
-		WorkspaceRoot:        snap.workspaceRoot,
-		SessionDir:           sessionDirForSnapshot(snap),
-		SessionService:       a.desktopSessionService(sessionDirForSnapshot(snap)),
-		EffortOverride:       cloneStringPtr(snap.effort),
-		EffortModel:          snap.model,
-		SharedHost:           a.lookupSharedHost(snap.sharedHostKey), BrowserTools: browserhost.Provider(a.browserExecutorForRuntime(tab.ID, snap.sink)),
+		RuntimeReload:           boot.RuntimeReload{ForceFullRebuild: reload},
+		StatsSource:             "desktop",
+		ModuleResolver:          a.moduleResolver(),
+		TaskStore:               a.taskStore(),
+		OnConfigLoadWarnings:    a.configLoadWarningsHandler(),
+		Sink:                    snap.sink,
+		WorkspaceRoot:           snap.workspaceRoot,
+		SessionDir:              sessionDirForSnapshot(snap),
+		SessionService:          a.desktopSessionService(sessionDirForSnapshot(snap)),
+		EffortOverride:          cloneStringPtr(snap.effort),
+		EffortModel:             snap.model,
+		SharedHost:              a.lookupSharedHost(snap.sharedHostKey),
 		SharedSkillWatchService: a.sharedSkillWatchService(),
 		PinnedContextLoader:     pinnedContextLoader(snap.workspaceRoot),
 		BeforeInboxDispatch:     a.beforeInboxDispatch,
@@ -376,11 +375,6 @@ func (a *App) buildSettingReplacementController(tab *WorkspaceTab, snap tabRunti
 		return nil, normalizedTabRuntime{}, "", err
 	}
 	ctrl.EnableInteractiveApproval()
-	runtime.toolApprovalMode, err = teamPermissionForController(ctrl, runtime.toolApprovalMode)
-	if err != nil {
-		discardReplacementController(ctrl, oldCtrl)
-		return nil, normalizedTabRuntime{}, "", err
-	}
 	applyTabModeToController(ctrl, runtime.tabMode())
 	restored, err := normalizeRestoredControllerRuntime(ctrl, runtime)
 	if err != nil {

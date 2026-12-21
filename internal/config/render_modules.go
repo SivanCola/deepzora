@@ -6,7 +6,7 @@ import (
 )
 
 func modulesConfigEmpty(m ModulesConfig) bool {
-	return m.Coding == nil && m.Browser == nil && m.Team == nil && m.Scheduler == nil && m.Bots == nil
+	return m.Coding == nil && m.Scheduler == nil
 }
 
 // renderModulesConfig writes explicit user module switches. Nil keeps the
@@ -22,9 +22,6 @@ func renderModulesConfig(b *strings.Builder, m ModulesConfig) {
 		}
 	}
 	write("coding", m.Coding)
-	write("browser", m.Browser)
-	write("team", m.Team)
 	write("scheduler", m.Scheduler)
-	write("bots", m.Bots)
 	b.WriteString("\n")
 }

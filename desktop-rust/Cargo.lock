@@ -3,22 +3,6 @@
 version = 4
 
 [[package]]
-name = "base64"
-version = "0.22.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
-
-[[package]]
-name = "browser-pane"
-version = "0.0.0"
-dependencies = [
- "base64",
- "deepzora-host-client",
- "rune",
- "serde_json",
-]
-
-[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -40,7 +24,6 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 name = "deepzora-desktop-app"
 version = "0.0.0"
 dependencies = [
- "browser-pane",
  "deepzora-host-client",
  "deepzora-workbench-ui",
  "rune",

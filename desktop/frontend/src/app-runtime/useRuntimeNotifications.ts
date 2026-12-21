@@ -2,8 +2,6 @@ import { useEffect, useRef } from "react";
 import { useCommittedCommand } from "../lib/useCommittedCommand";
 import { useT } from "../lib/i18n";
 import { useToast } from "../lib/toast";
-import { app } from "../lib/bridge";
-import { useAppNavigationStore } from "../store/appNavigation";
 import type { AttentionChimeEvent } from "../lib/sound";
 import type { NotificationOperation, createRuntimeNotifications } from "../lib/runtimeNotifications";
 
@@ -14,9 +12,7 @@ export function useRuntimeNotifications(activeTabId: string | undefined) {
   const t = useT();
   const { showToast } = useToast();
   const readPorts = useCommittedCommand(() => {
-    const { page } = useAppNavigationStore.getState();
-    return { activeTabId, t, showToast, getTeam: () => app.GetTeam(),
-      visibleGroup: page.kind === "workspace" ? page.teamGroupID : undefined };
+    return { activeTabId, t, showToast };
   });
   const accept = useCommittedCommand((operation: NotificationOperation) => {
     if (owner.current) owner.current.accept(operation);

@@ -2,7 +2,7 @@
 // Regenerate with: cd desktop && go run ./cmd/desktop -emit-contract frontend/src/generated
 
 pub const PROTOCOL_VERSION: i64 = 11;
-pub const CONTRACT_DIGEST: &str = "sha256:fafeb86298f17ff57db417e8d68e5a57f087f5da938817e7fbc575aba08f3e82";
+pub const CONTRACT_DIGEST: &str = "sha256:2a065b01d1c67576eb8c1cce7832cc57ff10a1d1d3f2d7f32b6c46fd6dfd10ef";
 
 pub const EVENTS: &[&str] = &[
     "InboxChanged",
@@ -18,7 +18,6 @@ pub const EVENTS: &[&str] = &[
     "runtime:rebuilt",
     "session_deleted",
     "tab:meta",
-    "team:changed",
     "terminal:exit",
     "terminal:output",
     "topic:activation",
@@ -47,11 +46,9 @@ pub const COMMAND_NAMES: &[&str] = &[
     "AppendSessionExportPage",
     "ApplyModelSettings",
     "ApplySessionLifecycle",
-    "ApplyTeamTemplate",
     "ApplyUpdateRequest",
     "ArchiveCanonicalSession",
     "ArchiveSessionTarget",
-    "ArchiveTeamAgent",
     "AttachDropped",
     "AttachDroppedForComposerTarget",
     "AttachDroppedForTab",
@@ -65,13 +62,10 @@ pub const COMMAND_NAMES: &[&str] = &[
     "BackgroundRuntimes",
     "Balance",
     "BalanceForTab",
-    "BeginFeishuBotLogin",
     "BeginManualSessionCreation",
     "BeginSessionComposerSubmission",
     "BeginSessionExportForTarget",
     "BeginSessionHistoryReadForTab",
-    "BeginWeixinBotLogin",
-    "BrowserTeamAgentForTab",
     "Cancel",
     "CancelJob",
     "CancelJobForTab",
@@ -90,7 +84,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "CapabilityDiagnostics",
     "CaptureAttachmentTarget",
     "CaptureInboxTarget",
-    "CheckTeamSecretStorage",
     "CheckUpdate",
     "CheckpointsForTab",
     "ClearGoalForTab",
@@ -108,34 +101,27 @@ pub const COMMAND_NAMES: &[&str] = &[
     "CompactForTab",
     "CompleteSessionComposerSubmission",
     "ConfirmAction",
-    "ConnectBotChannel",
     "ConnectKey",
     "ContextPanel",
     "ContextUsageForTab",
-    "ContinueTeamGroup",
     "CopySessionTarget",
     "CopyThemePack",
     "CreateBlankProject",
     "CreateForkForTab",
     "CreateIsolatedWorktree",
-    "CreatePresentedBrowserPreviewForTab",
     "CreateSession",
     "CreateSubagentProfile",
     "CreateTerminalForTab",
     "CreateTopic",
-    "CreateWorkspaceBrowserPreviewForTab",
     "CredentialDiagnostics",
     "DeleteAgentPreset",
-    "DeleteBotConnection",
     "DeleteInboxItem",
     "DeleteProvider",
     "DeleteSessionTarget",
     "DeleteSubagentProfile",
-    "DeleteTeamTarget",
     "DeleteThemePack",
     "DesktopStartupSettings",
     "DisableThemePack",
-    "DisconnectBotChannel",
     "DiscoverOfficialPlugins",
     "EditGoalForTab",
     "Effort",
@@ -181,12 +167,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "GetSessionOrganization",
     "GetSessionSummary",
     "GetTaskCatalogStatus",
-    "GetTeam",
-    "GetTeamMemory",
-    "GetTeamMemoryReviewStatus",
-    "GetTeamSchedules",
-    "GetTeamSecrets",
-    "GetTeamUsage",
     "GetThemeExperience",
     "GetToolRecoveryForTab",
     "GetWorkspaceSnapshot",
@@ -222,7 +202,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "Jobs",
     "JobsForTab",
     "ListAgentPresets",
-    "ListBotChannels",
     "ListDir",
     "ListDirForTab",
     "ListDirForTarget",
@@ -243,7 +222,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "LocateSessionHistoryMessage",
     "LocateSessionMessageForTab",
     "LocateSessionMessageForTarget",
-    "LocateTeamDeliveryForTab",
     "LookupInboxFollowupForTarget",
     "MCPAppCallToolForTab",
     "MCPAppResourceDigest",
@@ -255,7 +233,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "MCPOpenAppInstanceForTab",
     "MCPOpenAppLinkForTab",
     "MCPServers",
-    "MarkTeamGroupRead",
     "Memory",
     "MemoryForTab",
     "MemoryRevisions",
@@ -275,10 +252,8 @@ pub const COMMAND_NAMES: &[&str] = &[
     "NeedsOnboarding",
     "NewSession",
     "NewSessionForTab",
-    "OpenBotMemberHistory",
     "OpenChannelTranscriptSessionForTab",
     "OpenDownloadPage",
-    "OpenFileBrowserPreviewForTab",
     "OpenLocalPath",
     "OpenLocalPathInExternalOpener",
     "OpenPresentedPathForTab",
@@ -287,7 +262,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "OpenSession",
     "OpenTaskSessionByKey",
     "OpenTaskSessionForTab",
-    "OpenTeamAgent",
     "OpenUserConfigPath",
     "OpenWorkspaceInExternalOpenerForTab",
     "OpenWorkspacePathForTab",
@@ -298,7 +272,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "PickExportFile",
     "PickPluginFolder",
     "PickSkillFolder",
-    "PickTeamDirectory",
     "PickThemeBackground",
     "PickWorkspace",
     "PinFileForTab",
@@ -307,9 +280,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "Platform",
     "PluginDoctor",
     "Plugins",
-    "PollFeishuBotLogin",
-    "PollWeixinBotLogin",
-    "PrepareTeamAgentSession",
     "PrepareWorktreeMerge",
     "PreviewRewindForTab",
     "PreviewSession",
@@ -333,9 +303,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "ReadSessionHistoryWindow",
     "ReadSubagentHistoryForTab",
     "ReadSubagentMessageForTab",
-    "ReadTeamGroupDelivery",
-    "ReadTeamGroupDraft",
-    "ReadTeamGroupHistory",
     "RebindDraftImageForTarget",
     "RebuildHistoryIndex",
     "RebuildSessionCatalog",
@@ -373,7 +340,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "RenameWorkspace",
     "ReorderProjects",
     "ReorderTabs",
-    "ReorderTeam",
     "RepairCredentials",
     "ReplayPendingPromptsForTab",
     "ReportCrash",
@@ -396,7 +362,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "RestoreMemoryRevision",
     "RestoreMemoryRevisionForTab",
     "RestoreSessionTarget",
-    "RestoreTeamAgent",
     "ResumeGoalForTab",
     "ResumeTranscriptSessionForTab",
     "RetryAuthenticationForTab",
@@ -410,15 +375,12 @@ pub const COMMAND_NAMES: &[&str] = &[
     "RevealWorkspacePathForTab",
     "RevealWorkspaceWriterForTab",
     "RevokePermissionGrantForTab",
-    "RevokeWorkspaceBrowserPreview",
     "RevokeWorkspaceMediaPreview",
     "RunShellForTab",
-    "RunTeamSchedule",
     "RunWorkspaceGitActionForTab",
     "RuntimeDoctor",
     "SanitizeMarkdownSVG",
     "SaveAgentPreset",
-    "SaveBotConnection",
     "SaveClipboardImage",
     "SaveClipboardImageForComposerTarget",
     "SaveClipboardImageForTab",
@@ -445,13 +407,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "SaveReferencePathAsForTab",
     "SaveSessionComposerState",
     "SaveSessionMarkdownForTab",
-    "SaveTeamAgent",
-    "SaveTeamGroup",
-    "SaveTeamGroupDraft",
-    "SaveTeamMemory",
-    "SaveTeamMemoryPreferences",
-    "SaveTeamSchedule",
-    "SaveTeamSecret",
     "SaveThemePack",
     "SaveWindowState",
     "SaveWorkspacePathAsForTab",
@@ -464,7 +419,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "SearchSessionHistoryForTab",
     "SearchSessionHistoryForTarget",
     "SearchSessionHistoryRead",
-    "SendTeamGroupMessage",
     "SessionHistoryContentForTab",
     "SessionHistoryContentForTarget",
     "SessionHistoryOutlineForTab",
@@ -549,8 +503,6 @@ pub const COMMAND_NAMES: &[&str] = &[
     "SteerForTab",
     "SteerInboxItemForTurn",
     "StopTaskByKey",
-    "StopTeamGroup",
-    "StopTeamSeat",
     "StorageSettings",
     "SubmitDisplayToTabWithID",
     "SubmitEditedDisplayToTabWithID",
@@ -562,10 +514,8 @@ pub const COMMAND_NAMES: &[&str] = &[
     "SummarizeFromForTab",
     "SummarizeUpToForTab",
     "SwitchWorkspace",
-    "TeamSecretSeatForTab",
     "TerminalOutputForTab",
     "TerminalWorkspaceForTab",
-    "TestBotModel",
     "TestProviderModel",
     "ToolResultForTab",
     "TranscriptContentForTab",
@@ -733,56 +683,6 @@ pub struct BillingValuation {
     pub rate_snapshot: Option<BillingRateSnapshot>,
     #[serde(rename = "stale", default, skip_serializing_if = "Option::is_none")]
     pub stale: Option<bool>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct BotchannelsView {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "provider")]
-    pub provider: String,
-    #[serde(rename = "appId")]
-    pub app_id: String,
-    #[serde(rename = "sessionId")]
-    pub session_id: String,
-    #[serde(rename = "chatId")]
-    pub chat_id: String,
-    #[serde(rename = "senderId")]
-    pub sender_id: String,
-    #[serde(rename = "mode", default, skip_serializing_if = "Option::is_none")]
-    pub mode: Option<String>,
-    #[serde(rename = "modelRef", default, skip_serializing_if = "Option::is_none")]
-    pub model_ref: Option<String>,
-    #[serde(rename = "workspaceId", default, skip_serializing_if = "Option::is_none")]
-    pub workspace_id: Option<String>,
-    #[serde(rename = "memberId", default, skip_serializing_if = "Option::is_none")]
-    pub member_id: Option<String>,
-    #[serde(rename = "legacySessionId", default, skip_serializing_if = "Option::is_none")]
-    pub legacy_session_id: Option<String>,
-    #[serde(rename = "hasSecret")]
-    pub has_secret: bool,
-    #[serde(rename = "status")]
-    pub status: String,
-    #[serde(rename = "error")]
-    pub error: String,
-    #[serde(rename = "actualModel", default, skip_serializing_if = "Option::is_none")]
-    pub actual_model: Option<String>,
-    #[serde(rename = "modelError", default, skip_serializing_if = "Option::is_none")]
-    pub model_error: Option<String>,
-    #[serde(rename = "enabled")]
-    pub enabled: bool,
-    #[serde(rename = "received")]
-    pub received: i64,
-    #[serde(rename = "sent")]
-    pub sent: i64,
-    #[serde(rename = "lastReceivedAt", default, skip_serializing_if = "Option::is_none")]
-    pub last_received_at: Option<String>,
-    #[serde(rename = "lastSentAt", default, skip_serializing_if = "Option::is_none")]
-    pub last_sent_at: Option<String>,
-    #[serde(rename = "memberName", default, skip_serializing_if = "Option::is_none")]
-    pub member_name: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -1647,8 +1547,6 @@ pub struct EventwireApproval {
     pub kind: Option<String>,
     #[serde(rename = "write_access", default, skip_serializing_if = "Option::is_none")]
     pub write_access: Option<EventwireWriteAccessApproval>,
-    #[serde(rename = "teamReview", default, skip_serializing_if = "Option::is_none")]
-    pub team_review: Option<Vec<EventwireTeamReviewField>>,
     #[serde(rename = "turnId", default, skip_serializing_if = "Option::is_none")]
     pub turn_id: Option<String>,
     #[serde(rename = "generation", default, skip_serializing_if = "Option::is_none")]
@@ -2260,14 +2158,6 @@ pub struct EventwireStreamAttempt {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct EventwireTeamReviewField {
-    #[serde(rename = "key")]
-    pub key: String,
-    #[serde(rename = "value")]
-    pub value: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct EventwireTool {
     #[serde(rename = "runState", default, skip_serializing_if = "Option::is_none")]
     pub run_state: Option<String>,
@@ -2578,30 +2468,6 @@ pub struct MainAgentView {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainApplyTeamTemplateRequest {
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-    #[serde(rename = "template")]
-    pub template: String,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "notice")]
-    pub notice: String,
-    #[serde(rename = "members")]
-    pub members: Vec<MainTeamTemplateMember>,
-    #[serde(rename = "folder")]
-    pub folder: String,
-    #[serde(rename = "mode")]
-    pub mode: String,
-    #[serde(rename = "adminIndex")]
-    pub admin_index: i64,
-    #[serde(rename = "confirmManager")]
-    pub confirm_manager: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MainAttachmentTargetView {
     #[serde(rename = "token")]
     pub token: String,
@@ -2663,122 +2529,6 @@ pub struct MainBalanceInfo {
     pub multi_currency: Option<bool>,
     #[serde(rename = "err", default, skip_serializing_if = "Option::is_none")]
     pub err: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainBotChannelsView {
-    #[serde(rename = "connections")]
-    pub connections: Vec<BotchannelsView>,
-    #[serde(rename = "sessions")]
-    pub sessions: Vec<MainBotSessionView>,
-    #[serde(rename = "models")]
-    pub models: Vec<MainBotModelView>,
-    #[serde(rename = "workspaces")]
-    pub workspaces: Vec<MainBotWorkspaceView>,
-    #[serde(rename = "members")]
-    pub members: Vec<MainBotMemberView>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainBotConnectionInput {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "provider")]
-    pub provider: String,
-    #[serde(rename = "appId")]
-    pub app_id: String,
-    #[serde(rename = "sessionId")]
-    pub session_id: String,
-    #[serde(rename = "chatId")]
-    pub chat_id: String,
-    #[serde(rename = "senderId")]
-    pub sender_id: String,
-    #[serde(rename = "mode", default, skip_serializing_if = "Option::is_none")]
-    pub mode: Option<String>,
-    #[serde(rename = "modelRef", default, skip_serializing_if = "Option::is_none")]
-    pub model_ref: Option<String>,
-    #[serde(rename = "workspaceId", default, skip_serializing_if = "Option::is_none")]
-    pub workspace_id: Option<String>,
-    #[serde(rename = "memberId", default, skip_serializing_if = "Option::is_none")]
-    pub member_id: Option<String>,
-    #[serde(rename = "legacySessionId", default, skip_serializing_if = "Option::is_none")]
-    pub legacy_session_id: Option<String>,
-    #[serde(rename = "secret")]
-    pub secret: String,
-    #[serde(rename = "loginId")]
-    pub login_id: String,
-    #[serde(rename = "connect", default, skip_serializing_if = "Option::is_none")]
-    pub connect: Option<bool>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainBotLoginView {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "image")]
-    pub image: String,
-    #[serde(rename = "status")]
-    pub status: String,
-    #[serde(rename = "userId", default, skip_serializing_if = "Option::is_none")]
-    pub user_id: Option<String>,
-    #[serde(rename = "chatId", default, skip_serializing_if = "Option::is_none")]
-    pub chat_id: Option<String>,
-    #[serde(rename = "appId", default, skip_serializing_if = "Option::is_none")]
-    pub app_id: Option<String>,
-    #[serde(rename = "provider", default, skip_serializing_if = "Option::is_none")]
-    pub provider: Option<String>,
-    #[serde(rename = "interval", default, skip_serializing_if = "Option::is_none")]
-    pub interval: Option<i64>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainBotMemberView {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "model")]
-    pub model: String,
-    #[serde(rename = "permission")]
-    pub permission: String,
-    #[serde(rename = "folder")]
-    pub folder: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainBotModelView {
-    #[serde(rename = "ref")]
-    pub r#ref: String,
-    #[serde(rename = "provider")]
-    pub provider: String,
-    #[serde(rename = "providerLabel")]
-    pub provider_label: String,
-    #[serde(rename = "model")]
-    pub model: String,
-    #[serde(rename = "configured")]
-    pub configured: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainBotSessionView {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "title")]
-    pub title: String,
-    #[serde(rename = "workspace")]
-    pub workspace: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainBotWorkspaceView {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "title")]
-    pub title: String,
-    #[serde(rename = "root")]
-    pub root: String,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -3301,36 +3051,6 @@ pub struct MainExternalOpenersView {
     pub preferred: String,
     #[serde(rename = "workspaceOpenable", default, skip_serializing_if = "Option::is_none")]
     pub workspace_openable: Option<bool>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainFileBrowserPreviewRequest {
-    #[serde(rename = "source")]
-    pub source: String,
-    #[serde(rename = "path")]
-    pub path: String,
-    #[serde(rename = "toolCallId", default, skip_serializing_if = "Option::is_none")]
-    pub tool_call_id: Option<String>,
-    #[serde(rename = "operationId")]
-    pub operation_id: String,
-    #[serde(rename = "expectedSessionGeneration", default, skip_serializing_if = "Option::is_none")]
-    pub expected_session_generation: Option<i64>,
-    #[serde(rename = "userInitiated", default, skip_serializing_if = "Option::is_none")]
-    pub user_initiated: Option<bool>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainFileBrowserPreviewResult {
-    #[serde(rename = "tabId")]
-    pub tab_id: String,
-    #[serde(rename = "url")]
-    pub url: String,
-    #[serde(rename = "status")]
-    pub status: String,
-    #[serde(rename = "error", default, skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
-    #[serde(rename = "sessionGeneration")]
-    pub session_generation: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -5222,18 +4942,6 @@ pub struct MainReadSnapshotDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainReorderTeamRequest {
-    #[serde(rename = "agentIds")]
-    pub agent_ids: Vec<String>,
-    #[serde(rename = "groupIds")]
-    pub group_ids: Vec<String>,
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MainRepairGuidanceView {
     #[serde(rename = "manager")]
     pub manager: String,
@@ -5311,16 +5019,6 @@ pub struct MainRewindResultView {
     pub conflicts: Option<Vec<String>>,
     #[serde(rename = "coverage", default, skip_serializing_if = "Option::is_none")]
     pub coverage: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainRunTeamScheduleRequest {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -5417,110 +5115,6 @@ pub struct MainSandboxView {
     pub shell_repair_guidance: Option<MainRepairGuidanceView>,
     #[serde(rename = "gitRepairGuidance", default, skip_serializing_if = "Option::is_none")]
     pub git_repair_guidance: Option<MainRepairGuidanceView>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainSaveTeamAgentRequest {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-    #[serde(rename = "presetId", default, skip_serializing_if = "Option::is_none")]
-    pub preset_id: Option<String>,
-    #[serde(rename = "settings")]
-    pub settings: MainTeamAgentSettings,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainSaveTeamGroupDraftRequest {
-    #[serde(rename = "groupId")]
-    pub group_id: String,
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "draft")]
-    pub draft: MainTeamGroupDraft,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainSaveTeamGroupRequest {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-    #[serde(rename = "settings")]
-    pub settings: MainTeamGroupSettings,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainSaveTeamMemoryPreferencesRequest {
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-    #[serde(rename = "enabled")]
-    pub enabled: bool,
-    #[serde(rename = "model")]
-    pub model: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainSaveTeamMemoryRequest {
-    #[serde(rename = "target")]
-    pub target: MainTeamMemoryTarget,
-    #[serde(rename = "expectedRosterRevision")]
-    pub expected_roster_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-    #[serde(rename = "fact")]
-    pub fact: MainMemoryFact,
-    #[serde(rename = "archive")]
-    pub archive: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainSaveTeamScheduleRequest {
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "expectedRosterRevision")]
-    pub expected_roster_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-    #[serde(rename = "schedule")]
-    pub schedule: TeamrosterSchedule,
-    #[serde(rename = "delete")]
-    pub delete: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainSaveTeamSecretRequest {
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "expectedRosterRevision")]
-    pub expected_roster_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-    #[serde(rename = "operation")]
-    pub operation: String,
-    #[serde(rename = "storage", default, skip_serializing_if = "Option::is_none")]
-    pub storage: Option<String>,
-    #[serde(rename = "confirmMigration", default, skip_serializing_if = "Option::is_none")]
-    pub confirm_migration: Option<bool>,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "purpose")]
-    pub purpose: String,
-    #[serde(rename = "value")]
-    pub value: String,
-    #[serde(rename = "agents")]
-    pub agents: Vec<String>,
-    #[serde(rename = "secretRequestId")]
-    pub secret_request_id: String,
-    #[serde(rename = "confirmForget")]
-    pub confirm_forget: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -6355,10 +5949,6 @@ pub struct MainSubagentRunView {
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MainTabMeta {
-    #[serde(rename = "teamAgentId", default, skip_serializing_if = "Option::is_none")]
-    pub team_agent_id: Option<String>,
-    #[serde(rename = "teamGroupId", default, skip_serializing_if = "Option::is_none")]
-    pub team_group_id: Option<String>,
     #[serde(rename = "id")]
     pub id: String,
     #[serde(rename = "scope")]
@@ -6519,492 +6109,6 @@ pub struct MainTaskPageRequest {
     pub cursor: String,
     #[serde(rename = "limit")]
     pub limit: i64,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamAgentActivity {
-    #[serde(rename = "agentId")]
-    pub agent_id: String,
-    #[serde(rename = "sessionId")]
-    pub session_id: String,
-    #[serde(rename = "resultSequence")]
-    pub result_sequence: i64,
-    #[serde(rename = "ready")]
-    pub ready: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamAgentSettings {
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "role")]
-    pub role: String,
-    #[serde(rename = "instructions")]
-    pub instructions: String,
-    #[serde(rename = "avatar")]
-    pub avatar: TeamrosterAvatar,
-    #[serde(rename = "initialModel")]
-    pub initial_model: String,
-    #[serde(rename = "folder")]
-    pub folder: String,
-    #[serde(rename = "permission")]
-    pub permission: String,
-    #[serde(rename = "main")]
-    pub main: bool,
-    #[serde(rename = "pinned")]
-    pub pinned: bool,
-    #[serde(rename = "hidden")]
-    pub hidden: bool,
-    #[serde(rename = "preset", default, skip_serializing_if = "Option::is_none")]
-    pub preset: Option<MainTeamPresetDefinition>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamAgentView {
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "role")]
-    pub role: String,
-    #[serde(rename = "instructions")]
-    pub instructions: String,
-    #[serde(rename = "avatar")]
-    pub avatar: TeamrosterAvatar,
-    #[serde(rename = "initialModel")]
-    pub initial_model: String,
-    #[serde(rename = "folder")]
-    pub folder: String,
-    #[serde(rename = "permission")]
-    pub permission: String,
-    #[serde(rename = "main")]
-    pub main: bool,
-    #[serde(rename = "pinned")]
-    pub pinned: bool,
-    #[serde(rename = "hidden")]
-    pub hidden: bool,
-    #[serde(rename = "preset", default, skip_serializing_if = "Option::is_none")]
-    pub preset: Option<MainTeamPresetDefinition>,
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "sessionPath")]
-    pub session_path: String,
-    #[serde(rename = "createdBy")]
-    pub created_by: String,
-    #[serde(rename = "createdAt")]
-    pub created_at: String,
-    #[serde(rename = "archived", default, skip_serializing_if = "Option::is_none")]
-    pub archived: Option<bool>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamExchangeView {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "from")]
-    pub from: String,
-    #[serde(rename = "to")]
-    pub to: String,
-    #[serde(rename = "group", default, skip_serializing_if = "Option::is_none")]
-    pub group: Option<String>,
-    #[serde(rename = "parent", default, skip_serializing_if = "Option::is_none")]
-    pub parent: Option<String>,
-    #[serde(rename = "state")]
-    pub state: String,
-    #[serde(rename = "replyTo")]
-    pub reply_to: String,
-    #[serde(rename = "returned")]
-    pub returned: bool,
-    #[serde(rename = "at")]
-    pub at: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamGroupDraft {
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-    #[serde(rename = "text")]
-    pub text: String,
-    #[serde(rename = "mentions")]
-    pub mentions: Vec<String>,
-    #[serde(rename = "everyone")]
-    pub everyone: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamGroupDraftResult {
-    #[serde(rename = "outcome")]
-    pub outcome: String,
-    #[serde(rename = "reason", default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    #[serde(rename = "view")]
-    pub view: MainTeamGroupDraftView,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamGroupDraftView {
-    #[serde(rename = "revision")]
-    pub revision: i64,
-    #[serde(rename = "draft")]
-    pub draft: MainTeamGroupDraft,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamGroupHistoryPage {
-    #[serde(rename = "status")]
-    pub status: String,
-    #[serde(rename = "lines")]
-    pub lines: Vec<TeamrosterGroupLine>,
-    #[serde(rename = "olderCursor")]
-    pub older_cursor: String,
-    #[serde(rename = "newerCursor")]
-    pub newer_cursor: String,
-    #[serde(rename = "snapshot")]
-    pub snapshot: String,
-    #[serde(rename = "maxSequence")]
-    pub max_sequence: i64,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamGroupPostRequest {
-    #[serde(rename = "groupId")]
-    pub group_id: String,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-    #[serde(rename = "text")]
-    pub text: String,
-    #[serde(rename = "mentions")]
-    pub mentions: Vec<String>,
-    #[serde(rename = "everyone")]
-    pub everyone: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamGroupPostResult {
-    #[serde(rename = "outcome")]
-    pub outcome: String,
-    #[serde(rename = "reason", default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    #[serde(rename = "message", default, skip_serializing_if = "Option::is_none")]
-    pub message: Option<String>,
-    #[serde(rename = "line", default, skip_serializing_if = "Option::is_none")]
-    pub line: Option<TeamrosterGroupLine>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamGroupSettings {
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "notice")]
-    pub notice: String,
-    #[serde(rename = "members")]
-    pub members: Vec<String>,
-    #[serde(rename = "admin")]
-    pub admin: String,
-    #[serde(rename = "mode")]
-    pub mode: String,
-    #[serde(rename = "relayLimit")]
-    pub relay_limit: i64,
-    #[serde(rename = "folder")]
-    pub folder: String,
-    #[serde(rename = "pinned")]
-    pub pinned: bool,
-    #[serde(rename = "hidden")]
-    pub hidden: bool,
-    #[serde(rename = "archived")]
-    pub archived: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamGroupStatus {
-    #[serde(rename = "groupId")]
-    pub group_id: String,
-    #[serde(rename = "lastSequence")]
-    pub last_sequence: i64,
-    #[serde(rename = "readSequence")]
-    pub read_sequence: i64,
-    #[serde(rename = "unread")]
-    pub unread: i64,
-    #[serde(rename = "speaking", default, skip_serializing_if = "Option::is_none")]
-    pub speaking: Option<String>,
-    #[serde(rename = "queued", default, skip_serializing_if = "Option::is_none")]
-    pub queued: Option<Vec<String>>,
-    #[serde(rename = "working", default, skip_serializing_if = "Option::is_none")]
-    pub working: Option<Vec<String>>,
-    #[serde(rename = "parked", default, skip_serializing_if = "Option::is_none")]
-    pub parked: Option<Vec<String>>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamMemoryResult {
-    #[serde(rename = "outcome")]
-    pub outcome: String,
-    #[serde(rename = "reason", default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    #[serde(rename = "message", default, skip_serializing_if = "Option::is_none")]
-    pub message: Option<String>,
-    #[serde(rename = "fact")]
-    pub fact: MainMemoryFact,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamMemoryReviewStatus {
-    #[serde(rename = "agentId")]
-    pub agent_id: String,
-    #[serde(rename = "groupId", default, skip_serializing_if = "Option::is_none")]
-    pub group_id: Option<String>,
-    #[serde(rename = "at")]
-    pub at: String,
-    #[serde(rename = "outcome")]
-    pub outcome: String,
-    #[serde(rename = "added")]
-    pub added: i64,
-    #[serde(rename = "edited")]
-    pub edited: i64,
-    #[serde(rename = "archived")]
-    pub archived: i64,
-    #[serde(rename = "error", default, skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamMemoryTarget {
-    #[serde(rename = "tier")]
-    pub tier: String,
-    #[serde(rename = "agentId", default, skip_serializing_if = "Option::is_none")]
-    pub agent_id: Option<String>,
-    #[serde(rename = "groupId", default, skip_serializing_if = "Option::is_none")]
-    pub group_id: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamMemoryView {
-    #[serde(rename = "rosterRevision")]
-    pub roster_revision: i64,
-    #[serde(rename = "facts")]
-    pub facts: Vec<MainMemoryFact>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamMutationResult {
-    #[serde(rename = "outcome")]
-    pub outcome: String,
-    #[serde(rename = "reason", default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    #[serde(rename = "message", default, skip_serializing_if = "Option::is_none")]
-    pub message: Option<String>,
-    #[serde(rename = "targetId", default, skip_serializing_if = "Option::is_none")]
-    pub target_id: Option<String>,
-    #[serde(rename = "view")]
-    pub view: MainTeamView,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamPresetDefinition {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "description")]
-    pub description: String,
-    #[serde(rename = "body")]
-    pub body: String,
-    #[serde(rename = "icon")]
-    pub icon: String,
-    #[serde(rename = "iconImage")]
-    pub icon_image: String,
-    #[serde(rename = "iconColor")]
-    pub icon_color: String,
-    #[serde(rename = "keepCoding")]
-    pub keep_coding: bool,
-    #[serde(rename = "complete")]
-    pub complete: bool,
-    #[serde(rename = "includeRuntimeContext")]
-    pub include_runtime_context: bool,
-    #[serde(rename = "restrictTools")]
-    pub restrict_tools: bool,
-    #[serde(rename = "tools")]
-    pub tools: Vec<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamRosterView {
-    #[serde(rename = "schemaVersion")]
-    pub schema_version: i64,
-    #[serde(rename = "revision")]
-    pub revision: i64,
-    #[serde(rename = "agents")]
-    pub agents: Vec<MainTeamAgentView>,
-    #[serde(rename = "groups")]
-    pub groups: Vec<TeamrosterGroup>,
-    #[serde(rename = "retiredAgents")]
-    pub retired_agents: Vec<MainTeamAgentView>,
-    #[serde(rename = "retiredGroups")]
-    pub retired_groups: Vec<TeamrosterGroup>,
-    #[serde(rename = "prefs")]
-    pub prefs: TeamrosterTeamPreferences,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamScheduleResult {
-    #[serde(rename = "outcome")]
-    pub outcome: String,
-    #[serde(rename = "reason", default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    #[serde(rename = "message", default, skip_serializing_if = "Option::is_none")]
-    pub message: Option<String>,
-    #[serde(rename = "targetId", default, skip_serializing_if = "Option::is_none")]
-    pub target_id: Option<String>,
-    #[serde(rename = "view")]
-    pub view: MainTeamScheduleView,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamScheduleView {
-    #[serde(rename = "revision")]
-    pub revision: i64,
-    #[serde(rename = "schedules")]
-    pub schedules: Vec<TeamrosterSchedule>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamSeatView {
-    #[serde(rename = "agentId")]
-    pub agent_id: String,
-    #[serde(rename = "groupId", default, skip_serializing_if = "Option::is_none")]
-    pub group_id: Option<String>,
-    #[serde(rename = "tabId")]
-    pub tab_id: String,
-    #[serde(rename = "sessionId")]
-    pub session_id: String,
-    #[serde(rename = "generation")]
-    pub generation: i64,
-    #[serde(rename = "work")]
-    pub work: MainActiveWorkView,
-    #[serde(rename = "settingsPending")]
-    pub settings_pending: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamSecretMetadata {
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "purpose")]
-    pub purpose: String,
-    #[serde(rename = "agents")]
-    pub agents: Vec<String>,
-    #[serde(rename = "updatedAt")]
-    pub updated_at: String,
-    #[serde(rename = "storage", default, skip_serializing_if = "Option::is_none")]
-    pub storage: Option<String>,
-    #[serde(rename = "expired", default, skip_serializing_if = "Option::is_none")]
-    pub expired: Option<bool>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamSecretResult {
-    #[serde(rename = "outcome")]
-    pub outcome: String,
-    #[serde(rename = "reason", default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    #[serde(rename = "message", default, skip_serializing_if = "Option::is_none")]
-    pub message: Option<String>,
-    #[serde(rename = "view")]
-    pub view: MainTeamSecretsView,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamSecretSeatView {
-    #[serde(rename = "agentId")]
-    pub agent_id: String,
-    #[serde(rename = "groupId")]
-    pub group_id: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamSecretStorageView {
-    #[serde(rename = "backend")]
-    pub backend: String,
-    #[serde(rename = "status")]
-    pub status: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamSecretsView {
-    #[serde(rename = "available")]
-    pub available: bool,
-    #[serde(rename = "revision")]
-    pub revision: i64,
-    #[serde(rename = "rosterRevision")]
-    pub roster_revision: i64,
-    #[serde(rename = "secrets")]
-    pub secrets: Vec<MainTeamSecretMetadata>,
-    #[serde(rename = "requests")]
-    pub requests: Vec<TeamrosterTeamSecretRequest>,
-    #[serde(rename = "retiredCount")]
-    pub retired_count: i64,
-    #[serde(rename = "pendingCleanup")]
-    pub pending_cleanup: i64,
-    #[serde(rename = "legacyCount", default, skip_serializing_if = "Option::is_none")]
-    pub legacy_count: Option<i64>,
-    #[serde(rename = "pendingMigration", default, skip_serializing_if = "Option::is_none")]
-    pub pending_migration: Option<i64>,
-    #[serde(rename = "hasProtected", default, skip_serializing_if = "Option::is_none")]
-    pub has_protected: Option<bool>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamTargetMutationRequest {
-    #[serde(rename = "agentId")]
-    pub agent_id: String,
-    #[serde(rename = "groupId")]
-    pub group_id: String,
-    #[serde(rename = "expectedRevision")]
-    pub expected_revision: i64,
-    #[serde(rename = "requestId")]
-    pub request_id: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamTemplateMember {
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "role")]
-    pub role: String,
-    #[serde(rename = "instructions")]
-    pub instructions: String,
-    #[serde(rename = "initialModel")]
-    pub initial_model: String,
-    #[serde(rename = "permission")]
-    pub permission: String,
-    #[serde(rename = "folder")]
-    pub folder: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamUsageRequest {
-    #[serde(rename = "from")]
-    pub from: String,
-    #[serde(rename = "to")]
-    pub to: String,
-    #[serde(rename = "agentId")]
-    pub agent_id: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct MainTeamView {
-    #[serde(rename = "roster")]
-    pub roster: MainTeamRosterView,
-    #[serde(rename = "writable")]
-    pub writable: bool,
-    #[serde(rename = "seats")]
-    pub seats: Vec<MainTeamSeatView>,
-    #[serde(rename = "groupStatus")]
-    pub group_status: Vec<MainTeamGroupStatus>,
-    #[serde(rename = "agentActivity")]
-    pub agent_activity: Vec<MainTeamAgentActivity>,
-    #[serde(rename = "exchanges", default, skip_serializing_if = "Option::is_none")]
-    pub exchanges: Option<Vec<MainTeamExchangeView>>,
-    #[serde(rename = "exchangesUnavailable", default, skip_serializing_if = "Option::is_none")]
-    pub exchanges_unavailable: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -8396,30 +7500,6 @@ pub struct StatsProviderUsage {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StatsTeamUsage {
-    #[serde(rename = "agentId")]
-    pub agent_id: String,
-    #[serde(rename = "groupId", default, skip_serializing_if = "Option::is_none")]
-    pub group_id: Option<String>,
-    #[serde(rename = "seatId", default, skip_serializing_if = "Option::is_none")]
-    pub seat_id: Option<String>,
-    #[serde(rename = "model")]
-    pub model: String,
-    #[serde(rename = "usageSource", default, skip_serializing_if = "Option::is_none")]
-    pub usage_source: Option<String>,
-    #[serde(rename = "tokens")]
-    pub tokens: i64,
-    #[serde(rename = "requests")]
-    pub requests: i64,
-    #[serde(rename = "cacheHit")]
-    pub cache_hit: i64,
-    #[serde(rename = "cacheMiss")]
-    pub cache_miss: i64,
-    #[serde(rename = "cost")]
-    pub cost: BillingCostQuote,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TaskcatalogEventPage {
     #[serde(rename = "items")]
     pub items: Vec<TaskmonitorTaskEvent>,
@@ -8545,142 +7625,6 @@ pub struct TaskmonitorTaskSnapshot {
     pub error_code: Option<String>,
     #[serde(rename = "error_summary", default, skip_serializing_if = "Option::is_none")]
     pub error_summary: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct TeamrosterAvatar {
-    #[serde(rename = "glyph", default, skip_serializing_if = "Option::is_none")]
-    pub glyph: Option<String>,
-    #[serde(rename = "color", default, skip_serializing_if = "Option::is_none")]
-    pub color: Option<String>,
-    #[serde(rename = "image", default, skip_serializing_if = "Option::is_none")]
-    pub image: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct TeamrosterGroup {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(rename = "notice", default, skip_serializing_if = "Option::is_none")]
-    pub notice: Option<String>,
-    #[serde(rename = "members")]
-    pub members: Vec<String>,
-    #[serde(rename = "admin", default, skip_serializing_if = "Option::is_none")]
-    pub admin: Option<String>,
-    #[serde(rename = "mode")]
-    pub mode: String,
-    #[serde(rename = "relayLimit", default, skip_serializing_if = "Option::is_none")]
-    pub relay_limit: Option<i64>,
-    #[serde(rename = "folder", default, skip_serializing_if = "Option::is_none")]
-    pub folder: Option<String>,
-    #[serde(rename = "memberSessions", default, skip_serializing_if = "Option::is_none")]
-    pub member_sessions: Option<std::collections::BTreeMap<String, String>>,
-    #[serde(rename = "pinned", default, skip_serializing_if = "Option::is_none")]
-    pub pinned: Option<bool>,
-    #[serde(rename = "hidden", default, skip_serializing_if = "Option::is_none")]
-    pub hidden: Option<bool>,
-    #[serde(rename = "archived", default, skip_serializing_if = "Option::is_none")]
-    pub archived: Option<bool>,
-    #[serde(rename = "createdBy")]
-    pub created_by: String,
-    #[serde(rename = "createdAt")]
-    pub created_at: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct TeamrosterGroupLine {
-    #[serde(rename = "seq")]
-    pub seq: i64,
-    #[serde(rename = "at")]
-    pub at: String,
-    #[serde(rename = "from")]
-    pub from: String,
-    #[serde(rename = "kind")]
-    pub kind: String,
-    #[serde(rename = "text", default, skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
-    #[serde(rename = "length", default, skip_serializing_if = "Option::is_none")]
-    pub length: Option<i64>,
-    #[serde(rename = "mentions", default, skip_serializing_if = "Option::is_none")]
-    pub mentions: Option<Vec<String>>,
-    #[serde(rename = "everyone", default, skip_serializing_if = "Option::is_none")]
-    pub everyone: Option<bool>,
-    #[serde(rename = "event", default, skip_serializing_if = "Option::is_none")]
-    pub event: Option<String>,
-    #[serde(rename = "count", default, skip_serializing_if = "Option::is_none")]
-    pub count: Option<i64>,
-    #[serde(rename = "code", default, skip_serializing_if = "Option::is_none")]
-    pub code: Option<String>,
-    #[serde(rename = "late", default, skip_serializing_if = "Option::is_none")]
-    pub late: Option<bool>,
-    #[serde(rename = "requestId", default, skip_serializing_if = "Option::is_none")]
-    pub request_id: Option<String>,
-    #[serde(rename = "requestDigest", default, skip_serializing_if = "Option::is_none")]
-    pub request_digest: Option<String>,
-    #[serde(rename = "source", default, skip_serializing_if = "Option::is_none")]
-    pub source: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct TeamrosterSchedule {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "agent", default, skip_serializing_if = "Option::is_none")]
-    pub agent: Option<String>,
-    #[serde(rename = "group", default, skip_serializing_if = "Option::is_none")]
-    pub group: Option<String>,
-    #[serde(rename = "prompt")]
-    pub prompt: String,
-    #[serde(rename = "repeat")]
-    pub repeat: String,
-    #[serde(rename = "timezone")]
-    pub timezone: String,
-    #[serde(rename = "clock", default, skip_serializing_if = "Option::is_none")]
-    pub clock: Option<String>,
-    #[serde(rename = "days")]
-    pub days: Vec<i64>,
-    #[serde(rename = "intervalMinutes", default, skip_serializing_if = "Option::is_none")]
-    pub interval_minutes: Option<i64>,
-    #[serde(rename = "anchor")]
-    pub anchor: String,
-    #[serde(rename = "enabled")]
-    pub enabled: bool,
-    #[serde(rename = "next")]
-    pub next: String,
-    #[serde(rename = "lastOccurrence", default, skip_serializing_if = "Option::is_none")]
-    pub last_occurrence: Option<String>,
-    #[serde(rename = "lastOutcome", default, skip_serializing_if = "Option::is_none")]
-    pub last_outcome: Option<String>,
-    #[serde(rename = "lastAt")]
-    pub last_at: String,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct TeamrosterTeamPreferences {
-    #[serde(rename = "memoryReview")]
-    pub memory_review: bool,
-    #[serde(rename = "memoryReviewStartedAt", default, skip_serializing_if = "Option::is_none")]
-    pub memory_review_started_at: Option<String>,
-    #[serde(rename = "memoryReviewModel", default, skip_serializing_if = "Option::is_none")]
-    pub memory_review_model: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct TeamrosterTeamSecretRequest {
-    #[serde(rename = "id")]
-    pub id: String,
-    #[serde(rename = "agent")]
-    pub agent: String,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "purpose")]
-    pub purpose: String,
-    #[serde(rename = "at")]
-    pub at: String,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]

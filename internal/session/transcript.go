@@ -86,7 +86,7 @@ func (s *Session) acceptTranscriptCommit(commit Commit) {
 
 // Caller holds s.mu; live commits and reopened sessions use the same identities.
 func (s *Session) transcriptRows(messages []provider.Message) []transcript.Message {
-	rows := transcript.History(messages, transcript.HistoryOptions{ShowTeamInputs: true})
+	rows := transcript.History(messages, transcript.HistoryOptions{})
 	for i := range rows {
 		if rows[i].Role != "user" {
 			continue

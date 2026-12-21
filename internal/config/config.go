@@ -64,7 +64,6 @@ type Config struct {
 	Skills        SkillsConfig        `toml:"skills"`
 	Statusline    StatuslineConfig    `toml:"statusline"`
 	LSP           LSPConfig           `toml:"lsp"`
-	Browser       BrowserConfig       `toml:"browser"`
 	Secrets       SecretsConfig       `toml:"secrets"`
 	Modules       ModulesConfig       `toml:"modules"`
 
@@ -1332,10 +1331,7 @@ type ShellConfig struct {
 // (coding preinstalled; optional official modules require installation).
 type ModulesConfig struct {
 	Coding    *bool `toml:"coding,omitempty"`
-	Browser   *bool `toml:"browser,omitempty"`
-	Team      *bool `toml:"team,omitempty"`
 	Scheduler *bool `toml:"scheduler,omitempty"`
-	Bots      *bool `toml:"bots,omitempty"`
 }
 
 // cloneModulesConfig deep-copies module switches. TOML decoding into an
@@ -1349,7 +1345,7 @@ func cloneModulesConfig(m ModulesConfig) ModulesConfig {
 		cp := *v
 		return &cp
 	}
-	return ModulesConfig{Coding: clone(m.Coding), Browser: clone(m.Browser), Team: clone(m.Team), Scheduler: clone(m.Scheduler), Bots: clone(m.Bots)}
+	return ModulesConfig{Coding: clone(m.Coding), Scheduler: clone(m.Scheduler)}
 }
 
 type PermissionsConfig struct {

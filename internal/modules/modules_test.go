@@ -44,10 +44,11 @@ func TestResolveFreshHomeOnlyPreinstallsCoding(t *testing.T) {
 	if !sel.CodingEnabled() || sel.State(Coding).Source != "builtin" {
 		t.Fatalf("coding = %+v", sel.State(Coding))
 	}
-	for _, id := range []ID{Browser, Team, Scheduler, Bots} {
-		if sel.Enabled(id) || sel.State(id).Installed {
-			t.Fatalf("%s must not be installed on a fresh home: %+v", id, sel.State(id))
-		}
+	if sel.SchedulerEnabled() || sel.State(Scheduler).Installed {
+		t.Fatalf("scheduler must not be installed on a fresh home: %+v", sel.State(Scheduler))
+	}
+	if len(sel.States()) != 2 {
+		t.Fatalf("module states = %+v, want coding and scheduler only", sel.States())
 	}
 }
 
@@ -56,32 +57,40 @@ func TestResolveConfigCanOnlyNarrow(t *testing.T) {
 	state := t.TempDir()
 	cfg := config.Default()
 	cfg.Modules.Coding = boolPtr(false)
-	cfg.Modules.Team = boolPtr(true)
+	cfg.Modules.Scheduler = boolPtr(true)
 	sel := ResolveAt(home, state, cfg)
 	if sel.CodingEnabled() {
-		t.Fatal("config true/false did not disable coding")
+		t.Fatal("config false did not disable coding")
 	}
-	if sel.TeamEnabled() {
+	if sel.SchedulerEnabled() {
 		t.Fatal("config enabled an uninstalled optional module")
 	}
-	installOfficialModule(t, home, "team", false)
+	installOfficialModule(t, home, "scheduler", false)
 	sel = ResolveAt(home, state, cfg)
-	if sel.TeamEnabled() {
+	if sel.SchedulerEnabled() {
 		t.Fatal("config widened a disabled official module")
+	}
+	installOfficialModule(t, home, "scheduler", true)
+	if !ResolveAt(home, state, nil).SchedulerEnabled() {
+		t.Fatal("installed scheduler was not enabled")
+	}
+	cfg.Modules.Scheduler = boolPtr(false)
+	if ResolveAt(home, state, cfg).SchedulerEnabled() {
+		t.Fatal("config false did not narrow the installed scheduler")
 	}
 }
 
 func TestResolveDisablesModuleWithInvalidRecordedAuthorization(t *testing.T) {
 	home := t.TempDir()
 	state := t.TempDir()
-	installOfficialModule(t, home, "team", true)
+	installOfficialModule(t, home, "scheduler", true)
 	setAuth := func(tier string) {
 		st, err := pluginpkg.LoadState(home)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for i := range st.Plugins {
-			if st.Plugins[i].Name == "team" {
+			if st.Plugins[i].Name == "scheduler" {
 				st.Plugins[i].AuthorizedTier = tier
 			}
 		}
@@ -90,31 +99,12 @@ func TestResolveDisablesModuleWithInvalidRecordedAuthorization(t *testing.T) {
 		}
 	}
 	setAuth("bogus")
-	if sel := ResolveAt(home, state, nil); sel.TeamEnabled() {
-		t.Fatalf("invalid recorded authorization enabled Team: %+v", sel.State(Team))
+	if sel := ResolveAt(home, state, nil); sel.SchedulerEnabled() {
+		t.Fatalf("invalid recorded authorization enabled scheduler: %+v", sel.State(Scheduler))
 	}
 	setAuth("basic")
-	if sel := ResolveAt(home, state, nil); !sel.TeamEnabled() {
-		t.Fatalf("basic recorded authorization disabled Team: %+v", sel.State(Team))
-	}
-}
-
-func TestResolveBotsRequiresSharedTeamIdentity(t *testing.T) {
-	home := t.TempDir()
-	state := t.TempDir()
-	installOfficialModule(t, home, "bots", true)
-	sel := ResolveAt(home, state, nil)
-	if sel.BotsEnabled() || sel.Enabled(Bots) {
-		t.Fatal("bots must require team member identity")
-	}
-	installOfficialModule(t, home, "team", true)
-	sel = ResolveAt(home, state, nil)
-	if !sel.BotsEnabled() || !sel.TeamEnabled() {
-		t.Fatalf("bots with team = %+v", sel.States())
-	}
-	sel = sel.WithEnabled(Team, false)
-	if sel.BotsEnabled() {
-		t.Fatal("narrowing team did not narrow bots")
+	if sel := ResolveAt(home, state, nil); !sel.SchedulerEnabled() {
+		t.Fatalf("basic recorded authorization disabled scheduler: %+v", sel.State(Scheduler))
 	}
 }
 
@@ -130,20 +120,14 @@ func TestResolveLegacyUpgradeKeepsUsedModules(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join(state, "team", "roster.json"), `{"agents":[{"id":"a-1","name":"Chief"}],"groups":[]}`)
 	write(filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[{"id":"task-1","enabled":true}]}`)
-	write(filepath.Join(home, "bot-channels", "connections.json"), `[{"id":"bot-1","name":"Bot","provider":"telegram"}]`)
-	write(filepath.Join(state, "browser", "operations-v1.json"), `{"version":1,"operations":{"op-1":{"id":"op-1","state":"executed"}}}`)
 	cfg := config.Default()
 	sel := ResolveAt(home, state, cfg)
-	for _, id := range []ID{Browser, Team, Scheduler, Bots} {
-		if !sel.Enabled(id) || sel.State(id).Source != "legacy" {
-			t.Fatalf("%s legacy state = %+v enabled=%v", id, sel.State(id), sel.Enabled(id))
-		}
+	if !sel.SchedulerEnabled() || sel.State(Scheduler).Source != "legacy" {
+		t.Fatalf("scheduler legacy state = %+v enabled=%v", sel.State(Scheduler), sel.SchedulerEnabled())
 	}
 	cfg.Modules.Scheduler = boolPtr(false)
-	sel = ResolveAt(home, state, cfg)
-	if sel.SchedulerEnabled() {
+	if ResolveAt(home, state, cfg).SchedulerEnabled() {
 		t.Fatal("legacy scheduler ignored config narrowing")
 	}
 	write(filepath.Join(home, "plugin-center.lock.json"), `{"version":1,"entries":[],"removed":["official/scheduler"]}`)
@@ -151,12 +135,8 @@ func TestResolveLegacyUpgradeKeepsUsedModules(t *testing.T) {
 	if ResolveAt(home, state, cfg).SchedulerEnabled() {
 		t.Fatal("uninstalled official scheduler was resurrected from legacy marker")
 	}
-	if !ResolveAt(home, state, cfg).TeamEnabled() {
-		t.Fatal("unrelated legacy team module was dropped")
-	}
-	cfg.Modules.Scheduler = boolPtr(false)
 	fresh := ResolveAt(t.TempDir(), t.TempDir(), cfg)
-	if fresh.BrowserEnabled() || fresh.TeamEnabled() || fresh.SchedulerEnabled() || fresh.BotsEnabled() {
+	if fresh.SchedulerEnabled() {
 		t.Fatalf("empty homes inherited legacy modules: %+v", fresh.States())
 	}
 }
@@ -173,37 +153,23 @@ func TestResolveEmptyLegacyCollectionsDoNotInstallModules(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join(state, "team", "roster.json"), `{"schemaVersion":1,"agents":[],"groups":[]}`)
 	write(filepath.Join(state, "heartbeat-tasks.json"), `{"schemaVersion":2,"tasks":[]}`)
-	write(filepath.Join(state, "browser", "operations-v1.json"), `{"version":1,"operations":{}}`)
-	write(filepath.Join(home, "bot-channels", "connections.json"), "[]")
 	sel := ResolveAt(home, state, nil)
 	if !sel.CodingEnabled() {
 		t.Fatal("coding module must stay enabled")
 	}
-	for _, id := range []ID{Browser, Team, Scheduler, Bots} {
-		if sel.Enabled(id) || sel.State(id).Installed {
-			t.Fatalf("%s installed from empty legacy collections: %+v", id, sel.State(id))
-		}
-	}
-	// A real browser profile is durable usage even without an operations ledger.
-	if err := os.Remove(filepath.Join(state, "browser", "operations-v1.json")); err != nil {
-		t.Fatal(err)
-	}
-	write(filepath.Join(state, "browser", "profile", "Default", "Cookies"), "cookie-data")
-	sel = ResolveAt(home, state, nil)
-	if !sel.BrowserEnabled() || sel.State(Browser).Source != "legacy" {
-		t.Fatalf("persisted browser profile was not recognized: %+v", sel.State(Browser))
+	if sel.SchedulerEnabled() || sel.State(Scheduler).Installed {
+		t.Fatalf("scheduler installed from empty legacy collection: %+v", sel.State(Scheduler))
 	}
 }
 
 func TestWithEnabledNeverInstallsMissingModule(t *testing.T) {
-	sel := ResolveAt(t.TempDir(), t.TempDir(), nil).WithEnabled(Browser, true)
-	if sel.BrowserEnabled() {
+	sel := ResolveAt(t.TempDir(), t.TempDir(), nil).WithEnabled(Scheduler, true)
+	if sel.SchedulerEnabled() {
 		t.Fatal("WithEnabled installed an uninstalled module")
 	}
-	legacy := LegacySelection().WithEnabled(Team, false)
-	if legacy.TeamEnabled() || !legacy.BrowserEnabled() || !legacy.CodingEnabled() {
+	legacy := LegacySelection().WithEnabled(Scheduler, false)
+	if legacy.SchedulerEnabled() || !legacy.CodingEnabled() {
 		t.Fatalf("legacy narrow = %+v", legacy.States())
 	}
 }
@@ -220,53 +186,35 @@ func TestResolveCorruptStateFilesFailClosed(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(filepath.Join(state, "team", "roster.json"), `{"agents":[{"id":"a-1","name":"Chief"}],"groups":[]}`)
 	write(filepath.Join(state, "heartbeat-tasks.json"), `{"tasks":[{"id":"task-1","enabled":true}]}`)
-	write(filepath.Join(state, "browser", "operations-v1.json"), `{"version":1,"operations":{"op-1":{"id":"op-1","state":"executed"}}}`)
-	write(filepath.Join(home, "bot-channels", "connections.json"), `[{"id":"bot-1","name":"Bot","provider":"telegram"}]`)
 
 	assertOnlyCoding := func(label string, sel Selection) {
 		t.Helper()
 		if !sel.CodingEnabled() {
 			t.Fatalf("%s: coding disabled", label)
 		}
-		for _, id := range []ID{Browser, Team, Scheduler, Bots} {
-			if sel.Enabled(id) || sel.State(id).Installed {
-				t.Fatalf("%s: %s resurrected from legacy markers: %+v", label, id, sel.State(id))
-			}
+		if sel.SchedulerEnabled() || sel.State(Scheduler).Installed {
+			t.Fatalf("%s: scheduler resurrected from legacy markers: %+v", label, sel.State(Scheduler))
 		}
 	}
 
-	// Truncated lock file cannot prove which modules were uninstalled.
 	lockPath := filepath.Join(home, "plugin-center.lock.json")
-	write(lockPath, `{"version":1,"removed":["official/team"`)
+	write(lockPath, `{"version":1,"removed":["official/scheduler"`)
 	assertOnlyCoding("corrupt lock", ResolveAt(home, state, nil))
-
-	// Unsupported lock version is equally untrusted.
 	write(lockPath, `{"version":99,"entries":[],"removed":[]}`)
 	assertOnlyCoding("unsupported lock version", ResolveAt(home, state, nil))
-
-	// A valid lock restores legacy migration except for tombstoned modules.
 	write(lockPath, `{"version":1,"entries":[],"removed":["official/scheduler"]}`)
-	sel := ResolveAt(home, state, nil)
-	if sel.SchedulerEnabled() {
+	if ResolveAt(home, state, nil).SchedulerEnabled() {
 		t.Fatal("uninstalled official scheduler was resurrected from legacy marker")
 	}
-	for _, id := range []ID{Browser, Team, Bots} {
-		if !sel.Enabled(id) || sel.State(id).Source != "legacy" {
-			t.Fatalf("%s legacy state = %+v enabled=%v", id, sel.State(id), sel.Enabled(id))
-		}
-	}
 
-	// A corrupt plugin state file must not widen access via legacy markers.
+	write(lockPath, `{"version":1,"entries":[],"removed":[]}`)
 	statePath := filepath.Join(home, "plugin-packages.json")
 	write(statePath, `{"version":1,"plugins":[`)
 	assertOnlyCoding("corrupt plugin state", ResolveAt(home, state, nil))
-
-	// Repairing the plugin state restores legacy migration.
 	write(statePath, `{"version":1,"plugins":[]}`)
-	sel = ResolveAt(home, state, config.Default())
-	if !sel.TeamEnabled() || sel.SchedulerEnabled() {
+	sel := ResolveAt(home, state, config.Default())
+	if !sel.SchedulerEnabled() || sel.State(Scheduler).Source != "legacy" {
 		t.Fatalf("repaired plugin state = %+v", sel.States())
 	}
 }

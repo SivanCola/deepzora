@@ -3,6 +3,7 @@ import { app, openExternal } from "../lib/bridge";
 import { useI18n } from "../lib/i18n";
 import type { PluginView } from "../lib/types";
 import { SettingsFeedback } from "./SettingsExperience";
+import { ErrorMessage } from "./ErrorMessage";
 
 type Entry = {
   id: string;
@@ -404,7 +405,7 @@ export function PluginMarket({
           </button>
         </div>
       )}
-      {officialError && <p role="alert">{officialError}</p>}
+      {officialError && <p role="alert"><ErrorMessage error={officialError} /></p>}
       {officialDone && <p role="status">{officialDone}</p>}
     </section>
     </>
