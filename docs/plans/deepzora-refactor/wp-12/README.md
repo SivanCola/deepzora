@@ -153,6 +153,7 @@
 ## 2026-12-21 迁移与官方模块编排复跑
 
 - 在 `994e842ee` 重跑 `verify-wp12-migration.py` 与 `verify-wp12-official-modules.py`：只读使用计划、磁盘满清理恢复、重命名后中断续跑、0600 凭据与受保护文件逐字节保留、回退磁盘满重试/旧版兼容副本、不可读凭据失败关闭，以及迁移后官方模块补齐/幂等/手动停用不复活/缺失公钥失败关闭全部通过；证据 `evidence/migration/` 与 `evidence/official-modules/` 已刷新。
+- 2026-12-21 在 `48ad7bf9c` 上复跑：`verify-wp12-migration.py` **10/10**、`verify-wp12-official-modules.py` **11/11** 全部通过，`evidence/migration/` 与 `evidence/official-modules/` 已刷新（含提交指纹）。
 
 ## 官方模块升级包下载中断回滚与重试（2026-12-21）
 

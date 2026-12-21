@@ -1,5 +1,5 @@
 {
-  "commit": "994e842ee3c991d436c01b4c73687457b47cb2d0",
+  "commit": "48ad7bf9c72593a7a672b701057424de7153ab71",
   "platform": {
     "system": "Darwin",
     "machine": "arm64"
@@ -81,7 +81,7 @@
             "engineVersion": ">=0.1.0",
             "hostProtocol": "deepzora.host/v1",
             "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
-            "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA2RDFGNDc1RTMzNjZBODUxClJXUlJxR1l6WGtjZmJWV0hKMW1hNHo3ZVhWL0dqeldwbUh1dXVObi9MWE9vSkFPYTdKM0FRc29CTFMwdlA0d0NsVTFPNHdXdFp2VGZ0WmRPdHFFTmU2OUxvRWVzSlY3Y2V3az0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgwMTg1NgpzdmJlek5ZRmNOajZFcWt4UVBnb0JaMW9kOC9OVUxyMi9Tc2haMzduYTJ2bElFWTR4ZUpkZEZ4QUNBbU1qbVR0Y0hJaFlkUUV5ZU9yczMycU02bFJEdz09Cg==",
+            "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiAyNUMwOUZFNTE1NTc2MzE1ClJXUVZZMWNWNVovQUpUbmdTbFVCMUhvM3VCQ2E4QUk0NWJ0NkJPT1BjSEVNZTNvNk9CNUp1RTVZaE52UlRKaXlIWEtKNFgzM09NUklUUUI5QUlzRk5pRUdqQmY5cEpTYVNnZz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMDAxOQpVTHFvMjBSSmRUU0FDK3FTcUorbEZkRjVEVU92ZU15dHpVYVZ6SlhMazQ0MXVCZmg1S0RxQmE3cEdPaUoxaGw4TGpOOXk5SE9oalUyTk1HdjJ4djBBUT09Cg==",
             "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
           },
           "enabled": false

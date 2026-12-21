@@ -1,12 +1,12 @@
-$ deepzora-migrate run-with-official-repo -action run -official-engine-version 0.1.0 -official-public-keys /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/module.pub -official-result /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/official-result.json
+$ deepzora-migrate run-with-official-repo -action run -official-engine-version 0.1.0 -official-public-keys /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/module.pub -official-result /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/official-result.json
 {
   "version": 1,
-  "transactionId": "9599d57b27e716e55871015db78c8a2caebfeaaaf5989f9d1d02d00ece3984ec",
-  "createdAt": "2026-12-20T21:24:16Z",
+  "transactionId": "5a422e02a49b73ed51a45fdfc9bb8d579f7409a6327abb07665525e7b38f9c00",
+  "createdAt": "2026-12-21T02:26:59Z",
   "stage": "completed",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/migration-work",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/migration-work",
   "items": [
     {
       "path": ".env",
@@ -70,15 +70,15 @@ $ deepzora-migrate run-with-official-repo -action run -official-engine-version 0
 $ deepzora plugin disable browser
 disabled browser
 
-$ deepzora-migrate repeat-after-manual-disable -action run -official-engine-version 0.1.0 -official-public-keys /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/module.pub -official-result /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/official-result-repeat.json
+$ deepzora-migrate repeat-after-manual-disable -action run -official-engine-version 0.1.0 -official-public-keys /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/module.pub -official-result /var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/official-result-repeat.json
 {
   "version": 1,
-  "transactionId": "9599d57b27e716e55871015db78c8a2caebfeaaaf5989f9d1d02d00ece3984ec",
-  "createdAt": "2026-12-20T21:24:16Z",
+  "transactionId": "5a422e02a49b73ed51a45fdfc9bb8d579f7409a6327abb07665525e7b38f9c00",
+  "createdAt": "2026-12-21T02:26:59Z",
   "stage": "completed",
-  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/old-home",
-  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/new-home",
-  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/migration-work",
+  "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/old-home",
+  "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/new-home",
+  "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/migration-work",
   "items": [
     {
       "path": ".env",
@@ -147,12 +147,12 @@ $ deepzora-migrate upgrade-first
   "outcome": "migrated",
   "manifest": {
     "version": 1,
-    "transactionId": "d5ff4da8a760a1c6240565c5287d0bb19151ab97922039051db5185adb81ec09",
-    "createdAt": "2026-12-20T21:24:18Z",
+    "transactionId": "855961b5a0e02981804b055a2c728e53b522313601ba15becfd10b723a597c6f",
+    "createdAt": "2026-12-21T02:27:01Z",
     "stage": "completed",
-    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/old-home",
-    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/upgrade-home",
-    "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/upgrade-work",
+    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/old-home",
+    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/upgrade-home",
+    "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/upgrade-work",
     "items": [
       {
         "path": ".env",
@@ -225,7 +225,7 @@ $ deepzora-migrate upgrade-first
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA2RDFGNDc1RTMzNjZBODUxClJXUlJxR1l6WGtjZmJjM3ZXMDBxZHZZcnZxKy9Mb2lNUm00SHhTNzQ4RVR0cFZOS2ExVGUyNzlCU0NOTEZzRUpack1PbFVjMmFNeXNBbFZWNC9PdTJuRWZNVUlSNlREY2Z3cz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgwMTg1NgpSeG42NHpLMDZEMzJTNk9yL2lOSlcxUi91WTZMSUpzWWhERElKb1FiZ2FZN2VSSjUwL05SSTMxSkh3L1kwdzdlM0NWbmZiN05qem11QjUvMDVicUpCQT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiAyNUMwOUZFNTE1NTc2MzE1ClJXUVZZMWNWNVovQUplYmozRnpOZVlHTzR6ZmZaOERjOFc0VVN0dW9FNTRLTUpJTFA2N2ZxUHZvL3ljTm5kc1JEaVJOZForRzBJNHFuYUlQdlp1cVlnNFdNV1BEblZTVnNBST0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMDAxOQpMajRXdVFlbGcvS2FRMFFxSCtZNzVKL1FWQlU2cUFsSDROL3kxSUYzNGRnTDFLOEgrcW00TnZlcWE0MWxHRWlaRURoWHVER05GOTVadFhTREZZWWtEZz09Cg==",
         "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
         "dependencies": [
           {
@@ -248,7 +248,7 @@ $ deepzora-migrate upgrade-first
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA2RDFGNDc1RTMzNjZBODUxClJXUlJxR1l6WGtjZmJWV0hKMW1hNHo3ZVhWL0dqeldwbUh1dXVObi9MWE9vSkFPYTdKM0FRc29CTFMwdlA0d0NsVTFPNHdXdFp2VGZ0WmRPdHFFTmU2OUxvRWVzSlY3Y2V3az0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgwMTg1NgpzdmJlek5ZRmNOajZFcWt4UVBnb0JaMW9kOC9OVUxyMi9Tc2haMzduYTJ2bElFWTR4ZUpkZEZ4QUNBbU1qbVR0Y0hJaFlkUUV5ZU9yczMycU02bFJEdz09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiAyNUMwOUZFNTE1NTc2MzE1ClJXUVZZMWNWNVovQUpUbmdTbFVCMUhvM3VCQ2E4QUk0NWJ0NkJPT1BjSEVNZTNvNk9CNUp1RTVZaE52UlRKaXlIWEtKNFgzM09NUklUUUI5QUlzRk5pRUdqQmY5cEpTYVNnZz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMDAxOQpVTHFvMjBSSmRUU0FDK3FTcUorbEZkRjVEVU92ZU15dHpVYVZ6SlhMazQ0MXVCZmg1S0RxQmE3cEdPaUoxaGw4TGpOOXk5SE9oalUyTk1HdjJ4djBBUT09Cg==",
         "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -265,7 +265,7 @@ $ deepzora-migrate upgrade-first
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA2RDFGNDc1RTMzNjZBODUxClJXUlJxR1l6WGtjZmJjZzEzZ1oxc043NGZlbC9ab29oLzd2K2RMMmR0NFQ2Y0gzeDhkWEw0VE9wNFRDM2xtWFhVWU8vWEFGcGFQSlM1RlJyUmdrUXNHNmdBTEZReDlpQW5nYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgwMTg1NgplMkpBTjVXbXhnOWpWRytiUk1rYVVkVVpBOXBzWGpEWjBhUlhCQ1JaWG9jMENOVmFBM0ZqSm1MNlNoZnFPbTgySEx2dlJ0MGw3anNOa2tOWjh0ZW9Cdz09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiAyNUMwOUZFNTE1NTc2MzE1ClJXUVZZMWNWNVovQUpZZ2tjei96bGl3YXcxZFRVNjRXY0VZalEwSDZTVGZRelgvVUorRnFIZGtMOEpkMk9iclp4VjVrTnZ2M25GZFdKak1ndDhwcVBQRzNOVFArbURXeHR3Zz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMDAxOQo0WDNmMktmNEQzbGRaZC9zekN4ZlhlMEsxOUxFVjNjWEN5MFpZQ0ZUWDdtUkhWMWFQNUlYdHAzRkVScnlnV09sZXNSZmhNQit1N0tWczdCTE5ZaGZCdz09Cg==",
         "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -282,7 +282,7 @@ $ deepzora-migrate upgrade-first
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA2RDFGNDc1RTMzNjZBODUxClJXUlJxR1l6WGtjZmJSblE0b05iSFZWUktYQXN4T3hvNE81dStvT3dLVWdTeE51dms5cFVIdllJZ0Mxb2lkZ0YxNGlwR2pKdlNXUHpEYTAwbVhMQUFRTXUweGVUdjZQQVVnOD0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgwMTg1NgpPQ0RzTW9Rc0N3WDBNYzBBaFlCV1M4bWhlUGF3S0xMcWNsMk9pRm9ZT2wxbENRa09QQ1FaVlpMMFlYeTloTFBmMTJvZW1MVHZzVEtIVVI0eGl6NmNDQT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiAyNUMwOUZFNTE1NTc2MzE1ClJXUVZZMWNWNVovQUpmSGMwL0dBZjR3YUZpS0tYU3Y3R2JPT0syckw3dDhvS3o3QldGNC9QbVV5Nlh2bHZqa0RCb2hYeWI4T0I2akZyZlJoNjYwOWV2S05jWFhjWloyYnBBcz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMDAxOQpUeUo0S2xFbTFpWTM4K3dETVRXWDBtU05RWVRnWnhOaS9wMTUvVFRaeWk3UnBqZkczZDBHbThjVlJGQTd1QmdkSkxzSUM5S1A5c2pXbmU4aVllTlRBQT09Cg==",
         "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -292,9 +292,9 @@ $ deepzora-migrate upgrade-first
     "schemaVersion": 1,
     "outcome": "migrated",
     "stage": "completed",
-    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/old-home",
-    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/upgrade-home",
-    "recordedAt": "2026-12-20T21:24:18Z",
+    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/old-home",
+    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/upgrade-home",
+    "recordedAt": "2026-12-21T02:27:01Z",
     "modules": [
       {
         "id": "official/bots",
@@ -325,12 +325,12 @@ $ deepzora-migrate upgrade-repeat
   "outcome": "completed",
   "manifest": {
     "version": 1,
-    "transactionId": "d5ff4da8a760a1c6240565c5287d0bb19151ab97922039051db5185adb81ec09",
-    "createdAt": "2026-12-20T21:24:18Z",
+    "transactionId": "855961b5a0e02981804b055a2c728e53b522313601ba15becfd10b723a597c6f",
+    "createdAt": "2026-12-21T02:27:01Z",
     "stage": "completed",
-    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/old-home",
-    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/upgrade-home",
-    "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/upgrade-work",
+    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/old-home",
+    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/upgrade-home",
+    "workDir": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/upgrade-work",
     "items": [
       {
         "path": ".env",
@@ -403,7 +403,7 @@ $ deepzora-migrate upgrade-repeat
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:b282ce0eedc04c0098fcd5ad5da53daaadb50b73e1a2def1e33891b65b4cb4cb",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA2RDFGNDc1RTMzNjZBODUxClJXUlJxR1l6WGtjZmJjM3ZXMDBxZHZZcnZxKy9Mb2lNUm00SHhTNzQ4RVR0cFZOS2ExVGUyNzlCU0NOTEZzRUpack1PbFVjMmFNeXNBbFZWNC9PdTJuRWZNVUlSNlREY2Z3cz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgwMTg1NgpSeG42NHpLMDZEMzJTNk9yL2lOSlcxUi91WTZMSUpzWWhERElKb1FiZ2FZN2VSSjUwL05SSTMxSkh3L1kwdzdlM0NWbmZiN05qem11QjUvMDVicUpCQT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiAyNUMwOUZFNTE1NTc2MzE1ClJXUVZZMWNWNVovQUplYmozRnpOZVlHTzR6ZmZaOERjOFc0VVN0dW9FNTRLTUpJTFA2N2ZxUHZvL3ljTm5kc1JEaVJOZForRzBJNHFuYUlQdlp1cVlnNFdNV1BEblZTVnNBST0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMDAxOQpMajRXdVFlbGcvS2FRMFFxSCtZNzVKL1FWQlU2cUFsSDROL3kxSUYzNGRnTDFLOEgrcW00TnZlcWE0MWxHRWlaRURoWHVER05GOTVadFhTREZZWWtEZz09Cg==",
         "bundleUrl": "bots-0.1.0-darwin-arm64.tar.gz",
         "dependencies": [
           {
@@ -426,7 +426,7 @@ $ deepzora-migrate upgrade-repeat
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:2b25e34f27c175794f3f3629cb3459b2bcbe338ac467da5f4a0b0e3ddc027d60",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA2RDFGNDc1RTMzNjZBODUxClJXUlJxR1l6WGtjZmJWV0hKMW1hNHo3ZVhWL0dqeldwbUh1dXVObi9MWE9vSkFPYTdKM0FRc29CTFMwdlA0d0NsVTFPNHdXdFp2VGZ0WmRPdHFFTmU2OUxvRWVzSlY3Y2V3az0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgwMTg1NgpzdmJlek5ZRmNOajZFcWt4UVBnb0JaMW9kOC9OVUxyMi9Tc2haMzduYTJ2bElFWTR4ZUpkZEZ4QUNBbU1qbVR0Y0hJaFlkUUV5ZU9yczMycU02bFJEdz09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiAyNUMwOUZFNTE1NTc2MzE1ClJXUVZZMWNWNVovQUpUbmdTbFVCMUhvM3VCQ2E4QUk0NWJ0NkJPT1BjSEVNZTNvNk9CNUp1RTVZaE52UlRKaXlIWEtKNFgzM09NUklUUUI5QUlzRk5pRUdqQmY5cEpTYVNnZz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMDAxOQpVTHFvMjBSSmRUU0FDK3FTcUorbEZkRjVEVU92ZU15dHpVYVZ6SlhMazQ0MXVCZmg1S0RxQmE3cEdPaUoxaGw4TGpOOXk5SE9oalUyTk1HdjJ4djBBUT09Cg==",
         "bundleUrl": "browser-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -443,7 +443,7 @@ $ deepzora-migrate upgrade-repeat
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:469fa026826734a1af0566f85fb065f603a1df87f5f3e83a9718bd03c3f62e6b",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA2RDFGNDc1RTMzNjZBODUxClJXUlJxR1l6WGtjZmJjZzEzZ1oxc043NGZlbC9ab29oLzd2K2RMMmR0NFQ2Y0gzeDhkWEw0VE9wNFRDM2xtWFhVWU8vWEFGcGFQSlM1RlJyUmdrUXNHNmdBTEZReDlpQW5nYz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgwMTg1NgplMkpBTjVXbXhnOWpWRytiUk1rYVVkVVpBOXBzWGpEWjBhUlhCQ1JaWG9jMENOVmFBM0ZqSm1MNlNoZnFPbTgySEx2dlJ0MGw3anNOa2tOWjh0ZW9Cdz09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiAyNUMwOUZFNTE1NTc2MzE1ClJXUVZZMWNWNVovQUpZZ2tjei96bGl3YXcxZFRVNjRXY0VZalEwSDZTVGZRelgvVUorRnFIZGtMOEpkMk9iclp4VjVrTnZ2M25GZFdKak1ndDhwcVBQRzNOVFArbURXeHR3Zz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMDAxOQo0WDNmMktmNEQzbGRaZC9zekN4ZlhlMEsxOUxFVjNjWEN5MFpZQ0ZUWDdtUkhWMWFQNUlYdHAzRkVScnlnV09sZXNSZmhNQit1N0tWczdCTE5ZaGZCdz09Cg==",
         "bundleUrl": "scheduler-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -460,7 +460,7 @@ $ deepzora-migrate upgrade-repeat
         "engineVersion": "\u003e=0.1.0",
         "hostProtocol": "deepzora.host/v1",
         "digest": "sha256:be441d9624aefb6dba6d374a95a0188094f475c46e37539e61cc70d86c0782d6",
-        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiA2RDFGNDc1RTMzNjZBODUxClJXUlJxR1l6WGtjZmJSblE0b05iSFZWUktYQXN4T3hvNE81dStvT3dLVWdTeE51dms5cFVIdllJZ0Mxb2lkZ0YxNGlwR2pKdlNXUHpEYTAwbVhMQUFRTXUweGVUdjZQQVVnOD0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgwMTg1NgpPQ0RzTW9Rc0N3WDBNYzBBaFlCV1M4bWhlUGF3S0xMcWNsMk9pRm9ZT2wxbENRa09QQ1FaVlpMMFlYeTloTFBmMTJvZW1MVHZzVEtIVVI0eGl6NmNDQT09Cg==",
+        "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHByaXZhdGUga2V5OiAyNUMwOUZFNTE1NTc2MzE1ClJXUVZZMWNWNVovQUpmSGMwL0dBZjR3YUZpS0tYU3Y3R2JPT0syckw3dDhvS3o3QldGNC9QbVV5Nlh2bHZqa0RCb2hYeWI4T0I2akZyZlJoNjYwOWV2S05jWFhjWloyYnBBcz0KdHJ1c3RlZCBjb21tZW50OiB0aW1lc3RhbXA6MTc5NzgyMDAxOQpUeUo0S2xFbTFpWTM4K3dETVRXWDBtU05RWVRnWnhOaS9wMTUvVFRaeWk3UnBqZkczZDBHbThjVlJGQTd1QmdkSkxzSUM5S1A5c2pXbmU4aVllTlRBQT09Cg==",
         "bundleUrl": "team-0.1.0-darwin-arm64.tar.gz"
       },
       "enabled": true
@@ -470,9 +470,9 @@ $ deepzora-migrate upgrade-repeat
     "schemaVersion": 1,
     "outcome": "completed",
     "stage": "completed",
-    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/old-home",
-    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-vre_mcum/upgrade-home",
-    "recordedAt": "2026-12-20T21:24:18Z",
+    "sourceRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/old-home",
+    "targetRoot": "/var/folders/cz/drzmcb3n44bcypw0pffzl9kh0000gn/T/deepzora-wp12-official-iz9r4_qv/upgrade-home",
+    "recordedAt": "2026-12-21T02:27:01Z",
     "modules": [
       {
         "id": "official/bots",
