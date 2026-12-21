@@ -62,6 +62,7 @@
 - **限定说明**：原生目录选择对话框由测试桩返回 staged 目录，未进行真实 OS 文件对话框点击；拖拽由 Playwright `dragTo` 驱动而非人工鼠标；未打包 Electron 开发壳（`DEEPZORA_DEV=1`），不是签名/打包候选或 Rust 窗口验收，仍仅 macOS arm64。
 
 - 2026-12-21 在 `1d2757479` 上复跑 `verify-wp10-organizer.py`：**12/12** 通过，`evidence/organizer/` 已刷新（提交指纹 `1d2757479`）。
+- 2026-12-21 复跑 `verify-wp10-rust-organizer.py` **23/23** 与 `verify-wp10-rust-organizer-window.py` **13/13**，`evidence/rust-organizer/`、`evidence/rust-organizer-window/` 已刷新。
 - 2026-12-21 在 `23d07c875` 重跑并刷新跨面证据：CLI/协议宿主 12/12、Rune headless organizer 23/23、原生 Rune 窗口 organizer 13/13、Electron 打包候选 organizer 10/10；连同 WP-14 四引擎 Web 各 16/16 的汇总与限定说明见 [evidence/cross-surface-matrix.md](evidence/cross-surface-matrix.md)。
 - 共享 Web 工作台 Plugins 页现支持通过本地文件夹/Git 源预览并按 planId 安装插件（`PlanPluginInstall`/`InstallPlugin`）；四引擎真实服务 organizer 流程已改为从 Web 界面安装打包目录（`evidence/workbench-organizer*/` 各 16/16），安装后验证 organize/分组/Apply 一次写入/重复幂等/Cancel 不写，并通过 Plugins 页两步确认 Remove plugin 卸载插件（RemovePlugin 帧、plugin-packages.json 与安装目录移除）。
 
