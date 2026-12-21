@@ -212,6 +212,37 @@ mod tests {
     }
 
     #[test]
+    fn cross_block_drag_selection_copies_markdown_blocks() {
+        let mut rt = runtime();
+        let board = rune::clipboard::memory();
+        rt.use_clipboard(&board);
+        let elements = rt.elements();
+        let heading = elements
+            .iter()
+            .find(|info| info.text.as_deref().is_some_and(|text| text.contains("会议记录摘要")))
+            .unwrap_or_else(|| panic!("heading text element missing; texts={:?}", elements.iter().filter_map(|info| info.text.as_deref()).collect::<Vec<_>>()));
+        let table_cell = elements
+            .iter()
+            .find(|info| info.text.as_deref().is_some_and(|text| text.contains("仅生成摘要")))
+            .unwrap_or_else(|| panic!("table cell text element missing; texts={:?}", elements.iter().filter_map(|info| info.text.as_deref()).collect::<Vec<_>>()));
+        let [hx, hy, _hw, hh] = heading.rect;
+        let [lx, ly, lw, lh] = table_cell.rect;
+        rt.pointer_down(hx + 2.0, hy + hh / 2.0);
+        rt.pointer_move(hx + 12.0, hy + hh / 2.0);
+        rt.pointer_move(lx + lw - 2.0, ly + lh / 2.0);
+        rt.pointer_up(lx + lw - 2.0, ly + lh / 2.0);
+        rt.frame(1.0 / 60.0);
+        let cmd = Mods { cmd: true, ..Mods::default() };
+        rt.key(KeyEvent { key: Key::Command('c'), mods: cmd });
+        rt.frame(1.0 / 60.0);
+        let copied = board.content().expect("cross-block selection produced clipboard content");
+        let text = copied.text();
+        assert!(text.contains("会议记录摘要"), "copied selection missing heading: {text:?}");
+        assert!(text.contains("资料检索完成"), "copied selection missing list block: {text:?}");
+        assert!(text.contains("仅生成摘要"), "copied selection missing table row: {text:?}");
+    }
+
+    #[test]
     fn focused_stream_button_activates_from_keyboard() {
         let mut rt = runtime();
         rt.update(|_, tx| tx.focus("stream-next", true));
