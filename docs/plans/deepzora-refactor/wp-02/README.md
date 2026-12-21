@@ -65,7 +65,7 @@ cargo +1.99.1 install wasm-bindgen-cli --version 0.2.129 --locked
 ## 未验证 / 尚未完成（WP-02 验收前必须补齐）
 
 1. **真实操作系统输入法（IME）**：组件层预编辑/提交流程已用 `Ime::Preedit`/`Ime::Commit` 验证；尚未在 macOS/Windows/Linux 用真实输入法验证候选词定位、光标区跟随与原生事件桥接。
-2. **跨块选区复制与系统剪贴板**：按钮复制与内存剪贴板已验证；Markdown 表格跨块拖选复制、浏览器/系统剪贴板权限与 HTML 复本未验证。
+2. **跨块选区复制与系统剪贴板**：按钮复制与内存剪贴板已验证；新增 headless Runtime 跨块拖选复制测试（Markdown 标题→列表→表格，Cmd+C 后内存剪贴板同时包含三块文本）；原生窗口真实鼠标拖拽、浏览器/系统剪贴板权限与 HTML 复本仍未验证。
 3. **读屏器实测**：无障碍树文本、程序化聚焦 + Enter 激活、真实 `Tab` 焦点顺序（copy-last → stream-next → composer）已验证；尚未用 VoiceOver/NVDA 实测读屏播报与激活。
 4. **长会话性能**：已验证 82 条消息滚轮上滚移动内容；新增 122 条消息长会话下固定回放 100 次输入事件 + 100 次滚动事件（每次后调用 `frame(1/60)`）的 headless Runtime release P95：输入 0.97 ms（最大 1.65 ms）、滚动 0.09 ms（最大 0.19 ms），测试设 250 ms headless 预算（证据 [evidence/long-conversation-perf.txt](evidence/long-conversation-perf.txt)）；已补测大量消息下流式追加触发 `scroll_to_bottom` 的边缘跟随（回落到视口内），但尚未测真实显示/GPU 帧耗时、虚拟化策略或真实 OS 输入延迟。
 5. **独立窗口 / 自定义面板**：Rune 原生窗口首帧已由 WP-10/WP-11 的 `workbench_window` 连接真实 Go 宿主与 `docs-organizer` 面板快照覆盖（`verify-wp10-rust-organizer-window.py` 13/13、`verify-wp11-workbench-window.py` 9/9），headless Runtime 覆盖面板交互与自定义组件；当前桌面被锁屏，真实 OS 窗口焦点/指针/键盘/拖拽、内嵌网页面板与崩溃接管仍未验证（探针未覆盖内嵌网页）。
