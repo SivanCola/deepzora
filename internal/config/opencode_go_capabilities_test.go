@@ -40,7 +40,7 @@ func TestOpenCodeGoRecommendedCatalogCoversPiOnce(t *testing.T) {
 		}
 	}
 	catalog := provider.PiCatalogModelInfos("opencode-go")
-	if len(seen) != len(catalog) || len(seen) != 32 {
+	if len(seen) != len(catalog) || len(seen) != 34 {
 		t.Fatalf("recommended=%d Pi=%d", len(seen), len(catalog))
 	}
 	for _, info := range catalog {
