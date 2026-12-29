@@ -12,7 +12,11 @@ Object.assign(globalThis, { window: dom.window, document: dom.window.document,
 const root = createRoot(document.getElementById("root")!);
 const warnings: unknown[][] = [];
 const originalError = console.error;
-console.error = (...args) => { warnings.push(args); };
+console.error = (...args) => {
+  const text = args.map((arg) => arg instanceof Error ? arg.message : String(arg)).join(" ");
+  if (text.includes("ExperimentalWarning:") || text.includes("--trace-warnings")) return;
+  warnings.push(args);
+};
 const opened: string[] = [];
 const bridge = {
   async ExternalOpenersForTab() { return { openers: [{ id: "editor", name: "Editor", kind: "editor" as const }], preferred: "editor", workspaceOpenable: true }; },
