@@ -420,7 +420,7 @@ function windowsSettings(overrides: {
   await waitFor("failed root save settles", () => !rootInput().disabled);
   eq(rootEl.querySelector(".sandbox-save-status")?.textContent, "Save failed. Please retry.", "failed saves never show saved status");
   failSave = false;
-  await act(async () => { enter(rootInput()); await flushPromises(); });
+	await act(async () => { rootInput().focus(); enter(rootInput()); await flushPromises(); });
   eq(settings.sandbox.workspaceRoot, "C:\\Edited", "root draft can be retried successfully");
   await change(rootInput(), "");
   await act(async () => { enter(rootInput()); await flushPromises(); });
@@ -447,7 +447,7 @@ function windowsSettings(overrides: {
   eq(permissionWrites, 1, "permission rules also reject duplicate concurrent Enter");
   eq(permissionInput.value, "Bash(rm:*)", "failed permission rules preserve their draft too");
   failSave = false;
-  await act(async () => { enter(permissionInput); await flushPromises(); });
+	await act(async () => { permissionInput.focus(); enter(permissionInput); await flushPromises(); });
   eq(permissionInput.value, "", "successful permission retry clears the shared rule draft");
   await act(async () => { permissionsRoot.unmount(); });
 }
