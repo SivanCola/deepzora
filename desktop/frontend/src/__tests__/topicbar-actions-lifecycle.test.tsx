@@ -28,9 +28,12 @@ try {
   let baseline = 0;
   for (let index = 0; index < 128; index++) {
     const tabId = index % 2 ? "B" : "A";
-    await act(async () => root.render(<LocaleProvider><ToastProvider>
-      <TopicbarActionsRegion sessionIdentity={tabId} external={{ tabId, dismissSignal: index, bridge }} session={session} />
-    </ToastProvider></LocaleProvider>));
+    await act(async () => {
+      root.render(<LocaleProvider><ToastProvider>
+        <TopicbarActionsRegion sessionIdentity={tabId} external={{ tabId, dismissSignal: index, bridge }} session={session} />
+      </ToastProvider></LocaleProvider>);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
     assert.equal(document.querySelectorAll(".external-opener").length, 1, "one live external opener after every resource replacement");
     const count = document.querySelectorAll("*").length;
     if (!index) baseline = count;
