@@ -12,7 +12,11 @@ Object.assign(globalThis, { window: dom.window, document: dom.window.document,
 const root = createRoot(document.getElementById("root")!);
 const warnings: unknown[][] = [];
 const originalError = console.error;
-console.error = (...args) => { warnings.push(args); };
+console.error = (...args) => {
+  const text = args.map((arg) => arg instanceof Error ? arg.message : String(arg)).join(" ");
+  if (text.includes("ExperimentalWarning:") || text.includes("--trace-warnings")) return;
+  warnings.push(args);
+};
 const opened: string[] = [];
 const bridge = {
   async ExternalOpenersForTab() { return { openers: [{ id: "editor", name: "Editor", kind: "editor" as const }], preferred: "editor", workspaceOpenable: true }; },
@@ -28,9 +32,12 @@ try {
   let baseline = 0;
   for (let index = 0; index < 128; index++) {
     const tabId = index % 2 ? "B" : "A";
-    await act(async () => root.render(<LocaleProvider><ToastProvider>
-      <TopicbarActionsRegion sessionIdentity={tabId} external={{ tabId, dismissSignal: index, bridge }} session={session} />
-    </ToastProvider></LocaleProvider>));
+    await act(async () => {
+      root.render(<LocaleProvider><ToastProvider>
+        <TopicbarActionsRegion sessionIdentity={tabId} external={{ tabId, dismissSignal: index, bridge }} session={session} />
+      </ToastProvider></LocaleProvider>);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
     assert.equal(document.querySelectorAll(".external-opener").length, 1, "one live external opener after every resource replacement");
     const count = document.querySelectorAll("*").length;
     if (!index) baseline = count;
@@ -38,7 +45,8 @@ try {
   }
   await act(async () => document.querySelector<HTMLButtonElement>(".external-opener__primary")!.click());
   assert.deepEqual(opened, ["B"], "the surviving control routes only to the final session");
-  assert.equal(warnings.length, 0, "resource replacement emits no duplicate-key or reconciliation warnings");
+  const warningText = warnings.map((args) => args.map((arg) => arg instanceof Error ? arg.message : String(arg)).join(" ")).join("\n");
+  assert.equal(warnings.length, 0, `resource replacement emits no duplicate-key or reconciliation warnings${warningText ? `: ${warningText}` : ""}`);
   await act(async () => root.unmount());
   assert.equal(document.querySelectorAll(".external-opener").length, 0);
   console.log("topicbar lifecycle: 128 replacements retain one action group and no orphan DOM");
