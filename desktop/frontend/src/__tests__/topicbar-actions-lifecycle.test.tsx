@@ -41,7 +41,8 @@ try {
   }
   await act(async () => document.querySelector<HTMLButtonElement>(".external-opener__primary")!.click());
   assert.deepEqual(opened, ["B"], "the surviving control routes only to the final session");
-  assert.equal(warnings.length, 0, "resource replacement emits no duplicate-key or reconciliation warnings");
+  const warningText = warnings.map((args) => args.map((arg) => arg instanceof Error ? arg.message : String(arg)).join(" ")).join("\n");
+  assert.equal(warnings.length, 0, `resource replacement emits no duplicate-key or reconciliation warnings${warningText ? `: ${warningText}` : ""}`);
   await act(async () => root.unmount());
   assert.equal(document.querySelectorAll(".external-opener").length, 0);
   console.log("topicbar lifecycle: 128 replacements retain one action group and no orphan DOM");
