@@ -137,11 +137,11 @@ await act(async () => {
 const positions = rowPositions();
 ok(
   JSON.stringify(positions) === JSON.stringify([
-    { label: "group", position: 0, transform: "translate3d(0, 0px, 0)" },
-    { label: "/documentation", position: 26, transform: "translate3d(0, 26px, 0)" },
-    { label: "/tencent-docs", position: 60, transform: "translate3d(0, 60px, 0)" },
-    { label: "group", position: 94, transform: "translate3d(0, 94px, 0)" },
-    { label: "/docs", position: 120, transform: "translate3d(0, 120px, 0)" },
+	  { label: "group", position: 0, transform: "translate3d(0px, 0px, 0px)" },
+	  { label: "/documentation", position: 26, transform: "translate3d(0px, 26px, 0px)" },
+	  { label: "/tencent-docs", position: 60, transform: "translate3d(0px, 60px, 0px)" },
+	  { label: "group", position: 94, transform: "translate3d(0px, 94px, 0px)" },
+	  { label: "/docs", position: 120, transform: "translate3d(0px, 120px, 0px)" },
   ]),
   `filtered rows keep contiguous semantic positions: got ${JSON.stringify(positions)}`,
 );

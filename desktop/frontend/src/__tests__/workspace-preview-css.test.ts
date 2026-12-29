@@ -118,14 +118,14 @@ eq(
 const splitDom = `<html><head></head><body><aside class="workspace-panel"><section class="workspace-files"></section><section class="workspace-preview"></section><button class="workspace-tree-resizer"></button></aside></body></html>`;
 eq(
   computedDeclaration(splitDom, ".workspace-panel", "grid-template-columns"),
-  "minmax(var(--workspace-preview-min-width), 1fr) var(--workspace-tree-width)",
+	"minmax(360px, 1fr) 280px",
   "split mode is a two-column layout: preview on the left, file tree on the right (the tree toggle rail is gone)",
 );
 eq(computedDeclaration(splitDom, ".workspace-files", "grid-column"), "2", "file tree sits at the far right after the preview");
 eq(computedDeclaration(splitDom, ".workspace-preview", "grid-column"), "1", "preview sits to the left of the tree");
 eq(
   computedDeclaration(splitDom, ".workspace-tree-resizer", "left"),
-  "calc(100% - var(--workspace-tree-width) - 4px)",
+	"calc(100% - 284px)",
   "tree resizer sits at the tree's left edge (tree is on the right)",
 );
 eq(

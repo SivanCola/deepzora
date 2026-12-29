@@ -297,7 +297,7 @@ console.log("\nask card layout");
   const copy = firstOption?.querySelector(".prompt-action__copy") as HTMLElement | null;
   const toggle = document.querySelector(".prompt-action__description-toggle") as HTMLButtonElement | null;
   if (!firstOption || !label || !copy || !toggle) throw new Error("long label fallback did not render");
-  eq(window.getComputedStyle(copy).gridTemplateColumns, "minmax(0, 1fr)", "label-only decisions use the full copy width before truncating");
+  eq(window.getComputedStyle(copy).gridTemplateColumns, "minmax(0px, 1fr)", "label-only decisions use the full copy width before truncating");
   eq(window.getComputedStyle(label).textOverflow, "ellipsis", "overflowing legacy labels keep the stable compact row");
   eq(firstOption.getAttribute("title"), longLabel, "overflowing labels retain their complete native tooltip");
   eq(toggle.getAttribute("aria-expanded"), "false", "overflowing label detail starts collapsed");

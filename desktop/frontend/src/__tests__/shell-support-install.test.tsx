@@ -405,7 +405,7 @@ function windowsSettings(overrides: {
   await act(async () => { release!(); await flushPromises(); });
   eq(input().value, "C:\\Extra", "failed rule save preserves the entered directory");
   failSave = false;
-  await act(async () => { enter(input()); await flushPromises(); });
+	await act(async () => { input().focus(); enter(input()); await flushPromises(); });
   eq(input().value, "", "successful retry clears the directory draft");
   eq(settings.sandbox.allowWrite, ["C:\\Extra"], "successful retry stores exactly one directory");
   const reload = Array.from(rootEl.querySelectorAll("button")).find(b => b.textContent === "Reload configuration")!;
